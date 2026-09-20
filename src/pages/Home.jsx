@@ -21,6 +21,7 @@ export default function Home() {
   const [text, setText] = useState("");
   const [result, setResult] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
   const [savedFlash, setSavedFlash] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [analyses, setAnalyses] = useState([]);
@@ -31,23 +32,28 @@ export default function Home() {
     if (!text.trim()) return;
     const res = analyzeText(text);
     setResult(res);
+    setSaved(false);
+  };
 
+  const saveAnalysis = async () => {
+    if (!result) return;
     setSaving(true);
     try {
       await base44.entities.Analysis.create({
         text: text.trim(),
-        truth_score: res.truth_score,
-        deceit_score: res.deceit_score,
-        triggered_count: res.triggeredCount,
-        total: res.total,
-        confidence: res.confidence,
-        summary: res.summary,
-        parameters: res.parameters,
+        truth_score: result.truth_score,
+        deceit_score: result.deceit_score,
+        triggered_count: result.triggeredCount,
+        total: result.total,
+        confidence: result.confidence,
+        summary: result.summary,
+        parameters: result.parameters,
       });
+      setSaved(true);
       setSavedFlash(true);
       setTimeout(() => setSavedFlash(false), 2500);
     } catch (e) {
-      // analysis still displayed even if save fails
+      // ignore
     }
     setSaving(false);
   };
@@ -194,14 +200,29 @@ export default function Home() {
                       <RotateCcw className="w-4 h-4 mr-1.5" /> Clear
                     </Button>
                   )}
-                  <Button onClick={runAnalysis} disabled={!text.trim() || saving} className="bg-slate-900 hover:bg-slate-800 text-white rounded-full">
-                    <ShieldCheck className="w-4 h-4 mr-2" /> {saving ? "Analyzing…" : "Analyze"}
+                  <Button onClick={runAnalysis} disabled={!text.trim()} className="bg-slate-900 hover:bg-slate-800 text-white rounded-full">
+                    <ShieldCheck className="w-4 h-4 mr-2" /> Analyze
                   </Button>
                 </div>
               </div>
             </Card>
 
             {result && <AnalysisResults result={result} text={text} />}
+
+            {result && (
+              <div className="flex justify-end mt-3">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={saveAnalysis}
+                  disabled={saving || saved}
+                  className="rounded-full border-slate-200 text-slate-600 hover:text-slate-900"
+                >
+                  {saved ? <Check className="w-4 h-4 mr-1.5 text-emerald-600" /> : <History className="w-4 h-4 mr-1.5" />}
+                  {saving ? "Saving…" : saved ? "Saved to history" : "Save to history"}
+                </Button>
+              </div>
+            )}
 
             {savedFlash && (
               <p className="flex items-center gap-1.5 text-xs text-emerald-600 mt-3 animate-in fade-in">
