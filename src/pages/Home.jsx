@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { ShieldCheck, ScanLine, RotateCcw, Sparkles } from "lucide-react";
+import { ShieldCheck, Theater, RotateCcw } from "lucide-react";
 import { analyzeText } from "@/lib/deceptionAnalyzer";
 import AnalysisResults from "@/components/AnalysisResults";
 
@@ -27,10 +27,10 @@ export default function Home() {
       <header className="border-b border-slate-200/70 bg-white/80 backdrop-blur-md sticky top-0 z-10">
         <div className="max-w-3xl mx-auto px-5 py-4 flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-slate-900 flex items-center justify-center shadow-sm">
-            <ScanLine className="w-5 h-5 text-white" />
+            <Theater className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h1 className="text-lg font-semibold tracking-tight text-slate-900 leading-none">Veritas</h1>
+            <h1 className="text-lg font-semibold tracking-tight text-slate-900 leading-none">Lies Buster</h1>
             <p className="text-xs text-slate-500 mt-0.5">Deception analysis across 25 parameters</p>
           </div>
         </div>
