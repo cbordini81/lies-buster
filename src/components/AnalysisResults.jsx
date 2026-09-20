@@ -8,6 +8,7 @@ import ShareResults from "@/components/ShareResults";
 import DeceitGauge from "@/components/DeceitGauge";
 import HighlightedText from "@/components/HighlightedText";
 import WhyVerdict from "@/components/WhyVerdict";
+import NarcissistAlert from "@/components/NarcissistAlert";
 
 export default function AnalysisResults({ result, text }) {
   const { parameters, truth_score, deceit_score, summary, confidence, triggeredCount, total } = result;
@@ -16,6 +17,7 @@ export default function AnalysisResults({ result, text }) {
 
   return (
     <div className="mt-6 space-y-5 animate-in fade-in slide-in-from-bottom-2 duration-500">
+      <NarcissistAlert deceitScore={deceit_score} />
       {/* Verdict card */}
       <Card className={`p-6 rounded-2xl border shadow-sm ${truthful ? "border-emerald-200/70 bg-emerald-50/40" : "border-rose-200/70 bg-rose-50/40"}`}>
         <div className="flex items-start gap-4">
