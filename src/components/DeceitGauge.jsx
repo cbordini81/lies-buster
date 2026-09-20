@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import { Image } from "@/components/ui/image";
 
 // Gauge maps deceit score (0-100) to a 0-90 meter scale.
 // 0 = completely truthful, 90 = absolute deceit.
@@ -76,6 +77,24 @@ export default function DeceitGauge({ deceitScore }) {
             </text>
           );
         })}
+
+        {/* Halo heart at truth end (left) */}
+        <g transform="translate(8, 96)">
+          <circle cx="11" cy="11" r="13" fill="none" stroke="#fde68a" strokeWidth="2" opacity="0.9" />
+          <path
+            d="M11 17.5 C 4 13, 4 6.5, 7.5 5 C 10 3.8, 11 6, 11 7.5 C 11 6, 12 3.8, 14.5 5 C 18 6.5, 18 13, 11 17.5 Z"
+            fill="#ffffff"
+            stroke="#10b981"
+            strokeWidth="1.4"
+          />
+        </g>
+
+        {/* Mask logo at deceit end (right) */}
+        <foreignObject x="186" y="80" width="28" height="28">
+          <div style={{ width: 28, height: 28, borderRadius: 8, overflow: "hidden", boxShadow: "0 1px 4px rgba(0,0,0,0.15)" }}>
+            <Image src="https://media.base44.com/images/public/6aafd5c24c489833c29eef62/672fec1de_generated_image.png" alt="Lies Buster mask" className="w-full h-full" fittingType="fill" />
+          </div>
+        </foreignObject>
 
         {/* Needle */}
         <motion.g
