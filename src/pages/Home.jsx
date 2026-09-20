@@ -2,7 +2,8 @@ import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { ShieldCheck, Theater, RotateCcw } from "lucide-react";
+import { ShieldCheck, RotateCcw } from "lucide-react";
+import { Image } from "@/components/ui/image";
 import { analyzeText } from "@/lib/deceptionAnalyzer";
 import AnalysisResults from "@/components/AnalysisResults";
 
@@ -26,8 +27,8 @@ export default function Home() {
     <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
       <header className="border-b border-slate-200/70 bg-white/80 backdrop-blur-md sticky top-0 z-10">
         <div className="max-w-3xl mx-auto px-5 py-4 flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-slate-900 flex items-center justify-center shadow-sm">
-            <Theater className="w-5 h-5 text-white" />
+          <div className="w-9 h-9 rounded-xl overflow-hidden shadow-sm shrink-0">
+            <Image src="https://media.base44.com/images/public/6aafd5c24c489833c29eef62/7968e4c3a_generated_image.png" alt="Lies Buster logo" className="w-full h-full" fittingType="fill" />
           </div>
           <div>
             <h1 className="text-lg font-semibold tracking-tight text-slate-900 leading-none">Lies Buster</h1>
