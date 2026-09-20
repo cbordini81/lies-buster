@@ -1,7 +1,7 @@
 import React from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ShieldCheck, ShieldAlert, Gauge, Check, X, Download } from "lucide-react";
+import { ShieldCheck, ShieldAlert, Gauge, Download } from "lucide-react";
 import { downloadAnalysisPDF } from "@/lib/exportAnalysis";
 
 export default function AnalysisResults({ result, text }) {
@@ -60,26 +60,7 @@ export default function AnalysisResults({ result, text }) {
         </Button>
       </div>
 
-      {/* Parameter breakdown */}
-      <div>
-        <h4 className="text-sm font-semibold text-slate-500 uppercase tracking-wide mb-3 px-1">Parameter Breakdown</h4>
-        <div className="space-y-2">
-          {parameters.map((p) => (
-            <Card key={p.number} className="p-3.5 rounded-xl border-slate-200/80 shadow-sm flex items-start gap-3">
-              <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${p.triggered ? "bg-rose-100 text-rose-600" : "bg-emerald-100 text-emerald-600"}`}>
-                {p.triggered ? <X className="w-4 h-4" /> : <Check className="w-4 h-4" />}
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-mono text-slate-400">{String(p.number).padStart(2, "0")}</span>
-                  <span className="text-sm font-medium text-slate-800">{p.name}</span>
-                </div>
-                <p className="text-[13px] text-slate-500 leading-relaxed mt-0.5">{p.detail}</p>
-              </div>
-            </Card>
-          ))}
-        </div>
-      </div>
+
     </div>
   );
 }
