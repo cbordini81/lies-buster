@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { ShieldCheck, ShieldAlert, Gauge, Download } from "lucide-react";
 import { downloadAnalysisPDF } from "@/lib/exportAnalysis";
 import ShareResults from "@/components/ShareResults";
+import DeceitGauge from "@/components/DeceitGauge";
 
 export default function AnalysisResults({ result, text }) {
   const { parameters, truth_score, deceit_score, summary, confidence, triggeredCount, total } = result;
@@ -26,19 +27,18 @@ export default function AnalysisResults({ result, text }) {
           </div>
         </div>
 
-        {/* Score bars */}
-        <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
-          <div>
-            <div className="flex items-center justify-between mb-1.5">
+        {/* Deceit gauge */}
+        <div className="mt-5 flex flex-col sm:flex-row items-center gap-5 pt-4 border-t border-slate-200/60">
+          <DeceitGauge deceitScore={deceit_score} />
+          <div className="flex-1 min-w-0 space-y-2">
+            <div className="flex items-center justify-between">
               <span className="text-sm font-medium text-slate-600">Truthful</span>
               <span className="text-sm font-semibold text-emerald-600">{truth_score}%</span>
             </div>
             <div className="h-2 rounded-full bg-emerald-100 overflow-hidden">
               <div className="h-full bg-emerald-500 rounded-full transition-all duration-700" style={{ width: `${truth_score}%` }} />
             </div>
-          </div>
-          <div>
-            <div className="flex items-center justify-between mb-1.5">
+            <div className="flex items-center justify-between pt-1">
               <span className="text-sm font-medium text-slate-600">Deceitful</span>
               <span className="text-sm font-semibold text-rose-600">{deceit_score}%</span>
             </div>
