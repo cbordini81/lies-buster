@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Image } from "@/components/ui/image";
 
 // Gauge maps deceit score (0-100) to a 0-90 meter scale.
 // 0 = completely truthful, 90 = absolute deceit.
@@ -51,7 +50,23 @@ export default function DeceitGauge({ deceitScore }) {
 
   return (
     <div className="flex flex-col items-center">
-      <svg viewBox="0 0 220 140" className="w-full max-w-[260px]">
+      <svg viewBox="0 0 220 150" className="w-full max-w-[280px]">
+        <defs>
+          <radialGradient id="truthHalo" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#fde68a" stopOpacity="0.9" />
+            <stop offset="60%" stopColor="#fde68a" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="#fde68a" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id="deceitHalo" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#fecdd3" stopOpacity="0.9" />
+            <stop offset="60%" stopColor="#fecdd3" stopOpacity="0.3" />
+            <stop offset="100%" stopColor="#fecdd3" stopOpacity="0" />
+          </radialGradient>
+          <filter id="softShadow" x="-50%" y="-50%" width="200%" height="200%">
+            <feDropShadow dx="0" dy="1" stdDeviation="1.2" floodColor="#0f172a" floodOpacity="0.18" />
+          </filter>
+        </defs>
+
         {/* Track */}
         <path d={arcPath(startAngle, endAngle, r)} fill="none" stroke="#f1f5f9" strokeWidth="16" strokeLinecap="round" />
 
@@ -78,23 +93,35 @@ export default function DeceitGauge({ deceitScore }) {
           );
         })}
 
-        {/* Halo heart at truth end (left) */}
-        <g transform="translate(8, 96)">
-          <circle cx="11" cy="11" r="13" fill="none" stroke="#fde68a" strokeWidth="2" opacity="0.9" />
+        {/* Truth end — heart with halo (left) */}
+        <g transform="translate(2, 84)" filter="url(#softShadow)">
+          <circle cx="14" cy="14" r="14" fill="url(#truthHalo)" />
+          <circle cx="14" cy="14" r="11" fill="#ffffff" stroke="#10b981" strokeWidth="1.6" />
           <path
-            d="M11 17.5 C 4 13, 4 6.5, 7.5 5 C 10 3.8, 11 6, 11 7.5 C 11 6, 12 3.8, 14.5 5 C 18 6.5, 18 13, 11 17.5 Z"
-            fill="#ffffff"
-            stroke="#10b981"
-            strokeWidth="1.4"
+            d="M14 19.5 C 6.5 14.5, 6.5 8, 10.5 6.4 C 12.6 5.6, 14 7.2, 14 8.8 C 14 7.2, 15.4 5.6, 17.5 6.4 C 21.5 8, 21.5 14.5, 14 19.5 Z"
+            fill="#ef4444"
+            stroke="#b91c1c"
+            strokeWidth="0.8"
           />
         </g>
 
-        {/* Mask logo at deceit end (right) */}
-        <foreignObject x="186" y="80" width="28" height="28">
-          <div style={{ width: 28, height: 28, borderRadius: 8, overflow: "hidden", boxShadow: "0 1px 4px rgba(0,0,0,0.15)" }}>
-            <Image src="https://media.base44.com/images/public/6aafd5c24c489833c29eef62/672fec1de_generated_image.png" alt="Lies Buster mask" className="w-full h-full" fittingType="fill" />
-          </div>
-        </foreignObject>
+        {/* Deceit end — opera mask (right) */}
+        <g transform="translate(192, 84)" filter="url(#softShadow)">
+          <circle cx="14" cy="14" r="14" fill="url(#deceitHalo)" />
+          <circle cx="14" cy="14" r="11" fill="#1e1b2e" stroke="#f43f5e" strokeWidth="1.6" />
+          {/* Tragedy opera mask */}
+          <g transform="translate(14, 14)" fill="#ffffff">
+            <path
+              d="M0 -8 C -5.5 -8, -7 -3, -7 1 C -7 6, -3.5 8.5, 0 8.5 C 3.5 8.5, 7 6, 7 1 C 7 -3, 5.5 -8, 0 -8 Z"
+              fill="#ffffff"
+            />
+            {/* sad almond eyes */}
+            <path d="M-4 -1.5 Q -2 -3, 0 -1.3 Q -2 0.3, -4 -1.5 Z" fill="#1e1b2e" />
+            <path d="M0 -1.5 Q 2 -3, 4 -1.3 Q 2 0.3, 0 -1.5 Z" fill="#1e1b2e" />
+            {/* downturned mouth */}
+            <path d="M-2.6 3.6 Q 0 1.8, 2.6 3.6" fill="none" stroke="#1e1b2e" strokeWidth="1.1" strokeLinecap="round" />
+          </g>
+        </g>
 
         {/* Needle */}
         <motion.g
@@ -115,7 +142,7 @@ export default function DeceitGauge({ deceitScore }) {
         </motion.g>
       </svg>
 
-      <div className="-mt-3 text-center">
+      <div className="-mt-4 text-center">
         <div className="flex items-baseline justify-center gap-1">
           <motion.span
             key={display}
