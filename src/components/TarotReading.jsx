@@ -28,22 +28,51 @@ export default function TarotReading() {
       if (!AC) return;
       const ctx = new AC();
       const now = ctx.currentTime;
-      // gentle ascending mystic chime — C5, E5, G5, C6
-      const notes = [523.25, 659.25, 783.99, 1046.5];
-      notes.forEach((freq, i) => {
-        const t = now + i * 0.12;
+
+      // master with soft reverb-like decay
+      const master = ctx.createGain();
+      master.gain.value = 0.9;
+      master.connect(ctx.destination);
+
+      // ascending mystical arpeggio — C5 E5 G5 B5 C6
+      const arp = [523.25, 659.25, 783.99, 987.77, 1046.5];
+      arp.forEach((freq, i) => {
+        const t = now + i * 0.1;
+        // warm fundamental (sine) + shimmer harmonic (triangle)
+        [
+          { type: "sine", mul: 1, vol: 0.16 },
+          { type: "triangle", mul: 2, vol: 0.05 },
+        ].forEach(({ type, mul, vol }) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.value = freq * mul;
+          gain.gain.setValueAtTime(0, t);
+          gain.gain.linearRampToValueAtTime(vol, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+          osc.connect(gain).connect(master);
+          osc.start(t);
+          osc.stop(t + 0.75);
+        });
+      });
+
+      // twinkling sparkle tail — high bell notes
+      const sparkle = [1568, 2093, 2637];
+      sparkle.forEach((freq, i) => {
+        const t = now + 0.55 + i * 0.08;
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = "sine";
         osc.frequency.value = freq;
         gain.gain.setValueAtTime(0, t);
-        gain.gain.linearRampToValueAtTime(0.18, t + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
-        osc.connect(gain).connect(ctx.destination);
+        gain.gain.linearRampToValueAtTime(0.08, t + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
+        osc.connect(gain).connect(master);
         osc.start(t);
-        osc.stop(t + 0.55);
+        osc.stop(t + 1.15);
       });
-      setTimeout(() => ctx.close(), 1500);
+
+      setTimeout(() => ctx.close(), 2200);
     } catch (e) {
       // ignore audio errors
     }
