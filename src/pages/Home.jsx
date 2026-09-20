@@ -145,7 +145,7 @@ export default function Home() {
         {tab === "analyze" ? (
           <>
             <div className="mb-7">
-              <h2 className="text-3xl font-semibold tracking-tight text-slate-900 leading-tight">Is the writer telling the truth?</h2>
+              <h2 className="text-3xl font-semibold tracking-tight text-slate-900 leading-tight">Find out in seconds if they're lying to you</h2>
               <p className="mt-2 text-slate-500 text-[15px] leading-relaxed">
                 Paste a text message or email below. Lies Buster checks it against 25 specific linguistic and behavioral indicators and estimates how likely the author is being truthful or deceitful.
               </p>
