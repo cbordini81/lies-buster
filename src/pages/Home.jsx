@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { ShieldCheck, RotateCcw, History, ScanText, GitCompare, Check, CreditCard, LineChart, Sparkles, MessagesSquare } from "lucide-react";
+import { ShieldCheck, RotateCcw, History, Search, GitCompare, Check, CreditCard, LineChart, Sparkles, MessagesSquare } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { base44 } from "@/api/base44Client";
 import { analyzeText } from "@/lib/deceptionAnalyzer";
@@ -123,7 +123,7 @@ export default function Home() {
             onClick={() => setTab("analyze")}
             className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "analyze" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
           >
-            <ScanText className="w-4 h-4" /> Analyze
+            <Search className="w-4 h-4" /> Analyze
           </button>
           <button
             onClick={() => setTab("history")}
