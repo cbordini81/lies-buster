@@ -14,7 +14,7 @@ const PLANS = [
     trial: "1 week free trial",
     description: "Most flexible — cancel anytime",
     icon: Calendar,
-    features: ["Unlimited analyses", "Full 25-parameter breakdown", "Save & compare history", "1 week free, then $5.99/week"],
+    features: ["Unlimited analyses", "Full 600+ parameters breakdown", "Save & compare history", "1 week free, then $5.99/week"],
     highlight: false
   },
   {
@@ -27,7 +27,7 @@ const PLANS = [
     badge: "50% off",
     description: "Most popular — best balance",
     icon: TrendingUp,
-    features: ["Unlimited analyses", "Full 25-parameter breakdown", "Save & compare history", "Save 50% vs weekly"],
+    features: ["Unlimited analyses", "Full 600+ parameters breakdown", "Save & compare history", "Save 50% vs weekly"],
     highlight: true
   },
   {
@@ -38,7 +38,7 @@ const PLANS = [
     period: "/year",
     description: "Best value — save 58%",
     icon: Sparkles,
-    features: ["Unlimited analyses", "Full 25-parameter breakdown", "Save & compare history", "Save 58% vs weekly", "Priority support"],
+    features: ["Unlimited analyses", "Full 600+ parameters breakdown", "Save & compare history", "Save 58% vs weekly", "Priority support"],
     highlight: false
   }
 ];
