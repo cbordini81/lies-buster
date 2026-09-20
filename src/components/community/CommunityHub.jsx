@@ -35,7 +35,7 @@ export default function CommunityHub() {
         </div>
       )}
       {view === "list" && <CommunityList authorName={authorName} onOpen={openCommunity} />}
-      {view === "profile" && <UserProfile user={user} onBack={backToList} />}
+      {view === "profile" && <UserProfile user={user} onBack={backToList} onUserUpdated={setUser} />}
       {view === "community" && communityId && (
         <CommunityDetail
           communityId={communityId}

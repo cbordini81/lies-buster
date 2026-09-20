@@ -1,11 +1,30 @@
 import React, { useState, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Loader2, MessageSquare, MessagesSquare, Sparkles, ArrowLeft, Trash2 } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Loader2, MessageSquare, MessagesSquare, Sparkles, ArrowLeft, Trash2, Pencil, Check } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { DECKS, SPREADS } from "@/lib/tarotDeck";
 
-export default function UserProfile({ user, onBack }) {
+export default function UserProfile({ user, onBack, onUserUpdated }) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [savingName, setSavingName] = useState(false);
+
+  const startEdit = () => { setDraft(user?.full_name || ""); setEditing(true); };
+  const saveName = async () => {
+    const name = draft.trim();
+    if (!name) return;
+    setSavingName(true);
+    try {
+      await base44.auth.updateMe({ full_name: name });
+      onUserUpdated?.({ ...user, full_name: name });
+      setEditing(false);
+    } catch (e) {
+      // ignore
+    }
+    setSavingName(false);
+  };
   const [threads, setThreads] = useState([]);
   const [replies, setReplies] = useState([]);
   const [readings, setReadings] = useState([]);
@@ -69,8 +88,31 @@ export default function UserProfile({ user, onBack }) {
         <div className="w-14 h-14 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-white text-xl font-semibold shrink-0">
           {displayName.charAt(0).toUpperCase()}
         </div>
-        <div className="min-w-0">
-          <h2 className="text-xl font-semibold tracking-tight text-slate-900 truncate">{displayName}</h2>
+        <div className="min-w-0 flex-1">
+          {editing ? (
+            <div className="flex items-center gap-2">
+              <Input
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && saveName()}
+                placeholder="Choose your username"
+                maxLength={40}
+                autoFocus
+                className="max-w-xs"
+              />
+              <Button size="sm" onClick={saveName} disabled={savingName || !draft.trim()} className="rounded-full bg-violet-600 hover:bg-violet-700">
+                {savingName ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />} Save
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => setEditing(false)} className="text-slate-500">Cancel</Button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2">
+              <h2 className="text-xl font-semibold tracking-tight text-slate-900 truncate">{displayName}</h2>
+              <button onClick={startEdit} className="text-slate-400 hover:text-violet-600 transition" title="Edit username">
+                <Pencil className="w-4 h-4" />
+              </button>
+            </div>
+          )}
           <p className="text-sm text-slate-500 mt-0.5">Your community activity & saved readings</p>
         </div>
       </Card>
