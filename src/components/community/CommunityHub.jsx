@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { UserCircle } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import CommunityList from "./CommunityList";
 import CommunityDetail from "./CommunityDetail";
 import ThreadDetail from "./ThreadDetail";
+import UserProfile from "./UserProfile";
 
 export default function CommunityHub() {
   const [view, setView] = useState("list");
@@ -24,7 +27,15 @@ export default function CommunityHub() {
 
   return (
     <div>
+      {view === "list" && (
+        <div className="flex justify-end mb-3">
+          <Button variant="outline" size="sm" onClick={() => setView("profile")} className="rounded-full text-slate-600">
+            <UserCircle className="w-4 h-4 mr-1.5" /> My Profile
+          </Button>
+        </div>
+      )}
       {view === "list" && <CommunityList authorName={authorName} onOpen={openCommunity} />}
+      {view === "profile" && <UserProfile user={user} onBack={backToList} />}
       {view === "community" && communityId && (
         <CommunityDetail
           communityId={communityId}

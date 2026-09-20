@@ -101,6 +101,19 @@ export default function TarotReading() {
         cards,
       });
       setReading(res.data);
+      try {
+        await base44.entities.TarotReading.create({
+          question: question.trim(),
+          deck,
+          spread,
+          cards: cards.map((c) => ({ name: c.name, position: c.position, orientation: c.orientation })),
+          overview: res.data?.overview || "",
+          guidance: res.data?.guidance || "",
+          interpretation_cards: Array.isArray(res.data?.cards) ? res.data.cards : [],
+        });
+      } catch (e) {
+        // reading still displayed even if save fails
+      }
     } catch (e) {
       setError(e?.message || "The cards couldn't be read right now.");
     }
