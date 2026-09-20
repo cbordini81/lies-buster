@@ -1,0 +1,169 @@
+import React, { useState } from "react";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Sparkles, Loader2, RotateCcw, Layers } from "lucide-react";
+import { base44 } from "@/api/base44Client";
+import { SPREADS, drawCards, seedFromString } from "@/lib/tarotDeck";
+
+const SPREAD_OPTIONS = [
+  { key: "one", label: "Single Card", desc: "One card — a quick, focused answer.", icon: "✦" },
+  { key: "three", label: "Three Card Spread", desc: "Past · Present · Future.", icon: "✦✦✦" },
+  { key: "celtic", label: "Celtic Cross", desc: "Ten cards — a deep, layered reading.", icon: "✦✦✦✦✦" },
+];
+
+export default function TarotReading() {
+  const [question, setQuestion] = useState("");
+  const [spread, setSpread] = useState("one");
+  const [drawn, setDrawn] = useState(null);
+  const [reading, setReading] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const draw = async () => {
+    if (!question.trim()) return;
+    setLoading(true);
+    setError("");
+    setReading(null);
+
+    const def = SPREADS[spread];
+    const seed = seedFromString(question.trim() + "|" + spread + "|" + Date.now());
+    const cards = drawCards(def.count, seed).map((c, i) => ({
+      ...c,
+      position: def.positions[i],
+    }));
+    setDrawn({ spread, cards });
+
+    try {
+      const res = await base44.functions.invoke("tarot-reading", {
+        question: question.trim(),
+        spreadType: spread,
+        cards,
+      });
+      setReading(res.data);
+    } catch (e) {
+      setError(e?.message || "The cards couldn't be read right now.");
+    }
+    setLoading(false);
+  };
+
+  const reset = () => {
+    setQuestion("");
+    setDrawn(null);
+    setReading(null);
+    setError("");
+  };
+
+  return (
+    <div>
+      <div className="mb-7">
+        <h2 className="text-3xl font-semibold tracking-tight text-slate-900 leading-tight flex items-center gap-2">
+          <Sparkles className="w-7 h-7 text-violet-500" /> Tarot Reading
+        </h2>
+        <p className="mt-2 text-slate-500 text-[15px] leading-relaxed">
+          Ask a question, choose a spread, and receive an interpretation that speaks to your situation.
+        </p>
+      </div>
+
+      <Card className="p-5 shadow-sm border-slate-200/80 rounded-2xl">
+        <Textarea
+          value={question}
+          onChange={(e) => setQuestion(e.target.value)}
+          placeholder="Ask the cards your question…"
+          className="min-h-[100px] resize-y border-0 focus-visible:ring-0 text-[15px] leading-relaxed text-slate-800 placeholder:text-slate-400"
+        />
+
+        <div className="mt-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-2 flex items-center gap-1.5">
+            <Layers className="w-3.5 h-3.5" /> Choose a spread
+          </p>
+          <div className="grid sm:grid-cols-3 gap-2.5">
+            {SPREAD_OPTIONS.map((opt) => (
+              <button
+                key={opt.key}
+                onClick={() => setSpread(opt.key)}
+                className={`text-left rounded-xl border p-3.5 transition ${spread === opt.key ? "border-violet-400 bg-violet-50 ring-1 ring-violet-200" : "border-slate-200 bg-white hover:border-slate-300"}`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-semibold text-slate-800">{opt.label}</span>
+                  <span className="text-violet-400 text-xs tracking-tight">{opt.icon}</span>
+                </div>
+                <p className="text-xs text-slate-500 mt-1 leading-snug">{opt.desc}</p>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between mt-5 pt-4 border-t border-slate-100">
+          <span className="text-xs text-slate-400">{question.length} characters</span>
+          <div className="flex items-center gap-2">
+            {(question || drawn) && (
+              <Button variant="ghost" size="sm" onClick={reset} className="text-slate-500 hover:text-slate-900">
+                <RotateCcw className="w-4 h-4 mr-1.5" /> Clear
+              </Button>
+            )}
+            <Button onClick={draw} disabled={!question.trim() || loading} className="bg-violet-600 hover:bg-violet-700 text-white rounded-full">
+              {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
+              {loading ? "Reading…" : "Draw & Read"}
+            </Button>
+          </div>
+        </div>
+      </Card>
+
+      {error && <p className="mt-4 text-sm text-rose-600">{error}</p>}
+
+      {drawn && (
+        <div className="mt-6 space-y-5 animate-in fade-in slide-in-from-bottom-2 duration-500">
+          {/* Drawn cards */}
+          <Card className="p-5 rounded-2xl border-slate-200/80 shadow-sm">
+            <h4 className="text-sm font-semibold text-slate-700 mb-4">Your draw — {SPREADS[drawn.spread].label}</h4>
+            <div className={`grid gap-3 ${drawn.cards.length <= 3 ? "sm:grid-cols-3" : "sm:grid-cols-2 lg:grid-cols-5"}`}>
+              {drawn.cards.map((c, i) => (
+                <div key={i} className="rounded-xl border border-violet-100 bg-gradient-to-b from-violet-50/60 to-white p-3 text-center">
+                  <p className="text-[10px] uppercase tracking-wide text-violet-400 font-semibold leading-tight min-h-[28px]">{c.position}</p>
+                  <div className="my-2 mx-auto w-16 h-24 rounded-lg border border-violet-200 bg-gradient-to-b from-violet-100 to-violet-200 flex items-center justify-center shadow-inner">
+                    <span className="text-2xl">✦</span>
+                  </div>
+                  <p className="text-sm font-semibold text-slate-800 leading-tight">{c.name}</p>
+                  <p className={`text-[11px] mt-0.5 font-medium ${c.orientation === "reversed" ? "text-rose-500" : "text-emerald-600"}`}>
+                    {c.orientation}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </Card>
+
+          {/* Interpretation */}
+          {reading && (
+            <>
+              <Card className="p-5 rounded-2xl border-violet-200/70 bg-violet-50/30 shadow-sm">
+                <p className="text-xs font-semibold uppercase tracking-wide text-violet-500 mb-2">The Reading</p>
+                <p className="text-[15px] leading-relaxed text-slate-700">{reading.overview}</p>
+              </Card>
+
+              <div className="space-y-2.5">
+                {Array.isArray(reading.cards) && reading.cards.map((c, i) => (
+                  <Card key={i} className="p-4 rounded-xl border-slate-200/80 shadow-sm">
+                    <div className="flex items-baseline gap-2 mb-1.5">
+                      <span className="text-xs font-semibold text-violet-500">{c.position}</span>
+                      <span className="text-sm font-semibold text-slate-800">{c.name}</span>
+                      <span className={`text-[11px] font-medium ${c.orientation === "reversed" ? "text-rose-500" : "text-emerald-600"}`}>({c.orientation})</span>
+                    </div>
+                    <p className="text-sm leading-relaxed text-slate-600">{c.interpretation}</p>
+                  </Card>
+                ))}
+              </div>
+
+              {reading.guidance && (
+                <Card className="p-5 rounded-2xl border-amber-200/70 bg-amber-50/40 shadow-sm">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-amber-500 mb-2">Guidance</p>
+                  <p className="text-[15px] leading-relaxed text-slate-700">{reading.guidance}</p>
+                </Card>
+              )}
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

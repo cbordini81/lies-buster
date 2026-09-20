@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { ShieldCheck, RotateCcw, History, ScanText, GitCompare, Check, CreditCard, LineChart } from "lucide-react";
+import { ShieldCheck, RotateCcw, History, ScanText, GitCompare, Check, CreditCard, LineChart, Sparkles } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { base44 } from "@/api/base44Client";
 import { analyzeText } from "@/lib/deceptionAnalyzer";
@@ -11,6 +11,7 @@ import AnalysisHistory from "@/components/AnalysisHistory";
 import AnalysisCompare from "@/components/AnalysisCompare";
 import PricingPlans from "@/components/PricingPlans";
 import TrendsDashboard from "@/components/TrendsDashboard";
+import TarotReading from "@/components/TarotReading";
 
 const SAMPLE = "Listen, I don't even know where to start. You don't know what it's like. I have a kind heart, I really do. I was at home the whole time, I swear. Mom is sick again, and honestly the money situation is just... I can't even. You said you'd understand but you don't. Forget it. Never contact me again. I'm hurt. You hurt me. I can't believe it. Are you serious?? I thought you were different. Come on now babe, just trust me. I have a kind heart...";
 
@@ -141,6 +142,12 @@ export default function Home() {
           >
             <LineChart className="w-4 h-4" /> Trends
           </button>
+          <button
+            onClick={() => setTab("tarot")}
+            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "tarot" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
+          >
+            <Sparkles className="w-4 h-4" /> Tarot
+          </button>
         </div>
 
         {showSuccess && (
@@ -227,6 +234,10 @@ export default function Home() {
           </>
         ) : tab === "trends" ? (
           <TrendsDashboard />
+        ) : tab === "tarot" ? (
+          <div className="max-w-3xl mx-auto">
+            <TarotReading />
+          </div>
         ) : (
           <PricingPlans />
         )}
