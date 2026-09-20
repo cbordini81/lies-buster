@@ -180,7 +180,7 @@ export default function Home() {
               </div>
             </Card>
 
-            {result && <AnalysisResults result={result} />}
+            {result && <AnalysisResults result={result} text={text} />}
 
             {savedFlash && (
               <p className="flex items-center gap-1.5 text-xs text-emerald-600 mt-3 animate-in fade-in">

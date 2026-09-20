@@ -1,8 +1,10 @@
 import React from "react";
 import { Card } from "@/components/ui/card";
-import { ShieldCheck, ShieldAlert, Gauge, Check, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ShieldCheck, ShieldAlert, Gauge, Check, X, Download } from "lucide-react";
+import { downloadAnalysisPDF } from "@/lib/exportAnalysis";
 
-export default function AnalysisResults({ result }) {
+export default function AnalysisResults({ result, text }) {
   const { parameters, truth_score, deceit_score, summary, confidence, triggeredCount, total } = result;
   const truthful = truth_score >= 50;
 
@@ -51,6 +53,12 @@ export default function AnalysisResults({ result }) {
           <span className="ml-auto text-xs text-slate-400">{triggeredCount} of {total} indicators triggered</span>
         </div>
       </Card>
+
+      <div className="flex justify-end -mt-1 mb-1">
+        <Button variant="outline" size="sm" onClick={() => downloadAnalysisPDF(text, result)} className="rounded-full border-slate-200 text-slate-600 hover:text-slate-900">
+          <Download className="w-4 h-4 mr-1.5" /> Download report
+        </Button>
+      </div>
 
       {/* Parameter breakdown */}
       <div>
