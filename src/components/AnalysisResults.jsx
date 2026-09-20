@@ -9,6 +9,7 @@ import DeceitGauge from "@/components/DeceitGauge";
 import HighlightedText from "@/components/HighlightedText";
 import WhyVerdict from "@/components/WhyVerdict";
 import NarcissistAlert from "@/components/NarcissistAlert";
+import ReplySuggestions from "@/components/ReplySuggestions";
 
 export default function AnalysisResults({ result, text }) {
   const { parameters, truth_score, deceit_score, summary, confidence, triggeredCount, total } = result;
@@ -81,6 +82,7 @@ export default function AnalysisResults({ result, text }) {
 
       <WhyVerdict result={{ ...result, text }} />
 
+      <ReplySuggestions result={{ ...result, text }} />
 
     </div>
   );
