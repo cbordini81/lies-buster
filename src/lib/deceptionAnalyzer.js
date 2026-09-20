@@ -67,6 +67,76 @@ const ENDERING_24 = [
   "babe", "sweetheart", "treasure", "gorgeous", "beautiful", "sweet pea", "lovely",
 ];
 
+const QUALIFIERS_26 = [
+  "basically", "honestly", "literally", "frankly", "truthfully", "sincerely",
+  "to be honest", "in all honesty", "to tell the truth",
+];
+
+const HEDGES_27 = [
+  "i think", "i believe", "maybe", "sort of", "kind of", "perhaps", "possibly",
+  "i guess", "i suppose", "i mean", "i assume", "i imagine",
+];
+
+const FORMAL_30 = [
+  "furthermore", "moreover", "nevertheless", "notwithstanding", "accordingly",
+  "henceforth", "in addition", "with that being said", "that being said",
+];
+
+const DEFLECTION_31 = [
+  "thats not the point", "the real issue is", "thats beside the point",
+  "not the point", "lets focus on", "but the real", "but the thing is",
+];
+
+const INDIGNATION_36 = [
+  "how dare you", "i cant believe you", "how could you", "the nerve",
+  "you have some nerve", "the audacity",
+];
+
+const GUILT_37 = [
+  "after everything ive done", "after all ive done", "i guess im the bad guy",
+  "i guess im just the bad guy", "fine im the bad guy", "i guess im the villain",
+  "im the bad guy", "im always the bad guy",
+];
+
+const REASSURANCE_38 = [
+  "i promise", "i swear", "i would never", "i swear on my", "i give you my word",
+  "cross my heart", "i swear to god", "hand on my heart",
+];
+
+const VICTIM_39 = [
+  "im the one whos hurt", "im the victim", "im the one who got hurt",
+  "im the one suffering", "im the one being hurt", "im hurt here",
+  "im the injured party",
+];
+
+const MINIMIZATION_40 = [
+  "not a big deal", "no big deal", "its not a big deal", "youre overreacting",
+  "it was nothing", "youre making a big deal", "youre being dramatic",
+  "overreacting", "making a mountain", "storm in a teacup",
+];
+
+const QUESTION_STARTERS = new Set([
+  "what", "why", "how", "when", "where", "who", "which", "whose", "whom",
+  "do", "does", "did", "is", "are", "was", "were", "can", "could", "would",
+  "should", "will", "have", "has", "am", "shall", "may", "might", "must",
+]);
+
+const CONTRADICTION_PAIRS = [
+  ["did", "didnt"], ["was", "wasnt"], ["will", "wont"], ["can", "cant"],
+  ["have", "havent"], ["does", "doesnt"], ["is", "isnt"], ["are", "arent"],
+];
+
+const EVASIVE_OPENINGS = [
+  "well", "look", "listen", "okay so", "ok so", "so look", "see here",
+  "so you see", "now look",
+];
+
+const CAPS_ALLOW = new Set([
+  "LOL", "WTF", "OMG", "FYI", "BTW", "IDK", "SMH", "TBD", "AKA", "DIY",
+  "URL", "PDF", "API", "USA", "UK", "EU", "NASA", "FBI", "CIA", "NBA",
+  "NFL", "GDP", "CEO", "CFO", "CTO", "PR", "HR", "IT", "TV", "PC", "GPS",
+]);
+
 const COMMON_WORDS = new Set([
   "the", "a", "an", "and", "or", "but", "if", "then", "so", "to", "of", "in",
   "on", "at", "by", "for", "with", "about", "as", "is", "are", "was", "were",
@@ -469,6 +539,260 @@ export function analyzeText(rawText) {
     });
   }
 
+  // 26. Overuse of sincerity qualifiers
+  {
+    const count = QUALIFIERS_26.reduce((acc, q) => acc + (squashed.split(normalize(q)).length - 1), 0);
+    params.push({
+      number: 26,
+      name: "Overuse of sincerity qualifiers (honestly, literally, basically…)",
+      triggered: count > 1,
+      detail: count > 1 ? `${count} sincerity qualifiers — over-asserting honesty.` : "No overuse of sincerity qualifiers.",
+    });
+  }
+
+  // 27. Hedging / distancing language
+  {
+    const count = HEDGES_27.reduce((acc, h) => acc + (squashed.split(normalize(h)).length - 1), 0);
+    params.push({
+      number: 27,
+      name: "Hedging / distancing language (I think, maybe, sort of…)",
+      triggered: count > 1,
+      detail: count > 1 ? `${count} hedging phrases — softening claims.` : "No repeated hedging language.",
+    });
+  }
+
+  // 28. Third-person self-reference (generic "you" instead of "I")
+  {
+    const genericYou = splitSentences(raw).filter((s) => {
+      const n = normalize(s);
+      return n.includes("you") && !n.startsWith("i ") && !n.includes(" i ");
+    }).length;
+    params.push({
+      number: 28,
+      name: 'Third-person self-reference (generic "you" instead of "I")',
+      triggered: genericYou > 2,
+      detail: genericYou > 2 ? `${genericYou} sentences use generic "you" — distancing from own actions.` : "No excessive third-person self-reference.",
+    });
+  }
+
+  // 29. Passive voice (avoiding personal agency)
+  {
+    const passiveRe = /\b(was|were|been|being|is|are|am)\s+[a-z]+ed\b/gi;
+    const matches = (raw.match(passiveRe) || []).length;
+    params.push({
+      number: 29,
+      name: "Passive voice (avoiding personal agency)",
+      triggered: matches > 1,
+      detail: matches > 1 ? `${matches} passive-voice constructions detected.` : "No repeated passive-voice constructions.",
+    });
+  }
+
+  // 30. Overly formal or stilted phrasing
+  {
+    const hits = FORMAL_30.filter((f) => squashed.includes(normalize(f)));
+    params.push({
+      number: 30,
+      name: "Overly formal or stilted phrasing",
+      triggered: hits.length > 0,
+      detail: hits.length ? `Formal phrasing "${hits[0]}" detected.` : "No sudden formal phrasing.",
+    });
+  }
+
+  // 31. Sudden topic change / deflection
+  {
+    const hits = DEFLECTION_31.filter((d) => squashed.includes(normalize(d)));
+    params.push({
+      number: 31,
+      name: "Sudden topic change / deflection",
+      triggered: hits.length > 0,
+      detail: hits.length ? `Deflection phrase "${hits[0]}" detected.` : "No deflection phrases detected.",
+    });
+  }
+
+  // 32. Answering a question with a question
+  {
+    const doubleQ = /\?{2,}/.test(raw) || /\?\s+\?/.test(raw);
+    params.push({
+      number: 32,
+      name: "Answering a question with a question",
+      triggered: doubleQ,
+      detail: doubleQ ? 'Consecutive "??" or stacked questions — turning it back on the accuser.' : "No question-with-a-question pattern.",
+    });
+  }
+
+  // 33. Over-explaining / unnecessary detail
+  {
+    const sentences = splitSentences(raw);
+    const longest = sentences.reduce((m, s) => Math.max(m, (s.match(/[A-Za-z''-]+/g) || []).length), 0);
+    params.push({
+      number: 33,
+      name: "Over-explaining / unnecessary detail",
+      triggered: longest > 40 || words.length > 250,
+      detail: (longest > 40 || words.length > 250) ? `Long-winded — longest sentence ${longest} words, total ${words.length} words.` : "No excessive over-explaining.",
+    });
+  }
+
+  // 34. Delayed or evasive openings
+  {
+    const opening = firstJoined(3);
+    const hit = EVASIVE_OPENINGS.find((o) => opening.startsWith(normalize(o)));
+    params.push({
+      number: 34,
+      name: "Delayed or evasive opening (Well…, Look…, Listen…)",
+      triggered: !!hit,
+      detail: hit ? `Opens with evasive "${hit}".` : "No evasive opening detected.",
+    });
+  }
+
+  // 35. Non-sequiturs / scattered sentence starts
+  {
+    const conjStarts = splitSentences(raw).filter((s) => {
+      const n = normalize(s);
+      return n.startsWith("and ") || n.startsWith("but ") || n.startsWith("so ") || n.startsWith("or ");
+    }).length;
+    params.push({
+      number: 35,
+      name: "Non-sequiturs / scattered sentence starts",
+      triggered: conjStarts > 2,
+      detail: conjStarts > 2 ? `${conjStarts} sentences start with conjunctions — scattered flow.` : "No scattered sentence flow.",
+    });
+  }
+
+  // 36. Feigned indignation
+  {
+    const hits = INDIGNATION_36.filter((p) => squashed.includes(normalize(p)));
+    params.push({
+      number: 36,
+      name: "Feigned indignation (how dare you…)",
+      triggered: hits.length > 0,
+      detail: hits.length ? `Indignant phrase "${hits[0]}" detected.` : "No feigned indignation.",
+    });
+  }
+
+  // 37. Guilt-tripping
+  {
+    const hits = GUILT_37.filter((p) => squashed.includes(normalize(p)));
+    params.push({
+      number: 37,
+      name: "Guilt-tripping (after everything I've done…)",
+      triggered: hits.length > 0,
+      detail: hits.length ? `Guilt-trip phrase "${hits[0]}" detected.` : "No guilt-tripping detected.",
+    });
+  }
+
+  // 38. Excessive reassurance
+  {
+    const count = REASSURANCE_38.reduce((acc, p) => acc + (squashed.split(normalize(p)).length - 1), 0);
+    params.push({
+      number: 38,
+      name: "Excessive reassurance (I promise, I swear…)",
+      triggered: count > 1,
+      detail: count > 1 ? `${count} reassurance phrases — over-asserting trustworthiness.` : "No excessive reassurance.",
+    });
+  }
+
+  // 39. Victim positioning
+  {
+    const hits = VICTIM_39.filter((p) => squashed.includes(normalize(p)));
+    params.push({
+      number: 39,
+      name: "Victim positioning (I'm the one who's hurt…)",
+      triggered: hits.length > 0,
+      detail: hits.length ? `Victim-positioning phrase "${hits[0]}" detected.` : "No victim positioning detected.",
+    });
+  }
+
+  // 40. Minimization
+  {
+    const hits = MINIMIZATION_40.filter((p) => squashed.includes(normalize(p)));
+    params.push({
+      number: 40,
+      name: "Minimization (it's not a big deal, you're overreacting…)",
+      triggered: hits.length > 0,
+      detail: hits.length ? `Minimizing phrase "${hits[0]}" detected.` : "No minimization detected.",
+    });
+  }
+
+  // 41. Self-contradiction (affirmative + negated same verb)
+  {
+    let pair = null;
+    for (const [pos, neg] of CONTRADICTION_PAIRS) {
+      if (words.includes(pos) && words.includes(neg)) { pair = [pos, neg]; break; }
+    }
+    params.push({
+      number: 41,
+      name: "Self-contradiction (affirmative and negated same verb)",
+      triggered: !!pair,
+      detail: pair ? `Both "${pair[0]}" and "${pair[1]}" appear — possible contradiction.` : "No obvious self-contradiction detected.",
+    });
+  }
+
+  // 42. Temporal inconsistency (conflicting time references)
+  {
+    const hasAlways = words.includes("always");
+    const hasNever = words.includes("never");
+    const hasRecent = words.includes("yesterday") || words.includes("tonight") || words.includes("earlier") || words.includes("last night");
+    const hasNeverBeen = squashed.includes("never been") || squashed.includes("havent been") || squashed.includes("first time");
+    params.push({
+      number: 42,
+      name: "Temporal inconsistency (conflicting time references)",
+      triggered: (hasAlways && hasNever) || (hasRecent && hasNeverBeen),
+      detail: ((hasAlways && hasNever) || (hasRecent && hasNeverBeen)) ? "Conflicting time references detected." : "No temporal inconsistency detected.",
+    });
+  }
+
+  // 43. Pronoun shifts (I → we → you)
+  {
+    const iCount = words.filter((w) => w === "i").length;
+    const weCount = words.filter((w) => w === "we" || w === "us" || w === "our").length;
+    const youCount = words.filter((w) => w === "you" || w === "your").length;
+    params.push({
+      number: 43,
+      name: "Pronoun shifts (I → we → you)",
+      triggered: iCount >= 3 && weCount >= 2 && youCount >= 2,
+      detail: (iCount >= 3 && weCount >= 2 && youCount >= 2) ? `Mixed pronouns — I(${iCount}), we(${weCount}), you(${youCount}).` : "No significant pronoun shifting.",
+    });
+  }
+
+  // 44. Excessive question marks in statements
+  {
+    const qMatches = raw.match(/[^.!?]*\?{2,}/g) || [];
+    const stmtQuestions = qMatches.filter((m) => {
+      const firstWord = normalize(m).split(" ")[0];
+      return !QUESTION_STARTERS.has(firstWord);
+    });
+    params.push({
+      number: 44,
+      name: 'Excessive question marks in statements ("I was at home??")',
+      triggered: stmtQuestions.length > 0,
+      detail: stmtQuestions.length > 0 ? `${stmtQuestions.length} statement(s) ending in "??" — defensive questioning.` : "No excessive question marks in statements.",
+    });
+  }
+
+  // 45. All-caps outbursts
+  {
+    const capsWords = (raw.match(/\b[A-Z]{4,}\b/g) || []).filter((w) => !CAPS_ALLOW.has(w));
+    params.push({
+      number: 45,
+      name: "All-caps outbursts",
+      triggered: capsWords.length > 0,
+      detail: capsWords.length > 0 ? `All-caps word "${capsWords[0]}" — sudden shouting.` : "No all-caps outbursts.",
+    });
+  }
+
+  // 46. Trailing-off fragments
+  {
+    const ellipsisFrags = (raw.match(/[A-Za-z][^.!?\n]{0,40}(\.{2,}|…)/g) || []);
+    const shortFrags = ellipsisFrags.filter((f) => (f.match(/[A-Za-z]+/g) || []).length < 5);
+    const neverMind = squashed.includes("never mind") || squashed.includes("forget it");
+    params.push({
+      number: 46,
+      name: "Trailing-off fragments (I just… never mind)",
+      triggered: shortFrags.length > 0 || neverMind,
+      detail: (shortFrags.length > 0 || neverMind) ? "Trailing-off or abandoned thought detected." : "No trailing-off fragments.",
+    });
+  }
+
   const triggeredCount = params.filter((p) => p.triggered).length;
   const deceit_score = Math.round((triggeredCount / params.length) * 100);
   const truth_score = 100 - deceit_score;
@@ -476,13 +800,13 @@ export function analyzeText(rawText) {
 
   let summary;
   if (triggeredCount === 0) {
-    summary = "None of the 25 deception indicators were triggered. The message shows no flagged markers, though absence of markers is not proof of truthfulness.";
-  } else if (triggeredCount <= 5) {
-    summary = `${triggeredCount} of 25 indicators were triggered. A few markers appear, but the overall pattern is not strongly deceptive.`;
-  } else if (triggeredCount <= 12) {
-    summary = `${triggeredCount} of 25 indicators were triggered. A moderate number of deceptive markers are present — treat with caution.`;
+    summary = "None of the 46 deception indicators were triggered. The message shows no flagged markers, though absence of markers is not proof of truthfulness.";
+  } else if (triggeredCount <= 8) {
+    summary = `${triggeredCount} of 46 indicators were triggered. A few markers appear, but the overall pattern is not strongly deceptive.`;
+  } else if (triggeredCount <= 20) {
+    summary = `${triggeredCount} of 46 indicators were triggered. A moderate number of deceptive markers are present — treat with caution.`;
   } else {
-    summary = `${triggeredCount} of 25 indicators were triggered. A high number of deceptive markers are present, suggesting the message is likely deceitful.`;
+    summary = `${triggeredCount} of 46 indicators were triggered. A high number of deceptive markers are present, suggesting the message is likely deceitful.`;
   }
 
   return { parameters: params, triggeredCount, total: params.length, truth_score, deceit_score, summary, confidence };
