@@ -1,0 +1,29 @@
+{
+  "name": "Reply",
+  "type": "object",
+  "properties": {
+    "body": {
+      "type": "string"
+    },
+    "thread_id": {
+      "type": "string"
+    },
+    "author_name": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "body",
+    "thread_id"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

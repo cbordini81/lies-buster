@@ -1,0 +1,122 @@
+import React, { useState, useEffect } from "react";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Users, Plus, Loader2, MessagesSquare } from "lucide-react";
+import { base44 } from "@/api/base44Client";
+
+const EMOJIS = ["💬", "🔮", "🛡️", "💜", "🌙", "✨", "🃏", "🕯️", "🌿", "🦋"];
+
+export default function CommunityList({ authorName, onOpen }) {
+  const [communities, setCommunities] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [showForm, setShowForm] = useState(false);
+  const [form, setForm] = useState({ name: "", description: "", category: "", emoji: "💬" });
+  const [creating, setCreating] = useState(false);
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      const items = await base44.entities.Community.list("-created_date", 50);
+      setCommunities(items);
+    } catch (e) {
+      setCommunities([]);
+    }
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  const create = async () => {
+    if (!form.name.trim()) return;
+    setCreating(true);
+    try {
+      await base44.entities.Community.create({
+        name: form.name.trim(),
+        description: form.description.trim(),
+        category: form.category.trim() || "General",
+        emoji: form.emoji,
+        author_name: authorName,
+      });
+      setForm({ name: "", description: "", category: "", emoji: "💬" });
+      setShowForm(false);
+      load();
+    } catch (e) {
+      // ignore
+    }
+    setCreating(false);
+  };
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-5 gap-4">
+        <div>
+          <h2 className="text-2xl font-semibold tracking-tight text-slate-900 flex items-center gap-2">
+            <Users className="w-6 h-6 text-violet-500" /> Community
+          </h2>
+          <p className="text-sm text-slate-500 mt-1">Browse public forums or start your own.</p>
+        </div>
+        <Button onClick={() => setShowForm((s) => !s)} className="bg-violet-600 hover:bg-violet-700 text-white rounded-full shrink-0">
+          <Plus className="w-4 h-4 mr-1.5" /> New community
+        </Button>
+      </div>
+
+      {showForm && (
+        <Card className="p-5 mb-5 rounded-2xl border-slate-200/80 shadow-sm space-y-3">
+          <div className="flex flex-wrap gap-1">
+            {EMOJIS.map((e) => (
+              <button
+                key={e}
+                onClick={() => setForm((f) => ({ ...f, emoji: e }))}
+                className={`text-xl w-9 h-9 rounded-lg ${form.emoji === e ? "bg-violet-100 ring-1 ring-violet-300" : "hover:bg-slate-100"}`}
+              >
+                {e}
+              </button>
+            ))}
+          </div>
+          <Input placeholder="Community name" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} />
+          <Input placeholder="Category (e.g. Healing, Narcissism, Tarot)" value={form.category} onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))} />
+          <Textarea placeholder="What is this community about?" value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} className="min-h-[80px]" />
+          <div className="flex justify-end gap-2">
+            <Button variant="ghost" onClick={() => setShowForm(false)}>Cancel</Button>
+            <Button onClick={create} disabled={!form.name.trim() || creating} className="bg-violet-600 hover:bg-violet-700 text-white rounded-full">
+              {creating ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : <Plus className="w-4 h-4 mr-1.5" />} Create
+            </Button>
+          </div>
+        </Card>
+      )}
+
+      {loading ? (
+        <div className="flex justify-center py-10">
+          <Loader2 className="w-6 h-6 animate-spin text-slate-400" />
+        </div>
+      ) : communities.length === 0 ? (
+        <Card className="p-10 text-center rounded-2xl border-slate-200/80">
+          <MessagesSquare className="w-8 h-8 text-slate-300 mx-auto mb-2" />
+          <p className="text-sm text-slate-500">No communities yet. Be the first to start one.</p>
+        </Card>
+      ) : (
+        <div className="grid sm:grid-cols-2 gap-3">
+          {communities.map((c) => (
+            <button key={c.id} onClick={() => onOpen(c.id)} className="text-left">
+              <Card className="p-4 rounded-2xl border-slate-200/80 shadow-sm hover:border-violet-300 hover:shadow transition h-full">
+                <div className="flex items-start gap-3">
+                  <span className="text-2xl">{c.emoji || "💬"}</span>
+                  <div className="min-w-0">
+                    <h3 className="font-semibold text-slate-900 truncate">{c.name}</h3>
+                    <p className="text-xs text-violet-500 mt-0.5">{c.category || "General"}</p>
+                    <p className="text-sm text-slate-500 mt-1.5 line-clamp-2 leading-snug">{c.description || "No description"}</p>
+                    <p className="text-[11px] text-slate-400 mt-2">by {c.author_name || "Anonymous"}</p>
+                  </div>
+                </div>
+              </Card>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
