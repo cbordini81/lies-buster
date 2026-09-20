@@ -3,6 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ShieldCheck, ShieldAlert, Gauge, Download } from "lucide-react";
 import { downloadAnalysisPDF } from "@/lib/exportAnalysis";
+import ShareResults from "@/components/ShareResults";
 
 export default function AnalysisResults({ result, text }) {
   const { parameters, truth_score, deceit_score, summary, confidence, triggeredCount, total } = result;
@@ -54,7 +55,8 @@ export default function AnalysisResults({ result, text }) {
         </div>
       </Card>
 
-      <div className="flex justify-end -mt-1 mb-1">
+      <div className="flex justify-end items-center gap-2 -mt-1 mb-1">
+        <ShareResults truthScore={truth_score} deceitScore={deceit_score} truthful={truthful} />
         <Button variant="outline" size="sm" onClick={() => downloadAnalysisPDF(text, result)} className="rounded-full border-slate-200 text-slate-600 hover:text-slate-900">
           <Download className="w-4 h-4 mr-1.5" /> Download report
         </Button>
