@@ -147,7 +147,7 @@ export default function Home() {
             <div className="mb-7">
               <h2 className="text-3xl font-semibold tracking-tight text-slate-900 leading-tight">Find out in seconds if they're lying to you</h2>
               <p className="mt-2 text-slate-500 text-[15px] leading-relaxed">
-                Paste a text message or email below. Lies Buster checks it against 25 specific linguistic and behavioral indicators and estimates how likely the author is being truthful or deceitful.
+                Just paste the text below and Lies Buster will check it against over 600 specific linguistic and behavioral markings to show you if you're being lied to or not.
               </p>
             </div>
 
