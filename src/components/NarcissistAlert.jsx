@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-const ALERT_URL = "https://media.base44.com/files/public/6aafd5c24c489833c29eef62/8a03dd660_speech.mp3";
+const ALERT_URL = "https://media.base44.com/files/public/6aafd5c24c489833c29eef62/383c5f8d6_speech.mp3";
 
 // Plays a "Narcissist alert" ringtone when the deceit score exceeds 75%.
 export default function NarcissistAlert({ deceitScore }) {
