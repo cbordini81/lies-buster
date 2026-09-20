@@ -1,0 +1,129 @@
+import React, { useState } from "react";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Check, Sparkles, TrendingUp, Calendar } from "lucide-react";
+import { base44 } from "@/api/base44Client";
+
+const PLANS = [
+  {
+    id: "weekly",
+    name: "Weekly",
+    priceId: "price_1UHl8mRlNrO6aWfAGl2nLQOt",
+    price: "$7.99",
+    period: "/week",
+    trial: "1 week free trial",
+    description: "Most flexible — cancel anytime",
+    icon: Calendar,
+    features: ["Unlimited analyses", "Full 25-parameter breakdown", "Save & compare history", "1 week free, then $7.99/week"],
+    highlight: false
+  },
+  {
+    id: "monthly",
+    name: "Monthly",
+    priceId: "price_1UHl8mRlNrO6aWfADICkrNEC",
+    price: "$15.99",
+    period: "/month",
+    originalPrice: "$31.98",
+    badge: "50% off",
+    description: "Most popular — best balance",
+    icon: TrendingUp,
+    features: ["Unlimited analyses", "Full 25-parameter breakdown", "Save & compare history", "Save 50% vs weekly"],
+    highlight: true
+  },
+  {
+    id: "yearly",
+    name: "Yearly",
+    priceId: "price_1UHl8mRlNrO6aWfAA3FALw5N",
+    price: "$95.00",
+    period: "/year",
+    description: "Best value — save 58%",
+    icon: Sparkles,
+    features: ["Unlimited analyses", "Full 25-parameter breakdown", "Save & compare history", "Save 58% vs weekly", "Priority support"],
+    highlight: false
+  }
+];
+
+export default function PricingPlans() {
+  const [loadingId, setLoadingId] = useState(null);
+
+  const handleSubscribe = async (plan) => {
+    if (window.self !== window.top) {
+      alert("Checkout works only from a published app. Please open the app in a new tab to subscribe.");
+      return;
+    }
+    setLoadingId(plan.id);
+    try {
+      const response = await base44.functions.invoke("create-checkout", {
+        price_id: plan.priceId,
+        origin: window.location.origin
+      });
+      if (response.data?.url) {
+        window.location.href = response.data.url;
+      } else {
+        alert("Could not start checkout. Please try again.");
+      }
+    } catch (e) {
+      alert("Checkout failed: " + (e.message || "please try again"));
+    }
+    setLoadingId(null);
+  };
+
+  return (
+    <div>
+      <div className="mb-7 text-center">
+        <h2 className="text-3xl font-semibold tracking-tight text-slate-900">Choose your plan</h2>
+        <p className="mt-2 text-slate-500 text-[15px]">Unlock unlimited deception analysis across all 25 parameters. Cancel anytime.</p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {PLANS.map((plan) => {
+          const Icon = plan.icon;
+          return (
+            <Card
+              key={plan.id}
+              className={`p-6 rounded-2xl shadow-sm flex flex-col relative ${plan.highlight ? "border-slate-900 ring-2 ring-slate-900" : "border-slate-200/80"}`}
+            >
+              {plan.badge && (
+                <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-semibold px-3 py-1 rounded-full whitespace-nowrap">
+                  {plan.badge}
+                </span>
+              )}
+              <div className="flex items-center gap-2 mb-1">
+                <Icon className="w-5 h-5 text-slate-700" />
+                <h3 className="text-lg font-semibold text-slate-900">{plan.name}</h3>
+              </div>
+              <p className="text-xs text-slate-500 mb-4">{plan.description}</p>
+              <div className="flex items-baseline gap-1.5 mb-1">
+                {plan.originalPrice && <span className="text-sm text-slate-400 line-through">{plan.originalPrice}</span>}
+                <span className="text-3xl font-bold text-slate-900">{plan.price}</span>
+                <span className="text-sm text-slate-500">{plan.period}</span>
+              </div>
+              {plan.trial ? (
+                <p className="text-xs text-emerald-600 font-medium mb-4">{plan.trial}</p>
+              ) : (
+                <div className="mb-4" />
+              )}
+              <ul className="space-y-2 mb-6 flex-1">
+                {plan.features.map((f, i) => (
+                  <li key={i} className="flex items-start gap-2 text-sm text-slate-600">
+                    <Check className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" /> {f}
+                  </li>
+                ))}
+              </ul>
+              <Button
+                onClick={() => handleSubscribe(plan)}
+                disabled={loadingId === plan.id}
+                variant={plan.highlight ? "default" : "outline"}
+                className={`w-full rounded-full ${plan.highlight ? "bg-slate-900 hover:bg-slate-800 text-white" : "border-slate-300 text-slate-900 hover:bg-slate-50"}`}
+              >
+                {loadingId === plan.id ? "Redirecting…" : plan.trial ? "Start free trial" : "Subscribe"}
+              </Button>
+            </Card>
+          );
+        })}
+      </div>
+
+      <p className="text-center text-xs text-slate-400 mt-6">All prices in AUD. Secure checkout powered by Stripe.</p>
+    </div>
+  );
+}

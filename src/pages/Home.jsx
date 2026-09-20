@@ -2,13 +2,14 @@ import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { ShieldCheck, RotateCcw, History, ScanText, GitCompare, Check } from "lucide-react";
+import { ShieldCheck, RotateCcw, History, ScanText, GitCompare, Check, CreditCard } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { base44 } from "@/api/base44Client";
 import { analyzeText } from "@/lib/deceptionAnalyzer";
 import AnalysisResults from "@/components/AnalysisResults";
 import AnalysisHistory from "@/components/AnalysisHistory";
 import AnalysisCompare from "@/components/AnalysisCompare";
+import PricingPlans from "@/components/PricingPlans";
 
 const SAMPLE = "Listen, I don't even know where to start. You don't know what it's like. I have a kind heart, I really do. I was at home the whole time, I swear. Mom is sick again, and honestly the money situation is just... I can't even. You said you'd understand but you don't. Forget it. Never contact me again. I'm hurt. You hurt me. I can't believe it. Are you serious?? I thought you were different. Come on now babe, just trust me. I have a kind heart...";
 
@@ -18,6 +19,7 @@ export default function Home() {
   const [result, setResult] = useState(null);
   const [saving, setSaving] = useState(false);
   const [savedFlash, setSavedFlash] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
   const [analyses, setAnalyses] = useState([]);
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [selectedIds, setSelectedIds] = useState([]);
@@ -85,6 +87,15 @@ export default function Home() {
     if (tab === "history") loadHistory();
   }, [tab]);
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("success") === "true") {
+      setShowSuccess(true);
+      setTab("analyze");
+      window.history.replaceState({}, "", window.location.pathname);
+    }
+  }, []);
+
   const selectedAnalyses = selectedIds.map((id) => analyses.find((a) => a.id === id)).filter(Boolean);
   const canCompare = selectedAnalyses.length === 2;
 
@@ -102,7 +113,7 @@ export default function Home() {
         </div>
       </header>
 
-      <main className={`mx-auto px-5 py-8 transition-all ${tab === "history" ? "max-w-5xl" : "max-w-3xl"}`}>
+      <main className={`mx-auto px-5 py-8 transition-all ${tab === "analyze" ? "max-w-3xl" : "max-w-5xl"}`}>
         {/* Tabs */}
         <div className="inline-flex gap-1 mb-6 bg-slate-100 p-1 rounded-xl">
           <button
@@ -117,7 +128,19 @@ export default function Home() {
           >
             <History className="w-4 h-4" /> History
           </button>
+          <button
+            onClick={() => setTab("plans")}
+            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "plans" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
+          >
+            <CreditCard className="w-4 h-4" /> Plans
+          </button>
         </div>
+
+        {showSuccess && (
+          <div className="mb-5 flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-700">
+            <Check className="w-4 h-4" /> Subscription active — thanks for subscribing to Lies Buster Premium!
+          </div>
+        )}
 
         {tab === "analyze" ? (
           <>
@@ -165,7 +188,7 @@ export default function Home() {
               </p>
             )}
           </>
-        ) : (
+        ) : tab === "history" ? (
           <>
             <div className="flex items-end justify-between mb-5 gap-4">
               <div>
@@ -195,6 +218,8 @@ export default function Home() {
               </div>
             )}
           </>
+        ) : (
+          <PricingPlans />
         )}
       </main>
 
