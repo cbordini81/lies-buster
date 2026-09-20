@@ -7,6 +7,7 @@ import { getTriggerSpans } from "@/lib/deceptionAnalyzer";
 import ShareResults from "@/components/ShareResults";
 import DeceitGauge from "@/components/DeceitGauge";
 import HighlightedText from "@/components/HighlightedText";
+import WhyVerdict from "@/components/WhyVerdict";
 
 export default function AnalysisResults({ result, text }) {
   const { parameters, truth_score, deceit_score, summary, confidence, triggeredCount, total } = result;
@@ -75,6 +76,8 @@ export default function AnalysisResults({ result, text }) {
           <HighlightedText text={text} spans={spans} />
         </Card>
       )}
+
+      <WhyVerdict result={{ ...result, text }} />
 
 
     </div>
