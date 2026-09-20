@@ -3,6 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Sparkles, Loader2, RotateCcw, Layers } from "lucide-react";
+import { Image } from "@/components/ui/image";
 import { base44 } from "@/api/base44Client";
 import { SPREADS, DECKS, DECK_OPTIONS, drawCards, seedFromString } from "@/lib/tarotDeck";
 
@@ -86,10 +87,15 @@ export default function TarotReading() {
               <button
                 key={opt.key}
                 onClick={() => setDeck(opt.key)}
-                className={`text-left rounded-xl border p-3 transition ${deck === opt.key ? "border-violet-400 bg-violet-50 ring-1 ring-violet-200" : "border-slate-200 bg-white hover:border-slate-300"}`}
+                className={`text-left rounded-xl border overflow-hidden transition ${deck === opt.key ? "border-violet-400 ring-1 ring-violet-200" : "border-slate-200 hover:border-slate-300"}`}
               >
-                <span className="text-sm font-semibold text-slate-800">{opt.label}</span>
-                <p className="text-xs text-slate-500 mt-0.5 leading-snug">{opt.description}</p>
+                <div className="relative h-24 w-full bg-slate-100">
+                  <Image src={DECKS[opt.key].artwork} alt={opt.label} className="w-full h-full" fittingType="fill" />
+                </div>
+                <div className="p-2.5">
+                  <span className="text-sm font-semibold text-slate-800">{opt.label}</span>
+                  <p className="text-xs text-slate-500 mt-0.5 leading-snug">{opt.description}</p>
+                </div>
               </button>
             ))}
           </div>
@@ -145,8 +151,10 @@ export default function TarotReading() {
               {drawn.cards.map((c, i) => (
                 <div key={i} className="rounded-xl border border-violet-100 bg-gradient-to-b from-violet-50/60 to-white p-3 text-center">
                   <p className="text-[10px] uppercase tracking-wide text-violet-400 font-semibold leading-tight min-h-[28px]">{c.position}</p>
-                  <div className="my-2 mx-auto w-16 h-24 rounded-lg border border-violet-200 bg-gradient-to-b from-violet-100 to-violet-200 flex items-center justify-center shadow-inner">
-                    <span className="text-2xl">✦</span>
+                  <div className={`relative my-2 mx-auto w-24 h-36 rounded-lg overflow-hidden border border-violet-200 shadow-inner ${c.orientation === "reversed" ? "rotate-180" : ""}`}>
+                    <Image src={DECKS[drawn.deck]?.artwork} alt={c.name} className="w-full h-full" fittingType="fill" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+                    <p className="absolute bottom-1.5 left-1.5 right-1.5 text-[11px] font-semibold text-white leading-tight drop-shadow-sm">{c.name}</p>
                   </div>
                   <p className="text-sm font-semibold text-slate-800 leading-tight">{c.name}</p>
                   <p className={`text-[11px] mt-0.5 font-medium ${c.orientation === "reversed" ? "text-rose-500" : "text-emerald-600"}`}>

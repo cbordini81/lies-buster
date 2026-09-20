@@ -199,21 +199,25 @@ export const DECKS = {
   riderwaite: {
     label: "Rider-Waite",
     description: "The classic deck — rich illustrated scenes.",
+    artwork: "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/09452a786_generated_image.png",
     cards: buildTarotDeck(RW_MAJOR, RW_SUITS, RW_RANKS.slice(10)),
   },
   thoth: {
     label: "Thoth (Crowley)",
     description: "Aleister Crowley's esoteric, astrological deck.",
+    artwork: "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/e050ffa14_generated_image.png",
     cards: buildTarotDeck(THOTH_MAJOR, THOTH_SUITS, THOTH_COURT),
   },
   marseille: {
     label: "Marseille",
     description: "Traditional French pip deck — numerological minors.",
+    artwork: "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/7fbac71e1_generated_image.png",
     cards: buildTarotDeck(MARSEILLE_MAJOR, MARSEILLE_SUITS, MARSEILLE_COURT),
   },
   angel: {
     label: "Angel Cards",
     description: "Oracle deck of archangels & angelic qualities — no reversals.",
+    artwork: "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/71b45f119_generated_image.png",
     cards: ANGEL_CARDS.map((c, i) => ({ id: i + 1, name: c.name, arcana: "Oracle", upright: c.upright, reversed: c.reversed })),
   },
 };
