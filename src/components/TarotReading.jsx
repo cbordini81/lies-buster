@@ -22,8 +22,36 @@ export default function TarotReading() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  const playDrawChime = () => {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const now = ctx.currentTime;
+      // gentle ascending mystic chime — C5, E5, G5, C6
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, i) => {
+        const t = now + i * 0.12;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0, t);
+        gain.gain.linearRampToValueAtTime(0.18, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.55);
+      });
+      setTimeout(() => ctx.close(), 1500);
+    } catch (e) {
+      // ignore audio errors
+    }
+  };
+
   const draw = async () => {
     if (!question.trim()) return;
+    playDrawChime();
     setLoading(true);
     setError("");
     setReading(null);
