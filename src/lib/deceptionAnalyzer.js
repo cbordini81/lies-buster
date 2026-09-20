@@ -812,3 +812,82 @@ export function analyzeText(rawText) {
 
   return { parameters: params, triggeredCount, total: params.length, truth_score, deceit_score, summary, confidence };
 }
+
+// All concrete trigger words/phrases used across the parameters.
+const TRIGGER_TERMS = [
+  ...CURSE_WORDS,
+  ...PET_NAMES,
+  ...[...TOPIC_WORDS_7],
+  ...WORDS_14,
+  ...PHRASES_11,
+  ...WORDS_15,
+  ...WORDS_16,
+  ...ENDERING_24,
+  ...QUALIFIERS_26,
+  ...HEDGES_27,
+  ...FORMAL_30,
+  ...DEFLECTION_31,
+  ...INDIGNATION_36,
+  ...GUILT_37,
+  ...REASSURANCE_38,
+  ...VICTIM_39,
+  ...MINIMIZATION_40,
+  ...EVASIVE_OPENINGS,
+  "narcissist", "coward", "i have a kind heart", "hope youre good",
+  "hope you are good", "you dont know", "come on now", "never mind", "forget it",
+];
+
+// Builds a normalized version of raw text plus a map from normalized-char index
+// back to the original string index (apostrophes removed, non-alnum → space).
+function buildNormMap(raw) {
+  let norm = "";
+  const map = [];
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    if (ch === "'" || ch === "`" || ch === "´") continue;
+    let nc;
+    if (/[a-z0-9]/i.test(ch)) nc = ch.toLowerCase();
+    else nc = " ";
+    if (nc === " " && norm.endsWith(" ")) continue;
+    norm += nc;
+    map.push(i);
+  }
+  return { norm: norm.trim(), map };
+}
+
+// Returns merged, sorted character spans [{ start, end }] in the original text
+// for every trigger term found.
+export function getTriggerSpans(rawText) {
+  const raw = rawText || "";
+  const { norm, map } = buildNormMap(raw);
+  if (!norm) return [];
+
+  const spans = [];
+  const seen = new Set();
+  for (let term of TRIGGER_TERMS) {
+    const t = normalize(term);
+    if (!t || seen.has(t)) continue;
+    seen.add(t);
+    let from = 0;
+    let idx;
+    while ((idx = norm.indexOf(t, from)) !== -1) {
+      const startOrig = map[idx];
+      const endOrig = idx + t.length - 1 < map.length ? map[idx + t.length - 1] + 1 : raw.length;
+      spans.push({ start: startOrig, end: Math.max(startOrig + 1, endOrig) });
+      from = idx + t.length;
+    }
+  }
+
+  spans.sort((a, b) => a.start - b.start || a.end - b.end);
+  // merge overlapping
+  const merged = [];
+  for (const s of spans) {
+    const last = merged[merged.length - 1];
+    if (last && s.start <= last.end) {
+      last.end = Math.max(last.end, s.end);
+    } else {
+      merged.push({ ...s });
+    }
+  }
+  return merged;
+}

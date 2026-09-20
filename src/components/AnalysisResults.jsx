@@ -1,14 +1,17 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ShieldCheck, ShieldAlert, Gauge, Download } from "lucide-react";
 import { downloadAnalysisPDF } from "@/lib/exportAnalysis";
+import { getTriggerSpans } from "@/lib/deceptionAnalyzer";
 import ShareResults from "@/components/ShareResults";
 import DeceitGauge from "@/components/DeceitGauge";
+import HighlightedText from "@/components/HighlightedText";
 
 export default function AnalysisResults({ result, text }) {
   const { parameters, truth_score, deceit_score, summary, confidence, triggeredCount, total } = result;
   const truthful = truth_score >= 50;
+  const spans = useMemo(() => getTriggerSpans(text), [text]);
 
   return (
     <div className="mt-6 space-y-5 animate-in fade-in slide-in-from-bottom-2 duration-500">
@@ -61,6 +64,17 @@ export default function AnalysisResults({ result, text }) {
           <Download className="w-4 h-4 mr-1.5" /> Download report
         </Button>
       </div>
+
+      {spans.length > 0 && (
+        <Card className="p-5 rounded-2xl border-slate-200/80 shadow-sm">
+          <div className="flex items-center gap-2 mb-3">
+            <span className="inline-block w-3 h-3 rounded-full bg-rose-500" />
+            <h4 className="text-sm font-semibold text-slate-700">Triggered words found in your text</h4>
+            <span className="ml-auto text-xs text-slate-400">{spans.length} match{spans.length === 1 ? "" : "es"}</span>
+          </div>
+          <HighlightedText text={text} spans={spans} />
+        </Card>
+      )}
 
 
     </div>
