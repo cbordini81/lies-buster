@@ -10,7 +10,17 @@ export default async function(req) {
     const body = await req.json().catch(() => ({}));
     const question = (body.question || "").toString().trim();
     const spreadType = (body.spreadType || "one").toString();
+    const deckKey = (body.deckKey || "riderwaite").toString();
     const cards = Array.isArray(body.cards) ? body.cards : [];
+
+    const DECK_LABELS = {
+      riderwaite: "Rider-Waite",
+      thoth: "Thoth (Aleister Crowley)",
+      marseille: "Marseille",
+      angel: "Angel Cards (oracle deck of archangels)",
+    };
+    const deckLabel = DECK_LABELS[deckKey] || DECK_LABELS.riderwaite;
+    const isOracle = deckKey === "angel";
 
     if (!question) {
       return Response.json({ error: "A question is required." }, { status: 400 });
@@ -26,7 +36,11 @@ export default async function(req) {
 
     const spreadName = spreadType === "celtic" ? "Celtic Cross" : spreadType === "three" ? "Three Card Spread" : "Single Card";
 
-    const prompt = `You are a warm, insightful tarot reader inside the "Lies Buster" app. The user asked this question:
+    const orientationNote = isOracle
+      ? "This is an angel oracle deck — all cards are drawn upright; speak to their angelic quality and message."
+      : "Respect the card orientations (reversed meanings apply when reversed).";
+
+    const prompt = `You are a warm, insightful tarot reader inside the "Lies Buster" app, reading with the ${deckLabel} deck. The user asked this question:
 
 """
 ${question.slice(0, 2000)}
@@ -35,7 +49,7 @@ ${question.slice(0, 2000)}
 You drew a ${spreadName} (${cards.length} card${cards.length === 1 ? "" : "s"}):
 ${cardList}
 
-Give a compassionate, grounded reading that speaks directly to the user's question. Be specific — tie each card's meaning to the question rather than giving generic keywords. Use clear, plain language; avoid mystic jargon. Respect the card orientations (reversed meanings apply when reversed).
+Give a compassionate, grounded reading that speaks directly to the user's question. Be specific — tie each card's meaning to the question rather than giving generic keywords. Use clear, plain language; avoid mystic jargon. ${orientationNote}
 
 Return JSON with:
 - "overview": a 2-4 sentence framing of the reading as a whole (string)

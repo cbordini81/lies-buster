@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Sparkles, Loader2, RotateCcw, Layers } from "lucide-react";
 import { base44 } from "@/api/base44Client";
-import { SPREADS, drawCards, seedFromString } from "@/lib/tarotDeck";
+import { SPREADS, DECKS, DECK_OPTIONS, drawCards, seedFromString } from "@/lib/tarotDeck";
 
 const SPREAD_OPTIONS = [
   { key: "one", label: "Single Card", desc: "One card — a quick, focused answer.", icon: "✦" },
@@ -14,6 +14,7 @@ const SPREAD_OPTIONS = [
 
 export default function TarotReading() {
   const [question, setQuestion] = useState("");
+  const [deck, setDeck] = useState("riderwaite");
   const [spread, setSpread] = useState("one");
   const [drawn, setDrawn] = useState(null);
   const [reading, setReading] = useState(null);
@@ -27,17 +28,18 @@ export default function TarotReading() {
     setReading(null);
 
     const def = SPREADS[spread];
-    const seed = seedFromString(question.trim() + "|" + spread + "|" + Date.now());
-    const cards = drawCards(def.count, seed).map((c, i) => ({
+    const seed = seedFromString(question.trim() + "|" + deck + "|" + spread + "|" + Date.now());
+    const cards = drawCards(deck, def.count, seed).map((c, i) => ({
       ...c,
       position: def.positions[i],
     }));
-    setDrawn({ spread, cards });
+    setDrawn({ spread, deck, cards });
 
     try {
       const res = await base44.functions.invoke("tarot-reading", {
         question: question.trim(),
         spreadType: spread,
+        deckKey: deck,
         cards,
       });
       setReading(res.data);
@@ -53,6 +55,8 @@ export default function TarotReading() {
     setReading(null);
     setError("");
   };
+
+  const isAngel = deck === "angel";
 
   return (
     <div>
@@ -72,6 +76,24 @@ export default function TarotReading() {
           placeholder="Ask the cards your question…"
           className="min-h-[100px] resize-y border-0 focus-visible:ring-0 text-[15px] leading-relaxed text-slate-800 placeholder:text-slate-400"
         />
+
+        <div className="mt-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-2 flex items-center gap-1.5">
+            <Sparkles className="w-3.5 h-3.5" /> Choose a deck
+          </p>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            {DECK_OPTIONS.map((opt) => (
+              <button
+                key={opt.key}
+                onClick={() => setDeck(opt.key)}
+                className={`text-left rounded-xl border p-3 transition ${deck === opt.key ? "border-violet-400 bg-violet-50 ring-1 ring-violet-200" : "border-slate-200 bg-white hover:border-slate-300"}`}
+              >
+                <span className="text-sm font-semibold text-slate-800">{opt.label}</span>
+                <p className="text-xs text-slate-500 mt-0.5 leading-snug">{opt.description}</p>
+              </button>
+            ))}
+          </div>
+        </div>
 
         <div className="mt-4">
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-2 flex items-center gap-1.5">
@@ -116,7 +138,9 @@ export default function TarotReading() {
         <div className="mt-6 space-y-5 animate-in fade-in slide-in-from-bottom-2 duration-500">
           {/* Drawn cards */}
           <Card className="p-5 rounded-2xl border-slate-200/80 shadow-sm">
-            <h4 className="text-sm font-semibold text-slate-700 mb-4">Your draw — {SPREADS[drawn.spread].label}</h4>
+            <h4 className="text-sm font-semibold text-slate-700 mb-4">
+              Your draw — {DECKS[drawn.deck]?.label} · {SPREADS[drawn.spread].label}
+            </h4>
             <div className={`grid gap-3 ${drawn.cards.length <= 3 ? "sm:grid-cols-3" : "sm:grid-cols-2 lg:grid-cols-5"}`}>
               {drawn.cards.map((c, i) => (
                 <div key={i} className="rounded-xl border border-violet-100 bg-gradient-to-b from-violet-50/60 to-white p-3 text-center">
