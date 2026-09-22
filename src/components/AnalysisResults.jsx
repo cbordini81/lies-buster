@@ -58,7 +58,7 @@ export default function AnalysisResults({ result, text }) {
 
         <div className="mt-5 pt-4 border-t border-slate-200/60 flex items-center gap-2 text-sm text-slate-500">
           <Gauge className="w-4 h-4" />
-          <span>Analyst confidence: <span className="font-semibold text-slate-700">{confidence}%</span></span>
+          <span>Contained parameters: <span className="font-semibold text-slate-700">{confidence}%</span></span>
           <span className="ml-auto text-xs text-slate-400">{triggeredCount} of {total} indicators triggered</span>
         </div>
       </Card>
