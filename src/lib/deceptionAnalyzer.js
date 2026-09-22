@@ -841,8 +841,8 @@ export function analyzeText(rawText) {
   // Each triggered parameter adds 4.1 degrees of deceit (0 = truthful, 90 = absolute deceit).
   const deceit_score = Math.min(90, +(triggeredCount * 4.18).toFixed(1));
   const truth_score = 100 - Math.round((deceit_score / 90) * 100);
-  // Deceiving potential mirrors the deceit score: 0 markers → 0%, 90° deceit → 100%.
-  const confidence = Math.round((deceit_score / 90) * 100);
+  // Deceiving potential starts at 10% baseline and scales up with the deceit score.
+  const confidence = Math.round(10 + (deceit_score / 90) * 90);
 
   const band = getMarkerBand(triggeredCount);
   const opinions = [
