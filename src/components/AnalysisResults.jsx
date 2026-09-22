@@ -16,6 +16,15 @@ export default function AnalysisResults({ result, text }) {
   const { parameters, truth_score, deceit_score, summary, confidence, triggeredCount, total } = result;
   const { truthful, label: verdictLabel } = getVerdict(deceit_score, truth_score);
   const spans = useMemo(() => getTriggerSpans(text), [text]);
+  const indicatorPct = total > 0 ? Math.round((triggeredCount / total) * 100) : 0;
+  const indicatorPhrase =
+    indicatorPct <= 25
+      ? "Few deceptive markers detected — appears largely truthful."
+      : indicatorPct <= 50
+      ? "Some deceptive markers are present — worth a closer look."
+      : indicatorPct <= 75
+      ? "Substantial number of deceptive markers are present — treat with caution."
+      : "High concentration of deceptive markers — strong likelihood of deceit.";
 
   return (
     <div className="mt-6 space-y-5 animate-in fade-in slide-in-from-bottom-2 duration-500">
@@ -56,10 +65,14 @@ export default function AnalysisResults({ result, text }) {
           </div>
         </div>
 
-        <div className="mt-5 pt-4 border-t border-slate-200/60 flex items-center gap-2 text-sm text-slate-500">
-          <Gauge className="w-4 h-4" />
-          <span>Contained parameters: <span className="font-semibold text-slate-700">{confidence}%</span></span>
-          <span className="ml-auto text-xs text-slate-400">{triggeredCount} of 60+ indicators triggered</span>
+        <div className="mt-5 pt-4 border-t border-slate-200/60 space-y-1.5">
+          <div className="flex items-center gap-2 text-sm text-slate-500">
+            <Gauge className="w-4 h-4" />
+            <span>Contained parameters: <span className="font-semibold text-slate-700">{confidence}%</span></span>
+          </div>
+          <p className="text-sm text-slate-600">
+            <span className="font-semibold text-slate-800">{indicatorPct}%</span> of indicators were triggered. {indicatorPhrase}
+          </p>
         </div>
       </Card>
 
