@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Mail, Send, Loader2, Check, AlertCircle } from "lucide-react";
+import { Mail, Heart, Loader2, Check, AlertCircle } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 
 export default function Contact() {
@@ -85,7 +85,7 @@ export default function Contact() {
                 <Mail className="w-3.5 h-3.5" /> Replies go to cbordini@gmail.com
               </span>
               <Button type="submit" disabled={sending} className="bg-slate-900 hover:bg-slate-800 text-white rounded-full">
-                {sending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Send className="w-4 h-4 mr-2" />}
+                {sending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Heart className="w-4 h-4 mr-2" />}
                 {sending ? "Sending…" : "Send message"}
               </Button>
             </div>

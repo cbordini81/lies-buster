@@ -17,9 +17,9 @@ export default async function(req: Request): Promise<Response> {
 
     await base44.asServiceRole.integrations.Core.SendEmail({
       to: 'cbordini@gmail.com',
-      subject: `New Lies Buster contact message from ${name}`,
-      body: `You received a new message via the Lies Buster contact form.\n\nName: ${name}\nEmail: ${email}\n\nMessage:\n${message}`,
-      from_name: 'Lies Buster Contact',
+      subject: `New Lies Buster support message from ${name}`,
+      body: `You received a new message via the Lies Buster support form.\n\nName: ${name}\nEmail: ${email}\n\nMessage:\n${message}`,
+      from_name: 'Lies Buster Support',
     });
 
     return Response.json({ ok: true });
