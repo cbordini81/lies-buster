@@ -3,7 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ShieldCheck, ShieldAlert, Gauge, Download } from "lucide-react";
 import { downloadAnalysisPDF } from "@/lib/exportAnalysis";
-import { getTriggerSpans, getVerdict, getMarkerBand } from "@/lib/deceptionAnalyzer";
+import { getTriggerSpans, getVerdict } from "@/lib/deceptionAnalyzer";
 import ShareResults from "@/components/ShareResults";
 import InstagramShare from "@/components/InstagramShare";
 import DeceitGauge from "@/components/DeceitGauge";
@@ -16,7 +16,6 @@ export default function AnalysisResults({ result, text }) {
   const { parameters, truth_score, deceit_score, summary, confidence, triggeredCount, total } = result;
   const { truthful, label: verdictLabel } = getVerdict(deceit_score, truth_score);
   const spans = useMemo(() => getTriggerSpans(text), [text]);
-  const markerBand = getMarkerBand(triggeredCount);
 
   return (
     <div className="mt-6 space-y-5 animate-in fade-in slide-in-from-bottom-2 duration-500">
@@ -62,9 +61,6 @@ export default function AnalysisResults({ result, text }) {
             <Gauge className="w-4 h-4" />
             <span>Contained parameters: <span className="font-semibold text-slate-700">{confidence}%</span></span>
           </div>
-          <p className="text-sm text-slate-600">
-            <span className="font-semibold text-slate-800">{markerBand}</span>.
-          </p>
         </div>
       </Card>
 
