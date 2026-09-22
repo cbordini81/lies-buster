@@ -41,9 +41,12 @@ export default function DeceitGauge({ deceitScore }) {
   ];
 
   const needleAngle = angleFor(display);
-  const needleEnd = polar(needleAngle, r - 14);
-  const needleBase1 = polar(needleAngle + 90, 6);
-  const needleBase2 = polar(needleAngle - 90, 6);
+  // Needle is drawn pointing left (base angle 180°) and rotated to the target.
+  const BASE = 180;
+  const needleEnd = polar(BASE, r - 14);
+  const needleBase1 = polar(BASE + 90, 6);
+  const needleBase2 = polar(BASE - 90, 6);
+  const needleRotation = BASE - needleAngle;
 
   const label = display < 30 ? "Truthful" : display < 60 ? "Uncertain" : "Deceitful";
   const labelColor = display < 30 ? "text-emerald-600" : display < 60 ? "text-amber-600" : "text-rose-600";
@@ -133,7 +136,7 @@ export default function DeceitGauge({ deceitScore }) {
             d={`M ${needleBase1.x} ${needleBase1.y} L ${needleEnd.x} ${needleEnd.y} L ${needleBase2.x} ${needleBase2.y} Z`}
             fill="#1e293b"
             initial={false}
-            animate={{ rotate: needleAngle - 180 }}
+            animate={{ rotate: needleRotation }}
             style={{ originX: `${cx}px`, originY: `${cy}px` }}
             transition={{ type: "spring", stiffness: 60, damping: 14 }}
           />
