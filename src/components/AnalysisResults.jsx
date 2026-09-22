@@ -10,6 +10,7 @@ import DeceitGauge from "@/components/DeceitGauge";
 import WhyVerdict from "@/components/WhyVerdict";
 import NarcissistAlert from "@/components/NarcissistAlert";
 import ReplySuggestions from "@/components/ReplySuggestions";
+import ExpertOpinion from "@/components/ExpertOpinion";
 
 export default function AnalysisResults({ result, text }) {
   const { parameters, truth_score, deceit_score, summary, confidence, triggeredCount, total } = result;
@@ -66,6 +67,8 @@ export default function AnalysisResults({ result, text }) {
           </div>
         </div>
       </Card>
+
+      <ExpertOpinion result={result} />
 
       <div className="flex justify-end items-center gap-2 -mt-1 mb-1">
         <ShareResults truthScore={truth_score} deceitScore={deceit_score} truthful={truthful} verdictLabel={verdictLabel} />
