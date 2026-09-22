@@ -799,15 +799,18 @@ export function analyzeText(rawText) {
   const truth_score = 100 - Math.round((deceit_score / 90) * 100);
   const confidence = Math.round(50 + (triggeredCount / params.length) * 50);
 
+  const pct = Math.round((triggeredCount / params.length) * 100);
   let summary;
   if (triggeredCount === 0) {
-    summary = "None of the 60+ deception indicators were triggered. The message shows no flagged markers, though absence of markers is not proof of truthfulness.";
-  } else if (triggeredCount <= 8) {
-    summary = `${triggeredCount} of 60+ indicators were triggered. A few markers appear, but the overall pattern is not strongly deceptive.`;
-  } else if (triggeredCount <= 20) {
-    summary = `${triggeredCount} of 60+ indicators were triggered. A moderate number of deceptive markers are present — treat with caution.`;
+    summary = "No deception indicators were triggered. The message shows no flagged markers, though absence of markers is not proof of truthfulness.";
+  } else if (pct <= 25) {
+    summary = `${pct}% of indicators were triggered. Few deceptive markers detected — appears largely truthful.`;
+  } else if (pct <= 50) {
+    summary = `${pct}% of indicators were triggered. Some deceptive markers are present — worth a closer look.`;
+  } else if (pct <= 75) {
+    summary = `${pct}% of indicators were triggered. Substantial number of deceptive markers are present — treat with caution.`;
   } else {
-    summary = `${triggeredCount} of 60+ indicators were triggered. A high number of deceptive markers are present, suggesting the message is likely deceitful.`;
+    summary = `${pct}% of indicators were triggered. High concentration of deceptive markers — strong likelihood of deceit.`;
   }
 
   return { parameters: params, triggeredCount, total: params.length, truth_score, deceit_score, summary, confidence };
