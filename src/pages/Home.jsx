@@ -32,21 +32,9 @@ export default function Home() {
 
   const playClick = () => {
     try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      const ctx = new AudioCtx();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.type = "square";
-      osc.frequency.setValueAtTime(660, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(220, ctx.currentTime + 0.08);
-      gain.gain.setValueAtTime(0.18, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.1);
-      osc.onended = () => ctx.close();
+      const audio = new Audio("https://assets.mixkit.co/active_storage/sfx/1364/1364-preview.mp3");
+      audio.volume = 0.5;
+      audio.play().catch(() => {});
     } catch (e) {
       // ignore audio errors
     }
