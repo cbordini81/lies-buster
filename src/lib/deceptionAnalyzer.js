@@ -889,6 +889,21 @@ export function analyzeText(rawText) {
     });
   }
 
+  // 55. Invalidating/accusatory words in the first 35 words
+  {
+    const INVALIDATING_55 = [
+      "crazy", "delusional", "lies", "lie", "lying", "deceive", "deception",
+      "gaslighting", "gas lighting", "gaslight", "cruel",
+    ];
+    const hits = first(35).filter((w) => INVALIDATING_55.includes(w));
+    params.push({
+      number: 55,
+      name: "Invalidating/accusatory words in first 35 words (crazy, delusional, lies…)",
+      triggered: hits.length > 0,
+      detail: hits.length ? `Found "${[...new Set(hits)].join(", ")}" in the opening words.` : "None of those words in the first 35 words.",
+    });
+  }
+
   const triggeredCount = params.filter((p) => p.triggered).length;
   // Each triggered parameter adds 4.1 degrees of deceit (0 = truthful, 90 = absolute deceit).
   const deceit_score = Math.min(90, +(triggeredCount * 4.18).toFixed(1));
@@ -973,6 +988,8 @@ const TRIGGER_TERMS = [
   "i love you but", "i dont feel safe",
   "youre trying to control me", "you are trying to control me",
   "stop trying to control me",
+  "crazy", "delusional", "lies", "lie", "lying", "deceive", "deception",
+  "gaslighting", "gas lighting", "gaslight", "cruel",
 ];
 
 // Builds a normalized version of raw text plus a map from normalized-char index
