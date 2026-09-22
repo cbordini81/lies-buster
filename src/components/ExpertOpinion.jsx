@@ -1,80 +1,84 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Card } from "@/components/ui/card";
-import { Lightbulb } from "lucide-react";
+import { Lightbulb, Loader2 } from "lucide-react";
+import { base44 } from "@/api/base44Client";
 
-// Maps parameter numbers to behavioral themes.
 const THEMES = {
-  emotionalManipulation: {
-    label: "emotional manipulation",
-    nums: [5, 24, 37, 39, 40, 36],
-  },
-  defensiveness: {
-    label: "defensiveness and evasion",
-    nums: [27, 31, 32, 34, 46],
-  },
-  overAssertion: {
-    label: "over-asserted sincerity",
-    nums: [26, 30, 38],
-  },
-  aggression: {
-    label: "aggression or hostility",
-    nums: [1, 16, 18, 45],
-  },
-  inconsistency: {
-    label: "internal inconsistency",
-    nums: [41, 42, 43, 25],
-  },
-  overExplanation: {
-    label: "over-explanation",
-    nums: [33, 15, 17],
-  },
+  emotionalManipulation: { label: "emotional manipulation", nums: [5, 24, 37, 39, 40, 36] },
+  defensiveness: { label: "defensiveness and evasion", nums: [27, 31, 32, 34, 46] },
+  overAssertion: { label: "over-asserted sincerity", nums: [26, 30, 38] },
+  aggression: { label: "aggression or hostility", nums: [1, 16, 18, 45] },
+  inconsistency: { label: "internal inconsistency", nums: [41, 42, 43, 25] },
+  overExplanation: { label: "over-explanation", nums: [33, 15, 17] },
 };
 
-function buildOpinion(parameters) {
+function buildFallbackOpinion(parameters) {
   const triggered = new Set((parameters || []).filter((p) => p.triggered).map((p) => p.number));
   if (triggered.size === 0) {
     return "The language here is clean and consistent — no manipulation tactics, hedging, or contradiction surfaced. Nothing in the wording suggests the writer is working to manage your perception.";
   }
-
   const themeHits = [];
-  for (const [key, theme] of Object.entries(THEMES)) {
+  for (const theme of Object.values(THEMES)) {
     const count = theme.nums.filter((n) => triggered.has(n)).length;
-    if (count > 0) themeHits.push({ key, label: theme.label, count });
+    if (count > 0) themeHits.push({ label: theme.label, count });
   }
   themeHits.sort((a, b) => b.count - a.count);
-
   const top = themeHits.slice(0, 2).map((t) => t.label);
-  const triggeredCount = triggered.size;
-
-  let lead;
-  if (triggeredCount <= 3) {
-    lead = "A few minor markers surfaced";
-  } else if (triggeredCount <= 9) {
-    lead = "A light cluster of markers appeared";
-  } else if (triggeredCount <= 16) {
-    lead = "A moderate pattern of markers is present";
-  } else if (triggeredCount <= 25) {
-    lead = "A strong, coordinated pattern of markers is present";
-  } else if (triggeredCount <= 32) {
-    lead = "A concerning density of markers is present";
-  } else {
-    lead = "An overwhelming concentration of markers is present";
-  }
-
-  let body;
-  if (top.length === 0) {
-    body = "the wording carries subtle cues that warrant a closer look.";
-  } else if (top.length === 1) {
-    body = `the dominant signal is ${top[0]}.`;
-  } else {
-    body = `the dominant signals are ${top[0]} and ${top[1]}.`;
-  }
-
+  const n = triggered.size;
+  const lead = n <= 3 ? "A few minor markers surfaced" : n <= 9 ? "A light cluster of markers appeared" : n <= 16 ? "A moderate pattern of markers is present" : n <= 25 ? "A strong, coordinated pattern of markers is present" : n <= 32 ? "A concerning density of markers is present" : "An overwhelming concentration of markers is present";
+  const body = top.length === 0 ? "the wording carries subtle cues that warrant a closer look." : top.length === 1 ? `the dominant signal is ${top[0]}.` : `the dominant signals are ${top[0]} and ${top[1]}.`;
   return `${lead}, and ${body}`;
 }
 
 export default function ExpertOpinion({ result }) {
-  const opinion = buildOpinion(result.parameters);
+  const [opinion, setOpinion] = useState(() => buildFallbackOpinion(result.parameters));
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    const triggeredParams = (result.parameters || []).filter((p) => p.triggered);
+
+    const fetchPersonalized = async () => {
+      let userName = "";
+      try {
+        const me = await base44.auth.me();
+        userName = me?.full_name || me?.email?.split("@")[0] || "";
+      } catch (_) {}
+
+      const prompt = `You are a calm, compassionate deception-analysis expert writing a short, personalized expert opinion for a user of the "Lies Buster" app.
+
+User's name: ${userName || "friend"}
+Verdict: ${result.truth_score >= 50 ? "leaning truthful" : "leaning deceitful"} (truth ${result.truth_score}%, deceit ${result.deceit_score}%)
+Triggered markers (${triggeredParams.length}):
+${triggeredParams.map((p) => `- #${p.number}: ${p.name} — ${p.detail}`).join("\n")}
+
+Write a concise, personalized expert opinion (3-4 sentences, ~60-90 words) that:
+1. Addresses the user by name.
+2. Names the 1-2 most meaningful markers that fired and explains in plain language what they typically signal.
+3. Gives a short, warm read on what the overall pattern suggests.
+4. Ends with a gentle reminder that another person's behavior is a projection of their own state and does not reflect the user's worth.
+
+Tone: empathetic, grounded, never alarmist. No lists, no headers — just the paragraph.`;
+
+      try {
+        const res = await base44.integrations.Core.InvokeLLM({
+          prompt,
+          response_json_schema: { type: "object", properties: { opinion: { type: "string" } }, required: ["opinion"] },
+        });
+        if (!cancelled && res?.opinion) setOpinion(res.opinion);
+      } catch (_) {
+        // keep deterministic fallback
+      }
+      if (!cancelled) setLoading(false);
+    };
+
+    if (triggeredParams.length > 0) {
+      setLoading(true);
+      fetchPersonalized();
+    }
+    return () => { cancelled = true; };
+  }, [result]);
+
   return (
     <Card className="p-5 rounded-2xl border-amber-200/70 bg-amber-50/40 shadow-sm">
       <div className="flex items-start gap-3">
@@ -82,7 +86,10 @@ export default function ExpertOpinion({ result }) {
           <Lightbulb className="w-5 h-5 text-white" />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-xs font-medium uppercase tracking-wide text-amber-700">Expert opinion</p>
+          <p className="text-xs font-medium uppercase tracking-wide text-amber-700 flex items-center gap-1.5">
+            Expert opinion
+            {loading && <Loader2 className="w-3 h-3 animate-spin" />}
+          </p>
           <p className="mt-1 text-[15px] text-slate-700 leading-relaxed">{opinion}</p>
         </div>
       </div>
