@@ -195,9 +195,9 @@ export default function DeceitGauge({ deceitScore }) {
         ))}
 
         {/* Healing text in the bottom gap between 90 and 0 */}
-        <path id="healPath" d={`M ${polar(225, 97).x} ${polar(225, 97).y} A 97 97 0 0 1 ${polar(315, 97).x} ${polar(315, 97).y}`} fill="none" />
-        <text fill="#5e4a28" opacity="0.85" style={{ fontSize: 10, fontWeight: 700, letterSpacing: 1.4, fontFamily: "ui-serif, Georgia, serif" }}>
-          <textPath href="#healPath" startOffset="50%" textAnchor="middle">this is where you heal</textPath>
+        <path id="healPath" d={`M ${polar(225, 94).x} ${polar(225, 94).y} A 94 94 0 0 0 ${polar(315, 94).x} ${polar(315, 94).y}`} fill="none" />
+        <text fill="#6b5a3a" opacity="0.7" style={{ fontSize: 7, fontWeight: 700, letterSpacing: 2, fontFamily: "ui-serif, Georgia, serif" }}>
+          <textPath href="#healPath" startOffset="50%" textAnchor="middle">THIS IS WHERE YOU HEAL</textPath>
         </text>
 
         {/* Truth end — heart medallion (0) */}
