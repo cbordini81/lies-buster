@@ -800,11 +800,28 @@ export function analyzeText(rawText) {
   const confidence = Math.round(50 + (triggeredCount / params.length) * 50);
 
   const band = getMarkerBand(triggeredCount);
+  const opinions = [
+    "Nothing here raises a red flag — the language reads as straightforward and consistent.",
+    "Only a few markers surfaced — this leans truthful but stay observant.",
+    "A moderate cluster of markers appeared — worth paying closer attention to.",
+    "A notable concentration of markers showed up — caution is warranted.",
+    "A concerning density of markers was detected — take this message seriously.",
+    "A condemning volume of markers fired — deception looks likely.",
+    "An overwhelming number of markers triggered — this strongly signals deceit.",
+  ];
+  const opinionIdx = triggeredCount === 0 ? 0
+    : triggeredCount <= 3 ? 0
+    : triggeredCount <= 9 ? 1
+    : triggeredCount <= 16 ? 2
+    : triggeredCount <= 25 ? 3
+    : triggeredCount <= 32 ? 4
+    : triggeredCount <= 40 ? 5
+    : 6;
   let summary;
   if (triggeredCount === 0) {
-    summary = "The message shows no flagged markers, though absence of markers is not proof of truthfulness.";
+    summary = `The message shows no flagged markers. ${opinions[opinionIdx]}`;
   } else {
-    summary = "Several linguistic and behavioral markers were flagged in this message.";
+    summary = `Several linguistic and behavioral markers were flagged in this message. ${opinions[opinionIdx]}`;
   }
 
   return { parameters: params, triggeredCount, total: params.length, truth_score, deceit_score, summary, confidence };
