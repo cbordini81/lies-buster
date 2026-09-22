@@ -12,7 +12,7 @@ import NarcissistAlert from "@/components/NarcissistAlert";
 import ReplySuggestions from "@/components/ReplySuggestions";
 import ExpertOpinion from "@/components/ExpertOpinion";
 
-export default function AnalysisResults({ result, text }) {
+export default function AnalysisResults({ result, text, subjectName }) {
   const { parameters, truth_score, deceit_score, summary, confidence, triggeredCount, total } = result;
   const { truthful, label: verdictLabel } = getVerdict(deceit_score, truth_score);
   const markerBand = getMarkerBand(triggeredCount);
@@ -68,7 +68,7 @@ export default function AnalysisResults({ result, text }) {
         </div>
       </Card>
 
-      <ExpertOpinion result={result} />
+      <ExpertOpinion result={result} subjectName={subjectName} />
 
       <div className="flex justify-end items-center gap-2 -mt-1 mb-1">
         <ShareResults truthScore={truth_score} deceitScore={deceit_score} truthful={truthful} verdictLabel={verdictLabel} />

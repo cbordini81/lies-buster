@@ -12,10 +12,11 @@ const THEMES = {
   overExplanation: { label: "over-explanation", nums: [33, 15, 17] },
 };
 
-function buildFallbackOpinion(parameters) {
+function buildFallbackOpinion(parameters, subjectName) {
+  const writer = subjectName?.trim() || "the writer";
   const triggered = new Set((parameters || []).filter((p) => p.triggered).map((p) => p.number));
   if (triggered.size === 0) {
-    return "The language here is clean and consistent — no manipulation tactics, hedging, or contradiction surfaced. Nothing in the wording suggests the writer is working to manage your perception.";
+    return `The language here is clean and consistent — no manipulation tactics, hedging, or contradiction surfaced. Nothing in the wording suggests ${writer} is working to manage your perception.`;
   }
   const themeHits = [];
   for (const theme of Object.values(THEMES)) {
@@ -30,8 +31,8 @@ function buildFallbackOpinion(parameters) {
   return `${lead}, and ${body}`;
 }
 
-export default function ExpertOpinion({ result }) {
-  const [opinion, setOpinion] = useState(() => buildFallbackOpinion(result.parameters));
+export default function ExpertOpinion({ result, subjectName }) {
+  const [opinion, setOpinion] = useState(() => buildFallbackOpinion(result.parameters, subjectName));
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -45,18 +46,26 @@ export default function ExpertOpinion({ result }) {
         userName = me?.full_name || me?.email?.split("@")[0] || "";
       } catch (_) {}
 
+      const writer = subjectName?.trim() || "";
+      const writerLine = writer
+        ? `The person who WROTE the message being analyzed is: "${writer}". Infer whether this name is male or female and use he/she pronouns accordingly when referring to them.`
+        : `The person who WROTE the message being analyzed is unknown — refer to them as "the writer" and use "they/them" pronouns.`;
+
       const prompt = `You are a calm, compassionate deception-analysis expert writing a short, personalized expert opinion for a user of the "Lies Buster" app.
 
-User's name: ${userName || "friend"}
+The user (the person READING this opinion, who received the message) is: ${userName || "friend"}.
+${writerLine}
+
 Verdict: ${result.truth_score >= 50 ? "leaning truthful" : "leaning deceitful"} (truth ${result.truth_score}%, deceit ${result.deceit_score}%)
 Triggered markers (${triggeredParams.length}):
 ${triggeredParams.map((p) => `- #${p.number}: ${p.name} — ${p.detail}`).join("\n")}
 
 Write a concise, personalized expert opinion (3-4 sentences, ~60-90 words) that:
-1. Addresses the user by name.
-2. Names the 1-2 most meaningful markers that fired and explains in plain language what they typically signal.
-3. Gives a short, warm read on what the overall pattern suggests.
-4. Ends with a gentle reminder that another person's behavior is a projection of their own state and does not reflect the user's worth.
+1. Addresses the READER (${userName || "friend"}) by name — they are the recipient, NOT the writer.
+2. Refers to the WRITER by name (if provided) or as "the writer", using the appropriate pronouns.
+3. Names the 1-2 most meaningful markers that fired and explains in plain language what they typically signal about the writer.
+4. Gives a short, warm read on what the overall pattern suggests about the writer's message.
+5. Ends with a gentle reminder that another person's behavior is a projection of their own state and does not reflect the reader's worth.
 
 Tone: empathetic, grounded, never alarmist. No lists, no headers — just the paragraph.`;
 

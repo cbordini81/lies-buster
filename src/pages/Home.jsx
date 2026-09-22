@@ -20,6 +20,7 @@ const SAMPLE = "Listen, I don't even know where to start. You don't know what it
 export default function Home() {
   const [tab, setTab] = useState("analyze");
   const [text, setText] = useState("");
+  const [subjectName, setSubjectName] = useState("");
   const [result, setResult] = useState(null);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -61,6 +62,7 @@ export default function Home() {
 
   const reset = () => {
     setText("");
+    setSubjectName("");
     setResult(null);
   };
 
@@ -186,6 +188,15 @@ export default function Home() {
             </div>
 
             <Card className="p-5 shadow-sm border-slate-200/80 rounded-2xl">
+              <div className="mb-3">
+                <label className="block text-xs font-medium text-slate-500 mb-1.5">Who wrote this message? (optional)</label>
+                <input
+                  value={subjectName}
+                  onChange={(e) => setSubjectName(e.target.value)}
+                  placeholder="e.g. John, Sarah…"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60 text-[15px] text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+                />
+              </div>
               <Textarea
                 value={text}
                 onChange={(e) => setText(e.target.value)}
@@ -214,7 +225,7 @@ export default function Home() {
               </div>
             </Card>
 
-            {result && <AnalysisResults result={result} text={text} />}
+            {result && <AnalysisResults result={result} text={text} subjectName={subjectName} />}
 
             {result && (
               <div className="flex justify-end mt-3">
