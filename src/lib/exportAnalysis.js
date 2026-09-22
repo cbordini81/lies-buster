@@ -43,7 +43,7 @@ export function downloadAnalysisPDF(originalText, result) {
   doc.setFontSize(11);
   doc.text(`Truthful: ${result.truth_score}%    Deceitful: ${result.deceit_score}%`, margin, y);
   y += 15;
-  doc.text(`Confidence: ${result.confidence}%    Indicators triggered: ${result.triggeredCount} of ${result.total}`, margin, y);
+  doc.text(`Confidence: ${result.confidence}%    Indicators triggered: ${result.triggeredCount} of 60+`, margin, y);
   y += 18;
 
   // Summary

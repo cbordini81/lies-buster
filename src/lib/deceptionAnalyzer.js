@@ -801,13 +801,13 @@ export function analyzeText(rawText) {
 
   let summary;
   if (triggeredCount === 0) {
-    summary = "None of the 46 deception indicators were triggered. The message shows no flagged markers, though absence of markers is not proof of truthfulness.";
+    summary = "None of the 60+ deception indicators were triggered. The message shows no flagged markers, though absence of markers is not proof of truthfulness.";
   } else if (triggeredCount <= 8) {
-    summary = `${triggeredCount} of 46 indicators were triggered. A few markers appear, but the overall pattern is not strongly deceptive.`;
+    summary = `${triggeredCount} of 60+ indicators were triggered. A few markers appear, but the overall pattern is not strongly deceptive.`;
   } else if (triggeredCount <= 20) {
-    summary = `${triggeredCount} of 46 indicators were triggered. A moderate number of deceptive markers are present — treat with caution.`;
+    summary = `${triggeredCount} of 60+ indicators were triggered. A moderate number of deceptive markers are present — treat with caution.`;
   } else {
-    summary = `${triggeredCount} of 46 indicators were triggered. A high number of deceptive markers are present, suggesting the message is likely deceitful.`;
+    summary = `${triggeredCount} of 60+ indicators were triggered. A high number of deceptive markers are present, suggesting the message is likely deceitful.`;
   }
 
   return { parameters: params, triggeredCount, total: params.length, truth_score, deceit_score, summary, confidence };
