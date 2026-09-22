@@ -1,25 +1,47 @@
 import { useEffect, useRef } from "react";
 
-const ALERT_URL = "https://media.base44.com/files/public/6aafd5c24c489833c29eef62/383c5f8d6_speech.mp3";
+const HONEY_URL = "https://media.base44.com/files/public/6aafd5c24c489833c29eef62/d22d37098_speech.mp3";
+const SUNNY_URL = "https://media.base44.com/files/public/6aafd5c24c489833c29eef62/3bbd71c29_speech.mp3";
 
-// Plays a "Narcissist alert" ringtone when the deceit score exceeds 75%.
+// Plays a spoken alert when the deceit score crosses thresholds:
+// 70–75%  → Honey (gentle warning)
+// above 75% → Sunny (clear narcissistic behaviour alert)
 export default function NarcissistAlert({ deceitScore }) {
-  const audioRef = useRef(null);
-  const firedRef = useRef(false);
+  const honeyRef = useRef(null);
+  const sunnyRef = useRef(null);
+  const lastTierRef = useRef(null); // "none" | "honey" | "sunny"
 
   useEffect(() => {
-    if (deceitScore > 75 && !firedRef.current) {
-      firedRef.current = true;
-      const audio = audioRef.current;
-      if (audio) {
-        audio.currentTime = 0;
-        audio.play().catch(() => {});
+    let tier = "none";
+    if (deceitScore > 75) tier = "sunny";
+    else if (deceitScore >= 70) tier = "honey";
+
+    if (tier !== lastTierRef.current) {
+      // Stop any currently playing alert
+      if (honeyRef.current) honeyRef.current.pause();
+      if (sunnyRef.current) sunnyRef.current.pause();
+
+      if (tier === "honey") {
+        const audio = honeyRef.current;
+        if (audio) {
+          audio.currentTime = 0;
+          audio.play().catch(() => {});
+        }
+      } else if (tier === "sunny") {
+        const audio = sunnyRef.current;
+        if (audio) {
+          audio.currentTime = 0;
+          audio.play().catch(() => {});
+        }
       }
-    }
-    if (deceitScore <= 75) {
-      firedRef.current = false;
+      lastTierRef.current = tier;
     }
   }, [deceitScore]);
 
-  return <audio ref={audioRef} src={ALERT_URL} preload="auto" />;
+  return (
+    <>
+      <audio ref={honeyRef} src={HONEY_URL} preload="auto" />
+      <audio ref={sunnyRef} src={SUNNY_URL} preload="auto" />
+    </>
+  );
 }
