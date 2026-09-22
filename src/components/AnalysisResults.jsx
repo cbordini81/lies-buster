@@ -16,19 +16,26 @@ export default function AnalysisResults({ result, text, subjectName }) {
   const { parameters, truth_score, deceit_score, summary, confidence, triggeredCount, total } = result;
   const { truthful, label: verdictLabel } = getVerdict(deceit_score, truth_score);
   const markerBand = getMarkerBand(triggeredCount);
+  const tone = verdictLabel === "Truthful" ? "emerald" : verdictLabel === "Likely Truthful" ? "amber" : "rose";
+  const toneStyles = {
+    emerald: { card: "border-emerald-200/70 bg-emerald-50/40", icon: "bg-emerald-500", text: "text-emerald-700", pill: "bg-emerald-50 border-emerald-200 text-emerald-700", dot: "bg-emerald-500" },
+    amber: { card: "border-amber-200/70 bg-amber-50/40", icon: "bg-amber-500", text: "text-amber-700", pill: "bg-amber-50 border-amber-200 text-amber-700", dot: "bg-amber-500" },
+    rose: { card: "border-rose-200/70 bg-rose-50/40", icon: "bg-rose-500", text: "text-rose-700", pill: "bg-rose-50 border-rose-200 text-rose-700", dot: "bg-rose-500" },
+  };
+  const s = toneStyles[tone];
 
   return (
     <div className="mt-6 space-y-5 animate-in fade-in slide-in-from-bottom-2 duration-500">
       <NarcissistAlert deceitScore={deceit_score} />
       {/* Verdict card */}
-      <Card className={`p-6 rounded-2xl border shadow-sm ${truthful ? "border-emerald-200/70 bg-emerald-50/40" : "border-rose-200/70 bg-rose-50/40"}`}>
+      <Card className={`p-6 rounded-2xl border shadow-sm ${s.card}`}>
         <div className="flex items-start gap-4">
-          <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${truthful ? "bg-emerald-500" : "bg-rose-500"}`}>
+          <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${s.icon}`}>
             {truthful ? <ShieldCheck className="w-6 h-6 text-white" /> : <ShieldAlert className="w-6 h-6 text-white" />}
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Assessment</p>
-            <h3 className={`text-2xl font-semibold tracking-tight mt-0.5 ${truthful ? "text-emerald-700" : "text-rose-700"}`}>
+            <h3 className={`text-2xl font-semibold tracking-tight mt-0.5 ${s.text}`}>
               {verdictLabel}
             </h3>
             <p className="mt-2 text-[15px] text-slate-600 leading-relaxed">{summary}</p>
@@ -61,8 +68,8 @@ export default function AnalysisResults({ result, text, subjectName }) {
             <Gauge className="w-4 h-4" />
             <span>Contained parameters: <span className="font-semibold text-slate-700">{confidence}%</span></span>
           </div>
-          <div className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-sm font-semibold border ${truthful ? "bg-emerald-50 border-emerald-200 text-emerald-700" : "bg-rose-50 border-rose-200 text-rose-700"}`}>
-            <span className={`w-2 h-2 rounded-full ${truthful ? "bg-emerald-500" : "bg-rose-500"}`} />
+          <div className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-sm font-semibold border ${s.pill}`}>
+            <span className={`w-2 h-2 rounded-full ${s.dot}`} />
             {markerBand}
           </div>
         </div>
