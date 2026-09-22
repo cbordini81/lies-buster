@@ -196,7 +196,7 @@ export default function DeceitGauge({ deceitScore }) {
 
         {/* Healing text in the bottom gap between 90 and 0 */}
         <path id="healPath" d={`M ${polar(225, 70).x} ${polar(225, 70).y} A 70 70 0 0 0 ${polar(315, 70).x} ${polar(315, 70).y}`} fill="none" />
-        <text fill="#6b5a3a" opacity="0.75" style={{ fontSize: 8.5, fontStyle: "italic", letterSpacing: 1.2, fontFamily: "ui-serif, Georgia, serif" }}>
+        <text fill="#6b5a3a" opacity="0.75" style={{ fontSize: 8, fontWeight: 700, letterSpacing: 2, fontFamily: "ui-serif, Georgia, serif" }}>
           <textPath href="#healPath" startOffset="50%" textAnchor="middle">this is where you heal</textPath>
         </text>
 
