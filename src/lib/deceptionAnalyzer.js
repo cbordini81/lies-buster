@@ -878,6 +878,17 @@ export function analyzeText(rawText) {
     });
   }
 
+  // 54. "stop trying to control me" anywhere
+  {
+    const hit = squashed.includes("stop trying to control me");
+    params.push({
+      number: 54,
+      name: '"Stop trying to control me" anywhere',
+      triggered: hit,
+      detail: hit ? 'The phrase "stop trying to control me" appears — a defensive deflection that shifts blame onto the accuser.' : 'No "stop trying to control me" in the message.',
+    });
+  }
+
   const triggeredCount = params.filter((p) => p.triggered).length;
   // Each triggered parameter adds 4.1 degrees of deceit (0 = truthful, 90 = absolute deceit).
   const deceit_score = Math.min(90, +(triggeredCount * 4.18).toFixed(1));
@@ -961,6 +972,7 @@ const TRIGGER_TERMS = [
   "hope you are good", "you dont know", "come on now", "never mind", "forget it",
   "i love you but", "i dont feel safe",
   "youre trying to control me", "you are trying to control me",
+  "stop trying to control me",
 ];
 
 // Builds a normalized version of raw text plus a map from normalized-char index
