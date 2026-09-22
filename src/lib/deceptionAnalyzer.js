@@ -201,25 +201,25 @@ export function analyzeText(rawText) {
 
   const params = [];
 
-  // 1. Curse words in the first 6 words
+  // 1. Curse words in the first 9 words
   {
-    const hits = first(6).filter((w) => CURSE_WORDS.includes(w));
+    const hits = first(9).filter((w) => CURSE_WORDS.includes(w));
     params.push({
       number: 1,
-      name: "Curse word in first 6 words",
+      name: "Curse word in first 9 words",
       triggered: hits.length > 0,
-      detail: hits.length ? `Found "${hits.join(", ")}" in the opening words.` : "No curse words in the first 6 words.",
+      detail: hits.length ? `Found "${hits.join(", ")}" in the opening words.` : "No curse words in the first 9 words.",
     });
   }
 
-  // 2. "I" in the first 5 words
+  // 2. "I" in the first 6 words
   {
-    const hit = inFirst(5, "i");
+    const hit = inFirst(6, "i");
     params.push({
       number: 2,
-      name: '"I" in the first 5 words',
+      name: '"I" in the first 6 words',
       triggered: hit,
-      detail: hit ? 'The word "I" appears in the first 5 words.' : 'The word "I" is not in the first 5 words.',
+      detail: hit ? 'The word "I" appears in the first 6 words.' : 'The word "I" is not in the first 6 words.',
     });
   }
 
@@ -234,14 +234,14 @@ export function analyzeText(rawText) {
     });
   }
 
-  // 4. Double negative in the first 35 words
+  // 4. Double negative in the first 40 words
   {
-    const negs = first(35).filter((w) => NEGATIVE_WORDS.has(w));
+    const negs = first(40).filter((w) => NEGATIVE_WORDS.has(w));
     params.push({
       number: 4,
-      name: "Double negative in first 35 words",
+      name: "Double negative in first 40 words",
       triggered: negs.length >= 2,
-      detail: negs.length >= 2 ? `Two negations ("${negs.slice(0, 2).join('" and "')}") in the first 35 words.` : "Fewer than two negations in the first 35 words.",
+      detail: negs.length >= 2 ? `Two negations ("${negs.slice(0, 2).join('" and "')}") in the first 40 words.` : "Fewer than two negations in the first 40 words.",
     });
   }
 
@@ -382,14 +382,14 @@ export function analyzeText(rawText) {
     });
   }
 
-  // 16. Accusatory words in the first 8 words
+  // 16. Accusatory words in the first 20 words
   {
-    const hits = first(8).filter((w) => WORDS_16.includes(w));
+    const hits = first(20).filter((w) => WORDS_16.includes(w));
     params.push({
       number: 16,
-      name: "Accusatory words in first 8 words",
+      name: "Accusatory words in first 20 words",
       triggered: hits.length > 0,
-      detail: hits.length ? `Found "${hits.join(", ")}" in the opening words.` : "None of those words in the first 8 words.",
+      detail: hits.length ? `Found "${hits.join(", ")}" in the opening words.` : "None of those words in the first 20 words.",
     });
   }
 
@@ -790,6 +790,50 @@ export function analyzeText(rawText) {
       name: "Trailing-off fragments (I just… never mind)",
       triggered: shortFrags.length > 0 || neverMind,
       detail: (shortFrags.length > 0 || neverMind) ? "Trailing-off or abandoned thought detected." : "No trailing-off fragments.",
+    });
+  }
+
+  // 47. "You know nothing" anywhere
+  {
+    const hit = squashed.includes("you know nothing");
+    params.push({
+      number: 47,
+      name: '"You know nothing" anywhere',
+      triggered: hit,
+      detail: hit ? 'The phrase "you know nothing" appears in the message.' : 'No "you know nothing" in the message.',
+    });
+  }
+
+  // 48. "look, I'm sorry if" anywhere
+  {
+    const hit = squashed.includes("look im sorry if") || squashed.includes("look i am sorry if");
+    params.push({
+      number: 48,
+      name: '"look, I\'m sorry if" anywhere',
+      triggered: hit,
+      detail: hit ? 'The phrase "look, I\'m sorry if" appears in the message.' : 'No "look, I\'m sorry if" in the message.',
+    });
+  }
+
+  // 49. "don't know what you're talking about" anywhere
+  {
+    const hit = squashed.includes("dont know what youre talking about");
+    params.push({
+      number: 49,
+      name: '"don\'t know what you\'re talking about" anywhere',
+      triggered: hit,
+      detail: hit ? 'The phrase "don\'t know what you\'re talking about" appears in the message.' : 'No such phrase in the message.',
+    });
+  }
+
+  // 50. "I heard that you" anywhere
+  {
+    const hit = squashed.includes("i heard that you");
+    params.push({
+      number: 50,
+      name: '"I heard that you" anywhere',
+      triggered: hit,
+      detail: hit ? 'The phrase "I heard that you" appears in the message.' : 'No "I heard that you" in the message.',
     });
   }
 
