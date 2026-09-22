@@ -3,7 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ShieldCheck, ShieldAlert, Gauge, Download } from "lucide-react";
 import { downloadAnalysisPDF } from "@/lib/exportAnalysis";
-import { getTriggerSpans } from "@/lib/deceptionAnalyzer";
+import { getTriggerSpans, getVerdict } from "@/lib/deceptionAnalyzer";
 import ShareResults from "@/components/ShareResults";
 import InstagramShare from "@/components/InstagramShare";
 import DeceitGauge from "@/components/DeceitGauge";
@@ -14,7 +14,7 @@ import ReplySuggestions from "@/components/ReplySuggestions";
 
 export default function AnalysisResults({ result, text }) {
   const { parameters, truth_score, deceit_score, summary, confidence, triggeredCount, total } = result;
-  const truthful = truth_score >= 50;
+  const { truthful, label: verdictLabel } = getVerdict(deceit_score, truth_score);
   const spans = useMemo(() => getTriggerSpans(text), [text]);
 
   return (
@@ -29,7 +29,7 @@ export default function AnalysisResults({ result, text }) {
           <div className="flex-1 min-w-0">
             <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Assessment</p>
             <h3 className={`text-2xl font-semibold tracking-tight mt-0.5 ${truthful ? "text-emerald-700" : "text-rose-700"}`}>
-              {truthful ? "Likely Truthful" : "Likely Deceitful"}
+              {verdictLabel}
             </h3>
             <p className="mt-2 text-[15px] text-slate-600 leading-relaxed">{summary}</p>
           </div>
@@ -64,7 +64,7 @@ export default function AnalysisResults({ result, text }) {
       </Card>
 
       <div className="flex justify-end items-center gap-2 -mt-1 mb-1">
-        <ShareResults truthScore={truth_score} deceitScore={deceit_score} truthful={truthful} />
+        <ShareResults truthScore={truth_score} deceitScore={deceit_score} truthful={truthful} verdictLabel={verdictLabel} />
         <InstagramShare result={result} />
         <Button variant="outline" size="sm" onClick={() => downloadAnalysisPDF(text, result)} className="rounded-full border-slate-200 text-slate-600 hover:text-slate-900">
           <Download className="w-4 h-4 mr-1.5" /> Download report

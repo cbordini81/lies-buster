@@ -1,4 +1,5 @@
 import { jsPDF } from "jspdf";
+import { getVerdict } from "@/lib/deceptionAnalyzer";
 
 export function downloadAnalysisPDF(originalText, result) {
   const doc = new jsPDF({ unit: "pt", format: "a4" });
@@ -7,7 +8,7 @@ export function downloadAnalysisPDF(originalText, result) {
   const margin = 40;
   const maxWidth = pageWidth - margin * 2;
   let y = margin;
-  const truthful = result.truth_score >= 50;
+  const { truthful, label: verdictLabel } = getVerdict(result.deceit_score, result.truth_score);
 
   const ensureSpace = (needed) => {
     if (y + needed > pageHeight - margin) {
@@ -34,7 +35,7 @@ export function downloadAnalysisPDF(originalText, result) {
   doc.setFont("helvetica", "bold");
   doc.setFontSize(14);
   doc.setTextColor(truthful ? 4 : 190, truthful ? 120 : 30, truthful ? 80 : 50);
-  doc.text(truthful ? "Likely Truthful" : "Likely Deceitful", margin, y);
+  doc.text(verdictLabel, margin, y);
   y += 18;
   doc.setTextColor(0);
 

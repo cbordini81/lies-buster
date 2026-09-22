@@ -813,6 +813,17 @@ export function analyzeText(rawText) {
   return { parameters: params, triggeredCount, total: params.length, truth_score, deceit_score, summary, confidence };
 }
 
+// Returns { truthful: boolean, label: string } based on the deceit score.
+// 0–5% deceit  → "Truthful"
+// 75–90%+ deceit → "Deceitful"
+// in between   → "Likely Truthful" / "Likely Deceitful" (split at truth_score >= 50)
+export function getVerdict(deceit_score, truth_score) {
+  if (deceit_score <= 5) return { truthful: true, label: "Truthful" };
+  if (deceit_score >= 75) return { truthful: false, label: "Deceitful" };
+  const truthful = truth_score >= 50;
+  return { truthful, label: truthful ? "Likely Truthful" : "Likely Deceitful" };
+}
+
 // All concrete trigger words/phrases used across the parameters.
 const TRIGGER_TERMS = [
   ...CURSE_WORDS,

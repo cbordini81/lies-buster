@@ -2,12 +2,12 @@ import React, { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Share2, X, MessageCircle, Facebook, Send, Linkedin, Link2, Check } from "lucide-react";
 
-export default function ShareResults({ truthScore, deceitScore, truthful }) {
+export default function ShareResults({ truthScore, deceitScore, truthful, verdictLabel }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const ref = useRef(null);
 
-  const verdict = truthful ? "Likely Truthful" : "Likely Deceitful";
+  const verdict = verdictLabel || (truthful ? "Likely Truthful" : "Likely Deceitful");
   const shareText = `I just ran a message through Lies Buster and it came back ${verdict} — ${truthScore}% truthful, ${deceitScore}% deceitful. Try it yourself!`;
   const shareUrl = typeof window !== "undefined" ? window.location.href : "";
   const fullMessage = `${shareText} ${shareUrl}`;
