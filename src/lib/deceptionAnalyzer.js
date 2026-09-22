@@ -794,8 +794,8 @@ export function analyzeText(rawText) {
   }
 
   const triggeredCount = params.filter((p) => p.triggered).length;
-  // Each triggered parameter adds 3 degrees of deceit (0 = truthful, 90 = absolute deceit).
-  const deceit_score = Math.min(90, triggeredCount * 3);
+  // Each triggered parameter adds 4 degrees of deceit (0 = truthful, 90 = absolute deceit).
+  const deceit_score = Math.min(90, triggeredCount * 4);
   const truth_score = 100 - Math.round((deceit_score / 90) * 100);
   const confidence = Math.round(50 + (triggeredCount / params.length) * 50);
 
