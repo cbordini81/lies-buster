@@ -799,21 +799,29 @@ export function analyzeText(rawText) {
   const truth_score = 100 - Math.round((deceit_score / 90) * 100);
   const confidence = Math.round(50 + (triggeredCount / params.length) * 50);
 
-  const pct = Math.round((triggeredCount / params.length) * 100);
+  const band = getMarkerBand(triggeredCount);
   let summary;
   if (triggeredCount === 0) {
-    summary = "No deception indicators were triggered. The message shows no flagged markers, though absence of markers is not proof of truthfulness.";
-  } else if (pct <= 25) {
-    summary = `${pct}% of indicators were triggered. Few deceptive markers detected — appears largely truthful.`;
-  } else if (pct <= 50) {
-    summary = `${pct}% of indicators were triggered. Some deceptive markers are present — worth a closer look.`;
-  } else if (pct <= 75) {
-    summary = `${pct}% of indicators were triggered. Substantial number of deceptive markers are present — treat with caution.`;
+    summary = `${band}. The message shows no flagged markers, though absence of markers is not proof of truthfulness.`;
   } else {
-    summary = `${pct}% of indicators were triggered. High concentration of deceptive markers — strong likelihood of deceit.`;
+    summary = `${band}.`;
   }
 
   return { parameters: params, triggeredCount, total: params.length, truth_score, deceit_score, summary, confidence };
+}
+
+// Returns a plain-word description of how many deceptive markers fired.
+export function getMarkerBand(triggeredCount) {
+  const n = triggeredCount || 0;
+  let phrase;
+  if (n <= 3) phrase = "absence of definitive deceptive markers";
+  else if (n <= 9) phrase = "slight presence of deceptive markers";
+  else if (n <= 16) phrase = "presence of deceptive markers";
+  else if (n <= 25) phrase = "substantial presence of deceptive markers";
+  else if (n <= 32) phrase = "concerning presence of deceptive markers";
+  else if (n <= 40) phrase = "condemning presence of deceptive markers";
+  else phrase = "overwhelming presence of deceptive markers";
+  return phrase.charAt(0).toUpperCase() + phrase.slice(1);
 }
 
 // Returns { truthful: boolean, label: string } based on the deceit score.
