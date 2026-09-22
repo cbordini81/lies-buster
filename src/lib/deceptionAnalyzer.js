@@ -837,6 +837,17 @@ export function analyzeText(rawText) {
     });
   }
 
+  // 51. "I love you but" anywhere — affection immediately followed by a qualifier
+  {
+    const hit = squashed.includes("i love you but");
+    params.push({
+      number: 51,
+      name: '"I love you but" anywhere',
+      triggered: hit,
+      detail: hit ? 'Affection immediately followed by a qualifier — "I love you but" is a classic manipulation pattern.' : 'No "I love you but" in the message.',
+    });
+  }
+
   const triggeredCount = params.filter((p) => p.triggered).length;
   // Each triggered parameter adds 4.1 degrees of deceit (0 = truthful, 90 = absolute deceit).
   const deceit_score = Math.min(90, +(triggeredCount * 4.18).toFixed(1));
@@ -918,6 +929,7 @@ const TRIGGER_TERMS = [
   ...EVASIVE_OPENINGS,
   "narcissist", "coward", "i have a kind heart", "hope youre good",
   "hope you are good", "you dont know", "come on now", "never mind", "forget it",
+  "i love you but",
 ];
 
 // Builds a normalized version of raw text plus a map from normalized-char index
