@@ -867,6 +867,17 @@ export function analyzeText(rawText) {
     });
   }
 
+  // 53. "you're trying to control me" anywhere
+  {
+    const hit = squashed.includes("youre trying to control me") || squashed.includes("you are trying to control me");
+    params.push({
+      number: 53,
+      name: '"You\'re trying to control me" anywhere',
+      triggered: hit,
+      detail: hit ? 'The phrase "you\'re trying to control me" appears — a deflection tactic that reframes accountability as control.' : 'No "you\'re trying to control me" in the message.',
+    });
+  }
+
   const triggeredCount = params.filter((p) => p.triggered).length;
   // Each triggered parameter adds 4.1 degrees of deceit (0 = truthful, 90 = absolute deceit).
   const deceit_score = Math.min(90, +(triggeredCount * 4.18).toFixed(1));
@@ -949,6 +960,7 @@ const TRIGGER_TERMS = [
   "narcissist", "coward", "i have a kind heart", "hope youre good",
   "hope you are good", "you dont know", "come on now", "never mind", "forget it",
   "i love you but", "i dont feel safe",
+  "youre trying to control me", "you are trying to control me",
 ];
 
 // Builds a normalized version of raw text plus a map from normalized-char index
