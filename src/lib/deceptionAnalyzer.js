@@ -878,8 +878,7 @@ export function getMarkerBand(triggeredCount) {
   if (n <= 3) phrase = "absence of definitive deceptive markers";
   else if (n <= 9) phrase = "slight presence of deceptive markers";
   else if (n <= 16) phrase = "presence of deceptive markers";
-  else if (n <= 25) phrase = "substantial presence of deceptive markers";
-  else if (n <= 32) phrase = "concerning presence of deceptive markers";
+  else if (n <= 17) phrase = "substantial presence of deceptive markers";
   else if (n <= 40) phrase = "condemning presence of deceptive markers";
   else phrase = "overwhelming presence of deceptive markers";
   return phrase.charAt(0).toUpperCase() + phrase.slice(1);
