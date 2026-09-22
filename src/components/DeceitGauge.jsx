@@ -68,6 +68,9 @@ export default function DeceitGauge({ deceitScore }) {
           <filter id="softShadow" x="-50%" y="-50%" width="200%" height="200%">
             <feDropShadow dx="0" dy="1" stdDeviation="1.2" floodColor="#0f172a" floodOpacity="0.18" />
           </filter>
+          <clipPath id="logoClip">
+            <circle cx="14" cy="14" r="11" />
+          </clipPath>
         </defs>
 
         {/* Track */}
@@ -102,28 +105,25 @@ export default function DeceitGauge({ deceitScore }) {
           <circle cx="14" cy="14" r="11" fill="#ffffff" stroke="#10b981" strokeWidth="1.6" />
           <path
             d="M14 19.5 C 6.5 14.5, 6.5 8, 10.5 6.4 C 12.6 5.6, 14 7.2, 14 8.8 C 14 7.2, 15.4 5.6, 17.5 6.4 C 21.5 8, 21.5 14.5, 14 19.5 Z"
-            fill="#ef4444"
-            stroke="#b91c1c"
-            strokeWidth="0.8"
+            fill="#ffffff"
+            stroke="#10b981"
+            strokeWidth="0.9"
           />
         </g>
 
-        {/* Deceit end — opera mask (right) */}
+        {/* Deceit end — app logo (right) */}
         <g transform="translate(192, 84)" filter="url(#softShadow)">
           <circle cx="14" cy="14" r="14" fill="url(#deceitHalo)" />
-          <circle cx="14" cy="14" r="11" fill="#1e1b2e" stroke="#f43f5e" strokeWidth="1.6" />
-          {/* Tragedy opera mask */}
-          <g transform="translate(14, 14)" fill="#ffffff">
-            <path
-              d="M0 -8 C -5.5 -8, -7 -3, -7 1 C -7 6, -3.5 8.5, 0 8.5 C 3.5 8.5, 7 6, 7 1 C 7 -3, 5.5 -8, 0 -8 Z"
-              fill="#ffffff"
-            />
-            {/* sad almond eyes */}
-            <path d="M-4 -1.5 Q -2 -3, 0 -1.3 Q -2 0.3, -4 -1.5 Z" fill="#1e1b2e" />
-            <path d="M0 -1.5 Q 2 -3, 4 -1.3 Q 2 0.3, 0 -1.5 Z" fill="#1e1b2e" />
-            {/* downturned mouth */}
-            <path d="M-2.6 3.6 Q 0 1.8, 2.6 3.6" fill="none" stroke="#1e1b2e" strokeWidth="1.1" strokeLinecap="round" />
-          </g>
+          <circle cx="14" cy="14" r="11" fill="#ffffff" stroke="#f43f5e" strokeWidth="1.6" />
+          <image
+            href="https://media.base44.com/images/public/6aafd5c24c489833c29eef62/672fec1de_generated_image.png"
+            x="3"
+            y="3"
+            width="22"
+            height="22"
+            clipPath="url(#logoClip)"
+            preserveAspectRatio="xMidYMid slice"
+          />
         </g>
 
         {/* Needle */}
