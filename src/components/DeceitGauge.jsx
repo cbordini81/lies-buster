@@ -72,15 +72,24 @@ export default function DeceitGauge({ deceitScore }) {
             <stop offset="100%" stopColor="#e6dac0" />
           </radialGradient>
           <linearGradient id="brassGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#f0d488" />
-            <stop offset="35%" stopColor="#caa84c" />
-            <stop offset="68%" stopColor="#a07f2c" />
-            <stop offset="100%" stopColor="#7d5d1c" />
+            <stop offset="0%" stopColor="#fbe7a8" />
+            <stop offset="18%" stopColor="#e8c878" />
+            <stop offset="42%" stopColor="#caa84c" />
+            <stop offset="68%" stopColor="#9a7a28" />
+            <stop offset="88%" stopColor="#7d5d1c" />
+            <stop offset="100%" stopColor="#5e4416" />
           </linearGradient>
           <linearGradient id="brassInner" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#7d5d1c" />
-            <stop offset="50%" stopColor="#b8923a" />
-            <stop offset="100%" stopColor="#e8c878" />
+            <stop offset="0%" stopColor="#5e4416" />
+            <stop offset="40%" stopColor="#a07f2c" />
+            <stop offset="70%" stopColor="#d9b25e" />
+            <stop offset="100%" stopColor="#fbe7a8" />
+          </linearGradient>
+          <linearGradient id="brassShine" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#fff6d8" stopOpacity="0" />
+            <stop offset="42%" stopColor="#fff6d8" stopOpacity="0.7" />
+            <stop offset="58%" stopColor="#fff6d8" stopOpacity="0.7" />
+            <stop offset="100%" stopColor="#fff6d8" stopOpacity="0" />
           </linearGradient>
           <radialGradient id="hubGrad" cx="35%" cy="30%" r="80%">
             <stop offset="0%" stopColor="#7a6638" />
@@ -88,8 +97,15 @@ export default function DeceitGauge({ deceitScore }) {
             <stop offset="100%" stopColor="#1c160a" />
           </radialGradient>
           <linearGradient id="needleGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#241a0c" />
-            <stop offset="100%" stopColor="#0a0805" />
+            <stop offset="0%" stopColor="#6a5630" />
+            <stop offset="32%" stopColor="#2c2410" />
+            <stop offset="68%" stopColor="#120c06" />
+            <stop offset="100%" stopColor="#3a2f1c" />
+          </linearGradient>
+          <linearGradient id="needleShine" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#fff6d8" stopOpacity="0" />
+            <stop offset="50%" stopColor="#fff6d8" stopOpacity="0.6" />
+            <stop offset="100%" stopColor="#fff6d8" stopOpacity="0" />
           </linearGradient>
           <radialGradient id="glassSheen" cx="32%" cy="26%" r="55%">
             <stop offset="0%" stopColor="#ffffff" stopOpacity="0.55" />
@@ -110,15 +126,28 @@ export default function DeceitGauge({ deceitScore }) {
           </clipPath>
         </defs>
 
-        {/* Outer brass ring */}
-        <circle cx={cx} cy={cy} r={rFace} fill="url(#brassGrad)" filter="url(#softShadow)" />
-        {/* Bevel: dark inner edge + light inner ring */}
-        <circle cx={cx} cy={cy} r={rFace - 3} fill="none" stroke="#5e4416" strokeWidth="1.4" opacity="0.6" />
-        <circle cx={cx} cy={cy} r={rFace - 6} fill="none" stroke="url(#brassInner)" strokeWidth="3" opacity="0.85" />
+        {/* Outer dark rim for depth */}
+        <circle cx={cx} cy={cy} r={rFace} fill="#3a2f1c" filter="url(#softShadow)" />
+        {/* Brass ring body */}
+        <circle cx={cx} cy={cy} r={rFace - 1.5} fill="url(#brassGrad)" />
+        {/* Knurled edge ticks around the brass ring */}
+        <g stroke="#5e4416" strokeWidth="0.8" opacity="0.5">
+          {Array.from({ length: 72 }, (_, i) => i * 5).map((a) => {
+            const o = polar(a, rFace - 0.5);
+            const inn = polar(a, rFace - 4.5);
+            return <line key={a} x1={o.x} y1={o.y} x2={inn.x} y2={inn.y} />;
+          })}
+        </g>
+        {/* Bevel: dark inner edge + bright inner ring */}
+        <circle cx={cx} cy={cy} r={rFace - 5} fill="none" stroke="#3a2f1c" strokeWidth="1.6" opacity="0.7" />
+        <circle cx={cx} cy={cy} r={rFace - 7.5} fill="none" stroke="url(#brassInner)" strokeWidth="3.5" opacity="0.95" />
+        {/* Diagonal shine band across the brass */}
+        <circle cx={cx} cy={cy} r={rFace - 1.5} fill="url(#brassShine)" opacity="0.45" />
         {/* Parchment face */}
         <circle cx={cx} cy={cy} r={rFace - 8} fill="url(#faceGrad)" />
-        {/* Inner face shadow for depth */}
-        <circle cx={cx} cy={cy} r={rFace - 8} fill="none" stroke="#1c160a" strokeWidth="2.5" opacity="0.12" />
+        {/* Inner face shadow + brass bezel for depth */}
+        <circle cx={cx} cy={cy} r={rFace - 9} fill="none" stroke="#3a2f1c" strokeWidth="1.5" opacity="0.45" />
+        <circle cx={cx} cy={cy} r={rFace - 10.5} fill="none" stroke="#e8c878" strokeWidth="0.8" opacity="0.5" />
         <circle cx={cx} cy={cy} r={rInner} fill="none" stroke="#cdbf9f" strokeWidth="1" opacity="0.8" />
 
         {/* Decorative screws */}
@@ -159,21 +188,19 @@ export default function DeceitGauge({ deceitScore }) {
           })}
         </g>
 
-        {/* Engraved numerals */}
+        {/* Engraved numerals — old-school serif with cut highlight */}
         {[0, 30, 60, 90].map((t) => {
           const p = polar(angleFor(t), rNums);
+          const fs = { fontSize: 14, fontWeight: 700, fontFamily: "'Goudy Old Style', 'Big Caslon', 'Book Antiqua', Palatino, Georgia, serif" };
           return (
-            <text
-              key={t}
-              x={p.x}
-              y={p.y}
-              textAnchor="middle"
-              dominantBaseline="middle"
-              fill="#2c2410"
-              style={{ fontSize: 13, fontWeight: 700, fontFamily: "ui-serif, Georgia, serif" }}
-            >
-              {t}
-            </text>
+            <g key={t}>
+              <text x={p.x} y={p.y + 0.7} textAnchor="middle" dominantBaseline="middle" fill="#f3e6c4" opacity="0.55" style={fs}>
+                {t}
+              </text>
+              <text x={p.x} y={p.y} textAnchor="middle" dominantBaseline="middle" fill="#2c2410" style={fs}>
+                {t}
+              </text>
+            </g>
           );
         })}
 
@@ -243,13 +270,21 @@ export default function DeceitGauge({ deceitScore }) {
             d={`M ${tip.x} ${tip.y} L ${polar(BASE + 2, 10).x} ${polar(BASE + 2, 10).y} L ${polar(BASE - 2, 10).x} ${polar(BASE - 2, 10).y} Z`}
             fill={accent}
           />
+          {/* Polished shine along the needle */}
+          <path
+            d={`M ${tip.x} ${tip.y} L ${polar(BASE, -14).x} ${polar(BASE, -14).y}`}
+            stroke="url(#needleShine)"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            opacity="0.75"
+          />
         </motion.g>
 
         {/* Hub */}
-        <circle cx={cx} cy={cy} r="12" fill="url(#hubGrad)" stroke="#1c160a" strokeWidth="1" filter="url(#softShadow)" />
-        <circle cx={cx} cy={cy} r="7.5" fill="url(#brassGrad)" />
-        <circle cx={cx} cy={cy} r="3" fill="#1c160a" />
-        <circle cx={cx - 1.2} cy={cy - 1.2} r="1.2" fill="#fff6d8" opacity="0.6" />
+        <circle cx={cx} cy={cy} r="13" fill="url(#hubGrad)" stroke="#1c160a" strokeWidth="1.2" filter="url(#softShadow)" />
+        <circle cx={cx} cy={cy} r="9" fill="url(#brassGrad)" stroke="#5e4416" strokeWidth="0.6" />
+        <circle cx={cx} cy={cy} r="3.4" fill="#1c160a" />
+        <circle cx={cx - 1.4} cy={cy - 1.6} r="1.6" fill="#fff6d8" opacity="0.7" />
 
         {/* Glass specular sheen over the whole face */}
         <circle cx={cx} cy={cy} r={rFace - 8} fill="url(#glassSheen)" pointerEvents="none" />
