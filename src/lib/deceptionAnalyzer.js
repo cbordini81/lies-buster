@@ -802,9 +802,9 @@ export function analyzeText(rawText) {
   const band = getMarkerBand(triggeredCount);
   let summary;
   if (triggeredCount === 0) {
-    summary = `${band}. The message shows no flagged markers, though absence of markers is not proof of truthfulness.`;
+    summary = "The message shows no flagged markers, though absence of markers is not proof of truthfulness.";
   } else {
-    summary = `${band}.`;
+    summary = "Several linguistic and behavioral markers were flagged in this message.";
   }
 
   return { parameters: params, triggeredCount, total: params.length, truth_score, deceit_score, summary, confidence };
