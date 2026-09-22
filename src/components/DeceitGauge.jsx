@@ -207,7 +207,7 @@ export default function DeceitGauge({ deceitScore }) {
         {/* Zone tint arcs inside the numerals */}
         {[
           { from: 0, to: 30, color: "#10b981" },
-          { from: 30, to: 60, color: "#f59e0b" },
+          { from: 30, to: 60, color: "#d97706" },
           { from: 60, to: 90, color: "#f43f5e" },
         ].map((z, i) => (
           <path
