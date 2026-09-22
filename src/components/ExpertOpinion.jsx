@@ -10,6 +10,7 @@ const THEMES = {
   aggression: { label: "aggression or hostility", nums: [1, 16, 18, 45] },
   inconsistency: { label: "internal inconsistency", nums: [41, 42, 43, 25] },
   overExplanation: { label: "over-explanation", nums: [33, 15, 17] },
+  dismissiveGaslighting: { label: "dismissive or gaslighting language", nums: [47, 48, 49, 50, 10, 13] },
 };
 
 function buildFallbackOpinion(parameters, subjectName) {
@@ -60,10 +61,10 @@ Verdict: ${result.truth_score >= 50 ? "leaning truthful" : "leaning deceitful"} 
 Triggered markers (${triggeredParams.length}):
 ${triggeredParams.map((p) => `- #${p.number}: ${p.name} — ${p.detail}`).join("\n")}
 
-Write a concise, personalized expert opinion (3-4 sentences, ~60-90 words) that:
+Write a concise, personalized expert opinion (4-6 sentences, ~80-140 words) that:
 1. Addresses the READER (${userName || "friend"}) by name — they are the recipient, NOT the writer.
 2. Refers to the WRITER by name (if provided) or as "the writer", using the appropriate pronouns.
-3. Names the 1-2 most meaningful markers that fired and explains in plain language what they typically signal about the writer.
+3. Names ALL the meaningful markers that fired (not just 1-2), especially the strong phrase-based ones like "you know nothing", "don't know what you're talking about", "look, I'm sorry if", and "I heard that you" — explain in plain language what each typically signals about the writer.
 4. Gives a short, warm read on what the overall pattern suggests about the writer's message.
 5. Ends with a gentle reminder that another person's behavior is a projection of their own state and does not reflect the reader's worth.
 
