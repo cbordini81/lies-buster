@@ -67,6 +67,9 @@ export default function AnalysisResults({ result, text, subjectName }) {
           <div className="flex items-center gap-2 text-sm text-slate-500">
             <Gauge className="w-4 h-4" />
             <span>Red flags: <span className="font-semibold text-slate-700">{confidence}%</span> <span className="italic text-slate-400">— analysis of their current mind frame</span></span>
+            <div className="text-sm text-slate-500">
+              Deceiving potential: <span className="font-semibold text-slate-700">{confidence}%</span>
+            </div>
           </div>
           <div className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-sm font-semibold border ${s.pill}`}>
             <span className={`w-2 h-2 rounded-full ${s.dot}`} />
