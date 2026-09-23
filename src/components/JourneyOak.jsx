@@ -1,12 +1,19 @@
 import React, { useMemo } from "react";
+import { motion } from "framer-motion";
 import RomanRoad from "@/components/RomanRoad";
-import OakTreeSVG from "@/components/OakTreeSVG";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#4A3728";
 const MUTE = "#8B7355";
 const LINE = "#A0522D";
 const LINE_GLOW = "#D4A86A";
+
+// Generated Southern live oak stages — sapling, maturing, ancient moss-draped
+const STAGE_IMG = [
+  "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/08239953d_generated_image.png",
+  "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/2d01e64b1_generated_image.png",
+  "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/4998804b9_generated_image.png",
+];
 
 const MESSAGES = [
   { min: 0, text: "Your journey begins here. Like a sapling, every word you face sends down roots." },
@@ -41,6 +48,55 @@ function stageIndex(tier) {
   if (tier >= 6) return 2;
   if (tier >= 4) return 1;
   return 0;
+}
+
+function OakTree({ cx, groundY, total }) {
+  const tier = growthTier(total);
+  const active = stageIndex(tier);
+
+  const imgW = 440;
+  const imgH = 340;
+  const ix = cx - imgW / 2;
+  const iy = groundY - 320;
+
+  return (
+    <g>
+      <defs>
+        <filter id="groundShadow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="6" />
+        </filter>
+        <radialGradient id="featherRad" cx="50%" cy="50%" r="60%">
+          <stop offset="55%" stopColor="#fff" stopOpacity={1} />
+          <stop offset="100%" stopColor="#fff" stopOpacity={0} />
+        </radialGradient>
+        <mask id="featherMask">
+          <rect x={ix} y={iy} width={imgW} height={imgH} fill="url(#featherRad)" />
+        </mask>
+      </defs>
+
+      {/* Soft grounding shadow under the tree */}
+      <ellipse cx={cx} cy={groundY + 10} rx={130} ry={15} fill="#3D3025" opacity={0.18} filter="url(#groundShadow)" />
+
+      {/* The live oak — three stages crossfade as the user grows.
+          Radial vignette mask fades the rectangular image edges into the cream card
+          so no hard border or vertical line shows through. */}
+      {STAGE_IMG.map((src, i) => (
+        <motion.image
+          key={i}
+          href={src}
+          x={ix}
+          y={iy}
+          width={imgW}
+          height={imgH}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: i === active ? 1 : 0 }}
+          transition={{ duration: 0.8, ease: "easeInOut" }}
+          style={{ mixBlendMode: "multiply" }}
+          mask="url(#featherMask)"
+        />
+      ))}
+    </g>
+  );
 }
 
 export default function JourneyOak({ data }) {
@@ -124,7 +180,7 @@ export default function JourneyOak({ data }) {
               translucent water as a vertical line. The trend line itself remains. */}
 
           {/* The live oak — sapling from the start, growing with the journey */}
-          <OakTreeSVG cx={treeCx} groundY={groundY} stage={stageIndex(growthTier(total))} />
+          <OakTree cx={treeCx} groundY={groundY} total={total} />
 
           {/* Trend line — glowing, on top so it stays visible */}
           <path d={linePath} fill="none" stroke={LINE_GLOW} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" opacity={0.35} filter="url(#lineGlow)" />
