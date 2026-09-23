@@ -214,38 +214,6 @@ export default function JourneyOak({ data }) {
         </svg>
       </div>
 
-      {/* Preview strip — see all three stages at a glance; current stage highlighted */}
-      <div className="flex items-end justify-center gap-3 mt-5">
-        {STAGE_IMG.map((src, i) => {
-          const labels = ["Sapling", "Maturing", "Ancient"];
-          const isActive = i === activeStage;
-          return (
-            <div
-              key={i}
-              className="flex flex-col items-center gap-1 px-2 py-1 rounded-lg transition-opacity"
-              style={{ background: isActive ? "#F3E9D6" : "transparent", opacity: isActive ? 1 : 0.5 }}
-            >
-              <div
-                className="rounded-lg overflow-hidden flex items-end justify-center"
-                style={{ background: "#FAF4EA", width: 96, height: 72 }}
-              >
-                <img
-                  src={src}
-                  alt={labels[i]}
-                  style={{ width: 96, height: 72, objectFit: "contain", mixBlendMode: "multiply" }}
-                />
-              </div>
-              <span
-                className="text-[10px]"
-                style={{ fontFamily: SERIF, color: isActive ? INK : MUTE }}
-              >
-                {labels[i]}
-              </span>
-            </div>
-          );
-        })}
-      </div>
-
       <div className="flex items-center justify-between mt-2">
         <span className="text-xs" style={{ fontFamily: SERIF, color: MUTE }}>
           {rows.length === 1 ? "Day 1 of your journey" : `Day ${rows.length} of your journey`}
