@@ -4,7 +4,7 @@ import { TrendingUp, TrendingDown, MessageSquareText } from "lucide-react";
 
 import { base44 } from "@/api/base44Client";
 import VolumeLedger from "@/components/VolumeLedger";
-import VintageScoreChart from "@/components/VintageScoreChart";
+import ClarityGained from "@/components/ClarityGained";
 
 function formatDate(iso) {
   const d = new Date(iso);
@@ -104,7 +104,7 @@ export default function TrendsDashboard() {
         <StatCard icon={MessageSquareText} label="Total analyses" value={items.length} tone="bg-indigo-500" />
       </div>
 
-      {/* Trend line chart */}
+      {/* Clarity gained */}
       <Card
         className="p-6 rounded-2xl shadow-sm bg-[#FAF4EA] border-[#E8DCC8]"
         style={{ boxShadow: "0 2px 10px rgba(140,120,90,0.07)" }}
@@ -113,15 +113,15 @@ export default function TrendsDashboard() {
           className="text-sm font-semibold mb-1"
           style={{ fontFamily: "Georgia, 'Goudy Old Style', serif", color: "#4A3728" }}
         >
-          Score over time
+          Clarity gained
         </h3>
         <p
           className="text-xs mb-4 italic"
           style={{ fontFamily: "Georgia, 'Goudy Old Style', serif", color: "#8B7355" }}
         >
-          Each day's truth and deceit, side by side.
+          Every text you face is a step toward seeing clearly.
         </p>
-        <VintageScoreChart data={chartData} />
+        <ClarityGained data={chartData} />
       </Card>
 
       {/* Volume ledger */}
