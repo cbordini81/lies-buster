@@ -17,7 +17,6 @@ import Contact from "@/components/Contact";
 import MilestoneRewardPopup from "@/components/MilestoneRewardPopup";
 import AstroReading from "@/components/AstroReading";
 import AstroPreview from "@/components/AstroPreview";
-import { MILESTONES, REWARDS } from "@/lib/milestones";
 
 const SAMPLE = "Listen, I don't even know where to start. You don't know what it's like. I have a kind heart, I really do. I was at home the whole time, I swear. Mom is sick again, and honestly the money situation is just... I can't even. You said you'd understand but you don't. Forget it. Never contact me again. I'm hurt. You hurt me. I can't believe it. Are you serious?? I thought you were different. Come on now babe, just trust me. I have a kind heart...";
 
@@ -142,51 +141,13 @@ export default function Home() {
 
   const checkMilestones = async (analysisResult) => {
     try {
-      const me = await base44.auth.me();
-      // Cycle count resets to 0 every time it reaches 111, so rewards re-earn each cycle.
-      const cycle = (me.analysis_cycle_count || 0) + 1;
-      const reached = Array.isArray(me.cycle_milestones_reached) ? me.cycle_milestones_reached : [];
-      const newly = MILESTONES.filter((m) => cycle >= m && !reached.includes(m));
-
-      const updates = {};
-      const rewards = [];
-
-      if (newly.length) {
-        updates.cycle_milestones_reached = [...reached, ...newly].sort((a, b) => a - b);
-        newly.forEach((m) => {
-          rewards.push(REWARDS[m]);
-          if (m === 35) updates.has_gold_star = true;
-          if (m === 90) updates.has_badge_of_honour = true;
-        });
+      const res = await base44.functions.invoke("check-milestones", { analysisResult });
+      const data = res.data;
+      if (data.astro_unlocked) setAstroUnlocked(true);
+      setAnalysisCycleCount(data.cycle_count || 0);
+      if (Array.isArray(data.rewards) && data.rewards.length) {
+        setRewardQueue((q) => [...q, ...data.rewards]);
       }
-
-      if (cycle >= 111) {
-        // Capstone reached: unlock Astro, fire the 111 reward, then reset the cycle.
-        updates.analysis_cycle_count = 0;
-        updates.cycle_milestones_reached = [];
-        updates.astro_unlocked = true;
-        // Seed the Astro reading with the 111th analysis so the stars reflect what was uncovered.
-        if (analysisResult) {
-          const patterns = (analysisResult.parameters || [])
-            .filter((p) => p.triggered)
-            .slice(0, 8)
-            .map((p) => ({ name: p.name, detail: p.detail }));
-          updates.astro_seed = {
-            truth_score: analysisResult.truth_score,
-            deceit_score: analysisResult.deceit_score,
-            triggered_count: analysisResult.triggeredCount,
-            total: analysisResult.total,
-            summary: analysisResult.summary,
-            patterns,
-          };
-        }
-      } else {
-        updates.analysis_cycle_count = cycle;
-      }
-
-      await base44.auth.updateMe(updates);
-      if (updates.astro_unlocked) setAstroUnlocked(true);
-      if (rewards.length) setRewardQueue((q) => [...q, ...rewards]);
     } catch (e) {
       // ignore
     }
