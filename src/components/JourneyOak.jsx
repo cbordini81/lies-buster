@@ -14,7 +14,6 @@ const LINE_GLOW = "#D4A86A";
 const MESSAGES = [
   { min: 0, text: "Your journey begins here. Like a sapling, every word you face sends down roots." },
   { min: 3, text: "You are growing stronger. Each analysis deepens your roots and raises your branches." },
-  { min: 8, text: "Look at how you've weathered it. An oak grows through every season — and so do you." },
   { min: 15, text: "Your roots run deep now. Storms may come, but you stand grounded in your own truth." },
   { min: 25, text: "What an ancient strength you've grown. You are rooted, you are reaching, you are whole." },
   { min: 40, text: "You have become the oak. Unshakable, enduring, and fully your own." },
