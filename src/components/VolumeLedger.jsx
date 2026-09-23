@@ -1,8 +1,8 @@
 import React, { useMemo } from "react";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
-const SCALE_MAX = 55;
-const TICKS = [0, 11, 22, 33, 44, 55];
+const SCALE_MAX = 111;
+const TICKS = [0, 22, 44, 66, 88, 111];
 
 function QuillPen() {
   return (
