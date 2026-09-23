@@ -117,6 +117,41 @@ function OakTree({ cx, groundY, total }) {
           transition={{ duration: 0.9, ease: "easeInOut" }}
         />
       ))}
+
+      {/* Gold sparkles scattered along the feathered edge to disguise the seam */}
+      {[
+        [ix + imgW * 0.04, iy + imgH * 0.10],
+        [ix + imgW * 0.16, iy + imgH * 0.04],
+        [ix + imgW * 0.34, iy + imgH * 0.06],
+        [ix + imgW * 0.52, iy + imgH * 0.03],
+        [ix + imgW * 0.70, iy + imgH * 0.05],
+        [ix + imgW * 0.86, iy + imgH * 0.09],
+        [ix + imgW * 0.96, iy + imgH * 0.22],
+        [ix + imgW * 0.97, iy + imgH * 0.42],
+        [ix + imgW * 0.95, iy + imgH * 0.62],
+        [ix + imgW * 0.96, iy + imgH * 0.80],
+        [ix + imgW * 0.84, iy + imgH * 0.93],
+        [ix + imgW * 0.64, iy + imgH * 0.97],
+        [ix + imgW * 0.44, iy + imgH * 0.95],
+        [ix + imgW * 0.24, iy + imgH * 0.92],
+        [ix + imgW * 0.08, iy + imgH * 0.86],
+        [ix + imgW * 0.03, iy + imgH * 0.66],
+        [ix + imgW * 0.04, iy + imgH * 0.44],
+        [ix + imgW * 0.05, iy + imgH * 0.24],
+      ].map(([sx, sy], i) => (
+        <text
+          key={i}
+          x={sx}
+          y={sy}
+          fontSize={i % 3 === 0 ? 13 : 9}
+          fill={LINE_GLOW}
+          opacity={0.55}
+          textAnchor="middle"
+          fontFamily={SERIF}
+        >
+          ✦
+        </text>
+      ))}
     </g>
   );
 }
