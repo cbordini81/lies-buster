@@ -7,6 +7,26 @@
         "admin",
         "user"
       ]
+    },
+    "analysis_cycle_count": {
+      "type": "number",
+      "description": "Analyses in the current cycle; resets to 0 at 111"
+    },
+    "cycle_milestones_reached": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "description": "Milestone thresholds reached in the current cycle"
+    },
+    "has_gold_star": {
+      "type": "boolean"
+    },
+    "has_badge_of_honour": {
+      "type": "boolean"
+    },
+    "astro_unlocked": {
+      "type": "boolean"
     }
   },
   "required": [

@@ -137,19 +137,36 @@ export default function Home() {
 
   const checkMilestones = async () => {
     try {
-      const items = await base44.entities.Analysis.list("-created_date", 200);
-      const total = items.length;
       const me = await base44.auth.me();
-      const reached = Array.isArray(me.milestones_reached) ? me.milestones_reached : [];
-      const newly = MILESTONES.filter((m) => total >= m && !reached.includes(m));
-      if (!newly.length) return;
-      const updates = { milestones_reached: [...reached, ...newly].sort((a, b) => a - b) };
-      if (newly.includes(35)) updates.has_gold_star = true;
-      if (newly.includes(90)) updates.has_badge_of_honour = true;
-      if (newly.includes(111)) updates.astro_unlocked = true;
+      // Cycle count resets to 0 every time it reaches 111, so rewards re-earn each cycle.
+      const cycle = (me.analysis_cycle_count || 0) + 1;
+      const reached = Array.isArray(me.cycle_milestones_reached) ? me.cycle_milestones_reached : [];
+      const newly = MILESTONES.filter((m) => cycle >= m && !reached.includes(m));
+
+      const updates = {};
+      const rewards = [];
+
+      if (newly.length) {
+        updates.cycle_milestones_reached = [...reached, ...newly].sort((a, b) => a - b);
+        newly.forEach((m) => {
+          rewards.push(REWARDS[m]);
+          if (m === 35) updates.has_gold_star = true;
+          if (m === 90) updates.has_badge_of_honour = true;
+        });
+      }
+
+      if (cycle >= 111) {
+        // Capstone reached: unlock Astro, fire the 111 reward, then reset the cycle.
+        updates.analysis_cycle_count = 0;
+        updates.cycle_milestones_reached = [];
+        updates.astro_unlocked = true;
+      } else {
+        updates.analysis_cycle_count = cycle;
+      }
+
       await base44.auth.updateMe(updates);
-      if (newly.includes(111)) setAstroUnlocked(true);
-      setRewardQueue((q) => [...q, ...newly.map((m) => REWARDS[m])]);
+      if (updates.astro_unlocked) setAstroUnlocked(true);
+      if (rewards.length) setRewardQueue((q) => [...q, ...rewards]);
     } catch (e) {
       // ignore
     }
