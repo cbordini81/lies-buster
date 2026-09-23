@@ -12,7 +12,7 @@ const LINE_GLOW = "#D4A86A";
 const STAGE_IMG = [
   "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/08239953d_generated_image.png",
   "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/2d01e64b1_generated_image.png",
-  "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/4998804b9_generated_image.png",
+  "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/5ec8b35f8_generated_image.png",
 ];
 
 const MESSAGES = [
@@ -51,10 +51,12 @@ function stageIndex(tier) {
 }
 
 function OakTree({ cx, groundY, active }) {
-  const imgW = 440;
-  const imgH = 340;
+  // The ancient stage renders larger and grander than the others
+  const isAncient = active === 2;
+  const imgW = isAncient ? 560 : 440;
+  const imgH = isAncient ? 432 : 340;
   const ix = cx - imgW / 2;
-  const iy = groundY - 320;
+  const iy = groundY - (isAncient ? 408 : 320);
 
   return (
     <g>
