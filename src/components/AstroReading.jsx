@@ -62,16 +62,16 @@ const inputStyle = {
 };
 
 export default function AstroReading() {
-  const [name, setName] = useState("");
-  const [birthDate, setBirthDate] = useState("");
-  const [birthTime, setBirthTime] = useState("");
-  const [birthPlace, setBirthPlace] = useState("");
-  const [theirName, setTheirName] = useState("");
-  const [theirBirthDate, setTheirBirthDate] = useState("");
-  const [theirBirthTime, setTheirBirthTime] = useState("");
-  const [theirBirthPlace, setTheirBirthPlace] = useState("");
-  const [youCoords, setYouCoords] = useState(null);
-  const [theirCoords, setTheirCoords] = useState(null);
+  const [name, setName] = useState("Alex");
+  const [birthDate, setBirthDate] = useState("1990-05-15");
+  const [birthTime, setBirthTime] = useState("14:30");
+  const [birthPlace, setBirthPlace] = useState("Brisbane, Australia");
+  const [theirName, setTheirName] = useState("Jordan");
+  const [theirBirthDate, setTheirBirthDate] = useState("1988-11-22");
+  const [theirBirthTime, setTheirBirthTime] = useState("09:15");
+  const [theirBirthPlace, setTheirBirthPlace] = useState("Sydney, Australia");
+  const [youCoords, setYouCoords] = useState({ lat: -27.4698, lon: 153.0251, timezone: "Australia/Brisbane" });
+  const [theirCoords, setTheirCoords] = useState({ lat: -33.8688, lon: 151.2093, timezone: "Australia/Sydney" });
   const [seed, setSeed] = useState(null);
   const [reading, setReading] = useState("");
   const [chartData, setChartData] = useState(null);
