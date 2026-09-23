@@ -45,7 +45,7 @@ function growthTier(total) {
 
 // Map growth tier to a tree stage: 0-2 sapling, 3-4 maturing, 5-7 ancient
 function stageIndex(tier) {
-  if (tier >= 5) return 2;
+  if (tier >= 6) return 2;
   if (tier >= 3) return 1;
   return 0;
 }
