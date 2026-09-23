@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { ShieldCheck, RotateCcw, History, Search, GitCompare, Check, CreditCard, LineChart, Sparkles, MessagesSquare, Heart } from "lucide-react";
+import { ShieldCheck, RotateCcw, History, Search, GitCompare, Check, CreditCard, LineChart, Sparkles, MessagesSquare, Heart, Star } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { base44 } from "@/api/base44Client";
 import { analyzeText } from "@/lib/deceptionAnalyzer";
@@ -14,6 +14,9 @@ import TrendsDashboard from "@/components/TrendsDashboard";
 import TarotReading from "@/components/TarotReading";
 import CommunityHub from "@/components/community/CommunityHub";
 import Contact from "@/components/Contact";
+import MilestoneRewardPopup from "@/components/MilestoneRewardPopup";
+import AstroReading from "@/components/AstroReading";
+import { MILESTONES, REWARDS } from "@/lib/milestones";
 
 const SAMPLE = "Listen, I don't even know where to start. You don't know what it's like. I have a kind heart, I really do. I was at home the whole time, I swear. Mom is sick again, and honestly the money situation is just... I can't even. You said you'd understand but you don't. Forget it. Never contact me again. I'm hurt. You hurt me. I can't believe it. Are you serious?? I thought you were different. Come on now babe, just trust me. I have a kind heart...";
 
@@ -29,6 +32,8 @@ export default function Home() {
   const [analyses, setAnalyses] = useState([]);
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [selectedIds, setSelectedIds] = useState([]);
+  const [rewardQueue, setRewardQueue] = useState([]);
+  const [astroUnlocked, setAstroUnlocked] = useState(false);
 
   const playClick = () => {
     try {
@@ -58,6 +63,7 @@ export default function Home() {
         parameters: res.parameters
       });
       setSaved(true);
+      checkMilestones();
     } catch (e) {
       // ignore save errors — result still displays
     }
@@ -126,6 +132,30 @@ export default function Home() {
   }, [tab]);
 
   useEffect(() => {
+    base44.auth.me().then((u) => { if (u.astro_unlocked) setAstroUnlocked(true); }).catch(() => {});
+  }, []);
+
+  const checkMilestones = async () => {
+    try {
+      const items = await base44.entities.Analysis.list("-created_date", 200);
+      const total = items.length;
+      const me = await base44.auth.me();
+      const reached = Array.isArray(me.milestones_reached) ? me.milestones_reached : [];
+      const newly = MILESTONES.filter((m) => total >= m && !reached.includes(m));
+      if (!newly.length) return;
+      const updates = { milestones_reached: [...reached, ...newly].sort((a, b) => a - b) };
+      if (newly.includes(35)) updates.has_gold_star = true;
+      if (newly.includes(90)) updates.has_badge_of_honour = true;
+      if (newly.includes(111)) updates.astro_unlocked = true;
+      await base44.auth.updateMe(updates);
+      if (newly.includes(111)) setAstroUnlocked(true);
+      setRewardQueue((q) => [...q, ...newly.map((m) => REWARDS[m])]);
+    } catch (e) {
+      // ignore
+    }
+  };
+
+  useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("success") === "true") {
       setShowSuccess(true);
@@ -184,6 +214,13 @@ export default function Home() {
             className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "community" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
             <MessagesSquare className="w-4 h-4" /> Community
           </button>
+          {astroUnlocked &&
+          <button
+            onClick={() => setTab("astro")}
+            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "astro" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
+            <Star className="w-4 h-4" /> Astro
+          </button>
+          }
           <button
             onClick={() => setTab("contact")}
             className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "contact" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
@@ -304,6 +341,8 @@ export default function Home() {
         <CommunityHub /> :
         tab === "contact" ?
         <Contact /> :
+        tab === "astro" ?
+        <AstroReading /> :
 
         <PricingPlans />
         }
@@ -314,6 +353,13 @@ export default function Home() {
           Lies Buster provides a neurolinguistic and behavioural analysis for informational purposes only, and should not be used as evidence in legal, medical or employment decisions.
         </p>
       </footer>
+
+      {rewardQueue.length > 0 && (
+        <MilestoneRewardPopup
+          reward={rewardQueue[0]}
+          onClose={() => setRewardQueue((q) => q.slice(1))}
+        />
+      )}
     </div>
   );
 }
