@@ -62,17 +62,18 @@ const inputStyle = {
 
 export default function AstroReading() {
   const [name, setName] = useState("");
-  const [birthDate, setBirthDate] = useState("");
-  const [birthTime, setBirthTime] = useState("");
-  const [birthPlace, setBirthPlace] = useState("");
-  const [theirName, setTheirName] = useState("");
-  const [theirBirthDate, setTheirBirthDate] = useState("");
-  const [theirBirthTime, setTheirBirthTime] = useState("");
-  const [theirBirthPlace, setTheirBirthPlace] = useState("");
+  const [birthDate, setBirthDate] = useState("1990-03-15");
+  const [birthTime, setBirthTime] = useState("14:30");
+  const [birthPlace, setBirthPlace] = useState("Brisbane, Australia");
+  const [theirName, setTheirName] = useState("Jordan");
+  const [theirBirthDate, setTheirBirthDate] = useState("1988-07-22");
+  const [theirBirthTime, setTheirBirthTime] = useState("09:15");
+  const [theirBirthPlace, setTheirBirthPlace] = useState("Sydney, Australia");
   const [seed, setSeed] = useState(null);
   const [reading, setReading] = useState("");
   const [chartData, setChartData] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [userDataLoaded, setUserDataLoaded] = useState(false);
 
   useEffect(() => {
     base44
@@ -81,9 +82,18 @@ export default function AstroReading() {
       .then((u) => {
         setName(u.full_name || "");
         if (u.astro_seed) setSeed(u.astro_seed);
+        setUserDataLoaded(true);
       })
-      .catch(() => {});
+      .catch(() => setUserDataLoaded(true));
   }, []);
+
+  // Auto-generate the reading on mount for the demo scenario
+  useEffect(() => {
+    if (userDataLoaded && birthDate && theirBirthDate && !loading && !reading && !chartData) {
+      generate();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userDataLoaded]);
 
   const canSubmit = birthDate && theirBirthDate;
 
