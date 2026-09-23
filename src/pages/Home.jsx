@@ -38,9 +38,9 @@ export default function Home() {
     } catch (e) {
 
 
+
       // ignore audio errors
-    }};
-  const runAnalysis = async () => {
+    }};const runAnalysis = async () => {
     if (!text.trim()) return;
     playClick();
     const res = analyzeText(text);
@@ -68,9 +68,9 @@ export default function Home() {
     } catch (e) {
 
 
+
       // ignore
     }setSaving(false);};
-
   const reset = () => {
     setText("");
     setSubjectName("");
@@ -104,9 +104,9 @@ export default function Home() {
     } catch (e) {
 
 
+
       // ignore
-    }};
-  useEffect(() => {
+    }};useEffect(() => {
     if (tab === "history") loadHistory();
   }, [tab]);
 
@@ -192,7 +192,7 @@ export default function Home() {
         {tab === "analyze" ?
         <>
             <div className="mb-7">
-              <h2 className="text-3xl font-semibold tracking-tight text-slate-900 leading-tight">Find out in seconds if they're lying to you</h2>
+              <h2 className="text-3xl font-semibold tracking-tight text-slate-900 leading-tight">Expose whe </h2>
               <p className="mt-2 text-slate-500 text-[15px] leading-relaxed">
                 Just paste the text below and Lies Buster will check it against over 600 specific linguistic and behavioral markings to show you if you're being lied to or not.
               </p>
