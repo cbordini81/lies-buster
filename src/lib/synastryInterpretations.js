@@ -127,24 +127,43 @@ export function generateMysticalSummary(chartData) {
   if (!chartData) return null;
 
   const { aspects, overlaysYouToThem, overlaysThemToYou } = chartData;
-  const topAspects = [...aspects].sort((a, b) => a.orb - b.orb).slice(0, 5);
-
+  const sensitive = new Set(['NorthNode', 'Vertex']);
   const display = (n) => (n === 'NorthNode' ? 'North Node' : n);
+
+  // Keep planet aspects separate from node/vertex — the nodes & vertex are
+  // added alongside the rest, never in place of the planet aspects.
+  const planetAspects = aspects.filter(a => !sensitive.has(a.planetA) && !sensitive.has(a.planetB));
+  const nodeVertexAspects = aspects.filter(a => sensitive.has(a.planetA) || sensitive.has(a.planetB));
+
+  const topAspects = [...planetAspects].sort((a, b) => a.orb - b.orb).slice(0, 5);
+  const topNodeVertex = [...nodeVertexAspects].sort((a, b) => a.orb - b.orb).slice(0, 5);
 
   const aspectLines = topAspects.map((a) => ({
     label: `${display(a.planetA)} ${a.aspect} ${display(a.planetB)}`,
     interpretation: interpretAspect(a),
   }));
 
-  const yourOverlays = overlaysYouToThem.slice(0, 5).map((o) => ({
+  const nodeVertexLines = topNodeVertex.map((a) => ({
+    label: `${display(a.planetA)} ${a.aspect} ${display(a.planetB)}`,
+    interpretation: interpretAspect(a),
+  }));
+
+  // Overlays: planets keep their slots, node/vertex appended after
+  const yourOverlays = [
+    ...overlaysYouToThem.filter(o => !sensitive.has(o.planet)).slice(0, 5),
+    ...overlaysYouToThem.filter(o => sensitive.has(o.planet)).slice(0, 2)
+  ].map((o) => ({
     label: `${display(o.planet)} in their ${o.house}${ordinal(o.house)}`,
     interpretation: interpretOverlay(o, "youToThem"),
   }));
 
-  const theirOverlays = overlaysThemToYou.slice(0, 5).map((o) => ({
+  const theirOverlays = [
+    ...overlaysThemToYou.filter(o => !sensitive.has(o.planet)).slice(0, 5),
+    ...overlaysThemToYou.filter(o => sensitive.has(o.planet)).slice(0, 2)
+  ].map((o) => ({
     label: `${display(o.planet)} in thy ${o.house}${ordinal(o.house)}`,
     interpretation: interpretOverlay(o, "themToYou"),
   }));
 
-  return { aspectLines, yourOverlays, theirOverlays };
+  return { aspectLines, nodeVertexLines, yourOverlays, theirOverlays };
 }

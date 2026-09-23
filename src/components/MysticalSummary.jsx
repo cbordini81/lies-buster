@@ -39,7 +39,7 @@ export default function MysticalSummary({ chartData }) {
   const summary = generateMysticalSummary(chartData);
   if (!summary) return null;
 
-  const { aspectLines, yourOverlays, theirOverlays } = summary;
+  const { aspectLines, nodeVertexLines, yourOverlays, theirOverlays } = summary;
 
   return (
     <div
@@ -67,6 +67,9 @@ export default function MysticalSummary({ chartData }) {
       </p>
 
       <Section title="The Aspects Between You" lines={aspectLines} />
+      {nodeVertexLines.length > 0 && (
+        <Section title="Destiny's Threads — Nodes & Vertex" lines={nodeVertexLines} />
+      )}
       <Section title="Thy Light in Their Houses" lines={yourOverlays} />
       <Section title="Their Light in Thy Houses" lines={theirOverlays} />
     </div>
