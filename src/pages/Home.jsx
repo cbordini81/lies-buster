@@ -36,9 +36,9 @@ export default function Home() {
       audio.volume = 0.5;
       audio.play().catch(() => {});
     } catch (e) {
+
       // ignore audio errors
-    }
-  };
+    }};
 
   const runAnalysis = async () => {
     if (!text.trim()) return;
@@ -60,15 +60,15 @@ export default function Home() {
         total: result.total,
         confidence: result.confidence,
         summary: result.summary,
-        parameters: result.parameters,
+        parameters: result.parameters
       });
       setSaved(true);
       setSavedFlash(true);
       setTimeout(() => setSavedFlash(false), 2500);
     } catch (e) {
+
       // ignore
-    }
-    setSaving(false);
+    }setSaving(false);
   };
 
   const reset = () => {
@@ -102,9 +102,9 @@ export default function Home() {
       setAnalyses((prev) => prev.filter((a) => a.id !== id));
       setSelectedIds((prev) => prev.filter((x) => x !== id));
     } catch (e) {
+
       // ignore
-    }
-  };
+    }};
 
   useEffect(() => {
     if (tab === "history") loadHistory();
@@ -131,7 +131,7 @@ export default function Home() {
           </div>
           <div>
             <h1 className="text-lg font-semibold tracking-tight text-slate-900 leading-none">Lies Buster</h1>
-            <p className="text-xs text-slate-500 mt-0.5">Proven deception analysis designed by real life coaches and psychologists</p>
+            <p className="text-xs text-slate-500 mt-0.5">Tested deception ana</p>
           </div>
         </div>
       </header>
@@ -141,56 +141,56 @@ export default function Home() {
         <div className="inline-flex gap-1 mb-6 bg-slate-100 p-1 rounded-xl">
           <button
             onClick={() => setTab("analyze")}
-            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "analyze" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
-          >
+            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "analyze" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
+            
             <Search className="w-4 h-4" /> Analyze
           </button>
           <button
             onClick={() => setTab("history")}
-            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "history" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
-          >
+            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "history" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
+            
             <History className="w-4 h-4" /> History
           </button>
           <button
             onClick={() => setTab("plans")}
-            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "plans" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
-          >
+            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "plans" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
+            
             <CreditCard className="w-4 h-4" /> Plans
           </button>
           <button
             onClick={() => setTab("trends")}
-            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "trends" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
-          >
+            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "trends" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
+            
             <LineChart className="w-4 h-4" /> Trends
           </button>
           <button
             onClick={() => setTab("tarot")}
-            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "tarot" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
-          >
+            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "tarot" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
+            
             <Sparkles className="w-4 h-4" /> Tarot
           </button>
           <button
             onClick={() => setTab("community")}
-            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "community" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
-          >
+            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "community" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
+            
             <MessagesSquare className="w-4 h-4" /> Community
           </button>
           <button
             onClick={() => setTab("contact")}
-            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "contact" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
-          >
+            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "contact" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
+            
             <Heart className="w-4 h-4" /> Support
           </button>
         </div>
 
-        {showSuccess && (
-          <div className="mb-5 flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-700">
+        {showSuccess &&
+        <div className="mb-5 flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-700">
             <Check className="w-4 h-4" /> Subscription active — thanks for subscribing to Lies Buster Premium!
           </div>
-        )}
+        }
 
-        {tab === "analyze" ? (
-          <>
+        {tab === "analyze" ?
+        <>
             <div className="mb-7">
               <h2 className="text-3xl font-semibold tracking-tight text-slate-900 leading-tight">Find out in seconds if they're lying to you</h2>
               <p className="mt-2 text-slate-500 text-[15px] leading-relaxed">
@@ -202,33 +202,33 @@ export default function Home() {
               <div className="mb-3">
                 <label className="block text-xs font-medium text-slate-500 mb-1.5">Who wrote this message? (optional)</label>
                 <input
-                  value={subjectName}
-                  onChange={(e) => setSubjectName(e.target.value)}
-                  placeholder="e.g. John, Sarah…"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60 text-[15px] text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
-                />
+                value={subjectName}
+                onChange={(e) => setSubjectName(e.target.value)}
+                placeholder="e.g. John, Sarah…"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60 text-[15px] text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10" />
+              
               </div>
               <Textarea
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-                placeholder="Paste the message or email you want to analyze…"
-                className="min-h-[180px] resize-y border-0 focus-visible:ring-0 text-[15px] leading-relaxed text-slate-800 placeholder:text-slate-400"
-              />
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder="Paste the message or email you want to analyze…"
+              className="min-h-[180px] resize-y border-0 focus-visible:ring-0 text-[15px] leading-relaxed text-slate-800 placeholder:text-slate-400" />
+            
               <div className="flex items-center justify-between mt-4 pt-4 border-t border-slate-100">
                 <div className="flex items-center gap-3">
                   <span className="text-xs text-slate-400">{text.length} characters</span>
-                  {!text && !result && (
-                    <button onClick={() => setText(SAMPLE)} className="text-xs text-slate-500 hover:text-slate-900 underline underline-offset-2 decoration-slate-300">
+                  {!text && !result &&
+                <button onClick={() => setText(SAMPLE)} className="text-xs text-slate-500 hover:text-slate-900 underline underline-offset-2 decoration-slate-300">
                       Try a sample
                     </button>
-                  )}
+                }
                 </div>
                 <div className="flex items-center gap-2">
-                  {(text || result) && (
-                    <Button variant="ghost" size="sm" onClick={reset} className="text-slate-500 hover:text-slate-900">
+                  {(text || result) &&
+                <Button variant="ghost" size="sm" onClick={reset} className="text-slate-500 hover:text-slate-900">
                       <RotateCcw className="w-4 h-4 mr-1.5" /> Clear
                     </Button>
-                  )}
+                }
                   <Button onClick={runAnalysis} disabled={!text.trim()} className="bg-slate-900 hover:bg-slate-800 text-white rounded-full">
                     <ShieldCheck className="w-4 h-4 mr-2" /> Analyze
                   </Button>
@@ -238,70 +238,70 @@ export default function Home() {
 
             {result && <AnalysisResults result={result} text={text} subjectName={subjectName} />}
 
-            {result && (
-              <div className="flex justify-end mt-3">
+            {result &&
+          <div className="flex justify-end mt-3">
                 <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={saveAnalysis}
-                  disabled={saving || saved}
-                  className="rounded-full border-slate-200 text-slate-600 hover:text-slate-900"
-                >
+              variant="outline"
+              size="sm"
+              onClick={saveAnalysis}
+              disabled={saving || saved}
+              className="rounded-full border-slate-200 text-slate-600 hover:text-slate-900">
+              
                   {saved ? <Check className="w-4 h-4 mr-1.5 text-emerald-600" /> : <History className="w-4 h-4 mr-1.5" />}
                   {saving ? "Saving…" : saved ? "Saved to history" : "Save to history"}
                 </Button>
               </div>
-            )}
+          }
 
-            {savedFlash && (
-              <p className="flex items-center gap-1.5 text-xs text-emerald-600 mt-3 animate-in fade-in">
+            {savedFlash &&
+          <p className="flex items-center gap-1.5 text-xs text-emerald-600 mt-3 animate-in fade-in">
                 <Check className="w-3.5 h-3.5" /> Saved to history — view it in the History tab.
               </p>
-            )}
-          </>
-        ) : tab === "history" ? (
-          <>
+          }
+          </> :
+        tab === "history" ?
+        <>
             <div className="flex items-end justify-between mb-5 gap-4">
               <div>
                 <h2 className="text-2xl font-semibold tracking-tight text-slate-900">Analysis History</h2>
                 <p className="text-sm text-slate-500 mt-1">Select two analyses to compare them side by side.</p>
               </div>
-              {selectedIds.length > 0 && (
-                <div className="flex items-center gap-2 text-sm font-medium text-slate-600 shrink-0">
+              {selectedIds.length > 0 &&
+            <div className="flex items-center gap-2 text-sm font-medium text-slate-600 shrink-0">
                   <GitCompare className="w-4 h-4" />
                   <span>{selectedIds.length}/2 selected</span>
                 </div>
-              )}
+            }
             </div>
 
             <AnalysisHistory
-              analyses={analyses}
-              loading={loadingHistory}
-              selectedIds={selectedIds}
-              onToggleSelect={toggleSelect}
-              onDelete={deleteAnalysis}
-            />
+            analyses={analyses}
+            loading={loadingHistory}
+            selectedIds={selectedIds}
+            onToggleSelect={toggleSelect}
+            onDelete={deleteAnalysis} />
+          
 
-            {canCompare && (
-              <div className="mt-7">
+            {canCompare &&
+          <div className="mt-7">
                 <h3 className="text-sm font-semibold text-slate-500 uppercase tracking-wide mb-3">Side-by-Side Comparison</h3>
                 <AnalysisCompare analyses={selectedAnalyses} />
               </div>
-            )}
-          </>
-        ) : tab === "trends" ? (
-          <TrendsDashboard />
-        ) : tab === "tarot" ? (
-          <div className="max-w-3xl mx-auto">
+          }
+          </> :
+        tab === "trends" ?
+        <TrendsDashboard /> :
+        tab === "tarot" ?
+        <div className="max-w-3xl mx-auto">
             <TarotReading />
-          </div>
-        ) : tab === "community" ? (
-          <CommunityHub />
-        ) : tab === "contact" ? (
-          <Contact />
-        ) : (
-          <PricingPlans />
-        )}
+          </div> :
+        tab === "community" ?
+        <CommunityHub /> :
+        tab === "contact" ?
+        <Contact /> :
+
+        <PricingPlans />
+        }
       </main>
 
       <footer className="max-w-5xl mx-auto px-5 py-8 text-center">
@@ -309,6 +309,6 @@ export default function Home() {
           Lies Buster provides a linguistic analysis for informational purposes only. It is not a lie detector and should not be used as evidence in legal, employment, or personal decisions.
         </p>
       </footer>
-    </div>
-  );
+    </div>);
+
 }
