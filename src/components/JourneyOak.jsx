@@ -10,9 +10,9 @@ const LINE_GLOW = "#D4A86A";
 
 // Generated Southern live oak stages — sapling, maturing, ancient moss-draped
 const STAGE_IMG = [
-  "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/7a06dd092_generated_image.png",
-  "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/ba5d19a2e_generated_image.png",
-  "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/99932916d_generated_image.png",
+  "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/852836c44_generated_image.png",
+  "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/1b6c14e1e_generated_image.png",
+  "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/80a012d38_generated_image.png",
 ];
 
 const MESSAGES = [
@@ -72,6 +72,25 @@ function OakTree({ cx, groundY, total }) {
             <feMergeNode in="SourceGraphic" />
           </feMerge>
         </filter>
+        {/* Edge feather so the image melts into the cream card — bottom (water) stays solid */}
+        <linearGradient id="featherTopV" gradientUnits="userSpaceOnUse" x1={ix} y1={iy} x2={ix} y2={iy + imgH * 0.14}>
+          <stop offset="0%" stopColor="black" />
+          <stop offset="100%" stopColor="white" />
+        </linearGradient>
+        <linearGradient id="featherLeftH" gradientUnits="userSpaceOnUse" x1={ix} y1={iy} x2={ix + imgW * 0.08} y2={iy}>
+          <stop offset="0%" stopColor="black" />
+          <stop offset="100%" stopColor="white" />
+        </linearGradient>
+        <linearGradient id="featherRightH" gradientUnits="userSpaceOnUse" x1={ix + imgW * 0.92} y1={iy} x2={ix + imgW} y2={iy}>
+          <stop offset="0%" stopColor="white" />
+          <stop offset="100%" stopColor="black" />
+        </linearGradient>
+        <mask id="treeFeather" maskUnits="userSpaceOnUse" x={ix} y={iy} width={imgW} height={imgH}>
+          <rect x={ix} y={iy} width={imgW} height={imgH} fill="white" />
+          <rect x={ix} y={iy} width={imgW} height={imgH * 0.14} fill="url(#featherTopV)" />
+          <rect x={ix} y={iy} width={imgW * 0.08} height={imgH} fill="url(#featherLeftH)" />
+          <rect x={ix + imgW * 0.92} y={iy} width={imgW * 0.08} height={imgH} fill="url(#featherRightH)" />
+        </mask>
       </defs>
 
       {/* Soft grounding shadow under the tree */}
@@ -87,6 +106,7 @@ function OakTree({ cx, groundY, total }) {
           width={imgW}
           height={imgH}
           preserveAspectRatio="xMidYMax meet"
+          mask="url(#treeFeather)"
           initial={{ opacity: 0 }}
           animate={{ opacity: i === active ? 1 : 0 }}
           transition={{ duration: 0.9, ease: "easeInOut" }}
