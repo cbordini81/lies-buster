@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect } from "react";
+import React, { useMemo } from "react";
 import { motion } from "framer-motion";
 import RomanRoad from "@/components/RomanRoad";
 
@@ -98,14 +98,8 @@ export default function JourneyOak({ data }) {
   const total = rows.reduce((s, d) => s + d.count, 0);
   const message = pickMessage(total);
 
-  // Cycle through all three tree stages in sequence so every stage is visible
-  const [activeStage, setActiveStage] = useState(0);
-  useEffect(() => {
-    const id = setInterval(() => {
-      setActiveStage((s) => (s + 1) % 3);
-    }, 2200);
-    return () => clearInterval(id);
-  }, []);
+  // Tree stage is tied to milestones: sapling (0–34), maturing (35–89), ancient (90+)
+  const activeStage = stageIndex(growthTier(total));
 
   if (rows.length === 0) {
     return (
