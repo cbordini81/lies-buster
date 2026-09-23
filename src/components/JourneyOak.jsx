@@ -200,19 +200,8 @@ export default function JourneyOak({ data }) {
           {/* The live oak — sapling from the start, growing with the journey */}
           <OakTree cx={treeCx} groundY={groundY} total={total} />
 
-          {/* Aquamarine that melts and diffuses out from the tree's feet — a soft
-              radial haze on a rect (no curved tip to read as a vertical line),
-              fading to fully transparent well inside its own edges so both left
-              and right dissolve identically into the cream. */}
-          <defs>
-            <radialGradient id="oakWater" cx="50%" cy="50%" r="50%" fx="50%" fy="35%">
-              <stop offset="0%" stopColor="#A9D8D2" stopOpacity={0.85} />
-              <stop offset="35%" stopColor="#A9D8D2" stopOpacity={0.4} />
-              <stop offset="58%" stopColor="#8FC8C2" stopOpacity={0} />
-              <stop offset="100%" stopColor="#8FC8C2" stopOpacity={0} />
-            </radialGradient>
-          </defs>
-          <rect x={treeCx - 270} y={groundY - 42} width="540" height="96" fill="url(#oakWater)" />
+          {/* Aquamarine water removed — it was producing a persistent vertical
+              line artifact on the left edge that no gradient/blur fix resolved. */}
 
           {/* Trend line — glowing, on top so it stays visible */}
           <path d={linePath} fill="none" stroke={LINE_GLOW} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" opacity={0.35} filter="url(#lineGlow)" />
