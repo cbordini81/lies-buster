@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { TrendingUp, TrendingDown, MessageSquareText } from "lucide-react";
-import {
-  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, Area, AreaChart, ReferenceLine,
-} from "recharts";
+
 import { base44 } from "@/api/base44Client";
 import VolumeLedger from "@/components/VolumeLedger";
+import VintageScoreChart from "@/components/VintageScoreChart";
 
 function formatDate(iso) {
   const d = new Date(iso);
@@ -120,36 +119,9 @@ export default function TrendsDashboard() {
           className="text-xs mb-4 italic"
           style={{ fontFamily: "Georgia, 'Goudy Old Style', serif", color: "#8B7355" }}
         >
-          Daily average truth vs. deceit scores.
+          Each day's truth and deceit, side by side.
         </p>
-        <div className="h-72 w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={chartData} margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
-              <defs>
-                <linearGradient id="truthGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#5C7A4E" stopOpacity={0.28} />
-                  <stop offset="95%" stopColor="#5C7A4E" stopOpacity={0} />
-                </linearGradient>
-                <linearGradient id="deceitGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#A0522D" stopOpacity={0.28} />
-                  <stop offset="95%" stopColor="#A0522D" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="2 4" stroke="#E0D4C0" vertical={false} />
-              <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#8B7355", fontFamily: "Georgia, serif" }} tickLine={false} axisLine={{ stroke: "#D4C4A8" }} />
-              <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: "#8B7355", fontFamily: "Georgia, serif" }} tickLine={false} axisLine={false} unit="%" />
-              <Tooltip
-                contentStyle={{ borderRadius: 8, border: "1px solid #D4C4A8", background: "#FAF4EA", fontSize: 12, fontFamily: "Georgia, serif", color: "#4A3728", boxShadow: "0 4px 12px rgba(140,120,90,0.12)" }}
-                labelStyle={{ color: "#6B5A4A" }}
-                formatter={(v) => [`${v}%`, ""]}
-              />
-              <Legend wrapperStyle={{ fontSize: 12, fontFamily: "Georgia, serif", color: "#6B5A4A" }} iconType="circle" />
-              <ReferenceLine y={50} stroke="#C9B898" strokeDasharray="4 4" />
-              <Area type="monotone" dataKey="truth" name="Truthful" stroke="#5C7A4E" strokeWidth={2} fill="url(#truthGrad)" dot={{ r: 3, fill: "#5C7A4E" }} />
-              <Area type="monotone" dataKey="deceit" name="Deceitful" stroke="#A0522D" strokeWidth={2} fill="url(#deceitGrad)" dot={{ r: 3, fill: "#A0522D" }} />
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
+        <VintageScoreChart data={chartData} />
       </Card>
 
       {/* Volume ledger */}
