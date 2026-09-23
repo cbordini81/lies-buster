@@ -72,24 +72,29 @@ function OakTree({ cx, groundY, total }) {
             <feMergeNode in="SourceGraphic" />
           </feMerge>
         </filter>
-        {/* Edge feather so the image melts into the cream card — bottom (water) stays solid */}
-        <linearGradient id="featherTopV" gradientUnits="userSpaceOnUse" x1={ix} y1={iy} x2={ix} y2={iy + imgH * 0.14}>
+        {/* Edge feather so the entire image melts into the cream card on all four sides */}
+        <linearGradient id="featherTopV" gradientUnits="userSpaceOnUse" x1={ix} y1={iy} x2={ix} y2={iy + imgH * 0.16}>
           <stop offset="0%" stopColor="black" />
           <stop offset="100%" stopColor="white" />
         </linearGradient>
-        <linearGradient id="featherLeftH" gradientUnits="userSpaceOnUse" x1={ix} y1={iy} x2={ix + imgW * 0.08} y2={iy}>
+        <linearGradient id="featherBottomV" gradientUnits="userSpaceOnUse" x1={ix} y1={iy + imgH * 0.84} x2={ix} y2={iy + imgH}>
+          <stop offset="0%" stopColor="white" />
+          <stop offset="100%" stopColor="black" />
+        </linearGradient>
+        <linearGradient id="featherLeftH" gradientUnits="userSpaceOnUse" x1={ix} y1={iy} x2={ix + imgW * 0.12} y2={iy}>
           <stop offset="0%" stopColor="black" />
           <stop offset="100%" stopColor="white" />
         </linearGradient>
-        <linearGradient id="featherRightH" gradientUnits="userSpaceOnUse" x1={ix + imgW * 0.92} y1={iy} x2={ix + imgW} y2={iy}>
+        <linearGradient id="featherRightH" gradientUnits="userSpaceOnUse" x1={ix + imgW * 0.88} y1={iy} x2={ix + imgW} y2={iy}>
           <stop offset="0%" stopColor="white" />
           <stop offset="100%" stopColor="black" />
         </linearGradient>
         <mask id="treeFeather" maskUnits="userSpaceOnUse" x={ix} y={iy} width={imgW} height={imgH}>
           <rect x={ix} y={iy} width={imgW} height={imgH} fill="white" />
-          <rect x={ix} y={iy} width={imgW} height={imgH * 0.14} fill="url(#featherTopV)" />
-          <rect x={ix} y={iy} width={imgW * 0.08} height={imgH} fill="url(#featherLeftH)" />
-          <rect x={ix + imgW * 0.92} y={iy} width={imgW * 0.08} height={imgH} fill="url(#featherRightH)" />
+          <rect x={ix} y={iy} width={imgW} height={imgH * 0.16} fill="url(#featherTopV)" />
+          <rect x={ix} y={iy + imgH * 0.84} width={imgW} height={imgH * 0.16} fill="url(#featherBottomV)" />
+          <rect x={ix} y={iy} width={imgW * 0.12} height={imgH} fill="url(#featherLeftH)" />
+          <rect x={ix + imgW * 0.88} y={iy} width={imgW * 0.12} height={imgH} fill="url(#featherRightH)" />
         </mask>
       </defs>
 
