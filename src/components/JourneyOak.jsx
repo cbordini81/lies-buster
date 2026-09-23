@@ -65,21 +65,16 @@ function OakTree({ cx, groundY, total }) {
         <filter id="groundShadow" x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur in="SourceGraphic" stdDeviation="6" />
         </filter>
-        <radialGradient id="featherRad" cx="50%" cy="50%" r="60%">
-          <stop offset="55%" stopColor="#fff" stopOpacity={1} />
-          <stop offset="100%" stopColor="#fff" stopOpacity={0} />
-        </radialGradient>
-        <mask id="featherMask">
-          <rect x={ix} y={iy} width={imgW} height={imgH} fill="url(#featherRad)" />
-        </mask>
       </defs>
 
       {/* Soft grounding shadow under the tree */}
       <ellipse cx={cx} cy={groundY + 10} rx={130} ry={15} fill="#3D3025" opacity={0.18} filter="url(#groundShadow)" />
 
       {/* The live oak — three stages crossfade as the user grows.
-          Radial vignette mask fades the rectangular image edges into the cream card
-          so no hard border or vertical line shows through. */}
+          The generated images have pure-white backgrounds, so mix-blend-mode:
+          multiply drops the white out entirely and leaves only the tree and its
+          diffused water base blending straight into the cream card — no mask, no
+          hard border, no vertical line. */}
       {STAGE_IMG.map((src, i) => (
         <motion.image
           key={i}
@@ -92,7 +87,6 @@ function OakTree({ cx, groundY, total }) {
           animate={{ opacity: i === active ? 1 : 0 }}
           transition={{ duration: 0.8, ease: "easeInOut" }}
           style={{ mixBlendMode: "multiply" }}
-          mask="url(#featherMask)"
         />
       ))}
     </g>
