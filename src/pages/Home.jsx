@@ -249,8 +249,12 @@ export default function Home() {
           {astroUnlocked &&
           <button
             onClick={() => setTab("astro")}
-            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "astro" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
-            <Star className="w-4 h-4" /> Astro
+            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition border ${
+              tab === "astro"
+                ? "bg-amber-50 text-amber-900 shadow-sm border-amber-300"
+                : "text-amber-700 hover:text-amber-900 border-amber-200/60 hover:bg-amber-50/50"
+            }`}>
+            <Star className="w-4 h-4 fill-amber-400 text-amber-500" /> Astro
           </button>
           }
           <button
