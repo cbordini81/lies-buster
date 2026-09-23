@@ -184,8 +184,8 @@ export default function JourneyOak({ data }) {
           {/* Area under the line (behind tree) */}
           <path d={areaPath} fill="url(#journeyArea)" />
 
-          {/* The ancient live oak */}
-          <OakTree cx={treeCx} groundY={groundY} total={total} />
+          {/* The live oak — only takes root once the 35 milestone is reached */}
+          {total >= 35 && <OakTree cx={treeCx} groundY={groundY} total={total} />}
 
           {/* Trend line — glowing, on top so it stays visible */}
           <path d={linePath} fill="none" stroke={LINE_GLOW} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" opacity={0.35} filter="url(#lineGlow)" />
