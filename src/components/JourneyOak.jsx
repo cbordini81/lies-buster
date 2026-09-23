@@ -190,7 +190,7 @@ export default function JourneyOak({ data }) {
   }
 
   const W = 720;
-  const H = 380;
+  const H = 420;
   const groundY = 300;
   const treeCx = W / 2;
 
@@ -267,6 +267,30 @@ export default function JourneyOak({ data }) {
               </text>
             </>
           )}
+
+          {/* Analysis grid — one cell per day, shaded by that day's count */}
+          {(() => {
+            const cellGap = 3;
+            const cellW = (plotW - cellGap * (rows.length - 1)) / rows.length;
+            const cellH = 12;
+            const gridY = baseLine + 30;
+            return rows.map((d, i) => {
+              const cx = plotL + i * (cellW + cellGap);
+              const intensity = 0.25 + 0.75 * (d.count / maxCount);
+              return (
+                <rect
+                  key={`g${i}`}
+                  x={cx}
+                  y={gridY}
+                  width={Math.max(cellW, 4)}
+                  height={cellH}
+                  rx={2}
+                  fill={LINE}
+                  opacity={intensity}
+                />
+              );
+            });
+          })()}
         </svg>
       </div>
 
