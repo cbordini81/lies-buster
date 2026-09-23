@@ -65,21 +65,12 @@ function OakTree({ cx, groundY, total }) {
         <filter id="groundShadow" x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur in="SourceGraphic" stdDeviation="6" />
         </filter>
-        <linearGradient id="featherH" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#fff" stopOpacity={0} />
-          <stop offset="12%" stopColor="#fff" stopOpacity={1} />
-          <stop offset="88%" stopColor="#fff" stopOpacity={1} />
+        <radialGradient id="featherRad" cx="50%" cy="50%" r="60%">
+          <stop offset="55%" stopColor="#fff" stopOpacity={1} />
           <stop offset="100%" stopColor="#fff" stopOpacity={0} />
-        </linearGradient>
-        <linearGradient id="featherV" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#fff" stopOpacity={0} />
-          <stop offset="12%" stopColor="#fff" stopOpacity={1} />
-          <stop offset="88%" stopColor="#fff" stopOpacity={1} />
-          <stop offset="100%" stopColor="#fff" stopOpacity={0} />
-        </linearGradient>
+        </radialGradient>
         <mask id="featherMask">
-          <rect x={ix} y={iy} width={imgW} height={imgH} fill="url(#featherH)" />
-          <rect x={ix} y={iy} width={imgW} height={imgH} fill="url(#featherV)" />
+          <rect x={ix} y={iy} width={imgW} height={imgH} fill="url(#featherRad)" />
         </mask>
       </defs>
 
