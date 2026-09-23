@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Card } from "@/components/ui/card";
-import { TrendingUp, TrendingDown, MessageSquareText, Target } from "lucide-react";
+import { TrendingUp, TrendingDown, MessageSquareText } from "lucide-react";
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, Area, AreaChart, ReferenceLine,
 } from "recharts";
@@ -87,8 +87,6 @@ export default function TrendsDashboard() {
 
   const avgTruth = Math.round(items.reduce((s, x) => s + (x.truth_score || 0), 0) / items.length);
   const avgDeceit = Math.round(items.reduce((s, x) => s + (x.deceit_score || 0), 0) / items.length);
-  const truthfulCount = items.filter((x) => (x.truth_score || 0) >= 50).length;
-  const truthfulPct = Math.round((truthfulCount / items.length) * 100);
   const firstDate = formatDate(sorted[0].created_date);
   const lastDate = formatDate(sorted[sorted.length - 1].created_date);
 
@@ -103,7 +101,6 @@ export default function TrendsDashboard() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard icon={TrendingUp} label="Avg truth score" value={`${avgTruth}%`} tone="bg-emerald-500" />
         <StatCard icon={TrendingDown} label="Avg deceit score" value={`${avgDeceit}%`} tone="bg-rose-500" />
-        <StatCard icon={Target} label="Truthful rate" value={`${truthfulPct}%`} sub={`${truthfulCount} of ${items.length} analyses`} tone="bg-slate-800" />
         <StatCard icon={MessageSquareText} label="Total analyses" value={items.length} tone="bg-indigo-500" />
       </div>
 
