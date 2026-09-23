@@ -194,8 +194,8 @@ export default function JourneyOak({ data }) {
           {/* Ground line */}
           <line x1={plotL} y1={baseLine} x2={plotR} y2={baseLine} stroke={INK} strokeWidth={1} opacity={0.4} />
 
-          {/* Area under the line (behind tree) */}
-          <path d={areaPath} fill="url(#journeyArea)" />
+          {/* Area wash removed — its straight left edge was bleeding through the
+              translucent water as a vertical line. The trend line itself remains. */}
 
           {/* The live oak — sapling from the start, growing with the journey */}
           <OakTree cx={treeCx} groundY={groundY} total={total} />
