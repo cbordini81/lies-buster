@@ -24,12 +24,13 @@ function groupByDay(items) {
     const avgDeceit = Math.round(list.reduce((s, x) => s + (x.deceit_score || 0), 0) / list.length);
     rows.push({
       date: formatDate(list[0].created_date),
+      sortKey: new Date(key).getTime(),
       truth: avgTruth,
       deceit: avgDeceit,
       count: list.length,
     });
   });
-  return rows.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+  return rows.sort((a, b) => a.sortKey - b.sortKey);
 }
 
 function StatCard({ icon: Icon, label, value, sub, tone }) {

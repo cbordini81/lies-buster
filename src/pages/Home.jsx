@@ -46,6 +46,21 @@ export default function Home() {
     const res = analyzeText(text);
     setResult(res);
     setSaved(false);
+    try {
+      await base44.entities.Analysis.create({
+        text: text.trim(),
+        truth_score: res.truth_score,
+        deceit_score: res.deceit_score,
+        triggered_count: res.triggeredCount,
+        total: res.total,
+        confidence: res.confidence,
+        summary: res.summary,
+        parameters: res.parameters
+      });
+      setSaved(true);
+    } catch (e) {
+      // ignore save errors — result still displays
+    }
   };
 
   const saveAnalysis = async () => {
