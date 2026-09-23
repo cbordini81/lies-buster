@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
-import { Star, Sparkles } from "lucide-react";
+import { Star, Sparkles, Printer } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import AstroChartSummary from "@/components/AstroChartSummary";
+import { printSynastryReading } from "@/lib/synastryPrint";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2b211a";
@@ -362,6 +363,30 @@ export default function AstroReading() {
       {/* Chart foundations */}
       {!loading && chartData && (
         <AstroChartSummary chartData={chartData} />
+      )}
+
+      {/* Print button */}
+      {!loading && reading && (
+        <div className="flex justify-center mt-5">
+          <button
+            onClick={() => printSynastryReading({
+              name, birthDate, birthTime, birthPlace,
+              theirName, theirBirthDate, theirBirthTime, theirBirthPlace,
+              reading, chartData,
+            })}
+            className="flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium transition-all hover:scale-105 active:scale-95"
+            style={{
+              fontFamily: SERIF,
+              background: "linear-gradient(135deg, #c5a059, #a8843e)",
+              color: "#fff",
+              boxShadow: "0 2px 6px rgba(80,60,30,0.2)",
+              border: "1px solid #8b6f2e",
+            }}
+          >
+            <Printer className="w-4 h-4" />
+            <span>Print Reading</span>
+          </button>
+        </div>
       )}
 
       {/* Disclaimer */}
