@@ -189,25 +189,6 @@ export default function JourneyOak({ data }) {
               white-background tree image against — this dissolves the white box/seam. */}
           <rect x="0" y="0" width={W} height={H} fill="#FAF4EA" />
 
-          <defs>
-            {/* Placid aquamarine pool that spreads out from the oak's roots and
-                fades softly into the cream — never flooding the Roman road below. */}
-            <radialGradient id="oakPool" cx="50%" cy="50%" r="50%" fx="50%" fy="42%">
-              <stop offset="0%" stopColor="#Bfe3df" stopOpacity={0.95} />
-              <stop offset="55%" stopColor="#A9D8D2" stopOpacity={0.7} />
-              <stop offset="100%" stopColor="#8FC8C2" stopOpacity={0} />
-            </radialGradient>
-          </defs>
-
-          {/* Aquamarine pool radiating from the tree base, in every stage */}
-          <ellipse cx={treeCx} cy={groundY + 6} rx={210} ry={30} fill="url(#oakPool)" />
-          {/* soft shoreline edge */}
-          <ellipse cx={treeCx} cy={groundY + 6} rx={205} ry={27} fill="none" stroke="#7FB8B2" strokeWidth={1} opacity={0.35} />
-          {/* gentle concentric ripples spreading outward */}
-          <ellipse cx={treeCx} cy={groundY + 6} rx={150} ry={20} fill="none" stroke="#ffffff" strokeWidth={1} opacity={0.22} />
-          <ellipse cx={treeCx} cy={groundY + 6} rx={95} ry={13} fill="none" stroke="#ffffff" strokeWidth={1} opacity={0.18} />
-          <ellipse cx={treeCx} cy={groundY + 6} rx={45} ry={7} fill="none" stroke="#ffffff" strokeWidth={1} opacity={0.14} />
-
           {/* Ground line */}
           <line x1={plotL} y1={baseLine} x2={plotR} y2={baseLine} stroke={INK} strokeWidth={1} opacity={0.4} />
 
@@ -216,6 +197,25 @@ export default function JourneyOak({ data }) {
 
           {/* The live oak — sapling from the start, growing with the journey */}
           <OakTree cx={treeCx} groundY={groundY} total={total} />
+
+          {/* Placid aquamarine surface at the waterline — drawn over the tree's
+              base so only what stands above the surface is seen; the roots rest
+              beneath, hidden. Soft spread, fading before the Roman road. */}
+          <defs>
+            <linearGradient id="oakSurface" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#Bfe3df" stopOpacity={0} />
+              <stop offset="22%" stopColor="#Bfe3df" stopOpacity={0.55} />
+              <stop offset="45%" stopColor="#A9D8D2" stopOpacity={0.95} />
+              <stop offset="78%" stopColor="#9CCFC8" stopOpacity={0.55} />
+              <stop offset="100%" stopColor="#8FC8C2" stopOpacity={0} />
+            </linearGradient>
+          </defs>
+          <rect x="0" y={groundY - 16} width={W} height={72} fill="url(#oakSurface)" />
+          {/* soft waterline highlight */}
+          <path d={`M ${plotL} ${groundY + 2} Q ${W / 2} ${groundY - 2} ${plotR} ${groundY + 2}`} fill="none" stroke="#ffffff" strokeWidth={1} opacity={0.4} />
+          {/* gentle surface ripples */}
+          <path d={`M ${plotL} ${groundY + 14} Q ${W / 2} ${groundY + 10} ${plotR} ${groundY + 14}`} fill="none" stroke="#ffffff" strokeWidth={1} opacity={0.2} />
+          <path d={`M ${plotL} ${groundY + 28} Q ${W / 2} ${groundY + 24} ${plotR} ${groundY + 28}`} fill="none" stroke="#ffffff" strokeWidth={1} opacity={0.14} />
 
           {/* Trend line — glowing, on top so it stays visible */}
           <path d={linePath} fill="none" stroke={LINE_GLOW} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" opacity={0.35} filter="url(#lineGlow)" />
