@@ -27,6 +27,30 @@
     },
     "astro_unlocked": {
       "type": "boolean"
+    },
+    "astro_seed": {
+      "type": "object",
+      "description": "Snapshot of the 111th analysis that seeds the Astro reading",
+      "properties": {
+        "truth_score": {
+          "type": "number"
+        },
+        "deceit_score": {
+          "type": "number"
+        },
+        "triggered_count": {
+          "type": "number"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "markers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
     }
   },
   "required": [

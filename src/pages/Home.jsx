@@ -63,7 +63,7 @@ export default function Home() {
         parameters: res.parameters
       });
       setSaved(true);
-      checkMilestones();
+      checkMilestones(res);
     } catch (e) {
       // ignore save errors — result still displays
     }
@@ -135,7 +135,7 @@ export default function Home() {
     base44.auth.me().then((u) => { if (u.astro_unlocked) setAstroUnlocked(true); }).catch(() => {});
   }, []);
 
-  const checkMilestones = async () => {
+  const checkMilestones = async (analysisResult) => {
     try {
       const me = await base44.auth.me();
       // Cycle count resets to 0 every time it reaches 111, so rewards re-earn each cycle.
@@ -160,6 +160,20 @@ export default function Home() {
         updates.analysis_cycle_count = 0;
         updates.cycle_milestones_reached = [];
         updates.astro_unlocked = true;
+        // Seed the Astro reading with the 111th analysis so the stars reflect what was uncovered.
+        if (analysisResult) {
+          const triggered = (analysisResult.parameters || [])
+            .filter((p) => p.triggered)
+            .slice(0, 5)
+            .map((p) => p.name);
+          updates.astro_seed = {
+            truth_score: analysisResult.truth_score,
+            deceit_score: analysisResult.deceit_score,
+            triggered_count: analysisResult.triggeredCount,
+            summary: analysisResult.summary,
+            markers: triggered,
+          };
+        }
       } else {
         updates.analysis_cycle_count = cycle;
       }

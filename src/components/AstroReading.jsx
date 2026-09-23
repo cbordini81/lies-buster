@@ -7,17 +7,23 @@ import { base44 } from "@/api/base44Client";
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#4A3728";
 const MUTE = "#8B7355";
+const GOLD = "#A0522D";
 
 export default function AstroReading() {
   const [name, setName] = useState("");
   const [birthDate, setBirthDate] = useState("");
+  const [seed, setSeed] = useState(null);
   const [reading, setReading] = useState("");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    base44.auth
+    base44
+      .auth
       .me()
-      .then((u) => setName(u.full_name || ""))
+      .then((u) => {
+        setName(u.full_name || "");
+        if (u.astro_seed) setSeed(u.astro_seed);
+      })
       .catch(() => {});
   }, []);
 
@@ -26,12 +32,18 @@ export default function AstroReading() {
     setLoading(true);
     setReading("");
     try {
+      const seedLine = seed
+        ? `The seeker has just completed their long road of one hundred and eleven reckonings. The final text they faced bore a truth-light of ${seed.truth_score} and a shadow of deceit measuring ${seed.deceit_score}, with ${seed.triggered_count} marks of falsehood surfaced${seed.markers && seed.markers.length ? ` (among them: ${seed.markers.join(", ")})` : ""}. The essence of that final reckoning: "${seed.summary}". Weave the patterns of this final reckoning into the reading — let the stars speak to what the seeker has already learned about truth, shadow, and their own discernment.`
+        : `The seeker has walked the ancient road of one hundred and eleven reckonings to earn this reading.`;
+
       const res = await base44.integrations.Core.InvokeLLM({
-        prompt: `You are a warm, insightful astrologer. The user's name is "${name || "friend"}" and their birth date is ${birthDate}. Write a personalised, uplifting astrological / natal-style reading: identify the likely sun sign, describe a few key traits, and offer gentle guidance for their journey of truth and self-discovery. Address them in the second person by name. Keep it compassionate and about 180 words. No disclaimers.`,
+        prompt: `You are an ancient oracle and mystic astrologer, speaking in the voice of old parchment and starlight. The seeker's name is "${name || "wanderer"}" and their birth date is ${birthDate}. ${seedLine}
+
+Write a personalised natal-style reading in an archaic, mystical, poetic voice — as though inscribed long ago by candlelight. Use timeless, ceremonial language (thee, thou, hath, behold, verily) but keep it warm and uplifting, never bleak. Identify the likely sun sign and speak of it as a guiding constellation. Then weave in what the seeker uncovered at the end of their road of reckonings — how their discernment has grown, what the surfaced shadows taught, and the light that now guides them onward. Address them in the second person by name. Close with a single benediction or prophecy for the road ahead. About 200 words. No disclaimers, no headings, one flowing passage.`,
       });
       setReading(typeof res === "string" ? res : String(res));
     } catch (e) {
-      setReading("The stars seem clouded right now — please try again in a moment.");
+      setReading("The veil grows thick and the stars are dim — return when the night has cleared, and ask again.");
     }
     setLoading(false);
   };
@@ -41,11 +53,11 @@ export default function AstroReading() {
       <div className="flex items-center gap-3 mb-2">
         <Star className="w-6 h-6" style={{ color: "#D4A86A" }} />
         <h2 className="text-2xl font-semibold tracking-tight" style={{ fontFamily: SERIF, color: INK }}>
-          Astro Reading
+          The Astrologer&apos;s Reckoning
         </h2>
       </div>
       <p className="text-sm mb-6 italic" style={{ fontFamily: SERIF, color: MUTE }}>
-        A gift for reaching the end of the ancient road. Let the stars reflect what you've already uncovered.
+        A gift for those who have walked the full ancient road of one hundred and eleven reckonings. The stars shall mirror what thy own discernment hath already uncovered.
       </p>
 
       <Card
@@ -55,7 +67,7 @@ export default function AstroReading() {
         <div className="grid sm:grid-cols-2 gap-4 mb-4">
           <div>
             <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: SERIF, color: MUTE }}>
-              Your name
+              Thy name
             </label>
             <input
               value={name}
@@ -66,7 +78,7 @@ export default function AstroReading() {
           </div>
           <div>
             <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: SERIF, color: MUTE }}>
-              Birth date
+              Thy birth date
             </label>
             <input
               type="date"
@@ -83,7 +95,7 @@ export default function AstroReading() {
           className="w-full rounded-full bg-[#4A3728] hover:bg-[#3a2a1f] text-[#FAF4EA]"
         >
           <Sparkles className="w-4 h-4 mr-2" />
-          {loading ? "Reading the stars…" : "Reveal my reading"}
+          {loading ? "The stars are aligning…" : "Reveal my reckoning"}
         </Button>
       </Card>
 
@@ -95,10 +107,11 @@ export default function AstroReading() {
 
       {!loading && reading && (
         <Card
-          className="mt-6 p-6 rounded-2xl shadow-sm bg-[#FAF4EA] border-[#E8DCC8]"
+          className="mt-6 p-6 rounded-2xl shadow-sm bg-[#FAF4EA] border-[#E8DCC8] relative overflow-hidden"
           style={{ boxShadow: "0 2px 10px rgba(140,120,90,0.07)" }}
         >
-          <p className="text-[15px] leading-relaxed whitespace-pre-line" style={{ fontFamily: SERIF, color: INK }}>
+          <div className="absolute top-3 right-4 text-2xl select-none" style={{ color: "#D4A86A", opacity: 0.5 }}>✦</div>
+          <p className="text-[15px] leading-relaxed whitespace-pre-line italic" style={{ fontFamily: SERIF, color: INK }}>
             {reading}
           </p>
         </Card>
