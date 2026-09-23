@@ -11,8 +11,8 @@ const LINE_GLOW = "#D4A86A";
 // Generated Southern live oak stages — sapling, maturing, ancient moss-draped
 const STAGE_IMG = [
   "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/852836c44_generated_image.png",
-  "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/1b6c14e1e_generated_image.png",
-  "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/80a012d38_generated_image.png",
+  "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/6859478eb_generated_image.png",
+  "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/f84733f7f_generated_image.png",
 ];
 
 const MESSAGES = [
