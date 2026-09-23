@@ -179,9 +179,11 @@ export default function JourneyOak({ data }) {
       <div className="w-full overflow-x-auto">
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ minWidth: 560 }}>
           <defs>
-            <linearGradient id="journeyArea" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={LINE_GLOW} stopOpacity={0.4} />
-              <stop offset="100%" stopColor={LINE_GLOW} stopOpacity={0.03} />
+            <linearGradient id="journeyArea" gradientUnits="userSpaceOnUse" x1={plotL} y1="0" x2={plotR} y2="0">
+              <stop offset="0%" stopColor={LINE_GLOW} stopOpacity={0} />
+              <stop offset="18%" stopColor={LINE_GLOW} stopOpacity={0.4} />
+              <stop offset="82%" stopColor={LINE_GLOW} stopOpacity={0.4} />
+              <stop offset="100%" stopColor={LINE_GLOW} stopOpacity={0} />
             </linearGradient>
           </defs>
 
