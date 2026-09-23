@@ -70,6 +70,13 @@ export default async function(req) {
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
+    // The Astro reading is a capstone reward, unlocked only when the user
+    // completes a full cycle of 111 analyses. Enforce this server-side so
+    // the function can't be called directly before the milestone is reached.
+    if (!user.astro_unlocked) {
+      return Response.json({ error: 'The Astrologer\'s Reckoning is sealed until your journey of 111 reckonings is complete.' }, { status: 403 });
+    }
+
     const body = await req.json();
     const { you, them } = body;
 
