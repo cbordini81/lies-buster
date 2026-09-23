@@ -4,7 +4,7 @@ import { TrendingUp, TrendingDown, MessageSquareText } from "lucide-react";
 
 import { base44 } from "@/api/base44Client";
 import VolumeLedger from "@/components/VolumeLedger";
-import ClarityGained from "@/components/ClarityGained";
+import JourneyOak from "@/components/JourneyOak";
 
 function formatDate(iso) {
   const d = new Date(iso);
@@ -121,7 +121,7 @@ export default function TrendsDashboard() {
         >
           Each word you face is a breath towards your true voice.
         </p>
-        <ClarityGained data={chartData} />
+        <JourneyOak data={chartData} />
       </Card>
 
       {/* Volume ledger */}
