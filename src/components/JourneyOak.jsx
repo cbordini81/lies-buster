@@ -195,7 +195,7 @@ export default function JourneyOak({ data }) {
   const treeCx = W / 2;
 
   // Graph geometry: line flows across full width, weaving around the tree
-  const plotL = 30;
+  const plotL = 54;
   const plotR = W - 30;
   const plotW = plotR - plotL;
   const baseLine = groundY + 26; // baseline near the roots
@@ -253,7 +253,7 @@ export default function JourneyOak({ data }) {
           ))}
 
           {/* Start & end labels */}
-          <text x={pts[0][0]} y={baseLine + 18} textAnchor="start" fontSize="10" fill={MUTE} fontFamily={SERIF}>
+          <text x={pts[0][0]} y={baseLine + 18} textAnchor="middle" fontSize="10" fill={MUTE} fontFamily={SERIF}>
             {rows[0].date}
           </text>
           <text x={pts[pts.length - 1][0]} y={baseLine + 18} textAnchor="end" fontSize="10" fill={MUTE} fontFamily={SERIF}>
