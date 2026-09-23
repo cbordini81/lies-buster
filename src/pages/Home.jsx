@@ -37,9 +37,9 @@ export default function Home() {
       audio.play().catch(() => {});
     } catch (e) {
 
+
       // ignore audio errors
     }};
-
   const runAnalysis = async () => {
     if (!text.trim()) return;
     playClick();
@@ -67,9 +67,9 @@ export default function Home() {
       setTimeout(() => setSavedFlash(false), 2500);
     } catch (e) {
 
+
       // ignore
-    }setSaving(false);
-  };
+    }setSaving(false);};
 
   const reset = () => {
     setText("");
@@ -103,9 +103,9 @@ export default function Home() {
       setSelectedIds((prev) => prev.filter((x) => x !== id));
     } catch (e) {
 
+
       // ignore
     }};
-
   useEffect(() => {
     if (tab === "history") loadHistory();
   }, [tab]);
@@ -131,7 +131,7 @@ export default function Home() {
           </div>
           <div>
             <h1 className="text-lg font-semibold tracking-tight text-slate-900 leading-none">Lies Buster</h1>
-            <p className="text-xs text-slate-500 mt-0.5">Tested deception ana</p>
+            <p className="text-xs text-slate-500 mt-0.5">lTested deception ana</p>
           </div>
         </div>
       </header>
