@@ -200,23 +200,19 @@ export default function JourneyOak({ data }) {
           {/* The live oak — sapling from the start, growing with the journey */}
           <OakTree cx={treeCx} groundY={groundY} total={total} />
 
-          {/* Aquamarine that melts and diffuses out from the tree's feet — no
-              hard edges, no straight lines, just a soft haze dissolving into the
-              cream. The gradient reaches full transparency well before the
-              ellipse edge, and a Gaussian blur softens any remaining boundary,
-              so both left and right tips fade identically into the cream. */}
+          {/* Aquamarine that melts and diffuses out from the tree's feet — a soft
+              radial haze on a rect (no curved tip to read as a vertical line),
+              fading to fully transparent well inside its own edges so both left
+              and right dissolve identically into the cream. */}
           <defs>
-            <radialGradient id="oakWater" cx="50%" cy="50%" r="50%" fx="50%" fy="40%">
-              <stop offset="0%" stopColor="#A9D8D2" stopOpacity={0.9} />
-              <stop offset="38%" stopColor="#A9D8D2" stopOpacity={0.45} />
-              <stop offset="68%" stopColor="#8FC8C2" stopOpacity={0} />
+            <radialGradient id="oakWater" cx="50%" cy="50%" r="50%" fx="50%" fy="35%">
+              <stop offset="0%" stopColor="#A9D8D2" stopOpacity={0.85} />
+              <stop offset="35%" stopColor="#A9D8D2" stopOpacity={0.4} />
+              <stop offset="58%" stopColor="#8FC8C2" stopOpacity={0} />
               <stop offset="100%" stopColor="#8FC8C2" stopOpacity={0} />
             </radialGradient>
-            <filter id="waterBlur" x="-30%" y="-60%" width="160%" height="220%">
-              <feGaussianBlur stdDeviation="7" />
-            </filter>
           </defs>
-          <ellipse cx={treeCx} cy={groundY + 8} rx={390} ry={58} fill="url(#oakWater)" filter="url(#waterBlur)" />
+          <rect x={treeCx - 270} y={groundY - 42} width="540" height="96" fill="url(#oakWater)" />
 
           {/* Trend line — glowing, on top so it stays visible */}
           <path d={linePath} fill="none" stroke={LINE_GLOW} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" opacity={0.35} filter="url(#lineGlow)" />
