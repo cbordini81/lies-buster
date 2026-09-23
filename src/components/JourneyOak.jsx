@@ -214,33 +214,46 @@ export default function JourneyOak({ data }) {
         </svg>
       </div>
 
-      {/* Preview strip — see all three stages at a glance; current stage highlighted */}
-      <div className="flex items-end justify-center gap-3 mt-5">
+      {/* Preview strip — all three stages shown large so you can see the detail */}
+      <div className="flex items-end justify-center gap-4 mt-6 flex-wrap">
         {STAGE_IMG.map((src, i) => {
           const labels = ["Sapling", "Maturing", "Ancient"];
+          const descs = ["0–34 steps", "35–89 steps", "90+ steps"];
           const isActive = i === activeStage;
           return (
             <div
               key={i}
-              className="flex flex-col items-center gap-1 px-2 py-1 rounded-lg transition-opacity"
-              style={{ background: isActive ? "#F3E9D6" : "transparent", opacity: isActive ? 1 : 0.5 }}
+              className="flex flex-col items-center gap-2 px-3 py-2 rounded-xl transition-all"
+              style={{
+                background: isActive ? "#F3E9D6" : "#FAF4EA",
+                opacity: isActive ? 1 : 0.7,
+                border: isActive ? "2px solid #D4A86A" : "1px solid #E8DCC8",
+              }}
             >
               <div
                 className="rounded-lg overflow-hidden flex items-end justify-center"
-                style={{ background: "#FAF4EA", width: 96, height: 72 }}
+                style={{ background: "#FAF4EA", width: 220, height: 170 }}
               >
                 <img
                   src={src}
                   alt={labels[i]}
-                  style={{ width: 96, height: 72, objectFit: "contain", mixBlendMode: "multiply" }}
+                  style={{ width: 220, height: 170, objectFit: "contain", mixBlendMode: "multiply" }}
                 />
               </div>
-              <span
-                className="text-[10px]"
-                style={{ fontFamily: SERIF, color: isActive ? INK : MUTE }}
-              >
-                {labels[i]}
-              </span>
+              <div className="text-center">
+                <span
+                  className="block text-sm font-semibold"
+                  style={{ fontFamily: SERIF, color: isActive ? INK : MUTE }}
+                >
+                  {labels[i]}
+                </span>
+                <span
+                  className="block text-[10px]"
+                  style={{ fontFamily: SERIF, color: MUTE }}
+                >
+                  {descs[i]}
+                </span>
+              </div>
             </div>
           );
         })}
