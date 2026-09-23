@@ -43,9 +43,9 @@ function growthTier(total) {
   return 0;
 }
 
-// Map growth tier to a tree stage: 0-3 sapling, 4 maturing (35-69), 5-7 ancient (70+)
+// Map growth tier to a tree stage: 0-3 sapling, 4-5 maturing (35-89), 6-7 ancient (90+)
 function stageIndex(tier) {
-  if (tier >= 5) return 2;
+  if (tier >= 6) return 2;
   if (tier >= 4) return 1;
   return 0;
 }
