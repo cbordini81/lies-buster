@@ -296,6 +296,9 @@ export default function Home() {
         tab === "tarot" ?
         <div className="max-w-3xl mx-auto">
             <TarotReading />
+            <p className="mt-6 text-center text-[10px] text-slate-300/60 leading-relaxed select-none" title="For entertainment purposes only">
+              For entertainment purposes only
+            </p>
           </div> :
         tab === "community" ?
         <CommunityHub /> :
@@ -309,9 +312,6 @@ export default function Home() {
       <footer className="max-w-5xl mx-auto px-5 py-8 text-center">
         <p className="text-xs text-slate-400 leading-relaxed">
           Lies Buster provides a neurolinguistic and behavioural analysis for informational purposes only, and should not be used as evidence in legal, medical or employment decisions.
-        </p>
-        <p className="mt-3 text-[10px] text-slate-300/60 leading-relaxed select-none" title="For entertainment purposes only">
-          For entertainment purposes only
         </p>
       </footer>
     </div>
