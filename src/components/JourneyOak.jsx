@@ -202,15 +202,21 @@ export default function JourneyOak({ data }) {
 
           {/* Aquamarine that melts and diffuses out from the tree's feet — no
               hard edges, no straight lines, just a soft haze dissolving into the
-              cream. Drawn over the base so the roots rest beneath, unseen. */}
+              cream. The gradient reaches full transparency well before the
+              ellipse edge, and a Gaussian blur softens any remaining boundary,
+              so both left and right tips fade identically into the cream. */}
           <defs>
             <radialGradient id="oakWater" cx="50%" cy="50%" r="50%" fx="50%" fy="40%">
-              <stop offset="0%" stopColor="#A9D8D2" stopOpacity={0.92} />
-              <stop offset="45%" stopColor="#A9D8D2" stopOpacity={0.5} />
+              <stop offset="0%" stopColor="#A9D8D2" stopOpacity={0.9} />
+              <stop offset="38%" stopColor="#A9D8D2" stopOpacity={0.45} />
+              <stop offset="68%" stopColor="#8FC8C2" stopOpacity={0} />
               <stop offset="100%" stopColor="#8FC8C2" stopOpacity={0} />
             </radialGradient>
+            <filter id="waterBlur" x="-30%" y="-60%" width="160%" height="220%">
+              <feGaussianBlur stdDeviation="7" />
+            </filter>
           </defs>
-          <ellipse cx={treeCx} cy={groundY + 8} rx={330} ry={46} fill="url(#oakWater)" />
+          <ellipse cx={treeCx} cy={groundY + 8} rx={390} ry={58} fill="url(#oakWater)" filter="url(#waterBlur)" />
 
           {/* Trend line — glowing, on top so it stays visible */}
           <path d={linePath} fill="none" stroke={LINE_GLOW} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" opacity={0.35} filter="url(#lineGlow)" />
