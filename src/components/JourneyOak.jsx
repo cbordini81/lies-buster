@@ -1,19 +1,12 @@
 import React, { useMemo } from "react";
-import { motion } from "framer-motion";
 import RomanRoad from "@/components/RomanRoad";
+import OakTreeSVG from "@/components/OakTreeSVG";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#4A3728";
 const MUTE = "#8B7355";
 const LINE = "#A0522D";
 const LINE_GLOW = "#D4A86A";
-
-// Generated Southern live oak stages — sapling, maturing, ancient moss-draped
-const STAGE_IMG = [
-  "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/08239953d_generated_image.png",
-  "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/2d01e64b1_generated_image.png",
-  "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/4998804b9_generated_image.png",
-];
 
 const MESSAGES = [
   { min: 0, text: "Your journey begins here. Like a sapling, every word you face sends down roots." },
@@ -48,79 +41,6 @@ function stageIndex(tier) {
   if (tier >= 6) return 2;
   if (tier >= 4) return 1;
   return 0;
-}
-
-function OakTree({ cx, groundY, total }) {
-  const tier = growthTier(total);
-  const active = stageIndex(tier);
-
-  const imgW = 440;
-  const imgH = 340;
-  const ix = cx - imgW / 2;
-  const iy = groundY - 320;
-
-  return (
-    <g>
-      <defs>
-        <filter id="groundShadow" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur in="SourceGraphic" stdDeviation="6" />
-        </filter>
-        <filter id="lineGlow" x="-20%" y="-50%" width="140%" height="200%">
-          <feGaussianBlur stdDeviation="3" result="b" />
-          <feMerge>
-            <feMergeNode in="b" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-        {/* Edge feather so the entire image melts into the cream card on all four sides */}
-        <linearGradient id="featherTopV" gradientUnits="userSpaceOnUse" x1={ix} y1={iy} x2={ix} y2={iy + imgH * 0.16}>
-          <stop offset="0%" stopColor="black" />
-          <stop offset="100%" stopColor="white" />
-        </linearGradient>
-        <linearGradient id="featherBottomV" gradientUnits="userSpaceOnUse" x1={ix} y1={iy + imgH * 0.84} x2={ix} y2={iy + imgH}>
-          <stop offset="0%" stopColor="white" />
-          <stop offset="100%" stopColor="black" />
-        </linearGradient>
-        <linearGradient id="featherLeftH" gradientUnits="userSpaceOnUse" x1={ix} y1={iy} x2={ix + imgW * 0.12} y2={iy}>
-          <stop offset="0%" stopColor="black" />
-          <stop offset="100%" stopColor="white" />
-        </linearGradient>
-        <linearGradient id="featherRightH" gradientUnits="userSpaceOnUse" x1={ix + imgW * 0.88} y1={iy} x2={ix + imgW} y2={iy}>
-          <stop offset="0%" stopColor="white" />
-          <stop offset="100%" stopColor="black" />
-        </linearGradient>
-        <mask id="treeFeather" maskUnits="userSpaceOnUse" x={ix} y={iy} width={imgW} height={imgH}>
-          <rect x={ix} y={iy} width={imgW} height={imgH} fill="white" />
-          <rect x={ix} y={iy} width={imgW} height={imgH * 0.16} fill="url(#featherTopV)" />
-          <rect x={ix} y={iy + imgH * 0.84} width={imgW} height={imgH * 0.16} fill="url(#featherBottomV)" />
-          <rect x={ix} y={iy} width={imgW * 0.12} height={imgH} fill="url(#featherLeftH)" />
-          <rect x={ix + imgW * 0.88} y={iy} width={imgW * 0.12} height={imgH} fill="url(#featherRightH)" />
-        </mask>
-      </defs>
-
-      {/* Soft grounding shadow under the tree */}
-      <ellipse cx={cx} cy={groundY + 10} rx={130} ry={15} fill="#3D3025" opacity={0.18} filter="url(#groundShadow)" />
-
-      {/* The live oak — three stages crossfade as the user grows.
-          White background + multiply blend = white dissolves into the card cream. */}
-      {STAGE_IMG.map((src, i) => (
-        <motion.image
-          key={i}
-          href={src}
-          x={ix}
-          y={iy}
-          width={imgW}
-          height={imgH}
-          preserveAspectRatio="xMidYMax meet"
-          mask="url(#treeFeather)"
-          style={{ mixBlendMode: "multiply" }}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: i === active ? 1 : 0 }}
-          transition={{ duration: 0.9, ease: "easeInOut" }}
-        />
-      ))}
-    </g>
-  );
 }
 
 export default function JourneyOak({ data }) {
@@ -185,10 +105,16 @@ export default function JourneyOak({ data }) {
               <stop offset="82%" stopColor={LINE_GLOW} stopOpacity={0.4} />
               <stop offset="100%" stopColor={LINE_GLOW} stopOpacity={0} />
             </linearGradient>
+            <filter id="lineGlow" x="-20%" y="-50%" width="140%" height="200%">
+              <feGaussianBlur stdDeviation="3" result="b" />
+              <feMerge>
+                <feMergeNode in="b" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
           </defs>
 
-          {/* Cream backdrop so mix-blend-mode: multiply has a real surface to blend the
-              white-background tree image against — this dissolves the white box/seam. */}
+          {/* Cream backdrop */}
           <rect x="0" y="0" width={W} height={H} fill="#FAF4EA" />
 
           {/* Ground line */}
@@ -198,10 +124,7 @@ export default function JourneyOak({ data }) {
               translucent water as a vertical line. The trend line itself remains. */}
 
           {/* The live oak — sapling from the start, growing with the journey */}
-          <OakTree cx={treeCx} groundY={groundY} total={total} />
-
-          {/* Aquamarine water removed — it was producing a persistent vertical
-              line artifact on the left edge that no gradient/blur fix resolved. */}
+          <OakTreeSVG cx={treeCx} groundY={groundY} stage={stageIndex(growthTier(total))} />
 
           {/* Trend line — glowing, on top so it stays visible */}
           <path d={linePath} fill="none" stroke={LINE_GLOW} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" opacity={0.35} filter="url(#lineGlow)" />
