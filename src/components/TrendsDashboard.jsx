@@ -149,12 +149,6 @@ export default function TrendsDashboard() {
         >
           Analysis volume
         </h3>
-        <p
-          className="text-xs mb-4"
-          style={{ fontFamily: "Georgia, serif", color: "#8B7355" }}
-        >
-          How many texts you've analyzed per day.
-        </p>
         <VolumeLedger data={chartData} />
       </Card>
     </div>
