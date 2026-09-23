@@ -10,6 +10,17 @@ const PARCHMENT = "#f0e6d2";
 const PARCHMENT_SHADOW = "#d3bfa0";
 const SEAL = "#6b3a2a";
 
+const ZODIAC = [
+  'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo',
+  'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'
+];
+
+const ordinal = (n) => {
+  const s = ["th", "st", "nd", "rd"];
+  const v = n % 100;
+  return s[(v - 20) % 10] || s[v] || s[0];
+};
+
 function FieldRow({ letter, label, children }) {
   return (
     <div className="flex items-start gap-3">
@@ -77,6 +88,18 @@ export default function AstroReading() {
     setLoading(true);
     setReading("");
     try {
+      // Compute the actual birth charts with real astronomical data
+      let chartData = null;
+      try {
+        const chartRes = await base44.functions.invoke("astro-chart", {
+          you: { name, date: birthDate, time: birthTime, place: birthPlace },
+          them: { name: theirName, date: theirBirthDate, time: theirBirthTime, place: theirBirthPlace },
+        });
+        chartData = chartRes.data;
+      } catch (e) {
+        // If chart computation fails, proceed without computed data
+      }
+
       let seedLine;
       if (seed) {
         const patternLines = (seed.patterns || [])
@@ -90,10 +113,30 @@ export default function AstroReading() {
       const youLine = `The seeker, ${name || "the wanderer"}, was born on ${birthDate} at ${birthTime || "an unrecorded hour"} in ${birthPlace || "an unrecorded place"}.`;
       const themLine = `The one the seeker asks about, ${theirName || "the other"}, was born on ${theirBirthDate} at ${theirBirthTime || "an unrecorded hour"} in ${theirBirthPlace || "an unrecorded place"}.`;
 
-      const res = await base44.integrations.Core.InvokeLLM({
-        prompt: `You are an ancient oracle and mystic astrologer, speaking in the voice of old parchment and starlight. ${youLine} ${themLine} ${seedLine}
+      let chartLine = "";
+      let useComputed = "";
+      if (chartData) {
+        const fmtPlanets = (planets) =>
+          Object.entries(planets).map(([n, p]) => `${n} in ${p.sign} (${p.degree}°)`).join(", ");
+        const fmtHouses = (houses) =>
+          Array.from({ length: 12 }, (_, i) => {
+            const h = i + 1;
+            const lon = houses[h];
+            const sign = ZODIAC[Math.floor(lon / 30) % 12];
+            const deg = Math.round((lon % 30) * 10) / 10;
+            return `${h}${ordinal(h)} house cusp: ${sign} ${deg}°`;
+          }).join("; ");
+        const fmtAspects = (aspects) =>
+          aspects.map((a) => `${a.planetA} ${a.aspect} ${a.planetB} (orb ${a.orb}°)`).join(", ");
+        const fmtOverlays = (overlays) =>
+          overlays.map((o) => `${o.planet} in their ${o.house}${ordinal(o.house)} house (${o.sign})`).join(", ");
 
-Write a personalised synastry reading — the astrology of two souls meeting — in an archaic, mystical, poetic voice, as though inscribed long ago by candlelight. Use timeless, ceremonial language (thee, thou, hath, behold, verily) but keep it warm and uplifting, never bleak. First identify each person's likely sun sign from their birth date and name them as guiding constellations. Then read the celestial dialogue between the two charts: name the planets, houses, or fixed stars that govern how these two energies meet, clash, and complement one another. Weave in the tone of the patterns surfaced in the seeker's final reckoning, showing how their own discernment — sharpened by one hundred and eleven reckonings — now illuminates the dynamic between them. Speak to what the shadows taught and the light that now guides them onward. Address the seeker in the second person by name throughout. Close with a single benediction or prophecy for the road ahead. About 260 words. No disclaimers, no headings, one flowing passage.`,
+        chartLine = `\n\nThe precise birth charts, computed from the actual planetary positions:\n\nSEEKER'S CHART:\n${fmtPlanets(chartData.you.planets)}\nRising sign (Ascendant): ${chartData.you.risingSign}\nHouses: ${fmtHouses(chartData.you.houses)}\n\nTHE OTHER'S CHART:\n${fmtPlanets(chartData.them.planets)}\nRising sign (Ascendant): ${chartData.them.risingSign}\nHouses: ${fmtHouses(chartData.them.houses)}\n\nSYNASTRY — aspects between the two charts:\n${fmtAspects(chartData.aspects)}\n\nThe seeker's planets in the other's houses:\n${fmtOverlays(chartData.overlaysYouToThem)}\n\nThe other's planets in the seeker's houses:\n${fmtOverlays(chartData.overlaysThemToYou)}\n\nUse these computed chart positions as the factual foundation of the reading. Name the specific signs, houses, and aspects. Do not guess sun signs — use the computed ones. Let the aspects and house overlays drive the narrative of how these two energies meet.`;
+        useComputed = "Use the computed chart positions to name each person's sun sign, rising sign, and the key aspects and house overlays between them. Speak of how specific planets meet across the two charts — conjunctions as fused energies, trines as flowing gifts, squares as friction that tempers, oppositions as mirrors. ";
+      }
+
+      const res = await base44.integrations.Core.InvokeLLM({
+        prompt: `You are an ancient oracle and mystic astrologer, speaking in the voice of old parchment and starlight. ${youLine} ${themLine} ${seedLine}${chartLine}\n\nWrite a personalised synastry reading — the astrology of two souls meeting — in an archaic, mystical, poetic voice, as though inscribed long ago by candlelight. Use timeless, ceremonial language (thee, thou, hath, behold, verily) but keep it warm and uplifting, never bleak. ${useComputed}${chartData ? "" : "First identify each person's likely sun sign from their birth date and name them as guiding constellations. "}Then read the celestial dialogue between the two charts: name the planets, houses, or fixed stars that govern how these two energies meet, clash, and complement one another. Weave in the tone of the patterns surfaced in the seeker's final reckoning, showing how their own discernment — sharpened by one hundred and eleven reckonings — now illuminates the dynamic between them. Speak to what the shadows taught and the light that now guides them onward. Address the seeker in the second person by name throughout. Close with a single benediction or prophecy for the road ahead. About 260 words. No disclaimers, no headings, one flowing passage.`,
       });
       setReading(typeof res === "string" ? res : String(res));
     } catch (e) {
