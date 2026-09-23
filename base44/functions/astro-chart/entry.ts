@@ -1,7 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
 import { DateTime } from 'npm:luxon@3.5.0';
 import {
-  julianDay, gmst, ascendant, computePlanets, placidusHouses,
+  julianDay, gmst, ascendant, vertex, computePlanets, placidusHouses,
   computeAspects, houseOverlays
 } from './astronomy.ts';
 
@@ -46,6 +46,13 @@ async function computeChart(person) {
   const lstDeg = rev(gstDeg + geo.lon);
   const ascLongitude = ascendant(lstDeg, geo.lat);
   const planets = computePlanets(JD);
+  // Vertex — the electric gate of fateful encounter (needs LST and latitude)
+  const vertexLon = vertex(lstDeg, geo.lat);
+  planets.Vertex = {
+    longitude: Math.round(vertexLon * 100) / 100,
+    sign: ZODIAC[Math.floor(vertexLon / 30) % 12],
+    degree: Math.round((vertexLon % 30) * 100) / 100
+  };
   const houses = placidusHouses(lstDeg, geo.lat, ascLongitude);
 
   return {

@@ -12,6 +12,8 @@ const PLANET_OVERLAY = {
   Mars:    { verb: "kindles",     gift: "Thy passion and drive awaken the fires of this house — desire stirs the embers of this realm." },
   Jupiter: { verb: "blesses",     gift: "Thy generosity and growth expand this area of their life — fortune opens wide the gates." },
   Saturn:  { verb: "anchors",      gift: "Thy patience and wisdom bring structure to this realm — the keeper plants his staff upon this ground." },
+  NorthNode: { verb: "points toward", gift: "Thy dragon's head turns toward this realm — destiny calls through this house, the path of growth runs here." },
+  Vertex:    { verb: "electrifies",  gift: "Thy vertex lights this realm — fateful encounters arrive through this house, destiny's gate stands here." },
 };
 
 const HOUSES = {
@@ -65,10 +67,49 @@ function pairKey(a, b) {
   return [a, b].sort().join("-");
 }
 
+const NODE_MEANINGS = {
+  Sun:     "the radiant core meets the dragon's head — purpose illuminated, the path forward lit by essence",
+  Moon:    "the inner tide meets the dragon's head — emotional growth toward destiny, the heart drawn toward its karmic north",
+  Mercury: "the messenger meets the dragon's head — thoughts aligned with purpose, words that point toward destiny",
+  Venus:   "beauty meets the dragon's head — love drawn toward growth, affection that serves the soul's evolution",
+  Mars:    "the forge meets the dragon's head — drive aimed at destiny, passion harnessed to the karmic path",
+  Jupiter: "the seeker meets the dragon's head — fortune and growth bless the path of purpose",
+  Saturn:  "the keeper meets the dragon's head — structure upon destiny, the weight of karma made conscious",
+  NorthNode: "two dragon's heads aligned — shared destiny, two souls walking the same karmic road north",
+  Vertex:    "the dragon's head meets the electric gate — fate's calling meets the vertex of encounter, destiny activated through meeting",
+};
+
+const VERTEX_MEANINGS = {
+  Sun:     "the radiant core meets the electric gate — fateful encounter, essence activated by destiny's threshold",
+  Moon:    "the inner tide meets the electric gate — emotional fate, the heart drawn through the vertex of encounter",
+  Mercury: "the messenger meets the electric gate — words of fate, messages that arrive as if destined",
+  Venus:   "beauty meets the electric gate — fateful attraction, love that arrives unbidden through the vertex",
+  Mars:    "the forge meets the electric gate — passion ignited by fate, desire that feels written in the stars",
+  Jupiter: "the seeker meets the electric gate — fortune through fateful encounter, growth at destiny's gate",
+  Saturn:  "the keeper meets the electric gate — commitment forged by fate, endurance at the threshold of destiny",
+  NorthNode: "the electric gate meets the dragon's head — fate's calling meets the vertex of encounter, destiny activated through meeting",
+  Vertex:    "two electric gates aligned — a double threshold of fate, encounters that reshape both souls",
+};
+
 export function interpretAspect(aspect) {
-  const theme = PAIR_THEMES[pairKey(aspect.planetA, aspect.planetB)] ||
-    `the energies of ${aspect.planetA} and ${aspect.planetB} meet across the wheel`;
+  const { planetA, planetB } = aspect;
   const aspectMeaning = ASPECTS[aspect.aspect] || `a ${aspect.aspect} between them`;
+
+  // North Node aspects — points of destiny and karmic direction
+  if (planetA === 'NorthNode' || planetB === 'NorthNode') {
+    const other = planetA === 'NorthNode' ? planetB : planetA;
+    const meaning = NODE_MEANINGS[other] || `the dragon's head meets ${other} — destiny woven into this energy`;
+    return `${aspectMeaning}. ${meaning}.`;
+  }
+  // Vertex aspects — the electric gate of fateful encounter
+  if (planetA === 'Vertex' || planetB === 'Vertex') {
+    const other = planetA === 'Vertex' ? planetB : planetA;
+    const meaning = VERTEX_MEANINGS[other] || `the electric gate meets ${other} — fate activated through this energy`;
+    return `${aspectMeaning}. ${meaning}.`;
+  }
+
+  const theme = PAIR_THEMES[pairKey(planetA, planetB)] ||
+    `the energies of ${planetA} and ${planetB} meet across the wheel`;
   return `${aspectMeaning}. ${theme}.`;
 }
 
@@ -88,18 +129,20 @@ export function generateMysticalSummary(chartData) {
   const { aspects, overlaysYouToThem, overlaysThemToYou } = chartData;
   const topAspects = [...aspects].sort((a, b) => a.orb - b.orb).slice(0, 5);
 
+  const display = (n) => (n === 'NorthNode' ? 'North Node' : n);
+
   const aspectLines = topAspects.map((a) => ({
-    label: `${a.planetA} ${a.aspect} ${a.planetB}`,
+    label: `${display(a.planetA)} ${a.aspect} ${display(a.planetB)}`,
     interpretation: interpretAspect(a),
   }));
 
   const yourOverlays = overlaysYouToThem.slice(0, 5).map((o) => ({
-    label: `${o.planet} in their ${o.house}${ordinal(o.house)}`,
+    label: `${display(o.planet)} in their ${o.house}${ordinal(o.house)}`,
     interpretation: interpretOverlay(o, "youToThem"),
   }));
 
   const theirOverlays = overlaysThemToYou.slice(0, 5).map((o) => ({
-    label: `${o.planet} in thy ${o.house}${ordinal(o.house)}`,
+    label: `${display(o.planet)} in thy ${o.house}${ordinal(o.house)}`,
     interpretation: interpretOverlay(o, "themToYou"),
   }));
 

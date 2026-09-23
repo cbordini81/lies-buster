@@ -124,6 +124,13 @@ export function computePlanets(JD) {
       degree: Math.round((lon % 30) * 100) / 100
     };
   }
+  // Mean lunar north node — a point of destiny and karmic direction
+  const nodeLon = northNode(JD);
+  positions.NorthNode = {
+    longitude: Math.round(nodeLon * 100) / 100,
+    sign: ZODIAC[Math.floor(nodeLon / 30) % 12],
+    degree: Math.round((nodeLon % 30) * 100) / 100
+  };
   return positions;
 }
 
@@ -154,6 +161,24 @@ export function ascendant(lstDeg, latDeg) {
   const oblRad = OBLIQUITY * RAD;
   const y = Math.cos(lstRad);
   const x = -(Math.sin(oblRad) * Math.sin(lstRad) + Math.cos(oblRad) * Math.tan(latRad));
+  return rev(Math.atan2(y, x) * DEG);
+}
+
+// Mean lunar north node longitude (degrees, tropical) — a point of destiny and karmic direction
+export function northNode(JD) {
+  const T = (JD - 2451545.0) / 36525;
+  // Mean node regresses through the zodiac in ~18.6 years
+  return rev(125.04452 - 1934.136261 * T);
+}
+
+// Vertex — ecliptic longitude where the prime vertical meets the ecliptic (western side), the electric gate of fateful encounter
+export function vertex(lstDeg, latDeg) {
+  const coLat = 90 - latDeg;
+  const lstRad = lstDeg * RAD;
+  const coLatRad = coLat * RAD;
+  const oblRad = OBLIQUITY * RAD;
+  const y = -Math.cos(lstRad);
+  const x = -(Math.sin(oblRad) * Math.sin(lstRad) + Math.cos(oblRad) * Math.tan(coLatRad));
   return rev(Math.atan2(y, x) * DEG);
 }
 
@@ -272,12 +297,17 @@ const ASPECTS = [
 // Cross-chart aspects between two sets of planet positions
 export function computeAspects(planetsA, planetsB) {
   const aspects = [];
+  const sensitive = new Set(['NorthNode', 'Vertex']);
   for (const [nameA, posA] of Object.entries(planetsA)) {
     for (const [nameB, posB] of Object.entries(planetsB)) {
       const diff = angularDiff(posA.longitude, posB.longitude);
       for (const aspect of ASPECTS) {
+        // Sensitive points (nodes, vertex) use tighter orbs — only tight aspects count
+        const orbLimit = (sensitive.has(nameA) || sensitive.has(nameB))
+          ? Math.min(aspect.orb, 3)
+          : aspect.orb;
         const orb = Math.abs(diff - aspect.angle);
-        if (orb <= aspect.orb) {
+        if (orb <= orbLimit) {
           aspects.push({
             planetA: nameA,
             planetB: nameB,
