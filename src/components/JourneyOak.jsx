@@ -270,12 +270,9 @@ export default function JourneyOak({ data }) {
         </svg>
       </div>
 
-      <div className="flex items-center justify-between mt-2">
+      <div className="mt-2">
         <span className="text-xs" style={{ fontFamily: SERIF, color: MUTE }}>
           {rows.length === 1 ? "Day 1 of your journey" : `Day ${rows.length} of your journey`}
-        </span>
-        <span className="text-xs" style={{ fontFamily: SERIF, color: INK }}>
-          {total} {total === 1 ? "word faced" : "words faced"}
         </span>
       </div>
     </div>
