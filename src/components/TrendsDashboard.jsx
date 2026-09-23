@@ -5,7 +5,7 @@ import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, Area, AreaChart, ReferenceLine,
 } from "recharts";
 import { base44 } from "@/api/base44Client";
-import HeatCalendar from "@/components/HeatCalendar";
+import VolumeLedger from "@/components/VolumeLedger";
 
 function formatDate(iso) {
   const d = new Date(iso);
@@ -138,11 +138,24 @@ export default function TrendsDashboard() {
         </div>
       </Card>
 
-      {/* Volume heat calendar */}
-      <Card className="p-6 rounded-2xl border-slate-200/80 shadow-sm">
-        <h3 className="text-sm font-semibold text-slate-700 mb-1">Analysis volume</h3>
-        <p className="text-xs text-slate-400 mb-4">How many texts you've analyzed per day.</p>
-        <HeatCalendar data={chartData} />
+      {/* Volume ledger */}
+      <Card
+        className="p-6 rounded-2xl shadow-sm bg-[#FAF4EA] border-[#E8DCC8]"
+        style={{ boxShadow: "0 2px 10px rgba(140,120,90,0.07)" }}
+      >
+        <h3
+          className="text-sm font-semibold mb-1"
+          style={{ fontFamily: "Georgia, 'Goudy Old Style', serif", color: "#4A3728" }}
+        >
+          Analysis volume
+        </h3>
+        <p
+          className="text-xs mb-4"
+          style={{ fontFamily: "Georgia, serif", color: "#8B7355" }}
+        >
+          How many texts you've analyzed per day.
+        </p>
+        <VolumeLedger data={chartData} />
       </Card>
     </div>
   );
