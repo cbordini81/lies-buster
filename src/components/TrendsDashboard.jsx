@@ -106,33 +106,47 @@ export default function TrendsDashboard() {
       </div>
 
       {/* Trend line chart */}
-      <Card className="p-6 rounded-2xl border-slate-200/80 shadow-sm">
-        <h3 className="text-sm font-semibold text-slate-700 mb-1">Score over time</h3>
-        <p className="text-xs text-slate-400 mb-4">Daily average truth vs. deceit scores.</p>
+      <Card
+        className="p-6 rounded-2xl shadow-sm bg-[#FAF4EA] border-[#E8DCC8]"
+        style={{ boxShadow: "0 2px 10px rgba(140,120,90,0.07)" }}
+      >
+        <h3
+          className="text-sm font-semibold mb-1"
+          style={{ fontFamily: "Georgia, 'Goudy Old Style', serif", color: "#4A3728" }}
+        >
+          Score over time
+        </h3>
+        <p
+          className="text-xs mb-4 italic"
+          style={{ fontFamily: "Georgia, 'Goudy Old Style', serif", color: "#8B7355" }}
+        >
+          Daily average truth vs. deceit scores.
+        </p>
         <div className="h-72 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={chartData} margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
               <defs>
                 <linearGradient id="truthGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#10b981" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                  <stop offset="5%" stopColor="#5C7A4E" stopOpacity={0.28} />
+                  <stop offset="95%" stopColor="#5C7A4E" stopOpacity={0} />
                 </linearGradient>
                 <linearGradient id="deceitGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#f43f5e" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="#f43f5e" stopOpacity={0} />
+                  <stop offset="5%" stopColor="#A0522D" stopOpacity={0.28} />
+                  <stop offset="95%" stopColor="#A0522D" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-              <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#94a3b8" }} tickLine={false} axisLine={{ stroke: "#e2e8f0" }} />
-              <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: "#94a3b8" }} tickLine={false} axisLine={false} unit="%" />
+              <CartesianGrid strokeDasharray="2 4" stroke="#E0D4C0" vertical={false} />
+              <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#8B7355", fontFamily: "Georgia, serif" }} tickLine={false} axisLine={{ stroke: "#D4C4A8" }} />
+              <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: "#8B7355", fontFamily: "Georgia, serif" }} tickLine={false} axisLine={false} unit="%" />
               <Tooltip
-                contentStyle={{ borderRadius: 12, border: "1px solid #e2e8f0", fontSize: 12, boxShadow: "0 4px 12px rgba(0,0,0,0.05)" }}
+                contentStyle={{ borderRadius: 8, border: "1px solid #D4C4A8", background: "#FAF4EA", fontSize: 12, fontFamily: "Georgia, serif", color: "#4A3728", boxShadow: "0 4px 12px rgba(140,120,90,0.12)" }}
+                labelStyle={{ color: "#6B5A4A" }}
                 formatter={(v) => [`${v}%`, ""]}
               />
-              <Legend wrapperStyle={{ fontSize: 12 }} iconType="circle" />
-              <ReferenceLine y={50} stroke="#cbd5e1" strokeDasharray="4 4" />
-              <Area type="monotone" dataKey="truth" name="Truthful" stroke="#10b981" strokeWidth={2} fill="url(#truthGrad)" dot={{ r: 3, fill: "#10b981" }} />
-              <Area type="monotone" dataKey="deceit" name="Deceitful" stroke="#f43f5e" strokeWidth={2} fill="url(#deceitGrad)" dot={{ r: 3, fill: "#f43f5e" }} />
+              <Legend wrapperStyle={{ fontSize: 12, fontFamily: "Georgia, serif", color: "#6B5A4A" }} iconType="circle" />
+              <ReferenceLine y={50} stroke="#C9B898" strokeDasharray="4 4" />
+              <Area type="monotone" dataKey="truth" name="Truthful" stroke="#5C7A4E" strokeWidth={2} fill="url(#truthGrad)" dot={{ r: 3, fill: "#5C7A4E" }} />
+              <Area type="monotone" dataKey="deceit" name="Deceitful" stroke="#A0522D" strokeWidth={2} fill="url(#deceitGrad)" dot={{ r: 3, fill: "#A0522D" }} />
             </AreaChart>
           </ResponsiveContainer>
         </div>
