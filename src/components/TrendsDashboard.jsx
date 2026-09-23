@@ -53,6 +53,7 @@ function StatCard({ icon: Icon, label, value, sub, tone }) {
 export default function TrendsDashboard() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [astroUnlocked, setAstroUnlocked] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -63,6 +64,7 @@ export default function TrendsDashboard() {
         setItems([]);
       }
       setLoading(false);
+      base44.auth.me().then((u) => { if (u.astro_unlocked) setAstroUnlocked(true); }).catch(() => {});
     })();
   }, []);
 
@@ -122,6 +124,14 @@ export default function TrendsDashboard() {
           Each word you face is a breath towards your true voice.
         </p>
         <JourneyOak data={chartData} />
+        {!astroUnlocked && (
+          <p
+            className="mt-4 text-center text-xs italic"
+            style={{ fontFamily: "Georgia, 'Goudy Old Style', serif", color: "#8B7355" }}
+          >
+            ✦ Reach 111 power steps to unlock your free personal astro reading.
+          </p>
+        )}
       </Card>
 
       {/* Volume ledger */}
