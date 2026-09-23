@@ -14,10 +14,13 @@ const LINE_GLOW = "#D4A86A";
 
 const MESSAGES = [
   { min: 0, text: "Your journey begins here. Like a sapling, every word you face sends down roots." },
-  { min: 3, text: "You are growing stronger. Each analysis deepens your roots and raises your branches." },
+  { min: 2, text: "You are growing stronger. Each analysis deepens your roots and raises your branches." },
+  { min: 5, text: "Your roots are taking hold. You are learning to stand in your own truth." },
   { min: 15, text: "Your roots run deep now. Storms may come, but you stand grounded in your own truth." },
-  { min: 25, text: "What an ancient strength you've grown. You are rooted, you are reaching, you are whole." },
-  { min: 40, text: "You have become the oak. Unshakable, enduring, and fully your own." },
+  { min: 35, text: "What an ancient strength you've grown. You are rooted, you are reaching, you are whole." },
+  { min: 70, text: "You have become the oak. Unshakable, enduring, and fully your own." },
+  { min: 90, text: "Your branches shelter others now. A living testament to all you have weathered and overcome." },
+  { min: 111, text: "You are the ancient one. Wise, weathered, and wholly yourself — nothing left to prove." },
 ];
 
 function pickMessage(total) {
@@ -27,10 +30,13 @@ function pickMessage(total) {
 }
 
 function growthTier(total) {
-  if (total >= 25) return 4;
+  if (total >= 111) return 7;
+  if (total >= 90) return 6;
+  if (total >= 70) return 5;
+  if (total >= 35) return 4;
   if (total >= 15) return 3;
-  if (total >= 8) return 2;
-  if (total >= 3) return 1;
+  if (total >= 5) return 2;
+  if (total >= 2) return 1;
   return 0;
 }
 
@@ -39,13 +45,13 @@ function OakTree({ cx, groundY, total }) {
   // Canopy clusters — each unlocks at a growth tier, blooming in organically
   const canopy = [
     { x: cx, y: groundY - 150, r: 70, tier: 0 },
-    { x: cx - 70, y: groundY - 120, r: 55, tier: 0 },
-    { x: cx + 70, y: groundY - 120, r: 55, tier: 0 },
-    { x: cx - 120, y: groundY - 90, r: 45, tier: 1 },
-    { x: cx + 120, y: groundY - 90, r: 45, tier: 1 },
-    { x: cx - 40, y: groundY - 180, r: 48, tier: 2 },
-    { x: cx + 40, y: groundY - 180, r: 48, tier: 2 },
-    { x: cx, y: groundY - 210, r: 42, tier: 3 },
+    { x: cx - 70, y: groundY - 120, r: 55, tier: 1 },
+    { x: cx + 70, y: groundY - 120, r: 55, tier: 2 },
+    { x: cx - 120, y: groundY - 90, r: 45, tier: 3 },
+    { x: cx + 120, y: groundY - 90, r: 45, tier: 4 },
+    { x: cx - 40, y: groundY - 180, r: 48, tier: 5 },
+    { x: cx + 40, y: groundY - 180, r: 48, tier: 6 },
+    { x: cx, y: groundY - 210, r: 42, tier: 7 },
   ];
   // Extra sprouts that appear at the fullest growth
   const sprouts = [
@@ -135,7 +141,7 @@ function OakTree({ cx, groundY, total }) {
         );
       })}
       {/* Extra sprouts at fullest growth */}
-      {tier >= 4 &&
+      {tier >= 7 &&
         sprouts.map((c, i) => (
           <motion.circle
             key={`s${i}`}
