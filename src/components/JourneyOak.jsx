@@ -252,13 +252,21 @@ export default function JourneyOak({ data }) {
             <circle key={i} cx={px} cy={py} r={3} fill={LINE} stroke="#FAF4EA" strokeWidth={1.2} />
           ))}
 
-          {/* Start & end labels */}
-          <text x={pts[0][0]} y={baseLine + 18} textAnchor="middle" fontSize="10" fill={MUTE} fontFamily={SERIF}>
-            {rows[0].date}
-          </text>
-          <text x={pts[pts.length - 1][0]} y={baseLine + 18} textAnchor="end" fontSize="10" fill={MUTE} fontFamily={SERIF}>
-            {rows[rows.length - 1].date}
-          </text>
+          {/* Start & end labels — anchored to plot edges so they never overlap */}
+          {rows.length === 1 ? (
+            <text x={W / 2} y={baseLine + 18} textAnchor="middle" fontSize="10" fill={MUTE} fontFamily={SERIF}>
+              {rows[0].date}
+            </text>
+          ) : (
+            <>
+              <text x={plotL} y={baseLine + 18} textAnchor="start" fontSize="10" fill={MUTE} fontFamily={SERIF}>
+                {rows[0].date}
+              </text>
+              <text x={plotR} y={baseLine + 18} textAnchor="end" fontSize="10" fill={MUTE} fontFamily={SERIF}>
+                {rows[rows.length - 1].date}
+              </text>
+            </>
+          )}
         </svg>
       </div>
 
