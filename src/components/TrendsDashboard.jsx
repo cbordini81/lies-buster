@@ -113,13 +113,13 @@ export default function TrendsDashboard() {
           className="text-sm font-semibold mb-1"
           style={{ fontFamily: "Georgia, 'Goudy Old Style', serif", color: "#4A3728" }}
         >
-          Clarity gained
+          The journey
         </h3>
         <p
           className="text-xs mb-4 italic"
           style={{ fontFamily: "Georgia, 'Goudy Old Style', serif", color: "#8B7355" }}
         >
-          Every text you face is a step toward seeing clearly.
+          Each word you face is a breath towards your true voice.
         </p>
         <ClarityGained data={chartData} />
       </Card>
