@@ -208,7 +208,7 @@ export default function JourneyOak({ data }) {
               <stop offset="100%" stopColor="#8FC8C2" stopOpacity={0} />
             </radialGradient>
           </defs>
-          <ellipse cx={treeCx - 40} cy={groundY + 8} rx={360} ry={44} fill="url(#oakWater)" />
+          <ellipse cx={treeCx} cy={groundY + 8} rx={470} ry={46} fill="url(#oakWater)" />
 
           {/* Trend line — glowing, on top so it stays visible */}
           <path d={linePath} fill="none" stroke={LINE_GLOW} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" opacity={0.35} filter="url(#lineGlow)" />
