@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import RomanRoad from "@/components/RomanRoad";
 
@@ -50,10 +50,7 @@ function stageIndex(tier) {
   return 0;
 }
 
-function OakTree({ cx, groundY, total }) {
-  const tier = growthTier(total);
-  const active = stageIndex(tier);
-
+function OakTree({ cx, groundY, active }) {
   const imgW = 440;
   const imgH = 340;
   const ix = cx - imgW / 2;
@@ -98,6 +95,15 @@ export default function JourneyOak({ data }) {
 
   const total = rows.reduce((s, d) => s + d.count, 0);
   const message = pickMessage(total);
+
+  // Cycle through all three tree stages in sequence so every stage is visible
+  const [activeStage, setActiveStage] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => {
+      setActiveStage((s) => (s + 1) % 3);
+    }, 2200);
+    return () => clearInterval(id);
+  }, []);
 
   if (rows.length === 0) {
     return (
@@ -174,7 +180,7 @@ export default function JourneyOak({ data }) {
               translucent water as a vertical line. The trend line itself remains. */}
 
           {/* The live oak — sapling from the start, growing with the journey */}
-          <OakTree cx={treeCx} groundY={groundY} total={total} />
+          <OakTree cx={treeCx} groundY={groundY} active={activeStage} />
 
           {/* Trend line — glowing, on top so it stays visible */}
           <path d={linePath} fill="none" stroke={LINE_GLOW} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" opacity={0.35} filter="url(#lineGlow)" />
@@ -210,38 +216,6 @@ export default function JourneyOak({ data }) {
             </>
           )}
         </svg>
-      </div>
-
-      {/* Sequence preview — all three stages in a row */}
-      <div className="flex items-end justify-center gap-3 mt-5">
-        {STAGE_IMG.map((src, i) => {
-          const labels = ["Sapling", "Maturing", "Ancient"];
-          const isActive = i === stageIndex(growthTier(total));
-          return (
-            <div
-              key={i}
-              className="flex flex-col items-center gap-1 px-2 py-1 rounded-lg transition-opacity"
-              style={{ background: isActive ? "#F3E9D6" : "transparent", opacity: isActive ? 1 : 0.5 }}
-            >
-              <div
-                className="rounded-lg overflow-hidden flex items-end justify-center"
-                style={{ background: "#FAF4EA", width: 96, height: 72, mixBlendMode: "normal" }}
-              >
-                <img
-                  src={src}
-                  alt={labels[i]}
-                  style={{ width: 96, height: 72, objectFit: "contain", mixBlendMode: "multiply" }}
-                />
-              </div>
-              <span
-                className="text-[10px]"
-                style={{ fontFamily: SERIF, color: isActive ? INK : MUTE }}
-              >
-                {labels[i]}
-              </span>
-            </div>
-          );
-        })}
       </div>
 
       <div className="flex items-center justify-between mt-2">
