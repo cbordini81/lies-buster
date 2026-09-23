@@ -268,26 +268,40 @@ export default function JourneyOak({ data }) {
             </>
           )}
 
-          {/* Analysis grid — one cell per day, shaded by that day's count */}
+          {/* Hallmarks — milestone markers at 2, 5, 15, 35, 70, 90, 111 */}
           {(() => {
-            const cellGap = 3;
-            const cellW = (plotW - cellGap * (rows.length - 1)) / rows.length;
-            const cellH = 12;
+            const HALLMARKS = [2, 5, 15, 35, 70, 90, 111];
+            const cellGap = 6;
+            const cellW = (plotW - cellGap * (HALLMARKS.length - 1)) / HALLMARKS.length;
+            const cellH = 14;
             const gridY = baseLine + 30;
-            return rows.map((d, i) => {
+            return HALLMARKS.map((m, i) => {
               const cx = plotL + i * (cellW + cellGap);
-              const intensity = 0.25 + 0.75 * (d.count / maxCount);
+              const reached = total >= m;
               return (
-                <rect
-                  key={`g${i}`}
-                  x={cx}
-                  y={gridY}
-                  width={Math.max(cellW, 4)}
-                  height={cellH}
-                  rx={2}
-                  fill={LINE}
-                  opacity={intensity}
-                />
+                <g key={`h${i}`}>
+                  <rect
+                    x={cx}
+                    y={gridY}
+                    width={cellW}
+                    height={cellH}
+                    rx={3}
+                    fill={reached ? LINE : "none"}
+                    stroke={LINE}
+                    strokeWidth={1}
+                    opacity={reached ? 0.9 : 0.35}
+                  />
+                  <text
+                    x={cx + cellW / 2}
+                    y={gridY + cellH / 2 + 3}
+                    textAnchor="middle"
+                    fontSize="9"
+                    fontFamily={SERIF}
+                    fill={reached ? "#FAF4EA" : MUTE}
+                  >
+                    {m}
+                  </text>
+                </g>
               );
             });
           })()}
