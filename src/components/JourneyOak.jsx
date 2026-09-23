@@ -189,6 +189,21 @@ export default function JourneyOak({ data }) {
               white-background tree image against — this dissolves the white box/seam. */}
           <rect x="0" y="0" width={W} height={H} fill="#FAF4EA" />
 
+          <defs>
+            <linearGradient id="oakWater" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#Bfe3df" />
+              <stop offset="40%" stopColor="#A9D8D2" />
+              <stop offset="100%" stopColor="#8FC8C2" />
+            </linearGradient>
+          </defs>
+
+          {/* Placid aquamarine water — the oak's roots grow into it */}
+          <rect x="0" y={groundY - 6} width={W} height={H - (groundY - 6)} fill="url(#oakWater)" />
+          <line x1="0" y1={groundY - 6} x2={W} y2={groundY - 6} stroke="#7FB8B2" strokeWidth={1} opacity={0.5} />
+          {/* gentle surface ripples */}
+          <path d={`M 0 ${groundY + 14} Q ${W / 4} ${groundY + 10} ${W / 2} ${groundY + 14} T ${W} ${groundY + 14}`} fill="none" stroke="#ffffff" strokeWidth={1} opacity={0.25} />
+          <path d={`M 0 ${groundY + 40} Q ${W / 3} ${groundY + 36} ${(2 * W) / 3} ${groundY + 40} T ${W} ${groundY + 40}`} fill="none" stroke="#ffffff" strokeWidth={1} opacity={0.18} />
+
           {/* Ground line */}
           <line x1={plotL} y1={baseLine} x2={plotR} y2={baseLine} stroke={INK} strokeWidth={1} opacity={0.4} />
 
