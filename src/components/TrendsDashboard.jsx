@@ -5,6 +5,7 @@ import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, Area, AreaChart, ReferenceLine,
 } from "recharts";
 import { base44 } from "@/api/base44Client";
+import HeatCalendar from "@/components/HeatCalendar";
 
 function formatDate(iso) {
   const d = new Date(iso);
@@ -137,24 +138,11 @@ export default function TrendsDashboard() {
         </div>
       </Card>
 
-      {/* Volume chart */}
+      {/* Volume heat calendar */}
       <Card className="p-6 rounded-2xl border-slate-200/80 shadow-sm">
         <h3 className="text-sm font-semibold text-slate-700 mb-1">Analysis volume</h3>
         <p className="text-xs text-slate-400 mb-4">How many texts you've analyzed per day.</p>
-        <div className="h-56 w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={chartData} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-              <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#94a3b8" }} tickLine={false} axisLine={{ stroke: "#e2e8f0" }} />
-              <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#94a3b8" }} tickLine={false} axisLine={false} />
-              <Tooltip
-                contentStyle={{ borderRadius: 12, border: "1px solid #e2e8f0", fontSize: 12 }}
-                formatter={(v) => [v, "Analyses"]}
-              />
-              <Line type="monotone" dataKey="count" name="Analyses" stroke="#6366f1" strokeWidth={2} dot={{ r: 3, fill: "#6366f1" }} />
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
+        <HeatCalendar data={chartData} />
       </Card>
     </div>
   );
