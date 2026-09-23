@@ -43,9 +43,9 @@ export default function Home() {
 
 
 
+
       // ignore audio errors
-    }};const runAnalysis = async () => {if (!text.trim()) return;playClick();const res = analyzeText(text);setResult(res);
-    setSaved(false);
+    }};const runAnalysis = async () => {if (!text.trim()) return;playClick();const res = analyzeText(text);setResult(res);setSaved(false);
   };
 
   const saveAnalysis = async () => {
@@ -73,9 +73,9 @@ export default function Home() {
 
 
 
+
       // ignore
-    }setSaving(false);};const reset = () => {setText("");setSubjectName("");setResult(null);
-  };
+    }setSaving(false);};const reset = () => {setText("");setSubjectName("");setResult(null);};
 
   const loadHistory = async () => {
     setLoadingHistory(true);
@@ -109,15 +109,15 @@ export default function Home() {
 
 
 
+
       // ignore
-    }};useEffect(() => {if (tab === "history") loadHistory();}, [tab]);useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("success") === "true") {
-      setShowSuccess(true);
-      setTab("analyze");
-      window.history.replaceState({}, "", window.location.pathname);
-    }
-  }, []);
+    }};useEffect(() => {if (tab === "history") loadHistory();}, [tab]);useEffect(() => {const params = new URLSearchParams(window.location.search);
+      if (params.get("success") === "true") {
+        setShowSuccess(true);
+        setTab("analyze");
+        window.history.replaceState({}, "", window.location.pathname);
+      }
+    }, []);
 
   const selectedAnalyses = selectedIds.map((id) => analyses.find((a) => a.id === id)).filter(Boolean);
   const canCompare = selectedAnalyses.length === 2;
@@ -193,7 +193,7 @@ export default function Home() {
         <>
             <div className="mb-7">
               <h2 className="text-3xl font-semibold tracking-tight text-slate-900 leading-tight">Expose who is lying to you</h2>
-              <p className="mt-2 text-slate-500 text-[15px] leading-relaxed">Just paste the text below and 
+              <p className="mt-2 text-slate-500 text-[15px] leading-relaxed">Paste any text 
 
             </p>
             </div>
