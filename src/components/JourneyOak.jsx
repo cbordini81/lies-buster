@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import { motion } from "framer-motion";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#4A3728";
@@ -25,17 +26,33 @@ function pickMessage(total) {
   return msg.text;
 }
 
-function OakTree({ cx, groundY }) {
-  // Canopy clusters
+function growthTier(total) {
+  if (total >= 25) return 4;
+  if (total >= 15) return 3;
+  if (total >= 8) return 2;
+  if (total >= 3) return 1;
+  return 0;
+}
+
+function OakTree({ cx, groundY, total }) {
+  const tier = growthTier(total);
+  // Canopy clusters — each unlocks at a growth tier, blooming in organically
   const canopy = [
-    { x: cx, y: groundY - 150, r: 70 },
-    { x: cx - 70, y: groundY - 120, r: 55 },
-    { x: cx + 70, y: groundY - 120, r: 55 },
-    { x: cx - 120, y: groundY - 90, r: 45 },
-    { x: cx + 120, y: groundY - 90, r: 45 },
-    { x: cx - 40, y: groundY - 180, r: 48 },
-    { x: cx + 40, y: groundY - 180, r: 48 },
-    { x: cx, y: groundY - 210, r: 42 },
+    { x: cx, y: groundY - 150, r: 70, tier: 0 },
+    { x: cx - 70, y: groundY - 120, r: 55, tier: 0 },
+    { x: cx + 70, y: groundY - 120, r: 55, tier: 0 },
+    { x: cx - 120, y: groundY - 90, r: 45, tier: 1 },
+    { x: cx + 120, y: groundY - 90, r: 45, tier: 1 },
+    { x: cx - 40, y: groundY - 180, r: 48, tier: 2 },
+    { x: cx + 40, y: groundY - 180, r: 48, tier: 2 },
+    { x: cx, y: groundY - 210, r: 42, tier: 3 },
+  ];
+  // Extra sprouts that appear at the fullest growth
+  const sprouts = [
+    { x: cx - 95, y: groundY - 165, r: 26 },
+    { x: cx + 95, y: groundY - 165, r: 26 },
+    { x: cx - 30, y: groundY - 215, r: 30 },
+    { x: cx + 30, y: groundY - 215, r: 30 },
   ];
 
   return (
@@ -100,28 +117,54 @@ function OakTree({ cx, groundY }) {
         <path d={`M ${cx + 120} ${groundY - 158} C ${cx + 140} ${groundY - 175}, ${cx + 150} ${groundY - 190}, ${cx + 155} ${groundY - 200}`} />
       </g>
 
-      {/* Canopy */}
-      {canopy.map((c, i) => (
-        <circle
-          key={i}
-          cx={c.x}
-          cy={c.y}
-          r={c.r}
-          fill="url(#canopyGrad)"
-          opacity={0.92}
-        />
-      ))}
+      {/* Canopy — clusters bloom in as growth rises */}
+      {canopy.map((c, i) => {
+        if (c.tier > tier) return null;
+        return (
+          <motion.circle
+            key={i}
+            cx={c.x}
+            cy={c.y}
+            r={c.r}
+            fill="url(#canopyGrad)"
+            initial={{ scale: 0, opacity: 0, originX: `${c.x}px`, originY: `${c.y}px` }}
+            animate={{ scale: 1, opacity: 0.92 }}
+            transition={{ type: "spring", stiffness: 60, damping: 12, delay: 0.2 + i * 0.18 }}
+            style={{ transformOrigin: `${c.x}px ${c.y}px` }}
+          />
+        );
+      })}
+      {/* Extra sprouts at fullest growth */}
+      {tier >= 4 &&
+        sprouts.map((c, i) => (
+          <motion.circle
+            key={`s${i}`}
+            cx={c.x}
+            cy={c.y}
+            r={c.r}
+            fill="url(#canopyGrad)"
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{ scale: 1, opacity: 0.85 }}
+            transition={{ type: "spring", stiffness: 55, damping: 11, delay: 0.4 + i * 0.15 }}
+            style={{ transformOrigin: `${c.x}px ${c.y}px` }}
+          />
+        ))}
       {/* Canopy highlights */}
-      {canopy.slice(0, 4).map((c, i) => (
-        <circle
-          key={`h${i}`}
-          cx={c.x - c.r * 0.3}
-          cy={c.y - c.r * 0.3}
-          r={c.r * 0.35}
-          fill={LEAF_LIGHT}
-          opacity={0.35}
-        />
-      ))}
+      {canopy.map((c, i) => {
+        if (c.tier > tier) return null;
+        return (
+          <motion.circle
+            key={`h${i}`}
+            cx={c.x - c.r * 0.3}
+            cy={c.y - c.r * 0.3}
+            r={c.r * 0.35}
+            fill={LEAF_LIGHT}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 0.35 }}
+            transition={{ duration: 0.8, delay: 0.5 + i * 0.18 }}
+          />
+        );
+      })}
     </g>
   );
 }
@@ -196,7 +239,7 @@ export default function JourneyOak({ data }) {
           <path d={linePath} fill="none" stroke={LINE} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" opacity={0.85} />
 
           {/* The ancient oak */}
-          <OakTree cx={treeCx} groundY={groundY} />
+          <OakTree cx={treeCx} groundY={groundY} total={total} />
 
           {/* Milestone dots on top of everything */}
           {pts.map(([px, py], i) => (
