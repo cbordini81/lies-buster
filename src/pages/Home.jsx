@@ -293,7 +293,7 @@ export default function Home() {
 
       <footer className="max-w-5xl mx-auto px-5 py-8 text-center">
         <p className="text-xs text-slate-400 leading-relaxed">
-          Lies Buster provides a linguistic analysis for informational purposes only. It is not a lie detector and should not be used as evidence in legal, employment, or personal decisions.
+          Lies Buster provides a neurolinguistic and behavioural analysis for informational purposes only, and should not be used as evidence in legal, medical or employment decisions.
         </p>
       </footer>
     </div>
