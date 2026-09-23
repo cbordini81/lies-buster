@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { ShieldCheck, RotateCcw, History, Search, GitCompare, Check, CreditCard, LineChart, Sparkles, MessagesSquare, Heart, Star } from "lucide-react";
+import { ShieldCheck, RotateCcw, History, Search, GitCompare, Check, CreditCard, LineChart, Sparkles, MessagesSquare, Heart, Star, Lock } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { base44 } from "@/api/base44Client";
 import { analyzeText } from "@/lib/deceptionAnalyzer";
@@ -16,6 +16,7 @@ import CommunityHub from "@/components/community/CommunityHub";
 import Contact from "@/components/Contact";
 import MilestoneRewardPopup from "@/components/MilestoneRewardPopup";
 import AstroReading from "@/components/AstroReading";
+import AstroPreview from "@/components/AstroPreview";
 import { MILESTONES, REWARDS } from "@/lib/milestones";
 
 const SAMPLE = "Listen, I don't even know where to start. You don't know what it's like. I have a kind heart, I really do. I was at home the whole time, I swear. Mom is sick again, and honestly the money situation is just... I can't even. You said you'd understand but you don't. Forget it. Never contact me again. I'm hurt. You hurt me. I can't believe it. Are you serious?? I thought you were different. Come on now babe, just trust me. I have a kind heart...";
@@ -34,6 +35,7 @@ export default function Home() {
   const [selectedIds, setSelectedIds] = useState([]);
   const [rewardQueue, setRewardQueue] = useState([]);
   const [astroUnlocked, setAstroUnlocked] = useState(false);
+  const [analysisCycleCount, setAnalysisCycleCount] = useState(0);
 
   const playClick = () => {
     try {
@@ -132,7 +134,10 @@ export default function Home() {
   }, [tab]);
 
   useEffect(() => {
-    base44.auth.me().then((u) => { if (u.astro_unlocked) setAstroUnlocked(true); }).catch(() => {});
+    base44.auth.me().then((u) => {
+      if (u.astro_unlocked) setAstroUnlocked(true);
+      setAnalysisCycleCount(u.analysis_cycle_count || 0);
+    }).catch(() => {});
   }, []);
 
   const checkMilestones = async (analysisResult) => {
@@ -246,7 +251,6 @@ export default function Home() {
             className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "community" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
             <MessagesSquare className="w-4 h-4" /> Community
           </button>
-          {astroUnlocked &&
           <button
             onClick={() => setTab("astro")}
             className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition border ${
@@ -255,8 +259,8 @@ export default function Home() {
                 : "text-amber-700 hover:text-amber-900 border-amber-200/60 hover:bg-amber-50/50"
             }`}>
             <Star className="w-4 h-4 fill-amber-400 text-amber-500" /> Astro
+            {!astroUnlocked && <Lock className="w-3 h-3 text-amber-500/70" />}
           </button>
-          }
           <button
             onClick={() => setTab("contact")}
             className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "contact" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
@@ -378,7 +382,7 @@ export default function Home() {
         tab === "contact" ?
         <Contact /> :
         tab === "astro" ?
-        <AstroReading /> :
+        (astroUnlocked ? <AstroReading /> : <AstroPreview cycleCount={analysisCycleCount} />) :
 
         <PricingPlans />
         }
