@@ -131,7 +131,7 @@ export default function Home() {
           </div>
           <div>
             <h1 className="text-lg font-semibold tracking-tight text-slate-900 leading-none">Lies Buster</h1>
-            <p className="text-xs text-slate-500 mt-0.5">lTested deception ana</p>
+            <p className="text-xs text-slate-500 mt-0.5">Neurolinguistic and behavioural deceit analysis based on real life professional expertise.</p>
           </div>
         </div>
       </header>
