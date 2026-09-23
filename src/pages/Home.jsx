@@ -36,16 +36,16 @@ export default function Home() {
       audio.volume = 0.5;
       audio.play().catch(() => {});
     } catch (e) {
-
-
-
-
-
-
-
-
       // ignore audio errors
-    }};const runAnalysis = async () => {if (!text.trim()) return;playClick();const res = analyzeText(text);setResult(res);setSaved(false);
+    }
+  };
+
+  const runAnalysis = async () => {
+    if (!text.trim()) return;
+    playClick();
+    const res = analyzeText(text);
+    setResult(res);
+    setSaved(false);
   };
 
   const saveAnalysis = async () => {
@@ -66,16 +66,16 @@ export default function Home() {
       setSavedFlash(true);
       setTimeout(() => setSavedFlash(false), 2500);
     } catch (e) {
-
-
-
-
-
-
-
-
       // ignore
-    }setSaving(false);};const reset = () => {setText("");setSubjectName("");setResult(null);};
+    }
+    setSaving(false);
+  };
+
+  const reset = () => {
+    setText("");
+    setSubjectName("");
+    setResult(null);
+  };
 
   const loadHistory = async () => {
     setLoadingHistory(true);
@@ -102,22 +102,22 @@ export default function Home() {
       setAnalyses((prev) => prev.filter((a) => a.id !== id));
       setSelectedIds((prev) => prev.filter((x) => x !== id));
     } catch (e) {
-
-
-
-
-
-
-
-
       // ignore
-    }};useEffect(() => {if (tab === "history") loadHistory();}, [tab]);useEffect(() => {const params = new URLSearchParams(window.location.search);
-      if (params.get("success") === "true") {
-        setShowSuccess(true);
-        setTab("analyze");
-        window.history.replaceState({}, "", window.location.pathname);
-      }
-    }, []);
+    }
+  };
+
+  useEffect(() => {
+    if (tab === "history") loadHistory();
+  }, [tab]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("success") === "true") {
+      setShowSuccess(true);
+      setTab("analyze");
+      window.history.replaceState({}, "", window.location.pathname);
+    }
+  }, []);
 
   const selectedAnalyses = selectedIds.map((id) => analyses.find((a) => a.id === id)).filter(Boolean);
   const canCompare = selectedAnalyses.length === 2;
@@ -142,43 +142,36 @@ export default function Home() {
           <button
             onClick={() => setTab("analyze")}
             className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "analyze" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
-            
             <Search className="w-4 h-4" /> Analyze
           </button>
           <button
             onClick={() => setTab("history")}
             className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "history" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
-            
             <History className="w-4 h-4" /> History
           </button>
           <button
             onClick={() => setTab("plans")}
             className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "plans" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
-            
             <CreditCard className="w-4 h-4" /> Plans
           </button>
           <button
             onClick={() => setTab("trends")}
             className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "trends" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
-            
             <LineChart className="w-4 h-4" /> Trends
           </button>
           <button
             onClick={() => setTab("tarot")}
             className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "tarot" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
-            
             <Sparkles className="w-4 h-4" /> Tarot
           </button>
           <button
             onClick={() => setTab("community")}
             className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "community" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
-            
             <MessagesSquare className="w-4 h-4" /> Community
           </button>
           <button
             onClick={() => setTab("contact")}
             className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "contact" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
-            
             <Heart className="w-4 h-4" /> Support
           </button>
         </div>
@@ -193,9 +186,7 @@ export default function Home() {
         <>
             <div className="mb-7">
               <h2 className="text-3xl font-semibold tracking-tight text-slate-900 leading-tight">Expose who is lying to you</h2>
-              <p className="mt-2 text-slate-500 text-[15px] leading-relaxed">Paste any text 
-
-            </p>
+              <p className="mt-2 text-slate-500 text-[15px] leading-relaxed">The journey towards clarity and regaining your personal power begins here.</p>
             </div>
 
             <Card className="p-5 shadow-sm border-slate-200/80 rounded-2xl">
@@ -206,14 +197,12 @@ export default function Home() {
                 onChange={(e) => setSubjectName(e.target.value)}
                 placeholder="e.g. John, Sarah…"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60 text-[15px] text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10" />
-              
               </div>
               <Textarea
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder="Paste the message or email you want to analyze…"
               className="min-h-[180px] resize-y border-0 focus-visible:ring-0 text-[15px] leading-relaxed text-slate-800 placeholder:text-slate-400" />
-            
               <div className="flex items-center justify-between mt-4 pt-4 border-t border-slate-100">
                 <div className="flex items-center gap-3">
                   <span className="text-xs text-slate-400">{text.length} characters</span>
@@ -246,7 +235,6 @@ export default function Home() {
               onClick={saveAnalysis}
               disabled={saving || saved}
               className="rounded-full border-slate-200 text-slate-600 hover:text-slate-900">
-              
                   {saved ? <Check className="w-4 h-4 mr-1.5 text-emerald-600" /> : <History className="w-4 h-4 mr-1.5" />}
                   {saving ? "Saving…" : saved ? "Saved to history" : "Save to history"}
                 </Button>
@@ -280,7 +268,6 @@ export default function Home() {
             selectedIds={selectedIds}
             onToggleSelect={toggleSelect}
             onDelete={deleteAnalysis} />
-          
 
             {canCompare &&
           <div className="mt-7">
@@ -309,6 +296,6 @@ export default function Home() {
           Lies Buster provides a linguistic analysis for informational purposes only. It is not a lie detector and should not be used as evidence in legal, employment, or personal decisions.
         </p>
       </footer>
-    </div>);
-
+    </div>
+  );
 }
