@@ -135,31 +135,31 @@ export function generateMysticalSummary(chartData) {
   const planetAspects = aspects.filter(a => !sensitive.has(a.planetA) && !sensitive.has(a.planetB));
   const nodeVertexAspects = aspects.filter(a => sensitive.has(a.planetA) || sensitive.has(a.planetB));
 
-  const topAspects = [...planetAspects].sort((a, b) => a.orb - b.orb).slice(0, 5);
-  const topNodeVertex = [...nodeVertexAspects].sort((a, b) => a.orb - b.orb).slice(0, 5);
+  const allPlanetAspects = [...planetAspects].sort((a, b) => a.orb - b.orb);
+  const allNodeVertex = [...nodeVertexAspects].sort((a, b) => a.orb - b.orb);
 
-  const aspectLines = topAspects.map((a) => ({
+  const aspectLines = allPlanetAspects.map((a) => ({
     label: `${display(a.planetA)} ${a.aspect} ${display(a.planetB)}`,
     interpretation: interpretAspect(a),
   }));
 
-  const nodeVertexLines = topNodeVertex.map((a) => ({
+  const nodeVertexLines = allNodeVertex.map((a) => ({
     label: `${display(a.planetA)} ${a.aspect} ${display(a.planetB)}`,
     interpretation: interpretAspect(a),
   }));
 
-  // Overlays: planets keep their slots, node/vertex appended after
+  // Overlays: planets first, node/vertex appended after — all included
   const yourOverlays = [
-    ...overlaysYouToThem.filter(o => !sensitive.has(o.planet)).slice(0, 5),
-    ...overlaysYouToThem.filter(o => sensitive.has(o.planet)).slice(0, 2)
+    ...overlaysYouToThem.filter(o => !sensitive.has(o.planet)),
+    ...overlaysYouToThem.filter(o => sensitive.has(o.planet))
   ].map((o) => ({
     label: `${display(o.planet)} in their ${o.house}${ordinal(o.house)}`,
     interpretation: interpretOverlay(o, "youToThem"),
   }));
 
   const theirOverlays = [
-    ...overlaysThemToYou.filter(o => !sensitive.has(o.planet)).slice(0, 5),
-    ...overlaysThemToYou.filter(o => sensitive.has(o.planet)).slice(0, 2)
+    ...overlaysThemToYou.filter(o => !sensitive.has(o.planet)),
+    ...overlaysThemToYou.filter(o => sensitive.has(o.planet))
   ].map((o) => ({
     label: `${display(o.planet)} in thy ${o.house}${ordinal(o.house)}`,
     interpretation: interpretOverlay(o, "themToYou"),
