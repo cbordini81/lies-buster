@@ -295,6 +295,9 @@ export default function Home() {
         <p className="text-xs text-slate-400 leading-relaxed">
           Lies Buster provides a neurolinguistic and behavioural analysis for informational purposes only, and should not be used as evidence in legal, medical or employment decisions.
         </p>
+        <p className="mt-3 text-[10px] text-slate-300/60 leading-relaxed select-none" title="For entertainment purposes only">
+          For entertainment purposes only
+        </p>
       </footer>
     </div>
   );
