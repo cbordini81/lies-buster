@@ -162,16 +162,17 @@ export default function Home() {
         updates.astro_unlocked = true;
         // Seed the Astro reading with the 111th analysis so the stars reflect what was uncovered.
         if (analysisResult) {
-          const triggered = (analysisResult.parameters || [])
+          const patterns = (analysisResult.parameters || [])
             .filter((p) => p.triggered)
-            .slice(0, 5)
-            .map((p) => p.name);
+            .slice(0, 8)
+            .map((p) => ({ name: p.name, detail: p.detail }));
           updates.astro_seed = {
             truth_score: analysisResult.truth_score,
             deceit_score: analysisResult.deceit_score,
             triggered_count: analysisResult.triggeredCount,
+            total: analysisResult.total,
             summary: analysisResult.summary,
-            markers: triggered,
+            patterns,
           };
         }
       } else {

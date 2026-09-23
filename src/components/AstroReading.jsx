@@ -32,14 +32,20 @@ export default function AstroReading() {
     setLoading(true);
     setReading("");
     try {
-      const seedLine = seed
-        ? `The seeker has just completed their long road of one hundred and eleven reckonings. The final text they faced bore a truth-light of ${seed.truth_score} and a shadow of deceit measuring ${seed.deceit_score}, with ${seed.triggered_count} marks of falsehood surfaced${seed.markers && seed.markers.length ? ` (among them: ${seed.markers.join(", ")})` : ""}. The essence of that final reckoning: "${seed.summary}". Weave the patterns of this final reckoning into the reading — let the stars speak to what the seeker has already learned about truth, shadow, and their own discernment.`
-        : `The seeker has walked the ancient road of one hundred and eleven reckonings to earn this reading.`;
+      let seedLine;
+      if (seed) {
+        const patternLines = (seed.patterns || [])
+          .map((p) => `- ${p.name}${p.detail ? `: ${p.detail}` : ""}`)
+          .join("\n");
+        seedLine = `The seeker has just completed their long road of one hundred and eleven reckonings. Their final reckoning bore a truth-light of ${seed.truth_score} and a shadow of deceit measuring ${seed.deceit_score}, with ${seed.triggered_count} of ${seed.total || 25} marks of falsehood surfaced. The essence of that final text: "${seed.summary}". The linguistic and behavioural patterns the seeker uncovered in it were:\n${patternLines || "(none surfaced)"}\n\nTreat these patterns as the living material of the reading: read their tone (evasive, grandiose, hedging, controlling, wounded, sincere, etc.) and let that tone shape the temperament of the stars you describe. Map each surfaced pattern to a fitting astrological symbol or archetype (a planet, house, or fixed star), and speak of how that influence moves through the seeker's discernment. The reading must feel like it grew out of THIS analysis, not a generic horoscope.`;
+      } else {
+        seedLine = `The seeker has walked the ancient road of one hundred and eleven reckonings to earn this reading, though the record of their final reckoning is lost to the mists.`;
+      }
 
       const res = await base44.integrations.Core.InvokeLLM({
         prompt: `You are an ancient oracle and mystic astrologer, speaking in the voice of old parchment and starlight. The seeker's name is "${name || "wanderer"}" and their birth date is ${birthDate}. ${seedLine}
 
-Write a personalised natal-style reading in an archaic, mystical, poetic voice — as though inscribed long ago by candlelight. Use timeless, ceremonial language (thee, thou, hath, behold, verily) but keep it warm and uplifting, never bleak. Identify the likely sun sign and speak of it as a guiding constellation. Then weave in what the seeker uncovered at the end of their road of reckonings — how their discernment has grown, what the surfaced shadows taught, and the light that now guides them onward. Address them in the second person by name. Close with a single benediction or prophecy for the road ahead. About 200 words. No disclaimers, no headings, one flowing passage.`,
+Write a personalised astrological insight in an archaic, mystical, poetic voice — as though inscribed long ago by candlelight. Use timeless, ceremonial language (thee, thou, hath, behold, verily) but keep it warm and uplifting, never bleak. First identify the seeker's likely sun sign from the birth date and name it as a guiding constellation. Then read the tone of the patterns surfaced in their final reckoning and mirror it in the heavens: name the planets, houses, or fixed stars that govern those tendencies, and describe how they wax and wane through the seeker's own discernment. Speak to what the shadows taught and the light that now guides them onward. Address the seeker in the second person by name throughout. Close with a single benediction or prophecy for the road ahead. About 220 words. No disclaimers, no headings, one flowing passage.`,
       });
       setReading(typeof res === "string" ? res : String(res));
     } catch (e) {

@@ -41,13 +41,24 @@
         "triggered_count": {
           "type": "number"
         },
+        "total": {
+          "type": "number"
+        },
         "summary": {
           "type": "string"
         },
-        "markers": {
+        "patterns": {
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "detail": {
+                "type": "string"
+              }
+            }
           }
         }
       }
