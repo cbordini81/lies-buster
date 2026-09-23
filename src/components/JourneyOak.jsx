@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
 import { motion } from "framer-motion";
+import RomanRoad from "@/components/RomanRoad";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#4A3728";
@@ -191,7 +192,7 @@ export default function JourneyOak({ data }) {
 
   const W = 720;
   const H = 420;
-  const groundY = 300;
+  const groundY = 285;
   const treeCx = W / 2;
 
   // Graph geometry: line flows across full width, weaving around the tree
@@ -200,6 +201,10 @@ export default function JourneyOak({ data }) {
   const plotW = plotR - plotL;
   const baseLine = groundY + 26; // baseline near the roots
   const peakTop = groundY - 70; // peaks rise toward the canopy
+
+  // Roman road with stone milestones
+  const roadTop = baseLine + 39;
+  const roadHeight = 40;
 
   const maxCount = Math.max(...rows.map((d) => d.count), 1);
 
@@ -252,59 +257,30 @@ export default function JourneyOak({ data }) {
             <circle key={i} cx={px} cy={py} r={3} fill={LINE} stroke="#FAF4EA" strokeWidth={1.2} />
           ))}
 
-          {/* Start & end labels — anchored to plot edges so they never overlap */}
+          {/* Roman road with stone milestones at 2, 5, 15, 35, 70, 90, 111 */}
+          <RomanRoad
+            x0={plotL}
+            x1={plotR}
+            roadTop={roadTop}
+            roadHeight={roadHeight}
+            total={total}
+          />
+
+          {/* Start & end labels — anchored to plot edges below the road */}
           {rows.length === 1 ? (
-            <text x={W / 2} y={baseLine + 18} textAnchor="middle" fontSize="10" fill={MUTE} fontFamily={SERIF}>
+            <text x={W / 2} y={roadTop + roadHeight + 14} textAnchor="middle" fontSize="10" fill={MUTE} fontFamily={SERIF}>
               {rows[0].date}
             </text>
           ) : (
             <>
-              <text x={plotL} y={baseLine + 18} textAnchor="start" fontSize="10" fill={MUTE} fontFamily={SERIF}>
+              <text x={plotL} y={roadTop + roadHeight + 14} textAnchor="start" fontSize="10" fill={MUTE} fontFamily={SERIF}>
                 {rows[0].date}
               </text>
-              <text x={plotR} y={baseLine + 18} textAnchor="end" fontSize="10" fill={MUTE} fontFamily={SERIF}>
+              <text x={plotR} y={roadTop + roadHeight + 14} textAnchor="end" fontSize="10" fill={MUTE} fontFamily={SERIF}>
                 {rows[rows.length - 1].date}
               </text>
             </>
           )}
-
-          {/* Hallmarks — milestone markers at 2, 5, 15, 35, 70, 90, 111 */}
-          {(() => {
-            const HALLMARKS = [2, 5, 15, 35, 70, 90, 111];
-            const cellGap = 6;
-            const cellW = (plotW - cellGap * (HALLMARKS.length - 1)) / HALLMARKS.length;
-            const cellH = 14;
-            const gridY = baseLine + 30;
-            return HALLMARKS.map((m, i) => {
-              const cx = plotL + i * (cellW + cellGap);
-              const reached = total >= m;
-              return (
-                <g key={`h${i}`}>
-                  <rect
-                    x={cx}
-                    y={gridY}
-                    width={cellW}
-                    height={cellH}
-                    rx={3}
-                    fill={reached ? LINE : "none"}
-                    stroke={LINE}
-                    strokeWidth={1}
-                    opacity={reached ? 0.9 : 0.35}
-                  />
-                  <text
-                    x={cx + cellW / 2}
-                    y={gridY + cellH / 2 + 3}
-                    textAnchor="middle"
-                    fontSize="9"
-                    fontFamily={SERIF}
-                    fill={reached ? "#FAF4EA" : MUTE}
-                  >
-                    {m}
-                  </text>
-                </g>
-              );
-            });
-          })()}
         </svg>
       </div>
 
