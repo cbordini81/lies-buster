@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Star, Sparkles } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import AstroChartSummary from "@/components/AstroChartSummary";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2b211a";
@@ -68,6 +69,7 @@ export default function AstroReading() {
   const [theirBirthPlace, setTheirBirthPlace] = useState("");
   const [seed, setSeed] = useState(null);
   const [reading, setReading] = useState("");
+  const [chartData, setChartData] = useState(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -87,6 +89,7 @@ export default function AstroReading() {
     if (!canSubmit) return;
     setLoading(true);
     setReading("");
+    setChartData(null);
     try {
       // Compute the actual birth charts with real astronomical data
       let chartData = null;
@@ -99,6 +102,7 @@ export default function AstroReading() {
       } catch (e) {
         // If chart computation fails, proceed without computed data
       }
+      setChartData(chartData);
 
       let seedLine;
       if (seed) {
@@ -353,6 +357,11 @@ export default function AstroReading() {
             {reading}
           </p>
         </div>
+      )}
+
+      {/* Chart foundations */}
+      {!loading && chartData && (
+        <AstroChartSummary chartData={chartData} />
       )}
 
       {/* Disclaimer */}
