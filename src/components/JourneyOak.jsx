@@ -190,19 +190,23 @@ export default function JourneyOak({ data }) {
           <rect x="0" y="0" width={W} height={H} fill="#FAF4EA" />
 
           <defs>
-            <linearGradient id="oakWater" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#Bfe3df" />
-              <stop offset="40%" stopColor="#A9D8D2" />
-              <stop offset="100%" stopColor="#8FC8C2" />
-            </linearGradient>
+            {/* Placid aquamarine pool that spreads out from the oak's roots and
+                fades softly into the cream — never flooding the Roman road below. */}
+            <radialGradient id="oakPool" cx="50%" cy="50%" r="50%" fx="50%" fy="42%">
+              <stop offset="0%" stopColor="#Bfe3df" stopOpacity={0.95} />
+              <stop offset="55%" stopColor="#A9D8D2" stopOpacity={0.7} />
+              <stop offset="100%" stopColor="#8FC8C2" stopOpacity={0} />
+            </radialGradient>
           </defs>
 
-          {/* Placid aquamarine water — the oak's roots grow into it */}
-          <rect x="0" y={groundY - 6} width={W} height={H - (groundY - 6)} fill="url(#oakWater)" />
-          <line x1="0" y1={groundY - 6} x2={W} y2={groundY - 6} stroke="#7FB8B2" strokeWidth={1} opacity={0.5} />
-          {/* gentle surface ripples */}
-          <path d={`M 0 ${groundY + 14} Q ${W / 4} ${groundY + 10} ${W / 2} ${groundY + 14} T ${W} ${groundY + 14}`} fill="none" stroke="#ffffff" strokeWidth={1} opacity={0.25} />
-          <path d={`M 0 ${groundY + 40} Q ${W / 3} ${groundY + 36} ${(2 * W) / 3} ${groundY + 40} T ${W} ${groundY + 40}`} fill="none" stroke="#ffffff" strokeWidth={1} opacity={0.18} />
+          {/* Aquamarine pool radiating from the tree base, in every stage */}
+          <ellipse cx={treeCx} cy={groundY + 6} rx={210} ry={30} fill="url(#oakPool)" />
+          {/* soft shoreline edge */}
+          <ellipse cx={treeCx} cy={groundY + 6} rx={205} ry={27} fill="none" stroke="#7FB8B2" strokeWidth={1} opacity={0.35} />
+          {/* gentle concentric ripples spreading outward */}
+          <ellipse cx={treeCx} cy={groundY + 6} rx={150} ry={20} fill="none" stroke="#ffffff" strokeWidth={1} opacity={0.22} />
+          <ellipse cx={treeCx} cy={groundY + 6} rx={95} ry={13} fill="none" stroke="#ffffff" strokeWidth={1} opacity={0.18} />
+          <ellipse cx={treeCx} cy={groundY + 6} rx={45} ry={7} fill="none" stroke="#ffffff" strokeWidth={1} opacity={0.14} />
 
           {/* Ground line */}
           <line x1={plotL} y1={baseLine} x2={plotR} y2={baseLine} stroke={INK} strokeWidth={1} opacity={0.4} />
