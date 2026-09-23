@@ -116,15 +116,7 @@ export default function AstroReading() {
       }
       setChartData(chartData);
 
-      let seedLine;
-      if (seed) {
-        const patternLines = (seed.patterns || [])
-          .map((p) => `- ${p.name}${p.detail ? `: ${p.detail}` : ""}`)
-          .join("\n");
-        seedLine = `The seeker has just completed their long road of one hundred and eleven reckonings. Their final reckoning bore a truth-light of ${seed.truth_score} and a shadow of deceit measuring ${seed.deceit_score}, with ${seed.triggered_count} of ${seed.total || 25} marks of falsehood surfaced. The essence of that final text: "${seed.summary}". The linguistic and behavioural patterns the seeker uncovered in it were:\n${patternLines || "(none surfaced)"}\n\nTreat these patterns as the living material of the reading: read their tone (evasive, grandiose, hedging, controlling, wounded, sincere, etc.) and let that tone shape the temperament of the stars you describe. Map each surfaced pattern to a fitting astrological symbol or archetype (a planet, house, or fixed star), and speak of how that influence moves through the seeker's discernment. The reading must feel like it grew out of THIS analysis, not a generic horoscope.`;
-      } else {
-        seedLine = `The seeker has walked the ancient road of one hundred and eleven reckonings to earn this reading, though the record of their final reckoning is lost to the mists.`;
-      }
+      const seedLine = `The seeker has completed a long journey of discernment that has sharpened their ability to see clearly. They come to this reading with that quiet wisdom.`;
 
       const youLine = `The seeker, ${name || "the wanderer"}, was born on ${birthDate} at ${birthTime || "an unrecorded hour"} in ${birthPlace || "an unrecorded place"}.`;
       const themLine = `The one the seeker asks about, ${theirName || "the other"}, was born on ${theirBirthDate} at ${theirBirthTime || "an unrecorded hour"} in ${theirBirthPlace || "an unrecorded place"}.`;
@@ -152,7 +144,7 @@ export default function AstroReading() {
       }
 
       const res = await base44.integrations.Core.InvokeLLM({
-        prompt: `You are a wise, compassionate astrologer with a mystical gift for reading the stars. ${youLine} ${themLine} ${seedLine}${chartLine}\n\nWrite a personalised synastry reading — the astrology of two souls meeting — in a warm, poetic, mystical voice. Use modern, accessible language with a gentle sense of wonder — like a trusted friend who happens to read the stars. Do NOT use archaic words like thee, thou, hath, verily, behold, or doth. Keep it grounded, heartfelt, and uplifting, never bleak or grandiose. ${useComputed}${chartData ? "" : "First identify each person's likely sun sign from their birth date and name them as guiding constellations. "}Then read the celestial dialogue between the two charts: name the planets, houses, or fixed stars that govern how these two energies meet, clash, and complement one another. Weave in the tone of the patterns surfaced in the seeker's final reckoning, showing how their own discernment — sharpened by one hundred and eleven reckonings — now illuminates the dynamic between them. Speak to what the shadows taught and the light that now guides them onward. Address the seeker in the second person by name throughout. Close with a single gentle blessing or hopeful note for the road ahead. About 260 words. No disclaimers, no headings, one flowing passage.`,
+        prompt: `You are a wise, compassionate astrologer with a mystical gift for reading the stars. ${youLine} ${themLine} ${seedLine}${chartLine}\n\nWrite a personalised synastry reading — the astrology of two souls meeting — in a warm, poetic, mystical voice. Use modern, accessible language with a gentle sense of wonder — like a trusted friend who happens to read the stars. Do NOT use archaic words like thee, thou, hath, verily, behold, or doth. Keep it grounded, heartfelt, and uplifting, never bleak or grandiose. ${useComputed}${chartData ? "" : "First identify each person's likely sun sign from their birth date and name them as guiding constellations. "}Then read the celestial dialogue between the two charts: name the planets, houses, or fixed stars that govern how these two energies meet, clash, and complement one another. Speak to how their own hard-won discernment illuminates the dynamic between them, and what the stars reveal about the path forward. Address the seeker in the second person by name throughout. Close with a single gentle blessing or hopeful note for the road ahead. About 260 words. No disclaimers, no headings, one flowing passage.`,
       });
       setReading(typeof res === "string" ? res : String(res));
     } catch (e) {
