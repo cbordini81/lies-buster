@@ -4,6 +4,7 @@ import { base44 } from "@/api/base44Client";
 import AstroChartSummary from "@/components/AstroChartSummary";
 import { printSynastryReading } from "@/lib/synastryPrint";
 import MysticalSummary from "@/components/MysticalSummary";
+import CityScroll from "@/components/CityScroll";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2b211a";
@@ -69,6 +70,8 @@ export default function AstroReading() {
   const [theirBirthDate, setTheirBirthDate] = useState("");
   const [theirBirthTime, setTheirBirthTime] = useState("");
   const [theirBirthPlace, setTheirBirthPlace] = useState("");
+  const [youCoords, setYouCoords] = useState(null);
+  const [theirCoords, setTheirCoords] = useState(null);
   const [seed, setSeed] = useState(null);
   const [reading, setReading] = useState("");
   const [chartData, setChartData] = useState(null);
@@ -101,8 +104,14 @@ export default function AstroReading() {
       let chartData = null;
       try {
         const chartRes = await base44.functions.invoke("astro-chart", {
-          you: { name, date: birthDate, time: birthTime, place: birthPlace },
-          them: { name: theirName, date: theirBirthDate, time: theirBirthTime, place: theirBirthPlace },
+          you: {
+            name, date: birthDate, time: birthTime, place: birthPlace,
+            ...(youCoords ? { lat: youCoords.lat, lon: youCoords.lon, timezone: youCoords.timezone } : {}),
+          },
+          them: {
+            name: theirName, date: theirBirthDate, time: theirBirthTime, place: theirBirthPlace,
+            ...(theirCoords ? { lat: theirCoords.lat, lon: theirCoords.lon, timezone: theirCoords.timezone } : {}),
+          },
         });
         chartData = chartRes.data;
       } catch (e) {
@@ -238,12 +247,22 @@ export default function AstroReading() {
               <FieldRow letter="P" label="Place of birth">
                 <input
                   value={birthPlace}
-                  onChange={(e) => setBirthPlace(e.target.value)}
+                  onChange={(e) => {
+                    setBirthPlace(e.target.value);
+                    setYouCoords(null);
+                  }}
                   placeholder="e.g. Brisbane, Australia"
                   className={inputClass}
                   style={inputStyle}
                 />
               </FieldRow>
+              <CityScroll
+                selectedPlace={birthPlace}
+                onSelect={(label, lat, lon, timezone) => {
+                  setBirthPlace(label);
+                  setYouCoords({ lat, lon, timezone });
+                }}
+              />
             </div>
 
             {/* Right column — Their Stars */}
@@ -284,12 +303,22 @@ export default function AstroReading() {
               <FieldRow letter="P" label="Place of birth">
                 <input
                   value={theirBirthPlace}
-                  onChange={(e) => setTheirBirthPlace(e.target.value)}
+                  onChange={(e) => {
+                    setTheirBirthPlace(e.target.value);
+                    setTheirCoords(null);
+                  }}
                   placeholder="e.g. Sydney, Australia"
                   className={inputClass}
                   style={inputStyle}
                 />
               </FieldRow>
+              <CityScroll
+                selectedPlace={theirBirthPlace}
+                onSelect={(label, lat, lon, timezone) => {
+                  setTheirBirthPlace(label);
+                  setTheirCoords({ lat, lon, timezone });
+                }}
+              />
             </div>
           </div>
 

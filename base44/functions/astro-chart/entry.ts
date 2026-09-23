@@ -24,7 +24,12 @@ async function geocode(place) {
 }
 
 async function computeChart(person) {
-  const geo = await geocode(person.place);
+  let geo;
+  if (person.lat != null && person.lon != null) {
+    geo = { lat: person.lat, lon: person.lon, timezone: person.timezone || null };
+  } else {
+    geo = await geocode(person.place);
+  }
   const tz = geo.timezone;
 
   const timeStr = person.time || '12:00';
