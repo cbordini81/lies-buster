@@ -185,6 +185,10 @@ export default function JourneyOak({ data }) {
             </linearGradient>
           </defs>
 
+          {/* Cream backdrop so mix-blend-mode: multiply has a real surface to blend the
+              white-background tree image against — this dissolves the white box/seam. */}
+          <rect x="0" y="0" width={W} height={H} fill="#FAF4EA" />
+
           {/* Ground line */}
           <line x1={plotL} y1={baseLine} x2={plotR} y2={baseLine} stroke={INK} strokeWidth={1} opacity={0.4} />
 
