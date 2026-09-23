@@ -42,9 +42,9 @@ export default function Home() {
 
 
 
+
       // ignore audio errors
-    }};const runAnalysis = async () => {if (!text.trim()) return;playClick();const res = analyzeText(text);
-    setResult(res);
+    }};const runAnalysis = async () => {if (!text.trim()) return;playClick();const res = analyzeText(text);setResult(res);
     setSaved(false);
   };
 
@@ -72,9 +72,9 @@ export default function Home() {
 
 
 
+
       // ignore
-    }setSaving(false);};const reset = () => {setText("");setSubjectName("");
-    setResult(null);
+    }setSaving(false);};const reset = () => {setText("");setSubjectName("");setResult(null);
   };
 
   const loadHistory = async () => {
@@ -108,9 +108,9 @@ export default function Home() {
 
 
 
+
       // ignore
-    }};useEffect(() => {if (tab === "history") loadHistory();}, [tab]);
-  useEffect(() => {
+    }};useEffect(() => {if (tab === "history") loadHistory();}, [tab]);useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("success") === "true") {
       setShowSuccess(true);
@@ -193,9 +193,9 @@ export default function Home() {
         <>
             <div className="mb-7">
               <h2 className="text-3xl font-semibold tracking-tight text-slate-900 leading-tight">Expose who is lying to you</h2>
-              <p className="mt-2 text-slate-500 text-[15px] leading-relaxed">
-                Just paste the text below and Lies Buster will check it against over 600 specific linguistic and behavioral markings to show you if you're being lied to or not.
-              </p>
+              <p className="mt-2 text-slate-500 text-[15px] leading-relaxed">Just paste the text below and 
+
+            </p>
             </div>
 
             <Card className="p-5 shadow-sm border-slate-200/80 rounded-2xl">
