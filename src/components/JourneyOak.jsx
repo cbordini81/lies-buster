@@ -45,7 +45,7 @@ function growthTier(total) {
 
 // Map growth tier to a tree stage: 0-2 sapling, 3-4 maturing, 5-7 ancient
 function stageIndex(tier) {
-  if (tier >= 6) return 2;
+  if (tier >= 5) return 2;
   if (tier >= 3) return 1;
   return 0;
 }
@@ -184,8 +184,8 @@ export default function JourneyOak({ data }) {
           {/* Area under the line (behind tree) */}
           <path d={areaPath} fill="url(#journeyArea)" />
 
-          {/* The live oak — only takes root once the 35 milestone is reached */}
-          {total >= 35 && <OakTree cx={treeCx} groundY={groundY} total={total} />}
+          {/* The live oak — sapling from the start, growing with the journey */}
+          <OakTree cx={treeCx} groundY={groundY} total={total} />
 
           {/* Trend line — glowing, on top so it stays visible */}
           <path d={linePath} fill="none" stroke={LINE_GLOW} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" opacity={0.35} filter="url(#lineGlow)" />
