@@ -198,24 +198,17 @@ export default function JourneyOak({ data }) {
           {/* The live oak — sapling from the start, growing with the journey */}
           <OakTree cx={treeCx} groundY={groundY} total={total} />
 
-          {/* Placid aquamarine surface at the waterline — drawn over the tree's
-              base so only what stands above the surface is seen; the roots rest
-              beneath, hidden. Soft spread, fading before the Roman road. */}
+          {/* Aquamarine that melts and diffuses out from the tree's feet — no
+              hard edges, no straight lines, just a soft haze dissolving into the
+              cream. Drawn over the base so the roots rest beneath, unseen. */}
           <defs>
-            <linearGradient id="oakSurface" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#Bfe3df" stopOpacity={0} />
-              <stop offset="22%" stopColor="#Bfe3df" stopOpacity={0.55} />
-              <stop offset="45%" stopColor="#A9D8D2" stopOpacity={0.95} />
-              <stop offset="78%" stopColor="#9CCFC8" stopOpacity={0.55} />
+            <radialGradient id="oakWater" cx="50%" cy="50%" r="50%" fx="50%" fy="40%">
+              <stop offset="0%" stopColor="#A9D8D2" stopOpacity={0.92} />
+              <stop offset="45%" stopColor="#A9D8D2" stopOpacity={0.5} />
               <stop offset="100%" stopColor="#8FC8C2" stopOpacity={0} />
-            </linearGradient>
+            </radialGradient>
           </defs>
-          <rect x="0" y={groundY - 16} width={W} height={72} fill="url(#oakSurface)" />
-          {/* soft waterline highlight */}
-          <path d={`M ${plotL} ${groundY + 2} Q ${W / 2} ${groundY - 2} ${plotR} ${groundY + 2}`} fill="none" stroke="#ffffff" strokeWidth={1} opacity={0.4} />
-          {/* gentle surface ripples */}
-          <path d={`M ${plotL} ${groundY + 14} Q ${W / 2} ${groundY + 10} ${plotR} ${groundY + 14}`} fill="none" stroke="#ffffff" strokeWidth={1} opacity={0.2} />
-          <path d={`M ${plotL} ${groundY + 28} Q ${W / 2} ${groundY + 24} ${plotR} ${groundY + 28}`} fill="none" stroke="#ffffff" strokeWidth={1} opacity={0.14} />
+          <ellipse cx={treeCx} cy={groundY + 8} rx={250} ry={42} fill="url(#oakWater)" />
 
           {/* Trend line — glowing, on top so it stays visible */}
           <path d={linePath} fill="none" stroke={LINE_GLOW} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" opacity={0.35} filter="url(#lineGlow)" />
