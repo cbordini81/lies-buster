@@ -1,0 +1,74 @@
+import React from "react";
+import { Sparkles } from "lucide-react";
+import { generateMysticalSummary } from "@/lib/synastryInterpretations";
+
+const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
+const INK = "#2b211a";
+const MUTE = "#6b5a45";
+const GOLD = "#c5a059";
+const PARCHMENT = "#f0e6d2";
+const PARCHMENT_SHADOW = "#d3bfa0";
+
+function Section({ title, lines }) {
+  if (!lines.length) return null;
+  return (
+    <div className="mb-5 last:mb-0">
+      <p
+        className="text-[11px] font-semibold mb-3 uppercase text-center"
+        style={{ fontFamily: SERIF, color: MUTE, letterSpacing: "0.12em" }}
+      >
+        ✦ {title} ✦
+      </p>
+      <div className="space-y-3">
+        {lines.map((item, i) => (
+          <div key={i} className="pl-3 border-l-2" style={{ borderColor: `${GOLD}50` }}>
+            <p className="text-sm font-semibold mb-0.5" style={{ fontFamily: SERIF, color: INK }}>
+              {item.label}
+            </p>
+            <p className="text-[13px] italic leading-relaxed" style={{ fontFamily: SERIF, color: MUTE }}>
+              {item.interpretation}
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default function MysticalSummary({ chartData }) {
+  const summary = generateMysticalSummary(chartData);
+  if (!summary) return null;
+
+  const { aspectLines, yourOverlays, theirOverlays } = summary;
+
+  return (
+    <div
+      className="mt-4 rounded-2xl p-6 sm:p-8 relative overflow-hidden"
+      style={{
+        background: `linear-gradient(180deg, ${PARCHMENT} 0%, ${PARCHMENT_SHADOW} 100%)`,
+        boxShadow: "0 4px 24px rgba(80,60,30,0.15), inset 0 0 60px rgba(180,150,100,0.12)",
+      }}
+    >
+      <div className="absolute top-3 right-4 text-xl select-none" style={{ color: GOLD, opacity: 0.4 }}>✦</div>
+      <div className="absolute top-3 left-4 text-xl select-none" style={{ color: GOLD, opacity: 0.4 }}>✦</div>
+
+      <div className="flex items-center justify-center gap-2 mb-5">
+        <Sparkles className="w-4 h-4" style={{ color: GOLD }} />
+        <h3 className="text-lg font-semibold" style={{ fontFamily: SERIF, color: INK }}>
+          The Celestial Dialogue
+        </h3>
+        <Sparkles className="w-4 h-4" style={{ color: GOLD }} />
+      </div>
+      <p
+        className="text-[12px] italic text-center mb-6 max-w-md mx-auto leading-relaxed"
+        style={{ fontFamily: SERIF, color: MUTE }}
+      >
+        Where thy planets fall in their houses, and theirs in thine, the stars speak of how thy two energies meet, clash, and complement.
+      </p>
+
+      <Section title="The Aspects Between You" lines={aspectLines} />
+      <Section title="Thy Light in Their Houses" lines={yourOverlays} />
+      <Section title="Their Light in Thy Houses" lines={theirOverlays} />
+    </div>
+  );
+}

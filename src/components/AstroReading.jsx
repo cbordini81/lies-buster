@@ -3,6 +3,7 @@ import { Star, Sparkles, Printer } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import AstroChartSummary from "@/components/AstroChartSummary";
 import { printSynastryReading } from "@/lib/synastryPrint";
+import MysticalSummary from "@/components/MysticalSummary";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2b211a";
@@ -358,6 +359,11 @@ export default function AstroReading() {
             {reading}
           </p>
         </div>
+      )}
+
+      {/* Mystical summary of aspects and overlays */}
+      {!loading && chartData && (
+        <MysticalSummary chartData={chartData} />
       )}
 
       {/* Chart foundations */}
