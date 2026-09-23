@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect } from "react";
+import React, { useMemo } from "react";
 import { motion } from "framer-motion";
 import RomanRoad from "@/components/RomanRoad";
 
@@ -50,9 +50,9 @@ function stageIndex(tier) {
   return 0;
 }
 
-function OakTree({ cx, groundY, total, forceStage }) {
+function OakTree({ cx, groundY, total }) {
   const tier = growthTier(total);
-  const active = forceStage !== undefined ? forceStage : stageIndex(tier);
+  const active = stageIndex(tier);
 
   const imgW = 440;
   const imgH = 340;
@@ -129,13 +129,6 @@ export default function JourneyOak({ data }) {
   const total = rows.reduce((s, d) => s + d.count, 0);
   const message = pickMessage(total);
 
-  // TEMP PREVIEW: cycle through all three tree stages every 3.5s
-  const [previewStage, setPreviewStage] = useState(0);
-  useEffect(() => {
-    const id = setInterval(() => setPreviewStage((s) => (s + 1) % 3), 3500);
-    return () => clearInterval(id);
-  }, []);
-
   if (rows.length === 0) {
     return (
       <p className="text-sm italic" style={{ fontFamily: SERIF, color: MUTE }}>
@@ -199,7 +192,7 @@ export default function JourneyOak({ data }) {
           <path d={areaPath} fill="url(#journeyArea)" />
 
           {/* The live oak — sapling from the start, growing with the journey */}
-          <OakTree cx={treeCx} groundY={groundY} total={total} forceStage={previewStage} />
+          <OakTree cx={treeCx} groundY={groundY} total={total} />
 
           {/* Trend line — glowing, on top so it stays visible */}
           <path d={linePath} fill="none" stroke={LINE_GLOW} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" opacity={0.35} filter="url(#lineGlow)" />
