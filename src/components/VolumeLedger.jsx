@@ -1,6 +1,46 @@
 import React, { useMemo } from "react";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
+const SCALE_MAX = 55;
+const TICKS = [0, 11, 22, 33, 44, 55];
+
+function QuillPen() {
+  return (
+    <svg width="34" height="48" viewBox="0 0 36 50" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="quillFeather" x1="50%" y1="0%" x2="50%" y2="100%">
+          <stop offset="0%" stopColor="#D4A86A" stopOpacity="0.5" />
+          <stop offset="100%" stopColor="#8B6F47" stopOpacity="0.85" />
+        </linearGradient>
+      </defs>
+      {/* Left feather half */}
+      <path
+        d="M18 3 C8 5 4 14 5 26 C7 22 11 20 14 20 C11 26 9 34 12 40 C14 37 16 36 18 35"
+        fill="url(#quillFeather)"
+        stroke="#8B6F47"
+        strokeWidth="0.4"
+      />
+      {/* Right feather half */}
+      <path
+        d="M18 3 C28 5 32 14 31 26 C29 22 25 20 22 20 C25 26 27 34 24 40 C22 37 20 36 18 35"
+        fill="url(#quillFeather)"
+        stroke="#8B6F47"
+        strokeWidth="0.4"
+      />
+      {/* Barbs */}
+      <line x1="16" y1="8" x2="11" y2="11" stroke="#B8865A" strokeWidth="0.5" />
+      <line x1="15" y1="14" x2="10" y2="17" stroke="#B8865A" strokeWidth="0.5" />
+      <line x1="14" y1="20" x2="9" y2="23" stroke="#B8865A" strokeWidth="0.5" />
+      <line x1="20" y1="8" x2="25" y2="11" stroke="#B8865A" strokeWidth="0.5" />
+      <line x1="21" y1="14" x2="26" y2="17" stroke="#B8865A" strokeWidth="0.5" />
+      <line x1="22" y1="20" x2="27" y2="23" stroke="#B8865A" strokeWidth="0.5" />
+      {/* Shaft */}
+      <line x1="18" y1="3" x2="18" y2="44" stroke="#5C4A3A" strokeWidth="1" strokeLinecap="round" />
+      {/* Nib */}
+      <path d="M16.5 44 L18 49 L19.5 44 Z" fill="#4A3728" />
+    </svg>
+  );
+}
 
 export default function VolumeLedger({ data }) {
   const entries = useMemo(
@@ -12,9 +52,9 @@ export default function VolumeLedger({ data }) {
     [data]
   );
 
-  const maxCount = useMemo(
-    () => Math.max(1, ...entries.map((e) => e.count)),
-    [entries]
+  const totalAnalyses = useMemo(
+    () => data.reduce((s, d) => s + (d.count || 0), 0),
+    [data]
   );
 
   if (entries.length === 0) {
@@ -27,9 +67,26 @@ export default function VolumeLedger({ data }) {
 
   return (
     <div>
+      {/* Quill header */}
+      <div
+        className="flex items-center gap-3 mb-4 pb-3 border-b border-dashed"
+        style={{ borderColor: "#E0D4C0" }}
+      >
+        <QuillPen />
+        <div className="flex items-baseline gap-1.5">
+          <span className="text-2xl" style={{ fontFamily: SERIF, color: "#4A3728" }}>
+            {totalAnalyses}
+          </span>
+          <span className="text-sm" style={{ fontFamily: SERIF, color: "#8B7355" }}>
+            analyses recorded
+          </span>
+        </div>
+      </div>
+
+      {/* Bar rows */}
       <div>
         {entries.map((entry, i) => {
-          const widthPct = Math.max(6, (entry.count / maxCount) * 100);
+          const widthPct = Math.min(100, (entry.count / SCALE_MAX) * 100);
           return (
             <div
               key={i}
@@ -42,7 +99,10 @@ export default function VolumeLedger({ data }) {
               >
                 {entry.date}
               </span>
-              <div className="flex-1 h-4 rounded-sm overflow-hidden" style={{ background: "#F0E6D2" }}>
+              <div
+                className="flex-1 h-4 rounded-sm overflow-hidden"
+                style={{ background: "#F0E6D2" }}
+              >
                 <div
                   className="h-full rounded-sm"
                   style={{
@@ -62,18 +122,26 @@ export default function VolumeLedger({ data }) {
         })}
       </div>
 
-      <div
-        className="flex items-center justify-end gap-2 mt-4 text-[10px]"
-        style={{ fontFamily: SERIF, color: "#8B7355" }}
-      >
-        <span>less</span>
-        <div className="flex items-end gap-0.5">
-          <div className="w-2 h-1.5 rounded-sm" style={{ background: "#D4A86A" }} />
-          <div className="w-2 h-2.5 rounded-sm" style={{ background: "#B8865A" }} />
-          <div className="w-2 h-3.5 rounded-sm" style={{ background: "#9A7040" }} />
-          <div className="w-2 h-5 rounded-sm" style={{ background: "#8B6F47" }} />
+      {/* 0–55 grading scale */}
+      <div className="flex items-center gap-3 mt-1">
+        <span className="w-16 shrink-0" />
+        <div className="flex-1">
+          <div
+            className="flex justify-between pt-1 border-t"
+            style={{ borderColor: "#D4C4A8" }}
+          >
+            {TICKS.map((tick) => (
+              <span
+                key={tick}
+                className="text-[10px] leading-tight"
+                style={{ fontFamily: SERIF, color: "#8B7355" }}
+              >
+                {tick}
+              </span>
+            ))}
+          </div>
         </div>
-        <span>more</span>
+        <span className="w-6 shrink-0" />
       </div>
     </div>
   );
