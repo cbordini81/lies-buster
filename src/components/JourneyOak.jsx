@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import RomanRoad from "@/components/RomanRoad";
 
@@ -99,7 +99,17 @@ export default function JourneyOak({ data }) {
   const message = pickMessage(total);
 
   // Tree stage is tied to milestones: sapling (0–34), maturing (35–89), ancient (90+)
-  const activeStage = stageIndex(growthTier(total));
+  const milestoneStage = stageIndex(growthTier(total));
+
+  // Cycle through all three stages in sequence for preview
+  const [cycleStage, setCycleStage] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCycleStage((s) => (s + 1) % 3);
+    }, 2500);
+    return () => clearInterval(timer);
+  }, []);
+  const activeStage = cycleStage;
 
   if (rows.length === 0) {
     return (
@@ -264,7 +274,7 @@ export default function JourneyOak({ data }) {
           {rows.length === 1 ? "Day 1 of your journey" : `Day ${rows.length} of your journey`}
         </span>
         <span className="text-xs" style={{ fontFamily: SERIF, color: INK }}>
-          {total} {total === 1 ? "power step" : "power steps"}
+          {total} {total === 1 ? "power step" : "power steps"} · showing {["Sapling", "Maturing", "Ancient"][activeStage]}
         </span>
       </div>
     </div>
