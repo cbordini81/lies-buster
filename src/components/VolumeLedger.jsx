@@ -52,10 +52,7 @@ export default function VolumeLedger({ data }) {
     [data]
   );
 
-  const totalAnalyses = useMemo(
-    () => data.reduce((s, d) => s + (d.count || 0), 0),
-    [data]
-  );
+  const latest = entries[0];
 
   if (entries.length === 0) {
     return (
@@ -75,10 +72,10 @@ export default function VolumeLedger({ data }) {
         <QuillPen />
         <div className="flex items-baseline gap-1.5">
           <span className="text-2xl" style={{ fontFamily: SERIF, color: "#4A3728" }}>
-            {totalAnalyses}
+            {latest.count}
           </span>
           <span className="text-sm" style={{ fontFamily: SERIF, color: "#8B7355" }}>
-            analyses recorded
+            analyses · {latest.date}
           </span>
         </div>
       </div>
