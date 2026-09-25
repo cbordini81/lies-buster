@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Sparkles, HelpCircle } from "lucide-react";
+import { Sparkles, HelpCircle, Printer, Share2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import CityScroll from "@/components/CityScroll";
 import FireFlame from "@/components/FireFlame";
@@ -7,6 +7,8 @@ import CompositeAspects from "@/components/CompositeAspects";
 import CompositeChartWheel from "@/components/CompositeChartWheel";
 import KarmicAspects from "@/components/KarmicAspects";
 import KarmicChartWheel from "@/components/KarmicChartWheel";
+import { useToast } from "@/components/ui/use-toast";
+import { printTwinFlamesReading } from "@/lib/twinFlamesPrint";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2b1a3a";
@@ -70,6 +72,7 @@ export default function TwinFlames() {
   const [loading, setLoading] = useState(false);
   const [readingMode, setReadingMode] = useState("karmic");
   const [showCompositeInfo, setShowCompositeInfo] = useState(false);
+  const { toast } = useToast();
 
   useEffect(() => {
     base44.auth.me().then((u) => setName(u.full_name || "")).catch(() => {});
@@ -128,6 +131,28 @@ export default function TwinFlames() {
       setReading("The veil grows thick and the stars are dim — return when the night has cleared, and ask again.");
     }
     setLoading(false);
+  };
+
+  const handleDownload = () => {
+    printTwinFlamesReading({
+      name, birthDate, birthTime, birthPlace,
+      theirName, theirBirthDate, theirBirthTime, theirBirthPlace,
+      reading, chartData, mode: readingMode,
+    });
+  };
+
+  const handleShare = async () => {
+    const shareText = `Twin Flames — ${readingMode === "composite" ? "Composite Chart" : "Karmic"} Reading\n\n${reading}\n\n— via Lies Buster`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "Twin Flames Reading", text: shareText });
+      } else {
+        await navigator.clipboard.writeText(shareText);
+        toast({ title: "Copied", description: "Reading copied to clipboard — paste it anywhere." });
+      }
+    } catch (e) {
+      // user cancelled or unsupported
+    }
   };
 
   return (
@@ -458,6 +483,38 @@ export default function TwinFlames() {
           )}
 
           <CompositeAspects aspects={chartData.composite.aspects} />
+        </div>
+      )}
+
+      {!loading && reading && (
+        <div className="flex justify-center gap-3 mt-5">
+          <button
+            onClick={handleDownload}
+            className="flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium transition-all hover:scale-105 active:scale-95"
+            style={{
+              fontFamily: SERIF,
+              background: "linear-gradient(135deg, #c5a059, #a8843e)",
+              color: "#fff",
+              boxShadow: "0 2px 6px rgba(60,40,80,0.2)",
+              border: "1px solid #8b6f2e",
+            }}
+          >
+            <Printer className="w-4 h-4" />
+            <span>Download</span>
+          </button>
+          <button
+            onClick={handleShare}
+            className="flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium transition-all hover:scale-105 active:scale-95"
+            style={{
+              fontFamily: SERIF,
+              background: "transparent",
+              color: SEAL,
+              border: `1px solid ${SEAL}`,
+            }}
+          >
+            <Share2 className="w-4 h-4" />
+            <span>Share</span>
+          </button>
         </div>
       )}
 
