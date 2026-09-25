@@ -2,12 +2,15 @@ import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 
 const REF_IMG =
-  "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/af436c173_f056c2b61_generated_9f729ce7.png";
+  "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/f70c16195_f056c2b61_generated_9f729ce7.png";
 
-// Deceit gauge — uses the reference image for the three outer rims and the
-// central sun dial, with a dynamic face, zone band, text, and animated needle
-// overlaid on top.  Sweep: 0 at 8 o'clock (240°), 90 at 4 o'clock (120°),
-// 240° CW across the top.  Gap at the bottom for labels.
+// Deceit gauge — the reference photo provides the three outer rims (bronze,
+// verdigris, bronze-gold) and the central sun dial.  A CSS background-image
+// renders the photo; an SVG overlay covers the photo's face text/needle with a
+// maroon ring (leaving the rims and sun dial visible), then draws the dynamic
+// face, zone band, text, numerals, and animated needle on top.
+//
+// Sweep: 0 at 8 o'clock (240°), 90 at 4 o'clock (120°), 240° CW across the top.
 export default function DeceitGauge({ deceitScore }) {
   const MAX = 90;
   const value = Math.min(MAX, Math.round((deceitScore / 100) * MAX));
@@ -20,7 +23,6 @@ export default function DeceitGauge({ deceitScore }) {
   const VB = 300;
   const cx = 150;
   const cy = 150;
-  const rRim = 142;
   const rFace = 116;
   const rArcText = 102;
   const rGlyph = 96;
@@ -47,7 +49,7 @@ export default function DeceitGauge({ deceitScore }) {
     ticks.push({ v, major, pOut, pIn });
   }
 
-  const GOLD = "#C5A059";
+  const GOLD = "#D4AF37";
   const SERIF = "'Goudy Old Style', 'Big Caslon', 'Book Antiqua', Palatino, Georgia, serif";
 
   const topArc = `M ${pt(rArcText, 320).x} ${pt(rArcText, 320).y} A ${rArcText} ${rArcText} 0 0 1 ${pt(rArcText, 40).x} ${pt(rArcText, 40).y}`;
@@ -73,38 +75,49 @@ export default function DeceitGauge({ deceitScore }) {
     { deg: 80, ch: "♀" },
   ];
 
-  // Photo's needle points to ~1 o'clock (30° clockwise from top)
-  const photoNeedleRad = (30 * Math.PI) / 180;
+  // Photo's needle points to ~2 o'clock (60° clockwise from top)
+  const photoNeedleRad = (60 * Math.PI) / 180;
 
   return (
     <div className="flex flex-col items-center">
-      <div className="relative w-full max-w-[340px]">
-        <svg
-          viewBox={`0 0 ${VB} ${VB}`}
-          className="w-full select-none"
-          style={{ filter: "drop-shadow(0 5px 7px rgba(20,5,5,0.4))" }}
-        >
+      <div
+        className="relative w-full max-w-[340px] rounded-full overflow-hidden"
+        style={{ aspectRatio: "1 / 1", filter: "drop-shadow(0 5px 7px rgba(20,5,5,0.4))" }}
+      >
+        {/* Reference photo — provides the 3 rims and sun dial */}
+        <div
+          className="absolute inset-0 w-full h-full"
+          style={{
+            backgroundImage: `url("${REF_IMG}")`,
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+          }}
+        />
+
+        {/* SVG overlay — dynamic face, text, and needle */}
+        <svg viewBox={`0 0 ${VB} ${VB}`} className="absolute inset-0 w-full h-full pointer-events-none">
           <defs>
-            <mask id="rimRingMask">
-              <circle cx={cx} cy={cy} r={rRim + 2} fill="white" />
-              <circle cx={cx} cy={cy} r={rFace - 1} fill="black" />
+            {/* Mask: show maroon only in a ring (r=40 to r=116), leaving the
+                rims (outside r=116) and sun dial (inside r=40) visible from the
+                background photo. */}
+            <mask id="faceRingMask">
+              <rect x="0" y="0" width={VB} height={VB} fill="black" />
+              <circle cx={cx} cy={cy} r={rFace} fill="white" />
+              <circle cx={cx} cy={cy} r={rSun} fill="black" />
             </mask>
-            <clipPath id="sunDialClip">
-              <circle cx={cx} cy={cy} r={rSun} />
-            </clipPath>
             <radialGradient id="maroonFace" cx="50%" cy="42%" r="62%">
-              <stop offset="0%" stopColor="#7A1414" />
+              <stop offset="0%" stopColor="#6D1116" />
               <stop offset="55%" stopColor="#5D0B0B" />
               <stop offset="100%" stopColor="#2E0606" />
             </radialGradient>
             <radialGradient id="medal" cx="62%" cy="30%" r="62%">
               <stop offset="0%" stopColor="#FFE9C2" />
-              <stop offset="50%" stopColor="#C5A059" />
+              <stop offset="50%" stopColor="#D4AF37" />
               <stop offset="100%" stopColor="#7A5A2E" />
             </radialGradient>
             <linearGradient id="needleGrad" x1="0%" y1="0%" x2="0%" y2="100%">
               <stop offset="0%" stopColor="#F0D89A" />
-              <stop offset="55%" stopColor="#C5A059" />
+              <stop offset="55%" stopColor="#D4AF37" />
               <stop offset="100%" stopColor="#8A6D33" />
             </linearGradient>
             <filter id="faceSheen" x="-20%" y="-20%" width="140%" height="140%">
@@ -121,22 +134,14 @@ export default function DeceitGauge({ deceitScore }) {
             <path id="botArcPath" d={botArc} fill="none" />
           </defs>
 
-          {/* Reference image — three outer rims (ring mask) */}
-          <image
-            href={REF_IMG}
-            x="0"
-            y="0"
-            width={VB}
-            height={VB}
-            preserveAspectRatio="xMidYMid slice"
-            mask="url(#rimRingMask)"
-          />
+          {/* Maroon face ring — covers the photo's face text/numbers while
+              leaving the rims and sun dial visible from the background */}
+          <rect x="0" y="0" width={VB} height={VB} fill="url(#maroonFace)" mask="url(#faceRingMask)" />
 
-          {/* Maroon face */}
-          <circle cx={cx} cy={cy} r={rFace} fill="url(#maroonFace)" stroke="#1A0404" strokeWidth="0.6" />
+          {/* Inner shadow at the face edge */}
           <circle cx={cx} cy={cy} r={rFace - 1} fill="none" stroke="#1A0404" strokeWidth="6" opacity="0.35" />
 
-          {/* Colored zone band — green / yellow / red beneath the numbers */}
+          {/* Colored zone band — green / yellow / red */}
           <path d={arcPath(rBand, 0, 30)} fill="none" stroke="#2ECC71" strokeWidth="7" strokeLinecap="round" opacity="0.85" />
           <path d={arcPath(rBand, 30, 60)} fill="none" stroke="#F1C40F" strokeWidth="7" strokeLinecap="round" opacity="0.85" />
           <path d={arcPath(rBand, 60, 90)} fill="none" stroke="#C0392B" strokeWidth="7" strokeLinecap="round" opacity="0.85" />
@@ -184,24 +189,13 @@ export default function DeceitGauge({ deceitScore }) {
           {/* Soft face sheen */}
           <ellipse cx={cx - 30} cy={cy - 52} rx="44" ry="20" fill="#FFFFFF" opacity="0.05" filter="url(#faceSheen)" />
 
-          {/* Reference image — sun dial (center circle clip) */}
-          <image
-            href={REF_IMG}
-            x="0"
-            y="0"
-            width={VB}
-            height={VB}
-            preserveAspectRatio="xMidYMid slice"
-            clipPath="url(#sunDialClip)"
-          />
-
-          {/* Cover the photo's needle — brass strip at 30° that blends with the ray */}
+          {/* Cover the photo's needle — brass strip at 60° (blends with sun ray) */}
           <line
             x1={cx}
             y1={cy}
             x2={cx + rSun * Math.sin(photoNeedleRad)}
             y2={cy - rSun * Math.cos(photoNeedleRad)}
-            stroke="#C5A059"
+            stroke="#D4AF37"
             strokeWidth="3.5"
             strokeLinecap="round"
           />
