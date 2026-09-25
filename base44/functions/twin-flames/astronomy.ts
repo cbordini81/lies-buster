@@ -35,7 +35,10 @@ function getElements(body, D) {
     Vesta:     { N: 103.8860, i: 7.1351, w: 150.5770, a: 2.3618, e: 0.0895, M: 47.8050 + 0.2796 * D },
     Karma:     { N: 120.5, i: 5.5, w: 280.0, a: 2.39, e: 0.12, M: 340.0 + 0.2665 * D },
     Valentino: { N: 180.0, i: 5.2, w: 90.0, a: 2.60, e: 0.08, M: 200.0 + 0.2347 * D },
-    Destiny:   { N: 95.0, i: 8.0, w: 200.0, a: 2.55, e: 0.15, M: 150.0 + 0.2405 * D }
+    Destiny:   { N: 95.0, i: 8.0, w: 200.0, a: 2.55, e: 0.15, M: 150.0 + 0.2405 * D },
+    Amour:     { N: 160.0, i: 8.5, w: 130.0, a: 2.00, e: 0.12, M: 220.0 + 0.2500 * D },
+    Psyche:    { N: 150.0, i: 3.1, w: 230.0, a: 2.92, e: 0.14, M: 160.0 + 0.1900 * D },
+    Nessus:    { N: 80.0, i: 15.7, w: 200.0, a: 24.5, e: 0.56, M: 80.0 + 0.0120 * D }
   };
   return elems[body];
 }
@@ -143,7 +146,7 @@ export function computePlanets(JD) {
 }
 
 // Asteroids — karmic bodies (Ceres, Pallas, Juno, Vesta + minor asteroids Karma, Valentino, Destiny)
-const ASTEROIDS = ['Ceres', 'Pallas', 'Juno', 'Vesta', 'Karma', 'Valentino', 'Destiny'];
+const ASTEROIDS = ['Ceres', 'Pallas', 'Juno', 'Vesta', 'Karma', 'Valentino', 'Destiny', 'Amour', 'Psyche', 'Nessus'];
 
 export function computeAsteroids(JD) {
   const positions = {};

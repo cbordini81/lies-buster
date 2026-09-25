@@ -5,6 +5,8 @@ import CityScroll from "@/components/CityScroll";
 import FireFlame from "@/components/FireFlame";
 import CompositeAspects from "@/components/CompositeAspects";
 import CompositeChartWheel from "@/components/CompositeChartWheel";
+import KarmicAspects from "@/components/KarmicAspects";
+import KarmicChartWheel from "@/components/KarmicChartWheel";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2b1a3a";
@@ -115,7 +117,7 @@ export default function TwinFlames() {
         promptFocus = `Write a composite chart reading — the astrology of the relationship itself as a living third entity. The composite chart is built from the midpoints between two natal charts and reveals the nature, purpose, and destiny of the relationship as a whole. Focus on: the composite Sun (the core identity of the relationship), composite Moon (its emotional atmosphere), composite Venus and Mars (love and passion), composite Saturn (commitment and endurance), composite Ascendant (how the relationship appears to the world), composite MC (the relationship's calling), and the internal aspects between composite planets. Also speak of the karmic asteroids in composite — Karma, Valentino, Destiny, Juno, Vesta, Ceres, Pallas — and what they say about the relationship's soul contract. Use the computed composite positions to name each placement and aspect. `;
       } else if (chartData) {
         chartLine = `\n\nKARMIC CHART DATA:\n\nSEEKER'S KARMIC POINTS:\nPlanets: ${fmtPoints(chartData.you.planets)}\nAsteroids: ${fmtPoints(chartData.you.asteroids)}\nAngles: ${fmtPoints(chartData.you.angles)}\n\nTHE OTHER'S KARMIC POINTS:\nPlanets: ${fmtPoints(chartData.them.planets)}\nAsteroids: ${fmtPoints(chartData.them.asteroids)}\nAngles: ${fmtPoints(chartData.them.angles)}\n\nCROSS-CHART KARMIC ASPECTS:\n${fmtAspects(chartData.karmicAspects)}\n\nUse these computed positions as the factual foundation. Name the specific signs, degrees, and aspects. Do not guess — use the computed ones.`;
-        promptFocus = `Write a karmic twin flame reading that explores the spiritual and karmic dimensions of this connection. Focus on: the Vertex points (fateful encounters), Moon aspects (emotional bond), Saturn's reciprocal aspects to personal planets (karmic lessons), the Nodes (past-life and future destiny), Asteroid Karma (karmic debts), Asteroid Valentino (romantic destiny), Part of Fortune (mutual fortune), the Angles — Ascendant, IC, Descendant, MC (identity, roots, partnership, calling), Juno (commitment), Vesta (devotion), Ceres (nurturing), Pallas (wisdom), and Asteroid Destiny (shared purpose). Use the computed karmic chart positions to name each person's specific placements and the cross-chart aspects. Speak of how the Vertex, Nodes, Karma asteroid, and other karmic points interact between the two charts. `;
+        promptFocus = `Write a karmic twin flame reading that explores the spiritual and karmic dimensions of this connection. Focus on: the Vertex points (fateful encounters), Moon aspects (emotional bond), Saturn's reciprocal aspects to personal planets (karmic lessons), the Nodes (past-life and future destiny), Asteroid Karma (karmic debts), Asteroid Valentino (romantic destiny), Asteroid Amour (the heart's true longing), Asteroid Psyche (the soul's wound and becoming), Asteroid Nessus (the dark tutor of obsession and the wound to be healed), Part of Fortune (mutual fortune), the Angles — Ascendant, IC, Descendant, MC (identity, roots, partnership, calling), Juno (commitment), Vesta (devotion), Ceres (nurturing), Pallas (wisdom), and Asteroid Destiny (shared purpose). Use the computed karmic chart positions to name each person's specific placements and the cross-chart aspects. Speak of how the Vertex, Nodes, Karma asteroid, and other karmic points interact between the two charts. `;
       }
 
       const res = await base44.integrations.Core.InvokeLLM({
@@ -341,7 +343,7 @@ export default function TwinFlames() {
         </div>
       )}
 
-      {!loading && chartData && readingMode === "karmic" && chartData.karmicAspects && chartData.karmicAspects.length > 0 && (
+      {!loading && chartData && readingMode === "karmic" && (
         <div
           className="mt-4 p-5 rounded-2xl"
           style={{
@@ -349,32 +351,47 @@ export default function TwinFlames() {
             boxShadow: "0 4px 24px rgba(60,40,80,0.1)",
           }}
         >
-          <h3 className="text-sm font-semibold mb-3 text-center" style={{ fontFamily: SERIF, color: INK }}>
-            Karmic Aspects
+          <h3 className="text-sm font-semibold mb-1 text-center" style={{ fontFamily: SERIF, color: INK }}>
+            Karmic Synastry — The Two Charts
           </h3>
-          <div className="flex flex-wrap gap-2 justify-center">
-            {chartData.karmicAspects
-              .filter((a) => ["conjunction", "opposition", "trine", "square"].includes(a.aspect))
-              .slice(0, 24)
-              .map((a, i) => {
-                const colors = {
-                  trine: { bg: "rgba(90,180,120,0.15)", bd: "rgba(90,180,120,0.3)" },
-                  square: { bg: "rgba(200,80,80,0.15)", bd: "rgba(200,80,80,0.3)" },
-                  opposition: { bg: "rgba(200,140,80,0.15)", bd: "rgba(200,140,80,0.3)" },
-                  conjunction: { bg: "rgba(150,100,200,0.15)", bd: "rgba(150,100,200,0.3)" },
-                };
-                const c = colors[a.aspect];
-                return (
-                  <span
-                    key={i}
-                    className="text-xs px-2.5 py-1 rounded-full"
-                    style={{ fontFamily: SERIF, background: c.bg, color: INK, border: `1px solid ${c.bd}` }}
-                  >
-                    {a.planetA} {a.aspect} {a.planetB}
-                  </span>
-                );
-              })}
-          </div>
+          <p className="text-xs italic mb-3 text-center" style={{ fontFamily: SERIF, color: MUTE }}>
+            Thy chart within, their chart without, and the threads of fate between
+          </p>
+          <KarmicChartWheel you={chartData.you} them={chartData.them} aspects={chartData.karmicAspects} />
+
+          {chartData.karmicAspects && chartData.karmicAspects.length > 0 && (
+            <>
+              <h4 className="text-xs font-semibold mt-5 mb-2 text-center" style={{ fontFamily: SERIF, color: INK }}>
+                Karmic Aspects
+              </h4>
+              <div className="flex flex-wrap gap-2 justify-center">
+                {chartData.karmicAspects
+                  .filter((a) => ["conjunction", "opposition", "trine", "square", "sextile"].includes(a.aspect))
+                  .slice(0, 30)
+                  .map((a, i) => {
+                    const colors = {
+                      trine: { bg: "rgba(90,180,120,0.15)", bd: "rgba(90,180,120,0.3)" },
+                      square: { bg: "rgba(200,80,80,0.15)", bd: "rgba(200,80,80,0.3)" },
+                      opposition: { bg: "rgba(200,140,80,0.15)", bd: "rgba(200,140,80,0.3)" },
+                      conjunction: { bg: "rgba(150,100,200,0.15)", bd: "rgba(150,100,200,0.3)" },
+                      sextile: { bg: "rgba(74,106,139,0.15)", bd: "rgba(74,106,139,0.3)" },
+                    };
+                    const c = colors[a.aspect];
+                    return (
+                      <span
+                        key={i}
+                        className="text-xs px-2.5 py-1 rounded-full"
+                        style={{ fontFamily: SERIF, background: c.bg, color: INK, border: `1px solid ${c.bd}` }}
+                      >
+                        {a.planetA} {a.aspect} {a.planetB}
+                      </span>
+                    );
+                  })}
+              </div>
+            </>
+          )}
+
+          <KarmicAspects aspects={chartData.karmicAspects} />
         </div>
       )}
 
