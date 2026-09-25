@@ -540,9 +540,7 @@ export default function DeceitGauge({ deceitScore }) {
         <text fontFamily={SERIF} fontSize="10" fill={GOLD_BRIGHT} letterSpacing="2.4" fontWeight="700">
           <textPath href="#topArcPath" startOffset="50%" textAnchor="middle">DECEIT·INDEX</textPath>
         </text>
-        <text fontFamily={SERIF} fontSize="8" fill={GOLD} letterSpacing="1.2" fontWeight="700">
-          <textPath href="#botArcPath" startOffset="50%" textAnchor="middle">THIS IS WHERE YOU HEAL</textPath>
-        </text>
+
 
         {/* 3 esoteric symbols around the tracking line */}
         {GLYPHS.map((g, i) => {
@@ -570,11 +568,7 @@ export default function DeceitGauge({ deceitScore }) {
           <line key={`tk${i}`} x1={t.pOut.x} y1={t.pOut.y} x2={t.pIn.x} y2={t.pIn.y} stroke={GOLD} strokeWidth={t.major ? 1.8 : 0.9} strokeLinecap="round" opacity={t.major ? 0.95 : 0.7} />
         ))}
 
-        {/* Bottom labels — active one glows in its zone color */}
-        <text x={cx - 52} y={cy + 82} textAnchor="middle" fontSize={truthfulActive ? "10" : "8.5"} fontFamily={SERIF} fill={truthfulActive ? "#5BE584" : GOLD} opacity={truthfulActive ? 1 : 0.35} fontWeight="700" filter={truthfulActive ? "url(#labelGlow)" : undefined}>Truthful</text>
-        <text x={cx} y={cy + 82} textAnchor="middle" fontSize={uncertainActive ? "10" : "8.5"} fontFamily={SERIF} fill={uncertainActive ? "#F7DC6F" : GOLD} opacity={uncertainActive ? 1 : 0.35} fontWeight="700" filter={uncertainActive ? "url(#labelGlow)" : undefined}>Uncertain</text>
-        <text x={cx + 52} y={cy + 82} textAnchor="middle" fontSize={deceitfulActive ? "10" : "8.5"} fontFamily={SERIF} fill={deceitfulActive ? "#FF6B6B" : GOLD} opacity={deceitfulActive ? 1 : 0.35} fontWeight="700" filter={deceitfulActive ? "url(#labelGlow)" : undefined}>Deceitful</text>
-        <text x={cx} y={cy + 96} textAnchor="middle" fontSize="11" fontFamily={SERIF} fill={GOLD_BRIGHT} fontWeight="700">{display} / 90</text>
+
 
         {/* Soft face sheen */}
         <ellipse cx={cx - 30} cy={cy - 52} rx="44" ry="20" fill="#FFFFFF" opacity="0.04" filter="url(#faceSheen)" />
