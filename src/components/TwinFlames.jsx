@@ -127,12 +127,12 @@ export default function TwinFlames() {
         <div className="h-3 rounded-t-2xl" style={{ background: `linear-gradient(180deg, #c9b8d6, ${PARCHMENT})` }} />
 
         <div className="px-6 sm:px-10 py-8">
-          <div className="flex items-center justify-center gap-2.5 mb-2">
-            <FireFlame size={22} />
+          <div className="flex items-center justify-center gap-3 mb-2">
+            <FireFlame size={52} />
             <h2 className="text-2xl font-semibold tracking-tight text-center" style={{ fontFamily: SERIF, color: INK }}>
               Twin Flames
             </h2>
-            <FireFlame size={22} />
+            <FireFlame size={52} />
           </div>
           <p className="text-sm text-center italic mb-8 max-w-xl mx-auto leading-relaxed" style={{ fontFamily: SERIF, color: MUTE }}>
             A karmic astrology reading of the soul contract between two flames — the vertices, the nodes, the asteroids of karma and destiny, and the angles that bind.
