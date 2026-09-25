@@ -37,8 +37,8 @@ export default function Home() {
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [selectedIds, setSelectedIds] = useState([]);
   const [rewardQueue, setRewardQueue] = useState([]);
-  const [astroUnlocked, setAstroUnlocked] = useState(false);
-  const [twinFlamesUnlocked, setTwinFlamesUnlocked] = useState(false);
+  const [astroUnlocked, setAstroUnlocked] = useState(true);
+  const [twinFlamesUnlocked, setTwinFlamesUnlocked] = useState(true);
   const [analysisCycleCount, setAnalysisCycleCount] = useState(0);
   const { toast } = useToast();
 
@@ -140,11 +140,9 @@ export default function Home() {
 
   useEffect(() => {
     base44.auth.me().then((u) => {
-      if (u.astro_unlocked) setAstroUnlocked(true);
+      setAstroUnlocked(true);
+      setTwinFlamesUnlocked(true);
       setAnalysisCycleCount(u.analysis_cycle_count || 0);
-      if (Array.isArray(u.total_milestones_reached) && u.total_milestones_reached.includes(850)) {
-        setTwinFlamesUnlocked(true);
-      }
     }).catch(() => {});
   }, []);
 
