@@ -1,0 +1,172 @@
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
+import { DateTime } from 'npm:luxon@3.5.0';
+import {
+  julianDay, gmst, ascendant, vertex, computePlanets, placidusHouses,
+  computeAsteroids, southNode, partOfFortune, midheaven, houseOf
+} from './astronomy.ts';
+
+const ZODIAC = [
+  'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo',
+  'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'
+];
+
+function rev(x) { return ((x % 360) + 360) % 360; }
+function angularDiff(a, b) { return Math.abs(rev(a - b + 180) - 180); }
+
+const ASPECTS = [
+  { name: 'conjunction', angle: 0, orb: 8 },
+  { name: 'opposition', angle: 180, orb: 8 },
+  { name: 'trine', angle: 120, orb: 7 },
+  { name: 'square', angle: 90, orb: 7 },
+  { name: 'sextile', angle: 60, orb: 6 }
+];
+
+const KARMIC_SENSITIVE = new Set([
+  'NorthNode', 'SouthNode', 'Vertex', 'PartOfFortune',
+  'Ceres', 'Pallas', 'Juno', 'Vesta', 'Karma', 'Valentino', 'Destiny',
+  'Ascendant', 'Midheaven', 'Descendant', 'ImumCoeli'
+]);
+
+async function geocode(place) {
+  const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(place)}&count=1&language=en&format=json`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Geocoding failed for "${place}"`);
+  const data = await res.json();
+  if (!data?.results || data.results.length === 0) throw new Error(`Could not find place: "${place}"`);
+  const r = data.results[0];
+  return { lat: r.latitude, lon: r.longitude, timezone: r.timezone || null };
+}
+
+function makePoint(lon) {
+  return {
+    longitude: Math.round(lon * 100) / 100,
+    sign: ZODIAC[Math.floor(lon / 30) % 12],
+    degree: Math.round((lon % 30) * 100) / 100
+  };
+}
+
+async function computeKarmicChart(person) {
+  let geo;
+  if (person.lat != null && person.lon != null) {
+    geo = { lat: person.lat, lon: person.lon, timezone: person.timezone || null };
+  } else {
+    geo = await geocode(person.place);
+  }
+  const tz = geo.timezone;
+
+  const timeStr = person.time || '12:00';
+  let birthUTC;
+  if (tz) {
+    birthUTC = DateTime.fromISO(`${person.date}T${timeStr}`, { zone: tz }).toUTC();
+    if (!birthUTC.isValid) throw new Error(`Invalid date/time for ${person.name || 'person'}: ${person.date} ${timeStr}`);
+  } else {
+    birthUTC = DateTime.fromISO(`${person.date}T${timeStr}`, { zone: 'utc' });
+  }
+
+  const JD = julianDay(birthUTC);
+  const gstDeg = gmst(JD);
+  const lstDeg = rev(gstDeg + geo.lon);
+  const ascLongitude = ascendant(lstDeg, geo.lat);
+  const mcLongitude = midheaven(lstDeg);
+  const planets = computePlanets(JD);
+  const asteroids = computeAsteroids(JD);
+  const houses = placidusHouses(lstDeg, geo.lat, ascLongitude);
+
+  // Vertex
+  planets.Vertex = makePoint(vertex(lstDeg, geo.lat));
+
+  // South Node
+  planets.SouthNode = makePoint(southNode(JD));
+
+  // Part of Fortune — day chart if Sun is in houses 7–12 (above horizon)
+  const sunHouse = houseOf(planets.Sun.longitude, houses);
+  const isDayChart = sunHouse >= 7;
+  planets.PartOfFortune = makePoint(
+    partOfFortune(ascLongitude, planets.Sun.longitude, planets.Moon.longitude, isDayChart)
+  );
+
+  // Angles
+  const angles = {
+    Ascendant: makePoint(ascLongitude),
+    Midheaven: makePoint(mcLongitude),
+    Descendant: makePoint(rev(ascLongitude + 180)),
+    ImumCoeli: makePoint(rev(mcLongitude + 180))
+  };
+
+  return {
+    name: person.name || 'the wanderer',
+    place: person.place,
+    latitude: Math.round(geo.lat * 10000) / 10000,
+    longitude: Math.round(geo.lon * 10000) / 10000,
+    timezone: tz,
+    birthUTC: birthUTC.toISO(),
+    timeProvided: !!person.time,
+    risingSign: ZODIAC[Math.floor(ascLongitude / 30) % 12],
+    ascendantLongitude: Math.round(ascLongitude * 100) / 100,
+    sunSign: planets.Sun.sign,
+    isDayChart,
+    planets,
+    asteroids,
+    angles,
+    houses
+  };
+}
+
+function computeKarmicAspects(pointsA, pointsB) {
+  const aspects = [];
+  for (const [nameA, posA] of Object.entries(pointsA)) {
+    for (const [nameB, posB] of Object.entries(pointsB)) {
+      const diff = angularDiff(posA.longitude, posB.longitude);
+      for (const aspect of ASPECTS) {
+        const orbLimit = (KARMIC_SENSITIVE.has(nameA) || KARMIC_SENSITIVE.has(nameB))
+          ? Math.min(aspect.orb, 3)
+          : aspect.orb;
+        const orb = Math.abs(diff - aspect.angle);
+        if (orb <= orbLimit) {
+          aspects.push({
+            planetA: nameA,
+            planetB: nameB,
+            aspect: aspect.name,
+            orb: Math.round(orb * 100) / 100
+          });
+          break;
+        }
+      }
+    }
+  }
+  return aspects;
+}
+
+export default async function(req) {
+  try {
+    const base44 = createClientFromRequest(req);
+    const user = await base44.auth.me();
+    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+
+    const body = await req.json();
+    const { you, them } = body;
+
+    if (!you?.date || !you?.place || !them?.date || !them?.place) {
+      return Response.json({ error: 'Date and place of birth are required for both people' }, { status: 400 });
+    }
+
+    const [yourChart, theirChart] = await Promise.all([
+      computeKarmicChart(you),
+      computeKarmicChart(them)
+    ]);
+
+    // Merge all karmic points for cross-chart aspect computation
+    const karmicPointsYou = { ...yourChart.planets, ...yourChart.asteroids, ...yourChart.angles };
+    const karmicPointsThem = { ...theirChart.planets, ...theirChart.asteroids, ...theirChart.angles };
+    const karmicAspects = computeKarmicAspects(karmicPointsYou, karmicPointsThem);
+
+    return Response.json({
+      you: yourChart,
+      them: theirChart,
+      karmicAspects
+    });
+  } catch (error) {
+    console.error('Twin Flames error:', error.message);
+    return Response.json({ error: error.message }, { status: 500 });
+  }
+}

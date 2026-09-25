@@ -27,7 +27,14 @@ function getElements(body, D) {
     Venus:   { N: 76.6799 + 2.46590e-5 * D, i: 3.3946 + 2.75e-8 * D, w: 54.8910 + 1.38374e-5 * D, a: 0.723330, e: 0.006773 - 1.302e-9 * D, M: 50.4074 + 1.6021302244 * D },
     Mars:    { N: 49.5574 + 2.11081e-5 * D, i: 1.8497 - 1.78e-8 * D, w: 286.5016 + 2.92961e-5 * D, a: 1.523688, e: 0.093405 + 2.516e-9 * D, M: 19.3710 + 0.5240207766 * D },
     Jupiter: { N: 100.4542 + 2.76854e-5 * D, i: 1.3030 - 1.577e-7 * D, w: 273.8777 + 1.64505e-5 * D, a: 5.20256, e: 0.048498 + 4.469e-9 * D, M: 19.8950 + 0.0830853001 * D },
-    Saturn:  { N: 113.6634 + 2.38980e-5 * D, i: 2.4886 - 1.081e-7 * D, w: 339.3939 + 2.97681e-5 * D, a: 9.55475, e: 0.055546 - 9.499e-9 * D, M: 316.9670 + 0.0334442282 * D }
+    Saturn:  { N: 113.6634 + 2.38980e-5 * D, i: 2.4886 - 1.081e-7 * D, w: 339.3939 + 2.97681e-5 * D, a: 9.55475, e: 0.055546 - 9.499e-9 * D, M: 316.9670 + 0.0334442282 * D },
+    Ceres:     { N: 80.3283, i: 10.5876, w: 73.5978, a: 2.7675, e: 0.0785, M: 128.4085 + 0.2140 * D },
+    Pallas:    { N: 172.5773, i: 34.8358, w: 310.2050, a: 2.7720, e: 0.2309, M: 247.4950 + 0.2136 * D },
+    Juno:      { N: 169.8878, i: 12.9886, w: 248.1265, a: 2.6690, e: 0.2579, M: 110.3025 + 0.2260 * D },
+    Vesta:     { N: 103.8860, i: 7.1351, w: 150.5770, a: 2.3618, e: 0.0895, M: 47.8050 + 0.2796 * D },
+    Karma:     { N: 120.5, i: 5.5, w: 280.0, a: 2.39, e: 0.12, M: 340.0 + 0.2665 * D },
+    Valentino: { N: 180.0, i: 5.2, w: 90.0, a: 2.60, e: 0.08, M: 200.0 + 0.2347 * D },
+    Destiny:   { N: 95.0, i: 8.0, w: 200.0, a: 2.55, e: 0.15, M: 150.0 + 0.2405 * D }
   };
   return elems[body];
 }
@@ -134,6 +141,22 @@ export function computePlanets(JD) {
   return positions;
 }
 
+// Asteroids — karmic bodies (Ceres, Pallas, Juno, Vesta + minor asteroids Karma, Valentino, Destiny)
+const ASTEROIDS = ['Ceres', 'Pallas', 'Juno', 'Vesta', 'Karma', 'Valentino', 'Destiny'];
+
+export function computeAsteroids(JD) {
+  const positions = {};
+  for (const a of ASTEROIDS) {
+    const lon = planetLongitude(a, JD);
+    positions[a] = {
+      longitude: Math.round(lon * 100) / 100,
+      sign: ZODIAC[Math.floor(lon / 30) % 12],
+      degree: Math.round((lon % 30) * 100) / 100
+    };
+  }
+  return positions;
+}
+
 // Julian Day from a Luxon UTC DateTime
 export function julianDay(dt) {
   const year = dt.year;
@@ -171,6 +194,11 @@ export function northNode(JD) {
   return rev(125.04452 - 1934.136261 * T);
 }
 
+// South Node — opposite of the North Node, the karmic past
+export function southNode(JD) {
+  return rev(northNode(JD) + 180);
+}
+
 // Vertex — ecliptic longitude where the prime vertical meets the ecliptic (western side), the electric gate of fateful encounter
 export function vertex(lstDeg, latDeg) {
   const coLat = 90 - latDeg;
@@ -180,6 +208,12 @@ export function vertex(lstDeg, latDeg) {
   const y = -Math.cos(lstRad);
   const x = -(Math.sin(oblRad) * Math.sin(lstRad) + Math.cos(oblRad) * Math.tan(coLatRad));
   return rev(Math.atan2(y, x) * DEG);
+}
+
+// Part of Fortune — the lot of fortune (ASC + Moon - Sun for day charts, ASC + Sun - Moon for night)
+export function partOfFortune(ascDeg, sunLon, moonLon, isDayChart) {
+  const lon = isDayChart ? rev(ascDeg + moonLon - sunLon) : rev(ascDeg + sunLon - moonLon);
+  return Math.round(lon * 100) / 100;
 }
 
 // Midheaven / MC (ecliptic longitude, degrees) — RA of MC = LST
