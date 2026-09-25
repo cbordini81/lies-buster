@@ -62,8 +62,11 @@ export default function ProfileMenu() {
           </div>
         )}
         {(hasBadge || hasStar) && (
-          <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-amber-400 ring-2 ring-white flex items-center justify-center">
-            <Award className="w-2.5 h-2.5 text-amber-900" />
+          <span
+            className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 ring-2 ring-white flex items-center justify-center shadow-md"
+            style={{ boxShadow: "0 0 0 1px rgba(180,120,30,0.4), 0 1px 4px rgba(200,140,40,0.5)" }}
+          >
+            <Award className="w-3.5 h-3.5 text-amber-900" strokeWidth={2.5} />
           </span>
         )}
       </button>

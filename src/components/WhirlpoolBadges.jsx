@@ -19,7 +19,7 @@ export const WHIRLPOOL_BADGES = [
   { milestone: 250,  type: "fire",      title: "Keeper of the Living Fire", subtitle: "250 reckonings" },
   { milestone: 400,  type: "ogham",     title: "The Ogham Path",         subtitle: "400 reckonings" },
   { milestone: 600,  type: "solstice",  title: "The Solstice of Becoming", subtitle: "600 reckonings" },
-  { milestone: 850,  type: "threshold", title: "Guardian of the Threshold", subtitle: "850 reckonings" },
+  { milestone: 850,  type: "threshold", title: "Guardian of the Threshold", subtitle: "850 · Twin Flames unlocked" },
   { milestone: 1111, type: "grove",     title: "The Sacred Grove",       subtitle: "1111 reckonings" },
 ];
 
@@ -216,6 +216,7 @@ export default function WhirlpoolBadges({ reached = [] }) {
   const reachedSet = new Set(reached);
   return (
     <div className="p-4 border-b border-slate-100">
+      <p className="text-sm font-semibold tracking-tight mb-0.5" style={{ fontFamily: SERIF, color: "#5a4a3a" }}>Magic achieved</p>
       <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-2.5">The Whirlpool — elevations deserved</p>
       <div className="grid grid-cols-3 gap-2.5">
         {WHIRLPOOL_BADGES.map((b) => {
