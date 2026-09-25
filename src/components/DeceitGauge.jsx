@@ -16,7 +16,7 @@ export default function DeceitGauge({ deceitScore }) {
   }, [value]);
 
   const DIAL_URL =
-    "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/071f6a59f_f056c2b61_generated_9f729ce7.png";
+    "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/6bde72b6d_generated_image.png";
 
   // The needle sweeps a 270° arc: 0 at left (180°), 90 at right (0°/360°).
   const START = 180;
@@ -60,21 +60,7 @@ export default function DeceitGauge({ deceitScore }) {
               <stop offset="40%" stopColor="#C9A95C" />
               <stop offset="100%" stopColor="#8A6D33" />
             </linearGradient>
-            {/* Face-matching maroon, positioned in dial space so the patch
-                that hides the baked-in needle blends with the surrounding face. */}
-            <radialGradient id="faceMatch" cx="150" cy="126" r="180" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#7D1218" />
-              <stop offset="60%" stopColor="#6D0D15" />
-              <stop offset="100%" stopColor="#4A080D" />
-            </radialGradient>
           </defs>
-
-          {/* Hide the needle baked into the dial image (points upper-right)
-              so only the moving overlay needle remains. */}
-          <path
-            d="M 150 150 L 214 70 L 234 90 Z"
-            fill="url(#faceMatch)"
-          />
 
           <motion.g
             initial={false}
