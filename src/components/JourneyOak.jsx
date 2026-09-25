@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import { motion } from "framer-motion";
 import RomanRoad from "@/components/RomanRoad";
+import Tornado from "@/components/Tornado";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#4A3728";
@@ -136,8 +137,12 @@ export default function JourneyOak({ data }) {
           {/* Area wash removed — its straight left edge was bleeding through the
               translucent water as a vertical line. The trend line itself remains. */}
 
-          {/* The live oak — sapling from the start, growing with the journey */}
-          <OakTree cx={treeCx} groundY={groundY} active={activeStage} />
+          {/* At 111+ the user ascends to the next level — a swirling tornado replaces the tree */}
+          {total >= 111 ? (
+            <Tornado cx={treeCx} groundY={groundY} />
+          ) : (
+            <OakTree cx={treeCx} groundY={groundY} active={activeStage} />
+          )}
 
           {/* Roman road with stone milestones */}
           <RomanRoad
