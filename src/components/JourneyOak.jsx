@@ -8,7 +8,7 @@ const INK = "#4A3728";
 const MUTE = "#8B7355";
 const LINE = "#A0522D";
 const LINE_GLOW = "#D4A86A";
-const LILAC = "#E8D8EC";
+const LILAC = "#F4ECF6";
 
 // Generated Southern live oak stages — sapling, maturing, ancient moss-draped
 const STAGE_IMG = [
