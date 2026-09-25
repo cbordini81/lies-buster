@@ -146,53 +146,74 @@ export default function DeceitGauge({ deceitScore }) {
   // === Sun dial — ANCIENT ENGRAVED sun, 12 wavy flame rays + classical face ===
   // Each ray is a curved, flame-like path (quadratic bezier) — like an old
   // alchemical woodcut, not a modern geometric star.
+  // === SUN DIAL — 16 alternating rays: wavy flames + straight points ===
   const sunRays = [];
-  const RAY_COUNT = 12;
+  const RAY_COUNT = 16;
   for (let i = 0; i < RAY_COUNT; i++) {
     const angle = (i * (360 / RAY_COUNT) * Math.PI) / 180;
-    const isLong = i % 2 === 0;
-    const r1 = rSun - 2;
-    const r2 = isLong ? rSun + 20 : rSun + 12;
-    const halfWidth = isLong ? 0.07 : 0.045;
-    // Base points
-    const ax = cx + r1 * Math.sin(angle - halfWidth);
-    const ay = cy - r1 * Math.cos(angle - halfWidth);
-    const bx = cx + r1 * Math.sin(angle + halfWidth);
-    const by = cy - r1 * Math.cos(angle + halfWidth);
-    // Tip
-    const tipX = cx + r2 * Math.sin(angle);
-    const tipY = cy - r2 * Math.cos(angle);
-    // Control points for the wavy/flame curve — offset perpendicular to ray
-    const perpX = Math.cos(angle);
-    const perpY = Math.sin(angle);
-    const wave = isLong ? 8 : 5.5;
-    const midR = (r1 + r2) / 2;
-    const c1x = cx + midR * Math.sin(angle - halfWidth * 0.4) + perpX * wave;
-    const c1y = cy - midR * Math.cos(angle - halfWidth * 0.4) - perpY * wave;
-    const c2x = cx + midR * Math.sin(angle + halfWidth * 0.4) - perpX * wave;
-    const c2y = cy - midR * Math.cos(angle + halfWidth * 0.4) + perpY * wave;
-    const path = `M ${ax} ${ay} Q ${c1x} ${c1y} ${tipX} ${tipY} Q ${c2x} ${c2y} ${bx} ${by} Z`;
-    sunRays.push({ path, isLong });
+    const isWavy = i % 2 === 0;
+    const r1 = rSun - 1;
+    if (isWavy) {
+      // Long wavy flame ray — bezier curves
+      const r2 = rSun + 18;
+      const halfWidth = 0.06;
+      const ax = cx + r1 * Math.sin(angle - halfWidth);
+      const ay = cy - r1 * Math.cos(angle - halfWidth);
+      const bx = cx + r1 * Math.sin(angle + halfWidth);
+      const by = cy - r1 * Math.cos(angle + halfWidth);
+      const tipX = cx + r2 * Math.sin(angle);
+      const tipY = cy - r2 * Math.cos(angle);
+      const perpX = Math.cos(angle);
+      const perpY = Math.sin(angle);
+      const wave = 6;
+      const midR = (r1 + r2) / 2;
+      const c1x = cx + midR * Math.sin(angle - halfWidth * 0.3) + perpX * wave;
+      const c1y = cy - midR * Math.cos(angle - halfWidth * 0.3) - perpY * wave;
+      const c2x = cx + midR * Math.sin(angle + halfWidth * 0.3) - perpX * wave;
+      const c2y = cy - midR * Math.cos(angle + halfWidth * 0.3) + perpY * wave;
+      const path = `M ${ax} ${ay} Q ${c1x} ${c1y} ${tipX} ${tipY} Q ${c2x} ${c2y} ${bx} ${by} Z`;
+      sunRays.push({ path, isWavy: true });
+    } else {
+      // Short straight pointed ray — triangle
+      const r2 = rSun + 9;
+      const halfWidth = 0.04;
+      const ax = cx + r1 * Math.sin(angle - halfWidth);
+      const ay = cy - r1 * Math.cos(angle - halfWidth);
+      const bx = cx + r1 * Math.sin(angle + halfWidth);
+      const by = cy - r1 * Math.cos(angle + halfWidth);
+      const tipX = cx + r2 * Math.sin(angle);
+      const tipY = cy - r2 * Math.cos(angle);
+      const path = `M ${ax} ${ay} L ${tipX} ${tipY} L ${bx} ${by} Z`;
+      sunRays.push({ path, isWavy: false });
+    }
   }
 
-  // Classical engraved sun face — two eyes, nose, mouth (ancient alchemical style)
-  const faceR = rSun - 16;
-  const eyeOffsetX = 8;
-  const eyeOffsetY = -5;
-  const eyeR = 4;
-  const mouthY = faceR * 0.42;
-  const mouthW = 12;
-
-  // 8 rivets around the sun dial center
-  const rivets = [];
-  for (let i = 0; i < 8; i++) {
-    const angle = (i * 45 * Math.PI) / 180;
-    const rr = rSun - 14;
-    rivets.push({
-      x: cx + rr * Math.sin(angle),
-      y: cy - rr * Math.cos(angle),
+  // Small 4-pointed stars between ray tips (alchemical decoration)
+  const stars = [];
+  for (let i = 0; i < RAY_COUNT; i++) {
+    const angle = ((i + 0.5) * (360 / RAY_COUNT) * Math.PI) / 180;
+    const sr = rSun + 13;
+    const sx = cx + sr * Math.sin(angle);
+    const sy = cy - sr * Math.cos(angle);
+    const sz = 2.2;
+    stars.push({
+      path: `M ${sx} ${sy - sz} L ${sx + sz * 0.3} ${sy - sz * 0.3} L ${sx + sz} ${sy} L ${sx + sz * 0.3} ${sy + sz * 0.3} L ${sx} ${sy + sz} L ${sx - sz * 0.3} ${sy + sz * 0.3} L ${sx - sz} ${sy} L ${sx - sz * 0.3} ${sy - sz * 0.3} Z`,
     });
   }
+
+  // Crosshatching lines for the sun disc (woodcut shading)
+  const hatchLines = [];
+  for (let i = -rSun; i < rSun; i += 3.5) {
+    const y = cy + i;
+    const dx = Math.sqrt(Math.max(0, rSun * rSun - i * i));
+    hatchLines.push({ x1: cx - dx, y1: y, x2: cx + dx, y2: y });
+  }
+
+  // Face dimensions — refined alchemical/tarot wise sun face
+  const faceR = rSun - 14;
+  const eyeOffsetX = 9;
+  const eyeOffsetY = -6;
+  const eyeR = 4.5;
 
   return (
     <div className="flex flex-col items-center">
@@ -410,6 +431,10 @@ export default function DeceitGauge({ deceitScore }) {
           <clipPath id="sunImageClip">
             <circle cx={cx} cy={cy} r={rSun + 14} />
           </clipPath>
+          {/* Clip path for the sun disc (crosshatching) */}
+          <clipPath id="sunDialClip">
+            <circle cx={cx} cy={cy} r={rSun} />
+          </clipPath>
           {/* Mask for inner brass rim area */}
           <mask id="innerBrassMask">
             <rect x="0" y="0" width={VB} height={VB} fill="black" />
@@ -551,7 +576,8 @@ export default function DeceitGauge({ deceitScore }) {
         {/* Soft face sheen */}
         <ellipse cx={cx - 30} cy={cy - 52} rx="44" ry="20" fill="#FFFFFF" opacity="0.04" filter="url(#faceSheen)" />
 
-        {/* ═══ SUN DIAL — ANCIENT ENGRAVED sun, wavy rays + classical face ═══ */}
+        {/* ═══ SUN DIAL — alchemical/tarot woodcut engraving ═══ */}
+        {/* 16 alternating rays — wavy flames + straight points */}
         {sunRays.map((ray, i) => (
           <path
             key={`ray${i}`}
@@ -559,29 +585,62 @@ export default function DeceitGauge({ deceitScore }) {
             fill="url(#rayGrad)"
             stroke="#5C3522"
             strokeWidth="0.35"
-            opacity={ray.isLong ? 0.78 : 0.58}
+            opacity={ray.isWavy ? 0.82 : 0.65}
             strokeLinejoin="round"
           />
         ))}
-        <circle cx={cx} cy={cy} r={rSun} fill="url(#sunDial)" stroke="#5C3522" strokeWidth="1" />
-        <rect x={cx - rSun} y={cy - rSun} width={rSun * 2} height={rSun * 2} fill="white" filter="url(#brushed)" mask="url(#sunDialMask)" opacity="0.15" />
-        <circle cx={cx} cy={cy} r={rSun - 3} fill="none" stroke="#8B6332" strokeWidth="0.5" opacity="0.4" />
-        <circle cx={cx} cy={cy} r={rSun - 8} fill="none" stroke="#5C3522" strokeWidth="0.4" opacity="0.3" />
-        <ellipse cx={cx - eyeOffsetX} cy={cy + eyeOffsetY} rx={eyeR} ry={eyeR * 0.7} fill="#3A2010" opacity="0.7" />
-        <ellipse cx={cx + eyeOffsetX} cy={cy + eyeOffsetY} rx={eyeR} ry={eyeR * 0.7} fill="#3A2010" opacity="0.7" />
-        <circle cx={cx - eyeOffsetX + 1} cy={cy + eyeOffsetY - 1} r="1.2" fill="#FFE9C2" opacity="0.7" />
-        <circle cx={cx + eyeOffsetX + 1} cy={cy + eyeOffsetY - 1} r="1.2" fill="#FFE9C2" opacity="0.7" />
-        <path d={`M ${cx} ${cy + 1} L ${cx - 2.5} ${cy + 8} L ${cx + 2.5} ${cy + 8}`} fill="none" stroke="#3A2010" strokeWidth="0.8" opacity="0.6" strokeLinecap="round" strokeLinejoin="round" />
-        <path d={`M ${cx - mouthW} ${cy + mouthY} Q ${cx} ${cy + mouthY + 5} ${cx + mouthW} ${cy + mouthY}`} fill="none" stroke="#3A2010" strokeWidth="1" opacity="0.7" strokeLinecap="round" />
-        <line x1={cx - 14} y1={cy + 4} x2={cx - 19} y2={cy + 4} stroke="#3A2010" strokeWidth="0.5" opacity="0.4" />
-        <line x1={cx + 14} y1={cy + 4} x2={cx + 19} y2={cy + 4} stroke="#3A2010" strokeWidth="0.5" opacity="0.4" />
-        {rivets.map((rv, i) => (
-          <g key={`rv${i}`}>
-            <circle cx={rv.x + 0.5} cy={rv.y + 0.5} r="2.8" fill="#2A150A" opacity="0.6" />
-            <circle cx={rv.x} cy={rv.y} r="2.5" fill="url(#rivetGrad)" stroke="#5C3522" strokeWidth="0.3" />
-            <circle cx={rv.x - 0.7} cy={rv.y - 0.7} r="0.8" fill="#FFE9C2" opacity="0.8" />
-          </g>
+        {/* Small 4-pointed stars between ray tips — alchemical decoration */}
+        {stars.map((s, i) => (
+          <path key={`star${i}`} d={s.path} fill="#FFE9C2" opacity="0.55" />
         ))}
+
+        {/* Sun disc — aged brass plate */}
+        <circle cx={cx} cy={cy} r={rSun} fill="url(#sunDial)" stroke="#5C3522" strokeWidth="1.2" />
+        {/* Crosshatching — woodcut shading lines */}
+        <g clipPath="url(#sunDialClip)" opacity="0.12">
+          {hatchLines.map((h, i) => (
+            <line key={`h1${i}`} x1={h.x1} y1={h.y1} x2={h.x2} y2={h.y2} stroke="#3A2010" strokeWidth="0.4" />
+          ))}
+        </g>
+        {/* Fine engraved inner rings with graduation marks */}
+        <circle cx={cx} cy={cy} r={rSun - 2} fill="none" stroke="#8B6332" strokeWidth="0.5" opacity="0.5" />
+        <circle cx={cx} cy={cy} r={rSun - 6} fill="none" stroke="#5C3522" strokeWidth="0.4" opacity="0.35" />
+        {/* Tiny graduation ticks on the inner ring */}
+        {Array.from({ length: 24 }).map((_, i) => {
+          const a = (i * 15 * Math.PI) / 180;
+          const r1 = rSun - 2;
+          const r2 = rSun - 5;
+          return (
+            <line key={`gt${i}`} x1={cx + r1 * Math.sin(a)} y1={cy - r1 * Math.cos(a)} x2={cx + r2 * Math.sin(a)} y2={cy - r2 * Math.cos(a)} stroke="#5C3522" strokeWidth="0.3" opacity="0.3" />
+          );
+        })}
+
+        {/* === Refined alchemical sun face — wise, serene tarot style === */}
+        {/* Forehead wisdom line */}
+        <path d={`M ${cx - 8} ${cy - 14} Q ${cx} ${cy - 16} ${cx + 8} ${cy - 14}`} fill="none" stroke="#3A2010" strokeWidth="0.5" opacity="0.35" strokeLinecap="round" />
+        {/* Arched brows */}
+        <path d={`M ${cx - eyeOffsetX - 5} ${cy + eyeOffsetY - 5} Q ${cx - eyeOffsetX} ${cy + eyeOffsetY - 8} ${cx - eyeOffsetX + 5} ${cy + eyeOffsetY - 5}`} fill="none" stroke="#3A2010" strokeWidth="0.8" opacity="0.6" strokeLinecap="round" />
+        <path d={`M ${cx + eyeOffsetX - 5} ${cy + eyeOffsetY - 5} Q ${cx + eyeOffsetX} ${cy + eyeOffsetY - 8} ${cx + eyeOffsetX + 5} ${cy + eyeOffsetY - 5}`} fill="none" stroke="#3A2010" strokeWidth="0.8" opacity="0.6" strokeLinecap="round" />
+        {/* Almond eyes — engraved outlines */}
+        <path d={`M ${cx - eyeOffsetX - eyeR} ${cy + eyeOffsetY} Q ${cx - eyeOffsetX} ${cy + eyeOffsetY - eyeR * 0.8} ${cx - eyeOffsetX + eyeR} ${cy + eyeOffsetY} Q ${cx - eyeOffsetX} ${cy + eyeOffsetY + eyeR * 0.6} ${cx - eyeOffsetX - eyeR} ${cy + eyeOffsetY} Z`} fill="#3A2010" opacity="0.75" />
+        <path d={`M ${cx + eyeOffsetX - eyeR} ${cy + eyeOffsetY} Q ${cx + eyeOffsetX} ${cy + eyeOffsetY - eyeR * 0.8} ${cx + eyeOffsetX + eyeR} ${cy + eyeOffsetY} Q ${cx + eyeOffsetX} ${cy + eyeOffsetY + eyeR * 0.6} ${cx + eyeOffsetX - eyeR} ${cy + eyeOffsetY} Z`} fill="#3A2010" opacity="0.75" />
+        {/* Eye highlights */}
+        <circle cx={cx - eyeOffsetX + 1} cy={cy + eyeOffsetY - 1} r="1.3" fill="#FFF4D8" opacity="0.8" />
+        <circle cx={cx + eyeOffsetX + 1} cy={cy + eyeOffsetY - 1} r="1.3" fill="#FFF4D8" opacity="0.8" />
+        {/* Nose — bridge + nostrils */}
+        <path d={`M ${cx} ${cy - 2} L ${cx - 3} ${cy + 9} L ${cx + 3} ${cy + 9} Z`} fill="none" stroke="#3A2010" strokeWidth="0.7" opacity="0.5" strokeLinecap="round" strokeLinejoin="round" />
+        <line x1={cx - 3} y1={cy + 9} x2={cx - 4.5} y2={cy + 10.5} stroke="#3A2010" strokeWidth="0.5" opacity="0.4" strokeLinecap="round" />
+        <line x1={cx + 3} y1={cy + 9} x2={cx + 4.5} y2={cy + 10.5} stroke="#3A2010" strokeWidth="0.5" opacity="0.4" strokeLinecap="round" />
+        {/* Cheek shading — fine parallel lines */}
+        <line x1={cx - 15} y1={cy + 2} x2={cx - 20} y2={cy + 2} stroke="#3A2010" strokeWidth="0.35" opacity="0.3" />
+        <line x1={cx - 15} y1={cy + 5} x2={cx - 19} y2={cy + 5} stroke="#3A2010" strokeWidth="0.35" opacity="0.25" />
+        <line x1={cx + 15} y1={cy + 2} x2={cx + 20} y2={cy + 2} stroke="#3A2010" strokeWidth="0.35" opacity="0.3" />
+        <line x1={cx + 15} y1={cy + 5} x2={cx + 19} y2={cy + 5} stroke="#3A2010" strokeWidth="0.35" opacity="0.25" />
+        {/* Mouth — refined upper + lower lip */}
+        <path d={`M ${cx - 11} ${cy + 16} Q ${cx} ${cy + 14} ${cx + 11} ${cy + 16}`} fill="none" stroke="#3A2010" strokeWidth="0.7" opacity="0.55" strokeLinecap="round" />
+        <path d={`M ${cx - 11} ${cy + 16} Q ${cx} ${cy + 21} ${cx + 11} ${cy + 16}`} fill="none" stroke="#3A2010" strokeWidth="0.9" opacity="0.65" strokeLinecap="round" />
+        {/* Chin definition */}
+        <path d={`M ${cx - 6} ${cy + 22} Q ${cx} ${cy + 24} ${cx + 6} ${cy + 22}`} fill="none" stroke="#3A2010" strokeWidth="0.4" opacity="0.25" strokeLinecap="round" />
 
         {/* Hub circle — central boss */}
         <circle cx={cx} cy={cy} r="11" fill="url(#medal)" stroke="#5C3522" strokeWidth="0.8" />
