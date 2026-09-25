@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import { WORLD_CITIES } from "@/lib/worldCities";
-import { MapPin, Search } from "lucide-react";
+import { base44 } from "@/api/base44Client";
+import { MapPin, Search, Loader2, Globe } from "lucide-react";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2b211a";
@@ -15,31 +16,87 @@ function formatCoord(lat, lon) {
   return `${Math.abs(lat).toFixed(2)}°${ns}, ${Math.abs(lon).toFixed(2)}°${ew}`;
 }
 
+function Row({ c, isSelected, isLast, onSelect }) {
+  return (
+    <button
+      type="button"
+      onClick={onSelect}
+      className="w-full text-left px-3 py-2 transition-colors flex items-center justify-between gap-2"
+      style={{
+        fontFamily: SERIF,
+        color: INK,
+        background: isSelected ? `${GOLD}25` : "transparent",
+        borderBottom: isLast ? "none" : `1px solid ${GOLD}20`,
+      }}
+      onMouseEnter={(e) => { if (!isSelected) e.currentTarget.style.background = `${PARCHMENT_SHADOW}50`; }}
+      onMouseLeave={(e) => { if (!isSelected) e.currentTarget.style.background = "transparent"; }}
+    >
+      <div className="min-w-0">
+        <p className="text-[13px] font-medium truncate">{c.city}</p>
+        <p className="text-[10px] truncate" style={{ color: MUTE }}>{c.country}</p>
+      </div>
+      <span className="text-[10px] shrink-0 tabular-nums" style={{ color: MUTE, fontVariantNumeric: "tabular-nums" }}>
+        {formatCoord(c.lat, c.lon)}
+      </span>
+    </button>
+  );
+}
+
 export default function CityScroll({ selectedPlace, onSelect }) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
+  const [liveResults, setLiveResults] = useState([]);
+  const [liveLoading, setLiveLoading] = useState(false);
   const containerRef = useRef(null);
 
-  // Close when clicking outside
   useEffect(() => {
     const handler = (e) => {
-      if (containerRef.current && !containerRef.current.contains(e.target)) {
-        setOpen(false);
-      }
+      if (containerRef.current && !containerRef.current.contains(e.target)) setOpen(false);
     };
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
   }, []);
 
-  const filtered = useMemo(() => {
+  // Debounced live geocoding — any town on Earth not in the offline atlas.
+  useEffect(() => {
+    const q = query.trim();
+    if (q.length < 3) {
+      setLiveResults([]);
+      setLiveLoading(false);
+      return;
+    }
+    setLiveLoading(true);
+    const t = setTimeout(async () => {
+      try {
+        const res = await base44.functions.invoke("geocode-city", { query: q });
+        setLiveResults(res.data?.results || []);
+      } catch {
+        setLiveResults([]);
+      }
+      setLiveLoading(false);
+    }, 600);
+    return () => clearTimeout(t);
+  }, [query]);
+
+  const offline = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return WORLD_CITIES;
     return WORLD_CITIES.filter(
-      (c) =>
-        c.city.toLowerCase().includes(q) ||
-        c.country.toLowerCase().includes(q)
+      (c) => c.city.toLowerCase().includes(q) || c.country.toLowerCase().includes(q)
     );
   }, [query]);
+
+  const pick = (c) => {
+    const label = `${c.city}, ${c.country}`;
+    onSelect(label, c.lat, c.lon, c.timezone);
+    setOpen(false);
+    setQuery("");
+    setLiveResults([]);
+  };
+
+  const showLive = query.trim().length >= 3;
+  const hasOffline = offline.length > 0;
+  const hasLive = liveResults.length > 0;
 
   return (
     <div ref={containerRef} className="relative mt-1.5">
@@ -56,11 +113,7 @@ export default function CityScroll({ selectedPlace, onSelect }) {
       {open && (
         <div
           className="absolute z-50 mt-2 w-full rounded-lg shadow-lg overflow-hidden"
-          style={{
-            background: PARCHMENT,
-            border: `1px solid ${GOLD}`,
-            boxShadow: "0 4px 16px rgba(80,60,30,0.2)",
-          }}
+          style={{ background: PARCHMENT, border: `1px solid ${GOLD}`, boxShadow: "0 4px 16px rgba(80,60,30,0.2)" }}
         >
           {/* Search bar */}
           <div
@@ -71,67 +124,70 @@ export default function CityScroll({ selectedPlace, onSelect }) {
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search cities…"
+              placeholder="Search any town on Earth…"
               className="flex-1 bg-transparent border-0 outline-none text-[13px] placeholder:text-[#b8a78a]"
               style={{ fontFamily: SERIF, color: INK }}
               autoFocus
             />
+            {liveLoading && <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" style={{ color: MUTE }} />}
           </div>
 
-          {/* Scrollable city list */}
-          <div
-            className="overflow-y-auto"
-            style={{ maxHeight: "220px", scrollbarWidth: "thin" }}
-          >
-            {filtered.length === 0 ? (
-              <p
-                className="px-3 py-4 text-center text-[12px] italic"
-                style={{ fontFamily: SERIF, color: MUTE }}
-              >
-                No cities found in the atlas.
+          {/* Scrollable list */}
+          <div className="overflow-y-auto" style={{ maxHeight: "260px", scrollbarWidth: "thin" }}>
+            {!hasOffline && !hasLive && !liveLoading && (
+              <p className="px-3 py-4 text-center text-[12px] italic" style={{ fontFamily: SERIF, color: MUTE }}>
+                No places found. Try a different spelling.
               </p>
-            ) : (
-              filtered.map((c, i) => {
-                const label = `${c.city}, ${c.country}`;
-                const isSelected = selectedPlace === label;
-                return (
-                  <button
-                    key={i}
-                    type="button"
-                    onClick={() => {
-                      onSelect(label, c.lat, c.lon, c.timezone);
-                      setOpen(false);
-                      setQuery("");
-                    }}
-                    className="w-full text-left px-3 py-2 transition-colors flex items-center justify-between gap-2"
-                    style={{
-                      fontFamily: SERIF,
-                      color: INK,
-                      background: isSelected ? `${GOLD}25` : "transparent",
-                      borderBottom: i < filtered.length - 1 ? `1px solid ${GOLD}20` : "none",
-                    }}
-                    onMouseEnter={(e) => {
-                      if (!isSelected) e.currentTarget.style.background = `${PARCHMENT_SHADOW}50`;
-                    }}
-                    onMouseLeave={(e) => {
-                      if (!isSelected) e.currentTarget.style.background = "transparent";
-                    }}
-                  >
-                    <div className="min-w-0">
-                      <p className="text-[13px] font-medium truncate">{c.city}</p>
-                      <p className="text-[10px] truncate" style={{ color: MUTE }}>
-                        {c.country}
-                      </p>
-                    </div>
-                    <span
-                      className="text-[10px] shrink-0 tabular-nums"
-                      style={{ color: MUTE, fontVariantNumeric: "tabular-nums" }}
-                    >
-                      {formatCoord(c.lat, c.lon)}
-                    </span>
-                  </button>
-                );
-              })
+            )}
+
+            {/* Offline atlas picks */}
+            {hasOffline && (
+              <>
+                {!showLive && (
+                  <p className="px-3 pt-2 pb-1 text-[9px] uppercase tracking-wider" style={{ color: MUTE }}>
+                    From the atlas
+                  </p>
+                )}
+                {offline.slice(0, 60).map((c, i) => {
+                  const label = `${c.city}, ${c.country}`;
+                  return (
+                    <Row
+                      key={`off_${i}`}
+                      c={c}
+                      isSelected={selectedPlace === label}
+                      isLast={!showLive && i === Math.min(offline.length, 60) - 1}
+                      onSelect={() => pick(c)}
+                    />
+                  );
+                })}
+              </>
+            )}
+
+            {/* Live worldwide results */}
+            {showLive && (
+              <div>
+                <div
+                  className="flex items-center gap-1.5 px-3 py-1.5"
+                  style={{ background: `${PARCHMENT_SHADOW}30`, borderTop: `1px solid ${GOLD}30`, borderBottom: `1px solid ${GOLD}30` }}
+                >
+                  <Globe className="w-3 h-3" style={{ color: GOLD }} />
+                  <span className="text-[9px] uppercase tracking-wider" style={{ color: MUTE }}>
+                    From the whole world {liveLoading ? "· searching…" : hasLive ? "" : "· no extra matches"}
+                  </span>
+                </div>
+                {liveResults.map((c, i) => {
+                  const label = `${c.city}, ${c.country}`;
+                  return (
+                    <Row
+                      key={`live_${i}`}
+                      c={c}
+                      isSelected={selectedPlace === label}
+                      isLast={i === liveResults.length - 1}
+                      onSelect={() => pick(c)}
+                    />
+                  );
+                })}
+              </div>
             )}
           </div>
         </div>
