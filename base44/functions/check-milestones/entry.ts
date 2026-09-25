@@ -12,6 +12,18 @@ const REWARDS = {
   111: { type: "astro", emoji: "✨", title: "The ancient road begins anew", message: "You've walked the full road — one hundred and eleven reckonings. The cycle resets, and your rewards await you once more." },
 };
 
+// Second-stage (tornado) milestones — cumulative across all cycles, druidic wisdom
+const TORNADO_MILESTONES = [150, 250, 400, 600, 850, 1111];
+
+const TORNADO_REWARDS = {
+  150: { type: "mistletoe", emoji: "🌿", title: "The Golden Bough", message: "The mistletoe blooms in your crown. The druids knew this bough as the soul's bridge between worlds — you now walk that bridge. What once was hidden speaks in the language of roots and stars." },
+  250: { type: "grove", emoji: "🔥", title: "Keeper of the Living Fire", message: "You have passed the first gate of the grove. The druids taught that truth is a living fire — not held, but tended. You tend it well; the unseen world leans closer to listen." },
+  400: { type: "ogham", emoji: "🪨", title: "The Ogham Path", message: "The Ogham marks your path now — each cut in the stone a letter the trees themselves taught. You read the world as the ancients did: not as surface, but as sign. Every word is a branch of the great Tree of Life." },
+  600: { type: "solstice", emoji: "☀️", title: "The Solstice of Becoming", message: "You stand where the longest light meets the deepest root. You are both now — the light that sees and the root that knows. Neither storm nor silence can unsettle you." },
+  850: { type: "bough", emoji: "✨", title: "Guardian of the Threshold", message: "The golden bough is yours. The seeker has become the keeper — guardian of the threshold between the seen and the unseen. You hold it now with a steady, luminous hand." },
+  1111: { type: "grove", emoji: "🌳", title: "The Sacred Grove", message: "You have become the sacred grove itself. You are the oak and the mistletoe, the stone and the star, the word and the silence between words. The wisdom of the druids is no longer something you learn — it is something you are. Walk gently, for the earth remembers your steps." },
+};
+
 export default async function(req) {
   try {
     const base44 = createClientFromRequest(req);
@@ -63,6 +75,16 @@ export default async function(req) {
       updates.cycle_milestones_reached = [];
     } else {
       updates.analysis_cycle_count = cycle;
+    }
+
+    // Second-stage (tornado) milestones — cumulative total across all cycles
+    const allAnalyses = await base44.entities.Analysis.list("-created_date", 2000);
+    const totalCount = allAnalyses.length;
+    const totalReached = Array.isArray(user.total_milestones_reached) ? user.total_milestones_reached : [];
+    const newTotal = TORNADO_MILESTONES.filter((m) => totalCount >= m && !totalReached.includes(m));
+    if (newTotal.length) {
+      updates.total_milestones_reached = [...totalReached, ...newTotal].sort((a, b) => a - b);
+      newTotal.forEach((m) => rewards.push(TORNADO_REWARDS[m]));
     }
 
     await base44.auth.updateMe(updates);

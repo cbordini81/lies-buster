@@ -115,13 +115,13 @@ export default function TrendsDashboard() {
           className="text-sm font-semibold mb-1"
           style={{ fontFamily: "Georgia, 'Goudy Old Style', serif", color: "#4A3728" }}
         >
-          The journey
+          The elevation
         </h3>
         <p
           className="text-xs mb-4 italic"
           style={{ fontFamily: "Georgia, 'Goudy Old Style', serif", color: "#8B7355" }}
         >
-          Each word you face is a breath towards your true voice.
+          Each truth you name lifts you higher — a breath become a breeze, a root become a wing.
         </p>
         <JourneyOak data={chartData} />
         {!astroUnlocked && (
