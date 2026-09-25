@@ -8,8 +8,8 @@ const REWARDS = {
   15: { type: "bunny", emoji: "🐰", title: "A little companion", message: "Fifteen power steps! A bunny has hopped onto your ancient road to keep you company on the way." },
   35: { type: "gold_star", emoji: "⭐", title: "A gold star beside your name", message: "A gold star now shines beside your name — a quiet, lasting mark of all you have faced and named." },
   70: { type: "fireworks", emoji: "🎆", title: "Fireworks in your honour", message: "Seventy power steps. The sky lights up to celebrate how far you've come." },
-  90: { type: "badge", emoji: "🏅", title: "The Badge of Honour", message: "You've earned the Badge of Honour — worn only by those who walk the long road without flinching. It is yours now." },
-  111: { type: "astro", emoji: "✨", title: "The Astro function is yours", message: "You've reached the end of the ancient road. The Astro reading tab is now unlocked — the stars have been waiting for you." },
+  90: { type: "badge", emoji: "🏅", title: "The Badge of Honour", message: "You've earned the Badge of Honour — and the Astro reading is now unlocked. The stars have been waiting for you." },
+  111: { type: "astro", emoji: "✨", title: "The ancient road begins anew", message: "You've walked the full road — one hundred and eleven reckonings. The cycle resets, and your rewards await you once more." },
 };
 
 export default async function(req) {
@@ -28,39 +28,39 @@ export default async function(req) {
 
     const updates = {};
     const rewards = [];
+    let astroUnlocked = !!user.astro_unlocked;
 
     if (newly.length) {
       updates.cycle_milestones_reached = [...reached, ...newly].sort((a, b) => a - b);
       newly.forEach((m) => {
         rewards.push(REWARDS[m]);
         if (m === 35) updates.has_gold_star = true;
-        if (m === 90) updates.has_badge_of_honour = true;
+        if (m === 90) {
+          updates.has_badge_of_honour = true;
+          updates.astro_unlocked = true;
+          astroUnlocked = true;
+          if (analysisResult) {
+            const patterns = (analysisResult.parameters || [])
+              .filter((p) => p.triggered)
+              .slice(0, 8)
+              .map((p) => ({ name: p.name, detail: p.detail }));
+            updates.astro_seed = {
+              truth_score: analysisResult.truth_score,
+              deceit_score: analysisResult.deceit_score,
+              triggered_count: analysisResult.triggeredCount,
+              total: analysisResult.total,
+              summary: analysisResult.summary,
+              patterns,
+            };
+          }
+        }
       });
     }
 
-    let astroUnlocked = !!user.astro_unlocked;
-
     if (cycle >= 111) {
-      // Capstone reached: unlock Astro, fire the 111 reward, then reset the cycle.
+      // Capstone reached: reset the cycle so rewards re-earn each round.
       updates.analysis_cycle_count = 0;
       updates.cycle_milestones_reached = [];
-      updates.astro_unlocked = true;
-      astroUnlocked = true;
-      // Seed the Astro reading with the 111th analysis so the stars reflect what was uncovered.
-      if (analysisResult) {
-        const patterns = (analysisResult.parameters || [])
-          .filter((p) => p.triggered)
-          .slice(0, 8)
-          .map((p) => ({ name: p.name, detail: p.detail }));
-        updates.astro_seed = {
-          truth_score: analysisResult.truth_score,
-          deceit_score: analysisResult.deceit_score,
-          triggered_count: analysisResult.triggeredCount,
-          total: analysisResult.total,
-          summary: analysisResult.summary,
-          patterns,
-        };
-      }
     } else {
       updates.analysis_cycle_count = cycle;
     }

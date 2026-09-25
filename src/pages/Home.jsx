@@ -5,6 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ShieldCheck, RotateCcw, History, Search, GitCompare, Check, CreditCard, LineChart, Sparkles, MessagesSquare, Heart, Star, Lock } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { base44 } from "@/api/base44Client";
+import { useToast } from "@/components/ui/use-toast";
 import { analyzeText } from "@/lib/deceptionAnalyzer";
 import AnalysisResults from "@/components/AnalysisResults";
 import AnalysisHistory from "@/components/AnalysisHistory";
@@ -36,6 +37,7 @@ export default function Home() {
   const [rewardQueue, setRewardQueue] = useState([]);
   const [astroUnlocked, setAstroUnlocked] = useState(false);
   const [analysisCycleCount, setAnalysisCycleCount] = useState(0);
+  const { toast } = useToast();
 
   const playClick = () => {
     try {
@@ -217,7 +219,16 @@ export default function Home() {
             <MessagesSquare className="w-4 h-4" /> Community
           </button>
           <button
-            onClick={() => setTab("astro")}
+            onClick={() => {
+              if (!astroUnlocked) {
+                const remaining = 90 - analysisCycleCount;
+                toast({
+                  title: "Astro reading sealed",
+                  description: `Complete ${remaining} more ${remaining === 1 ? "analysis" : "analyses"} to unlock the Astro reading.`,
+                });
+              }
+              setTab("astro");
+            }}
             className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition border ${
               tab === "astro"
                 ? "bg-amber-50 text-amber-900 shadow-sm border-amber-300"

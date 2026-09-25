@@ -129,7 +129,7 @@ export default function TrendsDashboard() {
             className="mt-4 text-center text-xs italic"
             style={{ fontFamily: "Georgia, 'Goudy Old Style', serif", color: "#8B7355" }}
           >
-            ✦ Reach 111 power steps to unlock your free personal astro reading.
+            ✦ Reach 90 power steps to unlock your free personal astro reading.
           </p>
         )}
       </Card>

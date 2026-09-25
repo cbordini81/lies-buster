@@ -35,12 +35,12 @@ export const REWARDS = {
     type: "badge",
     emoji: "🏅",
     title: "The Badge of Honour",
-    message: "You've earned the Badge of Honour — worn only by those who walk the long road without flinching. It is yours now.",
+    message: "You've earned the Badge of Honour — and the Astro reading is now unlocked. The stars have been waiting for you.",
   },
   111: {
     type: "astro",
     emoji: "✨",
-    title: "The Astro function is yours",
-    message: "You've reached the end of the ancient road. The Astro reading tab is now unlocked — the stars have been waiting for you.",
+    title: "The ancient road begins anew",
+    message: "You've walked the full road — one hundred and eleven reckonings. The cycle resets, and your rewards await you once more.",
   },
 };

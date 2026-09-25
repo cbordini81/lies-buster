@@ -15,8 +15,8 @@ const SAMPLE_READING = `Alex, born under the steady hand of Taurus, you carry an
 Your Venus and their Mars trace a trine across the charts — a flowing gift. Affection moves easily between you, even when words do not. Yet Saturn sits heavy on your seventh house, asking of you both a patience that must be earned, never demanded. The road ahead is not without its stones, but the stars remember every kindness you extend to yourself first. Walk gently, and let your hard-won discernment be the lantern you carry.`;
 
 export default function AstroPreview({ cycleCount }) {
-  const progress = Math.min(111, cycleCount || 0);
-  const pct = Math.round((progress / 111) * 100);
+  const progress = Math.min(90, cycleCount || 0);
+  const pct = Math.round((progress / 90) * 100);
 
   return (
     <div className="max-w-3xl mx-auto">
@@ -49,7 +49,7 @@ export default function AstroPreview({ cycleCount }) {
             className="text-sm text-center italic mb-6 max-w-xl mx-auto leading-relaxed"
             style={{ fontFamily: SERIF, color: MUTE }}
           >
-            A gift for those who have walked the full ancient road of one hundred and eleven reckonings.
+            A gift for those who have walked the ancient road of ninety reckonings.
           </p>
 
           {/* Locked notice */}
@@ -59,10 +59,10 @@ export default function AstroPreview({ cycleCount }) {
           >
             <Lock className="w-5 h-5" style={{ color: SEAL }} />
             <p className="text-[15px] font-semibold" style={{ fontFamily: SERIF, color: INK }}>
-              This reading unlocks at 111 analyses
+              This reading unlocks at 90 analyses
             </p>
             <p className="text-sm leading-relaxed max-w-md" style={{ fontFamily: SERIF, color: MUTE }}>
-              Walk the full ancient road — complete {111 - progress} more {111 - progress === 1 ? "reckoning" : "reckonings"} — and the stars will mirror what your own discernment has already uncovered.
+              Walk the ancient road — complete {90 - progress} more {90 - progress === 1 ? "reckoning" : "reckonings"} — and the stars will mirror what your own discernment has already uncovered.
             </p>
           </div>
 
@@ -73,7 +73,7 @@ export default function AstroPreview({ cycleCount }) {
                 Your journey
               </span>
               <span className="text-xs font-semibold" style={{ fontFamily: SERIF, color: INK }}>
-                {progress} / 111
+                {progress} / 90
               </span>
             </div>
             <div
@@ -125,7 +125,7 @@ export default function AstroPreview({ cycleCount }) {
                   }}
                 >
                   <Lock className="w-4 h-4" />
-                  <span className="text-sm font-semibold tracking-wide">Sealed until 111</span>
+                  <span className="text-sm font-semibold tracking-wide">Sealed until 90</span>
                 </div>
               </div>
             </div>
