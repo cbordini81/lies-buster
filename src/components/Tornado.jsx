@@ -321,12 +321,14 @@ export default function Tornado({ cx, groundY }) {
         const spikes = 4;
         const outer = r;
         const inner = r * 0.32;
+        const ox = e.startX;
+        const oy = groundY - 5;
         let starD = "";
         for (let i = 0; i < spikes * 2; i++) {
           const rad = i % 2 === 0 ? outer : inner;
           const ang = (i / (spikes * 2)) * Math.PI * 2 - Math.PI / 2;
-          const px = Math.cos(ang) * rad;
-          const py = Math.sin(ang) * rad;
+          const px = ox + Math.cos(ang) * rad;
+          const py = oy + Math.sin(ang) * rad;
           starD += `${i === 0 ? "M" : "L"} ${px.toFixed(2)} ${py.toFixed(2)} `;
         }
         starD += "Z";
@@ -349,7 +351,7 @@ export default function Tornado({ cx, groundY }) {
               ease: "easeOut",
               delay: e.delay,
             }}
-            style={{ transformOrigin: "center" }}
+            style={{ originX: `${ox}px`, originY: `${oy}px` }}
           />
         );
       })}
