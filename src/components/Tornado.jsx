@@ -1,17 +1,17 @@
 import React, { useMemo } from "react";
 import { motion } from "framer-motion";
 
-const PINK = "#E8A0BF";
-const PINK_DEEP = "#C77B9E";
-const SILVER = "#C0C0C8";
-const SILVER_BRIGHT = "#E8E8EE";
-const SILVER_DARK = "#8A8A96";
-const GOLD = "#E8C87A";
-const GOLD_BRIGHT = "#F5E0A8";
-const GOLD_DEEP = "#B8964A";
-const INDIGO = "#4B5BB5";
-const INDIGO_BRIGHT = "#7A8AE0";
-const INDIGO_DEEP = "#2A3680";
+const PINK = "#FFB8D4";
+const PINK_DEEP = "#9E4A6E";
+const SILVER = "#D6D6E0";
+const SILVER_BRIGHT = "#FBFBFF";
+const SILVER_DARK = "#5A5A66";
+const GOLD = "#FFD98A";
+const GOLD_BRIGHT = "#FFF0C0";
+const GOLD_DEEP = "#8A6A2A";
+const INDIGO = "#5A6BD8";
+const INDIGO_BRIGHT = "#9CAAF5";
+const INDIGO_DEEP = "#1A2455";
 
 export default function Tornado({ cx, groundY }) {
   const topY = groundY - 270;
@@ -100,6 +100,22 @@ export default function Tornado({ cx, groundY }) {
           <stop offset="100%" stopColor={INDIGO_DEEP} stopOpacity="0.15" />
         </linearGradient>
 
+        {/* Top-down light source — bright beam from directly above */}
+        <linearGradient id="topLight" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#fff" stopOpacity="0.55" />
+          <stop offset="22%" stopColor="#fff" stopOpacity="0.28" />
+          <stop offset="50%" stopColor="#fff" stopOpacity="0.06" />
+          <stop offset="78%" stopColor={INDIGO_DEEP} stopOpacity="0.05" />
+          <stop offset="100%" stopColor={INDIGO_DEEP} stopOpacity="0.25" />
+        </linearGradient>
+
+        {/* Soft light pool at the very top — the source itself */}
+        <radialGradient id="topLightPool" cx="50%" cy="0%" r="55%">
+          <stop offset="0%" stopColor="#fff" stopOpacity="0.7" />
+          <stop offset="45%" stopColor={SILVER_BRIGHT} stopOpacity="0.25" />
+          <stop offset="100%" stopColor="#fff" stopOpacity="0" />
+        </radialGradient>
+
         {/* Per-band gradients — two-tone for depth */}
         {bands.map((b, i) => (
           <linearGradient key={`bg${i}`} id={`bandGrad${i}`} x1="0%" y1="0%" x2="100%" y2="0%">
@@ -183,6 +199,30 @@ export default function Tornado({ cx, groundY }) {
         animate={{ opacity: [0.3, 0.6, 0.35, 0.55, 0.3] }}
         transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
         style={{ originX: `${cx}px`, originY: `${groundY}px` }}
+      />
+      {/* Top-down light overlay — source from directly above */}
+      <motion.path
+        d={`M ${cx - topW} ${topY}
+            Q ${cx - topW * 0.5} ${topY + 120}, ${cx - 18} ${topY + 200}
+            Q ${cx - 8} ${bottomY - 25}, ${cx - 4} ${bottomY}
+            L ${cx + 4} ${bottomY}
+            Q ${cx + 8} ${bottomY - 25}, ${cx + 18} ${topY + 200}
+            Q ${cx + topW * 0.5} ${topY + 120}, ${cx + topW} ${topY}
+            Z`}
+        fill="url(#topLight)"
+        animate={{ opacity: [0.75, 1, 0.8, 0.95, 0.75] }}
+        transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
+        style={{ originX: `${cx}px`, originY: `${groundY}px` }}
+      />
+      {/* Light source pool — glowing crown at the very top */}
+      <motion.ellipse
+        cx={cx}
+        cy={topY - 2}
+        rx={topW * 1.1}
+        ry={topW * 0.4}
+        fill="url(#topLightPool)"
+        animate={{ opacity: [0.55, 0.9, 0.6, 0.85, 0.55], rx: [topW * 1.05, topW * 1.2, topW * 1.1, topW * 1.18, topW * 1.05] }}
+        transition={{ duration: 3.6, repeat: Infinity, ease: "easeInOut" }}
       />
       {/* Fine grain texture overlay on the funnel */}
       <path
