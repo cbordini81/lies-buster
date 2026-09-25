@@ -65,35 +65,46 @@ export default function DeceitGauge({ deceitScore }) {
   const uncertainActive = display >= 30 && display < 60;
   const deceitfulActive = display >= 60;
 
-  // 7 symbols at clock positions
-  const GLYPHS = [
-    { deg: 0, ch: "♆" },    // 12 o'clock — Neptune
-    { deg: 45, ch: "♀" },   // 1:30 — Venus
-    { deg: 90, ch: "☾" },   // 3 o'clock — Moon
-    { deg: 135, ch: "☿" },  // 4:30 — Mercury
-    { deg: 225, ch: "♁" },  // 7:30 — Earth
-    { deg: 270, ch: "☉" },  // 9 o'clock — Sun
-    { deg: 315, ch: "△" },  // 10:30 — Triangle
-  ];
-
   // === Hammered dimples — organic, irregular pits on the outer brass rim ===
+  // Each pit has a dark center + a light crescent highlight (the raised metal
+  // around a real hammer mark catches light on one side).
   const dimples = [];
-  for (let i = 0; i < 84; i++) {
-    const baseAngle = (i / 84) * 360;
-    const angleJitter = Math.sin(i * 7.3 + 2.1) * 5;
+  for (let i = 0; i < 96; i++) {
+    const baseAngle = (i / 96) * 360;
+    const angleJitter = Math.sin(i * 7.3 + 2.1) * 6;
     const angle = baseAngle + angleJitter;
     const radiusBase = (rOuter + rGreen) / 2;
-    const radiusJitter = Math.sin(i * 3.7 + 1.5) * 3.5;
+    const radiusJitter = Math.sin(i * 3.7 + 1.5) * 4;
     const radius = radiusBase + radiusJitter;
-    const size = 1.2 + Math.abs(Math.sin(i * 5.1)) * 2.3;
-    const depth = 0.2 + Math.abs(Math.cos(i * 2.3)) * 0.35;
+    const size = 1.3 + Math.abs(Math.sin(i * 5.1)) * 2.8;
+    const depth = 0.25 + Math.abs(Math.cos(i * 2.3)) * 0.4;
     const rad = (angle * Math.PI) / 180;
+    const x = cx + radius * Math.sin(rad);
+    const y = cy - radius * Math.cos(rad);
+    // Highlight is offset toward the top-left light source
+    const hlAngle = rad - 0.6;
+    const hlOffset = size * 0.35;
     dimples.push({
-      x: cx + radius * Math.sin(rad),
-      y: cy - radius * Math.cos(rad),
-      r: size,
-      opacity: depth,
+      x, y, r: size, opacity: depth,
+      hx: x + hlOffset * Math.cos(hlAngle),
+      hy: y + hlOffset * Math.sin(hlAngle),
+      hr: size * 0.55,
     });
+  }
+
+  // === Scratches — thin random marks across the copper rim ===
+  const scratches = [];
+  for (let i = 0; i < 18; i++) {
+    const angle = (((i * 53 + 11) % 360) * Math.PI) / 180;
+    const radius = (rOuter + rGreen) / 2 + Math.sin(i * 4.7) * 4;
+    const length = 4 + Math.abs(Math.sin(i * 3.1)) * 8;
+    const width = 0.3 + Math.abs(Math.cos(i * 1.9)) * 0.4;
+    const scratchAngle = angle + (Math.sin(i * 2.4) * 0.5);
+    const x1 = cx + radius * Math.sin(angle);
+    const y1 = cy - radius * Math.cos(angle);
+    const x2 = x1 + length * Math.cos(scratchAngle);
+    const y2 = y1 + length * Math.sin(scratchAngle);
+    scratches.push({ x1, y1, x2, y2, width, dark: i % 2 === 0 });
   }
 
   // === Patina patches — green oxidation spots on the copper rim ===
@@ -248,10 +259,16 @@ export default function DeceitGauge({ deceitScore }) {
             <stop offset="100%" stopColor="#5C3522" />
           </radialGradient>
 
-          {/* Hammered surface noise filter */}
+          {/* Hammered surface noise filter — coarse grain */}
           <filter id="hammerNoise" x="0%" y="0%" width="100%" height="100%">
             <feTurbulence type="fractalNoise" baseFrequency="0.18" numOctaves="2" seed="7" result="noise" />
             <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.25  0 0 0 0 0.12  0 0 0 0 0.06  0 0 0 0.35 0" />
+          </filter>
+
+          {/* Fine grain surface noise — adds micro-texture to the copper */}
+          <filter id="fineGrain" x="0%" y="0%" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="1" seed="11" result="noise" />
+            <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.4  0 0 0 0 0.2  0 0 0 0 0.1  0 0 0 0.15 0" />
           </filter>
 
           {/* Verdigris surface noise */}
@@ -301,11 +318,27 @@ export default function DeceitGauge({ deceitScore }) {
 
         {/* ═══ Rim 1 — Outer hammered copper (thick, hand-beaten) ═══ */}
         <circle cx={cx} cy={cy} r={rOuter} fill="url(#outerBrass)" />
-        {/* Surface noise texture */}
+        {/* Surface noise texture — coarse grain */}
         <rect x="0" y="0" width={VB} height={VB} fill="white" filter="url(#hammerNoise)" mask="url(#outerRimMask)" opacity="0.35" />
-        {/* Individual hammered dimples — organic, irregular pits */}
+        {/* Fine micro-texture overlay */}
+        <rect x="0" y="0" width={VB} height={VB} fill="white" filter="url(#fineGrain)" mask="url(#outerRimMask)" opacity="0.15" />
+        {/* Individual hammered dimples — dark pit + light crescent highlight */}
         {dimples.map((d, i) => (
-          <circle key={`dim${i}`} cx={d.x} cy={d.y} r={d.r} fill="url(#dimple)" opacity={d.opacity} />
+          <g key={`dim${i}`}>
+            <circle cx={d.x} cy={d.y} r={d.r} fill="url(#dimple)" opacity={d.opacity} />
+            <circle cx={d.hx} cy={d.hy} r={d.hr} fill="#E8C87A" opacity={d.opacity * 0.3} />
+          </g>
+        ))}
+        {/* Scratches — thin worn marks across the copper */}
+        {scratches.map((s, i) => (
+          <line
+            key={`scr${i}`}
+            x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2}
+            stroke={s.dark ? "#1A0A04" : "#E8C87A"}
+            strokeWidth={s.width}
+            opacity={s.dark ? 0.3 : 0.15}
+            strokeLinecap="round"
+          />
         ))}
         {/* Patina / oxidation patches */}
         {patina.map((p, i) => (
@@ -313,9 +346,10 @@ export default function DeceitGauge({ deceitScore }) {
         ))}
         {/* 3D highlight from top-left light source */}
         <circle cx={cx} cy={cy} r={rOuter} fill="url(#rimHighlight)" />
-        {/* Edge definition */}
-        <circle cx={cx} cy={cy} r={rOuter} fill="none" stroke="#2A150A" strokeWidth="1.2" opacity="0.7" />
-        <circle cx={cx} cy={cy} r={rOuter - 1} fill="none" stroke="#D4A86A" strokeWidth="0.5" opacity="0.3" />
+        {/* Outer edge — dark bevel + bright inner edge */}
+        <circle cx={cx} cy={cy} r={rOuter} fill="none" stroke="#2A150A" strokeWidth="1.5" opacity="0.8" />
+        <circle cx={cx} cy={cy} r={rOuter - 0.5} fill="none" stroke="#5C3522" strokeWidth="0.8" opacity="0.5" />
+        <circle cx={cx} cy={cy} r={rOuter - 2} fill="none" stroke="#D4A86A" strokeWidth="0.4" opacity="0.25" />
 
         {/* ═══ Rim 2 — Verdigris green (thin, recessed, oxidized) ═══ */}
         <circle cx={cx} cy={cy} r={rGreen} fill="url(#verdigris)" />
@@ -333,16 +367,19 @@ export default function DeceitGauge({ deceitScore }) {
           />
         ))}
         {/* Recessed shadow — top edge of green ring (sunk below brass) */}
-        <circle cx={cx} cy={cy} r={rGreen} fill="none" stroke="#0D1F18" strokeWidth="1.5" opacity="0.6" />
+        <circle cx={cx} cy={cy} r={rGreen} fill="none" stroke="#0D1F18" strokeWidth="2" opacity="0.7" />
+        <circle cx={cx} cy={cy} r={rGreen - 1} fill="none" stroke="#0A1A14" strokeWidth="1" opacity="0.4" />
         {/* Bottom edge highlight (where green meets inner brass) */}
-        <circle cx={cx} cy={cy} r={rGreen - 1} fill="none" stroke="#4AA88E" strokeWidth="0.5" opacity="0.25" />
+        <circle cx={cx} cy={cy} r={rGreen - 2} fill="none" stroke="#4AA88E" strokeWidth="0.6" opacity="0.3" />
 
         {/* ═══ Rim 3 — Inner polished brass (slim, sloped transition) ═══ */}
         <circle cx={cx} cy={cy} r={rInnerBrass} fill="url(#innerBrass)" />
         {/* Sloped highlight — bright top, dark bottom */}
         <circle cx={cx} cy={cy} r={rInnerBrass} fill="url(#rimHighlight)" />
-        <circle cx={cx} cy={cy} r={rInnerBrass} fill="none" stroke="#5C3522" strokeWidth="0.8" opacity="0.5" />
-        <circle cx={cx} cy={cy} r={rInnerBrass - 1} fill="none" stroke="#FFE9C2" strokeWidth="0.4" opacity="0.3" />
+        {/* Bevel layers — dark outer edge, bright inner edge, then dark into face */}
+        <circle cx={cx} cy={cy} r={rInnerBrass} fill="none" stroke="#5C3522" strokeWidth="1" opacity="0.6" />
+        <circle cx={cx} cy={cy} r={rInnerBrass - 1} fill="none" stroke="#FFE9C2" strokeWidth="0.5" opacity="0.4" />
+        <circle cx={cx} cy={cy} r={rInnerBrass - 2} fill="none" stroke="#8A6D33" strokeWidth="0.4" opacity="0.3" />
 
         {/* ═══ Gauge face — burgundy, concave bowl ═══ */}
         <circle cx={cx} cy={cy} r={rFace} fill="url(#maroonFace)" />
@@ -366,16 +403,6 @@ export default function DeceitGauge({ deceitScore }) {
           <textPath href="#botArcPath" startOffset="50%" textAnchor="middle">THIS IS WHERE YOU HEAL</textPath>
         </text>
 
-        {/* 7 esoteric symbols around the tracking line */}
-        {GLYPHS.map((g, i) => {
-          const p = pt(rGlyph, g.deg);
-          return (
-            <text key={`gl${i}`} x={p.x} y={p.y + 4} textAnchor="middle" fontSize="13" fill={GOLD_BRIGHT} fontFamily={SERIF}>
-              {g.ch}
-            </text>
-          );
-        })}
-
         {/* Numerals 0 / 30 / 60 / 90 */}
         {[0, 30, 60, 90].map((v) => {
           const a = angleFor(v);
@@ -393,10 +420,10 @@ export default function DeceitGauge({ deceitScore }) {
         ))}
 
         {/* Bottom labels — active one glows in its zone color */}
-        <text x={cx - 48} y={cy + 82} textAnchor="middle" fontSize={truthfulActive ? "8.5" : "7"} fontFamily={SERIF} fill={truthfulActive ? "#5BE584" : GOLD} opacity={truthfulActive ? 1 : 0.35} fontWeight="700" filter={truthfulActive ? "url(#labelGlow)" : undefined}>Truthful</text>
-        <text x={cx} y={cy + 82} textAnchor="middle" fontSize={uncertainActive ? "8.5" : "7"} fontFamily={SERIF} fill={uncertainActive ? "#F7DC6F" : GOLD} opacity={uncertainActive ? 1 : 0.35} fontWeight="700" filter={uncertainActive ? "url(#labelGlow)" : undefined}>Uncertain</text>
-        <text x={cx + 48} y={cy + 82} textAnchor="middle" fontSize={deceitfulActive ? "8.5" : "7"} fontFamily={SERIF} fill={deceitfulActive ? "#FF6B6B" : GOLD} opacity={deceitfulActive ? 1 : 0.35} fontWeight="700" filter={deceitfulActive ? "url(#labelGlow)" : undefined}>Deceitful</text>
-        <text x={cx} y={cy + 95} textAnchor="middle" fontSize="9" fontFamily={SERIF} fill={GOLD_BRIGHT} fontWeight="700">{display} / 90</text>
+        <text x={cx - 52} y={cy + 82} textAnchor="middle" fontSize={truthfulActive ? "10" : "8.5"} fontFamily={SERIF} fill={truthfulActive ? "#5BE584" : GOLD} opacity={truthfulActive ? 1 : 0.35} fontWeight="700" filter={truthfulActive ? "url(#labelGlow)" : undefined}>Truthful</text>
+        <text x={cx} y={cy + 82} textAnchor="middle" fontSize={uncertainActive ? "10" : "8.5"} fontFamily={SERIF} fill={uncertainActive ? "#F7DC6F" : GOLD} opacity={uncertainActive ? 1 : 0.35} fontWeight="700" filter={uncertainActive ? "url(#labelGlow)" : undefined}>Uncertain</text>
+        <text x={cx + 52} y={cy + 82} textAnchor="middle" fontSize={deceitfulActive ? "10" : "8.5"} fontFamily={SERIF} fill={deceitfulActive ? "#FF6B6B" : GOLD} opacity={deceitfulActive ? 1 : 0.35} fontWeight="700" filter={deceitfulActive ? "url(#labelGlow)" : undefined}>Deceitful</text>
+        <text x={cx} y={cy + 96} textAnchor="middle" fontSize="11" fontFamily={SERIF} fill={GOLD_BRIGHT} fontWeight="700">{display} / 90</text>
 
         {/* Soft face sheen */}
         <ellipse cx={cx - 30} cy={cy - 52} rx="44" ry="20" fill="#FFFFFF" opacity="0.04" filter="url(#faceSheen)" />
