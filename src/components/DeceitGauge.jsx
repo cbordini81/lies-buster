@@ -531,11 +531,6 @@ export default function DeceitGauge({ deceitScore }) {
         {/* Thin gold tracking line inside the face */}
         <circle cx={cx} cy={cy} r={rTrack} fill="none" stroke={GOLD} strokeWidth="0.5" opacity="0.4" />
 
-        {/* Colored zone band — green / yellow / red */}
-        <path d={arcPath(rBand, 0, 30)} fill="none" stroke="#2ECC71" strokeWidth="7" strokeLinecap="round" opacity="0.8" />
-        <path d={arcPath(rBand, 30, 60)} fill="none" stroke="#F1C40F" strokeWidth="7" strokeLinecap="round" opacity="0.8" />
-        <path d={arcPath(rBand, 60, 90)} fill="none" stroke="#C0392B" strokeWidth="7" strokeLinecap="round" opacity="0.8" />
-
         {/* Arc text */}
         <text fontFamily={SERIF} fontSize="10" fill={GOLD_BRIGHT} letterSpacing="2.4" fontWeight="700">
           <textPath href="#topArcPath" startOffset="50%" textAnchor="middle">DECEIT·INDEX</textPath>
@@ -589,6 +584,11 @@ export default function DeceitGauge({ deceitScore }) {
           clipPath="url(#sunDialClip)"
           preserveAspectRatio="xMidYMid slice"
         />
+
+        {/* Colored zone band — green / yellow / red (on top of sun dial to cover its numbers) */}
+        <path d={arcPath(rBand, 0, 30)} fill="none" stroke="#2ECC71" strokeWidth="7" strokeLinecap="round" opacity="0.8" />
+        <path d={arcPath(rBand, 30, 60)} fill="none" stroke="#F1C40F" strokeWidth="7" strokeLinecap="round" opacity="0.8" />
+        <path d={arcPath(rBand, 60, 90)} fill="none" stroke="#C0392B" strokeWidth="7" strokeLinecap="round" opacity="0.8" />
 
         {/* ═══ SINGLE NEEDLE ═══ */}
         <motion.g
