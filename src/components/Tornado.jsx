@@ -195,8 +195,6 @@ export default function Tornado({ cx, groundY }) {
             Q ${cx + topW * 0.5} ${topY + 120}, ${cx + topW} ${topY}
             Z`}
         fill="url(#tornadoFill)"
-        stroke={SILVER_DARK}
-        strokeWidth="0.4"
         animate={{
           opacity: [0.35, 0.65, 0.4, 0.6, 0.35],
           scaleX: [1, 0.92, 1.06, 0.96, 1],
