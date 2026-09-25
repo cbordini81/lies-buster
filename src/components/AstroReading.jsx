@@ -61,6 +61,15 @@ const inputStyle = {
   borderColor: "#c9b896",
 };
 
+function isValidBirthDate(d) {
+  if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+  const dt = new Date(`${d}T00:00:00`);
+  if (isNaN(dt.getTime())) return false;
+  const year = parseInt(d.slice(0, 4), 10);
+  const now = new Date().getFullYear();
+  return year >= 1900 && year <= now;
+}
+
 export default function AstroReading() {
   const [name, setName] = useState("Alex");
   const [birthDate, setBirthDate] = useState("1990-05-15");
@@ -92,7 +101,7 @@ export default function AstroReading() {
 
 
 
-  const canSubmit = birthDate && theirBirthDate;
+  const canSubmit = isValidBirthDate(birthDate) && isValidBirthDate(theirBirthDate) && youCoords && theirCoords;
 
   const generate = async () => {
     if (!canSubmit) return;
@@ -234,6 +243,11 @@ export default function AstroReading() {
                   className={inputClass}
                   style={inputStyle}
                 />
+                {birthDate && !isValidBirthDate(birthDate) && (
+                  <p className="text-[10px] italic mt-1" style={{ fontFamily: SERIF, color: "#a04040" }}>
+                    Please enter a valid date of birth.
+                  </p>
+                )}
               </FieldRow>
               <FieldRow letter="T" label="Time of birth">
                 <input
@@ -263,6 +277,11 @@ export default function AstroReading() {
                   setYouCoords({ lat, lon, timezone });
                 }}
               />
+              {birthPlace && !youCoords && (
+                <p className="text-[10px] italic mt-1" style={{ fontFamily: SERIF, color: "#a04040" }}>
+                  Choose this place from the world atlas above to confirm its location.
+                </p>
+              )}
             </div>
 
             {/* Right column — Their Stars */}
@@ -290,6 +309,11 @@ export default function AstroReading() {
                   className={inputClass}
                   style={inputStyle}
                 />
+                {theirBirthDate && !isValidBirthDate(theirBirthDate) && (
+                  <p className="text-[10px] italic mt-1" style={{ fontFamily: SERIF, color: "#a04040" }}>
+                    Please enter a valid date of birth.
+                  </p>
+                )}
               </FieldRow>
               <FieldRow letter="T" label="Time of birth">
                 <input
@@ -319,6 +343,11 @@ export default function AstroReading() {
                   setTheirCoords({ lat, lon, timezone });
                 }}
               />
+              {theirBirthPlace && !theirCoords && (
+                <p className="text-[10px] italic mt-1" style={{ fontFamily: SERIF, color: "#a04040" }}>
+                  Choose this place from the world atlas above to confirm its location.
+                </p>
+              )}
             </div>
           </div>
 
@@ -344,7 +373,9 @@ export default function AstroReading() {
           </div>
           {!canSubmit && (
             <p className="text-center text-xs mt-3" style={{ fontFamily: SERIF, color: MUTE }}>
-              Both dates of birth are needed to cast the reading.
+              {(!isValidBirthDate(birthDate) || !isValidBirthDate(theirBirthDate))
+                ? "Both dates of birth must be valid to cast the reading."
+                : "Please choose both birth places from the world atlas to confirm their locations."}
             </p>
           )}
         </div>
