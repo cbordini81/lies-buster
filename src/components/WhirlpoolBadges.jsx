@@ -8,43 +8,92 @@ const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const AQUA = "#3fb8af"; // locked milestone numbers (aquamarine)
 const GOLD_DEEP = "#a8843e"; // earned milestone numbers (deep gold)
 
-// A distinct colour theme for each medallion (earned state).
+// A distinct colour theme for each medallion — vivid when earned, muted (but
+// still hue-tinted) when locked, so the six are always distinguishable.
 const PALETTES = {
   mistletoe: {
-    ring: ["#dfeaa8", "#9bbf5a", "#5a7a3a"],
-    face: ["#f4f9e6", "#e6f0d2", "#cfe0b0"],
-    gem: ["#d9f5b8", "#7bbf4a", "#3a6a1a"],
-    edge: "#3a5230", band: "#5a7a4a", faceEdge: "#5a7a4a", halo: "#7bbf4a",
+    earned: {
+      ring: ["#dfeaa8", "#9bbf5a", "#5a7a3a"],
+      face: ["#f4f9e6", "#e6f0d2", "#cfe0b0"],
+      gem: ["#d9f5b8", "#7bbf4a", "#3a6a1a"],
+      edge: "#3a5230", band: "#5a7a4a", faceEdge: "#5a7a4a", halo: "#7bbf4a",
+    },
+    locked: {
+      ring: ["#cdd8b4", "#9aa884", "#6a7a5a"],
+      face: ["#eef3e6", "#dde6d0", "#c4d0b4"],
+      gem: ["#cdd8a8", "#8a9a6a", "#5a6a3a"],
+      edge: "#5a6a4a", band: "#7a8a6a", faceEdge: "#7a8a6a", halo: "#9aa884",
+    },
   },
   fire: {
-    ring: ["#ffd0a8", "#e67a3a", "#9a2a0a"],
-    face: ["#fff0e0", "#fde0c8", "#f5c8a0"],
-    gem: ["#ffc8c8", "#d23a3a", "#7a0a14"],
-    edge: "#7a0a14", band: "#c5481a", faceEdge: "#c5481a", halo: "#e67a3a",
+    earned: {
+      ring: ["#ffd0a8", "#e67a3a", "#9a2a0a"],
+      face: ["#fff0e0", "#fde0c8", "#f5c8a0"],
+      gem: ["#ffc8c8", "#d23a3a", "#7a0a14"],
+      edge: "#7a0a14", band: "#c5481a", faceEdge: "#c5481a", halo: "#e67a3a",
+    },
+    locked: {
+      ring: ["#e8c8b8", "#c89a8a", "#9a6a5a"],
+      face: ["#f6ece6", "#ecdcd4", "#dcc8be"],
+      gem: ["#e8c8c0", "#c88a7a", "#9a5a4a"],
+      edge: "#8a5a4a", band: "#a87a6a", faceEdge: "#a87a6a", halo: "#c89a8a",
+    },
   },
   ogham: {
-    ring: ["#e8d8a8", "#b89a5a", "#6a5a2a"],
-    face: ["#f6efde", "#ece0c4", "#d8c8a0"],
-    gem: ["#fff0c4", "#d8a93a", "#8a6a1a"],
-    edge: "#5a4a1a", band: "#8a7a3a", faceEdge: "#8a7a3a", halo: "#b89a5a",
+    earned: {
+      ring: ["#e8d8a8", "#b89a5a", "#6a5a2a"],
+      face: ["#f6efde", "#ece0c4", "#d8c8a0"],
+      gem: ["#fff0c4", "#d8a93a", "#8a6a1a"],
+      edge: "#5a4a1a", band: "#8a7a3a", faceEdge: "#8a7a3a", halo: "#b89a5a",
+    },
+    locked: {
+      ring: ["#d8cca8", "#b8a884", "#8a7a5a"],
+      face: ["#f0ead8", "#e4dcc4", "#d0c8b0"],
+      gem: ["#dcd0a8", "#b89a6a", "#8a7a4a"],
+      edge: "#7a6a4a", band: "#9a8a6a", faceEdge: "#9a8a6a", halo: "#b8a884",
+    },
   },
   solstice: {
-    ring: ["#fff0b8", "#ffc94a", "#c58a1a"],
-    face: ["#fff7df", "#ffe9b0", "#f5d68a"],
-    gem: ["#fff3c4", "#ffb627", "#c5781a"],
-    edge: "#a8651a", band: "#d8902a", faceEdge: "#d8902a", halo: "#ffc94a",
+    earned: {
+      ring: ["#fff0b8", "#ffc94a", "#c58a1a"],
+      face: ["#fff7df", "#ffe9b0", "#f5d68a"],
+      gem: ["#fff3c4", "#ffb627", "#c5781a"],
+      edge: "#a8651a", band: "#d8902a", faceEdge: "#d8902a", halo: "#ffc94a",
+    },
+    locked: {
+      ring: ["#ecdcb0", "#d8b878", "#a8884a"],
+      face: ["#f7eed0", "#efe0b8", "#dccfa0"],
+      gem: ["#ecd8a0", "#d8a85a", "#a87a3a"],
+      edge: "#9a783a", band: "#b8905a", faceEdge: "#b8905a", halo: "#d8b878",
+    },
   },
   threshold: {
-    ring: ["#e0c8f0", "#a86ad8", "#5a2a8a"],
-    face: ["#f6ecfd", "#ecdcf6", "#dcc4ee"],
-    gem: ["#e8c8f5", "#9a4ad8", "#4a1a7a"],
-    edge: "#4a1a7a", band: "#7a3aa8", faceEdge: "#7a3aa8", halo: "#a86ad8",
+    earned: {
+      ring: ["#e0c8f0", "#a86ad8", "#5a2a8a"],
+      face: ["#f6ecfd", "#ecdcf6", "#dcc4ee"],
+      gem: ["#e8c8f5", "#9a4ad8", "#4a1a7a"],
+      edge: "#4a1a7a", band: "#7a3aa8", faceEdge: "#7a3aa8", halo: "#a86ad8",
+    },
+    locked: {
+      ring: ["#d8c8dc", "#b89ac4", "#8a6a9a"],
+      face: ["#f0eaf0", "#e4dce8", "#d0c4d8"],
+      gem: ["#dcc8e0", "#b88ac4", "#8a5a9a"],
+      edge: "#7a5a8a", band: "#9a7aa8", faceEdge: "#9a7aa8", halo: "#b89ac4",
+    },
   },
   grove: {
-    ring: ["#bfe0c0", "#4a8a5a", "#1a4a2a"],
-    face: ["#eaf6ea", "#d4ecd4", "#b8d8b8"],
-    gem: ["#c8f5c8", "#3aa85a", "#1a5a2a"],
-    edge: "#1a4a2a", band: "#2a6a3a", faceEdge: "#2a6a3a", halo: "#4a8a5a",
+    earned: {
+      ring: ["#bfe0c0", "#4a8a5a", "#1a4a2a"],
+      face: ["#eaf6ea", "#d4ecd4", "#b8d8b8"],
+      gem: ["#c8f5c8", "#3aa85a", "#1a5a2a"],
+      edge: "#1a4a2a", band: "#2a6a3a", faceEdge: "#2a6a3a", halo: "#4a8a5a",
+    },
+    locked: {
+      ring: ["#c8d8c4", "#8aa884", "#5a7a5a"],
+      face: ["#eaf0e8", "#d8e0d4", "#c0d0bc"],
+      gem: ["#c8dcc4", "#7aa884", "#4a7a5a"],
+      edge: "#4a6a4a", band: "#6a8a6a", faceEdge: "#6a8a6a", halo: "#8aa884",
+    },
   },
 };
 
@@ -239,7 +288,7 @@ export default function WhirlpoolBadges({ reached = [] }) {
             <div key={b.milestone} className="flex flex-col items-center text-center group" title={`${b.title} — ${b.milestone} ${b.label}`}>
               <div
                 className="transition-transform duration-200 group-hover:scale-110"
-                style={{ filter: earned ? "drop-shadow(0 2px 5px rgba(138,106,42,0.4))" : "grayscale(0.4) opacity(0.8)" }}
+                style={{ filter: earned ? "drop-shadow(0 2px 5px rgba(138,106,42,0.4))" : "opacity(0.95)" }}
               >
                 <Medallion earned={earned} size={54} palette={PALETTES[b.type]}>
                   <Emblem earned={earned} />

@@ -1,8 +1,9 @@
 import React, { useId } from "react";
 
 // Shared ornate medallion frame used by both badge tiers.
-// earned = themed/gemstone; locked = leaden stone.
-// palette (earned only): { ring:[3], face:[3], gem:[3], edge, band, faceEdge, halo }
+// earned = vivid theme; locked = muted theme (or stone if none provided).
+// palette = { earned: {...}, locked: {...} } — each with ring/face/gem (3-stop
+// arrays) plus edge, band, faceEdge, halo.
 
 const GOLD_BRIGHT = "#f4d98a";
 const GOLD = "#c5a059";
@@ -16,10 +17,14 @@ const DEFAULT_PALETTE = {
   ring: [GOLD_BRIGHT, GOLD, BRONZE],
   face: ["#fdf6e3", "#f0e3c4", "#d8c896"],
   gem: ["#fff3c4", "#e0a93a", "#9a6a1a"],
-  edge: BRONZE_DEEP,
-  band: BRONZE,
-  faceEdge: BRONZE,
-  halo: GOLD,
+  edge: BRONZE_DEEP, band: BRONZE, faceEdge: BRONZE, halo: GOLD,
+};
+
+const STONE_PALETTE = {
+  ring: [STONE_LIGHT, STONE, STONE_DARK],
+  face: ["#ece8e0", "#d6d0c6", "#bdb6ab"],
+  gem: ["#e6e2da", "#b4aca0", "#8a8278"],
+  edge: STONE_DARK, band: STONE_DARK, faceEdge: STONE_DARK, halo: STONE,
 };
 
 export default function Medallion({ earned = true, size = 56, children, showGems = true, palette }) {
@@ -29,16 +34,18 @@ export default function Medallion({ earned = true, size = 56, children, showGems
   const faceId = `face_${id}`;
   const gemId = `gem_${id}`;
 
-  const p = palette || DEFAULT_PALETTE;
+  const p = earned
+    ? (palette?.earned || DEFAULT_PALETTE)
+    : (palette?.locked || STONE_PALETTE);
   const toStops = (arr) => arr.map((c, i) => [i / (arr.length - 1), c]);
-  const ringStops = earned ? toStops(p.ring) : [[0, STONE_LIGHT], [0.6, STONE], [1, STONE_DARK]];
-  const faceStops = earned ? toStops(p.face) : [[0, "#ece8e0"], [0.7, "#d6d0c6"], [1, "#bdb6ab"]];
-  const gemStops = earned ? toStops(p.gem) : [[0, "#e6e2da"], [0.55, "#b4aca0"], [1, "#8a8278"]];
-  const edge = earned ? p.edge : STONE_DARK;
-  const band = earned ? p.band : STONE_DARK;
-  const faceEdge = earned ? p.faceEdge : STONE_DARK;
-  const halo = earned ? p.halo : STONE;
-  const ringInner = earned ? p.ring[0] : STONE_LIGHT;
+  const ringStops = toStops(p.ring);
+  const faceStops = toStops(p.face);
+  const gemStops = toStops(p.gem);
+  const edge = p.edge;
+  const band = p.band;
+  const faceEdge = p.faceEdge;
+  const halo = p.halo;
+  const ringInner = p.ring[0];
 
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} style={{ display: "block" }}>
