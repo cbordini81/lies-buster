@@ -1,8 +1,8 @@
 import React, { useMemo } from "react";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
-const SCALE_MAX = 111;
-const TICKS = [0, 22, 44, 66, 88, 111];
+const SCALE_MAX = 1111;
+const TICKS = [111, 150, 250, 400, 600, 850, 1111];
 
 function QuillPen() {
   return (
@@ -53,6 +53,7 @@ export default function VolumeLedger({ data }) {
   );
 
   const latest = entries[0];
+  const maxCount = Math.max(...entries.map((e) => e.count), 1);
 
   if (entries.length === 0) {
     return (
@@ -83,7 +84,7 @@ export default function VolumeLedger({ data }) {
       {/* Bar rows */}
       <div>
         {entries.map((entry, i) => {
-          const widthPct = Math.min(100, (entry.count / SCALE_MAX) * 100);
+          const widthPct = Math.min(100, (entry.count / maxCount) * 100);
           return (
             <div
               key={i}
@@ -119,7 +120,7 @@ export default function VolumeLedger({ data }) {
         })}
       </div>
 
-      {/* 0–55 grading scale */}
+      {/* 111–1111 milestone scale */}
       <div className="flex items-center gap-3 mt-1">
         <span className="w-16 shrink-0" />
         <div className="flex-1">
