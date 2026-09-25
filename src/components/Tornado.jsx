@@ -20,12 +20,12 @@ export default function Tornado({ cx, groundY }) {
 
   // Swirl bands at different heights — each oscillates to create rotation illusion
   const bands = [
-    { y: topY + 15, w: topW * 0.9, c1: INDIGO_BRIGHT, c2: INDIGO_DEEP, phase: 0, dur: 3.2 },
-    { y: topY + 55, w: topW * 0.72, c1: SILVER_BRIGHT, c2: SILVER_DARK, phase: 0.3, dur: 2.8 },
-    { y: topY + 100, w: topW * 0.52, c1: GOLD_BRIGHT, c2: GOLD_DEEP, phase: 0.6, dur: 3.6 },
-    { y: topY + 150, w: topW * 0.32, c1: PINK, c2: PINK_DEEP, phase: 0.9, dur: 2.4 },
-    { y: topY + 200, w: topW * 0.16, c1: SILVER, c2: SILVER_DARK, phase: 1.2, dur: 3.0 },
-    { y: topY + 240, w: topW * 0.06, c1: INDIGO, c2: INDIGO_DEEP, phase: 1.5, dur: 2.6 },
+    { y: topY + 15, w: topW * 0.9, c1: INDIGO_BRIGHT, c2: INDIGO_DEEP, phase: 0, dur: 3.2, milestone: 1000 },
+    { y: topY + 55, w: topW * 0.72, c1: SILVER_BRIGHT, c2: SILVER_DARK, phase: 0.3, dur: 2.8, milestone: 850 },
+    { y: topY + 100, w: topW * 0.52, c1: GOLD_BRIGHT, c2: GOLD_DEEP, phase: 0.6, dur: 3.6, milestone: 600 },
+    { y: topY + 150, w: topW * 0.32, c1: PINK, c2: PINK_DEEP, phase: 0.9, dur: 2.4, milestone: 400 },
+    { y: topY + 200, w: topW * 0.16, c1: SILVER, c2: SILVER_DARK, phase: 1.2, dur: 3.0, milestone: 250 },
+    { y: topY + 240, w: topW * 0.06, c1: INDIGO, c2: INDIGO_DEEP, phase: 1.5, dur: 2.6, milestone: 150 },
   ];
 
   // Swirling helical lines wrapping around the funnel — pink & silver
@@ -329,6 +329,24 @@ export default function Tornado({ cx, groundY }) {
           }}
           style={{ originX: `${cx}px`, originY: `${b.y}px` }}
         />
+      ))}
+
+      {/* Milestone numbers — placed beside each swirl circle, bottom (150) to top (1000) */}
+      {bands.map((b, i) => (
+        <text
+          key={`ms${i}`}
+          x={cx + b.w + 10}
+          y={b.y + 3}
+          textAnchor="start"
+          fontSize="11"
+          fontWeight="700"
+          fontFamily="Georgia, 'Goudy Old Style', serif"
+          fill={b.c1}
+          opacity="0.85"
+          style={{ filter: "drop-shadow(0 0 2px rgba(255,255,255,0.5))" }}
+        >
+          {b.milestone}
+        </text>
       ))}
 
       {/* Rising energy embers — star-shaped sparks spiraling upward */}
