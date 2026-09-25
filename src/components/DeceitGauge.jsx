@@ -26,7 +26,7 @@ export default function DeceitGauge({ deceitScore }) {
   const rTickOut = 77;
   const rTickIn = 71;
   const rMajorIn = 65;
-  const rBand = 64;
+  const rBand = 61;
   const rBotText = 72;
   const rSun = 62;
 
