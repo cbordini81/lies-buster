@@ -64,7 +64,7 @@ export default function TwinFlames() {
     base44.auth.me().then((u) => setName(u.full_name || "")).catch(() => {});
   }, []);
 
-  const canSubmit = birthDate && theirBirthDate;
+  const canSubmit = birthDate && theirBirthDate && youCoords && theirCoords;
 
   const generate = async () => {
     if (!canSubmit) return;
@@ -179,6 +179,11 @@ export default function TwinFlames() {
                 selectedPlace={birthPlace}
                 onSelect={(label, lat, lon, timezone) => { setBirthPlace(label); setYouCoords({ lat, lon, timezone }); }}
               />
+              {birthPlace && !youCoords && (
+                <p className="text-[10px] italic mt-1" style={{ fontFamily: SERIF, color: "#b06820" }}>
+                  Choose this place from the world atlas above to confirm its location.
+                </p>
+              )}
             </div>
 
             <div className="pl-0 sm:pl-8 sm:mt-0 mt-8 space-y-5">
@@ -207,6 +212,11 @@ export default function TwinFlames() {
                 selectedPlace={theirBirthPlace}
                 onSelect={(label, lat, lon, timezone) => { setTheirBirthPlace(label); setTheirCoords({ lat, lon, timezone }); }}
               />
+              {theirBirthPlace && !theirCoords && (
+                <p className="text-[10px] italic mt-1" style={{ fontFamily: SERIF, color: "#b06820" }}>
+                  Choose this place from the world atlas above to confirm its location.
+                </p>
+              )}
             </div>
           </div>
 
@@ -280,7 +290,9 @@ export default function TwinFlames() {
           </div>
           {!canSubmit && (
             <p className="text-center text-xs mt-3" style={{ fontFamily: SERIF, color: MUTE }}>
-              Both dates of birth are needed to cast the reading.
+              {(!birthDate || !theirBirthDate)
+                ? "Both dates of birth are needed to cast the reading."
+                : "Please choose both birth places from the world atlas to confirm their locations."}
             </p>
           )}
         </div>
