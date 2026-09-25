@@ -20,7 +20,7 @@ export default function Tornado({ cx, groundY }) {
 
   // Swirl bands at different heights — each oscillates to create rotation illusion
   const bands = [
-    { y: topY + 15, w: topW * 0.9, c1: INDIGO_BRIGHT, c2: INDIGO_DEEP, phase: 0, dur: 3.2, milestone: 1000 },
+    { y: topY + 15, w: topW * 0.9, c1: INDIGO_BRIGHT, c2: INDIGO_DEEP, phase: 0, dur: 3.2, milestone: 1111 },
     { y: topY + 55, w: topW * 0.72, c1: SILVER_BRIGHT, c2: SILVER_DARK, phase: 0.3, dur: 2.8, milestone: 850 },
     { y: topY + 100, w: topW * 0.52, c1: GOLD_BRIGHT, c2: GOLD_DEEP, phase: 0.6, dur: 3.6, milestone: 600 },
     { y: topY + 150, w: topW * 0.32, c1: PINK, c2: PINK_DEEP, phase: 0.9, dur: 2.4, milestone: 400 },
