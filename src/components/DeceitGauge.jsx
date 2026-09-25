@@ -16,7 +16,7 @@ export default function DeceitGauge({ deceitScore }) {
   }, [value]);
 
   const DIAL_URL =
-    "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/24e8cc94f_generated_image.png";
+    "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/071f6a59f_f056c2b61_generated_9f729ce7.png";
 
   // The needle sweeps a 270° arc: 0 at left (180°), 90 at right (0°/360°).
   const START = 180;
