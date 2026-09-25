@@ -32,8 +32,8 @@ export default function DeceitGauge({ deceitScore }) {
   const rBotText = 42;
   const rMedal = 26;
 
-  // Sweep: 0 at 270° (left), 90 at 90° (right), 180° CW across the top.
-  const angleFor = (v) => 270 + (v / MAX) * 180;
+  // Sweep: 0 at 8 o'clock (240°), 90 at 4 o'clock (120°), 240° CW across the top.
+  const angleFor = (v) => 240 + (v / MAX) * 240;
   const pt = (r, deg) => {
     const rad = (deg * Math.PI) / 180;
     return { x: cx + r * Math.sin(rad), y: cy - r * Math.cos(rad) };
@@ -69,12 +69,12 @@ export default function DeceitGauge({ deceitScore }) {
 
   // Glyphs along the sweep and in the gap
   const GLYPHS = [
-    { deg: 300, ch: "△" },
-    { deg: 15, ch: "♆" },
-    { deg: 60, ch: "☿" },
-    { deg: 135, ch: "♀" },
-    { deg: 225, ch: "♁" },
-    { deg: 255, ch: "☽" },
+    { deg: 280, ch: "△" },
+    { deg: 350, ch: "♆" },
+    { deg: 20, ch: "☿" },
+    { deg: 80, ch: "♀" },
+    { deg: 150, ch: "♁" },
+    { deg: 210, ch: "☽" },
   ];
 
   return (
