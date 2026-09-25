@@ -419,7 +419,7 @@ export default function AstroReading() {
 
       {/* Mystical summary of aspects and overlays */}
       {!loading && chartData && (
-        <MysticalSummary chartData={chartData} />
+        <MysticalSummary chartData={chartData} youName={name || "You"} themName={theirName || "Them"} />
       )}
 
       {/* Chart foundations */}

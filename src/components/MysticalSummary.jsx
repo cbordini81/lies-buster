@@ -9,7 +9,7 @@ const GOLD = "#c5a059";
 const PARCHMENT = "#f0e6d2";
 const PARCHMENT_SHADOW = "#d3bfa0";
 
-function Section({ title, lines }) {
+function Section({ title, lines, directional, youName, themName }) {
   if (!lines.length) return null;
   return (
     <div className="mb-5 last:mb-0">
@@ -25,6 +25,11 @@ function Section({ title, lines }) {
             <p className="text-sm font-semibold mb-0.5" style={{ fontFamily: SERIF, color: INK }}>
               {item.label}
             </p>
+            {directional && item.planetA && (
+              <p className="text-[10px] italic mb-0.5" style={{ fontFamily: SERIF, color: MUTE }}>
+                ({youName}'s {item.planetA} → {themName}'s {item.planetB})
+              </p>
+            )}
             <p className="text-[13px] italic leading-relaxed" style={{ fontFamily: SERIF, color: MUTE }}>
               {item.interpretation}
             </p>
@@ -35,7 +40,7 @@ function Section({ title, lines }) {
   );
 }
 
-export default function MysticalSummary({ chartData }) {
+export default function MysticalSummary({ chartData, youName = "You", themName = "Them" }) {
   const summary = generateMysticalSummary(chartData);
   if (!summary) return null;
 
@@ -66,9 +71,9 @@ export default function MysticalSummary({ chartData }) {
         Where thy planets fall in their houses, and theirs in thine, the stars speak of how thy two energies meet, clash, and complement.
       </p>
 
-      <Section title="The Aspects Between You" lines={aspectLines} />
+      <Section title="The Aspects Between You" lines={aspectLines} directional youName={youName} themName={themName} />
       {nodeVertexLines.length > 0 && (
-        <Section title="Destiny's Threads — Nodes & Vertex" lines={nodeVertexLines} />
+        <Section title="Destiny's Threads — Nodes & Vertex" lines={nodeVertexLines} directional youName={youName} themName={themName} />
       )}
       <Section title="Thy Light in Their Houses" lines={yourOverlays} />
       <Section title="Their Light in Thy Houses" lines={theirOverlays} />

@@ -41,7 +41,7 @@ export function printSynastryReading({
         ${topAspects.length > 0 ? `
         <div class="sub-section">
           <p class="sub-label">Celestial Aspects</p>
-          <p class="detail">${topAspects.map((a) => `${a.planetA} ${a.aspect} ${a.planetB}`).join(" &middot; ")}</p>
+          <p class="detail">${topAspects.map((a) => `${a.planetA} ${a.aspect} ${a.planetB} (${escapeHtml(name || "You")} &rarr; ${escapeHtml(theirName || "Them")})`).join(" &middot; ")}</p>
         </div>` : ""}
         <div class="two-col">
           <div>

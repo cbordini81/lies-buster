@@ -140,11 +140,15 @@ export function generateMysticalSummary(chartData) {
 
   const aspectLines = allPlanetAspects.map((a) => ({
     label: `${display(a.planetA)} ${a.aspect} ${display(a.planetB)}`,
+    planetA: display(a.planetA),
+    planetB: display(a.planetB),
     interpretation: interpretAspect(a),
   }));
 
   const nodeVertexLines = allNodeVertex.map((a) => ({
     label: `${display(a.planetA)} ${a.aspect} ${display(a.planetB)}`,
+    planetA: display(a.planetA),
+    planetB: display(a.planetB),
     interpretation: interpretAspect(a),
   }));
 
