@@ -241,7 +241,11 @@ export default function Home() {
           </button>
           <button
             onClick={() => setTab("twinflames")}
-            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "twinflames" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
+            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition border ${
+              tab === "twinflames"
+                ? "bg-red-50 text-red-900 shadow-sm border-red-300"
+                : "text-red-700 hover:text-red-900 border-red-200/60 hover:bg-red-50/50"
+            }`}>
             <FireFlame size={18} /> Twin Flames
           </button>
           <button
