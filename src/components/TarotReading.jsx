@@ -100,16 +100,35 @@ export default function TarotReading() {
         deckKey: deck,
         cards,
       });
-      setReading(res.data);
+      // Remove any "for entertainment purposes only" disclaimer sentence the
+      // model may append, so it never reaches the screen or the saved record.
+      const cleanText = (s) =>
+        typeof s === "string"
+          ? s
+              .split(/(?<=[.!?])\s+/)
+              .filter((sent) => !/entertainment\s+purposes/i.test(sent))
+              .join(" ")
+              .replace(/\s{2,}/g, " ")
+              .trim()
+          : s;
+      const data = res.data ? { ...res.data } : null;
+      if (data) {
+        data.overview = cleanText(data.overview);
+        data.guidance = cleanText(data.guidance);
+        if (Array.isArray(data.cards)) {
+          data.cards = data.cards.map((c) => ({ ...c, interpretation: cleanText(c.interpretation) }));
+        }
+      }
+      setReading(data);
       try {
         await base44.entities.TarotReading.create({
           question: question.trim(),
           deck,
           spread,
           cards: cards.map((c) => ({ name: c.name, position: c.position, orientation: c.orientation })),
-          overview: res.data?.overview || "",
-          guidance: res.data?.guidance || "",
-          interpretation_cards: Array.isArray(res.data?.cards) ? res.data.cards : [],
+          overview: data?.overview || "",
+          guidance: data?.guidance || "",
+          interpretation_cards: Array.isArray(data?.cards) ? data.cards : [],
         });
       } catch (e) {
         // reading still displayed even if save fails
