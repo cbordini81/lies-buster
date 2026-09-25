@@ -65,12 +65,19 @@ export default function DeceitGauge({ deceitScore }) {
   const uncertainActive = display >= 30 && display < 60;
   const deceitfulActive = display >= 60;
 
+  // 3 symbols at clock positions (Neptune, Mercury, Earth)
+  const GLYPHS = [
+    { deg: 0, ch: "♆" },    // 12 o'clock — Neptune
+    { deg: 135, ch: "☿" }, // 4:30 — Mercury
+    { deg: 225, ch: "♁" }, // 7:30 — Earth
+  ];
+
   // === Hammered dimples — organic, irregular pits on the outer brass rim ===
   // Each pit has a dark center + a light crescent highlight (the raised metal
   // around a real hammer mark catches light on one side).
   const dimples = [];
-  for (let i = 0; i < 96; i++) {
-    const baseAngle = (i / 96) * 360;
+  for (let i = 0; i < 130; i++) {
+    const baseAngle = (i / 130) * 360;
     const angleJitter = Math.sin(i * 7.3 + 2.1) * 6;
     const angle = baseAngle + angleJitter;
     const radiusBase = (rOuter + rGreen) / 2;
@@ -94,7 +101,7 @@ export default function DeceitGauge({ deceitScore }) {
 
   // === Scratches — thin random marks across the copper rim ===
   const scratches = [];
-  for (let i = 0; i < 18; i++) {
+  for (let i = 0; i < 28; i++) {
     const angle = (((i * 53 + 11) % 360) * Math.PI) / 180;
     const radius = (rOuter + rGreen) / 2 + Math.sin(i * 4.7) * 4;
     const length = 4 + Math.abs(Math.sin(i * 3.1)) * 8;
@@ -109,7 +116,7 @@ export default function DeceitGauge({ deceitScore }) {
 
   // === Patina patches — green oxidation spots on the copper rim ===
   const patina = [];
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < 24; i++) {
     const angle = (((i * 37 + 13) % 360) * Math.PI) / 180;
     const radius = (rOuter + rGreen) / 2 + Math.sin(i * 4.1) * 3;
     const size = 3 + Math.abs(Math.sin(i * 2.7)) * 5;
@@ -123,7 +130,7 @@ export default function DeceitGauge({ deceitScore }) {
 
   // === Verdigris mottle — organic spots on the green ring ===
   const verdigrisMottle = [];
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 64; i++) {
     const angle = (((i * 51 + 7) % 360) * Math.PI) / 180;
     const radius = (rGreen + rInnerBrass) / 2 + Math.sin(i * 3.3) * 2;
     const size = 1.5 + Math.abs(Math.sin(i * 2.9)) * 3;
@@ -175,24 +182,30 @@ export default function DeceitGauge({ deceitScore }) {
         <defs>
           {/* Outer hammered copper rim — deep, rich, with 3D lighting */}
           <radialGradient id="outerBrass" cx="38%" cy="30%" r="65%">
-            <stop offset="0%" stopColor="#C8843E" />
-            <stop offset="35%" stopColor="#A65E42" />
-            <stop offset="70%" stopColor="#6B3A28" />
-            <stop offset="100%" stopColor="#3A1F12" />
+            <stop offset="0%" stopColor="#E0A058" />
+            <stop offset="20%" stopColor="#C8843E" />
+            <stop offset="45%" stopColor="#A65E42" />
+            <stop offset="72%" stopColor="#6B3A28" />
+            <stop offset="90%" stopColor="#4A2818" />
+            <stop offset="100%" stopColor="#2A1408" />
           </radialGradient>
 
           {/* Verdigris green rim */}
           <radialGradient id="verdigris" cx="38%" cy="30%" r="65%">
-            <stop offset="0%" stopColor="#3A8A72" />
-            <stop offset="50%" stopColor="#2A6352" />
-            <stop offset="100%" stopColor="#1A4234" />
+            <stop offset="0%" stopColor="#4AA88E" />
+            <stop offset="25%" stopColor="#3A8A72" />
+            <stop offset="55%" stopColor="#2A6352" />
+            <stop offset="80%" stopColor="#1A4234" />
+            <stop offset="100%" stopColor="#0D2A20" />
           </radialGradient>
 
           {/* Inner polished brass rim — sloped transition */}
           <radialGradient id="innerBrass" cx="38%" cy="30%" r="65%">
-            <stop offset="0%" stopColor="#F0D89A" />
-            <stop offset="40%" stopColor="#C59D5B" />
-            <stop offset="100%" stopColor="#7A5A2E" />
+            <stop offset="0%" stopColor="#FFF0C8" />
+            <stop offset="25%" stopColor="#F0D89A" />
+            <stop offset="55%" stopColor="#C59D5B" />
+            <stop offset="80%" stopColor="#9A7836" />
+            <stop offset="100%" stopColor="#5C4218" />
           </radialGradient>
 
           {/* Burgundy gauge face — concave, darkening at edges */}
@@ -271,6 +284,18 @@ export default function DeceitGauge({ deceitScore }) {
             <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.4  0 0 0 0 0.2  0 0 0 0 0.1  0 0 0 0.15 0" />
           </filter>
 
+          {/* Ultra-fine grain — sub-micro pitting for extreme close-up realism */}
+          <filter id="microGrain" x="0%" y="0%" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="1" seed="19" result="noise" />
+            <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.3  0 0 0 0 0.15  0 0 0 0.1 0" />
+          </filter>
+
+          {/* Brushed brass — fine parallel striations for the inner rim */}
+          <filter id="brushedBrass" x="0%" y="0%" width="100%" height="100%">
+            <feTurbulence type="turbulence" baseFrequency="0.02 0.8" numOctaves="1" seed="5" result="noise" />
+            <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.7  0 0 0 0 0.55  0 0 0 0 0.3  0 0 0 0.2 0" />
+          </filter>
+
           {/* Verdigris surface noise */}
           <filter id="verdigrisNoise" x="0%" y="0%" width="100%" height="100%">
             <feTurbulence type="fractalNoise" baseFrequency="0.1" numOctaves="2" seed="3" result="noise" />
@@ -311,6 +336,12 @@ export default function DeceitGauge({ deceitScore }) {
             <rect x="0" y="0" width={VB} height={VB} fill="black" />
             <circle cx={cx} cy={cy} r={rSun} fill="white" />
           </mask>
+          {/* Mask for inner brass rim area */}
+          <mask id="innerBrassMask">
+            <rect x="0" y="0" width={VB} height={VB} fill="black" />
+            <circle cx={cx} cy={cy} r={rInnerBrass} fill="white" />
+            <circle cx={cx} cy={cy} r={rFace} fill="black" />
+          </mask>
 
           <path id="topArcPath" d={topArc} fill="none" />
           <path id="botArcPath" d={botArc} fill="none" />
@@ -322,6 +353,8 @@ export default function DeceitGauge({ deceitScore }) {
         <rect x="0" y="0" width={VB} height={VB} fill="white" filter="url(#hammerNoise)" mask="url(#outerRimMask)" opacity="0.35" />
         {/* Fine micro-texture overlay */}
         <rect x="0" y="0" width={VB} height={VB} fill="white" filter="url(#fineGrain)" mask="url(#outerRimMask)" opacity="0.15" />
+        {/* Ultra-fine sub-micro pitting */}
+        <rect x="0" y="0" width={VB} height={VB} fill="white" filter="url(#microGrain)" mask="url(#outerRimMask)" opacity="0.08" />
         {/* Individual hammered dimples — dark pit + light crescent highlight */}
         {dimples.map((d, i) => (
           <g key={`dim${i}`}>
@@ -355,6 +388,8 @@ export default function DeceitGauge({ deceitScore }) {
         <circle cx={cx} cy={cy} r={rGreen} fill="url(#verdigris)" />
         {/* Mottled patina noise */}
         <rect x="0" y="0" width={VB} height={VB} fill="white" filter="url(#verdigrisNoise)" mask="url(#verdigrisRimMask)" opacity="0.3" />
+        {/* Fine verdigris micro-texture */}
+        <rect x="0" y="0" width={VB} height={VB} fill="white" filter="url(#fineGrain)" mask="url(#verdigrisRimMask)" opacity="0.12" />
         {/* Organic mottle spots */}
         {verdigrisMottle.map((m, i) => (
           <circle
@@ -374,6 +409,8 @@ export default function DeceitGauge({ deceitScore }) {
 
         {/* ═══ Rim 3 — Inner polished brass (slim, sloped transition) ═══ */}
         <circle cx={cx} cy={cy} r={rInnerBrass} fill="url(#innerBrass)" />
+        {/* Brushed brass striations — fine parallel grain */}
+        <rect x="0" y="0" width={VB} height={VB} fill="white" filter="url(#brushedBrass)" mask="url(#innerBrassMask)" opacity="0.2" />
         {/* Sloped highlight — bright top, dark bottom */}
         <circle cx={cx} cy={cy} r={rInnerBrass} fill="url(#rimHighlight)" />
         {/* Bevel layers — dark outer edge, bright inner edge, then dark into face */}
@@ -402,6 +439,16 @@ export default function DeceitGauge({ deceitScore }) {
         <text fontFamily={SERIF} fontSize="8" fill={GOLD} letterSpacing="1.2" fontWeight="700">
           <textPath href="#botArcPath" startOffset="50%" textAnchor="middle">THIS IS WHERE YOU HEAL</textPath>
         </text>
+
+        {/* 3 esoteric symbols around the tracking line */}
+        {GLYPHS.map((g, i) => {
+          const p = pt(rGlyph, g.deg);
+          return (
+            <text key={`gl${i}`} x={p.x} y={p.y + 4} textAnchor="middle" fontSize="13" fill={GOLD_BRIGHT} fontFamily={SERIF}>
+              {g.ch}
+            </text>
+          );
+        })}
 
         {/* Numerals 0 / 30 / 60 / 90 */}
         {[0, 30, 60, 90].map((v) => {
