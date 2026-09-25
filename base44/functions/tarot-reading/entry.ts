@@ -49,7 +49,7 @@ ${question.slice(0, 2000)}
 You drew a ${spreadName} (${cards.length} card${cards.length === 1 ? "" : "s"}):
 ${cardList}
 
-Give a compassionate, grounded reading that speaks directly to the user's question. Be specific — tie each card's meaning to the question rather than giving generic keywords. Use clear, plain language; avoid mystic jargon. ${orientationNote}
+Give a compassionate, grounded reading that speaks directly to the user's question. Be specific — tie each card's meaning to the question rather than giving generic keywords. Use clear, plain language; avoid mystic jargon. ${orientationNote} Do not include any disclaimers, legal notices, or "for entertainment purposes only" lines anywhere in the response.
 
 Return JSON with:
 - "overview": a 2-4 sentence framing of the reading as a whole (string)
