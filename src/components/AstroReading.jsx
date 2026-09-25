@@ -5,6 +5,7 @@ import AstroChartSummary from "@/components/AstroChartSummary";
 import { printSynastryReading } from "@/lib/synastryPrint";
 import MysticalSummary from "@/components/MysticalSummary";
 import CityScroll from "@/components/CityScroll";
+import PlaceInput from "@/components/PlaceInput";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2b211a";
@@ -259,15 +260,13 @@ export default function AstroReading() {
                 />
               </FieldRow>
               <FieldRow letter="P" label="Place of birth">
-                <input
+                <PlaceInput
                   value={birthPlace}
-                  onChange={(e) => {
-                    setBirthPlace(e.target.value);
-                    setYouCoords(null);
-                  }}
+                  onChange={setBirthPlace}
+                  onCoords={setYouCoords}
                   placeholder="e.g. Brisbane, Australia"
-                  className={inputClass}
-                  style={inputStyle}
+                  inputClass={inputClass}
+                  inputStyle={inputStyle}
                 />
               </FieldRow>
               <CityScroll
@@ -325,15 +324,13 @@ export default function AstroReading() {
                 />
               </FieldRow>
               <FieldRow letter="P" label="Place of birth">
-                <input
+                <PlaceInput
                   value={theirBirthPlace}
-                  onChange={(e) => {
-                    setTheirBirthPlace(e.target.value);
-                    setTheirCoords(null);
-                  }}
+                  onChange={setTheirBirthPlace}
+                  onCoords={setTheirCoords}
                   placeholder="e.g. Sydney, Australia"
-                  className={inputClass}
-                  style={inputStyle}
+                  inputClass={inputClass}
+                  inputStyle={inputStyle}
                 />
               </FieldRow>
               <CityScroll

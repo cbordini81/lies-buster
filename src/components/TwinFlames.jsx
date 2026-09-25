@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Sparkles, HelpCircle, Printer, Share2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import CityScroll from "@/components/CityScroll";
+import PlaceInput from "@/components/PlaceInput";
 import FireFlame from "@/components/FireFlame";
 import CompositeAspects from "@/components/CompositeAspects";
 import CompositeChartWheel from "@/components/CompositeChartWheel";
@@ -208,12 +209,18 @@ export default function TwinFlames() {
                 <input type="time" value={birthTime} onChange={(e) => setBirthTime(e.target.value)} className={inputClass} style={inputStyle} />
               </FieldRow>
               <FieldRow letter="P" label="Place of birth">
-                <input
+                <PlaceInput
                   value={birthPlace}
-                  onChange={(e) => { setBirthPlace(e.target.value); setYouCoords(null); }}
+                  onChange={setBirthPlace}
+                  onCoords={setYouCoords}
                   placeholder="e.g. Brisbane, Australia"
-                  className={inputClass}
-                  style={inputStyle}
+                  inputClass={inputClass}
+                  inputStyle={inputStyle}
+                  parchment={PARCHMENT}
+                  parchmentShadow={PARCHMENT_SHADOW}
+                  ink={INK}
+                  mute={MUTE}
+                  gold={GOLD}
                 />
               </FieldRow>
               <CityScroll
@@ -246,12 +253,18 @@ export default function TwinFlames() {
                 <input type="time" value={theirBirthTime} onChange={(e) => setTheirBirthTime(e.target.value)} className={inputClass} style={inputStyle} />
               </FieldRow>
               <FieldRow letter="P" label="Place of birth">
-                <input
+                <PlaceInput
                   value={theirBirthPlace}
-                  onChange={(e) => { setTheirBirthPlace(e.target.value); setTheirCoords(null); }}
+                  onChange={setTheirBirthPlace}
+                  onCoords={setTheirCoords}
                   placeholder="e.g. Sydney, Australia"
-                  className={inputClass}
-                  style={inputStyle}
+                  inputClass={inputClass}
+                  inputStyle={inputStyle}
+                  parchment={PARCHMENT}
+                  parchmentShadow={PARCHMENT_SHADOW}
+                  ink={INK}
+                  mute={MUTE}
+                  gold={GOLD}
                 />
               </FieldRow>
               <CityScroll
