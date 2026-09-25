@@ -136,8 +136,8 @@ export default function TrendsDashboard() {
 
       {/* Volume ledger */}
       <Card
-        className="p-6 rounded-2xl shadow-sm bg-[#FAF4EA] border-[#E8DCC8]"
-        style={{ boxShadow: "0 2px 10px rgba(140,120,90,0.07)" }}
+        className="p-6 rounded-2xl shadow-sm bg-[#F4ECF6] border-[#E0D4E8]"
+        style={{ boxShadow: "0 2px 10px rgba(140,120,150,0.07)" }}
       >
         <h3
           className="text-sm font-semibold mb-1"
