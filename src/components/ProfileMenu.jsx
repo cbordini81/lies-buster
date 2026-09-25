@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { Image as ImageIcon, Award, LogOut, Loader2, Camera, X } from "lucide-react";
 import { Image } from "@/components/ui/image";
+import WhirlpoolBadges from "@/components/WhirlpoolBadges";
 
 export default function ProfileMenu() {
   const [user, setUser] = useState(null);
@@ -44,6 +45,7 @@ export default function ProfileMenu() {
   const initial = user?.full_name?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase() || "?";
   const hasBadge = user?.has_badge_of_honour;
   const hasStar = user?.has_gold_star;
+  const whirlpoolReached = Array.isArray(user?.total_milestones_reached) ? user.total_milestones_reached : [];
 
   return (
     <div className="relative" ref={menuRef}>
@@ -118,6 +120,9 @@ export default function ProfileMenu() {
               )}
             </div>
           </div>
+
+          {/* Whirlpool phase badges */}
+          <WhirlpoolBadges reached={whirlpoolReached} />
 
           {/* Actions */}
           <div className="p-2">
