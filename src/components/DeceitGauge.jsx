@@ -76,7 +76,7 @@ export default function DeceitGauge({ deceitScore }) {
   // Each pit has a dark center + a light crescent highlight (the raised metal
   // around a real hammer mark catches light on one side).
   const dimples = [];
-  for (let i = 0; i < 130; i++) {
+  for (let i = 0; i < 340; i++) {
     const baseAngle = (i / 130) * 360;
     const angleJitter = Math.sin(i * 7.3 + 2.1) * 6;
     const angle = baseAngle + angleJitter;
@@ -101,7 +101,7 @@ export default function DeceitGauge({ deceitScore }) {
 
   // === Scratches — thin random marks across the copper rim ===
   const scratches = [];
-  for (let i = 0; i < 28; i++) {
+  for (let i = 0; i < 45; i++) {
     const angle = (((i * 53 + 11) % 360) * Math.PI) / 180;
     const radius = (rOuter + rGreen) / 2 + Math.sin(i * 4.7) * 4;
     const length = 4 + Math.abs(Math.sin(i * 3.1)) * 8;
@@ -116,7 +116,7 @@ export default function DeceitGauge({ deceitScore }) {
 
   // === Patina patches — green oxidation spots on the copper rim ===
   const patina = [];
-  for (let i = 0; i < 24; i++) {
+  for (let i = 0; i < 45; i++) {
     const angle = (((i * 37 + 13) % 360) * Math.PI) / 180;
     const radius = (rOuter + rGreen) / 2 + Math.sin(i * 4.1) * 3;
     const size = 3 + Math.abs(Math.sin(i * 2.7)) * 5;
@@ -130,7 +130,7 @@ export default function DeceitGauge({ deceitScore }) {
 
   // === Verdigris mottle — organic spots on the green ring ===
   const verdigrisMottle = [];
-  for (let i = 0; i < 64; i++) {
+  for (let i = 0; i < 80; i++) {
     const angle = (((i * 51 + 7) % 360) * Math.PI) / 180;
     const radius = (rGreen + rInnerBrass) / 2 + Math.sin(i * 3.3) * 2;
     const size = 1.5 + Math.abs(Math.sin(i * 2.9)) * 3;
@@ -143,23 +143,45 @@ export default function DeceitGauge({ deceitScore }) {
     });
   }
 
-  // === Sun dial — 16 sharp rays, alternating long/short ===
+  // === Sun dial — ANCIENT ENGRAVED sun, 12 wavy flame rays + classical face ===
+  // Each ray is a curved, flame-like path (quadratic bezier) — like an old
+  // alchemical woodcut, not a modern geometric star.
   const sunRays = [];
-  for (let i = 0; i < 16; i++) {
-    const angle = (i * 22.5 * Math.PI) / 180;
+  const RAY_COUNT = 12;
+  for (let i = 0; i < RAY_COUNT; i++) {
+    const angle = (i * (360 / RAY_COUNT) * Math.PI) / 180;
     const isLong = i % 2 === 0;
-    const rayLength = isLong ? 10 : 5;
-    const halfWidth = isLong ? 0.04 : 0.025;
-    const r1 = rSun - 3;
-    const r2 = rSun + rayLength;
-    const x1 = cx + r1 * Math.sin(angle - halfWidth);
-    const y1 = cy - r1 * Math.cos(angle - halfWidth);
-    const x2 = cx + r2 * Math.sin(angle);
-    const y2 = cy - r2 * Math.cos(angle);
-    const x3 = cx + r1 * Math.sin(angle + halfWidth);
-    const y3 = cy - r1 * Math.cos(angle + halfWidth);
-    sunRays.push({ points: `${x1},${y1} ${x2},${y2} ${x3},${y3}`, isLong });
+    const r1 = rSun - 2;
+    const r2 = isLong ? rSun + 13 : rSun + 7;
+    const halfWidth = isLong ? 0.05 : 0.035;
+    // Base points
+    const ax = cx + r1 * Math.sin(angle - halfWidth);
+    const ay = cy - r1 * Math.cos(angle - halfWidth);
+    const bx = cx + r1 * Math.sin(angle + halfWidth);
+    const by = cy - r1 * Math.cos(angle + halfWidth);
+    // Tip
+    const tipX = cx + r2 * Math.sin(angle);
+    const tipY = cy - r2 * Math.cos(angle);
+    // Control points for the wavy/flame curve — offset perpendicular to ray
+    const perpX = Math.cos(angle);
+    const perpY = Math.sin(angle);
+    const wave = isLong ? 2.2 : 1.4;
+    const midR = (r1 + r2) / 2;
+    const c1x = cx + midR * Math.sin(angle - halfWidth * 0.4) + perpX * wave;
+    const c1y = cy - midR * Math.cos(angle - halfWidth * 0.4) - perpY * wave;
+    const c2x = cx + midR * Math.sin(angle + halfWidth * 0.4) - perpX * wave;
+    const c2y = cy - midR * Math.cos(angle + halfWidth * 0.4) + perpY * wave;
+    const path = `M ${ax} ${ay} Q ${c1x} ${c1y} ${tipX} ${tipY} Q ${c2x} ${c2y} ${bx} ${by} Z`;
+    sunRays.push({ path, isLong });
   }
+
+  // Classical engraved sun face — two eyes, nose, mouth (ancient alchemical style)
+  const faceR = rSun - 16;
+  const eyeOffsetX = 5;
+  const eyeOffsetY = -3;
+  const eyeR = 2.2;
+  const mouthY = faceR * 0.45;
+  const mouthW = 7;
 
   // 8 rivets around the sun dial center
   const rivets = [];
@@ -182,29 +204,43 @@ export default function DeceitGauge({ deceitScore }) {
         <defs>
           {/* Outer hammered copper rim — deep, rich, with 3D lighting */}
           <radialGradient id="outerBrass" cx="38%" cy="30%" r="65%">
-            <stop offset="0%" stopColor="#E0A058" />
-            <stop offset="20%" stopColor="#C8843E" />
-            <stop offset="45%" stopColor="#A65E42" />
-            <stop offset="72%" stopColor="#6B3A28" />
+            <stop offset="0%" stopColor="#F5C088" />
+            <stop offset="8%" stopColor="#E8A96A" />
+            <stop offset="18%" stopColor="#D89050" />
+            <stop offset="30%" stopColor="#C8843E" />
+            <stop offset="42%" stopColor="#B06A36" />
+            <stop offset="55%" stopColor="#A65E42" />
+            <stop offset="68%" stopColor="#8A4A30" />
+            <stop offset="80%" stopColor="#6B3A28" />
             <stop offset="90%" stopColor="#4A2818" />
+            <stop offset="97%" stopColor="#3A1E0E" />
             <stop offset="100%" stopColor="#2A1408" />
           </radialGradient>
 
           {/* Verdigris green rim */}
           <radialGradient id="verdigris" cx="38%" cy="30%" r="65%">
-            <stop offset="0%" stopColor="#4AA88E" />
-            <stop offset="25%" stopColor="#3A8A72" />
-            <stop offset="55%" stopColor="#2A6352" />
-            <stop offset="80%" stopColor="#1A4234" />
+            <stop offset="0%" stopColor="#6BC4A8" />
+            <stop offset="12%" stopColor="#5AB498" />
+            <stop offset="25%" stopColor="#4AA88E" />
+            <stop offset="38%" stopColor="#3A8A72" />
+            <stop offset="52%" stopColor="#2E7058" />
+            <stop offset="65%" stopColor="#2A6352" />
+            <stop offset="78%" stopColor="#1A4234" />
+            <stop offset="90%" stopColor="#123028" />
             <stop offset="100%" stopColor="#0D2A20" />
           </radialGradient>
 
           {/* Inner polished brass rim — sloped transition */}
           <radialGradient id="innerBrass" cx="38%" cy="30%" r="65%">
-            <stop offset="0%" stopColor="#FFF0C8" />
-            <stop offset="25%" stopColor="#F0D89A" />
-            <stop offset="55%" stopColor="#C59D5B" />
-            <stop offset="80%" stopColor="#9A7836" />
+            <stop offset="0%" stopColor="#FFF8DC" />
+            <stop offset="10%" stopColor="#FFF0C8" />
+            <stop offset="22%" stopColor="#F5E0A8" />
+            <stop offset="35%" stopColor="#F0D89A" />
+            <stop offset="48%" stopColor="#E0C078" />
+            <stop offset="60%" stopColor="#C59D5B" />
+            <stop offset="72%" stopColor="#B08840" />
+            <stop offset="84%" stopColor="#9A7836" />
+            <stop offset="94%" stopColor="#7A5826" />
             <stop offset="100%" stopColor="#5C4218" />
           </radialGradient>
 
@@ -215,19 +251,24 @@ export default function DeceitGauge({ deceitScore }) {
             <stop offset="100%" stopColor="#2E0A0C" />
           </radialGradient>
 
-          {/* Sun dial brass */}
+          {/* Sun dial brass — aged, warm, antique gold */}
           <radialGradient id="sunDial" cx="52%" cy="28%" r="68%">
-            <stop offset="0%" stopColor="#FFE9C2" />
-            <stop offset="35%" stopColor="#D4AF37" />
+            <stop offset="0%" stopColor="#FFF4D8" />
+            <stop offset="15%" stopColor="#FFE9C2" />
+            <stop offset="35%" stopColor="#E8C87A" />
+            <stop offset="55%" stopColor="#D4AF37" />
             <stop offset="75%" stopColor="#A67C30" />
+            <stop offset="90%" stopColor="#7A5224" />
             <stop offset="100%" stopColor="#5C3522" />
           </radialGradient>
 
-          {/* Sun ray gradient — bright base, dark tip */}
+          {/* Sun ray gradient — bright base, dark tip, flame-like */}
           <linearGradient id="rayGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#FFE9C2" />
-            <stop offset="50%" stopColor="#D4AF37" />
-            <stop offset="100%" stopColor="#8A6D33" />
+            <stop offset="0%" stopColor="#FFF4D8" />
+            <stop offset="25%" stopColor="#FFE9C2" />
+            <stop offset="55%" stopColor="#D4AF37" />
+            <stop offset="80%" stopColor="#A67C30" />
+            <stop offset="100%" stopColor="#6A4A20" />
           </linearGradient>
 
           {/* Dimple — dark pit with light edge (hammered mark) */}
@@ -256,6 +297,22 @@ export default function DeceitGauge({ deceitScore }) {
           <radialGradient id="rimHighlight" cx="30%" cy="20%" r="45%">
             <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.18" />
             <stop offset="60%" stopColor="#FFFFFF" stopOpacity="0" />
+          </radialGradient>
+
+          {/* Global light from upper-left — bright wash that fades to shadow */}
+          <radialGradient id="upperLeftLight" cx="12%" cy="10%" r="85%">
+            <stop offset="0%" stopColor="#FFF8E8" stopOpacity="0.32" />
+            <stop offset="25%" stopColor="#FFE8C0" stopOpacity="0.16" />
+            <stop offset="50%" stopColor="#FFFFFF" stopOpacity="0" />
+            <stop offset="75%" stopColor="#000000" stopOpacity="0.08" />
+            <stop offset="100%" stopColor="#000000" stopOpacity="0.28" />
+          </radialGradient>
+
+          {/* Specular beam — concentrated light shaft from upper-left */}
+          <radialGradient id="lightBeam" cx="8%" cy="6%" r="40%">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.22" />
+            <stop offset="40%" stopColor="#FFF4D0" stopOpacity="0.08" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
           </radialGradient>
 
           {/* Concave face shadow — darkening at the rim edge */}
@@ -289,11 +346,24 @@ export default function DeceitGauge({ deceitScore }) {
             <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="1" seed="19" result="noise" />
             <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.3  0 0 0 0 0.15  0 0 0 0.1 0" />
           </filter>
+          <filter id="microGrain2" x="0%" y="0%" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="1" seed="29" result="noise" />
+            <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.55  0 0 0 0 0.32  0 0 0 0 0.18  0 0 0 0.09 0" />
+          </filter>
+          <filter id="microGrain3" x="0%" y="0%" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="3.6" numOctaves="1" seed="37" result="noise" />
+            <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.6  0 0 0 0 0.38  0 0 0 0 0.2  0 0 0 0.08 0" />
+          </filter>
 
-          {/* Brushed brass — fine parallel striations for the inner rim */}
-          <filter id="brushedBrass" x="0%" y="0%" width="100%" height="100%">
-            <feTurbulence type="turbulence" baseFrequency="0.02 0.8" numOctaves="1" seed="5" result="noise" />
-            <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.7  0 0 0 0 0.55  0 0 0 0 0.3  0 0 0 0.2 0" />
+          {/* Crushed striation — aggressive, irregular grooves for the inner rim */}
+          <filter id="crushedStriation" x="0%" y="0%" width="100%" height="100%">
+            <feTurbulence type="turbulence" baseFrequency="0.015 1.2" numOctaves="2" seed="9" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G" result="displaced" />
+            <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.75  0 0 0 0 0.6  0 0 0 0 0.32  0 0 0 0.25 0" result="grain" />
+            <feMerge>
+              <feMergeNode in="displaced" />
+              <feMergeNode in="grain" />
+            </feMerge>
           </filter>
 
           {/* Verdigris surface noise */}
@@ -353,8 +423,10 @@ export default function DeceitGauge({ deceitScore }) {
         <rect x="0" y="0" width={VB} height={VB} fill="white" filter="url(#hammerNoise)" mask="url(#outerRimMask)" opacity="0.35" />
         {/* Fine micro-texture overlay */}
         <rect x="0" y="0" width={VB} height={VB} fill="white" filter="url(#fineGrain)" mask="url(#outerRimMask)" opacity="0.15" />
-        {/* Ultra-fine sub-micro pitting */}
+        {/* Ultra-fine sub-micro pitting — triple layered for deep texture */}
         <rect x="0" y="0" width={VB} height={VB} fill="white" filter="url(#microGrain)" mask="url(#outerRimMask)" opacity="0.08" />
+        <rect x="0" y="0" width={VB} height={VB} fill="white" filter="url(#microGrain2)" mask="url(#outerRimMask)" opacity="0.07" />
+        <rect x="0" y="0" width={VB} height={VB} fill="white" filter="url(#microGrain3)" mask="url(#outerRimMask)" opacity="0.06" />
         {/* Individual hammered dimples — dark pit + light crescent highlight */}
         {dimples.map((d, i) => (
           <g key={`dim${i}`}>
@@ -409,8 +481,8 @@ export default function DeceitGauge({ deceitScore }) {
 
         {/* ═══ Rim 3 — Inner polished brass (slim, sloped transition) ═══ */}
         <circle cx={cx} cy={cy} r={rInnerBrass} fill="url(#innerBrass)" />
-        {/* Brushed brass striations — fine parallel grain */}
-        <rect x="0" y="0" width={VB} height={VB} fill="white" filter="url(#brushedBrass)" mask="url(#innerBrassMask)" opacity="0.2" />
+        {/* Crushed striation — aggressive, irregular grooves */}
+        <rect x="0" y="0" width={VB} height={VB} fill="white" filter="url(#crushedStriation)" mask="url(#innerBrassMask)" opacity="0.28" />
         {/* Sloped highlight — bright top, dark bottom */}
         <circle cx={cx} cy={cy} r={rInnerBrass} fill="url(#rimHighlight)" />
         {/* Bevel layers — dark outer edge, bright inner edge, then dark into face */}
@@ -475,16 +547,17 @@ export default function DeceitGauge({ deceitScore }) {
         {/* Soft face sheen */}
         <ellipse cx={cx - 30} cy={cy - 52} rx="44" ry="20" fill="#FFFFFF" opacity="0.04" filter="url(#faceSheen)" />
 
-        {/* ═══ SUN DIAL — 16 rays, brass disc, 8 rivets ═══ */}
-        {/* 16 sharp rays — alternating long/short, etched appearance */}
+        {/* ═══ SUN DIAL — ANCIENT ENGRAVED sun, wavy rays + classical face ═══ */}
+        {/* 12 wavy flame-like rays — curved bezier paths, alchemical woodcut style */}
         {sunRays.map((ray, i) => (
-          <polygon
+          <path
             key={`ray${i}`}
-            points={ray.points}
+            d={ray.path}
             fill="url(#rayGrad)"
             stroke="#5C3522"
-            strokeWidth="0.3"
-            opacity={ray.isLong ? 0.75 : 0.55}
+            strokeWidth="0.35"
+            opacity={ray.isLong ? 0.78 : 0.58}
+            strokeLinejoin="round"
           />
         ))}
 
@@ -492,9 +565,24 @@ export default function DeceitGauge({ deceitScore }) {
         <circle cx={cx} cy={cy} r={rSun} fill="url(#sunDial)" stroke="#5C3522" strokeWidth="1" />
         {/* Brushed metal texture */}
         <rect x={cx - rSun} y={cy - rSun} width={rSun * 2} height={rSun * 2} fill="white" filter="url(#brushed)" mask="url(#sunDialMask)" opacity="0.15" />
-        {/* Inner concentric ring */}
-        <circle cx={cx} cy={cy} r={rSun - 8} fill="none" stroke="#8B6332" strokeWidth="0.6" opacity="0.35" />
-        <circle cx={cx} cy={cy} r={rSun - 4} fill="none" stroke="#FFE9C2" strokeWidth="0.3" opacity="0.2" />
+        {/* Inner concentric rings — engraved circles */}
+        <circle cx={cx} cy={cy} r={rSun - 3} fill="none" stroke="#8B6332" strokeWidth="0.5" opacity="0.4" />
+        <circle cx={cx} cy={cy} r={rSun - 8} fill="none" stroke="#5C3522" strokeWidth="0.4" opacity="0.3" />
+
+        {/* === Classical engraved sun face — ancient alchemical style === */}
+        {/* Eyes — almond-shaped, engraved */}
+        <ellipse cx={cx - eyeOffsetX} cy={cy + eyeOffsetY} rx={eyeR} ry={eyeR * 0.7} fill="#3A2010" opacity="0.7" />
+        <ellipse cx={cx + eyeOffsetX} cy={cy + eyeOffsetY} rx={eyeR} ry={eyeR * 0.7} fill="#3A2010" opacity="0.7" />
+        {/* Eye highlights */}
+        <circle cx={cx - eyeOffsetX + 0.6} cy={cy + eyeOffsetY - 0.6} r="0.6" fill="#FFE9C2" opacity="0.6" />
+        <circle cx={cx + eyeOffsetX + 0.6} cy={cy + eyeOffsetY - 0.6} r="0.6" fill="#FFE9C2" opacity="0.6" />
+        {/* Nose — simple engraved line */}
+        <path d={`M ${cx} ${cy + 1} L ${cx - 1.5} ${cy + 5} L ${cx + 1.5} ${cy + 5}`} fill="none" stroke="#3A2010" strokeWidth="0.5" opacity="0.5" strokeLinecap="round" strokeLinejoin="round" />
+        {/* Mouth — gentle classical smile, engraved arc */}
+        <path d={`M ${cx - mouthW} ${cy + mouthY} Q ${cx} ${cy + mouthY + 3} ${cx + mouthW} ${cy + mouthY}`} fill="none" stroke="#3A2010" strokeWidth="0.6" opacity="0.6" strokeLinecap="round" />
+        {/* Cheek rays — small decorative lines flanking the face */}
+        <line x1={cx - 9} y1={cy + 3} x2={cx - 12} y2={cy + 3} stroke="#3A2010" strokeWidth="0.3" opacity="0.3" />
+        <line x1={cx + 9} y1={cy + 3} x2={cx + 12} y2={cy + 3} stroke="#3A2010" strokeWidth="0.3" opacity="0.3" />
 
         {/* 8 rivets — 3D appearance: shadow + body + highlight */}
         {rivets.map((rv, i) => (
@@ -536,6 +624,10 @@ export default function DeceitGauge({ deceitScore }) {
         {/* Center cap */}
         <circle cx={cx} cy={cy} r="4.5" fill="#3E2410" stroke="#FFE9C2" strokeWidth="0.7" />
         <circle cx={cx - 1} cy={cy - 1} r="1.5" fill="#5C3522" />
+
+        {/* ═══ GLOBAL LIGHT from upper-left — washes over the whole mechanism ═══ */}
+        <circle cx={cx} cy={cy} r={rOuter} fill="url(#upperLeftLight)" />
+        <circle cx={cx} cy={cy} r={rOuter} fill="url(#lightBeam)" />
       </svg>
     </div>
   );
