@@ -2,10 +2,9 @@ import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 
 // Pure-SVG steampunk deceit gauge — fully controllable.
-// Hammered copper rim, teal oxidation ring, oxblood maroon face, arc text,
-// esoteric glyphs, 0/30/60/90 numerals across the top, sun medallion with
-// rivets, and a single moving needle. Scale: 0 at left, 90 at right, gap at
-// the bottom for the Truthful / Uncertain / Deceitful labels.
+// Sweep: 0 at the bottom (270° std), 90 at upper-left (150° std), 240° CCW.
+// Hammered copper rim, teal oxidation, oxblood face, arc text, glyphs,
+// green/yellow/red zone band, sun medallion, single moving needle.
 export default function DeceitGauge({ deceitScore }) {
   const MAX = 90;
   const value = Math.min(MAX, Math.round((deceitScore / 100) * MAX));
@@ -22,17 +21,19 @@ export default function DeceitGauge({ deceitScore }) {
   const rOxid = 126;
   const rFace = 116;
   const rGoldLine = 110;
-  const rArcText = 104;
-  const rGlyph = 100;
-  const rNum = 90;
-  const rTickOut = 84;
-  const rTickIn = 78;
-  const rMajorIn = 72;
+  const rArcText = 103;
+  const rGlyph = 97;
+  const rNum = 89;
+  const rTickOut = 83;
+  const rTickIn = 77;
+  const rMajorIn = 71;
+  const rBand = 65;
+  const rBotText = 53;
   const rMedal = 26;
 
-  // Sweep: 0 at left (-90° from up), 90 at right (+90°), 180° arc over the top.
-  // Gap at the bottom (180°) holds the verdict labels.
-  const angleFor = (v) => -90 + (v / MAX) * 180;
+  // Sweep: 0 at bottom (my-angle 180°), 90 at upper-left (my-angle 300°).
+  // Goes CCW (decreasing my-angle) 240°: 180 → 100 → 20 → 300.
+  const angleFor = (v) => 180 - (v / MAX) * 240;
   const pt = (r, deg) => {
     const rad = (deg * Math.PI) / 180;
     return { x: cx + r * Math.sin(rad), y: cy - r * Math.cos(rad) };
@@ -47,26 +48,36 @@ export default function DeceitGauge({ deceitScore }) {
     ticks.push({ v, major, pOut, pIn });
   }
 
-  const accent = display < 30 ? "#10b981" : display < 60 ? "#d97706" : "#c42626";
   const GOLD = "#D4AF37";
   const MAROON = "#4A0404";
   const SERIF = "'Goudy Old Style', 'Big Caslon', 'Book Antiqua', Palatino, Georgia, serif";
 
-  // Arc text paths. Top text: left→right over the top (upright).
-  // Bottom text: right→left over the bottom (upright).
-  const topArc = `M ${cx - rArcText} ${cy} A ${rArcText} ${rArcText} 0 0 0 ${cx + rArcText} ${cy}`;
-  const botArc = `M ${cx + rArcText} ${cy} A ${rArcText} ${rArcText} 0 0 1 ${cx - rArcText} ${cy}`;
+  // Arc text paths.
+  // Top: 320° → 40° CW through top (upright, left-to-right).
+  const topArc = `M ${pt(rArcText, 320).x} ${pt(rArcText, 320).y} A ${rArcText} ${rArcText} 0 0 1 ${pt(rArcText, 40).x} ${pt(rArcText, 40).y}`;
+  // Bottom: 120° → 240° CW through bottom (upright, right-to-left).
+  const botArc = `M ${pt(rBotText, 120).x} ${pt(rBotText, 120).y} A ${rBotText} ${rBotText} 0 0 1 ${pt(rBotText, 240).x} ${pt(rBotText, 240).y}`;
+
+  // Colored zone band arcs (CCW = sweep-flag 0).
+  const arcPath = (r, v1, v2) => {
+    const p1 = pt(r, angleFor(v1));
+    const p2 = pt(r, angleFor(v2));
+    return `M ${p1.x} ${p1.y} A ${r} ${r} 0 0 0 ${p2.x} ${p2.y}`;
+  };
+  // Dark track behind the band (full 240° sweep, large-arc=1).
+  const trackPath = `M ${pt(rBand, angleFor(0)).x} ${pt(rBand, angleFor(0)).y} A ${rBand} ${rBand} 0 1 0 ${pt(rBand, angleFor(MAX)).x} ${pt(rBand, angleFor(MAX)).y}`;
 
   const needleRotation = angleFor(display);
-  const tip = { x: cx, y: cy - rTickIn + 2 };
+  const tip = { x: cx, y: cy - 80 };
 
-  // Esoteric glyphs around the upper track (between numerals)
+  // Glyphs along the sweep between numerals
   const GLYPHS = [
-    { deg: -120, ch: "♆" },
-    { deg: -60, ch: "☿" },
-    { deg: 0, ch: "△" },
-    { deg: 60, ch: "♀" },
-    { deg: 120, ch: "♁" },
+    { deg: 160, ch: "♆" },
+    { deg: 125, ch: "☿" },
+    { deg: 80, ch: "☽" },
+    { deg: 45, ch: "♀" },
+    { deg: 350, ch: "♁" },
+    { deg: 320, ch: "△" },
   ];
 
   return (
@@ -75,18 +86,25 @@ export default function DeceitGauge({ deceitScore }) {
         <svg viewBox={`0 0 ${VB} ${VB}`} className="w-full select-none" style={{ filter: "drop-shadow(0 5px 7px rgba(20,5,5,0.4))" }}>
           <defs>
             <linearGradient id="copperRim" gradientUnits="userSpaceOnUse" x1="0" y1="8" x2="0" y2="292">
-              <stop offset="0%" stopColor="#E8B570" />
-              <stop offset="16%" stopColor="#B87333" />
-              <stop offset="38%" stopColor="#8B4A1F" />
-              <stop offset="55%" stopColor="#5C3317" />
-              <stop offset="74%" stopColor="#7A4224" />
-              <stop offset="90%" stopColor="#A0522D" />
+              <stop offset="0%" stopColor="#F4D99B" />
+              <stop offset="12%" stopColor="#D4A05A" />
+              <stop offset="28%" stopColor="#B87333" />
+              <stop offset="44%" stopColor="#8B4A1F" />
+              <stop offset="58%" stopColor="#5C3317" />
+              <stop offset="72%" stopColor="#7A4224" />
+              <stop offset="86%" stopColor="#A0522D" />
               <stop offset="100%" stopColor="#3E2410" />
             </linearGradient>
-            <radialGradient id="rimSheen" cx="36%" cy="26%" r="46%">
-              <stop offset="0%" stopColor="#FFE9C2" stopOpacity="0.85" />
-              <stop offset="45%" stopColor="#FFD79A" stopOpacity="0.22" />
-              <stop offset="100%" stopColor="#FFD79A" stopOpacity="0" />
+            <radialGradient id="rimSheen" cx="34%" cy="24%" r="48%">
+              <stop offset="0%" stopColor="#FFF4D6" stopOpacity="0.9" />
+              <stop offset="40%" stopColor="#FFE3A8" stopOpacity="0.3" />
+              <stop offset="100%" stopColor="#FFE3A8" stopOpacity="0" />
+            </radialGradient>
+            <radialGradient id="dimple" cx="35%" cy="35%" r="65%">
+              <stop offset="0%" stopColor="#2E1808" stopOpacity="0.9" />
+              <stop offset="50%" stopColor="#5C3317" stopOpacity="0.45" />
+              <stop offset="88%" stopColor="#F4D99B" stopOpacity="0.6" />
+              <stop offset="100%" stopColor="#F4D99B" stopOpacity="0" />
             </radialGradient>
             <radialGradient id="oxidRing" cx="50%" cy="50%" r="55%">
               <stop offset="0%" stopColor="#2F6E64" />
@@ -109,33 +127,42 @@ export default function DeceitGauge({ deceitScore }) {
               <stop offset="100%" stopColor="#8A6D33" />
             </linearGradient>
             <filter id="hammered" x="-8%" y="-8%" width="116%" height="116%">
-              <feTurbulence type="turbulence" baseFrequency="0.05" numOctaves="2" seed="6" result="t" />
-              <feDisplacementMap in="SourceGraphic" in2="t" scale="6" />
+              <feTurbulence type="turbulence" baseFrequency="0.045" numOctaves="2" seed="6" result="edgeT" />
+              <feDisplacementMap in="SourceGraphic" in2="edgeT" scale="5" result="disp" />
+              <feTurbulence type="turbulence" baseFrequency="0.085" numOctaves="3" seed="3" result="surfT" />
+              <feColorMatrix in="surfT" type="matrix" values="0 0 0 0 0.62  0 0 0 0 0.38  0 0 0 0 0.12  0 0 0 0.55 0" result="brownT" />
+              <feComposite in="brownT" in2="disp" operator="in" result="clipT" />
+              <feBlend in="disp" in2="clipT" mode="multiply" />
             </filter>
             <filter id="faceSheen" x="-20%" y="-20%" width="140%" height="140%">
               <feGaussianBlur stdDeviation="2.5" />
             </filter>
+            <mask id="rimMask">
+              <circle cx={cx} cy={cy} r={rRim + 2} fill="white" />
+              <circle cx={cx} cy={cy} r={rOxid - 1} fill="black" />
+            </mask>
             <path id="topArcPath" d={topArc} fill="none" />
             <path id="botArcPath" d={botArc} fill="none" />
           </defs>
 
-          {/* Hammered copper rim */}
+          {/* Hammered copper rim with surface texture */}
           <g filter="url(#hammered)">
             <circle cx={cx} cy={cy} r={rRim} fill="url(#copperRim)" stroke="#2E1808" strokeWidth="1.5" />
           </g>
+          {/* Specular sheen */}
           <circle cx={cx} cy={cy} r={rRim} fill="url(#rimSheen)" />
-          {/* Hammered dimples around the rim */}
-          {Array.from({ length: 40 }).map((_, i) => {
-            const a = (i / 40) * 360 + (i % 2) * 4;
-            const rr = rRim - 6 - (i % 3) * 2;
-            const p = pt(rr, a);
-            const r = 1.2 + (i % 3) * 0.6;
-            const isLight = i % 2 === 0;
-            return (
-              <circle key={`dim${i}`} cx={p.x} cy={p.y} r={r} fill={isLight ? "#FFE9C2" : "#2E1808"} opacity={isLight ? 0.55 : 0.6} />
-            );
-          })}
-          <circle cx={cx} cy={cy} r={rRim - 4} fill="none" stroke="#2E1808" strokeWidth="2" opacity="0.6" />
+          {/* 3D hammered dimples — clipped to the rim ring */}
+          <g mask="url(#rimMask)">
+            {Array.from({ length: 48 }).map((_, i) => {
+              const a = (i / 48) * 360 + (i % 2) * 3.7;
+              const rr = rRim - 5 - (i % 5) * 2.2;
+              const p = pt(rr, a);
+              const r = 2.2 + (i % 4) * 1.1;
+              return <circle key={`dim${i}`} cx={p.x} cy={p.y} r={r} fill="url(#dimple)" />;
+            })}
+          </g>
+          {/* Inner bevel shadow */}
+          <circle cx={cx} cy={cy} r={rRim - 3} fill="none" stroke="#2E1808" strokeWidth="2.5" opacity="0.55" />
 
           {/* Teal oxidation ring */}
           <circle cx={cx} cy={cy} r={rOxid} fill="url(#oxidRing)" stroke="#0E2E2A" strokeWidth="0.8" />
@@ -150,15 +177,20 @@ export default function DeceitGauge({ deceitScore }) {
 
           {/* Maroon face */}
           <circle cx={cx} cy={cy} r={rFace} fill="url(#maroonFace)" stroke="#1A0404" strokeWidth="0.6" />
-          {/* Inner shadow vignette for depth */}
           <circle cx={cx} cy={cy} r={rFace - 1} fill="none" stroke="#1A0404" strokeWidth="6" opacity="0.35" />
           <circle cx={cx} cy={cy} r={rGoldLine} fill="none" stroke={GOLD} strokeWidth="0.8" opacity="0.85" />
 
+          {/* Colored zone band — green / yellow / red beneath the numbers */}
+          <path d={trackPath} fill="none" stroke="#1A0404" strokeWidth="9" strokeLinecap="round" opacity="0.5" />
+          <path d={arcPath(rBand, 0, 30)} fill="none" stroke="#2ECC71" strokeWidth="7" strokeLinecap="round" opacity="0.85" />
+          <path d={arcPath(rBand, 30, 60)} fill="none" stroke="#F1C40F" strokeWidth="7" strokeLinecap="round" opacity="0.85" />
+          <path d={arcPath(rBand, 60, 90)} fill="none" stroke="#C0392B" strokeWidth="7" strokeLinecap="round" opacity="0.85" />
+
           {/* Arc text */}
-          <text fontFamily={SERIF} fontSize="9.5" fill={GOLD} letterSpacing="2.4" fontWeight="600">
+          <text fontFamily={SERIF} fontSize="10" fill={GOLD} letterSpacing="2.4" fontWeight="700">
             <textPath href="#topArcPath" startOffset="50%" textAnchor="middle">DECEIT·INDEX</textPath>
           </text>
-          <text fontFamily={SERIF} fontSize="7.5" fill={GOLD} letterSpacing="1.6" fontWeight="600">
+          <text fontFamily={SERIF} fontSize="6.5" fill={GOLD} letterSpacing="1.4" fontWeight="600">
             <textPath href="#botArcPath" startOffset="50%" textAnchor="middle">THIS IS WHERE YOU HEAL</textPath>
           </text>
 
@@ -177,7 +209,7 @@ export default function DeceitGauge({ deceitScore }) {
             const a = angleFor(v);
             const p = pt(rNum, a);
             return (
-              <text key={`num${v}`} x={p.x} y={p.y + 4} textAnchor="middle" fontSize="13" fontFamily={SERIF} fill={GOLD} fontWeight="700">
+              <text key={`num${v}`} x={p.x} y={p.y + 4.5} textAnchor="middle" fontSize="14" fontFamily={SERIF} fill={GOLD} fontWeight="700">
                 {v}
               </text>
             );
@@ -188,16 +220,10 @@ export default function DeceitGauge({ deceitScore }) {
             <line key={`tk${i}`} x1={t.pOut.x} y1={t.pOut.y} x2={t.pIn.x} y2={t.pIn.y} stroke={GOLD} strokeWidth={t.major ? 1.8 : 0.9} strokeLinecap="round" opacity={t.major ? 0.95 : 0.7} />
           ))}
 
-          {/* Verdict labels in the bottom gap */}
-          <text x={cx - 50} y={cy + 58} textAnchor="middle" fontSize="7.5" fontFamily={SERIF} fill={GOLD} letterSpacing="0.4">Truthful</text>
-          <text x={cx} y={cy + 64} textAnchor="middle" fontSize="7.5" fontFamily={SERIF} fill={GOLD} letterSpacing="0.4">Uncertain</text>
-          <text x={cx + 50} y={cy + 58} textAnchor="middle" fontSize="7.5" fontFamily={SERIF} fill={GOLD} letterSpacing="0.4">Deceitful</text>
-          <text x={cx} y={cy + 76} textAnchor="middle" fontSize="8" fontFamily={SERIF} fill={GOLD} fontWeight="700">/ 90</text>
-
           {/* Soft face sheen */}
           <ellipse cx={cx - 30} cy={cy - 52} rx="44" ry="20" fill="#FFFFFF" opacity="0.05" filter="url(#faceSheen)" />
 
-          {/* Sun medallion — 16 rays */}
+          {/* Sun medallion — 16 pointed rays */}
           <g>
             {Array.from({ length: 16 }).map((_, i) => {
               const a = (i / 16) * 360;
@@ -231,20 +257,19 @@ export default function DeceitGauge({ deceitScore }) {
             style={{ originX: `${cx}px`, originY: `${cy}px` }}
             transition={{ type: "spring", stiffness: 62, damping: 9, mass: 1.15 }}
           >
-            <circle cx={cx} cy={cy + 20} r="3.2" fill="#8A6D33" stroke="#5C3522" strokeWidth="0.4" />
-            {/* Slender brass needle body */}
+            <circle cx={cx} cy={cy + 18} r="3.2" fill="#8A6D33" stroke="#5C3522" strokeWidth="0.4" />
             <path
-              d={`M ${tip.x} ${tip.y} L ${cx + 2.4} ${cy + 4} L ${cx} ${cy + 12} L ${cx - 2.4} ${cy + 4} Z`}
+              d={`M ${tip.x} ${tip.y} L ${cx + 2.4} ${cy + 4} L ${cx} ${cy + 10} L ${cx - 2.4} ${cy + 4} Z`}
               fill="url(#needleGrad)"
               stroke="#5C3522"
               strokeWidth="0.3"
             />
             {/* Deep-red tip — just the outer pointing end */}
             <path
-              d={`M ${tip.x} ${tip.y} L ${cx + 1.3} ${cy - 44} L ${cx - 1.3} ${cy - 44} Z`}
+              d={`M ${tip.x} ${tip.y} L ${cx + 1.3} ${cy - 50} L ${cx - 1.3} ${cy - 50} Z`}
               fill="#B22222"
             />
-            <line x1={tip.x} y1={tip.y} x2={cx} y2={cy + 12} stroke="#F0D89A" strokeWidth="0.7" strokeLinecap="round" opacity="0.5" />
+            <line x1={tip.x} y1={tip.y} x2={cx} y2={cy + 10} stroke="#F0D89A" strokeWidth="0.7" strokeLinecap="round" opacity="0.5" />
           </motion.g>
 
           {/* Center cap */}
