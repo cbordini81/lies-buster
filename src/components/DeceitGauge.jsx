@@ -28,7 +28,7 @@ export default function DeceitGauge({ deceitScore }) {
   const rMajorIn = 70;
   const rBand = 64;
   const rBotText = 72;
-  const rSun = 42;
+  const rSun = 50;
 
   const angleFor = (v) => 240 + (v / MAX) * 240;
   const pt = (r, deg) => {
@@ -152,8 +152,8 @@ export default function DeceitGauge({ deceitScore }) {
     const angle = (i * (360 / RAY_COUNT) * Math.PI) / 180;
     const isLong = i % 2 === 0;
     const r1 = rSun - 2;
-    const r2 = isLong ? rSun + 13 : rSun + 7;
-    const halfWidth = isLong ? 0.05 : 0.035;
+    const r2 = isLong ? rSun + 20 : rSun + 12;
+    const halfWidth = isLong ? 0.07 : 0.045;
     // Base points
     const ax = cx + r1 * Math.sin(angle - halfWidth);
     const ay = cy - r1 * Math.cos(angle - halfWidth);
@@ -165,7 +165,7 @@ export default function DeceitGauge({ deceitScore }) {
     // Control points for the wavy/flame curve — offset perpendicular to ray
     const perpX = Math.cos(angle);
     const perpY = Math.sin(angle);
-    const wave = isLong ? 2.2 : 1.4;
+    const wave = isLong ? 8 : 5.5;
     const midR = (r1 + r2) / 2;
     const c1x = cx + midR * Math.sin(angle - halfWidth * 0.4) + perpX * wave;
     const c1y = cy - midR * Math.cos(angle - halfWidth * 0.4) - perpY * wave;
@@ -177,11 +177,11 @@ export default function DeceitGauge({ deceitScore }) {
 
   // Classical engraved sun face — two eyes, nose, mouth (ancient alchemical style)
   const faceR = rSun - 16;
-  const eyeOffsetX = 5;
-  const eyeOffsetY = -3;
-  const eyeR = 2.2;
-  const mouthY = faceR * 0.45;
-  const mouthW = 7;
+  const eyeOffsetX = 8;
+  const eyeOffsetY = -5;
+  const eyeR = 4;
+  const mouthY = faceR * 0.42;
+  const mouthW = 12;
 
   // 8 rivets around the sun dial center
   const rivets = [];
@@ -300,18 +300,18 @@ export default function DeceitGauge({ deceitScore }) {
           </radialGradient>
 
           {/* Global light from upper-left — bright wash that fades to shadow */}
-          <radialGradient id="upperLeftLight" cx="12%" cy="10%" r="85%">
-            <stop offset="0%" stopColor="#FFF8E8" stopOpacity="0.32" />
-            <stop offset="25%" stopColor="#FFE8C0" stopOpacity="0.16" />
-            <stop offset="50%" stopColor="#FFFFFF" stopOpacity="0" />
-            <stop offset="75%" stopColor="#000000" stopOpacity="0.08" />
-            <stop offset="100%" stopColor="#000000" stopOpacity="0.28" />
+          <radialGradient id="upperLeftLight" cx="15%" cy="12%" r="90%">
+            <stop offset="0%" stopColor="#FFFAEB" stopOpacity="0.55" />
+            <stop offset="20%" stopColor="#FFE8C0" stopOpacity="0.35" />
+            <stop offset="45%" stopColor="#FFFFFF" stopOpacity="0" />
+            <stop offset="70%" stopColor="#000000" stopOpacity="0.12" />
+            <stop offset="100%" stopColor="#000000" stopOpacity="0.4" />
           </radialGradient>
 
           {/* Specular beam — concentrated light shaft from upper-left */}
-          <radialGradient id="lightBeam" cx="8%" cy="6%" r="40%">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.22" />
-            <stop offset="40%" stopColor="#FFF4D0" stopOpacity="0.08" />
+          <radialGradient id="lightBeam" cx="10%" cy="8%" r="45%">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.5" />
+            <stop offset="35%" stopColor="#FFF4D0" stopOpacity="0.2" />
             <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
           </radialGradient>
 
@@ -574,15 +574,15 @@ export default function DeceitGauge({ deceitScore }) {
         <ellipse cx={cx - eyeOffsetX} cy={cy + eyeOffsetY} rx={eyeR} ry={eyeR * 0.7} fill="#3A2010" opacity="0.7" />
         <ellipse cx={cx + eyeOffsetX} cy={cy + eyeOffsetY} rx={eyeR} ry={eyeR * 0.7} fill="#3A2010" opacity="0.7" />
         {/* Eye highlights */}
-        <circle cx={cx - eyeOffsetX + 0.6} cy={cy + eyeOffsetY - 0.6} r="0.6" fill="#FFE9C2" opacity="0.6" />
-        <circle cx={cx + eyeOffsetX + 0.6} cy={cy + eyeOffsetY - 0.6} r="0.6" fill="#FFE9C2" opacity="0.6" />
+        <circle cx={cx - eyeOffsetX + 1} cy={cy + eyeOffsetY - 1} r="1.2" fill="#FFE9C2" opacity="0.7" />
+        <circle cx={cx + eyeOffsetX + 1} cy={cy + eyeOffsetY - 1} r="1.2" fill="#FFE9C2" opacity="0.7" />
         {/* Nose — simple engraved line */}
-        <path d={`M ${cx} ${cy + 1} L ${cx - 1.5} ${cy + 5} L ${cx + 1.5} ${cy + 5}`} fill="none" stroke="#3A2010" strokeWidth="0.5" opacity="0.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d={`M ${cx} ${cy + 1} L ${cx - 2.5} ${cy + 8} L ${cx + 2.5} ${cy + 8}`} fill="none" stroke="#3A2010" strokeWidth="0.8" opacity="0.6" strokeLinecap="round" strokeLinejoin="round" />
         {/* Mouth — gentle classical smile, engraved arc */}
-        <path d={`M ${cx - mouthW} ${cy + mouthY} Q ${cx} ${cy + mouthY + 3} ${cx + mouthW} ${cy + mouthY}`} fill="none" stroke="#3A2010" strokeWidth="0.6" opacity="0.6" strokeLinecap="round" />
+        <path d={`M ${cx - mouthW} ${cy + mouthY} Q ${cx} ${cy + mouthY + 5} ${cx + mouthW} ${cy + mouthY}`} fill="none" stroke="#3A2010" strokeWidth="1" opacity="0.7" strokeLinecap="round" />
         {/* Cheek rays — small decorative lines flanking the face */}
-        <line x1={cx - 9} y1={cy + 3} x2={cx - 12} y2={cy + 3} stroke="#3A2010" strokeWidth="0.3" opacity="0.3" />
-        <line x1={cx + 9} y1={cy + 3} x2={cx + 12} y2={cy + 3} stroke="#3A2010" strokeWidth="0.3" opacity="0.3" />
+        <line x1={cx - 14} y1={cy + 4} x2={cx - 19} y2={cy + 4} stroke="#3A2010" strokeWidth="0.5" opacity="0.4" />
+        <line x1={cx + 14} y1={cy + 4} x2={cx + 19} y2={cy + 4} stroke="#3A2010" strokeWidth="0.5" opacity="0.4" />
 
         {/* 8 rivets — 3D appearance: shadow + body + highlight */}
         {rivets.map((rv, i) => (
