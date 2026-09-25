@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Sparkles } from "lucide-react";
+import { Sparkles, HelpCircle } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import CityScroll from "@/components/CityScroll";
 import FireFlame from "@/components/FireFlame";
@@ -55,6 +55,7 @@ export default function TwinFlames() {
   const [chartData, setChartData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [readingMode, setReadingMode] = useState("karmic");
+  const [showCompositeInfo, setShowCompositeInfo] = useState(false);
 
   useEffect(() => {
     base44.auth.me().then((u) => setName(u.full_name || "")).catch(() => {});
@@ -231,7 +232,30 @@ export default function TwinFlames() {
             >
               Composite Chart
             </button>
+            <button
+              onClick={() => setShowCompositeInfo((v) => !v)}
+              className="ml-0.5 shrink-0 transition"
+              style={{ color: MUTE, lineHeight: 0 }}
+              aria-label="What is a composite chart?"
+              title="What is a composite chart?"
+            >
+              <HelpCircle className="w-4 h-4" />
+            </button>
           </div>
+          {showCompositeInfo && (
+            <div
+              className="mx-auto mb-4 max-w-xl rounded-xl px-4 py-3 text-xs leading-relaxed italic"
+              style={{
+                fontFamily: SERIF,
+                color: INK,
+                background: "rgba(90,42,107,0.06)",
+                border: `1px solid ${PARCHMENT_SHADOW}`,
+              }}
+            >
+              <span className="font-semibold not-italic" style={{ color: SEAL }}>The Third Entity — </span>
+              Instead of comparing two people side-by-side, the composite chart treats the relationship itself as a separate, independent entity with its own distinct character, purpose, and "personality". Ultimately it is the one and true description of what your partnership will evolve to be in time — this is your destiny as a couple.
+            </div>
+          )}
           <div className="flex justify-center mt-3">
             <button
               onClick={generate}
