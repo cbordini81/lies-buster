@@ -551,20 +551,37 @@ export default function DeceitGauge({ deceitScore }) {
         {/* Soft face sheen */}
         <ellipse cx={cx - 30} cy={cy - 52} rx="44" ry="20" fill="#FFFFFF" opacity="0.04" filter="url(#faceSheen)" />
 
-        {/* ═══ SUN DIAL — actual ancient alchemical sun illustration ═══ */}
-        <image
-          href="https://media.base44.com/images/public/6aafd5c24c489833c29eef62/7df519acf_generated_image.png"
-          x={cx - rSun - 14}
-          y={cy - rSun - 14}
-          width={(rSun + 14) * 2}
-          height={(rSun + 14) * 2}
-          clipPath="url(#sunImageClip)"
-          opacity="0.92"
-        />
-        {/* Brass ring framing the sun illustration */}
-        <circle cx={cx} cy={cy} r={rSun + 14} fill="none" stroke="url(#sunDial)" strokeWidth="2.5" />
-        <circle cx={cx} cy={cy} r={rSun + 14} fill="none" stroke="#5C3522" strokeWidth="0.8" opacity="0.7" />
-        <circle cx={cx} cy={cy} r={rSun + 11} fill="none" stroke="#8B6332" strokeWidth="0.4" opacity="0.4" />
+        {/* ═══ SUN DIAL — ANCIENT ENGRAVED sun, wavy rays + classical face ═══ */}
+        {sunRays.map((ray, i) => (
+          <path
+            key={`ray${i}`}
+            d={ray.path}
+            fill="url(#rayGrad)"
+            stroke="#5C3522"
+            strokeWidth="0.35"
+            opacity={ray.isLong ? 0.78 : 0.58}
+            strokeLinejoin="round"
+          />
+        ))}
+        <circle cx={cx} cy={cy} r={rSun} fill="url(#sunDial)" stroke="#5C3522" strokeWidth="1" />
+        <rect x={cx - rSun} y={cy - rSun} width={rSun * 2} height={rSun * 2} fill="white" filter="url(#brushed)" mask="url(#sunDialMask)" opacity="0.15" />
+        <circle cx={cx} cy={cy} r={rSun - 3} fill="none" stroke="#8B6332" strokeWidth="0.5" opacity="0.4" />
+        <circle cx={cx} cy={cy} r={rSun - 8} fill="none" stroke="#5C3522" strokeWidth="0.4" opacity="0.3" />
+        <ellipse cx={cx - eyeOffsetX} cy={cy + eyeOffsetY} rx={eyeR} ry={eyeR * 0.7} fill="#3A2010" opacity="0.7" />
+        <ellipse cx={cx + eyeOffsetX} cy={cy + eyeOffsetY} rx={eyeR} ry={eyeR * 0.7} fill="#3A2010" opacity="0.7" />
+        <circle cx={cx - eyeOffsetX + 1} cy={cy + eyeOffsetY - 1} r="1.2" fill="#FFE9C2" opacity="0.7" />
+        <circle cx={cx + eyeOffsetX + 1} cy={cy + eyeOffsetY - 1} r="1.2" fill="#FFE9C2" opacity="0.7" />
+        <path d={`M ${cx} ${cy + 1} L ${cx - 2.5} ${cy + 8} L ${cx + 2.5} ${cy + 8}`} fill="none" stroke="#3A2010" strokeWidth="0.8" opacity="0.6" strokeLinecap="round" strokeLinejoin="round" />
+        <path d={`M ${cx - mouthW} ${cy + mouthY} Q ${cx} ${cy + mouthY + 5} ${cx + mouthW} ${cy + mouthY}`} fill="none" stroke="#3A2010" strokeWidth="1" opacity="0.7" strokeLinecap="round" />
+        <line x1={cx - 14} y1={cy + 4} x2={cx - 19} y2={cy + 4} stroke="#3A2010" strokeWidth="0.5" opacity="0.4" />
+        <line x1={cx + 14} y1={cy + 4} x2={cx + 19} y2={cy + 4} stroke="#3A2010" strokeWidth="0.5" opacity="0.4" />
+        {rivets.map((rv, i) => (
+          <g key={`rv${i}`}>
+            <circle cx={rv.x + 0.5} cy={rv.y + 0.5} r="2.8" fill="#2A150A" opacity="0.6" />
+            <circle cx={rv.x} cy={rv.y} r="2.5" fill="url(#rivetGrad)" stroke="#5C3522" strokeWidth="0.3" />
+            <circle cx={rv.x - 0.7} cy={rv.y - 0.7} r="0.8" fill="#FFE9C2" opacity="0.8" />
+          </g>
+        ))}
 
         {/* Hub circle — central boss */}
         <circle cx={cx} cy={cy} r="11" fill="url(#medal)" stroke="#5C3522" strokeWidth="0.8" />
