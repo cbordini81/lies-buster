@@ -65,21 +65,19 @@ export default function DeceitGauge({ deceitScore }) {
   const uncertainActive = display >= 30 && display < 60;
   const deceitfulActive = display >= 60;
 
-  // 6 astrological symbols matching the reference image
+  // 4 astrological symbols matching the reference image
   const GLYPHS = [
     { deg: 0, ch: "♆" },     // 12 o'clock — Neptune
-    { deg: 45, ch: "☿" },    // 1:30 — Mercury
     { deg: 270, ch: "☼" },   // 9 o'clock — Sun
     { deg: 90, ch: "☾" },     // 3 o'clock — Moon
     { deg: 225, ch: "♁" },  // 7:30 — Earth
-    { deg: 135, ch: "☿" },  // 4:30 — Mercury
   ];
 
   // === Hammered dimples — organic, irregular pits on the outer brass rim ===
   // Each pit has a dark center + a light crescent highlight (the raised metal
   // around a real hammer mark catches light on one side).
   const dimples = [];
-  for (let i = 0; i < 1200; i++) {
+  for (let i = 0; i < 2000; i++) {
     const baseAngle = (i / 130) * 360;
     const angleJitter = Math.sin(i * 7.3 + 2.1) * 6;
     const angle = baseAngle + angleJitter;
@@ -104,7 +102,7 @@ export default function DeceitGauge({ deceitScore }) {
 
   // === Scratches — thin random marks across the copper rim ===
   const scratches = [];
-  for (let i = 0; i < 500; i++) {
+  for (let i = 0; i < 700; i++) {
     const angle = (((i * 53 + 11) % 360) * Math.PI) / 180;
     const radius = (rOuter + rGreen) / 2 + Math.sin(i * 4.7) * 4;
     const length = 4 + Math.abs(Math.sin(i * 3.1)) * 8;
@@ -119,7 +117,7 @@ export default function DeceitGauge({ deceitScore }) {
 
   // === Patina patches — green oxidation spots on the copper rim ===
   const patina = [];
-  for (let i = 0; i < 200; i++) {
+  for (let i = 0; i < 400; i++) {
     const angle = (((i * 37 + 13) % 360) * Math.PI) / 180;
     const radius = (rOuter + rGreen) / 2 + Math.sin(i * 4.1) * 3;
     const size = 3 + Math.abs(Math.sin(i * 2.7)) * 5;
@@ -133,7 +131,7 @@ export default function DeceitGauge({ deceitScore }) {
 
   // === Verdigris mottle — organic spots on the green ring ===
   const verdigrisMottle = [];
-  for (let i = 0; i < 200; i++) {
+  for (let i = 0; i < 300; i++) {
     const angle = (((i * 51 + 7) % 360) * Math.PI) / 180;
     const radius = (rGreen + rInnerBrass) / 2 + Math.sin(i * 3.3) * 2;
     const size = 1.5 + Math.abs(Math.sin(i * 2.9)) * 3;
