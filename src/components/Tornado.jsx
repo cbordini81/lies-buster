@@ -60,16 +60,18 @@ export default function Tornado({ cx, groundY }) {
   // Rising energy embers — small sparks spiraling upward
   const embers = useMemo(
     () =>
-      Array.from({ length: 18 }, (_, i) => {
+      Array.from({ length: 26 }, (_, i) => {
         const seed = i * 37.7;
-        const startX = cx + Math.sin(seed) * 6;
-        const drift = Math.sin(seed * 1.3) * 20;
-        const rise = 180 + Math.abs(Math.sin(seed * 0.7)) * 100;
-        const size = 1.2 + Math.abs(Math.cos(seed)) * 1.8;
+        const startX = cx + Math.sin(seed) * 8;
+        const drift = Math.sin(seed * 1.3) * 24;
+        const rise = 170 + Math.abs(Math.sin(seed * 0.7)) * 120;
+        const size = 1 + Math.abs(Math.cos(seed)) * 2.6;
         const color = [PINK, SILVER_BRIGHT, GOLD_BRIGHT, INDIGO_BRIGHT][i % 4];
-        const delay = (i * 0.6) % 4.5;
-        const dur = 3 + (i % 5) * 0.5;
-        return { startX, drift, rise, size, color, delay, dur, key: i };
+        const delay = (i * 0.55) % 5;
+        const dur = 3 + (i % 6) * 0.6;
+        // Twinkle cadence — each star flickers at its own rate
+        const twinkleDur = 1.2 + (i % 4) * 0.4;
+        return { startX, drift, rise, size, color, delay, dur, twinkleDur, key: i };
       }),
     [cx]
   );
@@ -350,18 +352,18 @@ export default function Tornado({ cx, groundY }) {
         starD += "Z";
         return (
           <g key={`ember${e.key}`}>
-            {/* Shimmering glow halo */}
+            {/* Pulsing soft glow halo */}
             <motion.circle
               cx={ox}
               cy={oy}
-              r={r * 2.4}
+              r={r * 2.6}
               fill="url(#starHalo)"
-              initial={{ opacity: 0, x: 0, y: 0, scale: 0.5 }}
+              initial={{ opacity: 0, x: 0, y: 0, scale: 0.4 }}
               animate={{
-                opacity: [0, 0.7, 0.25, 0.8, 0.3, 0.6, 0],
+                opacity: [0, 0.6, 0.15, 0.75, 0.2, 0.55, 0],
                 x: [0, e.drift, -e.drift * 0.6, e.drift * 0.3, 0],
                 y: [0, -e.rise * 0.4, -e.rise * 0.75, -e.rise, -e.rise * 1.1],
-                scale: [0.5, 1.1, 0.8, 1.2, 0.9, 0.6],
+                scale: [0.4, 1.2, 0.7, 1.35, 0.85, 0.5],
               }}
               transition={{
                 duration: e.dur,
@@ -371,24 +373,25 @@ export default function Tornado({ cx, groundY }) {
               }}
               style={{ originX: `${ox}px`, originY: `${oy}px` }}
             />
-            {/* The star itself — bloomed & flickering */}
+            {/* The star — twinkles, pulses, drifts */}
             <motion.path
               d={starD}
               fill={e.color}
               filter="url(#starBloom)"
-              initial={{ opacity: 0, x: 0, y: 0, scale: 0.6 }}
+              initial={{ opacity: 0, x: 0, y: 0, scale: 0.5 }}
               animate={{
-                opacity: [0, 1, 0.5, 1, 0.6, 0.95, 0],
+                opacity: [0, 1, 0.2, 0.95, 0.3, 1, 0.15, 0.85, 0],
                 x: [0, e.drift, -e.drift * 0.6, e.drift * 0.3, 0],
                 y: [0, -e.rise * 0.4, -e.rise * 0.75, -e.rise, -e.rise * 1.1],
-                scale: [0.6, 1, 0.85, 1.1, 0.9, 1.05, 0.5],
+                scale: [0.5, 1.15, 0.7, 1.3, 0.8, 1.2, 0.6, 1, 0.4],
                 rotate: [0, 90, 180, 270, 360],
               }}
               transition={{
-                duration: e.dur,
-                repeat: Infinity,
-                ease: "easeOut",
-                delay: e.delay,
+                opacity: { duration: e.twinkleDur, repeat: Infinity, ease: "easeInOut", delay: e.delay },
+                scale: { duration: e.twinkleDur, repeat: Infinity, ease: "easeInOut", delay: e.delay },
+                x: { duration: e.dur, repeat: Infinity, ease: "easeOut", delay: e.delay },
+                y: { duration: e.dur, repeat: Infinity, ease: "easeOut", delay: e.delay },
+                rotate: { duration: e.dur, repeat: Infinity, ease: "linear", delay: e.delay },
               }}
               style={{ originX: `${ox}px`, originY: `${oy}px` }}
             />
