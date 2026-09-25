@@ -7,7 +7,7 @@ const MIN_WORDS = 12;
 
 // A compassionate, non-judgemental nudge — keeps the tone calm and empathic.
 const NUDGE =
-  "This reading is meant for a real message or email you've received — the kind where what's really being said truly matters to you. Paste a genuine passage (a few sentences at least) and the patterns that reveal its truth will come into focus.";
+  "Lies Buster's purpose is neurolinguistic and behavioural deceit analysis, based on real-life professional expertise — it reads a real message or email you've received for the patterns that reveal what's truly being said. Paste a genuine passage (a few sentences at least) for a reading. For life's other questions, you're warmly welcome in the Tarot section.";
 
 const TOY_PHRASES = new Set([
   "test", "testing", "this is a test", "hello", "hi", "hey", "lol", "lmao",
