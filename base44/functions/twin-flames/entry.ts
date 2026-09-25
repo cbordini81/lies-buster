@@ -80,6 +80,33 @@ function computeInternalAspects(points) {
   return aspects;
 }
 
+// Porphyrius house cusps for the composite chart — divides each quadrant between
+// the composite Ascendant and Midheaven into three equal parts. This honours both
+// composite angles without needing a single geographic latitude.
+function porphyriusHouses(ascDeg, mcDeg) {
+  const ic = rev(mcDeg + 180);
+  const dc = rev(ascDeg + 180);
+  const arc = (from, to) => rev(to - from);
+  const a1 = arc(ascDeg, ic);
+  const a2 = arc(ic, dc);
+  const a3 = arc(dc, mcDeg);
+  const a4 = arc(mcDeg, ascDeg);
+  const c = {};
+  c[1] = ascDeg;
+  c[2] = rev(ascDeg + a1 / 3);
+  c[3] = rev(ascDeg + (2 * a1) / 3);
+  c[4] = ic;
+  c[5] = rev(ic + a2 / 3);
+  c[6] = rev(ic + (2 * a2) / 3);
+  c[7] = dc;
+  c[8] = rev(dc + a3 / 3);
+  c[9] = rev(dc + (2 * a3) / 3);
+  c[10] = mcDeg;
+  c[11] = rev(mcDeg + a4 / 3);
+  c[12] = rev(mcDeg + (2 * a4) / 3);
+  return c;
+}
+
 // Composite chart — midpoints of all points between two charts (the relationship as a third entity)
 function computeCompositeChart(chartA, chartB) {
   const compositePlanets = {};
@@ -94,11 +121,19 @@ function computeCompositeChart(chartA, chartB) {
   for (const key of Object.keys(chartA.angles)) {
     compositeAngles[key] = makePoint(midpoint(chartA.angles[key].longitude, chartB.angles[key].longitude));
   }
+  const houses = porphyriusHouses(compositeAngles.Ascendant.longitude, compositeAngles.Midheaven.longitude);
+  const assignHouse = (obj) => {
+    for (const key of Object.keys(obj)) obj[key].house = houseOf(obj[key].longitude, houses);
+  };
+  assignHouse(compositePlanets);
+  assignHouse(compositeAsteroids);
+  assignHouse(compositeAngles);
   const allPoints = { ...compositePlanets, ...compositeAsteroids, ...compositeAngles };
   return {
     planets: compositePlanets,
     asteroids: compositeAsteroids,
     angles: compositeAngles,
+    houses,
     aspects: computeInternalAspects(allPoints),
     risingSign: compositeAngles.Ascendant?.sign
   };

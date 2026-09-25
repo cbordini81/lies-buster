@@ -43,7 +43,7 @@ function pos(cx, cy, r, lon) {
   return { x: cx + r * Math.cos(a), y: cy - r * Math.sin(a) };
 }
 
-export default function CompositeChartWheel({ composite }) {
+export default function CompositeChartWheel({ composite, houses }) {
   if (!composite) return null;
 
   const size = 480;
@@ -87,6 +87,31 @@ export default function CompositeChartWheel({ composite }) {
             </g>
           );
         })}
+
+        {/* House cusps (Porphyrius) */}
+        {houses &&
+          Object.entries(houses).map(([h, lon]) => {
+            const p1 = pos(cx, cy, R, lon);
+            const p2 = pos(cx, cy, innerR, lon);
+            const lbl = pos(cx, cy, innerR - 14, lon);
+            return (
+              <g key={`h${h}`}>
+                <line x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} stroke={GOLD} strokeWidth="0.5" opacity="0.45" />
+                <text
+                  x={lbl.x}
+                  y={lbl.y}
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  fontSize="8"
+                  fill={GOLD}
+                  opacity="0.85"
+                  style={{ fontFamily: SERIF }}
+                >
+                  {h}
+                </text>
+              </g>
+            );
+          })}
 
         {/* Aspect lines through the centre */}
         {aspects.map((a, i) => {

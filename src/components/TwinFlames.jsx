@@ -13,6 +13,7 @@ const GOLD = "#c5a059";
 const PARCHMENT = "#f0eaf5";
 const PARCHMENT_SHADOW = "#d3c8e0";
 const SEAL = "#5a2a6b";
+const ZODIAC = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
 
 function FieldRow({ letter, label, children }) {
   return (
@@ -357,12 +358,12 @@ export default function TwinFlames() {
           <h3 className="text-sm font-semibold mb-3 text-center" style={{ fontFamily: SERIF, color: INK }}>
             Composite Chart — The Relationship Itself
           </h3>
-          <CompositeChartWheel composite={chartData.composite} />
+          <CompositeChartWheel composite={chartData.composite} houses={chartData.composite.houses} />
           <div className="grid sm:grid-cols-2 gap-x-6 gap-y-1.5 mt-4 mb-4">
             {Object.entries({ ...chartData.composite.planets, ...chartData.composite.asteroids }).map(([n, p]) => (
               <div key={n} className="flex justify-between text-xs" style={{ fontFamily: SERIF, color: INK }}>
                 <span>{n}</span>
-                <span style={{ color: MUTE }}>{p.sign} {p.degree}°</span>
+                <span style={{ color: MUTE }}>{p.sign} {p.degree}° <span style={{ color: GOLD }}>· H{p.house}</span></span>
               </div>
             ))}
           </div>
@@ -370,6 +371,20 @@ export default function TwinFlames() {
             <span>Ascendant: <span style={{ color: MUTE }}>{chartData.composite.angles.Ascendant.sign} {chartData.composite.angles.Ascendant.degree}°</span></span>
             <span>Midheaven: <span style={{ color: MUTE }}>{chartData.composite.angles.Midheaven.sign} {chartData.composite.angles.Midheaven.degree}°</span></span>
           </div>
+          {chartData.composite.houses && (
+            <div className="grid grid-cols-3 sm:grid-cols-4 gap-x-4 gap-y-1 mb-4 text-[11px]" style={{ fontFamily: SERIF, color: INK }}>
+              {Object.entries(chartData.composite.houses).map(([h, lon]) => {
+                const sign = ZODIAC[Math.floor(lon / 30) % 12];
+                const deg = Math.round((lon % 30) * 100) / 100;
+                return (
+                  <div key={h} className="flex justify-between">
+                    <span style={{ color: GOLD }}>H{h}</span>
+                    <span style={{ color: MUTE }}>{sign} {deg}°</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
           {chartData.composite.aspects && chartData.composite.aspects.length > 0 && (
             <div className="flex flex-wrap gap-2 justify-center">
               {chartData.composite.aspects
