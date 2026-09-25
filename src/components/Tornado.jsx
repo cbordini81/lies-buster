@@ -131,6 +131,22 @@ export default function Tornado({ cx, groundY }) {
           <stop offset="100%" stopColor="#fff" stopOpacity="0" />
         </radialGradient>
 
+        {/* Shimmering glow halo behind each rising star */}
+        <radialGradient id="starHalo" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#fff" stopOpacity="0.9" />
+          <stop offset="35%" stopColor="#fff" stopOpacity="0.35" />
+          <stop offset="100%" stopColor="#fff" stopOpacity="0" />
+        </radialGradient>
+
+        {/* Soft bloom filter for the stars */}
+        <filter id="starBloom" x="-120%" y="-120%" width="340%" height="340%">
+          <feGaussianBlur stdDeviation="1.4" result="bloom" />
+          <feMerge>
+            <feMergeNode in="bloom" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+
         <radialGradient id="baseHalo" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor={PINK} stopOpacity="0.45" />
           <stop offset="40%" stopColor={GOLD} stopOpacity="0.2" />
@@ -333,26 +349,50 @@ export default function Tornado({ cx, groundY }) {
         }
         starD += "Z";
         return (
-          <motion.path
-            key={`ember${e.key}`}
-            d={starD}
-            fill={e.color}
-            initial={{ opacity: 0, x: 0, y: 0, scale: 0.6 }}
-            animate={{
-              opacity: [0, 0.95, 0.95, 0],
-              x: [0, e.drift, -e.drift * 0.6, e.drift * 0.3, 0],
-              y: [0, -e.rise * 0.4, -e.rise * 0.75, -e.rise, -e.rise * 1.1],
-              scale: [0.6, 1, 0.9, 1.05, 0.5],
-              rotate: [0, 90, 180, 270, 360],
-            }}
-            transition={{
-              duration: e.dur,
-              repeat: Infinity,
-              ease: "easeOut",
-              delay: e.delay,
-            }}
-            style={{ originX: `${ox}px`, originY: `${oy}px` }}
-          />
+          <g key={`ember${e.key}`}>
+            {/* Shimmering glow halo */}
+            <motion.circle
+              cx={ox}
+              cy={oy}
+              r={r * 2.4}
+              fill="url(#starHalo)"
+              initial={{ opacity: 0, x: 0, y: 0, scale: 0.5 }}
+              animate={{
+                opacity: [0, 0.7, 0.25, 0.8, 0.3, 0.6, 0],
+                x: [0, e.drift, -e.drift * 0.6, e.drift * 0.3, 0],
+                y: [0, -e.rise * 0.4, -e.rise * 0.75, -e.rise, -e.rise * 1.1],
+                scale: [0.5, 1.1, 0.8, 1.2, 0.9, 0.6],
+              }}
+              transition={{
+                duration: e.dur,
+                repeat: Infinity,
+                ease: "easeOut",
+                delay: e.delay,
+              }}
+              style={{ originX: `${ox}px`, originY: `${oy}px` }}
+            />
+            {/* The star itself — bloomed & flickering */}
+            <motion.path
+              d={starD}
+              fill={e.color}
+              filter="url(#starBloom)"
+              initial={{ opacity: 0, x: 0, y: 0, scale: 0.6 }}
+              animate={{
+                opacity: [0, 1, 0.5, 1, 0.6, 0.95, 0],
+                x: [0, e.drift, -e.drift * 0.6, e.drift * 0.3, 0],
+                y: [0, -e.rise * 0.4, -e.rise * 0.75, -e.rise, -e.rise * 1.1],
+                scale: [0.6, 1, 0.85, 1.1, 0.9, 1.05, 0.5],
+                rotate: [0, 90, 180, 270, 360],
+              }}
+              transition={{
+                duration: e.dur,
+                repeat: Infinity,
+                ease: "easeOut",
+                delay: e.delay,
+              }}
+              style={{ originX: `${ox}px`, originY: `${oy}px` }}
+            />
+          </g>
         );
       })}
 
