@@ -220,6 +220,14 @@ export default function DeceitGauge({ deceitScore }) {
           <text x={cx + 48} y={cy + 82} textAnchor="middle" fontSize="7" fontFamily={SERIF} fill={GOLD}>Deceitful</text>
           <text x={cx} y={cy + 95} textAnchor="middle" fontSize="9" fontFamily={SERIF} fill={GOLD} fontWeight="700">/ 90</text>
 
+          {/* Live score readout inside the dial — below the medallion, clear of the needle sweep */}
+          <text x={cx} y={cy + 48} textAnchor="middle" fontSize="32" fontFamily={SERIF} fill={GOLD} fontWeight="700">
+            {display}
+          </text>
+          <text x={cx} y={cy + 60} textAnchor="middle" fontSize="6.5" fontFamily={SERIF} fill={GOLD} letterSpacing="2.4" opacity="0.8">
+            DECEIT INDEX
+          </text>
+
           {/* Soft face sheen */}
           <ellipse cx={cx - 30} cy={cy - 52} rx="44" ry="20" fill="#FFFFFF" opacity="0.05" filter="url(#faceSheen)" />
 
