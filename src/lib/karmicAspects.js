@@ -29,6 +29,14 @@ const PLANET_ESSENCE = {
   Amour: "tender arrow of the heart's true longing",
   Psyche: "soul's deep wound and its slow becoming",
   Nessus: "dark tutor of obsession and the wound that must be healed",
+  Apollo: "radiant arrow of clarity and the far-seeing mind",
+  Zeus: "thunder of sovereign power and the law between you",
+  Machiavelli: "cunning strategist — the calculation and the hidden hand",
+  Maria: "divine feminine vessel of mercy and devotion",
+  Mary: "sorrowing mother of compassion and the sacred heart",
+  Eros: "primal arrow of desire that pierces and binds",
+  Atlantis: "drowned memory of an ancient shared world",
+  Aura: "breath-field — the atmosphere the bond exhales",
 };
 
 const ASPECT_FRAME = {

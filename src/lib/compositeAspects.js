@@ -25,6 +25,17 @@ const PLANET_ESSENCE = {
   Karma: "the karmic ledger — the debts and duties the bond has come to balance",
   Valentino: "the rose of romantic destiny — the love the bond was written to embody",
   Destiny: "the spindle of fate — the shared purpose the bond is woven to serve",
+  Amour: "the tender arrow — the heart's true longing the bond carries",
+  Psyche: "the soul's wound — the deep becoming the bond must endure",
+  Nessus: "the dark tutor — the obsession and the wound the bond must heal",
+  Apollo: "the radiant arrow — the clarity and far-seeing vision the bond shares",
+  Zeus: "the thunder — the sovereign power and the law the bond obeys",
+  Machiavelli: "the cunning hand — the calculation and strategy woven into the bond",
+  Maria: "the vessel of mercy — the divine feminine devotion the bond holds",
+  Mary: "the sacred heart — the compassion and sorrow the bond transmutes",
+  Eros: "the primal arrow — the desire that pierces and binds the bond",
+  Atlantis: "the drowned memory — the ancient shared world the bond remembers",
+  Aura: "the breath-field — the atmosphere the bond itself exhales",
 };
 
 const ASPECT_FRAME = {
