@@ -406,6 +406,10 @@ export default function DeceitGauge({ deceitScore }) {
             <rect x="0" y="0" width={VB} height={VB} fill="black" />
             <circle cx={cx} cy={cy} r={rSun} fill="white" />
           </mask>
+          {/* Clip path for the ancient sun illustration */}
+          <clipPath id="sunImageClip">
+            <circle cx={cx} cy={cy} r={rSun + 14} />
+          </clipPath>
           {/* Mask for inner brass rim area */}
           <mask id="innerBrassMask">
             <rect x="0" y="0" width={VB} height={VB} fill="black" />
@@ -547,54 +551,20 @@ export default function DeceitGauge({ deceitScore }) {
         {/* Soft face sheen */}
         <ellipse cx={cx - 30} cy={cy - 52} rx="44" ry="20" fill="#FFFFFF" opacity="0.04" filter="url(#faceSheen)" />
 
-        {/* ═══ SUN DIAL — ANCIENT ENGRAVED sun, wavy rays + classical face ═══ */}
-        {/* 12 wavy flame-like rays — curved bezier paths, alchemical woodcut style */}
-        {sunRays.map((ray, i) => (
-          <path
-            key={`ray${i}`}
-            d={ray.path}
-            fill="url(#rayGrad)"
-            stroke="#5C3522"
-            strokeWidth="0.35"
-            opacity={ray.isLong ? 0.78 : 0.58}
-            strokeLinejoin="round"
-          />
-        ))}
-
-        {/* Sun disc — raised brass plate */}
-        <circle cx={cx} cy={cy} r={rSun} fill="url(#sunDial)" stroke="#5C3522" strokeWidth="1" />
-        {/* Brushed metal texture */}
-        <rect x={cx - rSun} y={cy - rSun} width={rSun * 2} height={rSun * 2} fill="white" filter="url(#brushed)" mask="url(#sunDialMask)" opacity="0.15" />
-        {/* Inner concentric rings — engraved circles */}
-        <circle cx={cx} cy={cy} r={rSun - 3} fill="none" stroke="#8B6332" strokeWidth="0.5" opacity="0.4" />
-        <circle cx={cx} cy={cy} r={rSun - 8} fill="none" stroke="#5C3522" strokeWidth="0.4" opacity="0.3" />
-
-        {/* === Classical engraved sun face — ancient alchemical style === */}
-        {/* Eyes — almond-shaped, engraved */}
-        <ellipse cx={cx - eyeOffsetX} cy={cy + eyeOffsetY} rx={eyeR} ry={eyeR * 0.7} fill="#3A2010" opacity="0.7" />
-        <ellipse cx={cx + eyeOffsetX} cy={cy + eyeOffsetY} rx={eyeR} ry={eyeR * 0.7} fill="#3A2010" opacity="0.7" />
-        {/* Eye highlights */}
-        <circle cx={cx - eyeOffsetX + 1} cy={cy + eyeOffsetY - 1} r="1.2" fill="#FFE9C2" opacity="0.7" />
-        <circle cx={cx + eyeOffsetX + 1} cy={cy + eyeOffsetY - 1} r="1.2" fill="#FFE9C2" opacity="0.7" />
-        {/* Nose — simple engraved line */}
-        <path d={`M ${cx} ${cy + 1} L ${cx - 2.5} ${cy + 8} L ${cx + 2.5} ${cy + 8}`} fill="none" stroke="#3A2010" strokeWidth="0.8" opacity="0.6" strokeLinecap="round" strokeLinejoin="round" />
-        {/* Mouth — gentle classical smile, engraved arc */}
-        <path d={`M ${cx - mouthW} ${cy + mouthY} Q ${cx} ${cy + mouthY + 5} ${cx + mouthW} ${cy + mouthY}`} fill="none" stroke="#3A2010" strokeWidth="1" opacity="0.7" strokeLinecap="round" />
-        {/* Cheek rays — small decorative lines flanking the face */}
-        <line x1={cx - 14} y1={cy + 4} x2={cx - 19} y2={cy + 4} stroke="#3A2010" strokeWidth="0.5" opacity="0.4" />
-        <line x1={cx + 14} y1={cy + 4} x2={cx + 19} y2={cy + 4} stroke="#3A2010" strokeWidth="0.5" opacity="0.4" />
-
-        {/* 8 rivets — 3D appearance: shadow + body + highlight */}
-        {rivets.map((rv, i) => (
-          <g key={`rv${i}`}>
-            {/* Shadow base */}
-            <circle cx={rv.x + 0.5} cy={rv.y + 0.5} r="2.8" fill="#2A150A" opacity="0.6" />
-            {/* Rivet body */}
-            <circle cx={rv.x} cy={rv.y} r="2.5" fill="url(#rivetGrad)" stroke="#5C3522" strokeWidth="0.3" />
-            {/* Specular highlight */}
-            <circle cx={rv.x - 0.7} cy={rv.y - 0.7} r="0.8" fill="#FFE9C2" opacity="0.8" />
-          </g>
-        ))}
+        {/* ═══ SUN DIAL — actual ancient alchemical sun illustration ═══ */}
+        <image
+          href="https://media.base44.com/images/public/6aafd5c24c489833c29eef62/7df519acf_generated_image.png"
+          x={cx - rSun - 14}
+          y={cy - rSun - 14}
+          width={(rSun + 14) * 2}
+          height={(rSun + 14) * 2}
+          clipPath="url(#sunImageClip)"
+          opacity="0.92"
+        />
+        {/* Brass ring framing the sun illustration */}
+        <circle cx={cx} cy={cy} r={rSun + 14} fill="none" stroke="url(#sunDial)" strokeWidth="2.5" />
+        <circle cx={cx} cy={cy} r={rSun + 14} fill="none" stroke="#5C3522" strokeWidth="0.8" opacity="0.7" />
+        <circle cx={cx} cy={cy} r={rSun + 11} fill="none" stroke="#8B6332" strokeWidth="0.4" opacity="0.4" />
 
         {/* Hub circle — central boss */}
         <circle cx={cx} cy={cy} r="11" fill="url(#medal)" stroke="#5C3522" strokeWidth="0.8" />
