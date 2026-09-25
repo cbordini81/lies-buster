@@ -81,17 +81,14 @@ export default function DeceitGauge({ deceitScore }) {
   return (
     <div className="flex flex-col items-center">
       <div
-        className="relative w-full max-w-[340px] rounded-full overflow-hidden"
-        style={{ aspectRatio: "1 / 1", filter: "drop-shadow(0 5px 7px rgba(20,5,5,0.4))" }}
+        className="relative w-full max-w-[340px]"
+        style={{ aspectRatio: "1 / 1" }}
       >
         {/* Reference photo — provides the 3 rims and sun dial */}
-        <div
-          className="absolute inset-0 w-full h-full"
-          style={{
-            backgroundImage: `url("${REF_IMG}")`,
-            backgroundSize: "200%",
-            backgroundPosition: "center",
-          }}
+        <img
+          src={REF_IMG}
+          alt="Gauge background"
+          className="absolute inset-0 w-full h-full object-contain"
         />
 
         {/* SVG overlay — dynamic face, text, and needle */}
