@@ -61,15 +61,15 @@ export default function ProfileMenu() {
             {initial}
           </div>
         )}
-        {(hasBadge || hasStar) && (
-          <span
-            className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 ring-2 ring-white flex items-center justify-center shadow-md"
-            style={{ boxShadow: "0 0 0 1px rgba(180,120,30,0.4), 0 1px 4px rgba(200,140,40,0.5)" }}
-          >
-            <Award className="w-3.5 h-3.5 text-amber-900" strokeWidth={2.5} />
-          </span>
-        )}
       </button>
+      {(hasBadge || hasStar) && (
+        <span
+          className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 ring-2 ring-white flex items-center justify-center"
+          style={{ boxShadow: "0 0 0 1px rgba(180,120,30,0.5), 0 1px 5px rgba(200,140,40,0.6)" }}
+        >
+          <Award className="w-3.5 h-3.5 text-amber-900" strokeWidth={2.5} />
+        </span>
+      )}
 
       {open && (
         <div className="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden z-50 animate-in fade-in slide-in-from-top-1 duration-150">
