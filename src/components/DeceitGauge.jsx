@@ -29,7 +29,7 @@ export default function DeceitGauge({ deceitScore }) {
   const rTickIn = 76;
   const rMajorIn = 70;
   const rBand = 64;
-  const rBotText = 70;
+  const rBotText = 80;
   const rMedal = 26;
 
   // Sweep: 0 at 8 o'clock (240°), 90 at 4 o'clock (120°), 240° CW across the top.
@@ -184,7 +184,7 @@ export default function DeceitGauge({ deceitScore }) {
           <text fontFamily={SERIF} fontSize="10" fill={GOLD} letterSpacing="2.4" fontWeight="700">
             <textPath href="#topArcPath" startOffset="50%" textAnchor="middle">DECEIT·INDEX</textPath>
           </text>
-          <text fontFamily={SERIF} fontSize="8" fill={GOLD} letterSpacing="1.2" fontWeight="700">
+          <text fontFamily={SERIF} fontSize="10" fill={GOLD} letterSpacing="1" fontWeight="700">
             <textPath href="#botArcPath" startOffset="50%" textAnchor="middle">THIS IS WHERE YOU HEAL</textPath>
           </text>
 
