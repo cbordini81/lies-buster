@@ -8,6 +8,46 @@ const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const AQUA = "#3fb8af"; // locked milestone numbers (aquamarine)
 const GOLD_DEEP = "#a8843e"; // earned milestone numbers (deep gold)
 
+// A distinct colour theme for each medallion (earned state).
+const PALETTES = {
+  mistletoe: {
+    ring: ["#dfeaa8", "#9bbf5a", "#5a7a3a"],
+    face: ["#f4f9e6", "#e6f0d2", "#cfe0b0"],
+    gem: ["#d9f5b8", "#7bbf4a", "#3a6a1a"],
+    edge: "#3a5230", band: "#5a7a4a", faceEdge: "#5a7a4a", halo: "#7bbf4a",
+  },
+  fire: {
+    ring: ["#ffd0a8", "#e67a3a", "#9a2a0a"],
+    face: ["#fff0e0", "#fde0c8", "#f5c8a0"],
+    gem: ["#ffc8c8", "#d23a3a", "#7a0a14"],
+    edge: "#7a0a14", band: "#c5481a", faceEdge: "#c5481a", halo: "#e67a3a",
+  },
+  ogham: {
+    ring: ["#e8d8a8", "#b89a5a", "#6a5a2a"],
+    face: ["#f6efde", "#ece0c4", "#d8c8a0"],
+    gem: ["#fff0c4", "#d8a93a", "#8a6a1a"],
+    edge: "#5a4a1a", band: "#8a7a3a", faceEdge: "#8a7a3a", halo: "#b89a5a",
+  },
+  solstice: {
+    ring: ["#fff0b8", "#ffc94a", "#c58a1a"],
+    face: ["#fff7df", "#ffe9b0", "#f5d68a"],
+    gem: ["#fff3c4", "#ffb627", "#c5781a"],
+    edge: "#a8651a", band: "#d8902a", faceEdge: "#d8902a", halo: "#ffc94a",
+  },
+  threshold: {
+    ring: ["#e0c8f0", "#a86ad8", "#5a2a8a"],
+    face: ["#f6ecfd", "#ecdcf6", "#dcc4ee"],
+    gem: ["#e8c8f5", "#9a4ad8", "#4a1a7a"],
+    edge: "#4a1a7a", band: "#7a3aa8", faceEdge: "#7a3aa8", halo: "#a86ad8",
+  },
+  grove: {
+    ring: ["#bfe0c0", "#4a8a5a", "#1a4a2a"],
+    face: ["#eaf6ea", "#d4ecd4", "#b8d8b8"],
+    gem: ["#c8f5c8", "#3aa85a", "#1a5a2a"],
+    edge: "#1a4a2a", band: "#2a6a3a", faceEdge: "#2a6a3a", halo: "#4a8a5a",
+  },
+};
+
 export const WHIRLPOOL_BADGES = [
   { milestone: 150, type: "mistletoe", title: "The Golden Bough", label: "reckonings" },
   { milestone: 250, type: "fire", title: "Keeper of the Living Fire", label: "reckonings" },
@@ -201,7 +241,7 @@ export default function WhirlpoolBadges({ reached = [] }) {
                 className="transition-transform duration-200 group-hover:scale-110"
                 style={{ filter: earned ? "drop-shadow(0 2px 5px rgba(138,106,42,0.4))" : "grayscale(0.4) opacity(0.8)" }}
               >
-                <Medallion earned={earned} size={54}>
+                <Medallion earned={earned} size={54} palette={PALETTES[b.type]}>
                   <Emblem earned={earned} />
                 </Medallion>
               </div>

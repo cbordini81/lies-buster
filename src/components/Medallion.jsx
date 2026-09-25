@@ -1,7 +1,8 @@
 import React, { useId } from "react";
 
 // Shared ornate medallion frame used by both badge tiers.
-// earned = gold/gemstone; locked = leaden stone.
+// earned = themed/gemstone; locked = leaden stone.
+// palette (earned only): { ring:[3], face:[3], gem:[3], edge, band, faceEdge, halo }
 
 const GOLD_BRIGHT = "#f4d98a";
 const GOLD = "#c5a059";
@@ -11,19 +12,32 @@ const STONE_LIGHT = "#c9c2ba";
 const STONE = "#9a9088";
 const STONE_DARK = "#6b6258";
 
-export default function Medallion({ earned = true, size = 56, children, showGems = true }) {
+const DEFAULT_PALETTE = {
+  ring: [GOLD_BRIGHT, GOLD, BRONZE],
+  face: ["#fdf6e3", "#f0e3c4", "#d8c896"],
+  gem: ["#fff3c4", "#e0a93a", "#9a6a1a"],
+  edge: BRONZE_DEEP,
+  band: BRONZE,
+  faceEdge: BRONZE,
+  halo: GOLD,
+};
+
+export default function Medallion({ earned = true, size = 56, children, showGems = true, palette }) {
   const raw = useId();
   const id = raw.replace(/:/g, "");
   const ringId = `ring_${id}`;
   const faceId = `face_${id}`;
   const gemId = `gem_${id}`;
 
-  const ringStops = earned
-    ? [[0, GOLD_BRIGHT], [0.5, GOLD], [1, BRONZE]]
-    : [[0, STONE_LIGHT], [0.6, STONE], [1, STONE_DARK]];
-  const faceStops = earned
-    ? [[0, "#fdf6e3"], [0.7, "#f0e3c4"], [1, "#d8c896"]]
-    : [[0, "#ece8e0"], [0.7, "#d6d0c6"], [1, "#bdb6ab"]];
+  const p = palette || DEFAULT_PALETTE;
+  const ringStops = earned ? p.ring : [[0, STONE_LIGHT], [0.6, STONE], [1, STONE_DARK]];
+  const faceStops = earned ? p.face : [[0, "#ece8e0"], [0.7, "#d6d0c6"], [1, "#bdb6ab"]];
+  const gemStops = earned ? p.gem : [[0, "#e6e2da"], [0.55, "#b4aca0"], [1, "#8a8278"]];
+  const edge = earned ? p.edge : STONE_DARK;
+  const band = earned ? p.band : STONE_DARK;
+  const faceEdge = earned ? p.faceEdge : STONE_DARK;
+  const halo = earned ? p.halo : STONE;
+  const ringInner = earned ? p.ring[0] : STONE_LIGHT;
 
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} style={{ display: "block" }}>
@@ -39,19 +53,19 @@ export default function Medallion({ earned = true, size = 56, children, showGems
           ))}
         </radialGradient>
         <radialGradient id={gemId} cx="35%" cy="30%" r="72%">
-          <stop offset="0%" stopColor={earned ? "#fff3c4" : "#e6e2da"} />
-          <stop offset="55%" stopColor={earned ? "#e0a93a" : "#b4aca0"} />
-          <stop offset="100%" stopColor={earned ? "#9a6a1a" : "#8a8278"} />
+          {gemStops.map(([o, c], i) => (
+            <stop key={i} offset={o} stopColor={c} />
+          ))}
         </radialGradient>
       </defs>
 
       {/* soft outer halo for earned */}
-      {earned && <circle cx="32" cy="32" r="31.5" fill="none" stroke={GOLD} strokeWidth="2.5" opacity="0.18" />}
+      {earned && <circle cx="32" cy="32" r="31.5" fill="none" stroke={halo} strokeWidth="2.5" opacity="0.2" />}
 
       {/* outer ring */}
       <circle cx="32" cy="32" r="30" fill={`url(#${ringId})`} />
-      <circle cx="32" cy="32" r="30" fill="none" stroke={earned ? BRONZE_DEEP : STONE_DARK} strokeWidth="1" />
-      <circle cx="32" cy="32" r="28.6" fill="none" stroke={earned ? GOLD_BRIGHT : STONE_LIGHT} strokeWidth="0.7" opacity="0.7" />
+      <circle cx="32" cy="32" r="30" fill="none" stroke={edge} strokeWidth="1" />
+      <circle cx="32" cy="32" r="28.6" fill="none" stroke={ringInner} strokeWidth="0.7" opacity="0.7" />
 
       {/* rope-twist ticks */}
       {Array.from({ length: 48 }).map((_, i) => {
@@ -63,7 +77,7 @@ export default function Medallion({ earned = true, size = 56, children, showGems
             y1={32 + Math.sin(a) * 29.2}
             x2={32 + Math.cos(a) * 27.4}
             y2={32 + Math.sin(a) * 27.4}
-            stroke={earned ? BRONZE_DEEP : STONE_DARK}
+            stroke={edge}
             strokeWidth="0.5"
             opacity={earned ? 0.55 : 0.4}
           />
@@ -71,7 +85,7 @@ export default function Medallion({ earned = true, size = 56, children, showGems
       })}
 
       {/* inner engraved band */}
-      <circle cx="32" cy="32" r="25.5" fill="none" stroke={earned ? BRONZE : STONE_DARK} strokeWidth="0.6" opacity="0.55" />
+      <circle cx="32" cy="32" r="25.5" fill="none" stroke={band} strokeWidth="0.6" opacity="0.55" />
 
       {/* gem studs */}
       {showGems &&
@@ -84,7 +98,7 @@ export default function Medallion({ earned = true, size = 56, children, showGems
               cy={32 + Math.sin(a) * 26.2}
               r="1.7"
               fill={`url(#${gemId})`}
-              stroke={earned ? BRONZE_DEEP : STONE_DARK}
+              stroke={edge}
               strokeWidth="0.3"
             />
           );
@@ -92,7 +106,7 @@ export default function Medallion({ earned = true, size = 56, children, showGems
 
       {/* face */}
       <circle cx="32" cy="32" r="22.5" fill={`url(#${faceId})`} />
-      <circle cx="32" cy="32" r="22.5" fill="none" stroke={earned ? BRONZE : STONE_DARK} strokeWidth="0.5" opacity="0.45" />
+      <circle cx="32" cy="32" r="22.5" fill="none" stroke={faceEdge} strokeWidth="0.5" opacity="0.45" />
       <circle cx="32" cy="32" r="21.5" fill="none" stroke={earned ? "#fff8e0" : "#f2eee8"} strokeWidth="0.6" opacity="0.4" />
 
       {/* top sheen (under emblem) */}
