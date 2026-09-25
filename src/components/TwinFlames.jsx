@@ -3,6 +3,7 @@ import { Sparkles, HelpCircle } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import CityScroll from "@/components/CityScroll";
 import FireFlame from "@/components/FireFlame";
+import CompositeAspects from "@/components/CompositeAspects";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2b1a3a";
@@ -389,6 +390,8 @@ export default function TwinFlames() {
                 })}
             </div>
           )}
+
+          <CompositeAspects aspects={chartData.composite.aspects} />
         </div>
       )}
 
