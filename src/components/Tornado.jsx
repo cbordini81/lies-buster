@@ -315,28 +315,44 @@ export default function Tornado({ cx, groundY }) {
         />
       ))}
 
-      {/* Rising energy embers — spiral upward and fade */}
-      {embers.map((e) => (
-        <motion.circle
-          key={`ember${e.key}`}
-          cx={e.startX}
-          cy={groundY - 5}
-          r={e.size}
-          fill={e.color}
-          initial={{ opacity: 0, x: 0, y: 0 }}
-          animate={{
-            opacity: [0, 0.95, 0.95, 0],
-            x: [0, e.drift, -e.drift * 0.6, e.drift * 0.3, 0],
-            y: [0, -e.rise * 0.4, -e.rise * 0.75, -e.rise, -e.rise * 1.1],
-          }}
-          transition={{
-            duration: e.dur,
-            repeat: Infinity,
-            ease: "easeOut",
-            delay: e.delay,
-          }}
-        />
-      ))}
+      {/* Rising energy embers — star-shaped sparks spiraling upward */}
+      {embers.map((e) => {
+        const r = e.size * 1.8;
+        const spikes = 4;
+        const outer = r;
+        const inner = r * 0.32;
+        let starD = "";
+        for (let i = 0; i < spikes * 2; i++) {
+          const rad = i % 2 === 0 ? outer : inner;
+          const ang = (i / (spikes * 2)) * Math.PI * 2 - Math.PI / 2;
+          const px = Math.cos(ang) * rad;
+          const py = Math.sin(ang) * rad;
+          starD += `${i === 0 ? "M" : "L"} ${px.toFixed(2)} ${py.toFixed(2)} `;
+        }
+        starD += "Z";
+        return (
+          <motion.path
+            key={`ember${e.key}`}
+            d={starD}
+            fill={e.color}
+            initial={{ opacity: 0, x: 0, y: 0, scale: 0.6 }}
+            animate={{
+              opacity: [0, 0.95, 0.95, 0],
+              x: [0, e.drift, -e.drift * 0.6, e.drift * 0.3, 0],
+              y: [0, -e.rise * 0.4, -e.rise * 0.75, -e.rise, -e.rise * 1.1],
+              scale: [0.6, 1, 0.9, 1.05, 0.5],
+              rotate: [0, 90, 180, 270, 360],
+            }}
+            transition={{
+              duration: e.dur,
+              repeat: Infinity,
+              ease: "easeOut",
+              delay: e.delay,
+            }}
+            style={{ transformOrigin: "center" }}
+          />
+        );
+      })}
 
       {/* Inner glow core at the base — bright flickering center */}
       <motion.circle
