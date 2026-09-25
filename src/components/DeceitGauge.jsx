@@ -1,10 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 
-// Deceit gauge — pure SVG, 3 rims (outer hammered brass, middle verdigris
-// green, inner slim brass), oxblood face, 240° sweep
-// (0 at 8 o'clock → 90 at 4 o'clock across the top),
-// central sun dial with 16 rays + 8 rivets, single animated needle.
+// Deceit gauge — pure SVG, hand-drawn authentic rims and sun dial.
+// 240° sweep: 0 at 8 o'clock (240°), 90 at 4 o'clock (120°).
 export default function DeceitGauge({ deceitScore }) {
   const MAX = 90;
   const value = Math.min(MAX, Math.round((deceitScore / 100) * MAX));
@@ -21,6 +19,7 @@ export default function DeceitGauge({ deceitScore }) {
   const rGreen = 137;
   const rInnerBrass = 128;
   const rFace = 120;
+  const rTrack = 108;
   const rArcText = 104;
   const rGlyph = 96;
   const rNum = 88;
@@ -29,9 +28,8 @@ export default function DeceitGauge({ deceitScore }) {
   const rMajorIn = 70;
   const rBand = 64;
   const rBotText = 72;
-  const rSun = 40;
+  const rSun = 42;
 
-  // 240° sweep: 0 at 8 o'clock (240°), 90 at 4 o'clock (120°)
   const angleFor = (v) => 240 + (v / MAX) * 240;
   const pt = (r, deg) => {
     const rad = (deg * Math.PI) / 180;
@@ -47,12 +45,11 @@ export default function DeceitGauge({ deceitScore }) {
     ticks.push({ v, major, pOut, pIn });
   }
 
-  const GOLD = "#D4AF37";
+  const GOLD = "#C59D5B";
+  const GOLD_BRIGHT = "#E8C87A";
   const SERIF = "'Goudy Old Style', 'Big Caslon', 'Book Antiqua', Palatino, Georgia, serif";
 
-  // Top arc: 10 o'clock (300°) → 2 o'clock (60°) through top
   const topArc = `M ${pt(rArcText, 300).x} ${pt(rArcText, 300).y} A ${rArcText} ${rArcText} 0 0 1 ${pt(rArcText, 60).x} ${pt(rArcText, 60).y}`;
-  // Bottom arc: 8 o'clock (240°) → 4 o'clock (120°) through bottom
   const botArc = `M ${pt(rBotText, 240).x} ${pt(rBotText, 240).y} A ${rBotText} ${rBotText} 0 0 0 ${pt(rBotText, 120).x} ${pt(rBotText, 120).y}`;
 
   const arcPath = (r, v1, v2) => {
@@ -68,47 +65,92 @@ export default function DeceitGauge({ deceitScore }) {
   const uncertainActive = display >= 30 && display < 60;
   const deceitfulActive = display >= 60;
 
+  // 7 symbols at clock positions
   const GLYPHS = [
-    { deg: 280, ch: "△" },
-    { deg: 350, ch: "♆" },
-    { deg: 20, ch: "☿" },
-    { deg: 80, ch: "♀" },
+    { deg: 0, ch: "♆" },    // 12 o'clock — Neptune
+    { deg: 45, ch: "♀" },   // 1:30 — Venus
+    { deg: 90, ch: "☾" },   // 3 o'clock — Moon
+    { deg: 135, ch: "☿" },  // 4:30 — Mercury
+    { deg: 225, ch: "♁" },  // 7:30 — Earth
+    { deg: 270, ch: "☉" },  // 9 o'clock — Sun
+    { deg: 315, ch: "△" },  // 10:30 — Triangle
   ];
 
-  // Sun dial — 16 rays
+  // === Hammered dimples — organic, irregular pits on the outer brass rim ===
+  const dimples = [];
+  for (let i = 0; i < 84; i++) {
+    const baseAngle = (i / 84) * 360;
+    const angleJitter = Math.sin(i * 7.3 + 2.1) * 5;
+    const angle = baseAngle + angleJitter;
+    const radiusBase = (rOuter + rGreen) / 2;
+    const radiusJitter = Math.sin(i * 3.7 + 1.5) * 3.5;
+    const radius = radiusBase + radiusJitter;
+    const size = 1.2 + Math.abs(Math.sin(i * 5.1)) * 2.3;
+    const depth = 0.2 + Math.abs(Math.cos(i * 2.3)) * 0.35;
+    const rad = (angle * Math.PI) / 180;
+    dimples.push({
+      x: cx + radius * Math.sin(rad),
+      y: cy - radius * Math.cos(rad),
+      r: size,
+      opacity: depth,
+    });
+  }
+
+  // === Patina patches — green oxidation spots on the copper rim ===
+  const patina = [];
+  for (let i = 0; i < 16; i++) {
+    const angle = (((i * 37 + 13) % 360) * Math.PI) / 180;
+    const radius = (rOuter + rGreen) / 2 + Math.sin(i * 4.1) * 3;
+    const size = 3 + Math.abs(Math.sin(i * 2.7)) * 5;
+    patina.push({
+      x: cx + radius * Math.sin(angle),
+      y: cy - radius * Math.cos(angle),
+      r: size,
+      opacity: 0.06 + Math.abs(Math.cos(i * 1.7)) * 0.08,
+    });
+  }
+
+  // === Verdigris mottle — organic spots on the green ring ===
+  const verdigrisMottle = [];
+  for (let i = 0; i < 40; i++) {
+    const angle = (((i * 51 + 7) % 360) * Math.PI) / 180;
+    const radius = (rGreen + rInnerBrass) / 2 + Math.sin(i * 3.3) * 2;
+    const size = 1.5 + Math.abs(Math.sin(i * 2.9)) * 3;
+    verdigrisMottle.push({
+      x: cx + radius * Math.sin(angle),
+      y: cy - radius * Math.cos(angle),
+      r: size,
+      opacity: 0.15 + Math.abs(Math.cos(i * 1.3)) * 0.2,
+      dark: i % 3 === 0,
+    });
+  }
+
+  // === Sun dial — 16 sharp rays, alternating long/short ===
   const sunRays = [];
   for (let i = 0; i < 16; i++) {
-    const a = (i * 22.5 * Math.PI) / 180;
-    const r1 = rSun - 1;
-    const r2 = rSun + 5;
-    const w = 0.05;
-    const x1 = cx + r1 * Math.sin(a - w);
-    const y1 = cy - r1 * Math.cos(a - w);
-    const x2 = cx + r2 * Math.sin(a);
-    const y2 = cy - r2 * Math.cos(a);
-    const x3 = cx + r1 * Math.sin(a + w);
-    const y3 = cy - r1 * Math.cos(a + w);
-    sunRays.push({ points: `${x1},${y1} ${x2},${y2} ${x3},${y3}` });
+    const angle = (i * 22.5 * Math.PI) / 180;
+    const isLong = i % 2 === 0;
+    const rayLength = isLong ? 10 : 5;
+    const halfWidth = isLong ? 0.04 : 0.025;
+    const r1 = rSun - 3;
+    const r2 = rSun + rayLength;
+    const x1 = cx + r1 * Math.sin(angle - halfWidth);
+    const y1 = cy - r1 * Math.cos(angle - halfWidth);
+    const x2 = cx + r2 * Math.sin(angle);
+    const y2 = cy - r2 * Math.cos(angle);
+    const x3 = cx + r1 * Math.sin(angle + halfWidth);
+    const y3 = cy - r1 * Math.cos(angle + halfWidth);
+    sunRays.push({ points: `${x1},${y1} ${x2},${y2} ${x3},${y3}`, isLong });
   }
 
   // 8 rivets around the sun dial center
   const rivets = [];
   for (let i = 0; i < 8; i++) {
-    const a = (i * 45 * Math.PI) / 180;
-    const rr = rSun - 12;
-    rivets.push({ x: cx + rr * Math.sin(a), y: cy - rr * Math.cos(a) });
-  }
-
-  // Hammered dimples on the outer brass rim
-  const dimples = [];
-  for (let i = 0; i < 48; i++) {
-    const a = (i * 7.5 * Math.PI) / 180;
-    const rr = (rOuter + rGreen) / 2;
-    const jitter = Math.sin(i * 7.3) * 2.5;
-    dimples.push({
-      x: cx + (rr + jitter) * Math.sin(a),
-      y: cy - (rr + jitter) * Math.cos(a),
-      r: 1.2 + Math.abs(Math.sin(i * 3.1)) * 0.9,
+    const angle = (i * 45 * Math.PI) / 180;
+    const rr = rSun - 14;
+    rivets.push({
+      x: cx + rr * Math.sin(angle),
+      y: cy - rr * Math.cos(angle),
     });
   }
 
@@ -117,44 +159,113 @@ export default function DeceitGauge({ deceitScore }) {
       <svg
         viewBox={`0 0 ${VB} ${VB}`}
         className="w-full max-w-[340px]"
-        style={{ filter: "drop-shadow(0 5px 7px rgba(20,5,5,0.4))" }}
+        style={{ filter: "drop-shadow(0 5px 8px rgba(20,5,5,0.45))" }}
       >
         <defs>
-          <radialGradient id="outerBrass" cx="50%" cy="38%" r="58%">
-            <stop offset="0%" stopColor="#A6644B" />
-            <stop offset="55%" stopColor="#8B4513" />
-            <stop offset="100%" stopColor="#4A2820" />
+          {/* Outer hammered copper rim — deep, rich, with 3D lighting */}
+          <radialGradient id="outerBrass" cx="38%" cy="30%" r="65%">
+            <stop offset="0%" stopColor="#C8843E" />
+            <stop offset="35%" stopColor="#A65E42" />
+            <stop offset="70%" stopColor="#6B3A28" />
+            <stop offset="100%" stopColor="#3A1F12" />
           </radialGradient>
-          <radialGradient id="verdigris" cx="50%" cy="38%" r="58%">
+
+          {/* Verdigris green rim */}
+          <radialGradient id="verdigris" cx="38%" cy="30%" r="65%">
             <stop offset="0%" stopColor="#3A8A72" />
-            <stop offset="50%" stopColor="#2E5A4D" />
-            <stop offset="100%" stopColor="#1A4A38" />
+            <stop offset="50%" stopColor="#2A6352" />
+            <stop offset="100%" stopColor="#1A4234" />
           </radialGradient>
-          <radialGradient id="innerBrass" cx="50%" cy="38%" r="58%">
-            <stop offset="0%" stopColor="#D4AF37" />
-            <stop offset="50%" stopColor="#C5A059" />
+
+          {/* Inner polished brass rim — sloped transition */}
+          <radialGradient id="innerBrass" cx="38%" cy="30%" r="65%">
+            <stop offset="0%" stopColor="#F0D89A" />
+            <stop offset="40%" stopColor="#C59D5B" />
             <stop offset="100%" stopColor="#7A5A2E" />
           </radialGradient>
-          <radialGradient id="maroonFace" cx="50%" cy="42%" r="62%">
-            <stop offset="0%" stopColor="#7B1818" />
-            <stop offset="55%" stopColor="#6B111A" />
-            <stop offset="100%" stopColor="#2E0606" />
+
+          {/* Burgundy gauge face — concave, darkening at edges */}
+          <radialGradient id="maroonFace" cx="42%" cy="38%" r="62%">
+            <stop offset="0%" stopColor="#8B2024" />
+            <stop offset="50%" stopColor="#691A1E" />
+            <stop offset="100%" stopColor="#2E0A0C" />
           </radialGradient>
-          <radialGradient id="sunDial" cx="55%" cy="32%" r="62%">
+
+          {/* Sun dial brass */}
+          <radialGradient id="sunDial" cx="52%" cy="28%" r="68%">
+            <stop offset="0%" stopColor="#FFE9C2" />
+            <stop offset="35%" stopColor="#D4AF37" />
+            <stop offset="75%" stopColor="#A67C30" />
+            <stop offset="100%" stopColor="#5C3522" />
+          </radialGradient>
+
+          {/* Sun ray gradient — bright base, dark tip */}
+          <linearGradient id="rayGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#FFE9C2" />
+            <stop offset="50%" stopColor="#D4AF37" />
+            <stop offset="100%" stopColor="#8A6D33" />
+          </linearGradient>
+
+          {/* Dimple — dark pit with light edge (hammered mark) */}
+          <radialGradient id="dimple" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#1A0A04" stopOpacity="0.8" />
+            <stop offset="50%" stopColor="#1A0A04" stopOpacity="0.3" />
+            <stop offset="80%" stopColor="#D4A86A" stopOpacity="0.08" />
+            <stop offset="100%" stopColor="#D4A86A" stopOpacity="0" />
+          </radialGradient>
+
+          {/* Hub medal */}
+          <radialGradient id="medal" cx="60%" cy="25%" r="65%">
             <stop offset="0%" stopColor="#FFE9C2" />
             <stop offset="50%" stopColor="#D4AF37" />
             <stop offset="100%" stopColor="#7A5A2E" />
           </radialGradient>
-          <radialGradient id="medal" cx="62%" cy="30%" r="62%">
-            <stop offset="0%" stopColor="#FFE9C2" />
-            <stop offset="50%" stopColor="#D4AF37" />
-            <stop offset="100%" stopColor="#7A5A2E" />
-          </radialGradient>
+
+          {/* Needle */}
           <linearGradient id="needleGrad" x1="0%" y1="0%" x2="0%" y2="100%">
             <stop offset="0%" stopColor="#F0D89A" />
             <stop offset="55%" stopColor="#D4AF37" />
             <stop offset="100%" stopColor="#8A6D33" />
           </linearGradient>
+
+          {/* 3D rim highlight — top-left light source */}
+          <radialGradient id="rimHighlight" cx="30%" cy="20%" r="45%">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.18" />
+            <stop offset="60%" stopColor="#FFFFFF" stopOpacity="0" />
+          </radialGradient>
+
+          {/* Concave face shadow — darkening at the rim edge */}
+          <radialGradient id="faceConcave" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#000000" stopOpacity="0" />
+            <stop offset="70%" stopColor="#000000" stopOpacity="0" />
+            <stop offset="100%" stopColor="#000000" stopOpacity="0.5" />
+          </radialGradient>
+
+          {/* Rivet 3D gradient */}
+          <radialGradient id="rivetGrad" cx="35%" cy="30%" r="65%">
+            <stop offset="0%" stopColor="#FFE9C2" />
+            <stop offset="50%" stopColor="#C59D5B" />
+            <stop offset="100%" stopColor="#5C3522" />
+          </radialGradient>
+
+          {/* Hammered surface noise filter */}
+          <filter id="hammerNoise" x="0%" y="0%" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.18" numOctaves="2" seed="7" result="noise" />
+            <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.25  0 0 0 0 0.12  0 0 0 0 0.06  0 0 0 0.35 0" />
+          </filter>
+
+          {/* Verdigris surface noise */}
+          <filter id="verdigrisNoise" x="0%" y="0%" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.1" numOctaves="2" seed="3" result="noise" />
+            <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.08  0 0 0 0 0.22  0 0 0 0 0.16  0 0 0 0.3 0" />
+          </filter>
+
+          {/* Brushed metal for sun dial */}
+          <filter id="brushed" x="0%" y="0%" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="1" seed="2" result="noise" />
+            <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.65  0 0 0 0 0.5  0 0 0 0 0.28  0 0 0 0.12 0" />
+          </filter>
+
           <filter id="faceSheen" x="-20%" y="-20%" width="140%" height="140%">
             <feGaussianBlur stdDeviation="2.5" />
           </filter>
@@ -165,47 +276,101 @@ export default function DeceitGauge({ deceitScore }) {
               <feMergeNode in="SourceGraphic" />
             </feMerge>
           </filter>
+
+          {/* Mask for outer rim area only */}
+          <mask id="outerRimMask">
+            <rect x="0" y="0" width={VB} height={VB} fill="black" />
+            <circle cx={cx} cy={cy} r={rOuter} fill="white" />
+            <circle cx={cx} cy={cy} r={rGreen} fill="black" />
+          </mask>
+          {/* Mask for verdigris rim area */}
+          <mask id="verdigrisRimMask">
+            <rect x="0" y="0" width={VB} height={VB} fill="black" />
+            <circle cx={cx} cy={cy} r={rGreen} fill="white" />
+            <circle cx={cx} cy={cy} r={rInnerBrass} fill="black" />
+          </mask>
+          {/* Mask for sun dial area */}
+          <mask id="sunDialMask">
+            <rect x="0" y="0" width={VB} height={VB} fill="black" />
+            <circle cx={cx} cy={cy} r={rSun} fill="white" />
+          </mask>
+
           <path id="topArcPath" d={topArc} fill="none" />
           <path id="botArcPath" d={botArc} fill="none" />
         </defs>
 
-        {/* === 3 RIMS === */}
-        {/* Rim 1 — outer hammered brass (thick) */}
+        {/* ═══ Rim 1 — Outer hammered copper (thick, hand-beaten) ═══ */}
         <circle cx={cx} cy={cy} r={rOuter} fill="url(#outerBrass)" />
+        {/* Surface noise texture */}
+        <rect x="0" y="0" width={VB} height={VB} fill="white" filter="url(#hammerNoise)" mask="url(#outerRimMask)" opacity="0.35" />
+        {/* Individual hammered dimples — organic, irregular pits */}
         {dimples.map((d, i) => (
-          <circle key={`dim${i}`} cx={d.x} cy={d.y} r={d.r} fill="#3A1F0A" opacity="0.4" />
+          <circle key={`dim${i}`} cx={d.x} cy={d.y} r={d.r} fill="url(#dimple)" opacity={d.opacity} />
         ))}
-        {/* Rim 2 — verdigris green (thinner) */}
-        <circle cx={cx} cy={cy} r={rGreen} fill="url(#verdigris)" />
-        {/* Rim 3 — inner slim brass */}
-        <circle cx={cx} cy={cy} r={rInnerBrass} fill="url(#innerBrass)" />
-        {/* Bevel shadow lines between rims */}
-        <circle cx={cx} cy={cy} r={rGreen} fill="none" stroke="#1A0E04" strokeWidth="1" opacity="0.6" />
-        <circle cx={cx} cy={cy} r={rInnerBrass} fill="none" stroke="#1A0E04" strokeWidth="0.8" opacity="0.5" />
-        <circle cx={cx} cy={cy} r={rOuter} fill="none" stroke="#C8843E" strokeWidth="0.6" opacity="0.4" />
+        {/* Patina / oxidation patches */}
+        {patina.map((p, i) => (
+          <circle key={`pat${i}`} cx={p.x} cy={p.y} r={p.r} fill="#2A6352" opacity={p.opacity} />
+        ))}
+        {/* 3D highlight from top-left light source */}
+        <circle cx={cx} cy={cy} r={rOuter} fill="url(#rimHighlight)" />
+        {/* Edge definition */}
+        <circle cx={cx} cy={cy} r={rOuter} fill="none" stroke="#2A150A" strokeWidth="1.2" opacity="0.7" />
+        <circle cx={cx} cy={cy} r={rOuter - 1} fill="none" stroke="#D4A86A" strokeWidth="0.5" opacity="0.3" />
 
-        {/* === FACE === */}
+        {/* ═══ Rim 2 — Verdigris green (thin, recessed, oxidized) ═══ */}
+        <circle cx={cx} cy={cy} r={rGreen} fill="url(#verdigris)" />
+        {/* Mottled patina noise */}
+        <rect x="0" y="0" width={VB} height={VB} fill="white" filter="url(#verdigrisNoise)" mask="url(#verdigrisRimMask)" opacity="0.3" />
+        {/* Organic mottle spots */}
+        {verdigrisMottle.map((m, i) => (
+          <circle
+            key={`vm${i}`}
+            cx={m.x}
+            cy={m.y}
+            r={m.r}
+            fill={m.dark ? "#1A4234" : "#3A8A72"}
+            opacity={m.opacity}
+          />
+        ))}
+        {/* Recessed shadow — top edge of green ring (sunk below brass) */}
+        <circle cx={cx} cy={cy} r={rGreen} fill="none" stroke="#0D1F18" strokeWidth="1.5" opacity="0.6" />
+        {/* Bottom edge highlight (where green meets inner brass) */}
+        <circle cx={cx} cy={cy} r={rGreen - 1} fill="none" stroke="#4AA88E" strokeWidth="0.5" opacity="0.25" />
+
+        {/* ═══ Rim 3 — Inner polished brass (slim, sloped transition) ═══ */}
+        <circle cx={cx} cy={cy} r={rInnerBrass} fill="url(#innerBrass)" />
+        {/* Sloped highlight — bright top, dark bottom */}
+        <circle cx={cx} cy={cy} r={rInnerBrass} fill="url(#rimHighlight)" />
+        <circle cx={cx} cy={cy} r={rInnerBrass} fill="none" stroke="#5C3522" strokeWidth="0.8" opacity="0.5" />
+        <circle cx={cx} cy={cy} r={rInnerBrass - 1} fill="none" stroke="#FFE9C2" strokeWidth="0.4" opacity="0.3" />
+
+        {/* ═══ Gauge face — burgundy, concave bowl ═══ */}
         <circle cx={cx} cy={cy} r={rFace} fill="url(#maroonFace)" />
-        <circle cx={cx} cy={cy} r={rFace - 1} fill="none" stroke="#1A0404" strokeWidth="5" opacity="0.4" />
+        {/* Concave depth shadow at the rim edge */}
+        <circle cx={cx} cy={cy} r={rFace} fill="url(#faceConcave)" />
+        <circle cx={cx} cy={cy} r={rFace - 1} fill="none" stroke="#1A0404" strokeWidth="4" opacity="0.5" />
+
+        {/* Thin gold tracking line inside the face */}
+        <circle cx={cx} cy={cy} r={rTrack} fill="none" stroke={GOLD} strokeWidth="0.5" opacity="0.4" />
 
         {/* Colored zone band — green / yellow / red */}
-        <path d={arcPath(rBand, 0, 30)} fill="none" stroke="#2ECC71" strokeWidth="7" strokeLinecap="round" opacity="0.85" />
-        <path d={arcPath(rBand, 30, 60)} fill="none" stroke="#F1C40F" strokeWidth="7" strokeLinecap="round" opacity="0.85" />
-        <path d={arcPath(rBand, 60, 90)} fill="none" stroke="#C0392B" strokeWidth="7" strokeLinecap="round" opacity="0.85" />
+        <path d={arcPath(rBand, 0, 30)} fill="none" stroke="#2ECC71" strokeWidth="7" strokeLinecap="round" opacity="0.8" />
+        <path d={arcPath(rBand, 30, 60)} fill="none" stroke="#F1C40F" strokeWidth="7" strokeLinecap="round" opacity="0.8" />
+        <path d={arcPath(rBand, 60, 90)} fill="none" stroke="#C0392B" strokeWidth="7" strokeLinecap="round" opacity="0.8" />
 
         {/* Arc text */}
-        <text fontFamily={SERIF} fontSize="10" fill={GOLD} letterSpacing="2.4" fontWeight="700">
+        <text fontFamily={SERIF} fontSize="10" fill={GOLD_BRIGHT} letterSpacing="2.4" fontWeight="700">
           <textPath href="#topArcPath" startOffset="50%" textAnchor="middle">DECEIT·INDEX</textPath>
         </text>
         <text fontFamily={SERIF} fontSize="8" fill={GOLD} letterSpacing="1.2" fontWeight="700">
           <textPath href="#botArcPath" startOffset="50%" textAnchor="middle">THIS IS WHERE YOU HEAL</textPath>
         </text>
 
-        {/* Esoteric glyphs */}
+        {/* 7 esoteric symbols around the tracking line */}
         {GLYPHS.map((g, i) => {
           const p = pt(rGlyph, g.deg);
           return (
-            <text key={`gl${i}`} x={p.x} y={p.y + 4} textAnchor="middle" fontSize="13" fill={GOLD} fontFamily={SERIF}>
+            <text key={`gl${i}`} x={p.x} y={p.y + 4} textAnchor="middle" fontSize="13" fill={GOLD_BRIGHT} fontFamily={SERIF}>
               {g.ch}
             </text>
           );
@@ -216,7 +381,7 @@ export default function DeceitGauge({ deceitScore }) {
           const a = angleFor(v);
           const p = pt(rNum, a);
           return (
-            <text key={`num${v}`} x={p.x} y={p.y + 4.5} textAnchor="middle" fontSize="14" fontFamily={SERIF} fill={GOLD} fontWeight="700">
+            <text key={`num${v}`} x={p.x} y={p.y + 4.5} textAnchor="middle" fontSize="14" fontFamily={SERIF} fill={GOLD_BRIGHT} fontWeight="700">
               {v}
             </text>
           );
@@ -231,41 +396,72 @@ export default function DeceitGauge({ deceitScore }) {
         <text x={cx - 48} y={cy + 82} textAnchor="middle" fontSize={truthfulActive ? "8.5" : "7"} fontFamily={SERIF} fill={truthfulActive ? "#5BE584" : GOLD} opacity={truthfulActive ? 1 : 0.35} fontWeight="700" filter={truthfulActive ? "url(#labelGlow)" : undefined}>Truthful</text>
         <text x={cx} y={cy + 82} textAnchor="middle" fontSize={uncertainActive ? "8.5" : "7"} fontFamily={SERIF} fill={uncertainActive ? "#F7DC6F" : GOLD} opacity={uncertainActive ? 1 : 0.35} fontWeight="700" filter={uncertainActive ? "url(#labelGlow)" : undefined}>Uncertain</text>
         <text x={cx + 48} y={cy + 82} textAnchor="middle" fontSize={deceitfulActive ? "8.5" : "7"} fontFamily={SERIF} fill={deceitfulActive ? "#FF6B6B" : GOLD} opacity={deceitfulActive ? 1 : 0.35} fontWeight="700" filter={deceitfulActive ? "url(#labelGlow)" : undefined}>Deceitful</text>
-        <text x={cx} y={cy + 95} textAnchor="middle" fontSize="9" fontFamily={SERIF} fill={GOLD} fontWeight="700">{display} / 90</text>
+        <text x={cx} y={cy + 95} textAnchor="middle" fontSize="9" fontFamily={SERIF} fill={GOLD_BRIGHT} fontWeight="700">{display} / 90</text>
 
         {/* Soft face sheen */}
-        <ellipse cx={cx - 30} cy={cy - 52} rx="44" ry="20" fill="#FFFFFF" opacity="0.05" filter="url(#faceSheen)" />
+        <ellipse cx={cx - 30} cy={cy - 52} rx="44" ry="20" fill="#FFFFFF" opacity="0.04" filter="url(#faceSheen)" />
 
-        {/* === SUN DIAL === */}
+        {/* ═══ SUN DIAL — 16 rays, brass disc, 8 rivets ═══ */}
+        {/* 16 sharp rays — alternating long/short, etched appearance */}
         {sunRays.map((ray, i) => (
-          <polygon key={`ray${i}`} points={ray.points} fill="#D4AF37" opacity="0.65" />
+          <polygon
+            key={`ray${i}`}
+            points={ray.points}
+            fill="url(#rayGrad)"
+            stroke="#5C3522"
+            strokeWidth="0.3"
+            opacity={ray.isLong ? 0.75 : 0.55}
+          />
         ))}
-        <circle cx={cx} cy={cy} r={rSun} fill="url(#sunDial)" stroke="#5C3522" strokeWidth="0.8" />
-        <circle cx={cx} cy={cy} r={rSun - 8} fill="none" stroke="#8B6332" strokeWidth="0.6" opacity="0.4" />
-        {rivets.map((rv, i) => (
-          <circle key={`rv${i}`} cx={rv.x} cy={rv.y} r="1.5" fill="#5C3522" opacity="0.7" />
-        ))}
-        <circle cx={cx} cy={cy} r="10" fill="url(#medal)" stroke="#5C3522" strokeWidth="0.6" />
 
-        {/* === SINGLE NEEDLE === */}
+        {/* Sun disc — raised brass plate */}
+        <circle cx={cx} cy={cy} r={rSun} fill="url(#sunDial)" stroke="#5C3522" strokeWidth="1" />
+        {/* Brushed metal texture */}
+        <rect x={cx - rSun} y={cy - rSun} width={rSun * 2} height={rSun * 2} fill="white" filter="url(#brushed)" mask="url(#sunDialMask)" opacity="0.15" />
+        {/* Inner concentric ring */}
+        <circle cx={cx} cy={cy} r={rSun - 8} fill="none" stroke="#8B6332" strokeWidth="0.6" opacity="0.35" />
+        <circle cx={cx} cy={cy} r={rSun - 4} fill="none" stroke="#FFE9C2" strokeWidth="0.3" opacity="0.2" />
+
+        {/* 8 rivets — 3D appearance: shadow + body + highlight */}
+        {rivets.map((rv, i) => (
+          <g key={`rv${i}`}>
+            {/* Shadow base */}
+            <circle cx={rv.x + 0.5} cy={rv.y + 0.5} r="2.8" fill="#2A150A" opacity="0.6" />
+            {/* Rivet body */}
+            <circle cx={rv.x} cy={rv.y} r="2.5" fill="url(#rivetGrad)" stroke="#5C3522" strokeWidth="0.3" />
+            {/* Specular highlight */}
+            <circle cx={rv.x - 0.7} cy={rv.y - 0.7} r="0.8" fill="#FFE9C2" opacity="0.8" />
+          </g>
+        ))}
+
+        {/* Hub circle — central boss */}
+        <circle cx={cx} cy={cy} r="11" fill="url(#medal)" stroke="#5C3522" strokeWidth="0.8" />
+        <circle cx={cx} cy={cy} r="8" fill="none" stroke="#8B6332" strokeWidth="0.4" opacity="0.3" />
+        <circle cx={cx - 2} cy={cy - 2} r="3" fill="#FFE9C2" opacity="0.3" />
+
+        {/* ═══ SINGLE NEEDLE ═══ */}
         <motion.g
           initial={false}
           animate={{ rotate: needleRotation }}
           style={{ originX: `${cx}px`, originY: `${cy}px` }}
           transition={{ type: "spring", stiffness: 62, damping: 9, mass: 1.15 }}
         >
+          {/* Counterweight tail */}
           <circle cx={cx} cy={cy + 18} r="3.2" fill="#8A6D33" stroke="#5C3522" strokeWidth="0.4" />
+          {/* Needle body — slender brass with bevel */}
           <path
             d={`M ${tip.x} ${tip.y} L ${cx + 2.4} ${cy + 4} L ${cx} ${cy + 10} L ${cx - 2.4} ${cy + 4} Z`}
             fill="url(#needleGrad)"
             stroke="#5C3522"
             strokeWidth="0.3"
           />
+          {/* Thin red center line */}
           <line x1={tip.x} y1={tip.y} x2={cx} y2={cy + 10} stroke="#9A1B1B" strokeWidth="0.9" strokeLinecap="round" opacity="0.85" />
         </motion.g>
 
         {/* Center cap */}
         <circle cx={cx} cy={cy} r="4.5" fill="#3E2410" stroke="#FFE9C2" strokeWidth="0.7" />
+        <circle cx={cx - 1} cy={cy - 1} r="1.5" fill="#5C3522" />
       </svg>
     </div>
   );
