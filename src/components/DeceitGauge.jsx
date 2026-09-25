@@ -14,9 +14,10 @@ export default function DeceitGauge({ deceitScore }) {
   }, [value]);
 
   // Geometry
-  const cx = 120;
-  const cy = 120;
-  const rFace = 108;   // brass ring outer
+  const cx = 124;
+  const cy = 124;
+  const rFace = 120;   // brass ring outer — wider for astrolabe detail
+  const rInnerFace = 100; // parchment face edge (inner circle, unchanged)
   const rRing = 95;    // tick ring
   const rNums = 76;     // numerals
   const rInner = 60;    // inner face edge
@@ -53,7 +54,7 @@ export default function DeceitGauge({ deceitScore }) {
   const ticks = Array.from({ length: 31 }, (_, i) => i * 3);
 
   // Decorative screws at 45° offsets on the brass ring.
-  const screws = [45, 135, 225, 315].map((a) => polar(a, rFace - 5));
+  const screws = [45, 135, 225, 315].map((a) => polar(a, rFace - 3));
 
   // Engraved maker's arc text along the top of the face.
   const makerArc = (r) => {
@@ -64,7 +65,7 @@ export default function DeceitGauge({ deceitScore }) {
 
   return (
     <div className="flex flex-col items-center">
-      <svg viewBox="0 0 240 240" className="w-full max-w-[280px]">
+      <svg viewBox="0 0 248 248" className="w-full max-w-[300px]">
         <defs>
           <radialGradient id="faceGrad" cx="50%" cy="36%" r="78%">
             <stop offset="0%" stopColor="#fffdf6" />
@@ -126,7 +127,7 @@ export default function DeceitGauge({ deceitScore }) {
             <feDropShadow dx="0" dy="1.6" stdDeviation="1.3" floodColor="#1c160a" floodOpacity="0.5" />
           </filter>
           <clipPath id="faceClip">
-            <circle cx={cx} cy={cy} r={rFace - 8} />
+            <circle cx={cx} cy={cy} r={rInnerFace} />
           </clipPath>
           <clipPath id="logoClip">
             <circle cx="0" cy="0" r="7" />
@@ -138,35 +139,38 @@ export default function DeceitGauge({ deceitScore }) {
         {/* Aged-brass body */}
         <circle cx={cx} cy={cy} r={rFace - 1} fill="url(#brassAged)" />
         {/* Outer engraved star-chart ring — fine graduations every 2° */}
-        <g stroke="#5e4416" strokeWidth="0.6" opacity="0.55">
+        <g stroke="#5e4416" strokeWidth="0.7" opacity="0.6">
           {Array.from({ length: 180 }, (_, i) => i * 2).map((a) => {
             const o = polar(a, rFace - 0.5);
             const major = a % 10 === 0;
-            const inn = polar(a, major ? rFace - 4 : rFace - 2.2);
+            const inn = polar(a, major ? rFace - 5 : rFace - 2.5);
             return <line key={a} x1={o.x} y1={o.y} x2={inn.x} y2={inn.y} />;
           })}
         </g>
-        {/* Small engraved star markers at every 30° */}
+        {/* Engraved star markers at every 30° */}
         {Array.from({ length: 12 }, (_, i) => i * 30).map((a) => {
-          const p = polar(a, rFace - 5.5);
+          const p = polar(a, rFace - 8);
           return (
-            <g key={`star${a}`} transform={`translate(${p.x},${p.y})`} opacity="0.85">
-              <path d="M0 -2 L0.55 -0.55 L2 0 L0.55 0.55 L0 2 L-0.55 0.55 L-2 0 L-0.55 -0.55 Z" fill="#3a2f1c" />
+            <g key={`star${a}`} transform={`translate(${p.x},${p.y})`} opacity="0.9">
+              <path d="M0 -3 L0.8 -0.8 L3 0 L0.8 0.8 L0 3 L-0.8 0.8 L-3 0 L-0.8 -0.8 Z" fill="#3a2f1c" />
             </g>
           );
         })}
+        {/* Engraved ring line */}
+        <circle cx={cx} cy={cy} r={rFace - 11} fill="none" stroke="#5e4416" strokeWidth="0.6" opacity="0.5" />
         {/* Recessed groove with verdigris patina */}
-        <circle cx={cx} cy={cy} r={rFace - 4.5} fill="none" stroke="#3f6b5a" strokeWidth="1.2" opacity="0.5" />
+        <circle cx={cx} cy={cy} r={rFace - 16} fill="none" stroke="#3f6b5a" strokeWidth="1.6" opacity="0.55" />
+        <circle cx={cx} cy={cy} r={rFace - 16} fill="none" stroke="#1c160a" strokeWidth="0.5" opacity="0.4" />
         {/* Bevel: dark inner edge + bright inner ring */}
-        <circle cx={cx} cy={cy} r={rFace - 5} fill="none" stroke="#3a2f1c" strokeWidth="1.2" opacity="0.65" />
-        <circle cx={cx} cy={cy} r={rFace - 7.5} fill="none" stroke="url(#brassInner)" strokeWidth="2.4" opacity="0.95" />
+        <circle cx={cx} cy={cy} r={rInnerFace + 2} fill="none" stroke="#3a2f1c" strokeWidth="1.4" opacity="0.7" />
+        <circle cx={cx} cy={cy} r={rInnerFace + 0.5} fill="none" stroke="url(#brassInner)" strokeWidth="2.6" opacity="0.95" />
         {/* Diagonal shine band across the brass */}
         <circle cx={cx} cy={cy} r={rFace - 1} fill="url(#brassShine)" opacity="0.4" />
         {/* Parchment face */}
-        <circle cx={cx} cy={cy} r={rFace - 8} fill="url(#faceGrad)" />
+        <circle cx={cx} cy={cy} r={rInnerFace} fill="url(#faceGrad)" />
         {/* Inner face shadow + brass bezel for depth */}
-        <circle cx={cx} cy={cy} r={rFace - 9} fill="none" stroke="#3a2f1c" strokeWidth="1.5" opacity="0.45" />
-        <circle cx={cx} cy={cy} r={rFace - 10.5} fill="none" stroke="#e8c878" strokeWidth="0.8" opacity="0.5" />
+        <circle cx={cx} cy={cy} r={rInnerFace - 1} fill="none" stroke="#3a2f1c" strokeWidth="1.5" opacity="0.45" />
+        <circle cx={cx} cy={cy} r={rInnerFace - 2.5} fill="none" stroke="#e8c878" strokeWidth="0.8" opacity="0.5" />
         <circle cx={cx} cy={cy} r={rInner} fill="none" stroke="#cdbf9f" strokeWidth="1" opacity="0.8" />
 
         {/* Ornate engraved sun medallions at the cardinal points */}
@@ -197,7 +201,7 @@ export default function DeceitGauge({ deceitScore }) {
         <text fill="#6b5a3a" opacity="0.7" style={{ fontSize: 7, fontWeight: 700, letterSpacing: 2, fontFamily: "ui-serif, Georgia, serif" }}>
           <textPath href="#makerPath" startOffset="50%" textAnchor="middle">DECEIT · INDEX</textPath>
         </text>
-        <path id="makerPath" d={makerArc(rFace - 14)} fill="none" />
+        <path id="makerPath" d={makerArc(94)} fill="none" />
 
         {/* Tick ring */}
         <g clipPath="url(#faceClip)">
@@ -321,7 +325,7 @@ export default function DeceitGauge({ deceitScore }) {
         <circle cx={cx - 1.4} cy={cy - 1.6} r="1.6" fill="#fff6d8" opacity="0.7" />
 
         {/* Glass specular sheen over the whole face */}
-        <circle cx={cx} cy={cy} r={rFace - 8} fill="url(#glassSheen)" pointerEvents="none" />
+        <circle cx={cx} cy={cy} r={rInnerFace} fill="url(#glassSheen)" pointerEvents="none" />
       </svg>
 
       <div className="-mt-2 text-center">
