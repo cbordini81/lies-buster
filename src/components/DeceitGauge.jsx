@@ -1,14 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 
-const REF_IMG =
-  "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/f70c16195_f056c2b61_generated_9f729ce7.png";
-
-// Deceit gauge — the reference photo provides the three outer rims (bronze,
-// verdigris, bronze-gold) and the central sun dial.  A CSS background-image
-// renders the photo; an SVG overlay covers the photo's face text/needle with a
-// maroon ring (leaving the rims and sun dial visible), then draws the dynamic
-// face, zone band, text, numerals, and animated needle on top.
+// Deceit gauge — 3 SVG-drawn rims (outer brass, green verdigris, inner brass)
+// around a maroon face with a central sun dial. Dynamic zone band, text,
+// numerals, and animated needle on top.
 //
 // Sweep: 0 at 8 o'clock (240°), 90 at 4 o'clock (120°), 240° CW across the top.
 export default function DeceitGauge({ deceitScore }) {
@@ -23,7 +18,10 @@ export default function DeceitGauge({ deceitScore }) {
   const VB = 300;
   const cx = 150;
   const cy = 150;
-  const rFace = 116;
+  const rOuter = 150;
+  const rGreen = 142;
+  const rInnerBrass = 130;
+  const rFace = 120;
   const rArcText = 102;
   const rGlyph = 96;
   const rNum = 88;
@@ -75,67 +73,103 @@ export default function DeceitGauge({ deceitScore }) {
     { deg: 80, ch: "♀" },
   ];
 
-  // Photo's needle points to ~2 o'clock (60° clockwise from top)
-  const photoNeedleRad = (60 * Math.PI) / 180;
+  // Sun rays for the central sun dial
+  const sunRays = [];
+  for (let i = 0; i < 16; i++) {
+    const a = (i * 22.5 * Math.PI) / 180;
+    const r1 = rSun - 1;
+    const r2 = rSun + 5;
+    const w = 0.05;
+    const x1 = cx + r1 * Math.sin(a - w);
+    const y1 = cy - r1 * Math.cos(a - w);
+    const x2 = cx + r2 * Math.sin(a);
+    const y2 = cy - r2 * Math.cos(a);
+    const x3 = cx + r1 * Math.sin(a + w);
+    const y3 = cy - r1 * Math.cos(a + w);
+    sunRays.push({ points: `${x1},${y1} ${x2},${y2} ${x3},${y3}` });
+  }
 
   return (
     <div className="flex flex-col items-center">
-      <div
-        className="relative w-full max-w-[340px]"
-        style={{ aspectRatio: "1 / 1" }}
+      <svg
+        viewBox={`0 0 ${VB} ${VB}`}
+        className="w-full max-w-[340px]"
+        style={{ filter: "drop-shadow(0 5px 7px rgba(20,5,5,0.4))" }}
       >
-        {/* Reference photo — provides the 3 rims and sun dial */}
-        <img
-          src={REF_IMG}
-          alt="Gauge background"
-          className="absolute inset-0 w-full h-full object-contain"
-        />
+        <defs>
+          {/* Outer brass rim gradient */}
+          <radialGradient id="outerBrass" cx="50%" cy="38%" r="58%">
+            <stop offset="0%" stopColor="#E8C878" />
+            <stop offset="50%" stopColor="#B8860B" />
+            <stop offset="100%" stopColor="#5C3E16" />
+          </radialGradient>
+          {/* Green verdigris rim gradient */}
+          <radialGradient id="verdigris" cx="50%" cy="38%" r="58%">
+            <stop offset="0%" stopColor="#7BAE8A" />
+            <stop offset="50%" stopColor="#4A7C59" />
+            <stop offset="100%" stopColor="#1F4A33" />
+          </radialGradient>
+          {/* Inner brass rim gradient */}
+          <radialGradient id="innerBrass" cx="50%" cy="38%" r="58%">
+            <stop offset="0%" stopColor="#FFE9C2" />
+            <stop offset="50%" stopColor="#D4AF37" />
+            <stop offset="100%" stopColor="#8B6332" />
+          </radialGradient>
+          {/* Maroon face gradient */}
+          <radialGradient id="maroonFace" cx="50%" cy="42%" r="62%">
+            <stop offset="0%" stopColor="#6D1116" />
+            <stop offset="55%" stopColor="#5D0B0B" />
+            <stop offset="100%" stopColor="#2E0606" />
+          </radialGradient>
+          {/* Sun dial gradient */}
+          <radialGradient id="sunDial" cx="55%" cy="32%" r="62%">
+            <stop offset="0%" stopColor="#FFE9C2" />
+            <stop offset="50%" stopColor="#D4AF37" />
+            <stop offset="100%" stopColor="#7A5A2E" />
+          </radialGradient>
+          <radialGradient id="medal" cx="62%" cy="30%" r="62%">
+            <stop offset="0%" stopColor="#FFE9C2" />
+            <stop offset="50%" stopColor="#D4AF37" />
+            <stop offset="100%" stopColor="#7A5A2E" />
+          </radialGradient>
+          <linearGradient id="needleGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#F0D89A" />
+            <stop offset="55%" stopColor="#D4AF37" />
+            <stop offset="100%" stopColor="#8A6D33" />
+          </linearGradient>
+          <filter id="faceSheen" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="2.5" />
+          </filter>
+          <filter id="labelGlow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="1.8" result="b" />
+            <feMerge>
+              <feMergeNode in="b" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          <clipPath id="gaugeClip">
+            <circle cx={cx} cy={cy} r={rOuter} />
+          </clipPath>
+          <path id="topArcPath" d={topArc} fill="none" />
+          <path id="botArcPath" d={botArc} fill="none" />
+        </defs>
 
-        {/* SVG overlay — dynamic face, text, and needle */}
-        <svg viewBox={`0 0 ${VB} ${VB}`} className="absolute inset-0 w-full h-full pointer-events-none">
-          <defs>
-            {/* Mask: show maroon only in a ring (r=40 to r=116), leaving the
-                rims (outside r=116) and sun dial (inside r=40) visible from the
-                background photo. */}
-            <mask id="faceRingMask">
-              <rect x="0" y="0" width={VB} height={VB} fill="black" />
-              <circle cx={cx} cy={cy} r={rFace} fill="white" />
-              <circle cx={cx} cy={cy} r={rSun} fill="black" />
-            </mask>
-            <radialGradient id="maroonFace" cx="50%" cy="42%" r="62%">
-              <stop offset="0%" stopColor="#6D1116" />
-              <stop offset="55%" stopColor="#5D0B0B" />
-              <stop offset="100%" stopColor="#2E0606" />
-            </radialGradient>
-            <radialGradient id="medal" cx="62%" cy="30%" r="62%">
-              <stop offset="0%" stopColor="#FFE9C2" />
-              <stop offset="50%" stopColor="#D4AF37" />
-              <stop offset="100%" stopColor="#7A5A2E" />
-            </radialGradient>
-            <linearGradient id="needleGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#F0D89A" />
-              <stop offset="55%" stopColor="#D4AF37" />
-              <stop offset="100%" stopColor="#8A6D33" />
-            </linearGradient>
-            <filter id="faceSheen" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="2.5" />
-            </filter>
-            <filter id="labelGlow" x="-60%" y="-60%" width="220%" height="220%">
-              <feGaussianBlur stdDeviation="1.8" result="b" />
-              <feMerge>
-                <feMergeNode in="b" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-            <path id="topArcPath" d={topArc} fill="none" />
-            <path id="botArcPath" d={botArc} fill="none" />
-          </defs>
+        <g clipPath="url(#gaugeClip)">
+          {/* Outer brass rim */}
+          <circle cx={cx} cy={cy} r={rOuter} fill="url(#outerBrass)" />
+          {/* Green verdigris rim — attached to outer brass */}
+          <circle cx={cx} cy={cy} r={rGreen} fill="url(#verdigris)" />
+          {/* Inner brass rim — attached to green verdigris */}
+          <circle cx={cx} cy={cy} r={rInnerBrass} fill="url(#innerBrass)" />
+          {/* Bevel shadow lines between rims */}
+          <circle cx={cx} cy={cy} r={rGreen} fill="none" stroke="#2A1A08" strokeWidth="1" opacity="0.5" />
+          <circle cx={cx} cy={cy} r={rInnerBrass} fill="none" stroke="#2A1A08" strokeWidth="1" opacity="0.5" />
+          {/* Outer rim highlight */}
+          <circle cx={cx} cy={cy} r={rOuter} fill="none" stroke="#F0D89A" strokeWidth="0.6" opacity="0.4" />
 
-          {/* Maroon face ring — covers the photo's face text/numbers while
-              leaving the rims and sun dial visible from the background */}
-          <rect x="0" y="0" width={VB} height={VB} fill="url(#maroonFace)" mask="url(#faceRingMask)" />
-
-          {/* Inner shadow at the face edge */}
+          {/* Maroon face */}
+          <circle cx={cx} cy={cy} r={rFace} fill="url(#maroonFace)" />
+          {/* Inner shadow at face edge */}
           <circle cx={cx} cy={cy} r={rFace - 1} fill="none" stroke="#1A0404" strokeWidth="6" opacity="0.35" />
 
           {/* Colored zone band — green / yellow / red */}
@@ -186,16 +220,12 @@ export default function DeceitGauge({ deceitScore }) {
           {/* Soft face sheen */}
           <ellipse cx={cx - 30} cy={cy - 52} rx="44" ry="20" fill="#FFFFFF" opacity="0.05" filter="url(#faceSheen)" />
 
-          {/* Cover the photo's needle — brass strip at 60° (blends with sun ray) */}
-          <line
-            x1={cx}
-            y1={cy}
-            x2={cx + rSun * Math.sin(photoNeedleRad)}
-            y2={cy - rSun * Math.cos(photoNeedleRad)}
-            stroke="#D4AF37"
-            strokeWidth="3.5"
-            strokeLinecap="round"
-          />
+          {/* Sun dial — central gold disc with sun rays */}
+          {sunRays.map((ray, i) => (
+            <polygon key={`ray${i}`} points={ray.points} fill="#D4AF37" opacity="0.65" />
+          ))}
+          <circle cx={cx} cy={cy} r={rSun} fill="url(#sunDial)" stroke="#5C3522" strokeWidth="0.8" />
+          <circle cx={cx} cy={cy} r={rSun - 8} fill="none" stroke="#8B6332" strokeWidth="0.6" opacity="0.4" />
 
           {/* Hub circle to cover the needle base */}
           <circle cx={cx} cy={cy} r="10" fill="url(#medal)" stroke="#5C3522" strokeWidth="0.6" />
@@ -219,29 +249,8 @@ export default function DeceitGauge({ deceitScore }) {
 
           {/* Center cap */}
           <circle cx={cx} cy={cy} r="4.5" fill="#3E2410" stroke="#FFE9C2" strokeWidth="0.7" />
-        </svg>
-      </div>
-
-      <div className="text-center mt-1">
-        <div className="flex items-baseline justify-center gap-1">
-          <motion.span
-            key={display}
-            initial={{ opacity: 0, y: 4, scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ type: "spring", stiffness: 62, damping: 9 }}
-            className="text-5xl font-extrabold tracking-tighter"
-            style={{ fontFamily: SERIF, color: GOLD }}
-          >
-            {display}
-          </motion.span>
-          <span className="text-sm font-bold" style={{ color: "#8A6D33" }}>/90</span>
-        </div>
-        <div className="flex items-center justify-center gap-5 mt-1 text-[11px] font-bold uppercase tracking-wider" style={{ fontFamily: SERIF }}>
-          <span className={truthfulActive ? "text-emerald-500" : "text-stone-400"} style={truthfulActive ? { textShadow: "0 0 10px rgba(46,204,113,0.7)", fontSize: "13px" } : {}}>Truthful</span>
-          <span className={uncertainActive ? "text-amber-500" : "text-stone-400"} style={uncertainActive ? { textShadow: "0 0 10px rgba(241,196,15,0.7)", fontSize: "13px" } : {}}>Uncertain</span>
-          <span className={deceitfulActive ? "text-rose-500" : "text-stone-400"} style={deceitfulActive ? { textShadow: "0 0 10px rgba(231,76,60,0.7)", fontSize: "13px" } : {}}>Deceitful</span>
-        </div>
-      </div>
+        </g>
+      </svg>
     </div>
   );
 }
