@@ -125,26 +125,33 @@ export default function DeceitGauge({ deceitScore }) {
           </g>
           <circle cx={cx} cy={cy} r={rRim} fill="url(#rimSheen)" />
           {/* Hammered dimples around the rim */}
-          {Array.from({ length: 32 }).map((_, i) => {
-            const a = (i / 32) * 360;
-            const rr = rRim - 7;
+          {Array.from({ length: 40 }).map((_, i) => {
+            const a = (i / 40) * 360 + (i % 2) * 4;
+            const rr = rRim - 6 - (i % 3) * 2;
             const p = pt(rr, a);
+            const r = 1.2 + (i % 3) * 0.6;
+            const isLight = i % 2 === 0;
             return (
-              <circle key={`dim${i}`} cx={p.x} cy={p.y} r="1.5" fill={i % 2 === 0 ? "#FFE9C2" : "#3E2410"} opacity="0.5" />
+              <circle key={`dim${i}`} cx={p.x} cy={p.y} r={r} fill={isLight ? "#FFE9C2" : "#2E1808"} opacity={isLight ? 0.55 : 0.6} />
             );
           })}
           <circle cx={cx} cy={cy} r={rRim - 4} fill="none" stroke="#2E1808" strokeWidth="2" opacity="0.6" />
 
           {/* Teal oxidation ring */}
           <circle cx={cx} cy={cy} r={rOxid} fill="url(#oxidRing)" stroke="#0E2E2A" strokeWidth="0.8" />
-          {Array.from({ length: 18 }).map((_, i) => {
-            const a = (i / 18) * 360 + 9;
-            const p = pt(rOxid - 4, a);
-            return <circle key={`pat${i}`} cx={p.x} cy={p.y} r="2.2" fill="#5E9A8C" opacity="0.4" />;
+          {Array.from({ length: 26 }).map((_, i) => {
+            const a = (i / 26) * 360 + 7;
+            const rr = rOxid - 3 - (i % 3) * 1.5;
+            const p = pt(rr, a);
+            const r = 1.6 + (i % 4) * 0.7;
+            const isLight = i % 3 !== 0;
+            return <circle key={`pat${i}`} cx={p.x} cy={p.y} r={r} fill={isLight ? "#5E9A8C" : "#0E2E2A"} opacity={isLight ? 0.45 : 0.5} />;
           })}
 
           {/* Maroon face */}
           <circle cx={cx} cy={cy} r={rFace} fill="url(#maroonFace)" stroke="#1A0404" strokeWidth="0.6" />
+          {/* Inner shadow vignette for depth */}
+          <circle cx={cx} cy={cy} r={rFace - 1} fill="none" stroke="#1A0404" strokeWidth="6" opacity="0.35" />
           <circle cx={cx} cy={cy} r={rGoldLine} fill="none" stroke={GOLD} strokeWidth="0.8" opacity="0.85" />
 
           {/* Arc text */}
@@ -194,9 +201,19 @@ export default function DeceitGauge({ deceitScore }) {
           <g>
             {Array.from({ length: 16 }).map((_, i) => {
               const a = (i / 16) * 360;
-              const p1 = pt(rMedal + 1, a);
-              const p2 = pt(rMedal + 7, a);
-              return <line key={`ray${i}`} x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} stroke="#C5A059" strokeWidth="1.4" strokeLinecap="round" />;
+              const rad = (a * Math.PI) / 180;
+              const sx = Math.sin(rad);
+              const c = Math.cos(rad);
+              const baseR = rMedal;
+              const tipR = rMedal + 10;
+              const w = 2.8;
+              const tx = cx + tipR * sx;
+              const ty = cy - tipR * c;
+              const bx1 = cx + baseR * sx + w * c;
+              const by1 = cy - baseR * c + w * sx;
+              const bx2 = cx + baseR * sx - w * c;
+              const by2 = cy - baseR * c - w * sx;
+              return <polygon key={`ray${i}`} points={`${tx},${ty} ${bx1},${by1} ${bx2},${by2}`} fill="#C5A059" stroke="#7A5A2E" strokeWidth="0.3" />;
             })}
             <circle cx={cx} cy={cy} r={rMedal} fill="url(#medal)" stroke="#5C3522" strokeWidth="0.8" />
             {Array.from({ length: 6 }).map((_, i) => {
@@ -214,19 +231,20 @@ export default function DeceitGauge({ deceitScore }) {
             style={{ originX: `${cx}px`, originY: `${cy}px` }}
             transition={{ type: "spring", stiffness: 62, damping: 9, mass: 1.15 }}
           >
-            <circle cx={cx} cy={cy + 22} r="3.5" fill="#8A6D33" stroke="#5C3522" strokeWidth="0.5" />
+            <circle cx={cx} cy={cy + 20} r="3.2" fill="#8A6D33" stroke="#5C3522" strokeWidth="0.4" />
+            {/* Slender brass needle body */}
             <path
-              d={`M ${tip.x} ${tip.y} L ${cx + 3} ${cy + 10} L ${cx} ${cy + 16} L ${cx - 3} ${cy + 10} Z`}
+              d={`M ${tip.x} ${tip.y} L ${cx + 2.4} ${cy + 4} L ${cx} ${cy + 12} L ${cx - 2.4} ${cy + 4} Z`}
               fill="url(#needleGrad)"
               stroke="#5C3522"
-              strokeWidth="0.4"
+              strokeWidth="0.3"
             />
-            {/* Deep-red tip section */}
+            {/* Deep-red tip — just the outer pointing end */}
             <path
-              d={`M ${tip.x} ${tip.y} L ${cx + 1.6} ${cy - 16} L ${cx - 1.6} ${cy - 16} Z`}
+              d={`M ${tip.x} ${tip.y} L ${cx + 1.3} ${cy - 44} L ${cx - 1.3} ${cy - 44} Z`}
               fill="#B22222"
             />
-            <line x1={tip.x} y1={tip.y} x2={cx} y2={cy + 16} stroke="#F0D89A" strokeWidth="1" strokeLinecap="round" opacity="0.55" />
+            <line x1={tip.x} y1={tip.y} x2={cx} y2={cy + 12} stroke="#F0D89A" strokeWidth="0.7" strokeLinecap="round" opacity="0.5" />
           </motion.g>
 
           {/* Center cap */}
