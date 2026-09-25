@@ -2,9 +2,16 @@ import React, { useMemo } from "react";
 import { motion } from "framer-motion";
 
 const PINK = "#E8A0BF";
+const PINK_DEEP = "#C77B9E";
 const SILVER = "#C0C0C8";
+const SILVER_BRIGHT = "#E8E8EE";
+const SILVER_DARK = "#8A8A96";
 const GOLD = "#E8C87A";
+const GOLD_BRIGHT = "#F5E0A8";
+const GOLD_DEEP = "#B8964A";
 const INDIGO = "#4B5BB5";
+const INDIGO_BRIGHT = "#7A8AE0";
+const INDIGO_DEEP = "#2A3680";
 
 export default function Tornado({ cx, groundY }) {
   const topY = groundY - 270;
@@ -13,25 +20,25 @@ export default function Tornado({ cx, groundY }) {
 
   // Swirl bands at different heights — each oscillates to create rotation illusion
   const bands = [
-    { y: topY + 15, w: topW * 0.9, color: INDIGO, phase: 0, dur: 3.2 },
-    { y: topY + 55, w: topW * 0.72, color: SILVER, phase: 0.3, dur: 2.8 },
-    { y: topY + 100, w: topW * 0.52, color: GOLD, phase: 0.6, dur: 3.6 },
-    { y: topY + 150, w: topW * 0.32, color: PINK, phase: 0.9, dur: 2.4 },
-    { y: topY + 200, w: topW * 0.16, color: SILVER, phase: 1.2, dur: 3.0 },
-    { y: topY + 240, w: topW * 0.06, color: INDIGO, phase: 1.5, dur: 2.6 },
+    { y: topY + 15, w: topW * 0.9, c1: INDIGO_BRIGHT, c2: INDIGO_DEEP, phase: 0, dur: 3.2 },
+    { y: topY + 55, w: topW * 0.72, c1: SILVER_BRIGHT, c2: SILVER_DARK, phase: 0.3, dur: 2.8 },
+    { y: topY + 100, w: topW * 0.52, c1: GOLD_BRIGHT, c2: GOLD_DEEP, phase: 0.6, dur: 3.6 },
+    { y: topY + 150, w: topW * 0.32, c1: PINK, c2: PINK_DEEP, phase: 0.9, dur: 2.4 },
+    { y: topY + 200, w: topW * 0.16, c1: SILVER, c2: SILVER_DARK, phase: 1.2, dur: 3.0 },
+    { y: topY + 240, w: topW * 0.06, c1: INDIGO, c2: INDIGO_DEEP, phase: 1.5, dur: 2.6 },
   ];
 
   // Rising energy embers — small sparks spiraling upward
   const embers = useMemo(
     () =>
-      Array.from({ length: 14 }, (_, i) => {
+      Array.from({ length: 18 }, (_, i) => {
         const seed = i * 37.7;
         const startX = cx + Math.sin(seed) * 6;
-        const drift = Math.sin(seed * 1.3) * 18;
-        const rise = 180 + Math.abs(Math.sin(seed * 0.7)) * 90;
-        const size = 1.2 + Math.abs(Math.cos(seed)) * 1.6;
-        const color = [PINK, SILVER, GOLD, INDIGO][i % 4];
-        const delay = (i * 0.7) % 4;
+        const drift = Math.sin(seed * 1.3) * 20;
+        const rise = 180 + Math.abs(Math.sin(seed * 0.7)) * 100;
+        const size = 1.2 + Math.abs(Math.cos(seed)) * 1.8;
+        const color = [PINK, SILVER_BRIGHT, GOLD_BRIGHT, INDIGO_BRIGHT][i % 4];
+        const delay = (i * 0.6) % 4.5;
         const dur = 3 + (i % 5) * 0.5;
         return { startX, drift, rise, size, color, delay, dur, key: i };
       }),
@@ -45,17 +52,52 @@ export default function Tornado({ cx, groundY }) {
       style={{ originX: `${cx}px`, originY: `${groundY}px` }}
     >
       <defs>
+        {/* Rich multi-stop funnel gradient — smooth color transitions */}
         <linearGradient id="tornadoFill" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor={INDIGO} stopOpacity="0.15" />
-          <stop offset="35%" stopColor={SILVER} stopOpacity="0.12" />
-          <stop offset="70%" stopColor={GOLD} stopOpacity="0.12" />
-          <stop offset="100%" stopColor={PINK} stopOpacity="0.2" />
+          <stop offset="0%" stopColor={INDIGO} stopOpacity="0.18" />
+          <stop offset="18%" stopColor={INDIGO_BRIGHT} stopOpacity="0.14" />
+          <stop offset="38%" stopColor={SILVER} stopOpacity="0.16" />
+          <stop offset="55%" stopColor={SILVER_BRIGHT} stopOpacity="0.1" />
+          <stop offset="72%" stopColor={GOLD} stopOpacity="0.14" />
+          <stop offset="88%" stopColor={PINK} stopOpacity="0.2" />
+          <stop offset="100%" stopColor={PINK_DEEP} stopOpacity="0.28" />
         </linearGradient>
+
+        {/* Horizontal sheen — light from the side */}
+        <linearGradient id="tornadoSheen" x1="0%" y1="50%" x2="100%" y2="50%">
+          <stop offset="0%" stopColor="#fff" stopOpacity="0" />
+          <stop offset="35%" stopColor="#fff" stopOpacity="0.12" />
+          <stop offset="65%" stopColor="#fff" stopOpacity="0" />
+          <stop offset="100%" stopColor={INDIGO_DEEP} stopOpacity="0.15" />
+        </linearGradient>
+
+        {/* Per-band gradients — two-tone for depth */}
+        {bands.map((b, i) => (
+          <linearGradient key={`bg${i}`} id={`bandGrad${i}`} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor={b.c2} stopOpacity="0.4" />
+            <stop offset="50%" stopColor={b.c1} stopOpacity="0.95" />
+            <stop offset="100%" stopColor={b.c2} stopOpacity="0.4" />
+          </linearGradient>
+        ))}
+
         <radialGradient id="emberGlow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#fff" stopOpacity="0.9" />
-          <stop offset="60%" stopColor="#fff" stopOpacity="0.25" />
+          <stop offset="0%" stopColor="#fff" stopOpacity="0.95" />
+          <stop offset="50%" stopColor="#fff" stopOpacity="0.3" />
           <stop offset="100%" stopColor="#fff" stopOpacity="0" />
         </radialGradient>
+
+        <radialGradient id="baseHalo" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor={PINK} stopOpacity="0.45" />
+          <stop offset="40%" stopColor={GOLD} stopOpacity="0.2" />
+          <stop offset="75%" stopColor={INDIGO} stopOpacity="0.12" />
+          <stop offset="100%" stopColor={INDIGO_DEEP} stopOpacity="0" />
+        </radialGradient>
+
+        {/* Fine grain texture filter */}
+        <filter id="grain" x="0%" y="0%" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="5" result="noise" />
+          <feColorMatrix in="noise" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.12 0" />
+        </filter>
       </defs>
 
       {/* Ground shadow — pulses with the swirl */}
@@ -69,7 +111,18 @@ export default function Tornado({ cx, groundY }) {
         transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
       />
 
-      {/* Funnel outline — sways and flickers */}
+      {/* Soft energy halo at the base — multi-color glow */}
+      <motion.ellipse
+        cx={cx}
+        cy={groundY - 2}
+        rx={28}
+        ry={9}
+        fill="url(#baseHalo)"
+        animate={{ opacity: [0.4, 0.75, 0.45, 0.7, 0.4], rx: [24, 34, 26, 30, 24] }}
+        transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+      />
+
+      {/* Funnel outline — sways and flickers, layered fill + sheen */}
       <motion.path
         d={`M ${cx - topW} ${topY}
             Q ${cx - topW * 0.5} ${topY + 120}, ${cx - 18} ${topY + 200}
@@ -79,8 +132,8 @@ export default function Tornado({ cx, groundY }) {
             Q ${cx + topW * 0.5} ${topY + 120}, ${cx + topW} ${topY}
             Z`}
         fill="url(#tornadoFill)"
-        stroke={SILVER}
-        strokeWidth="0.5"
+        stroke={SILVER_DARK}
+        strokeWidth="0.4"
         animate={{
           opacity: [0.35, 0.65, 0.4, 0.6, 0.35],
           scaleX: [1, 0.92, 1.06, 0.96, 1],
@@ -88,8 +141,35 @@ export default function Tornado({ cx, groundY }) {
         transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
         style={{ originX: `${cx}px`, originY: `${groundY}px` }}
       />
+      {/* Side sheen overlay on the funnel */}
+      <motion.path
+        d={`M ${cx - topW} ${topY}
+            Q ${cx - topW * 0.5} ${topY + 120}, ${cx - 18} ${topY + 200}
+            Q ${cx - 8} ${bottomY - 25}, ${cx - 4} ${bottomY}
+            L ${cx + 4} ${bottomY}
+            Q ${cx + 8} ${bottomY - 25}, ${cx + 18} ${topY + 200}
+            Q ${cx + topW * 0.5} ${topY + 120}, ${cx + topW} ${topY}
+            Z`}
+        fill="url(#tornadoSheen)"
+        animate={{ opacity: [0.3, 0.6, 0.35, 0.55, 0.3] }}
+        transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
+        style={{ originX: `${cx}px`, originY: `${groundY}px` }}
+      />
+      {/* Fine grain texture overlay on the funnel */}
+      <path
+        d={`M ${cx - topW} ${topY}
+            Q ${cx - topW * 0.5} ${topY + 120}, ${cx - 18} ${topY + 200}
+            Q ${cx - 8} ${bottomY - 25}, ${cx - 4} ${bottomY}
+            L ${cx + 4} ${bottomY}
+            Q ${cx + 8} ${bottomY - 25}, ${cx + 18} ${topY + 200}
+            Q ${cx + topW * 0.5} ${topY + 120}, ${cx + topW} ${topY}
+            Z`}
+        fill="white"
+        filter="url(#grain)"
+        opacity="0.25"
+      />
 
-      {/* Swirl bands — scaleX oscillation + flicker simulates 3D rotation */}
+      {/* Swirl bands — two-tone gradient stroke + flicker + twist */}
       {bands.map((b, i) => (
         <motion.ellipse
           key={i}
@@ -98,11 +178,11 @@ export default function Tornado({ cx, groundY }) {
           rx={b.w}
           ry={b.w * 0.12}
           fill="none"
-          stroke={b.color}
-          strokeWidth="1.8"
+          stroke={`url(#bandGrad${i})`}
+          strokeWidth="2.2"
           animate={{
             scaleX: [1, 0.25, 0.9, 0.4, 1],
-            opacity: [0.7, 0.25, 0.8, 0.35, 0.7],
+            opacity: [0.8, 0.3, 0.9, 0.4, 0.8],
             rotate: [0, -3, 2, -2, 0],
           }}
           transition={{
@@ -110,6 +190,31 @@ export default function Tornado({ cx, groundY }) {
             repeat: Infinity,
             ease: "easeInOut",
             delay: b.phase,
+          }}
+          style={{ originX: `${cx}px`, originY: `${b.y}px` }}
+        />
+      ))}
+
+      {/* Inner highlight bands — thinner, brighter, offset for depth */}
+      {bands.map((b, i) => (
+        <motion.ellipse
+          key={`hl${i}`}
+          cx={cx}
+          cy={b.y - 1}
+          rx={b.w * 0.85}
+          ry={b.w * 0.05}
+          fill="none"
+          stroke="#fff"
+          strokeWidth="0.5"
+          animate={{
+            scaleX: [1, 0.3, 0.85, 0.45, 1],
+            opacity: [0.4, 0.1, 0.5, 0.15, 0.4],
+          }}
+          transition={{
+            duration: b.dur * 0.9,
+            repeat: Infinity,
+            ease: "easeInOut",
+            delay: b.phase + 0.2,
           }}
           style={{ originX: `${cx}px`, originY: `${b.y}px` }}
         />
@@ -125,7 +230,7 @@ export default function Tornado({ cx, groundY }) {
           fill={e.color}
           initial={{ opacity: 0, x: 0, y: 0 }}
           animate={{
-            opacity: [0, 0.9, 0.9, 0],
+            opacity: [0, 0.95, 0.95, 0],
             x: [0, e.drift, -e.drift * 0.6, e.drift * 0.3, 0],
             y: [0, -e.rise * 0.4, -e.rise * 0.75, -e.rise, -e.rise * 1.1],
           }}
@@ -138,15 +243,14 @@ export default function Tornado({ cx, groundY }) {
         />
       ))}
 
-      {/* Soft energy halo at the base — flickers */}
-      <motion.ellipse
+      {/* Inner glow core at the base — bright flickering center */}
+      <motion.circle
         cx={cx}
-        cy={groundY - 2}
-        rx={14}
-        ry={5}
+        cy={groundY - 3}
+        r={3.5}
         fill="url(#emberGlow)"
-        animate={{ opacity: [0.2, 0.5, 0.25, 0.45, 0.2], rx: [12, 18, 13, 16, 12] }}
-        transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+        animate={{ opacity: [0.5, 1, 0.6, 0.9, 0.5], r: [2.5, 4.5, 3, 4, 2.5] }}
+        transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
       />
     </motion.g>
   );
