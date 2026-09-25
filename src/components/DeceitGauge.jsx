@@ -184,7 +184,7 @@ export default function DeceitGauge({ deceitScore }) {
           <text fontFamily={SERIF} fontSize="10" fill={GOLD} letterSpacing="2.4" fontWeight="700">
             <textPath href="#topArcPath" startOffset="50%" textAnchor="middle">DECEIT·INDEX</textPath>
           </text>
-          <text fontFamily={SERIF} fontSize="10" fill={GOLD} letterSpacing="1" fontWeight="700">
+          <text fontFamily={SERIF} fontSize="8" fill={GOLD} letterSpacing="1.2" fontWeight="700">
             <textPath href="#botArcPath" startOffset="50%" textAnchor="middle">THIS IS WHERE YOU HEAL</textPath>
           </text>
 
