@@ -30,9 +30,10 @@ export default function Medallion({ earned = true, size = 56, children, showGems
   const gemId = `gem_${id}`;
 
   const p = palette || DEFAULT_PALETTE;
-  const ringStops = earned ? p.ring : [[0, STONE_LIGHT], [0.6, STONE], [1, STONE_DARK]];
-  const faceStops = earned ? p.face : [[0, "#ece8e0"], [0.7, "#d6d0c6"], [1, "#bdb6ab"]];
-  const gemStops = earned ? p.gem : [[0, "#e6e2da"], [0.55, "#b4aca0"], [1, "#8a8278"]];
+  const toStops = (arr) => arr.map((c, i) => [i / (arr.length - 1), c]);
+  const ringStops = earned ? toStops(p.ring) : [[0, STONE_LIGHT], [0.6, STONE], [1, STONE_DARK]];
+  const faceStops = earned ? toStops(p.face) : [[0, "#ece8e0"], [0.7, "#d6d0c6"], [1, "#bdb6ab"]];
+  const gemStops = earned ? toStops(p.gem) : [[0, "#e6e2da"], [0.55, "#b4aca0"], [1, "#8a8278"]];
   const edge = earned ? p.edge : STONE_DARK;
   const band = earned ? p.band : STONE_DARK;
   const faceEdge = earned ? p.faceEdge : STONE_DARK;
