@@ -22,11 +22,11 @@ export default function DeceitGauge({ deceitScore }) {
   const rTrack = 108;
   const rArcText = 104;
   const rGlyph = 96;
-  const rNum = 86;
-  const rTickOut = 80;
-  const rTickIn = 74;
-  const rMajorIn = 68;
-  const rBand = 62;
+  const rNum = 83;
+  const rTickOut = 77;
+  const rTickIn = 71;
+  const rMajorIn = 65;
+  const rBand = 59;
   const rBotText = 72;
   const rSun = 62;
 
