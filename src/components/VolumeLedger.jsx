@@ -53,7 +53,6 @@ export default function VolumeLedger({ data }) {
   );
 
   const latest = entries[0];
-  const maxCount = Math.max(...entries.map((e) => e.count), 1);
 
   if (entries.length === 0) {
     return (
@@ -84,7 +83,7 @@ export default function VolumeLedger({ data }) {
       {/* Bar rows */}
       <div>
         {entries.map((entry, i) => {
-          const widthPct = Math.min(100, (entry.count / maxCount) * 100);
+          const widthPct = Math.min(100, (entry.count / SCALE_MAX) * 100);
           return (
             <div
               key={i}
