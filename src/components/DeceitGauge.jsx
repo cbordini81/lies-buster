@@ -438,6 +438,12 @@ export default function DeceitGauge({ deceitScore }) {
           <clipPath id="sunDialClip">
             <circle cx={cx} cy={cy} r={rSun} />
           </clipPath>
+          {/* Mask for brass annulus that covers the image's built-in numbers & second indicator */}
+          <mask id="numberCoverMask">
+            <rect x="0" y="0" width={VB} height={VB} fill="black" />
+            <circle cx={cx} cy={cy} r={rBand - 3.5} fill="white" />
+            <circle cx={cx} cy={cy} r={47} fill="black" />
+          </mask>
           {/* Mask for inner brass rim area */}
           <mask id="innerBrassMask">
             <rect x="0" y="0" width={VB} height={VB} fill="black" />
@@ -584,6 +590,11 @@ export default function DeceitGauge({ deceitScore }) {
           clipPath="url(#sunDialClip)"
           preserveAspectRatio="xMidYMid slice"
         />
+
+        {/* Brass annulus — covers the image's built-in numbers & second indicator */}
+        <circle cx={cx} cy={cy} r={rBand - 3.5} fill="url(#sunDial)" mask="url(#numberCoverMask)" />
+        <rect x="0" y="0" width={VB} height={VB} fill="white" filter="url(#brushed)" mask="url(#numberCoverMask)" opacity="0.12" />
+        <circle cx={cx} cy={cy} r={47} fill="none" stroke="#7A5224" strokeWidth="0.8" opacity="0.5" />
 
         {/* Colored zone band — green / yellow / red (on top of sun dial to cover its numbers) */}
         <path d={arcPath(rBand, 0, 30)} fill="none" stroke="#2ECC71" strokeWidth="7" strokeLinecap="round" opacity="0.8" />
