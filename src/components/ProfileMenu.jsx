@@ -63,7 +63,7 @@ export default function ProfileMenu() {
           </div>
         )}
       </button>
-      {(hasBadge || hasStar) && (
+      {(hasBadge || hasStar || whirlpoolReached.length > 0) && (
         <span
           className="absolute top-1/2 -translate-y-1/2 left-full ml-1.5 w-7 h-7 rounded-full flex items-center justify-center"
           style={{
