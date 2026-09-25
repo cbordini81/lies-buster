@@ -531,9 +531,6 @@ export default function TwinFlames() {
         </div>
       )}
 
-      <p className="mt-6 text-center text-[10px] leading-relaxed select-none" style={{ color: "#b8a7c8" }} title="For entertainment purposes only">
-        For entertainment purposes only
-      </p>
     </div>
   );
 }

@@ -448,14 +448,6 @@ export default function AstroReading() {
         </div>
       )}
 
-      {/* Disclaimer */}
-      <p
-        className="mt-6 text-center text-[10px] leading-relaxed select-none"
-        style={{ color: "#b8a78a" }}
-        title="For entertainment purposes only"
-      >
-        For entertainment purposes only
-      </p>
     </div>
   );
 }
