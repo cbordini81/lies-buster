@@ -51,12 +51,10 @@ function stageIndex(tier) {
 }
 
 function OakTree({ cx, groundY, active }) {
-  // The ancient stage renders larger and grander than the others
-  const isAncient = active === 2;
-  const imgW = isAncient ? 560 : 440;
-  const imgH = isAncient ? 432 : 340;
+  const imgW = 400;
+  const imgH = 310;
   const ix = cx - imgW / 2;
-  const iy = groundY - (isAncient ? 408 : 320);
+  const iy = groundY - 295;
 
   return (
     <g>
@@ -110,37 +108,16 @@ export default function JourneyOak({ data }) {
   }
 
   const W = 760;
-  const H = 500;
-  const groundY = 325;
+  const H = 420;
+  const groundY = 295;
   const treeCx = W / 2;
 
-  // The trend line lives in a band around the ground line so it glows along the
-  // roots without cutting through the trunk.
   const plotL = 54;
   const plotR = W - 30;
-  const plotW = plotR - plotL;
   const baseLine = groundY + 30;
-  const peakTop = groundY - 34;
 
   const roadTop = baseLine + 39;
   const roadHeight = 40;
-
-  const maxCount = Math.max(...rows.map((d) => d.count), 1);
-
-  const x = (i) => plotL + (plotW * i) / Math.max(1, rows.length - 1);
-  const y = (count) => baseLine - (count / maxCount) * (baseLine - peakTop);
-
-  const pts = rows.map((d, i) => [x(i), y(d.count)]);
-  let linePath = `M ${pts[0][0]} ${pts[0][1]}`;
-  for (let i = 1; i < pts.length; i++) {
-    const [px, py] = pts[i - 1];
-    const [cx, cy] = pts[i];
-    const midX = (px + cx) / 2;
-    linePath += ` Q ${px} ${py} ${midX} ${(py + cy) / 2}`;
-  }
-  linePath += ` T ${pts[pts.length - 1][0]} ${pts[pts.length - 1][1]}`;
-
-  const areaPath = `${linePath} L ${pts[pts.length - 1][0]} ${baseLine} L ${pts[0][0]} ${baseLine} Z`;
 
   return (
     <div>
@@ -150,22 +127,6 @@ export default function JourneyOak({ data }) {
 
       <div className="w-full overflow-x-auto">
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ minWidth: 560 }}>
-          <defs>
-            <linearGradient id="journeyArea" gradientUnits="userSpaceOnUse" x1={plotL} y1="0" x2={plotR} y2="0">
-              <stop offset="0%" stopColor={LINE_GLOW} stopOpacity={0} />
-              <stop offset="18%" stopColor={LINE_GLOW} stopOpacity={0.4} />
-              <stop offset="82%" stopColor={LINE_GLOW} stopOpacity={0.4} />
-              <stop offset="100%" stopColor={LINE_GLOW} stopOpacity={0} />
-            </linearGradient>
-            <filter id="lineGlow" x="-20%" y="-50%" width="140%" height="200%">
-              <feGaussianBlur stdDeviation="3" result="b" />
-              <feMerge>
-                <feMergeNode in="b" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
-
           {/* Cream backdrop */}
           <rect x="0" y="0" width={W} height={H} fill="#FAF4EA" />
 
@@ -177,15 +138,6 @@ export default function JourneyOak({ data }) {
 
           {/* The live oak — sapling from the start, growing with the journey */}
           <OakTree cx={treeCx} groundY={groundY} active={activeStage} />
-
-          {/* Trend line — glowing, on top so it stays visible */}
-          <path d={linePath} fill="none" stroke={LINE_GLOW} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" opacity={0.35} filter="url(#lineGlow)" />
-          <path d={linePath} fill="none" stroke={LINE} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" opacity={0.9} />
-
-          {/* Milestone dots */}
-          {pts.map(([px, py], i) => (
-            <circle key={i} cx={px} cy={py} r={3} fill={LINE} stroke="#FAF4EA" strokeWidth={1.2} />
-          ))}
 
           {/* Roman road with stone milestones */}
           <RomanRoad
