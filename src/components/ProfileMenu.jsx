@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import { Image as ImageIcon, Award, LogOut, Loader2, Camera, X } from "lucide-react";
+import { Image as ImageIcon, Award, Star, LogOut, Loader2, Camera, X } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import WhirlpoolBadges from "@/components/WhirlpoolBadges";
 
@@ -64,11 +64,14 @@ export default function ProfileMenu() {
       </button>
       {(hasBadge || hasStar) && (
         <span
-          className="absolute top-1/2 -translate-y-1/2 left-full ml-1.5 w-6 h-6 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 ring-2 ring-white flex items-center justify-center"
-          style={{ boxShadow: "0 0 0 1px rgba(180,120,30,0.5), 0 1px 5px rgba(200,140,40,0.6)" }}
+          className="absolute top-1/2 -translate-y-1/2 left-full ml-1.5 w-7 h-7 rounded-full flex items-center justify-center"
+          style={{
+            background: "radial-gradient(circle at 35% 30%, #ffe9a8, #e0a93a 55%, #b07a1e)",
+            boxShadow: "0 0 0 1.5px #fff, 0 0 0 2.5px rgba(176,122,30,0.5), 0 2px 6px rgba(200,140,40,0.55)",
+          }}
           title="Elevations earned"
         >
-          <Award className="w-3.5 h-3.5 text-amber-900" strokeWidth={2.5} />
+          <Star className="w-4 h-4 text-amber-50" fill="#fff7e0" strokeWidth={1.5} />
         </span>
       )}
 
