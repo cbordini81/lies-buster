@@ -65,10 +65,19 @@ export default function DeceitGauge({ deceitScore }) {
       <div className="relative w-full max-w-[320px]">
         <svg viewBox={`0 0 ${VB} ${VB}`} className="w-full select-none" style={{ filter: "drop-shadow(0 4px 6px rgba(20,5,5,0.35))" }}>
           <defs>
-            <radialGradient id="brassRim" cx="50%" cy="42%" r="62%">
-              <stop offset="0%" stopColor="#F0D89A" />
-              <stop offset="45%" stopColor="#C9A95C" />
-              <stop offset="100%" stopColor="#6E5026" />
+            <linearGradient id="brassRim" gradientUnits="userSpaceOnUse" x1="0" y1="10" x2="0" y2="290">
+              <stop offset="0%" stopColor="#FBEFC4" />
+              <stop offset="12%" stopColor="#E8C97A" />
+              <stop offset="30%" stopColor="#C9A24E" />
+              <stop offset="50%" stopColor="#A8803A" />
+              <stop offset="70%" stopColor="#8A6428" />
+              <stop offset="88%" stopColor="#B89244" />
+              <stop offset="100%" stopColor="#6E4A1E" />
+            </linearGradient>
+            <radialGradient id="brassSheen" cx="38%" cy="30%" r="42%">
+              <stop offset="0%" stopColor="#FFFBE8" stopOpacity="0.85" />
+              <stop offset="40%" stopColor="#FFF6D0" stopOpacity="0.25" />
+              <stop offset="100%" stopColor="#FFF6D0" stopOpacity="0" />
             </radialGradient>
             <radialGradient id="oxidRing" cx="50%" cy="50%" r="55%">
               <stop offset="0%" stopColor="#2F6E6A" />
@@ -97,6 +106,19 @@ export default function DeceitGauge({ deceitScore }) {
 
           {/* Outer brass rim */}
           <circle cx={cx} cy={cy} r={rRim} fill="url(#brassRim)" stroke="#3E2A14" strokeWidth="1.5" />
+          {/* Inner bevel shadow */}
+          <circle cx={cx} cy={cy} r={rRim - 3} fill="none" stroke="#5C3E18" strokeWidth="2" opacity="0.5" />
+          {/* Specular sheen across the upper-left */}
+          <circle cx={cx} cy={cy} r={rRim} fill="url(#brassSheen)" />
+          {/* Patina speckles */}
+          {[
+            [0.18, 0.22], [0.78, 0.30], [0.12, 0.70], [0.82, 0.74], [0.50, 0.10], [0.40, 0.86], [0.66, 0.18], [0.24, 0.50],
+          ].map((p, i) => {
+            const ang = p[0] * 360;
+            const rr = rRim - 5 - p[1] * 4;
+            const s = pt(rr, ang);
+            return <circle key={`pat${i}`} cx={s.x} cy={s.y} r={1.6} fill="#3F5A4E" opacity="0.55" />;
+          })}
           {/* Rivets around the rim */}
           {Array.from({ length: 12 }).map((_, i) => {
             const a = (i / 12) * 360;
