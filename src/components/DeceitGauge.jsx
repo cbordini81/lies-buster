@@ -131,6 +131,61 @@ export default function DeceitGauge({ deceitScore }) {
     });
   }
 
+  // === Annulus dimples — hammered pits on the brass cover ring ===
+  const annulusInner = 33;
+  const annulusOuter = rBand - 3.5;
+  const annulusDimples = [];
+  for (let i = 0; i < 600; i++) {
+    const baseAngle = (i / 97) * 360;
+    const angleJitter = Math.sin(i * 6.1 + 3.7) * 5;
+    const angle = baseAngle + angleJitter;
+    const radiusBase = (annulusInner + annulusOuter) / 2;
+    const radiusJitter = Math.sin(i * 4.3 + 2.8) * ((annulusOuter - annulusInner) / 2 - 2);
+    const radius = radiusBase + radiusJitter;
+    const size = 1.1 + Math.abs(Math.sin(i * 5.7)) * 2.2;
+    const depth = 0.25 + Math.abs(Math.cos(i * 3.1)) * 0.4;
+    const rad = (angle * Math.PI) / 180;
+    const x = cx + radius * Math.sin(rad);
+    const y = cy - radius * Math.cos(rad);
+    const hlAngle = rad - 0.6;
+    const hlOffset = size * 0.35;
+    annulusDimples.push({
+      x, y, r: size, opacity: depth,
+      hx: x + hlOffset * Math.cos(hlAngle),
+      hy: y + hlOffset * Math.sin(hlAngle),
+      hr: size * 0.55,
+    });
+  }
+
+  // === Annulus scratches — thin worn marks on the brass cover ===
+  const annulusScratches = [];
+  for (let i = 0; i < 250; i++) {
+    const angle = (((i * 47 + 19) % 360) * Math.PI) / 180;
+    const radius = (annulusInner + annulusOuter) / 2 + Math.sin(i * 3.9) * ((annulusOuter - annulusInner) / 2 - 1);
+    const length = 3 + Math.abs(Math.sin(i * 2.7)) * 6;
+    const width = 0.3 + Math.abs(Math.cos(i * 1.5)) * 0.35;
+    const scratchAngle = angle + (Math.sin(i * 1.9) * 0.5);
+    const x1 = cx + radius * Math.sin(angle);
+    const y1 = cy - radius * Math.cos(angle);
+    const x2 = x1 + length * Math.cos(scratchAngle);
+    const y2 = y1 + length * Math.sin(scratchAngle);
+    annulusScratches.push({ x1, y1, x2, y2, width, dark: i % 2 === 0 });
+  }
+
+  // === Annulus patina — oxidation spots on the brass cover ===
+  const annulusPatina = [];
+  for (let i = 0; i < 120; i++) {
+    const angle = (((i * 31 + 5) % 360) * Math.PI) / 180;
+    const radius = (annulusInner + annulusOuter) / 2 + Math.sin(i * 5.2) * ((annulusOuter - annulusInner) / 2 - 1);
+    const size = 2 + Math.abs(Math.sin(i * 2.3)) * 4;
+    annulusPatina.push({
+      x: cx + radius * Math.sin(angle),
+      y: cy - radius * Math.cos(angle),
+      r: size,
+      opacity: 0.05 + Math.abs(Math.cos(i * 1.4)) * 0.08,
+    });
+  }
+
   // === Verdigris mottle — organic spots on the green ring ===
   const verdigrisMottle = [];
   for (let i = 0; i < 300; i++) {
@@ -591,10 +646,46 @@ export default function DeceitGauge({ deceitScore }) {
           preserveAspectRatio="xMidYMid slice"
         />
 
-        {/* Brass annulus — covers the image's built-in numbers & second indicator */}
+        {/* Brass annulus — aged hammered cover matching the outer rims */}
         <circle cx={cx} cy={cy} r={rBand - 3.5} fill="url(#sunDial)" mask="url(#numberCoverMask)" />
+        {/* Coarse hammer noise */}
+        <rect x="0" y="0" width={VB} height={VB} fill="white" filter="url(#hammerNoise)" mask="url(#numberCoverMask)" opacity="0.3" />
+        {/* Fine grain micro-texture */}
+        <rect x="0" y="0" width={VB} height={VB} fill="white" filter="url(#fineGrain)" mask="url(#numberCoverMask)" opacity="0.15" />
+        {/* Ultra-fine sub-micro pitting */}
+        <rect x="0" y="0" width={VB} height={VB} fill="white" filter="url(#microGrain)" mask="url(#numberCoverMask)" opacity="0.08" />
+        <rect x="0" y="0" width={VB} height={VB} fill="white" filter="url(#microGrain2)" mask="url(#numberCoverMask)" opacity="0.07" />
+        {/* Brushed metal sheen */}
         <rect x="0" y="0" width={VB} height={VB} fill="white" filter="url(#brushed)" mask="url(#numberCoverMask)" opacity="0.12" />
-        <circle cx={cx} cy={cy} r={33} fill="none" stroke="#7A5224" strokeWidth="0.8" opacity="0.5" />
+        {/* Individual hammered dimples — dark pit + light crescent highlight */}
+        {annulusDimples.map((d, i) => (
+          <g key={`adim${i}`}>
+            <circle cx={d.x} cy={d.y} r={d.r} fill="url(#dimple)" opacity={d.opacity} />
+            <circle cx={d.hx} cy={d.hy} r={d.hr} fill="#FFE9C2" opacity={d.opacity * 0.3} />
+          </g>
+        ))}
+        {/* Scratches — thin worn marks */}
+        {annulusScratches.map((s, i) => (
+          <line
+            key={`ascr${i}`}
+            x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2}
+            stroke={s.dark ? "#1A0A04" : "#FFE9C2"}
+            strokeWidth={s.width}
+            opacity={s.dark ? 0.3 : 0.15}
+            strokeLinecap="round"
+          />
+        ))}
+        {/* Patina / oxidation patches */}
+        {annulusPatina.map((p, i) => (
+          <circle key={`apat${i}`} cx={p.x} cy={p.y} r={p.r} fill="#2A6352" opacity={p.opacity} />
+        ))}
+        {/* 3D highlight from top-left light source */}
+        <circle cx={cx} cy={cy} r={rBand - 3.5} fill="url(#rimHighlight)" mask="url(#numberCoverMask)" />
+        {/* Edge bevels — dark inner edge, bright outer edge */}
+        <circle cx={cx} cy={cy} r={rBand - 3.5} fill="none" stroke="#5C3522" strokeWidth="1" opacity="0.6" />
+        <circle cx={cx} cy={cy} r={rBand - 4.5} fill="none" stroke="#FFE9C2" strokeWidth="0.4" opacity="0.3" />
+        <circle cx={cx} cy={cy} r={33} fill="none" stroke="#2A150A" strokeWidth="1.2" opacity="0.7" />
+        <circle cx={cx} cy={cy} r={34} fill="none" stroke="#7A5224" strokeWidth="0.5" opacity="0.4" />
 
         {/* Colored zone band — green / yellow / red (on top of sun dial to cover its numbers) */}
         <path d={arcPath(rBand, 0, 30)} fill="none" stroke="#2ECC71" strokeWidth="7" strokeLinecap="round" opacity="0.8" />
