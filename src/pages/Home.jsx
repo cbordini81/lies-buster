@@ -15,6 +15,7 @@ import TarotReading from "@/components/TarotReading";
 import CommunityHub from "@/components/community/CommunityHub";
 import Contact from "@/components/Contact";
 import MilestoneRewardPopup from "@/components/MilestoneRewardPopup";
+import ProfileMenu from "@/components/ProfileMenu";
 import AstroReading from "@/components/AstroReading";
 import AstroPreview from "@/components/AstroPreview";
 
@@ -175,6 +176,9 @@ export default function Home() {
           <div>
             <h1 className="text-lg font-semibold tracking-tight text-slate-900 leading-none">Lies Buster</h1>
             <p className="text-xs text-slate-500 mt-0.5">Neurolinguistic and behavioural deceit analysis based on real life professional expertise.</p>
+          </div>
+          <div className="ml-auto">
+            <ProfileMenu />
           </div>
         </div>
       </header>

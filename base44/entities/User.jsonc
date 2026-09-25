@@ -28,6 +28,10 @@
     "astro_unlocked": {
       "type": "boolean"
     },
+    "profile_image_url": {
+      "type": "string",
+      "description": "User-uploaded profile image URL"
+    },
     "astro_seed": {
       "type": "object",
       "description": "Snapshot of the 111th analysis that seeds the Astro reading",
