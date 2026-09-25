@@ -9,6 +9,7 @@ const PLANET_ESSENCE = {
   Mars: "the iron will — the passion, the drive, the friction that tempers the union",
   Jupiter: "the great oak — the growth, the blessing, the wisdom that expands the bond",
   Saturn: "the ancient stone — the commitment, the endurance, the weight that tests and holds",
+  Pluto: "the underworld transformer — the death and rebirth, the deep power that strips the bond to its soul",
   NorthNode: "the soul's forward road — the destiny the partnership is meant to walk",
   SouthNode: "the soul's old path — the shared past the bond must release",
   Vertex: "the fateful gate — the electric encounter the relationship was written into",

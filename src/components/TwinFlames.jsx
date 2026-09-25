@@ -4,6 +4,7 @@ import { base44 } from "@/api/base44Client";
 import CityScroll from "@/components/CityScroll";
 import FireFlame from "@/components/FireFlame";
 import CompositeAspects from "@/components/CompositeAspects";
+import CompositeChartWheel from "@/components/CompositeChartWheel";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2b1a3a";
@@ -356,7 +357,8 @@ export default function TwinFlames() {
           <h3 className="text-sm font-semibold mb-3 text-center" style={{ fontFamily: SERIF, color: INK }}>
             Composite Chart — The Relationship Itself
           </h3>
-          <div className="grid sm:grid-cols-2 gap-x-6 gap-y-1.5 mb-4">
+          <CompositeChartWheel composite={chartData.composite} />
+          <div className="grid sm:grid-cols-2 gap-x-6 gap-y-1.5 mt-4 mb-4">
             {Object.entries({ ...chartData.composite.planets, ...chartData.composite.asteroids }).map(([n, p]) => (
               <div key={n} className="flex justify-between text-xs" style={{ fontFamily: SERIF, color: INK }}>
                 <span>{n}</span>
