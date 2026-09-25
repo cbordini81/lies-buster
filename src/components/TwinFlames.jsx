@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
-import { Flame, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import CityScroll from "@/components/CityScroll";
+import FireFlame from "@/components/FireFlame";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2b1a3a";
@@ -127,11 +128,11 @@ export default function TwinFlames() {
 
         <div className="px-6 sm:px-10 py-8">
           <div className="flex items-center justify-center gap-2.5 mb-2">
-            <Flame className="w-5 h-5" style={{ color: SEAL }} />
+            <FireFlame size={22} />
             <h2 className="text-2xl font-semibold tracking-tight text-center" style={{ fontFamily: SERIF, color: INK }}>
               Twin Flames
             </h2>
-            <Flame className="w-5 h-5" style={{ color: SEAL }} />
+            <FireFlame size={22} />
           </div>
           <p className="text-sm text-center italic mb-8 max-w-xl mx-auto leading-relaxed" style={{ fontFamily: SERIF, color: MUTE }}>
             A karmic astrology reading of the soul contract between two flames — the vertices, the nodes, the asteroids of karma and destiny, and the angles that bind.
