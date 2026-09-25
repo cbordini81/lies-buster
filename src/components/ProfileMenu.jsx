@@ -1,8 +1,9 @@
 import React, { useState, useRef, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import { Image as ImageIcon, Award, Star, LogOut, Loader2, Camera, X } from "lucide-react";
+import { Image as ImageIcon, Star, LogOut, Loader2, Camera } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import WhirlpoolBadges from "@/components/WhirlpoolBadges";
+import ElevationBadges from "@/components/ElevationBadges";
 
 export default function ProfileMenu() {
   const [user, setUser] = useState(null);
@@ -105,27 +106,8 @@ export default function ProfileMenu() {
 
           {/* Badges */}
           <div className="p-4 border-b border-slate-100">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-2.5">Elevations deserved</p>
-            <div className="flex flex-wrap gap-2">
-              {hasStar ? (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-amber-50 border border-amber-300 text-amber-700 text-xs font-semibold shadow-sm">
-                  ⭐ Gold Star
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white border border-slate-300 text-slate-600 text-xs font-medium shadow-sm">
-                  ⭐ Gold Star
-                </span>
-              )}
-              {hasBadge ? (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-amber-50 border border-amber-300 text-amber-700 text-xs font-semibold shadow-sm">
-                  🏅 Badge of Honour
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white border border-slate-300 text-slate-600 text-xs font-medium shadow-sm">
-                  🏅 Badge of Honour
-                </span>
-              )}
-            </div>
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-3">Elevations deserved</p>
+            <ElevationBadges hasStar={hasStar} hasBadge={hasBadge} />
           </div>
 
           {/* Whirlpool phase badges */}
