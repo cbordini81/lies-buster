@@ -55,7 +55,7 @@ export default function DeceitGauge({ deceitScore }) {
   // Top: 320° → 40° CW through top (upright, left-to-right).
   const topArc = `M ${pt(rArcText, 320).x} ${pt(rArcText, 320).y} A ${rArcText} ${rArcText} 0 0 1 ${pt(rArcText, 40).x} ${pt(rArcText, 40).y}`;
   // Bottom: 120° → 240° CW through bottom (upright, right-to-left).
-  const botArc = `M ${pt(rBotText, 120).x} ${pt(rBotText, 120).y} A ${rBotText} ${rBotText} 0 0 1 ${pt(rBotText, 240).x} ${pt(rBotText, 240).y}`;
+  const botArc = `M ${pt(rBotText, 240).x} ${pt(rBotText, 240).y} A ${rBotText} ${rBotText} 0 0 0 ${pt(rBotText, 120).x} ${pt(rBotText, 120).y}`;
 
   // Colored zone band arcs (CW = sweep-flag 1).
   const arcPath = (r, v1, v2) => {
