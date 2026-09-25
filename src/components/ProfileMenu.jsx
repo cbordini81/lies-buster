@@ -99,20 +99,20 @@ export default function ProfileMenu() {
             <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-2.5">Elevations deserved</p>
             <div className="flex flex-wrap gap-2">
               {hasStar ? (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-medium">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-amber-50 border border-amber-300 text-amber-700 text-xs font-semibold shadow-sm">
                   ⭐ Gold Star
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-50 border border-slate-200 text-slate-400 text-xs">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white border border-slate-300 text-slate-600 text-xs font-medium shadow-sm">
                   ⭐ Gold Star
                 </span>
               )}
               {hasBadge ? (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-medium">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-amber-50 border border-amber-300 text-amber-700 text-xs font-semibold shadow-sm">
                   🏅 Badge of Honour
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-50 border border-slate-200 text-slate-400 text-xs">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white border border-slate-300 text-slate-600 text-xs font-medium shadow-sm">
                   🏅 Badge of Honour
                 </span>
               )}
