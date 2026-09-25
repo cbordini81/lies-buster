@@ -86,48 +86,52 @@ export default function DeceitGauge({ deceitScore }) {
         <svg viewBox={`0 0 ${VB} ${VB}`} className="w-full select-none" style={{ filter: "drop-shadow(0 5px 7px rgba(20,5,5,0.4))" }}>
           <defs>
             <linearGradient id="copperRim" gradientUnits="userSpaceOnUse" x1="0" y1="8" x2="0" y2="292">
-              <stop offset="0%" stopColor="#D28C4B" />
-              <stop offset="6%" stopColor="#E0A060" />
-              <stop offset="16%" stopColor="#B87333" />
-              <stop offset="30%" stopColor="#9B5D40" />
-              <stop offset="44%" stopColor="#7A4530" />
-              <stop offset="52%" stopColor="#6B3E26" />
-              <stop offset="64%" stopColor="#7A4530" />
-              <stop offset="80%" stopColor="#9B5D40" />
-              <stop offset="92%" stopColor="#B87333" />
-              <stop offset="100%" stopColor="#4A2A18" />
+              <stop offset="0%" stopColor="#E8A57F" />
+              <stop offset="6%" stopColor="#D89060" />
+              <stop offset="16%" stopColor="#B07340" />
+              <stop offset="30%" stopColor="#A86546" />
+              <stop offset="44%" stopColor="#8A5030" />
+              <stop offset="52%" stopColor="#5D3220" />
+              <stop offset="64%" stopColor="#8A5030" />
+              <stop offset="80%" stopColor="#A86546" />
+              <stop offset="92%" stopColor="#B07340" />
+              <stop offset="100%" stopColor="#4A2818" />
             </linearGradient>
-            <radialGradient id="rimSheen" cx="33%" cy="16%" r="40%">
+            <radialGradient id="rimSheen" cx="67%" cy="14%" r="42%">
               <stop offset="0%" stopColor="#FFE3C0" stopOpacity="0.9" />
               <stop offset="25%" stopColor="#FFD09A" stopOpacity="0.45" />
               <stop offset="100%" stopColor="#FFD09A" stopOpacity="0" />
             </radialGradient>
             <radialGradient id="dimple" cx="42%" cy="38%" r="58%">
-              <stop offset="0%" stopColor="#2E1408" stopOpacity="0.95" />
-              <stop offset="35%" stopColor="#4A2818" stopOpacity="0.75" />
-              <stop offset="70%" stopColor="#8A5A35" stopOpacity="0.55" />
-              <stop offset="92%" stopColor="#C48A4E" stopOpacity="0.4" />
-              <stop offset="100%" stopColor="#D28C4B" stopOpacity="0" />
+              <stop offset="0%" stopColor="#1E0E04" stopOpacity="0.98" />
+              <stop offset="25%" stopColor="#3D1F12" stopOpacity="0.85" />
+              <stop offset="55%" stopColor="#6D4022" stopOpacity="0.65" />
+              <stop offset="82%" stopColor="#C4854A" stopOpacity="0.55" />
+              <stop offset="100%" stopColor="#E8A57F" stopOpacity="0" />
             </radialGradient>
-            <radialGradient id="dimpleHi" cx="30%" cy="26%" r="32%">
-              <stop offset="0%" stopColor="#FFE3C0" stopOpacity="0.75" />
-              <stop offset="50%" stopColor="#FFD09A" stopOpacity="0.3" />
+            <radialGradient id="dimpleHi" cx="26%" cy="20%" r="28%">
+              <stop offset="0%" stopColor="#FFE3C0" stopOpacity="0.9" />
+              <stop offset="45%" stopColor="#FFD09A" stopOpacity="0.4" />
               <stop offset="100%" stopColor="#FFD09A" stopOpacity="0" />
             </radialGradient>
-            <radialGradient id="oxidRing" cx="50%" cy="42%" r="58%">
-              <stop offset="0%" stopColor="#4A8A78" />
-              <stop offset="20%" stopColor="#3A7268" />
-              <stop offset="45%" stopColor="#2E5F55" />
-              <stop offset="72%" stopColor="#1E4A40" />
-              <stop offset="100%" stopColor="#0A3028" />
+            <radialGradient id="oxidRing" cx="58%" cy="36%" r="60%">
+              <stop offset="0%" stopColor="#5C8B7A" />
+              <stop offset="20%" stopColor="#3A6B5E" />
+              <stop offset="45%" stopColor="#2A4F44" />
+              <stop offset="72%" stopColor="#1E3A32" />
+              <stop offset="100%" stopColor="#0A221C" />
             </radialGradient>
             <linearGradient id="innerRim" gradientUnits="userSpaceOnUse" x1="0" y1="30" x2="0" y2="270">
-              <stop offset="0%" stopColor="#D28C4B" />
-              <stop offset="18%" stopColor="#B87333" />
-              <stop offset="50%" stopColor="#7A4530" />
-              <stop offset="82%" stopColor="#B87333" />
-              <stop offset="100%" stopColor="#5C3522" />
+              <stop offset="0%" stopColor="#E8A57F" />
+              <stop offset="18%" stopColor="#D4AF37" />
+              <stop offset="50%" stopColor="#A88A4A" />
+              <stop offset="82%" stopColor="#D4AF37" />
+              <stop offset="100%" stopColor="#7A5A2E" />
             </linearGradient>
+            <radialGradient id="innerRimSheen" cx="68%" cy="16%" r="44%">
+              <stop offset="0%" stopColor="#FFE3C0" stopOpacity="0.65" />
+              <stop offset="100%" stopColor="#FFE3C0" stopOpacity="0" />
+            </radialGradient>
             <filter id="verdigris" x="-10%" y="-10%" width="120%" height="120%">
               <feTurbulence type="turbulence" baseFrequency="0.05" numOctaves="3" seed="9" result="vgT" />
               <feDisplacementMap in="SourceGraphic" in2="vgT" scale="3" result="disp" />
@@ -141,7 +145,7 @@ export default function DeceitGauge({ deceitScore }) {
               <stop offset="55%" stopColor="#5D0B0B" />
               <stop offset="100%" stopColor="#2E0606" />
             </radialGradient>
-            <radialGradient id="medal" cx="50%" cy="38%" r="62%">
+            <radialGradient id="medal" cx="62%" cy="30%" r="62%">
               <stop offset="0%" stopColor="#FFE9C2" />
               <stop offset="50%" stopColor="#C5A059" />
               <stop offset="100%" stopColor="#7A5A2E" />
@@ -192,7 +196,7 @@ export default function DeceitGauge({ deceitScore }) {
               const a = (i / 88) * 360 + (i % 2) * 2.5;
               const rr = rRim - 4 - (i % 6) * 2.3;
               const p = pt(rr, a);
-              const rx = 3.4 + (i % 5) * 1.3;
+              const rx = 4.8 + (i % 5) * 1.8;
               const ry = rx * (0.5 + (i % 4) * 0.17);
               const rot = (i * 37) % 180;
               return (
@@ -218,7 +222,7 @@ export default function DeceitGauge({ deceitScore }) {
             const p = pt(rr, a);
             const r = 1.2 + (i % 6) * 0.9;
             const variant = i % 5;
-            const fill = variant === 0 ? "#4A8A78" : variant === 1 ? "#5BA89A" : variant === 2 ? "#2E5F55" : variant === 3 ? "#3A7268" : "#6BB5A0";
+            const fill = variant === 0 ? "#5C8B7A" : variant === 1 ? "#3A6B5E" : variant === 2 ? "#2A4F44" : variant === 3 ? "#3A423D" : "#4A7A6A";
             return <circle key={`pat${i}`} cx={p.x} cy={p.y} r={r} fill={fill} opacity={0.25 + (i % 4) * 0.15} />;
           })}
           {/* Oxidation cracks — thin dark streaks radiating inward */}
@@ -239,12 +243,11 @@ export default function DeceitGauge({ deceitScore }) {
           {/* Inner shadow at the verdigris inner edge */}
           <circle cx={cx} cy={cy} r={rOxid - 1} fill="none" stroke="#08221C" strokeWidth="2" opacity="0.45" />
 
-          {/* Inner brass rim — beveled mounting between verdigris and face */}
-          <circle cx={cx} cy={cy} r={rInnerRim} fill="none" stroke="url(#innerRim)" strokeWidth="4" />
-          <circle cx={cx} cy={cy} r={rInnerRim + 1.5} fill="none" stroke="#1A0A04" strokeWidth="1" opacity="0.4" />
-          <circle cx={cx} cy={cy} r={rInnerRim - 1.5} fill="none" stroke="#1A0A04" strokeWidth="1" opacity="0.5" />
-          {/* Bright highlight on the inner rim's upper edge */}
-          <circle cx={cx} cy={cy} r={rInnerRim} fill="none" stroke="#FFE3C0" strokeWidth="0.6" opacity="0.4" />
+          {/* Inner brass/gold rim — smooth beveled band with sheen from 2 o'clock */}
+          <circle cx={cx} cy={cy} r={rInnerRim} fill="none" stroke="url(#innerRim)" strokeWidth="4.5" />
+          <circle cx={cx} cy={cy} r={rInnerRim} fill="none" stroke="url(#innerRimSheen)" strokeWidth="4.5" />
+          <circle cx={cx} cy={cy} r={rInnerRim + 2} fill="none" stroke="#1A0A04" strokeWidth="1" opacity="0.4" />
+          <circle cx={cx} cy={cy} r={rInnerRim - 2} fill="none" stroke="#1A0A04" strokeWidth="1" opacity="0.5" />
 
           {/* Maroon face */}
           <circle cx={cx} cy={cy} r={rFace} fill="url(#maroonFace)" stroke="#1A0404" strokeWidth="0.6" />
@@ -298,16 +301,16 @@ export default function DeceitGauge({ deceitScore }) {
           {/* Soft face sheen */}
           <ellipse cx={cx - 30} cy={cy - 52} rx="44" ry="20" fill="#FFFFFF" opacity="0.05" filter="url(#faceSheen)" />
 
-          {/* Sun medallion — 16 pointed rays */}
+          {/* Sun medallion — 12 pointed rays, brushed brass, light from 2 o'clock */}
           <g>
-            {Array.from({ length: 16 }).map((_, i) => {
-              const a = (i / 16) * 360;
+            {Array.from({ length: 12 }).map((_, i) => {
+              const a = (i / 12) * 360;
               const rad = (a * Math.PI) / 180;
               const sx = Math.sin(rad);
               const c = Math.cos(rad);
               const baseR = rMedal;
-              const tipR = rMedal + 10;
-              const w = 2.8;
+              const tipR = rMedal + 12;
+              const w = 3.4;
               const tx = cx + tipR * sx;
               const ty = cy - tipR * c;
               const bx1 = cx + baseR * sx + w * c;
@@ -317,11 +320,15 @@ export default function DeceitGauge({ deceitScore }) {
               return <polygon key={`ray${i}`} points={`${tx},${ty} ${bx1},${by1} ${bx2},${by2}`} fill="#C5A059" stroke="#7A5A2E" strokeWidth="0.3" />;
             })}
             <circle cx={cx} cy={cy} r={rMedal} fill="url(#medal)" stroke="#5C3522" strokeWidth="0.8" />
-            {/* 8 rivets around the hub */}
-            {Array.from({ length: 8 }).map((_, i) => {
-              const a = 45 * i + 22.5;
+            {/* Brushed finish — concentric rings on the hub */}
+            {[rMedal - 4, rMedal - 8, rMedal - 12].map((rr, i) => (
+              <circle key={`brush${i}`} cx={cx} cy={cy} r={rr} fill="none" stroke="#A88A4A" strokeWidth="0.3" opacity="0.25" />
+            ))}
+            {/* 6 rivets around the hub */}
+            {Array.from({ length: 6 }).map((_, i) => {
+              const a = 60 * i + 30;
               const p = pt(rMedal - 8, a);
-              return <circle key={`rv${i}`} cx={p.x} cy={p.y} r="1.6" fill="#3E2410" stroke="#FFE9C2" strokeWidth="0.4" />;
+              return <circle key={`rv${i}`} cx={p.x} cy={p.y} r="1.8" fill="#3E2410" stroke="#FFE9C2" strokeWidth="0.4" />;
             })}
             <circle cx={cx} cy={cy} r="8" fill="#2A0202" stroke="#C5A059" strokeWidth="0.6" />
           </g>
@@ -340,12 +347,8 @@ export default function DeceitGauge({ deceitScore }) {
               stroke="#5C3522"
               strokeWidth="0.3"
             />
-            {/* Deep-red tip — just the outer pointing end */}
-            <path
-              d={`M ${tip.x} ${tip.y} L ${cx + 1.3} ${cy - 48} L ${cx - 1.3} ${cy - 48} Z`}
-              fill="#9A1B1B"
-            />
-            <line x1={tip.x} y1={tip.y} x2={cx} y2={cy + 10} stroke="#F0D89A" strokeWidth="0.7" strokeLinecap="round" opacity="0.5" />
+            {/* Thin red line running down the center of the needle */}
+            <line x1={tip.x} y1={tip.y} x2={cx} y2={cy + 10} stroke="#9A1B1B" strokeWidth="0.9" strokeLinecap="round" opacity="0.85" />
           </motion.g>
 
           {/* Center cap */}
