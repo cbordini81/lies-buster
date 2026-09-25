@@ -5,16 +5,48 @@
 const MIN_CHARS = 45;
 const MIN_WORDS = 12;
 
+// A compassionate, non-judgemental nudge — keeps the tone calm and empathic.
+const NUDGE =
+  "This reading is meant for a real message or email you've received — the kind where what's really being said truly matters to you. Paste a genuine passage (a few sentences at least) and the patterns that reveal its truth will come into focus.";
+
 const TOY_PHRASES = new Set([
   "test", "testing", "this is a test", "hello", "hi", "hey", "lol", "lmao",
   "asdf", "qwerty", "abc", "123", "12345", "xxx", "yyy", "aaaa", "bbbb",
   "test test", "test 123", "sample", "example", "blah blah", "lorem ipsum",
-  "i am lying", "i am telling the truth", "this is a lie", "this is true"
+  "i am lying", "i am telling the truth", "this is a lie", "this is true",
+  "am i tall", "am i me", "am i who i say i am", "am i a fugitive",
+  "am i a criminal", "am i wanted", "do i like", "is my favourite colour"
 ]);
 
-// A compassionate, non-judgemental nudge — keeps the tone calm and empathic.
-const NUDGE =
-  "This reading is meant for a real message or email you've received — the kind where what's really being said truly matters to you. Paste a genuine passage (a few sentences at least) and the patterns that reveal its truth will come into focus.";
+// Openers that signal the user is asking the tool about themselves, rather
+// than pasting a message someone else wrote.
+const SELF_OPENERS = [
+  "am i", "do i", "does i", "is my", "are my", "will i", "can i", "could i",
+  "should i", "why am i", "why do i", "why is my", "how am i", "how do i",
+  "what am i", "who am i", "am i me", "am i who"
+];
+
+// Third-party questions still directed at the user: "does he love me",
+// "is she into me", "will he call me", etc.
+const THIRD_ABOUT_USER =
+  /^(does|is|are|will|can|could|should|why|how|what|who)\s+(he|she|it|they)\b.*\b(me|my|mine|i)\b/;
+
+function normalize(text) {
+  return text.toLowerCase().replace(/\s+/g, " ").trim();
+}
+
+// Detects a short self-referential question posed to the tool — not a message
+// to be analyzed. Longer, multi-sentence passages are left alone even if they
+// happen to open with a similar phrase.
+function isSelfReferentialQuestion(raw) {
+  const t = normalize(raw);
+  if (!t.includes("?")) return false;
+  const words = (t.match(/\S+/g) || []).length;
+  if (words > 30) return false;
+  if (SELF_OPENERS.some((o) => t.startsWith(o + " ") || t.startsWith(o + "?"))) return true;
+  if (THIRD_ABOUT_USER.test(t)) return true;
+  return false;
+}
 
 function uniqueWordRatio(words) {
   if (!words.length) return 1;
@@ -27,15 +59,20 @@ function uniqueWordRatio(words) {
 
 export function validateAnalysisInput(raw) {
   const text = (raw || "").trim();
+  if (!text) return { ok: false, message: NUDGE };
+
+  const lower = normalize(text).replace(/[.!?]+$/, "").trim();
+
+  // Self-referential "ask the tool" questions
+  if (isSelfReferentialQuestion(text)) return { ok: false, message: NUDGE };
+
+  // Obvious test / toy phrases
+  if (TOY_PHRASES.has(lower)) return { ok: false, message: NUDGE };
 
   if (text.length < MIN_CHARS) return { ok: false, message: NUDGE };
 
   const words = text.split(/\s+/).filter(Boolean);
   if (words.length < MIN_WORDS) return { ok: false, message: NUDGE };
-
-  // Obvious test / toy phrases
-  const lower = text.toLowerCase().replace(/[.!?]+$/, "").trim();
-  if (TOY_PHRASES.has(lower)) return { ok: false, message: NUDGE };
 
   // Keyboard mashing or long single-character runs (e.g. "aaaaaaa", "asdfasdf")
   if (/(.)\1{4,}/i.test(text)) return { ok: false, message: NUDGE };
