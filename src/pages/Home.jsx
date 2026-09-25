@@ -38,6 +38,7 @@ export default function Home() {
   const [selectedIds, setSelectedIds] = useState([]);
   const [rewardQueue, setRewardQueue] = useState([]);
   const [astroUnlocked, setAstroUnlocked] = useState(false);
+  const [twinFlamesUnlocked, setTwinFlamesUnlocked] = useState(false);
   const [analysisCycleCount, setAnalysisCycleCount] = useState(0);
   const { toast } = useToast();
 
@@ -141,6 +142,9 @@ export default function Home() {
     base44.auth.me().then((u) => {
       if (u.astro_unlocked) setAstroUnlocked(true);
       setAnalysisCycleCount(u.analysis_cycle_count || 0);
+      if (Array.isArray(u.total_milestones_reached) && u.total_milestones_reached.includes(850)) {
+        setTwinFlamesUnlocked(true);
+      }
     }).catch(() => {});
   }, []);
 
@@ -240,13 +244,23 @@ export default function Home() {
             {!astroUnlocked && <Lock className="w-3 h-3 text-amber-500/70" />}
           </button>
           <button
-            onClick={() => setTab("twinflames")}
+            onClick={() => {
+              if (!twinFlamesUnlocked) {
+                toast({
+                  title: "Twin Flames sealed",
+                  description: "Reach the 850 milestone to unlock the Twin Flames karmic reading.",
+                });
+                return;
+              }
+              setTab("twinflames");
+            }}
             className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition border ${
               tab === "twinflames"
                 ? "bg-red-50 text-red-900 shadow-sm border-red-300"
                 : "text-red-700 hover:text-red-900 border-red-200/60 hover:bg-red-50/50"
             }`}>
             <FireFlame size={18} /> Twin Flames
+            {!twinFlamesUnlocked && <Lock className="w-3 h-3 text-red-500/70" />}
           </button>
           <button
             onClick={() => setTab("contact")}
