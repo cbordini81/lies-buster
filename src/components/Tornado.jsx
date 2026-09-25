@@ -13,7 +13,7 @@ const INDIGO = "#5A6BD8";
 const INDIGO_BRIGHT = "#9CAAF5";
 const INDIGO_DEEP = "#1A2455";
 
-export default function Tornado({ cx, groundY }) {
+export default function Tornado({ cx, groundY, total = 0 }) {
   const topY = groundY - 270;
   const bottomY = groundY - 5;
   const topW = 85;
@@ -331,23 +331,30 @@ export default function Tornado({ cx, groundY }) {
         />
       ))}
 
-      {/* Milestone numbers — placed beside each swirl circle, bottom (150) to top (1000) */}
-      {bands.map((b, i) => (
-        <text
-          key={`ms${i}`}
-          x={cx + b.w + 10}
-          y={b.y + 3}
-          textAnchor="start"
-          fontSize="11"
-          fontWeight="700"
-          fontFamily="Georgia, 'Goudy Old Style', serif"
-          fill={b.c1}
-          opacity="0.85"
-          style={{ filter: "drop-shadow(0 0 2px rgba(255,255,255,0.5))" }}
-        >
-          {b.milestone}
-        </text>
-      ))}
+      {/* Milestone numbers — aquamarine until reached, then bold deep gold */}
+      {bands.map((b, i) => {
+        const reached = total >= b.milestone;
+        return (
+          <text
+            key={`ms${i}`}
+            x={cx + b.w + 10}
+            y={b.y + 3}
+            textAnchor="start"
+            fontSize="11"
+            fontWeight={reached ? "900" : "600"}
+            fontFamily="Georgia, 'Goudy Old Style', serif"
+            fill={reached ? "#8A6A2A" : "#2EE8C5"}
+            opacity={reached ? "1" : "0.85"}
+            style={{
+              filter: reached
+                ? "drop-shadow(0 0 3px rgba(255,217,138,0.9))"
+                : "drop-shadow(0 0 2px rgba(255,255,255,0.5))",
+            }}
+          >
+            {b.milestone}
+          </text>
+        );
+      })}
 
       {/* Rising energy embers — star-shaped sparks spiraling upward */}
       {embers.map((e) => {

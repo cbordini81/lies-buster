@@ -144,7 +144,7 @@ export default function JourneyOak({ data }) {
 
           {/* At 111+ the user ascends to the next level — a swirling tornado replaces the tree */}
           {isTornado ? (
-            <Tornado cx={treeCx} groundY={groundY} />
+            <Tornado cx={treeCx} groundY={groundY} total={total} />
           ) : (
             <OakTree cx={treeCx} groundY={groundY} active={activeStage} />
           )}

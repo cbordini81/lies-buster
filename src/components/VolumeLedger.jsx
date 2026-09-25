@@ -4,40 +4,29 @@ const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const SCALE_MAX = 1111;
 const TICKS = [111, 150, 250, 400, 600, 850, 1111];
 
-function QuillPen() {
+function StarMark() {
   return (
-    <svg width="34" height="48" viewBox="0 0 36 50" fill="none" aria-hidden="true">
+    <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
       <defs>
-        <linearGradient id="quillFeather" x1="50%" y1="0%" x2="50%" y2="100%">
-          <stop offset="0%" stopColor="#D4A86A" stopOpacity="0.5" />
-          <stop offset="100%" stopColor="#8B6F47" stopOpacity="0.85" />
+        <radialGradient id="starGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#FFF0C0" stopOpacity="0.9" />
+          <stop offset="60%" stopColor="#D4A86A" stopOpacity="0.4" />
+          <stop offset="100%" stopColor="#8B6F47" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="starFill" x1="50%" y1="0%" x2="50%" y2="100%">
+          <stop offset="0%" stopColor="#FFE9A8" />
+          <stop offset="55%" stopColor="#D4A86A" />
+          <stop offset="100%" stopColor="#8B6F47" />
         </linearGradient>
       </defs>
-      {/* Left feather half */}
+      <circle cx="18" cy="18" r="17" fill="url(#starGlow)" />
       <path
-        d="M18 3 C8 5 4 14 5 26 C7 22 11 20 14 20 C11 26 9 34 12 40 C14 37 16 36 18 35"
-        fill="url(#quillFeather)"
+        d="M18 4 L21.6 13.2 L31.4 13.9 L23.9 20.2 L26.3 29.8 L18 24.6 L9.7 29.8 L12.1 20.2 L4.6 13.9 L14.4 13.2 Z"
+        fill="url(#starFill)"
         stroke="#8B6F47"
-        strokeWidth="0.4"
+        strokeWidth="0.5"
+        strokeLinejoin="round"
       />
-      {/* Right feather half */}
-      <path
-        d="M18 3 C28 5 32 14 31 26 C29 22 25 20 22 20 C25 26 27 34 24 40 C22 37 20 36 18 35"
-        fill="url(#quillFeather)"
-        stroke="#8B6F47"
-        strokeWidth="0.4"
-      />
-      {/* Barbs */}
-      <line x1="16" y1="8" x2="11" y2="11" stroke="#B8865A" strokeWidth="0.5" />
-      <line x1="15" y1="14" x2="10" y2="17" stroke="#B8865A" strokeWidth="0.5" />
-      <line x1="14" y1="20" x2="9" y2="23" stroke="#B8865A" strokeWidth="0.5" />
-      <line x1="20" y1="8" x2="25" y2="11" stroke="#B8865A" strokeWidth="0.5" />
-      <line x1="21" y1="14" x2="26" y2="17" stroke="#B8865A" strokeWidth="0.5" />
-      <line x1="22" y1="20" x2="27" y2="23" stroke="#B8865A" strokeWidth="0.5" />
-      {/* Shaft */}
-      <line x1="18" y1="3" x2="18" y2="44" stroke="#5C4A3A" strokeWidth="1" strokeLinecap="round" />
-      {/* Nib */}
-      <path d="M16.5 44 L18 49 L19.5 44 Z" fill="#4A3728" />
     </svg>
   );
 }
@@ -65,7 +54,7 @@ export default function VolumeLedger({ data }) {
         className="flex items-center gap-3 mb-4 pb-3 border-b border-dashed"
         style={{ borderColor: "#E0D4C0" }}
       >
-        <QuillPen />
+        <StarMark />
         <div className="flex items-baseline gap-1.5">
           <span className="text-2xl" style={{ fontFamily: SERIF, color: "#4A3728" }}>
             {total}
