@@ -67,6 +67,10 @@ export default function DeceitGauge({ deceitScore }) {
   const needleRotation = angleFor(display);
   const tip = { x: cx, y: cy - 78 };
 
+  const truthfulActive = display < 30;
+  const uncertainActive = display >= 30 && display < 60;
+  const deceitfulActive = display >= 60;
+
   // Glyphs along the sweep and in the gap
   const GLYPHS = [
     { deg: 280, ch: "△" },
@@ -131,6 +135,13 @@ export default function DeceitGauge({ deceitScore }) {
             </filter>
             <filter id="faceSheen" x="-20%" y="-20%" width="140%" height="140%">
               <feGaussianBlur stdDeviation="2.5" />
+            </filter>
+            <filter id="labelGlow" x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur stdDeviation="1.8" result="b" />
+              <feMerge>
+                <feMergeNode in="b" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
             </filter>
             <mask id="rimMask">
               <circle cx={cx} cy={cy} r={rRim + 2} fill="white" />
@@ -214,10 +225,10 @@ export default function DeceitGauge({ deceitScore }) {
             <line key={`tk${i}`} x1={t.pOut.x} y1={t.pOut.y} x2={t.pIn.x} y2={t.pIn.y} stroke={GOLD} strokeWidth={t.major ? 1.8 : 0.9} strokeLinecap="round" opacity={t.major ? 0.95 : 0.7} />
           ))}
 
-          {/* Bottom labels — below the "THIS IS WHERE YOU HEAL" arc */}
-          <text x={cx - 48} y={cy + 82} textAnchor="middle" fontSize="7" fontFamily={SERIF} fill={GOLD}>Truthful</text>
-          <text x={cx} y={cy + 82} textAnchor="middle" fontSize="7" fontFamily={SERIF} fill={GOLD}>Uncertain</text>
-          <text x={cx + 48} y={cy + 82} textAnchor="middle" fontSize="7" fontFamily={SERIF} fill={GOLD}>Deceitful</text>
+          {/* Bottom labels — active one glows in its zone color */}
+          <text x={cx - 48} y={cy + 82} textAnchor="middle" fontSize={truthfulActive ? "8.5" : "7"} fontFamily={SERIF} fill={truthfulActive ? "#5BE584" : GOLD} opacity={truthfulActive ? 1 : 0.35} fontWeight="700" filter={truthfulActive ? "url(#labelGlow)" : undefined}>Truthful</text>
+          <text x={cx} y={cy + 82} textAnchor="middle" fontSize={uncertainActive ? "8.5" : "7"} fontFamily={SERIF} fill={uncertainActive ? "#F7DC6F" : GOLD} opacity={uncertainActive ? 1 : 0.35} fontWeight="700" filter={uncertainActive ? "url(#labelGlow)" : undefined}>Uncertain</text>
+          <text x={cx + 48} y={cy + 82} textAnchor="middle" fontSize={deceitfulActive ? "8.5" : "7"} fontFamily={SERIF} fill={deceitfulActive ? "#FF6B6B" : GOLD} opacity={deceitfulActive ? 1 : 0.35} fontWeight="700" filter={deceitfulActive ? "url(#labelGlow)" : undefined}>Deceitful</text>
           <text x={cx} y={cy + 95} textAnchor="middle" fontSize="9" fontFamily={SERIF} fill={GOLD} fontWeight="700">{display} / 90</text>
 
           {/* Soft face sheen */}
@@ -293,9 +304,9 @@ export default function DeceitGauge({ deceitScore }) {
           <span className="text-sm font-bold" style={{ color: "#8A6D33" }}>/90</span>
         </div>
         <div className="flex items-center justify-center gap-5 mt-1 text-[11px] font-bold uppercase tracking-wider" style={{ fontFamily: SERIF }}>
-          <span className={display < 30 ? "text-emerald-700" : "text-stone-400"}>Truthful</span>
-          <span className={display >= 30 && display < 60 ? "text-amber-700" : "text-stone-400"}>Uncertain</span>
-          <span className={display >= 60 ? "text-rose-700" : "text-stone-400"}>Deceitful</span>
+          <span className={truthfulActive ? "text-emerald-500" : "text-stone-400"} style={truthfulActive ? { textShadow: "0 0 10px rgba(46,204,113,0.7)", fontSize: "13px" } : {}}>Truthful</span>
+          <span className={uncertainActive ? "text-amber-500" : "text-stone-400"} style={uncertainActive ? { textShadow: "0 0 10px rgba(241,196,15,0.7)", fontSize: "13px" } : {}}>Uncertain</span>
+          <span className={deceitfulActive ? "text-rose-500" : "text-stone-400"} style={deceitfulActive ? { textShadow: "0 0 10px rgba(231,76,60,0.7)", fontSize: "13px" } : {}}>Deceitful</span>
         </div>
       </div>
     </div>
