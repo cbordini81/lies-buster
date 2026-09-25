@@ -45,6 +45,65 @@ function makePoint(lon) {
   };
 }
 
+// Midpoint of two zodiac longitudes (shortest arc)
+function midpoint(lonA, lonB) {
+  let diff = lonB - lonA;
+  if (diff > 180) diff -= 360;
+  if (diff < -180) diff += 360;
+  return rev(lonA + diff / 2);
+}
+
+// Compute internal aspects within a single set of points (used for the composite chart)
+function computeInternalAspects(points) {
+  const names = Object.keys(points);
+  const aspects = [];
+  for (let i = 0; i < names.length; i++) {
+    for (let j = i + 1; j < names.length; j++) {
+      const diff = angularDiff(points[names[i]].longitude, points[names[j]].longitude);
+      for (const aspect of ASPECTS) {
+        const orbLimit = (KARMIC_SENSITIVE.has(names[i]) || KARMIC_SENSITIVE.has(names[j]))
+          ? Math.min(aspect.orb, 3)
+          : aspect.orb;
+        const orb = Math.abs(diff - aspect.angle);
+        if (orb <= orbLimit) {
+          aspects.push({
+            planetA: names[i],
+            planetB: names[j],
+            aspect: aspect.name,
+            orb: Math.round(orb * 100) / 100
+          });
+          break;
+        }
+      }
+    }
+  }
+  return aspects;
+}
+
+// Composite chart — midpoints of all points between two charts (the relationship as a third entity)
+function computeCompositeChart(chartA, chartB) {
+  const compositePlanets = {};
+  for (const key of Object.keys(chartA.planets)) {
+    compositePlanets[key] = makePoint(midpoint(chartA.planets[key].longitude, chartB.planets[key].longitude));
+  }
+  const compositeAsteroids = {};
+  for (const key of Object.keys(chartA.asteroids)) {
+    compositeAsteroids[key] = makePoint(midpoint(chartA.asteroids[key].longitude, chartB.asteroids[key].longitude));
+  }
+  const compositeAngles = {};
+  for (const key of Object.keys(chartA.angles)) {
+    compositeAngles[key] = makePoint(midpoint(chartA.angles[key].longitude, chartB.angles[key].longitude));
+  }
+  const allPoints = { ...compositePlanets, ...compositeAsteroids, ...compositeAngles };
+  return {
+    planets: compositePlanets,
+    asteroids: compositeAsteroids,
+    angles: compositeAngles,
+    aspects: computeInternalAspects(allPoints),
+    risingSign: compositeAngles.Ascendant?.sign
+  };
+}
+
 async function computeKarmicChart(person) {
   let geo;
   if (person.lat != null && person.lon != null) {
@@ -160,10 +219,14 @@ export default async function(req) {
     const karmicPointsThem = { ...theirChart.planets, ...theirChart.asteroids, ...theirChart.angles };
     const karmicAspects = computeKarmicAspects(karmicPointsYou, karmicPointsThem);
 
+    // Composite chart — midpoints of all points between the two charts
+    const composite = computeCompositeChart(yourChart, theirChart);
+
     return Response.json({
       you: yourChart,
       them: theirChart,
-      karmicAspects
+      karmicAspects,
+      composite
     });
   } catch (error) {
     console.error('Twin Flames error:', error.message);
