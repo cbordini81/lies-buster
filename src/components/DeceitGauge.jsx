@@ -91,6 +91,13 @@ export default function DeceitGauge({ deceitScore }) {
             <stop offset="58%" stopColor="#fff6d8" stopOpacity="0.7" />
             <stop offset="100%" stopColor="#fff6d8" stopOpacity="0" />
           </linearGradient>
+          <linearGradient id="brassAged" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#e8c878" />
+            <stop offset="22%" stopColor="#c9a648" />
+            <stop offset="50%" stopColor="#a8842c" />
+            <stop offset="78%" stopColor="#7d5d1c" />
+            <stop offset="100%" stopColor="#4a3612" />
+          </linearGradient>
           <radialGradient id="hubGrad" cx="35%" cy="30%" r="80%">
             <stop offset="0%" stopColor="#7a6638" />
             <stop offset="55%" stopColor="#3a2f1c" />
@@ -127,22 +134,34 @@ export default function DeceitGauge({ deceitScore }) {
         </defs>
 
         {/* Outer dark rim for depth */}
-        <circle cx={cx} cy={cy} r={rFace} fill="#3a2f1c" filter="url(#softShadow)" />
-        {/* Brass ring body */}
-        <circle cx={cx} cy={cy} r={rFace - 1.5} fill="url(#brassGrad)" />
-        {/* Knurled edge ticks around the brass ring */}
-        <g stroke="#5e4416" strokeWidth="0.8" opacity="0.5">
-          {Array.from({ length: 72 }, (_, i) => i * 5).map((a) => {
+        <circle cx={cx} cy={cy} r={rFace} fill="#2a2114" filter="url(#softShadow)" />
+        {/* Aged-brass body */}
+        <circle cx={cx} cy={cy} r={rFace - 1} fill="url(#brassAged)" />
+        {/* Outer engraved star-chart ring — fine graduations every 2° */}
+        <g stroke="#5e4416" strokeWidth="0.6" opacity="0.55">
+          {Array.from({ length: 180 }, (_, i) => i * 2).map((a) => {
             const o = polar(a, rFace - 0.5);
-            const inn = polar(a, rFace - 4.5);
+            const major = a % 10 === 0;
+            const inn = polar(a, major ? rFace - 4 : rFace - 2.2);
             return <line key={a} x1={o.x} y1={o.y} x2={inn.x} y2={inn.y} />;
           })}
         </g>
+        {/* Small engraved star markers at every 30° */}
+        {Array.from({ length: 12 }, (_, i) => i * 30).map((a) => {
+          const p = polar(a, rFace - 5.5);
+          return (
+            <g key={`star${a}`} transform={`translate(${p.x},${p.y})`} opacity="0.85">
+              <path d="M0 -2 L0.55 -0.55 L2 0 L0.55 0.55 L0 2 L-0.55 0.55 L-2 0 L-0.55 -0.55 Z" fill="#3a2f1c" />
+            </g>
+          );
+        })}
+        {/* Recessed groove with verdigris patina */}
+        <circle cx={cx} cy={cy} r={rFace - 4.5} fill="none" stroke="#3f6b5a" strokeWidth="1.2" opacity="0.5" />
         {/* Bevel: dark inner edge + bright inner ring */}
-        <circle cx={cx} cy={cy} r={rFace - 5} fill="none" stroke="#3a2f1c" strokeWidth="1.6" opacity="0.7" />
-        <circle cx={cx} cy={cy} r={rFace - 7.5} fill="none" stroke="url(#brassInner)" strokeWidth="3.5" opacity="0.95" />
+        <circle cx={cx} cy={cy} r={rFace - 5} fill="none" stroke="#3a2f1c" strokeWidth="1.2" opacity="0.65" />
+        <circle cx={cx} cy={cy} r={rFace - 7.5} fill="none" stroke="url(#brassInner)" strokeWidth="2.4" opacity="0.95" />
         {/* Diagonal shine band across the brass */}
-        <circle cx={cx} cy={cy} r={rFace - 1.5} fill="url(#brassShine)" opacity="0.45" />
+        <circle cx={cx} cy={cy} r={rFace - 1} fill="url(#brassShine)" opacity="0.4" />
         {/* Parchment face */}
         <circle cx={cx} cy={cy} r={rFace - 8} fill="url(#faceGrad)" />
         {/* Inner face shadow + brass bezel for depth */}
@@ -150,12 +169,27 @@ export default function DeceitGauge({ deceitScore }) {
         <circle cx={cx} cy={cy} r={rFace - 10.5} fill="none" stroke="#e8c878" strokeWidth="0.8" opacity="0.5" />
         <circle cx={cx} cy={cy} r={rInner} fill="none" stroke="#cdbf9f" strokeWidth="1" opacity="0.8" />
 
-        {/* Decorative screws */}
+        {/* Ornate engraved sun medallions at the cardinal points */}
         {screws.map((s, i) => (
           <g key={i}>
-            <circle cx={s.x} cy={s.y} r="3.2" fill="#3a2f1c" />
-            <circle cx={s.x} cy={s.y} r="3.2" fill="none" stroke="#7d5d1c" strokeWidth="0.6" />
-            <line x1={s.x - 1.8} y1={s.y} x2={s.x + 1.8} y2={s.y} stroke="#e8c878" strokeWidth="0.7" />
+            <circle cx={s.x} cy={s.y} r="4" fill="#3a2f1c" />
+            <circle cx={s.x} cy={s.y} r="3.4" fill="none" stroke="url(#brassInner)" strokeWidth="0.8" />
+            {Array.from({ length: 8 }, (_, j) => j * 45).map((a) => {
+              const rad = (a * Math.PI) / 180;
+              return (
+                <line
+                  key={a}
+                  x1={s.x + 2.4 * Math.cos(rad)}
+                  y1={s.y - 2.4 * Math.sin(rad)}
+                  x2={s.x + 3.6 * Math.cos(rad)}
+                  y2={s.y - 3.6 * Math.sin(rad)}
+                  stroke="#7d5d1c"
+                  strokeWidth="0.6"
+                  opacity="0.7"
+                />
+              );
+            })}
+            <circle cx={s.x} cy={s.y} r="1.4" fill="#e8c878" opacity="0.8" />
           </g>
         ))}
 
