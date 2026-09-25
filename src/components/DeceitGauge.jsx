@@ -73,8 +73,6 @@ export default function DeceitGauge({ deceitScore }) {
     { deg: 350, ch: "♆" },
     { deg: 20, ch: "☿" },
     { deg: 80, ch: "♀" },
-    { deg: 150, ch: "♁" },
-    { deg: 210, ch: "☽" },
   ];
 
   return (
