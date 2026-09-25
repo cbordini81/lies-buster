@@ -20,6 +20,7 @@ export default function DeceitGauge({ deceitScore }) {
   const cy = 150;
   const rRim = 142;
   const rOxid = 126;
+  const rInnerRim = 120;
   const rFace = 116;
   const rGoldLine = 109;
   const rArcText = 102;
@@ -114,11 +115,27 @@ export default function DeceitGauge({ deceitScore }) {
               <stop offset="100%" stopColor="#FFD09A" stopOpacity="0" />
             </radialGradient>
             <radialGradient id="oxidRing" cx="50%" cy="42%" r="58%">
-              <stop offset="0%" stopColor="#3A7268" />
-              <stop offset="35%" stopColor="#2E5F55" />
+              <stop offset="0%" stopColor="#4A8A78" />
+              <stop offset="20%" stopColor="#3A7268" />
+              <stop offset="45%" stopColor="#2E5F55" />
               <stop offset="72%" stopColor="#1E4A40" />
               <stop offset="100%" stopColor="#0A3028" />
             </radialGradient>
+            <linearGradient id="innerRim" gradientUnits="userSpaceOnUse" x1="0" y1="30" x2="0" y2="270">
+              <stop offset="0%" stopColor="#D28C4B" />
+              <stop offset="18%" stopColor="#B87333" />
+              <stop offset="50%" stopColor="#7A4530" />
+              <stop offset="82%" stopColor="#B87333" />
+              <stop offset="100%" stopColor="#5C3522" />
+            </linearGradient>
+            <filter id="verdigris" x="-10%" y="-10%" width="120%" height="120%">
+              <feTurbulence type="turbulence" baseFrequency="0.05" numOctaves="3" seed="9" result="vgT" />
+              <feDisplacementMap in="SourceGraphic" in2="vgT" scale="3" result="disp" />
+              <feTurbulence type="fractalNoise" baseFrequency="0.11" numOctaves="4" seed="5" result="surfT" />
+              <feColorMatrix in="surfT" type="matrix" values="0 0 0 0 0.16  0 0 0 0 0.42  0 0 0 0 0.36  0 0 0 0.45 0" result="greenT" />
+              <feComposite in="greenT" in2="disp" operator="in" result="clipV" />
+              <feBlend in="disp" in2="clipV" mode="multiply" />
+            </filter>
             <radialGradient id="maroonFace" cx="50%" cy="42%" r="62%">
               <stop offset="0%" stopColor="#7A1414" />
               <stop offset="55%" stopColor="#5D0B0B" />
@@ -190,26 +207,44 @@ export default function DeceitGauge({ deceitScore }) {
           <circle cx={cx} cy={cy} r={rRim - 2} fill="none" stroke="#1A0A04" strokeWidth="3.5" opacity="0.5" />
           <circle cx={cx} cy={cy} r={rOxid + 1.5} fill="none" stroke="#2E1808" strokeWidth="1.5" opacity="0.45" />
 
-          {/* Verdigris oxidation ring — weathered copper green */}
-          <circle cx={cx} cy={cy} r={rOxid} fill="url(#oxidRing)" stroke="#0A3028" strokeWidth="0.8" />
-          {/* Weathered patches — varied greens and teal tints */}
-          {Array.from({ length: 48 }).map((_, i) => {
-            const a = (i / 48) * 360 + 4;
-            const rr = rOxid - 2 - (i % 4) * 1.6;
+          {/* Verdigris oxidation ring — rich weathered copper green with organic texture */}
+          <g filter="url(#verdigris)">
+            <circle cx={cx} cy={cy} r={rOxid} fill="url(#oxidRing)" stroke="#0A3028" strokeWidth="0.8" />
+          </g>
+          {/* Mottled patina — large varied green patches */}
+          {Array.from({ length: 64 }).map((_, i) => {
+            const a = (i / 64) * 360 + (i % 3) * 2;
+            const rr = rOxid - 2 - (i % 5) * 1.8;
             const p = pt(rr, a);
-            const r = 1.3 + (i % 5) * 0.7;
-            const variant = i % 4;
-            const fill = variant === 0 ? "#4A8A78" : variant === 1 ? "#5BA89A" : variant === 2 ? "#2E5F55" : "#3A7268";
-            return <circle key={`pat${i}`} cx={p.x} cy={p.y} r={r} fill={fill} opacity={0.3 + (i % 3) * 0.15} />;
+            const r = 1.2 + (i % 6) * 0.9;
+            const variant = i % 5;
+            const fill = variant === 0 ? "#4A8A78" : variant === 1 ? "#5BA89A" : variant === 2 ? "#2E5F55" : variant === 3 ? "#3A7268" : "#6BB5A0";
+            return <circle key={`pat${i}`} cx={p.x} cy={p.y} r={r} fill={fill} opacity={0.25 + (i % 4) * 0.15} />;
+          })}
+          {/* Oxidation cracks — thin dark streaks radiating inward */}
+          {Array.from({ length: 16 }).map((_, i) => {
+            const a = (i / 16) * 360 + 8;
+            const p1 = pt(rOxid - 1, a);
+            const p2 = pt(rOxid - 7, a + (i % 2 === 0 ? 2 : -2));
+            return <line key={`crk${i}`} x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} stroke="#0A3028" strokeWidth="0.6" opacity="0.4" />;
           })}
           {/* Sea-foam highlights where light catches the edge */}
-          {Array.from({ length: 20 }).map((_, i) => {
-            const a = (i / 20) * 360 + 11;
-            const p = pt(rOxid - 4.5, a);
-            return <circle key={`foam${i}`} cx={p.x} cy={p.y} r={1.1 + (i % 3) * 0.5} fill="#7BC4B0" opacity={0.38} />;
+          {Array.from({ length: 28 }).map((_, i) => {
+            const a = (i / 28) * 360 + 6;
+            const p = pt(rOxid - 3.5 - (i % 3) * 1.2, a);
+            return <circle key={`foam${i}`} cx={p.x} cy={p.y} r={0.9 + (i % 4) * 0.5} fill="#8BD4BE" opacity={0.3 + (i % 3) * 0.12} />;
           })}
-          {/* Inner shadow transitioning to the burgundy face */}
-          <circle cx={cx} cy={cy} r={rOxid - 1} fill="none" stroke="#08221C" strokeWidth="2.5" opacity="0.4" />
+          {/* Verdigris sheen — soft light from upper left */}
+          <circle cx={cx} cy={cy} r={rOxid} fill="url(#rimSheen)" opacity="0.3" />
+          {/* Inner shadow at the verdigris inner edge */}
+          <circle cx={cx} cy={cy} r={rOxid - 1} fill="none" stroke="#08221C" strokeWidth="2" opacity="0.45" />
+
+          {/* Inner brass rim — beveled mounting between verdigris and face */}
+          <circle cx={cx} cy={cy} r={rInnerRim} fill="none" stroke="url(#innerRim)" strokeWidth="4" />
+          <circle cx={cx} cy={cy} r={rInnerRim + 1.5} fill="none" stroke="#1A0A04" strokeWidth="1" opacity="0.4" />
+          <circle cx={cx} cy={cy} r={rInnerRim - 1.5} fill="none" stroke="#1A0A04" strokeWidth="1" opacity="0.5" />
+          {/* Bright highlight on the inner rim's upper edge */}
+          <circle cx={cx} cy={cy} r={rInnerRim} fill="none" stroke="#FFE3C0" strokeWidth="0.6" opacity="0.4" />
 
           {/* Maroon face */}
           <circle cx={cx} cy={cy} r={rFace} fill="url(#maroonFace)" stroke="#1A0404" strokeWidth="0.6" />
