@@ -23,7 +23,7 @@ const ASPECT_GLYPH = {
   sextile: "✶",
 };
 
-export default function KarmicAspects({ aspects }) {
+export default function KarmicAspects({ aspects, youName = "You", themName = "Them" }) {
   const interpreted = interpretKarmicAspects(aspects);
   if (interpreted.length === 0) return null;
 
@@ -67,6 +67,9 @@ export default function KarmicAspects({ aspects }) {
                   orb {it.orb}°
                 </span>
               </div>
+              <p className="text-[10px] italic mb-1.5" style={{ fontFamily: SERIF, color: MUTE }}>
+                ({youName}'s {it.planetA} → {themName}'s {it.planetB})
+              </p>
               <p className="text-xs leading-relaxed" style={{ fontFamily: SERIF, color: INK }}>
                 {it.text}
               </p>

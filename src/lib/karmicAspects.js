@@ -66,6 +66,8 @@ export function interpretKarmicAspect(aspect) {
   if (!a || !b || !frame) return null;
   return {
     label: `${aspect.planetA} ${aspect.aspect} ${aspect.planetB}`,
+    planetA: aspect.planetA,
+    planetB: aspect.planetB,
     type: aspect.aspect,
     orb: aspect.orb,
     priority: KARMIC_PRIORITY.has(aspect.planetA) || KARMIC_PRIORITY.has(aspect.planetB),

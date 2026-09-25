@@ -416,7 +416,7 @@ export default function TwinFlames() {
             </>
           )}
 
-          <KarmicAspects aspects={chartData.karmicAspects} />
+          <KarmicAspects aspects={chartData.karmicAspects} youName={name || "You"} themName={theirName || "Them"} />
         </div>
       )}
 

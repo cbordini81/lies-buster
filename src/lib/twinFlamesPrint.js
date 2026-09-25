@@ -19,13 +19,15 @@ function aspectsLine(aspects) {
   return major.map((a) => `${a.planetA} ${ASPECT_GLYPH[a.aspect] || "·"} ${a.planetB}`).join(" &middot; ");
 }
 
-function interpretationsHtml(interpreted) {
+function interpretationsHtml(interpreted, youName, themName) {
   if (!interpreted || !interpreted.length) return "";
+  const directional = !!youName && !!themName;
   return interpreted
     .map(
       (it) => `
     <div class="interp">
       <p class="interp-label">${escapeHtml(it.label)} <span class="orb">orb ${it.orb}°</span></p>
+      ${directional ? `<p class="interp-dir">(${escapeHtml(youName)}'s ${escapeHtml(it.planetA)} &rarr; ${escapeHtml(themName)}'s ${escapeHtml(it.planetB)})</p>` : ""}
       <p class="interp-text">${escapeHtml(it.text)}</p>
     </div>`
     )
@@ -90,7 +92,7 @@ export function printTwinFlamesReading({
       interpHtml = `
         <div class="chart-section">
           <h2>✦ The Druid's Reading of the Karmic Aspects ✦</h2>
-          ${interpretationsHtml(interpretKarmicAspects(chartData.karmicAspects))}
+          ${interpretationsHtml(interpretKarmicAspects(chartData.karmicAspects), name || "You", theirName || "Them")}
         </div>`;
     }
   }
@@ -122,6 +124,7 @@ export function printTwinFlamesReading({
   .interp { margin-bottom: 14px; }
   .interp-label { font-size: 12px; font-weight: bold; color: #5a2a6b; margin-bottom: 2px; }
   .interp-label .orb { font-size: 10px; font-weight: normal; color: #7a6b8b; }
+  .interp-dir { font-size: 10px; font-style: italic; color: #7a6b8b; margin: 0 0 4px; }
   .interp-text { font-size: 12px; color: #2b1a3a; line-height: 1.7; font-style: italic; }
   .footer { text-align: center; font-size: 10px; color: #b8a7c8; margin-top: 24px; border-top: 1px solid #d3c8e0; padding-top: 12px; }
   @media print { body { background: white; padding: 0; } .reading-box, .chart-section { background: white; border: 1px solid #ccc; } }
