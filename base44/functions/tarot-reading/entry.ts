@@ -81,10 +81,23 @@ Return JSON with:
       },
     });
 
+    // Strip any "for entertainment purposes only" disclaimer the model may add.
+    const strip = (s) => {
+      if (typeof s !== "string") return s;
+      return s
+        .replace(/this\s+[^.\n]{0,50}?is\s+for\s+entertainment\s+purposes\s+only[^.]*\.?/gi, "")
+        .replace(/for\s+entertainment\s+purposes\s+only[^.]*\.?/gi, "")
+        .replace(/\s{2,}/g, " ")
+        .trim();
+    };
+
     return Response.json({
-      overview: res.overview,
-      cards: Array.isArray(res.cards) ? res.cards : [],
-      guidance: res.guidance,
+      overview: strip(res.overview),
+      cards: (Array.isArray(res.cards) ? res.cards : []).map((c) => ({
+        ...c,
+        interpretation: strip(c.interpretation),
+      })),
+      guidance: strip(res.guidance),
     });
   } catch (error) {
     console.error("tarot-reading error:", error);
