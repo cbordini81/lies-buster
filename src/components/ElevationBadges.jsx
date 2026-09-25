@@ -5,7 +5,7 @@ import Medallion from "@/components/Medallion";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 
-function StarEmblem({ earned }) {
+export function StarEmblem({ earned }) {
   const raw = useId();
   const id = `star_${raw.replace(/:/g, "")}`;
   const star =

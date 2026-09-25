@@ -1,9 +1,10 @@
 import React, { useState, useRef, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import { Image as ImageIcon, Star, LogOut, Loader2, Camera } from "lucide-react";
+import { Image as ImageIcon, LogOut, Loader2, Camera } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import WhirlpoolBadges from "@/components/WhirlpoolBadges";
-import ElevationBadges from "@/components/ElevationBadges";
+import ElevationBadges, { StarEmblem } from "@/components/ElevationBadges";
+import Medallion from "@/components/Medallion";
 
 export default function ProfileMenu() {
   const [user, setUser] = useState(null);
@@ -64,16 +65,15 @@ export default function ProfileMenu() {
         )}
       </button>
       {(hasBadge || hasStar || whirlpoolReached.length > 0) && (
-        <span
-          className="absolute top-1/2 -translate-y-1/2 left-full ml-1.5 w-7 h-7 rounded-full flex items-center justify-center"
-          style={{
-            background: "radial-gradient(circle at 35% 30%, #ffe9a8, #e0a93a 55%, #b07a1e)",
-            boxShadow: "0 0 0 1.5px #fff, 0 0 0 2.5px rgba(176,122,30,0.5), 0 2px 6px rgba(200,140,40,0.55)",
-          }}
+        <div
+          className="absolute top-1/2 -translate-y-1/2 left-full ml-1"
+          style={{ filter: "drop-shadow(0 1px 3px rgba(138,106,42,0.45))" }}
           title="Elevations earned"
         >
-          <Star className="w-4 h-4 text-amber-50" fill="#fff7e0" strokeWidth={1.5} />
-        </span>
+          <Medallion earned size={26}>
+            <StarEmblem earned />
+          </Medallion>
+        </div>
       )}
 
       {open && (
