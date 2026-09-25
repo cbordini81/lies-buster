@@ -19,15 +19,15 @@ export default function DeceitGauge({ deceitScore }) {
   const rGreen = 137;
   const rInnerBrass = 128;
   const rFace = 120;
-  const rTrack = 100;
-  const rArcText = 96;
-  const rGlyph = 88;
-  const rNum = 80;
-  const rTickOut = 74;
-  const rTickIn = 68;
-  const rMajorIn = 62;
-  const rBand = 56;
-  const rBotText = 64;
+  const rTrack = 108;
+  const rArcText = 104;
+  const rGlyph = 96;
+  const rNum = 88;
+  const rTickOut = 82;
+  const rTickIn = 76;
+  const rMajorIn = 70;
+  const rBand = 64;
+  const rBotText = 72;
   const rSun = 50;
 
   const angleFor = (v) => 240 + (v / MAX) * 240;
@@ -50,6 +50,7 @@ export default function DeceitGauge({ deceitScore }) {
   const SERIF = "'Goudy Old Style', 'Big Caslon', 'Book Antiqua', Palatino, Georgia, serif";
 
   const topArc = `M ${pt(rArcText, 300).x} ${pt(rArcText, 300).y} A ${rArcText} ${rArcText} 0 0 1 ${pt(rArcText, 60).x} ${pt(rArcText, 60).y}`;
+  const botArc = `M ${pt(rBotText, 240).x} ${pt(rBotText, 240).y} A ${rBotText} ${rBotText} 0 0 0 ${pt(rBotText, 120).x} ${pt(rBotText, 120).y}`;
 
 
   const arcPath = (r, v1, v2) => {
@@ -445,6 +446,7 @@ export default function DeceitGauge({ deceitScore }) {
           </mask>
 
           <path id="topArcPath" d={topArc} fill="none" />
+          <path id="botArcPath" d={botArc} fill="none" />
         </defs>
 
         {/* ═══ Rim 1 — Outer hammered copper (thick, hand-beaten) ═══ */}
@@ -537,6 +539,9 @@ export default function DeceitGauge({ deceitScore }) {
         {/* Arc text */}
         <text fontFamily={SERIF} fontSize="10" fill={GOLD_BRIGHT} letterSpacing="2.4" fontWeight="700">
           <textPath href="#topArcPath" startOffset="50%" textAnchor="middle">DECEIT·INDEX</textPath>
+        </text>
+        <text fontFamily={SERIF} fontSize="8" fill={GOLD} letterSpacing="1.2" fontWeight="700">
+          <textPath href="#botArcPath" startOffset="50%" textAnchor="middle">THIS IS WHERE YOU HEAL</textPath>
         </text>
 
         {/* 3 esoteric symbols around the tracking line */}
