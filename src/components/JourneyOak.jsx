@@ -8,6 +8,7 @@ const INK = "#4A3728";
 const MUTE = "#8B7355";
 const LINE = "#A0522D";
 const LINE_GLOW = "#D4A86A";
+const LILAC = "#E8D8EC";
 
 // Generated Southern live oak stages — sapling, maturing, ancient moss-draped
 const STAGE_IMG = [
@@ -120,6 +121,8 @@ export default function JourneyOak({ data }) {
   const roadTop = baseLine + 39;
   const roadHeight = 40;
 
+  const isTornado = total >= 111;
+
   return (
     <div>
       <p className="text-sm italic mb-4 leading-relaxed" style={{ fontFamily: SERIF, color: INK }}>
@@ -128,44 +131,50 @@ export default function JourneyOak({ data }) {
 
       <div className="w-full overflow-x-auto">
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ minWidth: 560 }}>
-          {/* Cream backdrop */}
-          <rect x="0" y="0" width={W} height={H} fill="#FAF4EA" />
+          {/* Backdrop — lilac under the tornado, cream under the oak */}
+          <rect x="0" y="0" width={W} height={H} fill={isTornado ? LILAC : "#FAF4EA"} />
 
-          {/* Ground line */}
-          <line x1={plotL} y1={baseLine} x2={plotR} y2={baseLine} stroke={INK} strokeWidth={1} opacity={0.4} />
+          {/* Ground line — only under the oak */}
+          {!isTornado && (
+            <line x1={plotL} y1={baseLine} x2={plotR} y2={baseLine} stroke={INK} strokeWidth={1} opacity={0.4} />
+          )}
 
           {/* Area wash removed — its straight left edge was bleeding through the
               translucent water as a vertical line. The trend line itself remains. */}
 
           {/* At 111+ the user ascends to the next level — a swirling tornado replaces the tree */}
-          {total >= 111 ? (
+          {isTornado ? (
             <Tornado cx={treeCx} groundY={groundY} />
           ) : (
             <OakTree cx={treeCx} groundY={groundY} active={activeStage} />
           )}
 
-          {/* Roman road with stone milestones */}
-          <RomanRoad
-            x0={plotL}
-            x1={plotR}
-            roadTop={roadTop}
-            roadHeight={roadHeight}
-            total={total}
-          />
-
-          {/* Start & end labels */}
-          {rows.length === 1 ? (
-            <text x={W / 2} y={roadTop + roadHeight + 14} textAnchor="middle" fontSize="10" fill={MUTE} fontFamily={SERIF}>
-              {rows[0].date}
-            </text>
-          ) : (
+          {/* Roman road with stone milestones — only under the oak */}
+          {!isTornado && (
             <>
-              <text x={plotL} y={roadTop + roadHeight + 14} textAnchor="start" fontSize="10" fill={MUTE} fontFamily={SERIF}>
-                {rows[0].date}
-              </text>
-              <text x={plotR} y={roadTop + roadHeight + 14} textAnchor="end" fontSize="10" fill={MUTE} fontFamily={SERIF}>
-                {rows[rows.length - 1].date}
-              </text>
+              <RomanRoad
+                x0={plotL}
+                x1={plotR}
+                roadTop={roadTop}
+                roadHeight={roadHeight}
+                total={total}
+              />
+
+              {/* Start & end labels */}
+              {rows.length === 1 ? (
+                <text x={W / 2} y={roadTop + roadHeight + 14} textAnchor="middle" fontSize="10" fill={MUTE} fontFamily={SERIF}>
+                  {rows[0].date}
+                </text>
+              ) : (
+                <>
+                  <text x={plotL} y={roadTop + roadHeight + 14} textAnchor="start" fontSize="10" fill={MUTE} fontFamily={SERIF}>
+                    {rows[0].date}
+                  </text>
+                  <text x={plotR} y={roadTop + roadHeight + 14} textAnchor="end" fontSize="10" fill={MUTE} fontFamily={SERIF}>
+                    {rows[rows.length - 1].date}
+                  </text>
+                </>
+              )}
             </>
           )}
         </svg>

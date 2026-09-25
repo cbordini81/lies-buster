@@ -98,7 +98,7 @@ export default function VolumeLedger({ data }) {
               </span>
               <div
                 className="flex-1 h-4 rounded-sm overflow-hidden"
-                style={{ background: "#F0E6D2" }}
+                style={{ background: "#E8D8EC" }}
               >
                 <div
                   className="h-full rounded-sm"
