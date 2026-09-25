@@ -65,15 +65,14 @@ export default function DeceitGauge({ deceitScore }) {
   const uncertainActive = display >= 30 && display < 60;
   const deceitfulActive = display >= 60;
 
-  // 7 astrological symbols matching the reference image
+  // 6 astrological symbols matching the reference image
   const GLYPHS = [
     { deg: 0, ch: "♆" },     // 12 o'clock — Neptune
-    { deg: 315, ch: "△" },   // 10:30 — Triangle
     { deg: 45, ch: "☿" },    // 1:30 — Mercury
     { deg: 270, ch: "☼" },   // 9 o'clock — Sun
     { deg: 90, ch: "☾" },     // 3 o'clock — Moon
     { deg: 225, ch: "♁" },  // 7:30 — Earth
-    { deg: 135, ch: "♀" },  // 4:30 — Venus
+    { deg: 135, ch: "☿" },  // 4:30 — Mercury
   ];
 
   // === Hammered dimples — organic, irregular pits on the outer brass rim ===
