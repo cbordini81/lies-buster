@@ -214,11 +214,11 @@ export default function DeceitGauge({ deceitScore }) {
             <line key={`tk${i}`} x1={t.pOut.x} y1={t.pOut.y} x2={t.pIn.x} y2={t.pIn.y} stroke={GOLD} strokeWidth={t.major ? 1.8 : 0.9} strokeLinecap="round" opacity={t.major ? 0.95 : 0.7} />
           ))}
 
-          {/* Bottom labels */}
-          <text x={cx - 48} y={cy + 50} textAnchor="middle" fontSize="7" fontFamily={SERIF} fill={GOLD}>Truthful</text>
-          <text x={cx} y={cy + 50} textAnchor="middle" fontSize="7" fontFamily={SERIF} fill={GOLD}>Uncertain</text>
-          <text x={cx + 48} y={cy + 50} textAnchor="middle" fontSize="7" fontFamily={SERIF} fill={GOLD}>Deceitful</text>
-          <text x={cx} y={cy + 63} textAnchor="middle" fontSize="9" fontFamily={SERIF} fill={GOLD} fontWeight="700">/ 90</text>
+          {/* Bottom labels — below the "THIS IS WHERE YOU HEAL" arc */}
+          <text x={cx - 48} y={cy + 82} textAnchor="middle" fontSize="7" fontFamily={SERIF} fill={GOLD}>Truthful</text>
+          <text x={cx} y={cy + 82} textAnchor="middle" fontSize="7" fontFamily={SERIF} fill={GOLD}>Uncertain</text>
+          <text x={cx + 48} y={cy + 82} textAnchor="middle" fontSize="7" fontFamily={SERIF} fill={GOLD}>Deceitful</text>
+          <text x={cx} y={cy + 95} textAnchor="middle" fontSize="9" fontFamily={SERIF} fill={GOLD} fontWeight="700">/ 90</text>
 
           {/* Soft face sheen */}
           <ellipse cx={cx - 30} cy={cy - 52} rx="44" ry="20" fill="#FFFFFF" opacity="0.05" filter="url(#faceSheen)" />
