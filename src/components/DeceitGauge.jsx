@@ -85,30 +85,39 @@ export default function DeceitGauge({ deceitScore }) {
         <svg viewBox={`0 0 ${VB} ${VB}`} className="w-full select-none" style={{ filter: "drop-shadow(0 5px 7px rgba(20,5,5,0.4))" }}>
           <defs>
             <linearGradient id="copperRim" gradientUnits="userSpaceOnUse" x1="0" y1="8" x2="0" y2="292">
-              <stop offset="0%" stopColor="#D4956A" />
-              <stop offset="14%" stopColor="#B87333" />
+              <stop offset="0%" stopColor="#D28C4B" />
+              <stop offset="6%" stopColor="#E0A060" />
+              <stop offset="16%" stopColor="#B87333" />
               <stop offset="30%" stopColor="#9B5D40" />
-              <stop offset="46%" stopColor="#7A4530" />
-              <stop offset="60%" stopColor="#5F3420" />
-              <stop offset="74%" stopColor="#7A4530" />
-              <stop offset="88%" stopColor="#9B5D40" />
-              <stop offset="100%" stopColor="#3E2410" />
+              <stop offset="44%" stopColor="#7A4530" />
+              <stop offset="52%" stopColor="#6B3E26" />
+              <stop offset="64%" stopColor="#7A4530" />
+              <stop offset="80%" stopColor="#9B5D40" />
+              <stop offset="92%" stopColor="#B87333" />
+              <stop offset="100%" stopColor="#4A2A18" />
             </linearGradient>
-            <radialGradient id="rimSheen" cx="34%" cy="24%" r="48%">
-              <stop offset="0%" stopColor="#FFE3C0" stopOpacity="0.85" />
-              <stop offset="40%" stopColor="#FFD09A" stopOpacity="0.25" />
+            <radialGradient id="rimSheen" cx="33%" cy="16%" r="40%">
+              <stop offset="0%" stopColor="#FFE3C0" stopOpacity="0.9" />
+              <stop offset="25%" stopColor="#FFD09A" stopOpacity="0.45" />
               <stop offset="100%" stopColor="#FFD09A" stopOpacity="0" />
             </radialGradient>
-            <radialGradient id="dimple" cx="35%" cy="35%" r="65%">
-              <stop offset="0%" stopColor="#3E2010" stopOpacity="0.9" />
-              <stop offset="50%" stopColor="#5F3420" stopOpacity="0.5" />
-              <stop offset="88%" stopColor="#D4956A" stopOpacity="0.65" />
-              <stop offset="100%" stopColor="#D4956A" stopOpacity="0" />
+            <radialGradient id="dimple" cx="42%" cy="38%" r="58%">
+              <stop offset="0%" stopColor="#2E1408" stopOpacity="0.95" />
+              <stop offset="35%" stopColor="#4A2818" stopOpacity="0.75" />
+              <stop offset="70%" stopColor="#8A5A35" stopOpacity="0.55" />
+              <stop offset="92%" stopColor="#C48A4E" stopOpacity="0.4" />
+              <stop offset="100%" stopColor="#D28C4B" stopOpacity="0" />
             </radialGradient>
-            <radialGradient id="oxidRing" cx="50%" cy="50%" r="55%">
-              <stop offset="0%" stopColor="#2F6E5E" />
-              <stop offset="55%" stopColor="#1E5C4E" />
-              <stop offset="100%" stopColor="#0E3E32" />
+            <radialGradient id="dimpleHi" cx="30%" cy="26%" r="32%">
+              <stop offset="0%" stopColor="#FFE3C0" stopOpacity="0.75" />
+              <stop offset="50%" stopColor="#FFD09A" stopOpacity="0.3" />
+              <stop offset="100%" stopColor="#FFD09A" stopOpacity="0" />
+            </radialGradient>
+            <radialGradient id="oxidRing" cx="50%" cy="42%" r="58%">
+              <stop offset="0%" stopColor="#3A7268" />
+              <stop offset="35%" stopColor="#2E5F55" />
+              <stop offset="72%" stopColor="#1E4A40" />
+              <stop offset="100%" stopColor="#0A3028" />
             </radialGradient>
             <radialGradient id="maroonFace" cx="50%" cy="42%" r="62%">
               <stop offset="0%" stopColor="#7A1414" />
@@ -125,11 +134,11 @@ export default function DeceitGauge({ deceitScore }) {
               <stop offset="55%" stopColor="#C5A059" />
               <stop offset="100%" stopColor="#8A6D33" />
             </linearGradient>
-            <filter id="hammered" x="-8%" y="-8%" width="116%" height="116%">
-              <feTurbulence type="turbulence" baseFrequency="0.04" numOctaves="2" seed="6" result="edgeT" />
-              <feDisplacementMap in="SourceGraphic" in2="edgeT" scale="5" result="disp" />
-              <feTurbulence type="turbulence" baseFrequency="0.075" numOctaves="3" seed="3" result="surfT" />
-              <feColorMatrix in="surfT" type="matrix" values="0 0 0 0 0.55  0 0 0 0 0.32  0 0 0 0 0.1  0 0 0 0.5 0" result="brownT" />
+            <filter id="hammered" x="-10%" y="-10%" width="120%" height="120%">
+              <feTurbulence type="turbulence" baseFrequency="0.032" numOctaves="3" seed="6" result="edgeT" />
+              <feDisplacementMap in="SourceGraphic" in2="edgeT" scale="7" result="disp" />
+              <feTurbulence type="turbulence" baseFrequency="0.055" numOctaves="4" seed="3" result="surfT" />
+              <feColorMatrix in="surfT" type="matrix" values="0 0 0 0 0.55  0 0 0 0 0.32  0 0 0 0 0.1  0 0 0 0.6 0" result="brownT" />
               <feComposite in="brownT" in2="disp" operator="in" result="clipT" />
               <feBlend in="disp" in2="clipT" mode="multiply" />
             </filter>
@@ -151,35 +160,56 @@ export default function DeceitGauge({ deceitScore }) {
             <path id="botArcPath" d={botArc} fill="none" />
           </defs>
 
+          {/* Outer cast shadow — rim sits above the face */}
+          <circle cx={cx} cy={cy} r={rRim + 2} fill="none" stroke="#1A0A04" strokeWidth="5" opacity="0.4" filter="url(#faceSheen)" />
           {/* Hammered copper rim with surface texture */}
           <g filter="url(#hammered)">
             <circle cx={cx} cy={cy} r={rRim} fill="url(#copperRim)" stroke="#2E1808" strokeWidth="1.5" />
           </g>
           <circle cx={cx} cy={cy} r={rRim} fill="url(#rimSheen)" />
-          {/* Oval hammered dimples — clipped to the rim ring */}
+          {/* Rounded outer edge — bright light catching the top of the rim */}
+          <circle cx={cx} cy={cy} r={rRim - 0.5} fill="none" stroke="#D28C4B" strokeWidth="2" opacity="0.55" />
+          {/* Oval hammered dimples — overlapping concave indentations with highlights */}
           <g mask="url(#rimMask)">
-            {Array.from({ length: 52 }).map((_, i) => {
-              const a = (i / 52) * 360 + (i % 2) * 3.5;
-              const rr = rRim - 5 - (i % 5) * 2.2;
+            {Array.from({ length: 88 }).map((_, i) => {
+              const a = (i / 88) * 360 + (i % 2) * 2.5;
+              const rr = rRim - 4 - (i % 6) * 2.3;
               const p = pt(rr, a);
-              const rx = 2.6 + (i % 4) * 1.1;
-              const ry = rx * (0.55 + (i % 3) * 0.15);
-              const rot = (i * 41) % 180;
-              return <ellipse key={`dim${i}`} cx={p.x} cy={p.y} rx={rx} ry={ry} fill="url(#dimple)" transform={`rotate(${rot} ${p.x} ${p.y})`} />;
+              const rx = 3.4 + (i % 5) * 1.3;
+              const ry = rx * (0.5 + (i % 4) * 0.17);
+              const rot = (i * 37) % 180;
+              return (
+                <g key={`dim${i}`} transform={`rotate(${rot} ${p.x} ${p.y})`}>
+                  <ellipse cx={p.x} cy={p.y} rx={rx} ry={ry} fill="url(#dimple)" />
+                  <ellipse cx={p.x - rx * 0.2} cy={p.y - ry * 0.24} rx={rx * 0.72} ry={ry * 0.72} fill="url(#dimpleHi)" />
+                </g>
+              );
             })}
           </g>
-          <circle cx={cx} cy={cy} r={rRim - 3} fill="none" stroke="#2E1808" strokeWidth="2.5" opacity="0.55" />
+          {/* Inner bevel — face recesses below the rim */}
+          <circle cx={cx} cy={cy} r={rRim - 2} fill="none" stroke="#1A0A04" strokeWidth="3.5" opacity="0.5" />
+          <circle cx={cx} cy={cy} r={rOxid + 1.5} fill="none" stroke="#2E1808" strokeWidth="1.5" opacity="0.45" />
 
-          {/* Teal oxidation ring */}
-          <circle cx={cx} cy={cy} r={rOxid} fill="url(#oxidRing)" stroke="#0E3E32" strokeWidth="0.8" />
-          {Array.from({ length: 26 }).map((_, i) => {
-            const a = (i / 26) * 360 + 7;
-            const rr = rOxid - 3 - (i % 3) * 1.5;
+          {/* Verdigris oxidation ring — weathered copper green */}
+          <circle cx={cx} cy={cy} r={rOxid} fill="url(#oxidRing)" stroke="#0A3028" strokeWidth="0.8" />
+          {/* Weathered patches — varied greens and teal tints */}
+          {Array.from({ length: 48 }).map((_, i) => {
+            const a = (i / 48) * 360 + 4;
+            const rr = rOxid - 2 - (i % 4) * 1.6;
             const p = pt(rr, a);
-            const r = 1.6 + (i % 4) * 0.7;
-            const isLight = i % 3 !== 0;
-            return <circle key={`pat${i}`} cx={p.x} cy={p.y} r={r} fill={isLight ? "#4A8A78" : "#0E3E32"} opacity={isLight ? 0.45 : 0.5} />;
+            const r = 1.3 + (i % 5) * 0.7;
+            const variant = i % 4;
+            const fill = variant === 0 ? "#4A8A78" : variant === 1 ? "#5BA89A" : variant === 2 ? "#2E5F55" : "#3A7268";
+            return <circle key={`pat${i}`} cx={p.x} cy={p.y} r={r} fill={fill} opacity={0.3 + (i % 3) * 0.15} />;
           })}
+          {/* Sea-foam highlights where light catches the edge */}
+          {Array.from({ length: 20 }).map((_, i) => {
+            const a = (i / 20) * 360 + 11;
+            const p = pt(rOxid - 4.5, a);
+            return <circle key={`foam${i}`} cx={p.x} cy={p.y} r={1.1 + (i % 3) * 0.5} fill="#7BC4B0" opacity={0.38} />;
+          })}
+          {/* Inner shadow transitioning to the burgundy face */}
+          <circle cx={cx} cy={cy} r={rOxid - 1} fill="none" stroke="#08221C" strokeWidth="2.5" opacity="0.4" />
 
           {/* Maroon face */}
           <circle cx={cx} cy={cy} r={rFace} fill="url(#maroonFace)" stroke="#1A0404" strokeWidth="0.6" />
