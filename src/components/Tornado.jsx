@@ -28,6 +28,35 @@ export default function Tornado({ cx, groundY }) {
     { y: topY + 240, w: topW * 0.06, c1: INDIGO, c2: INDIGO_DEEP, phase: 1.5, dur: 2.6 },
   ];
 
+  // Swirling helical lines wrapping around the funnel — pink & silver
+  const swirlLines = useMemo(() => {
+    const lines = [];
+    const colors = [PINK, SILVER_BRIGHT, PINK_DEEP, SILVER];
+    for (let s = 0; s < 4; s++) {
+      const color = colors[s];
+      const turns = 2.2;
+      const steps = 40;
+      const phaseOffset = (s / 4) * Math.PI * 2;
+      const ampBase = 0.7 + s * 0.08; // fraction of funnel width
+      const pts = [];
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps; // 0 (top) → 1 (bottom)
+        const y = topY + 10 + t * (topY + 250 - (topY + 10));
+        // Funnel radius at this height (mirrors the funnel path curve)
+        const funnelR =
+          topW * (1 - t) * (1 - 0.55 * t) + 4 * t;
+        const angle = phaseOffset + t * Math.PI * 2 * turns;
+        const wobble = Math.sin(t * Math.PI * 6 + s) * 3;
+        const x = cx + Math.sin(angle) * (funnelR * ampBase) + wobble;
+        // depth factor — front vs back of the spiral
+        const depth = Math.cos(angle);
+        pts.push({ x, y, depth });
+      }
+      lines.push({ color, pts, delay: s * 0.5, dur: 3.5 + s * 0.4 });
+    }
+    return lines;
+  }, [cx, topY, topW]);
+
   // Rising energy embers — small sparks spiraling upward
   const embers = useMemo(
     () =>
@@ -168,6 +197,32 @@ export default function Tornado({ cx, groundY }) {
         filter="url(#grain)"
         opacity="0.25"
       />
+
+      {/* Pink & silver swirling helical lines wrapping around the funnel */}
+      {swirlLines.map((ln, si) => {
+        const d = ln.pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ");
+        return (
+          <motion.path
+            key={`swirl${si}`}
+            d={d}
+            fill="none"
+            stroke={ln.color}
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            animate={{
+              opacity: [0.3, 0.8, 0.4, 0.7, 0.3],
+              scaleX: [1, 0.96, 1.04, 0.97, 1],
+            }}
+            transition={{
+              duration: ln.dur,
+              repeat: Infinity,
+              ease: "easeInOut",
+              delay: ln.delay,
+            }}
+            style={{ originX: `${cx}px`, originY: `${groundY}px`, filter: "drop-shadow(0 0 2px rgba(255,255,255,0.4))" }}
+          />
+        );
+      })}
 
       {/* Swirl bands — two-tone gradient stroke + flicker + twist */}
       {bands.map((b, i) => (
