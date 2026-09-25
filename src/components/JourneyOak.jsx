@@ -25,7 +25,7 @@ const MESSAGES = [
   { min: 35, text: "What an ancient strength you've grown. You are rooted, you are reaching, you are whole." },
   { min: 70, text: "You have become the oak. Unshakable, enduring, and fully your own." },
   { min: 90, text: "Your branches shelter others now. A living testament to all you have weathered and overcome." },
-  { min: 111, text: "You are the ancient one. Wise, weathered, and wholly yourself — nothing left to prove." },
+  { min: 111, text: "The mists of Avalon part before you. You step onto the holy isle where the druid fires never died — where apple blossoms fall on still water and the dead whisper to the living. You are no longer the seeker who walked these shores; you are the keeper now, the one the grove has been waiting for. The ancient ones rise to greet you, and the land itself bows low." },
   { min: 150, text: "The mistletoe begins to bloom in your crown. The druids knew this golden bough as the soul's bridge between worlds — you now walk that bridge. What once was hidden speaks to you in the language of roots and stars." },
   { min: 250, text: "You have passed through the first gate of the grove. The druids taught that truth is a living fire — not a thing to be held, but a light to be tended. You tend it well; the unseen world leans closer to listen." },
   { min: 400, text: "The Ogham marks your path now — each cut in the stone a letter the trees themselves taught. You read the world as the ancients did: not as surface, but as sign. Every word you meet is a branch of the great Tree of Life." },
