@@ -18,7 +18,7 @@ export default function DeceitGauge({ deceitScore }) {
   const rOuter = 150;
   const rGreen = 137;
   const rInnerBrass = 128;
-  const rFace = 120;
+  const rFace = 98;
   const rTrack = 108;
   const rArcText = 104;
   const rGlyph = 96;
