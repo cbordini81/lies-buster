@@ -89,7 +89,7 @@ export default function DeceitGauge({ deceitScore }) {
           className="absolute inset-0 w-full h-full"
           style={{
             backgroundImage: `url("${REF_IMG}")`,
-            backgroundSize: "cover",
+            backgroundSize: "200%",
             backgroundPosition: "center",
           }}
         />
