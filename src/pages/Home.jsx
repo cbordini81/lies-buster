@@ -8,6 +8,7 @@ import FireFlame from "@/components/FireFlame";
 import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
 import { analyzeText } from "@/lib/deceptionAnalyzer";
+import { validateAnalysisInput } from "@/lib/analysisGuard";
 import AnalysisResults from "@/components/AnalysisResults";
 import AnalysisHistory from "@/components/AnalysisHistory";
 import AnalysisCompare from "@/components/AnalysisCompare";
@@ -54,6 +55,11 @@ export default function Home() {
 
   const runAnalysis = async () => {
     if (!text.trim()) return;
+    const guard = validateAnalysisInput(text);
+    if (!guard.ok) {
+      toast({ title: "A real message is needed", description: guard.message });
+      return;
+    }
     playClick();
     const res = analyzeText(text);
     setResult(res);
