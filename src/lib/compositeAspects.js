@@ -60,7 +60,7 @@ export function interpretCompositeAspect(aspect) {
 }
 
 // Interpret a list of composite aspects, sorted by tightest orb first, capped to a readable count.
-export function interpretCompositeAspects(aspects, limit = 12) {
+export function interpretCompositeAspects(aspects, limit = Infinity) {
   if (!Array.isArray(aspects)) return [];
   return aspects
     .map(interpretCompositeAspect)

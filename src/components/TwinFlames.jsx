@@ -419,7 +419,7 @@ export default function TwinFlames() {
           {chartData.composite.aspects && chartData.composite.aspects.length > 0 && (
             <div className="flex flex-wrap gap-2 justify-center">
               {chartData.composite.aspects
-                .filter((a) => ["conjunction", "opposition", "trine", "square"].includes(a.aspect))
+                .filter((a) => ["conjunction", "opposition", "trine", "square", "sextile"].includes(a.aspect))
                 .slice(0, 20)
                 .map((a, i) => {
                   const colors = {
@@ -427,6 +427,7 @@ export default function TwinFlames() {
                     square: { bg: "rgba(200,80,80,0.15)", bd: "rgba(200,80,80,0.3)" },
                     opposition: { bg: "rgba(200,140,80,0.15)", bd: "rgba(200,140,80,0.3)" },
                     conjunction: { bg: "rgba(150,100,200,0.15)", bd: "rgba(150,100,200,0.3)" },
+                    sextile: { bg: "rgba(74,106,139,0.15)", bd: "rgba(74,106,139,0.3)" },
                   };
                   const c = colors[a.aspect];
                   return (
