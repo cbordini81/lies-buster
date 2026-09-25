@@ -2,8 +2,9 @@ import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { ShieldCheck, RotateCcw, History, Search, GitCompare, Check, CreditCard, LineChart, Sparkles, MessagesSquare, Heart, Star, Lock, Flame } from "lucide-react";
+import { ShieldCheck, RotateCcw, History, Search, GitCompare, Check, CreditCard, LineChart, Sparkles, MessagesSquare, Heart, Star, Lock } from "lucide-react";
 import { Image } from "@/components/ui/image";
+import FireFlame from "@/components/FireFlame";
 import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
 import { analyzeText } from "@/lib/deceptionAnalyzer";
@@ -241,7 +242,7 @@ export default function Home() {
           <button
             onClick={() => setTab("twinflames")}
             className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "twinflames" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
-            <Flame className="w-4 h-4" /> Twin Flames
+            <FireFlame size={18} /> Twin Flames
           </button>
           <button
             onClick={() => setTab("contact")}
