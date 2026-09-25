@@ -65,18 +65,22 @@ export default function DeceitGauge({ deceitScore }) {
   const uncertainActive = display >= 30 && display < 60;
   const deceitfulActive = display >= 60;
 
-  // 3 symbols at clock positions (Neptune, Mercury, Earth)
+  // 7 astrological symbols matching the reference image
   const GLYPHS = [
-    { deg: 0, ch: "♆" },    // 12 o'clock — Neptune
-    { deg: 135, ch: "☿" }, // 4:30 — Mercury
-    { deg: 225, ch: "♁" }, // 7:30 — Earth
+    { deg: 0, ch: "♆" },     // 12 o'clock — Neptune
+    { deg: 315, ch: "△" },   // 10:30 — Triangle
+    { deg: 45, ch: "☿" },    // 1:30 — Mercury
+    { deg: 270, ch: "☼" },   // 9 o'clock — Sun
+    { deg: 90, ch: "☾" },     // 3 o'clock — Moon
+    { deg: 225, ch: "♁" },  // 7:30 — Earth
+    { deg: 135, ch: "♀" },  // 4:30 — Venus
   ];
 
   // === Hammered dimples — organic, irregular pits on the outer brass rim ===
   // Each pit has a dark center + a light crescent highlight (the raised metal
   // around a real hammer mark catches light on one side).
   const dimples = [];
-  for (let i = 0; i < 340; i++) {
+  for (let i = 0; i < 1200; i++) {
     const baseAngle = (i / 130) * 360;
     const angleJitter = Math.sin(i * 7.3 + 2.1) * 6;
     const angle = baseAngle + angleJitter;
@@ -101,7 +105,7 @@ export default function DeceitGauge({ deceitScore }) {
 
   // === Scratches — thin random marks across the copper rim ===
   const scratches = [];
-  for (let i = 0; i < 45; i++) {
+  for (let i = 0; i < 500; i++) {
     const angle = (((i * 53 + 11) % 360) * Math.PI) / 180;
     const radius = (rOuter + rGreen) / 2 + Math.sin(i * 4.7) * 4;
     const length = 4 + Math.abs(Math.sin(i * 3.1)) * 8;
@@ -116,7 +120,7 @@ export default function DeceitGauge({ deceitScore }) {
 
   // === Patina patches — green oxidation spots on the copper rim ===
   const patina = [];
-  for (let i = 0; i < 45; i++) {
+  for (let i = 0; i < 200; i++) {
     const angle = (((i * 37 + 13) % 360) * Math.PI) / 180;
     const radius = (rOuter + rGreen) / 2 + Math.sin(i * 4.1) * 3;
     const size = 3 + Math.abs(Math.sin(i * 2.7)) * 5;
@@ -130,7 +134,7 @@ export default function DeceitGauge({ deceitScore }) {
 
   // === Verdigris mottle — organic spots on the green ring ===
   const verdigrisMottle = [];
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < 200; i++) {
     const angle = (((i * 51 + 7) % 360) * Math.PI) / 180;
     const radius = (rGreen + rInnerBrass) / 2 + Math.sin(i * 3.3) * 2;
     const size = 1.5 + Math.abs(Math.sin(i * 2.9)) * 3;
@@ -576,76 +580,13 @@ export default function DeceitGauge({ deceitScore }) {
         {/* Soft face sheen */}
         <ellipse cx={cx - 30} cy={cy - 52} rx="44" ry="20" fill="#FFFFFF" opacity="0.04" filter="url(#faceSheen)" />
 
-        {/* ═══ SUN DIAL — alchemical/tarot woodcut engraving ═══ */}
-        {/* 16 alternating rays — wavy flames + straight points */}
-        {sunRays.map((ray, i) => (
-          <path
-            key={`ray${i}`}
-            d={ray.path}
-            fill="url(#rayGrad)"
-            stroke="#5C3522"
-            strokeWidth="0.35"
-            opacity={ray.isWavy ? 0.82 : 0.65}
-            strokeLinejoin="round"
-          />
-        ))}
-        {/* Small 4-pointed stars between ray tips — alchemical decoration */}
-        {stars.map((s, i) => (
-          <path key={`star${i}`} d={s.path} fill="#FFE9C2" opacity="0.55" />
-        ))}
-
-        {/* Sun disc — aged brass plate */}
-        <circle cx={cx} cy={cy} r={rSun} fill="url(#sunDial)" stroke="#5C3522" strokeWidth="1.2" />
-        {/* Crosshatching — woodcut shading lines */}
-        <g clipPath="url(#sunDialClip)" opacity="0.12">
-          {hatchLines.map((h, i) => (
-            <line key={`h1${i}`} x1={h.x1} y1={h.y1} x2={h.x2} y2={h.y2} stroke="#3A2010" strokeWidth="0.4" />
-          ))}
-        </g>
-        {/* Fine engraved inner rings with graduation marks */}
-        <circle cx={cx} cy={cy} r={rSun - 2} fill="none" stroke="#8B6332" strokeWidth="0.5" opacity="0.5" />
-        <circle cx={cx} cy={cy} r={rSun - 6} fill="none" stroke="#5C3522" strokeWidth="0.4" opacity="0.35" />
-        {/* Tiny graduation ticks on the inner ring */}
-        {Array.from({ length: 24 }).map((_, i) => {
-          const a = (i * 15 * Math.PI) / 180;
-          const r1 = rSun - 2;
-          const r2 = rSun - 5;
-          return (
-            <line key={`gt${i}`} x1={cx + r1 * Math.sin(a)} y1={cy - r1 * Math.cos(a)} x2={cx + r2 * Math.sin(a)} y2={cy - r2 * Math.cos(a)} stroke="#5C3522" strokeWidth="0.3" opacity="0.3" />
-          );
-        })}
-
-        {/* === Refined alchemical sun face — wise, serene tarot style === */}
-        {/* Forehead wisdom line */}
-        <path d={`M ${cx - 8} ${cy - 14} Q ${cx} ${cy - 16} ${cx + 8} ${cy - 14}`} fill="none" stroke="#3A2010" strokeWidth="0.5" opacity="0.35" strokeLinecap="round" />
-        {/* Arched brows */}
-        <path d={`M ${cx - eyeOffsetX - 5} ${cy + eyeOffsetY - 5} Q ${cx - eyeOffsetX} ${cy + eyeOffsetY - 8} ${cx - eyeOffsetX + 5} ${cy + eyeOffsetY - 5}`} fill="none" stroke="#3A2010" strokeWidth="0.8" opacity="0.6" strokeLinecap="round" />
-        <path d={`M ${cx + eyeOffsetX - 5} ${cy + eyeOffsetY - 5} Q ${cx + eyeOffsetX} ${cy + eyeOffsetY - 8} ${cx + eyeOffsetX + 5} ${cy + eyeOffsetY - 5}`} fill="none" stroke="#3A2010" strokeWidth="0.8" opacity="0.6" strokeLinecap="round" />
-        {/* Almond eyes — engraved outlines */}
-        <path d={`M ${cx - eyeOffsetX - eyeR} ${cy + eyeOffsetY} Q ${cx - eyeOffsetX} ${cy + eyeOffsetY - eyeR * 0.8} ${cx - eyeOffsetX + eyeR} ${cy + eyeOffsetY} Q ${cx - eyeOffsetX} ${cy + eyeOffsetY + eyeR * 0.6} ${cx - eyeOffsetX - eyeR} ${cy + eyeOffsetY} Z`} fill="#3A2010" opacity="0.75" />
-        <path d={`M ${cx + eyeOffsetX - eyeR} ${cy + eyeOffsetY} Q ${cx + eyeOffsetX} ${cy + eyeOffsetY - eyeR * 0.8} ${cx + eyeOffsetX + eyeR} ${cy + eyeOffsetY} Q ${cx + eyeOffsetX} ${cy + eyeOffsetY + eyeR * 0.6} ${cx + eyeOffsetX - eyeR} ${cy + eyeOffsetY} Z`} fill="#3A2010" opacity="0.75" />
-        {/* Eye highlights */}
-        <circle cx={cx - eyeOffsetX + 1} cy={cy + eyeOffsetY - 1} r="1.3" fill="#FFF4D8" opacity="0.8" />
-        <circle cx={cx + eyeOffsetX + 1} cy={cy + eyeOffsetY - 1} r="1.3" fill="#FFF4D8" opacity="0.8" />
-        {/* Nose — bridge + nostrils */}
-        <path d={`M ${cx} ${cy - 2} L ${cx - 3} ${cy + 9} L ${cx + 3} ${cy + 9} Z`} fill="none" stroke="#3A2010" strokeWidth="0.7" opacity="0.5" strokeLinecap="round" strokeLinejoin="round" />
-        <line x1={cx - 3} y1={cy + 9} x2={cx - 4.5} y2={cy + 10.5} stroke="#3A2010" strokeWidth="0.5" opacity="0.4" strokeLinecap="round" />
-        <line x1={cx + 3} y1={cy + 9} x2={cx + 4.5} y2={cy + 10.5} stroke="#3A2010" strokeWidth="0.5" opacity="0.4" strokeLinecap="round" />
-        {/* Cheek shading — fine parallel lines */}
-        <line x1={cx - 15} y1={cy + 2} x2={cx - 20} y2={cy + 2} stroke="#3A2010" strokeWidth="0.35" opacity="0.3" />
-        <line x1={cx - 15} y1={cy + 5} x2={cx - 19} y2={cy + 5} stroke="#3A2010" strokeWidth="0.35" opacity="0.25" />
-        <line x1={cx + 15} y1={cy + 2} x2={cx + 20} y2={cy + 2} stroke="#3A2010" strokeWidth="0.35" opacity="0.3" />
-        <line x1={cx + 15} y1={cy + 5} x2={cx + 19} y2={cy + 5} stroke="#3A2010" strokeWidth="0.35" opacity="0.25" />
-        {/* Mouth — refined upper + lower lip */}
-        <path d={`M ${cx - 11} ${cy + 16} Q ${cx} ${cy + 14} ${cx + 11} ${cy + 16}`} fill="none" stroke="#3A2010" strokeWidth="0.7" opacity="0.55" strokeLinecap="round" />
-        <path d={`M ${cx - 11} ${cy + 16} Q ${cx} ${cy + 21} ${cx + 11} ${cy + 16}`} fill="none" stroke="#3A2010" strokeWidth="0.9" opacity="0.65" strokeLinecap="round" />
-        {/* Chin definition */}
-        <path d={`M ${cx - 6} ${cy + 22} Q ${cx} ${cy + 24} ${cx + 6} ${cy + 22}`} fill="none" stroke="#3A2010" strokeWidth="0.4" opacity="0.25" strokeLinecap="round" />
-
-        {/* Hub circle — central boss */}
-        <circle cx={cx} cy={cy} r="11" fill="url(#medal)" stroke="#5C3522" strokeWidth="0.8" />
-        <circle cx={cx} cy={cy} r="8" fill="none" stroke="#8B6332" strokeWidth="0.4" opacity="0.3" />
-        <circle cx={cx - 2} cy={cy - 2} r="3" fill="#FFE9C2" opacity="0.3" />
+        {/* ═══ SUN DIAL — reference image, clipped to center circle ═══ */}
+        <image
+          href="https://media.base44.com/images/public/6aafd5c24c489833c29eef62/7b780e796_f056c2b61_generated_9f729ce7.png"
+          x="0" y="0" width={VB} height={VB}
+          clipPath="url(#sunDialClip)"
+          preserveAspectRatio="xMidYMid slice"
+        />
 
         {/* ═══ SINGLE NEEDLE ═══ */}
         <motion.g
