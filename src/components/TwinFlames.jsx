@@ -43,6 +43,15 @@ function FieldRow({ letter, label, children }) {
 const inputClass = "w-full px-0 py-1 bg-transparent border-0 border-b focus:outline-none text-[15px] placeholder:text-[#b8a7c8] transition-colors";
 const inputStyle = { fontFamily: SERIF, color: INK, borderColor: "#c9b8d6" };
 
+function isValidBirthDate(d) {
+  if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+  const dt = new Date(`${d}T00:00:00`);
+  if (isNaN(dt.getTime())) return false;
+  const year = parseInt(d.slice(0, 4), 10);
+  const now = new Date().getFullYear();
+  return year >= 1900 && year <= now;
+}
+
 export default function TwinFlames() {
   const [name, setName] = useState("");
   const [birthDate, setBirthDate] = useState("");
@@ -64,7 +73,7 @@ export default function TwinFlames() {
     base44.auth.me().then((u) => setName(u.full_name || "")).catch(() => {});
   }, []);
 
-  const canSubmit = birthDate && theirBirthDate && youCoords && theirCoords;
+  const canSubmit = isValidBirthDate(birthDate) && isValidBirthDate(theirBirthDate) && youCoords && theirCoords;
 
   const generate = async () => {
     if (!canSubmit) return;
@@ -162,6 +171,11 @@ export default function TwinFlames() {
               </FieldRow>
               <FieldRow letter="D" label="Date of birth">
                 <input type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} className={inputClass} style={inputStyle} />
+                {birthDate && !isValidBirthDate(birthDate) && (
+                  <p className="text-[10px] italic mt-1" style={{ fontFamily: SERIF, color: "#b06820" }}>
+                    Please enter a valid date of birth.
+                  </p>
+                )}
               </FieldRow>
               <FieldRow letter="T" label="Time of birth">
                 <input type="time" value={birthTime} onChange={(e) => setBirthTime(e.target.value)} className={inputClass} style={inputStyle} />
@@ -195,6 +209,11 @@ export default function TwinFlames() {
               </FieldRow>
               <FieldRow letter="D" label="Date of birth">
                 <input type="date" value={theirBirthDate} onChange={(e) => setTheirBirthDate(e.target.value)} className={inputClass} style={inputStyle} />
+                {theirBirthDate && !isValidBirthDate(theirBirthDate) && (
+                  <p className="text-[10px] italic mt-1" style={{ fontFamily: SERIF, color: "#b06820" }}>
+                    Please enter a valid date of birth.
+                  </p>
+                )}
               </FieldRow>
               <FieldRow letter="T" label="Time of birth">
                 <input type="time" value={theirBirthTime} onChange={(e) => setTheirBirthTime(e.target.value)} className={inputClass} style={inputStyle} />
@@ -290,8 +309,8 @@ export default function TwinFlames() {
           </div>
           {!canSubmit && (
             <p className="text-center text-xs mt-3" style={{ fontFamily: SERIF, color: MUTE }}>
-              {(!birthDate || !theirBirthDate)
-                ? "Both dates of birth are needed to cast the reading."
+              {(!isValidBirthDate(birthDate) || !isValidBirthDate(theirBirthDate))
+                ? "Both dates of birth must be valid to cast the reading."
                 : "Please choose both birth places from the world atlas to confirm their locations."}
             </p>
           )}
