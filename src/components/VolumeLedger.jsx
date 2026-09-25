@@ -43,24 +43,20 @@ function QuillPen() {
 }
 
 export default function VolumeLedger({ data }) {
-  const entries = useMemo(
-    () =>
-      data
-        .filter((d) => d.count > 0)
-        .sort((a, b) => b.sortKey - a.sortKey)
-        .slice(0, 14),
+  const total = useMemo(
+    () => data.filter((d) => d.count > 0).reduce((s, d) => s + d.count, 0),
     [data]
   );
 
-  const latest = entries[0];
-
-  if (entries.length === 0) {
+  if (total === 0) {
     return (
       <p className="text-sm italic" style={{ fontFamily: SERIF, color: "#8B7355" }}>
         No analyses yet — start checking texts to fill your ledger.
       </p>
     );
   }
+
+  const widthPct = Math.min(100, (total / SCALE_MAX) * 100);
 
   return (
     <div>
@@ -72,73 +68,46 @@ export default function VolumeLedger({ data }) {
         <QuillPen />
         <div className="flex items-baseline gap-1.5">
           <span className="text-2xl" style={{ fontFamily: SERIF, color: "#4A3728" }}>
-            {latest.count}
+            {total}
           </span>
           <span className="text-sm" style={{ fontFamily: SERIF, color: "#8B7355" }}>
-            analyses · {latest.date}
+            analyses in total
           </span>
         </div>
       </div>
 
-      {/* Bar rows */}
-      <div>
-        {entries.map((entry, i) => {
-          const widthPct = Math.min(100, (entry.count / SCALE_MAX) * 100);
-          return (
-            <div
-              key={i}
-              className="flex items-center gap-3 py-2 border-b border-dashed last:border-0"
-              style={{ borderColor: "#E0D4C0" }}
-            >
-              <span
-                className="w-16 text-xs shrink-0"
-                style={{ fontFamily: SERIF, color: "#6B5A4A" }}
-              >
-                {entry.date}
-              </span>
-              <div
-                className="flex-1 h-4 rounded-sm overflow-hidden"
-                style={{ background: "#F4ECF6" }}
-              >
-                <div
-                  className="h-full rounded-sm"
-                  style={{
-                    width: `${widthPct}%`,
-                    background: "linear-gradient(90deg, #D4A86A, #8B6F47)",
-                  }}
-                />
-              </div>
-              <span
-                className="w-6 text-sm text-right shrink-0"
-                style={{ fontFamily: SERIF, color: "#5C4A3A" }}
-              >
-                {entry.count}
-              </span>
-            </div>
-          );
-        })}
+      {/* Single progress line */}
+      <div className="py-2">
+        <div
+          className="h-4 rounded-sm overflow-hidden"
+          style={{ background: "#F4ECF6" }}
+        >
+          <div
+            className="h-full rounded-sm"
+            style={{
+              width: `${widthPct}%`,
+              background: "linear-gradient(90deg, #D4A86A, #8B6F47)",
+            }}
+          />
+        </div>
       </div>
 
       {/* 111–1111 milestone scale */}
-      <div className="flex items-center gap-3 mt-1">
-        <span className="w-16 shrink-0" />
-        <div className="flex-1">
-          <div
-            className="flex justify-between pt-1 border-t"
-            style={{ borderColor: "#D4C4A8" }}
-          >
-            {TICKS.map((tick) => (
-              <span
-                key={tick}
-                className="text-[10px] leading-tight"
-                style={{ fontFamily: SERIF, color: "#8B7355" }}
-              >
-                {tick}
-              </span>
-            ))}
-          </div>
+      <div className="mt-1">
+        <div
+          className="flex justify-between pt-1 border-t"
+          style={{ borderColor: "#D4C4A8" }}
+        >
+          {TICKS.map((tick) => (
+            <span
+              key={tick}
+              className="text-[10px] leading-tight"
+              style={{ fontFamily: SERIF, color: "#8B7355" }}
+            >
+              {tick}
+            </span>
+          ))}
         </div>
-        <span className="w-6 shrink-0" />
       </div>
     </div>
   );
