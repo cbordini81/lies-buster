@@ -28,7 +28,7 @@ export default function DeceitGauge({ deceitScore }) {
   const rMajorIn = 70;
   const rBand = 64;
   const rBotText = 72;
-  const rSun = 50;
+  const rSun = 62;
 
   const angleFor = (v) => 240 + (v / MAX) * 240;
   const pt = (r, deg) => {
