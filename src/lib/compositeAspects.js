@@ -39,7 +39,15 @@ const PLANET_ESSENCE = {
   Chiron: "the wounded healer — the wound the bond carries, and the medicine the partnership offers through having walked through it",
   Lust: "the raw appetite — the hunger and desire the bond must learn to honour without being consumed by",
   Isis: "the veiled priestess — the magic and devotion woven into the bond, the power that heals and binds through mystery",
+  Destinn: "the voice of fate — the song destiny sings through the bond, the call the relationship was written to answer",
+  A111111: "the singular gate — a one-point convergence of destiny, the master threshold where many threads of fate tie into a single knot the bond must pass through",
 };
+
+// Display names for bodies whose backend key isn't a clean label.
+const DISPLAY_NAME = {
+  A111111: "111111",
+};
+const showName = (n) => DISPLAY_NAME[n] || n;
 
 const ASPECT_FRAME = {
   conjunction: (a, b) =>
@@ -66,7 +74,7 @@ export function interpretCompositeAspect(aspect) {
   const frame = ASPECT_FRAME[aspect.aspect];
   if (!a || !b || !frame) return null;
   return {
-    label: `${aspect.planetA} ${aspect.aspect} ${aspect.planetB}`,
+    label: `${showName(aspect.planetA)} ${aspect.aspect} ${showName(aspect.planetB)}`,
     type: aspect.aspect,
     orb: aspect.orb,
     text: frame(a, b),

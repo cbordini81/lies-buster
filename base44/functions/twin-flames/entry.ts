@@ -25,7 +25,7 @@ const KARMIC_SENSITIVE = new Set([
   'NorthNode', 'SouthNode', 'Vertex', 'PartOfFortune',
   'Ceres', 'Pallas', 'Juno', 'Vesta', 'Karma', 'Valentino', 'Destiny',
   'Ascendant', 'Midheaven', 'Descendant', 'ImumCoeli',
-  'Psyche', 'Chiron', 'Lust', 'Isis'
+  'Psyche', 'Chiron', 'Lust', 'Isis', 'Destinn', 'A111111'
 ]);
 
 async function geocode(place) {
