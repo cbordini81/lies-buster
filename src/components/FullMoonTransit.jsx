@@ -18,6 +18,29 @@ const ZODIAC_GLYPH = {
   Libra: "♎", Scorpio: "♏", Sagittarius: "♐", Capricorn: "♑", Aquarius: "♒", Pisces: "♓",
 };
 
+const HOUSE_MEANINGS = [
+  { name: "Self & Identity", desc: "your sense of self, physical vitality, and the way you present to the world" },
+  { name: "Values & Resources", desc: "your finances, personal possessions, and what you truly value" },
+  { name: "Communication & Mind", desc: "your thinking, learning, close surroundings, and exchanges with siblings and neighbours" },
+  { name: "Home & Roots", desc: "your family, ancestral foundations, and the private sanctuary of home" },
+  { name: "Creativity & Joy", desc: "your self-expression, romance, play, and the children of your heart and mind" },
+  { name: "Daily Rhythm & Health", desc: "your work routines, habits, body, and service to others" },
+  { name: "Partnership & Bonds", desc: "your committed relationships, marriage, and one-to-one alliances" },
+  { name: "Transformation & Intimacy", desc: "shared resources, deep intimacy, endings and rebirths, and what you merge with another" },
+  { name: "Beliefs & Horizons", desc: "your worldview, higher learning, travel, and the search for meaning" },
+  { name: "Calling & Reputation", desc: "your public role, career, and the legacy you are building in the world" },
+  { name: "Community & Wishes", desc: "your friendships, hopes, and the collective circles you move within" },
+  { name: "Solitude & the Unseen", desc: "your inner retreat, the unconscious, healing, and what is hidden or yet to be released" },
+];
+
+const ASPECT_MEANINGS = {
+  conjunction: "a fusion of energies — the full moon and this planet merge, amplifying and intensifying what they each represent",
+  opposition: "a tension of opposites — a push-pull between the lunar light and this planet, asking for balance and integration",
+  trine: "a flowing gift — ease and natural harmony, where the full moon's illumination supports what this planet embodies",
+  square: "a turning point — friction that demands action, where the full moon presses against this planet to catalyse growth",
+  sextile: "a gentle opening — an opportunity that asks for your participation, where the full moon offers a small doorway to this planet's gifts",
+};
+
 const ordinal = (n) => {
   const s = ["th", "st", "nd", "rd"];
   const v = n % 100;
@@ -322,10 +345,14 @@ export default function FullMoonTransit() {
                 <h4 className="text-xs font-semibold uppercase tracking-wide mb-2 flex items-center gap-1.5" style={{ fontFamily: SERIF, color: MUTE }}>
                   <HomeIcon className="w-3.5 h-3.5" /> House Placement
                 </h4>
-                <p className="text-[15px] leading-relaxed" style={{ fontFamily: SERIF, color: INK }}>
-                  This full moon falls in your <strong>{ordinal(selected.house)} house</strong>.
-                  The {ordinal(selected.house)} house governs the area of life now being illuminated
-                  and brought to culmination by the lunar light.
+                <p className="text-[15px] leading-relaxed mb-2" style={{ fontFamily: SERIF, color: INK }}>
+                  This full moon falls in your <strong>{ordinal(selected.house)} house</strong> —
+                  the house of <strong>{HOUSE_MEANINGS[selected.house - 1].name}</strong>.
+                </p>
+                <p className="text-[14px] leading-relaxed italic" style={{ fontFamily: SERIF, color: MUTE }}>
+                  This house governs {HOUSE_MEANINGS[selected.house - 1].desc}. Under the full moon's light,
+                  matters here rise to culmination — what was building in this area of your life now reaches
+                  a moment of clarity, release, or harvest.
                 </p>
               </div>
 
@@ -341,13 +368,20 @@ export default function FullMoonTransit() {
                   <h4 className="text-xs font-semibold uppercase tracking-wide mb-3 flex items-center gap-1.5" style={{ fontFamily: SERIF, color: MUTE }}>
                     <Sparkles className="w-3.5 h-3.5" /> Major Aspects to Natal Planets
                   </h4>
-                  <div className="space-y-2">
+                  <div className="space-y-3">
                     {selected.aspects.map((a, i) => (
-                      <div key={i} className="flex items-baseline gap-2 text-[14px]" style={{ fontFamily: SERIF, color: INK }}>
-                        <span className="text-[#6b3a8a] font-semibold">Full Moon</span>
-                        <span style={{ color: MUTE }}>{a.aspect}</span>
-                        <span className="font-semibold">{a.planet}</span>
-                        <span className="text-[11px] italic" style={{ color: MUTE }}>(orb {a.orb}°)</span>
+                      <div key={i} className="rounded-lg p-3" style={{ background: "rgba(255,255,255,0.35)", border: "1px solid rgba(197,160,89,0.25)" }}>
+                        <div className="flex items-baseline gap-2 text-[14px] mb-1" style={{ fontFamily: SERIF, color: INK }}>
+                          <span className="text-[#6b3a8a] font-semibold">Full Moon</span>
+                          <span style={{ color: MUTE }}>{a.aspect}</span>
+                          <span className="font-semibold">{a.planet}</span>
+                          <span className="text-[11px] italic" style={{ color: MUTE }}>(orb {a.orb}°)</span>
+                        </div>
+                        <p className="text-[13px] leading-relaxed italic" style={{ fontFamily: SERIF, color: MUTE }}>
+                          A {a.aspect.toLowerCase()} is {ASPECT_MEANINGS[a.aspect] || "a meaningful alignment between two energies"}.
+                          With the full moon touching your natal {a.planet}, this lunation stirs what that planet represents —
+                          its themes are amplified, tested, or supported by the lunar light.
+                        </p>
                       </div>
                     ))}
                   </div>

@@ -168,7 +168,13 @@ export default async function(req) {
     let interpretations = [];
     try {
       const res = await base44.asServiceRole.integrations.Core.InvokeLLM({
-        prompt: `You are a wise, compassionate astrologer. Below is a person's natal chart and the next 12 full moons. For each full moon, write a 2-3 sentence interpretation explaining: the meaning of the full moon in that zodiac sign, the life area (house) it illuminates, and the significance of the major aspects it makes to the natal planets. Use warm, accessible language — no archaic words, no disclaimers, no "for entertainment purposes" lines.
+        prompt: `You are a wise, compassionate astrologer. Below is a person's natal chart and the next 12 full moons. For each full moon, write a 4-5 sentence interpretation that covers three things in turn:
+
+1. THE SIGN: the essence of a full moon in that zodiac sign — what emotional flavour and theme it carries.
+2. THE HOUSE: name the specific life area that house governs (1st=identity, 2nd=values/resources, 3rd=communication/mind, 4th=home/roots, 5th=creativity/romance, 6th=daily routine/health, 7th=partnership, 8th=transformation/intimacy, 9th=beliefs/travel, 10th=calling/reputation, 11th=community/wishes, 12th=solitude/the unseen) and explain what it means for this full moon to illuminate and bring to culmination there.
+3. THE ASPECTS: for each major aspect to a natal planet, name the aspect type (conjunction=fusion, opposition=tension/balance, trine=flowing gift, square=friction/catalyst, sextile=gentle opportunity) and explain how the full moon's light interacts with what that planet represents.
+
+Use warm, accessible language — no archaic words, no disclaimers, no "for entertainment purposes" lines.
 
 ${natalSummary}
 
