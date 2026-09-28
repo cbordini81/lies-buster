@@ -23,10 +23,11 @@ const ZODIAC = [
 export default function NatalChartSummary({ chartData }) {
   if (!chartData?.you) return null;
 
-  const { you, natalAspects } = chartData;
+  const { you, natalAspects, angleAspects } = chartData;
   const planets = you.planets || {};
   const houses = you.houses || {};
   const topAspects = [...(natalAspects || [])].sort((a, b) => a.orb - b.orb).slice(0, 8);
+  const topAngleAspects = [...(angleAspects || [])].sort((a, b) => a.orb - b.orb).slice(0, 8);
 
   return (
     <div
@@ -97,6 +98,39 @@ export default function NatalChartSummary({ chartData }) {
           </p>
           <div className="space-y-2.5">
             {topAspects.map((a, i) => {
+              const type = ASPECT_TYPE_MEANINGS[a.aspect];
+              return (
+                <div
+                  key={i}
+                  className="rounded-lg p-3"
+                  style={{ background: "rgba(255,255,255,0.4)", border: `1px solid ${GOLD}40` }}
+                >
+                  <div className="flex items-baseline gap-2 text-[14px] mb-1" style={{ fontFamily: SERIF, color: INK }}>
+                    <span className="font-semibold">{a.planetA}</span>
+                    <span style={{ color: MUTE }}>
+                      {type ? `${type.glyph} ${type.label}` : a.aspect}
+                    </span>
+                    <span className="font-semibold">{a.planetB}</span>
+                    <span className="text-[11px] italic" style={{ color: MUTE }}>(orb {a.orb}°)</span>
+                  </div>
+                  <p className="text-[12.5px] leading-relaxed italic" style={{ fontFamily: SERIF, color: MUTE }}>
+                    {explainNatalAspect(a)}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Aspects to the four angles — explained */}
+      {topAngleAspects.length > 0 && (
+        <div className="mt-4">
+          <p className="text-[11px] font-semibold mb-2 uppercase flex items-center gap-1.5" style={{ fontFamily: SERIF, color: MUTE, letterSpacing: "0.08em" }}>
+            <Sparkles className="w-3.5 h-3.5" /> Aspects to the Angles
+          </p>
+          <div className="space-y-2.5">
+            {topAngleAspects.map((a, i) => {
               const type = ASPECT_TYPE_MEANINGS[a.aspect];
               return (
                 <div

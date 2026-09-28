@@ -59,6 +59,11 @@ export const PLANET_MEANINGS = {
   Atlas: "the burdens you carry and the strength forged in bearing them",
   Industria: "your capacity for devoted work and the craft you are here to refine",
   Fortuna: "the lot of fortune — where luck and abundance tend to find you",
+  // The four angles — the chart's structural cross
+  Ascendant: "the Ascendant — your rising sign, the lens through which you meet the world and how others first see you",
+  Descendant: "the Descendant — the 7th house cusp, what you seek and attract in partnership and one-to-one bonds",
+  Midheaven: "the Midheaven — the 10th house cusp, your calling, public role, and the legacy you build in the world",
+  IC: "the IC — the 4th house cusp, your roots, home, ancestry, and the private foundation beneath everything",
 };
 
 // Build a human-readable explanation for a single natal aspect,

@@ -16,6 +16,7 @@ const ZODIAC_GLYPHS = ["♈", "♉", "♊", "♋", "♌", "♍", "♎", "♏", "
 const PLANET_GLYPH = {
   Sun: "☉", Moon: "☽", Mercury: "☿", Venus: "♀", Mars: "♂",
   Jupiter: "♃", Saturn: "♄", NorthNode: "☊", SouthNode: "☋", Vertex: "Vx",
+  Pallas: "⚴", Juno: "⚵", Eros: "♥", Industria: "⚙",
 };
 
 const ASPECT_COLOR = {

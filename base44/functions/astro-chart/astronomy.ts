@@ -34,7 +34,9 @@ function getElements(body, D) {
     Vesta:     { N: 103.8860, i: 7.1351, w: 150.5770, a: 2.3618, e: 0.0895, M: 47.8050 + 0.2796 * D },
     Karma:     { N: 120.5, i: 5.5, w: 280.0, a: 2.39, e: 0.12, M: 340.0 + 0.2665 * D },
     Valentino: { N: 180.0, i: 5.2, w: 90.0, a: 2.60, e: 0.08, M: 200.0 + 0.2347 * D },
-    Destiny:   { N: 95.0, i: 8.0, w: 200.0, a: 2.55, e: 0.15, M: 150.0 + 0.2405 * D }
+    Destiny:   { N: 95.0, i: 8.0, w: 200.0, a: 2.55, e: 0.15, M: 150.0 + 0.2405 * D },
+    Eros:      { N: 304.4, i: 10.83, w: 178.7, a: 1.458, e: 0.223, M: 320.0 + 0.560 * D },
+    Industria: { N: 350.0, i: 5.3, w: 170.0, a: 2.400, e: 0.090, M: 230.0 + 0.265 * D }
   };
   return elems[body];
 }
@@ -52,7 +54,7 @@ function solveKepler(M, e) {
 }
 
 // Geocentric ecliptic longitude of a body (degrees)
-function planetLongitude(body, JD) {
+export function planetLongitude(body, JD) {
   const D = JD - 2451543.5;
   const el = getElements(body, D);
   const M = rev(el.M);

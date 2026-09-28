@@ -1,8 +1,8 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
 import { DateTime } from 'npm:luxon@3.5.0';
 import {
-  julianDay, gmst, ascendant, vertex, computePlanets, placidusHouses,
-  computeAspects, houseOverlays
+  julianDay, gmst, ascendant, vertex, midheaven, planetLongitude,
+  computePlanets, placidusHouses, computeAspects, houseOverlays
 } from './astronomy.ts';
 
 const ZODIAC = [
@@ -45,6 +45,7 @@ async function computeChart(person) {
   const gstDeg = gmst(JD);
   const lstDeg = rev(gstDeg + geo.lon);
   const ascLongitude = ascendant(lstDeg, geo.lat);
+  const mcLongitude = midheaven(lstDeg);
   const planets = computePlanets(JD);
   // Vertex — the electric gate of fateful encounter (needs LST and latitude)
   const vertexLon = vertex(lstDeg, geo.lat);
@@ -53,7 +54,42 @@ async function computeChart(person) {
     sign: ZODIAC[Math.floor(vertexLon / 30) % 12],
     degree: Math.round((vertexLon % 30) * 100) / 100
   };
+  // Additional asteroids — Pallas, Eros, Juno, Industria
+  for (const body of ['Pallas', 'Eros', 'Juno', 'Industria']) {
+    const lon = planetLongitude(body, JD);
+    planets[body] = {
+      longitude: Math.round(lon * 100) / 100,
+      sign: ZODIAC[Math.floor(lon / 30) % 12],
+      degree: Math.round((lon % 30) * 100) / 100
+    };
+  }
   const houses = placidusHouses(lstDeg, geo.lat, ascLongitude);
+
+  // The four angles — the chart's structural cross
+  const descLongitude = rev(ascLongitude + 180);
+  const icLongitude = rev(mcLongitude + 180);
+  const angles = {
+    Ascendant: {
+      longitude: Math.round(ascLongitude * 100) / 100,
+      sign: ZODIAC[Math.floor(ascLongitude / 30) % 12],
+      degree: Math.round((ascLongitude % 30) * 100) / 100
+    },
+    Descendant: {
+      longitude: Math.round(descLongitude * 100) / 100,
+      sign: ZODIAC[Math.floor(descLongitude / 30) % 12],
+      degree: Math.round((descLongitude % 30) * 100) / 100
+    },
+    Midheaven: {
+      longitude: Math.round(mcLongitude * 100) / 100,
+      sign: ZODIAC[Math.floor(mcLongitude / 30) % 12],
+      degree: Math.round((mcLongitude % 30) * 100) / 100
+    },
+    IC: {
+      longitude: Math.round(icLongitude * 100) / 100,
+      sign: ZODIAC[Math.floor(icLongitude / 30) % 12],
+      degree: Math.round((icLongitude % 30) * 100) / 100
+    }
+  };
 
   return {
     name: person.name || 'the wanderer',
@@ -67,6 +103,7 @@ async function computeChart(person) {
     ascendantLongitude: Math.round(ascLongitude * 100) / 100,
     sunSign: planets.Sun.sign,
     planets,
+    angles,
     houses
   };
 }
@@ -97,7 +134,9 @@ export default async function(req) {
       // Internal aspects between the seeker's own planets (skip same-planet pairs)
       const natalAspects = computeAspects(yourChart.planets, yourChart.planets)
         .filter((a) => a.planetA !== a.planetB);
-      return Response.json({ you: yourChart, natalAspects });
+      // Aspects between planets and the four angles (Ascendant, Descendant, Midheaven, IC)
+      const angleAspects = computeAspects(yourChart.planets, yourChart.angles);
+      return Response.json({ you: yourChart, natalAspects, angleAspects });
     }
 
     // Synastry mode — two birth charts compared.
