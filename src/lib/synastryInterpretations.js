@@ -32,35 +32,50 @@ const HOUSES = {
 };
 
 const ASPECTS = {
-  conjunction: "two flames fused as one — a single fire with two wicks",
-  opposition:  "a mirror across the wheel — tension that teaches balance",
-  trine:      "a flowing gift — waters that move without resistance",
-  square:     "the forge that tempers — friction that strengthens",
-  sextile:    "hands reaching across the wheel — a gentle opportunity",
+  conjunction: {
+    geom: "two flames fused as one — a single fire with two wicks",
+    rel:  "the energies merge so completely they become inseparable, for better or for worse — what touches one, touches both",
+  },
+  opposition: {
+    geom: "a mirror across the wheel — tension that teaches balance",
+    rel:  "each holds what the other lacks, and the pull between them is magnetic — growth comes through meeting across the divide rather than resisting it",
+  },
+  trine: {
+    geom: "a flowing gift — waters that move without resistance",
+    rel:  "an ease that feels fated and natural, where the two energies support one another without effort — a grace that asks only to be noticed, not earned",
+  },
+  square: {
+    geom: "the forge that tempers — friction that strengthens",
+    rel:  "a productive tension that demands conscious work — the friction is the teacher, and what is forged through it is stronger than either alone",
+  },
+  sextile: {
+    geom: "hands reaching across the wheel — a gentle opportunity",
+    rel:  "a quiet invitation rather than a demand — the gift is real but must be chosen; left unattended it sleeps, but tended it opens a gentle door",
+  },
 };
 
 const PAIR_THEMES = {
-  "Jupiter-Mercury": "the seeker of meaning meets the messenger — words that reach toward horizons, thoughts blessed by fortune",
-  "Jupiter-Moon":    "expansion meets the inner tide — emotional abundance, a heart that overflows with generosity",
-  "Jupiter-Mars":    "expansion meets the forge — drive blessed with vision, passion that finds its higher purpose",
-  "Jupiter-Saturn":  "expansion meets the keeper — the generous hand learns the weight of time, growth tempered by patience",
-  "Jupiter-Sun":     "the seeker meets the radiant core — growth and optimism bless the essence, a light that grows wider",
-  "Jupiter-Venus":   "the generous hand meets beauty — affection that grows without measure, love blessed by fortune",
-  "Mars-Mercury":    "the forge meets the messenger — words with edge, thought that drives and cuts",
-  "Mars-Moon":       "the forge meets the inner tide — passion upon emotion, heat that stirs the waters",
-  "Mars-Saturn":     "the forge meets the keeper — drive tempered by patience, or frustration held in check by duty",
-  "Mars-Sun":        "the drive meets the radiant core — vitality and will intertwined, two fires that feed each other",
-  "Mars-Venus":      "desire meets beauty — the oldest dance of attraction, the magnet and the flame",
-  "Mercury-Saturn":  "the keeper meets the messenger — words measured and weighed, thought given structure and endurance",
-  "Mercury-Venus":   "beauty meets the messenger — words of affection, the language of love spoken with grace",
-  "Moon-Mercury":    "the inner tide meets the messenger — feeling put into words, the heart that learns to speak",
-  "Moon-Saturn":     "the keeper meets the inner tide — emotional restraint, or the wisdom of patient feeling",
-  "Moon-Sun":        "the radiant core meets the inner tide — essence and heart, the most fundamental dialogue of all",
-  "Moon-Venus":      "the inner tide meets beauty — emotional harmony, affection that flows from the deepest well",
-  "Saturn-Sun":      "the keeper meets the radiant core — weight upon the essence, commitment that endures all seasons",
-  "Saturn-Venus":    "the keeper meets beauty — commitment in love, affection tested and proven by the weight of time",
-  "Sun-Venus":       "the radiant core meets beauty — affection that mirrors the essence, love that recognises the self",
-  "Sun-Mercury":     "the radiant core meets the messenger — self and thought woven close, the mind that knows the heart",
+  "Jupiter-Mercury": "the seeker of meaning meets the messenger — words that reach toward horizons, thoughts blessed by fortune; together they speak of big ideas and shared beliefs, each conversation opening a wider view of what is possible",
+  "Jupiter-Moon":    "expansion meets the inner tide — emotional abundance, a heart that overflows with generosity; one partner's optimism lifts the other's moods, and together they make a home that feels vast and warm",
+  "Jupiter-Mars":    "expansion meets the forge — drive blessed with vision, passion that finds its higher purpose; ambition is fuelled by faith, and shared adventures become the way they grow together",
+  "Jupiter-Saturn":  "expansion meets the keeper — the generous hand learns the weight of time, growth tempered by patience; one reaches for more while the other asks for steadiness, and the balance they strike is the gift",
+  "Jupiter-Sun":     "the seeker meets the radiant core — growth and optimism bless the essence, a light that grows wider; each feels more themselves in the other's presence, confidence and joy feeding one another",
+  "Jupiter-Venus":   "the generous hand meets beauty — affection that grows without measure, love blessed by fortune; pleasure and appreciation multiply between them, and the relationship feels abundant and generous-spirited",
+  "Mars-Mercury":    "the forge meets the messenger — words with edge, thought that drives and cuts; debates spark quickly and words carry heat, but the same friction can sharpen both minds when met with respect",
+  "Mars-Moon":       "the forge meets the inner tide — passion upon emotion, heat that stirs the waters; feeling and desire run close together, so tenderness and tempers rise in the same breath and ask for care",
+  "Mars-Saturn":     "the forge meets the keeper — drive tempered by patience, or frustration held in check by duty; one pushes forward while the other holds the line, and the tension either builds slowly or matures into endurance",
+  "Mars-Sun":        "the drive meets the radiant core — vitality and will intertwined, two fires that feed each other; ego and action align, so they can accomplish a great deal together if they remember to share the spotlight",
+  "Mars-Venus":      "desire meets beauty — the oldest dance of attraction, the magnet and the flame; the chemistry between them is palpable, passion and affection drawing each other out in a dynamic that is rarely lukewarm",
+  "Mercury-Saturn":  "the keeper meets the messenger — words measured and weighed, thought given structure and endurance; one brings depth and the other brings words, and together they build ideas that last, though one may sometimes feel the other is heavy",
+  "Mercury-Venus":   "beauty meets the messenger — words of affection, the language of love spoken with grace; sweet talk and shared tastes make communication feel easy and pleasing, and they often simply enjoy talking with each other",
+  "Moon-Mercury":    "the inner tide meets the messenger — feeling put into words, the heart that learns to speak; one names what the other feels, and being understood on that level is deeply soothing — or, when out of step, deeply wounding",
+  "Moon-Saturn":     "the keeper meets the inner tide — emotional restraint, or the wisdom of patient feeling; one offers structure and the other offers depth, but care is needed that the structure does not become a wall around the heart",
+  "Moon-Sun":        "the radiant core meets the inner tide — essence and heart, the most fundamental dialogue of all; the core of who each person is meets the emotional core of the other, and this single thread often shapes the whole feeling of the bond",
+  "Moon-Venus":      "the inner tide meets beauty — emotional harmony, affection that flows from the deepest well; tenderness and love arrive together, and the relationship tends to feel gentle, affectionate, and mutually caring",
+  "Saturn-Sun":      "the keeper meets the radiant core — weight upon the essence, commitment that endures all seasons; one brings responsibility and the other brings life, and the bond is lasting precisely because it is taken seriously",
+  "Saturn-Venus":    "the keeper meets beauty — commitment in love, affection tested and proven by the weight of time; love here is not a passing spark but a slow-built devotion, and the relationship asks for patience to feel its full worth",
+  "Sun-Venus":       "the radiant core meets beauty — affection that mirrors the essence, love that recognises the self; each sees in the other something they value in themselves, and the admiration is mutual and warm",
+  "Sun-Mercury":     "the radiant core meets the messenger — self and thought woven close, the mind that knows the heart; they understand each other with rare ease, and the sharing of ideas feels like sharing of self",
 };
 
 function pairKey(a, b) {
@@ -93,24 +108,26 @@ const VERTEX_MEANINGS = {
 
 export function interpretAspect(aspect) {
   const { planetA, planetB } = aspect;
-  const aspectMeaning = ASPECTS[aspect.aspect] || `a ${aspect.aspect} between them`;
+  const a = ASPECTS[aspect.aspect];
+  const geom = a?.geom || `a ${aspect.aspect} between them`;
+  const rel = a?.rel || "";
 
   // North Node aspects — points of destiny and karmic direction
   if (planetA === 'NorthNode' || planetB === 'NorthNode') {
     const other = planetA === 'NorthNode' ? planetB : planetA;
     const meaning = NODE_MEANINGS[other] || `the dragon's head meets ${other} — destiny woven into this energy`;
-    return `${aspectMeaning}. ${meaning}.`;
+    return rel ? `${geom}. ${rel}. ${meaning}.` : `${geom}. ${meaning}.`;
   }
   // Vertex aspects — the electric gate of fateful encounter
   if (planetA === 'Vertex' || planetB === 'Vertex') {
     const other = planetA === 'Vertex' ? planetB : planetA;
     const meaning = VERTEX_MEANINGS[other] || `the electric gate meets ${other} — fate activated through this energy`;
-    return `${aspectMeaning}. ${meaning}.`;
+    return rel ? `${geom}. ${rel}. ${meaning}.` : `${geom}. ${meaning}.`;
   }
 
   const theme = PAIR_THEMES[pairKey(planetA, planetB)] ||
-    `the energies of ${planetA} and ${planetB} meet across the wheel`;
-  return `${aspectMeaning}. ${theme}.`;
+    `the energies of ${planetA} and ${planetB} meet across the wheel, each shaping the other through their contact`;
+  return rel ? `${geom}. ${rel}. ${theme}.` : `${geom}. ${theme}.`;
 }
 
 export function interpretOverlay(overlay, direction = "youToThem") {
