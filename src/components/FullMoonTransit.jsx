@@ -414,7 +414,7 @@ export default function FullMoonTransit() {
                   }}
                 >
                   <h4 className="text-xs font-semibold uppercase tracking-wide mb-3 flex items-center gap-1.5" style={{ fontFamily: SERIF, color: MUTE }}>
-                    <Sparkles className="w-3.5 h-3.5" /> Major Aspects to Natal Planets
+                    <Sparkles className="w-3.5 h-3.5" /> Aspects the full moon forms to Your natal planets
                   </h4>
                   <div className="space-y-3">
                     {selected.aspects.map((a, i) => (
