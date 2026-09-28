@@ -11,7 +11,7 @@ const INK = "#2b211a";        // natal planets
 const MOON = "#6b3a8a";        // full moon (amethyst)
 const MUTE = "#6b5a45";
 const GOLD = "#c5a059";
-const RING = "#c9b896";
+const RING = "#a8acb4";
 const ASC = "#8a4a35";         // ascendant marker
 
 const ZODIAC_GLYPHS = ["♈", "♉", "♊", "♋", "♌", "♍", "♎", "♏", "♐", "♑", "♒", "♓"];
@@ -71,10 +71,10 @@ export default function FullMoonWheel({ natal, fullMoon }) {
       <svg viewBox={`0 0 ${size} ${size}`} className="w-full" style={{ maxWidth: 460 }}>
         <g transform={`translate(${cx} ${cy})`}>
           {/* Backdrop rings */}
-          <circle r={R} fill="rgba(240,230,210,0.55)" stroke={RING} strokeWidth="1" />
-          <circle r={moonR} fill="none" stroke="#d3c8a0" strokeWidth="0.5" strokeDasharray="2 3" />
-          <circle r={natalR} fill="none" stroke="#d3c8a0" strokeWidth="0.5" />
-          <circle r={innerR} fill="none" stroke="#d3c8a0" strokeWidth="0.5" />
+          <circle r={R} fill="rgba(238,240,243,0.65)" stroke={RING} strokeWidth="1" />
+          <circle r={moonR} fill="none" stroke="#b8bcc4" strokeWidth="0.5" strokeDasharray="2 3" />
+          <circle r={natalR} fill="none" stroke="#b8bcc4" strokeWidth="0.5" />
+          <circle r={innerR} fill="none" stroke="#b8bcc4" strokeWidth="0.5" />
 
           {/* Highlight the house sector the full moon falls in */}
           {(() => {
@@ -175,13 +175,13 @@ export default function FullMoonWheel({ natal, fullMoon }) {
             const glyph = PLANET_GLYPH[name];
             return glyph ? (
               <g key={`natal-${name}`}>
-                <circle cx={pp.x} cy={pp.y} r="11" fill="rgba(255,250,240,0.94)" stroke={INK} strokeWidth="0.7" />
+                <circle cx={pp.x} cy={pp.y} r="11" fill="rgba(245,247,250,0.96)" stroke={INK} strokeWidth="0.7" />
                 <text x={pp.x} y={pp.y} textAnchor="middle" dominantBaseline="central" fontSize="13" fill={INK} style={{ fontFamily: SERIF }}>
                   {glyph}
                 </text>
               </g>
             ) : (
-              <circle key={`natal-${name}`} cx={pp.x} cy={pp.y} r="3.2" fill={INK} stroke="rgba(255,250,240,0.9)" strokeWidth="0.5" />
+              <circle key={`natal-${name}`} cx={pp.x} cy={pp.y} r="3.2" fill={INK} stroke="rgba(245,247,250,0.9)" strokeWidth="0.5" />
             );
           })}
 
@@ -226,7 +226,7 @@ export default function FullMoonWheel({ natal, fullMoon }) {
             return (
               <g key="fullmoon">
                 <circle cx={mp.x} cy={mp.y} r="13" fill={MOON} opacity="0.15" />
-                <circle cx={mp.x} cy={mp.y} r="9" fill="rgba(240,225,250,0.96)" stroke={MOON} strokeWidth="1.2" />
+                <circle cx={mp.x} cy={mp.y} r="9" fill="rgba(238,240,243,0.96)" stroke={MOON} strokeWidth="1.2" />
                 <text x={mp.x} y={mp.y} textAnchor="middle" dominantBaseline="central" fontSize="11" fill={MOON} style={{ fontFamily: SERIF }}>
                   ☾
                 </text>

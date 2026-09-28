@@ -9,8 +9,8 @@ const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2b211a";
 const MUTE = "#6b5a45";
 const GOLD = "#c5a059";
-const PARCHMENT = "#f0e6d2";
-const PARCHMENT_SHADOW = "#d3bfa0";
+const PARCHMENT = "#eef0f3";
+const PARCHMENT_SHADOW = "#c4c9d1";
 const SEAL = "#6b3a2a";
 
 const ZODIAC_GLYPH = {
@@ -160,7 +160,7 @@ export default function FullMoonTransit() {
           className="relative rounded-2xl shadow-md px-6 sm:px-10 py-10 text-center"
           style={{
             background: `linear-gradient(180deg, ${PARCHMENT} 0%, ${PARCHMENT_SHADOW} 100%)`,
-            boxShadow: "0 4px 24px rgba(80,60,30,0.15), inset 0 0 60px rgba(180,150,100,0.12)",
+            boxShadow: "0 4px 24px rgba(120,130,145,0.15), inset 0 0 60px rgba(160,170,185,0.12)",
           }}
         >
           <div className="flex items-center justify-center gap-2.5 mb-3">
@@ -191,10 +191,10 @@ export default function FullMoonTransit() {
         className="relative rounded-2xl shadow-md"
         style={{
           background: `linear-gradient(180deg, ${PARCHMENT} 0%, ${PARCHMENT_SHADOW} 100%)`,
-          boxShadow: "0 4px 24px rgba(80,60,30,0.15), inset 0 0 60px rgba(180,150,100,0.12)",
+          boxShadow: "0 4px 24px rgba(120,130,145,0.15), inset 0 0 60px rgba(160,170,185,0.12)",
         }}
       >
-        <div className="h-3 rounded-t-2xl" style={{ background: `linear-gradient(180deg, #c9b896, ${PARCHMENT})` }} />
+        <div className="h-3 rounded-t-2xl" style={{ background: `linear-gradient(180deg, #b8bcc4, ${PARCHMENT})` }} />
 
         <div className="px-6 sm:px-10 py-8">
           {/* Title */}
@@ -306,7 +306,7 @@ export default function FullMoonTransit() {
           )}
         </div>
 
-        <div className="h-3 rounded-b-2xl" style={{ background: `linear-gradient(0deg, #c9b896, ${PARCHMENT})` }} />
+        <div className="h-3 rounded-b-2xl" style={{ background: `linear-gradient(0deg, #b8bcc4, ${PARCHMENT})` }} />
       </div>
 
       {/* Error */}
@@ -334,7 +334,7 @@ export default function FullMoonTransit() {
             className="p-4 rounded-2xl"
             style={{
               background: `linear-gradient(180deg, ${PARCHMENT} 0%, ${PARCHMENT_SHADOW} 100%)`,
-              boxShadow: "0 4px 24px rgba(80,60,30,0.1)",
+              boxShadow: "0 4px 24px rgba(120,130,145,0.1)",
             }}
           >
             <h3 className="text-sm font-semibold mb-3 text-center flex items-center justify-center gap-2" style={{ fontFamily: SERIF, color: INK }}>
@@ -368,7 +368,7 @@ export default function FullMoonTransit() {
                 className="p-5 rounded-2xl"
                 style={{
                   background: `linear-gradient(180deg, ${PARCHMENT} 0%, ${PARCHMENT_SHADOW} 100%)`,
-                  boxShadow: "0 4px 24px rgba(80,60,30,0.1)",
+                  boxShadow: "0 4px 24px rgba(120,130,145,0.1)",
                 }}
               >
                 <h3 className="text-sm font-semibold mb-1 text-center" style={{ fontFamily: SERIF, color: INK }}>
@@ -385,7 +385,7 @@ export default function FullMoonTransit() {
                 className="p-5 rounded-2xl"
                 style={{
                   background: `linear-gradient(180deg, ${PARCHMENT} 0%, ${PARCHMENT_SHADOW} 100%)`,
-                  boxShadow: "0 4px 24px rgba(80,60,30,0.1)",
+                  boxShadow: "0 4px 24px rgba(120,130,145,0.1)",
                 }}
               >
                 <h4 className="text-xs font-semibold uppercase tracking-wide mb-2 flex items-center gap-1.5" style={{ fontFamily: SERIF, color: MUTE }}>
@@ -410,7 +410,7 @@ export default function FullMoonTransit() {
                   className="p-5 rounded-2xl"
                   style={{
                     background: `linear-gradient(180deg, ${PARCHMENT} 0%, ${PARCHMENT_SHADOW} 100%)`,
-                    boxShadow: "0 4px 24px rgba(80,60,30,0.1)",
+                    boxShadow: "0 4px 24px rgba(120,130,145,0.1)",
                   }}
                 >
                   <h4 className="text-xs font-semibold uppercase tracking-wide mb-3 flex items-center gap-1.5" style={{ fontFamily: SERIF, color: MUTE }}>
@@ -442,7 +442,7 @@ export default function FullMoonTransit() {
                   className="p-5 sm:p-6 rounded-2xl relative overflow-hidden"
                   style={{
                     background: `linear-gradient(180deg, ${PARCHMENT} 0%, ${PARCHMENT_SHADOW} 100%)`,
-                    boxShadow: "0 4px 24px rgba(80,60,30,0.15), inset 0 0 60px rgba(180,150,100,0.12)",
+                    boxShadow: "0 4px 24px rgba(120,130,145,0.15), inset 0 0 60px rgba(160,170,185,0.12)",
                   }}
                 >
                   <div className="absolute top-3 right-4 text-2xl select-none" style={{ color: GOLD, opacity: 0.5 }}>☾</div>
