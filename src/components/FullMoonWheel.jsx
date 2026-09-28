@@ -37,10 +37,13 @@ const ordinal = (n) => {
   return s[(v - 20) % 10] || s[v] || s[0];
 };
 
-// 0° at the 9 o'clock position; the wheel runs counter-clockwise.
+// 0° at the 9 o'clock position (the Ascendant); the wheel runs anti-clockwise
+// (down the left side toward 6 o'clock, then up the right side), as in a standard
+// astrological chart: house 1 at 9 o'clock, 2/3 below, 4 at the IC (6 o'clock),
+// 7 at the Descendant (3 o'clock), 10 at the MC (12 o'clock).
 function pos(r, lon) {
-  const a = ((180 - lon) * Math.PI) / 180;
-  return { x: r * Math.cos(a), y: -r * Math.sin(a) };
+  const a = (lon * Math.PI) / 180;
+  return { x: -r * Math.cos(a), y: r * Math.sin(a) };
 }
 
 export default function FullMoonWheel({ natal, fullMoon }) {
