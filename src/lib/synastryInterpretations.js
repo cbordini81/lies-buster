@@ -33,7 +33,7 @@ const HOUSES = {
 
 const ASPECTS = {
   conjunction: {
-    geom: "two flames fused as one — a single fire with two wicks",
+    geom: "the energy melts together — two forces fuse into one, blending and amplifying what each represents",
     rel:  "the energies merge so completely they become inseparable, for better or for worse — what touches one, touches both",
   },
   opposition: {
@@ -41,26 +41,26 @@ const ASPECTS = {
     rel:  "each holds what the other lacks, and the pull between them is magnetic — growth comes through meeting across the divide rather than resisting it",
   },
   trine: {
-    geom: "a flowing gift — waters that move without resistance",
+    geom: "complete harmony — two energies in flowing accord, a natural gift of ease",
     rel:  "an ease that feels fated and natural, where the two energies support one another without effort — a grace that asks only to be noticed, not earned",
   },
   square: {
-    geom: "the forge that tempers — friction that strengthens",
+    geom: "friction — two energies at right angles, rubbing against each other",
     rel:  "a productive tension that demands conscious work — the friction is the teacher, and what is forged through it is stronger than either alone",
   },
   sextile: {
-    geom: "hands reaching across the wheel — a gentle opportunity",
-    rel:  "a quiet invitation rather than a demand — the gift is real but must be chosen; left unattended it sleeps, but tended it opens a gentle door",
+    geom: "a gentle aspect of creative endeavor — two energies reaching toward each other in opportunity",
+    rel:  "a quiet invitation rather than a demand — the creative potential is real but must be chosen; left unattended it sleeps, but tended it opens a gentle door to build something together",
   },
 };
 
 // How each aspect's two energies come together — the verb of their meeting.
 const ASPECT_MEET = {
-  conjunction: "merge and fuse as one",
+  conjunction: "melt together into one fused energy",
   opposition:  "face each other across the wheel in a mirror of complement and tension",
-  trine:      "flow together in easy harmony",
+  trine:      "flow together in complete harmony",
   square:     "meet in friction that demands growth",
-  sextile:    "reach toward each other in gentle opportunity",
+  sextile:    "reach toward each other in gentle creative endeavor",
 };
 
 // What each body signifies — stated in every aspect so the reader learns the

@@ -5,7 +5,7 @@ export const ASPECT_TYPE_MEANINGS = {
   conjunction: {
     label: "Conjunction",
     glyph: "☌",
-    nature: "a fusion of energies",
+    nature: "the energy melts together",
     desc: "two planets merge their powers in the same place, blending and amplifying what each represents — they act as one united force in your chart",
   },
   opposition: {
@@ -17,19 +17,19 @@ export const ASPECT_TYPE_MEANINGS = {
   trine: {
     label: "Trine",
     glyph: "△",
-    nature: "a flowing gift",
+    nature: "complete harmony",
     desc: "two planets in harmonious element, offering ease and natural talent — the gifts between them flow without effort, though they can also be taken for granted",
   },
   square: {
     label: "Square",
     glyph: "□",
-    nature: "a turning point",
+    nature: "friction",
     desc: "two planets at right angles, creating friction that demands action — the tension between them is a catalyst for growth, pushing you to resolve their conflict",
   },
   sextile: {
     label: "Sextile",
     glyph: "⚹",
-    nature: "a gentle opening",
+    nature: "a gentle aspect of creative endeavor",
     desc: "two planets in complementary element, offering an opportunity that asks for your participation — a small doorway to the gifts between them, if you choose to step through",
   },
 };
