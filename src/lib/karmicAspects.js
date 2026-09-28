@@ -37,6 +37,9 @@ const PLANET_ESSENCE = {
   Eros: "the primal arrow of desire that pierces and binds — soul-desire and the creative life force",
   Atlantis: "the drowned memory of an ancient shared world — the old life the souls once walked together",
   Aura: "the breath-field — the atmosphere the bond exhales, the feeling it leaves in a room",
+  Chiron: "the wounded healer — the unhealed wound each soul carries, and the medicine born of having walked through it",
+  Lust: "the raw appetite — the hunger of the body and the will's desire to possess and consume",
+  Isis: "the veiled priestess — magic woven in devotion, the power that heals and binds through love and mystery",
 };
 
 const ASPECT_FRAME = {
