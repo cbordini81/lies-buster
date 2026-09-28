@@ -41,7 +41,7 @@ export default function Home() {
   const [selectedIds, setSelectedIds] = useState([]);
   const [rewardQueue, setRewardQueue] = useState([]);
   const [astroUnlocked, setAstroUnlocked] = useState(true);
-  const [twinFlamesUnlocked, setTwinFlamesUnlocked] = useState(true);
+  const [twinFlamesUnlocked, setTwinFlamesUnlocked] = useState(false);
   const [analysisCycleCount, setAnalysisCycleCount] = useState(0);
   const { toast } = useToast();
 
@@ -149,7 +149,7 @@ export default function Home() {
   useEffect(() => {
     base44.auth.me().then((u) => {
       setAstroUnlocked(true);
-      setTwinFlamesUnlocked(true);
+      setTwinFlamesUnlocked(!!u.twin_flames_unlocked || (Array.isArray(u.total_milestones_reached) && u.total_milestones_reached.includes(850)));
       setAnalysisCycleCount(u.analysis_cycle_count || 0);
     }).catch(() => {});
   }, []);
@@ -159,6 +159,7 @@ export default function Home() {
       const res = await base44.functions.invoke("check-milestones", { analysisResult });
       const data = res.data;
       if (data.astro_unlocked) setAstroUnlocked(true);
+      if (data.twin_flames_unlocked) setTwinFlamesUnlocked(true);
       setAnalysisCycleCount(data.cycle_count || 0);
       if (Array.isArray(data.rewards) && data.rewards.length) {
         setRewardQueue((q) => [...q, ...data.rewards]);
@@ -254,7 +255,7 @@ export default function Home() {
               if (!twinFlamesUnlocked) {
                 toast({
                   title: "Twin Flames sealed",
-                  description: "Reach the 850 milestone to unlock the Twin Flames karmic reading.",
+                  description: "The ultimate karmic astrology reading of the soul contract between two flames — the vertices, the nodes, the asteroids of karma and destiny, the angles that bind and so much more...a TRUE map of your joint divine path",
                 });
                 return;
               }

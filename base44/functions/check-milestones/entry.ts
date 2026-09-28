@@ -87,11 +87,15 @@ export default async function(req) {
       newTotal.forEach((m) => rewards.push(TORNADO_REWARDS[m]));
     }
 
+    const twinFlamesUnlocked = totalCount >= 850;
+    if (twinFlamesUnlocked) updates.twin_flames_unlocked = true;
+
     await base44.auth.updateMe(updates);
 
     return Response.json({
       cycle_count: updates.analysis_cycle_count !== undefined ? updates.analysis_cycle_count : cycle,
       astro_unlocked: astroUnlocked,
+      twin_flames_unlocked: twinFlamesUnlocked,
       rewards,
     });
   } catch (error) {

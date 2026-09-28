@@ -176,7 +176,7 @@ export default function TwinFlames() {
             <FireFlame size={52} />
           </div>
           <p className="text-sm text-center italic mb-8 max-w-xl mx-auto leading-relaxed" style={{ fontFamily: SERIF, color: MUTE }}>
-            A karmic astrology reading of the soul contract between two flames — the vertices, the nodes, the asteroids of karma and destiny, and the angles that bind.
+            The ultimate karmic astrology reading of the soul contract between two flames — the vertices, the nodes, the asteroids of karma and destiny, the angles that bind and so much more...a TRUE map of your joint divine path
           </p>
 
           <div className="relative grid sm:grid-cols-2 gap-0">
