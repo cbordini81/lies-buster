@@ -319,7 +319,7 @@ export function placidusHouses(RAMC, latDeg, ascDeg) {
   const ic = rev(mc + 180);
   const desc = rev(ascDeg + 180);
 
-  return {
+  const houses = {
     1: Math.round(ascDeg * 100) / 100,
     2: Math.round(c2 * 100) / 100,
     3: Math.round(c3 * 100) / 100,
@@ -333,6 +333,19 @@ export function placidusHouses(RAMC, latDeg, ascDeg) {
     11: Math.round(c11 * 100) / 100,
     12: Math.round(c12 * 100) / 100
   };
+
+  // Validate that cusps proceed anti-clockwise 1–12 from the ascendant.
+  // Placidus iteration can scramble for some southern-hemisphere charts;
+  // fall back to Equal House (always correctly ordered) when that happens.
+  const order: { h: number; off: number }[] = [];
+  for (let h = 1; h <= 12; h++) order.push({ h, off: rev(houses[h] - ascDeg) });
+  order.sort((a, b) => a.off - b.off);
+  const seq = order.map((o) => o.h).join(',');
+  if (seq !== '1,2,3,4,5,6,7,8,9,10,11,12') {
+    return equalHouses(ascDeg);
+  }
+
+  return houses;
 }
 
 // Determine which house a longitude falls into
