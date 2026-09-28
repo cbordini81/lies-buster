@@ -356,11 +356,11 @@ export default function FullMoonTransit() {
                 <h4 className="text-xs font-semibold uppercase tracking-wide mb-2 flex items-center gap-1.5" style={{ fontFamily: SERIF, color: MUTE }}>
                   <HomeIcon className="w-3.5 h-3.5" /> House Placement
                 </h4>
-                <p className="text-[15px] leading-relaxed mb-2" style={{ fontFamily: SERIF, color: INK }}>
-                  This full moon falls in your <strong>{ordinal(selected.house)} house</strong>
+                <p className="text-[17px] leading-relaxed mb-2" style={{ fontFamily: SERIF, color: INK }}>
+                  This full moon falls in your <strong style={{ color: '#6b3a8a' }}>{ordinal(selected.house)} house</strong>
                   {cuspSignOf(data.natal.houses, selected.house) && (
-                    <> — the house with <strong>{cuspSignOf(data.natal.houses, selected.house)}</strong> on its cusp, the house of <strong>{HOUSE_MEANINGS[selected.house - 1].name}</strong></>
-                  )}.
+                    <> — the house with <strong>{cuspSignOf(data.natal.houses, selected.house)}</strong> on its cusp</>
+                  )}, the house of <strong>{HOUSE_MEANINGS[selected.house - 1].name}</strong>.
                 </p>
                 <p className="text-[14px] leading-relaxed italic" style={{ fontFamily: SERIF, color: MUTE }}>
                   This house governs {HOUSE_MEANINGS[selected.house - 1].desc}. Under the full moon's light,
