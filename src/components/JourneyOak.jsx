@@ -30,7 +30,7 @@ const MESSAGES = [
   { min: 250, text: "You have passed through the first gate of the grove. The druids taught that truth is a living fire — not a thing to be held, but a light to be tended. You tend it well; the unseen world leans closer to listen." },
   { min: 400, text: "The Ogham marks your path now — each cut in the stone a letter the trees themselves taught. You read the world as the ancients did: not as surface, but as sign. Every word you meet is a branch of the great Tree of Life." },
   { min: 600, text: "You stand at the solstice of your becoming. The druids called this the turning of the wheel — where the longest light meets the deepest root. You are both now: the light that sees and the root that knows. Neither storm nor silence can unsettle you." },
-  { min: 850, text: "The golden bough is yours. In the druid's rite, this was the moment the seeker became the keeper — guardian of the threshold between the seen and the unseen. You hold that threshold now with a steady, luminous hand." },
+  { min: 900, text: "The golden bough is yours. In the druid's rite, this was the moment the seeker became the keeper — guardian of the threshold between the seen and the unseen. You hold that threshold now with a steady, luminous hand." },
   { min: 1111, text: "You have become the sacred grove itself. The ancients did not seek the grove — they became it. You are the oak and the mistletoe, the stone and the star, the word and the silence between words. The wisdom of the druids is no longer something you learn; it is something you are. Walk gently, for the earth remembers your steps." },
 ];
 

@@ -68,7 +68,7 @@ export const REWARDS = {
     title: "The Solstice of Becoming",
     message: "You stand where the longest light meets the deepest root. You are both now — the light that sees and the root that knows. Neither storm nor silence can unsettle you.",
   },
-  850: {
+  900: {
     type: "bough",
     emoji: "✨",
     title: "Guardian of the Threshold",

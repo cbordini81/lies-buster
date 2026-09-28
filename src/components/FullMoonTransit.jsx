@@ -122,7 +122,7 @@ export default function FullMoonTransit() {
     base44.entities.Analysis.count({}).then(setAnalysisCount).catch(() => setAnalysisCount(0));
   }, []);
 
-  const locked = false; // TEMP: disabled for testing — restore to: analysisCount != null && analysisCount < 400
+  const locked = analysisCount != null && analysisCount < 400;
 
   const canSubmit = isValidBirthDate(birthDate) && coords;
 
