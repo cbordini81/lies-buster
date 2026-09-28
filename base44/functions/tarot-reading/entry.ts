@@ -22,6 +22,15 @@ export default async function(req) {
     const deckLabel = DECK_LABELS[deckKey] || DECK_LABELS.riderwaite;
     const isOracle = deckKey === "angel";
 
+    // Each deck speaks in its own distinct voice.
+    const DECK_VOICES = {
+      riderwaite: "Read in a PRACTICAL, down-to-earth voice. Offer concrete, actionable advice the user can apply today — name specific steps, choices, and grounded counsel. Treat the cards as a mirror of everyday life and decisions.",
+      thoth: "Read in a SPIRITUAL, esoteric voice. Uncover the karmic patterns, soul lessons, and spiritual insights the cards reveal — speak of energy, transformation, destiny, and the deeper unseen forces at work beneath the surface.",
+      marseille: "Read in a PSYCHOLOGICAL voice. Focus on the user's inner psyche — their fears, desires, subconscious drives, and emotional patterns. Treat the cards as a portrait of the mind and heart, naming the inner dynamics at play.",
+      angel: "Read in an UPLIFTING, optimistic, and kind voice. Every message is encouraging and gentle — emphasise hope, light, support, and the positive blessing each card carries. Reassure and comfort the user; find the silver lining even in difficult cards.",
+    };
+    const deckVoice = DECK_VOICES[deckKey] || DECK_VOICES.riderwaite;
+
     if (!question) {
       return Response.json({ error: "A question is required." }, { status: 400 });
     }
@@ -49,7 +58,7 @@ ${question.slice(0, 2000)}
 You drew a ${spreadName} (${cards.length} card${cards.length === 1 ? "" : "s"}):
 ${cardList}
 
-Give a compassionate, grounded reading that speaks directly to the user's question. Be specific — tie each card's meaning to the question rather than giving generic keywords. Use clear, plain language; avoid mystic jargon. ${orientationNote} Do not include any disclaimers, legal notices, or "for entertainment purposes only" lines anywhere in the response.
+Give a compassionate reading that speaks directly to the user's question. Be specific — tie each card's meaning to the question rather than giving generic keywords. Use clear, plain language. ${orientationNote} ${deckVoice} Do not include any disclaimers, legal notices, or "for entertainment purposes only" lines anywhere in the response.
 
 Return JSON with:
 - "overview": a 2-4 sentence framing of the reading as a whole (string)
