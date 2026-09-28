@@ -50,16 +50,16 @@ const DISPLAY_NAME = {
 const showName = (n) => DISPLAY_NAME[n] || n;
 
 const ASPECT_FRAME = {
-  conjunction: (a, b) =>
-    `Where ${a} and ${b} conjoin in the composite heavens, the energy melts together — their powers fuse into one current. This is no longer two forces but a single living flame the partnership must carry and express. What touches one, moves both — the bond is defined here, for good or for shadow.`,
-  opposition: (a, b) =>
-    `The opposition of ${a} and ${b} stands as two pillars of the same temple. They face one another across the wheel — not as enemies, but as the two hands that must learn to lift the same vessel. The bond grows strong in the tension between them, and wise in the reconciliation.`,
-  trine: (a, b) =>
-    `The trine between ${a} and ${b} is complete harmony — a gift laid upon the bond by the old gods, where ${a} and ${b} flow into one another without effort. This grace was woven into the relationship before time; it asks only to be received, not earned.`,
-  square: (a, b) =>
-    `The square of ${a} and ${b} is friction — the whetstone of the grove. They grind against one another, and from the friction the bond is tempered. This is not a curse but a forge — the edges that catch are the edges that will, in time, cut clean. The partnership is sharpened here, or it is broken.`,
-  sextile: (a, b) =>
-    `The sextile of ${a} and ${b} is a gentle aspect of creative endeavor — a quiet offering at the crossroads. They stand near enough to whisper, and the bond need only reach out to join them and build something together. It is an opportunity, not a gift — the relationship must choose to walk that road.`,
+  conjunction: (a, b, ae, be) =>
+    `Where ${a} and ${b} conjoin in the composite heavens, the energy melts together — ${ae} fusing with ${be} into one current. This is no longer two forces but a single living flame the partnership must carry and express. What touches one moves both — the bond is defined here, for good or for shadow.`,
+  opposition: (a, b, ae, be) =>
+    `The opposition of ${a} and ${b} stands as two pillars of the same temple — ${ae} facing ${be} across the wheel. Not as enemies, but as the two hands that must learn to lift the same vessel. The bond grows strong in the tension between them, and wise in the reconciliation.`,
+  trine: (a, b, ae, be) =>
+    `The trine between ${a} and ${b} is complete harmony — a gift laid upon the bond by the old gods, where ${ae} and ${be} flow into one another without effort. This grace was woven into the relationship before time; it asks only to be received, not earned.`,
+  square: (a, b, ae, be) =>
+    `The square of ${a} and ${b} is friction — the whetstone of the grove, where ${ae} grinds against ${be}. This is not a curse but a forge — the edges that catch are the edges that will, in time, cut clean. The partnership is sharpened here, or it is broken.`,
+  sextile: (a, b, ae, be) =>
+    `The sextile of ${a} and ${b} is a gentle aspect of creative endeavor — a quiet offering at the crossroads where ${ae} and ${be} stand near enough to whisper. The bond need only reach out to join them and build something together. It is an opportunity, not a gift — the relationship must choose to walk that road.`,
 };
 
 function cap(s) {
@@ -69,15 +69,17 @@ function cap(s) {
 // Produce a druidic interpretation for a single composite aspect.
 // Returns null if the planets or aspect are not recognised.
 export function interpretCompositeAspect(aspect) {
+  const aName = showName(aspect.planetA);
+  const bName = showName(aspect.planetB);
   const a = PLANET_ESSENCE[aspect.planetA];
   const b = PLANET_ESSENCE[aspect.planetB];
   const frame = ASPECT_FRAME[aspect.aspect];
   if (!a || !b || !frame) return null;
   return {
-    label: `${showName(aspect.planetA)} ${aspect.aspect} ${showName(aspect.planetB)}`,
+    label: `${aName} ${aspect.aspect} ${bName}`,
     type: aspect.aspect,
     orb: aspect.orb,
-    text: frame(a, b),
+    text: frame(aName, bName, a, b),
   };
 }
 

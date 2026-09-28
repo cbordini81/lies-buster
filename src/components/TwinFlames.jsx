@@ -125,7 +125,7 @@ export default function TwinFlames() {
       }
 
       const res = await base44.integrations.Core.InvokeLLM({
-        prompt: `You are a wise, compassionate karmic astrologer with a deep understanding of twin flame connections and soul contracts. ${youLine} ${themLine}${chartLine}\n\n${promptFocus}Address the seeker in the second person by name. Be compassionate, insightful, and grounded — never bleak. About 300 words. No disclaimers, no headings, one flowing passage.`,
+        prompt: `You are a wise, compassionate karmic astrologer with a deep understanding of twin flame connections and soul contracts. ${youLine} ${themLine}${chartLine}\n\n${promptFocus}Address the seeker in the second person by name. Be compassionate, insightful, and grounded — never bleak. About 300 words. No disclaimers, no headings, one flowing passage. Use precise grammar: "your" is possessive (your chart, your Moon); when you mean "you are", always write "you are" or "you're" — never substitute "your" for "you are".`,
       });
       setReading(typeof res === "string" ? res : String(res));
     } catch (e) {
