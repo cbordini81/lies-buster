@@ -112,13 +112,7 @@ export default function FullMoonWheel({ natal, fullMoon }) {
             const p2 = pos(R, elon);
             const isAngle = h === 1 || h === 4 || h === 7 || h === 10;
             const isFmHouse = h === fullMoon.house;
-            // Place the house number at the centre of its sector (midpoint between
-            // this cusp and the next), so the 1→12 anti-clockwise order is unambiguous.
-            const nextLon = off(houses[(h % 12) + 1]);
-            let span = nextLon - elon;
-            if (span < 0) span += 360;
-            const midLon = elon + span / 2;
-            const numP = pos(innerR + 14, midLon);
+            const numP = pos(innerR + 11, elon);
             return (
               <g key={`h${h}`}>
                 <line
