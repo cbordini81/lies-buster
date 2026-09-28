@@ -33,6 +33,12 @@ function pos(cx, cy, r, lon) {
   return { x: cx + r * Math.cos(a), y: cy - r * Math.sin(a) };
 }
 
+const ordinal = (n) => {
+  const s = ["th", "st", "nd", "rd"];
+  const v = n % 100;
+  return s[(v - 20) % 10] || s[v] || s[0];
+};
+
 function renderNatalPoint(name, p, ringR) {
   const pp = pos(0, 0, ringR, p.longitude);
   const glyph = PLANET_GLYPH[name];
@@ -74,6 +80,36 @@ export default function FullMoonWheel({ natal, fullMoon }) {
           <circle r={natalR} fill="none" stroke="#d3c8a0" strokeWidth="0.5" />
           <circle r={innerR} fill="none" stroke="#d3c8a0" strokeWidth="0.5" />
 
+          {/* Highlight the house sector the full moon falls in */}
+          {(() => {
+            const fmHouse = fullMoon.house;
+            if (fmHouse == null) return null;
+            const startLon = houses[fmHouse];
+            const endLon = houses[(fmHouse % 12) + 1];
+            if (startLon == null || endLon == null) return null;
+            // Build an arc wedge from startLon to endLon between innerR and R
+            const steps = 24;
+            const outerPts = [];
+            const innerPts = [];
+            for (let i = 0; i <= steps; i++) {
+              const t = i / steps;
+              let span = endLon - startLon;
+              if (span < 0) span += 360;
+              const lon = startLon + (span * t);
+              outerPts.push(pos(0, 0, R, lon));
+              innerPts.push(pos(0, 0, innerR, lon));
+            }
+            const path = [
+              `M ${outerPts[0].x} ${outerPts[0].y}`,
+              ...outerPts.slice(1).map((p) => `L ${p.x} ${p.y}`),
+              ...innerPts.slice().reverse().map((p) => `L ${p.x} ${p.y}`),
+              "Z",
+            ].join(" ");
+            return (
+              <path d={path} fill={MOON} opacity="0.10" />
+            );
+          })()}
+
           {/* Natal house cusps — radiate from the inner core to the zodiac ring */}
           {Array.from({ length: 12 }, (_, i) => {
             const h = i + 1;
@@ -82,6 +118,7 @@ export default function FullMoonWheel({ natal, fullMoon }) {
             const p1 = pos(0, 0, innerR, lon);
             const p2 = pos(0, 0, R, lon);
             const isAngle = h === 1 || h === 4 || h === 7 || h === 10;
+            const isFmHouse = h === fullMoon.house;
             return (
               <g key={`h${h}`}>
                 <line
@@ -94,7 +131,9 @@ export default function FullMoonWheel({ natal, fullMoon }) {
                   x={pos(0, 0, innerR + 11, lon).x}
                   y={pos(0, 0, innerR + 11, lon).y}
                   textAnchor="middle" dominantBaseline="central"
-                  fontSize="8" fontWeight="700" fill={isAngle ? "#8a6a2a" : MUTE}
+                  fontSize={isFmHouse ? "11" : "8"}
+                  fontWeight="700"
+                  fill={isFmHouse ? MOON : (isAngle ? "#8a6a2a" : MUTE)}
                   style={{ fontFamily: SERIF }}
                 >
                   {h}
@@ -138,9 +177,22 @@ export default function FullMoonWheel({ natal, fullMoon }) {
           {/* Natal planets — inner ring */}
           {Object.entries(natalPoints).map(([name, p]) => renderNatalPoint(name, p, natalR))}
 
+          {/* Dashed line from center through the full moon, marking its house */}
+          {(() => {
+            const mp = pos(0, 0, moonR, fullMoon.moonLongitude);
+            const inner = pos(0, 0, innerR, fullMoon.moonLongitude);
+            return (
+              <line
+                x1={inner.x} y1={inner.y} x2={mp.x} y2={mp.y}
+                stroke={MOON} strokeWidth="0.8" strokeDasharray="3 3" opacity="0.5"
+              />
+            );
+          })()}
+
           {/* The transiting full moon — outer ring, highlighted */}
           {(() => {
             const mp = pos(0, 0, moonR, fullMoon.moonLongitude);
+            const labelP = pos(0, 0, moonR + 16, fullMoon.moonLongitude);
             return (
               <g key="fullmoon">
                 {/* Glow halo */}
@@ -149,6 +201,16 @@ export default function FullMoonWheel({ natal, fullMoon }) {
                 <text x={mp.x} y={mp.y} textAnchor="middle" dominantBaseline="central" fontSize="15" fill={MOON} style={{ fontFamily: SERIF }}>
                   ☾
                 </text>
+                {fullMoon.house != null && (
+                  <text
+                    x={labelP.x} y={labelP.y}
+                    textAnchor="middle" dominantBaseline="central"
+                    fontSize="11" fontWeight="700" fill={MOON}
+                    style={{ fontFamily: SERIF }}
+                  >
+                    {`${fullMoon.house}${ordinal(fullMoon.house)} house`}
+                  </text>
+                )}
               </g>
             );
           })()}
