@@ -53,8 +53,8 @@ export default function FullMoonWheel({ natal, fullMoon }) {
   const cx = size / 2;
   const cy = size / 2;
   const R = 200;        // zodiac ring
-  const moonR = 224;    // full moon ring (outside the wheel)
-  const natalR = 148;   // natal planets (inside the wheel)
+  const moonR = 176;    // full moon — drawn inside the wheel, within the house sectors
+  const natalR = 110;   // natal planets (inner ring)
   const innerR = 44;
 
   const natalPoints = natal.planets || {};
@@ -224,9 +224,9 @@ export default function FullMoonWheel({ natal, fullMoon }) {
             const mp = pos(moonR, off(fullMoon.moonLongitude));
             return (
               <g key="fullmoon">
-                <circle cx={mp.x} cy={mp.y} r="18" fill={MOON} opacity="0.15" />
-                <circle cx={mp.x} cy={mp.y} r="13" fill="rgba(240,225,250,0.96)" stroke={MOON} strokeWidth="1.2" />
-                <text x={mp.x} y={mp.y} textAnchor="middle" dominantBaseline="central" fontSize="15" fill={MOON} style={{ fontFamily: SERIF }}>
+                <circle cx={mp.x} cy={mp.y} r="13" fill={MOON} opacity="0.15" />
+                <circle cx={mp.x} cy={mp.y} r="9" fill="rgba(240,225,250,0.96)" stroke={MOON} strokeWidth="1.2" />
+                <text x={mp.x} y={mp.y} textAnchor="middle" dominantBaseline="central" fontSize="11" fill={MOON} style={{ fontFamily: SERIF }}>
                   ☾
                 </text>
               </g>
