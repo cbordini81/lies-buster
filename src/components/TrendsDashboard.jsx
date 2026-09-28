@@ -52,6 +52,7 @@ function StatCard({ icon: Icon, label, value, sub, tone }) {
 
 export default function TrendsDashboard() {
   const [items, setItems] = useState([]);
+  const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [astroUnlocked, setAstroUnlocked] = useState(false);
 
@@ -60,6 +61,8 @@ export default function TrendsDashboard() {
       try {
         const data = await base44.entities.Analysis.list("-created_date", 200);
         setItems(data);
+        const realTotal = await base44.entities.Analysis.count({});
+        setTotalCount(realTotal);
       } catch (e) {
         setItems([]);
       }
@@ -103,7 +106,7 @@ export default function TrendsDashboard() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard icon={TrendingUp} label="Avg truth score" value={`${avgTruth}%`} tone="bg-emerald-500" />
         <StatCard icon={TrendingDown} label="Avg deceit score" value={`${avgDeceit}%`} tone="bg-rose-500" />
-        <StatCard icon={MessageSquareText} label="Total analyses" value={items.length} tone="bg-indigo-500" />
+        <StatCard icon={MessageSquareText} label="Total analyses" value={totalCount} tone="bg-indigo-500" />
       </div>
 
       {/* Clarity gained */}
@@ -145,7 +148,7 @@ export default function TrendsDashboard() {
         >
           Analysis volume
         </h3>
-        <VolumeLedger data={chartData} />
+        <VolumeLedger data={chartData} total={totalCount} />
       </Card>
     </div>
   );

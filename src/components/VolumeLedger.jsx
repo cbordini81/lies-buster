@@ -31,11 +31,15 @@ function StarMark() {
   );
 }
 
-export default function VolumeLedger({ data }) {
-  const total = useMemo(
+const GOLD = "#a8843e";   // reached milestone tick
+const LOCKED = "#b8a98a"; // unreached milestone tick
+
+export default function VolumeLedger({ data, total: totalProp }) {
+  const computedTotal = useMemo(
     () => data.filter((d) => d.count > 0).reduce((s, d) => s + d.count, 0),
     [data]
   );
+  const total = totalProp != null ? totalProp : computedTotal;
 
   if (total === 0) {
     return (
@@ -87,15 +91,18 @@ export default function VolumeLedger({ data }) {
           className="flex justify-between pt-1 border-t"
           style={{ borderColor: "#D4C4A8" }}
         >
-          {TICKS.map((tick) => (
-            <span
-              key={tick}
-              className="text-[10px] leading-tight"
-              style={{ fontFamily: SERIF, color: "#8B7355" }}
-            >
-              {tick}
-            </span>
-          ))}
+          {TICKS.map((tick) => {
+            const reached = total >= tick;
+            return (
+              <span
+                key={tick}
+                className="text-[10px] leading-tight transition-colors"
+                style={{ fontFamily: SERIF, color: reached ? GOLD : LOCKED, fontWeight: reached ? 700 : 400 }}
+              >
+                {tick}
+              </span>
+            );
+          })}
         </div>
       </div>
     </div>
