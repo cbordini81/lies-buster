@@ -113,12 +113,16 @@ export default function FullMoonTransit() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [selectedIdx, setSelectedIdx] = useState(0);
+  const [analysisCount, setAnalysisCount] = useState(null);
 
   useEffect(() => {
     base44.auth.me().then((u) => {
       setName(u.full_name || "");
     }).catch(() => {});
+    base44.entities.Analysis.count({}).then(setAnalysisCount).catch(() => setAnalysisCount(0));
   }, []);
+
+  const locked = analysisCount != null && analysisCount < 400;
 
   const canSubmit = isValidBirthDate(birthDate) && coords;
 
@@ -148,6 +152,37 @@ export default function FullMoonTransit() {
 
   const fullMoons = data?.fullMoons || [];
   const selected = fullMoons[selectedIdx];
+
+  if (locked) {
+    return (
+      <div className="max-w-3xl mx-auto">
+        <div
+          className="relative rounded-2xl shadow-md px-6 sm:px-10 py-10 text-center"
+          style={{
+            background: `linear-gradient(180deg, ${PARCHMENT} 0%, ${PARCHMENT_SHADOW} 100%)`,
+            boxShadow: "0 4px 24px rgba(80,60,30,0.15), inset 0 0 60px rgba(180,150,100,0.12)",
+          }}
+        >
+          <div className="flex items-center justify-center gap-2.5 mb-3">
+            <Moon className="w-5 h-5" style={{ color: GOLD }} />
+            <h2 className="text-2xl font-semibold tracking-tight" style={{ fontFamily: SERIF, color: INK }}>
+              The Lunar Path
+            </h2>
+            <Moon className="w-5 h-5" style={{ color: GOLD }} />
+          </div>
+          <p className="text-[15px] leading-relaxed italic max-w-xl mx-auto" style={{ fontFamily: SERIF, color: MUTE }}>
+            The <strong style={{ color: INK }}>Full Moon</strong> feature — which allows you to monitor the
+            personal effects that each full moon has on your life — will be unblocked at the milestone of
+            <strong style={{ color: INK }}> 400 reckonings</strong>.
+          </p>
+          <p className="text-[13px] leading-relaxed mt-4 max-w-lg mx-auto" style={{ fontFamily: SERIF, color: MUTE }}>
+            You have gathered <strong style={{ color: GOLD }}>{analysisCount}</strong> so far.
+            Continue your journey of truth-seeking, and the lunar path shall open to you in its own time.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-3xl mx-auto">
