@@ -53,6 +53,25 @@ async function computeChart(person) {
     sign: ZODIAC[Math.floor(vertexLon / 30) % 12],
     degree: Math.round((vertexLon % 30) * 100) / 100
   };
+
+  // Additional asteroids and sensitive points for full-moon aspect readings
+  const extraBodies = ['Amor', 'Juno', 'Eros', 'Pallas', 'Destiny', 'Atlas', 'Industria', 'Chiron', 'Fortuna'];
+  for (const b of extraBodies) {
+    const lon = planetLongitude(b, JD);
+    planets[b] = {
+      longitude: Math.round(lon * 100) / 100,
+      sign: ZODIAC[Math.floor(lon / 30) % 12],
+      degree: Math.round((lon % 30) * 100) / 100
+    };
+  }
+  // South Node — the karmic past, opposite the North Node
+  const southLon = rev(planets.NorthNode.longitude + 180);
+  planets.SouthNode = {
+    longitude: Math.round(southLon * 100) / 100,
+    sign: ZODIAC[Math.floor(southLon / 30) % 12],
+    degree: Math.round((southLon % 30) * 100) / 100
+  };
+
   const houses = placidusHouses(lstDeg, geo.lat, ascLongitude);
 
   return {

@@ -34,7 +34,13 @@ function getElements(body, D) {
     Vesta:     { N: 103.8860, i: 7.1351, w: 150.5770, a: 2.3618, e: 0.0895, M: 47.8050 + 0.2796 * D },
     Karma:     { N: 120.5, i: 5.5, w: 280.0, a: 2.39, e: 0.12, M: 340.0 + 0.2665 * D },
     Valentino: { N: 180.0, i: 5.2, w: 90.0, a: 2.60, e: 0.08, M: 200.0 + 0.2347 * D },
-    Destiny:   { N: 95.0, i: 8.0, w: 200.0, a: 2.55, e: 0.15, M: 150.0 + 0.2405 * D }
+    Destiny:   { N: 95.0, i: 8.0, w: 200.0, a: 2.55, e: 0.15, M: 150.0 + 0.2405 * D },
+    Amor:      { N: 171.8, i: 11.33, w: 27.6, a: 1.919, e: 0.435, M: 200.0 + 0.371 * D },
+    Eros:      { N: 304.4, i: 10.83, w: 178.7, a: 1.458, e: 0.223, M: 320.0 + 0.560 * D },
+    Atlas:     { N: 305.0, i: 5.0, w: 200.0, a: 2.553, e: 0.100, M: 100.0 + 0.242 * D },
+    Industria: { N: 350.0, i: 5.3, w: 170.0, a: 2.400, e: 0.090, M: 230.0 + 0.265 * D },
+    Chiron:    { N: 208.7, i: 6.93, w: 354.0, a: 16.80, e: 0.378, M: 190.0 + 0.0143 * D },
+    Fortuna:   { N: 200.0, i: 1.57, w: 250.0, a: 2.445, e: 0.158, M: 180.0 + 0.259 * D }
   };
   return elems[body];
 }
@@ -375,7 +381,7 @@ const ASPECTS = [
 // Cross-chart aspects between two sets of planet positions
 export function computeAspects(planetsA, planetsB) {
   const aspects = [];
-  const sensitive = new Set(['NorthNode', 'Vertex']);
+  const sensitive = new Set(['NorthNode', 'SouthNode', 'Vertex']);
   for (const [nameA, posA] of Object.entries(planetsA)) {
     for (const [nameB, posB] of Object.entries(planetsB)) {
       const diff = angularDiff(posA.longitude, posB.longitude);
