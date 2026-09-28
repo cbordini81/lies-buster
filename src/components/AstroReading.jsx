@@ -3,6 +3,8 @@ import { Star, Sparkles, Printer } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import AstroChartSummary from "@/components/AstroChartSummary";
 import SynastryWheel from "@/components/SynastryWheel";
+import NatalWheel from "@/components/NatalWheel";
+import NatalChartSummary from "@/components/NatalChartSummary";
 import { printSynastryReading } from "@/lib/synastryPrint";
 import MysticalSummary from "@/components/MysticalSummary";
 import CityScroll from "@/components/CityScroll";
@@ -73,6 +75,7 @@ function isValidBirthDate(d) {
 }
 
 export default function AstroReading() {
+  const [mode, setMode] = useState("synastry");
   const [name, setName] = useState("Alex");
   const [birthDate, setBirthDate] = useState("1990-05-15");
   const [birthTime, setBirthTime] = useState("14:30");
@@ -103,7 +106,10 @@ export default function AstroReading() {
 
 
 
-  const canSubmit = isValidBirthDate(birthDate) && isValidBirthDate(theirBirthDate) && youCoords && theirCoords;
+  const isNatal = mode === "natal";
+  const canSubmit = isNatal
+    ? (isValidBirthDate(birthDate) && youCoords)
+    : (isValidBirthDate(birthDate) && isValidBirthDate(theirBirthDate) && youCoords && theirCoords);
 
   const generate = async () => {
     if (!canSubmit) return;
@@ -111,19 +117,21 @@ export default function AstroReading() {
     setReading("");
     setChartData(null);
     try {
-      // Compute the actual birth charts with real astronomical data
       let chartData = null;
       try {
-        const chartRes = await base44.functions.invoke("astro-chart", {
+        const payload = {
           you: {
             name, date: birthDate, time: birthTime, place: birthPlace,
             ...(youCoords ? { lat: youCoords.lat, lon: youCoords.lon, timezone: youCoords.timezone } : {}),
           },
-          them: {
+        };
+        if (!isNatal) {
+          payload.them = {
             name: theirName, date: theirBirthDate, time: theirBirthTime, place: theirBirthPlace,
             ...(theirCoords ? { lat: theirCoords.lat, lon: theirCoords.lon, timezone: theirCoords.timezone } : {}),
-          },
-        });
+          };
+        }
+        const chartRes = await base44.functions.invoke("astro-chart", payload);
         chartData = chartRes.data;
       } catch (e) {
         // If chart computation fails, proceed without computed data
@@ -131,36 +139,62 @@ export default function AstroReading() {
       setChartData(chartData);
 
       const seedLine = `The seeker has completed a long journey of discernment that has sharpened their ability to see clearly. They come to this reading with that quiet wisdom.`;
-
       const youLine = `The seeker, ${name || "the wanderer"}, was born on ${birthDate} at ${birthTime || "an unrecorded hour"} in ${birthPlace || "an unrecorded place"}.`;
-      const themLine = `The one the seeker asks about, ${theirName || "the other"}, was born on ${theirBirthDate} at ${theirBirthTime || "an unrecorded hour"} in ${theirBirthPlace || "an unrecorded place"}.`;
 
-      let chartLine = "";
-      let useComputed = "";
-      if (chartData) {
-        const fmtPlanets = (planets) =>
-          Object.entries(planets).map(([n, p]) => `${n} in ${p.sign} (${p.degree}°)`).join(", ");
-        const fmtHouses = (houses) =>
-          Array.from({ length: 12 }, (_, i) => {
-            const h = i + 1;
-            const lon = houses[h];
-            const sign = ZODIAC[Math.floor(lon / 30) % 12];
-            const deg = Math.round((lon % 30) * 10) / 10;
-            return `${h}${ordinal(h)} house cusp: ${sign} ${deg}°`;
-          }).join("; ");
-        const fmtAspects = (aspects) =>
-          aspects.map((a) => `${a.planetA} ${a.aspect} ${a.planetB} (orb ${a.orb}°)`).join(", ");
-        const fmtOverlays = (overlays) =>
-          overlays.map((o) => `${o.planet} in their ${o.house}${ordinal(o.house)} house (${o.sign})`).join(", ");
+      if (isNatal) {
+        let chartLine = "";
+        let useComputed = "";
+        if (chartData?.you) {
+          const fmtPlanets = (planets) =>
+            Object.entries(planets).map(([n, p]) => `${n} in ${p.sign} (${p.degree}°)`).join(", ");
+          const fmtHouses = (houses) =>
+            Array.from({ length: 12 }, (_, i) => {
+              const h = i + 1;
+              const lon = houses[h];
+              const sign = ZODIAC[Math.floor(lon / 30) % 12];
+              const deg = Math.round((lon % 30) * 10) / 10;
+              return `${h}${ordinal(h)} house cusp: ${sign} ${deg}°`;
+            }).join("; ");
+          const fmtAspects = (aspects) =>
+            aspects.map((a) => `${a.planetA} ${a.aspect} ${a.planetB} (orb ${a.orb}°)`).join(", ");
+          chartLine = `\n\nThe precise natal chart, computed from the actual planetary positions:\n\n${fmtPlanets(chartData.you.planets)}\nRising sign (Ascendant): ${chartData.you.risingSign}\nHouses: ${fmtHouses(chartData.you.houses)}\nInner aspects: ${fmtAspects(chartData.natalAspects || [])}\n\nUse these computed chart positions as the factual foundation of the reading. Name the specific signs, houses, and aspects. Do not guess the sun sign — use the computed one. Let the inner aspects and house placements drive the narrative of who this person is.`;
+          useComputed = "Use the computed chart positions to name the seeker's sun sign, rising sign, and the key inner aspects and house placements. Speak of how specific planets converse within the one chart — conjunctions as fused energies, trines as flowing gifts, squares as inner friction that tempers, oppositions as internal mirrors. ";
+        }
 
-        chartLine = `\n\nThe precise birth charts, computed from the actual planetary positions:\n\nSEEKER'S CHART:\n${fmtPlanets(chartData.you.planets)}\nRising sign (Ascendant): ${chartData.you.risingSign}\nHouses: ${fmtHouses(chartData.you.houses)}\n\nTHE OTHER'S CHART:\n${fmtPlanets(chartData.them.planets)}\nRising sign (Ascendant): ${chartData.them.risingSign}\nHouses: ${fmtHouses(chartData.them.houses)}\n\nSYNASTRY — aspects between the two charts:\n${fmtAspects(chartData.aspects)}\n\nThe seeker's planets in the other's houses:\n${fmtOverlays(chartData.overlaysYouToThem)}\n\nThe other's planets in the seeker's houses:\n${fmtOverlays(chartData.overlaysThemToYou)}\n\nUse these computed chart positions as the factual foundation of the reading. Name the specific signs, houses, and aspects. Do not guess sun signs — use the computed ones. Let the aspects and house overlays drive the narrative of how these two energies meet.`;
-        useComputed = "Use the computed chart positions to name each person's sun sign, rising sign, and the key aspects and house overlays between them. Speak of how specific planets meet across the two charts — conjunctions as fused energies, trines as flowing gifts, squares as friction that tempers, oppositions as mirrors. ";
+        const res = await base44.integrations.Core.InvokeLLM({
+          prompt: `You are a wise, compassionate astrologer with a mystical gift for reading the stars. ${youLine} ${seedLine}${chartLine}\n\nWrite a personalised natal chart reading — the astrology of a single soul — in a warm, poetic, mystical voice. Use modern, accessible language with a gentle sense of wonder — like a trusted friend who happens to read the stars. Do NOT use archaic words like thee, thou, hath, verily, behold, or doth. Keep it grounded, heartfelt, and uplifting, never bleak or grandiose. ${useComputed}${chartData?.you ? "" : "First identify the seeker's likely sun sign from their birth date and name it as a guiding constellation. "}Then read the celestial portrait: name the planets, houses, or fixed stars that shape who they are, their gifts, their edges, and the path the stars reveal. Speak to how their own hard-won discernment illuminates their nature. Address the seeker in the second person by name throughout. Close with a single gentle blessing or hopeful note for the road ahead. About 260 words. No disclaimers, no headings, one flowing passage.`,
+        });
+        setReading(typeof res === "string" ? res : String(res));
+      } else {
+        const themLine = `The one the seeker asks about, ${theirName || "the other"}, was born on ${theirBirthDate} at ${theirBirthTime || "an unrecorded hour"} in ${theirBirthPlace || "an unrecorded place"}.`;
+
+        let chartLine = "";
+        let useComputed = "";
+        if (chartData) {
+          const fmtPlanets = (planets) =>
+            Object.entries(planets).map(([n, p]) => `${n} in ${p.sign} (${p.degree}°)`).join(", ");
+          const fmtHouses = (houses) =>
+            Array.from({ length: 12 }, (_, i) => {
+              const h = i + 1;
+              const lon = houses[h];
+              const sign = ZODIAC[Math.floor(lon / 30) % 12];
+              const deg = Math.round((lon % 30) * 10) / 10;
+              return `${h}${ordinal(h)} house cusp: ${sign} ${deg}°`;
+            }).join("; ");
+          const fmtAspects = (aspects) =>
+            aspects.map((a) => `${a.planetA} ${a.aspect} ${a.planetB} (orb ${a.orb}°)`).join(", ");
+          const fmtOverlays = (overlays) =>
+            overlays.map((o) => `${o.planet} in their ${o.house}${ordinal(o.house)} house (${o.sign})`).join(", ");
+
+          chartLine = `\n\nThe precise birth charts, computed from the actual planetary positions:\n\nSEEKER'S CHART:\n${fmtPlanets(chartData.you.planets)}\nRising sign (Ascendant): ${chartData.you.risingSign}\nHouses: ${fmtHouses(chartData.you.houses)}\n\nTHE OTHER'S CHART:\n${fmtPlanets(chartData.them.planets)}\nRising sign (Ascendant): ${chartData.them.risingSign}\nHouses: ${fmtHouses(chartData.them.houses)}\n\nSYNASTRY — aspects between the two charts:\n${fmtAspects(chartData.aspects)}\n\nThe seeker's planets in the other's houses:\n${fmtOverlays(chartData.overlaysYouToThem)}\n\nThe other's planets in the seeker's houses:\n${fmtOverlays(chartData.overlaysThemToYou)}\n\nUse these computed chart positions as the factual foundation of the reading. Name the specific signs, houses, and aspects. Do not guess sun signs — use the computed ones. Let the aspects and house overlays drive the narrative of how these two energies meet.`;
+          useComputed = "Use the computed chart positions to name each person's sun sign, rising sign, and the key aspects and house overlays between them. Speak of how specific planets meet across the two charts — conjunctions as fused energies, trines as flowing gifts, squares as friction that tempers, oppositions as mirrors. ";
+        }
+
+        const res = await base44.integrations.Core.InvokeLLM({
+          prompt: `You are a wise, compassionate astrologer with a mystical gift for reading the stars. ${youLine} ${themLine} ${seedLine}${chartLine}\n\nWrite a personalised synastry reading — the astrology of two souls meeting — in a warm, poetic, mystical voice. Use modern, accessible language with a gentle sense of wonder — like a trusted friend who happens to read the stars. Do NOT use archaic words like thee, thou, hath, verily, behold, or doth. Keep it grounded, heartfelt, and uplifting, never bleak or grandiose. ${useComputed}${chartData ? "" : "First identify each person's likely sun sign from their birth date and name them as guiding constellations. "}Then read the celestial dialogue between the two charts: name the planets, houses, or fixed stars that govern how these two energies meet, clash, and complement one another. Speak to how their own hard-won discernment illuminates the dynamic between them, and what the stars reveal about the path forward. Address the seeker in the second person by name throughout. Close with a single gentle blessing or hopeful note for the road ahead. About 260 words. No disclaimers, no headings, one flowing passage.`,
+        });
+        setReading(typeof res === "string" ? res : String(res));
       }
-
-      const res = await base44.integrations.Core.InvokeLLM({
-        prompt: `You are a wise, compassionate astrologer with a mystical gift for reading the stars. ${youLine} ${themLine} ${seedLine}${chartLine}\n\nWrite a personalised synastry reading — the astrology of two souls meeting — in a warm, poetic, mystical voice. Use modern, accessible language with a gentle sense of wonder — like a trusted friend who happens to read the stars. Do NOT use archaic words like thee, thou, hath, verily, behold, or doth. Keep it grounded, heartfelt, and uplifting, never bleak or grandiose. ${useComputed}${chartData ? "" : "First identify each person's likely sun sign from their birth date and name them as guiding constellations. "}Then read the celestial dialogue between the two charts: name the planets, houses, or fixed stars that govern how these two energies meet, clash, and complement one another. Speak to how their own hard-won discernment illuminates the dynamic between them, and what the stars reveal about the path forward. Address the seeker in the second person by name throughout. Close with a single gentle blessing or hopeful note for the road ahead. About 260 words. No disclaimers, no headings, one flowing passage.`,
-      });
-      setReading(typeof res === "string" ? res : String(res));
     } catch (e) {
       setReading("The veil grows thick and the stars are dim — return when the night has cleared, and ask again.");
     }
@@ -196,29 +230,56 @@ export default function AstroReading() {
             <Star className="w-5 h-5" style={{ color: GOLD }} />
           </div>
           <p
-            className="text-sm text-center italic mb-8 max-w-xl mx-auto leading-relaxed"
+            className="text-sm text-center italic mb-6 max-w-xl mx-auto leading-relaxed"
             style={{ fontFamily: SERIF, color: MUTE }}
           >
             A gift for those who have walked the full ancient road of one hundred and eleven reckonings. The stars shall mirror what thy own discernment hath already uncovered.
           </p>
 
-          {/* Two columns */}
-          <div className="relative grid sm:grid-cols-2 gap-0">
+          {/* Mode toggle */}
+          <div className="flex justify-center gap-2 mb-8">
+            {[
+              { key: "synastry", label: "Two Souls — Synastry" },
+              { key: "natal", label: "My Own Natal Chart" },
+            ].map((opt) => (
+              <button
+                key={opt.key}
+                onClick={() => { setMode(opt.key); setReading(""); setChartData(null); }}
+                className="px-4 py-2 rounded-full text-xs font-medium tracking-wide transition-all"
+                style={{
+                  fontFamily: SERIF,
+                  background: mode === opt.key ? `linear-gradient(135deg, ${GOLD}, #a8843e)` : "transparent",
+                  color: mode === opt.key ? "#fff" : MUTE,
+                  border: `1px solid ${mode === opt.key ? "#8b6f2e" : "#c9b896"}`,
+                  boxShadow: mode === opt.key ? "0 2px 6px rgba(80,60,30,0.2)" : "none",
+                }}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Two columns (synastry) or single column (natal) */}
+          <div className={`relative grid gap-0 ${isNatal ? "sm:grid-cols-1 max-w-md mx-auto" : "sm:grid-cols-2"}`}>
             {/* Gold divider */}
-            <div
-              className="hidden sm:block absolute top-0 bottom-0 left-1/2 w-px -translate-x-1/2"
-              style={{
-                background: `linear-gradient(180deg, transparent, ${GOLD} 15%, ${GOLD} 85%, transparent)`,
-              }}
-            />
-            <div className="hidden sm:block absolute top-0 bottom-0 left-1/2 -translate-x-1/2 text-2xl leading-none"
-              style={{ color: GOLD, opacity: 0.4 }}>
-              <div className="h-full flex flex-col items-center justify-between py-2">
-                <span>❦</span>
-                <span>✦</span>
-                <span>❦</span>
-              </div>
-            </div>
+            {!isNatal && (
+              <>
+                <div
+                  className="hidden sm:block absolute top-0 bottom-0 left-1/2 w-px -translate-x-1/2"
+                  style={{
+                    background: `linear-gradient(180deg, transparent, ${GOLD} 15%, ${GOLD} 85%, transparent)`,
+                  }}
+                />
+                <div className="hidden sm:block absolute top-0 bottom-0 left-1/2 -translate-x-1/2 text-2xl leading-none"
+                  style={{ color: GOLD, opacity: 0.4 }}>
+                  <div className="h-full flex flex-col items-center justify-between py-2">
+                    <span>❦</span>
+                    <span>✦</span>
+                    <span>❦</span>
+                  </div>
+                </div>
+              </>
+            )}
 
             {/* Left column — Thy Stars */}
             <div className="pr-4 sm:pr-8 space-y-5">
@@ -284,69 +345,71 @@ export default function AstroReading() {
               )}
             </div>
 
-            {/* Right column — Their Stars */}
-            <div className="pl-0 sm:pl-8 sm:mt-0 mt-8 space-y-5">
-              <h3
-                className="text-center text-base font-semibold pb-2 border-b"
-                style={{ fontFamily: SERIF, color: INK, borderColor: GOLD }}
-              >
-                Their Stars
-              </h3>
-              <FieldRow letter="N" label="Their name">
-                <input
-                  value={theirName}
-                  onChange={(e) => setTheirName(e.target.value)}
-                  placeholder="e.g. Jordan"
-                  className={inputClass}
-                  style={inputStyle}
+            {/* Right column — Their Stars (synastry only) */}
+            {!isNatal && (
+              <div className="pl-0 sm:pl-8 sm:mt-0 mt-8 space-y-5">
+                <h3
+                  className="text-center text-base font-semibold pb-2 border-b"
+                  style={{ fontFamily: SERIF, color: INK, borderColor: GOLD }}
+                >
+                  Their Stars
+                </h3>
+                <FieldRow letter="N" label="Their name">
+                  <input
+                    value={theirName}
+                    onChange={(e) => setTheirName(e.target.value)}
+                    placeholder="e.g. Jordan"
+                    className={inputClass}
+                    style={inputStyle}
+                  />
+                </FieldRow>
+                <FieldRow letter="D" label="Date of birth">
+                  <input
+                    type="date"
+                    value={theirBirthDate}
+                    onChange={(e) => setTheirBirthDate(e.target.value)}
+                    className={inputClass}
+                    style={inputStyle}
+                  />
+                  {theirBirthDate && !isValidBirthDate(theirBirthDate) && (
+                    <p className="text-[10px] italic mt-1" style={{ fontFamily: SERIF, color: "#a04040" }}>
+                      Please enter a valid date of birth.
+                    </p>
+                  )}
+                </FieldRow>
+                <FieldRow letter="T" label="Time of birth">
+                  <input
+                    type="time"
+                    value={theirBirthTime}
+                    onChange={(e) => setTheirBirthTime(e.target.value)}
+                    className={inputClass}
+                    style={inputStyle}
+                  />
+                </FieldRow>
+                <FieldRow letter="P" label="Place of birth">
+                  <PlaceInput
+                    value={theirBirthPlace}
+                    onChange={setTheirBirthPlace}
+                    onCoords={setTheirCoords}
+                    placeholder="e.g. Sydney, Australia"
+                    inputClass={inputClass}
+                    inputStyle={inputStyle}
+                  />
+                </FieldRow>
+                <CityScroll
+                  selectedPlace={theirBirthPlace}
+                  onSelect={(label, lat, lon, timezone) => {
+                    setTheirBirthPlace(label);
+                    setTheirCoords({ lat, lon, timezone });
+                  }}
                 />
-              </FieldRow>
-              <FieldRow letter="D" label="Date of birth">
-                <input
-                  type="date"
-                  value={theirBirthDate}
-                  onChange={(e) => setTheirBirthDate(e.target.value)}
-                  className={inputClass}
-                  style={inputStyle}
-                />
-                {theirBirthDate && !isValidBirthDate(theirBirthDate) && (
+                {theirBirthPlace && !theirCoords && (
                   <p className="text-[10px] italic mt-1" style={{ fontFamily: SERIF, color: "#a04040" }}>
-                    Please enter a valid date of birth.
+                    Choose this place from the world atlas above to confirm its location.
                   </p>
                 )}
-              </FieldRow>
-              <FieldRow letter="T" label="Time of birth">
-                <input
-                  type="time"
-                  value={theirBirthTime}
-                  onChange={(e) => setTheirBirthTime(e.target.value)}
-                  className={inputClass}
-                  style={inputStyle}
-                />
-              </FieldRow>
-              <FieldRow letter="P" label="Place of birth">
-                <PlaceInput
-                  value={theirBirthPlace}
-                  onChange={setTheirBirthPlace}
-                  onCoords={setTheirCoords}
-                  placeholder="e.g. Sydney, Australia"
-                  inputClass={inputClass}
-                  inputStyle={inputStyle}
-                />
-              </FieldRow>
-              <CityScroll
-                selectedPlace={theirBirthPlace}
-                onSelect={(label, lat, lon, timezone) => {
-                  setTheirBirthPlace(label);
-                  setTheirCoords({ lat, lon, timezone });
-                }}
-              />
-              {theirBirthPlace && !theirCoords && (
-                <p className="text-[10px] italic mt-1" style={{ fontFamily: SERIF, color: "#a04040" }}>
-                  Choose this place from the world atlas above to confirm its location.
-                </p>
-              )}
-            </div>
+              </div>
+            )}
           </div>
 
           {/* Wax seal button */}
@@ -365,15 +428,19 @@ export default function AstroReading() {
             >
               <Sparkles className="w-4 h-4" />
               <span className="text-sm font-semibold tracking-wide">
-                {loading ? "The stars are aligning…" : "Reveal our reckoning"}
+                {loading ? "The stars are aligning…" : isNatal ? "Reveal my chart" : "Reveal our reckoning"}
               </span>
             </button>
           </div>
           {!canSubmit && (
             <p className="text-center text-xs mt-3" style={{ fontFamily: SERIF, color: MUTE }}>
-              {(!isValidBirthDate(birthDate) || !isValidBirthDate(theirBirthDate))
-                ? "Both dates of birth must be valid to cast the reading."
-                : "Please choose both birth places from the world atlas to confirm their locations."}
+              {!isValidBirthDate(birthDate)
+                ? "A valid date of birth is required to cast the reading."
+                : isNatal
+                  ? "Please choose a birth place from the world atlas to confirm its location."
+                  : !isValidBirthDate(theirBirthDate)
+                    ? "Both dates of birth must be valid to cast the reading."
+                    : "Please choose both birth places from the world atlas to confirm their locations."}
             </p>
           )}
         </div>
@@ -415,8 +482,32 @@ export default function AstroReading() {
         </div>
       )}
 
+      {/* Natal chart wheel */}
+      {!loading && chartData && isNatal && (
+        <div
+          className="mt-6 p-5 rounded-2xl"
+          style={{
+            background: `linear-gradient(180deg, ${PARCHMENT} 0%, ${PARCHMENT_SHADOW} 100%)`,
+            boxShadow: "0 4px 24px rgba(120,130,145,0.1)",
+          }}
+        >
+          <h3 className="text-sm font-semibold mb-1 text-center" style={{ fontFamily: SERIF, color: INK }}>
+            The Natal Wheel
+          </h3>
+          <p className="text-xs italic mb-3 text-center" style={{ fontFamily: SERIF, color: MUTE }}>
+            Thy stars upon the wheel — and the threads between them
+          </p>
+          <NatalWheel natal={chartData.you} aspects={chartData.natalAspects} />
+        </div>
+      )}
+
+      {/* Natal chart foundations */}
+      {!loading && chartData && isNatal && (
+        <NatalChartSummary chartData={chartData} />
+      )}
+
       {/* Synastry chart wheel — seeker inside, the other outside */}
-      {!loading && chartData && (
+      {!loading && chartData && !isNatal && (
         <div
           className="mt-6 p-5 rounded-2xl"
           style={{
@@ -435,17 +526,17 @@ export default function AstroReading() {
       )}
 
       {/* Mystical summary of aspects and overlays */}
-      {!loading && chartData && (
+      {!loading && chartData && !isNatal && (
         <MysticalSummary chartData={chartData} youName={name || "You"} themName={theirName || "Them"} />
       )}
 
-      {/* Chart foundations */}
-      {!loading && chartData && (
+      {/* Synastry chart foundations */}
+      {!loading && chartData && !isNatal && (
         <AstroChartSummary chartData={chartData} />
       )}
 
-      {/* Print button */}
-      {!loading && reading && (
+      {/* Print button (synastry only) */}
+      {!loading && reading && !isNatal && (
         <div className="flex justify-center mt-5">
           <button
             onClick={() => printSynastryReading({

@@ -1,0 +1,109 @@
+import React from "react";
+import { Star } from "lucide-react";
+
+const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
+const INK = "#2b211a";
+const MUTE = "#6b5a45";
+const GOLD = "#c5a059";
+const PARCHMENT = "#eef0f3";
+const PARCHMENT_SHADOW = "#c4c9d1";
+
+const ordinal = (n) => {
+  const s = ["th", "st", "nd", "rd"];
+  const v = n % 100;
+  return s[(v - 20) % 10] || s[v] || s[0];
+};
+
+const ZODIAC = [
+  "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo",
+  "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces",
+];
+
+export default function NatalChartSummary({ chartData }) {
+  if (!chartData?.you) return null;
+
+  const { you, natalAspects } = chartData;
+  const planets = you.planets || {};
+  const houses = you.houses || {};
+  const topAspects = [...(natalAspects || [])].sort((a, b) => a.orb - b.orb).slice(0, 8);
+
+  return (
+    <div
+      className="mt-4 rounded-2xl p-5 sm:p-6"
+      style={{
+        background: `linear-gradient(180deg, ${PARCHMENT} 0%, ${PARCHMENT_SHADOW} 100%)`,
+        boxShadow: "0 2px 12px rgba(120,130,145,0.1), inset 0 0 40px rgba(160,170,185,0.08)",
+      }}
+    >
+      <div className="flex items-center justify-center gap-2 mb-4">
+        <Star className="w-4 h-4" style={{ color: GOLD }} />
+        <h3 className="text-xs font-semibold uppercase" style={{ fontFamily: SERIF, color: MUTE, letterSpacing: "0.12em" }}>
+          The Chart Foundations
+        </h3>
+        <Star className="w-4 h-4" style={{ color: GOLD }} />
+      </div>
+
+      {/* Sun / Rising */}
+      <div className="text-center mb-4 pb-4 border-b" style={{ borderColor: `${GOLD}40` }}>
+        <p className="text-[11px] mb-0.5" style={{ fontFamily: SERIF, color: MUTE }}>{you.name}</p>
+        <p className="text-base font-semibold" style={{ fontFamily: SERIF, color: INK }}>
+          ☉ {you.sunSign} · ↑ {you.risingSign}
+        </p>
+      </div>
+
+      {/* Planets */}
+      <div className="mb-3">
+        <p className="text-[11px] font-semibold mb-1.5 uppercase" style={{ fontFamily: SERIF, color: MUTE, letterSpacing: "0.08em" }}>
+          The Planets
+        </p>
+        <p className="text-[13px] leading-relaxed" style={{ fontFamily: SERIF, color: INK }}>
+          {Object.entries(planets).map(([n, p], i) => (
+            <span key={n}>
+              {i > 0 && " · "}
+              {n} in {p.sign} {p.degree}°
+            </span>
+          ))}
+        </p>
+      </div>
+
+      {/* Houses */}
+      <div className="mb-3">
+        <p className="text-[11px] font-semibold mb-1.5 uppercase" style={{ fontFamily: SERIF, color: MUTE, letterSpacing: "0.08em" }}>
+          The Twelve Houses
+        </p>
+        <p className="text-[12px] leading-relaxed" style={{ fontFamily: SERIF, color: INK }}>
+          {Array.from({ length: 12 }, (_, i) => {
+            const h = i + 1;
+            const lon = houses[h];
+            if (lon == null) return null;
+            const sign = ZODIAC[Math.floor(lon / 30) % 12];
+            const deg = Math.round((lon % 30) * 10) / 10;
+            return (
+              <span key={h}>
+                {i > 0 && " · "}
+                {h}{ordinal(h)}: {sign} {deg}°
+              </span>
+            );
+          })}
+        </p>
+      </div>
+
+      {/* Natal aspects */}
+      {topAspects.length > 0 && (
+        <div>
+          <p className="text-[11px] font-semibold mb-1.5 uppercase" style={{ fontFamily: SERIF, color: MUTE, letterSpacing: "0.08em" }}>
+            Inner Aspects
+          </p>
+          <p className="text-[13px] leading-relaxed" style={{ fontFamily: SERIF, color: INK }}>
+            {topAspects.map((a, i) => (
+              <span key={i}>
+                {i > 0 && " · "}
+                {a.planetA} {a.aspect} {a.planetB}
+              </span>
+            ))}
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}

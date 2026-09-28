@@ -87,10 +87,20 @@ export default async function(req) {
     const body = await req.json();
     const { you, them } = body;
 
-    if (!you?.date || !you?.place || !them?.date || !them?.place) {
-      return Response.json({ error: 'Date and place of birth are required for both people' }, { status: 400 });
+    if (!you?.date || !you?.place) {
+      return Response.json({ error: 'Date and place of birth are required' }, { status: 400 });
     }
 
+    // Natal mode — a single birth chart, no second person.
+    if (!them || !them.date || !them.place) {
+      const yourChart = await computeChart(you);
+      // Internal aspects between the seeker's own planets (skip same-planet pairs)
+      const natalAspects = computeAspects(yourChart.planets, yourChart.planets)
+        .filter((a) => a.planetA !== a.planetB);
+      return Response.json({ you: yourChart, natalAspects });
+    }
+
+    // Synastry mode — two birth charts compared.
     const [yourChart, theirChart] = await Promise.all([
       computeChart(you),
       computeChart(them)
