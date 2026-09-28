@@ -276,7 +276,7 @@ export default function Home() {
                 : "text-slate-500 hover:text-slate-700 border-slate-200/60 hover:bg-slate-50/50"
             }`}>
             <FullMoonIcon className="w-4 h-4" />
-            <span className="bg-gradient-to-r from-slate-400 to-slate-600 bg-clip-text text-transparent">Full moon</span>
+            <span className="bg-gradient-to-r from-slate-200 via-slate-400 to-slate-500 bg-clip-text text-transparent">Full moon</span>
           </button>
           <button
             onClick={() => setTab("contact")}
