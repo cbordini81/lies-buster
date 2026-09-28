@@ -18,6 +18,17 @@ const ZODIAC_GLYPH = {
   Libra: "♎", Scorpio: "♏", Sagittarius: "♐", Capricorn: "♑", Aquarius: "♒", Pisces: "♓",
 };
 
+const ZODIAC_SIGNS = [
+  "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo",
+  "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces",
+];
+
+const cuspSignOf = (houses, houseNum) => {
+  const lon = houses?.[houseNum];
+  if (lon == null) return null;
+  return ZODIAC_SIGNS[Math.floor(lon / 30) % 12];
+};
+
 const HOUSE_MEANINGS = [
   { name: "Self & Identity", desc: "your sense of self, physical vitality, and the way you present to the world" },
   { name: "Values & Resources", desc: "your finances, personal possessions, and what you truly value" },
@@ -346,8 +357,10 @@ export default function FullMoonTransit() {
                   <HomeIcon className="w-3.5 h-3.5" /> House Placement
                 </h4>
                 <p className="text-[15px] leading-relaxed mb-2" style={{ fontFamily: SERIF, color: INK }}>
-                  This full moon falls in your <strong>{ordinal(selected.house)} house</strong> —
-                  the house of <strong>{HOUSE_MEANINGS[selected.house - 1].name}</strong>.
+                  This full moon falls in your <strong>{ordinal(selected.house)} house</strong>
+                  {cuspSignOf(data.natal.houses, selected.house) && (
+                    <> — the house with <strong>{cuspSignOf(data.natal.houses, selected.house)}</strong> on its cusp, the house of <strong>{HOUSE_MEANINGS[selected.house - 1].name}</strong></>
+                  )}.
                 </p>
                 <p className="text-[14px] leading-relaxed italic" style={{ fontFamily: SERIF, color: MUTE }}>
                   This house governs {HOUSE_MEANINGS[selected.house - 1].desc}. Under the full moon's light,

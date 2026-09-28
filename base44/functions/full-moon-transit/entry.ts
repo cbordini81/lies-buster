@@ -159,9 +159,11 @@ export default async function(req) {
     });
 
     // Generate LLM interpretations for all full moons in one call
-    const fmSummary = fullMoons.map((fm, i) =>
-      `Full Moon ${i + 1} — ${fm.dateLabel}: Moon at ${fm.moonSign} ${fm.moonDegree}°, falling in the ${fm.house}${ordinal(fm.house)} house. Aspects to natal planets: ${fm.aspects.length ? fm.aspects.map((a) => `${a.aspect} ${a.planet} (orb ${a.orb}°)`).join(', ') : 'no major aspects within orb'}.`
-    ).join('\n');
+    const fmSummary = fullMoons.map((fm, i) => {
+      const cuspLon = natal.houses[fm.house];
+      const cuspSign = cuspLon != null ? ZODIAC[Math.floor(cuspLon / 30) % 12] : null;
+      return `Full Moon ${i + 1} — ${fm.dateLabel}: Moon at ${fm.moonSign} ${fm.moonDegree}°, falling in the ${fm.house}${ordinal(fm.house)} house${cuspSign ? ` (the house with ${cuspSign} on its cusp)` : ''}. Aspects to natal planets: ${fm.aspects.length ? fm.aspects.map((a) => `${a.aspect} ${a.planet} (orb ${a.orb}°)`).join(', ') : 'no major aspects within orb'}.`;
+    }).join('\n');
 
     const natalSummary = `Natal chart: Sun in ${natal.sunSign}, Rising sign ${natal.risingSign}. Natal planets: ${Object.entries(natal.planets).map(([n, p]) => `${n} in ${p.sign} ${p.degree}°`).join(', ')}.`;
 
@@ -171,7 +173,7 @@ export default async function(req) {
         prompt: `You are a wise, compassionate astrologer. Below is a person's natal chart and the next 12 full moons. For each full moon, write a 4-5 sentence interpretation that covers three things in turn:
 
 1. THE SIGN: the essence of a full moon in that zodiac sign — what emotional flavour and theme it carries.
-2. THE HOUSE: name the specific life area that house governs (1st=identity, 2nd=values/resources, 3rd=communication/mind, 4th=home/roots, 5th=creativity/romance, 6th=daily routine/health, 7th=partnership, 8th=transformation/intimacy, 9th=beliefs/travel, 10th=calling/reputation, 11th=community/wishes, 12th=solitude/the unseen) and explain what it means for this full moon to illuminate and bring to culmination there.
+2. THE HOUSE: explicitly state which house the full moon falls in (e.g. "this full moon falls in your 4th house, the house with Cancer on its cusp, which governs home and roots") — always name the house number, the sign on its cusp, and the life area it governs (1st=identity, 2nd=values/resources, 3rd=communication/mind, 4th=home/roots, 5th=creativity/romance, 6th=daily routine/health, 7th=partnership, 8th=transformation/intimacy, 9th=beliefs/travel, 10th=calling/reputation, 11th=community/wishes, 12th=solitude/the unseen) and explain what it means for this full moon to illuminate and bring to culmination there.
 3. THE ASPECTS: for each major aspect to a natal planet, name the aspect type (conjunction=fusion, opposition=tension/balance, trine=flowing gift, square=friction/catalyst, sextile=gentle opportunity) and explain how the full moon's light interacts with what that planet represents.
 
 Use warm, accessible language — no archaic words, no disclaimers, no "for entertainment purposes" lines.
