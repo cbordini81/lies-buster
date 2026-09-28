@@ -177,14 +177,49 @@ export function gmst(JD) {
   return rev(g);
 }
 
-// Ascendant (ecliptic longitude, degrees)
+// Ascendant (ecliptic longitude, degrees) — the ecliptic point on the eastern
+// horizon (rising). Solved numerically so it is correct in both hemispheres;
+// the closed-form atan2 formula returns a non-horizon point for southern latitudes.
 export function ascendant(lstDeg, latDeg) {
-  const lstRad = lstDeg * RAD;
-  const latRad = latDeg * RAD;
   const oblRad = OBLIQUITY * RAD;
-  const y = Math.cos(lstRad);
-  const x = -(Math.sin(oblRad) * Math.sin(lstRad) + Math.cos(oblRad) * Math.tan(latRad));
-  return rev(Math.atan2(y, x) * DEG);
+  const latRad = latDeg * RAD;
+  const lstRad = lstDeg * RAD;
+
+  function altOf(lon) {
+    const lonRad = lon * RAD;
+    const sinLon = Math.sin(lonRad), cosLon = Math.cos(lonRad);
+    const sinDec = sinLon * Math.sin(oblRad);
+    const cosDec = Math.sqrt(1 - sinDec * sinDec);
+    const ra = Math.atan2(sinLon * Math.cos(oblRad), cosLon);
+    const H = lstRad - ra;
+    return Math.asin(Math.sin(latRad) * sinDec + Math.cos(latRad) * cosDec * Math.cos(H));
+  }
+
+  function hourAngleDeg(lon) {
+    const ra = Math.atan2(Math.sin(lon * RAD) * Math.cos(oblRad), Math.cos(lon * RAD)) * DEG;
+    let h = (lstDeg - ra) % 360;
+    if (h > 180) h -= 360;
+    return h;
+  }
+
+  let prev = altOf(0);
+  let asc = null;
+  for (let i = 1; i <= 360; i++) {
+    const a = altOf(i);
+    if ((prev < 0 && a >= 0) || (prev > 0 && a <= 0)) {
+      const rising = prev < 0;
+      let lo = i - 1, hi = i;
+      for (let k = 0; k < 40; k++) {
+        const mid = (lo + hi) / 2;
+        const am = altOf(mid);
+        if (rising ? am < 0 : am > 0) lo = mid; else hi = mid;
+      }
+      const cand = (lo + hi) / 2;
+      if (hourAngleDeg(cand) < 0) asc = cand;
+    }
+    prev = a;
+  }
+  return rev(Math.round((asc ?? 0) * 100) / 100);
 }
 
 // Mean lunar north node longitude (degrees, tropical) — a point of destiny and karmic direction
