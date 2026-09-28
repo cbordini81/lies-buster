@@ -222,7 +222,6 @@ export default function FullMoonWheel({ natal, fullMoon }) {
           {/* The transiting full moon — outer ring, highlighted */}
           {(() => {
             const mp = pos(moonR, off(fullMoon.moonLongitude));
-            const labelP = pos(moonR + 16, off(fullMoon.moonLongitude));
             return (
               <g key="fullmoon">
                 <circle cx={mp.x} cy={mp.y} r="18" fill={MOON} opacity="0.15" />
@@ -230,16 +229,6 @@ export default function FullMoonWheel({ natal, fullMoon }) {
                 <text x={mp.x} y={mp.y} textAnchor="middle" dominantBaseline="central" fontSize="15" fill={MOON} style={{ fontFamily: SERIF }}>
                   ☾
                 </text>
-                {fullMoon.house != null && (
-                  <text
-                    x={labelP.x} y={labelP.y}
-                    textAnchor="middle" dominantBaseline="central"
-                    fontSize="11" fontWeight="700" fill={MOON}
-                    style={{ fontFamily: SERIF }}
-                  >
-                    {`${fullMoon.house}${ordinal(fullMoon.house)} house`}
-                  </text>
-                )}
               </g>
             );
           })()}
