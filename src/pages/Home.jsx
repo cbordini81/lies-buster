@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { ShieldCheck, RotateCcw, History, Search, GitCompare, Check, CreditCard, LineChart, Sparkles, MessagesSquare, Heart, Star, Lock, Moon } from "lucide-react";
+import { ShieldCheck, RotateCcw, History, Search, GitCompare, Check, CreditCard, LineChart, Sparkles, MessagesSquare, Heart, Star, Lock } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import FireFlame from "@/components/FireFlame";
 import { base44 } from "@/api/base44Client";
@@ -23,6 +23,7 @@ import AstroReading from "@/components/AstroReading";
 import AstroPreview from "@/components/AstroPreview";
 import TwinFlames from "@/components/TwinFlames";
 import FullMoonTransit from "@/components/FullMoonTransit";
+import FullMoonIcon from "@/components/FullMoonIcon";
 
 const SAMPLE = "Listen, I don't even know where to start. You don't know what it's like. I have a kind heart, I really do. I was at home the whole time, I swear. Mom is sick again, and honestly the money situation is just... I can't even. You said you'd understand but you don't. Forget it. Never contact me again. I'm hurt. You hurt me. I can't believe it. Are you serious?? I thought you were different. Come on now babe, just trust me. I have a kind heart...";
 
@@ -274,7 +275,7 @@ export default function Home() {
                 ? "bg-slate-100 text-slate-700 shadow-sm border-slate-300"
                 : "text-slate-500 hover:text-slate-700 border-slate-200/60 hover:bg-slate-50/50"
             }`}>
-            <Moon className="w-4 h-4" style={{ filter: "drop-shadow(0 0 2px rgba(192,192,192,0.8))" }} />
+            <FullMoonIcon className="w-4 h-4" />
             <span className="bg-gradient-to-r from-slate-400 to-slate-600 bg-clip-text text-transparent">Full moon</span>
           </button>
           <button
