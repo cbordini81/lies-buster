@@ -2,7 +2,7 @@
 // planetA is the seeker's point, planetB is the other's point.
 // Each interpretation speaks to how the two souls meet across the wheel.
 
-const PLANET_ESSENCE = {
+export const PLANET_ESSENCE = {
   Sun: "the vital flame — the radiant core of self, identity, vitality, and conscious purpose",
   Moon: "the well of feeling — emotion, instinct, needs, and the subconscious self",
   Mercury: "the voice and messenger — mind, thought, communication, and the exchange of ideas",
@@ -45,10 +45,10 @@ const PLANET_ESSENCE = {
 };
 
 // Display names for bodies whose backend key isn't a clean label.
-const DISPLAY_NAME = {
+export const DISPLAY_NAME = {
   A111111: "111111",
 };
-const showName = (n) => DISPLAY_NAME[n] || n;
+export const showName = (n) => DISPLAY_NAME[n] || n;
 
 const ASPECT_FRAME = {
   conjunction: (a, b, ae, be) =>

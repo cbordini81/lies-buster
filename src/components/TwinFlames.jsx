@@ -8,6 +8,7 @@ import CompositeAspects from "@/components/CompositeAspects";
 import CompositeChartWheel from "@/components/CompositeChartWheel";
 import KarmicAspects from "@/components/KarmicAspects";
 import KarmicChartWheel from "@/components/KarmicChartWheel";
+import KarmicGlossary from "@/components/KarmicGlossary";
 import { useToast } from "@/components/ui/use-toast";
 import { printTwinFlamesReading } from "@/lib/twinFlamesPrint";
 
@@ -430,6 +431,7 @@ export default function TwinFlames() {
           )}
 
           <KarmicAspects aspects={chartData.karmicAspects} youName={name || "You"} themName={theirName || "Them"} />
+          <KarmicGlossary />
         </div>
       )}
 
