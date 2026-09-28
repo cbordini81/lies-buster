@@ -22,6 +22,7 @@ import ProfileMenu from "@/components/ProfileMenu";
 import AstroReading from "@/components/AstroReading";
 import AstroPreview from "@/components/AstroPreview";
 import TwinFlames from "@/components/TwinFlames";
+import FullMoonTransit from "@/components/FullMoonTransit";
 
 const SAMPLE = "Listen, I don't even know where to start. You don't know what it's like. I have a kind heart, I really do. I was at home the whole time, I swear. Mom is sick again, and honestly the money situation is just... I can't even. You said you'd understand but you don't. Forget it. Never contact me again. I'm hurt. You hurt me. I can't believe it. Are you serious?? I thought you were different. Come on now babe, just trust me. I have a kind heart...";
 
@@ -387,7 +388,14 @@ export default function Home() {
         tab === "contact" ?
         <Contact /> :
         tab === "astro" ?
-        (astroUnlocked ? <AstroReading /> : <AstroPreview cycleCount={analysisCycleCount} />) :
+        (astroUnlocked ?
+          <div className="space-y-10">
+            <AstroReading />
+            <div className="border-t border-amber-200/60 pt-8">
+              <FullMoonTransit />
+            </div>
+          </div>
+        : <AstroPreview cycleCount={analysisCycleCount} />) :
         tab === "twinflames" ?
         <TwinFlames /> :
 

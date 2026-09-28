@@ -1,0 +1,382 @@
+import React, { useState, useEffect } from "react";
+import { Moon, Sparkles, Calendar, Home as HomeIcon } from "lucide-react";
+import { base44 } from "@/api/base44Client";
+import FullMoonWheel from "@/components/FullMoonWheel";
+import PlaceInput from "@/components/PlaceInput";
+import CityScroll from "@/components/CityScroll";
+
+const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
+const INK = "#2b211a";
+const MUTE = "#6b5a45";
+const GOLD = "#c5a059";
+const PARCHMENT = "#f0e6d2";
+const PARCHMENT_SHADOW = "#d3bfa0";
+const SEAL = "#6b3a2a";
+
+const ZODIAC_GLYPH = {
+  Aries: "♈", Taurus: "♉", Gemini: "♊", Cancer: "♋", Leo: "♌", Virgo: "♍",
+  Libra: "♎", Scorpio: "♏", Sagittarius: "♐", Capricorn: "♑", Aquarius: "♒", Pisces: "♓",
+};
+
+const ordinal = (n) => {
+  const s = ["th", "st", "nd", "rd"];
+  const v = n % 100;
+  return s[(v - 20) % 10] || s[v] || s[0];
+};
+
+function FieldRow({ letter, label, children }) {
+  return (
+    <div className="flex items-start gap-3">
+      <div
+        className="w-8 h-8 rounded shrink-0 flex items-center justify-center text-sm font-bold mt-0.5"
+        style={{
+          fontFamily: SERIF,
+          background: `linear-gradient(135deg, ${GOLD}, #a8843e)`,
+          color: "#fff",
+          boxShadow: "inset 0 1px 2px rgba(255,255,255,0.4), 0 1px 2px rgba(0,0,0,0.2)",
+          border: "1px solid #8b6f2e",
+        }}
+      >
+        {letter}
+      </div>
+      <div className="flex-1 min-w-0">
+        <label
+          className="block text-[11px] font-medium mb-1 tracking-wide"
+          style={{ fontFamily: SERIF, color: MUTE }}
+        >
+          {label}
+        </label>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+const inputClass =
+  "w-full px-0 py-1 bg-transparent border-0 border-b focus:outline-none text-[15px] placeholder:text-[#b8a78a] transition-colors";
+const inputStyle = {
+  fontFamily: SERIF,
+  color: INK,
+  borderColor: "#c9b896",
+};
+
+function isValidBirthDate(d) {
+  if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+  const dt = new Date(`${d}T00:00:00`);
+  if (isNaN(dt.getTime())) return false;
+  const year = parseInt(d.slice(0, 4), 10);
+  const now = new Date().getFullYear();
+  return year >= 1900 && year <= now;
+}
+
+export default function FullMoonTransit() {
+  const [name, setName] = useState("");
+  const [birthDate, setBirthDate] = useState("");
+  const [birthTime, setBirthTime] = useState("12:00");
+  const [birthPlace, setBirthPlace] = useState("");
+  const [coords, setCoords] = useState(null);
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [selectedIdx, setSelectedIdx] = useState(0);
+
+  useEffect(() => {
+    base44.auth.me().then((u) => {
+      setName(u.full_name || "");
+    }).catch(() => {});
+  }, []);
+
+  const canSubmit = isValidBirthDate(birthDate) && coords;
+
+  const generate = async () => {
+    if (!canSubmit) return;
+    setLoading(true);
+    setError("");
+    setData(null);
+    setSelectedIdx(0);
+    try {
+      const res = await base44.functions.invoke("full-moon-transit", {
+        person: {
+          name, date: birthDate, time: birthTime, place: birthPlace,
+          lat: coords.lat, lon: coords.lon, timezone: coords.timezone,
+        },
+      });
+      if (res.data?.error) {
+        setError(res.data.error);
+      } else {
+        setData(res.data);
+      }
+    } catch (e) {
+      setError(e?.message || "The lunar path could not be traced right now.");
+    }
+    setLoading(false);
+  };
+
+  const fullMoons = data?.fullMoons || [];
+  const selected = fullMoons[selectedIdx];
+
+  return (
+    <div className="max-w-3xl mx-auto">
+      {/* Scroll form */}
+      <div
+        className="relative rounded-2xl shadow-md"
+        style={{
+          background: `linear-gradient(180deg, ${PARCHMENT} 0%, ${PARCHMENT_SHADOW} 100%)`,
+          boxShadow: "0 4px 24px rgba(80,60,30,0.15), inset 0 0 60px rgba(180,150,100,0.12)",
+        }}
+      >
+        <div className="h-3 rounded-t-2xl" style={{ background: `linear-gradient(180deg, #c9b896, ${PARCHMENT})` }} />
+
+        <div className="px-6 sm:px-10 py-8">
+          {/* Title */}
+          <div className="flex items-center justify-center gap-2.5 mb-2">
+            <Moon className="w-5 h-5" style={{ color: GOLD }} />
+            <h2
+              className="text-2xl font-semibold tracking-tight text-center"
+              style={{ fontFamily: SERIF, color: INK }}
+            >
+              The Lunar Path
+            </h2>
+            <Moon className="w-5 h-5" style={{ color: GOLD }} />
+          </div>
+          <p
+            className="text-sm text-center italic mb-8 max-w-xl mx-auto leading-relaxed"
+            style={{ fontFamily: SERIF, color: MUTE }}
+          >
+            Each full moon casts her light upon a different corner of your chart. Trace the next twelve lunations and the threads they weave to your natal stars.
+          </p>
+
+          {/* Form fields */}
+          <div className="grid sm:grid-cols-2 gap-0 sm:gap-6">
+            <div className="space-y-5">
+              <FieldRow letter="N" label="Thy name">
+                <input
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="e.g. Alex"
+                  className={inputClass}
+                  style={inputStyle}
+                />
+              </FieldRow>
+              <FieldRow letter="D" label="Date of birth">
+                <input
+                  type="date"
+                  value={birthDate}
+                  onChange={(e) => setBirthDate(e.target.value)}
+                  className={inputClass}
+                  style={inputStyle}
+                />
+                {birthDate && !isValidBirthDate(birthDate) && (
+                  <p className="text-[10px] italic mt-1" style={{ fontFamily: SERIF, color: "#a04040" }}>
+                    Please enter a valid date of birth.
+                  </p>
+                )}
+              </FieldRow>
+            </div>
+            <div className="space-y-5 mt-5 sm:mt-0">
+              <FieldRow letter="T" label="Time of birth">
+                <input
+                  type="time"
+                  value={birthTime}
+                  onChange={(e) => setBirthTime(e.target.value)}
+                  className={inputClass}
+                  style={inputStyle}
+                />
+              </FieldRow>
+              <FieldRow letter="P" label="Place of birth">
+                <PlaceInput
+                  value={birthPlace}
+                  onChange={setBirthPlace}
+                  onCoords={setCoords}
+                  placeholder="e.g. Brisbane, Australia"
+                  inputClass={inputClass}
+                  inputStyle={inputStyle}
+                />
+              </FieldRow>
+              <CityScroll
+                selectedPlace={birthPlace}
+                onSelect={(label, lat, lon, timezone) => {
+                  setBirthPlace(label);
+                  setCoords({ lat, lon, timezone });
+                }}
+              />
+              {birthPlace && !coords && (
+                <p className="text-[10px] italic mt-1" style={{ fontFamily: SERIF, color: "#a04040" }}>
+                  Choose this place from the world atlas above to confirm its location.
+                </p>
+              )}
+            </div>
+          </div>
+
+          {/* Wax seal button */}
+          <div className="flex justify-center mt-8">
+            <button
+              onClick={generate}
+              disabled={!canSubmit || loading}
+              className="group flex items-center gap-2 px-8 py-3 rounded-full transition-all disabled:opacity-40 disabled:cursor-not-allowed hover:scale-105 active:scale-95"
+              style={{
+                fontFamily: SERIF,
+                background: `radial-gradient(circle at 35% 30%, #8a4a35, ${SEAL})`,
+                color: "#f0e6d2",
+                boxShadow: "inset 0 2px 4px rgba(255,255,255,0.15), 0 3px 8px rgba(60,30,20,0.4)",
+                border: "2px solid #5a2e22",
+              }}
+            >
+              <Sparkles className="w-4 h-4" />
+              <span className="text-sm font-semibold tracking-wide">
+                {loading ? "The moon is rising…" : "Reveal the lunar path"}
+              </span>
+            </button>
+          </div>
+          {!canSubmit && (
+            <p className="text-center text-xs mt-3" style={{ fontFamily: SERIF, color: MUTE }}>
+              {(!isValidBirthDate(birthDate))
+                ? "A valid date of birth is required to trace the lunar path."
+                : "Please choose a birth place from the world atlas to confirm its location."}
+            </p>
+          )}
+        </div>
+
+        <div className="h-3 rounded-b-2xl" style={{ background: `linear-gradient(0deg, #c9b896, ${PARCHMENT})` }} />
+      </div>
+
+      {/* Error */}
+      {error && (
+        <p className="mt-4 text-center text-sm" style={{ fontFamily: SERIF, color: "#a04040" }}>
+          {error}
+        </p>
+      )}
+
+      {/* Loading */}
+      {loading && (
+        <div className="flex items-center justify-center py-12">
+          <div
+            className="w-7 h-7 border-4 rounded-full animate-spin"
+            style={{ borderColor: PARCHMENT_SHADOW, borderTopColor: GOLD }}
+          />
+        </div>
+      )}
+
+      {/* Results */}
+      {!loading && data && (
+        <div className="mt-6 space-y-5">
+          {/* Full moon selector */}
+          <div
+            className="p-4 rounded-2xl"
+            style={{
+              background: `linear-gradient(180deg, ${PARCHMENT} 0%, ${PARCHMENT_SHADOW} 100%)`,
+              boxShadow: "0 4px 24px rgba(80,60,30,0.1)",
+            }}
+          >
+            <h3 className="text-sm font-semibold mb-3 text-center flex items-center justify-center gap-2" style={{ fontFamily: SERIF, color: INK }}>
+              <Calendar className="w-4 h-4" style={{ color: GOLD }} />
+              The Next Twelve Full Moons
+            </h3>
+            <div className="flex gap-2 overflow-x-auto pb-2">
+              {fullMoons.map((fm, i) => (
+                <button
+                  key={i}
+                  onClick={() => setSelectedIdx(i)}
+                  className={`shrink-0 px-3 py-2 rounded-lg text-center transition border ${selectedIdx === i ? "border-amber-400 bg-amber-50/50" : "border-transparent hover:bg-amber-50/30"}`}
+                  style={{ fontFamily: SERIF }}
+                >
+                  <p className="text-[11px] font-semibold" style={{ color: selectedIdx === i ? INK : MUTE }}>
+                    {fm.dateLabel}
+                  </p>
+                  <p className="text-[10px] mt-0.5" style={{ color: "#6b3a8a" }}>
+                    {ZODIAC_GLYPH[fm.moonSign]} {fm.moonSign}
+                  </p>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Selected full moon detail */}
+          {selected && (
+            <>
+              {/* Chart wheel */}
+              <div
+                className="p-5 rounded-2xl"
+                style={{
+                  background: `linear-gradient(180deg, ${PARCHMENT} 0%, ${PARCHMENT_SHADOW} 100%)`,
+                  boxShadow: "0 4px 24px rgba(80,60,30,0.1)",
+                }}
+              >
+                <h3 className="text-sm font-semibold mb-1 text-center" style={{ fontFamily: SERIF, color: INK }}>
+                  Full Moon in {selected.moonSign} {selected.moonDegree}°
+                </h3>
+                <p className="text-xs italic mb-3 text-center" style={{ fontFamily: SERIF, color: MUTE }}>
+                  {selected.dateLabel} — illuminating your {ordinal(selected.house)} house
+                </p>
+                <FullMoonWheel natal={data.natal} fullMoon={selected} />
+              </div>
+
+              {/* House placement */}
+              <div
+                className="p-5 rounded-2xl"
+                style={{
+                  background: `linear-gradient(180deg, ${PARCHMENT} 0%, ${PARCHMENT_SHADOW} 100%)`,
+                  boxShadow: "0 4px 24px rgba(80,60,30,0.1)",
+                }}
+              >
+                <h4 className="text-xs font-semibold uppercase tracking-wide mb-2 flex items-center gap-1.5" style={{ fontFamily: SERIF, color: MUTE }}>
+                  <HomeIcon className="w-3.5 h-3.5" /> House Placement
+                </h4>
+                <p className="text-[15px] leading-relaxed" style={{ fontFamily: SERIF, color: INK }}>
+                  This full moon falls in your <strong>{ordinal(selected.house)} house</strong>.
+                  The {ordinal(selected.house)} house governs the area of life now being illuminated
+                  and brought to culmination by the lunar light.
+                </p>
+              </div>
+
+              {/* Major aspects */}
+              {selected.aspects.length > 0 && (
+                <div
+                  className="p-5 rounded-2xl"
+                  style={{
+                    background: `linear-gradient(180deg, ${PARCHMENT} 0%, ${PARCHMENT_SHADOW} 100%)`,
+                    boxShadow: "0 4px 24px rgba(80,60,30,0.1)",
+                  }}
+                >
+                  <h4 className="text-xs font-semibold uppercase tracking-wide mb-3 flex items-center gap-1.5" style={{ fontFamily: SERIF, color: MUTE }}>
+                    <Sparkles className="w-3.5 h-3.5" /> Major Aspects to Natal Planets
+                  </h4>
+                  <div className="space-y-2">
+                    {selected.aspects.map((a, i) => (
+                      <div key={i} className="flex items-baseline gap-2 text-[14px]" style={{ fontFamily: SERIF, color: INK }}>
+                        <span className="text-[#6b3a8a] font-semibold">Full Moon</span>
+                        <span style={{ color: MUTE }}>{a.aspect}</span>
+                        <span className="font-semibold">{a.planet}</span>
+                        <span className="text-[11px] italic" style={{ color: MUTE }}>(orb {a.orb}°)</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Interpretation */}
+              {selected.interpretation && (
+                <div
+                  className="p-5 sm:p-6 rounded-2xl relative overflow-hidden"
+                  style={{
+                    background: `linear-gradient(180deg, ${PARCHMENT} 0%, ${PARCHMENT_SHADOW} 100%)`,
+                    boxShadow: "0 4px 24px rgba(80,60,30,0.15), inset 0 0 60px rgba(180,150,100,0.12)",
+                  }}
+                >
+                  <div className="absolute top-3 right-4 text-2xl select-none" style={{ color: GOLD, opacity: 0.5 }}>☾</div>
+                  <div className="absolute top-3 left-4 text-2xl select-none" style={{ color: GOLD, opacity: 0.5 }}>☾</div>
+                  <p
+                    className="text-[15px] leading-relaxed italic px-2"
+                    style={{ fontFamily: SERIF, color: INK }}
+                  >
+                    {selected.interpretation}
+                  </p>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,210 @@
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
+import { DateTime } from 'npm:luxon@3.5.0';
+import {
+  julianDay, gmst, ascendant, vertex, computePlanets, placidusHouses,
+  computeAspects, houseOf, planetLongitude
+} from './astronomy.ts';
+
+const ZODIAC = [
+  'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo',
+  'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'
+];
+
+function rev(x) { return ((x % 360) + 360) % 360; }
+
+// Geocoding: place name → lat, lon, IANA timezone (Open-Meteo, free, no key)
+async function geocode(place) {
+  const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(place)}&count=1&language=en&format=json`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Geocoding failed for "${place}"`);
+  const data = await res.json();
+  if (!data?.results || data.results.length === 0) throw new Error(`Could not find place: "${place}"`);
+  const r = data.results[0];
+  return { lat: r.latitude, lon: r.longitude, timezone: r.timezone || null };
+}
+
+// Compute a natal chart from birth details
+async function computeChart(person) {
+  let geo;
+  if (person.lat != null && person.lon != null) {
+    geo = { lat: person.lat, lon: person.lon, timezone: person.timezone || null };
+  } else {
+    geo = await geocode(person.place);
+  }
+  const tz = geo.timezone;
+
+  const timeStr = person.time || '12:00';
+  let birthUTC;
+  if (tz) {
+    birthUTC = DateTime.fromISO(`${person.date}T${timeStr}`, { zone: tz }).toUTC();
+    if (!birthUTC.isValid) throw new Error(`Invalid date/time: ${person.date} ${timeStr}`);
+  } else {
+    birthUTC = DateTime.fromISO(`${person.date}T${timeStr}`, { zone: 'utc' });
+  }
+
+  const JD = julianDay(birthUTC);
+  const gstDeg = gmst(JD);
+  const lstDeg = rev(gstDeg + geo.lon);
+  const ascLongitude = ascendant(lstDeg, geo.lat);
+  const planets = computePlanets(JD);
+  const vertexLon = vertex(lstDeg, geo.lat);
+  planets.Vertex = {
+    longitude: Math.round(vertexLon * 100) / 100,
+    sign: ZODIAC[Math.floor(vertexLon / 30) % 12],
+    degree: Math.round((vertexLon % 30) * 100) / 100
+  };
+  const houses = placidusHouses(lstDeg, geo.lat, ascLongitude);
+
+  return {
+    name: person.name || 'the wanderer',
+    latitude: Math.round(geo.lat * 10000) / 10000,
+    longitude: Math.round(geo.lon * 10000) / 10000,
+    timezone: tz,
+    risingSign: ZODIAC[Math.floor(ascLongitude / 30) % 12],
+    ascendantLongitude: Math.round(ascLongitude * 100) / 100,
+    sunSign: planets.Sun.sign,
+    planets,
+    houses
+  };
+}
+
+// Find the next N full moons after startJD.
+// A full moon occurs when the Sun–Moon elongation = 180°.
+function findFullMoons(startJD, count) {
+  const fullMoons = [];
+  const step = 0.25; // 6-hour steps — elongation changes ~12°/day, so we won't skip 180°
+  let jd = startJD;
+  let prevElong = rev(planetLongitude('Moon', jd) - planetLongitude('Sun', jd));
+  let safety = 3000;
+
+  while (fullMoons.length < count && safety-- > 0) {
+    jd += step;
+    const elong = rev(planetLongitude('Moon', jd) - planetLongitude('Sun', jd));
+    // Detect crossing of 180° (elongation increases monotonically)
+    if (prevElong < 180 && elong >= 180) {
+      // Binary search for the exact moment elongation = 180°
+      let lo = jd - step, hi = jd;
+      for (let i = 0; i < 40; i++) {
+        const mid = (lo + hi) / 2;
+        const e = rev(planetLongitude('Moon', mid) - planetLongitude('Sun', mid));
+        if (e < 180) lo = mid; else hi = mid;
+      }
+      const fmJD = (lo + hi) / 2;
+      fullMoons.push(fmJD);
+      // Skip ahead past this full moon to avoid re-detecting
+      jd = fmJD + 1;
+      prevElong = rev(planetLongitude('Moon', jd) - planetLongitude('Sun', jd));
+    } else {
+      prevElong = elong;
+    }
+  }
+  return fullMoons;
+}
+
+// Convert Julian Day to a Luxon DateTime in UTC
+function jdToDateTime(jd) {
+  return DateTime.fromMillis((jd - 2440587.5) * 86400000, { zone: 'utc' });
+}
+
+export default async function(req) {
+  try {
+    const base44 = createClientFromRequest(req);
+    const user = await base44.auth.me();
+    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+
+    // Same gate as the Astrologer's Reckoning — unlocked at 111 reckonings
+    if (!user.astro_unlocked) {
+      return Response.json({ error: "The lunar path is sealed until your journey of 111 reckonings is complete." }, { status: 403 });
+    }
+
+    const body = await req.json().catch(() => ({}));
+    const person = body.person;
+    if (!person?.date || !(person.place || (person.lat != null && person.lon != null))) {
+      return Response.json({ error: 'Date and place of birth are required.' }, { status: 400 });
+    }
+
+    // Compute the natal chart
+    const natal = await computeChart(person);
+
+    // Find the next 12 full moons from now
+    const nowJD = julianDay(DateTime.utc());
+    const fmJDs = findFullMoons(nowJD, 12);
+
+    // For each full moon: position, house, aspects to natal planets
+    const fullMoons = fmJDs.map((fmJD) => {
+      const moonLon = planetLongitude('Moon', fmJD);
+      const moonSign = ZODIAC[Math.floor(moonLon / 30) % 12];
+      const moonDegree = Math.round((moonLon % 30) * 100) / 100;
+      const house = houseOf(moonLon, natal.houses);
+
+      // Aspects between the transiting full moon and natal planets
+      const fmPoint = { FullMoon: { longitude: Math.round(moonLon * 100) / 100, sign: moonSign, degree: moonDegree } };
+      const aspects = computeAspects(fmPoint, natal.planets).map((a) => ({
+        planet: a.planetB,
+        aspect: a.aspect,
+        orb: a.orb
+      }));
+
+      const dt = jdToDateTime(fmJD);
+      return {
+        date: dt.toISO(),
+        dateLabel: dt.toFormat('MMM d, yyyy'),
+        timeLabel: dt.toFormat('HH:mm') + ' UTC',
+        moonLongitude: Math.round(moonLon * 100) / 100,
+        moonSign,
+        moonDegree,
+        house,
+        aspects
+      };
+    });
+
+    // Generate LLM interpretations for all full moons in one call
+    const fmSummary = fullMoons.map((fm, i) =>
+      `Full Moon ${i + 1} — ${fm.dateLabel}: Moon at ${fm.moonSign} ${fm.moonDegree}°, falling in the ${fm.house}${ordinal(fm.house)} house. Aspects to natal planets: ${fm.aspects.length ? fm.aspects.map((a) => `${a.aspect} ${a.planet} (orb ${a.orb}°)`).join(', ') : 'no major aspects within orb'}.`
+    ).join('\n');
+
+    const natalSummary = `Natal chart: Sun in ${natal.sunSign}, Rising sign ${natal.risingSign}. Natal planets: ${Object.entries(natal.planets).map(([n, p]) => `${n} in ${p.sign} ${p.degree}°`).join(', ')}.`;
+
+    let interpretations = [];
+    try {
+      const res = await base44.asServiceRole.integrations.Core.InvokeLLM({
+        prompt: `You are a wise, compassionate astrologer. Below is a person's natal chart and the next 12 full moons. For each full moon, write a 2-3 sentence interpretation explaining: the meaning of the full moon in that zodiac sign, the life area (house) it illuminates, and the significance of the major aspects it makes to the natal planets. Use warm, accessible language — no archaic words, no disclaimers, no "for entertainment purposes" lines.
+
+${natalSummary}
+
+Full Moons:
+${fmSummary}
+
+Return a JSON object with an "interpretations" array — one string per full moon, in order.`,
+        response_json_schema: {
+          type: "object",
+          properties: {
+            interpretations: {
+              type: "array",
+              items: { type: "string" }
+            }
+          },
+          required: ["interpretations"]
+        }
+      });
+      interpretations = res.interpretations || [];
+    } catch (e) {
+      // Interpretations are optional — the chart data still displays
+    }
+
+    fullMoons.forEach((fm, i) => {
+      fm.interpretation = interpretations[i] || '';
+    });
+
+    return Response.json({ natal, fullMoons });
+  } catch (error) {
+    console.error('full-moon-transit error:', error);
+    return Response.json({ error: error.message }, { status: 500 });
+  }
+}
+
+function ordinal(n) {
+  const s = ["th", "st", "nd", "rd"];
+  const v = n % 100;
+  return s[(v - 20) % 10] || s[v] || s[0];
+}
