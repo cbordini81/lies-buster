@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Star, Sparkles, Printer } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import AstroChartSummary from "@/components/AstroChartSummary";
+import SynastryWheel from "@/components/SynastryWheel";
 import { printSynastryReading } from "@/lib/synastryPrint";
 import MysticalSummary from "@/components/MysticalSummary";
 import CityScroll from "@/components/CityScroll";
@@ -411,6 +412,25 @@ export default function AstroReading() {
           >
             {reading}
           </p>
+        </div>
+      )}
+
+      {/* Synastry chart wheel — seeker inside, the other outside */}
+      {!loading && chartData && (
+        <div
+          className="mt-6 p-5 rounded-2xl"
+          style={{
+            background: `linear-gradient(180deg, ${PARCHMENT} 0%, ${PARCHMENT_SHADOW} 100%)`,
+            boxShadow: "0 4px 24px rgba(80,60,30,0.1)",
+          }}
+        >
+          <h3 className="text-sm font-semibold mb-1 text-center" style={{ fontFamily: SERIF, color: INK }}>
+            The Synastry Wheel
+          </h3>
+          <p className="text-xs italic mb-3 text-center" style={{ fontFamily: SERIF, color: MUTE }}>
+            Thy stars within the wheel, their stars without — and the threads between
+          </p>
+          <SynastryWheel you={chartData.you} them={chartData.them} aspects={chartData.aspects} />
         </div>
       )}
 
