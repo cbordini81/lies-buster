@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { ShieldCheck, RotateCcw, History, Search, GitCompare, Check, CreditCard, LineChart, Sparkles, MessagesSquare, Heart, Star, Lock } from "lucide-react";
+import { ShieldCheck, RotateCcw, History, Search, GitCompare, Check, CreditCard, LineChart, Sparkles, MessagesSquare, Heart, Star, Lock, Moon } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import FireFlame from "@/components/FireFlame";
 import { base44 } from "@/api/base44Client";
@@ -268,6 +268,16 @@ export default function Home() {
             {!twinFlamesUnlocked && <Lock className="w-3 h-3 text-red-500/70" />}
           </button>
           <button
+            onClick={() => setTab("fullmoon")}
+            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition border ${
+              tab === "fullmoon"
+                ? "bg-slate-100 text-slate-700 shadow-sm border-slate-300"
+                : "text-slate-500 hover:text-slate-700 border-slate-200/60 hover:bg-slate-50/50"
+            }`}>
+            <Moon className="w-4 h-4" style={{ filter: "drop-shadow(0 0 2px rgba(192,192,192,0.8))" }} />
+            <span className="bg-gradient-to-r from-slate-400 to-slate-600 bg-clip-text text-transparent">Full moon</span>
+          </button>
+          <button
             onClick={() => setTab("contact")}
             className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "contact" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
             <Heart className="w-4 h-4" /> Support
@@ -388,14 +398,9 @@ export default function Home() {
         tab === "contact" ?
         <Contact /> :
         tab === "astro" ?
-        (astroUnlocked ?
-          <div className="space-y-10">
-            <AstroReading />
-            <div className="border-t border-amber-200/60 pt-8">
-              <FullMoonTransit />
-            </div>
-          </div>
-        : <AstroPreview cycleCount={analysisCycleCount} />) :
+        (astroUnlocked ? <AstroReading /> : <AstroPreview cycleCount={analysisCycleCount} />) :
+        tab === "fullmoon" ?
+        <FullMoonTransit /> :
         tab === "twinflames" ?
         <TwinFlames /> :
 
