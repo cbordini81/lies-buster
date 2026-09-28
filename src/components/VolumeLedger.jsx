@@ -2,7 +2,7 @@ import React, { useMemo } from "react";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const SCALE_MAX = 1111;
-const TICKS = [111, 150, 250, 400, 600, 900, 1111];
+const TICKS = [111, 150, 250, 400, 600, 850, 1111];
 
 function StarMark() {
   return (
