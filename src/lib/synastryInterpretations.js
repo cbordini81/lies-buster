@@ -54,6 +54,41 @@ const ASPECTS = {
   },
 };
 
+// How each aspect's two energies come together — the verb of their meeting.
+const ASPECT_MEET = {
+  conjunction: "merge and fuse as one",
+  opposition:  "face each other across the wheel in a mirror of complement and tension",
+  trine:      "flow together in easy harmony",
+  square:     "meet in friction that demands growth",
+  sextile:    "reach toward each other in gentle opportunity",
+};
+
+// What each body signifies — stated in every aspect so the reader learns the
+// meaning of the planet, angle, or asteroid as they read.
+const BODY_MEANINGS = {
+  Sun:        "the radiant core of self — identity, vitality, and conscious purpose",
+  Moon:       "the inner tide — emotion, instinct, needs, and the subconscious self",
+  Mercury:    "the messenger — mind, thought, communication, and the exchange of ideas",
+  Venus:      "beauty and affection — what is valued, and the way one gives and receives love",
+  Mars:       "the forge — desire, drive, will, and how one pursues what it wants",
+  Jupiter:    "the seeker — growth, generosity, faith, and the expansion of meaning",
+  Saturn:     "the keeper — structure, responsibility, patience, time, and commitment",
+  NorthNode:  "the dragon's head — the soul's karmic direction and the path of growth",
+  Vertex:     "the electric gate — the threshold where fateful encounters arrive",
+  Pallas:     "the asteroid of wisdom — strategy, pattern-recognition, and creative intelligence",
+  Eros:       "the asteroid of soul-desire — erotic love and the longing that draws one toward what it most wants",
+  Juno:       "the asteroid of commitment — soul-contracts and the sacred bond of partnership",
+  Industria:  "the asteroid of vocation — devoted work and the craft one is meant to build in the world",
+  Ascendant:  "the Ascendant — the mask of first impression and the lens through which one meets the world",
+  Descendant: "the Descendant — the threshold of partnership and what one seeks in the other",
+  Midheaven:  "the Midheaven — the crown of calling, public role, and the legacy one is building",
+  IC:         "the IC — the roots, the ancestral ground, and the private foundation beneath all things",
+};
+
+const display = (n) => (n === 'NorthNode' ? 'North Node' : n);
+
+const energy = (name, meaning) => meaning ? `${name} (${meaning})` : name;
+
 const PAIR_THEMES = {
   "Jupiter-Mercury": "the seeker of meaning meets the messenger — words that reach toward horizons, thoughts blessed by fortune; together they speak of big ideas and shared beliefs, each conversation opening a wider view of what is possible",
   "Jupiter-Moon":    "expansion meets the inner tide — emotional abundance, a heart that overflows with generosity; one partner's optimism lifts the other's moods, and together they make a home that feels vast and warm",
@@ -83,27 +118,27 @@ function pairKey(a, b) {
 }
 
 const NODE_MEANINGS = {
-  Sun:     "the radiant core meets the dragon's head — purpose illuminated, the path forward lit by essence",
-  Moon:    "the inner tide meets the dragon's head — emotional growth toward destiny, the heart drawn toward its karmic north",
-  Mercury: "the messenger meets the dragon's head — thoughts aligned with purpose, words that point toward destiny",
-  Venus:   "beauty meets the dragon's head — love drawn toward growth, affection that serves the soul's evolution",
-  Mars:    "the forge meets the dragon's head — drive aimed at destiny, passion harnessed to the karmic path",
-  Jupiter: "the seeker meets the dragon's head — fortune and growth bless the path of purpose",
-  Saturn:  "the keeper meets the dragon's head — structure upon destiny, the weight of karma made conscious",
-  NorthNode: "two dragon's heads aligned — shared destiny, two souls walking the same karmic road north",
-  Vertex:    "the dragon's head meets the electric gate — fate's calling meets the vertex of encounter, destiny activated through meeting",
+  Sun:     "purpose illuminated, the path forward lit by essence",
+  Moon:    "emotional growth toward destiny, the heart drawn toward its karmic north",
+  Mercury: "thoughts aligned with purpose, words that point toward destiny",
+  Venus:   "love drawn toward growth, affection that serves the soul's evolution",
+  Mars:    "drive aimed at destiny, passion harnessed to the karmic path",
+  Jupiter: "fortune and growth bless the path of purpose",
+  Saturn:  "structure upon destiny, the weight of karma made conscious",
+  NorthNode: "shared destiny — two souls walking the same karmic road north",
+  Vertex:    "fate's calling meets the vertex of encounter, destiny activated through meeting",
 };
 
 const VERTEX_MEANINGS = {
-  Sun:     "the radiant core meets the electric gate — fateful encounter, essence activated by destiny's threshold",
-  Moon:    "the inner tide meets the electric gate — emotional fate, the heart drawn through the vertex of encounter",
-  Mercury: "the messenger meets the electric gate — words of fate, messages that arrive as if destined",
-  Venus:   "beauty meets the electric gate — fateful attraction, love that arrives unbidden through the vertex",
-  Mars:    "the forge meets the electric gate — passion ignited by fate, desire that feels written in the stars",
-  Jupiter: "the seeker meets the electric gate — fortune through fateful encounter, growth at destiny's gate",
-  Saturn:  "the keeper meets the electric gate — commitment forged by fate, endurance at the threshold of destiny",
-  NorthNode: "the electric gate meets the dragon's head — fate's calling meets the vertex of encounter, destiny activated through meeting",
-  Vertex:    "two electric gates aligned — a double threshold of fate, encounters that reshape both souls",
+  Sun:     "fateful encounter, essence activated by destiny's threshold",
+  Moon:    "emotional fate, the heart drawn through the vertex of encounter",
+  Mercury: "words of fate, messages that arrive as if destined",
+  Venus:   "fateful attraction, love that arrives unbidden through the vertex",
+  Mars:    "passion ignited by fate, desire that feels written in the stars",
+  Jupiter: "fortune through fateful encounter, growth at destiny's gate",
+  Saturn:  "commitment forged by fate, endurance at the threshold of destiny",
+  NorthNode: "fate's calling meets the vertex of encounter, destiny activated through meeting",
+  Vertex:    "a double threshold of fate, encounters that reshape both souls",
 };
 
 export function interpretAspect(aspect) {
@@ -111,23 +146,32 @@ export function interpretAspect(aspect) {
   const a = ASPECTS[aspect.aspect];
   const geom = a?.geom || `a ${aspect.aspect} between them`;
   const rel = a?.rel || "";
+  const meet = ASPECT_MEET[aspect.aspect] || "meet across the wheel";
+
+  const dA = display(planetA);
+  const dB = display(planetB);
+  const mA = BODY_MEANINGS[planetA];
+  const mB = BODY_MEANINGS[planetB];
+  const pair = `The energy of ${energy(dA, mA)} and ${energy(dB, mB)} ${meet}`;
 
   // North Node aspects — points of destiny and karmic direction
   if (planetA === 'NorthNode' || planetB === 'NorthNode') {
     const other = planetA === 'NorthNode' ? planetB : planetA;
-    const meaning = NODE_MEANINGS[other] || `the dragon's head meets ${other} — destiny woven into this energy`;
-    return rel ? `${geom}. ${rel}. ${meaning}.` : `${geom}. ${meaning}.`;
+    const meaning = NODE_MEANINGS[other] || `destiny woven into this energy`;
+    return `${pair}. ${geom}. ${meaning}.`;
   }
   // Vertex aspects — the electric gate of fateful encounter
   if (planetA === 'Vertex' || planetB === 'Vertex') {
     const other = planetA === 'Vertex' ? planetB : planetA;
-    const meaning = VERTEX_MEANINGS[other] || `the electric gate meets ${other} — fate activated through this energy`;
-    return rel ? `${geom}. ${rel}. ${meaning}.` : `${geom}. ${meaning}.`;
+    const meaning = VERTEX_MEANINGS[other] || `fate activated through this energy`;
+    return `${pair}. ${geom}. ${meaning}.`;
   }
 
-  const theme = PAIR_THEMES[pairKey(planetA, planetB)] ||
-    `the energies of ${planetA} and ${planetB} meet across the wheel, each shaping the other through their contact`;
-  return rel ? `${geom}. ${rel}. ${theme}.` : `${geom}. ${theme}.`;
+  const theme = PAIR_THEMES[pairKey(planetA, planetB)];
+  if (theme) {
+    return `${pair}. ${geom}. ${rel}. ${theme}.`;
+  }
+  return `${pair}. ${geom}. ${rel}.`;
 }
 
 export function interpretOverlay(overlay, direction = "youToThem") {
@@ -145,7 +189,6 @@ export function generateMysticalSummary(chartData) {
 
   const { aspects, overlaysYouToThem, overlaysThemToYou } = chartData;
   const sensitive = new Set(['NorthNode', 'Vertex']);
-  const display = (n) => (n === 'NorthNode' ? 'North Node' : n);
 
   // Keep planet aspects separate from node/vertex — the nodes & vertex are
   // added alongside the rest, never in place of the planet aspects.
