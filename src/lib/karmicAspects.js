@@ -10,6 +10,7 @@ export const PLANET_ESSENCE = {
   Mars: "the iron will and passion — desire, drive, and how one pursues what it wants",
   Jupiter: "the oak of growth and blessing — generosity, faith, and the expansion of meaning",
   Saturn: "the ancient stone of karmic lesson — structure, responsibility, patience, time, and commitment",
+  Uranus: "the sky-forge of awakening — rebellion, originality, sudden change, and the freedom that breaks old forms",
   Pluto: "the underworld transformer — death and rebirth, the deep power that strips to the soul",
   NorthNode: "the soul's forward road of destiny — the karmic direction and the path of growth",
   SouthNode: "the soul's old path of shared past — the familiar patterns and gifts carried from before",

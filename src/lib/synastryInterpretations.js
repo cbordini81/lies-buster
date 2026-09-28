@@ -12,6 +12,7 @@ const PLANET_OVERLAY = {
   Mars:    { verb: "kindles",     gift: "Thy passion and drive awaken the fires of this house — desire stirs the embers of this realm." },
   Jupiter: { verb: "blesses",     gift: "Thy generosity and growth expand this area of their life — fortune opens wide the gates." },
   Saturn:  { verb: "anchors",      gift: "Thy patience and wisdom bring structure to this realm — the keeper plants his staff upon this ground." },
+  Uranus:  { verb: "electrifies",   gift: "Thy freedom and originality wake this realm — sudden change and fresh vision break the old shapes of this house." },
   NorthNode: { verb: "points toward", gift: "Thy dragon's head turns toward this realm — destiny calls through this house, the path of growth runs here." },
   Vertex:    { verb: "electrifies",  gift: "Thy vertex lights this realm — fateful encounters arrive through this house, destiny's gate stands here." },
 };
@@ -73,6 +74,7 @@ const BODY_MEANINGS = {
   Mars:       "the forge — desire, drive, will, and how one pursues what it wants",
   Jupiter:    "the seeker — growth, generosity, faith, and the expansion of meaning",
   Saturn:     "the keeper — structure, responsibility, patience, time, and commitment",
+  Uranus:     "the awakener — freedom, originality, sudden change, and the break with what has always been",
   NorthNode:  "the dragon's head — the soul's karmic direction and the path of growth",
   Vertex:     "the electric gate — the threshold where fateful encounters arrive",
   Pallas:     "the asteroid of wisdom — strategy, pattern-recognition, and creative intelligence",
@@ -111,6 +113,13 @@ const PAIR_THEMES = {
   "Saturn-Venus":    "the keeper meets beauty — commitment in love, affection tested and proven by the weight of time; love here is not a passing spark but a slow-built devotion, and the relationship asks for patience to feel its full worth",
   "Sun-Venus":       "the radiant core meets beauty — affection that mirrors the essence, love that recognises the self; each sees in the other something they value in themselves, and the admiration is mutual and warm",
   "Sun-Mercury":     "the radiant core meets the messenger — self and thought woven close, the mind that knows the heart; they understand each other with rare ease, and the sharing of ideas feels like sharing of self",
+  "Uranus-Sun":      "the awakener meets the radiant core — sudden flashes of self, the freedom to be utterly oneself; one ignites the other's individuality, and together they break old shapes of identity to live more authentically",
+  "Uranus-Moon":     "the awakener meets the inner tide — emotional lightning, feeling that arrives in sudden surges; one stirs the other's depths unpredictably, and the bond asks for both freedom and tenderness",
+  "Uranus-Mercury":  "the awakener meets the messenger — electric thought, ideas that strike like lightning; conversations spark and surprise, and together they think in ways neither would alone",
+  "Uranus-Venus":    "the awakener meets beauty — love that breaks the mould, attraction to the unusual and the free; affection here resists possession, and the bond stays alive by reinventing itself",
+  "Uranus-Mars":     "the awakener meets the forge — drive that surges and breaks, passion for the new; one electrifies the other's will, and together they pursue change with restless energy",
+  "Uranus-Jupiter":  "the awakener meets the seeker — expansion through revolution, faith in the future; one opens horizons the other never imagined, and growth arrives in sudden leaps of understanding",
+  "Uranus-Saturn":   "the awakener meets the keeper — freedom against structure, the old order challenged by the new; one reaches for change while the other holds the line, and the tension either fractures or forges a wiser, freer form",
 };
 
 function pairKey(a, b) {
@@ -125,6 +134,7 @@ const NODE_MEANINGS = {
   Mars:    "drive aimed at destiny, passion harnessed to the karmic path",
   Jupiter: "fortune and growth bless the path of purpose",
   Saturn:  "structure upon destiny, the weight of karma made conscious",
+  Uranus:  "freedom on the karmic road, the old path broken open toward a new destiny",
   NorthNode: "shared destiny — two souls walking the same karmic road north",
   Vertex:    "fate's calling meets the vertex of encounter, destiny activated through meeting",
 };
@@ -137,6 +147,7 @@ const VERTEX_MEANINGS = {
   Mars:    "passion ignited by fate, desire that feels written in the stars",
   Jupiter: "fortune through fateful encounter, growth at destiny's gate",
   Saturn:  "commitment forged by fate, endurance at the threshold of destiny",
+  Uranus:  "sudden awakening at destiny's gate, the old form broken by the new",
   NorthNode: "fate's calling meets the vertex of encounter, destiny activated through meeting",
   Vertex:    "a double threshold of fate, encounters that reshape both souls",
 };

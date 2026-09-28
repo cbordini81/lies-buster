@@ -43,6 +43,7 @@ export const PLANET_MEANINGS = {
   Mars: "your drive, courage, and how you assert yourself and pursue desire",
   Jupiter: "your faith, growth, and where you seek meaning and expansion",
   Saturn: "your discipline, responsibility, and where you build structure through patience",
+  Uranus: "your need for freedom, originality, and the sudden changes that wake you up and break old forms",
   NorthNode: "your karmic direction — the soul lessons you are growing toward in this life",
   SouthNode: "your karmic past — the familiar patterns and gifts you carry from before",
   Chiron: "your core wound and the healing gift it holds for yourself and others",

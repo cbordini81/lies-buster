@@ -12,7 +12,7 @@ const PARCHMENT_SHADOW = "#d3c8e0";
 const GROUPS = [
   {
     title: "The Luminaries & Planets",
-    keys: ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Pluto"],
+    keys: ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Pluto"],
   },
   {
     title: "The Nodes & Fated Points",
@@ -57,7 +57,7 @@ export default function KarmicGlossary() {
       }}
     >
       <h4 className="text-sm font-semibold mb-1 text-center" style={{ fontFamily: SERIF, color: INK }}>
-        The Bestiary of the Bond
+        Celestial Identity
       </h4>
       <p className="text-[11px] italic mb-4 text-center" style={{ fontFamily: SERIF, color: MUTE }}>
         The meaning of every planet, point, angle and asteroid woven into your reading
