@@ -18,6 +18,7 @@ import TarotReading from "@/components/TarotReading";
 import CommunityHub from "@/components/community/CommunityHub";
 import Contact from "@/components/Contact";
 import MilestoneRewardPopup from "@/components/MilestoneRewardPopup";
+import BunnyCompanion from "@/components/BunnyCompanion";
 import ProfileMenu from "@/components/ProfileMenu";
 import AstroReading from "@/components/AstroReading";
 import AstroPreview from "@/components/AstroPreview";
@@ -43,6 +44,7 @@ export default function Home() {
   const [astroUnlocked, setAstroUnlocked] = useState(true);
   const [twinFlamesUnlocked, setTwinFlamesUnlocked] = useState(false);
   const [analysisCycleCount, setAnalysisCycleCount] = useState(0);
+  const [showBunny, setShowBunny] = useState(false);
   const { toast } = useToast();
 
   const playClick = () => {
@@ -161,6 +163,10 @@ export default function Home() {
       if (data.astro_unlocked) setAstroUnlocked(true);
       if (data.twin_flames_unlocked) setTwinFlamesUnlocked(true);
       setAnalysisCycleCount(data.cycle_count || 0);
+      const cycle = data.cycle_count || 0;
+      if (cycle > 0 && cycle % 27 === 0) {
+        setShowBunny(true);
+      }
       if (Array.isArray(data.rewards) && data.rewards.length) {
         setRewardQueue((q) => [...q, ...data.rewards]);
       }
@@ -422,6 +428,8 @@ export default function Home() {
           onClose={() => setRewardQueue((q) => q.slice(1))}
         />
       )}
+
+      {showBunny && <BunnyCompanion onClose={() => setShowBunny(false)} />}
     </div>
   );
 }
