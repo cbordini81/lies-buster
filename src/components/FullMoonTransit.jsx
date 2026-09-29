@@ -4,6 +4,7 @@ import { base44 } from "@/api/base44Client";
 import FullMoonWheel from "@/components/FullMoonWheel";
 import PlaceInput from "@/components/PlaceInput";
 import CityScroll from "@/components/CityScroll";
+import { describeFullMoonAspect } from "@/lib/fullMoonAspects";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2b211a";
@@ -43,14 +44,6 @@ const HOUSE_MEANINGS = [
   { name: "Community & Wishes", desc: "your friendships, hopes, and the collective circles you move within" },
   { name: "Solitude & the Unseen", desc: "your inner retreat, the unconscious, healing, and what is hidden or yet to be released" },
 ];
-
-const ASPECT_MEANINGS = {
-  conjunction: "a fusion of energies — the full moon and this planet merge, amplifying and intensifying what they each represent",
-  opposition: "a tension of opposites — a push-pull between the lunar light and this planet, asking for balance and integration",
-  trine: "a flowing gift — ease and natural harmony, where the full moon's illumination supports what this planet embodies",
-  square: "a turning point — friction that demands action, where the full moon presses against this planet to catalyse growth",
-  sextile: "a gentle opening — an opportunity that asks for your participation, where the full moon offers a small doorway to this planet's gifts",
-};
 
 const ordinal = (n) => {
   const s = ["th", "st", "nd", "rd"];
@@ -427,10 +420,7 @@ export default function FullMoonTransit() {
                           <span className="text-[11px] italic" style={{ color: MUTE }}>(orb {a.orb}°)</span>
                         </div>
                         <p className="text-[13px] leading-relaxed italic" style={{ fontFamily: SERIF, color: MUTE }}>
-                          A {a.aspect.toLowerCase()} is {ASPECT_MEANINGS[a.aspect] || "a meaningful alignment between two energies"}.
-                          The full moon is a transit in full flood — where it touches your natal {a.planet}, the themes
-                          that planet governs are amplified, tested, or supported over the days around this lunation,
-                          more intensely than an ordinary Moon transit would manage.
+                          {describeFullMoonAspect(a.aspect, a.planet)}
                         </p>
                       </div>
                     ))}
