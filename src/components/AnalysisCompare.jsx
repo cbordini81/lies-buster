@@ -28,7 +28,7 @@ function ScoreCard({ item, label }) {
       <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
         <div className="flex justify-between"><span className="text-slate-500">Truthful</span><span className="font-semibold text-emerald-600">{item.truth_score}%</span></div>
         <div className="flex justify-between"><span className="text-slate-500">Deceitful</span><span className="font-semibold text-rose-600">{item.deceit_score}%</span></div>
-        <div className="flex justify-between"><span className="text-slate-500">Triggered</span><span className="font-semibold text-slate-700">{item.triggered_count}/{item.total}</span></div>
+        <div className="flex justify-between"><span className="text-slate-500">Triggered</span><span className="font-semibold text-slate-700">{item.total ? Math.round((item.triggered_count / item.total) * 100) : 0}%</span></div>
         <div className="flex justify-between"><span className="text-slate-500">Confidence</span><span className="font-semibold text-slate-700">{item.confidence}%</span></div>
       </div>
       <p className="mt-3 pt-3 border-t border-slate-200/50 text-xs text-slate-500 line-clamp-3 leading-relaxed">{item.text}</p>
