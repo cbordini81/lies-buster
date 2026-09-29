@@ -922,19 +922,20 @@ export function analyzeText(rawText) {
     "An overwhelming number of markers triggered — this strongly signals deceit.",
   ];
   const opinionIdx = triggeredCount === 0 ? 0
-    : triggeredCount <= 3 ? 0
-    : triggeredCount <= 9 ? 1
-    : triggeredCount <= 16 ? 2
-    : triggeredCount <= 25 ? 3
-    : triggeredCount <= 32 ? 4
-    : triggeredCount <= 40 ? 5
+    : triggeredCount <= 3 ? 1
+    : triggeredCount <= 9 ? 2
+    : triggeredCount <= 16 ? 3
+    : triggeredCount <= 25 ? 4
+    : triggeredCount <= 32 ? 5
     : 6;
-  let summary;
-  if (triggeredCount === 0) {
-    summary = `The message shows no flagged markers. ${opinions[opinionIdx]}`;
-  } else {
-    summary = `Several linguistic and behavioral markers were flagged in this message. ${opinions[opinionIdx]}`;
-  }
+  const prefix = triggeredCount === 0
+    ? "The message shows no flagged markers."
+    : triggeredCount <= 3
+      ? "A couple of linguistic and behavioral markers surfaced in this message."
+      : triggeredCount <= 9
+        ? "A few linguistic and behavioral markers were flagged in this message."
+        : "Several linguistic and behavioral markers were flagged in this message.";
+  const summary = `${prefix} ${opinions[opinionIdx]}`;
 
   return { parameters: params, triggeredCount, total: params.length, truth_score, deceit_score, summary, confidence };
 }
