@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { MessageCircleHeart, Loader2, ChevronDown, ChevronUp, Copy, Check, Heart } from "lucide-react";
+import { Drama, Loader2, ChevronDown, ChevronUp, Copy, Check, Shield } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { getReplyTips } from "@/lib/replyPlaybook";
 import { useAuth } from "@/lib/AuthContext";
@@ -57,11 +57,11 @@ export default function ReplySuggestions({ result }) {
     <Card className="p-5 rounded-2xl border-rose-200/70 bg-rose-50/30 shadow-sm">
       <div className="flex items-center gap-3">
         <div className="w-9 h-9 rounded-xl bg-rose-100 flex items-center justify-center shrink-0">
-          <MessageCircleHeart className="w-5 h-5 text-rose-600" />
+          <Drama className="w-5 h-5 text-rose-600" />
         </div>
         <div className="flex-1 min-w-0">
-          <h4 className="text-sm font-semibold text-slate-800">How to reply with heart</h4>
-          <p className="text-xs text-slate-500">Compassionate, calm ways to respond — stay grounded, stay kind.</p>
+          <h4 className="text-sm font-semibold text-slate-800">Let's rip their mask off</h4>
+          <p className="text-xs text-slate-500">Direct replies that name the tactic and hold the line — no softening, no cover.</p>
         </div>
         <Button
           variant="outline"
@@ -70,7 +70,7 @@ export default function ReplySuggestions({ result }) {
           disabled={loading}
           className="rounded-full border-rose-200 text-rose-700 hover:text-rose-900 shrink-0"
         >
-          {loading ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : data ? (open ? <ChevronUp className="w-4 h-4 mr-1.5" /> : <ChevronDown className="w-4 h-4 mr-1.5" />) : <MessageCircleHeart className="w-4 h-4 mr-1.5" />}
+          {loading ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : data ? (open ? <ChevronUp className="w-4 h-4 mr-1.5" /> : <ChevronDown className="w-4 h-4 mr-1.5" />) : <Drama className="w-4 h-4 mr-1.5" />}
           {loading ? "Drafting…" : data ? (open ? "Hide" : "Show") : "Suggest"}
         </Button>
       </div>
@@ -82,7 +82,7 @@ export default function ReplySuggestions({ result }) {
           {/* Deterministic compassionate tips */}
           {tips.tips.length > 0 && (
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-rose-500 mb-2">Reply tactics for what was flagged</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-rose-500 mb-2">Tactics they used — and how to call them out</p>
               <ul className="space-y-2">
                 {tips.tips.map((t) => (
                   <li key={t.number} className="flex items-start gap-2 text-sm text-slate-700">
@@ -97,7 +97,7 @@ export default function ReplySuggestions({ result }) {
           {/* AI-drafted replies */}
           {data && (
             <div className="pt-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-rose-500 mb-2">Ready-to-send replies</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-rose-500 mb-2">Replies that expose the lie</p>
               <div className="space-y-2.5">
                 {data.replies.map((r, i) => (
                   <div key={i} className="group rounded-xl border border-rose-100 bg-white/80 p-3.5">
@@ -113,7 +113,7 @@ export default function ReplySuggestions({ result }) {
 
               {data.reminder && (
                 <div className="mt-3 flex items-start gap-2.5 rounded-xl bg-rose-100/60 p-3.5">
-                  <Heart className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
+                  <Shield className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
                   <p className="text-sm leading-relaxed text-rose-800">{data.reminder}</p>
                 </div>
               )}
@@ -122,7 +122,7 @@ export default function ReplySuggestions({ result }) {
 
           {/* Always-on grounding reminder */}
           <div className="flex items-start gap-2.5 rounded-xl bg-amber-50/80 border border-amber-100 p-3.5">
-            <Heart className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+            <Shield className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
             <p className="text-sm leading-relaxed text-amber-800">{tips.reminder}</p>
           </div>
         </div>
