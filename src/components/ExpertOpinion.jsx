@@ -18,7 +18,7 @@ function buildFallbackOpinion(parameters, subjectName) {
   const writer = subjectName?.trim() || "the writer";
   const triggered = new Set((parameters || []).filter((p) => p.triggered).map((p) => p.number));
   if (triggered.size === 0) {
-    return `The language here is clean and consistent — no manipulation tactics, hedging, or contradiction surfaced. Nothing in the wording suggests ${writer} is working to manage your perception.`;
+    return `Now this one here — this is a greenlight. The road is open. No hedging, no contradiction, no sign that ${writer} is working the wheel to steer your perception. What you see is what you get, and what you get is the truth. Just keep livin'.`;
   }
   const themeHits = [];
   for (const theme of Object.values(THEMES)) {
@@ -28,9 +28,9 @@ function buildFallbackOpinion(parameters, subjectName) {
   themeHits.sort((a, b) => b.count - a.count);
   const top = themeHits.slice(0, 2).map((t) => t.label);
   const n = triggered.size;
-  const lead = n <= 3 ? "A few minor markers surfaced" : n <= 9 ? "A light cluster of markers appeared" : n <= 16 ? "A moderate pattern of markers is present" : n <= 25 ? "A strong, coordinated pattern of markers is present" : n <= 32 ? "A concerning density of markers is present" : "An overwhelming concentration of markers is present";
-  const body = top.length === 0 ? "the wording carries subtle cues that warrant a closer look." : top.length === 1 ? `the dominant signal is ${top[0]}.` : `the dominant signals are ${top[0]} and ${top[1]}.`;
-  return `${lead}, and ${body}`;
+  const lead = n <= 3 ? "A couple of yellow lights flickered on the dash" : n <= 9 ? "A handful of red lights started stacking up" : n <= 16 ? "The red lights are coming steady now" : n <= 25 ? "A whole string of red lights, one after another" : n <= 32 ? "The dashboard is lit up red" : "Red lights wall to wall";
+  const body = top.length === 0 ? "there's something in the wording that asks you to slow down and look twice." : top.length === 1 ? `what you're looking at is ${top[0]}.` : `what you're looking at is ${top[0]} and ${top[1]}.`;
+  return `${lead}, and ${body} That's not a verdict on you — that's just the road ${writer} is on. Read it clear, keep your hands on the wheel, and keep livin'.`;
 }
 
 export default function ExpertOpinion({ result, subjectName }) {
@@ -53,26 +53,30 @@ export default function ExpertOpinion({ result, subjectName }) {
         ? `The person who WROTE the message being analyzed is: "${writer}". Infer whether this name is male or female and use he/she pronouns accordingly when referring to them.`
         : `The person who WROTE the message being analyzed is unknown — refer to them as "the writer" and use "they/them" pronouns.`;
 
-      const prompt = `You are a calm, compassionate deception-analysis expert writing a short, personalized expert opinion for a user of the "Lies Buster" app.
+      const deceitBand = result.deceit_score < 25 ? "low" : result.deceit_score <= 55 ? "moderate" : "high";
 
-The user (the person READING this opinion, who received the message) is: ${userName || "friend"}.
+      const prompt = `Voice: Matthew McConaughey — Texas storyteller, surfer-philosopher, earnest without irony. Slow tempo, concrete metaphors (greenlights, red lights, the road, the dashboard, the wheel), long-then-snap sentences, repetition that escalates, points that arrive as discoveries. Earnest. Warm. Never preachy, never clinical. No therapy-speak. No "I feel", no "let's", no "we can". You can say "alright", "now look", "here's the thing", "that's just the road they're on", "keep livin'".
+
+You're giving ${userName || "friend"} your read on a message they received. This is an expert opinion on deception — but delivered like McConaughey telling a story on a porch.
+
+The user (the person READING this, who received the message) is: ${userName || "friend"}.
 ${writerLine}
 
 Verdict: ${result.truth_score >= 50 ? "leaning truthful" : "leaning deceitful"} (truth ${result.truth_score}%, deceit ${result.deceit_score}%)
 Triggered markers (${triggeredParams.length}):
 ${triggeredParams.map((p) => `- #${p.number}: ${p.name} — ${p.detail}`).join("\n")}
 
-Write a concise, personalized expert opinion (4-6 sentences, ~80-140 words) that:
-1. Addresses the READER (${userName || "friend"}) by name — they are the recipient, NOT the writer.
-2. Refers to the WRITER by name (if provided) or as "the writer", using the appropriate pronouns.
-3. Names ALL the meaningful markers that fired (not just 1-2), especially the strong phrase-based ones like "you know nothing", "don't know what you're talking about", "look, I'm sorry if", and "I heard that you" — explain in plain language what each typically signals about the writer.
-4. Gives a short, warm read on what the overall pattern suggests about the writer's message.
-5. Ends with a gentle, compassionate reminder — but DO NOT use the exact phrase "this behavior is a reflection of their own current state of mind and does not diminish your worth." Vary the wording each time. The higher the deceit score, the warmer and more uplifting this closing should be:
-   - Low deceit (under 25%): a brief, grounded note that another person's words reveal their own state, not the reader's value.
-   - Moderate deceit (25–55%): a warm reminder that the reader's worth is untouched by someone else's distortion, and that seeing it clearly is its own quiet strength.
-   - High deceit (over 55%): a deeply compassionate, uplifting close — affirm the reader's steadiness, that they deserve honesty, and that what was sent to them says everything about the sender and nothing about them.
+Write a concise expert opinion (5-8 sentences, ~100-170 words) in McConaughey's voice that:
+1. Opens by addressing ${userName || "friend"} by name — slow, warm, like he's settling into a story.
+2. Refers to the WRITER by name (if provided) or as "the writer", using the right pronouns.
+3. Names the meaningful markers that fired — especially the strong phrase-based ones like "you know nothing", "don't know what you're talking about", "look, I'm sorry if", and "I heard that you" — and explains in plain, concrete language what each one signals about the writer. Use the greenlight/red-light metaphor: a truthful message is a greenlight, a deceptive one is red lights on the dash.
+4. Gives the overall read as a discovery — "here's what I see", "that's what the road looks like" — not a lecture.
+5. Closes with a warm, McConaughey-style reminder that separates ${userName || "friend"}'s worth from the writer's road. Vary the wording. Scale the warmth by deceit:
+   - Low deceit (under 25%): brief, grounded — a greenlight, the road is open, keep livin'.
+   - Moderate deceit (25–55%): warm — seeing the red lights clear is its own kind of strength, and your worth isn't tied to their mask.
+   - High deceit (over 55%): deeply warm and uplifting — you deserve honesty, what they sent says everything about them and nothing about you, keep your hands on the wheel and keep livin'.
 
-Tone: empathetic, grounded, never alarmist. No lists, no headers — just the paragraph.`;
+No lists, no headers — just the paragraph, told like a story. Deceit band: ${deceitBand}.`;
 
       try {
         const res = await base44.integrations.Core.InvokeLLM({
