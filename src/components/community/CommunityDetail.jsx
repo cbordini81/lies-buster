@@ -6,7 +6,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { ArrowLeft, Plus, Loader2, MessageSquare, Trash2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 
-export default function CommunityDetail({ communityId, authorName, currentUserId, onBack, onOpenThread }) {
+import UserBadge from "@/components/UserBadge";
+
+export default function CommunityDetail({ communityId, authorName, currentUserId, userMilestones = [], onBack, onOpenThread }) {
   const [community, setCommunity] = useState(null);
   const [threads, setThreads] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -115,7 +117,12 @@ export default function CommunityDetail({ communityId, authorName, currentUserId
                     <p className="text-sm text-slate-500 mt-1 line-clamp-2 leading-snug">{t.body}</p>
                   </button>
                   <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100">
-                    <span className="text-[11px] text-slate-400">by {t.author_name || "Anonymous"} · {new Date(t.created_date).toLocaleDateString()}</span>
+                    <span className="text-[11px] text-slate-400 flex items-center gap-1">
+                      {t.created_by_id === currentUserId && userMilestones.length > 0 && (
+                        <UserBadge reached={userMilestones} size={15} />
+                      )}
+                      by {t.author_name || "Anonymous"} · {new Date(t.created_date).toLocaleDateString()}
+                    </span>
                     {t.created_by_id === currentUserId && (
                       <button onClick={() => deleteThread(t.id)} className="text-slate-400 hover:text-rose-500">
                         <Trash2 className="w-3.5 h-3.5" />

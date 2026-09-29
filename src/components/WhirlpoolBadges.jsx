@@ -10,7 +10,7 @@ const GOLD_DEEP = "#a8843e"; // earned milestone numbers (deep gold)
 
 // A distinct colour theme for each medallion — vivid when earned, muted (but
 // still hue-tinted) when locked, so the six are always distinguishable.
-const PALETTES = {
+export const PALETTES = {
   mistletoe: {
     earned: {
       ring: ["#dfeaa8", "#9bbf5a", "#5a7a3a"],
@@ -261,7 +261,7 @@ function Grove({ earned }) {
   );
 }
 
-const EMBLEMS = {
+export const EMBLEMS = {
   mistletoe: Mistletoe,
   fire: Fire,
   ogham: Ogham,

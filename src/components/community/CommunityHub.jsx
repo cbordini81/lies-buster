@@ -41,6 +41,7 @@ export default function CommunityHub() {
           communityId={communityId}
           authorName={authorName}
           currentUserId={currentUserId}
+          userMilestones={user?.total_milestones_reached || []}
           onBack={backToList}
           onOpenThread={openThread}
         />
@@ -50,6 +51,7 @@ export default function CommunityHub() {
           threadId={threadId}
           authorName={authorName}
           currentUserId={currentUserId}
+          userMilestones={user?.total_milestones_reached || []}
           onBack={backToCommunity}
         />
       )}

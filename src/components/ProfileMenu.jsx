@@ -5,6 +5,7 @@ import { Image } from "@/components/ui/image";
 import WhirlpoolBadges from "@/components/WhirlpoolBadges";
 import ElevationBadges, { StarEmblem } from "@/components/ElevationBadges";
 import Medallion from "@/components/Medallion";
+import UserBadge from "@/components/UserBadge";
 
 export default function ProfileMenu() {
   const [user, setUser] = useState(null);
@@ -64,17 +65,18 @@ export default function ProfileMenu() {
           </div>
         )}
       </button>
-      {(hasBadge || hasStar || whirlpoolReached.length > 0) && (
-        <div
-          className="absolute top-1/2 -translate-y-1/2 left-full ml-1"
-          style={{ filter: "drop-shadow(0 1px 3px rgba(138,106,42,0.45))" }}
-          title="Elevations earned"
-        >
+      <div
+        className="absolute top-1/2 -translate-y-1/2 left-full ml-1"
+        title="Elevations earned"
+      >
+        {whirlpoolReached.length > 0 ? (
+          <UserBadge reached={whirlpoolReached} size={26} />
+        ) : (hasBadge || hasStar) ? (
           <Medallion earned size={26}>
             <StarEmblem earned />
           </Medallion>
-        </div>
-      )}
+        ) : null}
+      </div>
 
       {open && (
         <div className="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden z-50 animate-in fade-in slide-in-from-top-1 duration-150">
