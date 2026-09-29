@@ -30,6 +30,10 @@ const ASPECT_COLOR = {
   sextile: "#4a6a8b",
 };
 
+// The four angles are rendered as gold cusp lines (and the ASC label),
+// so they're excluded from the inner-ring planet dots to avoid double-drawing.
+const ANGLE_KEYS = new Set(["Ascendant", "Midheaven", "Descendant", "ImumCoeli"]);
+
 const rev = (x) => ((x % 360) + 360) % 360;
 
 const ordinal = (n) => {
@@ -169,8 +173,10 @@ export default function FullMoonWheel({ natal, fullMoon }) {
             );
           })}
 
-          {/* Natal planets — inner ring */}
-          {Object.entries(natalPoints).map(([name, p]) => {
+          {/* Natal planets — inner ring (angles are drawn as cusp lines, not dots) */}
+          {Object.entries(natalPoints)
+            .filter(([name]) => !ANGLE_KEYS.has(name))
+            .map(([name, p]) => {
             const pp = pos(natalR, off(p.longitude));
             const glyph = PLANET_GLYPH[name];
             return glyph ? (

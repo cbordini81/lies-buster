@@ -74,6 +74,23 @@ async function computeChart(person) {
 
   const houses = placidusHouses(lstDeg, geo.lat, ascLongitude);
 
+  // The four angles — a transit over the Ascendant/Descendant or
+  // Midheaven/Imum Coeli is one of the most personal contacts the Moon can
+  // make. Add them to the planets map so they're included in aspect work.
+  const angleEntries = {
+    Ascendant: ascLongitude,
+    Midheaven: houses[10],
+    Descendant: houses[7],
+    ImumCoeli: houses[4],
+  };
+  for (const [name, lon] of Object.entries(angleEntries)) {
+    planets[name] = {
+      longitude: Math.round(lon * 100) / 100,
+      sign: ZODIAC[Math.floor(lon / 30) % 12],
+      degree: Math.round((lon % 30) * 100) / 100
+    };
+  }
+
   return {
     name: person.name || 'the wanderer',
     latitude: Math.round(geo.lat * 10000) / 10000,
