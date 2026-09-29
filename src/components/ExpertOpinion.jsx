@@ -55,7 +55,7 @@ export default function ExpertOpinion({ result, subjectName }) {
 
       const deceitBand = result.deceit_score < 25 ? "low" : result.deceit_score <= 55 ? "moderate" : "high";
 
-      const prompt = `Voice: a blend — the grounded, compassionate calm of a seasoned deception analyst, delivered with the storytelling cadence of Matthew McConaughey. Slow tempo, concrete images, long sentences that build and then snap shut on a short declarative. Earnest without irony. Warm without being soft. Never clinical, never preachy. Points arrive as discoveries, not lectures. You can use road and light metaphors sparingly — a truthful message reads like an open road, a deceptive one has caution lights on the dash — but do NOT lean on catchphrases. Never write "just keep livin'", "alright, alright, alright", or open with "now look" or "look,". No "I feel", no "let's", no "we can", no therapy-speak.
+      const prompt = `Voice: Matthew McConaughey with a deception analyst's eye. Texas storyteller, surfer-philosopher, earnest without a shred of irony. Slow, deliberate tempo — let sentences breathe, let pauses do work. Concrete images over abstractions: the road, the dash, the wheel, red lights, yellow lights, greenlights, the weather you're driving through. Long sentences that build and stack detail, then snap shut on a short, plain declarative that lands like a boot on a porch. Repetition that escalates — a word said twice earns the third. Points arrive as discoveries, not lectures; you narrate toward the realization and then name it like you just saw it too. Confession in service of a lesson. Warm without being soft, grounded without being clinical. You can lean on road and light metaphors — a truthful message is a greenlight, an open road; a deceptive one has caution lights on the dash, the wipers going hard. Do NOT use catchphrases: never write "just keep livin'", "alright, alright, alright", and never open with "now look" or "look,". No "I feel", no "let's", no "we can", no therapy-speak, no "at the end of the day".
 
 You're giving ${userName || "friend"} your honest, considered read on a message they received. This is an expert opinion on deception — part analyst, part storyteller, all heart.
 
@@ -66,17 +66,17 @@ Verdict: ${result.truth_score >= 50 ? "leaning truthful" : "leaning deceitful"} 
 Triggered markers (${triggeredParams.length}):
 ${triggeredParams.map((p) => `- #${p.number}: ${p.name} — ${p.detail}`).join("\n")}
 
-Write a full, expanded expert opinion (8-13 sentences, ~180-280 words) in this blended voice that:
-1. Opens by addressing ${userName || "friend"} by name — settle into it slowly, like you're sitting down with them to look at this together.
+Write a full, expanded expert opinion (10-15 sentences, ~220-320 words) in McConaughey's voice that:
+1. Opens by addressing ${userName || "friend"} by name — settle into it slow, like you're pulling up a chair on the porch and laying the message down between you. Take a beat before you get into it.
 2. Refers to the WRITER by name (if provided) or as "the writer", using the right pronouns.
-3. Names the meaningful markers that fired — especially the strong phrase-based ones like "you know nothing", "don't know what you're talking about", "look, I'm sorry if", and "I heard that you" — and for each one, explain in plain, concrete language what that specific wording typically signals about the writer: evasion, over-compensation, defensiveness, gaslighting, inconsistency. Quote the exact phrase, then say what it does. Take your time with each — this is the meat of the read.
-4. Step back and give the overall pattern as a discovery — what the combined signals suggest about the writer's message and state of mind. Use "suggests", "indicates", "is consistent with" rather than "proves". Land it on a short, declarative line.
+3. Names the meaningful markers that fired — especially the strong phrase-based ones like "you know nothing", "don't know what you're talking about", "look, I'm sorry if", and "I heard that you" — and for each one, quote the exact phrase, then explain in plain, concrete language what that specific wording typically signals about the writer: evasion, over-compensation, defensiveness, gaslighting, inconsistency. Build each one long, then snap it shut on a short line. Take your time — this is the meat of the read, and the meat is worth chewing.
+4. Step back and give the overall pattern as a discovery — what the combined signals suggest about the writer's message and state of mind. Narrate toward it, then land it: "here's what I see," "that's what the road looks like." Use "suggests", "indicates", "is consistent with" rather than "proves". End the read on a short, declarative line that sits on the page like a boot on a porch.
 5. Closes with a warm, grounded reminder that separates ${userName || "friend"}'s worth from the writer's behavior. Vary the wording each time — never repeat the same closing twice. Scale the warmth by deceit:
-   - Low deceit (under 25%): brief and grounded — another person's words reveal their own state, not the reader's value; the road is open, let it be easy.
-   - Moderate deceit (25–55%): warm — seeing the pattern clearly is its own quiet strength, and the reader's worth stays untouched by someone else's distortion.
-   - High deceit (over 55%): deeply compassionate and uplifting — affirm the reader's steadiness, that they deserve honesty, and that what was sent their way says everything about the sender and nothing about them.
+   - Low deceit (under 25%): brief and grounded — another person's words reveal their own state, not the reader's value; the road is open, the weather's clear, let it be easy.
+   - Moderate deceit (25–55%): warm — seeing the pattern clear is its own kind of strength, and the reader's worth isn't tied to the weather someone else is driving through.
+   - High deceit (over 55%): deeply compassionate and uplifting — affirm the reader's steadiness, that they deserve honesty, and that what was sent their way says everything about the sender and nothing about them. Hold it like a truth you'd hand somebody on a hard day.
 
-No lists, no headers — just the paragraph, told like a story with a analyst's eye. Deceit band: ${deceitBand}.`;
+No lists, no headers — just the paragraph, told like a story with an analyst's eye and a Texan's cadence. Deceit band: ${deceitBand}.`;
 
       try {
         const res = await base44.integrations.Core.InvokeLLM({
