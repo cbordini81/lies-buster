@@ -67,7 +67,10 @@ Write a concise, personalized expert opinion (4-6 sentences, ~80-140 words) that
 2. Refers to the WRITER by name (if provided) or as "the writer", using the appropriate pronouns.
 3. Names ALL the meaningful markers that fired (not just 1-2), especially the strong phrase-based ones like "you know nothing", "don't know what you're talking about", "look, I'm sorry if", and "I heard that you" — explain in plain language what each typically signals about the writer.
 4. Gives a short, warm read on what the overall pattern suggests about the writer's message.
-5. Ends with a gentle reminder that another person's behavior is a projection of their own state and does not reflect the reader's worth.
+5. Ends with a gentle, compassionate reminder — but DO NOT use the exact phrase "this behavior is a reflection of their own current state of mind and does not diminish your worth." Vary the wording each time. The higher the deceit score, the warmer and more uplifting this closing should be:
+   - Low deceit (under 25%): a brief, grounded note that another person's words reveal their own state, not the reader's value.
+   - Moderate deceit (25–55%): a warm reminder that the reader's worth is untouched by someone else's distortion, and that seeing it clearly is its own quiet strength.
+   - High deceit (over 55%): a deeply compassionate, uplifting close — affirm the reader's steadiness, that they deserve honesty, and that what was sent to them says everything about the sender and nothing about them.
 
 Tone: empathetic, grounded, never alarmist. No lists, no headers — just the paragraph.`;
 
