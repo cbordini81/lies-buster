@@ -44,7 +44,7 @@ export default function Home() {
   const [astroUnlocked, setAstroUnlocked] = useState(true);
   const [twinFlamesUnlocked, setTwinFlamesUnlocked] = useState(false);
   const [analysisCycleCount, setAnalysisCycleCount] = useState(0);
-  const [showBunny, setShowBunny] = useState(true); // TEMP preview: revert to false
+  const [showBunny, setShowBunny] = useState(false);
   const { toast } = useToast();
 
   const playClick = () => {
@@ -164,7 +164,7 @@ export default function Home() {
       if (data.twin_flames_unlocked) setTwinFlamesUnlocked(true);
       setAnalysisCycleCount(data.cycle_count || 0);
       const cycle = data.cycle_count || 0;
-      if (cycle > 0 && (cycle % 27 === 0 || cycle === 19)) {
+      if (cycle > 0 && cycle % 27 === 0) {
         setShowBunny(true);
       }
       if (Array.isArray(data.rewards) && data.rewards.length) {
