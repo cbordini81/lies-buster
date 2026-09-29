@@ -42,7 +42,7 @@ function isSelfReferentialQuestion(raw) {
   const t = normalize(raw);
   if (!t.includes("?")) return false;
   const words = (t.match(/\S+/g) || []).length;
-  if (words > 30) return false;
+  if (words > 15) return false;
   if (SELF_OPENERS.some((o) => t.startsWith(o + " ") || t.startsWith(o + "?"))) return true;
   if (THIRD_ABOUT_USER.test(t)) return true;
   return false;
