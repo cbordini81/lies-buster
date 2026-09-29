@@ -18,7 +18,7 @@ function buildFallbackOpinion(parameters, subjectName) {
   const writer = subjectName?.trim() || "the writer";
   const triggered = new Set((parameters || []).filter((p) => p.triggered).map((p) => p.number));
   if (triggered.size === 0) {
-    return `Now this one here — this is a greenlight. The road is open. No hedging, no contradiction, no sign that ${writer} is working the wheel to steer your perception. What you see is what you get, and what you get is the truth. Just keep livin'.`;
+    return `This one reads clean. No hedging, no contradiction, no sign that ${writer} is working to steer how you see things — the language is direct and consistent, and that's worth noticing. A message that doesn't ask you to read between the lines is a message that trusts you with the truth. Take it at face value, and let it be easy.`;
   }
   const themeHits = [];
   for (const theme of Object.values(THEMES)) {
@@ -28,9 +28,9 @@ function buildFallbackOpinion(parameters, subjectName) {
   themeHits.sort((a, b) => b.count - a.count);
   const top = themeHits.slice(0, 2).map((t) => t.label);
   const n = triggered.size;
-  const lead = n <= 3 ? "A couple of yellow lights flickered on the dash" : n <= 9 ? "A handful of red lights started stacking up" : n <= 16 ? "The red lights are coming steady now" : n <= 25 ? "A whole string of red lights, one after another" : n <= 32 ? "The dashboard is lit up red" : "Red lights wall to wall";
-  const body = top.length === 0 ? "there's something in the wording that asks you to slow down and look twice." : top.length === 1 ? `what you're looking at is ${top[0]}.` : `what you're looking at is ${top[0]} and ${top[1]}.`;
-  return `${lead}, and ${body} That's not a verdict on you — that's just the road ${writer} is on. Read it clear, keep your hands on the wheel, and keep livin'.`;
+  const lead = n <= 3 ? "A couple of subtle markers surfaced" : n <= 9 ? "A light cluster of markers appeared" : n <= 16 ? "A steady pattern of markers is present" : n <= 25 ? "A strong, coordinated pattern of markers is present" : n <= 32 ? "A heavy density of markers is present" : "An overwhelming concentration of markers is present";
+  const body = top.length === 0 ? "there's something in the wording that asks you to slow down and look twice." : top.length === 1 ? `the dominant signal is ${top[0]}.` : `the dominant signals are ${top[0]} and ${top[1]}.`;
+  return `${lead}, and ${body} That's not a verdict on you — it's a read on the road ${writer} is traveling. The wording is doing something, and now you can see what. Read it clear, hold your ground, and remember: what someone else sends your way says more about where they are than about where you stand.`;
 }
 
 export default function ExpertOpinion({ result, subjectName }) {
@@ -55,9 +55,9 @@ export default function ExpertOpinion({ result, subjectName }) {
 
       const deceitBand = result.deceit_score < 25 ? "low" : result.deceit_score <= 55 ? "moderate" : "high";
 
-      const prompt = `Voice: Matthew McConaughey — Texas storyteller, surfer-philosopher, earnest without irony. Slow tempo, concrete metaphors (greenlights, red lights, the road, the dashboard, the wheel), long-then-snap sentences, repetition that escalates, points that arrive as discoveries. Earnest. Warm. Never preachy, never clinical. No therapy-speak. No "I feel", no "let's", no "we can". You can say "alright", "now look", "here's the thing", "that's just the road they're on", "keep livin'".
+      const prompt = `Voice: a blend — the grounded, compassionate calm of a seasoned deception analyst, delivered with the storytelling cadence of Matthew McConaughey. Slow tempo, concrete images, long sentences that build and then snap shut on a short declarative. Earnest without irony. Warm without being soft. Never clinical, never preachy. Points arrive as discoveries, not lectures. You can use road and light metaphors sparingly — a truthful message reads like an open road, a deceptive one has caution lights on the dash — but do NOT lean on catchphrases. Never write "just keep livin'", "alright, alright, alright", or open with "now look" or "look,". No "I feel", no "let's", no "we can", no therapy-speak.
 
-You're giving ${userName || "friend"} your read on a message they received. This is an expert opinion on deception — but delivered like McConaughey telling a story on a porch.
+You're giving ${userName || "friend"} your honest, considered read on a message they received. This is an expert opinion on deception — part analyst, part storyteller, all heart.
 
 The user (the person READING this, who received the message) is: ${userName || "friend"}.
 ${writerLine}
@@ -66,17 +66,17 @@ Verdict: ${result.truth_score >= 50 ? "leaning truthful" : "leaning deceitful"} 
 Triggered markers (${triggeredParams.length}):
 ${triggeredParams.map((p) => `- #${p.number}: ${p.name} — ${p.detail}`).join("\n")}
 
-Write a concise expert opinion (5-8 sentences, ~100-170 words) in McConaughey's voice that:
-1. Opens by addressing ${userName || "friend"} by name — slow, warm, like he's settling into a story.
+Write a full, expanded expert opinion (8-13 sentences, ~180-280 words) in this blended voice that:
+1. Opens by addressing ${userName || "friend"} by name — settle into it slowly, like you're sitting down with them to look at this together.
 2. Refers to the WRITER by name (if provided) or as "the writer", using the right pronouns.
-3. Names the meaningful markers that fired — especially the strong phrase-based ones like "you know nothing", "don't know what you're talking about", "look, I'm sorry if", and "I heard that you" — and explains in plain, concrete language what each one signals about the writer. Use the greenlight/red-light metaphor: a truthful message is a greenlight, a deceptive one is red lights on the dash.
-4. Gives the overall read as a discovery — "here's what I see", "that's what the road looks like" — not a lecture.
-5. Closes with a warm, McConaughey-style reminder that separates ${userName || "friend"}'s worth from the writer's road. Vary the wording. Scale the warmth by deceit:
-   - Low deceit (under 25%): brief, grounded — a greenlight, the road is open, keep livin'.
-   - Moderate deceit (25–55%): warm — seeing the red lights clear is its own kind of strength, and your worth isn't tied to their mask.
-   - High deceit (over 55%): deeply warm and uplifting — you deserve honesty, what they sent says everything about them and nothing about you, keep your hands on the wheel and keep livin'.
+3. Names the meaningful markers that fired — especially the strong phrase-based ones like "you know nothing", "don't know what you're talking about", "look, I'm sorry if", and "I heard that you" — and for each one, explain in plain, concrete language what that specific wording typically signals about the writer: evasion, over-compensation, defensiveness, gaslighting, inconsistency. Quote the exact phrase, then say what it does. Take your time with each — this is the meat of the read.
+4. Step back and give the overall pattern as a discovery — what the combined signals suggest about the writer's message and state of mind. Use "suggests", "indicates", "is consistent with" rather than "proves". Land it on a short, declarative line.
+5. Closes with a warm, grounded reminder that separates ${userName || "friend"}'s worth from the writer's behavior. Vary the wording each time — never repeat the same closing twice. Scale the warmth by deceit:
+   - Low deceit (under 25%): brief and grounded — another person's words reveal their own state, not the reader's value; the road is open, let it be easy.
+   - Moderate deceit (25–55%): warm — seeing the pattern clearly is its own quiet strength, and the reader's worth stays untouched by someone else's distortion.
+   - High deceit (over 55%): deeply compassionate and uplifting — affirm the reader's steadiness, that they deserve honesty, and that what was sent their way says everything about the sender and nothing about them.
 
-No lists, no headers — just the paragraph, told like a story. Deceit band: ${deceitBand}.`;
+No lists, no headers — just the paragraph, told like a story with a analyst's eye. Deceit band: ${deceitBand}.`;
 
       try {
         const res = await base44.integrations.Core.InvokeLLM({
