@@ -1,7 +1,9 @@
 import React, { useState, useRef, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import { Image as ImageIcon, LogOut, Loader2, Camera } from "lucide-react";
+import { Image as ImageIcon, LogOut, Loader2, Camera, Pencil, Check } from "lucide-react";
 import { Image } from "@/components/ui/image";
+import { Input } from "@/components/ui/input";
+import { useAuth } from "@/lib/AuthContext";
 import WhirlpoolBadges from "@/components/WhirlpoolBadges";
 import ElevationBadges, { StarEmblem } from "@/components/ElevationBadges";
 import Medallion from "@/components/Medallion";
@@ -9,9 +11,13 @@ import UserBadge from "@/components/UserBadge";
 import { displayName } from "@/lib/userName";
 
 export default function ProfileMenu() {
+  const { refreshUser } = useAuth();
   const [user, setUser] = useState(null);
   const [open, setOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [editingName, setEditingName] = useState(false);
+  const [nameDraft, setNameDraft] = useState("");
+  const [savingName, setSavingName] = useState(false);
   const fileRef = useRef(null);
   const menuRef = useRef(null);
 
@@ -44,6 +50,28 @@ export default function ProfileMenu() {
 
   const handleLogout = async () => {
     await base44.auth.logout();
+  };
+
+  const startEditName = () => {
+    setNameDraft(displayName(user) || "");
+    setEditingName(true);
+  };
+
+  const saveName = async () => {
+    const name = nameDraft.trim();
+    if (!name) return;
+    setSavingName(true);
+    try {
+      // full_name is a built-in that updateMe cannot change, so the editable
+      // name is stored in the custom display_name field.
+      await base44.auth.updateMe({ display_name: name });
+      setUser((u) => ({ ...u, display_name: name }));
+      refreshUser();
+      setEditingName(false);
+    } catch (e) {
+      // ignore
+    }
+    setSavingName(false);
   };
 
   const initial = (displayName(user) || user?.email || "?")[0]?.toUpperCase() || "?";
@@ -102,8 +130,46 @@ export default function ProfileMenu() {
                 {uploading ? <Loader2 className="w-3 h-3 animate-spin text-slate-600" /> : <Camera className="w-3 h-3 text-slate-600" />}
               </button>
             </div>
-            <p className="mt-2.5 text-sm font-semibold text-slate-900 truncate max-w-full">{displayName(user) || "Your profile"}</p>
-            <p className="text-xs text-slate-500 truncate max-w-full">{user?.email}</p>
+            {editingName ? (
+              <div className="mt-2.5 w-full flex items-center gap-1.5 justify-center">
+                <Input
+                  value={nameDraft}
+                  onChange={(e) => setNameDraft(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && saveName()}
+                  placeholder="Choose your name"
+                  maxLength={40}
+                  autoFocus
+                  className="h-8 text-sm max-w-[140px]"
+                />
+                <button
+                  onClick={saveName}
+                  disabled={savingName || !nameDraft.trim()}
+                  className="w-7 h-7 rounded-full bg-slate-900 text-white flex items-center justify-center disabled:opacity-50 hover:bg-slate-700 transition"
+                  title="Save name"
+                >
+                  {savingName ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
+                </button>
+                <button
+                  onClick={() => setEditingName(false)}
+                  className="text-xs text-slate-400 hover:text-slate-600 px-1"
+                  title="Cancel"
+                >
+                  Cancel
+                </button>
+              </div>
+            ) : (
+              <div className="mt-2.5 flex items-center justify-center gap-1.5 max-w-full">
+                <p className="text-sm font-semibold text-slate-900 truncate max-w-[150px]">{displayName(user) || "Your profile"}</p>
+                <button
+                  onClick={startEditName}
+                  className="text-slate-400 hover:text-slate-700 transition shrink-0"
+                  title="Edit name"
+                >
+                  <Pencil className="w-3 h-3" />
+                </button>
+              </div>
+            )}
+            <p className="text-xs text-slate-500 truncate max-w-full mt-1">{user?.email}</p>
             <input ref={fileRef} type="file" accept="image/*" onChange={handleUpload} className="hidden" />
           </div>
 
