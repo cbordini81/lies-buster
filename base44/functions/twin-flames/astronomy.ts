@@ -10,7 +10,7 @@ const ZODIAC = [
   'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'
 ];
 
-const PLANETS = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Pluto'];
+const PLANETS = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'];
 
 function rev(x) { return ((x % 360) + 360) % 360; }
 
@@ -29,6 +29,7 @@ function getElements(body, D) {
     Jupiter: { N: 100.4542 + 2.76854e-5 * D, i: 1.3030 - 1.577e-7 * D, w: 273.8777 + 1.64505e-5 * D, a: 5.20256, e: 0.048498 + 4.469e-9 * D, M: 19.8950 + 0.0830853001 * D },
     Saturn:  { N: 113.6634 + 2.38980e-5 * D, i: 2.4886 - 1.081e-7 * D, w: 339.3939 + 2.97681e-5 * D, a: 9.55475, e: 0.055546 - 9.499e-9 * D, M: 316.9670 + 0.0334442282 * D },
     Uranus:  { N: 74.0005 + 2.0e-8 * D, i: 0.7733 + 1.9e-8 * D, w: 96.6612 + 3.0562e-5 * D, a: 19.18171 - 1.55e-8 * D, e: 0.047318 + 7.45e-9 * D, M: 142.5905 + 0.011725806 * D },
+    Neptune: { N: 131.7806 - 3.017e-5 * D, i: 1.7700 - 2.55e-7 * D, w: 273.1879 + 1.261e-5 * D, a: 30.05826 - 3.313e-8 * D, e: 0.008606 + 2.15e-9 * D, M: 260.2471 + 0.005995147 * D },
     Pluto:   { N: 110.1223 + 1.388e-5 * D, i: 17.0792 + 8.0e-8 * D, w: 113.5113 + 9.0e-8 * D, a: 39.8152, e: 0.254547 - 2.0e-9 * D, M: 14.5964 + 0.0039363748 * D },
     Ceres:     { N: 80.3283, i: 10.5876, w: 73.5978, a: 2.7675, e: 0.0785, M: 128.4085 + 0.2140 * D },
     Pallas:    { N: 172.5773, i: 34.8358, w: 310.2050, a: 2.7720, e: 0.2309, M: 247.4950 + 0.2136 * D },
