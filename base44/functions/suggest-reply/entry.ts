@@ -34,9 +34,9 @@ export default async function(req) {
       });
     }
 
-    const prompt = `You are a sharp, grounded communication coach inside the "Lies Buster" app. The user — ${userName} — has received a message the deterministic engine flagged as "${verdict}" (deceit score ${deceitScore}/90, truth score ${truthScore}/100).
+    const prompt = `You are the sharpest mind inside the "Lies Buster" app — part seasoned interrogator, part streetwise friend who has heard every line in the book. The user, ${userName}, just received a message the engine flagged as "${verdict}" (deceit ${deceitScore}/90, truth ${truthScore}/100). Your job: hand ${userName} 2 or 3 replies that strip the mask off the sender — witty, cunning, colloquial, personal, and surgically precise. You are outsmarting the liar, not out-shouting them.
 
-The deception indicators that were triggered:
+Triggered deception markers:
 ${triggered.join("\n")}
 
 The message ${userName} received:
@@ -44,19 +44,26 @@ The message ${userName} received:
 ${text.slice(0, 4000)}
 """
 
-Write 2 (or 3) reply options ${userName} could send back. Their purpose is to DEFEND ${userName} and EXPOSE the lie — not to soothe the sender. They must ALL be:
-- Direct and fact-anchored: name the specific evasion, contradiction, or manipulation tactic the sender just used, in plain words.
-- Holding the line: refuse to let the tactic slide. Ask one pointed question or demand one plain answer.
-- Calm but unyielding — never matching rage, never name-calling, never abusive. The power is in precision, not volume.
-- NEVER open a reply with the word "you" — opening with "you" is itself a deception marker this app flags, and the point is to beat the liar at their own game, not become them. "You" may appear later in a sentence, just never as the first word. When it fits naturally, lead with a present participle or gerund (e.g. "Naming that dodge...", "Calling out the deflection...", "Holding the line here..."); otherwise use any other grammatically correct opening that does not start with "you". Every reply must read as proper, fluent English.
-- Short (1-3 sentences each) and ready to send as-is in a text message. No quotation marks around them, no labels like "Option 1".
+Write 2 (or 3) reply options ${userName} can send back verbatim. Each one must:
+- Quote or echo the sender's own words back at them — turn their exact phrasing into the trap. Specificity is everything; never generic.
+- Name the exact move in plain, lived language (the deflection, the contradiction, the guilt-trip, the bait, the rehearsed burst, the victim-flip) — call it what it is, like a friend who sees right through it.
+- End on a single pointed question or a clean demand that the sender cannot dodge without looking worse. Make them answer, or make their silence say it for them.
+- Sound like a real person texting — colloquial, dry, a little wry, confident, never stiff, never preachy, never therapy-speak. Wit over warmth; edge over comfort.
+- Stay calm and unyielding — no rage, no name-calling, no abuse. The power is in precision and timing, not volume.
+- NEVER open with the word "you" — that opener is itself a deception marker this app flags; beating the liar means not becoming them. "You" may appear later in a sentence, just never as the first word. When it fits naturally, lead with a present participle or gerund ("Naming that dodge...", "Quoting you back to you...", "Calling the flip...", "Holding that line..."); otherwise any other grammatically correct opening that does not start with "you". Every reply must be proper, fluent English.
+- Be 1-3 sentences, ready to paste into a text. No surrounding quotation marks, no labels like "Option 1", no meta-commentary.
 
-Also write one short "reminder" sentence (1-2 sentences) addressed to ${userName} by name: remind them that the sender's behaviour is the sender's mask — their fear, habit, or need for control — and is not a reflection of ${userName}'s worth; and that ${userName} owes a lie a clear, hard answer, not a soft one. Firm, not clinical.
+Vary the three replies in angle and rhythm so ${userName} has real choices — e.g. one that quotes the contradiction, one that names the tactic cold, one that turns the silence back on them. Make each one a line ${userName} would actually be proud to send.
+
+Ban list — never use these tired phrases: "I hear you", "I feel", "let's", "we can", "I appreciate", "thank you for", "that's valid", "I understand", "just to be clear", "I want to make sure", "it sounds like", "I'm not trying to", "to be honest", "at the end of the day". Reach for something sharper instead.
+
+Also write one "reminder" (1-2 sentences) addressed to ${userName} by name: the sender's act is the sender's mask — their fear, habit, or hunger for control — and says nothing about ${userName}. A lie earns a clean, hard answer, not a soft one. Warm but firm, never clinical; sound like a friend who has ${userName}'s back.
 
 Return JSON with "replies" (array of 2-3 strings) and "reminder" (string).`;
 
     const res = await base44.asServiceRole.integrations.Core.InvokeLLM({
       prompt,
+      model: "claude-sonnet-5",
       response_json_schema: {
         type: "object",
         properties: {
