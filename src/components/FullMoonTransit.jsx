@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Moon, Sparkles, Calendar, Home as HomeIcon } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import FullMoonWheel from "@/components/FullMoonWheel";
+import FullMoonGlossary from "@/components/FullMoonGlossary";
 import PlaceInput from "@/components/PlaceInput";
 import CityScroll from "@/components/CityScroll";
 import { describeFullMoonAspect } from "@/lib/fullMoonAspects";
@@ -449,6 +450,8 @@ export default function FullMoonTransit() {
               )}
             </>
           )}
+
+          <FullMoonGlossary />
         </div>
       )}
     </div>
