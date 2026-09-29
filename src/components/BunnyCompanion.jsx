@@ -9,7 +9,7 @@ export default function BunnyCompanion({ onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
-      <div className="relative w-full max-w-md rounded-3xl bg-gradient-to-b from-amber-50 to-white border border-amber-200 shadow-2xl p-6 animate-in fade-in zoom-in-95 duration-300">
+      <div className="relative w-full max-w-md rounded-3xl bg-gradient-to-b from-slate-100 to-slate-200 border border-slate-300 shadow-2xl p-6 animate-in fade-in zoom-in-95 duration-300">
         <button
           onClick={onClose}
           className="absolute top-3 right-3 w-8 h-8 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center text-lg leading-none"

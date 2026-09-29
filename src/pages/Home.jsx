@@ -44,7 +44,7 @@ export default function Home() {
   const [astroUnlocked, setAstroUnlocked] = useState(true);
   const [twinFlamesUnlocked, setTwinFlamesUnlocked] = useState(false);
   const [analysisCycleCount, setAnalysisCycleCount] = useState(0);
-  const [showBunny, setShowBunny] = useState(false);
+  const [showBunny, setShowBunny] = useState(true); // TEMP preview: revert to false
   const { toast } = useToast();
 
   const playClick = () => {
