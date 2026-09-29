@@ -1,6 +1,6 @@
 import React from "react";
 import { Card } from "@/components/ui/card";
-import { ShieldCheck, ShieldAlert, Check, X, ArrowLeftRight } from "lucide-react";
+import { ShieldCheck, ShieldAlert } from "lucide-react";
 
 function ScoreCard({ item, label }) {
   if (!item) {
@@ -38,12 +38,6 @@ function ScoreCard({ item, label }) {
 
 export default function AnalysisCompare({ analyses }) {
   const [a, b] = analyses;
-  const paramsA = a?.parameters || [];
-  const paramsB = b?.parameters || [];
-  const merged = paramsA.map((p) => {
-    const pb = paramsB.find((x) => x.number === p.number);
-    return { number: p.number, name: p.name, a: p.triggered, b: pb?.triggered };
-  });
 
   return (
     <div className="space-y-5">
@@ -51,44 +45,6 @@ export default function AnalysisCompare({ analyses }) {
         <ScoreCard item={a} label="Analysis A" />
         <ScoreCard item={b} label="Analysis B" />
       </div>
-
-      {a && b && (
-        <Card className="p-4 rounded-2xl border-slate-200/80 shadow-sm">
-          <h4 className="text-sm font-semibold text-slate-500 uppercase tracking-wide mb-3 flex items-center gap-2">
-            <ArrowLeftRight className="w-4 h-4" /> Parameter Comparison
-          </h4>
-          <div className="grid grid-cols-[2.5rem_1fr_3rem_3rem] gap-x-2 items-center pb-2 mb-1 border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-            <span>#</span>
-            <span>Parameter</span>
-            <span className="text-center">A</span>
-            <span className="text-center">B</span>
-          </div>
-          <div className="space-y-0.5">
-            {merged.map((p) => {
-              const diff = p.a !== p.b;
-              return (
-                <div
-                  key={p.number}
-                  className={`grid grid-cols-[2.5rem_1fr_3rem_3rem] gap-x-2 items-center py-1.5 px-2 rounded-lg ${diff ? "bg-amber-50" : ""}`}
-                >
-                  <span className="text-xs font-mono text-slate-400">{String(p.number).padStart(2, "0")}</span>
-                  <span className="text-sm text-slate-700">{p.name}</span>
-                  <span className={`flex justify-center ${p.a ? "text-rose-500" : "text-emerald-500"}`}>
-                    {p.a ? <X className="w-4 h-4" /> : <Check className="w-4 h-4" />}
-                  </span>
-                  <span className={`flex justify-center ${p.b ? "text-rose-500" : "text-emerald-500"}`}>
-                    {p.b ? <X className="w-4 h-4" /> : <Check className="w-4 h-4" />}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-          <p className="mt-3 text-xs text-slate-400 flex items-center gap-1.5">
-            <span className="inline-block w-3 h-3 rounded bg-amber-50 border border-amber-200"></span>
-            Highlighted rows differ between the two analyses
-          </p>
-        </Card>
-      )}
     </div>
   );
 }
