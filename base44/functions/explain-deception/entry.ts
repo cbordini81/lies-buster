@@ -28,7 +28,20 @@ export default async function(req) {
       });
     }
 
-    const prompt = `You are a deception-analysis expert for the "Lies Buster" app. A piece of text was analyzed and flagged as "${verdict}" with a deceit score of ${deceitScore}/90 (truth score ${truthScore}/100).
+    const leaningTruthful = truthScore >= 50;
+
+    const stance = leaningTruthful
+      ? `A piece of text was analyzed and the overall verdict is "${verdict}" — leaning TRUTHFUL (truth score ${truthScore}/100, deceit score ${deceitScore}/90). A small number of linguistic/behavioral indicators still fired, and your job is to explain WHY, despite those markers, the overall read lands on the truthful side.
+
+CRITICAL — do NOT contradict the verdict:
+- The verdict is TRUTHFUL. Your explanation must be consistent with that from the first sentence to the last.
+- Do NOT open by saying "several markers were flagged" and then claim "nothing raises a red flag" — that is self-contradictory. Pick one coherent stance and hold it: a few markers surfaced, but they are mild, explainable, or outweighed by the direct, consistent language around them, so the overall message reads as sincere.
+- Acknowledge each triggered marker honestly (do not pretend it did not fire), but frame what it signals in context and why it does not tip the message into deception.`
+      : `A piece of text was analyzed and flagged as "${verdict}" — leaning DECEITFUL (deceit score ${deceitScore}/90, truth score ${truthScore}/100). Your job is to explain WHY this text was flagged as deceptive.
+
+Be direct but fair; avoid claiming certainty — use "suggests", "indicates", "is consistent with" rather than "proves".`;
+
+    const prompt = `You are a deception-analysis expert for the "Lies Buster" app. ${stance}
 
 The deterministic engine flagged these specific linguistic/behavioral indicators:
 ${triggered.join("\n")}
@@ -38,11 +51,11 @@ Analyzed text:
 ${text.slice(0, 4000)}
 """
 
-Write a clear, plain-English explanation of WHY this text was flagged as deceptive. Structure it as 3-5 short paragraphs. Do NOT just repeat the raw indicator list — instead, for EACH triggered indicator:
+Write a clear, plain-English explanation. Structure it as 3-5 short paragraphs. Do NOT just repeat the raw indicator list — instead, for EACH triggered indicator:
 1. Name the indicator (by its name, not its number).
 2. Quote the EXACT phrase, sentence, or wording from the analyzed text that triggered it (use quotation marks).
 3. Explain in plain English what that specific wording typically signals about the speaker's likely intent (evasion, manipulation, over-compensation, inconsistency, defensiveness, gaslighting, etc.), and why it matters in THIS context.
-Then give an overall read on what the combined pattern suggests about the speaker's message and state of mind. Be direct but fair; avoid claiming certainty — use "suggests", "indicates", "is consistent with" rather than "proves". Then provide 3-6 concise bullet "key reasons" (one short sentence each), each tying a specific quoted phrase to what it signals.`;
+Then give an overall read on what the combined pattern suggests about the speaker's message and state of mind, consistent with the verdict above. Then provide 3-6 concise bullet "key reasons" (one short sentence each), each tying a specific quoted phrase to what it signals.`;
 
     const res = await base44.asServiceRole.integrations.Core.InvokeLLM({
       prompt,
