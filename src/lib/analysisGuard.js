@@ -74,8 +74,10 @@ export function validateAnalysisInput(raw) {
   const words = text.split(/\s+/).filter(Boolean);
   if (words.length < MIN_WORDS) return { ok: false, message: NUDGE };
 
-  // Keyboard mashing or long single-character runs (e.g. "aaaaaaa", "asdfasdf")
-  if (/(.)\1{4,}/i.test(text)) return { ok: false, message: NUDGE };
+  // Keyboard mashing or long single-letter runs (e.g. "aaaaaaa", "asdfasdf").
+  // Only letters are checked — repeated punctuation like "!!!!!" or "?????" is
+  // normal in emotional messages and must not be treated as mashing.
+  if (/([a-zA-Z])\1{4,}/.test(text)) return { ok: false, message: NUDGE };
   if (/^([a-z]{1,3})\1{3,}$/i.test(text.replace(/\s+/g, ""))) {
     return { ok: false, message: NUDGE };
   }
