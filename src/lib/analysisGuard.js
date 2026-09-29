@@ -2,8 +2,8 @@
 // reserved for genuine messages and emails where clarity truly matters.
 // Returns { ok: boolean, message?: string }.
 
-const MIN_CHARS = 45;
-const MIN_WORDS = 12;
+const MIN_CHARS = 40;
+const MIN_WORDS = 10;
 
 // A compassionate, non-judgemental nudge — keeps the tone calm and empathic.
 const NUDGE =
