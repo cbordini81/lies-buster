@@ -100,7 +100,7 @@ const PALETTES = {
 export const WHIRLPOOL_BADGES = [
   { milestone: 150, type: "mistletoe", title: "The Golden Bough", label: "reckonings" },
   { milestone: 250, type: "fire", title: "Keeper of the Living Fire", label: "reckonings" },
-  { milestone: 400, type: "ogham", title: "The Ogham Path", label: "reckonings" },
+  { milestone: 400, type: "ogham", title: "The Ogham Path", label: "· Full Moon" },
   { milestone: 600, type: "solstice", title: "The Solstice of Becoming", label: "reckonings" },
   { milestone: 850, type: "threshold", title: "Guardian of the Threshold", label: "· Twin Flames" },
   { milestone: 1111, type: "grove", title: "The Sacred Grove", label: "reckonings" },
