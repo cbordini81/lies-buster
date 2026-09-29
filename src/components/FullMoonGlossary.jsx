@@ -17,6 +17,8 @@ const BODIES = {
   Jupiter: { name: "Jupiter", meaning: "growth and meaning — faith, optimism, abundance, wisdom, and expansion. It governs your beliefs, your luck, and where you reach for more of life." },
   Saturn: { name: "Saturn", meaning: "structure and responsibility — discipline, time, limits, commitment, and authority. It governs your duties, your fears, and what you build to last." },
   Uranus: { name: "Uranus", meaning: "change and freedom — rebellion, originality, awakening, and sudden disruption. It governs where you break the old rules, seek the new, and wake up all at once." },
+  Neptune: { name: "Neptune", meaning: "the oceanic — dreams, illusion, mysticism, and the dissolving of boundaries. It governs your imagination, your longing for the unseen, and the porous sensitivity that feels everything." },
+  Pluto: { name: "Pluto", meaning: "the underworld transformer — death and rebirth, deep power, and the soul stripped to its core. It governs your buried truths, your hunger for control, and the transformations that remake you." },
   NorthNode: { name: "North Node", meaning: "the soul's forward path — your karmic direction and the growth you came here to embrace. It points toward the future you're meant to grow into, even when it's uncomfortable." },
   SouthNode: { name: "South Node", meaning: "the soul's past — familiar patterns, innate gifts, and what you mastered before this life. It marks what's comfortable but no longer grows you, and what you're here to release." },
   Vertex: { name: "Vertex", meaning: "the gate of fate — destined encounters and electric meetings that arrive unbidden. It marks where destiny walks in, often through other people." },
@@ -39,7 +41,7 @@ const BODIES = {
 const GROUPS = [
   {
     title: "The Luminaries & Planets",
-    keys: ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus"],
+    keys: ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto"],
   },
   {
     title: "The Four Angles",

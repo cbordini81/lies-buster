@@ -16,6 +16,7 @@ const PLANET_GLYPH = {
   Mars: "♂",
   Jupiter: "♃",
   Saturn: "♄",
+  Neptune: "♆",
   Pluto: "♇",
   NorthNode: "☊",
   SouthNode: "☋",

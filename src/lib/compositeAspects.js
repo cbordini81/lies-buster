@@ -10,6 +10,7 @@ const PLANET_ESSENCE = {
   Jupiter: "the great oak — the growth, the blessing, the wisdom that expands the bond",
   Saturn: "the ancient stone — the commitment, the endurance, the weight that tests and holds",
   Uranus: "the sky-forge of the bond — change, originality, and the sudden breaks and awakenings that keep the relationship honest and free",
+  Neptune: "the oceanic dream of the bond — its shared illusions, mysticism, and the longing that dissolves the edges between the two",
   Pluto: "the underworld transformer — the death and rebirth, the deep power that strips the bond to its soul",
   NorthNode: "the soul's forward road — the destiny the partnership is meant to walk",
   SouthNode: "the soul's old path — the shared past the bond must release",

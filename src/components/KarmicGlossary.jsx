@@ -12,7 +12,7 @@ const PARCHMENT_SHADOW = "#d3c8e0";
 const GROUPS = [
   {
     title: "The Luminaries & Planets",
-    keys: ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Pluto"],
+    keys: ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto"],
   },
   {
     title: "The Nodes & Fated Points",

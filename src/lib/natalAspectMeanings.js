@@ -44,6 +44,8 @@ export const PLANET_MEANINGS = {
   Jupiter: "your faith, growth, and where you seek meaning and expansion",
   Saturn: "your discipline, responsibility, and where you build structure through patience",
   Uranus: "your need for freedom, originality, and the sudden changes that wake you up and break old forms",
+  Neptune: "your dreams, intuition, and the longing to dissolve boundaries — mysticism, imagination, illusion, and the unseen currents beneath waking life",
+  Pluto: "your deepest power, transformation, and the soul stripped to its core — death and rebirth, control, and the buried truths that remake you",
   NorthNode: "your karmic direction — the soul lessons you are growing toward in this life",
   SouthNode: "your karmic past — the familiar patterns and gifts you carry from before",
   Chiron: "your core wound and the healing gift it holds for yourself and others",
