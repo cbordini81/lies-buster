@@ -171,8 +171,8 @@ export default function FullMoonTransit() {
             <Moon className="w-5 h-5" style={{ color: GOLD }} />
           </div>
           <p className="text-[15px] leading-relaxed italic max-w-xl mx-auto" style={{ fontFamily: SERIF, color: MUTE }}>
-            The <strong style={{ color: INK }}>Full Moon</strong> feature — which allows you to monitor the
-            personal effects that each full moon has on your life — will be unblocked at the milestone of
+            The <strong style={{ color: INK }}>Full Moon</strong> feature — which watches the Moon's transits at
+            full strength and the chapters they open in your chart — will be unblocked at the milestone of
             <strong style={{ color: INK }}> 400 reckonings</strong>.
           </p>
           <p className="text-[13px] leading-relaxed mt-4 max-w-lg mx-auto" style={{ fontFamily: SERIF, color: MUTE }}>
@@ -212,7 +212,7 @@ export default function FullMoonTransit() {
             className="text-sm text-center italic mb-8 max-w-xl mx-auto leading-relaxed"
             style={{ fontFamily: SERIF, color: MUTE }}
           >
-            Each full moon casts her light upon a different corner of your chart. Trace the next twelve lunations and the threads they weave to your natal stars.
+            A full moon is a Moon transit at full strength — the same passage the Moon makes each month, but caught at the moment it stands opposite the Sun and lights up completely. What would normally be a passing mood becomes a chapter. Trace the next twelve, and see which house of your life each one opens.
           </p>
 
           {/* Form fields */}
@@ -398,9 +398,10 @@ export default function FullMoonTransit() {
                   )}, the house of <strong>{HOUSE_MEANINGS[selected.house - 1].name}</strong>.
                 </p>
                 <p className="text-[14px] leading-relaxed italic" style={{ fontFamily: SERIF, color: MUTE }}>
-                  This house governs {HOUSE_MEANINGS[selected.house - 1].desc}. Under the full moon's light,
-                  matters here rise to culmination — what was building in this area of your life now reaches
-                  a moment of clarity, release, or harvest.
+                  This house governs {HOUSE_MEANINGS[selected.house - 1].desc}. A full moon here is a Moon
+                  transit turned to full strength in this realm — what was quietly building under the waxing
+                  weeks now becomes visible and reaches a turning point. This is the opening of a chapter in
+                  this house; the next full moon in this same sign, roughly six months from now, will close it.
                 </p>
               </div>
 
@@ -427,8 +428,9 @@ export default function FullMoonTransit() {
                         </div>
                         <p className="text-[13px] leading-relaxed italic" style={{ fontFamily: SERIF, color: MUTE }}>
                           A {a.aspect.toLowerCase()} is {ASPECT_MEANINGS[a.aspect] || "a meaningful alignment between two energies"}.
-                          With the full moon touching your natal {a.planet}, this lunation stirs what that planet represents —
-                          its themes are amplified, tested, or supported by the lunar light.
+                          The full moon is a transit in full flood — where it touches your natal {a.planet}, the themes
+                          that planet governs are amplified, tested, or supported over the days around this lunation,
+                          more intensely than an ordinary Moon transit would manage.
                         </p>
                       </div>
                     ))}
