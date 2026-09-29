@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Sparkles, HelpCircle, Printer, Share2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { displayName } from "@/lib/userName";
 import CityScroll from "@/components/CityScroll";
 import PlaceInput from "@/components/PlaceInput";
 import FireFlame from "@/components/FireFlame";
@@ -77,7 +78,7 @@ export default function TwinFlames() {
   const { toast } = useToast();
 
   useEffect(() => {
-    base44.auth.me().then((u) => setName(u.full_name || "")).catch(() => {});
+    base44.auth.me().then((u) => setName(displayName(u))).catch(() => {});
   }, []);
 
   const canSubmit = isValidBirthDate(birthDate) && isValidBirthDate(theirBirthDate) && youCoords && theirCoords;

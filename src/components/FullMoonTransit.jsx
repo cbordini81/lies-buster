@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Moon, Sparkles, Calendar, Home as HomeIcon } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { displayName } from "@/lib/userName";
 import FullMoonWheel from "@/components/FullMoonWheel";
 import FullMoonGlossary from "@/components/FullMoonGlossary";
 import PlaceInput from "@/components/PlaceInput";
@@ -111,7 +112,7 @@ export default function FullMoonTransit() {
 
   useEffect(() => {
     base44.auth.me().then((u) => {
-      setName(u.full_name || "");
+      setName(displayName(u));
     }).catch(() => {});
     base44.entities.Analysis.count({}).then(setAnalysisCount).catch(() => setAnalysisCount(0));
   }, []);

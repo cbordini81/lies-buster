@@ -6,6 +6,7 @@ import WhirlpoolBadges from "@/components/WhirlpoolBadges";
 import ElevationBadges, { StarEmblem } from "@/components/ElevationBadges";
 import Medallion from "@/components/Medallion";
 import UserBadge from "@/components/UserBadge";
+import { displayName } from "@/lib/userName";
 
 export default function ProfileMenu() {
   const [user, setUser] = useState(null);
@@ -45,7 +46,7 @@ export default function ProfileMenu() {
     await base44.auth.logout();
   };
 
-  const initial = user?.full_name?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase() || "?";
+  const initial = (displayName(user) || user?.email || "?")[0]?.toUpperCase() || "?";
   const hasBadge = user?.has_badge_of_honour;
   const hasStar = user?.has_gold_star;
   const whirlpoolReached = Array.isArray(user?.total_milestones_reached) ? user.total_milestones_reached : [];
@@ -101,7 +102,7 @@ export default function ProfileMenu() {
                 {uploading ? <Loader2 className="w-3 h-3 animate-spin text-slate-600" /> : <Camera className="w-3 h-3 text-slate-600" />}
               </button>
             </div>
-            <p className="mt-2.5 text-sm font-semibold text-slate-900 truncate max-w-full">{user?.full_name || "Your profile"}</p>
+            <p className="mt-2.5 text-sm font-semibold text-slate-900 truncate max-w-full">{displayName(user) || "Your profile"}</p>
             <p className="text-xs text-slate-500 truncate max-w-full">{user?.email}</p>
             <input ref={fileRef} type="file" accept="image/*" onChange={handleUpload} className="hidden" />
           </div>

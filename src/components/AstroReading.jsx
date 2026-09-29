@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Star, Sparkles, Printer } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { displayName } from "@/lib/userName";
 import AstroChartSummary from "@/components/AstroChartSummary";
 import SynastryWheel from "@/components/SynastryWheel";
 import NatalWheel from "@/components/NatalWheel";
@@ -97,7 +98,7 @@ export default function AstroReading() {
       .auth
       .me()
       .then((u) => {
-        setName(u.full_name || "");
+        setName(displayName(u));
         if (u.astro_seed) setSeed(u.astro_seed);
         setUserDataLoaded(true);
       })

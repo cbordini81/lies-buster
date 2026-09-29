@@ -8,6 +8,10 @@
         "user"
       ]
     },
+    "display_name": {
+      "type": "string",
+      "description": "The user's chosen display name; full_name is a built-in that cannot be edited, so the editable name lives here"
+    },
     "analysis_cycle_count": {
       "type": "number",
       "description": "Analyses in the current cycle; resets to 0 at 111"

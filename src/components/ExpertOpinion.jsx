@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { Lightbulb, Loader2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { displayName } from "@/lib/userName";
 
 const THEMES = {
   emotionalManipulation: { label: "emotional manipulation", nums: [5, 24, 37, 39, 40, 36] },
@@ -44,7 +45,7 @@ export default function ExpertOpinion({ result, subjectName }) {
       let userName = "";
       try {
         const me = await base44.auth.me();
-        userName = me?.full_name || me?.email?.split("@")[0] || "";
+        userName = displayName(me) || me?.email?.split("@")[0] || "";
       } catch (_) {}
 
       const writer = subjectName?.trim() || "";

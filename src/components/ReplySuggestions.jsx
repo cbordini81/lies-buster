@@ -5,10 +5,11 @@ import { MessageCircleHeart, Loader2, ChevronDown, ChevronUp, Copy, Check, Heart
 import { base44 } from "@/api/base44Client";
 import { getReplyTips } from "@/lib/replyPlaybook";
 import { useAuth } from "@/lib/AuthContext";
+import { displayName } from "@/lib/userName";
 
 export default function ReplySuggestions({ result }) {
   const { user } = useAuth();
-  const userName = user?.full_name || "friend";
+  const userName = displayName(user) || "friend";
 
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);

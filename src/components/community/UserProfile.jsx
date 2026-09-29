@@ -4,21 +4,27 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Loader2, MessageSquare, MessagesSquare, Sparkles, ArrowLeft, Trash2, Pencil, Check } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { useAuth } from "@/lib/AuthContext";
+import { displayName } from "@/lib/userName";
 import { DECKS, SPREADS } from "@/lib/tarotDeck";
 
 export default function UserProfile({ user, onBack, onUserUpdated }) {
+  const { refreshUser } = useAuth();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
   const [savingName, setSavingName] = useState(false);
 
-  const startEdit = () => { setDraft(user?.full_name || ""); setEditing(true); };
+  const startEdit = () => { setDraft(displayName(user) || ""); setEditing(true); };
   const saveName = async () => {
     const name = draft.trim();
     if (!name) return;
     setSavingName(true);
     try {
-      await base44.auth.updateMe({ full_name: name });
-      onUserUpdated?.({ ...user, full_name: name });
+      // full_name is a built-in that updateMe cannot change, so the editable
+      // name is stored in the custom display_name field.
+      await base44.auth.updateMe({ display_name: name });
+      onUserUpdated?.({ ...user, display_name: name });
+      refreshUser();
       setEditing(false);
     } catch (e) {
       // ignore
@@ -75,7 +81,7 @@ export default function UserProfile({ user, onBack, onUserUpdated }) {
     );
   }
 
-  const displayName = user?.full_name || user?.email || "Member";
+  const name = displayName(user) || user?.email || "Member";
 
   return (
     <div className="max-w-3xl mx-auto">
@@ -86,7 +92,7 @@ export default function UserProfile({ user, onBack, onUserUpdated }) {
       {/* Profile header */}
       <Card className="p-6 rounded-2xl border-slate-200/80 shadow-sm flex items-center gap-4">
         <div className="w-14 h-14 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-white text-xl font-semibold shrink-0">
-          {displayName.charAt(0).toUpperCase()}
+          {name.charAt(0).toUpperCase()}
         </div>
         <div className="min-w-0 flex-1">
           {editing ? (
@@ -107,7 +113,7 @@ export default function UserProfile({ user, onBack, onUserUpdated }) {
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <h2 className="text-xl font-semibold tracking-tight text-slate-900 truncate">{displayName}</h2>
+              <h2 className="text-xl font-semibold tracking-tight text-slate-900 truncate">{name}</h2>
               <button onClick={startEdit} className="text-slate-400 hover:text-violet-600 transition" title="Edit username">
                 <Pencil className="w-4 h-4" />
               </button>

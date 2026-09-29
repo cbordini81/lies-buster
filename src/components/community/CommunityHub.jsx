@@ -17,7 +17,7 @@ export default function CommunityHub() {
     base44.auth.me().then(setUser).catch(() => setUser(null));
   }, []);
 
-  const authorName = user?.full_name || user?.email || "Anonymous";
+  const authorName = (user?.display_name?.trim() || user?.full_name || user?.email || "Anonymous");
   const currentUserId = user?.id;
 
   const openCommunity = (id) => { setCommunityId(id); setView("community"); };

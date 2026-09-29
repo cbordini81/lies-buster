@@ -120,9 +120,21 @@ export const AuthProvider = ({ children }) => {
     base44.auth.redirectToLogin(window.location.href);
   };
 
+  // Re-fetch the current user so consumers of useAuth see fresh data after a
+  // profile update (e.g. a display-name change in the community profile).
+  const refreshUser = async () => {
+    try {
+      const currentUser = await base44.auth.me();
+      setUser(currentUser);
+    } catch (e) {
+      // ignore
+    }
+  };
+
   return (
     <AuthContext.Provider value={{ 
-      user, 
+      user,
+      refreshUser,
       isAuthenticated, 
       isLoadingAuth,
       isLoadingPublicSettings,
