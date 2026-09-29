@@ -38,12 +38,11 @@ export default function AnalysisHistory({ analyses, loading, selectedIds, onTogg
               {selected && <Check className="w-3.5 h-3.5 text-white" />}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm text-slate-700 line-clamp-2 leading-relaxed">{a.text}</p>
+              <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap break-words">{a.text}</p>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-xs">
                 <span className={`font-semibold ${truthful ? "text-emerald-600" : "text-rose-600"}`}>
-                  {truthful ? "Truthful" : "Deceitful"} · {a.truth_score}%
+                  {truthful ? "Truthful" : "Deceitful"} · {a.deceit_score}% deceitful
                 </span>
-                <span className="text-slate-400">{a.triggered_count}/{a.total} indicators</span>
                 <span className="text-slate-400">{new Date(a.created_date).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</span>
               </div>
             </div>
