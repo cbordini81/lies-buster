@@ -29,6 +29,7 @@ const BODIES = {
   Atlas: { name: "Atlas", meaning: "endurance and burden — the one who holds up the world. It governs the weight you carry, your stamina, and the question of what is truly yours to bear." },
   Industria: { name: "Industria", meaning: "devotion to work — craftsmanship, diligence, and the dignity of labor. It governs your dedication to your craft and the meaning you find in sustained effort." },
   Fortuna: { name: "Fortuna", meaning: "fortune and abundance — luck, the lot of plenty, and where grace tends to find you. It governs your relationship with ease, receiving, and the flow of good things." },
+  Valentine: { name: "Valentine", meaning: "love and devotion — the heart given and received, romance, and heartfelt commitment. It governs your capacity to love wholly, to be loved in return, and to honor the bonds of the heart." },
   Ascendant: { name: "Ascendant", meaning: "the rising sign and the face you wear — your persona, your body, your first impression, and the way you meet the world. It governs how you begin things and how others first see you." },
   Midheaven: { name: "Midheaven", meaning: "the highest point of the chart — your calling, your public standing, your reputation, and the direction you're meant to grow in the world. It governs your vocation and your visibility." },
   Descendant: { name: "Descendant", meaning: "the western horizon — the place of the other, of partnership, encounter, and joining. It governs your bonds, your commitments, and what you seek or attract in another." },
@@ -50,7 +51,7 @@ const GROUPS = [
   },
   {
     title: "The Asteroids of Soul, Wound & Fate",
-    keys: ["Chiron", "Pallas", "Juno", "Eros", "Amor", "Destiny", "Atlas", "Industria", "Fortuna"],
+    keys: ["Chiron", "Pallas", "Juno", "Eros", "Amor", "Destiny", "Atlas", "Industria", "Fortuna", "Valentine"],
   },
 ];
 

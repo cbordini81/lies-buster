@@ -55,7 +55,7 @@ async function computeChart(person) {
   };
 
   // Additional asteroids and sensitive points for full-moon aspect readings
-  const extraBodies = ['Amor', 'Juno', 'Eros', 'Pallas', 'Destiny', 'Atlas', 'Industria', 'Chiron', 'Fortuna'];
+  const extraBodies = ['Amor', 'Juno', 'Eros', 'Pallas', 'Destiny', 'Atlas', 'Industria', 'Chiron', 'Fortuna', 'Valentine'];
   for (const b of extraBodies) {
     const lon = planetLongitude(b, JD);
     planets[b] = {
