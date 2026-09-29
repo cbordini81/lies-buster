@@ -164,7 +164,7 @@ export default function Home() {
       if (data.twin_flames_unlocked) setTwinFlamesUnlocked(true);
       setAnalysisCycleCount(data.cycle_count || 0);
       const cycle = data.cycle_count || 0;
-      if (cycle > 0 && (cycle % 27 === 0 || cycle === 17)) {
+      if (cycle > 0 && (cycle % 27 === 0 || cycle === 19)) {
         setShowBunny(true);
       }
       if (Array.isArray(data.rewards) && data.rewards.length) {
