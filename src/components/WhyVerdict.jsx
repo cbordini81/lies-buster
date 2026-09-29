@@ -63,14 +63,17 @@ export default function WhyVerdict({ result }) {
         <div className="mt-4 pt-4 border-t border-slate-100 animate-in fade-in slide-in-from-top-1 duration-300">
           <p className="text-[15px] leading-relaxed text-slate-700 whitespace-pre-wrap">{data.explanation}</p>
           {Array.isArray(data.keyReasons) && data.keyReasons.length > 0 && (
-            <ul className="mt-4 space-y-2">
-              {data.keyReasons.map((r, i) => (
-                <li key={i} className="flex items-start gap-2 text-sm text-slate-600">
-                  <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
-                  <span>{r}</span>
-                </li>
-              ))}
-            </ul>
+            <>
+              <h5 className="mt-5 mb-2 text-xs font-semibold uppercase tracking-wide text-amber-700">Key reasons</h5>
+              <ul className="space-y-2.5">
+                {data.keyReasons.map((r, i) => (
+                  <li key={i} className="flex items-start gap-2.5 text-sm text-slate-600 leading-relaxed">
+                    <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
+                    <span>{r}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
         </div>
       )}

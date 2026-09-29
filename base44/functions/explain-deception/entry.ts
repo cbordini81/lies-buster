@@ -19,7 +19,7 @@ export default async function(req) {
 
     const triggered = parameters
       .filter((p) => p && p.triggered)
-      .map((p) => `- ${p.name}: ${p.detail || "triggered"}`);
+      .map((p) => `- Indicator #${p.number} — ${p.name}: ${p.detail || "triggered"}`);
 
     if (triggered.length === 0) {
       return Response.json({
@@ -38,7 +38,11 @@ Analyzed text:
 ${text.slice(0, 4000)}
 """
 
-Write a clear, plain-English explanation of WHY this text was flagged as deceptive. Do NOT repeat the raw indicator list — instead explain in 2-4 short paragraphs what these patterns reveal about the speaker's likely intent (evasion, manipulation, over-compensation, inconsistency, etc.), referencing concrete examples from the text. Be direct but fair; avoid claiming certainty. Then provide 2-4 concise bullet "key reasons" (one short sentence each).`;
+Write a clear, plain-English explanation of WHY this text was flagged as deceptive. Structure it as 3-5 short paragraphs. Do NOT just repeat the raw indicator list — instead, for EACH triggered indicator:
+1. Name the indicator (by its name, not its number).
+2. Quote the EXACT phrase, sentence, or wording from the analyzed text that triggered it (use quotation marks).
+3. Explain in plain English what that specific wording typically signals about the speaker's likely intent (evasion, manipulation, over-compensation, inconsistency, defensiveness, gaslighting, etc.), and why it matters in THIS context.
+Then give an overall read on what the combined pattern suggests about the speaker's message and state of mind. Be direct but fair; avoid claiming certainty — use "suggests", "indicates", "is consistent with" rather than "proves". Then provide 3-6 concise bullet "key reasons" (one short sentence each), each tying a specific quoted phrase to what it signals.`;
 
     const res = await base44.asServiceRole.integrations.Core.InvokeLLM({
       prompt,
