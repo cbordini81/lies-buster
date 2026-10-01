@@ -40,50 +40,93 @@ export const PRICE_MAP = {
   }
 };
 
-// Map a browser locale string to one of the supported currencies.
-// Falls back to USD for anything unmapped.
-const LOCALE_TO_CURRENCY = {
+// Exact locale (language-REGION) → currency. Region-specific only, so
+// multilingual countries don't get mischarged (e.g. de-CH, fr-CA, pt-BR → USD).
+const LOCALE_EXACT = {
+  // AUD
   "en-au": "aud",
+  // GBP
   "en-gb": "gbp",
-  "en-ie": "eur",
-  "en-eu": "eur",
-  "de": "eur",
-  "de-de": "eur",
-  "de-at": "eur",
-  "fr": "eur",
-  "fr-fr": "eur",
-  "es": "eur",
+  // USD
+  "en-us": "usd",
+  // EUR — Eurozone regions only
+  "de-de": "eur", "de-at": "eur", "de-lu": "eur",
+  "fr-fr": "eur", "fr-be": "eur", "fr-lu": "eur", "fr-mc": "eur",
   "es-es": "eur",
-  "it": "eur",
-  "it-it": "eur",
-  "nl": "eur",
-  "nl-nl": "eur",
-  "pt": "eur",
+  "it-it": "eur", "it-sm": "eur",
+  "nl-nl": "eur", "nl-be": "eur",
   "pt-pt": "eur",
-  "el": "eur",
-  "fi": "eur",
-  "sv": "eur",
-  "da": "eur",
-  "en-us": "usd"
+  "el-gr": "eur", "el-cy": "eur",
+  "sk-sk": "eur", "sl-si": "eur", "lt-lt": "eur", "lv-lv": "eur",
+  "et-ee": "eur", "mt-mt": "eur", "hr-hr": "eur", "ga-ie": "eur",
+  "fi-fi": "eur", "en-ie": "eur", "en-mt": "eur"
 };
 
-export function detectCurrency() {
+// Base-language fallback ONLY for languages whose primary country is Eurozone
+// and which have no major non-Euro variant. de/fr/es/it/nl/pt are excluded
+// (Switzerland, Canada, Brazil, Latin America, Andorra, Aruba…).
+const LOCALE_BASE = {
+  "el": "eur", "sk": "eur", "sl": "eur", "lt": "eur", "lv": "eur",
+  "et": "eur", "mt": "eur", "hr": "eur", "ga": "eur", "fi": "eur"
+};
+
+// IANA timezone → currency. A strong region signal that reflects where the
+// user actually is, independent of their browser language setting.
+const TIMEZONE_TO_CURRENCY = {
+  // AUD
+  "Australia/ACT": "aud", "Australia/Adelaide": "aud", "Australia/Brisbane": "aud",
+  "Australia/Broken_Hill": "aud", "Australia/Canberra": "aud", "Australia/Currie": "aud",
+  "Australia/Darwin": "aud", "Australia/Eucla": "aud", "Australia/Hobart": "aud",
+  "Australia/Lindeman": "aud", "Australia/Lord_Howe": "aud", "Australia/Melbourne": "aud",
+  "Australia/NSW": "aud", "Australia/North": "aud", "Australia/Perth": "aud",
+  "Australia/Queensland": "aud", "Australia/South": "aud", "Australia/Sydney": "aud",
+  "Australia/Tasmania": "aud", "Australia/Victoria": "aud", "Australia/West": "aud",
+  "Australia/Yancowinna": "aud",
+  // GBP
+  "Europe/London": "gbp", "Europe/Belfast": "gbp", "Europe/Gibraltar": "gbp",
+  "Atlantic/Bermuda": "gbp", "Atlantic/Falkland_Islands": "gbp", "Atlantic/South_Georgia": "gbp",
+  // EUR — Eurozone capitals / zones
+  "Europe/Berlin": "eur", "Europe/Vienna": "eur", "Europe/Luxembourg": "eur",
+  "Europe/Paris": "eur", "Europe/Brussels": "eur", "Europe/Monaco": "eur",
+  "Europe/Madrid": "eur", "Europe/Rome": "eur", "Europe/Amsterdam": "eur",
+  "Europe/Lisbon": "eur", "Europe/Athens": "eur", "Europe/Helsinki": "eur",
+  "Europe/Bratislava": "eur", "Europe/Ljubljana": "eur", "Europe/Vilnius": "eur",
+  "Europe/Riga": "eur", "Europe/Tallinn": "eur", "Europe/Malta": "eur",
+  "Europe/Zagreb": "eur", "Europe/Nicosia": "eur", "Europe/Dublin": "eur",
+  "Atlantic/Canary": "eur", "Atlantic/Madeira": "eur", "Atlantic/Azores": "eur"
+};
+
+function fromLocale() {
   try {
     const langs = navigator.languages && navigator.languages.length
       ? navigator.languages
       : [navigator.language || "en-US"];
     for (const lang of langs) {
       const lower = String(lang).toLowerCase();
-      // exact match first
-      if (LOCALE_TO_CURRENCY[lower]) return LOCALE_TO_CURRENCY[lower];
-      // then by region prefix (e.g. "de-CH" -> "de" -> eur)
+      if (LOCALE_EXACT[lower]) return LOCALE_EXACT[lower];
       const base = lower.split("-")[0];
-      if (LOCALE_TO_CURRENCY[base]) return LOCALE_TO_CURRENCY[base];
+      if (LOCALE_BASE[base]) return LOCALE_BASE[base];
     }
   } catch (e) {
-    // ignore — fall through to USD
+    // ignore
   }
-  return "usd";
+  return null;
+}
+
+function fromTimezone() {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (tz && TIMEZONE_TO_CURRENCY[tz]) return TIMEZONE_TO_CURRENCY[tz];
+  } catch (e) {
+    // ignore
+  }
+  return null;
+}
+
+// Detect the visitor's currency: locale first (explicit), then system timezone
+// (reflects actual region), then USD as the safe fallback.
+export function detectCurrency() {
+  return fromLocale() || fromTimezone() || "usd";
 }
 
 export function getPrice(planId, currency) {
