@@ -21,22 +21,22 @@ export const CURRENCY_LABELS = {
 // plan id -> currency -> { priceId, amount (smallest unit), display }
 export const PRICE_MAP = {
   weekly: {
-    aud: { priceId: "price_1ULhwmRlNrO6aWfAybhcoFLs", display: "A$8.99" },
-    usd: { priceId: "price_1UHpBrRlNrO6aWfANc34WPnm", display: "$5.99" },
-    eur: { priceId: "price_1ULhwnRlNrO6aWfAf4rG3Mu0", display: "€5.99" },
-    gbp: { priceId: "price_1ULhwnRlNrO6aWfAIRCZSjiQ", display: "£4.99" }
+    aud: { priceId: "price_1ULk8ADLjAzi7rf7sQXrbzPJ", display: "A$8.99" },
+    usd: { priceId: "price_1ULk8BDLjAzi7rf7KU9xgXkr", display: "$5.99" },
+    eur: { priceId: "price_1ULk8BDLjAzi7rf7TXBbzfnI", display: "€5.99" },
+    gbp: { priceId: "price_1ULk8BDLjAzi7rf7LhSEqEW7", display: "£4.99" }
   },
   monthly: {
-    aud: { priceId: "price_1ULhwmRlNrO6aWfAL9HfyhUA", display: "A$19.99", originalDisplay: "A$39.98" },
-    usd: { priceId: "price_1UHpBrRlNrO6aWfAbLHuNVVc", display: "$12.99", originalDisplay: "$25.96" },
-    eur: { priceId: "price_1ULhwnRlNrO6aWfAu9AAzFa7", display: "€12.99", originalDisplay: "€25.98" },
-    gbp: { priceId: "price_1ULhwoRlNrO6aWfA0deuYm9Z", display: "£10.99", originalDisplay: "£21.98" }
+    aud: { priceId: "price_1ULk8BDLjAzi7rf7Y2YZTPaK", display: "A$19.99", originalDisplay: "A$39.98" },
+    usd: { priceId: "price_1ULk8CDLjAzi7rf7A1mGci44", display: "$12.99", originalDisplay: "$25.96" },
+    eur: { priceId: "price_1ULk8CDLjAzi7rf7tLkNPpYu", display: "€12.99", originalDisplay: "€25.98" },
+    gbp: { priceId: "price_1ULk8CDLjAzi7rf7KTBVNQC0", display: "£10.99", originalDisplay: "£21.98" }
   },
   yearly: {
-    aud: { priceId: "price_1ULhwmRlNrO6aWfAMMA8kfMn", display: "A$139.00" },
-    usd: { priceId: "price_1UHl8mRlNrO6aWfAA3FALw5N", display: "$95.00" },
-    eur: { priceId: "price_1ULhwnRlNrO6aWfAh894sxmN", display: "€89.00" },
-    gbp: { priceId: "price_1ULhwoRlNrO6aWfAS3B9J8Xe", display: "£75.00" }
+    aud: { priceId: "price_1ULk8CDLjAzi7rf7bbTDiVDj", display: "A$139.00" },
+    usd: { priceId: "price_1ULk8DDLjAzi7rf721BS2IOy", display: "$95.00" },
+    eur: { priceId: "price_1ULk8DDLjAzi7rf731HlPM4d", display: "€89.00" },
+    gbp: { priceId: "price_1ULk8DDLjAzi7rf7lvJvSdH7", display: "£75.00" }
   }
 };
 
