@@ -383,19 +383,19 @@ export default function Home() {
             }
             </div>
 
+            {canCompare &&
+          <div className="mb-7">
+                <h3 className="text-sm font-semibold text-slate-500 uppercase tracking-wide mb-3">Side-by-Side Comparison</h3>
+                <AnalysisCompare analyses={selectedAnalyses} />
+              </div>
+          }
+
             <AnalysisHistory
             analyses={analyses}
             loading={loadingHistory}
             selectedIds={selectedIds}
             onToggleSelect={toggleSelect}
             onDelete={deleteAnalysis} />
-
-            {canCompare &&
-          <div className="mt-7">
-                <h3 className="text-sm font-semibold text-slate-500 uppercase tracking-wide mb-3">Side-by-Side Comparison</h3>
-                <AnalysisCompare analyses={selectedAnalyses} />
-              </div>
-          }
           </> :
         tab === "trends" ?
         <TrendsDashboard /> :
