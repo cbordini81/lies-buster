@@ -3,7 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Check, Sparkles, TrendingUp, Calendar } from "lucide-react";
 import { base44 } from "@/api/base44Client";
-import { detectCurrency, getPrice, CURRENCY_LABELS } from "@/lib/pricing";
+import { detectCurrency, getPrice, CURRENCY_LABELS, CURRENCIES } from "@/lib/pricing";
 
 const PLANS = [
   {
@@ -39,7 +39,9 @@ const PLANS = [
 
 export default function PricingPlans() {
   const [loadingId, setLoadingId] = useState(null);
-  const currency = useMemo(() => detectCurrency(), []);
+  const [override, setOverride] = useState(null);
+  const detected = useMemo(() => detectCurrency(), []);
+  const currency = override || detected;
 
   const handleSubscribe = async (plan) => {
     const price = getPrice(plan.id, currency);
@@ -134,7 +136,19 @@ export default function PricingPlans() {
         })}
       </div>
 
-      <p className="text-center text-xs text-slate-400 mt-6">All prices shown in {CURRENCY_LABELS[currency]}. Secure checkout powered by Stripe.</p>
+      <div className="flex items-center justify-center gap-2 mt-6">
+        <span className="text-xs text-slate-400">Currency:</span>
+        {CURRENCIES.map((c) => (
+          <button
+            key={c}
+            onClick={() => setOverride(c)}
+            className={`text-xs px-2.5 py-1 rounded-full border transition ${currency === c ? "bg-slate-900 text-white border-slate-900" : "text-slate-500 border-slate-200 hover:bg-slate-50"}`}
+          >
+            {CURRENCY_LABELS[c]}
+          </button>
+        ))}
+      </div>
+      <p className="text-center text-xs text-slate-400 mt-3">All prices shown in {CURRENCY_LABELS[currency]}. Secure checkout powered by Stripe.</p>
     </div>
   );
 }
