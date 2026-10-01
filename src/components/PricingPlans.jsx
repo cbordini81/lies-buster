@@ -3,7 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Check, Sparkles, TrendingUp, Calendar } from "lucide-react";
 import { base44 } from "@/api/base44Client";
-import { detectCurrency, getPrice, CURRENCY_LABELS, CURRENCIES } from "@/lib/pricing";
+import { detectCurrency, getPrice, CURRENCY_LABELS, CURRENCIES, PAYPAL_PLAN_IDS } from "@/lib/pricing";
 import { isNativeMobileApp } from "@/lib/nativeApp";
 import PlansPaywall from "@/components/PlansPaywall";
 
@@ -59,6 +59,41 @@ export default function PricingPlans() {
       </div>
     );
   }
+
+  const handlePayPalSubscribe = async (plan) => {
+    const paypalPlanId = PAYPAL_PLAN_IDS[plan.id];
+    if (!paypalPlanId) {
+      alert("PayPal is only available for USD payments.");
+      return;
+    }
+    const isFramed = window.self !== window.top;
+    const checkoutTab = isFramed ? window.open("", "_blank") : null;
+    if (isFramed && !checkoutTab) {
+      alert("Allow popups to continue to checkout.");
+      return;
+    }
+    if (checkoutTab) checkoutTab.opener = null;
+
+    setPromoError("");
+    setLoadingId(`paypal-${plan.id}`);
+    try {
+      const response = await base44.functions.invoke("create-paypal-checkout", {
+        plan_id: paypalPlanId,
+        origin: window.location.origin,
+      });
+      if (!response.data?.url) throw new Error("Missing checkout link");
+      if (checkoutTab) {
+        checkoutTab.location.replace(response.data.url);
+      } else {
+        window.location.assign(response.data.url);
+      }
+    } catch (e) {
+      checkoutTab?.close();
+      setPromoError("Unable to open PayPal checkout. Please try again.");
+    } finally {
+      setLoadingId(null);
+    }
+  };
 
   const handleSubscribe = async (plan) => {
     const price = getPrice(plan.id, currency);
@@ -142,12 +177,22 @@ export default function PricingPlans() {
               </ul>
               <Button
                 onClick={() => handleSubscribe(plan)}
-                disabled={loadingId === plan.id}
+                disabled={loadingId === plan.id || loadingId === `paypal-${plan.id}`}
                 variant={plan.highlight ? "default" : "outline"}
                 className={`w-full rounded-full ${plan.highlight ? "bg-slate-900 hover:bg-slate-800 text-white" : "border-slate-300 text-slate-900 hover:bg-slate-50"}`}
               >
                 {loadingId === plan.id ? "Redirecting…" : plan.trial ? "Start free trial" : "Subscribe"}
               </Button>
+              {currency === "usd" && (
+                <Button
+                  onClick={() => handlePayPalSubscribe(plan)}
+                  disabled={loadingId === plan.id || loadingId === `paypal-${plan.id}`}
+                  variant="outline"
+                  className="w-full rounded-full border-[#0070ba] text-[#0070ba] hover:bg-[#0070ba]/5"
+                >
+                  {loadingId === `paypal-${plan.id}` ? "Redirecting…" : "Pay with PayPal"}
+                </Button>
+              )}
             </Card>
           );
         })}

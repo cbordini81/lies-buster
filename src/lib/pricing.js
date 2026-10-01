@@ -18,6 +18,13 @@ export const CURRENCY_LABELS = {
   gbp: "GBP"
 };
 
+// PayPal billing plan IDs (USD only — PayPal is offered to USA users).
+export const PAYPAL_PLAN_IDS = {
+  weekly: "P-7HJ36372AA0039025NK7G7YQ",
+  monthly: "P-22W272307P302004VNK7G7YQ",
+  yearly: "P-92906676MB695900YNK7G7YY"
+};
+
 // plan id -> currency -> { priceId, amount (smallest unit), display }
 export const PRICE_MAP = {
   weekly: {

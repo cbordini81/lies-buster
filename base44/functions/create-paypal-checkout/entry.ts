@@ -1,0 +1,65 @@
+import { secrets } from "base44:runtime";
+
+async function getAccessToken() {
+  const clientId = secrets.get("PAYPAL_CLIENT_ID");
+  const clientSecret = secrets.get("PAYPAL_CLIENT_SECRET");
+  const tokenRes = await fetch("https://api-m.paypal.com/v1/oauth2/token", {
+    method: "POST",
+    headers: {
+      Authorization: "Basic " + btoa(`${clientId}:${clientSecret}`),
+      "Content-Type": "application/x-www-form-urlencoded",
+    },
+    body: "grant_type=client_credentials",
+  });
+  if (!tokenRes.ok) {
+    console.error("PayPal token request failed");
+    return null;
+  }
+  const token = await tokenRes.json();
+  return token.access_token;
+}
+
+export default async function (req) {
+  try {
+    const body = await req.json();
+    const { plan_id, origin } = body;
+    if (!plan_id) return Response.json({ error: "plan_id required" }, { status: 400 });
+
+    const appId = secrets.get("BASE44_APP_ID");
+    const accessToken = await getAccessToken();
+    if (!accessToken) return Response.json({ error: "PayPal authentication failed" }, { status: 502 });
+
+    const subRes = await fetch("https://api-m.paypal.com/v1/billing/subscriptions", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + accessToken,
+        "Content-Type": "application/json",
+        "PayPal-Request-Id": crypto.randomUUID(),
+      },
+      body: JSON.stringify({
+        plan_id,
+        application_context: {
+          brand_name: "Lies Buster",
+          return_url: `${origin || ""}/?success=true`,
+          cancel_url: `${origin || ""}/`,
+          user_action: "SUBSCRIBE_NOW",
+        },
+        custom_id: appId || "",
+      }),
+    });
+
+    const sub = await subRes.json();
+    if (!subRes.ok) {
+      console.error("PayPal subscription error:", sub.message || "unknown");
+      return Response.json({ error: sub.message || "PayPal subscription failed" }, { status: 502 });
+    }
+
+    const approveLink = sub.links?.find((l) => l.rel === "approve");
+    if (!approveLink) return Response.json({ error: "No approval link returned" }, { status: 502 });
+
+    return Response.json({ url: approveLink.href });
+  } catch (error) {
+    console.error("PayPal checkout error:", error);
+    return Response.json({ error: error.message }, { status: 500 });
+  }
+}
