@@ -32,6 +32,13 @@
     "astro_unlocked": {
       "type": "boolean"
     },
+    "twin_flames_unlocked": {
+      "type": "boolean"
+    },
+    "premium_unlocked": {
+      "type": "boolean",
+      "description": "True when the user has an active Premium subscription tracked via Stripe webhooks"
+    },
     "profile_image_url": {
       "type": "string",
       "description": "User-uploaded profile image URL"
