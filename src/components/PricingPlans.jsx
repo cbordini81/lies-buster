@@ -93,11 +93,23 @@ export default function PricingPlans() {
       }
     } catch (e) {
       checkoutTab?.close();
-      const msg = (e.message || "").toLowerCase();
-      if (msg.includes("promo")) {
+      if (promoCode.trim()) {
         setPromoError("Invalid promo code");
-      } else {
-        setPromoError("Checkout failed — please try again");
+        try {
+          const retry = await base44.functions.invoke("create-checkout", {
+            price_id: price.priceId,
+            origin: window.location.origin
+          });
+          if (retry.data?.url) {
+            if (checkoutTab) {
+              checkoutTab.location.replace(retry.data.url);
+            } else {
+              window.location.assign(retry.data.url);
+            }
+          }
+        } catch (e2) {
+          // ignore retry failure
+        }
       }
     }
     setLoadingId(null);
