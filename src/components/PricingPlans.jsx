@@ -175,6 +175,9 @@ export default function PricingPlans() {
           className="text-sm px-3 py-1.5 rounded-full border border-slate-200 text-slate-700 text-center w-32 focus:outline-none focus:border-slate-400"
         />
       </div>
+      {promoCode && (
+        <p className="text-center text-xs text-emerald-600 mt-1.5">Code "{promoCode}" will be applied at checkout →</p>
+      )}
       <p className="text-center text-xs text-slate-400 mt-3">All prices shown in {CURRENCY_LABELS[currency]}. Secure checkout powered by Stripe.</p>
       <p className="text-center text-[11px] text-slate-400/80 mt-4 max-w-2xl mx-auto leading-relaxed">
         Subscriptions auto-renew unless cancelled. Manage or cancel your subscription anytime from your account settings or via Stripe. Prices and availability are subject to change. Lies Buster is provided for informational purposes only and does not constitute legal, medical, or professional advice.
