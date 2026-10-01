@@ -25,7 +25,7 @@ const PLANS = [
     badge: "50% off",
     description: "Most popular — best balance",
     icon: TrendingUp,
-    features: ["Unlimited analyses", "Full 600+ parameters breakdown", "Save & compare history", "Unlimited interactive Tarot reading", "Full access to community board", "Save 50% vs weekly"],
+    features: ["Unlimited analyses", "Full 600+ parameters breakdown", "Save & compare history", "Unlimited interactive Tarot reading", "Full access to community board", "Save 50% vs weekly", "Cancel anytime"],
     highlight: true
   },
   {
@@ -34,7 +34,7 @@ const PLANS = [
     period: "/year",
     description: "Best value — save 58%",
     icon: Sparkles,
-    features: ["Unlimited analyses", "Full 600+ parameters breakdown", "Save & compare history", "Unlimited interactive Tarot reading", "Full access to community board", "Save 58% vs weekly", "Priority support"],
+    features: ["Unlimited analyses", "Full 600+ parameters breakdown", "Save & compare history", "Unlimited interactive Tarot reading", "Full access to community board", "Save 58% vs weekly", "Priority support", "Cancel anytime"],
     highlight: false
   }
 ];
