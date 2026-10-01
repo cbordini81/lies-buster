@@ -3,7 +3,7 @@ import { secrets } from "base44:runtime";
 export default async function(req) {
   try {
     const body = await req.json();
-    const { price_id, origin, email } = body;
+    const { price_id, origin, email, promotion_code } = body;
 
     if (!price_id) return Response.json({ error: "price_id required" }, { status: 400 });
 
@@ -19,6 +19,25 @@ export default async function(req) {
     params.append("metadata[base44_app_id]", appId || "");
     params.append("subscription_data[metadata][base44_app_id]", appId || "");
     if (email) params.append("customer_email", email);
+
+    // If a promo code was provided, resolve it and apply as a discount;
+    // otherwise allow entering promo codes on the Stripe checkout page
+    if (promotion_code) {
+      const promoRes = await fetch(`https://api.stripe.com/v1/promotion_codes?code=${encodeURIComponent(promotion_code)}&active=true&limit=1`, {
+        headers: { "Authorization": `Bearer ${key}`, "Stripe-Version": "2025-10-29.clover" }
+      });
+      const promoData = await promoRes.json();
+      if (!promoRes.ok) {
+        console.error("Promo lookup error:", promoData);
+        return Response.json({ error: "Invalid promo code" }, { status: 400 });
+      }
+      if (!promoData.data || promoData.data.length === 0) {
+        return Response.json({ error: "Invalid promo code" }, { status: 400 });
+      }
+      params.append("discounts[0][promotion_code]", promoData.data[0].id);
+    } else {
+      params.append("allow_promotion_codes", "true");
+    }
 
     const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
       method: "POST",

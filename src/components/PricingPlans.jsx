@@ -42,6 +42,7 @@ const PLANS = [
 export default function PricingPlans() {
   const [loadingId, setLoadingId] = useState(null);
   const [override, setOverride] = useState(null);
+  const [promoCode, setPromoCode] = useState("");
   const detected = useMemo(() => detectCurrency(), []);
   const currency = override || detected;
   const native = useMemo(() => isNativeMobileApp(), []);
@@ -76,7 +77,8 @@ export default function PricingPlans() {
     try {
       const response = await base44.functions.invoke("create-checkout", {
         price_id: price.priceId,
-        origin: window.location.origin
+        origin: window.location.origin,
+        promotion_code: promoCode.trim() || undefined
       });
       if (response.data?.url) {
         if (checkoutTab) {
@@ -162,6 +164,16 @@ export default function PricingPlans() {
             {CURRENCY_LABELS[c]}
           </button>
         ))}
+      </div>
+
+      <div className="flex items-center justify-center gap-2 mt-3">
+        <input
+          type="text"
+          value={promoCode}
+          onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
+          placeholder="Promo code"
+          className="text-sm px-3 py-1.5 rounded-full border border-slate-200 text-slate-700 text-center w-32 focus:outline-none focus:border-slate-400"
+        />
       </div>
       <p className="text-center text-xs text-slate-400 mt-3">All prices shown in {CURRENCY_LABELS[currency]}. Secure checkout powered by Stripe.</p>
       <p className="text-center text-[11px] text-slate-400/80 mt-4 max-w-2xl mx-auto leading-relaxed">
