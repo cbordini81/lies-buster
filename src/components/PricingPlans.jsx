@@ -136,7 +136,7 @@ export default function PricingPlans() {
     <div>
       <div className="mb-7 text-center">
         <h2 className="text-3xl font-semibold tracking-tight text-slate-900">Choose your plan</h2>
-        <p className="mt-2 text-slate-500 text-[15px]">Unlock unlimited deception and behaviour analysis plus gain access </p>
+        <p className="mt-2 text-slate-500 text-[15px]">Unlock unlimited deception and behaviour analysis plus gain access professional features</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
