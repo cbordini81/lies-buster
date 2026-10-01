@@ -197,7 +197,7 @@ export default function Home() {
       <header className="border-b border-slate-200/70 bg-white/80 backdrop-blur-md sticky top-0 z-10">
         <div className="max-w-5xl mx-auto px-5 py-4 flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl overflow-hidden shadow-sm shrink-0">
-            <Image src="https://media.base44.com/images/public/6aafd5c24c489833c29eef62/4f8a4f3b4_davinci__image1__i_want_actual_binary_code_to_show_through.png" alt="Lies Buster logo" className="w-full h-full" fittingType="fill" />
+            <Image src="https://media.base44.com/images/public/6aafd5c24c489833c29eef62/1be59fbf7_davinci__image1__i_want_actual_binary_code_to_show_through2.png" alt="Lies Buster logo" className="w-full h-full" fittingType="fill" />
           </div>
           <div>
             <h1 className="text-lg font-semibold tracking-tight text-slate-900 leading-none">Lies Buster</h1>
