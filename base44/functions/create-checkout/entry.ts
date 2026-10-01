@@ -3,7 +3,7 @@ import { secrets } from "base44:runtime";
 export default async function(req) {
   try {
     const body = await req.json();
-    const { price_id, origin, email, promotion_code } = body;
+    const { price_id, origin, email, promotion_code, trial_days } = body;
 
     if (!price_id) return Response.json({ error: "price_id required" }, { status: 400 });
 
@@ -19,6 +19,9 @@ export default async function(req) {
     params.append("metadata[base44_app_id]", appId || "");
     params.append("subscription_data[metadata][base44_app_id]", appId || "");
     if (email) params.append("customer_email", email);
+    if (trial_days && Number(trial_days) > 0) {
+      params.append("subscription_data[trial_period_days]", String(Math.floor(Number(trial_days))));
+    }
 
     let promoInvalid = false;
     let promotionId = null;
