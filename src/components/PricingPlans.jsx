@@ -82,37 +82,19 @@ export default function PricingPlans() {
         origin: window.location.origin,
         promotion_code: promoCode.trim() || undefined
       });
-      if (response.data?.url) {
-        if (checkoutTab) {
-          checkoutTab.location.replace(response.data.url);
-        } else {
-          window.location.assign(response.data.url);
-        }
+      if (response.data?.promo_invalid) setPromoError("Invalid promo code");
+      if (!response.data?.url) throw new Error("Missing checkout link");
+      if (checkoutTab) {
+        checkoutTab.location.replace(response.data.url);
       } else {
-        checkoutTab?.close();
+        window.location.assign(response.data.url);
       }
     } catch (e) {
       checkoutTab?.close();
-      if (promoCode.trim()) {
-        setPromoError("Invalid promo code");
-        try {
-          const retry = await base44.functions.invoke("create-checkout", {
-            price_id: price.priceId,
-            origin: window.location.origin
-          });
-          if (retry.data?.url) {
-            if (checkoutTab) {
-              checkoutTab.location.replace(retry.data.url);
-            } else {
-              window.location.assign(retry.data.url);
-            }
-          }
-        } catch (e2) {
-          // ignore retry failure
-        }
-      }
+      setPromoError("Unable to open checkout. Please try again.");
+    } finally {
+      setLoadingId(null);
     }
-    setLoadingId(null);
   };
 
   return (

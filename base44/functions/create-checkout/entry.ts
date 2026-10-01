@@ -20,26 +20,27 @@ export default async function(req) {
     params.append("subscription_data[metadata][base44_app_id]", appId || "");
     if (email) params.append("customer_email", email);
 
-    // If a promo code was provided, resolve it and apply as a discount;
-    // otherwise allow entering promo codes on the Stripe checkout page
+    let promoInvalid = false;
+    let promotionId = null;
     if (promotion_code) {
-      const promoRes = await fetch(`https://api.stripe.com/v1/promotion_codes?code=${encodeURIComponent(promotion_code)}&active=true&limit=1`, {
+      const promoRes = await fetch(`https://api.stripe.com/v1/promotion_codes?code=${encodeURIComponent(promotion_code.trim())}&active=true&limit=1`, {
         headers: { "Authorization": `Bearer ${key}`, "Stripe-Version": "2025-10-29.clover" }
       });
       const promoData = await promoRes.json();
       if (!promoRes.ok) {
         console.error("Promo lookup error:", promoData);
-        return Response.json({ error: "Invalid promo code" }, { status: 400 });
+        return Response.json({ error: "Could not start checkout" }, { status: 502 });
       }
-      if (!promoData.data || promoData.data.length === 0) {
-        return Response.json({ error: "Invalid promo code" }, { status: 400 });
-      }
-      params.append("discounts[0][promotion_code]", promoData.data[0].id);
+      promotionId = promoData.data?.[0]?.id || null;
+      promoInvalid = !promotionId;
+    }
+    if (promotionId) {
+      params.append("discounts[0][promotion_code]", promotionId);
     } else {
       params.append("allow_promotion_codes", "true");
     }
 
-    const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
+    const createSession = () => fetch("https://api.stripe.com/v1/checkout/sessions", {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${key}`,
@@ -49,15 +50,28 @@ export default async function(req) {
       },
       body: params
     });
+    let res = await createSession();
+    let session = await res.json();
 
+    // A real code can still be expired or ineligible for this purchase.
+    if (!res.ok && promotionId && (
+      session.error?.param?.startsWith("discounts") ||
+      session.error?.code?.startsWith("promotion_code") ||
+      session.error?.code === "coupon_expired"
+    )) {
+      console.error("Promo rejected by Stripe:", session.error);
+      promoInvalid = true;
+      params.delete("discounts[0][promotion_code]");
+      params.set("allow_promotion_codes", "true");
+      res = await createSession();
+      session = await res.json();
+    }
     if (!res.ok) {
-      const err = await res.json();
-      console.error("Stripe checkout error:", err);
-      return Response.json({ error: err.error?.message || "Checkout failed" }, { status: 500 });
+      console.error("Stripe checkout error:", session);
+      return Response.json({ error: session.error?.message || "Checkout failed" }, { status: 500 });
     }
 
-    const session = await res.json();
-    return Response.json({ url: session.url });
+    return Response.json({ url: session.url, promo_invalid: promoInvalid });
   } catch (error) {
     console.error("Checkout error:", error);
     return Response.json({ error: error.message }, { status: 500 });
