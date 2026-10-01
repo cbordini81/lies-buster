@@ -126,7 +126,7 @@ export default function TrendsDashboard() {
         >
           Each truth you name lifts you higher — a breath become a breeze, a root become a wing.
         </p>
-        <JourneyOak data={chartData} />
+        <JourneyOak data={chartData} total={totalCount} />
         {!astroUnlocked && (
           <p
             className="mt-4 text-center text-xs italic"

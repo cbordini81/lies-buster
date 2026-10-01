@@ -98,10 +98,11 @@ function OakTree({ cx, groundY, active }) {
   );
 }
 
-export default function JourneyOak({ data }) {
+export default function JourneyOak({ data, total: totalProp }) {
   const rows = useMemo(() => data.filter((d) => d.count > 0), [data]);
 
-  const total = rows.reduce((s, d) => s + d.count, 0);
+  const computedTotal = rows.reduce((s, d) => s + d.count, 0);
+  const total = totalProp != null ? totalProp : computedTotal;
   const message = pickMessage(total);
 
   // Tree stage is tied to milestones: sapling (0–34), maturing (35–89), ancient (90+)
