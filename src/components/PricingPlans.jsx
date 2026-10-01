@@ -164,6 +164,9 @@ export default function PricingPlans() {
         ))}
       </div>
       <p className="text-center text-xs text-slate-400 mt-3">All prices shown in {CURRENCY_LABELS[currency]}. Secure checkout powered by Stripe.</p>
+      <p className="text-center text-[11px] text-slate-400/80 mt-4 max-w-2xl mx-auto leading-relaxed">
+        Subscriptions auto-renew unless cancelled. Manage or cancel your subscription anytime from your account settings or via Stripe. Prices and availability are subject to change. Lies Buster is provided for informational purposes only and does not constitute legal, medical, or professional advice.
+      </p>
     </div>
   );
 }
