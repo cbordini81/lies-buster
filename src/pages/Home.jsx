@@ -181,6 +181,11 @@ export default function Home() {
       setShowSuccess(true);
       setTab("analyze");
       window.history.replaceState({}, "", window.location.pathname);
+      return;
+    }
+    const tabParam = params.get("tab");
+    if (tabParam && ["analyze","history","plans","trends","tarot","community","contact","astro","twinflames","fullmoon"].includes(tabParam)) {
+      setTab(tabParam);
     }
   }, []);
 

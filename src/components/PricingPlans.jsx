@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Check, Sparkles, TrendingUp, Calendar } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { detectCurrency, getPrice, CURRENCY_LABELS, CURRENCIES } from "@/lib/pricing";
+import { isNativeMobileApp } from "@/lib/nativeApp";
+import PlansPaywall from "@/components/PlansPaywall";
 
 const PLANS = [
   {
@@ -42,6 +44,19 @@ export default function PricingPlans() {
   const [override, setOverride] = useState(null);
   const detected = useMemo(() => detectCurrency(), []);
   const currency = override || detected;
+  const native = useMemo(() => isNativeMobileApp(), []);
+
+  if (native) {
+    return (
+      <div>
+        <div className="mb-7 text-center">
+          <h2 className="text-3xl font-semibold tracking-tight text-slate-900">Choose your plan</h2>
+          <p className="mt-2 text-slate-500 text-[15px]">Unlock unlimited deception and behaviour analysis. Cancel anytime.</p>
+        </div>
+        <PlansPaywall />
+      </div>
+    );
+  }
 
   const handleSubscribe = async (plan) => {
     const price = getPrice(plan.id, currency);
