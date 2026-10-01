@@ -1,29 +1,25 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Check, Sparkles, TrendingUp, Calendar } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { detectCurrency, getPrice, CURRENCY_LABELS } from "@/lib/pricing";
 
 const PLANS = [
   {
     id: "weekly",
     name: "Weekly",
-    priceId: "price_1UHpBrRlNrO6aWfANc34WPnm",
-    price: "$5.99",
     period: "/week",
     trial: "1 week free trial",
     description: "Most flexible — cancel anytime",
     icon: Calendar,
-    features: ["Unlimited analyses", "Full 600+ parameters breakdown", "Save & compare history", "Unlimited interactive Tarot reading", "Full access to community board", "1 week free, then $5.99/week"],
+    features: ["Unlimited analyses", "Full 600+ parameters breakdown", "Save & compare history", "Unlimited interactive Tarot reading", "Full access to community board", "1 week free, then pay weekly"],
     highlight: false
   },
   {
     id: "monthly",
     name: "Monthly",
-    priceId: "price_1UHpBrRlNrO6aWfAbLHuNVVc",
-    price: "$12.99",
     period: "/month",
-    originalPrice: "$25.96",
     badge: "50% off",
     description: "Most popular — best balance",
     icon: TrendingUp,
@@ -33,8 +29,6 @@ const PLANS = [
   {
     id: "yearly",
     name: "Yearly",
-    priceId: "price_1UHl8mRlNrO6aWfAA3FALw5N",
-    price: "$95.00",
     period: "/year",
     description: "Best value — save 58%",
     icon: Sparkles,
@@ -45,24 +39,40 @@ const PLANS = [
 
 export default function PricingPlans() {
   const [loadingId, setLoadingId] = useState(null);
+  const currency = useMemo(() => detectCurrency(), []);
 
   const handleSubscribe = async (plan) => {
-    if (window.self !== window.top) {
-      alert("Checkout works only from a published app. Please open the app in a new tab to subscribe.");
+    const price = getPrice(plan.id, currency);
+    if (!price?.priceId) {
+      alert("This plan is temporarily unavailable. Please try again.");
       return;
     }
+    const isFramed = window.self !== window.top;
+    const checkoutTab = isFramed ? window.open("", "_blank") : null;
+    if (isFramed && !checkoutTab) {
+      alert("Allow popups to continue to checkout.");
+      return;
+    }
+    if (checkoutTab) checkoutTab.opener = null;
+
     setLoadingId(plan.id);
     try {
       const response = await base44.functions.invoke("create-checkout", {
-        price_id: plan.priceId,
+        price_id: price.priceId,
         origin: window.location.origin
       });
       if (response.data?.url) {
-        window.location.href = response.data.url;
+        if (checkoutTab) {
+          checkoutTab.location.replace(response.data.url);
+        } else {
+          window.location.assign(response.data.url);
+        }
       } else {
+        checkoutTab?.close();
         alert("Could not start checkout. Please try again.");
       }
     } catch (e) {
+      checkoutTab?.close();
       alert("Checkout failed: " + (e.message || "please try again"));
     }
     setLoadingId(null);
@@ -78,6 +88,7 @@ export default function PricingPlans() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {PLANS.map((plan) => {
           const Icon = plan.icon;
+          const price = getPrice(plan.id, currency);
           return (
             <Card
               key={plan.id}
@@ -94,8 +105,8 @@ export default function PricingPlans() {
               </div>
               <p className="text-xs text-slate-500 mb-4">{plan.description}</p>
               <div className="flex items-baseline gap-1.5 mb-1">
-                {plan.originalPrice && <span className="text-sm text-slate-400 line-through">{plan.originalPrice}</span>}
-                <span className="text-3xl font-bold text-slate-900">{plan.price}</span>
+                {price?.originalDisplay && <span className="text-sm text-slate-400 line-through">{price.originalDisplay}</span>}
+                <span className="text-3xl font-bold text-slate-900">{price?.display || ""}</span>
                 <span className="text-sm text-slate-500">{plan.period}</span>
               </div>
               {plan.trial ? (
@@ -123,7 +134,7 @@ export default function PricingPlans() {
         })}
       </div>
 
-      <p className="text-center text-xs text-slate-400 mt-6">All prices in AUD. Secure checkout powered by Stripe.</p>
+      <p className="text-center text-xs text-slate-400 mt-6">All prices shown in {CURRENCY_LABELS[currency]}. Secure checkout powered by Stripe.</p>
     </div>
   );
 }
