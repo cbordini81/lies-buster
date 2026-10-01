@@ -107,6 +107,18 @@ export default function JourneyOak({ data }) {
   // Tree stage is tied to milestones: sapling (0–34), maturing (35–89), ancient (90+)
   const activeStage = stageIndex(growthTier(total));
 
+  // Day count = elapsed calendar days from the first analysis to today (inclusive),
+  // not just the number of distinct days that happened to have analyses.
+  const journeyDay = useMemo(() => {
+    if (rows.length === 0) return 0;
+    const first = new Date(rows[0].sortKey);
+    first.setHours(0, 0, 0, 0);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const elapsed = Math.floor((today - first) / 86400000) + 1;
+    return Math.max(1, elapsed);
+  }, [rows]);
+
   if (rows.length === 0) {
     return (
       <p className="text-sm italic" style={{ fontFamily: SERIF, color: MUTE }}>
@@ -188,7 +200,7 @@ export default function JourneyOak({ data }) {
 
       <div className="flex items-center justify-between mt-2">
         <span className="text-xs" style={{ fontFamily: SERIF, color: MUTE }}>
-          {rows.length === 1 ? "Day 1 of your journey" : `Day ${rows.length} of your journey`}
+          {`Day ${journeyDay} of your journey`}
         </span>
         <span className="text-xs" style={{ fontFamily: SERIF, color: INK }}>
           {total} {total === 1 ? "power step" : "power steps"}
