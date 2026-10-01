@@ -123,10 +123,10 @@ function fromTimezone() {
   return null;
 }
 
-// Detect the visitor's currency: locale first (explicit), then system timezone
-// (reflects actual region), then USD as the safe fallback.
+// Detect the visitor's currency: system timezone first (reflects the region
+// the user is actually in), then browser locale, then USD as the safe fallback.
 export function detectCurrency() {
-  return fromLocale() || fromTimezone() || "usd";
+  return fromTimezone() || fromLocale() || "usd";
 }
 
 export function getPrice(planId, currency) {
