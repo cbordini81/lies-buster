@@ -13,7 +13,7 @@ const PLANS = [
     name: "Weekly",
     period: "/week",
     trial: "1 week free trial",
-    description: "Most flexible — cancel anytime",
+    description: "Most flexible",
     icon: Calendar,
     features: ["Unlimited analyses", "Full 600+ parameters breakdown", "Save & compare history", "Unlimited interactive Tarot reading", "Full access to community board", "1 week free, then pay weekly", "Cancel anytime"],
     highlight: false
