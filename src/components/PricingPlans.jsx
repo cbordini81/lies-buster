@@ -116,7 +116,7 @@ export default function PricingPlans() {
         price_id: price.priceId,
         origin: window.location.origin,
         promotion_code: promoCode.trim() || undefined,
-        trial_days: plan.id === "weekly" ? 6 : undefined
+        trial_days: plan.id === "weekly" ? 7 : undefined
       });
       if (response.data?.promo_invalid) setPromoError("Invalid promo code");
       if (!response.data?.url) throw new Error("Missing checkout link");
