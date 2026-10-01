@@ -53,9 +53,9 @@ export default function Home() {
       audio.volume = 0.5;
       audio.play().catch(() => {});
     } catch (e) {
+
       // ignore audio errors
-    }
-  };
+    }};
 
   const runAnalysis = async () => {
     if (!text.trim()) return;
@@ -82,9 +82,9 @@ export default function Home() {
       setSaved(true);
       checkMilestones(res);
     } catch (e) {
+
       // ignore save errors — result still displays
-    }
-  };
+    }};
 
   const saveAnalysis = async () => {
     if (!result) return;
@@ -104,9 +104,9 @@ export default function Home() {
       setSavedFlash(true);
       setTimeout(() => setSavedFlash(false), 2500);
     } catch (e) {
+
       // ignore
-    }
-    setSaving(false);
+    }setSaving(false);
   };
 
   const reset = () => {
@@ -140,9 +140,9 @@ export default function Home() {
       setAnalyses((prev) => prev.filter((a) => a.id !== id));
       setSelectedIds((prev) => prev.filter((x) => x !== id));
     } catch (e) {
+
       // ignore
-    }
-  };
+    }};
 
   useEffect(() => {
     if (tab === "history") loadHistory();
@@ -151,7 +151,7 @@ export default function Home() {
   useEffect(() => {
     base44.auth.me().then((u) => {
       setAstroUnlocked(true);
-      setTwinFlamesUnlocked(!!u.twin_flames_unlocked || (Array.isArray(u.total_milestones_reached) && u.total_milestones_reached.includes(850)));
+      setTwinFlamesUnlocked(!!u.twin_flames_unlocked || Array.isArray(u.total_milestones_reached) && u.total_milestones_reached.includes(850));
       setAnalysisCycleCount(u.analysis_cycle_count || 0);
     }).catch(() => {});
   }, []);
@@ -171,9 +171,9 @@ export default function Home() {
         setRewardQueue((q) => [...q, ...data.rewards]);
       }
     } catch (e) {
+
       // ignore
-    }
-  };
+    }};
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -192,7 +192,7 @@ export default function Home() {
       <header className="border-b border-slate-200/70 bg-white/80 backdrop-blur-md sticky top-0 z-10">
         <div className="max-w-5xl mx-auto px-5 py-4 flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl overflow-hidden shadow-sm shrink-0">
-            <Image src="https://media.base44.com/images/public/6aafd5c24c489833c29eef62/672fec1de_generated_image.png" alt="Lies Buster logo" className="w-full h-full" fittingType="fill" />
+            <Image src="https://media.base44.com/images/public/6aafd5c24c489833c29eef62/4f8a4f3b4_davinci__image1__i_want_actual_binary_code_to_show_through.png" alt="Lies Buster logo" className="w-full h-full" fittingType="fill" />
           </div>
           <div>
             <h1 className="text-lg font-semibold tracking-tight text-slate-900 leading-none">Lies Buster</h1>
@@ -243,16 +243,16 @@ export default function Home() {
                 const remaining = 90 - analysisCycleCount;
                 toast({
                   title: "Astro reading sealed",
-                  description: `Complete ${remaining} more ${remaining === 1 ? "analysis" : "analyses"} to unlock the Astro reading.`,
+                  description: `Complete ${remaining} more ${remaining === 1 ? "analysis" : "analyses"} to unlock the Astro reading.`
                 });
               }
               setTab("astro");
             }}
             className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition border ${
-              tab === "astro"
-                ? "bg-amber-50 text-amber-900 shadow-sm border-amber-300"
-                : "text-amber-700 hover:text-amber-900 border-amber-200/60 hover:bg-amber-50/50"
-            }`}>
+            tab === "astro" ?
+            "bg-amber-50 text-amber-900 shadow-sm border-amber-300" :
+            "text-amber-700 hover:text-amber-900 border-amber-200/60 hover:bg-amber-50/50"}`
+            }>
             <Star className="w-4 h-4 fill-amber-400 text-amber-500" /> Astro
             {!astroUnlocked && <Lock className="w-3 h-3 text-amber-500/70" />}
           </button>
@@ -261,27 +261,27 @@ export default function Home() {
               if (!twinFlamesUnlocked) {
                 toast({
                   title: "Twin Flames sealed",
-                  description: "The ultimate karmic astrology reading of the soul contract between two flames — the vertices, the nodes, the asteroids of karma and destiny, the angles that bind and so much more...a TRUE map of your joint divine path",
+                  description: "The ultimate karmic astrology reading of the soul contract between two flames — the vertices, the nodes, the asteroids of karma and destiny, the angles that bind and so much more...a TRUE map of your joint divine path"
                 });
                 return;
               }
               setTab("twinflames");
             }}
             className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition border ${
-              tab === "twinflames"
-                ? "bg-red-50 text-red-900 shadow-sm border-red-300"
-                : "text-red-700 hover:text-red-900 border-red-200/60 hover:bg-red-50/50"
-            }`}>
+            tab === "twinflames" ?
+            "bg-red-50 text-red-900 shadow-sm border-red-300" :
+            "text-red-700 hover:text-red-900 border-red-200/60 hover:bg-red-50/50"}`
+            }>
             <FireFlame size={18} /> Twin Flames
             {!twinFlamesUnlocked && <Lock className="w-3 h-3 text-red-500/70" />}
           </button>
           <button
             onClick={() => setTab("fullmoon")}
             className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition border ${
-              tab === "fullmoon"
-                ? "bg-slate-100 text-slate-700 shadow-sm border-slate-300"
-                : "text-slate-500 hover:text-slate-700 border-slate-200/60 hover:bg-slate-50/50"
-            }`}>
+            tab === "fullmoon" ?
+            "bg-slate-100 text-slate-700 shadow-sm border-slate-300" :
+            "text-slate-500 hover:text-slate-700 border-slate-200/60 hover:bg-slate-50/50"}`
+            }>
             <FullMoonIcon className="w-4 h-4" />
             <span className="bg-gradient-to-r from-slate-200 via-slate-400 to-slate-500 bg-clip-text text-transparent">Full moon</span>
           </button>
@@ -406,7 +406,7 @@ export default function Home() {
         tab === "contact" ?
         <Contact /> :
         tab === "astro" ?
-        (astroUnlocked ? <AstroReading /> : <AstroPreview cycleCount={analysisCycleCount} />) :
+        astroUnlocked ? <AstroReading /> : <AstroPreview cycleCount={analysisCycleCount} /> :
         tab === "fullmoon" ?
         <FullMoonTransit /> :
         tab === "twinflames" ?
@@ -422,14 +422,14 @@ export default function Home() {
         </p>
       </footer>
 
-      {rewardQueue.length > 0 && (
-        <MilestoneRewardPopup
-          reward={rewardQueue[0]}
-          onClose={() => setRewardQueue((q) => q.slice(1))}
-        />
-      )}
+      {rewardQueue.length > 0 &&
+      <MilestoneRewardPopup
+        reward={rewardQueue[0]}
+        onClose={() => setRewardQueue((q) => q.slice(1))} />
+
+      }
 
       {showBunny && <BunnyCompanion onClose={() => setShowBunny(false)} />}
-    </div>
-  );
+    </div>);
+
 }
