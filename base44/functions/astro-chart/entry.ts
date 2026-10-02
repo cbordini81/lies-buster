@@ -132,8 +132,16 @@ export default async function(req) {
     if (!them || !them.date || !them.place) {
       const yourChart = await computeChart(you);
       // Internal aspects between the seeker's own planets (skip same-planet pairs)
+      // and deduplicate reciprocal pairs (Moon sextile Mercury == Mercury sextile Moon)
+      const seen = new Set();
       const natalAspects = computeAspects(yourChart.planets, yourChart.planets)
-        .filter((a) => a.planetA !== a.planetB);
+        .filter((a) => a.planetA !== a.planetB)
+        .filter((a) => {
+          const key = [a.planetA, a.planetB].sort().join('|') + '|' + a.aspect;
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
       // Aspects between planets and the four angles (Ascendant, Descendant, Midheaven, IC)
       const angleAspects = computeAspects(yourChart.planets, yourChart.angles);
       return Response.json({ you: yourChart, natalAspects, angleAspects });
