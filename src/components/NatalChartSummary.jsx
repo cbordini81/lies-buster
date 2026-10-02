@@ -26,8 +26,8 @@ export default function NatalChartSummary({ chartData }) {
   const { you, natalAspects, angleAspects } = chartData;
   const planets = you.planets || {};
   const houses = you.houses || {};
-  const topAspects = [...(natalAspects || [])].sort((a, b) => a.orb - b.orb).slice(0, 8);
-  const topAngleAspects = [...(angleAspects || [])].sort((a, b) => a.orb - b.orb).slice(0, 8);
+  const topAspects = [...(natalAspects || [])].sort((a, b) => a.orb - b.orb);
+  const topAngleAspects = [...(angleAspects || [])].sort((a, b) => a.orb - b.orb);
 
   return (
     <div
