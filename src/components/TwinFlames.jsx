@@ -201,6 +201,9 @@ export default function TwinFlames() {
               </FieldRow>
               <FieldRow letter="D" label="Date of birth">
                 <input type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} className={inputClass} style={inputStyle} />
+                <p className="text-[10px] mt-1" style={{ fontFamily: SERIF, color: MUTE }}>
+                  Day · Month · Year
+                </p>
                 {birthDate && !isValidBirthDate(birthDate) && (
                   <p className="text-[10px] italic mt-1" style={{ fontFamily: SERIF, color: "#b06820" }}>
                     Please enter a valid date of birth.
@@ -245,6 +248,9 @@ export default function TwinFlames() {
               </FieldRow>
               <FieldRow letter="D" label="Date of birth">
                 <input type="date" value={theirBirthDate} onChange={(e) => setTheirBirthDate(e.target.value)} className={inputClass} style={inputStyle} />
+                <p className="text-[10px] mt-1" style={{ fontFamily: SERIF, color: MUTE }}>
+                  Day · Month · Year
+                </p>
                 {theirBirthDate && !isValidBirthDate(theirBirthDate) && (
                   <p className="text-[10px] italic mt-1" style={{ fontFamily: SERIF, color: "#b06820" }}>
                     Please enter a valid date of birth.

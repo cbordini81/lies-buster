@@ -230,6 +230,9 @@ export default function FullMoonTransit() {
                   className={inputClass}
                   style={inputStyle}
                 />
+                <p className="text-[10px] mt-1" style={{ fontFamily: SERIF, color: MUTE }}>
+                  Day · Month · Year
+                </p>
                 {birthDate && !isValidBirthDate(birthDate) && (
                   <p className="text-[10px] italic mt-1" style={{ fontFamily: SERIF, color: "#a04040" }}>
                     Please enter a valid date of birth.
