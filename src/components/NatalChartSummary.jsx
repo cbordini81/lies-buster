@@ -26,8 +26,19 @@ export default function NatalChartSummary({ chartData }) {
   const { you, natalAspects, angleAspects } = chartData;
   const planets = you.planets || {};
   const houses = you.houses || {};
-  const topAspects = [...(natalAspects || [])].sort((a, b) => a.orb - b.orb);
-  const topAngleAspects = [...(angleAspects || [])].sort((a, b) => a.orb - b.orb);
+  const PLANET_ORDER = ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto"];
+  const planetRank = (name) => {
+    const idx = PLANET_ORDER.indexOf(name);
+    return idx === -1 ? PLANET_ORDER.length : idx;
+  };
+  const sortByPlanet = (a, b) => {
+    const rankA = Math.min(planetRank(a.planetA), planetRank(a.planetB));
+    const rankB = Math.min(planetRank(b.planetA), planetRank(b.planetB));
+    if (rankA !== rankB) return rankA - rankB;
+    return a.orb - b.orb;
+  };
+  const topAspects = [...(natalAspects || [])].sort(sortByPlanet);
+  const topAngleAspects = [...(angleAspects || [])].sort(sortByPlanet);
 
   return (
     <div
