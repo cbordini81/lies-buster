@@ -56,6 +56,10 @@ export default function NatalChartSummary({ chartData }) {
         <Star className="w-4 h-4" style={{ color: GOLD }} />
       </div>
 
+      <p className="mb-4 text-xs leading-relaxed text-muted-foreground">
+        Read these as symbolic possibilities within the whole chart, not established facts about your history or future. Vertex and asteroid meanings have less interpretive agreement; opposite angles describe the same axis.
+      </p>
+
       {/* Sun / Rising */}
       <div className="text-center mb-4 pb-4 border-b" style={{ borderColor: `${GOLD}40` }}>
         <p className="text-[11px] mb-0.5" style={{ fontFamily: SERIF, color: MUTE }}>{you.name}</p>
