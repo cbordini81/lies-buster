@@ -67,18 +67,18 @@ export default function Tornado({ cx, groundY, total = 0 }) {
             x={cx + b.w + 12}
             y={b.y + 4}
             textAnchor="start"
-            fontSize="15"
-            fontWeight={reached ? "900" : "700"}
+            fontSize="11"
+            fontWeight={reached ? "700" : "600"}
             fontFamily="Georgia, 'Goudy Old Style', serif"
-            fill={reached ? "#FFD98A" : "#5FF7D8"}
+            fill={reached ? "#E8E8F0" : "#9A9AAB"}
             stroke="#050608"
-            strokeWidth="3.5"
+            strokeWidth="2.8"
             paintOrder="stroke"
             style={{
               letterSpacing: "0.5px",
               filter: reached
-                ? "drop-shadow(0 0 5px rgba(255,217,138,0.95))"
-                : "drop-shadow(0 0 5px rgba(0,0,0,0.95))",
+                ? "drop-shadow(0 0 4px rgba(220,220,240,0.85))"
+                : "drop-shadow(0 0 4px rgba(0,0,0,0.9))",
             }}
           >
             {b.milestone}
