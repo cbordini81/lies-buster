@@ -1,3 +1,5 @@
+import { generateMysticalSummary } from "@/lib/synastryInterpretations";
+
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 
 const ordinal = (n) => {
@@ -9,17 +11,28 @@ const ordinal = (n) => {
 const escapeHtml = (str) =>
   String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+function renderLines(lines, directional, youName, themName) {
+  return lines.map((item) => `
+      <div class="interp-entry">
+        <p class="interp-label">${escapeHtml(item.label)}</p>
+        ${directional && item.planetA ? `<p class="interp-dir">(${escapeHtml(youName)}'s ${escapeHtml(item.planetA)} &rarr; ${escapeHtml(themName)}'s ${escapeHtml(item.planetB)})</p>` : ""}
+        <p class="interp-text">${escapeHtml(item.interpretation)}</p>
+      </div>`).join("");
+}
+
 export function printSynastryReading({
   name, birthDate, birthTime, birthPlace,
   theirName, theirBirthDate, theirBirthTime, theirBirthPlace,
   reading, chartData,
 }) {
   const dateStr = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+  const youName = name || "You";
+  const themName = theirName || "Them";
 
   let chartHtml = "";
+  let mysticalHtml = "";
   if (chartData) {
-    const { you, them, aspects, overlaysYouToThem, overlaysThemToYou } = chartData;
-    const topAspects = [...aspects].sort((a, b) => a.orb - b.orb).slice(0, 6);
+    const { you, them } = chartData;
     const fmtPlanets = (planets) =>
       Object.entries(planets).map(([n, p]) => `${n} in ${p.sign}`).join(", ");
 
@@ -38,22 +51,36 @@ export function printSynastryReading({
             <p class="detail">${fmtPlanets(them.planets)}</p>
           </div>
         </div>
-        ${topAspects.length > 0 ? `
-        <div class="sub-section">
-          <p class="sub-label">Celestial Aspects</p>
-          <p class="detail">${topAspects.map((a) => `${a.planetA} ${a.aspect} ${a.planetB} (${escapeHtml(name || "You")} &rarr; ${escapeHtml(theirName || "Them")})`).join(" &middot; ")}</p>
-        </div>` : ""}
-        <div class="two-col">
-          <div>
-            <p class="sub-label">${escapeHtml(you.name)} → ${escapeHtml(them.name)}'s houses</p>
-            <p class="detail">${overlaysYouToThem.map((o) => `${o.planet} → ${o.house}${ordinal(o.house)}`).join(" &middot; ")}</p>
-          </div>
-          <div>
-            <p class="sub-label">${escapeHtml(them.name)} → ${escapeHtml(you.name)}'s houses</p>
-            <p class="detail">${overlaysThemToYou.map((o) => `${o.planet} → ${o.house}${ordinal(o.house)}`).join(" &middot; ")}</p>
-          </div>
-        </div>
       </div>`;
+
+    const summary = generateMysticalSummary(chartData);
+    if (summary) {
+      const { aspectLines, nodeVertexLines, yourOverlays, theirOverlays } = summary;
+      mysticalHtml = `
+        <div class="chart-section">
+          <h2>✦ The Celestial Dialogue ✦</h2>
+          ${aspectLines.length > 0 ? `
+          <div class="interp-section">
+            <p class="section-title">The Aspects Between You</p>
+            ${renderLines(aspectLines, true, youName, themName)}
+          </div>` : ""}
+          ${nodeVertexLines.length > 0 ? `
+          <div class="interp-section">
+            <p class="section-title">Destiny's Threads — Nodes &amp; Vertex</p>
+            ${renderLines(nodeVertexLines, true, youName, themName)}
+          </div>` : ""}
+          ${yourOverlays.length > 0 ? `
+          <div class="interp-section">
+            <p class="section-title">Thy Light in Their Houses</p>
+            ${renderLines(yourOverlays, false, youName, themName)}
+          </div>` : ""}
+          ${theirOverlays.length > 0 ? `
+          <div class="interp-section">
+            <p class="section-title">Their Light in Thy Houses</p>
+            ${renderLines(theirOverlays, false, youName, themName)}
+          </div>` : ""}
+        </div>`;
+    }
   }
 
   const html = `<!DOCTYPE html>
@@ -171,6 +198,40 @@ export function printSynastryReading({
     color: #6b5a45;
     line-height: 1.6;
   }
+  .interp-section { margin-bottom: 20px; }
+  .interp-section:last-child { margin-bottom: 0; }
+  .section-title {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #6b5a45;
+    text-align: center;
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+  .interp-entry {
+    border-left: 2px solid #c5a059;
+    padding-left: 12px;
+    margin-bottom: 14px;
+  }
+  .interp-label {
+    font-size: 13px;
+    font-weight: bold;
+    color: #2b211a;
+    margin-bottom: 2px;
+  }
+  .interp-dir {
+    font-size: 10px;
+    font-style: italic;
+    color: #6b5a45;
+    margin-bottom: 4px;
+  }
+  .interp-text {
+    font-size: 12px;
+    font-style: italic;
+    line-height: 1.7;
+    color: #6b5a45;
+  }
   .footer {
     text-align: center;
     font-size: 10px;
@@ -213,6 +274,8 @@ export function printSynastryReading({
   </div>
 
   ${chartHtml}
+
+  ${mysticalHtml}
 
   <div class="footer">
     Lies Buster &middot; For entertainment purposes only
