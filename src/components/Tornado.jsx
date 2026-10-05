@@ -3,7 +3,7 @@ import localize from "@/lib/i18n/localize";
 import { motion } from "framer-motion";
 
 const TORNADO_IMG =
-  "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/fefac995a_tornado.png";
+  "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/fefac995a_tornado.png/v1/fit/w_1520,h_1520,q_92,usm_0.66_1.00_0.01,enc_webp,quality_auto/fefac995a_tornado.webp";
 
 const PINK = "#FFB8D4";
 const GOLD_BRIGHT = "#FFF0C0";
