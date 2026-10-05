@@ -83,20 +83,20 @@ export default function Tornado({ cx, groundY, total = 0 }) {
             textAnchor="start"
             fontSize="9.5"
             fontWeight={reached ? "600" : "500"}
-            fontFamily="'Goudy Old Style', Georgia, 'Times New Roman', serif"
+            fontFamily="'Goudy Old Style', 'Bookman Old Style', Georgia, 'Times New Roman', serif"
             fontStyle="italic"
             fill={reached ? "#E8E8F0" : "#9A9AAB"}
             stroke="#050608"
             strokeWidth="2.4"
             paintOrder="stroke"
             style={{
-              letterSpacing: "1.2px",
+              letterSpacing: "1.6px",
               filter: reached
                 ? "drop-shadow(0 0 4px rgba(220,220,240,0.85))"
                 : "drop-shadow(0 0 4px rgba(0,0,0,0.9))",
             }}
           >
-            {toRoman(b.milestone)}
+            {toRoman(b.milestone).toLowerCase()}
           </text>
         );
       })}
