@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import localize from "@/lib/i18n/localize";
 import { appParams } from "@/lib/app-params";
 import { Button } from "@/components/ui/button";
 import { ShieldCheck, Loader2 } from "lucide-react";
@@ -135,7 +136,7 @@ export default function OAuthConsent() {
   };
 
   if (checking) {
-    return (
+    return localize(
       <AuthLayout icon={ShieldCheck} title="Authorize access">
         <div className="flex items-center justify-center py-6 text-muted-foreground">
           <Loader2 className="w-5 h-5 mr-2 animate-spin" aria-hidden="true" />
@@ -149,7 +150,7 @@ export default function OAuthConsent() {
   const appName = (info && info.app_name) || "this app";
 
   if (decided) {
-    return (
+    return localize(
       <AuthLayout
         icon={ShieldCheck}
         title={decided === "approve" ? "Access granted" : "Access denied"}
@@ -162,7 +163,7 @@ export default function OAuthConsent() {
   // handle consumed). Retrying can't succeed, so show reconnect guidance with
   // no approve/deny controls.
   if (reconnect) {
-    return (
+    return localize(
       <AuthLayout icon={ShieldCheck} title="Reconnect required">
         <div className="p-3 rounded-lg bg-destructive/10 text-destructive text-sm">
           {reconnect}
@@ -175,7 +176,7 @@ export default function OAuthConsent() {
   // consent-info load (expired handle, rate limit, transient error) renders
   // the error alone, never the approve/deny controls.
   if (error && !info) {
-    return (
+    return localize(
       <AuthLayout icon={ShieldCheck} title="Authorize access">
         <div className="p-3 rounded-lg bg-destructive/10 text-destructive text-sm">
           {error}
@@ -186,7 +187,7 @@ export default function OAuthConsent() {
 
   const tools = Array.isArray(info.tools) ? info.tools : [];
 
-  return (
+  return localize(
     <AuthLayout
       icon={ShieldCheck}
       title="Authorize access"

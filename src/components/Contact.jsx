@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import localize from "@/lib/i18n/localize";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -40,7 +41,7 @@ export default function Contact() {
     setSending(false);
   };
 
-  return (
+  return localize(
     <div className="max-w-2xl mx-auto">
       <div className="mb-7">
         <h2 className="text-3xl font-semibold tracking-tight text-slate-900 leading-tight">{t("support.heading")}</h2>

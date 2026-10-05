@@ -1,4 +1,5 @@
 import React from "react";
+import localize from "@/lib/i18n/localize";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ShieldCheck, ShieldAlert, Gauge, Download } from "lucide-react";
@@ -26,7 +27,7 @@ export default function AnalysisResults({ result, text, subjectName }) {
   };
   const s = toneStyles[tone];
 
-  return (
+  return localize(
     <div className="mt-6 space-y-5 animate-in fade-in slide-in-from-bottom-2 duration-500">
       <NarcissistAlert deceitScore={deceit_score} />
       {/* Verdict card */}

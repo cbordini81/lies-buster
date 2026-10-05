@@ -1,8 +1,9 @@
 import React from "react";
+import localize from "@/lib/i18n/localize";
 import { motion } from "framer-motion";
 
 export default function FireFlame({ size = 56, className }) {
-  return (
+  return localize(
     <div
       className={className}
       style={{

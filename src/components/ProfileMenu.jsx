@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
+import localize from "@/lib/i18n/localize";
 import { base44 } from "@/api/base44Client";
 import { Image as ImageIcon, LogOut, Loader2, Camera, Pencil, Check, History, CreditCard, Heart } from "lucide-react";
 import { Image } from "@/components/ui/image";
@@ -91,7 +92,7 @@ export default function ProfileMenu({ onNavigate }) {
   const hasStar = user?.has_gold_star;
   const whirlpoolReached = Array.isArray(user?.total_milestones_reached) ? user.total_milestones_reached : [];
 
-  return (
+  return localize(
     <div className="relative" ref={menuRef}>
       <button
         onClick={() => setOpen((o) => !o)}

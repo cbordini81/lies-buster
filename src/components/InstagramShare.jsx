@@ -1,4 +1,5 @@
 import React, { useState, useRef } from "react";
+import localize from "@/lib/i18n/localize";
 import { Button } from "@/components/ui/button";
 import { Instagram, Loader2 } from "lucide-react";
 import html2canvas from "html2canvas";
@@ -47,7 +48,7 @@ export default function InstagramShare({ result }) {
 
   const summary = (result.summary || "").slice(0, 180);
 
-  return (
+  return localize(
     <>
       <Button variant="outline" size="sm" onClick={share} disabled={busy} className="rounded-full border-slate-200 text-slate-600 hover:text-slate-900">
         {busy ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : <Instagram className="w-4 h-4 mr-1.5" />}

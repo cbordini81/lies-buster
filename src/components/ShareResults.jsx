@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
+import localize from "@/lib/i18n/localize";
 import { Button } from "@/components/ui/button";
 import { Share2, X, MessageCircle, Facebook, Send, Linkedin, Link2, Check } from "lucide-react";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
@@ -58,7 +59,7 @@ export default function ShareResults({ truthScore, deceitScore, truthful, verdic
     return () => document.removeEventListener("mousedown", onClick);
   }, []);
 
-  return (
+  return localize(
     <div className="relative" ref={ref}>
       <Button variant="outline" size="sm" onClick={nativeShare} className="rounded-full border-slate-200 text-slate-600 hover:text-slate-900">
         <Share2 className="w-4 h-4 mr-1.5" /> {t("share.result")}

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import localize from "@/lib/i18n/localize";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Lightbulb, Loader2, ChevronDown, ChevronUp } from "lucide-react";
@@ -36,7 +37,7 @@ export default function WhyVerdict({ result }) {
     setLoading(false);
   };
 
-  return (
+  return localize(
     <Card className="p-5 rounded-2xl border-slate-200/80 shadow-sm">
       <div className="flex items-center gap-3">
         <div className="w-9 h-9 rounded-xl bg-amber-100 flex items-center justify-center shrink-0">

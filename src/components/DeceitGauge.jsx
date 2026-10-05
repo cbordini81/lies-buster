@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import localize from "@/lib/i18n/localize";
 import { motion } from "framer-motion";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 
@@ -275,7 +276,7 @@ export default function DeceitGauge({ deceitScore }) {
   const eyeOffsetY = -6;
   const eyeR = 4.5;
 
-  return (
+  return localize(
     <div className="flex flex-col items-center">
       <svg
         viewBox={`0 0 ${VB} ${VB}`}
@@ -606,7 +607,7 @@ export default function DeceitGauge({ deceitScore }) {
         {/* 3 esoteric symbols around the tracking line */}
         {GLYPHS.map((g, i) => {
           const p = pt(rGlyph, g.deg);
-          return (
+          return localize(
             <text key={`gl${i}`} x={p.x} y={p.y + 4} textAnchor="middle" fontSize="13" fill={GOLD_BRIGHT} fontFamily={SERIF}>
               {g.ch}
             </text>
@@ -617,7 +618,7 @@ export default function DeceitGauge({ deceitScore }) {
         {[0, 30, 60, 90].map((v) => {
           const a = angleFor(v);
           const p = pt(rNum, a);
-          return (
+          return localize(
             <text key={`num${v}`} x={p.x} y={p.y + 4.5} textAnchor="middle" fontSize="14" fontFamily={SERIF} fill={GOLD_BRIGHT} fontWeight="700">
               {v}
             </text>

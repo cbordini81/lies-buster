@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import localize from "@/lib/i18n/localize";
 
 const HONEY_URL = "https://media.base44.com/files/public/6aafd5c24c489833c29eef62/d22d37098_speech.mp3";
 const SUNNY_URL = "https://media.base44.com/files/public/6aafd5c24c489833c29eef62/3bbd71c29_speech.mp3";
@@ -38,7 +39,7 @@ export default function NarcissistAlert({ deceitScore }) {
     }
   }, [deceitScore]);
 
-  return (
+  return localize(
     <>
       <audio ref={honeyRef} src={HONEY_URL} preload="auto" />
       <audio ref={sunnyRef} src={SUNNY_URL} preload="auto" />

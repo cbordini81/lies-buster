@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import localize from "@/lib/i18n/localize";
 import { motion } from "framer-motion";
 
 const PINK = "#FFB8D4";
@@ -76,7 +77,7 @@ export default function Tornado({ cx, groundY, total = 0 }) {
     [cx]
   );
 
-  return (
+  return localize(
     <motion.g
       animate={{ rotate: [-1.5, 1.5, -1.5] }}
       transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
@@ -257,7 +258,7 @@ export default function Tornado({ cx, groundY, total = 0 }) {
       {/* Pink & silver swirling helical lines wrapping around the funnel */}
       {swirlLines.map((ln, si) => {
         const d = ln.pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ");
-        return (
+        return localize(
           <motion.path
             key={`swirl${si}`}
             d={d}
@@ -334,7 +335,7 @@ export default function Tornado({ cx, groundY, total = 0 }) {
       {/* Milestone numbers — aquamarine until reached, then bold deep gold */}
       {bands.map((b, i) => {
         const reached = total >= b.milestone;
-        return (
+        return localize(
           <text
             key={`ms${i}`}
             x={cx + b.w + 10}
@@ -373,7 +374,7 @@ export default function Tornado({ cx, groundY, total = 0 }) {
           starD += `${i === 0 ? "M" : "L"} ${px.toFixed(2)} ${py.toFixed(2)} `;
         }
         starD += "Z";
-        return (
+        return localize(
           <g key={`ember${e.key}`}>
             {/* Pulsing soft glow halo */}
             <motion.circle

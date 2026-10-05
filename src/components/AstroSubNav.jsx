@@ -1,4 +1,5 @@
 import React from "react";
+import localize from "@/lib/i18n/localize";
 import { Star, Lock } from "lucide-react";
 import FireFlame from "@/components/FireFlame";
 import FullMoonIcon from "@/components/FullMoonIcon";
@@ -28,7 +29,7 @@ export default function AstroSubNav({ tab, setTab, astroUnlocked, twinFlamesUnlo
     setTab("twinflames");
   };
 
-  return (
+  return localize(
     <div className="inline-flex gap-1 mb-6 bg-amber-50/60 p-1 rounded-xl border border-amber-200/60">
       <button
         onClick={goAstro}
