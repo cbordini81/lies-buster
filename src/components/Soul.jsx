@@ -10,13 +10,13 @@ import PlaceInput from "@/components/PlaceInput";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
-const INK = "#2b211a";
-const MUTE = "#6b5a45";
-const GOLD = "#c5a059";
-const PARCHMENT = "#f0e6d2";
-const PARCHMENT_SHADOW = "#d3bfa0";
-const SEAL = "#6b3a2a";
-const DRACONIC_TINT = "#e8e4f0";
+const INK = "#2e2438";
+const MUTE = "#6a5e7a";
+const GOLD = "#9a8ab8";
+const PARCHMENT = "#e8e6f0";
+const PARCHMENT_SHADOW = "#d4d0e8";
+const SEAL = "#4a3a6a";
+const DRACONIC_TINT = "#ece8f5";
 
 const ZODIAC_GLYPH = {
   Aries: "♈", Taurus: "♉", Gemini: "♊", Cancer: "♋", Leo: "♌", Virgo: "♍",
@@ -44,10 +44,10 @@ function FieldRow({ letter, label, children }) {
         className="w-8 h-8 rounded shrink-0 flex items-center justify-center text-sm font-bold mt-0.5"
         style={{
           fontFamily: SERIF,
-          background: `linear-gradient(135deg, ${GOLD}, #a8843e)`,
+          background: `linear-gradient(135deg, ${GOLD}, #7a6a9a)`,
           color: "#fff",
-          boxShadow: "inset 0 1px 2px rgba(255,255,255,0.4), 0 1px 2px rgba(0,0,0,0.2)",
-          border: "1px solid #8b6f2e",
+          boxShadow: "inset 0 1px 2px rgba(255,255,255,0.5), 0 1px 2px rgba(40,30,70,0.25)",
+          border: "1px solid #6a5a8a",
         }}
       >
         {letter}
@@ -66,11 +66,11 @@ function FieldRow({ letter, label, children }) {
 }
 
 const inputClass =
-  "w-full px-0 py-1 bg-transparent border-0 border-b focus:outline-none text-[15px] placeholder:text-[#b8a78a] transition-colors";
+  "w-full px-0 py-1 bg-transparent border-0 border-b focus:outline-none text-[15px] placeholder:text-[#b0a8c8] transition-colors";
 const inputStyle = {
   fontFamily: SERIF,
   color: INK,
-  borderColor: "#c9b896",
+  borderColor: "#c9c0e0",
 };
 
 export default function Soul() {
@@ -121,10 +121,10 @@ export default function Soul() {
         className="relative rounded-2xl shadow-md"
         style={{
           background: `linear-gradient(180deg, ${PARCHMENT} 0%, ${PARCHMENT_SHADOW} 100%)`,
-          boxShadow: "0 4px 24px rgba(80,60,30,0.15), inset 0 0 60px rgba(180,150,100,0.12)",
+          boxShadow: "0 4px 24px rgba(70,60,100,0.18), inset 0 0 60px rgba(160,150,200,0.14)",
         }}
       >
-        <div className="h-3 rounded-t-2xl" style={{ background: `linear-gradient(180deg, #c9b896, ${PARCHMENT})` }} />
+        <div className="h-3 rounded-t-2xl" style={{ background: `linear-gradient(180deg, #c9c0e0, ${PARCHMENT})` }} />
 
         <div className="px-6 sm:px-10 py-8">
           {/* Title */}
@@ -226,10 +226,10 @@ export default function Soul() {
               className="group flex items-center gap-2 px-8 py-3 rounded-full transition-all disabled:opacity-40 disabled:cursor-not-allowed hover:scale-105 active:scale-95"
               style={{
                 fontFamily: SERIF,
-                background: `radial-gradient(circle at 35% 30%, #8a4a35, ${SEAL})`,
-                color: "#f0e6d2",
-                boxShadow: "inset 0 2px 4px rgba(255,255,255,0.15), 0 3px 8px rgba(60,30,20,0.4)",
-                border: "2px solid #5a2e22",
+                background: `radial-gradient(circle at 35% 30%, #7a6a9a, ${SEAL})`,
+                color: "#f0eef8",
+                boxShadow: "inset 0 2px 4px rgba(255,255,255,0.25), 0 3px 8px rgba(50,40,80,0.45)",
+                border: "2px solid #3a2a5a",
               }}
             >
               <Sparkles className="w-4 h-4" />
@@ -251,7 +251,7 @@ export default function Soul() {
           )}
         </div>
 
-        <div className="h-3 rounded-b-2xl" style={{ background: `linear-gradient(0deg, #c9b896, ${PARCHMENT})` }} />
+        <div className="h-3 rounded-b-2xl" style={{ background: `linear-gradient(0deg, #c9c0e0, ${PARCHMENT})` }} />
       </div>
 
       {/* Loading */}
@@ -266,8 +266,8 @@ export default function Soul() {
 
       {/* Error */}
       {!loading && error && (
-        <div className="mt-6 p-5 rounded-2xl text-center" style={{ background: "#f5e0e0", border: "1px solid #d4a0a0" }}>
-          <p className="text-sm italic" style={{ fontFamily: SERIF, color: "#7a3030" }}>{error}</p>
+        <div className="mt-6 p-5 rounded-2xl text-center" style={{ background: "#ece4f5", border: "1px solid #b8a0d4" }}>
+          <p className="text-sm italic" style={{ fontFamily: SERIF, color: "#5a3a7a" }}>{error}</p>
         </div>
       )}
 

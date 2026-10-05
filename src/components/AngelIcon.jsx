@@ -1,6 +1,6 @@
 import React from "react";
 
-export default function AngelIcon({ className = "w-4 h-4" }) {
+export default function AngelIcon({ className = "w-4 h-4", style }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -10,6 +10,7 @@ export default function AngelIcon({ className = "w-4 h-4" }) {
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
+      style={style}
       aria-hidden="true">
       {/* Halo */}
       <ellipse cx="12" cy="3.4" rx="3.2" ry="1" />
