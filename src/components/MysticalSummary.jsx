@@ -1,4 +1,5 @@
 import React from "react";
+import localize from "@/lib/i18n/localize";
 import { Sparkles } from "lucide-react";
 import { generateMysticalSummary } from "@/lib/synastryInterpretations";
 
@@ -11,7 +12,7 @@ const PARCHMENT_SHADOW = "#d3bfa0";
 
 function Section({ title, lines, directional, youName, themName }) {
   if (!lines.length) return null;
-  return (
+  return localize(
     <div className="mb-5 last:mb-0">
       <p
         className="text-[11px] font-semibold mb-3 uppercase text-center"
@@ -46,7 +47,7 @@ export default function MysticalSummary({ chartData, youName = "You", themName =
 
   const { aspectLines, nodeVertexLines, yourOverlays, theirOverlays } = summary;
 
-  return (
+  return localize(
     <div
       className="mt-4 rounded-2xl p-6 sm:p-8 relative overflow-hidden"
       style={{

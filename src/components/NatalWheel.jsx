@@ -1,4 +1,5 @@
 import React from "react";
+import localize from "@/lib/i18n/localize";
 
 // A single natal chart wheel — the seeker's own planets, houses, and the
 // internal aspects between them. The Ascendant anchors the 9 o'clock start,
@@ -52,7 +53,7 @@ export default function NatalWheel({ natal, aspects }) {
   const asc = natal.ascendantLongitude != null ? natal.ascendantLongitude : houses[1];
   const off = (lon) => rev(lon - asc);
 
-  return (
+  return localize(
     <div className="flex flex-col items-center">
       <svg viewBox={`0 0 ${size} ${size}`} className="w-full" style={{ maxWidth: 460 }}>
         <g transform={`translate(${cx} ${cy})`}>
@@ -71,7 +72,7 @@ export default function NatalWheel({ natal, aspects }) {
             const p2 = pos(R, elon);
             const isAngle = h === 1 || h === 4 || h === 7 || h === 10;
             const numP = pos(innerR + 11, elon);
-            return (
+            return localize(
               <g key={`h${h}`}>
                 <line
                   x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y}
@@ -98,7 +99,7 @@ export default function NatalWheel({ natal, aspects }) {
             const p1 = pos(R, elon);
             const p2 = pos(R - 16, elon);
             const mid = pos(R - 8, off(i * 30 + 15));
-            return (
+            return localize(
               <g key={`z${i}`}>
                 <line x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} stroke={RING} strokeWidth="0.7" />
                 <text x={mid.x} y={mid.y} textAnchor="middle" dominantBaseline="central" fontSize="13" fill={MUTE} style={{ fontFamily: SERIF }}>
@@ -116,7 +117,7 @@ export default function NatalWheel({ natal, aspects }) {
             const p1 = pos(planetR - 6, off(pa.longitude));
             const p2 = pos(planetR - 6, off(pb.longitude));
             const color = ASPECT_COLOR[a.aspect] || "#999";
-            return (
+            return localize(
               <line
                 key={`asp${i}`}
                 x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y}
@@ -146,7 +147,7 @@ export default function NatalWheel({ natal, aspects }) {
             const p1 = pos(innerR, 0);
             const p2 = pos(R + 6, 0);
             const labelP = pos(R + 18, 0);
-            return (
+            return localize(
               <g key="ascendant">
                 <line x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} stroke={ASC} strokeWidth="2" opacity="0.95" />
                 <text x={labelP.x} y={labelP.y} textAnchor="middle" dominantBaseline="central" fontSize="10" fontWeight="700" fill={ASC} style={{ fontFamily: SERIF, letterSpacing: "0.5px" }}>

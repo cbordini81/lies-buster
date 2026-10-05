@@ -1,4 +1,5 @@
 import React from "react";
+import localize from "@/lib/i18n/localize";
 import Medallion from "@/components/Medallion";
 import { WHIRLPOOL_BADGES, EMBLEMS, PALETTES } from "@/components/WhirlpoolBadges";
 
@@ -13,7 +14,7 @@ export default function UserBadge({ reached = [], size = 22, title }) {
   if (!earned) return null;
   const Emblem = EMBLEMS[earned.type];
   if (!Emblem) return null;
-  return (
+  return localize(
     <span
       title={title || `${earned.title} — ${earned.milestone} reckonings`}
       style={{ display: "inline-flex", lineHeight: 0, filter: "drop-shadow(0 1px 2px rgba(138,106,42,0.35))" }}

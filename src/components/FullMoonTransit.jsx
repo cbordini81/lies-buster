@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import localize from "@/lib/i18n/localize";
 import { Moon, Sparkles, Calendar, Home as HomeIcon } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { displayName } from "@/lib/userName";
@@ -55,7 +56,7 @@ const ordinal = (n) => {
 };
 
 function FieldRow({ letter, label, children }) {
-  return (
+  return localize(
     <div className="flex items-start gap-3">
       <div
         className="w-8 h-8 rounded shrink-0 flex items-center justify-center text-sm font-bold mt-0.5"
@@ -152,7 +153,7 @@ export default function FullMoonTransit() {
   const selected = fullMoons[selectedIdx];
 
   if (locked) {
-    return (
+    return localize(
       <div className="max-w-3xl mx-auto">
         <div
           className="relative rounded-2xl shadow-md px-6 sm:px-10 py-10 text-center"
@@ -179,7 +180,7 @@ export default function FullMoonTransit() {
     );
   }
 
-  return (
+  return localize(
     <div className="max-w-3xl mx-auto">
       {/* Scroll form */}
       <div

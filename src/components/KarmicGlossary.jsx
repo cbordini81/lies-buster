@@ -1,4 +1,5 @@
 import React from "react";
+import localize from "@/lib/i18n/localize";
 import { PLANET_ESSENCE, DISPLAY_NAME } from "@/lib/karmicAspects";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
@@ -34,7 +35,7 @@ const GROUPS = [
 ];
 
 function GlossaryEntry({ name, meaning }) {
-  return (
+  return localize(
     <div className="flex flex-col gap-0.5">
       <span className="font-semibold text-[13px]" style={{ fontFamily: SERIF, color: INK }}>
         {name}
@@ -47,7 +48,7 @@ function GlossaryEntry({ name, meaning }) {
 }
 
 export default function KarmicGlossary() {
-  return (
+  return localize(
     <div
       className="mt-5 p-5 rounded-2xl"
       style={{
@@ -72,7 +73,7 @@ export default function KarmicGlossary() {
               meaning: PLANET_ESSENCE[k],
             }));
           if (entries.length === 0) return null;
-          return (
+          return localize(
             <div key={group.title}>
               <p
                 className="text-[11px] font-semibold uppercase tracking-wide mb-2 pb-1 border-b"

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from "react";
+import localize from "@/lib/i18n/localize";
 import { motion } from "framer-motion";
 import confetti from "canvas-confetti";
 import { Button } from "@/components/ui/button";
@@ -30,7 +31,7 @@ export default function MilestoneRewardPopup({ reward, onClose }) {
   const pulse = reward.type === "heart";
   const hop = reward.type === "bunny";
 
-  return (
+  return localize(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm px-5"
       onClick={onClose}

@@ -1,4 +1,5 @@
 import React from "react";
+import localize from "@/lib/i18n/localize";
 import Medallion from "@/components/Medallion";
 
 // Level 2 — six druidic medallion badges for the Whirlpool phase.
@@ -113,7 +114,7 @@ function Mistletoe({ earned }) {
   const berryShade = earned ? "#c8c8d8" : "#b4aca0";
   const ribbon = earned ? "#c5a059" : "#9a9088";
   const ribbonDeep = earned ? "#8a6a2a" : "#6b6258";
-  return (
+  return localize(
     <g>
       <path d="M32 17 C 31 24, 31 30, 32 37" fill="none" stroke={ribbonDeep} strokeWidth="1" strokeLinecap="round" />
       <path d="M32 22 C 27 21, 24 23, 23 27 C 27 27, 30 26, 32 24 Z" fill={leaf} stroke={leafDeep} strokeWidth="0.4" />
@@ -141,7 +142,7 @@ function Fire({ earned }) {
   const core = earned ? "#ffe066" : "#cfc8be";
   const deep = earned ? "#9d0208" : "#7a746a";
   const ember = earned ? "#ffb627" : "#b4aca0";
-  return (
+  return localize(
     <g>
       <circle cx="28" cy="20" r="0.9" fill={ember} opacity={earned ? 0.85 : 0.4} />
       <circle cx="36" cy="18" r="0.7" fill={ember} opacity={earned ? 0.75 : 0.35} />
@@ -160,7 +161,7 @@ function Ogham({ earned }) {
   const stoneLight = earned ? "#b8ac8a" : "#b4aca0";
   const cut = earned ? "#2a2010" : "#4a4238";
   const moss = earned ? "#5a7a4a" : "#8a8a82";
-  return (
+  return localize(
     <g>
       <path d="M27 15 L 37 15 L 39 47 L 25 47 Z" fill={stone} stroke={stoneDark} strokeWidth="0.6" />
       <path d="M29 15 L 35 15 L 36.5 47 L 27.5 47 Z" fill={stoneLight} opacity="0.3" />
@@ -182,14 +183,14 @@ function Solstice({ earned }) {
   const ray = earned ? "#ffd98a" : "#c9c2ba";
   const horizon = earned ? "#8a6a2a" : "#6b6258";
   const stone = earned ? "#6b6258" : "#8a8278";
-  return (
+  return localize(
     <g>
       {Array.from({ length: 12 }).map((_, i) => {
         const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
         const long = i % 2 === 0;
         const r1 = 13;
         const r2 = long ? 21 : 18;
-        return (
+        return localize(
           <line
             key={i}
             x1={32 + Math.cos(a) * r1}
@@ -218,7 +219,7 @@ function Threshold({ earned }) {
   const stoneLight = earned ? "#b8ac8a" : "#b4aca0";
   const glow = earned ? "#e8c878" : "#bdb6ab";
   const glowDeep = earned ? "#c5a059" : "#9a9088";
-  return (
+  return localize(
     <g>
       <rect x="21" y="18" width="6.5" height="27" rx="1" fill={stone} stroke={stoneDark} strokeWidth="0.5" />
       <rect x="36.5" y="18" width="6.5" height="27" rx="1" fill={stone} stroke={stoneDark} strokeWidth="0.5" />
@@ -244,7 +245,7 @@ function Grove({ earned }) {
   const crownLight = earned ? "#7a9a5a" : "#9a9a92";
   const berry = earned ? "#fbfbff" : "#d8d4cc";
   const berryShade = earned ? "#c8c8d8" : "#b4aca0";
-  return (
+  return localize(
     <g>
       <path d="M32 44 C 28 46, 24 46, 21 45 M 32 44 C 36 46, 40 46, 43 45" fill="none" stroke={trunkDark} strokeWidth="1.1" strokeLinecap="round" />
       <path d="M30 44 L 30.5 30 L 33.5 30 L 34 44 Z" fill={trunk} stroke={trunkDark} strokeWidth="0.4" />
@@ -272,7 +273,7 @@ export const EMBLEMS = {
 
 export default function WhirlpoolBadges({ reached = [] }) {
   const reachedSet = new Set(reached);
-  return (
+  return localize(
     <div className="p-4 border-b border-slate-100">
       <p className="text-sm font-semibold tracking-tight mb-0.5" style={{ fontFamily: SERIF, color: "#5a4a3a" }}>
         Magic achieved
@@ -284,7 +285,7 @@ export default function WhirlpoolBadges({ reached = [] }) {
         {WHIRLPOOL_BADGES.map((b) => {
           const earned = reachedSet.has(b.milestone);
           const Emblem = EMBLEMS[b.type];
-          return (
+          return localize(
             <div key={b.milestone} className="flex flex-col items-center text-center group" title={`${b.title} — ${b.milestone} ${b.label}`}>
               <div
                 className="transition-transform duration-200 group-hover:scale-110"

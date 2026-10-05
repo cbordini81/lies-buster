@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import localize from "@/lib/i18n/localize";
 import { Button } from "@/components/ui/button";
 import { UserCircle } from "lucide-react";
 import { base44 } from "@/api/base44Client";
@@ -25,7 +26,7 @@ export default function CommunityHub() {
   const backToList = () => { setView("list"); setCommunityId(null); };
   const backToCommunity = () => { setView("community"); setThreadId(null); };
 
-  return (
+  return localize(
     <div>
       {view === "list" && (
         <div className="flex justify-end mb-3">

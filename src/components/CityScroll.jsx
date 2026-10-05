@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from "react";
+import localize from "@/lib/i18n/localize";
 import { WORLD_CITIES } from "@/lib/worldCities";
 import { base44 } from "@/api/base44Client";
 import { MapPin, Search, Loader2, Globe } from "lucide-react";
@@ -17,7 +18,7 @@ function formatCoord(lat, lon) {
 }
 
 function Row({ c, isSelected, isLast, onSelect }) {
-  return (
+  return localize(
     <button
       type="button"
       onClick={onSelect}
@@ -98,7 +99,7 @@ export default function CityScroll({ selectedPlace, onSelect }) {
   const hasOffline = offline.length > 0;
   const hasLive = liveResults.length > 0;
 
-  return (
+  return localize(
     <div ref={containerRef} className="relative mt-1.5">
       <button
         type="button"
@@ -150,7 +151,7 @@ export default function CityScroll({ selectedPlace, onSelect }) {
                 )}
                 {offline.slice(0, 60).map((c, i) => {
                   const label = `${c.city}, ${c.country}`;
-                  return (
+                  return localize(
                     <Row
                       key={`off_${i}`}
                       c={c}
@@ -177,7 +178,7 @@ export default function CityScroll({ selectedPlace, onSelect }) {
                 </div>
                 {liveResults.map((c, i) => {
                   const label = `${c.city}, ${c.country}`;
-                  return (
+                  return localize(
                     <Row
                       key={`live_${i}`}
                       c={c}

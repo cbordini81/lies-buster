@@ -1,4 +1,5 @@
 import React from "react";
+import localize from "@/lib/i18n/localize";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Trash2, Check } from "lucide-react";
@@ -7,7 +8,7 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 export default function AnalysisHistory({ analyses, loading, selectedIds, onToggleSelect, onDelete }) {
   const { lang, t } = useLanguage();
   if (loading) {
-    return (
+    return localize(
       <div className="flex items-center justify-center py-16">
         <div className="w-6 h-6 border-4 border-slate-200 border-t-slate-700 rounded-full animate-spin"></div>
       </div>
@@ -15,7 +16,7 @@ export default function AnalysisHistory({ analyses, loading, selectedIds, onTogg
   }
 
   if (!analyses.length) {
-    return (
+    return localize(
       <Card className="p-10 text-center rounded-2xl border-slate-200/80">
         <p className="text-slate-500 font-medium">{t("history.empty.title")}</p>
         <p className="text-sm text-slate-400 mt-1">{t("history.empty.body")}</p>
@@ -23,12 +24,12 @@ export default function AnalysisHistory({ analyses, loading, selectedIds, onTogg
     );
   }
 
-  return (
+  return localize(
     <div className="space-y-2.5">
       {analyses.map((a) => {
         const selected = selectedIds.includes(a.id);
         const truthful = a.truth_score >= 50;
-        return (
+        return localize(
           <Card
             key={a.id}
             onClick={() => onToggleSelect(a.id)}

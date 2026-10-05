@@ -1,4 +1,5 @@
 import React from "react";
+import localize from "@/lib/i18n/localize";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ExternalLink, Lock, Check } from "lucide-react";
@@ -18,7 +19,7 @@ export default function PlansPaywall() {
   // Stripe checkout is allowed to run.
   const webUrl = `${window.location.origin}/?tab=plans`;
 
-  return (
+  return localize(
     <Card className="p-8 rounded-2xl shadow-sm border-slate-200/80 text-center max-w-md mx-auto">
       <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-4">
         <Lock className="w-6 h-6 text-slate-500" />

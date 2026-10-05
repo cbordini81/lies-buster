@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import localize from "@/lib/i18n/localize";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Loader2, MessageSquare, MessagesSquare, Sparkles, ArrowLeft, Trash2 } from "lucide-react";
@@ -50,7 +51,7 @@ export default function UserProfile({ user, onBack }) {
   const fmtDate = (d) => d ? new Date(d).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "";
 
   if (loading) {
-    return (
+    return localize(
       <div className="flex items-center justify-center py-20">
         <Loader2 className="w-6 h-6 animate-spin text-slate-400" />
       </div>
@@ -59,7 +60,7 @@ export default function UserProfile({ user, onBack }) {
 
   const name = displayName(user) || user?.email || "Member";
 
-  return (
+  return localize(
     <div className="max-w-3xl mx-auto">
       <button onClick={onBack} className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-900 mb-4">
         <ArrowLeft className="w-4 h-4" /> Back to communities

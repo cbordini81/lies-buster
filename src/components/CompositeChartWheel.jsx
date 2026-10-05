@@ -1,4 +1,5 @@
 import React from "react";
+import localize from "@/lib/i18n/localize";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2b1a3a";
@@ -57,7 +58,7 @@ export default function CompositeChartWheel({ composite, houses }) {
   const points = { ...composite.planets, ...composite.asteroids, ...composite.angles };
   const aspects = composite.aspects || [];
 
-  return (
+  return localize(
     <div className="flex flex-col items-center">
       <svg viewBox={`0 0 ${size} ${size}`} className="w-full" style={{ maxWidth: 460 }}>
         {/* Backdrop rings */}
@@ -71,7 +72,7 @@ export default function CompositeChartWheel({ composite, houses }) {
           const p1 = pos(cx, cy, R, lon);
           const p2 = pos(cx, cy, innerR, lon);
           const mid = pos(cx, cy, (R + planetR) / 2 + 4, lon + 15);
-          return (
+          return localize(
             <g key={i}>
               <line x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} stroke={RING} strokeWidth="0.7" />
               <text
@@ -95,7 +96,7 @@ export default function CompositeChartWheel({ composite, houses }) {
             const p1 = pos(cx, cy, R, lon);
             const p2 = pos(cx, cy, innerR, lon);
             const lbl = pos(cx, cy, innerR - 14, lon);
-            return (
+            return localize(
               <g key={`h${h}`}>
                 <line x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} stroke={GOLD} strokeWidth="0.5" opacity="0.45" />
                 <text
@@ -122,7 +123,7 @@ export default function CompositeChartWheel({ composite, houses }) {
           const p1 = pos(cx, cy, planetR - 6, pa.longitude);
           const p2 = pos(cx, cy, planetR - 6, pb.longitude);
           const color = ASPECT_COLOR[a.aspect] || "#999";
-          return (
+          return localize(
             <line
               key={`as${i}`}
               x1={p1.x}
@@ -143,7 +144,7 @@ export default function CompositeChartWheel({ composite, houses }) {
           const isAngle = !!ANGLE_LABEL[name];
 
           if (glyph) {
-            return (
+            return localize(
               <g key={name}>
                 <circle cx={pp.x} cy={pp.y} r="12" fill="rgba(255,250,245,0.92)" stroke={RING} strokeWidth="0.6" />
                 <text
@@ -161,7 +162,7 @@ export default function CompositeChartWheel({ composite, houses }) {
             );
           }
           if (isAngle) {
-            return (
+            return localize(
               <g key={name}>
                 <circle cx={pp.x} cy={pp.y} r="10" fill="rgba(255,250,245,0.92)" stroke={GOLD} strokeWidth="0.7" />
                 <text

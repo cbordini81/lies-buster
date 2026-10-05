@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
+import localize from "@/lib/i18n/localize";
 import { base44 } from "@/api/base44Client";
 import { Loader2 } from "lucide-react";
 
@@ -69,7 +70,7 @@ export default function PlaceInput({
     setFocused(false);
   };
 
-  return (
+  return localize(
     <div ref={wrapRef} className="relative">
       <input
         value={value}
@@ -93,7 +94,7 @@ export default function PlaceInput({
           {results.map((c, i) => {
             const label = `${c.city}, ${c.country}`;
             const isSel = value === label;
-            return (
+            return localize(
               <button
                 key={i}
                 type="button"

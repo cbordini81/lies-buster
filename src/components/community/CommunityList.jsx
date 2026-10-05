@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import localize from "@/lib/i18n/localize";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -50,7 +51,7 @@ export default function CommunityList({ authorName, onOpen }) {
     setCreating(false);
   };
 
-  return (
+  return localize(
     <div>
       <div className="flex items-center justify-between mb-5 gap-4">
         <div>

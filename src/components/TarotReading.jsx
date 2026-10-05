@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import localize from "@/lib/i18n/localize";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -152,7 +153,7 @@ export default function TarotReading() {
 
   const isAngel = deck === "angel";
 
-  return (
+  return localize(
     <div>
       <div className="mb-7">
         <h2 className="text-3xl font-semibold tracking-tight text-slate-900 leading-tight flex items-center gap-2">

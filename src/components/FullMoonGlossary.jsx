@@ -1,4 +1,5 @@
 import React from "react";
+import localize from "@/lib/i18n/localize";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2b211a";
@@ -58,7 +59,7 @@ const GROUPS = [
 ];
 
 function GlossaryEntry({ name, meaning }) {
-  return (
+  return localize(
     <div className="flex flex-col gap-0.5">
       <span className="font-semibold text-[13px]" style={{ fontFamily: SERIF, color: INK }}>
         {name}
@@ -71,7 +72,7 @@ function GlossaryEntry({ name, meaning }) {
 }
 
 export default function FullMoonGlossary() {
-  return (
+  return localize(
     <div
       className="p-5 rounded-2xl"
       style={{
@@ -93,7 +94,7 @@ export default function FullMoonGlossary() {
             .filter((k) => BODIES[k])
             .map((k) => ({ name: BODIES[k].name, meaning: BODIES[k].meaning }));
           if (entries.length === 0) return null;
-          return (
+          return localize(
             <div key={group.title}>
               <p
                 className="text-[11px] font-semibold uppercase tracking-wide mb-2 pb-1 border-b"

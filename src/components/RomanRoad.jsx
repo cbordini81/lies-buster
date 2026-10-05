@@ -1,4 +1,5 @@
 import React from "react";
+import localize from "@/lib/i18n/localize";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 
@@ -111,7 +112,7 @@ export default function RomanRoad({ x0, x1, roadTop, roadHeight, total }) {
 
   const stoneColors = [STONE, STONE_WARM, STONE_COOL, STONE_WORN, STONE_DARK];
 
-  return (
+  return localize(
     <g>
       <defs>
         <linearGradient id="roadStone" x1="0" y1="0" x2="0" y2="1">
@@ -203,7 +204,7 @@ export default function RomanRoad({ x0, x1, roadTop, roadHeight, total }) {
           const colorIdx = Math.floor(pr(r * 100 + c, 15) * stoneColors.length);
           const baseColor = stoneColors[colorIdx];
           const worn = pr(r * 50 + c, 16) > 0.65;
-          return (
+          return localize(
             <g key={`${r}-${c}`}>
               <rect x={sx + 1} y={sy + 1} width={stoneW - 2} height={stoneH - 2} rx={2}
                 fill={worn ? STONE_WORN : baseColor}
@@ -261,7 +262,7 @@ export default function RomanRoad({ x0, x1, roadTop, roadHeight, total }) {
         const darkStroke = ms.reached ? REACHED_DARK : UNREACHED_DARK;
         const lightColor = ms.reached ? REACHED_LIGHT : UNREACHED_LIGHT;
         const inscColor = ms.reached ? "#3A2A0E" : "#5A5A52";
-        return (
+        return localize(
           <g key={`ms${i}`} filter={ms.reached ? "url(#reachedGlow)" : undefined}>
             {/* base block */}
             <rect x={px - 2} y={roadTop - 3} width={pillarW + 4} height={4} rx={1} fill={darkStroke} />

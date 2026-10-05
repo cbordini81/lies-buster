@@ -1,7 +1,8 @@
 import React from 'react';
+import localize from '@/lib/i18n/localize';
 
 const UserNotRegisteredError = () => {
-  return (
+  return localize(
     <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-b from-white to-slate-50">
       <div className="max-w-md w-full p-8 bg-white rounded-lg shadow-lg border border-slate-100">
         <div className="text-center">

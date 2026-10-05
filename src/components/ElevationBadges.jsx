@@ -1,4 +1,5 @@
 import React, { useId } from "react";
+import localize from "@/lib/i18n/localize";
 import Medallion from "@/components/Medallion";
 
 // Level 1 — the two "Elevations deserved" medals: Gold Star and Badge of Honour.
@@ -10,7 +11,7 @@ export function StarEmblem({ earned }) {
   const id = `star_${raw.replace(/:/g, "")}`;
   const star =
     "M32 19 L34.7 27.2 L43.3 27.4 L36.4 32.6 L38.7 40.8 L32 36 L25.3 40.8 L27.6 32.6 L20.7 27.4 L29.3 27.2 Z";
-  return (
+  return localize(
     <g>
       <defs>
         <radialGradient id={id} cx="35%" cy="30%" r="75%">
@@ -46,7 +47,7 @@ function LaurelEmblem({ earned }) {
     const leaves = pts.map(([x, y], i) => {
       if (i === 0) return null;
       const angle = side * (58 + i * 5);
-      return (
+      return localize(
         <ellipse
           key={i}
           cx={x}
@@ -61,7 +62,7 @@ function LaurelEmblem({ earned }) {
         />
       );
     });
-    return (
+    return localize(
       <g key={side}>
         <path d={stem} fill="none" stroke={leafDeep} strokeWidth="0.8" opacity={earned ? 0.85 : 0.5} />
         {leaves}
@@ -69,7 +70,7 @@ function LaurelEmblem({ earned }) {
     );
   };
 
-  return (
+  return localize(
     <g>
       {branch(-1)}
       {branch(1)}
@@ -95,7 +96,7 @@ export default function ElevationBadges({ hasStar, hasBadge }) {
     { key: "star", earned: hasStar, title: "Gold Star", Emblem: StarEmblem },
     { key: "badge", earned: hasBadge, title: "Badge of Honour", Emblem: LaurelEmblem },
   ];
-  return (
+  return localize(
     <div className="flex flex-wrap gap-3">
       {items.map(({ key, earned, title, Emblem }) => (
         <div key={key} className="flex items-center gap-2.5" title={title}>

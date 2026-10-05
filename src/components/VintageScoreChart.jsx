@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import localize from "@/lib/i18n/localize";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const TRUTH_COLOR = "#5C7A4E";
@@ -19,7 +20,7 @@ export default function VintageScoreChart({ data }) {
   );
 
   if (rows.length === 0) {
-    return (
+    return localize(
       <p className="text-sm italic" style={{ fontFamily: SERIF, color: MUTE }}>
         No scores recorded yet.
       </p>
@@ -40,7 +41,7 @@ export default function VintageScoreChart({ data }) {
 
   const y = (v) => padT + plotH - (v / 100) * plotH;
 
-  return (
+  return localize(
     <div className="w-full overflow-x-auto">
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ minWidth: 480 }}>
         {/* Horizontal rules */}
@@ -74,7 +75,7 @@ export default function VintageScoreChart({ data }) {
           const deceitX = cx + gap / 2;
           const truthH = (d.truth / 100) * plotH;
           const deceitH = (d.deceit / 100) * plotH;
-          return (
+          return localize(
             <g key={i}>
               <rect
                 x={truthX}

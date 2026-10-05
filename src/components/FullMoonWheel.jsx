@@ -1,4 +1,5 @@
 import React from "react";
+import localize from "@/lib/i18n/localize";
 
 // Full Moon transit chart wheel.
 // The Ascendant is anchored to the 9 o'clock start point (0° on the wheel),
@@ -70,7 +71,7 @@ export default function FullMoonWheel({ natal, fullMoon }) {
   const asc = natal.ascendantLongitude != null ? natal.ascendantLongitude : houses[1];
   const off = (lon) => rev(lon - asc);
 
-  return (
+  return localize(
     <div className="flex flex-col items-center">
       <svg viewBox={`0 0 ${size} ${size}`} className="w-full" style={{ maxWidth: 460 }}>
         <g transform={`translate(${cx} ${cy})`}>
@@ -118,7 +119,7 @@ export default function FullMoonWheel({ natal, fullMoon }) {
             const isAngle = h === 1 || h === 4 || h === 7 || h === 10;
             const isFmHouse = h === fullMoon.house;
             const numP = pos(innerR + 11, elon);
-            return (
+            return localize(
               <g key={`h${h}`}>
                 <line
                   x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y}
@@ -147,7 +148,7 @@ export default function FullMoonWheel({ natal, fullMoon }) {
             const p1 = pos(R, elon);
             const p2 = pos(R - 16, elon);
             const mid = pos(R - 8, off(i * 30 + 15));
-            return (
+            return localize(
               <g key={`z${i}`}>
                 <line x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} stroke={RING} strokeWidth="0.7" />
                 <text x={mid.x} y={mid.y} textAnchor="middle" dominantBaseline="central" fontSize="13" fill={MUTE} style={{ fontFamily: SERIF }}>
@@ -164,7 +165,7 @@ export default function FullMoonWheel({ natal, fullMoon }) {
             const p1 = pos(moonR - 6, off(fullMoon.moonLongitude));
             const p2 = pos(natalR - 6, off(natalP.longitude));
             const color = ASPECT_COLOR[a.aspect] || "#999";
-            return (
+            return localize(
               <line
                 key={`asp${i}`}
                 x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y}
@@ -196,7 +197,7 @@ export default function FullMoonWheel({ natal, fullMoon }) {
             const p1 = pos(innerR, 0);
             const p2 = pos(R + 6, 0);
             const labelP = pos(R + 18, 0);
-            return (
+            return localize(
               <g key="ascendant">
                 <line
                   x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y}
@@ -218,7 +219,7 @@ export default function FullMoonWheel({ natal, fullMoon }) {
           {(() => {
             const mp = pos(moonR, off(fullMoon.moonLongitude));
             const inner = pos(innerR, off(fullMoon.moonLongitude));
-            return (
+            return localize(
               <line
                 x1={inner.x} y1={inner.y} x2={mp.x} y2={mp.y}
                 stroke={MOON} strokeWidth="0.8" strokeDasharray="3 3" opacity="0.5"
@@ -229,7 +230,7 @@ export default function FullMoonWheel({ natal, fullMoon }) {
           {/* The transiting full moon — outer ring, highlighted */}
           {(() => {
             const mp = pos(moonR, off(fullMoon.moonLongitude));
-            return (
+            return localize(
               <g key="fullmoon">
                 <circle cx={mp.x} cy={mp.y} r="13" fill={MOON} opacity="0.15" />
                 <circle cx={mp.x} cy={mp.y} r="9" fill="rgba(238,240,243,0.96)" stroke={MOON} strokeWidth="1.2" />

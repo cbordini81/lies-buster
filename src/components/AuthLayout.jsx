@@ -1,7 +1,8 @@
 import React from "react";
+import localize from "@/lib/i18n/localize";
 
 export default function AuthLayout({ icon: Icon, title, subtitle, footer, children }) {
-  return (
+  return localize(
     <div className="min-h-screen flex items-center justify-center bg-background px-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-10">

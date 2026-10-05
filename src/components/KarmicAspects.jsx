@@ -1,4 +1,5 @@
 import React from "react";
+import localize from "@/lib/i18n/localize";
 import { interpretKarmicAspects } from "@/lib/karmicAspects";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
@@ -27,7 +28,7 @@ export default function KarmicAspects({ aspects, youName = "You", themName = "Th
   const interpreted = interpretKarmicAspects(aspects);
   if (interpreted.length === 0) return null;
 
-  return (
+  return localize(
     <div className="mt-5">
       <div className="text-center mb-3">
         <h4 className="text-sm font-semibold" style={{ fontFamily: SERIF, color: INK }}>
@@ -41,7 +42,7 @@ export default function KarmicAspects({ aspects, youName = "You", themName = "Th
       <div className="space-y-2.5">
         {interpreted.map((it, i) => {
           const tone = ASPECT_TONE[it.type] || INK;
-          return (
+          return localize(
             <div
               key={i}
               className="rounded-xl px-4 py-3"

@@ -1,4 +1,5 @@
 import React from "react";
+import localize from "@/lib/i18n/localize";
 import { Card } from "@/components/ui/card";
 import { ShieldCheck, ShieldAlert } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -6,7 +7,7 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 function ScoreCard({ item, label }) {
   const { t } = useLanguage();
   if (!item) {
-    return (
+    return localize(
       <Card className="p-5 rounded-2xl border-dashed border-slate-200 flex flex-col items-center justify-center text-center min-h-[180px]">
         <p className="text-sm text-slate-400">{t("compare.selectSecond")}</p>
         <p className="text-xs text-slate-300 mt-1">{t("compare.pickTwo")}</p>
@@ -14,7 +15,7 @@ function ScoreCard({ item, label }) {
     );
   }
   const truthful = item.truth_score >= 50;
-  return (
+  return localize(
     <Card className={`p-5 rounded-2xl border shadow-sm ${truthful ? "border-emerald-200/70 bg-emerald-50/40" : "border-rose-200/70 bg-rose-50/40"}`}>
       <div className="flex items-center gap-3">
         <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${truthful ? "bg-emerald-500" : "bg-rose-500"}`}>
@@ -42,7 +43,7 @@ export default function AnalysisCompare({ analyses }) {
   const { t } = useLanguage();
   const [a, b] = analyses;
 
-  return (
+  return localize(
     <div className="space-y-5">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <ScoreCard item={a} label={t("compare.analysisA")} />

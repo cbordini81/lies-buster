@@ -1,4 +1,5 @@
 import React from "react";
+import localize from "@/lib/i18n/localize";
 import { Star, Lock, Sparkles } from "lucide-react";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 
@@ -25,7 +26,7 @@ export default function AstroPreview({ cycleCount }) {
   const pct = Math.round((progress / 90) * 100);
   const sampleReading = lang === "it" ? SAMPLE_READING_IT : SAMPLE_READING_EN;
 
-  return (
+  return localize(
     <div className="max-w-3xl mx-auto">
       <div
         className="relative rounded-2xl shadow-md overflow-hidden"

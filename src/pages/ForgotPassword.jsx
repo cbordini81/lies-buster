@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import localize from "@/lib/i18n/localize";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
@@ -25,7 +26,7 @@ export default function ForgotPassword() {
     }
   };
 
-  return (
+  return localize(
     <AuthLayout
       icon={Mail}
       title="Reset password"

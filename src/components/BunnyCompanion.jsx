@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from "react";
+import localize from "@/lib/i18n/localize";
 import { drawRunes } from "@/lib/elderFuthark";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 
@@ -9,7 +10,7 @@ export default function BunnyCompanion({ onClose }) {
   const runes = useMemo(() => drawRunes(6), []);
   const [picked, setPicked] = useState(null);
 
-  return (
+  return localize(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
       <div className="relative w-full max-w-md rounded-3xl bg-gradient-to-b from-slate-100 to-slate-200 border border-slate-300 shadow-2xl p-6 animate-in fade-in zoom-in-95 duration-300">
         <button

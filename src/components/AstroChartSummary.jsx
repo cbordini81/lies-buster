@@ -1,4 +1,5 @@
 import React from "react";
+import localize from "@/lib/i18n/localize";
 import { Star } from "lucide-react";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
@@ -30,7 +31,7 @@ export default function AstroChartSummary({ chartData }) {
     return a.orb - b.orb;
   }).slice(0, 6);
 
-  return (
+  return localize(
     <div
       className="mt-4 rounded-2xl p-5 sm:p-6"
       style={{

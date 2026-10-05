@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import localize from "@/lib/i18n/localize";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
@@ -72,7 +73,7 @@ export default function Register() {
   };
 
   if (showOtp) {
-    return (
+    return localize(
       <AuthLayout
         icon={Mail}
         title="Verify your email"
@@ -125,7 +126,7 @@ export default function Register() {
     );
   }
 
-  return (
+  return localize(
     <AuthLayout
       icon={UserPlus}
       title="Create your account"

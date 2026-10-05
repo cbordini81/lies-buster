@@ -1,4 +1,5 @@
 import React from "react";
+import localize from "@/lib/i18n/localize";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2b1a3a";        // seeker (inner ring)
@@ -38,7 +39,7 @@ function renderPoint(name, p, ringR, color) {
   const glyph = PLANET_GLYPH[name];
   const isAngle = !!ANGLE_LABEL[name];
   if (glyph) {
-    return (
+    return localize(
       <g key={`${name}-${ringR}`}>
         <circle cx={pp.x} cy={pp.y} r="11" fill="rgba(255,250,245,0.92)" stroke={color} strokeWidth="0.6" />
         <text x={pp.x} y={pp.y} textAnchor="middle" dominantBaseline="central" fontSize="13" fill={color} style={{ fontFamily: SERIF }}>
@@ -48,7 +49,7 @@ function renderPoint(name, p, ringR, color) {
     );
   }
   if (isAngle) {
-    return (
+    return localize(
       <g key={`${name}-${ringR}`}>
         <circle cx={pp.x} cy={pp.y} r="9.5" fill="rgba(255,250,245,0.92)" stroke={GOLD} strokeWidth="0.7" />
         <text x={pp.x} y={pp.y} textAnchor="middle" dominantBaseline="central" fontSize="7" fontWeight="700" fill="#8a6a2a" style={{ fontFamily: SERIF }}>
@@ -75,7 +76,7 @@ export default function KarmicChartWheel({ you, them, aspects }) {
   const themPoints = { ...them.planets, ...them.asteroids, ...them.angles };
   const aspectList = aspects || [];
 
-  return (
+  return localize(
     <div className="flex flex-col items-center">
       <svg viewBox={`0 0 ${size} ${size}`} className="w-full" style={{ maxWidth: 460 }}>
         <g transform={`translate(${cx} ${cy})`}>
@@ -91,7 +92,7 @@ export default function KarmicChartWheel({ you, them, aspects }) {
             const p1 = pos(0, 0, R, lon);
             const p2 = pos(0, 0, innerR, lon);
             const mid = pos(0, 0, (R + themR) / 2 + 3, lon + 15);
-            return (
+            return localize(
               <g key={i}>
                 <line x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} stroke={RING} strokeWidth="0.7" />
                 <text x={mid.x} y={mid.y} textAnchor="middle" dominantBaseline="central" fontSize="14" fill={MUTE} style={{ fontFamily: SERIF }}>
@@ -109,7 +110,7 @@ export default function KarmicChartWheel({ you, them, aspects }) {
             const p1 = pos(0, 0, youR - 6, pa.longitude);
             const p2 = pos(0, 0, themR - 6, pb.longitude);
             const color = ASPECT_COLOR[a.aspect] || "#999";
-            return (
+            return localize(
               <line
                 key={`ka${i}`}
                 x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y}

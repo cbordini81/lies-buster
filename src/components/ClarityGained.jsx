@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import localize from "@/lib/i18n/localize";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#4A3728";
@@ -40,7 +41,7 @@ export default function ClarityGained({ data }) {
   const message = pickMessage(total);
 
   if (cumulative.length === 0) {
-    return (
+    return localize(
       <p className="text-sm italic" style={{ fontFamily: SERIF, color: MUTE }}>
         Your journey toward clarity begins with your first analysis.
       </p>
@@ -64,7 +65,7 @@ export default function ClarityGained({ data }) {
   const areaPath = `M ${x(0)},${y(0)} L ${points.join(" L ")} L ${x(cumulative.length - 1)},${y(0)} Z`;
   const linePath = `M ${points.join(" L ")}`;
 
-  return (
+  return localize(
     <div>
       {/* Affirming message */}
       <p

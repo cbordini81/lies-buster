@@ -1,11 +1,12 @@
 import React, { useMemo } from "react";
+import localize from "@/lib/i18n/localize";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const SCALE_MAX = 1111;
 const TICKS = [111, 150, 250, 400, 600, 850, 1111];
 
 function StarMark() {
-  return (
+  return localize(
     <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
       <defs>
         <radialGradient id="starGlow" cx="50%" cy="50%" r="50%">
@@ -42,7 +43,7 @@ export default function VolumeLedger({ data, total: totalProp }) {
   const total = totalProp != null ? totalProp : computedTotal;
 
   if (total === 0) {
-    return (
+    return localize(
       <p className="text-sm italic" style={{ fontFamily: SERIF, color: "#8B7355" }}>
         No analyses yet — start checking texts to fill your ledger.
       </p>
@@ -51,7 +52,7 @@ export default function VolumeLedger({ data, total: totalProp }) {
 
   const widthPct = Math.min(100, (total / SCALE_MAX) * 100);
 
-  return (
+  return localize(
     <div>
       {/* Quill header */}
       <div
@@ -93,7 +94,7 @@ export default function VolumeLedger({ data, total: totalProp }) {
         >
           {TICKS.map((tick) => {
             const reached = total >= tick;
-            return (
+            return localize(
               <span
                 key={tick}
                 className="text-[10px] leading-tight transition-colors"

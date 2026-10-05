@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import localize from "@/lib/i18n/localize";
 import { Sparkles, HelpCircle, Printer, Share2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { displayName } from "@/lib/userName";
@@ -24,7 +25,7 @@ const SEAL = "#5a2a6b";
 const ZODIAC = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
 
 function FieldRow({ letter, label, children }) {
-  return (
+  return localize(
     <div className="flex items-start gap-3">
       <div
         className="w-8 h-8 rounded shrink-0 flex items-center justify-center text-sm font-bold mt-0.5"
@@ -160,7 +161,7 @@ export default function TwinFlames() {
     }
   };
 
-  return (
+  return localize(
     <div className="max-w-3xl mx-auto">
       <div
         className="relative rounded-2xl shadow-md"
@@ -425,7 +426,7 @@ export default function TwinFlames() {
                       sextile: { bg: "rgba(74,106,139,0.15)", bd: "rgba(74,106,139,0.3)" },
                     };
                     const c = colors[a.aspect];
-                    return (
+                    return localize(
                       <span
                         key={i}
                         className="text-xs px-2.5 py-1 rounded-full"
@@ -473,7 +474,7 @@ export default function TwinFlames() {
               {Object.entries(chartData.composite.houses).map(([h, lon]) => {
                 const sign = ZODIAC[Math.floor(lon / 30) % 12];
                 const deg = Math.round((lon % 30) * 100) / 100;
-                return (
+                return localize(
                   <div key={h} className="flex justify-between">
                     <span style={{ color: GOLD }}>H{h}</span>
                     <span style={{ color: MUTE }}>{sign} {deg}°</span>
@@ -496,7 +497,7 @@ export default function TwinFlames() {
                     sextile: { bg: "rgba(74,106,139,0.15)", bd: "rgba(74,106,139,0.3)" },
                   };
                   const c = colors[a.aspect];
-                  return (
+                  return localize(
                     <span key={i} className="text-xs px-2.5 py-1 rounded-full"
                       style={{ fontFamily: SERIF, background: c.bg, color: INK, border: `1px solid ${c.bd}` }}>
                       {a.planetA} {a.aspect} {a.planetB}

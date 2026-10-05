@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import localize from "@/lib/i18n/localize";
 import { motion } from "framer-motion";
 import RomanRoad from "@/components/RomanRoad";
 import Tornado from "@/components/Tornado";
@@ -64,7 +65,7 @@ function OakTree({ cx, groundY, active }) {
   const ix = cx - imgW / 2;
   const iy = groundY - 295;
 
-  return (
+  return localize(
     <g>
       <defs>
         <filter id="groundShadow" x="-50%" y="-50%" width="200%" height="200%">
@@ -121,7 +122,7 @@ export default function JourneyOak({ data, total: totalProp }) {
   }, [rows]);
 
   if (rows.length === 0) {
-    return (
+    return localize(
       <p className="text-sm italic" style={{ fontFamily: SERIF, color: MUTE }}>
         Your journey begins here. Like a sapling, every word you face sends down roots.
       </p>
@@ -142,7 +143,7 @@ export default function JourneyOak({ data, total: totalProp }) {
 
   const isTornado = total >= 111;
 
-  return (
+  return localize(
     <div>
       <p className="text-sm italic mb-4 leading-relaxed" style={{ fontFamily: SERIF, color: INK }}>
         “{message}”

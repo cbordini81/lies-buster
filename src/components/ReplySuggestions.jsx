@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import localize from "@/lib/i18n/localize";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Drama, Loader2, ChevronDown, ChevronUp, Copy, Check, Shield } from "lucide-react";
@@ -56,7 +57,7 @@ export default function ReplySuggestions({ result }) {
     } catch {}
   };
 
-  return (
+  return localize(
     <Card className="p-5 rounded-2xl border-rose-200/70 bg-rose-50/30 shadow-sm">
       <div className="flex items-center gap-3">
         <div className="w-9 h-9 rounded-xl bg-rose-100 flex items-center justify-center shrink-0">

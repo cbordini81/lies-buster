@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from "react";
+import localize from "@/lib/i18n/localize";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Check, Sparkles, TrendingUp, Calendar } from "lucide-react";
@@ -51,7 +52,7 @@ export default function PricingPlans() {
   const native = useMemo(() => isNativeMobileApp(), []);
 
   if (native) {
-    return (
+    return localize(
       <div>
         <div className="mb-7 text-center">
           <h2 className="text-3xl font-semibold tracking-tight text-slate-900">Choose your plan</h2>
@@ -135,7 +136,7 @@ export default function PricingPlans() {
     }
   };
 
-  return (
+  return localize(
     <div>
       <div className="mb-7 text-center">
         <h2 className="text-3xl font-semibold tracking-tight text-slate-900">{t("plans.heading")}</h2>
@@ -146,7 +147,7 @@ export default function PricingPlans() {
         {PLANS.map((plan) => {
           const Icon = plan.icon;
           const price = getPrice(plan.id, currency);
-          return (
+          return localize(
             <Card
               key={plan.id}
               className={`p-6 rounded-2xl shadow-sm flex flex-col relative ${plan.highlight ? "border-slate-900 ring-2 ring-slate-900" : "border-slate-200/80"}`}>

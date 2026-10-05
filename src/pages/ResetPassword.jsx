@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import localize from "@/lib/i18n/localize";
 import { Link, useSearchParams } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
@@ -35,7 +36,7 @@ export default function ResetPassword() {
   };
 
   if (!resetToken) {
-    return (
+    return localize(
       <AuthLayout
         icon={AlertTriangle}
         title="Invalid reset link"
@@ -53,7 +54,7 @@ export default function ResetPassword() {
     );
   }
 
-  return (
+  return localize(
     <AuthLayout
       icon={Lock}
       title="New password"

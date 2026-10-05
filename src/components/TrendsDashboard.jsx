@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import localize from "@/lib/i18n/localize";
 import { Card } from "@/components/ui/card";
 import { TrendingUp, TrendingDown, MessageSquareText } from "lucide-react";
 
@@ -36,7 +37,7 @@ function groupByDay(items) {
 }
 
 function StatCard({ icon: Icon, label, value, sub, tone }) {
-  return (
+  return localize(
     <Card className="p-5 rounded-2xl border-slate-200/80 shadow-sm">
       <div className="flex items-center gap-3">
         <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${tone}`}>
@@ -77,7 +78,7 @@ export default function TrendsDashboard({ onNavigate, astroUnlocked, twinFlamesU
   }, []);
 
   if (loading) {
-    return (
+    return localize(
       <div className="flex items-center justify-center py-20">
         <div className="w-7 h-7 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin" />
       </div>
@@ -85,7 +86,7 @@ export default function TrendsDashboard({ onNavigate, astroUnlocked, twinFlamesU
   }
 
   if (items.length === 0) {
-    return (
+    return localize(
       <Card className="p-10 rounded-2xl border-slate-200/80 shadow-sm text-center">
         <p className="text-slate-500">{t("history.empty.body")}</p>
       </Card>
@@ -100,7 +101,7 @@ export default function TrendsDashboard({ onNavigate, astroUnlocked, twinFlamesU
   const firstDate = formatDate(sorted[0].created_date);
   const lastDate = formatDate(sorted[sorted.length - 1].created_date);
 
-  return (
+  return localize(
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-semibold tracking-tight text-slate-900">{t("trends.heading")}</h2>

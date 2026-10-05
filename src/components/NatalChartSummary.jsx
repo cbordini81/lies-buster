@@ -1,4 +1,5 @@
 import React from "react";
+import localize from "@/lib/i18n/localize";
 import { Star, Sparkles } from "lucide-react";
 import { ASPECT_TYPE_MEANINGS, explainNatalAspect } from "@/lib/natalAspectMeanings";
 
@@ -40,7 +41,7 @@ export default function NatalChartSummary({ chartData }) {
   const topAspects = [...(natalAspects || [])].sort(sortByPlanet);
   const topAngleAspects = [...(angleAspects || [])].sort(sortByPlanet);
 
-  return (
+  return localize(
     <div
       className="mt-4 rounded-2xl p-5 sm:p-6"
       style={{
@@ -95,7 +96,7 @@ export default function NatalChartSummary({ chartData }) {
             if (lon == null) return null;
             const sign = ZODIAC[Math.floor(lon / 30) % 12];
             const deg = Math.round((lon % 30) * 10) / 10;
-            return (
+            return localize(
               <span key={h}>
                 {i > 0 && " · "}
                 {h}{ordinal(h)}: {sign} {deg}°
@@ -114,7 +115,7 @@ export default function NatalChartSummary({ chartData }) {
           <div className="space-y-2.5">
             {topAspects.map((a, i) => {
               const type = ASPECT_TYPE_MEANINGS[a.aspect];
-              return (
+              return localize(
                 <div
                   key={i}
                   className="rounded-lg p-3"
@@ -147,7 +148,7 @@ export default function NatalChartSummary({ chartData }) {
           <div className="space-y-2.5">
             {topAngleAspects.map((a, i) => {
               const type = ASPECT_TYPE_MEANINGS[a.aspect];
-              return (
+              return localize(
                 <div
                   key={i}
                   className="rounded-lg p-3"
