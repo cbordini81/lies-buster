@@ -176,19 +176,19 @@ export default function TarotReading() {
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-2 flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5" /> {t("tarot.deckLabel")}
           </p>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <div className="grid grid-cols-4 gap-2">
             {DECK_OPTIONS.map((opt) => (
               <button
                 key={opt.key}
                 onClick={() => setDeck(opt.key)}
                 className={`text-left rounded-xl border overflow-hidden transition ${deck === opt.key ? "border-violet-400 ring-1 ring-violet-200" : "border-slate-200 hover:border-slate-300"}`}
               >
-                <div className="relative h-24 w-full bg-slate-100">
+                <div className="relative h-16 sm:h-24 w-full bg-slate-100">
                   <Image src={DECKS[opt.key].artwork} alt={opt.label} className="w-full h-full" fittingType="fill" />
                 </div>
-                <div className="p-2.5">
-                  <span className="text-sm font-semibold text-slate-800">{opt.label}</span>
-                  <p className="text-xs text-slate-500 mt-0.5 leading-snug">{opt.description}</p>
+                <div className="p-1.5 sm:p-2.5">
+                  <span className="text-[11px] sm:text-sm font-semibold text-slate-800 leading-tight block">{opt.label}</span>
+                  <p className="text-[10px] sm:text-xs text-slate-500 mt-0.5 leading-snug hidden sm:block">{opt.description}</p>
                 </div>
               </button>
             ))}
