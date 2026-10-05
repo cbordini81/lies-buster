@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import localize from "@/lib/i18n/localize";
-import { Sparkles, Moon } from "lucide-react";
+import { Sparkles } from "lucide-react";
+import AngelIcon from "@/components/AngelIcon";
 import { base44 } from "@/api/base44Client";
 import { displayName } from "@/lib/userName";
 import NatalWheel from "@/components/NatalWheel";
