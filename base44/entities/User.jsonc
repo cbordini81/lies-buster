@@ -23,6 +23,13 @@
       },
       "description": "Milestone thresholds reached in the current cycle"
     },
+    "total_milestones_reached": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "description": "Cumulative Whirlpool milestone thresholds reached across all cycles (drives the druidic medallion badges)"
+    },
     "has_gold_star": {
       "type": "boolean"
     },

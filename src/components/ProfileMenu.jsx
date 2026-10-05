@@ -23,9 +23,16 @@ export default function ProfileMenu({ onNavigate }) {
   const fileRef = useRef(null);
   const menuRef = useRef(null);
 
+  const loadUser = () => base44.auth.me().then(setUser).catch(() => {});
+
   useEffect(() => {
-    base44.auth.me().then(setUser).catch(() => {});
+    loadUser();
   }, []);
+
+  // Re-fetch whenever the menu opens so newly-earned badges appear.
+  useEffect(() => {
+    if (open) loadUser();
+  }, [open]);
 
   useEffect(() => {
     const onClick = (e) => {
