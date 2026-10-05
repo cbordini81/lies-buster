@@ -139,12 +139,20 @@ export default function Soul() {
             <AngelIcon className="w-5 h-5" style={{ color: SEAL }} />
           </div>
           <p
-            className="text-sm text-center italic mb-6 max-w-xl mx-auto leading-relaxed"
+            className="text-sm text-center italic mb-2 max-w-xl mx-auto leading-relaxed"
             style={{ fontFamily: SERIF, color: MUTE }}
           >
             {lang === "it"
               ? "Confronta il tuo tema natale con il tema drago. Lo zodiaco drago sposta ogni pianeta in modo che il Nodo Nord cada a 0° Ariete, rivelando lo strato più profondo dell'anima."
               : "Compare your natal chart with the Draconic chart. The Draconic zodiac shifts every planet so the North Node falls at 0° Aries, revealing the soul's deeper layer."}
+          </p>
+          <p
+            className="text-xs text-center mb-6 max-w-2xl mx-auto leading-relaxed"
+            style={{ fontFamily: SERIF, color: MUTE }}
+          >
+            {lang === "it"
+              ? "Mentre il tema natale descrive la tua personalità terrena, le inclinazioni e le sfide di questa vita, il tema drago risale allo strato karmico dell'anima: le memorie, i doni e i nodi che porti da vite precedenti. È la carta dell'essenza, al di sotto della personalità. I pianeti che non si spostano di segno tra i due temi indicano dove anima e personalità sono già allineate; quelli che cambiano segno mostrano dove la tua espressione terrena differisce dal proposito più profondo dell'anima, e dove c'è spazio per integrare."
+              : "While the natal chart describes your earthly personality, inclinations, and this life's challenges, the Draconic chart reaches into the soul's karmic layer: the memories, gifts, and knots you carry from past lives. It is the chart of essence, beneath the personality. Planets that do not shift sign between the two charts show where soul and personality are already aligned; those that change sign reveal where your worldly expression differs from the soul's deeper purpose, and where there is room to integrate."}
           </p>
 
           {/* Birth details form */}
