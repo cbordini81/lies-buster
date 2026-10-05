@@ -64,10 +64,10 @@ export default function Tornado({ cx, groundY, total = 0 }) {
         return localize(
           <motion.text
             key={`ms${i}`}
-            x={cx + b.w + 34}
+            x={cx + b.w + 12}
             y={b.y + 3}
             textAnchor="start"
-            fontSize="9.5"
+            fontSize="8"
             fontWeight={reached ? "700" : "500"}
             fontFamily="'Goudy Old Style', 'Bookman Old Style', Georgia, 'Times New Roman', serif"
             fontStyle="italic"
