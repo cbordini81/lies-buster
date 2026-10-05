@@ -64,18 +64,19 @@ export default function Tornado({ cx, groundY, total = 0 }) {
         return localize(
           <text
             key={`ms${i}`}
-            x={cx + b.w + 12}
-            y={b.y + 4}
+            x={cx + b.w + 34}
+            y={b.y + 3}
             textAnchor="start"
-            fontSize="11"
-            fontWeight={reached ? "700" : "600"}
-            fontFamily="Georgia, 'Goudy Old Style', serif"
+            fontSize="9.5"
+            fontWeight={reached ? "600" : "500"}
+            fontFamily="'Goudy Old Style', Georgia, 'Times New Roman', serif"
+            fontStyle="italic"
             fill={reached ? "#E8E8F0" : "#9A9AAB"}
             stroke="#050608"
-            strokeWidth="2.8"
+            strokeWidth="2.4"
             paintOrder="stroke"
             style={{
-              letterSpacing: "0.5px",
+              letterSpacing: "1.2px",
               filter: reached
                 ? "drop-shadow(0 0 4px rgba(220,220,240,0.85))"
                 : "drop-shadow(0 0 4px rgba(0,0,0,0.9))",
