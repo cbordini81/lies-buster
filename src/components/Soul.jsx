@@ -1,0 +1,364 @@
+import React, { useState, useEffect } from "react";
+import localize from "@/lib/i18n/localize";
+import { Sparkles, Moon } from "lucide-react";
+import { base44 } from "@/api/base44Client";
+import { displayName } from "@/lib/userName";
+import NatalWheel from "@/components/NatalWheel";
+import CityScroll from "@/components/CityScroll";
+import PlaceInput from "@/components/PlaceInput";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
+
+const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
+const INK = "#2b211a";
+const MUTE = "#6b5a45";
+const GOLD = "#c5a059";
+const PARCHMENT = "#f0e6d2";
+const PARCHMENT_SHADOW = "#d3bfa0";
+const SEAL = "#6b3a2a";
+const DRACONIC_TINT = "#e8e4f0";
+
+const ZODIAC_GLYPH = {
+  Aries: "♈", Taurus: "♉", Gemini: "♊", Cancer: "♋", Leo: "♌", Virgo: "♍",
+  Libra: "♎", Scorpio: "♏", Sagittarius: "♐", Capricorn: "♑", Aquarius: "♒", Pisces: "♓"
+};
+
+const PLANET_GLYPH = {
+  Sun: "☉", Moon: "☽", Mercury: "☿", Venus: "♀", Mars: "♂",
+  Jupiter: "♃", Saturn: "♄", Uranus: "♅", Neptune: "♆", Pluto: "♇", NorthNode: "☊"
+};
+
+function isValidBirthDate(d) {
+  if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+  const dt = new Date(`${d}T00:00:00`);
+  if (isNaN(dt.getTime())) return false;
+  const year = parseInt(d.slice(0, 4), 10);
+  const now = new Date().getFullYear();
+  return year >= 1900 && year <= now;
+}
+
+function FieldRow({ letter, label, children }) {
+  return localize(
+    <div className="flex items-start gap-3">
+      <div
+        className="w-8 h-8 rounded shrink-0 flex items-center justify-center text-sm font-bold mt-0.5"
+        style={{
+          fontFamily: SERIF,
+          background: `linear-gradient(135deg, ${GOLD}, #a8843e)`,
+          color: "#fff",
+          boxShadow: "inset 0 1px 2px rgba(255,255,255,0.4), 0 1px 2px rgba(0,0,0,0.2)",
+          border: "1px solid #8b6f2e",
+        }}
+      >
+        {letter}
+      </div>
+      <div className="flex-1 min-w-0">
+        <label
+          className="block text-[11px] font-medium mb-1 tracking-wide"
+          style={{ fontFamily: SERIF, color: MUTE }}
+        >
+          {label}
+        </label>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+const inputClass =
+  "w-full px-0 py-1 bg-transparent border-0 border-b focus:outline-none text-[15px] placeholder:text-[#b8a78a] transition-colors";
+const inputStyle = {
+  fontFamily: SERIF,
+  color: INK,
+  borderColor: "#c9b896",
+};
+
+export default function Soul() {
+  const { lang } = useLanguage();
+  const [name, setName] = useState("Alex");
+  const [birthDate, setBirthDate] = useState("1990-05-15");
+  const [birthTime, setBirthTime] = useState("14:30");
+  const [birthPlace, setBirthPlace] = useState("Brisbane, Australia");
+  const [coords, setCoords] = useState({ lat: -27.4698, lon: 153.0251, timezone: "Australia/Brisbane" });
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    base44
+      .auth
+      .me()
+      .then((u) => setName(displayName(u) || "Alex"))
+      .catch(() => {});
+  }, []);
+
+  const canSubmit = isValidBirthDate(birthDate) && coords;
+
+  const generate = async () => {
+    if (!canSubmit) return;
+    setLoading(true);
+    setError("");
+    setData(null);
+    try {
+      const payload = {
+        you: {
+          name, date: birthDate, time: birthTime, place: birthPlace,
+          ...(coords ? { lat: coords.lat, lon: coords.lon, timezone: coords.timezone } : {}),
+        },
+      };
+      const res = await base44.functions.invoke("soul", payload);
+      setData(res.data);
+    } catch (e) {
+      setError(e?.message || "The stars are dim — try again when the night has cleared.");
+    }
+    setLoading(false);
+  };
+
+  return localize(
+    <div className="max-w-4xl mx-auto">
+      {/* Scroll */}
+      <div
+        className="relative rounded-2xl shadow-md"
+        style={{
+          background: `linear-gradient(180deg, ${PARCHMENT} 0%, ${PARCHMENT_SHADOW} 100%)`,
+          boxShadow: "0 4px 24px rgba(80,60,30,0.15), inset 0 0 60px rgba(180,150,100,0.12)",
+        }}
+      >
+        <div className="h-3 rounded-t-2xl" style={{ background: `linear-gradient(180deg, #c9b896, ${PARCHMENT})` }} />
+
+        <div className="px-6 sm:px-10 py-8">
+          {/* Title */}
+          <div className="flex items-center justify-center gap-2.5 mb-2">
+            <Moon className="w-5 h-5" style={{ color: SEAL }} />
+            <h2
+              className="text-2xl font-semibold tracking-tight text-center"
+              style={{ fontFamily: SERIF, color: INK }}
+            >
+              Soul
+            </h2>
+            <Moon className="w-5 h-5" style={{ color: SEAL }} />
+          </div>
+          <p
+            className="text-sm text-center italic mb-6 max-w-xl mx-auto leading-relaxed"
+            style={{ fontFamily: SERIF, color: MUTE }}
+          >
+            {lang === "it"
+              ? "Confronta il tuo tema natale con il tema drago. Lo zodiaco drago sposta ogni pianeta in modo che il Nodo Nord cada a 0° Ariete, rivelando lo strato più profondo dell'anima."
+              : "Compare your natal chart with the Draconic chart. The Draconic zodiac shifts every planet so the North Node falls at 0° Aries, revealing the soul's deeper layer."}
+          </p>
+
+          {/* Birth details form */}
+          <div className="max-w-md mx-auto space-y-5">
+            <FieldRow letter="N" label={lang === "it" ? "Il tuo nome" : "Thy name"}>
+              <input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="e.g. Alex"
+                className={inputClass}
+                style={inputStyle}
+              />
+            </FieldRow>
+            <FieldRow letter="D" label={lang === "it" ? "Data di nascita" : "Date of birth"}>
+              <input
+                type="date"
+                value={birthDate}
+                onChange={(e) => setBirthDate(e.target.value)}
+                className={inputClass}
+                style={inputStyle}
+              />
+              <p className="text-[10px] mt-1" style={{ fontFamily: SERIF, color: MUTE }}>
+                {lang === "it" ? "Giorno · Mese · Anno" : "Day · Month · Year"}
+              </p>
+              {birthDate && !isValidBirthDate(birthDate) && (
+                <p className="text-[10px] italic mt-1" style={{ fontFamily: SERIF, color: "#a04040" }}>
+                  {lang === "it" ? "Inserisci una data valida." : "Please enter a valid date of birth."}
+                </p>
+              )}
+            </FieldRow>
+            <FieldRow letter="T" label={lang === "it" ? "Ora di nascita" : "Time of birth"}>
+              <input
+                type="time"
+                value={birthTime}
+                onChange={(e) => setBirthTime(e.target.value)}
+                className={inputClass}
+                style={inputStyle}
+              />
+            </FieldRow>
+            <FieldRow letter="P" label={lang === "it" ? "Luogo di nascita" : "Place of birth"}>
+              <PlaceInput
+                value={birthPlace}
+                onChange={setBirthPlace}
+                onCoords={setCoords}
+                placeholder="e.g. Brisbane, Australia"
+                inputClass={inputClass}
+                inputStyle={inputStyle}
+              />
+            </FieldRow>
+            <CityScroll
+              selectedPlace={birthPlace}
+              onSelect={(label, lat, lon, timezone) => {
+                setBirthPlace(label);
+                setCoords({ lat, lon, timezone });
+              }}
+            />
+            {birthPlace && !coords && (
+              <p className="text-[10px] italic mt-1" style={{ fontFamily: SERIF, color: "#a04040" }}>
+                {lang === "it"
+                  ? "Scegli questo luogo dall'atlante per confermare la posizione."
+                  : "Choose this place from the world atlas to confirm its location."}
+              </p>
+            )}
+          </div>
+
+          {/* Wax seal button */}
+          <div className="flex justify-center mt-8">
+            <button
+              onClick={generate}
+              disabled={!canSubmit || loading}
+              className="group flex items-center gap-2 px-8 py-3 rounded-full transition-all disabled:opacity-40 disabled:cursor-not-allowed hover:scale-105 active:scale-95"
+              style={{
+                fontFamily: SERIF,
+                background: `radial-gradient(circle at 35% 30%, #8a4a35, ${SEAL})`,
+                color: "#f0e6d2",
+                boxShadow: "inset 0 2px 4px rgba(255,255,255,0.15), 0 3px 8px rgba(60,30,20,0.4)",
+                border: "2px solid #5a2e22",
+              }}
+            >
+              <Sparkles className="w-4 h-4" />
+              <span className="text-sm font-semibold tracking-wide">
+                {loading
+                  ? (lang === "it" ? "Le stelle si allineano…" : "The stars are aligning…")
+                  : (lang === "it" ? "Rivela la mia anima" : "Reveal my soul")}
+              </span>
+            </button>
+          </div>
+          {!canSubmit && (
+            <p className="text-center text-xs mt-3" style={{ fontFamily: SERIF, color: MUTE }}>
+              {!isValidBirthDate(birthDate)
+                ? (lang === "it" ? "È necessaria una data di nascita valida." : "A valid date of birth is required.")
+                : (lang === "it"
+                    ? "Scegli un luogo di nascita dall'atlante."
+                    : "Please choose a birth place from the world atlas.")}
+            </p>
+          )}
+        </div>
+
+        <div className="h-3 rounded-b-2xl" style={{ background: `linear-gradient(0deg, #c9b896, ${PARCHMENT})` }} />
+      </div>
+
+      {/* Loading */}
+      {loading && (
+        <div className="flex items-center justify-center py-12">
+          <div
+            className="w-7 h-7 border-4 rounded-full animate-spin"
+            style={{ borderColor: PARCHMENT_SHADOW, borderTopColor: GOLD }}
+          />
+        </div>
+      )}
+
+      {/* Error */}
+      {!loading && error && (
+        <div className="mt-6 p-5 rounded-2xl text-center" style={{ background: "#f5e0e0", border: "1px solid #d4a0a0" }}>
+          <p className="text-sm italic" style={{ fontFamily: SERIF, color: "#7a3030" }}>{error}</p>
+        </div>
+      )}
+
+      {/* Results */}
+      {!loading && data && (
+        <>
+          {/* Side-by-side wheels */}
+          <div className="mt-6 grid md:grid-cols-2 gap-4">
+            <div
+              className="p-5 rounded-2xl"
+              style={{
+                background: `linear-gradient(180deg, ${PARCHMENT} 0%, ${PARCHMENT_SHADOW} 100%)`,
+                boxShadow: "0 4px 24px rgba(80,60,30,0.1)",
+              }}
+            >
+              <h3 className="text-sm font-semibold mb-1 text-center" style={{ fontFamily: SERIF, color: INK }}>
+                {lang === "it" ? "Tema Natale" : "Natal Chart"}
+              </h3>
+              <p className="text-xs italic mb-3 text-center" style={{ fontFamily: SERIF, color: MUTE }}>
+                {lang === "it" ? "Le stelle alla tua nascita" : "The stars at your birth"}
+              </p>
+              <NatalWheel natal={data.natal} aspects={[]} />
+            </div>
+            <div
+              className="p-5 rounded-2xl"
+              style={{
+                background: `linear-gradient(180deg, ${DRACONIC_TINT} 0%, #d4d0e8 100%)`,
+                boxShadow: "0 4px 24px rgba(80,60,90,0.1)",
+              }}
+            >
+              <h3 className="text-sm font-semibold mb-1 text-center" style={{ fontFamily: SERIF, color: "#3a2e4a" }}>
+                {lang === "it" ? "Tema Drago" : "Draconic Chart"}
+              </h3>
+              <p className="text-xs italic mb-3 text-center" style={{ fontFamily: SERIF, color: "#5a4e6a" }}>
+                {lang === "it" ? "Il Nodo Nord a 0° Ariete" : "North Node at 0° Aries"}
+              </p>
+              <NatalWheel natal={data.draconic} aspects={[]} />
+            </div>
+          </div>
+
+          {/* Comparison table */}
+          <div
+            className="mt-6 p-5 sm:p-6 rounded-2xl"
+            style={{
+              background: `linear-gradient(180deg, ${PARCHMENT} 0%, ${PARCHMENT_SHADOW} 100%)`,
+              boxShadow: "0 4px 24px rgba(80,60,30,0.1)",
+            }}
+          >
+            <h3 className="text-sm font-semibold mb-1 text-center" style={{ fontFamily: SERIF, color: INK }}>
+              {lang === "it" ? "Confronto dei Pianeti" : "Planetary Comparison"}
+            </h3>
+            <p className="text-xs italic mb-4 text-center" style={{ fontFamily: SERIF, color: MUTE }}>
+              {lang === "it"
+                ? `Offset drago: ${data.nodeOffset}° — ogni pianeta ruota di questo valore`
+                : `Draconic offset: ${data.nodeOffset}° — every planet rotates by this amount`}
+            </p>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm" style={{ fontFamily: SERIF }}>
+                <thead>
+                  <tr style={{ borderBottom: `1px solid ${GOLD}` }}>
+                    <th className="text-left py-2 px-2 font-medium" style={{ color: MUTE }}></th>
+                    <th className="text-center py-2 px-2 font-medium" style={{ color: MUTE }}>
+                      {lang === "it" ? "Natale" : "Natal"}
+                    </th>
+                    <th className="text-center py-2 px-2 font-medium" style={{ color: "#3a2e4a" }}>
+                      {lang === "it" ? "Drago" : "Draconic"}
+                    </th>
+                    <th className="text-center py-2 px-2 font-medium" style={{ color: MUTE }}></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.comparison.map((row) => (
+                    <tr key={row.planet} style={{ borderBottom: `1px solid ${GOLD}30` }}>
+                      <td className="py-2 px-2" style={{ color: INK }}>
+                        <span className="text-base mr-1.5">{PLANET_GLYPH[row.planet] || ""}</span>
+                        {row.planet}
+                      </td>
+                      <td className="py-2 px-2 text-center" style={{ color: INK }}>
+                        <span className="text-base mr-1">{ZODIAC_GLYPH[row.natalSign] || ""}</span>
+                        {row.natalSign} {row.natalDegree}°
+                      </td>
+                      <td className="py-2 px-2 text-center" style={{ color: "#3a2e4a" }}>
+                        <span className="text-base mr-1">{ZODIAC_GLYPH[row.draconicSign] || ""}</span>
+                        {row.draconicSign} {row.draconicDegree}°
+                      </td>
+                      <td className="py-2 px-2 text-center">
+                        {row.shifted ? (
+                          <span style={{ color: SEAL, fontSize: 11 }}>✦ {lang === "it" ? "spostato" : "shifted"}</span>
+                        ) : (
+                          <span style={{ color: MUTE, fontSize: 11 }}>—</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

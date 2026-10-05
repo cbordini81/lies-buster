@@ -1,0 +1,201 @@
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
+import { DateTime } from 'npm:luxon@3.5.0';
+import {
+  julianDay, gmst, ascendant, computePlanets, placidusHouses, northNode
+} from './astronomy.ts';
+
+const ZODIAC = [
+  'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo',
+  'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'
+];
+
+function rev(x) { return ((x % 360) + 360) % 360; }
+
+// Geocoding: place name → lat, lon, IANA timezone (Open-Meteo, free, no key)
+async function geocode(place) {
+  const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(place)}&count=1&language=en&format=json`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Geocoding failed for "${place}"`);
+  const data = await res.json();
+  if (!data?.results || data.results.length === 0) throw new Error(`Could not find place: "${place}"`);
+  const r = data.results[0];
+  return { lat: r.latitude, lon: r.longitude, timezone: r.timezone || null };
+}
+
+// Build a chart object (planets, angles, houses) from birth data
+async function computeChart(person) {
+  let geo;
+  if (person.lat != null && person.lon != null) {
+    geo = { lat: person.lat, lon: person.lon, timezone: person.timezone || null };
+  } else {
+    geo = await geocode(person.place);
+  }
+  const tz = geo.timezone;
+
+  const timeStr = person.time || '12:00';
+  let birthUTC;
+  if (tz) {
+    birthUTC = DateTime.fromISO(`${person.date}T${timeStr}`, { zone: tz }).toUTC();
+    if (!birthUTC.isValid) throw new Error(`Invalid date/time: ${person.date} ${timeStr}`);
+  } else {
+    birthUTC = DateTime.fromISO(`${person.date}T${timeStr}`, { zone: 'utc' });
+  }
+
+  const JD = julianDay(birthUTC);
+  const gstDeg = gmst(JD);
+  const lstDeg = rev(gstDeg + geo.lon);
+  const ascLongitude = ascendant(lstDeg, geo.lat);
+  const mcLongitude = midheaven(lstDeg);
+  const planets = computePlanets(JD);
+  const houses = placidusHouses(lstDeg, geo.lat, ascLongitude);
+
+  const descLongitude = rev(ascLongitude + 180);
+  const icLongitude = rev(mcLongitude + 180);
+  const angles = {
+    Ascendant: {
+      longitude: Math.round(ascLongitude * 100) / 100,
+      sign: ZODIAC[Math.floor(ascLongitude / 30) % 12],
+      degree: Math.round((ascLongitude % 30) * 100) / 100
+    },
+    Descendant: {
+      longitude: Math.round(descLongitude * 100) / 100,
+      sign: ZODIAC[Math.floor(descLongitude / 30) % 12],
+      degree: Math.round((descLongitude % 30) * 100) / 100
+    },
+    Midheaven: {
+      longitude: Math.round(mcLongitude * 100) / 100,
+      sign: ZODIAC[Math.floor(mcLongitude / 30) % 12],
+      degree: Math.round((mcLongitude % 30) * 100) / 100
+    },
+    IC: {
+      longitude: Math.round(icLongitude * 100) / 100,
+      sign: ZODIAC[Math.floor(icLongitude / 30) % 12],
+      degree: Math.round((icLongitude % 30) * 100) / 100
+    }
+  };
+
+  return {
+    name: person.name || 'the wanderer',
+    place: person.place,
+    latitude: Math.round(geo.lat * 10000) / 10000,
+    longitude: Math.round(geo.lon * 10000) / 10000,
+    timezone: tz,
+    birthUTC: birthUTC.toISO(),
+    timeProvided: !!person.time,
+    risingSign: ZODIAC[Math.floor(ascLongitude / 30) % 12],
+    ascendantLongitude: Math.round(ascLongitude * 100) / 100,
+    sunSign: planets.Sun.sign,
+    planets,
+    angles,
+    houses
+  };
+}
+
+function midheaven(RAMC) {
+  const RAD = Math.PI / 180;
+  const DEG = 180 / Math.PI;
+  const OBLIQUITY = 23.4397;
+  const ramcRad = RAMC * RAD;
+  const oblRad = OBLIQUITY * RAD;
+  return rev(Math.atan2(Math.sin(ramcRad), Math.cos(ramcRad) * Math.cos(oblRad)) * DEG);
+}
+
+// Derive the draconic chart from the natal chart.
+// The draconic zodiac shifts all longitudes so the North Node lands at 0° Aries.
+function toDraconic(natal) {
+  const nodeLon = natal.planets.NorthNode.longitude;
+  const offset = rev(360 - nodeLon); // shift so NorthNode → 0°
+
+  const shift = (lon) => rev(lon + offset);
+  const make = (lon) => {
+    const s = Math.round(lon * 100) / 100;
+    return {
+      longitude: s,
+      sign: ZODIAC[Math.floor(s / 30) % 12],
+      degree: Math.round((s % 30) * 100) / 100
+    };
+  };
+
+  const planets = {};
+  for (const [name, p] of Object.entries(natal.planets)) {
+    planets[name] = make(shift(p.longitude));
+  }
+
+  const angles = {};
+  for (const [name, a] of Object.entries(natal.angles)) {
+    angles[name] = make(shift(a.longitude));
+  }
+
+  const houses = {};
+  for (let h = 1; h <= 12; h++) {
+    houses[h] = Math.round(shift(natal.houses[h]) * 100) / 100;
+  }
+
+  const ascLongitude = shift(natal.ascendantLongitude);
+
+  return {
+    name: natal.name,
+    place: natal.place,
+    latitude: natal.latitude,
+    longitude: natal.longitude,
+    timezone: natal.timezone,
+    birthUTC: natal.birthUTC,
+    timeProvided: natal.timeProvided,
+    risingSign: ZODIAC[Math.floor(ascLongitude / 30) % 12],
+    ascendantLongitude: Math.round(ascLongitude * 100) / 100,
+    sunSign: planets.Sun.sign,
+    planets,
+    angles,
+    houses
+  };
+}
+
+// Build a per-planet comparison: natal sign vs draconic sign
+function buildComparison(natal, draconic) {
+  const order = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode'];
+  return order.map((name) => {
+    const np = natal.planets[name];
+    const dp = draconic.planets[name];
+    if (!np || !dp) return null;
+    const shifted = np.sign !== dp.sign;
+    return {
+      planet: name,
+      natalSign: np.sign,
+      natalDegree: np.degree,
+      draconicSign: dp.sign,
+      draconicDegree: dp.degree,
+      shifted
+    };
+  }).filter(Boolean);
+}
+
+export default async function(req) {
+  try {
+    const base44 = createClientFromRequest(req);
+    // Best-effort auth — Soul is a standalone feature, no milestone gate
+    try { await base44.auth.me(); } catch { /* public app: continue */ }
+
+    const body = await req.json();
+    const { you } = body;
+
+    if (!you?.date || !you?.place) {
+      return Response.json({ error: 'Date and place of birth are required' }, { status: 400 });
+    }
+
+    const natal = await computeChart(you);
+    const draconic = toDraconic(natal);
+    const comparison = buildComparison(natal, draconic);
+    const nodeOffset = rev(360 - natal.planets.NorthNode.longitude);
+
+    return Response.json({
+      natal,
+      draconic,
+      comparison,
+      nodeOffset: Math.round(nodeOffset * 100) / 100,
+      northNodeLongitude: natal.planets.NorthNode.longitude
+    });
+  } catch (error) {
+    console.error('soul error:', error.message);
+    return Response.json({ error: error.message }, { status: 500 });
+  }
+}

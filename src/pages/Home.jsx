@@ -3,7 +3,7 @@ import localize from "@/lib/i18n/localize";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { ShieldCheck, RotateCcw, History, Search, GitCompare, Check, Orbit, Sparkles, MessagesSquare } from "lucide-react";
+import { ShieldCheck, RotateCcw, History, Search, GitCompare, Check, Orbit, Sparkles, MessagesSquare, Moon } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
@@ -25,6 +25,7 @@ import AstroPreview from "@/components/AstroPreview";
 import TwinFlames from "@/components/TwinFlames";
 import FullMoonTransit from "@/components/FullMoonTransit";
 import AstroSubNav from "@/components/AstroSubNav";
+import Soul from "@/components/Soul";
 import LanguageSelector from "@/components/LanguageSelector";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { useAuth } from "@/lib/AuthContext";
@@ -193,7 +194,7 @@ export default function Home() {
       return;
     }
     const tabParam = params.get("tab");
-    if (tabParam && ["analyze","history","plans","trends","tarot","community","contact","astro","twinflames","fullmoon"].includes(tabParam)) {
+    if (tabParam && ["analyze","history","plans","trends","tarot","community","contact","astro","twinflames","fullmoon","soul"].includes(tabParam)) {
       setTab(tabParam);
     }
   }, []);
@@ -241,6 +242,11 @@ export default function Home() {
             onClick={() => setTab("community")}
             className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "community" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
             <MessagesSquare className="w-4 h-4" /> {t("tab.community")}
+          </button>
+          <button
+            onClick={() => setTab("soul")}
+            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "soul" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
+            <Moon className="w-4 h-4" /> Soul
           </button>
         </div>
 
@@ -372,6 +378,8 @@ export default function Home() {
           <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} analysisCycleCount={analysisCycleCount} />
           <TwinFlames />
         </div> :
+        tab === "soul" ?
+        <Soul /> :
 
         <PricingPlans />
         }
