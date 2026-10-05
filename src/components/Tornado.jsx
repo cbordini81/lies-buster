@@ -58,32 +58,42 @@ export default function Tornado({ cx, groundY, total = 0 }) {
         transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
       />
 
-      {/* Milestone numbers — aquamarine until reached, then bold deep gold */}
+      {/* Milestone numbers — dim until reached, then luminous silver */}
       {bands.map((b, i) => {
         const reached = total >= b.milestone;
         return localize(
-          <text
+          <motion.text
             key={`ms${i}`}
             x={cx + b.w + 34}
             y={b.y + 3}
             textAnchor="start"
             fontSize="9.5"
-            fontWeight={reached ? "600" : "500"}
+            fontWeight={reached ? "700" : "500"}
             fontFamily="'Goudy Old Style', 'Bookman Old Style', Georgia, 'Times New Roman', serif"
             fontStyle="italic"
-            fill={reached ? "#E8E8F0" : "#9A9AAB"}
+            fill={reached ? "#F4F2FA" : "#6E6E80"}
             stroke="#050608"
             strokeWidth="2.4"
             paintOrder="stroke"
+            animate={
+              reached
+                ? { opacity: [0.85, 1, 0.85] }
+                : { opacity: 1 }
+            }
+            transition={
+              reached
+                ? { duration: 2.4, repeat: Infinity, ease: "easeInOut", delay: i * 0.3 }
+                : { duration: 0 }
+            }
             style={{
               letterSpacing: "1.6px",
               filter: reached
-                ? "drop-shadow(0 0 4px rgba(220,220,240,0.85))"
-                : "drop-shadow(0 0 4px rgba(0,0,0,0.9))",
+                ? "drop-shadow(0 0 6px rgba(230,225,250,0.95)) drop-shadow(0 0 12px rgba(200,195,235,0.55))"
+                : "drop-shadow(0 0 3px rgba(0,0,0,0.85))",
             }}
           >
             {b.milestone}
-          </text>
+          </motion.text>
         );
       })}
 
