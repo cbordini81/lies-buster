@@ -9,6 +9,20 @@ const PINK = "#FFB8D4";
 const GOLD_BRIGHT = "#FFF0C0";
 const INDIGO_BRIGHT = "#9CAAF5";
 
+const toRoman = (num) => {
+  const lookup = [
+    [1000, "M"], [900, "CM"], [500, "D"], [400, "CD"],
+    [100, "C"], [90, "XC"], [50, "L"], [40, "XL"],
+    [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"],
+  ];
+  let n = num;
+  let out = "";
+  for (const [v, sym] of lookup) {
+    while (n >= v) { out += sym; n -= v; }
+  }
+  return out;
+};
+
 export default function Tornado({ cx, groundY, total = 0 }) {
   const topY = groundY - 270;
   const topW = 85;
@@ -82,7 +96,7 @@ export default function Tornado({ cx, groundY, total = 0 }) {
                 : "drop-shadow(0 0 4px rgba(0,0,0,0.9))",
             }}
           >
-            {b.milestone}
+            {toRoman(b.milestone)}
           </text>
         );
       })}
