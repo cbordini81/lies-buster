@@ -61,25 +61,43 @@ export default function Tornado({ cx, groundY, total = 0 }) {
       {/* Milestone numbers — aquamarine until reached, then bold deep gold */}
       {bands.map((b, i) => {
         const reached = total >= b.milestone;
+        const label = String(b.milestone);
+        const tx = cx + b.w + 12;
+        const ty = b.y + 3;
+        const padX = 5;
+        const padY = 3;
+        const boxW = label.length * 8 + padX * 2;
+        const boxH = 20;
         return localize(
-          <text
-            key={`ms${i}`}
-            x={cx + b.w + 10}
-            y={b.y + 3}
-            textAnchor="start"
-            fontSize="11"
-            fontWeight={reached ? "900" : "600"}
-            fontFamily="Georgia, 'Goudy Old Style', serif"
-            fill={reached ? "#8A6A2A" : "#2EE8C5"}
-            opacity={reached ? "1" : "0.9"}
-            style={{
-              filter: reached
-                ? "drop-shadow(0 0 3px rgba(255,217,138,0.9))"
-                : "drop-shadow(0 0 3px rgba(0,0,0,0.85))",
-            }}
-          >
-            {b.milestone}
-          </text>
+          <g key={`ms${i}`}>
+            <rect
+              x={tx - padX}
+              y={ty - boxH + padY}
+              width={boxW}
+              height={boxH}
+              rx={5}
+              fill={reached ? "rgba(58,40,12,0.82)" : "rgba(6,24,28,0.82)"}
+              stroke={reached ? "rgba(255,217,138,0.55)" : "rgba(46,232,197,0.45)"}
+              strokeWidth="1"
+            />
+            <text
+              x={tx}
+              y={ty}
+              textAnchor="start"
+              fontSize="13"
+              fontWeight={reached ? "900" : "700"}
+              fontFamily="Georgia, 'Goudy Old Style', serif"
+              fill={reached ? "#FFD98A" : "#5FF7D8"}
+              style={{
+                letterSpacing: "0.5px",
+                filter: reached
+                  ? "drop-shadow(0 0 4px rgba(255,217,138,0.95))"
+                  : "drop-shadow(0 1px 2px rgba(0,0,0,0.95))",
+              }}
+            >
+              {label}
+            </text>
+          </g>
         );
       })}
 
