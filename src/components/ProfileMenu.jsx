@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import { Image as ImageIcon, LogOut, Loader2, Camera, Pencil, Check } from "lucide-react";
+import { Image as ImageIcon, LogOut, Loader2, Camera, Pencil, Check, History, CreditCard, Heart } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/lib/AuthContext";
@@ -9,9 +9,11 @@ import ElevationBadges, { StarEmblem } from "@/components/ElevationBadges";
 import Medallion from "@/components/Medallion";
 import UserBadge from "@/components/UserBadge";
 import { displayName } from "@/lib/userName";
+import { useTranslation } from "@/lib/i18n/LanguageContext";
 
-export default function ProfileMenu() {
+export default function ProfileMenu({ onNavigate }) {
   const { refreshUser } = useAuth();
+  const { t } = useTranslation();
   const [user, setUser] = useState(null);
   const [open, setOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -181,6 +183,30 @@ export default function ProfileMenu() {
 
           {/* Whirlpool phase badges */}
           <WhirlpoolBadges reached={whirlpoolReached} />
+
+          {/* Navigation */}
+          {onNavigate && (
+            <div className="p-2 border-b border-slate-100">
+              <button
+                onClick={() => { onNavigate("history"); setOpen(false); }}
+                className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition"
+              >
+                <History className="w-4 h-4" /> {t("tab.history")}
+              </button>
+              <button
+                onClick={() => { onNavigate("plans"); setOpen(false); }}
+                className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition"
+              >
+                <CreditCard className="w-4 h-4" /> {t("tab.plans")}
+              </button>
+              <button
+                onClick={() => { onNavigate("contact"); setOpen(false); }}
+                className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition"
+              >
+                <Heart className="w-4 h-4" /> {t("tab.support")}
+              </button>
+            </div>
+          )}
 
           {/* Actions */}
           <div className="p-2">

@@ -5,6 +5,7 @@ import { TrendingUp, TrendingDown, MessageSquareText } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import VolumeLedger from "@/components/VolumeLedger";
 import JourneyOak from "@/components/JourneyOak";
+import AstroSubNav from "@/components/AstroSubNav";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 
 function formatDate(iso) {
@@ -51,12 +52,14 @@ function StatCard({ icon: Icon, label, value, sub, tone }) {
   );
 }
 
-export default function TrendsDashboard() {
+export default function TrendsDashboard({ onNavigate, astroUnlocked, twinFlamesUnlocked, analysisCycleCount }) {
   const { t } = useTranslation();
   const [items, setItems] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [astroUnlocked, setAstroUnlocked] = useState(false);
+  const [localAstroUnlocked, setLocalAstroUnlocked] = useState(false);
+
+  const astroOpen = astroUnlocked ?? localAstroUnlocked;
 
   useEffect(() => {
     (async () => {
@@ -69,7 +72,7 @@ export default function TrendsDashboard() {
         setItems([]);
       }
       setLoading(false);
-      base44.auth.me().then((u) => { if (u.astro_unlocked) setAstroUnlocked(true); }).catch(() => {});
+      base44.auth.me().then((u) => { if (u.astro_unlocked) setLocalAstroUnlocked(true); }).catch(() => {});
     })();
   }, []);
 
@@ -103,6 +106,16 @@ export default function TrendsDashboard() {
         <h2 className="text-2xl font-semibold tracking-tight text-slate-900">{t("trends.heading")}</h2>
         <p className="text-sm text-slate-500 mt-1">{t("trends.subheading")} ({firstDate} – {lastDate}).</p>
       </div>
+
+      {onNavigate && (
+        <AstroSubNav
+          tab="trends"
+          setTab={onNavigate}
+          astroUnlocked={astroOpen}
+          twinFlamesUnlocked={twinFlamesUnlocked}
+          analysisCycleCount={analysisCycleCount || 0}
+        />
+      )}
 
       {/* Stat cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

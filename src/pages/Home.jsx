@@ -2,9 +2,8 @@ import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { ShieldCheck, RotateCcw, History, Search, GitCompare, Check, CreditCard, LineChart, Sparkles, MessagesSquare, Heart, Star, Lock } from "lucide-react";
+import { ShieldCheck, RotateCcw, History, Search, GitCompare, Check, LineChart, Sparkles, MessagesSquare } from "lucide-react";
 import { Image } from "@/components/ui/image";
-import FireFlame from "@/components/FireFlame";
 import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
 import { analyzeText } from "@/lib/deceptionAnalyzer";
@@ -24,7 +23,7 @@ import AstroReading from "@/components/AstroReading";
 import AstroPreview from "@/components/AstroPreview";
 import TwinFlames from "@/components/TwinFlames";
 import FullMoonTransit from "@/components/FullMoonTransit";
-import FullMoonIcon from "@/components/FullMoonIcon";
+import AstroSubNav from "@/components/AstroSubNav";
 import LanguageSelector from "@/components/LanguageSelector";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
@@ -210,7 +209,7 @@ export default function Home() {
           </div>
           <div className="ml-auto flex items-center gap-2">
             <LanguageSelector />
-            <ProfileMenu />
+            <ProfileMenu onNavigate={setTab} />
           </div>
         </div>
       </header>
@@ -224,18 +223,8 @@ export default function Home() {
             <Search className="w-4 h-4" /> {t("tab.analyze")}
           </button>
           <button
-            onClick={() => setTab("history")}
-            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "history" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
-            <History className="w-4 h-4" /> {t("tab.history")}
-          </button>
-          <button
-            onClick={() => setTab("plans")}
-            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "plans" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
-            <CreditCard className="w-4 h-4" /> {t("tab.plans")}
-          </button>
-          <button
             onClick={() => setTab("trends")}
-            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "trends" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
+            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "trends" || ["astro","twinflames","fullmoon"].includes(tab) ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
             <LineChart className="w-4 h-4" /> {t("tab.trends")}
           </button>
           <button
@@ -247,59 +236,6 @@ export default function Home() {
             onClick={() => setTab("community")}
             className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "community" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
             <MessagesSquare className="w-4 h-4" /> {t("tab.community")}
-          </button>
-          <button
-            onClick={() => {
-              if (!astroUnlocked) {
-                const remaining = 90 - analysisCycleCount;
-                toast({
-                  title: t("toast.astroSealed.title"),
-                  description: t("toast.astroSealed.body", { n: remaining, analyses: remaining === 1 ? (lang === "it" ? "analisi" : "analysis") : (lang === "it" ? "analisi" : "analyses") })
-                });
-              }
-              setTab("astro");
-            }}
-            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition border ${
-            tab === "astro" ?
-            "bg-amber-50 text-amber-900 shadow-sm border-amber-300" :
-            "text-amber-700 hover:text-amber-900 border-amber-200/60 hover:bg-amber-50/50"}`
-            }>
-            <Star className="w-4 h-4 fill-amber-400 text-amber-500" /> {t("tab.astro")}
-            {!astroUnlocked && <Lock className="w-3 h-3 text-amber-500/70" />}
-          </button>
-          <button
-            onClick={() => {
-              if (!twinFlamesUnlocked) {
-                toast({
-                  title: t("toast.twinFlamesSealed.title"),
-                  description: t("toast.twinFlamesSealed.body")
-                });
-                return;
-              }
-              setTab("twinflames");
-            }}
-            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition border ${
-            tab === "twinflames" ?
-            "bg-red-50 text-red-900 shadow-sm border-red-300" :
-            "text-red-700 hover:text-red-900 border-red-200/60 hover:bg-red-50/50"}`
-            }>
-            <FireFlame size={18} /> {t("tab.twinflames")}
-            {!twinFlamesUnlocked && <Lock className="w-3 h-3 text-red-500/70" />}
-          </button>
-          <button
-            onClick={() => setTab("fullmoon")}
-            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition border ${
-            tab === "fullmoon" ?
-            "bg-slate-100 text-slate-700 shadow-sm border-slate-300" :
-            "text-slate-500 hover:text-slate-700 border-slate-200/60 hover:bg-slate-50/50"}`
-            }>
-            <FullMoonIcon className="w-4 h-4" />
-            <span className="bg-gradient-to-r from-slate-200 via-slate-400 to-slate-500 bg-clip-text text-transparent">{t("tab.fullmoon")}</span>
-          </button>
-          <button
-            onClick={() => setTab("contact")}
-            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "contact" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
-            <Heart className="w-4 h-4" /> {t("tab.support")}
           </button>
         </div>
 
@@ -404,7 +340,7 @@ export default function Home() {
             onDelete={deleteAnalysis} />
           </> :
         tab === "trends" ?
-        <TrendsDashboard /> :
+        <TrendsDashboard onNavigate={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} analysisCycleCount={analysisCycleCount} /> :
         tab === "tarot" ?
         <div className="max-w-3xl mx-auto">
             <TarotReading />
@@ -417,11 +353,20 @@ export default function Home() {
         tab === "contact" ?
         <Contact /> :
         tab === "astro" ?
-        astroUnlocked ? <AstroReading /> : <AstroPreview cycleCount={analysisCycleCount} /> :
+        <div>
+          <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} analysisCycleCount={analysisCycleCount} />
+          {astroUnlocked ? <AstroReading /> : <AstroPreview cycleCount={analysisCycleCount} />}
+        </div> :
         tab === "fullmoon" ?
-        <FullMoonTransit /> :
+        <div>
+          <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} analysisCycleCount={analysisCycleCount} />
+          <FullMoonTransit />
+        </div> :
         tab === "twinflames" ?
-        <TwinFlames /> :
+        <div>
+          <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} analysisCycleCount={analysisCycleCount} />
+          <TwinFlames />
+        </div> :
 
         <PricingPlans />
         }
