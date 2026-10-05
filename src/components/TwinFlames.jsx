@@ -61,7 +61,7 @@ function isValidBirthDate(d) {
 }
 
 export default function TwinFlames() {
-  const { lang } = useLanguage();
+  const { lang, t } = useLanguage();
   const [name, setName] = useState("");
   const [birthDate, setBirthDate] = useState("");
   const [birthTime, setBirthTime] = useState("");
@@ -465,8 +465,8 @@ export default function TwinFlames() {
             ))}
           </div>
           <div className="flex justify-between text-xs mb-4 px-1" style={{ fontFamily: SERIF, color: INK }}>
-            <span>Ascendant: <span style={{ color: MUTE }}>{chartData.composite.angles.Ascendant.sign} {chartData.composite.angles.Ascendant.degree}°</span></span>
-            <span>Midheaven: <span style={{ color: MUTE }}>{chartData.composite.angles.Midheaven.sign} {chartData.composite.angles.Midheaven.degree}°</span></span>
+            <span>{t("twinflames.ascendant")}: <span style={{ color: MUTE }}>{chartData.composite.angles.Ascendant.sign} {chartData.composite.angles.Ascendant.degree}°</span></span>
+            <span>{t("twinflames.midheaven")}: <span style={{ color: MUTE }}>{chartData.composite.angles.Midheaven.sign} {chartData.composite.angles.Midheaven.degree}°</span></span>
           </div>
           {chartData.composite.houses && (
             <div className="grid grid-cols-3 sm:grid-cols-4 gap-x-4 gap-y-1 mb-4 text-[11px]" style={{ fontFamily: SERIF, color: INK }}>
@@ -524,7 +524,7 @@ export default function TwinFlames() {
             }}
           >
             <Printer className="w-4 h-4" />
-            <span>Download</span>
+            <span>{t("twinflames.download")}</span>
           </button>
           <button
             onClick={handleShare}
@@ -537,7 +537,7 @@ export default function TwinFlames() {
             }}
           >
             <Share2 className="w-4 h-4" />
-            <span>Share</span>
+            <span>{t("twinflames.share")}</span>
           </button>
         </div>
       )}

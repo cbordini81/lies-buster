@@ -1,9 +1,11 @@
 import React, { useState, useMemo } from "react";
 import { drawRunes } from "@/lib/elderFuthark";
+import { useTranslation } from "@/lib/i18n/LanguageContext";
 
 // A small, charming SVG bunny companion that appears every 27 analyses and
 // offers the user a draw from the Elder Futhark — pick a rune, read its meaning.
 export default function BunnyCompanion({ onClose }) {
+  const { t } = useTranslation();
   const runes = useMemo(() => drawRunes(6), []);
   const [picked, setPicked] = useState(null);
 
@@ -30,10 +32,10 @@ export default function BunnyCompanion({ onClose }) {
         {!picked ? (
           <>
             <h3 className="text-center text-lg font-semibold text-slate-800">
-              I have a gift for you
+              {t("bunny.gift")}
             </h3>
             <p className="text-center text-sm text-slate-500 mt-1 mb-5 leading-relaxed">
-              let your mind relax...breath...sometimes you gotta follow your feet and see where they lead, choose a Rune
+              {t("bunny.relax")}
             </p>
 
             <div className="grid grid-cols-3 gap-3">
@@ -47,7 +49,7 @@ export default function BunnyCompanion({ onClose }) {
                 </button>
               ))}
             </div>
-            <p className="text-center text-xs text-slate-400 mt-4">Tap a stone to turn it</p>
+            <p className="text-center text-xs text-slate-400 mt-4">{t("bunny.tapStone")}</p>
           </>
         ) : (
           <div className="text-center animate-in fade-in duration-500">
@@ -61,7 +63,7 @@ export default function BunnyCompanion({ onClose }) {
               onClick={onClose}
               className="mt-5 px-5 py-2 rounded-full bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 transition"
             >
-              Thank you, little one
+              {t("bunny.thankYou")}
             </button>
           </div>
         )}

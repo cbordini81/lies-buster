@@ -77,7 +77,7 @@ function isValidBirthDate(d) {
 }
 
 export default function AstroReading() {
-  const { lang } = useLanguage();
+  const { lang, t } = useLanguage();
   const [mode, setMode] = useState("synastry");
   const [name, setName] = useState("Alex");
   const [birthDate, setBirthDate] = useState("1990-05-15");
@@ -563,7 +563,7 @@ export default function AstroReading() {
             }}
           >
             <Printer className="w-4 h-4" />
-            <span>Print Reading</span>
+            <span>{t("astro.printReading")}</span>
           </button>
         </div>
       )}

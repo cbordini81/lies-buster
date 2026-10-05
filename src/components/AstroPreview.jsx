@@ -1,5 +1,6 @@
 import React from "react";
 import { Star, Lock, Sparkles } from "lucide-react";
+import { useTranslation } from "@/lib/i18n/LanguageContext";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2b211a";
@@ -10,13 +11,19 @@ const PARCHMENT_SHADOW = "#d3bfa0";
 const SEAL = "#6b3a2a";
 
 // A sample reading shown behind a soft veil so users can feel what awaits them.
-const SAMPLE_READING = `Alex, born under the steady hand of Taurus, you carry an earthy patience — a quiet gift for waiting, for watching, for knowing when a thing is true. Jordan's Scorpio waters run deep and guarded, and where your calm meets their depth, there is a sacred tension: the bull who stands firm, the scorpion who tests every standing thing.
+const SAMPLE_READING_EN = `Alex, born under the steady hand of Taurus, you carry an earthy patience — a quiet gift for waiting, for watching, for knowing when a thing is true. Jordan's Scorpio waters run deep and guarded, and where your calm meets their depth, there is a sacred tension: the bull who stands firm, the scorpion who tests every standing thing.
 
 Your Venus and their Mars trace a trine across the charts — a flowing gift. Affection moves easily between you, even when words do not. Yet Saturn sits heavy on your seventh house, asking of you both a patience that must be earned, never demanded. The road ahead is not without its stones, but the stars remember every kindness you extend to yourself first. Walk gently, and let your hard-won discernment be the lantern you carry.`;
 
+const SAMPLE_READING_IT = `Alex, nato sotto la mano ferma del Toro, porti una pazienza terrena — un dono quieto di attesa, di osservazione, di sapere quando una cosa è vera. Le acque di Scorpione di Jordan scorrono profonde e guardate, e dove la tua calma incontra la loro profondità, c'è una tensione sacra: il toro che sta saldo, lo scorpione che mette alla prova ogni cosa che sta.
+
+La tua Venere e il loro Marte tracciano un trigono attraverso i temi — un dono che scorre. L'affetto si muove facilmente tra voi, anche quando le parole no. Eppure Saturno pesa sulla tua settima casa, chiedendo a entrambi una pazienza che va guadagnata, mai pretesa. La strada davanti non è senza pietre, ma le stelle ricordano ogni gentilezza che estendi prima a te stesso. Cammina con dolcezza, e lascia che il tuo discernimento conquistato a fatica sia la lanterna che porti.`;
+
 export default function AstroPreview({ cycleCount }) {
+  const { lang, t } = useTranslation();
   const progress = Math.min(90, cycleCount || 0);
   const pct = Math.round((progress / 90) * 100);
+  const sampleReading = lang === "it" ? SAMPLE_READING_IT : SAMPLE_READING_EN;
 
   return (
     <div className="max-w-3xl mx-auto">
@@ -41,7 +48,7 @@ export default function AstroPreview({ cycleCount }) {
               className="text-2xl font-semibold tracking-tight text-center"
               style={{ fontFamily: SERIF, color: INK }}
             >
-              The Astrologer&apos;s Reckoning
+              {t("preview.title")}
             </h2>
             <Star className="w-5 h-5" style={{ color: GOLD }} />
           </div>
@@ -49,7 +56,7 @@ export default function AstroPreview({ cycleCount }) {
             className="text-sm text-center italic mb-6 max-w-xl mx-auto leading-relaxed"
             style={{ fontFamily: SERIF, color: MUTE }}
           >
-            A gift for those who have walked the ancient road of ninety reckonings.
+            {t("preview.gift")}
           </p>
 
           {/* Locked notice */}
@@ -59,10 +66,10 @@ export default function AstroPreview({ cycleCount }) {
           >
             <Lock className="w-5 h-5" style={{ color: SEAL }} />
             <p className="text-[15px] font-semibold" style={{ fontFamily: SERIF, color: INK }}>
-              This reading unlocks at 90 analyses
+              {t("preview.unlocksAt")}
             </p>
             <p className="text-sm leading-relaxed max-w-md" style={{ fontFamily: SERIF, color: MUTE }}>
-              Walk the ancient road — complete {90 - progress} more {90 - progress === 1 ? "reckoning" : "reckonings"} — and the stars will mirror what your own discernment has already uncovered.
+              {t("preview.walkRoad", { n: 90 - progress, reckoning: 90 - progress === 1 ? t("preview.reckoningSingular") : t("preview.reckoningPlural") })}
             </p>
           </div>
 
@@ -70,7 +77,7 @@ export default function AstroPreview({ cycleCount }) {
           <div className="mb-7">
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-xs" style={{ fontFamily: SERIF, color: MUTE }}>
-                Your journey
+                {t("preview.yourJourney")}
               </span>
               <span className="text-xs font-semibold" style={{ fontFamily: SERIF, color: INK }}>
                 {progress} / 90
@@ -95,7 +102,7 @@ export default function AstroPreview({ cycleCount }) {
             <div className="flex items-center justify-center gap-2 mb-3">
               <Sparkles className="w-4 h-4" style={{ color: GOLD }} />
               <span className="text-sm font-semibold tracking-wide" style={{ fontFamily: SERIF, color: INK }}>
-                A glimpse of what awaits
+                {t("preview.glimpse")}
               </span>
               <Sparkles className="w-4 h-4" style={{ color: GOLD }} />
             </div>
@@ -107,7 +114,7 @@ export default function AstroPreview({ cycleCount }) {
                 className="text-[14px] leading-relaxed italic whitespace-pre-line select-none"
                 style={{ fontFamily: SERIF, color: INK, filter: "blur(2.5px)", opacity: 0.7 }}
               >
-                {SAMPLE_READING}
+                {sampleReading}
               </p>
               {/* Veil overlay */}
               <div
@@ -125,7 +132,7 @@ export default function AstroPreview({ cycleCount }) {
                   }}
                 >
                   <Lock className="w-4 h-4" />
-                  <span className="text-sm font-semibold tracking-wide">Sealed until 90</span>
+                  <span className="text-sm font-semibold tracking-wide">{t("preview.sealedUntil")}</span>
                 </div>
               </div>
             </div>
@@ -142,9 +149,9 @@ export default function AstroPreview({ cycleCount }) {
       <p
         className="mt-6 text-center text-[10px] leading-relaxed select-none"
         style={{ color: "#b8a78a" }}
-        title="For entertainment purposes only"
+        title={t("entertainmentOnly")}
       >
-        For entertainment purposes only
+        {t("entertainmentOnly")}
       </p>
     </div>
   );

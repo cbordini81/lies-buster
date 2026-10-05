@@ -2,10 +2,12 @@ import React, { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import confetti from "canvas-confetti";
 import { Button } from "@/components/ui/button";
+import { useTranslation } from "@/lib/i18n/LanguageContext";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 
 export default function MilestoneRewardPopup({ reward, onClose }) {
+  const { t } = useTranslation();
   const firedRef = useRef(false);
 
   useEffect(() => {
@@ -58,7 +60,7 @@ export default function MilestoneRewardPopup({ reward, onClose }) {
           onClick={onClose}
           className="rounded-full bg-[#4A3728] hover:bg-[#3a2a1f] text-[#FAF4EA]"
         >
-          Continue your journey
+          {t("milestone.continue")}
         </Button>
       </motion.div>
     </div>

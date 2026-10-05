@@ -212,6 +212,120 @@ const en = {
   // Profile / account
   "profile.signOut": "Sign out",
   "profile.signedInAs": "Signed in as",
+  "profile.elevationsEarned": "Elevations earned",
+  "profile.uploadPhoto": "Upload photo",
+  "profile.chooseName": "Choose your name",
+  "profile.saveName": "Save name",
+  "profile.cancel": "Cancel",
+  "profile.yourProfile": "Your profile",
+  "profile.editName": "Edit name",
+  "profile.elevationsDeserved": "Elevations deserved",
+  "profile.uploading": "Uploading…",
+  "profile.changePhoto": "Change photo",
+
+  // Share
+  "share.result": "Share result",
+  "share.shareTo": "Share to",
+  "share.copied": "Copied!",
+  "share.copyMessage": "Copy message",
+  "share.text": "I just ran a message through Lies Buster and it came back {verdict} — {truth}% truthful, {deceit}% deceitful. Try it yourself!",
+  "share.title": "Lies Buster result",
+
+  // Instagram share
+  "ig.preparing": "Preparing…",
+  "ig.shareToInstagram": "Share to Instagram",
+  "ig.imageSaved": "Image saved — upload it to your Instagram feed or story.",
+  "ig.assessment": "Assessment",
+  "ig.truthful": "Truthful",
+  "ig.deceitful": "Deceitful",
+  "ig.indicatorsTriggered": "{triggered} of {total} indicators triggered",
+  "ig.analystConfidence": "Analyst confidence: {n}%",
+  "ig.runYourOwn": "Run your own at Lies Buster",
+
+  // Gauge
+  "gauge.truthful": "Truthful",
+  "gauge.uncertain": "Uncertain",
+  "gauge.deceitful": "Deceitful",
+  "gauge.deceitIndex": "DECEIT·INDEX",
+  "gauge.heal": "THIS IS WHERE YOU HEAL",
+
+  // Astro preview
+  "preview.title": "The Astrologer's Reckoning",
+  "preview.gift": "A gift for those who have walked the ancient road of ninety reckonings.",
+  "preview.unlocksAt": "This reading unlocks at 90 analyses",
+  "preview.walkRoad": "Walk the ancient road — complete {n} more {reckoning} — and the stars will mirror what your own discernment has already uncovered.",
+  "preview.reckoningSingular": "reckoning",
+  "preview.reckoningPlural": "reckonings",
+  "preview.yourJourney": "Your journey",
+  "preview.glimpse": "A glimpse of what awaits",
+  "preview.sealedUntil": "Sealed until 90",
+
+  // Bunny companion
+  "bunny.gift": "I have a gift for you",
+  "bunny.relax": "let your mind relax...breath...sometimes you gotta follow your feet and see where they lead, choose a Rune",
+  "bunny.tapStone": "Tap a stone to turn it",
+  "bunny.thankYou": "Thank you, little one",
+
+  // Milestone popup
+  "milestone.continue": "Continue your journey",
+
+  // Trends extras
+  "trends.elevation": "The elevation",
+  "trends.elevationSub": "Each truth you name lifts you higher — a breath become a breeze, a root become a wing.",
+  "trends.analysisVolume": "Analysis volume",
+  "trends.reach90": "✦ Reach 90 power steps to unlock your free personal astro reading.",
+
+  // Astro reading extras
+  "astro.printReading": "Print Reading",
+
+  // Twin flames extras
+  "twinflames.ascendant": "Ascendant",
+  "twinflames.midheaven": "Midheaven",
+
+  // Community extras
+  "community.cancel": "Cancel",
+  "community.namePlaceholder": "Community name",
+  "community.categoryPlaceholder": "Category (e.g. Healing, Narcissism, Tarot)",
+  "community.descriptionPlaceholder": "What is this community about?",
+  "community.createBtnShort": "Create",
+
+  // City scroll
+  "city.closeAtlas": "Close city atlas",
+  "city.chooseAtlas": "Choose from the world atlas",
+
+  // Elevation badges
+  "badge.earned": "Earned",
+  "badge.sealed": "Sealed",
+
+  // Full moon locked
+  "fullmoon.lockedTitle": "The Lunar Path",
+  "fullmoon.lockedBody1": "The ",
+  "fullmoon.lockedBodyStrong1": "Full Moon",
+  "fullmoon.lockedBody2": " feature — which watches the Moon's transits at full strength and the chapters they open in your chart — will be unblocked at the milestone of",
+  "fullmoon.lockedBodyStrong2": " 400 reckonings",
+  "fullmoon.lockedBody3": ".",
+  "fullmoon.lockedProgress1": "You have gathered ",
+  "fullmoon.lockedProgress2": " so far. Continue your journey of truth-seeking, and the lunar path shall open to you in its own time.",
+
+  // Plans extras
+  "plans.name.weekly": "Weekly",
+  "plans.name.monthly": "Monthly",
+  "plans.name.yearly": "Yearly",
+  "plans.desc.weekly": "Most flexible",
+  "plans.desc.monthly": "Most popular — best balance",
+  "plans.desc.yearly": "Best value — save 58%",
+  "plans.trial.weekly": "1 week free trial",
+  "plans.badge.50off": "50% off",
+  "plans.feature.unlimited": "Unlimited analyses",
+  "plans.feature.breakdown": "Full 600+ parameters breakdown",
+  "plans.feature.history": "Save & compare history",
+  "plans.feature.tarot": "Unlimited interactive Tarot reading",
+  "plans.feature.community": "Full access to community board",
+  "plans.feature.weekTrial": "1 week free, then pay weekly",
+  "plans.feature.save50": "Save 50% vs weekly",
+  "plans.feature.save58": "Save 58% vs weekly",
+  "plans.feature.priority": "Priority support",
+  "plans.feature.cancel": "Cancel anytime",
 };
 
 const it = {
@@ -425,6 +539,120 @@ const it = {
   // Profile / account
   "profile.signOut": "Esci",
   "profile.signedInAs": "Connesso come",
+  "profile.elevationsEarned": "Elevazioni ottenute",
+  "profile.uploadPhoto": "Carica foto",
+  "profile.chooseName": "Scegli il tuo nome",
+  "profile.saveName": "Salva nome",
+  "profile.cancel": "Annulla",
+  "profile.yourProfile": "Il tuo profilo",
+  "profile.editName": "Modifica nome",
+  "profile.elevationsDeserved": "Elevazioni meritate",
+  "profile.uploading": "Caricamento…",
+  "profile.changePhoto": "Cambia foto",
+
+  // Share
+  "share.result": "Condividi risultato",
+  "share.shareTo": "Condividi su",
+  "share.copied": "Copiato!",
+  "share.copyMessage": "Copia messaggio",
+  "share.text": "Ho appena analizzato un messaggio con Lies Buster ed è risultato {verdict} — {truth}% sincero, {deceit}% ingannevole. Provalo anche tu!",
+  "share.title": "Risultato Lies Buster",
+
+  // Instagram share
+  "ig.preparing": "Preparazione…",
+  "ig.shareToInstagram": "Condividi su Instagram",
+  "ig.imageSaved": "Immagine salvata — caricala sul tuo feed o story di Instagram.",
+  "ig.assessment": "Valutazione",
+  "ig.truthful": "Sincero",
+  "ig.deceitful": "Ingannevole",
+  "ig.indicatorsTriggered": "{triggered} di {total} indicatori attivati",
+  "ig.analystConfidence": "Confidenza dell'analista: {n}%",
+  "ig.runYourOwn": "Fai la tua analisi su Lies Buster",
+
+  // Gauge
+  "gauge.truthful": "Sincero",
+  "gauge.uncertain": "Incerto",
+  "gauge.deceitful": "Ingannevole",
+  "gauge.deceitIndex": "INDICE·INGANNO",
+  "gauge.heal": "QUI È DOVE GUARISCI",
+
+  // Astro preview
+  "preview.title": "Il Calcolo dell'Astrologo",
+  "preview.gift": "Un dono per chi ha percorso l'antica strada dei novanta verdetti.",
+  "preview.unlocksAt": "Questa lettura si sblocca a 90 analisi",
+  "preview.walkRoad": "Percorri l'antica strada — completa altri {n} {reckoning} — e le stelle specchieranno ciò che il tuo discernimento ha già svelato.",
+  "preview.reckoningSingular": "verdettto",
+  "preview.reckoningPlural": "verdetti",
+  "preview.yourJourney": "Il tuo percorso",
+  "preview.glimpse": "Un assaggio di ciò che attende",
+  "preview.sealedUntil": "Sigillato fino a 90",
+
+  // Bunny companion
+  "bunny.gift": "Ho un dono per te",
+  "bunny.relax": "lascia rilassare la mente...respira...a volte devi seguire i tuoi piedi e vedere dove ti portano, scegli una Runa",
+  "bunny.tapStone": "Tocca una pietra per girarla",
+  "bunny.thankYou": "Grazie, piccolino",
+
+  // Milestone popup
+  "milestone.continue": "Continua il tuo percorso",
+
+  // Trends extras
+  "trends.elevation": "L'elevazione",
+  "trends.elevationSub": "Ogni verità che nomini ti solleva più in alto — un respiro diventato brezza, una radice diventata ala.",
+  "trends.analysisVolume": "Volume delle analisi",
+  "trends.reach90": "✦ Raggiungi 90 passi di potere per sbloccare la tua lettura astrologica personale gratuita.",
+
+  // Astro reading extras
+  "astro.printReading": "Stampa lettura",
+
+  // Twin flames extras
+  "twinflames.ascendant": "Ascendente",
+  "twinflames.midheaven": "Mezzo Cielo",
+
+  // Community extras
+  "community.cancel": "Annulla",
+  "community.namePlaceholder": "Nome della community",
+  "community.categoryPlaceholder": "Categoria (es. Guarigione, Narcisismo, Tarocchi)",
+  "community.descriptionPlaceholder": "Di cosa tratta questa community?",
+  "community.createBtnShort": "Crea",
+
+  // City scroll
+  "city.closeAtlas": "Chiudi l'atlante delle città",
+  "city.chooseAtlas": "Scegli dall'atlante mondiale",
+
+  // Elevation badges
+  "badge.earned": "Ottenuto",
+  "badge.sealed": "Sigillato",
+
+  // Full moon locked
+  "fullmoon.lockedTitle": "Il Sentiero Lunare",
+  "fullmoon.lockedBody1": "La funzione ",
+  "fullmoon.lockedBodyStrong1": "Luna Piena",
+  "fullmoon.lockedBody2": " — che osserva i transiti della Luna alla massima forza e i capitoli che apre nel tuo tema — verrà sbloccata al traguardo di",
+  "fullmoon.lockedBodyStrong2": " 400 verdetti",
+  "fullmoon.lockedBody3": ".",
+  "fullmoon.lockedProgress1": "Ne hai raccolti ",
+  "fullmoon.lockedProgress2": " finora. Continua il tuo percorso di ricerca della verità, e il sentiero lunare ti si aprirà a tempo debito.",
+
+  // Plans extras
+  "plans.name.weekly": "Settimanale",
+  "plans.name.monthly": "Mensile",
+  "plans.name.yearly": "Annuale",
+  "plans.desc.weekly": "Più flessibile",
+  "plans.desc.monthly": "Più popolare — miglior equilibrio",
+  "plans.desc.yearly": "Miglior valore — risparmia 58%",
+  "plans.trial.weekly": "1 settimana di prova gratuita",
+  "plans.badge.50off": "50% di sconto",
+  "plans.feature.unlimited": "Analisi illimitate",
+  "plans.feature.breakdown": "Analisi completa di 600+ parametri",
+  "plans.feature.history": "Salva e confronta la cronologia",
+  "plans.feature.tarot": "Lettura interattiva dei Tarocchi illimitata",
+  "plans.feature.community": "Accesso completo alla bacheca della community",
+  "plans.feature.weekTrial": "1 settimana gratis, poi pagamento settimanale",
+  "plans.feature.save50": "Risparmia 50% rispetto al settimanale",
+  "plans.feature.save58": "Risparmia 58% rispetto al settimanale",
+  "plans.feature.priority": "Supporto prioritario",
+  "plans.feature.cancel": "Cancella in qualsiasi momento",
 };
 
 const catalogs = { en, it };

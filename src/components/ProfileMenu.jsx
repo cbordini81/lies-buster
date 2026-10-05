@@ -108,7 +108,7 @@ export default function ProfileMenu({ onNavigate }) {
       </button>
       <div
         className="absolute top-1/2 -translate-y-1/2 left-full ml-1"
-        title="Elevations earned"
+        title={t("profile.elevationsEarned")}
       >
         {whirlpoolReached.length > 0 ? (
           <UserBadge reached={whirlpoolReached} size={26} />
@@ -137,7 +137,7 @@ export default function ProfileMenu({ onNavigate }) {
                 onClick={() => fileRef.current?.click()}
                 disabled={uploading}
                 className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-white shadow-md ring-1 ring-slate-200 flex items-center justify-center hover:bg-slate-50 transition disabled:opacity-50"
-                title="Upload photo"
+                title={t("profile.uploadPhoto")}
               >
                 {uploading ? <Loader2 className="w-3 h-3 animate-spin text-slate-600" /> : <Camera className="w-3 h-3 text-slate-600" />}
               </button>
@@ -148,7 +148,7 @@ export default function ProfileMenu({ onNavigate }) {
                   value={nameDraft}
                   onChange={(e) => setNameDraft(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && saveName()}
-                  placeholder="Choose your name"
+                  placeholder={t("profile.chooseName")}
                   maxLength={40}
                   autoFocus
                   className="h-8 text-sm max-w-[140px]"
@@ -157,25 +157,25 @@ export default function ProfileMenu({ onNavigate }) {
                   onClick={saveName}
                   disabled={savingName || !nameDraft.trim()}
                   className="w-7 h-7 rounded-full bg-slate-900 text-white flex items-center justify-center disabled:opacity-50 hover:bg-slate-700 transition"
-                  title="Save name"
+                  title={t("profile.saveName")}
                 >
                   {savingName ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
                 </button>
                 <button
                   onClick={() => setEditingName(false)}
                   className="text-xs text-slate-400 hover:text-slate-600 px-1"
-                  title="Cancel"
+                  title={t("profile.cancel")}
                 >
-                  Cancel
+                  {t("profile.cancel")}
                 </button>
               </div>
             ) : (
               <div className="mt-2.5 flex items-center justify-center gap-1.5 max-w-full">
-                <p className="text-sm font-semibold text-slate-900 truncate max-w-[150px]">{displayName(user) || "Your profile"}</p>
+                <p className="text-sm font-semibold text-slate-900 truncate max-w-[150px]">{displayName(user) || t("profile.yourProfile")}</p>
                 <button
                   onClick={startEditName}
                   className="text-slate-400 hover:text-slate-700 transition shrink-0"
-                  title="Edit name"
+                  title={t("profile.editName")}
                 >
                   <Pencil className="w-3 h-3" />
                 </button>
@@ -211,7 +211,7 @@ export default function ProfileMenu({ onNavigate }) {
 
           {/* Badges */}
           <div className="p-4 border-b border-slate-100">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-3">Elevations deserved</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-3">{t("profile.elevationsDeserved")}</p>
             <ElevationBadges hasStar={hasStar} hasBadge={hasBadge} />
           </div>
 
@@ -226,13 +226,13 @@ export default function ProfileMenu({ onNavigate }) {
               className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition disabled:opacity-50"
             >
               {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImageIcon className="w-4 h-4" />}
-              {uploading ? "Uploading…" : "Change photo"}
+              {uploading ? t("profile.uploading") : t("profile.changePhoto")}
             </button>
             <button
               onClick={handleLogout}
               className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-rose-600 hover:bg-rose-50 transition"
             >
-              <LogOut className="w-4 h-4" /> Sign out
+              <LogOut className="w-4 h-4" /> {t("profile.signOut")}
             </button>
           </div>
         </div>

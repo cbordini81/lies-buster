@@ -133,13 +133,13 @@ export default function TrendsDashboard({ onNavigate, astroUnlocked, twinFlamesU
           className="text-sm font-semibold mb-1"
           style={{ fontFamily: "Georgia, 'Goudy Old Style', serif", color: "#4A3728" }}
         >
-          The elevation
+          {t("trends.elevation")}
         </h3>
         <p
           className="text-xs mb-4 italic"
           style={{ fontFamily: "Georgia, 'Goudy Old Style', serif", color: "#8B7355" }}
         >
-          Each truth you name lifts you higher — a breath become a breeze, a root become a wing.
+          {t("trends.elevationSub")}
         </p>
         <JourneyOak data={chartData} total={totalCount} />
         {!astroUnlocked && (
@@ -147,7 +147,7 @@ export default function TrendsDashboard({ onNavigate, astroUnlocked, twinFlamesU
             className="mt-4 text-center text-xs italic"
             style={{ fontFamily: "Georgia, 'Goudy Old Style', serif", color: "#8B7355" }}
           >
-            ✦ Reach 90 power steps to unlock your free personal astro reading.
+            {t("trends.reach90")}
           </p>
         )}
       </Card>
@@ -161,7 +161,7 @@ export default function TrendsDashboard({ onNavigate, astroUnlocked, twinFlamesU
           className="text-sm font-semibold mb-1"
           style={{ fontFamily: "Georgia, 'Goudy Old Style', serif", color: "#4A3728" }}
         >
-          Analysis volume
+          {t("trends.analysisVolume")}
         </h3>
         <VolumeLedger data={chartData} total={totalCount} />
       </Card>

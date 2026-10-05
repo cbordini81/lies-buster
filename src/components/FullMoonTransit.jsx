@@ -100,7 +100,7 @@ function isValidBirthDate(d) {
 }
 
 export default function FullMoonTransit() {
-  const { lang } = useLanguage();
+  const { lang, t } = useLanguage();
   const [name, setName] = useState("");
   const [birthDate, setBirthDate] = useState("");
   const [birthTime, setBirthTime] = useState("12:00");
@@ -164,19 +164,16 @@ export default function FullMoonTransit() {
           <div className="flex items-center justify-center gap-2.5 mb-3">
             <Moon className="w-5 h-5" style={{ color: GOLD }} />
             <h2 className="text-2xl font-semibold tracking-tight" style={{ fontFamily: SERIF, color: INK }}>
-              The Lunar Path
-            </h2>
-            <Moon className="w-5 h-5" style={{ color: GOLD }} />
-          </div>
-          <p className="text-[15px] leading-relaxed italic max-w-xl mx-auto" style={{ fontFamily: SERIF, color: MUTE }}>
-            The <strong style={{ color: INK }}>Full Moon</strong> feature — which watches the Moon's transits at
-            full strength and the chapters they open in your chart — will be unblocked at the milestone of
-            <strong style={{ color: INK }}> 400 reckonings</strong>.
-          </p>
-          <p className="text-[13px] leading-relaxed mt-4 max-w-lg mx-auto" style={{ fontFamily: SERIF, color: MUTE }}>
-            You have gathered <strong style={{ color: GOLD }}>{analysisCount}</strong> so far.
-            Continue your journey of truth-seeking, and the lunar path shall open to you in its own time.
-          </p>
+              {t("fullmoon.lockedTitle")}
+              </h2>
+              <Moon className="w-5 h-5" style={{ color: GOLD }} />
+              </div>
+              <p className="text-[15px] leading-relaxed italic max-w-xl mx-auto" style={{ fontFamily: SERIF, color: MUTE }}>
+              {t("fullmoon.lockedBody1")}<strong style={{ color: INK }}>{t("fullmoon.lockedBodyStrong1")}</strong>{t("fullmoon.lockedBody2")}<strong style={{ color: INK }}>{t("fullmoon.lockedBodyStrong2")}</strong>{t("fullmoon.lockedBody3")}
+              </p>
+              <p className="text-[13px] leading-relaxed mt-4 max-w-lg mx-auto" style={{ fontFamily: SERIF, color: MUTE }}>
+                {t("fullmoon.lockedProgress1")}<strong style={{ color: GOLD }}>{analysisCount}</strong>{t("fullmoon.lockedProgress2")}
+              </p>
         </div>
       </div>
     );

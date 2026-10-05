@@ -1,14 +1,16 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Share2, X, MessageCircle, Facebook, Send, Linkedin, Link2, Check } from "lucide-react";
+import { useTranslation } from "@/lib/i18n/LanguageContext";
 
 export default function ShareResults({ truthScore, deceitScore, truthful, verdictLabel }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const ref = useRef(null);
 
-  const verdict = verdictLabel || (truthful ? "Likely Truthful" : "Likely Deceitful");
-  const shareText = `I just ran a message through Lies Buster and it came back ${verdict} — ${truthScore}% truthful, ${deceitScore}% deceitful. Try it yourself!`;
+  const verdict = verdictLabel || (truthful ? t("results.likelyTruthful") : t("results.likelyDeceitful"));
+  const shareText = t("share.text", { verdict, truth: truthScore, deceit: deceitScore });
   const shareUrl = typeof window !== "undefined" ? window.location.href : "";
   const fullMessage = `${shareText} ${shareUrl}`;
 
@@ -27,7 +29,7 @@ export default function ShareResults({ truthScore, deceitScore, truthful, verdic
   const nativeShare = async () => {
     if (navigator.share) {
       try {
-        await navigator.share({ title: "Lies Buster result", text: shareText, url: shareUrl });
+        await navigator.share({ title: t("share.title"), text: shareText, url: shareUrl });
         setOpen(false);
         return;
       } catch (e) {
@@ -59,12 +61,12 @@ export default function ShareResults({ truthScore, deceitScore, truthful, verdic
   return (
     <div className="relative" ref={ref}>
       <Button variant="outline" size="sm" onClick={nativeShare} className="rounded-full border-slate-200 text-slate-600 hover:text-slate-900">
-        <Share2 className="w-4 h-4 mr-1.5" /> Share result
+        <Share2 className="w-4 h-4 mr-1.5" /> {t("share.result")}
       </Button>
 
       {open && (
         <div className="absolute right-0 top-full mt-2 z-20 w-64 rounded-2xl border border-slate-200 bg-white shadow-lg p-3 animate-in fade-in zoom-in-95 duration-150">
-          <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide px-1 mb-2">Share to</p>
+          <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide px-1 mb-2">{t("share.shareTo")}</p>
           <div className="grid grid-cols-5 gap-1.5 mb-2">
             {platforms.map((p) => (
               <button
@@ -83,7 +85,7 @@ export default function ShareResults({ truthScore, deceitScore, truthful, verdic
             className="w-full flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 transition"
           >
             {copied ? <Check className="w-4 h-4 text-emerald-600" /> : <Link2 className="w-4 h-4" />}
-            {copied ? "Copied!" : "Copy message"}
+            {copied ? t("share.copied") : t("share.copyMessage")}
           </button>
         </div>
       )}
