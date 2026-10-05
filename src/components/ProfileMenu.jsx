@@ -175,15 +175,6 @@ export default function ProfileMenu({ onNavigate }) {
             <input ref={fileRef} type="file" accept="image/*" onChange={handleUpload} className="hidden" />
           </div>
 
-          {/* Badges */}
-          <div className="p-4 border-b border-slate-100">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-3">Elevations deserved</p>
-            <ElevationBadges hasStar={hasStar} hasBadge={hasBadge} />
-          </div>
-
-          {/* Whirlpool phase badges */}
-          <WhirlpoolBadges reached={whirlpoolReached} />
-
           {/* Navigation */}
           {onNavigate && (
             <div className="p-2 border-b border-slate-100">
@@ -207,6 +198,15 @@ export default function ProfileMenu({ onNavigate }) {
               </button>
             </div>
           )}
+
+          {/* Badges */}
+          <div className="p-4 border-b border-slate-100">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-3">Elevations deserved</p>
+            <ElevationBadges hasStar={hasStar} hasBadge={hasBadge} />
+          </div>
+
+          {/* Whirlpool phase badges */}
+          <WhirlpoolBadges reached={whirlpoolReached} />
 
           {/* Actions */}
           <div className="p-2">
