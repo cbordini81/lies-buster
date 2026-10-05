@@ -8,6 +8,7 @@ import { Image } from "@/components/ui/image";
 import { base44 } from "@/api/base44Client";
 import { SPREADS, DECKS, DECK_OPTIONS, drawCards, seedFromString } from "@/lib/tarotDeck";
 import { useLanguage, useTranslation } from "@/lib/i18n/LanguageContext";
+import AmbientMusic from "@/components/AmbientMusic";
 
 const SPREAD_OPTIONS = [
   { key: "one", label: "Single Card", desc: "One card — a quick, focused answer.", icon: "✦" },
@@ -156,9 +157,12 @@ export default function TarotReading() {
   return localize(
     <div>
       <div className="mb-7">
-        <h2 className="text-3xl font-semibold tracking-tight text-slate-900 leading-tight flex items-center gap-2">
-          <Sparkles className="w-7 h-7 text-violet-500" /> {t("tarot.heading")}
-        </h2>
+        <div className="flex items-start justify-between gap-3">
+          <h2 className="text-3xl font-semibold tracking-tight text-slate-900 leading-tight flex items-center gap-2">
+            <Sparkles className="w-7 h-7 text-violet-500" /> {t("tarot.heading")}
+          </h2>
+          <AmbientMusic track="tarot" tone="dark" />
+        </div>
         <p className="mt-2 text-slate-500 text-[15px] leading-relaxed">
           {t("tarot.subheading")}
         </p>

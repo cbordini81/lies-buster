@@ -12,6 +12,7 @@ import MysticalSummary from "@/components/MysticalSummary";
 import CityScroll from "@/components/CityScroll";
 import PlaceInput from "@/components/PlaceInput";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import AmbientMusic from "@/components/AmbientMusic";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2b211a";
@@ -232,6 +233,7 @@ export default function AstroReading() {
               The Astrologer&apos;s Reckoning
             </h2>
             <Star className="w-5 h-5" style={{ color: GOLD }} />
+            <div className="ml-1"><AmbientMusic track="astro" tone="dark" /></div>
           </div>
           <p
             className="text-sm text-center italic mb-6 max-w-xl mx-auto leading-relaxed"
