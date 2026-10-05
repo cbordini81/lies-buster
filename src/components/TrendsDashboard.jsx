@@ -5,6 +5,7 @@ import { TrendingUp, TrendingDown, MessageSquareText } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import VolumeLedger from "@/components/VolumeLedger";
 import JourneyOak from "@/components/JourneyOak";
+import { useTranslation } from "@/lib/i18n/LanguageContext";
 
 function formatDate(iso) {
   const d = new Date(iso);
@@ -51,6 +52,7 @@ function StatCard({ icon: Icon, label, value, sub, tone }) {
 }
 
 export default function TrendsDashboard() {
+  const { t } = useTranslation();
   const [items, setItems] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -82,7 +84,7 @@ export default function TrendsDashboard() {
   if (items.length === 0) {
     return (
       <Card className="p-10 rounded-2xl border-slate-200/80 shadow-sm text-center">
-        <p className="text-slate-500">No analyses yet. Run a few text checks to see your truth and deception trends here.</p>
+        <p className="text-slate-500">{t("history.empty.body")}</p>
       </Card>
     );
   }
@@ -98,15 +100,15 @@ export default function TrendsDashboard() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-semibold tracking-tight text-slate-900">Trends Dashboard</h2>
-        <p className="text-sm text-slate-500 mt-1">Your truth and deception patterns over time ({firstDate} – {lastDate}).</p>
+        <h2 className="text-2xl font-semibold tracking-tight text-slate-900">{t("trends.heading")}</h2>
+        <p className="text-sm text-slate-500 mt-1">{t("trends.subheading")} ({firstDate} – {lastDate}).</p>
       </div>
 
       {/* Stat cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard icon={TrendingUp} label="Avg truth score" value={`${avgTruth}%`} tone="bg-emerald-500" />
-        <StatCard icon={TrendingDown} label="Avg deceit score" value={`${avgDeceit}%`} tone="bg-rose-500" />
-        <StatCard icon={MessageSquareText} label="Total analyses" value={totalCount} tone="bg-indigo-500" />
+        <StatCard icon={TrendingUp} label={t("trends.avgScore")} value={`${avgTruth}%`} tone="bg-emerald-500" />
+        <StatCard icon={TrendingDown} label={t("results.deceivingPotential")} value={`${avgDeceit}%`} tone="bg-rose-500" />
+        <StatCard icon={MessageSquareText} label={t("trends.totalAnalyses")} value={totalCount} tone="bg-indigo-500" />
       </div>
 
       {/* Clarity gained */}

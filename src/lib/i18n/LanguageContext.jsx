@@ -45,3 +45,8 @@ export function LanguageProvider({ children }) {
 export function useLanguage() {
   return useContext(LanguageContext);
 }
+
+export function useTranslation() {
+  const { t } = useContext(LanguageContext);
+  return { t };
+}

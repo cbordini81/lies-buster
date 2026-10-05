@@ -96,6 +96,119 @@ const en = {
 
   // Entertainment
   "entertainmentOnly": "For entertainment purposes only",
+
+  // Tarot
+  "tarot.heading": "Tarot Reading",
+  "tarot.subheading": "Draw the cards and let them speak to your question.",
+  "tarot.questionLabel": "Your question",
+  "tarot.questionPlaceholder": "What do you want to ask the cards?",
+  "tarot.deckLabel": "Choose a deck",
+  "tarot.spreadLabel": "Choose a spread",
+  "tarot.draw": "Draw the cards",
+  "tarot.drawing": "Drawing…",
+  "tarot.overview": "Overview",
+  "tarot.guidance": "Guidance",
+  "tarot.needQuestion": "Ask a question first.",
+  "tarot.reset": "New reading",
+
+  // Astro
+  "astro.heading": "Astro Reading",
+  "astro.subheading": "The stars have stories to tell about you.",
+  "astro.mode.natal": "Natal",
+  "astro.mode.synastry": "Synastry",
+  "astro.yourName": "Your name",
+  "astro.yourDate": "Your date of birth",
+  "astro.yourTime": "Time of birth (optional)",
+  "astro.yourPlace": "Place of birth",
+  "astro.partnerName": "Partner's name",
+  "astro.partnerDate": "Partner's date of birth",
+  "astro.partnerTime": "Partner's time of birth (optional)",
+  "astro.partnerPlace": "Partner's place of birth",
+  "astro.generate": "Generate reading",
+  "astro.generating": "Reading the stars…",
+  "astro.print": "Print reading",
+  "astro.needFields": "Name, date and place are required.",
+  "astro.needBoth": "Both people's names, dates and places are required.",
+  "astro.datePlaceholder": "Day · Month · Year",
+
+  // Twin Flames
+  "twinflames.heading": "Twin Flames",
+  "twinflames.subheading": "The karmic astrology of two souls bound by destiny.",
+  "twinflames.mode.karmic": "Karmic",
+  "twinflames.mode.composite": "Composite",
+  "twinflames.you": "You",
+  "twinflames.them": "Them",
+  "twinflames.generate": "Generate reading",
+  "twinflames.generating": "Reading the flames…",
+  "twinflames.download": "Download",
+  "twinflames.share": "Share",
+  "twinflames.needFields": "Name, date and place are required for both.",
+
+  // Full Moon
+  "fullmoon.heading": "Lunar Path",
+  "fullmoon.subheading": "Your next twelve full moons and the houses they illuminate.",
+  "fullmoon.generate": "Reveal the path",
+  "fullmoon.generating": "Charting the moons…",
+  "fullmoon.needFields": "Name, date and place are required.",
+  "fullmoon.selectMoon": "Select a full moon",
+  "fullmoon.glossary": "Glossary",
+
+  // Community
+  "community.heading": "Community",
+  "community.subheading": "Share, discuss, and find your people.",
+  "community.create": "Create community",
+  "community.createThread": "New thread",
+  "community.name": "Name",
+  "community.description": "Description",
+  "community.category": "Category",
+  "community.emoji": "Emoji",
+  "community.createBtn": "Create",
+  "community.title": "Title",
+  "community.body": "Body",
+  "community.post": "Post",
+  "community.reply": "Reply",
+  "community.replies": "Replies",
+  "community.back": "Back",
+  "community.empty": "No communities yet — be the first to create one.",
+  "community.threadsEmpty": "No threads yet — start the conversation.",
+
+  // Plans
+  "plans.heading": "Pricing Plans",
+  "plans.subheading": "Choose the plan that fits your journey.",
+  "plans.weekly": "Weekly",
+  "plans.monthly": "Monthly",
+  "plans.yearly": "Yearly",
+  "plans.subscribe": "Subscribe",
+  "plans.currentPlan": "Current plan",
+  "plans.perWeek": "/week",
+  "plans.perMonth": "/month",
+  "plans.perYear": "/year",
+  "plans.promo": "Promo code",
+  "plans.apply": "Apply",
+  "plans.currency": "Currency",
+  "plans.cancel": "Cancel anytime",
+
+  // Trends
+  "trends.heading": "Trends",
+  "trends.subheading": "Your journey through the reckoning, charted over time.",
+  "trends.totalAnalyses": "Total analyses",
+  "trends.avgScore": "Average truth score",
+  "trends.thisMonth": "This month",
+
+  // Support / Contact
+  "support.heading": "Support",
+  "support.subheading": "Get help or share feedback.",
+  "support.name": "Your name",
+  "support.email": "Your email",
+  "support.message": "Message",
+  "support.send": "Send",
+  "support.sending": "Sending…",
+  "support.sent": "Message sent — we'll be in touch.",
+  "support.error": "Could not send message. Please try again.",
+
+  // Profile / account
+  "profile.signOut": "Sign out",
+  "profile.signedInAs": "Signed in as",
 };
 
 const it = {
@@ -193,6 +306,119 @@ const it = {
 
   // Entertainment
   "entertainmentOnly": "Solo a scopo di intrattenimento",
+
+  // Tarot
+  "tarot.heading": "Lettura dei Tarocchi",
+  "tarot.subheading": "Pesca le carte e lascia che parlino alla tua domanda.",
+  "tarot.questionLabel": "La tua domanda",
+  "tarot.questionPlaceholder": "Cosa vuoi chiedere alle carte?",
+  "tarot.deckLabel": "Scegli un mazzo",
+  "tarot.spreadLabel": "Scegli una stesa",
+  "tarot.draw": "Pesca le carte",
+  "tarot.drawing": "Pesca in corso…",
+  "tarot.overview": "Panoramica",
+  "tarot.guidance": "Consiglio",
+  "tarot.needQuestion": "Fai prima una domanda.",
+  "tarot.reset": "Nuova lettura",
+
+  // Astro
+  "astro.heading": "Lettura Astro",
+  "astro.subheading": "Le stelle hanno storie da raccontare su di te.",
+  "astro.mode.natal": "Natale",
+  "astro.mode.synastry": "Sinastria",
+  "astro.yourName": "Il tuo nome",
+  "astro.yourDate": "La tua data di nascita",
+  "astro.yourTime": "Ora di nascita (facoltativo)",
+  "astro.yourPlace": "Luogo di nascita",
+  "astro.partnerName": "Nome del partner",
+  "astro.partnerDate": "Data di nascita del partner",
+  "astro.partnerTime": "Ora di nascita del partner (facoltativo)",
+  "astro.partnerPlace": "Luogo di nascita del partner",
+  "astro.generate": "Genera lettura",
+  "astro.generating": "Lettura delle stelle…",
+  "astro.print": "Stampa lettura",
+  "astro.needFields": "Nome, data e luogo sono obbligatori.",
+  "astro.needBoth": "Nome, data e luogo di entrambi sono obbligatori.",
+  "astro.datePlaceholder": "Giorno · Mese · Anno",
+
+  // Twin Flames
+  "twinflames.heading": "Fiamme Gemelle",
+  "twinflames.subheading": "L'astrologia karmica di due anime legate dal destino.",
+  "twinflames.mode.karmic": "Karmico",
+  "twinflames.mode.composite": "Composito",
+  "twinflames.you": "Tu",
+  "twinflames.them": "Lui/Lei",
+  "twinflames.generate": "Genera lettura",
+  "twinflames.generating": "Lettura delle fiamme…",
+  "twinflames.download": "Scarica",
+  "twinflames.share": "Condividi",
+  "twinflames.needFields": "Nome, data e luogo sono obbligatori per entrambi.",
+
+  // Full Moon
+  "fullmoon.heading": "Sentiero Lunare",
+  "fullmoon.subheading": "I tuoi prossimi dodici pleniluni e le case che illuminano.",
+  "fullmoon.generate": "Svela il sentiero",
+  "fullmoon.generating": "Mappatura dei pleniluni…",
+  "fullmoon.needFields": "Nome, data e luogo sono obbligatori.",
+  "fullmoon.selectMoon": "Seleziona un plenilunio",
+  "fullmoon.glossary": "Glossario",
+
+  // Community
+  "community.heading": "Community",
+  "community.subheading": "Condividi, discuti e trova la tua gente.",
+  "community.create": "Crea community",
+  "community.createThread": "Nuova discussione",
+  "community.name": "Nome",
+  "community.description": "Descrizione",
+  "community.category": "Categoria",
+  "community.emoji": "Emoji",
+  "community.createBtn": "Crea",
+  "community.title": "Titolo",
+  "community.body": "Contenuto",
+  "community.post": "Pubblica",
+  "community.reply": "Rispondi",
+  "community.replies": "Risposte",
+  "community.back": "Indietro",
+  "community.empty": "Nessuna community ancora — crea la prima.",
+  "community.threadsEmpty": "Nessuna discussione ancora — inizia la conversazione.",
+
+  // Plans
+  "plans.heading": "Piani",
+  "plans.subheading": "Scegli il piano adatto al tuo percorso.",
+  "plans.weekly": "Settimanale",
+  "plans.monthly": "Mensile",
+  "plans.yearly": "Annuale",
+  "plans.subscribe": "Abbonati",
+  "plans.currentPlan": "Piano attuale",
+  "plans.perWeek": "/settimana",
+  "plans.perMonth": "/mese",
+  "plans.perYear": "/anno",
+  "plans.promo": "Codice promozionale",
+  "plans.apply": "Applica",
+  "plans.currency": "Valuta",
+  "plans.cancel": "Cancella in qualsiasi momento",
+
+  // Trends
+  "trends.heading": "Trend",
+  "trends.subheading": "Il tuo percorso attraverso i verdetti, tracciato nel tempo.",
+  "trends.totalAnalyses": "Analisi totali",
+  "trends.avgScore": "Punteggio medio di verità",
+  "trends.thisMonth": "Questo mese",
+
+  // Support / Contact
+  "support.heading": "Supporto",
+  "support.subheading": "Ottieni aiuto o condividi un feedback.",
+  "support.name": "Il tuo nome",
+  "support.email": "La tua email",
+  "support.message": "Messaggio",
+  "support.send": "Invia",
+  "support.sending": "Invio in corso…",
+  "support.sent": "Messaggio inviato — ti contatteremo.",
+  "support.error": "Impossibile inviare il messaggio. Riprova.",
+
+  // Profile / account
+  "profile.signOut": "Esci",
+  "profile.signedInAs": "Connesso come",
 };
 
 const catalogs = { en, it };

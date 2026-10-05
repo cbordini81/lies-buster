@@ -6,6 +6,7 @@ import { base44 } from "@/api/base44Client";
 import { detectCurrency, getPrice, CURRENCY_LABELS, CURRENCIES, PAYPAL_PLAN_IDS } from "@/lib/pricing";
 import { isNativeMobileApp } from "@/lib/nativeApp";
 import PlansPaywall from "@/components/PlansPaywall";
+import { useTranslation } from "@/lib/i18n/LanguageContext";
 
 const PLANS = [
 {
@@ -40,6 +41,7 @@ const PLANS = [
 
 
 export default function PricingPlans() {
+  const { t } = useTranslation();
   const [loadingId, setLoadingId] = useState(null);
   const [override, setOverride] = useState(null);
   const [promoCode, setPromoCode] = useState("");
@@ -136,8 +138,8 @@ export default function PricingPlans() {
   return (
     <div>
       <div className="mb-7 text-center">
-        <h2 className="text-3xl font-semibold tracking-tight text-slate-900">Choose your plan</h2>
-        <p className="mt-2 text-slate-500 text-[15px]">Unlock unlimited deception and behaviour analysis plus gain access professional features</p>
+        <h2 className="text-3xl font-semibold tracking-tight text-slate-900">{t("plans.heading")}</h2>
+        <p className="mt-2 text-slate-500 text-[15px]">{t("plans.subheading")}</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -182,7 +184,7 @@ export default function PricingPlans() {
                 variant={plan.highlight ? "default" : "outline"}
                 className={`w-full rounded-full ${plan.highlight ? "bg-slate-900 hover:bg-slate-800 text-white" : "border-slate-300 text-slate-900 hover:bg-slate-50"}`}>
                 
-                {loadingId === plan.id ? "Redirecting…" : plan.trial ? "Start free trial" : "Subscribe"}
+                {loadingId === plan.id ? "…" : t("plans.subscribe")}
               </Button>
               {currency === "usd" &&
               <Button
@@ -191,7 +193,7 @@ export default function PricingPlans() {
                 variant="outline"
                 className="w-full rounded-full border-[#0070ba] text-[#0070ba] hover:bg-[#0070ba]/5">
                 
-                  {loadingId === `paypal-${plan.id}` ? "Redirecting…" : "Pay with PayPal"}
+                  {loadingId === `paypal-${plan.id}` ? "…" : "PayPal"}
                 </Button>
               }
             </Card>);
@@ -200,7 +202,7 @@ export default function PricingPlans() {
       </div>
 
       <div className="flex items-center justify-center gap-2 mt-6">
-        <span className="text-xs text-slate-400">Currency:</span>
+        <span className="text-xs text-slate-400">{t("plans.currency")}:</span>
         {CURRENCIES.map((c) =>
         <button
           key={c}
@@ -217,7 +219,7 @@ export default function PricingPlans() {
           type="text"
           value={promoCode}
           onChange={(e) => {setPromoCode(e.target.value.toUpperCase());setPromoError("");}}
-          placeholder="Promo code"
+          placeholder={t("plans.promo")}
           className="text-sm px-3 py-1.5 rounded-full border border-slate-200 text-slate-700 text-center w-32 focus:outline-none focus:border-slate-400" />
         
       </div>

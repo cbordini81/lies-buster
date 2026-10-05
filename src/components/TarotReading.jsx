@@ -6,6 +6,7 @@ import { Sparkles, Loader2, RotateCcw, Layers } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { base44 } from "@/api/base44Client";
 import { SPREADS, DECKS, DECK_OPTIONS, drawCards, seedFromString } from "@/lib/tarotDeck";
+import { useLanguage, useTranslation } from "@/lib/i18n/LanguageContext";
 
 const SPREAD_OPTIONS = [
   { key: "one", label: "Single Card", desc: "One card — a quick, focused answer.", icon: "✦" },
@@ -14,6 +15,8 @@ const SPREAD_OPTIONS = [
 ];
 
 export default function TarotReading() {
+  const { lang } = useLanguage();
+  const { t } = useTranslation();
   const [question, setQuestion] = useState("");
   const [deck, setDeck] = useState("riderwaite");
   const [spread, setSpread] = useState("one");
@@ -99,6 +102,7 @@ export default function TarotReading() {
         spreadType: spread,
         deckKey: deck,
         cards,
+        lang,
       });
       // Remove any "for entertainment purposes only" disclaimer sentence the
       // model may append, so it never reaches the screen or the saved record.
@@ -152,10 +156,10 @@ export default function TarotReading() {
     <div>
       <div className="mb-7">
         <h2 className="text-3xl font-semibold tracking-tight text-slate-900 leading-tight flex items-center gap-2">
-          <Sparkles className="w-7 h-7 text-violet-500" /> Tarot Reading
+          <Sparkles className="w-7 h-7 text-violet-500" /> {t("tarot.heading")}
         </h2>
         <p className="mt-2 text-slate-500 text-[15px] leading-relaxed">
-          Ask a question, choose a spread, and receive an interpretation that speaks to your situation.
+          {t("tarot.subheading")}
         </p>
       </div>
 
@@ -163,13 +167,13 @@ export default function TarotReading() {
         <Textarea
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
-          placeholder="Ask the cards your question…"
+          placeholder={t("tarot.questionPlaceholder")}
           className="min-h-[100px] resize-y border-0 focus-visible:ring-0 text-[15px] leading-relaxed text-slate-800 placeholder:text-slate-400"
         />
 
         <div className="mt-4">
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-2 flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5" /> Choose a deck
+            <Sparkles className="w-3.5 h-3.5" /> {t("tarot.deckLabel")}
           </p>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
             {DECK_OPTIONS.map((opt) => (
@@ -192,7 +196,7 @@ export default function TarotReading() {
 
         <div className="mt-4">
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-2 flex items-center gap-1.5">
-            <Layers className="w-3.5 h-3.5" /> Choose a spread
+            <Layers className="w-3.5 h-3.5" /> {t("tarot.spreadLabel")}
           </p>
           <div className="grid sm:grid-cols-3 gap-2.5">
             {SPREAD_OPTIONS.map((opt) => (
@@ -212,16 +216,16 @@ export default function TarotReading() {
         </div>
 
         <div className="flex items-center justify-between mt-5 pt-4 border-t border-slate-100">
-          <span className="text-xs text-slate-400">{question.length} characters</span>
+          <span className="text-xs text-slate-400">{t("analyze.characters", { n: question.length })}</span>
           <div className="flex items-center gap-2">
             {(question || drawn) && (
               <Button variant="ghost" size="sm" onClick={reset} className="text-slate-500 hover:text-slate-900">
-                <RotateCcw className="w-4 h-4 mr-1.5" /> Clear
+                <RotateCcw className="w-4 h-4 mr-1.5" /> {t("analyze.clear")}
               </Button>
             )}
             <Button onClick={draw} disabled={!question.trim() || loading} className="bg-violet-600 hover:bg-violet-700 text-white rounded-full">
               {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
-              {loading ? "Reading…" : "Draw & Read"}
+              {loading ? t("tarot.drawing") : t("tarot.draw")}
             </Button>
           </div>
         </div>
@@ -258,7 +262,7 @@ export default function TarotReading() {
           {reading && (
             <>
               <Card className="p-5 rounded-2xl border-violet-200/70 bg-violet-50/30 shadow-sm">
-                <p className="text-xs font-semibold uppercase tracking-wide text-violet-500 mb-2">The Reading</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-violet-500 mb-2">{t("tarot.overview")}</p>
                 <p className="text-[15px] leading-relaxed text-slate-700">{reading.overview}</p>
               </Card>
 
@@ -277,7 +281,7 @@ export default function TarotReading() {
 
               {reading.guidance && (
                 <Card className="p-5 rounded-2xl border-amber-200/70 bg-amber-50/40 shadow-sm">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-amber-500 mb-2">Guidance</p>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-amber-500 mb-2">{t("tarot.guidance")}</p>
                   <p className="text-[15px] leading-relaxed text-slate-700">{reading.guidance}</p>
                 </Card>
               )}

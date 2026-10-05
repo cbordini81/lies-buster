@@ -156,6 +156,7 @@ export default async function(req) {
 
     const body = await req.json().catch(() => ({}));
     const person = body.person;
+    const lang = (body.lang || "en").toString() === "it" ? "it" : "en";
     if (!person?.date || !(person.place || (person.lat != null && person.lon != null))) {
       return Response.json({ error: 'Date and place of birth are required.' }, { status: 400 });
     }
@@ -215,7 +216,7 @@ export default async function(req) {
 
 End each interpretation with one short sentence on what to watch for as this chapter unfolds toward its closing full moon.
 
-Use warm, accessible language — no archaic words, no disclaimers, no "for entertainment purposes" lines.
+Use warm, accessible language — no archaic words, no disclaimers, no "for entertainment purposes" lines. ${lang === "it" ? "Write ALL interpretations in Italian." : ""}
 
 ${natalSummary}
 

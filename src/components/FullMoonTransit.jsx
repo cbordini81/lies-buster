@@ -7,6 +7,7 @@ import FullMoonGlossary from "@/components/FullMoonGlossary";
 import PlaceInput from "@/components/PlaceInput";
 import CityScroll from "@/components/CityScroll";
 import { describeFullMoonAspect } from "@/lib/fullMoonAspects";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2b211a";
@@ -99,6 +100,7 @@ function isValidBirthDate(d) {
 }
 
 export default function FullMoonTransit() {
+  const { lang } = useLanguage();
   const [name, setName] = useState("");
   const [birthDate, setBirthDate] = useState("");
   const [birthTime, setBirthTime] = useState("12:00");
@@ -133,6 +135,7 @@ export default function FullMoonTransit() {
           name, date: birthDate, time: birthTime, place: birthPlace,
           lat: coords.lat, lon: coords.lon, timezone: coords.timezone,
         },
+        lang,
       });
       if (res.data?.error) {
         setError(res.data.error);
