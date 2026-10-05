@@ -84,11 +84,21 @@ module.exports = {
   				to: {
   					height: '0'
   				}
+  			},
+  			'soul-shimmer': {
+  				'0%': { backgroundPosition: '-200% 0' },
+  				'100%': { backgroundPosition: '200% 0' }
+  			},
+  			'soul-glimmer': {
+  				'0%, 100%': { opacity: '0.55' },
+  				'50%': { opacity: '1' }
   			}
   		},
   		animation: {
   			'accordion-down': 'accordion-down 0.2s ease-out',
-  			'accordion-up': 'accordion-up 0.2s ease-out'
+  			'accordion-up': 'accordion-up 0.2s ease-out',
+  			'soul-shimmer': 'soul-shimmer 6s linear infinite',
+  			'soul-glimmer': 'soul-glimmer 3.5s ease-in-out infinite'
   		}
   	}
   },

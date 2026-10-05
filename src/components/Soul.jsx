@@ -10,13 +10,17 @@ import PlaceInput from "@/components/PlaceInput";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
-const INK = "#2e2438";
+const INK = "#2a2236";
 const MUTE = "#6a5e7a";
-const GOLD = "#9a8ab8";
-const PARCHMENT = "#e8e6f0";
-const PARCHMENT_SHADOW = "#d4d0e8";
-const SEAL = "#4a3a6a";
-const DRACONIC_TINT = "#ece8f5";
+const GOLD = "#b8b3cc";
+const SILVER = "#d8d4e4";
+const SILVER_DEEP = "#9a93b0";
+const PARCHMENT = "#eceaf4";
+const PARCHMENT_SHADOW = "#d8d4e8";
+const SEAL = "#5a4a7a";
+const DRACONIC_TINT = "#f0ecf8";
+const SHIMMER_BG = "linear-gradient(110deg, #e8e6f0 0%, #f4f2fa 20%, #ffffff 40%, #cfc8e0 50%, #ffffff 60%, #f4f2fa 80%, #e8e6f0 100%)";
+const SHIMMER_BG_DARK = "linear-gradient(110deg, #d8d4e8 0%, #e8e4f0 20%, #f0eef8 40%, #c0b8d4 50%, #f0eef8 60%, #e8e4f0 80%, #d8d4e8 100%)";
 
 const ZODIAC_GLYPH = {
   Aries: "♈", Taurus: "♉", Gemini: "♊", Cancer: "♋", Leo: "♌", Virgo: "♍",
@@ -44,10 +48,10 @@ function FieldRow({ letter, label, children }) {
         className="w-8 h-8 rounded shrink-0 flex items-center justify-center text-sm font-bold mt-0.5"
         style={{
           fontFamily: SERIF,
-          background: `linear-gradient(135deg, ${GOLD}, #7a6a9a)`,
+          background: `linear-gradient(135deg, ${SILVER}, ${SILVER_DEEP})`,
           color: "#fff",
-          boxShadow: "inset 0 1px 2px rgba(255,255,255,0.5), 0 1px 2px rgba(40,30,70,0.25)",
-          border: "1px solid #6a5a8a",
+          boxShadow: "inset 0 1px 2px rgba(255,255,255,0.85), 0 1px 3px rgba(60,50,90,0.35)",
+          border: "1px solid #8a83a0",
         }}
       >
         {letter}
@@ -120,23 +124,29 @@ export default function Soul() {
       <div
         className="relative rounded-2xl shadow-md"
         style={{
-          background: `linear-gradient(180deg, ${PARCHMENT} 0%, ${PARCHMENT_SHADOW} 100%)`,
-          boxShadow: "0 4px 24px rgba(70,60,100,0.18), inset 0 0 60px rgba(160,150,200,0.14)",
+          background: SHIMMER_BG,
+          backgroundSize: "200% 100%",
+          boxShadow: "0 4px 24px rgba(70,60,100,0.18), inset 0 0 60px rgba(200,195,220,0.18), inset 0 1px 0 rgba(255,255,255,0.6)",
         }}
+        className="relative rounded-2xl shadow-md animate-soul-shimmer"
       >
-        <div className="h-3 rounded-t-2xl" style={{ background: `linear-gradient(180deg, #c9c0e0, ${PARCHMENT})` }} />
+        <div className="h-3 rounded-t-2xl" style={{ background: `linear-gradient(180deg, ${SILVER_DEEP}, ${PARCHMENT})` }} />
 
         <div className="px-6 sm:px-10 py-8">
           {/* Title */}
           <div className="flex items-center justify-center gap-2.5 mb-2">
-            <AngelIcon className="w-5 h-5" style={{ color: SEAL }} />
+            <span className="animate-soul-glimmer" style={{ filter: "drop-shadow(0 0 3px rgba(180,170,210,0.6))" }}>
+              <AngelIcon className="w-5 h-5" style={{ color: SILVER_DEEP }} />
+            </span>
             <h2
               className="text-2xl font-semibold tracking-tight text-center"
-              style={{ fontFamily: SERIF, color: INK }}
+              style={{ fontFamily: SERIF, color: INK, textShadow: "0 1px 1px rgba(255,255,255,0.7)" }}
             >
               Soul
             </h2>
-            <AngelIcon className="w-5 h-5" style={{ color: SEAL }} />
+            <span className="animate-soul-glimmer" style={{ animationDelay: "1.75s", filter: "drop-shadow(0 0 3px rgba(180,170,210,0.6))" }}>
+              <AngelIcon className="w-5 h-5" style={{ color: SILVER_DEEP }} />
+            </span>
           </div>
           <p
             className="text-sm text-center italic mb-2 max-w-xl mx-auto leading-relaxed"
@@ -226,10 +236,11 @@ export default function Soul() {
               className="group flex items-center gap-2 px-8 py-3 rounded-full transition-all disabled:opacity-40 disabled:cursor-not-allowed hover:scale-105 active:scale-95"
               style={{
                 fontFamily: SERIF,
-                background: `radial-gradient(circle at 35% 30%, #7a6a9a, ${SEAL})`,
-                color: "#f0eef8",
-                boxShadow: "inset 0 2px 4px rgba(255,255,255,0.25), 0 3px 8px rgba(50,40,80,0.45)",
-                border: "2px solid #3a2a5a",
+                background: "linear-gradient(135deg, #c8c2dc 0%, #8a80a8 35%, #5a4a7a 65%, #9a8fb5 100%)",
+                color: "#f4f2fa",
+                boxShadow: "inset 0 2px 5px rgba(255,255,255,0.55), inset 0 -2px 4px rgba(50,40,80,0.4), 0 4px 12px rgba(60,50,90,0.45)",
+                border: "2px solid #4a3a6a",
+                textShadow: "0 1px 2px rgba(40,30,70,0.5)",
               }}
             >
               <Sparkles className="w-4 h-4" />
@@ -251,7 +262,7 @@ export default function Soul() {
           )}
         </div>
 
-        <div className="h-3 rounded-b-2xl" style={{ background: `linear-gradient(0deg, #c9c0e0, ${PARCHMENT})` }} />
+        <div className="h-3 rounded-b-2xl" style={{ background: `linear-gradient(0deg, ${SILVER_DEEP}, ${PARCHMENT})` }} />
       </div>
 
       {/* Loading */}
@@ -259,7 +270,7 @@ export default function Soul() {
         <div className="flex items-center justify-center py-12">
           <div
             className="w-7 h-7 border-4 rounded-full animate-spin"
-            style={{ borderColor: PARCHMENT_SHADOW, borderTopColor: GOLD }}
+            style={{ borderColor: PARCHMENT_SHADOW, borderTopColor: SILVER_DEEP }}
           />
         </div>
       )}
@@ -277,13 +288,14 @@ export default function Soul() {
           {/* Side-by-side wheels */}
           <div className="mt-6 grid md:grid-cols-2 gap-4">
             <div
-              className="p-5 rounded-2xl"
+              className="p-5 rounded-2xl animate-soul-shimmer"
               style={{
-                background: `linear-gradient(180deg, ${PARCHMENT} 0%, ${PARCHMENT_SHADOW} 100%)`,
-                boxShadow: "0 4px 24px rgba(80,60,30,0.1)",
+                background: SHIMMER_BG_DARK,
+                backgroundSize: "200% 100%",
+                boxShadow: "0 4px 24px rgba(70,60,100,0.14), inset 0 1px 0 rgba(255,255,255,0.55)",
               }}
             >
-              <h3 className="text-sm font-semibold mb-1 text-center" style={{ fontFamily: SERIF, color: INK }}>
+              <h3 className="text-sm font-semibold mb-1 text-center" style={{ fontFamily: SERIF, color: INK, textShadow: "0 1px 1px rgba(255,255,255,0.6)" }}>
                 {lang === "it" ? "Tema Natale" : "Natal Chart"}
               </h3>
               <p className="text-xs italic mb-3 text-center" style={{ fontFamily: SERIF, color: MUTE }}>
@@ -292,13 +304,14 @@ export default function Soul() {
               <NatalWheel natal={data.natal} aspects={[]} />
             </div>
             <div
-              className="p-5 rounded-2xl"
+              className="p-5 rounded-2xl animate-soul-shimmer"
               style={{
-                background: `linear-gradient(180deg, ${DRACONIC_TINT} 0%, #d4d0e8 100%)`,
-                boxShadow: "0 4px 24px rgba(80,60,90,0.1)",
+                background: SHIMMER_BG_DARK,
+                backgroundSize: "200% 100%",
+                boxShadow: "0 4px 24px rgba(80,60,110,0.14), inset 0 1px 0 rgba(255,255,255,0.6)",
               }}
             >
-              <h3 className="text-sm font-semibold mb-1 text-center" style={{ fontFamily: SERIF, color: "#3a2e4a" }}>
+              <h3 className="text-sm font-semibold mb-1 text-center" style={{ fontFamily: SERIF, color: "#3a2e4a", textShadow: "0 1px 1px rgba(255,255,255,0.6)" }}>
                 {lang === "it" ? "Tema Drago" : "Draconic Chart"}
               </h3>
               <p className="text-xs italic mb-3 text-center" style={{ fontFamily: SERIF, color: "#5a4e6a" }}>
@@ -310,13 +323,14 @@ export default function Soul() {
 
           {/* Comparison table */}
           <div
-            className="mt-6 p-5 sm:p-6 rounded-2xl"
+            className="mt-6 p-5 sm:p-6 rounded-2xl animate-soul-shimmer"
             style={{
-              background: `linear-gradient(180deg, ${PARCHMENT} 0%, ${PARCHMENT_SHADOW} 100%)`,
-              boxShadow: "0 4px 24px rgba(80,60,30,0.1)",
+              background: SHIMMER_BG,
+              backgroundSize: "200% 100%",
+              boxShadow: "0 4px 24px rgba(70,60,100,0.12), inset 0 1px 0 rgba(255,255,255,0.55)",
             }}
           >
-            <h3 className="text-sm font-semibold mb-1 text-center" style={{ fontFamily: SERIF, color: INK }}>
+            <h3 className="text-sm font-semibold mb-1 text-center" style={{ fontFamily: SERIF, color: INK, textShadow: "0 1px 1px rgba(255,255,255,0.6)" }}>
               {lang === "it" ? "Confronto dei Pianeti" : "Planetary Comparison"}
             </h3>
             <p className="text-xs italic mb-4 text-center" style={{ fontFamily: SERIF, color: MUTE }}>
@@ -327,7 +341,7 @@ export default function Soul() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm" style={{ fontFamily: SERIF }}>
                 <thead>
-                  <tr style={{ borderBottom: `1px solid ${GOLD}` }}>
+                  <tr style={{ borderBottom: `1px solid ${SILVER_DEEP}` }}>
                     <th className="text-left py-2 px-2 font-medium" style={{ color: MUTE }}></th>
                     <th className="text-center py-2 px-2 font-medium" style={{ color: MUTE }}>
                       {lang === "it" ? "Natale" : "Natal"}
@@ -340,7 +354,7 @@ export default function Soul() {
                 </thead>
                 <tbody>
                   {data.comparison.map((row) => (
-                    <tr key={row.planet} style={{ borderBottom: `1px solid ${GOLD}30` }}>
+                    <tr key={row.planet} style={{ borderBottom: `1px solid ${SILVER_DEEP}40` }}>
                       <td className="py-2 px-2" style={{ color: INK }}>
                         <span className="text-base mr-1.5">{PLANET_GLYPH[row.planet] || ""}</span>
                         {row.planet}
