@@ -12,9 +12,9 @@ import { displayName } from "@/lib/userName";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 
 export default function ProfileMenu({ onNavigate }) {
-  const { refreshUser } = useAuth();
+  const { user: authUser, refreshUser } = useAuth();
   const { t } = useTranslation();
-  const [user, setUser] = useState(null);
+  const [localOverride, setLocalOverride] = useState(null);
   const [open, setOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [editingName, setEditingName] = useState(false);
@@ -23,15 +23,17 @@ export default function ProfileMenu({ onNavigate }) {
   const fileRef = useRef(null);
   const menuRef = useRef(null);
 
-  const loadUser = () => base44.auth.me().then(setUser).catch(() => {});
-
-  useEffect(() => {
-    loadUser();
-  }, []);
+  // Merge the AuthContext user (already loaded, reliable) with any local
+  // optimistic override (e.g. right after a photo/name change before the
+  // server round-trip completes).
+  const user = localOverride ? { ...authUser, ...localOverride } : authUser;
 
   // Re-fetch whenever the menu opens so newly-earned badges appear.
   useEffect(() => {
-    if (open) loadUser();
+    if (open) {
+      refreshUser();
+      setLocalOverride(null);
+    }
   }, [open]);
 
   useEffect(() => {
@@ -49,7 +51,8 @@ export default function ProfileMenu({ onNavigate }) {
     try {
       const { file_url } = await base44.integrations.Core.UploadPublicFile({ file });
       await base44.auth.updateMe({ profile_image_url: file_url });
-      setUser((u) => ({ ...u, profile_image_url: file_url }));
+      setLocalOverride({ profile_image_url: file_url });
+      refreshUser();
     } catch (err) {
       // ignore
     }
@@ -74,7 +77,7 @@ export default function ProfileMenu({ onNavigate }) {
       // full_name is a built-in that updateMe cannot change, so the editable
       // name is stored in the custom display_name field.
       await base44.auth.updateMe({ display_name: name });
-      setUser((u) => ({ ...u, display_name: name }));
+      setLocalOverride({ display_name: name });
       refreshUser();
       setEditingName(false);
     } catch (e) {
