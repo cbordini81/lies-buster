@@ -64,7 +64,7 @@ export default function Tornado({ cx, groundY, total = 0 }) {
         return localize(
           <motion.text
             key={`ms${i}`}
-            x={cx + b.w + 12}
+            x={cx + 108}
             y={b.y + 3}
             textAnchor="start"
             fontSize="8"
