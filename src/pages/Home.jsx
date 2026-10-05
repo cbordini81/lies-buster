@@ -25,8 +25,12 @@ import AstroPreview from "@/components/AstroPreview";
 import TwinFlames from "@/components/TwinFlames";
 import FullMoonTransit from "@/components/FullMoonTransit";
 import FullMoonIcon from "@/components/FullMoonIcon";
+import LanguageSelector from "@/components/LanguageSelector";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
-const SAMPLE = "Listen, I don't even know where to start. You don't know what it's like. I have a kind heart, I really do. I was at home the whole time, I swear. Mom is sick again, and honestly the money situation is just... I can't even. You said you'd understand but you don't. Forget it. Never contact me again. I'm hurt. You hurt me. I can't believe it. Are you serious?? I thought you were different. Come on now babe, just trust me. I have a kind heart...";
+const SAMPLE_EN = "Listen, I don't even know where to start. You don't know what it's like. I have a kind heart, I really do. I was at home the whole time, I swear. Mom is sick again, and honestly the money situation is just... I can't even. You said you'd understand but you don't. Forget it. Never contact me again. I'm hurt. You hurt me. I can't believe it. Are you serious?? I thought you were different. Come on now babe, just trust me. I have a kind heart...";
+
+const SAMPLE_IT = "Senti, non so nemmeno da dove iniziare. Non sai cosa si prova. Ho un cuore gentile, davvero. Ero a casa tutto il tempo, lo giuro. La mamma è di nuovo malata, e onestamente la situazione dei soldi è... non ce la faccio. Avevi detto che avresti capito ma non è così. Lascia stare. Non contattarmi mai più. Sono ferito. Mi hai ferito. Non riesco a crederci. Ma sei serio?? Pensavo che tu fossi diverso. Dai su amore, fidati di me. Ho un cuore gentile...";
 
 export default function Home() {
   const [tab, setTab] = useState("analyze");
@@ -46,6 +50,7 @@ export default function Home() {
   const [analysisCycleCount, setAnalysisCycleCount] = useState(0);
   const [showBunny, setShowBunny] = useState(false);
   const { toast } = useToast();
+  const { lang, t } = useLanguage();
 
   const playClick = () => {
     try {
@@ -61,11 +66,11 @@ export default function Home() {
     if (!text.trim()) return;
     const guard = validateAnalysisInput(text);
     if (!guard.ok) {
-      toast({ title: "A real message is needed", description: guard.message });
+      toast({ title: t("analyze.needRealMessage"), description: guard.message });
       return;
     }
     playClick();
-    const res = analyzeText(text);
+    const res = analyzeText(text, lang);
     setResult(res);
     setSaved(false);
     try {
@@ -201,9 +206,10 @@ export default function Home() {
           </div>
           <div>
             <h1 className="text-lg font-semibold tracking-tight text-slate-900 leading-none">Lies Buster</h1>
-            <p className="text-xs text-slate-500 mt-0.5">Neurolinguistic and behavioural deceit analysis based on real life professional expertise.</p>
+            <p className="text-xs text-slate-500 mt-0.5">{t("app.tagline")}</p>
           </div>
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-2">
+            <LanguageSelector />
             <ProfileMenu />
           </div>
         </div>
@@ -215,40 +221,40 @@ export default function Home() {
           <button
             onClick={() => setTab("analyze")}
             className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "analyze" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
-            <Search className="w-4 h-4" /> Analyze
+            <Search className="w-4 h-4" /> {t("tab.analyze")}
           </button>
           <button
             onClick={() => setTab("history")}
             className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "history" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
-            <History className="w-4 h-4" /> History
+            <History className="w-4 h-4" /> {t("tab.history")}
           </button>
           <button
             onClick={() => setTab("plans")}
             className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "plans" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
-            <CreditCard className="w-4 h-4" /> Plans
+            <CreditCard className="w-4 h-4" /> {t("tab.plans")}
           </button>
           <button
             onClick={() => setTab("trends")}
             className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "trends" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
-            <LineChart className="w-4 h-4" /> Trends
+            <LineChart className="w-4 h-4" /> {t("tab.trends")}
           </button>
           <button
             onClick={() => setTab("tarot")}
             className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "tarot" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
-            <Sparkles className="w-4 h-4" /> Tarot
+            <Sparkles className="w-4 h-4" /> {t("tab.tarot")}
           </button>
           <button
             onClick={() => setTab("community")}
             className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "community" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
-            <MessagesSquare className="w-4 h-4" /> Community
+            <MessagesSquare className="w-4 h-4" /> {t("tab.community")}
           </button>
           <button
             onClick={() => {
               if (!astroUnlocked) {
                 const remaining = 90 - analysisCycleCount;
                 toast({
-                  title: "Astro reading sealed",
-                  description: `Complete ${remaining} more ${remaining === 1 ? "analysis" : "analyses"} to unlock the Astro reading.`
+                  title: t("toast.astroSealed.title"),
+                  description: t("toast.astroSealed.body", { n: remaining, analyses: remaining === 1 ? (lang === "it" ? "analisi" : "analysis") : (lang === "it" ? "analisi" : "analyses") })
                 });
               }
               setTab("astro");
@@ -258,15 +264,15 @@ export default function Home() {
             "bg-amber-50 text-amber-900 shadow-sm border-amber-300" :
             "text-amber-700 hover:text-amber-900 border-amber-200/60 hover:bg-amber-50/50"}`
             }>
-            <Star className="w-4 h-4 fill-amber-400 text-amber-500" /> Astro
+            <Star className="w-4 h-4 fill-amber-400 text-amber-500" /> {t("tab.astro")}
             {!astroUnlocked && <Lock className="w-3 h-3 text-amber-500/70" />}
           </button>
           <button
             onClick={() => {
               if (!twinFlamesUnlocked) {
                 toast({
-                  title: "Twin Flames sealed",
-                  description: "The ultimate karmic astrology reading of the soul contract between two flames — the vertices, the nodes, the asteroids of karma and destiny, the angles that bind and so much more...a TRUE map of your joint divine path"
+                  title: t("toast.twinFlamesSealed.title"),
+                  description: t("toast.twinFlamesSealed.body")
                 });
                 return;
               }
@@ -277,7 +283,7 @@ export default function Home() {
             "bg-red-50 text-red-900 shadow-sm border-red-300" :
             "text-red-700 hover:text-red-900 border-red-200/60 hover:bg-red-50/50"}`
             }>
-            <FireFlame size={18} /> Twin Flames
+            <FireFlame size={18} /> {t("tab.twinflames")}
             {!twinFlamesUnlocked && <Lock className="w-3 h-3 text-red-500/70" />}
           </button>
           <button
@@ -288,59 +294,59 @@ export default function Home() {
             "text-slate-500 hover:text-slate-700 border-slate-200/60 hover:bg-slate-50/50"}`
             }>
             <FullMoonIcon className="w-4 h-4" />
-            <span className="bg-gradient-to-r from-slate-200 via-slate-400 to-slate-500 bg-clip-text text-transparent">Full moon</span>
+            <span className="bg-gradient-to-r from-slate-200 via-slate-400 to-slate-500 bg-clip-text text-transparent">{t("tab.fullmoon")}</span>
           </button>
           <button
             onClick={() => setTab("contact")}
             className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "contact" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
-            <Heart className="w-4 h-4" /> Support
+            <Heart className="w-4 h-4" /> {t("tab.support")}
           </button>
         </div>
 
         {showSuccess &&
         <div className="mb-5 flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-700">
-            <Check className="w-4 h-4" /> Subscription active — thanks for subscribing to Lies Buster Premium!
+            <Check className="w-4 h-4" /> {t("success.subscription")}
           </div>
         }
 
         {tab === "analyze" ?
         <>
             <div className="mb-7">
-              <h2 className="text-3xl font-semibold tracking-tight text-slate-900 leading-tight">Expose who is lying to you</h2>
-              <p className="mt-2 text-slate-500 text-[15px] leading-relaxed">The journey towards clarity and regaining your personal power begins here.</p>
+              <h2 className="text-3xl font-semibold tracking-tight text-slate-900 leading-tight">{t("analyze.heading")}</h2>
+              <p className="mt-2 text-slate-500 text-[15px] leading-relaxed">{t("analyze.subheading")}</p>
             </div>
 
             <Card className="p-5 shadow-sm border-slate-200/80 rounded-2xl">
               <div className="mb-3">
-                <label className="block text-xs font-medium text-slate-500 mb-1.5">Who wrote this message? (optional)</label>
+                <label className="block text-xs font-medium text-slate-500 mb-1.5">{t("analyze.whoWrote")}</label>
                 <input
                 value={subjectName}
                 onChange={(e) => setSubjectName(e.target.value)}
-                placeholder="e.g. John, Sarah…"
+                placeholder={t("analyze.whoPlaceholder")}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60 text-[15px] text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10" />
               </div>
               <Textarea
               value={text}
               onChange={(e) => setText(e.target.value)}
-              placeholder="Paste the message or email you want to analyze…"
+              placeholder={t("analyze.textPlaceholder")}
               className="min-h-[180px] resize-y border-0 focus-visible:ring-0 text-[15px] leading-relaxed text-slate-800 placeholder:text-slate-400" />
               <div className="flex items-center justify-between mt-4 pt-4 border-t border-slate-100">
                 <div className="flex items-center gap-3">
-                  <span className="text-xs text-slate-400">{text.length} characters</span>
+                  <span className="text-xs text-slate-400">{t("analyze.characters", { n: text.length })}</span>
                   {!text && !result &&
-                <button onClick={() => setText(SAMPLE)} className="text-xs text-slate-500 hover:text-slate-900 underline underline-offset-2 decoration-slate-300">
-                      Try a sample
+                <button onClick={() => setText(lang === "it" ? SAMPLE_IT : SAMPLE_EN)} className="text-xs text-slate-500 hover:text-slate-900 underline underline-offset-2 decoration-slate-300">
+                      {t("analyze.trySample")}
                     </button>
                 }
                 </div>
                 <div className="flex items-center gap-2">
                   {(text || result) &&
                 <Button variant="ghost" size="sm" onClick={reset} className="text-slate-500 hover:text-slate-900">
-                      <RotateCcw className="w-4 h-4 mr-1.5" /> Clear
+                      <RotateCcw className="w-4 h-4 mr-1.5" /> {t("analyze.clear")}
                     </Button>
                 }
                   <Button onClick={runAnalysis} disabled={!text.trim()} className="bg-slate-900 hover:bg-slate-800 text-white rounded-full">
-                    <ShieldCheck className="w-4 h-4 mr-2" /> Analyze
+                    <ShieldCheck className="w-4 h-4 mr-2" /> {t("analyze.analyzeBtn")}
                   </Button>
                 </div>
               </div>
@@ -357,14 +363,14 @@ export default function Home() {
               disabled={saving || saved}
               className="rounded-full border-slate-200 text-slate-600 hover:text-slate-900">
                   {saved ? <Check className="w-4 h-4 mr-1.5 text-emerald-600" /> : <History className="w-4 h-4 mr-1.5" />}
-                  {saving ? "Saving…" : saved ? "Saved to history" : "Save to history"}
-                </Button>
+                  {saving ? t("analyze.saving") : saved ? t("analyze.savedToHistory") : t("analyze.saveToHistory")}
+                  </Button>
               </div>
           }
 
             {savedFlash &&
           <p className="flex items-center gap-1.5 text-xs text-emerald-600 mt-3 animate-in fade-in">
-                <Check className="w-3.5 h-3.5" /> Saved to history — view it in the History tab.
+                <Check className="w-3.5 h-3.5" /> {t("analyze.savedFlash")}
               </p>
           }
           </> :
@@ -372,23 +378,23 @@ export default function Home() {
         <>
             <div className="flex items-end justify-between mb-5 gap-4">
               <div>
-                <h2 className="text-2xl font-semibold tracking-tight text-slate-900">Analysis History</h2>
-                <p className="text-sm text-slate-500 mt-1">Select two analyses to compare them side by side.</p>
+                <h2 className="text-2xl font-semibold tracking-tight text-slate-900">{t("history.heading")}</h2>
+                <p className="text-sm text-slate-500 mt-1">{t("history.subheading")}</p>
               </div>
               {selectedIds.length > 0 &&
             <div className="flex items-center gap-2 text-sm font-medium text-slate-600 shrink-0">
                   <GitCompare className="w-4 h-4" />
-                  <span>{selectedIds.length}/2 selected</span>
+                  <span>{t("history.selected", { n: selectedIds.length })}</span>
                 </div>
             }
             </div>
 
             {canCompare &&
-          <div className="mb-7">
-                <h3 className="text-sm font-semibold text-slate-500 uppercase tracking-wide mb-3">Side-by-Side Comparison</h3>
+            <div className="mb-7">
+                <h3 className="text-sm font-semibold text-slate-500 uppercase tracking-wide mb-3">{t("history.compareHeading")}</h3>
                 <AnalysisCompare analyses={selectedAnalyses} />
               </div>
-          }
+            }
 
             <AnalysisHistory
             analyses={analyses}
@@ -402,8 +408,8 @@ export default function Home() {
         tab === "tarot" ?
         <div className="max-w-3xl mx-auto">
             <TarotReading />
-            <p className="mt-6 text-center text-[10px] text-slate-300/60 leading-relaxed select-none" title="For entertainment purposes only">
-              For entertainment purposes only
+            <p className="mt-6 text-center text-[10px] text-slate-300/60 leading-relaxed select-none" title={t("entertainmentOnly")}>
+              {t("entertainmentOnly")}
             </p>
           </div> :
         tab === "community" ?
@@ -423,7 +429,7 @@ export default function Home() {
 
       <footer className="max-w-5xl mx-auto px-5 py-8 text-center">
         <p className="text-xs text-slate-400 leading-relaxed">
-          Lies Buster provides a neurolinguistic and behavioural analysis for informational purposes only, and should not be used as evidence in legal, medical or employment decisions.
+          {t("app.footer")}
         </p>
       </footer>
 

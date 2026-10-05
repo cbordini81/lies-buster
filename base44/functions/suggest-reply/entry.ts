@@ -15,6 +15,7 @@ export default async function(req) {
     const deceitScore = Number(body.deceitScore ?? 0);
     const truthScore = Number(body.truthScore ?? 0);
     const userName = (body.userName || "you").toString().trim() || "you";
+    const lang = (body.lang || "en").toString() === "it" ? "it" : "en";
 
     if (!text) {
       return Response.json({ error: "Text is required." }, { status: 400 });
@@ -26,19 +27,26 @@ export default async function(req) {
 
     if (triggered.length === 0) {
       return Response.json({
-        reminder: `${userName}, honey, this one reads clean — no games, no mask, nothing to push back against. Your gut picked up on that already, and your gut is right. Answer openly and let it be easy.`,
-        replies: [
-          "Good to hear a straight answer for once. What's the next move?",
-          "Noted, and appreciated. No need to dress it up — plain works."
-        ]
+        reminder: lang === "it"
+          ? `${userName}, tesoro, questo è pulito — niente giochi, niente maschera, niente contro cui spingere. Il tuo istinto lo aveva già capito, e il tuo istinto ha ragione. Rispondi apertamente e lascia che sia facile.`
+          : `${userName}, honey, this one reads clean — no games, no mask, nothing to push back against. Your gut picked up on that already, and your gut is right. Answer openly and let it be easy.`,
+        replies: lang === "it"
+          ? [
+              "Bello sentire una risposta diretta per una volta. Qual è la prossima mossa?",
+              "Nota, e apprezzata. Non c'è bisogno di abbellirla — la semplicità funziona."
+            ]
+          : [
+              "Good to hear a straight answer for once. What's the next move?",
+              "Noted, and appreciated. No need to dress it up — plain works."
+            ]
       });
     }
 
-    const prompt = `Voice: Angela — streetwise, plain, wry, cunning. Warm to the user, scalpel to the manipulator. Short sentences, fragments, dry earned jabs, no rage, no therapy-speak. Calls manipulators fools when it fits. Never opens a reply with "you" (it's a deception marker) — lead with a gerund or any other opening.
+    const langBlock = lang === "it"
+      ? `Write the ENTIRE response (all replies AND the reminder) in Italian.\nVoice: Angela — streetwise, plain, wry, cunning. Warm to the user, scalpel to the manipulator. Short sentences, fragments, dry earned jabs, no rage, no therapy-speak. Calls manipulators fools when it fits. Never opens a reply with "tu" (it's a deception marker) — lead with a gerund or any other opening.\n\n${userName} received a "${verdict}" message (deceit ${deceitScore}/90). Write 4 replies ${userName} sends back to the liar — each 3-6 sentences, articulated, building a case beat by beat then landing a pointed question or clean demand. No "tesoro" or warmth inside the replies; that's for the reminder. Each must: quote/echo the sender's own words as the trap, name the exact tactic in plain Italian, tighten the screws, end on a question the sender can't dodge without looking worse. Vary the four angles. No quotation marks around replies, no labels.\n\nBan: "ti capisco", "sento che", "diamo", "possiamo", "apprezzo", "grazie per", "è valido", "capisco", "per essere chiari", "sembra che", "per essere onesti", "alla fine".\n\nThen write one "reminder" (1-3 sentences) to ${userName} by name — Angela warm and firm here: the sender's behaviour is their mask, not ${userName}'s worth; reframe self-doubt as strength; a lie earns a hard answer; truth sets you free. Use "tesoro" once.`
+      : `Voice: Angela — streetwise, plain, wry, cunning. Warm to the user, scalpel to the manipulator. Short sentences, fragments, dry earned jabs, no rage, no therapy-speak. Calls manipulators fools when it fits. Never opens a reply with "you" (it's a deception marker) — lead with a gerund or any other opening.\n\n${userName} received a "${verdict}" message (deceit ${deceitScore}/90). Write 4 replies ${userName} sends back to the liar — each 3-6 sentences, articulated, building a case beat by beat then landing a pointed question or clean demand. No "honey" or warmth inside the replies; that's for the reminder. Each must: quote/echo the sender's own words as the trap, name the exact tactic in plain language, tighten the screws, end on a question the sender can't dodge without looking worse. Vary the four angles. No quotation marks around replies, no labels.\n\nBan: "I hear you", "I feel", "let's", "we can", "I appreciate", "thank you for", "that's valid", "I understand", "just to be clear", "it sounds like", "to be honest", "at the end of the day".\n\nThen write one "reminder" (1-3 sentences) to ${userName} by name — Angela warm and firm here: the sender's behaviour is their mask, not ${userName}'s worth; reframe self-doubt as strength; a lie earns a hard answer; truth sets you free. Use "honey" once.`;
 
-${userName} received a "${verdict}" message (deceit ${deceitScore}/90). Write 4 replies ${userName} sends back to the liar — each 3-6 sentences, articulated, building a case beat by beat then landing a pointed question or clean demand. No "honey" or warmth inside the replies; that's for the reminder. Each must: quote/echo the sender's own words as the trap, name the exact tactic in plain language, tighten the screws, end on a question the sender can't dodge without looking worse. Vary the four angles. No quotation marks around replies, no labels.
-
-Ban: "I hear you", "I feel", "let's", "we can", "I appreciate", "thank you for", "that's valid", "I understand", "just to be clear", "it sounds like", "to be honest", "at the end of the day".
+    const prompt = `${langBlock}
 
 Markers triggered:
 ${triggered.join("\n")}
@@ -47,8 +55,6 @@ Message:
 """
 ${text.slice(0, 2500)}
 """
-
-Then write one "reminder" (1-3 sentences) to ${userName} by name — Angela warm and firm here: the sender's behaviour is their mask, not ${userName}'s worth; reframe self-doubt as strength; a lie earns a hard answer; truth sets you free. Use "honey" once.
 
 Return JSON: { "replies": [4 strings], "reminder": string }`;
 

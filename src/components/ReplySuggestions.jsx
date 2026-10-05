@@ -6,9 +6,11 @@ import { base44 } from "@/api/base44Client";
 import { getReplyTips } from "@/lib/replyPlaybook";
 import { useAuth } from "@/lib/AuthContext";
 import { displayName } from "@/lib/userName";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 export default function ReplySuggestions({ result }) {
   const { user } = useAuth();
+  const { lang, t } = useLanguage();
   const userName = displayName(user) || "friend";
 
   const [open, setOpen] = useState(false);
@@ -36,6 +38,7 @@ export default function ReplySuggestions({ result }) {
         deceitScore: result?.deceit_score ?? 0,
         truthScore: result?.truth_score ?? 0,
         userName,
+        lang,
       });
       setData(res.data);
       setOpen(true);
@@ -60,8 +63,8 @@ export default function ReplySuggestions({ result }) {
           <Drama className="w-5 h-5 text-rose-600" />
         </div>
         <div className="flex-1 min-w-0">
-          <h4 className="text-sm font-semibold text-slate-800">Let's rip their mask off</h4>
-          <p className="text-xs text-slate-500">Direct replies that name the tactic and hold the line — no softening, no cover.</p>
+          <h4 className="text-sm font-semibold text-slate-800">{t("reply.title")}</h4>
+          <p className="text-xs text-slate-500">{t("reply.description")}</p>
         </div>
         <Button
           variant="outline"
@@ -71,18 +74,18 @@ export default function ReplySuggestions({ result }) {
           className="rounded-full border-rose-200 text-rose-700 hover:text-rose-900 shrink-0"
         >
           {loading ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : data ? (open ? <ChevronUp className="w-4 h-4 mr-1.5" /> : <ChevronDown className="w-4 h-4 mr-1.5" />) : <Drama className="w-4 h-4 mr-1.5" />}
-          {loading ? "Drafting…" : data ? (open ? "Hide" : "Show") : "Suggest"}
+          {loading ? t("reply.drafting") : data ? (open ? t("reply.hide") : t("reply.show")) : t("reply.suggest")}
         </Button>
       </div>
 
-      {error && <p className="mt-3 text-sm text-rose-600">{error}</p>}
+      {error && <p className="mt-3 text-sm text-rose-600">{t("reply.error")}</p>}
 
       {open && (
         <div className="mt-4 pt-4 border-t border-rose-100 space-y-4 animate-in fade-in slide-in-from-top-1 duration-300">
           {/* Deterministic compassionate tips */}
           {tips.tips.length > 0 && (
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-rose-500 mb-2">Tactics they used — and how to call them out</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-rose-500 mb-2">{t("reply.tacticsUsed")}</p>
               <ul className="space-y-2">
                 {tips.tips.map((t) => (
                   <li key={t.number} className="flex items-start gap-2 text-sm text-slate-700">
@@ -97,14 +100,14 @@ export default function ReplySuggestions({ result }) {
           {/* AI-drafted replies */}
           {data && (
             <div className="pt-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-rose-500 mb-2">Replies that expose the lie</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-rose-500 mb-2">{t("reply.repliesExpose")}</p>
               <div className="space-y-2.5">
                 {data.replies.map((r, i) => (
                   <div key={i} className="group rounded-xl border border-rose-100 bg-white/80 p-3.5">
                     <p className="text-[15px] leading-relaxed text-slate-700">{r}</p>
                     <div className="mt-2 flex justify-end">
                       <Button variant="ghost" size="sm" onClick={() => copy(r, i)} className="h-7 px-2 text-xs text-slate-500 hover:text-rose-700">
-                        {copied === i ? <><Check className="w-3.5 h-3.5 mr-1" /> Copied</> : <><Copy className="w-3.5 h-3.5 mr-1" /> Copy</>}
+                        {copied === i ? <><Check className="w-3.5 h-3.5 mr-1" /> {t("reply.copied")}</> : <><Copy className="w-3.5 h-3.5 mr-1" /> {t("reply.copy")}</>}
                       </Button>
                     </div>
                   </div>

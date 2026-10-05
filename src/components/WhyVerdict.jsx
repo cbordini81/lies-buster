@@ -3,8 +3,10 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Lightbulb, Loader2, ChevronDown, ChevronUp } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 export default function WhyVerdict({ result }) {
+  const { lang, t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState(null);
@@ -24,6 +26,7 @@ export default function WhyVerdict({ result }) {
         verdict: result?.truth_score >= 50 ? "truthful" : "deceitful",
         deceitScore: result?.deceit_score ?? 0,
         truthScore: result?.truth_score ?? 0,
+        lang,
       });
       setData(res.data);
       setOpen(true);
@@ -40,8 +43,8 @@ export default function WhyVerdict({ result }) {
           <Lightbulb className="w-5 h-5 text-amber-600" />
         </div>
         <div className="flex-1 min-w-0">
-          <h4 className="text-sm font-semibold text-slate-800">Why this verdict?</h4>
-          <p className="text-xs text-slate-500">Get a plain-English breakdown of the deception signals found.</p>
+          <h4 className="text-sm font-semibold text-slate-800">{t("why.title")}</h4>
+          <p className="text-xs text-slate-500">{lang === "it" ? t("why.descriptionIt") : t("why.description")}</p>
         </div>
         <Button
           variant="outline"
@@ -51,12 +54,12 @@ export default function WhyVerdict({ result }) {
           className="rounded-full border-slate-200 text-slate-700 hover:text-slate-900 shrink-0"
         >
           {loading ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : data ? (open ? <ChevronUp className="w-4 h-4 mr-1.5" /> : <ChevronDown className="w-4 h-4 mr-1.5" />) : <Lightbulb className="w-4 h-4 mr-1.5" />}
-          {loading ? "Analyzing…" : data ? (open ? "Hide" : "Show") : "Explain"}
+          {loading ? t("why.analyzing") : data ? (open ? t("why.hide") : t("why.show")) : t("why.explain")}
         </Button>
       </div>
 
       {error && (
-        <p className="mt-3 text-sm text-rose-600">{error}</p>
+        <p className="mt-3 text-sm text-rose-600">{t("why.error")}</p>
       )}
 
       {open && data && (
@@ -64,7 +67,7 @@ export default function WhyVerdict({ result }) {
           <p className="text-[15px] leading-relaxed text-slate-700 whitespace-pre-wrap">{data.explanation}</p>
           {Array.isArray(data.keyReasons) && data.keyReasons.length > 0 && (
             <>
-              <h5 className="mt-5 mb-2 text-xs font-semibold uppercase tracking-wide text-amber-700">Key reasons</h5>
+              <h5 className="mt-5 mb-2 text-xs font-semibold uppercase tracking-wide text-amber-700">{t("why.keyReasons")}</h5>
               <ul className="space-y-2.5">
                 {data.keyReasons.map((r, i) => (
                   <li key={i} className="flex items-start gap-2.5 text-sm text-slate-600 leading-relaxed">

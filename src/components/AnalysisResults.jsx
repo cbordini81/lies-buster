@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { ShieldCheck, ShieldAlert, Gauge, Download } from "lucide-react";
 import { downloadAnalysisPDF } from "@/lib/exportAnalysis";
 import { getVerdict, getMarkerBand } from "@/lib/deceptionAnalyzer";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import ShareResults from "@/components/ShareResults";
 import InstagramShare from "@/components/InstagramShare";
 import DeceitGauge from "@/components/DeceitGauge";
@@ -14,9 +15,10 @@ import ExpertOpinion from "@/components/ExpertOpinion";
 
 export default function AnalysisResults({ result, text, subjectName }) {
   const { parameters, truth_score, deceit_score, summary, confidence, triggeredCount, total } = result;
-  const { truthful, label: verdictLabel } = getVerdict(deceit_score, truth_score);
-  const markerBand = getMarkerBand(triggeredCount);
-  const tone = verdictLabel === "Truthful" ? "emerald" : verdictLabel === "Likely Truthful" ? "amber" : "rose";
+  const { lang, t } = useLanguage();
+  const { truthful, label: verdictLabel } = getVerdict(deceit_score, truth_score, lang);
+  const markerBand = getMarkerBand(triggeredCount, lang);
+  const tone = truthful ? (deceit_score <= 5 ? "emerald" : "amber") : "rose";
   const toneStyles = {
     emerald: { card: "border-emerald-200/70 bg-emerald-50/40", icon: "bg-emerald-500", text: "text-emerald-700", pill: "bg-emerald-50 border-emerald-200 text-emerald-700", dot: "bg-emerald-500" },
     amber: { card: "border-amber-200/70 bg-amber-50/40", icon: "bg-amber-500", text: "text-amber-700", pill: "bg-amber-50 border-amber-200 text-amber-700", dot: "bg-amber-500" },
@@ -34,7 +36,7 @@ export default function AnalysisResults({ result, text, subjectName }) {
             {truthful ? <ShieldCheck className="w-6 h-6 text-white" /> : <ShieldAlert className="w-6 h-6 text-white" />}
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Assessment</p>
+            <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{t("results.assessment")}</p>
             <h3 className={`text-2xl font-semibold tracking-tight mt-0.5 ${s.text}`}>
               {verdictLabel}
             </h3>
@@ -47,14 +49,14 @@ export default function AnalysisResults({ result, text, subjectName }) {
           <DeceitGauge deceitScore={deceit_score} />
           <div className="flex-1 min-w-0 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-slate-600">Truthful</span>
+              <span className="text-sm font-medium text-slate-600">{t("results.truthful")}</span>
               <span className="text-sm font-semibold text-emerald-600">{truth_score}%</span>
             </div>
             <div className="h-2 rounded-full bg-emerald-100 overflow-hidden">
               <div className="h-full bg-emerald-500 rounded-full transition-all duration-700" style={{ width: `${truth_score}%` }} />
             </div>
             <div className="flex items-center justify-between pt-1">
-              <span className="text-sm font-medium text-slate-600">Deceitful</span>
+              <span className="text-sm font-medium text-slate-600">{t("results.deceitful")}</span>
               <span className="text-sm font-semibold text-rose-600">{deceit_score}%</span>
             </div>
             <div className="h-2 rounded-full bg-rose-100 overflow-hidden">
@@ -66,7 +68,7 @@ export default function AnalysisResults({ result, text, subjectName }) {
         <div className="mt-5 pt-4 border-t border-slate-200/60 space-y-3">
           <div className="flex items-center gap-2 text-sm text-slate-500">
             <Gauge className="w-4 h-4" />
-            <span>Deceiving potential: <span className="font-semibold text-slate-700">{confidence}%</span> <span className="italic text-slate-400">— analysis of their current mind frame</span></span>
+            <span>{t("results.deceivingPotential")}: <span className="font-semibold text-slate-700">{confidence}%</span> <span className="italic text-slate-400">{t("results.mindFrameNote")}</span></span>
           </div>
           <div className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-sm font-semibold border ${s.pill}`}>
             <span className={`w-2 h-2 rounded-full ${s.dot}`} />
@@ -81,7 +83,7 @@ export default function AnalysisResults({ result, text, subjectName }) {
         <ShareResults truthScore={truth_score} deceitScore={deceit_score} truthful={truthful} verdictLabel={verdictLabel} />
         <InstagramShare result={result} />
         <Button variant="outline" size="sm" onClick={() => downloadAnalysisPDF(text, result)} className="rounded-full border-slate-200 text-slate-600 hover:text-slate-900">
-          <Download className="w-4 h-4 mr-1.5" /> Download report
+          <Download className="w-4 h-4 mr-1.5" /> {t("results.downloadReport")}
         </Button>
       </div>
 

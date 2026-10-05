@@ -1,16 +1,32 @@
-// Deception analyzer — evaluates a text against 25 user-defined parameters.
+// Deception analyzer — evaluates text against 55 linguistic/behavioral parameters.
 // Each parameter returns { number, name, triggered, detail }.
 // Pure deterministic checks (word positions, phrases, punctuation patterns).
+// Supports English (en) and Italian (it): detection runs on both languages
+// simultaneously; display (names, details, summary, verdict) follows `lang`.
+
+import {
+  IT_CURSE_WORDS, IT_NEGATIVE_WORDS, IT_PAST_TENSE_IRREGULAR, IT_PET_NAMES,
+  IT_TOPIC_WORDS_7, IT_WORDS_14, IT_PHRASES_11, IT_WORDS_15, IT_WORDS_16,
+  IT_ENDERING_24, IT_QUALIFIERS_26, IT_HEDGES_27, IT_FORMAL_30, IT_DEFLECTION_31,
+  IT_INDIGNATION_36, IT_GUILT_37, IT_REASSURANCE_38, IT_VICTIM_39,
+  IT_MINIMIZATION_40, IT_EVASIVE_OPENINGS, IT_QUESTION_STARTERS,
+  IT_CONTRADICTION_PAIRS, IT_COMMON_WORDS, IT_INVALIDATING_55,
+  PARAM_META_IT, IT_OPINIONS, IT_PREFIXES, IT_MARKER_BANDS, IT_VERDICTS,
+} from "@/lib/i18n/analyzerIt";
+
+// ─── Merged word lists (English + Italian) ────────────────────────
 
 const CURSE_WORDS = [
   "fuck", "shit", "damn", "bitch", "bastard", "crap", "ass", "hell", "dick",
   "piss", "bloody", "bugger", "wanker", "twat", "cunt", "prick", "slut", "whore",
+  ...IT_CURSE_WORDS,
 ];
 
 const NEGATIVE_WORDS = new Set([
   "not", "no", "never", "none", "nobody", "nothing", "nowhere", "neither", "nor",
   "cannot", "cant", "dont", "doesnt", "didnt", "wont", "wouldnt", "isnt", "arent",
   "wasnt", "werent", "havent", "hasnt", "hadnt", "aint", "barely", "scarcely", "hardly",
+  ...IT_NEGATIVE_WORDS,
 ]);
 
 const PAST_TENSE_IRREGULAR = new Set([
@@ -21,6 +37,7 @@ const PAST_TENSE_IRREGULAR = new Set([
   "broke", "chose", "drove", "fell", "flew", "grew", "held", "hurt", "led",
   "lost", "rode", "rang", "rose", "sang", "sank", "spent", "stole", "threw",
   "woke", "wore", "built", "caught", "fought", "sent", "became", "ate", "drank",
+  ...IT_PAST_TENSE_IRREGULAR,
 ]);
 
 const PET_NAMES = [
@@ -28,6 +45,7 @@ const PET_NAMES = [
   "babe", "sweetheart", "treasure", "gorgeous", "beautiful", "sweet pea",
   "lovely", "dear", "love", "angel", "pumpkin", "cutie", "precious", "sunshine",
   "honeybee", "sweetie pie", "snookums", "sweetheart",
+  ...IT_PET_NAMES,
 ];
 
 const TOPIC_WORDS_7 = new Set([
@@ -36,9 +54,10 @@ const TOPIC_WORDS_7 = new Set([
   "career", "money", "cash", "broke", "energy", "tired", "depression", "depressed",
   "anxious", "anxiety", "counselling", "counseling", "therapy", "therapist", "luck",
   "unlucky", "suffering", "suffer", "secret", "secrets", "hidden",
+  ...IT_TOPIC_WORDS_7,
 ]);
 
-const WORDS_14 = ["mom", "dad", "sister", "brother", "cousin", "legal", "trouble"];
+const WORDS_14 = ["mom", "dad", "sister", "brother", "cousin", "legal", "trouble", ...IT_WORDS_14];
 
 const PHRASES_11 = [
   "good bye", "goodbye", "forget it", "never contact me again", "enough",
@@ -46,6 +65,7 @@ const PHRASES_11 = [
   "i can not believe you", "i cannot believe you", "im so hurt", "what is this",
   "you are hurting me", "this hurts", "lol", "wtf", "are you serious", "you said",
   "i thought", "i cant believe it", "i can't believe it",
+  ...IT_PHRASES_11,
 ];
 
 const WORDS_15 = [
@@ -55,80 +75,95 @@ const WORDS_15 = [
   "friend", "guilty", "road", "future", "sorry", "amazing", "great", "forever",
   "eternity", "light", "love", "fortune", "weight", "pain", "silence", "tears",
   "games", "lies", "trust", "proof", "deceit", "abandoned", "betrayed", "forgotten",
+  ...IT_WORDS_15,
 ];
 
 const WORDS_16 = [
   "venom", "mistrust", "lies", "bullshit", "bollocks", "betrayal", "trust",
   "heard", "manipulated", "manipulation", "crime", "justice", "honour", "honor", "swear",
+  ...IT_WORDS_16,
 ];
 
 const ENDERING_24 = [
   "baby", "honey", "sugar", "sweetie", "pooh bear", "darling", "my love",
   "babe", "sweetheart", "treasure", "gorgeous", "beautiful", "sweet pea", "lovely",
+  ...IT_ENDERING_24,
 ];
 
 const QUALIFIERS_26 = [
   "basically", "honestly", "literally", "frankly", "truthfully", "sincerely",
   "to be honest", "in all honesty", "to tell the truth",
+  ...IT_QUALIFIERS_26,
 ];
 
 const HEDGES_27 = [
   "i think", "i believe", "maybe", "sort of", "kind of", "perhaps", "possibly",
   "i guess", "i suppose", "i mean", "i assume", "i imagine",
+  ...IT_HEDGES_27,
 ];
 
 const FORMAL_30 = [
   "furthermore", "moreover", "nevertheless", "notwithstanding", "accordingly",
   "henceforth", "in addition", "with that being said", "that being said",
+  ...IT_FORMAL_30,
 ];
 
 const DEFLECTION_31 = [
   "thats not the point", "the real issue is", "thats beside the point",
   "not the point", "lets focus on", "but the real", "but the thing is",
+  ...IT_DEFLECTION_31,
 ];
 
 const INDIGNATION_36 = [
   "how dare you", "i cant believe you", "how could you", "the nerve",
   "you have some nerve", "the audacity",
+  ...IT_INDIGNATION_36,
 ];
 
 const GUILT_37 = [
   "after everything ive done", "after all ive done", "i guess im the bad guy",
   "i guess im just the bad guy", "fine im the bad guy", "i guess im the villain",
   "im the bad guy", "im always the bad guy",
+  ...IT_GUILT_37,
 ];
 
 const REASSURANCE_38 = [
   "i promise", "i swear", "i would never", "i swear on my", "i give you my word",
   "cross my heart", "i swear to god", "hand on my heart",
+  ...IT_REASSURANCE_38,
 ];
 
 const VICTIM_39 = [
   "im the one whos hurt", "im the victim", "im the one who got hurt",
   "im the one suffering", "im the one being hurt", "im hurt here",
   "im the injured party",
+  ...IT_VICTIM_39,
 ];
 
 const MINIMIZATION_40 = [
   "not a big deal", "no big deal", "its not a big deal", "youre overreacting",
   "it was nothing", "youre making a big deal", "youre being dramatic",
   "overreacting", "making a mountain", "storm in a teacup",
+  ...IT_MINIMIZATION_40,
 ];
 
 const QUESTION_STARTERS = new Set([
   "what", "why", "how", "when", "where", "who", "which", "whose", "whom",
   "do", "does", "did", "is", "are", "was", "were", "can", "could", "would",
   "should", "will", "have", "has", "am", "shall", "may", "might", "must",
+  ...IT_QUESTION_STARTERS,
 ]);
 
 const CONTRADICTION_PAIRS = [
   ["did", "didnt"], ["was", "wasnt"], ["will", "wont"], ["can", "cant"],
   ["have", "havent"], ["does", "doesnt"], ["is", "isnt"], ["are", "arent"],
+  ...IT_CONTRADICTION_PAIRS,
 ];
 
 const EVASIVE_OPENINGS = [
   "well", "look", "listen", "okay so", "ok so", "so look", "see here",
   "so you see", "now look",
+  ...IT_EVASIVE_OPENINGS,
 ];
 
 const CAPS_ALLOW = new Set([
@@ -151,11 +186,22 @@ const COMMON_WORDS = new Set([
   "made", "come", "came", "look", "take", "took", "give", "gave", "find", "found",
   "good", "bad", "really", "well", "still", "even", "because", "but", "and",
   "hi", "hello", "hey", "thanks", "thank", "ok", "okay", "please", "dear",
+  ...IT_COMMON_WORDS,
 ]);
+
+const INVALIDATING_55 = [
+  "crazy", "delusional", "lies", "lie", "lying", "deceive", "deception",
+  "gaslighting", "gas lighting", "gaslight", "cruel",
+  ...IT_INVALIDATING_55,
+];
+
+// ─── Text utilities ──────────────────────────────────────────────
 
 function normalize(s) {
   return s
     .toLowerCase()
+    .replace(/[àáâãä]/g, "a").replace(/[èéêë]/g, "e").replace(/[ìíîï]/g, "i")
+    .replace(/[òóôõö]/g, "o").replace(/[ùúûü]/g, "u").replace(/[ç]/g, "c")
     .replace(/['`´]/g, "")
     .replace(/[^a-z0-9 ]/g, " ")
     .replace(/\s+/g, " ")
@@ -173,6 +219,8 @@ function isPastTense(word) {
   const w = word.toLowerCase();
   if (PAST_TENSE_IRREGULAR.has(w)) return true;
   if (/ed$/.test(w) && w.length > 3) return true;
+  // Italian imperfetto
+  if (/(avo|evo|ivo|avo|evi|eva|ivamo|evate|ivano|avamo|avate)$/.test(w) && w.length > 4) return true;
   return false;
 }
 
@@ -183,736 +231,581 @@ function isProperName(token, isFirstInSentence) {
   if (token.toLowerCase() === "i") return false;
   if (isFirstInSentence) return false;
   if (COMMON_WORDS.has(token.toLowerCase())) return false;
-  // all-caps (acronyms) don't count as a dropped name
   if (token === token.toUpperCase() && token.length > 1) return false;
-  return /^[A-Za-z]+$/.test(token);
+  return /^[A-Za-zÀ-ÿ]+$/.test(token);
 }
 
-export function analyzeText(rawText) {
+// ─── Analysis ────────────────────────────────────────────────────
+
+export function analyzeText(rawText, lang = "en") {
   const raw = rawText || "";
   const squashed = normalize(raw);
   const words = squashed ? squashed.split(" ") : [];
-  // original-case tokens for capitalization checks
-  const tokens = raw.match(/[A-Za-z''-]+/g) || [];
+  const tokens = raw.match(/[A-Za-zÀ-ÿ''-]+/g) || [];
 
   const first = (n) => words.slice(0, n);
   const firstJoined = (n) => first(n).join(" ");
   const inFirst = (n, w) => first(n).includes(w);
 
   const params = [];
+  const it = lang === "it";
 
-  // 1. Curse words in the first 9 words
+  // Helper: build a param with EN (inline) or IT (from catalog) name/detail
+  const mk = (num, hit, enName, enDetail) => ({
+    number: num,
+    name: it ? PARAM_META_IT[num].name : enName,
+    triggered: hit.triggered,
+    detail: it ? PARAM_META_IT[num].detail(hit) : enDetail,
+  });
+
+  // 1
   {
     const hits = first(9).filter((w) => CURSE_WORDS.includes(w));
-    params.push({
-      number: 1,
-      name: "Curse word in first 9 words",
-      triggered: hits.length > 0,
-      detail: hits.length ? `Found "${hits.join(", ")}" in the opening words.` : "No curse words in the first 9 words.",
-    });
+    params.push(mk(1, { triggered: hits.length > 0, words: hits.join(", ") },
+      "Curse word in first 9 words",
+      hits.length ? `Found "${hits.join(", ")}" in the opening words.` : "No curse words in the first 9 words."));
   }
 
-  // 2. "I" in the first 6 words
+  // 2
   {
     const hit = inFirst(6, "i");
-    params.push({
-      number: 2,
-      name: '"I" in the first 6 words',
-      triggered: hit,
-      detail: hit ? 'The word "I" appears in the first 6 words.' : 'The word "I" is not in the first 6 words.',
-    });
+    params.push(mk(2, { triggered: hit },
+      '"I" in the first 6 words',
+      hit ? 'The word "I" appears in the first 6 words.' : 'The word "I" is not in the first 6 words.'));
   }
 
-  // 3. Past-tense verb in the first 12 words
+  // 3
   {
     const hits = first(12).filter(isPastTense);
-    params.push({
-      number: 3,
-      name: "Past-tense verb in first 12 words",
-      triggered: hits.length > 0,
-      detail: hits.length ? `Past-tense verb "${hits[0]}" found early.` : "No past-tense verb in the first 12 words.",
-    });
+    params.push(mk(3, { triggered: hits.length > 0, word: hits[0] || "" },
+      "Past-tense verb in first 12 words",
+      hits.length ? `Past-tense verb "${hits[0]}" found early.` : "No past-tense verb in the first 12 words."));
   }
 
-  // 4. Double negative in the first 40 words
+  // 4
   {
     const negs = first(40).filter((w) => NEGATIVE_WORDS.has(w));
-    params.push({
-      number: 4,
-      name: "Double negative in first 40 words",
-      triggered: negs.length >= 2,
-      detail: negs.length >= 2 ? `Two negations ("${negs.slice(0, 2).join('" and "')}") in the first 40 words.` : "Fewer than two negations in the first 40 words.",
-    });
+    params.push(mk(4, { triggered: negs.length >= 2, first: negs[0] || "", second: negs[1] || "" },
+      "Double negative in first 40 words",
+      negs.length >= 2 ? `Two negations ("${negs.slice(0, 2).join('" and "')}") in the first 40 words.` : "Fewer than two negations in the first 40 words."));
   }
 
-  // 5. Pet name followed by a comma
+  // 5
   {
     let hit = null;
     for (const p of PET_NAMES) {
       const re = new RegExp("\\b" + p.replace(/ /g, "\\s+") + "\\b\\s*,", "i");
       if (re.test(raw)) { hit = p; break; }
     }
-    params.push({
-      number: 5,
-      name: "Pet name followed by a comma",
-      triggered: !!hit,
-      detail: hit ? `"${hit}," — a pet name directly followed by a comma.` : "No pet name followed by a comma.",
-    });
+    params.push(mk(5, { triggered: !!hit, word: hit || "" },
+      "Pet name followed by a comma",
+      hit ? `"${hit}," — a pet name directly followed by a comma.` : "No pet name followed by a comma."));
   }
 
-  // 6. More than a double space between paragraphs
+  // 6
   {
     const extraSpaces = / {3,}/.test(raw);
     const tripleNewlines = /\n[ \t]*\n[ \t]*\n/.test(raw);
-    params.push({
-      number: 6,
-      name: "More than a double space between paragraphs",
-      triggered: extraSpaces || tripleNewlines,
-      detail: (extraSpaces || tripleNewlines) ? "Excessive spacing detected between lines/paragraphs." : "Normal spacing between paragraphs.",
-    });
+    const triggered = extraSpaces || tripleNewlines;
+    params.push(mk(6, { triggered },
+      "More than a double space between paragraphs",
+      triggered ? "Excessive spacing detected between lines/paragraphs." : "Normal spacing between paragraphs."));
   }
 
-  // 7. Sensitive topics in the first 80 words
+  // 7
   {
     const hits = first(80).filter((w) => TOPIC_WORDS_7.has(w));
-    params.push({
-      number: 7,
-      name: "Heavy topics in first 80 words (parents, illness, money, depression…)",
-      triggered: hits.length > 0,
-      detail: hits.length ? `Mentions "${[...new Set(hits)].slice(0, 4).join(", ")}" early in the message.` : "No heavy topics in the first 80 words.",
-    });
+    const unique = [...new Set(hits)].slice(0, 4).join(", ");
+    params.push(mk(7, { triggered: hits.length > 0, words: unique },
+      "Heavy topics in first 80 words (parents, illness, money, depression…)",
+      hits.length ? `Mentions "${unique}" early in the message.` : "No heavy topics in the first 80 words."));
   }
 
-  // 8. "you" in the first 3 words
+  // 8
   {
     const hit = inFirst(3, "you");
-    params.push({
-      number: 8,
-      name: '"you" in the first 3 words',
-      triggered: hit,
-      detail: hit ? 'The message opens by addressing "you".' : '"you" is not in the first 3 words.',
-    });
+    params.push(mk(8, { triggered: hit },
+      '"you" in the first 3 words',
+      hit ? 'The message opens by addressing "you".' : '"you" is not in the first 3 words.'));
   }
 
-  // 9. Third-party name dropped in the first 60 words
+  // 9
   {
     let name = null;
     for (let i = 0; i < Math.min(60, tokens.length); i++) {
-      // isFirstInSentence: previous token ends a sentence (heuristic: preceded by . ! ? or start)
       const prev = i > 0 ? tokens[i - 1] : "";
       const prevEndsSentence = i === 0 || /[.!?]$/.test(prev);
       if (isProperName(tokens[i], prevEndsSentence)) { name = tokens[i]; break; }
     }
-    params.push({
-      number: 9,
-      name: "Third-party name dropped in first 60 words",
-      triggered: !!name,
-      detail: name ? `Proper name "${name}" appears early.` : "No third-party name dropped in the first 60 words.",
-    });
+    params.push(mk(9, { triggered: !!name, name: name || "" },
+      "Third-party name dropped in first 60 words",
+      name ? `Proper name "${name}" appears early.` : "No third-party name dropped in the first 60 words."));
   }
 
-  // 10. "you dont know" in the first 50 words
+  // 10
   {
     const hit = firstJoined(50).includes("you dont know");
-    params.push({
-      number: 10,
-      name: '"you don\'t know" in the first 50 words',
-      triggered: hit,
-      detail: hit ? 'The phrase "you don\'t know" appears early.' : 'No "you don\'t know" in the first 50 words.',
-    });
+    params.push(mk(10, { triggered: hit },
+      '"you don\'t know" in the first 50 words',
+      hit ? 'The phrase "you don\'t know" appears early.' : 'No "you don\'t know" in the first 50 words.'));
   }
 
-  // 11. Specific phrases in the first 75 words
+  // 11
   {
     const block = firstJoined(75);
     const hit = PHRASES_11.find((p) => block.includes(normalize(p)));
-    params.push({
-      number: 11,
-      name: "Dismissive/dramatic phrases in first 75 words",
-      triggered: !!hit,
-      detail: hit ? `Found "${hit}" in the first 75 words.` : "None of the flagged phrases appear in the first 75 words.",
-    });
+    params.push(mk(11, { triggered: !!hit, phrase: hit || "" },
+      "Dismissive/dramatic phrases in first 75 words",
+      hit ? `Found "${hit}" in the first 75 words.` : "None of the flagged phrases appear in the first 75 words."));
   }
 
-  // 12. "hope you're good" at any stage
+  // 12
   {
-    const hit = squashed.includes("hope youre good") || squashed.includes("hope you are good");
-    params.push({
-      number: 12,
-      name: '"hope you\'re good" anywhere',
-      triggered: hit,
-      detail: hit ? 'The phrase "hope you\'re good" appears in the message.' : 'No "hope you\'re good" in the message.',
-    });
+    const hit = squashed.includes("hope youre good") || squashed.includes("hope you are good") || squashed.includes("spero che tu stia bene") || squashed.includes("spero tu stia bene");
+    params.push(mk(12, { triggered: hit },
+      '"hope you\'re good" anywhere',
+      hit ? 'The phrase "hope you\'re good" appears in the message.' : 'No "hope you\'re good" in the message.'));
   }
 
-  // 13. "narcissist" in the first 90 words
+  // 13
   {
-    const hit = firstJoined(90).includes("narcissist");
-    params.push({
-      number: 13,
-      name: '"narcissist" in the first 90 words',
-      triggered: hit,
-      detail: hit ? 'The word "narcissist" appears early.' : 'No "narcissist" in the first 90 words.',
-    });
+    const hit = firstJoined(90).includes("narcissist") || firstJoined(90).includes("narcisista");
+    params.push(mk(13, { triggered: hit },
+      '"narcissist" in the first 90 words',
+      hit ? 'The word "narcissist" appears early.' : 'No "narcissist" in the first 90 words.'));
   }
 
-  // 14. Family/legal words in the first 15 words
+  // 14
   {
     const hits = first(15).filter((w) => WORDS_14.includes(w));
-    params.push({
-      number: 14,
-      name: "Family/legal words in first 15 words",
-      triggered: hits.length > 0,
-      detail: hits.length ? `Found "${[...new Set(hits)].join(", ")}" in the opening words.` : "None of those words in the first 15 words.",
-    });
+    const unique = [...new Set(hits)].join(", ");
+    params.push(mk(14, { triggered: hits.length > 0, words: unique },
+      "Family/legal words in first 15 words",
+      hits.length ? `Found "${unique}" in the opening words.` : "None of those words in the first 15 words."));
   }
 
-  // 15. Specific words followed by at least 3 dots
+  // 15
   {
     let hit = null;
     for (const w of WORDS_15) {
       const re = new RegExp("\\b" + w.replace(/ /g, "\\s+") + "\\b\\s*\\.{3,}", "i");
       if (re.test(raw)) { hit = w; break; }
     }
-    params.push({
-      number: 15,
-      name: "Emotional word followed by ellipsis (…)",
-      triggered: !!hit,
-      detail: hit ? `"${hit}…" — an emotional word followed by three or more dots.` : "No flagged word followed by an ellipsis.",
-    });
+    params.push(mk(15, { triggered: !!hit, word: hit || "" },
+      "Emotional word followed by ellipsis (…)",
+      hit ? `"${hit}…" — an emotional word followed by three or more dots.` : "No flagged word followed by an ellipsis."));
   }
 
-  // 16. Accusatory words in the first 20 words
+  // 16
   {
     const hits = first(20).filter((w) => WORDS_16.includes(w));
-    params.push({
-      number: 16,
-      name: "Accusatory words in first 20 words",
-      triggered: hits.length > 0,
-      detail: hits.length ? `Found "${hits.join(", ")}" in the opening words.` : "None of those words in the first 20 words.",
-    });
+    params.push(mk(16, { triggered: hits.length > 0, words: hits.join(", ") },
+      "Accusatory words in first 20 words",
+      hits.length ? `Found "${hits.join(", ")}" in the opening words.` : "None of those words in the first 20 words."));
   }
 
-  // 17. Full stops with fewer than 4 words between them
+  // 17
   {
     const segments = raw.split(/[.]+/).map((s) => s.trim()).filter(Boolean);
-    // inner segments (have a period before and after)
-    const inner = segments.slice(1, -1).concat(segments.length > 2 ? [] : []);
     const shortInner = segments.slice(1, -1).some((s) => {
-      const wc = (s.match(/[A-Za-z''-]+/g) || []).length;
+      const wc = (s.match(/[A-Za-zÀ-ÿ''-]+/g) || []).length;
       return wc >= 1 && wc <= 3;
     });
-    params.push({
-      number: 17,
-      name: "Full stops with fewer than 4 words between them",
-      triggered: shortInner,
-      detail: shortInner ? "Choppy sentences — periods placed with fewer than 4 words between them." : "No abnormally short segments between full stops.",
-    });
+    params.push(mk(17, { triggered: shortInner },
+      "Full stops with fewer than 4 words between them",
+      shortInner ? "Choppy sentences — periods placed with fewer than 4 words between them." : "No abnormally short segments between full stops."));
   }
 
-  // 18. "!!!" more than once
+  // 18
   {
     const count = (raw.match(/!{3,}/g) || []).length;
-    params.push({
-      number: 18,
-      name: '"!!!" used more than once',
-      triggered: count > 1,
-      detail: count > 1 ? `"!!!" appears ${count} times.` : `"!!!" is not used more than once.`,
-    });
+    params.push(mk(18, { triggered: count > 1, count },
+      '"!!!" used more than once',
+      count > 1 ? `"!!!" appears ${count} times.` : `"!!!" is not used more than once.`));
   }
 
-  // 19. "if" and "apologise" in the same sentence
+  // 19
   {
-    const hit = splitSentences(raw).some((s) => {
-      const n = normalize(s);
-      return n.includes("if") && (n.includes("apologise") || n.includes("apologize") || n.includes("sorry"));
-    });
-    // note: rule says "apologise"; we also accept "apologize" as a spelling variant
     const strictHit = splitSentences(raw).some((s) => {
       const n = normalize(s);
       return n.includes("if") && (n.includes("apologise") || n.includes("apologize"));
+    }) || splitSentences(raw).some((s) => {
+      const n = normalize(s);
+      return n.includes("se") && (n.includes("scuso") || n.includes("scusami") || n.includes("dispiace"));
     });
-    params.push({
-      number: 19,
-      name: '"if" and "apologise" in the same sentence',
-      triggered: strictHit,
-      detail: strictHit ? 'A sentence contains both "if" and "apologise/apologize".' : 'No sentence combines "if" with "apologise".',
-    });
+    params.push(mk(19, { triggered: strictHit },
+      '"if" and "apologise" in the same sentence',
+      strictHit ? 'A sentence contains both "if" and "apologise/apologize".' : 'No sentence combines "if" with "apologise".'));
   }
 
-  // 20. "mind" and "tricks" in the same sentence
+  // 20
   {
     const hit = splitSentences(raw).some((s) => {
       const n = normalize(s);
-      return n.includes("mind") && n.includes("tricks");
+      return (n.includes("mind") && n.includes("tricks")) || (n.includes("mente") && n.includes("trucchetti"));
     });
-    params.push({
-      number: 20,
-      name: '"mind" and "tricks" in the same sentence',
-      triggered: hit,
-      detail: hit ? 'A sentence contains both "mind" and "tricks".' : 'No sentence combines "mind" and "tricks".',
-    });
+    params.push(mk(20, { triggered: hit },
+      '"mind" and "tricks" in the same sentence',
+      hit ? 'A sentence contains both "mind" and "tricks".' : 'No sentence combines "mind" and "tricks".'));
   }
 
-  // 21. "coward" in the first 23 words
+  // 21
   {
-    const hit = firstJoined(23).includes("coward");
-    params.push({
-      number: 21,
-      name: '"coward" in the first 23 words',
-      triggered: hit,
-      detail: hit ? 'The word "coward" appears early.' : 'No "coward" in the first 23 words.',
-    });
+    const hit = firstJoined(23).includes("coward") || firstJoined(23).includes("vigliacco") || firstJoined(23).includes("vigliacca");
+    params.push(mk(21, { triggered: hit },
+      '"coward" in the first 23 words',
+      hit ? 'The word "coward" appears early.' : 'No "coward" in the first 23 words.'));
   }
 
-  // 22. "intentions" and "pure" in the same phrase
+  // 22
   {
     const hit = splitSentences(raw).some((s) => {
       const n = normalize(s);
-      return n.includes("intentions") && n.includes("pure");
+      return (n.includes("intentions") && n.includes("pure")) || (n.includes("intenzioni") && (n.includes("puro") || n.includes("pure")));
     });
-    params.push({
-      number: 22,
-      name: '"intentions" and "pure" in the same phrase',
-      triggered: hit,
-      detail: hit ? 'A phrase contains both "intentions" and "pure".' : 'No phrase combines "intentions" and "pure".',
-    });
+    params.push(mk(22, { triggered: hit },
+      '"intentions" and "pure" in the same phrase',
+      hit ? 'A phrase contains both "intentions" and "pure".' : 'No phrase combines "intentions" and "pure".'));
   }
 
-  // 23. "I have a kind heart" sequence anywhere
+  // 23
   {
-    const hit = squashed.includes("i have a kind heart");
-    params.push({
-      number: 23,
-      name: '"I have a kind heart" sequence',
-      triggered: hit,
-      detail: hit ? 'The exact sequence "I have a kind heart" is present.' : 'That sequence does not appear.',
-    });
+    const hit = squashed.includes("i have a kind heart") || squashed.includes("ho un cuore gentile") || squashed.includes("ho un cuore buono");
+    params.push(mk(23, { triggered: hit },
+      '"I have a kind heart" sequence',
+      hit ? 'The exact sequence "I have a kind heart" is present.' : 'That sequence does not appear.'));
   }
 
-  // 24. "come on now" followed by an endearing term
+  // 24
   {
     let hit = null;
-    const idx = squashed.indexOf("come on now");
+    const phrases = ["come on now", "dai su", "andiamo su", "dai ora"];
+    let idx = -1;
+    for (const ph of phrases) {
+      idx = squashed.indexOf(ph);
+      if (idx !== -1) break;
+    }
     if (idx !== -1) {
       const tail = squashed.slice(idx).split(" ").slice(0, 10).join(" ");
       hit = ENDERING_24.find((e) => tail.includes(normalize(e)));
     }
-    params.push({
-      number: 24,
-      name: '"come on now" followed by an endearing term',
-      triggered: !!hit,
-      detail: hit ? `"come on now" is followed by the endearing term "${hit}".` : '"come on now" is not followed by an endearing term.',
-    });
+    params.push(mk(24, { triggered: !!hit, word: hit || "" },
+      '"come on now" followed by an endearing term',
+      hit ? `"come on now" is followed by the endearing term "${hit}".` : '"come on now" is not followed by an endearing term.'));
   }
 
-  // 25. Unintentional grammar mistakes / freudian slips
+  // 25
   {
     const slips = [];
-    // repeated adjacent word
     for (let i = 0; i < tokens.length - 1; i++) {
       if (tokens[i].toLowerCase() === tokens[i + 1].toLowerCase() && tokens[i].length > 1) {
         slips.push(`repeated word "${tokens[i]}"`);
         break;
       }
     }
-    // 3+ repeated letters (emphasis/typo) e.g. "soooo", "ahhhh"
     if (!slips.length && /([a-zA-Z])\1{3,}/.test(raw)) {
       slips.push("stretched/typo spelling (e.g. repeated letters)");
     }
-    // two-word sentence fragment that isn't a greeting/closing
-    const allow = new Set(["hi there", "hey there", "good morning", "good night", "thank you", "take care", "see you", "lets talk", "lets go", "my bad", "im sorry", "i see", "you know", "you too", "no worries", "love you", "miss you"]);
+    const allow = new Set(["hi there", "hey there", "good morning", "good night", "thank you", "take care", "see you", "lets talk", "lets go", "my bad", "im sorry", "i see", "you know", "you too", "no worries", "love you", "miss you", "ciao ciao", "ti amo", "grazie mille"]);
     if (!slips.length) {
       for (const s of splitSentences(raw)) {
-        const wc = (s.match(/[A-Za-z''-]+/g) || []).length;
+        const wc = (s.match(/[A-Za-zÀ-ÿ''-]+/g) || []).length;
         if (wc === 2 && !allow.has(normalize(s))) {
           slips.push(`two-word fragment "${s}"`);
           break;
         }
       }
     }
-    params.push({
-      number: 25,
-      name: "Unintentional grammar mistakes / freudian slips",
-      triggered: slips.length > 0,
-      detail: slips.length ? `Possible slip detected: ${slips[0]}.` : "No obvious freudian slips or unprovoked mistakes detected.",
-    });
+    params.push(mk(25, { triggered: slips.length > 0, slip: slips[0] || "" },
+      "Unintentional grammar mistakes / freudian slips",
+      slips.length ? `Possible slip detected: ${slips[0]}.` : "No obvious freudian slips or unprovoked mistakes detected."));
   }
 
-  // 26. Overuse of sincerity qualifiers
+  // 26
   {
     const count = QUALIFIERS_26.reduce((acc, q) => acc + (squashed.split(normalize(q)).length - 1), 0);
-    params.push({
-      number: 26,
-      name: "Overuse of sincerity qualifiers (honestly, literally, basically…)",
-      triggered: count > 1,
-      detail: count > 1 ? `${count} sincerity qualifiers — over-asserting honesty.` : "No overuse of sincerity qualifiers.",
-    });
+    params.push(mk(26, { triggered: count > 1, count },
+      "Overuse of sincerity qualifiers (honestly, literally, basically…)",
+      count > 1 ? `${count} sincerity qualifiers — over-asserting honesty.` : "No overuse of sincerity qualifiers."));
   }
 
-  // 27. Hedging / distancing language
+  // 27
   {
     const count = HEDGES_27.reduce((acc, h) => acc + (squashed.split(normalize(h)).length - 1), 0);
-    params.push({
-      number: 27,
-      name: "Hedging / distancing language (I think, maybe, sort of…)",
-      triggered: count > 1,
-      detail: count > 1 ? `${count} hedging phrases — softening claims.` : "No repeated hedging language.",
-    });
+    params.push(mk(27, { triggered: count > 1, count },
+      "Hedging / distancing language (I think, maybe, sort of…)",
+      count > 1 ? `${count} hedging phrases — softening claims.` : "No repeated hedging language."));
   }
 
-  // 28. Third-person self-reference (generic "you" instead of "I")
+  // 28
   {
     const genericYou = splitSentences(raw).filter((s) => {
       const n = normalize(s);
-      return n.includes("you") && !n.startsWith("i ") && !n.includes(" i ");
+      return (n.includes("you") || n.includes("tu")) && !n.startsWith("i ") && !n.startsWith("io ") && !n.includes(" i ") && !n.includes(" io ");
     }).length;
-    params.push({
-      number: 28,
-      name: 'Third-person self-reference (generic "you" instead of "I")',
-      triggered: genericYou > 2,
-      detail: genericYou > 2 ? `${genericYou} sentences use generic "you" — distancing from own actions.` : "No excessive third-person self-reference.",
-    });
+    params.push(mk(28, { triggered: genericYou > 2, count: genericYou },
+      'Third-person self-reference (generic "you" instead of "I")',
+      genericYou > 2 ? `${genericYou} sentences use generic "you" — distancing from own actions.` : "No excessive third-person self-reference."));
   }
 
-  // 29. Passive voice (avoiding personal agency)
+  // 29
   {
-    const passiveRe = /\b(was|were|been|being|is|are|am)\s+[a-z]+ed\b/gi;
+    const passiveRe = /\b(was|were|been|being|is|are|am|veniva|venivano|viene|vengono|era|erano|stato|stata)\s+[a-zà-ÿ]+(ed|to|ato|uta|iti|ute)\b/gi;
     const matches = (raw.match(passiveRe) || []).length;
-    params.push({
-      number: 29,
-      name: "Passive voice (avoiding personal agency)",
-      triggered: matches > 1,
-      detail: matches > 1 ? `${matches} passive-voice constructions detected.` : "No repeated passive-voice constructions.",
-    });
+    params.push(mk(29, { triggered: matches > 1, count: matches },
+      "Passive voice (avoiding personal agency)",
+      matches > 1 ? `${matches} passive-voice constructions detected.` : "No repeated passive-voice constructions."));
   }
 
-  // 30. Overly formal or stilted phrasing
+  // 30
   {
     const hits = FORMAL_30.filter((f) => squashed.includes(normalize(f)));
-    params.push({
-      number: 30,
-      name: "Overly formal or stilted phrasing",
-      triggered: hits.length > 0,
-      detail: hits.length ? `Formal phrasing "${hits[0]}" detected.` : "No sudden formal phrasing.",
-    });
+    params.push(mk(30, { triggered: hits.length > 0, phrase: hits[0] || "" },
+      "Overly formal or stilted phrasing",
+      hits.length ? `Formal phrasing "${hits[0]}" detected.` : "No sudden formal phrasing."));
   }
 
-  // 31. Sudden topic change / deflection
+  // 31
   {
     const hits = DEFLECTION_31.filter((d) => squashed.includes(normalize(d)));
-    params.push({
-      number: 31,
-      name: "Sudden topic change / deflection",
-      triggered: hits.length > 0,
-      detail: hits.length ? `Deflection phrase "${hits[0]}" detected.` : "No deflection phrases detected.",
-    });
+    params.push(mk(31, { triggered: hits.length > 0, phrase: hits[0] || "" },
+      "Sudden topic change / deflection",
+      hits.length ? `Deflection phrase "${hits[0]}" detected.` : "No deflection phrases detected."));
   }
 
-  // 32. Answering a question with a question
+  // 32
   {
     const doubleQ = /\?{2,}/.test(raw) || /\?\s+\?/.test(raw);
-    params.push({
-      number: 32,
-      name: "Answering a question with a question",
-      triggered: doubleQ,
-      detail: doubleQ ? 'Consecutive "??" or stacked questions — turning it back on the accuser.' : "No question-with-a-question pattern.",
-    });
+    params.push(mk(32, { triggered: doubleQ },
+      "Answering a question with a question",
+      doubleQ ? 'Consecutive "??" or stacked questions — turning it back on the accuser.' : "No question-with-a-question pattern."));
   }
 
-  // 33. Over-explaining / unnecessary detail
+  // 33
   {
     const sentences = splitSentences(raw);
-    const longest = sentences.reduce((m, s) => Math.max(m, (s.match(/[A-Za-z''-]+/g) || []).length), 0);
-    params.push({
-      number: 33,
-      name: "Over-explaining / unnecessary detail",
-      triggered: longest > 40 || words.length > 250,
-      detail: (longest > 40 || words.length > 250) ? `Long-winded — longest sentence ${longest} words, total ${words.length} words.` : "No excessive over-explaining.",
-    });
+    const longest = sentences.reduce((m, s) => Math.max(m, (s.match(/[A-Za-zÀ-ÿ''-]+/g) || []).length), 0);
+    const triggered = longest > 40 || words.length > 250;
+    params.push(mk(33, { triggered, longest, total: words.length },
+      "Over-explaining / unnecessary detail",
+      triggered ? `Long-winded — longest sentence ${longest} words, total ${words.length} words.` : "No excessive over-explaining."));
   }
 
-  // 34. Delayed or evasive openings
+  // 34
   {
     const opening = firstJoined(3);
     const hit = EVASIVE_OPENINGS.find((o) => opening.startsWith(normalize(o)));
-    params.push({
-      number: 34,
-      name: "Delayed or evasive opening (Well…, Look…, Listen…)",
-      triggered: !!hit,
-      detail: hit ? `Opens with evasive "${hit}".` : "No evasive opening detected.",
-    });
+    params.push(mk(34, { triggered: !!hit, word: hit || "" },
+      "Delayed or evasive opening (Well…, Look…, Listen…)",
+      hit ? `Opens with evasive "${hit}".` : "No evasive opening detected."));
   }
 
-  // 35. Non-sequiturs / scattered sentence starts
+  // 35
   {
     const conjStarts = splitSentences(raw).filter((s) => {
       const n = normalize(s);
-      return n.startsWith("and ") || n.startsWith("but ") || n.startsWith("so ") || n.startsWith("or ");
+      return n.startsWith("and ") || n.startsWith("but ") || n.startsWith("so ") || n.startsWith("or ") ||
+        n.startsWith("e ") || n.startsWith("ma ") || n.startsWith("quindi ") || n.startsWith("o ");
     }).length;
-    params.push({
-      number: 35,
-      name: "Non-sequiturs / scattered sentence starts",
-      triggered: conjStarts > 2,
-      detail: conjStarts > 2 ? `${conjStarts} sentences start with conjunctions — scattered flow.` : "No scattered sentence flow.",
-    });
+    params.push(mk(35, { triggered: conjStarts > 2, count: conjStarts },
+      "Non-sequiturs / scattered sentence starts",
+      conjStarts > 2 ? `${conjStarts} sentences start with conjunctions — scattered flow.` : "No scattered sentence flow."));
   }
 
-  // 36. Feigned indignation
+  // 36
   {
     const hits = INDIGNATION_36.filter((p) => squashed.includes(normalize(p)));
-    params.push({
-      number: 36,
-      name: "Feigned indignation (how dare you…)",
-      triggered: hits.length > 0,
-      detail: hits.length ? `Indignant phrase "${hits[0]}" detected.` : "No feigned indignation.",
-    });
+    params.push(mk(36, { triggered: hits.length > 0, phrase: hits[0] || "" },
+      "Feigned indignation (how dare you…)",
+      hits.length ? `Indignant phrase "${hits[0]}" detected.` : "No feigned indignation."));
   }
 
-  // 37. Guilt-tripping
+  // 37
   {
     const hits = GUILT_37.filter((p) => squashed.includes(normalize(p)));
-    params.push({
-      number: 37,
-      name: "Guilt-tripping (after everything I've done…)",
-      triggered: hits.length > 0,
-      detail: hits.length ? `Guilt-trip phrase "${hits[0]}" detected.` : "No guilt-tripping detected.",
-    });
+    params.push(mk(37, { triggered: hits.length > 0, phrase: hits[0] || "" },
+      "Guilt-tripping (after everything I've done…)",
+      hits.length ? `Guilt-trip phrase "${hits[0]}" detected.` : "No guilt-tripping detected."));
   }
 
-  // 38. Excessive reassurance
+  // 38
   {
     const count = REASSURANCE_38.reduce((acc, p) => acc + (squashed.split(normalize(p)).length - 1), 0);
-    params.push({
-      number: 38,
-      name: "Excessive reassurance (I promise, I swear…)",
-      triggered: count > 1,
-      detail: count > 1 ? `${count} reassurance phrases — over-asserting trustworthiness.` : "No excessive reassurance.",
-    });
+    params.push(mk(38, { triggered: count > 1, count },
+      "Excessive reassurance (I promise, I swear…)",
+      count > 1 ? `${count} reassurance phrases — over-asserting trustworthiness.` : "No excessive reassurance."));
   }
 
-  // 39. Victim positioning
+  // 39
   {
     const hits = VICTIM_39.filter((p) => squashed.includes(normalize(p)));
-    params.push({
-      number: 39,
-      name: "Victim positioning (I'm the one who's hurt…)",
-      triggered: hits.length > 0,
-      detail: hits.length ? `Victim-positioning phrase "${hits[0]}" detected.` : "No victim positioning detected.",
-    });
+    params.push(mk(39, { triggered: hits.length > 0, phrase: hits[0] || "" },
+      "Victim positioning (I'm the one who's hurt…)",
+      hits.length ? `Victim-positioning phrase "${hits[0]}" detected.` : "No victim positioning detected."));
   }
 
-  // 40. Minimization
+  // 40
   {
     const hits = MINIMIZATION_40.filter((p) => squashed.includes(normalize(p)));
-    params.push({
-      number: 40,
-      name: "Minimization (it's not a big deal, you're overreacting…)",
-      triggered: hits.length > 0,
-      detail: hits.length ? `Minimizing phrase "${hits[0]}" detected.` : "No minimization detected.",
-    });
+    params.push(mk(40, { triggered: hits.length > 0, phrase: hits[0] || "" },
+      "Minimization (it's not a big deal, you're overreacting…)",
+      hits.length ? `Minimizing phrase "${hits[0]}" detected.` : "No minimization detected."));
   }
 
-  // 41. Self-contradiction (affirmative + negated same verb)
+  // 41
   {
     let pair = null;
     for (const [pos, neg] of CONTRADICTION_PAIRS) {
       if (words.includes(pos) && words.includes(neg)) { pair = [pos, neg]; break; }
     }
-    params.push({
-      number: 41,
-      name: "Self-contradiction (affirmative and negated same verb)",
-      triggered: !!pair,
-      detail: pair ? `Both "${pair[0]}" and "${pair[1]}" appear — possible contradiction.` : "No obvious self-contradiction detected.",
-    });
+    params.push(mk(41, { triggered: !!pair, first: pair ? pair[0] : "", second: pair ? pair[1] : "" },
+      "Self-contradiction (affirmative and negated same verb)",
+      pair ? `Both "${pair[0]}" and "${pair[1]}" appear — possible contradiction.` : "No obvious self-contradiction detected."));
   }
 
-  // 42. Temporal inconsistency (conflicting time references)
+  // 42
   {
-    const hasAlways = words.includes("always");
-    const hasNever = words.includes("never");
-    const hasRecent = words.includes("yesterday") || words.includes("tonight") || words.includes("earlier") || words.includes("last night");
-    const hasNeverBeen = squashed.includes("never been") || squashed.includes("havent been") || squashed.includes("first time");
-    params.push({
-      number: 42,
-      name: "Temporal inconsistency (conflicting time references)",
-      triggered: (hasAlways && hasNever) || (hasRecent && hasNeverBeen),
-      detail: ((hasAlways && hasNever) || (hasRecent && hasNeverBeen)) ? "Conflicting time references detected." : "No temporal inconsistency detected.",
-    });
+    const hasAlways = words.includes("always") || words.includes("sempre");
+    const hasNever = words.includes("never") || words.includes("mai");
+    const hasRecent = words.includes("yesterday") || words.includes("tonight") || words.includes("earlier") || words.includes("last night") || words.includes("ieri") || words.includes("stasera") || words.includes("prima");
+    const hasNeverBeen = squashed.includes("never been") || squashed.includes("havent been") || squashed.includes("first time") || squashed.includes("mai stato") || squashed.includes("prima volta");
+    const triggered = (hasAlways && hasNever) || (hasRecent && hasNeverBeen);
+    params.push(mk(42, { triggered },
+      "Temporal inconsistency (conflicting time references)",
+      triggered ? "Conflicting time references detected." : "No temporal inconsistency detected."));
   }
 
-  // 43. Pronoun shifts (I → we → you)
+  // 43
   {
-    const iCount = words.filter((w) => w === "i").length;
-    const weCount = words.filter((w) => w === "we" || w === "us" || w === "our").length;
-    const youCount = words.filter((w) => w === "you" || w === "your").length;
-    params.push({
-      number: 43,
-      name: "Pronoun shifts (I → we → you)",
-      triggered: iCount >= 3 && weCount >= 2 && youCount >= 2,
-      detail: (iCount >= 3 && weCount >= 2 && youCount >= 2) ? `Mixed pronouns — I(${iCount}), we(${weCount}), you(${youCount}).` : "No significant pronoun shifting.",
-    });
+    const iCount = words.filter((w) => w === "i" || w === "io").length;
+    const weCount = words.filter((w) => w === "we" || w === "us" || w === "our" || w === "noi" || w === "ci" || w === "nostro").length;
+    const youCount = words.filter((w) => w === "you" || w === "your" || w === "tu" || w === "tua" || w === "tuo").length;
+    const triggered = iCount >= 3 && weCount >= 2 && youCount >= 2;
+    params.push(mk(43, { triggered, i: iCount, we: weCount, you: youCount },
+      "Pronoun shifts (I → we → you)",
+      triggered ? `Mixed pronouns — I(${iCount}), we(${weCount}), you(${youCount}).` : "No significant pronoun shifting."));
   }
 
-  // 44. Excessive question marks in statements
+  // 44
   {
     const qMatches = raw.match(/[^.!?]*\?{2,}/g) || [];
     const stmtQuestions = qMatches.filter((m) => {
       const firstWord = normalize(m).split(" ")[0];
       return !QUESTION_STARTERS.has(firstWord);
     });
-    params.push({
-      number: 44,
-      name: 'Excessive question marks in statements ("I was at home??")',
-      triggered: stmtQuestions.length > 0,
-      detail: stmtQuestions.length > 0 ? `${stmtQuestions.length} statement(s) ending in "??" — defensive questioning.` : "No excessive question marks in statements.",
-    });
+    params.push(mk(44, { triggered: stmtQuestions.length > 0, count: stmtQuestions.length },
+      'Excessive question marks in statements ("I was at home??")',
+      stmtQuestions.length > 0 ? `${stmtQuestions.length} statement(s) ending in "??" — defensive questioning.` : "No excessive question marks in statements."));
   }
 
-  // 45. All-caps outbursts
+  // 45
   {
     const capsWords = (raw.match(/\b[A-Z]{4,}\b/g) || []).filter((w) => !CAPS_ALLOW.has(w));
-    params.push({
-      number: 45,
-      name: "All-caps outbursts",
-      triggered: capsWords.length > 0,
-      detail: capsWords.length > 0 ? `All-caps word "${capsWords[0]}" — sudden shouting.` : "No all-caps outbursts.",
-    });
+    params.push(mk(45, { triggered: capsWords.length > 0, word: capsWords[0] || "" },
+      "All-caps outbursts",
+      capsWords.length > 0 ? `All-caps word "${capsWords[0]}" — sudden shouting.` : "No all-caps outbursts."));
   }
 
-  // 46. Trailing-off fragments
+  // 46
   {
-    const ellipsisFrags = (raw.match(/[A-Za-z][^.!?\n]{0,40}(\.{2,}|…)/g) || []);
-    const shortFrags = ellipsisFrags.filter((f) => (f.match(/[A-Za-z]+/g) || []).length < 5);
-    const neverMind = squashed.includes("never mind") || squashed.includes("forget it");
-    params.push({
-      number: 46,
-      name: "Trailing-off fragments (I just… never mind)",
-      triggered: shortFrags.length > 0 || neverMind,
-      detail: (shortFrags.length > 0 || neverMind) ? "Trailing-off or abandoned thought detected." : "No trailing-off fragments.",
-    });
+    const ellipsisFrags = (raw.match(/[A-Za-zÀ-ÿ][^.!?\n]{0,40}(\.{2,}|…)/g) || []);
+    const shortFrags = ellipsisFrags.filter((f) => (f.match(/[A-Za-zÀ-ÿ]+/g) || []).length < 5);
+    const neverMind = squashed.includes("never mind") || squashed.includes("forget it") || squashed.includes("lascia stare") || squashed.includes("non importa");
+    const triggered = shortFrags.length > 0 || neverMind;
+    params.push(mk(46, { triggered },
+      "Trailing-off fragments (I just… never mind)",
+      triggered ? "Trailing-off or abandoned thought detected." : "No trailing-off fragments."));
   }
 
-  // 47. "You know nothing" anywhere
+  // 47
   {
-    const hit = squashed.includes("you know nothing");
-    params.push({
-      number: 47,
-      name: '"You know nothing" anywhere',
-      triggered: hit,
-      detail: hit ? 'The phrase "you know nothing" appears in the message.' : 'No "you know nothing" in the message.',
-    });
+    const hit = squashed.includes("you know nothing") || squashed.includes("non sai niente") || squashed.includes("non sai nulla");
+    params.push(mk(47, { triggered: hit },
+      '"You know nothing" anywhere',
+      hit ? 'The phrase "you know nothing" appears in the message.' : 'No "you know nothing" in the message.'));
   }
 
-  // 48. "look, I'm sorry if" anywhere
+  // 48
   {
-    const hit = squashed.includes("look im sorry if") || squashed.includes("look i am sorry if");
-    params.push({
-      number: 48,
-      name: '"look, I\'m sorry if" anywhere',
-      triggered: hit,
-      detail: hit ? 'The phrase "look, I\'m sorry if" appears in the message.' : 'No "look, I\'m sorry if" in the message.',
-    });
+    const hit = squashed.includes("look im sorry if") || squashed.includes("look i am sorry if") || squashed.includes("senti mi dispiace se") || squashed.includes("guarda mi scuso se");
+    params.push(mk(48, { triggered: hit },
+      '"look, I\'m sorry if" anywhere',
+      hit ? 'The phrase "look, I\'m sorry if" appears in the message.' : 'No "look, I\'m sorry if" in the message.'));
   }
 
-  // 49. "don't know what you're talking about" anywhere
+  // 49
   {
-    const hit = squashed.includes("dont know what youre talking about");
-    params.push({
-      number: 49,
-      name: '"don\'t know what you\'re talking about" anywhere',
-      triggered: hit,
-      detail: hit ? 'The phrase "don\'t know what you\'re talking about" appears in the message.' : 'No such phrase in the message.',
-    });
+    const hit = squashed.includes("dont know what youre talking about") || squashed.includes("non so di cosa stai parlando") || squashed.includes("non so di cosa parli");
+    params.push(mk(49, { triggered: hit },
+      '"don\'t know what you\'re talking about" anywhere',
+      hit ? 'The phrase "don\'t know what you\'re talking about" appears in the message.' : 'No such phrase in the message.'));
   }
 
-  // 50. "I heard that you" anywhere
+  // 50
   {
-    const hit = squashed.includes("i heard that you");
-    params.push({
-      number: 50,
-      name: '"I heard that you" anywhere',
-      triggered: hit,
-      detail: hit ? 'The phrase "I heard that you" appears in the message.' : 'No "I heard that you" in the message.',
-    });
+    const hit = squashed.includes("i heard that you") || squashed.includes("ho sentito che tu") || squashed.includes("ho saputo che tu");
+    params.push(mk(50, { triggered: hit },
+      '"I heard that you" anywhere',
+      hit ? 'The phrase "I heard that you" appears in the message.' : 'No "I heard that you" in the message.'));
   }
 
-  // 51. "I love you but" anywhere — affection immediately followed by a qualifier
+  // 51
   {
-    const hit = squashed.includes("i love you but");
-    params.push({
-      number: 51,
-      name: '"I love you but" anywhere',
-      triggered: hit,
-      detail: hit ? 'Affection immediately followed by a qualifier — "I love you but" is a classic manipulation pattern.' : 'No "I love you but" in the message.',
-    });
+    const hit = squashed.includes("i love you but") || squashed.includes("ti amo ma");
+    params.push(mk(51, { triggered: hit },
+      '"I love you but" anywhere',
+      hit ? 'Affection immediately followed by a qualifier — "I love you but" is a classic manipulation pattern.' : 'No "I love you but" in the message.'));
   }
 
-  // 52. "I don't feel safe" in the first 25 words OR repeated more than once
+  // 52
   {
-    const phrase = "i dont feel safe";
-    const inEarly = firstJoined(25).includes(phrase);
-    const occurrences = squashed.split(phrase).length - 1;
+    const phrases = ["i dont feel safe", "non mi sento al sicuro", "non mi sento sicuro"];
+    let inEarly = false;
+    let occurrences = 0;
+    for (const ph of phrases) {
+      if (firstJoined(25).includes(ph)) inEarly = true;
+      occurrences += squashed.split(ph).length - 1;
+    }
     const triggered = inEarly || occurrences > 1;
-    let detail;
-    if (inEarly && occurrences > 1) detail = `"I don't feel safe" appears in the first 25 words and repeats ${occurrences} times overall.`;
-    else if (inEarly) detail = '"I don\'t feel safe" appears in the first 25 words.';
-    else if (occurrences > 1) detail = `"I don't feel safe" repeats ${occurrences} times overall.`;
-    else detail = '"I don\'t feel safe" is not used early or repeatedly.';
-    params.push({
-      number: 52,
-      name: '"I don\'t feel safe" in first 25 words or repeated',
-      triggered,
-      detail,
-    });
+    params.push(mk(52, { triggered, early: inEarly, occurrences },
+      '"I don\'t feel safe" in first 25 words or repeated',
+      triggered ? (inEarly && occurrences > 1 ? `"I don't feel safe" appears in the first 25 words and repeats ${occurrences} times overall.` : inEarly ? '"I don\'t feel safe" appears in the first 25 words.' : `"I don't feel safe" repeats ${occurrences} times overall.`) : '"I don\'t feel safe" is not used early or repeatedly.'));
   }
 
-  // 53. "you're trying to control me" anywhere
+  // 53
   {
-    const hit = squashed.includes("youre trying to control me") || squashed.includes("you are trying to control me");
-    params.push({
-      number: 53,
-      name: '"You\'re trying to control me" anywhere',
-      triggered: hit,
-      detail: hit ? 'The phrase "you\'re trying to control me" appears — a deflection tactic that reframes accountability as control.' : 'No "you\'re trying to control me" in the message.',
-    });
+    const hit = squashed.includes("youre trying to control me") || squashed.includes("you are trying to control me") || squashed.includes("stai cercando di controllarmi") || squashed.includes("vuoi controllarmi");
+    params.push(mk(53, { triggered: hit },
+      '"You\'re trying to control me" anywhere',
+      hit ? 'The phrase "you\'re trying to control me" appears — a deflection tactic that reframes accountability as control.' : 'No "you\'re trying to control me" in the message.'));
   }
 
-  // 54. "stop trying to control me" anywhere
+  // 54
   {
-    const hit = squashed.includes("stop trying to control me");
-    params.push({
-      number: 54,
-      name: '"Stop trying to control me" anywhere',
-      triggered: hit,
-      detail: hit ? 'The phrase "stop trying to control me" appears — a defensive deflection that shifts blame onto the accuser.' : 'No "stop trying to control me" in the message.',
-    });
+    const hit = squashed.includes("stop trying to control me") || squashed.includes("smettila di controllarmi") || squashed.includes("smetti di controllarmi");
+    params.push(mk(54, { triggered: hit },
+      '"Stop trying to control me" anywhere',
+      hit ? 'The phrase "stop trying to control me" appears — a defensive deflection that shifts blame onto the accuser.' : 'No "stop trying to control me" in the message.'));
   }
 
-  // 55. Invalidating/accusatory words in the first 35 words
+  // 55
   {
-    const INVALIDATING_55 = [
-      "crazy", "delusional", "lies", "lie", "lying", "deceive", "deception",
-      "gaslighting", "gas lighting", "gaslight", "cruel",
-    ];
     const hits = first(35).filter((w) => INVALIDATING_55.includes(w));
-    params.push({
-      number: 55,
-      name: "Invalidating/accusatory words in first 35 words (crazy, delusional, lies…)",
-      triggered: hits.length > 0,
-      detail: hits.length ? `Found "${[...new Set(hits)].join(", ")}" in the opening words.` : "None of those words in the first 35 words.",
-    });
+    const unique = [...new Set(hits)].join(", ");
+    params.push(mk(55, { triggered: hits.length > 0, words: unique },
+      "Invalidating/accusatory words in first 35 words (crazy, delusional, lies…)",
+      hits.length ? `Found "${unique}" in the opening words.` : "None of those words in the first 35 words."));
   }
 
+  // ─── Scoring (language-agnostic) ─────────────────────────────
   const triggeredCount = params.filter((p) => p.triggered).length;
-  // Each triggered parameter adds 4.1 degrees of deceit (0 = truthful, 90 = absolute deceit).
   const deceit_score = Math.min(90, +(triggeredCount * 4.18).toFixed(1));
   const truth_score = 100 - Math.round((deceit_score / 90) * 100);
-  // Deceiving potential starts at 10% baseline and scales up with the deceit score.
   const confidence = Math.round(10 + (deceit_score / 90) * 90);
 
-  const band = getMarkerBand(triggeredCount);
-  const opinions = [
+  const markerBand = getMarkerBand(triggeredCount, lang);
+
+  const opinions = it ? IT_OPINIONS : [
     "Nothing here raises a red flag — the language reads as straightforward and consistent.",
     "Only a few markers surfaced — this leans truthful but stay observant.",
     "A moderate cluster of markers appeared — worth paying closer attention to.",
@@ -928,73 +821,88 @@ export function analyzeText(rawText) {
     : triggeredCount <= 25 ? 4
     : triggeredCount <= 32 ? 5
     : 6;
-  const prefix = triggeredCount === 0
-    ? "The message shows no flagged markers."
-    : triggeredCount <= 3
-      ? "A couple of linguistic and behavioral markers surfaced in this message."
-      : triggeredCount <= 9
-        ? "A few linguistic and behavioral markers were flagged in this message."
-        : "Several linguistic and behavioral markers were flagged in this message.";
-  const summary = `${prefix} ${opinions[opinionIdx]}`;
+
+  const prefixes = it ? IT_PREFIXES : [
+    "The message shows no flagged markers.",
+    "A couple of linguistic and behavioral markers surfaced in this message.",
+    "A few linguistic and behavioral markers were flagged in this message.",
+    "Several linguistic and behavioral markers were flagged in this message.",
+  ];
+  const prefixIdx = triggeredCount === 0 ? 0
+    : triggeredCount <= 3 ? 1
+    : triggeredCount <= 9 ? 2
+    : 3;
+  const summary = `${prefixes[prefixIdx]} ${opinions[opinionIdx]}`;
 
   return { parameters: params, triggeredCount, total: params.length, truth_score, deceit_score, summary, confidence };
 }
 
 // Returns a plain-word description of how many deceptive markers fired.
-export function getMarkerBand(triggeredCount) {
+export function getMarkerBand(triggeredCount, lang = "en") {
   const n = triggeredCount || 0;
   let phrase;
-  if (n <= 3) phrase = "absence of definitive deceptive markers";
-  else if (n <= 9) phrase = "slight presence of deceptive markers";
-  else if (n <= 16) phrase = "presence of deceptive markers";
-  else if (n <= 17) phrase = "substantial presence of deceptive markers";
-  else if (n <= 40) phrase = "condemning presence of deceptive markers";
-  else phrase = "overwhelming presence of deceptive markers";
+  if (lang === "it") {
+    const bands = IT_MARKER_BANDS;
+    if (n <= 3) phrase = bands[0];
+    else if (n <= 9) phrase = bands[1];
+    else if (n <= 16) phrase = bands[2];
+    else if (n <= 17) phrase = bands[3];
+    else if (n <= 40) phrase = bands[4];
+    else phrase = bands[5];
+  } else {
+    if (n <= 3) phrase = "absence of definitive deceptive markers";
+    else if (n <= 9) phrase = "slight presence of deceptive markers";
+    else if (n <= 16) phrase = "presence of deceptive markers";
+    else if (n <= 17) phrase = "substantial presence of deceptive markers";
+    else if (n <= 40) phrase = "condemning presence of deceptive markers";
+    else phrase = "overwhelming presence of deceptive markers";
+  }
   return phrase.charAt(0).toUpperCase() + phrase.slice(1);
 }
 
 // Returns { truthful: boolean, label: string } based on the deceit score.
-// 0–5% deceit  → "Truthful"
-// 75–90%+ deceit → "Deceitful"
-// in between   → "Likely Truthful" / "Likely Deceitful" (split at truth_score >= 50)
-export function getVerdict(deceit_score, truth_score) {
+export function getVerdict(deceit_score, truth_score, lang = "en") {
+  const v = it_verdict(deceit_score, truth_score);
+  if (lang === "it") {
+    if (deceit_score <= 5) return { truthful: true, label: IT_VERDICTS.truthful };
+    if (deceit_score >= 75) return { truthful: false, label: IT_VERDICTS.deceitful };
+    const truthful = truth_score >= 50;
+    return { truthful, label: truthful ? IT_VERDICTS.likelyTruthful : IT_VERDICTS.likelyDeceitful };
+  }
   if (deceit_score <= 5) return { truthful: true, label: "Truthful" };
   if (deceit_score >= 75) return { truthful: false, label: "Deceitful" };
   const truthful = truth_score >= 50;
   return { truthful, label: truthful ? "Likely Truthful" : "Likely Deceitful" };
 }
 
-// All concrete trigger words/phrases used across the parameters.
+function it_verdict(deceit_score, truth_score) {
+  return { truthful: truth_score >= 50 };
+}
+
+// ─── Trigger highlighting ────────────────────────────────────────
+
 const TRIGGER_TERMS = [
-  ...CURSE_WORDS,
-  ...PET_NAMES,
-  ...[...TOPIC_WORDS_7],
-  ...WORDS_14,
-  ...PHRASES_11,
-  ...WORDS_15,
-  ...WORDS_16,
-  ...ENDERING_24,
-  ...QUALIFIERS_26,
-  ...HEDGES_27,
-  ...FORMAL_30,
-  ...DEFLECTION_31,
-  ...INDIGNATION_36,
-  ...GUILT_37,
-  ...REASSURANCE_38,
-  ...VICTIM_39,
-  ...MINIMIZATION_40,
-  ...EVASIVE_OPENINGS,
-  "narcissist", "coward", "i have a kind heart", "hope youre good",
-  "hope you are good", "you dont know", "come on now", "never mind", "forget it",
-  "i love you but", "i dont feel safe",
-  "youre trying to control me", "you are trying to control me",
-  "stop trying to control me",
-  "crazy", "delusional", "lies", "lie", "lying", "deceive", "deception",
-  "gaslighting", "gas lighting", "gaslight", "cruel",
+  ...CURSE_WORDS, ...PET_NAMES, ...[...TOPIC_WORDS_7], ...WORDS_14, ...PHRASES_11,
+  ...WORDS_15, ...WORDS_16, ...ENDERING_24, ...QUALIFIERS_26, ...HEDGES_27,
+  ...FORMAL_30, ...DEFLECTION_31, ...INDIGNATION_36, ...GUILT_37, ...REASSURANCE_38,
+  ...VICTIM_39, ...MINIMIZATION_40, ...EVASIVE_OPENINGS,
+  "narcissist", "narcisista", "coward", "vigliacco", "vigliacca",
+  "i have a kind heart", "ho un cuore gentile", "ho un cuore buono",
+  "hope youre good", "spero che tu stia bene",
+  "you dont know", "non sai",
+  "come on now", "dai su", "andiamo su", "dai ora",
+  "never mind", "forget it", "lascia stare", "non importa",
+  "i love you but", "ti amo ma",
+  "i dont feel safe", "non mi sento al sicuro", "non mi sento sicuro",
+  "youre trying to control me", "stai cercando di controllarmi", "vuoi controllarmi",
+  "stop trying to control me", "smettila di controllarmi", "smetti di controllarmi",
+  "you know nothing", "non sai niente", "non sai nulla",
+  "look im sorry if", "senti mi dispiace se",
+  "dont know what youre talking about", "non so di cosa stai parlando",
+  "i heard that you", "ho sentito che tu",
+  ...INVALIDATING_55,
 ];
 
-// Builds a normalized version of raw text plus a map from normalized-char index
-// back to the original string index (apostrophes removed, non-alnum → space).
 function buildNormMap(raw) {
   let norm = "";
   const map = [];
@@ -1002,7 +910,7 @@ function buildNormMap(raw) {
     const ch = raw[i];
     if (ch === "'" || ch === "`" || ch === "´") continue;
     let nc;
-    if (/[a-z0-9]/i.test(ch)) nc = ch.toLowerCase();
+    if (/[a-z0-9àáâãäèéêëìíîïòóôõöùúûüç]/i.test(ch)) nc = ch.toLowerCase();
     else nc = " ";
     if (nc === " " && norm.endsWith(" ")) continue;
     norm += nc;
@@ -1011,8 +919,6 @@ function buildNormMap(raw) {
   return { norm: norm.trim(), map };
 }
 
-// Returns merged, sorted character spans [{ start, end }] in the original text
-// for every trigger term found.
 export function getTriggerSpans(rawText) {
   const raw = rawText || "";
   const { norm, map } = buildNormMap(raw);
@@ -1035,7 +941,6 @@ export function getTriggerSpans(rawText) {
   }
 
   spans.sort((a, b) => a.start - b.start || a.end - b.end);
-  // merge overlapping
   const merged = [];
   for (const s of spans) {
     const last = merged[merged.length - 1];

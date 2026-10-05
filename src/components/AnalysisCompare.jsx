@@ -1,13 +1,15 @@
 import React from "react";
 import { Card } from "@/components/ui/card";
 import { ShieldCheck, ShieldAlert } from "lucide-react";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 function ScoreCard({ item, label }) {
+  const { t } = useLanguage();
   if (!item) {
     return (
       <Card className="p-5 rounded-2xl border-dashed border-slate-200 flex flex-col items-center justify-center text-center min-h-[180px]">
-        <p className="text-sm text-slate-400">Select a second analysis</p>
-        <p className="text-xs text-slate-300 mt-1">Pick two from the list to compare</p>
+        <p className="text-sm text-slate-400">{t("compare.selectSecond")}</p>
+        <p className="text-xs text-slate-300 mt-1">{t("compare.pickTwo")}</p>
       </Card>
     );
   }
@@ -21,15 +23,15 @@ function ScoreCard({ item, label }) {
         <div>
           <p className="text-[11px] uppercase tracking-wide text-slate-500">{label}</p>
           <p className={`text-lg font-semibold ${truthful ? "text-emerald-700" : "text-rose-700"}`}>
-            {truthful ? "Likely Truthful" : "Likely Deceitful"}
+            {truthful ? t("results.likelyTruthful") : t("results.likelyDeceitful")}
           </p>
         </div>
       </div>
       <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-        <div className="flex justify-between"><span className="text-slate-500">Truthful</span><span className="font-semibold text-emerald-600">{item.truth_score}%</span></div>
-        <div className="flex justify-between"><span className="text-slate-500">Deceitful</span><span className="font-semibold text-rose-600">{item.deceit_score}%</span></div>
-        <div className="flex justify-between"><span className="text-slate-500">Triggered</span><span className="font-semibold text-slate-700">{item.total ? Math.round((item.triggered_count / item.total) * 100) : 0}%</span></div>
-        <div className="flex justify-between"><span className="text-slate-500">Confidence</span><span className="font-semibold text-slate-700">{item.confidence}%</span></div>
+        <div className="flex justify-between"><span className="text-slate-500">{t("results.truthful")}</span><span className="font-semibold text-emerald-600">{item.truth_score}%</span></div>
+        <div className="flex justify-between"><span className="text-slate-500">{t("results.deceitful")}</span><span className="font-semibold text-rose-600">{item.deceit_score}%</span></div>
+        <div className="flex justify-between"><span className="text-slate-500">{t("compare.triggered")}</span><span className="font-semibold text-slate-700">{item.total ? Math.round((item.triggered_count / item.total) * 100) : 0}%</span></div>
+        <div className="flex justify-between"><span className="text-slate-500">{t("compare.confidence")}</span><span className="font-semibold text-slate-700">{item.confidence}%</span></div>
       </div>
       <p className="mt-3 pt-3 border-t border-slate-200/50 text-xs text-slate-500 line-clamp-3 leading-relaxed">{item.text}</p>
     </Card>
@@ -37,13 +39,14 @@ function ScoreCard({ item, label }) {
 }
 
 export default function AnalysisCompare({ analyses }) {
+  const { t } = useLanguage();
   const [a, b] = analyses;
 
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <ScoreCard item={a} label="Analysis A" />
-        <ScoreCard item={b} label="Analysis B" />
+        <ScoreCard item={a} label={t("compare.analysisA")} />
+        <ScoreCard item={b} label={t("compare.analysisB")} />
       </div>
     </div>
   );

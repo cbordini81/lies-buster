@@ -12,6 +12,7 @@ export default async function(req) {
     const spreadType = (body.spreadType || "one").toString();
     const deckKey = (body.deckKey || "riderwaite").toString();
     const cards = Array.isArray(body.cards) ? body.cards : [];
+    const lang = (body.lang || "en").toString() === "it" ? "it" : "en";
 
     const DECK_LABELS = {
       riderwaite: "Rider-Waite",
@@ -58,7 +59,7 @@ ${question.slice(0, 2000)}
 You drew a ${spreadName} (${cards.length} card${cards.length === 1 ? "" : "s"}):
 ${cardList}
 
-Give a compassionate reading that speaks directly to the user's question. Be specific — tie each card's meaning to the question rather than giving generic keywords. Use clear, plain language. ${orientationNote} ${deckVoice} Do not include any disclaimers, legal notices, or "for entertainment purposes only" lines anywhere in the response.
+Give a compassionate reading that speaks directly to the user's question. Be specific — tie each card's meaning to the question rather than giving generic keywords. Use clear, plain language. ${orientationNote} ${deckVoice} ${lang === "it" ? "Write the ENTIRE response (overview, all card interpretations, and guidance) in Italian." : ""} Do not include any disclaimers, legal notices, or "for entertainment purposes only" lines anywhere in the response.
 
 Return JSON with:
 - "overview": a 2-4 sentence framing of the reading as a whole (string)

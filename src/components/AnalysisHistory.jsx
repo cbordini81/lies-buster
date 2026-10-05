@@ -2,8 +2,10 @@ import React from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Trash2, Check } from "lucide-react";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 export default function AnalysisHistory({ analyses, loading, selectedIds, onToggleSelect, onDelete }) {
+  const { lang, t } = useLanguage();
   if (loading) {
     return (
       <div className="flex items-center justify-center py-16">
@@ -15,8 +17,8 @@ export default function AnalysisHistory({ analyses, loading, selectedIds, onTogg
   if (!analyses.length) {
     return (
       <Card className="p-10 text-center rounded-2xl border-slate-200/80">
-        <p className="text-slate-500 font-medium">No saved analyses yet</p>
-        <p className="text-sm text-slate-400 mt-1">Run an analysis from the Analyze tab and it'll be saved here automatically.</p>
+        <p className="text-slate-500 font-medium">{t("history.empty.title")}</p>
+        <p className="text-sm text-slate-400 mt-1">{t("history.empty.body")}</p>
       </Card>
     );
   }
@@ -41,7 +43,7 @@ export default function AnalysisHistory({ analyses, loading, selectedIds, onTogg
               <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap break-words">{a.text}</p>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-xs">
                 <span className={`font-semibold ${truthful ? "text-emerald-600" : "text-rose-600"}`}>
-                  {truthful ? "Truthful" : "Deceitful"} · {a.deceit_score}% deceitful
+                  {truthful ? t("results.truthful") : t("results.deceitful")} · {a.deceit_score}% {t("results.deceitful").toLowerCase()}
                 </span>
                 <span className="text-slate-400">{new Date(a.created_date).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</span>
               </div>
