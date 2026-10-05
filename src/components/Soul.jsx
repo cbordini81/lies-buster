@@ -129,14 +129,14 @@ export default function Soul() {
         <div className="px-6 sm:px-10 py-8">
           {/* Title */}
           <div className="flex items-center justify-center gap-2.5 mb-2">
-            <Moon className="w-5 h-5" style={{ color: SEAL }} />
+            <AngelIcon className="w-5 h-5" style={{ color: SEAL }} />
             <h2
               className="text-2xl font-semibold tracking-tight text-center"
               style={{ fontFamily: SERIF, color: INK }}
             >
               Soul
             </h2>
-            <Moon className="w-5 h-5" style={{ color: SEAL }} />
+            <AngelIcon className="w-5 h-5" style={{ color: SEAL }} />
           </div>
           <p
             className="text-sm text-center italic mb-6 max-w-xl mx-auto leading-relaxed"
