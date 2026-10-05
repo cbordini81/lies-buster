@@ -3,7 +3,8 @@ import localize from "@/lib/i18n/localize";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { ShieldCheck, RotateCcw, History, Search, GitCompare, Check, Orbit, Sparkles, MessagesSquare, Moon } from "lucide-react";
+import { ShieldCheck, RotateCcw, History, Search, GitCompare, Check, Orbit, Sparkles, MessagesSquare } from "lucide-react";
+import AngelIcon from "@/components/AngelIcon";
 import { Image } from "@/components/ui/image";
 import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
@@ -246,7 +247,7 @@ export default function Home() {
           <button
             onClick={() => setTab("soul")}
             className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "soul" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
-            <Moon className="w-4 h-4" /> Soul
+            <AngelIcon className="w-4 h-4" /> Soul
           </button>
         </div>
 
