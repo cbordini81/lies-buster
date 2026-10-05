@@ -10,6 +10,7 @@ const MUTE = "#8B7355";
 const LINE = "#A0522D";
 const LINE_GLOW = "#D4A86A";
 const LILAC = "#F4ECF6";
+const NIGHT = "#1A1A2E";
 
 // Generated Southern live oak stages — sapling, maturing, ancient moss-draped
 const STAGE_IMG = [
@@ -152,7 +153,7 @@ export default function JourneyOak({ data, total: totalProp }) {
       <div className="w-full overflow-x-auto">
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ minWidth: 560 }}>
           {/* Backdrop — lilac under the tornado, cream under the oak */}
-          <rect x="0" y="0" width={W} height={H} fill={isTornado ? LILAC : "#FAF4EA"} />
+          <rect x="0" y="0" width={W} height={H} fill={isTornado ? NIGHT : "#FAF4EA"} />
 
           {/* Ground line — only under the oak */}
           {!isTornado && (
