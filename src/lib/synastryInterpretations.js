@@ -231,8 +231,20 @@ export function generateMysticalSummary(chartData) {
   const planetAspects = aspects.filter(a => !sensitive.has(a.planetA) && !sensitive.has(a.planetB));
   const nodeVertexAspects = aspects.filter(a => sensitive.has(a.planetA) || sensitive.has(a.planetB));
 
-  const allPlanetAspects = [...planetAspects].sort((a, b) => a.orb - b.orb);
-  const allNodeVertex = [...nodeVertexAspects].sort((a, b) => a.orb - b.orb);
+  const PLANET_ORDER = ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto"];
+  const planetRank = (name) => {
+    const idx = PLANET_ORDER.indexOf(name);
+    return idx === -1 ? PLANET_ORDER.length : idx;
+  };
+  const sortByPlanet = (a, b) => {
+    const rankA = Math.min(planetRank(a.planetA), planetRank(a.planetB));
+    const rankB = Math.min(planetRank(b.planetA), planetRank(b.planetB));
+    if (rankA !== rankB) return rankA - rankB;
+    return a.orb - b.orb;
+  };
+
+  const allPlanetAspects = [...planetAspects].sort(sortByPlanet);
+  const allNodeVertex = [...nodeVertexAspects].sort(sortByPlanet);
 
   const aspectLines = allPlanetAspects.map((a) => ({
     label: `${display(a.planetA)} ${a.aspect} ${display(a.planetB)}`,

@@ -18,7 +18,17 @@ export default function AstroChartSummary({ chartData }) {
   if (!chartData) return null;
 
   const { you, them, aspects, overlaysYouToThem, overlaysThemToYou } = chartData;
-  const topAspects = [...aspects].sort((a, b) => a.orb - b.orb).slice(0, 6);
+  const PLANET_ORDER = ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto"];
+  const planetRank = (name) => {
+    const idx = PLANET_ORDER.indexOf(name);
+    return idx === -1 ? PLANET_ORDER.length : idx;
+  };
+  const topAspects = [...aspects].sort((a, b) => {
+    const rankA = Math.min(planetRank(a.planetA), planetRank(a.planetB));
+    const rankB = Math.min(planetRank(b.planetA), planetRank(b.planetB));
+    if (rankA !== rankB) return rankA - rankB;
+    return a.orb - b.orb;
+  }).slice(0, 6);
 
   return (
     <div
