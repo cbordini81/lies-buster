@@ -3,38 +3,50 @@ import { Card } from "@/components/ui/card";
 import { Lightbulb, Loader2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { displayName } from "@/lib/userName";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 const THEMES = {
-  emotionalManipulation: { label: "emotional manipulation", nums: [5, 24, 37, 39, 40, 36] },
-  defensiveness: { label: "defensiveness and evasion", nums: [27, 31, 32, 34, 46] },
-  overAssertion: { label: "over-asserted sincerity", nums: [26, 30, 38] },
-  aggression: { label: "aggression or hostility", nums: [1, 16, 18, 45] },
-  inconsistency: { label: "internal inconsistency", nums: [41, 42, 43, 25] },
-  overExplanation: { label: "over-explanation", nums: [33, 15, 17] },
-  dismissiveGaslighting: { label: "dismissive or gaslighting language", nums: [47, 48, 49, 50, 10, 13] },
+  emotionalManipulation: { label: { en: "emotional manipulation", it: "manipolazione emotiva" }, nums: [5, 24, 37, 39, 40, 36] },
+  defensiveness: { label: { en: "defensiveness and evasion", it: "difensività ed evasione" }, nums: [27, 31, 32, 34, 46] },
+  overAssertion: { label: { en: "over-asserted sincerity", it: "sincerità troppo rivendicata" }, nums: [26, 30, 38] },
+  aggression: { label: { en: "aggression or hostility", it: "aggressività o ostilità" }, nums: [1, 16, 18, 45] },
+  inconsistency: { label: { en: "internal inconsistency", it: "incoerenza interna" }, nums: [41, 42, 43, 25] },
+  overExplanation: { label: { en: "over-explanation", it: "spiegazione eccessiva" }, nums: [33, 15, 17] },
+  dismissiveGaslighting: { label: { en: "dismissive or gaslighting language", it: "linguaggio sminuente o gaslighting" }, nums: [47, 48, 49, 50, 10, 13] },
 };
 
-function buildFallbackOpinion(parameters, subjectName) {
-  const writer = subjectName?.trim() || "the writer";
+function buildFallbackOpinion(parameters, subjectName, lang) {
+  const writer = subjectName?.trim() || (lang === "it" ? "chi ha scritto" : "the writer");
   const triggered = new Set((parameters || []).filter((p) => p.triggered).map((p) => p.number));
   if (triggered.size === 0) {
-    return `This one reads clean. No hedging, no contradiction, no sign that ${writer} is working to steer how you see things — the language is direct and consistent, and that's worth noticing. A message that doesn't ask you to read between the lines is a message that trusts you with the truth. Take it at face value, and let it be easy.`;
+    return lang === "it"
+      ? `Questo messaggio si legge pulito. Niente esitazioni, niente contraddizioni, nessun segno che ${writer} stia cercando di pilotare come vedi le cose — il linguaggio è diretto e coerente, e questo vale la pena notarlo. Un messaggio che non ti chiede di leggere tra le righe è un messaggio che ti affida la verità. Prendilo per quello che dice, e lascialo essere semplice.`
+      : `This one reads clean. No hedging, no contradiction, no sign that ${writer} is working to steer how you see things — the language is direct and consistent, and that's worth noticing. A message that doesn't ask you to read between the lines is a message that trusts you with the truth. Take it at face value, and let it be easy.`;
   }
   const themeHits = [];
   for (const theme of Object.values(THEMES)) {
     const count = theme.nums.filter((n) => triggered.has(n)).length;
-    if (count > 0) themeHits.push({ label: theme.label, count });
+    if (count > 0) themeHits.push({ label: theme.label[lang], count });
   }
   themeHits.sort((a, b) => b.count - a.count);
   const top = themeHits.slice(0, 2).map((t) => t.label);
   const n = triggered.size;
-  const lead = n <= 3 ? "A couple of subtle markers surfaced" : n <= 9 ? "A light cluster of markers appeared" : n <= 16 ? "A steady pattern of markers is present" : n <= 25 ? "A strong, coordinated pattern of markers is present" : n <= 32 ? "A heavy density of markers is present" : "An overwhelming concentration of markers is present";
-  const body = top.length === 0 ? "there's something in the wording that asks you to slow down and look twice." : top.length === 1 ? `the dominant signal is ${top[0]}.` : `the dominant signals are ${top[0]} and ${top[1]}.`;
-  return `${lead}, and ${body} That's not a verdict on you — it's a read on the road ${writer} is traveling. The wording is doing something, and now you can see what. Read it clear, hold your ground, and remember: what someone else sends your way says more about where they are than about where you stand.`;
+  const lead = lang === "it"
+    ? (n <= 3 ? "Un paio di segnali sottili sono emersi" : n <= 9 ? "Un leggero gruppo di segnali è apparso" : n <= 16 ? "Un pattern costante di segnali è presente" : n <= 25 ? "Un pattern forte e coordinato di segnali è presente" : n <= 32 ? "Una densità pesante di segnali è presente" : "Una concentrazione travolgente di segnali è presente")
+    : (n <= 3 ? "A couple of subtle markers surfaced" : n <= 9 ? "A light cluster of markers appeared" : n <= 16 ? "A steady pattern of markers is present" : n <= 25 ? "A strong, coordinated pattern of markers is present" : n <= 32 ? "A heavy density of markers is present" : "An overwhelming concentration of markers is present");
+  const body = top.length === 0
+    ? (lang === "it" ? "c'è qualcosa nel wording che ti chiede di rallentare e guardare due volte." : "there's something in the wording that asks you to slow down and look twice.")
+    : top.length === 1
+      ? (lang === "it" ? `il segnale dominante è ${top[0]}.` : `the dominant signal is ${top[0]}.`)
+      : (lang === "it" ? `i segnali dominanti sono ${top[0]} e ${top[1]}.` : `the dominant signals are ${top[0]} and ${top[1]}.`);
+  return lang === "it"
+    ? `${lead}, e ${body} Non è un verdetto su di te — è una lettura della strada che ${writer} sta percorrendo. Il wording sta facendo qualcosa, e ora puoi vedere cosa. Leggilo chiaro, mantieni la tua posizione, e ricorda: ciò che qualcun altro ti invia dice più di dove si trova quella persona che di dove ti trovi tu.`
+    : `${lead}, and ${body} That's not a verdict on you — it's a read on the road ${writer} is traveling. The wording is doing something, and now you can see what. Read it clear, hold your ground, and remember: what someone else sends your way says more about where they are than about where you stand.`;
 }
 
 export default function ExpertOpinion({ result, subjectName }) {
-  const [opinion, setOpinion] = useState(() => buildFallbackOpinion(result.parameters, subjectName));
+  const { lang, t } = useLanguage();
+  const [opinion, setOpinion] = useState(() => buildFallbackOpinion(result.parameters, subjectName, lang));
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -76,7 +88,9 @@ Write a full, expanded expert opinion (10-15 sentences, ~220-320 words) in McCon
    - Moderate deceit (25–55%): warm — seeing the pattern clear is its own kind of strength, and the reader's worth isn't tied to the weather someone else is driving through.
    - High deceit (over 55%): deeply compassionate and uplifting — affirm the reader's steadiness, that they deserve honesty, and that what was sent their way says everything about the sender and nothing about them. Hold it like a truth you'd hand somebody on a hard day.
 
-No lists, no headers — just the paragraph, told like a story with an analyst's eye and a Texan's cadence. Deceit band: ${deceitBand}.`;
+No lists, no headers — just the paragraph, told like a story with an analyst's eye and a Texan's cadence. Deceit band: ${deceitBand}.
+
+LANGUAGE: ${lang === "it" ? "Write the ENTIRE opinion in Italian. Keep the same warm, deliberate, storytelling tone and cadence, but express it naturally in Italian — do not translate literally, write as an Italian storyteller would. Use Italian road and light metaphors where the English version uses Texan ones." : "Write the entire opinion in English."}`;
 
       try {
         const res = await base44.integrations.Core.InvokeLLM({
@@ -95,7 +109,7 @@ No lists, no headers — just the paragraph, told like a story with an analyst's
       fetchPersonalized();
     }
     return () => { cancelled = true; };
-  }, [result]);
+  }, [result, lang]);
 
   return (
     <Card className="p-5 rounded-2xl border-amber-200/70 bg-amber-50/40 shadow-sm">
@@ -105,7 +119,7 @@ No lists, no headers — just the paragraph, told like a story with an analyst's
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-xs font-medium uppercase tracking-wide text-amber-700 flex items-center gap-1.5">
-            Expert opinion
+            {t("expert.label")}
             {loading && <Loader2 className="w-3 h-3 animate-spin" />}
           </p>
           <p className="mt-1 text-[15px] text-slate-700 leading-relaxed">{opinion}</p>

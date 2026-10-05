@@ -188,6 +188,9 @@ const en = {
   "plans.currency": "Currency",
   "plans.cancel": "Cancel anytime",
 
+  // Expert opinion
+  "expert.label": "Expert opinion",
+
   // Trends
   "trends.heading": "Trends",
   "trends.subheading": "Your journey through the reckoning, charted over time.",
@@ -397,6 +400,9 @@ const it = {
   "plans.apply": "Applica",
   "plans.currency": "Valuta",
   "plans.cancel": "Cancella in qualsiasi momento",
+
+  // Expert opinion
+  "expert.label": "Parere dell'esperto",
 
   // Trends
   "trends.heading": "Trend",
