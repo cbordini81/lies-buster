@@ -6,6 +6,7 @@ import { displayName } from "@/lib/userName";
 import CityScroll from "@/components/CityScroll";
 import PlaceInput from "@/components/PlaceInput";
 import FireFlame from "@/components/FireFlame";
+import AmbientMusic from "@/components/AmbientMusic";
 import CompositeAspects from "@/components/CompositeAspects";
 import CompositeChartWheel from "@/components/CompositeChartWheel";
 import KarmicAspects from "@/components/KarmicAspects";
@@ -179,6 +180,7 @@ export default function TwinFlames() {
               Twin Flames
             </h2>
             <FireFlame size={52} />
+            <div className="ml-1"><AmbientMusic track="twinflames" tone="dark" /></div>
           </div>
           <p className="text-sm text-center italic mb-8 max-w-xl mx-auto leading-relaxed" style={{ fontFamily: SERIF, color: MUTE }}>
             The ultimate karmic astrology reading of the soul contract between two flames — the vertices, the nodes, the asteroids of karma and destiny, the angles that bind and so much more...a TRUE map of your joint divine path
