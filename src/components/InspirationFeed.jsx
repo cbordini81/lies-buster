@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import localize from "@/lib/i18n/localize";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { base44 } from "@/api/base44Client";
-import { Quote, RefreshCw, Loader2 } from "lucide-react";
+import { RefreshCw, Loader2 } from "lucide-react";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 
@@ -70,10 +70,6 @@ export default function InspirationFeed({ text, result }) {
   return localize(
     <div className="mt-8">
       <div className="flex items-center justify-between mb-3">
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-700">
-          <Quote className="w-4 h-4 text-slate-400" />
-          {lang === "it" ? "Feed ispirazionale" : "Inspiration Feed"}
-        </h3>
         <button
           onClick={fetchQuotes}
           disabled={loading}
