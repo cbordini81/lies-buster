@@ -66,7 +66,7 @@ export const REWARDS = {
     type: "ogham",
     emoji: "🪨",
     title: "The Ogham Path",
-    message: "The Ogham marks your path now — each cut in the stone a letter the trees themselves taught. You read the world as the ancients did: not as surface, but as sign. Every word is a branch of the great Tree of Life. The Lunar Path is now unlocked — trace the next twelve full moons and the chapters they open in your chart.",
+    message: "The Ogham marks your path now — each cut in the stone a letter the trees themselves taught. You read the world as the ancients did: not as surface, but as sign. Every word is a branch of the great Tree of Life.",
   },
   600: {
     type: "solstice",
