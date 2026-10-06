@@ -53,7 +53,7 @@ function StatCard({ icon: Icon, label, value, sub, tone }) {
   );
 }
 
-export default function TrendsDashboard({ onNavigate, astroUnlocked, twinFlamesUnlocked, analysisCycleCount }) {
+export default function TrendsDashboard({ onNavigate, astroUnlocked, twinFlamesUnlocked, soulUnlocked, analysisCycleCount }) {
   const { t } = useTranslation();
   const [items, setItems] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
@@ -114,6 +114,7 @@ export default function TrendsDashboard({ onNavigate, astroUnlocked, twinFlamesU
           setTab={onNavigate}
           astroUnlocked={astroOpen}
           twinFlamesUnlocked={twinFlamesUnlocked}
+          soulUnlocked={soulUnlocked}
           analysisCycleCount={analysisCycleCount || 0}
         />
       )}
