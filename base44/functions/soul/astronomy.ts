@@ -11,6 +11,7 @@ const ZODIAC = [
 ];
 
 const PLANETS = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'];
+const ASTEROIDS = ['Pallas', 'Juno', 'Amor', 'Destinn', 'Valentine', 'Karma'];
 
 function rev(x) { return ((x % 360) + 360) % 360; }
 
@@ -35,7 +36,10 @@ function getElements(body, D) {
     Pallas:    { N: 172.5773, i: 34.8358, w: 310.2050, a: 2.7720, e: 0.2309, M: 247.4950 + 0.2136 * D },
     Juno:      { N: 169.8878, i: 12.9886, w: 248.1265, a: 2.6690, e: 0.2579, M: 110.3025 + 0.2260 * D },
     Vesta:     { N: 103.8860, i: 7.1351, w: 150.5770, a: 2.3618, e: 0.0895, M: 47.8050 + 0.2796 * D },
-    Karma:     { N: 120.5, i: 5.5, w: 280.0, a: 2.39, e: 0.12, M: 340.0 + 0.2665 * D },
+    Karma:     { N: 339.0, i: 10.2, w: 68.2, a: 2.58, e: 0.131, M: 46.6 + 0.238 * D },
+    Amor:      { N: 171.0, i: 11.9, w: 26.8, a: 1.92, e: 0.435, M: 151.3 + 0.371 * D },
+    Destinn:   { N: 292.0, i: 10.3, w: 317.0, a: 3.03, e: 0.138, M: 181.1 + 0.187 * D },
+    Valentine: { N: 348.0, i: 10.2, w: 187.0, a: 2.79, e: 0.189, M: 296.4 + 0.211 * D },
     Valentino: { N: 180.0, i: 5.2, w: 90.0, a: 2.60, e: 0.08, M: 200.0 + 0.2347 * D },
     Destiny:   { N: 95.0, i: 8.0, w: 200.0, a: 2.55, e: 0.15, M: 150.0 + 0.2405 * D },
     Eros:      { N: 304.4, i: 10.83, w: 178.7, a: 1.458, e: 0.223, M: 320.0 + 0.560 * D },
@@ -143,6 +147,15 @@ export function computePlanets(JD) {
     sign: ZODIAC[Math.floor(nodeLon / 30) % 12],
     degree: Math.round((nodeLon % 30) * 100) / 100
   };
+  // Asteroids — soul-centered bodies: wisdom, commitment, love, destiny, devotion, karma
+  for (const ast of ASTEROIDS) {
+    const lon = planetLongitude(ast, JD);
+    positions[ast] = {
+      longitude: Math.round(lon * 100) / 100,
+      sign: ZODIAC[Math.floor(lon / 30) % 12],
+      degree: Math.round((lon % 30) * 100) / 100
+    };
+  }
   return positions;
 }
 
