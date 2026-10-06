@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import localize from "@/lib/i18n/localize";
 import { Sparkles } from "lucide-react";
 import AngelIcon from "@/components/AngelIcon";
@@ -32,6 +32,36 @@ const PLANET_GLYPH = {
   Jupiter: "♃", Saturn: "♄", Uranus: "♅", Neptune: "♆", Pluto: "♇", NorthNode: "☊",
   Pallas: "⚶", Juno: "⚵", Amor: "♥", Destinn: "✦", Valentine: "❤", Karma: "♾"
 };
+
+// Bodies whose mutual aspects are drawn on the wheel (classic planets + Node).
+const ASPECT_BODIES = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode'];
+const ASPECT_DEFS = [
+  { name: 'conjunction', angle: 0, orb: 8 },
+  { name: 'opposition', angle: 180, orb: 8 },
+  { name: 'trine', angle: 120, orb: 7 },
+  { name: 'square', angle: 90, orb: 7 },
+  { name: 'sextile', angle: 60, orb: 6 },
+];
+
+function computeChartAspects(planets) {
+  const present = ASPECT_BODIES.filter((n) => planets[n]);
+  const aspects = [];
+  for (let i = 0; i < present.length; i++) {
+    for (let j = i + 1; j < present.length; j++) {
+      const a = present[i], b = present[j];
+      let d = Math.abs(planets[a].longitude - planets[b].longitude) % 360;
+      if (d > 180) d = 360 - d;
+      for (const asp of ASPECT_DEFS) {
+        const orb = Math.abs(d - asp.angle);
+        if (orb <= asp.orb) {
+          aspects.push({ planetA: a, planetB: b, aspect: asp.name, orb: Math.round(orb * 100) / 100 });
+          break;
+        }
+      }
+    }
+  }
+  return aspects;
+}
 
 function isValidBirthDate(d) {
   if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
@@ -88,6 +118,9 @@ export default function Soul() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  const natalAspects = useMemo(() => (data ? computeChartAspects(data.natal.planets) : []), [data]);
+  const draconicAspects = useMemo(() => (data ? computeChartAspects(data.draconic.planets) : []), [data]);
 
   useEffect(() => {
     base44
@@ -302,7 +335,7 @@ export default function Soul() {
               <p className="text-xs italic mb-3 text-center" style={{ fontFamily: SERIF, color: MUTE }}>
                 {lang === "it" ? "Le stelle alla tua nascita" : "The stars at your birth"}
               </p>
-              <NatalWheel natal={data.natal} aspects={[]} />
+              <NatalWheel natal={data.natal} aspects={natalAspects} />
             </div>
             <div
               className="p-5 rounded-2xl animate-soul-shimmer"
@@ -318,7 +351,7 @@ export default function Soul() {
               <p className="text-xs italic mb-3 text-center" style={{ fontFamily: SERIF, color: "#5a4e6a" }}>
                 {lang === "it" ? "Il Nodo Nord a 0° Ariete" : "North Node at 0° Aries"}
               </p>
-              <NatalWheel natal={data.draconic} aspects={[]} />
+              <NatalWheel natal={data.draconic} aspects={draconicAspects} />
             </div>
           </div>
 
