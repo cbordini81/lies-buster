@@ -4,6 +4,8 @@
 // These readings are individually written for the pairs that anchor a Draconic
 // reading; the weaver below composes specific soul-layer text for the rest.
 
+import { explainDraconicAspectIT } from "@/lib/draconicAspectMeanings.it";
+
 export const ASPECT_TYPE_MEANINGS = {
   conjunction: { label: "Conjunction", glyph: "☌" },
   opposition: { label: "Opposition", glyph: "☍" },
@@ -213,7 +215,11 @@ const KEY = {
 // Compose a soul-layer reading for any pair, using individually written text
 // when available and a specific weave of the two bodies' draconic essence
 // through the aspect's geometry otherwise.
-export function explainDraconicAspect({ planetA, planetB, aspect }) {
+export function explainDraconicAspect({ planetA, planetB, aspect, lang } = {}) {
+  if (lang === "it") {
+    return explainDraconicAspectIT({ planetA, planetB, aspect });
+  }
+
   const index = ASPECT_ORDER.indexOf(aspect);
   const key = `${planetA}|${planetB}`;
   const reverse = `${planetB}|${planetA}`;

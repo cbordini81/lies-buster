@@ -66,7 +66,7 @@ export default function SoulAspects({ aspects, title, subtitle }) {
         {ordered.map((a, i) => {
           const meta = ASPECT_TYPE_MEANINGS[a.aspect] || { label: a.aspect, glyph: "" };
           const aspectLabel = lang === "it" ? (ASPECT_LABEL_IT[a.aspect] || meta.label) : meta.label;
-          const reading = explainDraconicAspect({ planetA: a.planetA, planetB: a.planetB, aspect: a.aspect });
+          const reading = explainDraconicAspect({ planetA: a.planetA, planetB: a.planetB, aspect: a.aspect, lang });
           const color = ASPECT_COLOR[a.aspect] || SEAL;
           return localize(
             <div
