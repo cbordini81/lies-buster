@@ -138,6 +138,7 @@ export default function NatalWheel({ natal, aspects, planetsLabel = "Natal plane
             const pp = pos(planetR, off(p.longitude));
             const glyph = PLANET_GLYPH[name];
             const isNode = name === 'NorthNode';
+            const isVertex = name === 'Vertex';
             if (isNode) {
               return (
                 <g key={`p-${name}`}>
@@ -145,6 +146,17 @@ export default function NatalWheel({ natal, aspects, planetsLabel = "Natal plane
                   <circle cx={pp.x} cy={pp.y} r="10.5" fill="rgba(255,250,240,0.98)" stroke={GOLD} strokeWidth="1" />
                   <text x={pp.x} y={pp.y} textAnchor="middle" dominantBaseline="central" fontSize="14" fontWeight="700" fill="#7a5a1a" style={{ fontFamily: SERIF }}>
                     {glyph}
+                  </text>
+                </g>
+              );
+            }
+            if (isVertex) {
+              return (
+                <g key={`p-${name}`}>
+                  <circle cx={pp.x} cy={pp.y} r="13" fill="rgba(138,74,53,0.12)" stroke={ASC} strokeWidth="1.2" />
+                  <circle cx={pp.x} cy={pp.y} r="9.5" fill="rgba(252,248,244,0.98)" stroke={ASC} strokeWidth="0.9" />
+                  <text x={pp.x} y={pp.y} textAnchor="middle" dominantBaseline="central" fontSize="9" fontWeight="700" fill={ASC} style={{ fontFamily: SERIF, letterSpacing: "0.2px" }}>
+                    Vx
                   </text>
                 </g>
               );
@@ -206,6 +218,10 @@ export default function NatalWheel({ natal, aspects, planetsLabel = "Natal plane
         <span className="flex items-center gap-1.5">
           <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: "rgba(197,160,89,0.35)", border: `1.5px solid ${GOLD}` }} />
           North Node ☊
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: "rgba(138,74,53,0.18)", border: `1.5px solid ${ASC}` }} />
+          Vertex Vx
         </span>
         <span className="flex items-center gap-1.5">
           <span className="inline-block w-3 h-0.5" style={{ background: ASC }} />
