@@ -248,8 +248,8 @@ export default function Home() {
             onClick={() => setTab("soul")}
             className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "soul" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
             <span className="animate-soul-glimmer inline-flex items-center gap-1.5">
-              <AngelIcon className="w-4 h-4" style={{ color: "#e8e6f0", filter: "drop-shadow(0 0 1.5px rgba(60,50,80,0.95)) drop-shadow(0 0 5px rgba(220,215,240,0.85))" }} />
-              <span style={{ color: "#e8e6f0", textShadow: "0 0 1.5px rgba(60,50,80,0.95), 0 0 6px rgba(220,215,240,0.85)" }}>Soul</span>
+              <AngelIcon className="w-4 h-4" style={{ color: "#f4f2fa", filter: "drop-shadow(0.5px 0.5px 0.5px rgba(20,15,35,1)) drop-shadow(-0.5px -0.5px 0.5px rgba(20,15,35,1)) drop-shadow(0 0 5px rgba(220,215,240,0.85))" }} />
+              <span style={{ color: "#f4f2fa", textShadow: "0.5px 0.5px 0.5px rgba(20,15,35,1), -0.5px -0.5px 0.5px rgba(20,15,35,1), 0 0 6px rgba(220,215,240,0.85)" }}>Soul</span>
             </span>
           </button>
         </div>
