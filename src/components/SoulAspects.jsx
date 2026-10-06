@@ -2,7 +2,7 @@ import React from "react";
 import localize from "@/lib/i18n/localize";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { planetName } from "@/lib/soulI18n";
-import { explainNatalAspect, ASPECT_TYPE_MEANINGS } from "@/lib/natalAspectMeanings";
+import { explainDraconicAspect, ASPECT_TYPE_MEANINGS } from "@/lib/draconicAspectMeanings";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2a2236";
@@ -66,7 +66,7 @@ export default function SoulAspects({ aspects, title, subtitle }) {
         {ordered.map((a, i) => {
           const meta = ASPECT_TYPE_MEANINGS[a.aspect] || { label: a.aspect, glyph: "" };
           const aspectLabel = lang === "it" ? (ASPECT_LABEL_IT[a.aspect] || meta.label) : meta.label;
-          const reading = explainNatalAspect({ planetA: a.planetA, planetB: a.planetB, aspect: a.aspect });
+          const reading = explainDraconicAspect({ planetA: a.planetA, planetB: a.planetB, aspect: a.aspect });
           const color = ASPECT_COLOR[a.aspect] || SEAL;
           return localize(
             <div
