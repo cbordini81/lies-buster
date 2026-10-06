@@ -137,6 +137,18 @@ export default function NatalWheel({ natal, aspects, planetsLabel = "Natal plane
           {Object.entries(points).map(([name, p]) => {
             const pp = pos(planetR, off(p.longitude));
             const glyph = PLANET_GLYPH[name];
+            const isNode = name === 'NorthNode';
+            if (isNode) {
+              return (
+                <g key={`p-${name}`}>
+                  <circle cx={pp.x} cy={pp.y} r="14" fill="rgba(197,160,89,0.18)" stroke={GOLD} strokeWidth="1.4" />
+                  <circle cx={pp.x} cy={pp.y} r="10.5" fill="rgba(255,250,240,0.98)" stroke={GOLD} strokeWidth="1" />
+                  <text x={pp.x} y={pp.y} textAnchor="middle" dominantBaseline="central" fontSize="14" fontWeight="700" fill="#7a5a1a" style={{ fontFamily: SERIF }}>
+                    {glyph}
+                  </text>
+                </g>
+              );
+            }
             return glyph ? (
               <g key={`p-${name}`}>
                 <circle cx={pp.x} cy={pp.y} r="11" fill="rgba(245,247,250,0.96)" stroke={INK} strokeWidth="0.7" />
@@ -190,6 +202,10 @@ export default function NatalWheel({ natal, aspects, planetsLabel = "Natal plane
         <span className="flex items-center gap-1.5">
           <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: INK }} />
           {planetsLabel}
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: "rgba(197,160,89,0.35)", border: `1.5px solid ${GOLD}` }} />
+          North Node ☊
         </span>
         <span className="flex items-center gap-1.5">
           <span className="inline-block w-3 h-0.5" style={{ background: ASC }} />
