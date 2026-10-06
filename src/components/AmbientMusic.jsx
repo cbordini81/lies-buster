@@ -16,11 +16,15 @@ const TRACKS = {
     src: "https://assets.mixkit.co/music/583/583.mp3",
     label: "Cancion de Crystal",
   },
+  soul: {
+    src: "https://assets.mixkit.co/music/127/127.mp3",
+    label: "Valley Sunset",
+  },
 };
 
 /**
  * AmbientMusic — a small, self-contained looping background-music toggle.
- * @param {string} track — one of "tarot" | "astro" | "fullmoon"
+ * @param {string} track — one of "tarot" | "astro" | "fullmoon" | "soul"
  * @param {string} tone — "light" (for dark surfaces) or "dark" (for light surfaces)
  */
 export default function AmbientMusic({ track = "tarot", tone = "dark" }) {

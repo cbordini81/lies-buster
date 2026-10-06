@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useRef } from "react";
 import localize from "@/lib/i18n/localize";
 import { Sparkles, Printer } from "lucide-react";
 import AngelIcon from "@/components/AngelIcon";
+import AmbientMusic from "@/components/AmbientMusic";
 import { base44 } from "@/api/base44Client";
 import { displayName } from "@/lib/userName";
 import NatalWheel from "@/components/NatalWheel";
@@ -195,6 +196,7 @@ export default function Soul() {
             <span className="animate-soul-glimmer" style={{ animationDelay: "1.75s", filter: "drop-shadow(0.5px 0.5px 0.8px rgba(20,15,35,0.9)) drop-shadow(0 0 4px rgba(208,208,220,0.95))" }}>
               <AngelIcon className="w-5 h-5" style={{ filter: "drop-shadow(0.5px 0.5px 0.8px rgba(20,15,35,0.9)) drop-shadow(0 0 4px rgba(208,208,220,0.95))" }} />
             </span>
+            <div className="ml-1"><AmbientMusic track="soul" tone="dark" /></div>
           </div>
           <p
             className="text-sm text-center italic mb-2 max-w-xl mx-auto leading-relaxed"
