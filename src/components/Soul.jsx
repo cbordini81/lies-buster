@@ -388,7 +388,7 @@ export default function Soul() {
               <p className="text-xs italic mb-3 text-center" style={{ fontFamily: SERIF, color: "#5a4e6a" }}>
                 {lang === "it" ? "Il Nodo Nord a 0° Ariete" : "North Node at 0° Aries"}
               </p>
-              <NatalWheel natal={data.draconic} aspects={draconicAspects} planetsLabel="Draconic planets" />
+              <NatalWheel natal={data.draconic} aspects={draconicAspects} planetsLabel="Draconic planets" variant="draconic" />
             </div>
           </div>
 
