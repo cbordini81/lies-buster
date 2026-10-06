@@ -36,7 +36,7 @@ function pos(r, lon) {
   return { x: -r * Math.cos(a), y: r * Math.sin(a) };
 }
 
-export default function NatalWheel({ natal, aspects }) {
+export default function NatalWheel({ natal, aspects, planetsLabel = "Natal planets" }) {
   if (!natal) return null;
 
   const size = 500;
@@ -189,7 +189,7 @@ export default function NatalWheel({ natal, aspects }) {
       <div className="flex flex-wrap gap-x-4 gap-y-1 justify-center mt-2 text-[11px]" style={{ fontFamily: SERIF, color: MUTE }}>
         <span className="flex items-center gap-1.5">
           <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: INK }} />
-          Natal planets
+          {planetsLabel}
         </span>
         <span className="flex items-center gap-1.5">
           <span className="inline-block w-3 h-0.5" style={{ background: ASC }} />
