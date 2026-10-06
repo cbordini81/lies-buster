@@ -25,7 +25,7 @@ export default function CommunityInspiration() {
       {open && (
         <div className="mt-3 p-4 rounded-2xl border border-slate-200 bg-slate-50/50">
           <label className="block text-xs font-medium text-slate-500 mb-1.5">
-            {lang === "it" ? "Incolla un messaggio per ricevere parole ispirate" : "Paste a message to receive inspired words"}
+            {lang === "it" ? "Parla con me" : "Talk to me"}
           </label>
           <textarea
             value={text}
