@@ -7,9 +7,18 @@ import AngelIcon from "@/components/AngelIcon";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { useToast } from "@/components/ui/use-toast";
 
-export default function AstroSubNav({ tab, setTab, astroUnlocked, twinFlamesUnlocked, soulUnlocked, analysisCycleCount }) {
+export default function AstroSubNav({ tab, setTab, astroUnlocked, twinFlamesUnlocked, soulUnlocked, analysisCycleCount, analysisTotalCount }) {
   const { lang, t } = useLanguage();
   const { toast } = useToast();
+
+  const Hint = ({ remaining }) => (
+    <span
+      className="ml-1 text-[10px] font-normal italic opacity-80"
+      style={{ fontFamily: "Georgia, serif" }}
+    >
+      {t("features.toUnlock", { n: remaining })}
+    </span>
+  );
 
   const goAstro = () => {
     if (!astroUnlocked) {
@@ -53,7 +62,10 @@ export default function AstroSubNav({ tab, setTab, astroUnlocked, twinFlamesUnlo
           tab === "astro" ? "bg-amber-50 text-amber-900 shadow-sm border-amber-300" : "text-amber-700 hover:text-amber-900 border-amber-200/60 hover:bg-amber-50/50"
         }`}>
         <Star className="w-4 h-4 fill-amber-400 text-amber-500" /> {t("tab.astro")}
-        {!astroUnlocked && <Lock className="w-3 h-3 text-amber-500/70" />}
+        {!astroUnlocked && <>
+          <Lock className="w-3 h-3 text-amber-500/70" />
+          <Hint remaining={Math.max(0, 30 - (analysisCycleCount || 0))} />
+        </>}
       </button>
       <button
         onClick={() => setTab("fullmoon")}
@@ -69,7 +81,10 @@ export default function AstroSubNav({ tab, setTab, astroUnlocked, twinFlamesUnlo
           tab === "twinflames" ? "bg-red-50 text-red-900 shadow-sm border-red-300" : "text-red-700 hover:text-red-900 border-red-200/60 hover:bg-red-50/50"
         }`}>
         <FireFlame size={18} /> {t("tab.twinflames")}
-        {!twinFlamesUnlocked && <Lock className="w-3 h-3 text-red-500/70" />}
+        {!twinFlamesUnlocked && <>
+          <Lock className="w-3 h-3 text-red-500/70" />
+          <Hint remaining={Math.max(0, 400 - (analysisTotalCount || 0))} />
+        </>}
       </button>
       <button
         onClick={goSoul}
@@ -80,7 +95,10 @@ export default function AstroSubNav({ tab, setTab, astroUnlocked, twinFlamesUnlo
           <AngelIcon className="w-4 h-4" style={{ filter: "drop-shadow(0.5px 0.5px 0.8px rgba(20,15,35,0.9)) drop-shadow(-0.5px -0.5px 0.8px rgba(20,15,35,0.9)) drop-shadow(0 0 4px rgba(208,208,220,0.95)) drop-shadow(0 0 8px rgba(180,180,200,0.6))" }} />
         </span>
         <span style={{ color: "#f4f2fa", textShadow: "0.5px 0.5px 0.5px rgba(20,15,35,1), -0.5px -0.5px 0.5px rgba(20,15,35,1), 0 0 6px rgba(220,215,240,0.85)" }}>Soul</span>
-        {!soulUnlocked && <Lock className="w-3 h-3 text-violet-500/70" />}
+        {!soulUnlocked && <>
+          <Lock className="w-3 h-3 text-violet-500/70" />
+          <Hint remaining={Math.max(0, 850 - (analysisTotalCount || 0))} />
+        </>}
       </button>
     </div>
   );

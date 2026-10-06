@@ -93,6 +93,9 @@ const en = {
   "toast.soulSealed.title": "Soul sealed",
   "toast.soulSealed.body": "The Draconic chart of your soul's deeper layer — the karmic memories, gifts and knots you carry from past lives — unlocks at 850 reckonings.",
 
+  // Feature unlock hints (inline, shown on locked feature buttons)
+  "features.toUnlock": "{n} to unlock",
+
   // Success
   "success.subscription": "Subscription active — thanks for subscribing to Lies Buster Premium!",
 
@@ -421,6 +424,9 @@ const it = {
   "toast.twinFlamesSealed.body": "La lettura astrologica karmica definitiva del contratto animico tra due fiamme — i vertici, i nodi, gli asteroidi del karma e del destino, gli angoli che legano e molto altro... una VERA mappa del vostro percorso divino congiunto",
   "toast.soulSealed.title": "Anima sigillata",
   "toast.soulSealed.body": "Il tema Draconico dello strato più profondo della tua anima — le memorie karmiche, i doni e i nodi che porti da vite precedenti — si sblocca a 850 verdetti.",
+
+  // Feature unlock hints (inline, shown on locked feature buttons)
+  "features.toUnlock": "{n} per sbloccare",
 
   // Success
   "success.subscription": "Abbonamento attivo — grazie per esserti abbonato a Lies Buster Premium!",
