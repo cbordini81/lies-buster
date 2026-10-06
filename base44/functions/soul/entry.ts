@@ -1,7 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
 import { DateTime } from 'npm:luxon@3.5.0';
 import {
-  julianDay, gmst, ascendant, computePlanets, placidusHouses, northNode
+  julianDay, gmst, ascendant, computePlanets, placidusHouses, northNode, vertex
 } from './astronomy.ts';
 
 const ZODIAC = [
@@ -48,6 +48,14 @@ async function computeChart(person) {
   const mcLongitude = midheaven(lstDeg);
   const planets = computePlanets(JD);
   const houses = placidusHouses(lstDeg, geo.lat, ascLongitude);
+
+  // Vertex — the western prime-vertical / ecliptic crossing (a fated point)
+  const vertexLon = vertex(lstDeg, geo.lat);
+  planets.Vertex = {
+    longitude: Math.round(vertexLon * 100) / 100,
+    sign: ZODIAC[Math.floor(vertexLon / 30) % 12],
+    degree: Math.round((vertexLon % 30) * 100) / 100
+  };
 
   const descLongitude = rev(ascLongitude + 180);
   const icLongitude = rev(mcLongitude + 180);
@@ -152,7 +160,7 @@ function toDraconic(natal) {
 
 // Build a per-planet comparison: natal sign vs draconic sign
 function buildComparison(natal, draconic) {
-  const order = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Pallas', 'Juno', 'Amor', 'Destinn', 'Valentine', 'Karma'];
+  const order = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Vertex', 'Pallas', 'Juno', 'Amor', 'Destinn', 'Valentine', 'Karma'];
   return order.map((name) => {
     const np = natal.planets[name];
     const dp = draconic.planets[name];

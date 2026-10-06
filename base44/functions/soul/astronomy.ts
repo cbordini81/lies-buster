@@ -228,6 +228,23 @@ export function northNode(JD) {
   return rev(125.04452 - 1934.136261 * T);
 }
 
+// Vertex — the western intersection of the ecliptic with the prime vertical.
+// A point of fated encounters and involuntary events.
+export function vertex(RAMC, latDeg) {
+  const oblRad = OBLIQUITY * RAD;
+  const ramcRad = RAMC * RAD;
+  const latRad = latDeg * RAD;
+  const sinLat = Math.sin(latRad);
+  const cosLat = Math.cos(latRad);
+  // cot(φ) = cos(φ)/sin(φ); guard against division by zero at the equator
+  const cotLat = Math.abs(sinLat) < 1e-6 ? (cosLat < 0 ? -1e6 : 1e6) : cosLat / sinLat;
+  const lon = Math.atan2(
+    -Math.cos(ramcRad),
+    Math.sin(ramcRad) * Math.cos(oblRad) - cotLat * Math.sin(oblRad)
+  ) * DEG;
+  return rev(lon);
+}
+
 // Midheaven / MC (ecliptic longitude, degrees)
 export function midheaven(RAMC) {
   const ramcRad = RAMC * RAD;
