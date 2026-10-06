@@ -6,7 +6,7 @@ import { Image } from "@/components/ui/image";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/lib/AuthContext";
 import WhirlpoolBadges from "@/components/WhirlpoolBadges";
-import ElevationBadges, { StarEmblem } from "@/components/ElevationBadges";
+import { StarEmblem } from "@/components/ElevationBadges";
 import Medallion from "@/components/Medallion";
 import UserBadge from "@/components/UserBadge";
 import { displayName } from "@/lib/userName";
@@ -210,14 +210,8 @@ export default function ProfileMenu({ onNavigate }) {
             </div>
           )}
 
-          {/* Badges */}
-          <div className="p-4 border-b border-slate-100">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-3">{t("profile.elevationsDeserved")}</p>
-            <ElevationBadges hasStar={hasStar} hasBadge={hasBadge} />
-          </div>
-
-          {/* Whirlpool phase badges */}
-          <WhirlpoolBadges reached={whirlpoolReached} />
+          {/* Magic achieved — all badges in one place */}
+          <WhirlpoolBadges reached={whirlpoolReached} hasStar={hasStar} hasBadge={hasBadge} />
 
           {/* Actions */}
           <div className="p-2">

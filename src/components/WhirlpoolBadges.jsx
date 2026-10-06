@@ -1,6 +1,7 @@
 import React from "react";
 import localize from "@/lib/i18n/localize";
 import Medallion from "@/components/Medallion";
+import ElevationBadges from "@/components/ElevationBadges";
 
 // Level 2 — six druidic medallion badges for the Whirlpool phase.
 // earned = the user has reached that cumulative milestone.
@@ -271,17 +272,15 @@ export const EMBLEMS = {
   grove: Grove,
 };
 
-export default function WhirlpoolBadges({ reached = [] }) {
+export default function WhirlpoolBadges({ reached = [], hasStar, hasBadge }) {
   const reachedSet = new Set(reached);
   return localize(
     <div className="p-4 border-b border-slate-100">
-      <p className="text-sm font-semibold tracking-tight mb-0.5" style={{ fontFamily: SERIF, color: "#5a4a3a" }}>
+      <p className="text-sm font-semibold tracking-tight mb-3" style={{ fontFamily: SERIF, color: "#5a4a3a" }}>
         Magic achieved
       </p>
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-3">
-        The Whirlpool — elevations deserved
-      </p>
-      <div className="grid grid-cols-3 gap-3">
+      <ElevationBadges hasStar={hasStar} hasBadge={hasBadge} />
+      <div className="mt-4 grid grid-cols-3 gap-3">
         {WHIRLPOOL_BADGES.map((b) => {
           const earned = reachedSet.has(b.milestone);
           const Emblem = EMBLEMS[b.type];
