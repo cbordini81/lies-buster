@@ -169,12 +169,6 @@ export default function Home() {
       setSoulUnlocked(!!u.soul_unlocked || Array.isArray(u.total_milestones_reached) && u.total_milestones_reached.includes(850));
       setAnalysisCycleCount(u.analysis_cycle_count || 0);
     }).catch(() => {});
-    // Source-of-truth: compute unlock state directly from the actual analysis count,
-    // so a stale cached user flag never keeps an earned feature locked.
-    base44.entities.Analysis.count({}).then((total) => {
-      if (total >= 400) setTwinFlamesUnlocked(true);
-      if (total >= 850) setSoulUnlocked(true);
-    }).catch(() => {});
   }, []);
 
   const checkMilestones = async (analysisResult) => {
