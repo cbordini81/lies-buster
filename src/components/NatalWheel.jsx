@@ -47,8 +47,11 @@ export default function NatalWheel({ natal, aspects }) {
   const innerR = 44;
 
   const points = natal.planets || {};
+  const angles = natal.angles || {};
   const houses = natal.houses || {};
   const aspectList = aspects || [];
+  // Angles are part of the aspect geometry — merge them in for line endpoints.
+  const allPoints = { ...points, ...angles };
 
   const asc = natal.ascendantLongitude != null ? natal.ascendantLongitude : houses[1];
   const off = (lon) => rev(lon - asc);
@@ -109,13 +112,17 @@ export default function NatalWheel({ natal, aspects }) {
             );
           })}
 
-          {/* Internal natal aspect lines */}
+          {/* Internal natal aspect lines (planets and angles) */}
           {aspectList.map((a, i) => {
-            const pa = points[a.planetA];
-            const pb = points[a.planetB];
+            const pa = allPoints[a.planetA];
+            const pb = allPoints[a.planetB];
             if (!pa || !pb) return null;
-            const p1 = pos(planetR - 6, off(pa.longitude));
-            const p2 = pos(planetR - 6, off(pb.longitude));
+            const isAngleA = angles[a.planetA];
+            const isAngleB = angles[a.planetB];
+            const rA = isAngleA ? R - 18 : planetR - 6;
+            const rB = isAngleB ? R - 18 : planetR - 6;
+            const p1 = pos(rA, off(pa.longitude));
+            const p2 = pos(rB, off(pb.longitude));
             const color = ASPECT_COLOR[a.aspect] || "#999";
             return localize(
               <line
@@ -156,6 +163,25 @@ export default function NatalWheel({ natal, aspects }) {
               </g>
             );
           })()}
+
+          {/* Midheaven, Descendant and IC labels at the other angle cusps */}
+          {['Midheaven', 'Descendant', 'IC'].map((name) => {
+            const ang = angles[name];
+            if (!ang) return null;
+            const elon = off(ang.longitude);
+            const p1 = pos(innerR, elon);
+            const p2 = pos(R + 6, elon);
+            const labelP = pos(R + 18, elon);
+            const tag = name === 'Midheaven' ? 'MC' : name === 'Descendant' ? 'DC' : 'IC';
+            return localize(
+              <g key={`ang_${name}`}>
+                <line x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} stroke={ASC} strokeWidth="1.4" opacity="0.8" />
+                <text x={labelP.x} y={labelP.y} textAnchor="middle" dominantBaseline="central" fontSize="9" fontWeight="700" fill={ASC} style={{ fontFamily: SERIF, letterSpacing: "0.5px" }}>
+                  {tag}
+                </text>
+              </g>
+            );
+          })}
         </g>
       </svg>
 

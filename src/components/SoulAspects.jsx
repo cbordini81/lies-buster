@@ -12,7 +12,8 @@ const SHIMMER_BG = "linear-gradient(110deg, #e8e6f0 0%, #f4f2fa 20%, #ffffff 40%
 
 const PLANET_GLYPH = {
   Sun: "☉", Moon: "☽", Mercury: "☿", Venus: "♀", Mars: "♂",
-  Jupiter: "♃", Saturn: "♄", Uranus: "♅", Neptune: "♆", Pluto: "♇", NorthNode: "☊"
+  Jupiter: "♃", Saturn: "♄", Uranus: "♅", Neptune: "♆", Pluto: "♇", NorthNode: "☊",
+  Ascendant: "AC", Descendant: "DC", Midheaven: "MC", IC: "IC"
 };
 
 const ASPECT_COLOR = {
@@ -27,7 +28,7 @@ export default function SoulAspects({ aspects, title, subtitle }) {
   const { lang } = useLanguage();
   if (!aspects || aspects.length === 0) return null;
 
-  const PLANET_ORDER = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode'];
+  const PLANET_ORDER = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Ascendant', 'Midheaven', 'Descendant', 'IC'];
   const orderOf = (n) => { const i = PLANET_ORDER.indexOf(n); return i === -1 ? 99 : i; };
   const ordered = [...aspects].sort((a, b) => {
     const d = orderOf(a.planetA) - orderOf(b.planetA);

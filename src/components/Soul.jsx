@@ -36,8 +36,9 @@ const PLANET_GLYPH = {
   Pallas: "⚶", Juno: "⚵", Amor: "♥", Destinn: "✦", Valentine: "❤", Karma: "♾"
 };
 
-// Bodies whose mutual aspects are drawn on the wheel (classic planets + Node).
-const ASPECT_BODIES = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode'];
+// The four angles of the chart cross — aspects to these are interpreted,
+// angle-to-angle pairs are structural (always 0/180°) and so are skipped.
+const ANGLE_BODIES = ['Ascendant', 'Descendant', 'Midheaven', 'IC'];
 const ASPECT_DEFS = [
   { name: 'conjunction', angle: 0, orb: 8 },
   { name: 'opposition', angle: 180, orb: 8 },
@@ -46,13 +47,14 @@ const ASPECT_DEFS = [
   { name: 'sextile', angle: 60, orb: 6 },
 ];
 
-function computeChartAspects(planets) {
-  const present = ASPECT_BODIES.filter((n) => planets[n]);
+function computeChartAspects(bodies) {
+  const names = Object.keys(bodies).filter((n) => bodies[n] && bodies[n].longitude != null);
   const aspects = [];
-  for (let i = 0; i < present.length; i++) {
-    for (let j = i + 1; j < present.length; j++) {
-      const a = present[i], b = present[j];
-      let d = Math.abs(planets[a].longitude - planets[b].longitude) % 360;
+  for (let i = 0; i < names.length; i++) {
+    for (let j = i + 1; j < names.length; j++) {
+      const a = names[i], b = names[j];
+      if (ANGLE_BODIES.includes(a) && ANGLE_BODIES.includes(b)) continue;
+      let d = Math.abs(bodies[a].longitude - bodies[b].longitude) % 360;
       if (d > 180) d = 360 - d;
       for (const asp of ASPECT_DEFS) {
         const orb = Math.abs(d - asp.angle);
@@ -122,8 +124,8 @@ export default function Soul() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const natalAspects = useMemo(() => (data ? computeChartAspects(data.natal.planets) : []), [data]);
-  const draconicAspects = useMemo(() => (data ? computeChartAspects(data.draconic.planets) : []), [data]);
+  const natalAspects = useMemo(() => (data ? computeChartAspects({ ...data.natal.planets, ...data.natal.angles }) : []), [data]);
+  const draconicAspects = useMemo(() => (data ? computeChartAspects({ ...data.draconic.planets, ...data.draconic.angles }) : []), [data]);
 
   useEffect(() => {
     base44
