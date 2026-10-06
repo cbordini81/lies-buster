@@ -180,8 +180,8 @@ export default function Soul() {
               <AngelIcon className="w-5 h-5" style={{ filter: "drop-shadow(0.5px 0.5px 0.8px rgba(20,15,35,0.9)) drop-shadow(0 0 4px rgba(208,208,220,0.95))" }} />
             </span>
             <h2
-              className="text-2xl font-semibold tracking-tight text-center"
-              style={{ fontFamily: SERIF, color: "#f4f2fa", textShadow: "0.6px 0.6px 0.6px rgba(20,15,35,1), -0.6px -0.6px 0.6px rgba(20,15,35,1), 0 0 8px rgba(220,215,240,0.9), 0 0 14px rgba(200,190,230,0.5)" }}
+              className="text-2xl font-semibold tracking-tight text-center soul-silver-text"
+              style={{ fontFamily: SERIF }}
             >
               Soul
             </h2>
