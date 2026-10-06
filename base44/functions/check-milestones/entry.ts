@@ -90,7 +90,7 @@ export default async function(req) {
       newTotal.forEach((m) => rewards.push(TORNADO_REWARDS[m]));
     }
 
-    const twinFlamesUnlocked = totalCount >= 850;
+    const twinFlamesUnlocked = totalCount >= 400;
     if (twinFlamesUnlocked) updates.twin_flames_unlocked = true;
 
     await base44.auth.updateMe(updates);
