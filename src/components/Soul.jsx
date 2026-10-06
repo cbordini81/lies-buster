@@ -135,17 +135,17 @@ export default function Soul() {
         <div className="px-6 sm:px-10 py-8">
           {/* Title */}
           <div className="flex items-center justify-center gap-2.5 mb-2">
-            <span className="animate-soul-glimmer" style={{ filter: "drop-shadow(0 0 3px rgba(180,170,210,0.6))" }}>
-              <AngelIcon className="w-5 h-5" style={{ color: SILVER_DEEP }} />
+            <span className="animate-soul-glimmer" style={{ filter: "drop-shadow(0 0 1.5px rgba(60,50,80,0.95)) drop-shadow(0 0 6px rgba(220,215,240,0.9))" }}>
+              <AngelIcon className="w-5 h-5" style={{ color: "#e8e6f0" }} />
             </span>
             <h2
               className="text-2xl font-semibold tracking-tight text-center"
-              style={{ fontFamily: SERIF, color: INK, textShadow: "0 1px 1px rgba(255,255,255,0.7)" }}
+              style={{ fontFamily: SERIF, color: "#e8e6f0", textShadow: "0 0 1.5px rgba(60,50,80,0.95), 0 0 8px rgba(220,215,240,0.9), 0 0 14px rgba(200,190,230,0.5)" }}
             >
               Soul
             </h2>
-            <span className="animate-soul-glimmer" style={{ animationDelay: "1.75s", filter: "drop-shadow(0 0 3px rgba(180,170,210,0.6))" }}>
-              <AngelIcon className="w-5 h-5" style={{ color: SILVER_DEEP }} />
+            <span className="animate-soul-glimmer" style={{ animationDelay: "1.75s", filter: "drop-shadow(0 0 1.5px rgba(60,50,80,0.95)) drop-shadow(0 0 6px rgba(220,215,240,0.9))" }}>
+              <AngelIcon className="w-5 h-5" style={{ color: "#e8e6f0" }} />
             </span>
           </div>
           <p
