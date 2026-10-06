@@ -41,6 +41,13 @@ export default function AstroSubNav({ tab, setTab, astroUnlocked, twinFlamesUnlo
   return localize(
     <div className="inline-flex gap-1 mb-6 bg-amber-50/60 p-1 rounded-xl border border-amber-200/60">
       <button
+        onClick={() => setTab("tarot")}
+        className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition border ${
+          tab === "tarot" ? "bg-indigo-50 text-indigo-900 shadow-sm border-indigo-300" : "text-indigo-700 hover:text-indigo-900 border-indigo-200/60 hover:bg-indigo-50/50"
+        }`}>
+        <Sparkles className="w-4 h-4 fill-indigo-400 text-indigo-500" /> {t("tab.tarot")}
+      </button>
+      <button
         onClick={goAstro}
         className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition border ${
           tab === "astro" ? "bg-amber-50 text-amber-900 shadow-sm border-amber-300" : "text-amber-700 hover:text-amber-900 border-amber-200/60 hover:bg-amber-50/50"
@@ -49,20 +56,20 @@ export default function AstroSubNav({ tab, setTab, astroUnlocked, twinFlamesUnlo
         {!astroUnlocked && <Lock className="w-3 h-3 text-amber-500/70" />}
       </button>
       <button
-        onClick={goTwinFlames}
-        className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition border ${
-          tab === "twinflames" ? "bg-red-50 text-red-900 shadow-sm border-red-300" : "text-red-700 hover:text-red-900 border-red-200/60 hover:bg-red-50/50"
-        }`}>
-        <FireFlame size={18} /> {t("tab.twinflames")}
-        {!twinFlamesUnlocked && <Lock className="w-3 h-3 text-red-500/70" />}
-      </button>
-      <button
         onClick={() => setTab("fullmoon")}
         className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition border ${
           tab === "fullmoon" ? "bg-slate-100 text-slate-700 shadow-sm border-slate-300" : "text-slate-500 hover:text-slate-700 border-slate-200/60 hover:bg-slate-50/50"
         }`}>
         <FullMoonIcon className="w-4 h-4" />
         <span className="bg-gradient-to-r from-slate-200 via-slate-400 to-slate-500 bg-clip-text text-transparent">{t("tab.fullmoon")}</span>
+      </button>
+      <button
+        onClick={goTwinFlames}
+        className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition border ${
+          tab === "twinflames" ? "bg-red-50 text-red-900 shadow-sm border-red-300" : "text-red-700 hover:text-red-900 border-red-200/60 hover:bg-red-50/50"
+        }`}>
+        <FireFlame size={18} /> {t("tab.twinflames")}
+        {!twinFlamesUnlocked && <Lock className="w-3 h-3 text-red-500/70" />}
       </button>
       <button
         onClick={goSoul}
@@ -74,13 +81,6 @@ export default function AstroSubNav({ tab, setTab, astroUnlocked, twinFlamesUnlo
         </span>
         <span style={{ color: "#f4f2fa", textShadow: "0.5px 0.5px 0.5px rgba(20,15,35,1), -0.5px -0.5px 0.5px rgba(20,15,35,1), 0 0 6px rgba(220,215,240,0.85)" }}>Soul</span>
         {!soulUnlocked && <Lock className="w-3 h-3 text-violet-500/70" />}
-      </button>
-      <button
-        onClick={() => setTab("tarot")}
-        className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition border ${
-          tab === "tarot" ? "bg-indigo-50 text-indigo-900 shadow-sm border-indigo-300" : "text-indigo-700 hover:text-indigo-900 border-indigo-200/60 hover:bg-indigo-50/50"
-        }`}>
-        <Sparkles className="w-4 h-4 fill-indigo-400 text-indigo-500" /> {t("tab.tarot")}
       </button>
     </div>
   );
