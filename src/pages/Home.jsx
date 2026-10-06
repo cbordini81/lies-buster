@@ -3,7 +3,7 @@ import localize from "@/lib/i18n/localize";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { ShieldCheck, RotateCcw, History, Search, GitCompare, Check, Orbit, Sparkles, MessagesSquare, Quote } from "lucide-react";
+import { ShieldCheck, RotateCcw, History, Search, GitCompare, Check, Orbit, MessagesSquare, Quote } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
@@ -235,13 +235,8 @@ export default function Home() {
           </button>
           <button
             onClick={() => setTab("trends")}
-            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "trends" || ["astro","twinflames","fullmoon","soul"].includes(tab) ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
+            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "trends" || ["astro","twinflames","fullmoon","soul","tarot"].includes(tab) ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
             <Orbit className="w-4 h-4" /> {t("tab.trends")}
-          </button>
-          <button
-            onClick={() => setTab("tarot")}
-            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "tarot" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
-            <Sparkles className="w-4 h-4" /> {t("tab.tarot")}
           </button>
           <button
             onClick={() => setTab("community")}
@@ -367,12 +362,15 @@ export default function Home() {
         tab === "trends" ?
         <TrendsDashboard onNavigate={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} analysisCycleCount={analysisCycleCount} /> :
         tab === "tarot" ?
-        <div className="max-w-3xl mx-auto">
+        <div>
+          <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} analysisCycleCount={analysisCycleCount} />
+          <div className="max-w-3xl mx-auto">
             <TarotReading />
             <p className="mt-6 text-center text-[10px] text-slate-300/60 leading-relaxed select-none" title={t("entertainmentOnly")}>
               {t("entertainmentOnly")}
             </p>
-          </div> :
+          </div>
+        </div> :
         tab === "community" ?
         <>
           <CommunityInspiration />

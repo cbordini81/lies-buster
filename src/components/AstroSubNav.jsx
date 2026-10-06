@@ -1,6 +1,6 @@
 import React from "react";
 import localize from "@/lib/i18n/localize";
-import { Star, Lock } from "lucide-react";
+import { Star, Lock, Sparkles } from "lucide-react";
 import FireFlame from "@/components/FireFlame";
 import FullMoonIcon from "@/components/FullMoonIcon";
 import AngelIcon from "@/components/AngelIcon";
@@ -65,6 +65,13 @@ export default function AstroSubNav({ tab, setTab, astroUnlocked, twinFlamesUnlo
           <AngelIcon className="w-4 h-4" style={{ filter: "drop-shadow(0.5px 0.5px 0.8px rgba(20,15,35,0.9)) drop-shadow(-0.5px -0.5px 0.8px rgba(20,15,35,0.9)) drop-shadow(0 0 4px rgba(208,208,220,0.95)) drop-shadow(0 0 8px rgba(180,180,200,0.6))" }} />
         </span>
         <span style={{ color: "#f4f2fa", textShadow: "0.5px 0.5px 0.5px rgba(20,15,35,1), -0.5px -0.5px 0.5px rgba(20,15,35,1), 0 0 6px rgba(220,215,240,0.85)" }}>Soul</span>
+      </button>
+      <button
+        onClick={() => setTab("tarot")}
+        className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition border ${
+          tab === "tarot" ? "bg-indigo-50 text-indigo-900 shadow-sm border-indigo-300" : "text-indigo-700 hover:text-indigo-900 border-indigo-200/60 hover:bg-indigo-50/50"
+        }`}>
+        <Sparkles className="w-4 h-4 fill-indigo-400 text-indigo-500" /> {t("tab.tarot")}
       </button>
     </div>
   );
