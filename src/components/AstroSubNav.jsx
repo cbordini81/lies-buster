@@ -7,7 +7,7 @@ import AngelIcon from "@/components/AngelIcon";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { useToast } from "@/components/ui/use-toast";
 
-export default function AstroSubNav({ tab, setTab, astroUnlocked, twinFlamesUnlocked, soulUnlocked, analysisCycleCount, analysisTotalCount }) {
+export default function AstroSubNav({ tab, setTab, astroUnlocked, twinFlamesUnlocked, soulUnlocked, analysisCycleCount, analysisTotalCount, showTwinFlames = true, showSoul = true }) {
   const { lang, t } = useLanguage();
   const { toast } = useToast();
 
@@ -75,31 +75,35 @@ export default function AstroSubNav({ tab, setTab, astroUnlocked, twinFlamesUnlo
         <FullMoonIcon className="w-4 h-4" />
         <span className="bg-gradient-to-r from-slate-200 via-slate-400 to-slate-500 bg-clip-text text-transparent">{t("tab.fullmoon")}</span>
       </button>
-      <button
-        onClick={goTwinFlames}
-        className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition border ${
-          tab === "twinflames" ? "bg-red-50 text-red-900 shadow-sm border-red-300" : "text-red-700 hover:text-red-900 border-red-200/60 hover:bg-red-50/50"
-        }`}>
-        <FireFlame size={18} /> {t("tab.twinflames")}
-        {!twinFlamesUnlocked && <>
-          <Lock className="w-3 h-3 text-red-500/70" />
-          <Hint remaining={Math.max(0, 400 - (analysisTotalCount || 0))} />
-        </>}
-      </button>
-      <button
-        onClick={goSoul}
-        className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition border ${
-          tab === "soul" ? "bg-violet-50 text-violet-900 shadow-sm border-violet-300" : "text-violet-700 hover:text-violet-900 border-violet-200/60 hover:bg-violet-50/50"
-        }`}>
-        <span className="animate-soul-glimmer inline-flex items-center">
-          <AngelIcon className="w-4 h-4" style={{ filter: "drop-shadow(0.5px 0.5px 0.8px rgba(20,15,35,0.9)) drop-shadow(-0.5px -0.5px 0.8px rgba(20,15,35,0.9)) drop-shadow(0 0 4px rgba(208,208,220,0.95)) drop-shadow(0 0 8px rgba(180,180,200,0.6))" }} />
-        </span>
-        <span style={{ color: "#f4f2fa", textShadow: "0.5px 0.5px 0.5px rgba(20,15,35,1), -0.5px -0.5px 0.5px rgba(20,15,35,1), 0 0 6px rgba(220,215,240,0.85)" }}>Soul</span>
-        {!soulUnlocked && <>
-          <Lock className="w-3 h-3 text-violet-500/70" />
-          <Hint remaining={Math.max(0, 850 - (analysisTotalCount || 0))} />
-        </>}
-      </button>
+      {showTwinFlames && (
+        <button
+          onClick={goTwinFlames}
+          className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition border ${
+            tab === "twinflames" ? "bg-red-50 text-red-900 shadow-sm border-red-300" : "text-red-700 hover:text-red-900 border-red-200/60 hover:bg-red-50/50"
+          }`}>
+          <FireFlame size={18} /> {t("tab.twinflames")}
+          {!twinFlamesUnlocked && <>
+            <Lock className="w-3 h-3 text-red-500/70" />
+            <Hint remaining={Math.max(0, 400 - (analysisTotalCount || 0))} />
+          </>}
+        </button>
+      )}
+      {showSoul && (
+        <button
+          onClick={goSoul}
+          className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition border ${
+            tab === "soul" ? "bg-violet-50 text-violet-900 shadow-sm border-violet-300" : "text-violet-700 hover:text-violet-900 border-violet-200/60 hover:bg-violet-50/50"
+          }`}>
+          <span className="animate-soul-glimmer inline-flex items-center">
+            <AngelIcon className="w-4 h-4" style={{ filter: "drop-shadow(0.5px 0.5px 0.8px rgba(20,15,35,0.9)) drop-shadow(-0.5px -0.5px 0.8px rgba(20,15,35,0.9)) drop-shadow(0 0 4px rgba(208,208,220,0.95)) drop-shadow(0 0 8px rgba(180,180,200,0.6))" }} />
+          </span>
+          <span style={{ color: "#f4f2fa", textShadow: "0.5px 0.5px 0.5px rgba(20,15,35,1), -0.5px -0.5px 0.5px rgba(20,15,35,1), 0 0 6px rgba(220,215,240,0.85)" }}>Soul</span>
+          {!soulUnlocked && <>
+            <Lock className="w-3 h-3 text-violet-500/70" />
+            <Hint remaining={Math.max(0, 850 - (analysisTotalCount || 0))} />
+          </>}
+        </button>
+      )}
     </div>
   );
 }
