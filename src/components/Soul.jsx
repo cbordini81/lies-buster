@@ -5,6 +5,7 @@ import AngelIcon from "@/components/AngelIcon";
 import { base44 } from "@/api/base44Client";
 import { displayName } from "@/lib/userName";
 import NatalWheel from "@/components/NatalWheel";
+import SoulComparison from "@/components/SoulComparison";
 import CityScroll from "@/components/CityScroll";
 import PlaceInput from "@/components/PlaceInput";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -413,9 +414,12 @@ export default function Soul() {
                 </tbody>
               </table>
             </div>
-          </div>
-        </>
-      )}
-    </div>
-  );
-}
+            </div>
+
+            {/* Per-planet soul vs personality interpretation */}
+            <SoulComparison comparison={data.comparison} />
+            </>
+            )}
+            </div>
+            );
+            }
