@@ -64,11 +64,14 @@ export default function FullMoonWheel({ natal, fullMoon }) {
   const innerR = 44;
 
   const natalPoints = natal.planets || {};
-  const houses = natal.houses || {};
+  // Transit houses come from the full moon (computed from the reference location);
+  // fall back to natal houses for backward compatibility.
+  const houses = fullMoon.houses || natal.houses || {};
   const aspects = fullMoon.aspects || [];
 
   // Rotate every longitude so the Ascendant lands at 0° (the 9 o'clock start).
-  const asc = natal.ascendantLongitude != null ? natal.ascendantLongitude : houses[1];
+  const asc = fullMoon.ascendantLongitude != null ? fullMoon.ascendantLongitude
+    : (natal.ascendantLongitude != null ? natal.ascendantLongitude : houses[1]);
   const off = (lon) => rev(lon - asc);
 
   return localize(

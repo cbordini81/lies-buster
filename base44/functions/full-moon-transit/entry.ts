@@ -23,6 +23,21 @@ async function geocode(place) {
   return { lat: r.latitude, lon: r.longitude, timezone: r.timezone || null };
 }
 
+// Compute houses and ascendant for a transit chart at a given moment and location.
+// Used for the "location of reference" — where the user currently is — so the
+// transit houses reflect their present surroundings, not their birth place.
+function computeTransitHouses(JD, lat, lon) {
+  const gstDeg = gmst(JD);
+  const lstDeg = rev(gstDeg + lon);
+  const ascLongitude = ascendant(lstDeg, lat);
+  const houses = placidusHouses(lstDeg, lat, ascLongitude);
+  return {
+    houses,
+    ascendantLongitude: Math.round(ascLongitude * 100) / 100,
+    risingSign: ZODIAC[Math.floor(ascLongitude / 30) % 12],
+  };
+}
+
 // Compute a natal chart from birth details
 async function computeChart(person) {
   let geo;
@@ -156,6 +171,7 @@ export default async function(req) {
 
     const body = await req.json().catch(() => ({}));
     const person = body.person;
+    const referenceLocation = body.referenceLocation || null;
     const lang = (body.lang || "en").toString() === "it" ? "it" : "en";
     if (!person?.date || !(person.place || (person.lat != null && person.lon != null))) {
       return Response.json({ error: 'Date and place of birth are required.' }, { status: 400 });
@@ -163,6 +179,16 @@ export default async function(req) {
 
     // Compute the natal chart
     const natal = await computeChart(person);
+
+    // Resolve the reference location for transit houses.
+    // If provided, transit houses are computed from where the user currently is
+    // at each full moon's moment (like astro.com). Otherwise, fall back to natal houses.
+    let refGeo = null;
+    if (referenceLocation?.lat != null && referenceLocation?.lon != null) {
+      refGeo = { lat: referenceLocation.lat, lon: referenceLocation.lon, timezone: referenceLocation.timezone || null };
+    } else if (referenceLocation?.place) {
+      try { refGeo = await geocode(referenceLocation.place); } catch {}
+    }
 
     // Find the next 12 full moons from now
     const nowJD = julianDay(DateTime.utc());
@@ -173,7 +199,22 @@ export default async function(req) {
       const moonLon = planetLongitude('Moon', fmJD);
       const moonSign = ZODIAC[Math.floor(moonLon / 30) % 12];
       const moonDegree = Math.round((moonLon % 30) * 100) / 100;
-      const house = houseOf(moonLon, natal.houses);
+
+      // Transit houses: from the reference location at this full moon's moment,
+      // or natal houses if no reference location was given.
+      let transitHouses, transitAsc, transitRising;
+      if (refGeo) {
+        const t = computeTransitHouses(fmJD, refGeo.lat, refGeo.lon);
+        transitHouses = t.houses;
+        transitAsc = t.ascendantLongitude;
+        transitRising = t.risingSign;
+      } else {
+        transitHouses = natal.houses;
+        transitAsc = natal.ascendantLongitude;
+        transitRising = natal.risingSign;
+      }
+
+      const house = houseOf(moonLon, transitHouses);
 
       // Aspects between the transiting full moon and natal planets
       const fmPoint = { FullMoon: { longitude: Math.round(moonLon * 100) / 100, sign: moonSign, degree: moonDegree } };
@@ -192,13 +233,16 @@ export default async function(req) {
         moonSign,
         moonDegree,
         house,
-        aspects
+        aspects,
+        houses: transitHouses,
+        ascendantLongitude: transitAsc,
+        risingSign: transitRising,
       };
     });
 
     // Generate LLM interpretations for all full moons in one call
     const fmSummary = fullMoons.map((fm, i) => {
-      const cuspLon = natal.houses[fm.house];
+      const cuspLon = fm.houses[fm.house];
       const cuspSign = cuspLon != null ? ZODIAC[Math.floor(cuspLon / 30) % 12] : null;
       return `Full Moon ${i + 1} — ${fm.dateLabel}: Moon at ${fm.moonSign} ${fm.moonDegree}°, falling in the ${fm.house}${ordinal(fm.house)} house${cuspSign ? ` (the house with ${cuspSign} on its cusp)` : ''}. Aspects to natal planets: ${fm.aspects.length ? fm.aspects.map((a) => `${a.aspect} ${a.planet} (orb ${a.orb}°)`).join(', ') : 'no major aspects within orb'}.`;
     }).join('\n');
