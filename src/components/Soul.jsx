@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import localize from "@/lib/i18n/localize";
-import { Sparkles } from "lucide-react";
+import { Sparkles, Printer } from "lucide-react";
 import AngelIcon from "@/components/AngelIcon";
 import { base44 } from "@/api/base44Client";
 import { displayName } from "@/lib/userName";
@@ -10,6 +10,7 @@ import SoulAscendant from "@/components/SoulAscendant";
 import SoulAspects from "@/components/SoulAspects";
 import CityScroll from "@/components/CityScroll";
 import PlaceInput from "@/components/PlaceInput";
+import { printSoulReading } from "@/lib/soulPrint";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
@@ -123,6 +124,7 @@ export default function Soul() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const resultsRef = useRef(null);
 
   const natalAspects = useMemo(() => (data ? computeChartAspects({ ...data.natal.planets, ...data.natal.angles }) : []), [data]);
   const draconicAspects = useMemo(() => (data ? computeChartAspects({ ...data.draconic.planets, ...data.draconic.angles }) : []), [data]);
@@ -324,6 +326,30 @@ export default function Soul() {
       {/* Results */}
       {!loading && data && (
         <>
+          <div className="flex justify-center mt-6">
+            <button
+              onClick={() => printSoulReading({
+                name, birthDate, birthTime, birthPlace,
+                resultsHtml: resultsRef.current?.innerHTML || "",
+                lang,
+              })}
+              className="group flex items-center gap-2 px-6 py-2.5 rounded-full transition-all hover:scale-105 active:scale-95"
+              style={{
+                fontFamily: SERIF,
+                background: "linear-gradient(135deg, #e8e4f0 0%, #c8c2dc 50%, #9a93b0 100%)",
+                color: "#3a2e4a",
+                boxShadow: "inset 0 1px 2px rgba(255,255,255,0.7), 0 2px 8px rgba(60,50,90,0.25)",
+                border: "1px solid #9a93b0",
+              }}
+            >
+              <Printer className="w-4 h-4" />
+              <span className="text-sm font-medium tracking-wide">
+                {lang === "it" ? "Stampa / Salva" : "Print / Save"}
+              </span>
+            </button>
+          </div>
+
+          <div ref={resultsRef}>
           {/* Side-by-side wheels */}
           <div className="mt-6 grid md:grid-cols-2 gap-4">
             <div
@@ -434,6 +460,7 @@ export default function Soul() {
                 ? "La geometria interiore dell'anima — come i pianeti si parlano nello strato karmico, al di sotto della personalità."
                 : "The soul's inner geometry — how the planets speak to one another in the karmic layer beneath the personality."}
             />
+          </div>
             </>
             )}
             </div>
