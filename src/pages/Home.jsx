@@ -51,6 +51,7 @@ export default function Home() {
   const [rewardQueue, setRewardQueue] = useState([]);
   const [astroUnlocked, setAstroUnlocked] = useState(true);
   const [twinFlamesUnlocked, setTwinFlamesUnlocked] = useState(false);
+  const [soulUnlocked, setSoulUnlocked] = useState(false);
   const [analysisCycleCount, setAnalysisCycleCount] = useState(0);
   const [showBunny, setShowBunny] = useState(false);
   const [showFeed, setShowFeed] = useState(false);
@@ -165,6 +166,7 @@ export default function Home() {
     base44.auth.me().then((u) => {
       setAstroUnlocked(!!u.astro_unlocked);
       setTwinFlamesUnlocked(!!u.twin_flames_unlocked || Array.isArray(u.total_milestones_reached) && u.total_milestones_reached.includes(400));
+      setSoulUnlocked(!!u.soul_unlocked || Array.isArray(u.total_milestones_reached) && u.total_milestones_reached.includes(850));
       setAnalysisCycleCount(u.analysis_cycle_count || 0);
     }).catch(() => {});
   }, []);
@@ -175,6 +177,7 @@ export default function Home() {
       const data = res.data;
       if (data.astro_unlocked) setAstroUnlocked(true);
       if (data.twin_flames_unlocked) setTwinFlamesUnlocked(true);
+      if (data.soul_unlocked) setSoulUnlocked(true);
       setAnalysisCycleCount(data.cycle_count || 0);
       const cycle = data.cycle_count || 0;
       if (cycle > 0 && cycle % 27 === 0) {
@@ -360,10 +363,10 @@ export default function Home() {
             onDelete={deleteAnalysis} />
           </> :
         tab === "trends" ?
-        <TrendsDashboard onNavigate={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} analysisCycleCount={analysisCycleCount} /> :
+        <TrendsDashboard onNavigate={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} /> :
         tab === "tarot" ?
         <div>
-          <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} analysisCycleCount={analysisCycleCount} />
+          <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} />
           <div className="max-w-3xl mx-auto">
             <TarotReading />
             <p className="mt-6 text-center text-[10px] text-slate-300/60 leading-relaxed select-none" title={t("entertainmentOnly")}>
@@ -380,22 +383,22 @@ export default function Home() {
         <Contact /> :
         tab === "astro" ?
         <div>
-          <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} analysisCycleCount={analysisCycleCount} />
+          <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} />
           {astroUnlocked ? <AstroReading /> : <AstroPreview cycleCount={analysisCycleCount} />}
         </div> :
         tab === "fullmoon" ?
         <div>
-          <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} analysisCycleCount={analysisCycleCount} />
+          <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} />
           <FullMoonTransit />
         </div> :
         tab === "twinflames" ?
         <div>
-          <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} analysisCycleCount={analysisCycleCount} />
+          <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} />
           <TwinFlames />
         </div> :
         tab === "soul" ?
         <div>
-          <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} analysisCycleCount={analysisCycleCount} />
+          <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} />
           <Soul />
         </div> :
 

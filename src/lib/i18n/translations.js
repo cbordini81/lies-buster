@@ -90,6 +90,8 @@ const en = {
   "toast.astroSealed.body": "Complete {n} more {analyses} to unlock the Astro reading.",
   "toast.twinFlamesSealed.title": "Twin Flames sealed",
   "toast.twinFlamesSealed.body": "The ultimate karmic astrology reading of the soul contract between two flames — the vertices, the nodes, the asteroids of karma and destiny, the angles that bind and so much more...a TRUE map of your joint divine path",
+  "toast.soulSealed.title": "Soul sealed",
+  "toast.soulSealed.body": "The Draconic chart of your soul's deeper layer — the karmic memories, gifts and knots you carry from past lives — unlocks at 850 reckonings.",
 
   // Success
   "success.subscription": "Subscription active — thanks for subscribing to Lies Buster Premium!",
@@ -417,6 +419,8 @@ const it = {
   "toast.astroSealed.body": "Completa altre {n} {analyses} per sbloccare la lettura Astro.",
   "toast.twinFlamesSealed.title": "Fiamme Gemelle sigillate",
   "toast.twinFlamesSealed.body": "La lettura astrologica karmica definitiva del contratto animico tra due fiamme — i vertici, i nodi, gli asteroidi del karma e del destino, gli angoli che legano e molto altro... una VERA mappa del vostro percorso divino congiunto",
+  "toast.soulSealed.title": "Anima sigillata",
+  "toast.soulSealed.body": "Il tema Draconico dello strato più profondo della tua anima — le memorie karmiche, i doni e i nodi che porti da vite precedenti — si sblocca a 850 verdetti.",
 
   // Success
   "success.subscription": "Abbonamento attivo — grazie per esserti abbonato a Lies Buster Premium!",

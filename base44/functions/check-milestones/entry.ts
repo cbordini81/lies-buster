@@ -93,12 +93,16 @@ export default async function(req) {
     const twinFlamesUnlocked = totalCount >= 400;
     if (twinFlamesUnlocked) updates.twin_flames_unlocked = true;
 
+    const soulUnlocked = totalCount >= 850;
+    if (soulUnlocked) updates.soul_unlocked = true;
+
     await base44.auth.updateMe(updates);
 
     return Response.json({
       cycle_count: updates.analysis_cycle_count !== undefined ? updates.analysis_cycle_count : cycle,
       astro_unlocked: astroUnlocked,
       twin_flames_unlocked: twinFlamesUnlocked,
+      soul_unlocked: soulUnlocked,
       rewards,
     });
   } catch (error) {
