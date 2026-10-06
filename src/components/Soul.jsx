@@ -6,6 +6,7 @@ import { base44 } from "@/api/base44Client";
 import { displayName } from "@/lib/userName";
 import NatalWheel from "@/components/NatalWheel";
 import SoulComparison from "@/components/SoulComparison";
+import SoulAscendant from "@/components/SoulAscendant";
 import CityScroll from "@/components/CityScroll";
 import PlaceInput from "@/components/PlaceInput";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -355,6 +356,9 @@ export default function Soul() {
               <NatalWheel natal={data.draconic} aspects={draconicAspects} />
             </div>
           </div>
+
+          {/* Ascendant comparison */}
+          <SoulAscendant natal={data.natal} draconic={data.draconic} />
 
           {/* Comparison table */}
           <div
