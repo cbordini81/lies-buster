@@ -3,6 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import localize from "@/lib/i18n/localize";
 import { Loader2 } from "lucide-react";
+import { planetName, zodiacName } from "@/lib/soulI18n";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2a2236";
@@ -125,14 +126,14 @@ ${rows}`;
             >
               <div className="flex items-center gap-2 mb-2 flex-wrap">
                 <span className="text-lg" style={{ color: SEAL }}>{PLANET_GLYPH[row.planet] || ""}</span>
-                <span className="text-sm font-semibold" style={{ fontFamily: SERIF, color: INK }}>{row.planet}</span>
+                <span className="text-sm font-semibold" style={{ fontFamily: SERIF, color: INK }}>{planetName(row.planet, lang)}</span>
                 <span className="text-xs" style={{ fontFamily: SERIF, color: MUTE }}>·</span>
                 <span className="text-xs" style={{ fontFamily: SERIF, color: INK }}>
-                  <span className="mr-0.5">{ZODIAC_GLYPH[row.natalSign] || ""}</span>{row.natalSign}
+                  <span className="mr-0.5">{ZODIAC_GLYPH[row.natalSign] || ""}</span>{zodiacName(row.natalSign, lang)}
                 </span>
                 <span className="text-xs" style={{ color: SILVER_DEEP }}>→</span>
                 <span className="text-xs" style={{ fontFamily: SERIF, color: SEAL }}>
-                  <span className="mr-0.5">{ZODIAC_GLYPH[row.draconicSign] || ""}</span>{row.draconicSign}
+                  <span className="mr-0.5">{ZODIAC_GLYPH[row.draconicSign] || ""}</span>{zodiacName(row.draconicSign, lang)}
                 </span>
               </div>
               <p className="text-[13px] leading-relaxed" style={{ fontFamily: SERIF, color: INK }}>

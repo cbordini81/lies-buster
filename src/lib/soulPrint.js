@@ -82,7 +82,7 @@ export function printSoulReading({ name, birthDate, birthTime, birthPlace, resul
 <body>
   <div class="header">
     <h1>${isIt ? "✦ Lo Specchio dell'Anima ✦" : "✦ The Soul's Mirror ✦"}</h1>
-    <p class="subtitle">${isIt ? "Lettura del Tema Drago" : "A Draconic Soul Reading"} &middot; ${dateStr}</p>
+    <p class="subtitle">${isIt ? "Lettura del Tema Draconico" : "A Draconic Soul Reading"} &middot; ${dateStr}</p>
   </div>
   <div class="birth">
     <span><strong>${escapeHtml(name || (isIt ? "Il Ricercatore" : "The Seeker"))}</strong></span>

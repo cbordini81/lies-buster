@@ -1,5 +1,6 @@
 import React from "react";
 import localize from "@/lib/i18n/localize";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 // A single chart wheel — the seeker's own planets, houses, and the
 // internal aspects between them. The Ascendant anchors the 9 o'clock start,
@@ -79,6 +80,14 @@ const THEMES = {
   },
 };
 
+const ASPECT_IT = {
+  conjunction: "congiunzione",
+  opposition: "opposizione",
+  trine: "trigono",
+  square: "quadrato",
+  sextile: "sestile",
+};
+
 const rev = (x) => ((x % 360) + 360) % 360;
 
 // 0° at the 9 o'clock position (the Ascendant); the wheel runs anti-clockwise.
@@ -87,8 +96,10 @@ function pos(r, lon) {
   return { x: -r * Math.cos(a), y: r * Math.sin(a) };
 }
 
-export default function NatalWheel({ natal, aspects, planetsLabel = "Natal planets", variant = "natal" }) {
+export default function NatalWheel({ natal, aspects, planetsLabel, variant = "natal" }) {
+  const { lang } = useLanguage();
   if (!natal) return null;
+  const label = planetsLabel || (lang === "it" ? "Pianeti Natali" : "Natal planets");
 
   const t = THEMES[variant] || THEMES.natal;
   const aspectColor = ASPECT_COLOR[variant] || ASPECT_COLOR.natal;
@@ -270,26 +281,26 @@ export default function NatalWheel({ natal, aspects, planetsLabel = "Natal plane
       <div className="flex flex-wrap gap-x-4 gap-y-1 justify-center mt-2 text-[11px]" style={{ fontFamily: SERIF, color: t.mute }}>
         <span className="flex items-center gap-1.5">
           <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: t.ink }} />
-          {planetsLabel}
+          {label}
         </span>
         <span className="flex items-center gap-1.5">
           <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: "rgba(184,179,204,0.4)", border: `1.5px solid ${t.gold}` }} />
-          North Node ☊
+          {lang === "it" ? "Nodo Nord ☊" : "North Node ☊"}
         </span>
         <span className="flex items-center gap-1.5">
           <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: "rgba(90,74,122,0.2)", border: `1.5px solid ${t.asc}` }} />
-          Vertex Vx
+          {lang === "it" ? "Vertice Vx" : "Vertex Vx"}
         </span>
         <span className="flex items-center gap-1.5">
           <span className="inline-block w-3 h-0.5" style={{ background: t.asc }} />
-          Ascendant
+          {lang === "it" ? "Ascendente" : "Ascendant"}
         </span>
       </div>
       <div className="flex flex-wrap gap-x-4 gap-y-1 justify-center mt-1 text-[11px]" style={{ fontFamily: SERIF, color: t.mute }}>
         {Object.entries(aspectColor).map(([name, color]) => (
           <span key={name} className="flex items-center gap-1.5">
             <span className="inline-block w-4 h-px" style={{ borderBottom: `1.5px solid ${color}` }} />
-            {name}
+            {lang === "it" ? ASPECT_IT[name] : name}
           </span>
         ))}
       </div>

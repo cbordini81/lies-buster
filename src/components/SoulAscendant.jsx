@@ -3,6 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import localize from "@/lib/i18n/localize";
 import { Loader2 } from "lucide-react";
+import { zodiacName } from "@/lib/soulI18n";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2a2236";
@@ -81,7 +82,7 @@ Write entirely in ${lang === "it" ? "Italian" : "English"}.`;
             {lang === "it" ? "Natale" : "Natal"}
           </p>
           <p className="text-2xl mb-1" style={{ color: INK }}>{ZODIAC_GLYPH[natalAsc.sign] || ""}</p>
-          <p className="text-sm font-semibold" style={{ fontFamily: SERIF, color: INK }}>{natalAsc.sign}</p>
+          <p className="text-sm font-semibold" style={{ fontFamily: SERIF, color: INK }}>{zodiacName(natalAsc.sign, lang)}</p>
           <p className="text-xs" style={{ fontFamily: SERIF, color: MUTE }}>{natalAsc.degree}°</p>
         </div>
 
@@ -89,10 +90,10 @@ Write entirely in ${lang === "it" ? "Italian" : "English"}.`;
 
         <div className="text-center px-4 py-3 rounded-xl" style={{ background: "rgba(255,255,255,0.55)", border: `1px solid ${SILVER_DEEP}40` }}>
           <p className="text-[10px] uppercase tracking-wider mb-1" style={{ color: MUTE }}>
-            {lang === "it" ? "Drago" : "Draconic"}
+            {lang === "it" ? "Draconico" : "Draconic"}
           </p>
           <p className="text-2xl mb-1" style={{ color: SEAL }}>{ZODIAC_GLYPH[dracAsc.sign] || ""}</p>
-          <p className="text-sm font-semibold" style={{ fontFamily: SERIF, color: SEAL }}>{dracAsc.sign}</p>
+          <p className="text-sm font-semibold" style={{ fontFamily: SERIF, color: SEAL }}>{zodiacName(dracAsc.sign, lang)}</p>
           <p className="text-xs" style={{ fontFamily: SERIF, color: MUTE }}>{dracAsc.degree}°</p>
         </div>
       </div>

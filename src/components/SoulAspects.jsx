@@ -1,6 +1,7 @@
 import React from "react";
 import localize from "@/lib/i18n/localize";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { planetName } from "@/lib/soulI18n";
 import { explainNatalAspect, ASPECT_TYPE_MEANINGS } from "@/lib/natalAspectMeanings";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
@@ -23,6 +24,14 @@ const ASPECT_COLOR = {
   trine: "#4a7a5a",
   square: "#9a7a3a",
   sextile: "#5a6a9a"
+};
+
+const ASPECT_LABEL_IT = {
+  conjunction: "Congiunzione",
+  opposition: "Opposizione",
+  trine: "Trigono",
+  square: "Quadrato",
+  sextile: "Sestile",
 };
 
 export default function SoulAspects({ aspects, title, subtitle }) {
@@ -56,6 +65,7 @@ export default function SoulAspects({ aspects, title, subtitle }) {
       <div className="space-y-3">
         {ordered.map((a, i) => {
           const meta = ASPECT_TYPE_MEANINGS[a.aspect] || { label: a.aspect, glyph: "" };
+          const aspectLabel = lang === "it" ? (ASPECT_LABEL_IT[a.aspect] || meta.label) : meta.label;
           const reading = explainNatalAspect({ planetA: a.planetA, planetB: a.planetB, aspect: a.aspect });
           const color = ASPECT_COLOR[a.aspect] || SEAL;
           return localize(
@@ -66,12 +76,12 @@ export default function SoulAspects({ aspects, title, subtitle }) {
             >
               <div className="flex items-center gap-2 mb-2 flex-wrap">
                 <span className="text-lg" style={{ color: INK }}>{PLANET_GLYPH[a.planetA] || ""}</span>
-                <span className="text-xs font-medium" style={{ fontFamily: SERIF, color: INK }}>{a.planetA}</span>
+                <span className="text-xs font-medium" style={{ fontFamily: SERIF, color: INK }}>{planetName(a.planetA, lang)}</span>
                 <span className="text-lg px-1" style={{ color }}>{meta.glyph}</span>
                 <span className="text-lg" style={{ color: SEAL }}>{PLANET_GLYPH[a.planetB] || ""}</span>
-                <span className="text-xs font-medium" style={{ fontFamily: SERIF, color: INK }}>{a.planetB}</span>
+                <span className="text-xs font-medium" style={{ fontFamily: SERIF, color: INK }}>{planetName(a.planetB, lang)}</span>
                 <span className="text-[10px] italic ml-auto" style={{ fontFamily: SERIF, color: MUTE }}>
-                  {meta.label} · orb {a.orb}°
+                  {aspectLabel} · {lang === "it" ? "orbe" : "orb"} {a.orb}°
                 </span>
               </div>
               <p className="text-[12.5px] leading-relaxed" style={{ fontFamily: SERIF, color: INK }}>

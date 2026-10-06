@@ -11,6 +11,7 @@ import SoulAspects from "@/components/SoulAspects";
 import CityScroll from "@/components/CityScroll";
 import PlaceInput from "@/components/PlaceInput";
 import { printSoulReading } from "@/lib/soulPrint";
+import { planetName, zodiacName } from "@/lib/soulI18n";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
@@ -200,7 +201,7 @@ export default function Soul() {
             style={{ fontFamily: SERIF, color: MUTE }}
           >
             {lang === "it"
-              ? "Confronta il tuo tema natale con il tema drago. Lo zodiaco drago sposta ogni pianeta in modo che il Nodo Nord cada a 0° Ariete, rivelando lo strato più profondo dell'anima."
+              ? "Confronta il tuo tema natale con il tema Draconico. Lo zodiaco Draconico sposta ogni pianeta in modo che il Nodo Nord cada a 0° Ariete, rivelando lo strato più profondo dell'anima."
               : "Compare your natal chart with the Draconic chart. The Draconic zodiac shifts every planet so the North Node falls at 0° Aries, revealing the soul's deeper layer."}
           </p>
           <p
@@ -372,7 +373,7 @@ export default function Soul() {
               <p className="text-xs italic mb-3 text-center" style={{ fontFamily: SERIF, color: MUTE }}>
                 {lang === "it" ? "Le stelle alla tua nascita" : "The stars at your birth"}
               </p>
-              <NatalWheel natal={data.natal} aspects={natalAspects} />
+              <NatalWheel natal={data.natal} aspects={natalAspects} planetsLabel={lang === "it" ? "Pianeti Natali" : "Natal planets"} />
             </div>
             <div
               className="p-5 rounded-2xl animate-soul-shimmer"
@@ -383,12 +384,12 @@ export default function Soul() {
               }}
             >
               <h3 className="text-sm font-semibold mb-1 text-center" style={{ fontFamily: SERIF, color: "#3a2e4a", textShadow: "0 1px 1px rgba(255,255,255,0.6)" }}>
-                {lang === "it" ? "Tema Drago" : "Draconic Chart"}
+                {lang === "it" ? "Tema Draconico" : "Draconic Chart"}
               </h3>
               <p className="text-xs italic mb-3 text-center" style={{ fontFamily: SERIF, color: "#5a4e6a" }}>
                 {lang === "it" ? "Il Nodo Nord a 0° Ariete" : "North Node at 0° Aries"}
               </p>
-              <NatalWheel natal={data.draconic} aspects={draconicAspects} planetsLabel="Draconic planets" variant="draconic" />
+              <NatalWheel natal={data.draconic} aspects={draconicAspects} planetsLabel={lang === "it" ? "Pianeti Draconici" : "Draconic planets"} variant="draconic" />
             </div>
           </div>
 
@@ -409,7 +410,7 @@ export default function Soul() {
             </h3>
             <p className="text-xs italic mb-4 text-center" style={{ fontFamily: SERIF, color: MUTE }}>
               {lang === "it"
-                ? `Offset drago: ${data.nodeOffset}° — ogni pianeta ruota di questo valore`
+                ? `Offset Draconico: ${data.nodeOffset}° — ogni pianeta ruota di questo valore`
                 : `Draconic offset: ${data.nodeOffset}° — every planet rotates by this amount`}
             </p>
             <div className="overflow-x-auto">
@@ -421,7 +422,7 @@ export default function Soul() {
                       {lang === "it" ? "Natale" : "Natal"}
                     </th>
                     <th className="text-center py-2 px-2 font-medium" style={{ color: "#3a2e4a" }}>
-                      {lang === "it" ? "Drago" : "Draconic"}
+                      {lang === "it" ? "Draconico" : "Draconic"}
                     </th>
                     <th className="text-center py-2 px-2 font-medium" style={{ color: MUTE }}></th>
                   </tr>
@@ -431,15 +432,15 @@ export default function Soul() {
                     <tr key={row.planet} style={{ borderBottom: `1px solid ${SILVER_DEEP}40` }}>
                       <td className="py-2 px-2" style={{ color: INK }}>
                         <span className="text-base mr-1.5">{PLANET_GLYPH[row.planet] || ""}</span>
-                        {row.planet}
+                        {planetName(row.planet, lang)}
                       </td>
                       <td className="py-2 px-2 text-center" style={{ color: INK }}>
                         <span className="text-base mr-1">{ZODIAC_GLYPH[row.natalSign] || ""}</span>
-                        {row.natalSign} {row.natalDegree}°
+                        {zodiacName(row.natalSign, lang)} {row.natalDegree}°
                       </td>
                       <td className="py-2 px-2 text-center" style={{ color: "#3a2e4a" }}>
                         <span className="text-base mr-1">{ZODIAC_GLYPH[row.draconicSign] || ""}</span>
-                        {row.draconicSign} {row.draconicDegree}°
+                        {zodiacName(row.draconicSign, lang)} {row.draconicDegree}°
                       </td>
                       <td className="py-2 px-2 text-center">
                         {row.shifted ? (
@@ -461,7 +462,7 @@ export default function Soul() {
             {/* Draconic aspect interpretations — soul-level geometry */}
             <SoulAspects
               aspects={draconicAspects}
-              title={lang === "it" ? "Aspetti del Tema Drago" : "Draconic Aspects"}
+              title={lang === "it" ? "Aspetti del Tema Draconico" : "Draconic Aspects"}
               subtitle={lang === "it"
                 ? "La geometria interiore dell'anima — come i pianeti si parlano nello strato karmico, al di sotto della personalità."
                 : "The soul's inner geometry — how the planets speak to one another in the karmic layer beneath the personality."}
