@@ -165,9 +165,13 @@ export default function Home() {
   useEffect(() => {
     base44.auth.me().then((u) => {
       setAstroUnlocked(!!u.astro_unlocked);
-      setTwinFlamesUnlocked(!!u.twin_flames_unlocked || Array.isArray(u.total_milestones_reached) && u.total_milestones_reached.includes(400));
-      setSoulUnlocked(!!u.soul_unlocked || Array.isArray(u.total_milestones_reached) && u.total_milestones_reached.includes(850));
       setAnalysisCycleCount(u.analysis_cycle_count || 0);
+    }).catch(() => {});
+    // Derive Twin Flames (400) and Soul (850) unlock state directly from the
+    // user's actual analysis count, so access never depends on a flag being set.
+    base44.entities.Analysis.count({}).then((total) => {
+      setTwinFlamesUnlocked(total >= 400);
+      setSoulUnlocked(total >= 850);
     }).catch(() => {});
   }, []);
 
