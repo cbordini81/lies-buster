@@ -90,17 +90,3 @@
     @apply bg-background text-foreground font-body;
   }
 }
-
-/* Bright, luminous solid silver text for the Soul title */
-.soul-silver-text {
-  background: linear-gradient(180deg, #ffffff 0%, #e8e8f0 30%, #c8c8d4 55%, #a8a8b6 75%, #d8d8e2 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-  filter:
-    drop-shadow(0.6px 0.6px 0.6px rgba(20,15,35,1))
-    drop-shadow(-0.6px -0.6px 0.6px rgba(20,15,35,1))
-    drop-shadow(0 0 6px rgba(220,215,240,0.95))
-    drop-shadow(0 0 12px rgba(200,190,230,0.6));
-}
