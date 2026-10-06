@@ -3,7 +3,7 @@ import localize from "@/lib/i18n/localize";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { ShieldCheck, RotateCcw, History, Search, GitCompare, Check, Orbit, Sparkles, MessagesSquare } from "lucide-react";
+import { ShieldCheck, RotateCcw, History, Search, GitCompare, Check, Orbit, Sparkles, MessagesSquare, Quote } from "lucide-react";
 import AngelIcon from "@/components/AngelIcon";
 import { Image } from "@/components/ui/image";
 import { base44 } from "@/api/base44Client";
@@ -53,6 +53,7 @@ export default function Home() {
   const [twinFlamesUnlocked, setTwinFlamesUnlocked] = useState(false);
   const [analysisCycleCount, setAnalysisCycleCount] = useState(0);
   const [showBunny, setShowBunny] = useState(false);
+  const [showFeed, setShowFeed] = useState(false);
   const { toast } = useToast();
   const { lang, t } = useLanguage();
   const { refreshUser } = useAuth();
@@ -78,6 +79,7 @@ export default function Home() {
     const res = analyzeText(text, lang);
     setResult(res);
     setSaved(false);
+    setShowFeed(false);
     try {
       await base44.entities.Analysis.create({
         text: text.trim(),
@@ -123,6 +125,7 @@ export default function Home() {
     setText("");
     setSubjectName("");
     setResult(null);
+    setShowFeed(false);
   };
 
   const loadHistory = async () => {
@@ -306,7 +309,19 @@ export default function Home() {
 
             {result && <AnalysisResults result={result} text={text} subjectName={subjectName} />}
 
-            {result && <InspirationFeed text={text} result={result} />}
+            {result && (
+              <div className="mt-4 flex justify-center">
+                <button
+                  onClick={() => setShowFeed((s) => !s)}
+                  className="flex items-center gap-2 px-5 py-2 rounded-full border border-slate-200 bg-white text-sm font-medium text-slate-600 hover:text-slate-900 hover:border-slate-300 transition shadow-sm"
+                >
+                  <Quote className="w-4 h-4" />
+                  {showFeed ? (lang === "it" ? "Nascondi feed ispirazionale" : "Hide inspiration feed") : (lang === "it" ? "Feed ispirazionale" : "Inspiration feed")}
+                </button>
+              </div>
+            )}
+
+            {result && showFeed && <InspirationFeed text={text} result={result} />}
 
             {result &&
           <div className="flex justify-end mt-3">
