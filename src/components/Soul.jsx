@@ -7,6 +7,7 @@ import { displayName } from "@/lib/userName";
 import NatalWheel from "@/components/NatalWheel";
 import SoulComparison from "@/components/SoulComparison";
 import SoulAscendant from "@/components/SoulAscendant";
+import SoulAspects from "@/components/SoulAspects";
 import CityScroll from "@/components/CityScroll";
 import PlaceInput from "@/components/PlaceInput";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -422,6 +423,15 @@ export default function Soul() {
 
             {/* Per-planet soul vs personality interpretation */}
             <SoulComparison comparison={data.comparison} />
+
+            {/* Draconic aspect interpretations — soul-level geometry */}
+            <SoulAspects
+              aspects={draconicAspects}
+              title={lang === "it" ? "Aspetti del Tema Drago" : "Draconic Aspects"}
+              subtitle={lang === "it"
+                ? "La geometria interiore dell'anima — come i pianeti si parlano nello strato karmico, al di sotto della personalità."
+                : "The soul's inner geometry — how the planets speak to one another in the karmic layer beneath the personality."}
+            />
             </>
             )}
             </div>
