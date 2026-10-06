@@ -27,9 +27,12 @@ export default function SoulAspects({ aspects, title, subtitle }) {
   const { lang } = useLanguage();
   if (!aspects || aspects.length === 0) return null;
 
+  const PLANET_ORDER = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode'];
+  const orderOf = (n) => { const i = PLANET_ORDER.indexOf(n); return i === -1 ? 99 : i; };
   const ordered = [...aspects].sort((a, b) => {
-    const order = { conjunction: 0, opposition: 1, trine: 2, square: 3, sextile: 4 };
-    return (order[a.aspect] ?? 9) - (order[b.aspect] ?? 9);
+    const d = orderOf(a.planetA) - orderOf(b.planetA);
+    if (d !== 0) return d;
+    return orderOf(a.planetB) - orderOf(b.planetB);
   });
 
   return localize(
