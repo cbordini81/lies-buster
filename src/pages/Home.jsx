@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { ShieldCheck, RotateCcw, History, Search, GitCompare, Check, Orbit, Sparkles, MessagesSquare, Quote } from "lucide-react";
-import AngelIcon from "@/components/AngelIcon";
 import { Image } from "@/components/ui/image";
 import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
@@ -236,7 +235,7 @@ export default function Home() {
           </button>
           <button
             onClick={() => setTab("trends")}
-            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "trends" || ["astro","twinflames","fullmoon"].includes(tab) ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
+            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "trends" || ["astro","twinflames","fullmoon","soul"].includes(tab) ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
             <Orbit className="w-4 h-4" /> {t("tab.trends")}
           </button>
           <button
@@ -248,14 +247,6 @@ export default function Home() {
             onClick={() => setTab("community")}
             className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "community" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
             <MessagesSquare className="w-4 h-4" /> {t("tab.community")}
-          </button>
-          <button
-            onClick={() => setTab("soul")}
-            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "soul" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
-            <span className="animate-soul-glimmer inline-flex items-center gap-1.5">
-              <AngelIcon className="w-4 h-4" style={{ filter: "drop-shadow(0.5px 0.5px 0.8px rgba(20,15,35,0.9)) drop-shadow(-0.5px -0.5px 0.8px rgba(20,15,35,0.9)) drop-shadow(0 0 4px rgba(208,208,220,0.95)) drop-shadow(0 0 8px rgba(180,180,200,0.6))" }} />
-              <span style={{ color: "#f4f2fa", textShadow: "0.5px 0.5px 0.5px rgba(20,15,35,1), -0.5px -0.5px 0.5px rgba(20,15,35,1), 0 0 6px rgba(220,215,240,0.85)" }}>Soul</span>
-            </span>
           </button>
         </div>
 
@@ -405,7 +396,10 @@ export default function Home() {
           <TwinFlames />
         </div> :
         tab === "soul" ?
-        <Soul /> :
+        <div>
+          <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} analysisCycleCount={analysisCycleCount} />
+          <Soul />
+        </div> :
 
         <PricingPlans />
         }
