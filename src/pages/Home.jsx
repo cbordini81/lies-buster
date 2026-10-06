@@ -317,7 +317,7 @@ export default function Home() {
                   className="flex items-center gap-2 px-5 py-2 rounded-full border border-slate-200 bg-white text-sm font-medium text-slate-600 hover:text-slate-900 hover:border-slate-300 transition shadow-sm"
                 >
                   <Quote className="w-4 h-4" />
-                  {showFeed ? (lang === "it" ? "Nascondi feed ispirazionale" : "Hide inspiration feed") : (lang === "it" ? "Feed ispirazionale" : "Inspiration feed")}
+                  {showFeed ? (lang === "it" ? "Nascondi" : "Hide") : (lang === "it" ? "Per te" : "For you")}
                 </button>
               </div>
             )}
