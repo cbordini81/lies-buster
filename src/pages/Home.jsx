@@ -25,6 +25,7 @@ import AstroPreview from "@/components/AstroPreview";
 import TwinFlames from "@/components/TwinFlames";
 import FullMoonTransit from "@/components/FullMoonTransit";
 import AstroSubNav from "@/components/AstroSubNav";
+import FeatureBottomBar from "@/components/FeatureBottomBar";
 import Soul from "@/components/Soul";
 import InspirationFeed from "@/components/InspirationFeed";
 import CommunityInspiration from "@/components/CommunityInspiration";
@@ -379,6 +380,7 @@ export default function Home() {
               {t("entertainmentOnly")}
             </p>
           </div>
+          <FeatureBottomBar setTab={setTab} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisTotalCount={analysisTotalCount} />
         </div> :
         tab === "community" ?
         <>
@@ -391,21 +393,25 @@ export default function Home() {
         <div>
           <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} analysisTotalCount={analysisTotalCount} />
           {astroUnlocked ? <AstroReading /> : <AstroPreview cycleCount={analysisCycleCount} />}
+          <FeatureBottomBar setTab={setTab} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisTotalCount={analysisTotalCount} />
         </div> :
         tab === "fullmoon" ?
         <div>
           <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} analysisTotalCount={analysisTotalCount} />
           <FullMoonTransit />
+          <FeatureBottomBar setTab={setTab} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisTotalCount={analysisTotalCount} />
         </div> :
         tab === "twinflames" ?
         <div>
           <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} analysisTotalCount={analysisTotalCount} />
           <TwinFlames />
+          <FeatureBottomBar setTab={setTab} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisTotalCount={analysisTotalCount} />
         </div> :
         tab === "soul" ?
         <div>
           <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} analysisTotalCount={analysisTotalCount} />
           <Soul />
+          <FeatureBottomBar setTab={setTab} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisTotalCount={analysisTotalCount} />
         </div> :
 
         <PricingPlans />
