@@ -37,7 +37,7 @@ export default function CommunityInspiration() {
             <InspirationFeed text={text} />
           ) : (
             <p className="text-xs text-slate-400 italic mt-3">
-              {lang === "it" ? "Almeno 12 caratteri per generare le citazioni." : "At least 12 characters to generate quotes."}
+              {lang === "it" ? "Solo 12 caratteri per dirmi come ti senti... ora respira..." : "Just 12 characters to tell me how you feel....now breath..."}
             </p>
           )}
         </div>
