@@ -1,4 +1,4 @@
-export const MILESTONES = [2, 5, 15, 35, 70, 90, 111];
+export const MILESTONES = [2, 5, 15, 30, 35, 70, 90, 111];
 
 export const REWARDS = {
   2: {
@@ -31,11 +31,17 @@ export const REWARDS = {
     title: "Fireworks in your honour",
     message: "Seventy power steps. The sky lights up to celebrate how far you've come.",
   },
+  30: {
+    type: "astro",
+    emoji: "✨",
+    title: "The stars open to you",
+    message: "Thirty reckonings. The stars have been waiting for you — your Astro reading is now unlocked.",
+  },
   90: {
     type: "badge",
     emoji: "🏅",
     title: "The Badge of Honour",
-    message: "You've earned the Badge of Honour — and the Astro reading is now unlocked. The stars have been waiting for you.",
+    message: "You've earned the Badge of Honour — a quiet mark of all you have faced and named.",
   },
   111: {
     type: "astro",

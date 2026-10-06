@@ -251,14 +251,14 @@ const en = {
 
   // Astro preview
   "preview.title": "The Astrologer's Reckoning",
-  "preview.gift": "A gift for those who have walked the ancient road of ninety reckonings.",
-  "preview.unlocksAt": "This reading unlocks at 90 analyses",
+  "preview.gift": "A gift for those who have walked the ancient road of thirty reckonings.",
+  "preview.unlocksAt": "This reading unlocks at 30 analyses",
   "preview.walkRoad": "Walk the ancient road — complete {n} more {reckoning} — and the stars will mirror what your own discernment has already uncovered.",
   "preview.reckoningSingular": "reckoning",
   "preview.reckoningPlural": "reckonings",
   "preview.yourJourney": "Your journey",
   "preview.glimpse": "A glimpse of what awaits",
-  "preview.sealedUntil": "Sealed until 90",
+  "preview.sealedUntil": "Sealed until 30",
 
   // Bunny companion
   "bunny.gift": "I have a gift for you",
@@ -273,7 +273,7 @@ const en = {
   "trends.elevation": "The elevation",
   "trends.elevationSub": "Each truth you name lifts you higher — a breath become a breeze, a root become a wing.",
   "trends.analysisVolume": "Analysis volume",
-  "trends.reach90": "✦ Reach 90 power steps to unlock your free personal astro reading.",
+  "trends.reach90": "✦ Reach 30 power steps to unlock your free personal astro reading.",
 
   // Astro reading extras
   "astro.printReading": "Print Reading",
@@ -578,14 +578,14 @@ const it = {
 
   // Astro preview
   "preview.title": "Il Calcolo dell'Astrologo",
-  "preview.gift": "Un dono per chi ha percorso l'antica strada dei novanta verdetti.",
-  "preview.unlocksAt": "Questa lettura si sblocca a 90 analisi",
+  "preview.gift": "Un dono per chi ha percorso l'antica strada dei trenta verdetti.",
+  "preview.unlocksAt": "Questa lettura si sblocca a 30 analisi",
   "preview.walkRoad": "Percorri l'antica strada — completa altri {n} {reckoning} — e le stelle specchieranno ciò che il tuo discernimento ha già svelato.",
   "preview.reckoningSingular": "verdettto",
   "preview.reckoningPlural": "verdetti",
   "preview.yourJourney": "Il tuo percorso",
   "preview.glimpse": "Un assaggio di ciò che attende",
-  "preview.sealedUntil": "Sigillato fino a 90",
+  "preview.sealedUntil": "Sigillato fino a 30",
 
   // Bunny companion
   "bunny.gift": "Ho un dono per te",
@@ -600,7 +600,7 @@ const it = {
   "trends.elevation": "L'elevazione",
   "trends.elevationSub": "Ogni verità che nomini ti solleva più in alto — un respiro diventato brezza, una radice diventata ala.",
   "trends.analysisVolume": "Volume delle analisi",
-  "trends.reach90": "✦ Raggiungi 90 passi di potere per sbloccare la tua lettura astrologica personale gratuita.",
+  "trends.reach90": "✦ Raggiungi 30 passi di potere per sbloccare la tua lettura astrologica personale gratuita.",
 
   // Astro reading extras
   "astro.printReading": "Stampa lettura",

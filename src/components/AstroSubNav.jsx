@@ -13,7 +13,7 @@ export default function AstroSubNav({ tab, setTab, astroUnlocked, twinFlamesUnlo
 
   const goAstro = () => {
     if (!astroUnlocked) {
-      const remaining = 90 - analysisCycleCount;
+      const remaining = 30 - analysisCycleCount;
       toast({
         title: t("toast.astroSealed.title"),
         description: t("toast.astroSealed.body", { n: remaining, analyses: remaining === 1 ? (lang === "it" ? "analisi" : "analysis") : (lang === "it" ? "analisi" : "analyses") })

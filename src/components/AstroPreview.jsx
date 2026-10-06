@@ -22,8 +22,8 @@ La tua Venere e il loro Marte tracciano un trigono attraverso i temi — un dono
 
 export default function AstroPreview({ cycleCount }) {
   const { lang, t } = useTranslation();
-  const progress = Math.min(90, cycleCount || 0);
-  const pct = Math.round((progress / 90) * 100);
+  const progress = Math.min(30, cycleCount || 0);
+  const pct = Math.round((progress / 30) * 100);
   const sampleReading = lang === "it" ? SAMPLE_READING_IT : SAMPLE_READING_EN;
 
   return localize(
@@ -70,7 +70,7 @@ export default function AstroPreview({ cycleCount }) {
               {t("preview.unlocksAt")}
             </p>
             <p className="text-sm leading-relaxed max-w-md" style={{ fontFamily: SERIF, color: MUTE }}>
-              {t("preview.walkRoad", { n: 90 - progress, reckoning: 90 - progress === 1 ? t("preview.reckoningSingular") : t("preview.reckoningPlural") })}
+              {t("preview.walkRoad", { n: 30 - progress, reckoning: 30 - progress === 1 ? t("preview.reckoningSingular") : t("preview.reckoningPlural") })}
             </p>
           </div>
 
@@ -81,7 +81,7 @@ export default function AstroPreview({ cycleCount }) {
                 {t("preview.yourJourney")}
               </span>
               <span className="text-xs font-semibold" style={{ fontFamily: SERIF, color: INK }}>
-                {progress} / 90
+                {progress} / 30
               </span>
             </div>
             <div

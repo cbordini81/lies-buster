@@ -163,7 +163,7 @@ export default function Home() {
 
   useEffect(() => {
     base44.auth.me().then((u) => {
-      setAstroUnlocked(true);
+      setAstroUnlocked(!!u.astro_unlocked);
       setTwinFlamesUnlocked(!!u.twin_flames_unlocked || Array.isArray(u.total_milestones_reached) && u.total_milestones_reached.includes(850));
       setAnalysisCycleCount(u.analysis_cycle_count || 0);
     }).catch(() => {});
