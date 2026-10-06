@@ -17,7 +17,7 @@ export default function CommunityInspiration() {
       >
         <span className="flex items-center gap-2 text-sm font-medium text-slate-700">
           <Quote className="w-4 h-4 text-slate-400" />
-          {lang === "it" ? "Feed ispirazionale" : "Inspiration feed"}
+          {lang === "it" ? "Per te" : "For you"}
         </span>
         {open ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
       </button>
