@@ -28,6 +28,7 @@ import FullMoonTransit from "@/components/FullMoonTransit";
 import AstroSubNav from "@/components/AstroSubNav";
 import Soul from "@/components/Soul";
 import InspirationFeed from "@/components/InspirationFeed";
+import CommunityInspiration from "@/components/CommunityInspiration";
 import LanguageSelector from "@/components/LanguageSelector";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { useAuth } from "@/lib/AuthContext";
@@ -382,7 +383,10 @@ export default function Home() {
             </p>
           </div> :
         tab === "community" ?
-        <CommunityHub /> :
+        <>
+          <CommunityInspiration />
+          <CommunityHub />
+        </> :
         tab === "contact" ?
         <Contact /> :
         tab === "astro" ?
