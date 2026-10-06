@@ -177,7 +177,7 @@ export default function Soul() {
           {/* Title */}
           <div className="flex items-center justify-center gap-2.5 mb-2">
             <span className="animate-soul-glimmer" style={{ filter: "drop-shadow(0.6px 0.6px 0.6px rgba(20,15,35,1)) drop-shadow(-0.6px -0.6px 0.6px rgba(20,15,35,1)) drop-shadow(0 0 6px rgba(220,215,240,0.9))" }}>
-              <AngelIcon className="w-5 h-5" style={{ color: "#f4f2fa" }} />
+              <AngelIcon className="w-5 h-5" style={{ filter: "drop-shadow(0.5px 0.5px 0.8px rgba(20,15,35,0.9)) drop-shadow(0 0 4px rgba(208,208,220,0.95))" }} />
             </span>
             <h2
               className="text-2xl font-semibold tracking-tight text-center"
@@ -185,8 +185,8 @@ export default function Soul() {
             >
               Soul
             </h2>
-            <span className="animate-soul-glimmer" style={{ animationDelay: "1.75s", filter: "drop-shadow(0.6px 0.6px 0.6px rgba(20,15,35,1)) drop-shadow(-0.6px -0.6px 0.6px rgba(20,15,35,1)) drop-shadow(0 0 6px rgba(220,215,240,0.9))" }}>
-              <AngelIcon className="w-5 h-5" style={{ color: "#f4f2fa" }} />
+            <span className="animate-soul-glimmer" style={{ animationDelay: "1.75s", filter: "drop-shadow(0.5px 0.5px 0.8px rgba(20,15,35,0.9)) drop-shadow(0 0 4px rgba(208,208,220,0.95))" }}>
+              <AngelIcon className="w-5 h-5" style={{ filter: "drop-shadow(0.5px 0.5px 0.8px rgba(20,15,35,0.9)) drop-shadow(0 0 4px rgba(208,208,220,0.95))" }} />
             </span>
           </div>
           <p
