@@ -27,6 +27,7 @@ import TwinFlames from "@/components/TwinFlames";
 import FullMoonTransit from "@/components/FullMoonTransit";
 import AstroSubNav from "@/components/AstroSubNav";
 import Soul from "@/components/Soul";
+import InspirationFeed from "@/components/InspirationFeed";
 import LanguageSelector from "@/components/LanguageSelector";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { useAuth } from "@/lib/AuthContext";
@@ -304,6 +305,8 @@ export default function Home() {
             </Card>
 
             {result && <AnalysisResults result={result} text={text} subjectName={subjectName} />}
+
+            {result && <InspirationFeed text={text} result={result} />}
 
             {result &&
           <div className="flex justify-end mt-3">
