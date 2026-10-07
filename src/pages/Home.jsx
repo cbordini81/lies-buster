@@ -383,10 +383,10 @@ export default function Home() {
           <FeatureBottomBar setTab={setTab} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisTotalCount={analysisTotalCount} />
         </div> :
         tab === "community" ?
-        <>
+        <div className="rounded-2xl p-5 sm:p-6" style={{ background: "#e6f7f3" }}>
           <CommunityInspiration />
           <CommunityHub />
-        </> :
+        </div> :
         tab === "contact" ?
         <Contact /> :
         tab === "astro" ?
