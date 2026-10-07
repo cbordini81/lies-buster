@@ -73,7 +73,7 @@ export async function downloadAnalysisPDF(originalText, result, subjectName, lan
   doc.text(t("why.title"), margin, y);
   y += 18;
 
-  const whyData = await fetchWhyVerdict(result, lang);
+  const whyData = await fetchWhyVerdict({ ...result, text: originalText }, lang);
   if (whyData?.explanation) {
     writeWrapped(whyData.explanation, 10, [60, 60, 60], 13);
     y += 10;
