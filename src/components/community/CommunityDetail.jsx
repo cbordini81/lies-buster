@@ -4,13 +4,13 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import CommunityThreadComposer from "@/components/community/CommunityThreadComposer";
 import ThreadDiscussion from "@/components/community/ThreadDiscussion";
-import { ArrowLeft, Plus, Loader2, Trash2 } from "lucide-react";
+import { ArrowLeft, Plus, Loader2, Trash2, Mail } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
 
 import UserBadge from "@/components/UserBadge";
 
-export default function CommunityDetail({ communityId, authorName, currentUserId, isAdmin, userMilestones = [], onBack, onOpenThread }) {
+export default function CommunityDetail({ communityId, authorName, currentUserId, isAdmin, userMilestones = [], onBack, onOpenThread, onMessageUser }) {
   const [community, setCommunity] = useState(null);
   const [threads, setThreads] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -92,11 +92,22 @@ export default function CommunityDetail({ communityId, authorName, currentUserId
                       )}
                       by {t.author_name || "Anonymous"} · {new Date(t.created_date).toLocaleDateString()}
                     </span>
-                    {(t.created_by_id === currentUserId || isAdmin) && (
-                      <button onClick={() => deleteThread(t.id)} className="text-slate-400 hover:text-rose-500">
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    )}
+                    <div className="flex items-center gap-2">
+                      {t.created_by_id && t.created_by_id !== currentUserId && onMessageUser && (
+                        <button
+                          onClick={() => onMessageUser(t.created_by_id, t.author_name || "Member")}
+                          className="text-violet-400 hover:text-violet-600"
+                          title="Send private message"
+                        >
+                          <Mail className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                      {(t.created_by_id === currentUserId || isAdmin) && (
+                        <button onClick={() => deleteThread(t.id)} className="text-slate-400 hover:text-rose-500">
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </Card>
               ))}
