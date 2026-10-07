@@ -43,7 +43,7 @@ export default function SoulComparison({ comparison }) {
 For each celestial body below, the natal sign (personality) and draconic sign (soul-level evolutionary intent) are given.
 Write a 2-3 sentence interpretation for EACH body explaining what the shift from the natal sign to the draconic sign means at a soul level — the karmic lesson and the soul's deeper expression of that planetary energy. Use the example phrasing pattern: "Your natal [body] in [natal sign] ... but your draconic [body] in [draconic sign] means ...".
 Tone: warm, insightful, poetic yet grounded. Address the reader directly as "you".
-Write entirely in ${lang === "it" ? "Italian" : "English"}.
+Write entirely in ${lang === "it" ? "Italian" : lang === "es" ? "Spanish" : "English"}.
 Bodies:
 ${rows}`;
 
@@ -85,7 +85,7 @@ ${rows}`;
       <div className="flex items-center justify-center py-10 gap-2">
         <Loader2 className="w-4 h-4 animate-spin" style={{ color: SILVER_DEEP }} />
         <span className="text-xs italic" style={{ fontFamily: SERIF, color: MUTE }}>
-          {lang === "it" ? "Lettura dell'anima in corso…" : "Reading the soul layers…"}
+          {lang === "it" ? "Lettura dell'anima in corso…" : lang === "es" ? "Leyendo las capas del alma…" : "Reading the soul layers…"}
         </span>
       </div>
     );

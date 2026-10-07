@@ -13,6 +13,15 @@ import {
   IT_CONTRADICTION_PAIRS, IT_COMMON_WORDS, IT_INVALIDATING_55,
   PARAM_META_IT, IT_OPINIONS, IT_PREFIXES, IT_MARKER_BANDS, IT_VERDICTS,
 } from "@/lib/i18n/analyzerIt";
+import {
+  ES_CURSE_WORDS, ES_NEGATIVE_WORDS, ES_PAST_TENSE_IRREGULAR, ES_PET_NAMES,
+  ES_TOPIC_WORDS_7, ES_WORDS_14, ES_PHRASES_11, ES_WORDS_15, ES_WORDS_16,
+  ES_ENDERING_24, ES_QUALIFIERS_26, ES_HEDGES_27, ES_FORMAL_30, ES_DEFLECTION_31,
+  ES_INDIGNATION_36, ES_GUILT_37, ES_REASSURANCE_38, ES_VICTIM_39,
+  ES_MINIMIZATION_40, ES_EVASIVE_OPENINGS, ES_QUESTION_STARTERS,
+  ES_CONTRADICTION_PAIRS, ES_COMMON_WORDS, ES_INVALIDATING_55,
+  PARAM_META_ES, ES_OPINIONS, ES_PREFIXES, ES_MARKER_BANDS, ES_VERDICTS,
+} from "@/lib/i18n/analyzerEs";
 
 // ─── Merged word lists (English + Italian) ────────────────────────
 
@@ -20,6 +29,7 @@ const CURSE_WORDS = [
   "fuck", "shit", "damn", "bitch", "bastard", "crap", "ass", "hell", "dick",
   "piss", "bloody", "bugger", "wanker", "twat", "cunt", "prick", "slut", "whore",
   ...IT_CURSE_WORDS,
+  ...ES_CURSE_WORDS,
 ];
 
 const NEGATIVE_WORDS = new Set([
@@ -27,6 +37,7 @@ const NEGATIVE_WORDS = new Set([
   "cannot", "cant", "dont", "doesnt", "didnt", "wont", "wouldnt", "isnt", "arent",
   "wasnt", "werent", "havent", "hasnt", "hadnt", "aint", "barely", "scarcely", "hardly",
   ...IT_NEGATIVE_WORDS,
+  ...ES_NEGATIVE_WORDS,
 ]);
 
 const PAST_TENSE_IRREGULAR = new Set([
@@ -38,6 +49,7 @@ const PAST_TENSE_IRREGULAR = new Set([
   "lost", "rode", "rang", "rose", "sang", "sank", "spent", "stole", "threw",
   "woke", "wore", "built", "caught", "fought", "sent", "became", "ate", "drank",
   ...IT_PAST_TENSE_IRREGULAR,
+  ...ES_PAST_TENSE_IRREGULAR,
 ]);
 
 const PET_NAMES = [
@@ -46,6 +58,7 @@ const PET_NAMES = [
   "lovely", "dear", "love", "angel", "pumpkin", "cutie", "precious", "sunshine",
   "honeybee", "sweetie pie", "snookums", "sweetheart",
   ...IT_PET_NAMES,
+  ...ES_PET_NAMES,
 ];
 
 const TOPIC_WORDS_7 = new Set([
@@ -55,9 +68,10 @@ const TOPIC_WORDS_7 = new Set([
   "anxious", "anxiety", "counselling", "counseling", "therapy", "therapist", "luck",
   "unlucky", "suffering", "suffer", "secret", "secrets", "hidden",
   ...IT_TOPIC_WORDS_7,
+  ...ES_TOPIC_WORDS_7,
 ]);
 
-const WORDS_14 = ["mom", "dad", "sister", "brother", "cousin", "legal", "trouble", ...IT_WORDS_14];
+const WORDS_14 = ["mom", "dad", "sister", "brother", "cousin", "legal", "trouble", ...IT_WORDS_14, ...ES_WORDS_14];
 
 const PHRASES_11 = [
   "good bye", "goodbye", "forget it", "never contact me again", "enough",
@@ -66,6 +80,7 @@ const PHRASES_11 = [
   "you are hurting me", "this hurts", "lol", "wtf", "are you serious", "you said",
   "i thought", "i cant believe it", "i can't believe it",
   ...IT_PHRASES_11,
+  ...ES_PHRASES_11,
 ];
 
 const WORDS_15 = [
@@ -76,48 +91,56 @@ const WORDS_15 = [
   "eternity", "light", "love", "fortune", "weight", "pain", "silence", "tears",
   "games", "lies", "trust", "proof", "deceit", "abandoned", "betrayed", "forgotten",
   ...IT_WORDS_15,
+  ...ES_WORDS_15,
 ];
 
 const WORDS_16 = [
   "venom", "mistrust", "lies", "bullshit", "bollocks", "betrayal", "trust",
   "heard", "manipulated", "manipulation", "crime", "justice", "honour", "honor", "swear",
   ...IT_WORDS_16,
+  ...ES_WORDS_16,
 ];
 
 const ENDERING_24 = [
   "baby", "honey", "sugar", "sweetie", "pooh bear", "darling", "my love",
   "babe", "sweetheart", "treasure", "gorgeous", "beautiful", "sweet pea", "lovely",
   ...IT_ENDERING_24,
+  ...ES_ENDERING_24,
 ];
 
 const QUALIFIERS_26 = [
   "basically", "honestly", "literally", "frankly", "truthfully", "sincerely",
   "to be honest", "in all honesty", "to tell the truth",
   ...IT_QUALIFIERS_26,
+  ...ES_QUALIFIERS_26,
 ];
 
 const HEDGES_27 = [
   "i think", "i believe", "maybe", "sort of", "kind of", "perhaps", "possibly",
   "i guess", "i suppose", "i mean", "i assume", "i imagine",
   ...IT_HEDGES_27,
+  ...ES_HEDGES_27,
 ];
 
 const FORMAL_30 = [
   "furthermore", "moreover", "nevertheless", "notwithstanding", "accordingly",
   "henceforth", "in addition", "with that being said", "that being said",
   ...IT_FORMAL_30,
+  ...ES_FORMAL_30,
 ];
 
 const DEFLECTION_31 = [
   "thats not the point", "the real issue is", "thats beside the point",
   "not the point", "lets focus on", "but the real", "but the thing is",
   ...IT_DEFLECTION_31,
+  ...ES_DEFLECTION_31,
 ];
 
 const INDIGNATION_36 = [
   "how dare you", "i cant believe you", "how could you", "the nerve",
   "you have some nerve", "the audacity",
   ...IT_INDIGNATION_36,
+  ...ES_INDIGNATION_36,
 ];
 
 const GUILT_37 = [
@@ -125,12 +148,14 @@ const GUILT_37 = [
   "i guess im just the bad guy", "fine im the bad guy", "i guess im the villain",
   "im the bad guy", "im always the bad guy",
   ...IT_GUILT_37,
+  ...ES_GUILT_37,
 ];
 
 const REASSURANCE_38 = [
   "i promise", "i swear", "i would never", "i swear on my", "i give you my word",
   "cross my heart", "i swear to god", "hand on my heart",
   ...IT_REASSURANCE_38,
+  ...ES_REASSURANCE_38,
 ];
 
 const VICTIM_39 = [
@@ -138,6 +163,7 @@ const VICTIM_39 = [
   "im the one suffering", "im the one being hurt", "im hurt here",
   "im the injured party",
   ...IT_VICTIM_39,
+  ...ES_VICTIM_39,
 ];
 
 const MINIMIZATION_40 = [
@@ -145,6 +171,7 @@ const MINIMIZATION_40 = [
   "it was nothing", "youre making a big deal", "youre being dramatic",
   "overreacting", "making a mountain", "storm in a teacup",
   ...IT_MINIMIZATION_40,
+  ...ES_MINIMIZATION_40,
 ];
 
 const QUESTION_STARTERS = new Set([
@@ -152,18 +179,21 @@ const QUESTION_STARTERS = new Set([
   "do", "does", "did", "is", "are", "was", "were", "can", "could", "would",
   "should", "will", "have", "has", "am", "shall", "may", "might", "must",
   ...IT_QUESTION_STARTERS,
+  ...ES_QUESTION_STARTERS,
 ]);
 
 const CONTRADICTION_PAIRS = [
   ["did", "didnt"], ["was", "wasnt"], ["will", "wont"], ["can", "cant"],
   ["have", "havent"], ["does", "doesnt"], ["is", "isnt"], ["are", "arent"],
   ...IT_CONTRADICTION_PAIRS,
+  ...ES_CONTRADICTION_PAIRS,
 ];
 
 const EVASIVE_OPENINGS = [
   "well", "look", "listen", "okay so", "ok so", "so look", "see here",
   "so you see", "now look",
   ...IT_EVASIVE_OPENINGS,
+  ...ES_EVASIVE_OPENINGS,
 ];
 
 const CAPS_ALLOW = new Set([
@@ -187,12 +217,14 @@ const COMMON_WORDS = new Set([
   "good", "bad", "really", "well", "still", "even", "because", "but", "and",
   "hi", "hello", "hey", "thanks", "thank", "ok", "okay", "please", "dear",
   ...IT_COMMON_WORDS,
+  ...ES_COMMON_WORDS,
 ]);
 
 const INVALIDATING_55 = [
   "crazy", "delusional", "lies", "lie", "lying", "deceive", "deception",
   "gaslighting", "gas lighting", "gaslight", "cruel",
   ...IT_INVALIDATING_55,
+  ...ES_INVALIDATING_55,
 ];
 
 // ─── Text utilities ──────────────────────────────────────────────
@@ -202,7 +234,7 @@ function normalize(s) {
     .toLowerCase()
     .replace(/[àáâãä]/g, "a").replace(/[èéêë]/g, "e").replace(/[ìíîï]/g, "i")
     .replace(/[òóôõö]/g, "o").replace(/[ùúûü]/g, "u").replace(/[ç]/g, "c")
-    .replace(/['`´]/g, "")
+    .replace(/ñ/g, "n").replace(/['`´]/g, "")
     .replace(/[^a-z0-9 ]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
@@ -221,6 +253,8 @@ function isPastTense(word) {
   if (/ed$/.test(w) && w.length > 3) return true;
   // Italian imperfetto
   if (/(avo|evo|ivo|avo|evi|eva|ivamo|evate|ivano|avamo|avate)$/.test(w) && w.length > 4) return true;
+  // Spanish preterite
+  if (/(e|aste|o|amos|asteis|aron|i|iste|io|imos|isteis|ieron)$/.test(w) && w.length > 4) return true;
   return false;
 }
 
@@ -249,13 +283,14 @@ export function analyzeText(rawText, lang = "en") {
 
   const params = [];
   const it = lang === "it";
+  const es = lang === "es";
 
-  // Helper: build a param with EN (inline) or IT (from catalog) name/detail
+  // Helper: build a param with EN (inline), IT, or ES (from catalog) name/detail
   const mk = (num, hit, enName, enDetail) => ({
     number: num,
-    name: it ? PARAM_META_IT[num].name : enName,
+    name: it ? PARAM_META_IT[num].name : es ? PARAM_META_ES[num].name : enName,
     triggered: hit.triggered,
-    detail: it ? PARAM_META_IT[num].detail(hit) : enDetail,
+    detail: it ? PARAM_META_IT[num].detail(hit) : es ? PARAM_META_ES[num].detail(hit) : enDetail,
   });
 
   // 1
@@ -805,7 +840,7 @@ export function analyzeText(rawText, lang = "en") {
 
   const markerBand = getMarkerBand(triggeredCount, lang);
 
-  const opinions = it ? IT_OPINIONS : [
+  const opinions = it ? IT_OPINIONS : es ? ES_OPINIONS : [
     "Nothing here raises a red flag — the language reads as straightforward and consistent.",
     "Only a few markers surfaced — this leans truthful but stay observant.",
     "A moderate cluster of markers appeared — worth paying closer attention to.",
@@ -822,7 +857,7 @@ export function analyzeText(rawText, lang = "en") {
     : triggeredCount <= 32 ? 5
     : 6;
 
-  const prefixes = it ? IT_PREFIXES : [
+  const prefixes = it ? IT_PREFIXES : es ? ES_PREFIXES : [
     "The message shows no flagged markers.",
     "A couple of linguistic and behavioral markers surfaced in this message.",
     "A few linguistic and behavioral markers were flagged in this message.",
@@ -849,6 +884,14 @@ export function getMarkerBand(triggeredCount, lang = "en") {
     else if (n <= 17) phrase = bands[3];
     else if (n <= 40) phrase = bands[4];
     else phrase = bands[5];
+  } else if (lang === "es") {
+    const bands = ES_MARKER_BANDS;
+    if (n <= 3) phrase = bands[0];
+    else if (n <= 9) phrase = bands[1];
+    else if (n <= 16) phrase = bands[2];
+    else if (n <= 17) phrase = bands[3];
+    else if (n <= 40) phrase = bands[4];
+    else phrase = bands[5];
   } else {
     if (n <= 3) phrase = "absence of definitive deceptive markers";
     else if (n <= 9) phrase = "slight presence of deceptive markers";
@@ -868,6 +911,12 @@ export function getVerdict(deceit_score, truth_score, lang = "en") {
     if (deceit_score >= 75) return { truthful: false, label: IT_VERDICTS.deceitful };
     const truthful = truth_score >= 50;
     return { truthful, label: truthful ? IT_VERDICTS.likelyTruthful : IT_VERDICTS.likelyDeceitful };
+  }
+  if (lang === "es") {
+    if (deceit_score <= 5) return { truthful: true, label: ES_VERDICTS.truthful };
+    if (deceit_score >= 75) return { truthful: false, label: ES_VERDICTS.deceitful };
+    const truthful = truth_score >= 50;
+    return { truthful, label: truthful ? ES_VERDICTS.likelyTruthful : ES_VERDICTS.likelyDeceitful };
   }
   if (deceit_score <= 5) return { truthful: true, label: "Truthful" };
   if (deceit_score >= 75) return { truthful: false, label: "Deceitful" };

@@ -39,6 +39,8 @@ const SAMPLE_EN = "Listen, I don't even know where to start. You don't know what
 
 const SAMPLE_IT = "Senti, non so nemmeno da dove iniziare. Non sai cosa si prova. Ho un cuore gentile, davvero. Ero a casa tutto il tempo, lo giuro. La mamma è di nuovo malata, e onestamente la situazione dei soldi è... non ce la faccio. Avevi detto che avresti capito ma non è così. Lascia stare. Non contattarmi mai più. Sono ferito. Mi hai ferito. Non riesco a crederci. Ma sei serio?? Pensavo che tu fossi diverso. Dai su amore, fidati di me. Ho un cuore gentile...";
 
+const SAMPLE_ES = "Mira, no sé ni por dónde empezar. No sabes lo que se siente. Tengo un corazón bueno, de verdad. Estaba en casa todo el tiempo, lo juro. Mamá está enferma otra vez, y honestamente la situación del dinero es... no puedo ni. Habías dicho que entenderías pero no. Déjalo. No me contactes nunca más. Estoy herido. Me heriste. No puedo creerlo. ¿En serio?? Pensé que eras diferente. Venga cariño, confía en mí. Tengo un corazón bueno...";
+
 export default function Home() {
   const [tab, setTab] = useState("analyze");
   const [text, setText] = useState("");
@@ -288,7 +290,7 @@ export default function Home() {
                 <div className="flex items-center gap-3">
                   <span className="text-xs text-slate-400">{t("analyze.characters", { n: text.length })}</span>
                   {!text && !result &&
-                <button onClick={() => setText(lang === "it" ? SAMPLE_IT : SAMPLE_EN)} className="text-xs text-slate-500 hover:text-slate-900 underline underline-offset-2 decoration-slate-300">
+                <button onClick={() => setText(lang === "it" ? SAMPLE_IT : lang === "es" ? SAMPLE_ES : SAMPLE_EN)} className="text-xs text-slate-500 hover:text-slate-900 underline underline-offset-2 decoration-slate-300">
                       {t("analyze.trySample")}
                     </button>
                 }

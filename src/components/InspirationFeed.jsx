@@ -16,7 +16,9 @@ export default function InspirationFeed({ text, result }) {
   const verdict = result
     ? lang === "it"
       ? `Punteggio verità ${result.truth_score}/100, inganno ${result.deceit_score}/100.`
-      : `Truth score ${result.truth_score}/100, deceit ${result.deceit_score}/100.`
+      : lang === "es"
+        ? `Puntuación de verdad ${result.truth_score}/100, engaño ${result.deceit_score}/100.`
+        : `Truth score ${result.truth_score}/100, deceit ${result.deceit_score}/100.`
     : "";
 
   const fetchQuotes = async () => {
@@ -29,7 +31,9 @@ export default function InspirationFeed({ text, result }) {
       const prompt =
         lang === "it"
           ? `Sei una guida saggia e compassionevole, e scrivi con l'anima dei grandi cantautori. Lasciati ispirare dallo spirito lirico di artisti come U2, Queen, blink-182, Good Charlotte, INXS, Tiziano Ferro, Vasco Rossi, John Lennon, Amy Winehouse e Nirvana: la loro capacità di trasformare dolore in inno, dubbio in coraggio, solitudine in appartenenza. Leggi questo messaggio scritto all'utente e genera 4 brevi citazioni ispirazionali originali che rispondono al tono emotivo e ai temi del messaggio, con quella stessa voce cruda, poetica e diretta. Ogni citazione deve offrire conforto, chiarezza o forza interiore, in massimo 18 parole. Restituisci anche un tema di 2-4 parole per ciascuna.\n\nMessaggio:\n"""\n${text.slice(0, 1200)}\n"""\n\n${verdict}`
-          : `You are a wise, compassionate guide, and you write with the soul of the great songwriters. Draw inspiration from the lyrical spirit of artists like U2, Queen, blink-182, Good Charlotte, INXS, Tiziano Ferro, Vasco Rossi, John Lennon, Amy Winehouse, and Nirvana: their gift for turning pain into anthem, doubt into courage, loneliness into belonging. Read this message written to the user and generate 4 short original inspirational quotes that respond to the emotional tone and themes of the message, in that same raw, poetic, direct voice. Each quote should offer comfort, clarity, or inner strength, in 18 words or fewer. Also return a 2-4 word theme for each.\n\nMessage:\n"""\n${text.slice(0, 1200)}\n"""\n\n${verdict}`;
+          : lang === "es"
+            ? `Eres una guía sabia y compasiva, y escribes con el alma de los grandes cantautores. Inspírate en el espíritu lírico de artistas como U2, Queen, blink-182, Good Charlotte, INXS, Tiziano Ferro, Vasco Rossi, John Lennon, Amy Winehouse y Nirvana: su capacidad de transformar dolor en himno, duda en coraje, soledad en pertenencia. Lee este mensaje escrito al usuario y genera 4 citas inspiracionales originales y breves que respondan al tono emocional y a los temas del mensaje, con esa misma voz cruda, poética y directa. Cada cita debe ofrecer consuelo, claridad o fuerza interior, en máximo 18 palabras. Devuelve también un tema de 2-4 palabras para cada una.\n\nMensaje:\n"""\n${text.slice(0, 1200)}\n"""\n\n${verdict}`
+            : `You are a wise, compassionate guide, and you write with the soul of the great songwriters. Draw inspiration from the lyrical spirit of artists like U2, Queen, blink-182, Good Charlotte, INXS, Tiziano Ferro, Vasco Rossi, John Lennon, Amy Winehouse, and Nirvana: their gift for turning pain into anthem, doubt into courage, loneliness into belonging. Read this message written to the user and generate 4 short original inspirational quotes that respond to the emotional tone and themes of the message, in that same raw, poetic, direct voice. Each quote should offer comfort, clarity, or inner strength, in 18 words or fewer. Also return a 2-4 word theme for each.\n\nMessage:\n"""\n${text.slice(0, 1200)}\n"""\n\n${verdict}`;
       const res = await base44.integrations.Core.InvokeLLM({
         prompt,
         response_json_schema: {
@@ -76,14 +80,16 @@ export default function InspirationFeed({ text, result }) {
           className="flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-900 disabled:opacity-40 transition"
         >
           {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
-          {lang === "it" ? "Rinnova" : "Refresh"}
+          {lang === "it" ? "Rinnova" : lang === "es" ? "Renovar" : "Refresh"}
         </button>
       </div>
 
       <p className="text-xs text-slate-400 mb-4 italic" style={{ fontFamily: SERIF }}>
         {lang === "it"
           ? "Parole scelte per rispondere al cuore del messaggio che hai portato alla luce."
-          : "Words chosen to answer the heart of the message you brought to light."}
+          : lang === "es"
+            ? "Palabras elegidas para responder al corazón del mensaje que has sacado a la luz."
+            : "Words chosen to answer the heart of the message you brought to light."}
       </p>
 
       {loading && (
@@ -94,7 +100,7 @@ export default function InspirationFeed({ text, result }) {
 
       {!loading && error && (
         <p className="text-xs text-slate-400 italic text-center py-4">
-          {lang === "it" ? "Le stelle tacciono per ora — riprova tra un istante." : "The stars are quiet for now — try again in a moment."}
+          {lang === "it" ? "Le stelle tacciono per ora — riprova tra un istante." : lang === "es" ? "Las estrellas guardan silencio por ahora — inténtalo de nuevo en un momento." : "The stars are quiet for now — try again in a moment."}
         </p>
       )}
 

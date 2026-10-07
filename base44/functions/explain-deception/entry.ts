@@ -12,7 +12,8 @@ export default async function(req) {
     const verdict = (body.verdict || "uncertain").toString();
     const deceitScore = Number(body.deceitScore ?? 0);
     const truthScore = Number(body.truthScore ?? 0);
-    const lang = (body.lang || "en").toString() === "it" ? "it" : "en";
+    const langRaw = (body.lang || "en").toString();
+    const lang = langRaw === "it" ? "it" : langRaw === "es" ? "es" : "en";
 
     if (!text) {
       return Response.json({ error: "Text is required." }, { status: 400 });
@@ -26,10 +27,14 @@ export default async function(req) {
       return Response.json({
         explanation: lang === "it"
           ? `Questo testo si legge come probabilmente sincero. Nessuno degli indicatori linguistici o comportamentali di inganno provati è stato attivato, quindi non ci sono prove di evasività, manipolazione o incoerenza nel linguaggio.`
-          : `This text reads as likely truthful. None of the proven linguistic or behavioral deception indicators were triggered, so there is no evidence of evasiveness, manipulation, or inconsistency in the wording.`,
+          : lang === "es"
+            ? `Este texto se lee como probablemente sincero. Ninguno de los indicadores lingüísticos o conductuales de engaño probados fue activado, por lo que no hay evidencia de evasividad, manipulación o incoherencia en el lenguaje.`
+            : `This text reads as likely truthful. None of the proven linguistic or behavioral deception indicators were triggered, so there is no evidence of evasiveness, manipulation, or inconsistency in the wording.`,
         keyReasons: lang === "it"
           ? ["Nessun indicatore di inganno attivato", "Il linguaggio è diretto e coerente"]
-          : ["No deception indicators triggered", "Language is direct and consistent"]
+          : lang === "es"
+            ? ["Ningún indicador de engaño activado", "El lenguaje es directo y coherente"]
+            : ["No deception indicators triggered", "Language is direct and consistent"]
       });
     }
 
@@ -52,7 +57,13 @@ Be direct but fair; avoid claiming certainty — use "suggests", "indicates", "i
     2. Quote the EXACT phrase, sentence, or wording from the analyzed text that triggered it (use quotation marks).
     3. Explain in plain Italian what that specific wording typically signals about the speaker's likely intent (evasion, manipulation, over-compensation, inconsistency, defensiveness, gaslighting, etc.), and why it matters in THIS context.
     Then give an overall read on what the combined pattern suggests about the speaker's message and state of mind, consistent with the verdict above. Then provide 3-6 concise bullet "key reasons" (one short sentence each, in Italian), each tying a specific quoted phrase to what it signals.`
-      : `Write a clear, plain-English explanation. Structure it as 3-5 short paragraphs. Do NOT just repeat the raw indicator list — instead, for EACH triggered indicator:
+      : lang === "es"
+        ? `Write the ENTIRE response in Spanish. Use clear, plain Spanish. Structure it as 3-5 short paragraphs. Do NOT just repeat the raw indicator list — instead, for EACH triggered indicator:
+    1. Name the indicator (by its name, not its number).
+    2. Quote the EXACT phrase, sentence, or wording from the analyzed text that triggered it (use quotation marks).
+    3. Explain in plain Spanish what that specific wording typically signals about the speaker's likely intent (evasion, manipulation, over-compensation, inconsistency, defensiveness, gaslighting, etc.), and why it matters in THIS context.
+    Then give an overall read on what the combined pattern suggests about the speaker's message and state of mind, consistent with the verdict above. Then provide 3-6 concise bullet "key reasons" (one short sentence each, in Spanish), each tying a specific quoted phrase to what it signals.`
+        : `Write a clear, plain-English explanation. Structure it as 3-5 short paragraphs. Do NOT just repeat the raw indicator list — instead, for EACH triggered indicator:
     1. Name the indicator (by its name, not its number).
     2. Quote the EXACT phrase, sentence, or wording from the analyzed text that triggered it (use quotation marks).
     3. Explain in plain English what that specific wording typically signals about the speaker's likely intent (evasion, manipulation, over-compensation, inconsistency, defensiveness, gaslighting, etc.), and why it matters in THIS context.

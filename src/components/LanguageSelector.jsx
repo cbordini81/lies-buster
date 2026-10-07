@@ -10,6 +10,7 @@ export default function LanguageSelector() {
       {[
         { code: "en", label: "EN" },
         { code: "it", label: "IT" },
+        { code: "es", label: "ES" },
       ].map((opt) => (
         <button
           key={opt.code}

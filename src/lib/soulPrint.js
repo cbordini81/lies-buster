@@ -8,7 +8,9 @@ const escapeHtml = (str) =>
 // so we capture the live results container rather than reconstructing it.
 export function printSoulReading({ name, birthDate, birthTime, birthPlace, resultsHtml, lang }) {
   const isIt = lang === "it";
-  const dateStr = new Date().toLocaleDateString(isIt ? "it-IT" : "en-US", {
+  const isEs = lang === "es";
+  const L = (it, es, en) => (isIt ? it : isEs ? es : en);
+  const dateStr = new Date().toLocaleDateString(isIt ? "it-IT" : isEs ? "es-ES" : "en-US", {
     year: "numeric", month: "long", day: "numeric",
   });
 
@@ -16,7 +18,7 @@ export function printSoulReading({ name, birthDate, birthTime, birthPlace, resul
 <html>
 <head>
 <meta charset="utf-8">
-<title>${isIt ? "Lettura dell'Anima" : "Soul Reading"} — ${escapeHtml(name)}</title>
+<title>${L("Lettura dell'Anima", "Lectura del Alma", "Soul Reading")} — ${escapeHtml(name)}</title>
 <style>
   @page { margin: 1.5cm; }
   body {
@@ -81,27 +83,27 @@ export function printSoulReading({ name, birthDate, birthTime, birthPlace, resul
 </head>
 <body>
   <div class="header">
-    <h1>${isIt ? "✦ Lo Specchio dell'Anima ✦" : "✦ The Soul's Mirror ✦"}</h1>
-    <p class="subtitle">${isIt ? "Lettura del Tema Draconico" : "A Draconic Soul Reading"} &middot; ${dateStr}</p>
+    <h1>${L("✦ Lo Specchio dell'Anima ✦", "✦ El Espejo del Alma ✦", "✦ The Soul's Mirror ✦")}</h1>
+    <p class="subtitle">${L("Lettura del Tema Draconico", "Lectura de la Carta Dracónica", "A Draconic Soul Reading")} &middot; ${dateStr}</p>
   </div>
   <div class="birth">
-    <span><strong>${escapeHtml(name || (isIt ? "Il Ricercatore" : "The Seeker"))}</strong></span>
-    <span>${isIt ? "Nato il" : "Born"}: ${escapeHtml(birthDate || "—")}</span>
-    <span>${isIt ? "Ora" : "Time"}: ${escapeHtml(birthTime || "—")}</span>
-    <span>${isIt ? "Luogo" : "Place"}: ${escapeHtml(birthPlace || "—")}</span>
+    <span><strong>${escapeHtml(name || L("Il Ricercatore", "El Buscador", "The Seeker"))}</strong></span>
+    <span>${L("Nato il", "Nacido el", "Born")}: ${escapeHtml(birthDate || "—")}</span>
+    <span>${L("Ora", "Hora", "Time")}: ${escapeHtml(birthTime || "—")}</span>
+    <span>${L("Luogo", "Lugar", "Place")}: ${escapeHtml(birthPlace || "—")}</span>
   </div>
   <div class="results">
     ${resultsHtml}
   </div>
   <div class="footer">
-    Lies Buster &middot; ${isIt ? "Solo a scopo di intrattenimento" : "For entertainment purposes only"}
+    Lies Buster &middot; ${L("Solo a scopo di intrattenimento", "Solo con fines de entretenimiento", "For entertainment purposes only")}
   </div>
 </body>
 </html>`;
 
   const printWindow = window.open("", "_blank", "width=820,height=620");
   if (!printWindow) {
-    alert(isIt ? "Consenti i popup per stampare la lettura." : "Please allow popups to print your reading.");
+    alert(L("Consenti i popup per stampare la lettura.", "Permite las ventanas emergentes para imprimir la lectura.", "Please allow popups to print your reading."));
     return;
   }
   printWindow.document.write(html);

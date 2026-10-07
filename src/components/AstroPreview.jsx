@@ -20,11 +20,15 @@ const SAMPLE_READING_IT = `Alex, nato sotto la mano ferma del Toro, porti una pa
 
 La tua Venere e il loro Marte tracciano un trigono attraverso i temi — un dono che scorre. L'affetto si muove facilmente tra voi, anche quando le parole no. Eppure Saturno pesa sulla tua settima casa, chiedendo a entrambi una pazienza che va guadagnata, mai pretesa. La strada davanti non è senza pietre, ma le stelle ricordano ogni gentilezza che estendi prima a te stesso. Cammina con dolcezza, e lascia che il tuo discernimento conquistato a fatica sia la lanterna che porti.`;
 
+const SAMPLE_READING_ES = `Alex, nacido bajo la mano firme de Tauro, llevas una paciencia terrenal — un dono quieto de espera, de observación, de saber cuándo una cosa es verdadera. Las aguas de Escorpio de Jordan corren profundas y guardadas, y donde tu calma encuentra su profundidad, hay una tensión sagrada: el toro que se mantiene firme, el escorpión que pone a prueba todo lo que se sostiene.
+
+Tu Venus y su Marte trazan un trígono a través de las cartas — un dono que fluye. El afecto se mueve fácilmente entre ustedes, incluso cuando las palabras no. Sin embargo, Saturno pesa sobre tu séptima casa, pidiendo a ambos una paciencia que debe ganarse, nunca exigirse. El camino por delante no está sin piedras, pero las estrellas recuerdan cada bondad que extiendes primero a ti mismo. Camina con dulzura, y deja que tu discernimiento ganado con esfuerzo sea la linterna que llevas.`;
+
 export default function AstroPreview({ analysisTotalCount }) {
   const { lang, t } = useTranslation();
   const progress = Math.min(30, analysisTotalCount || 0);
   const pct = Math.round((progress / 30) * 100);
-  const sampleReading = lang === "it" ? SAMPLE_READING_IT : SAMPLE_READING_EN;
+  const sampleReading = lang === "it" ? SAMPLE_READING_IT : lang === "es" ? SAMPLE_READING_ES : SAMPLE_READING_EN;
 
   return localize(
     <div className="max-w-3xl mx-auto">

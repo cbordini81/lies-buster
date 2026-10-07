@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback } fr
 import { translate } from "@/lib/i18n/translations";
 
 const STORAGE_KEY = "liesbuster_lang";
-const SUPPORTED = ["en", "it"];
+const SUPPORTED = ["en", "it", "es"];
 
 const LanguageContext = createContext({
   lang: "en",

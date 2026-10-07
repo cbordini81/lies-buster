@@ -65,7 +65,7 @@ export default function SoulAspects({ aspects, title, subtitle }) {
       <div className="space-y-3">
         {ordered.map((a, i) => {
           const meta = ASPECT_TYPE_MEANINGS[a.aspect] || { label: a.aspect, glyph: "" };
-          const aspectLabel = lang === "it" ? (ASPECT_LABEL_IT[a.aspect] || meta.label) : meta.label;
+          const aspectLabel = lang === "it" ? (ASPECT_LABEL_IT[a.aspect] || meta.label) : lang === "es" ? (ASPECT_LABEL_IT[a.aspect] || meta.label) : meta.label;
           const reading = explainDraconicAspect({ planetA: a.planetA, planetB: a.planetB, aspect: a.aspect, lang });
           const color = ASPECT_COLOR[a.aspect] || SEAL;
           return localize(
@@ -81,7 +81,7 @@ export default function SoulAspects({ aspects, title, subtitle }) {
                 <span className="text-lg" style={{ color: SEAL }}>{PLANET_GLYPH[a.planetB] || ""}</span>
                 <span className="text-xs font-medium" style={{ fontFamily: SERIF, color: INK }}>{planetName(a.planetB, lang)}</span>
                 <span className="text-[10px] italic ml-auto" style={{ fontFamily: SERIF, color: MUTE }}>
-                  {aspectLabel} · {lang === "it" ? "orbe" : "orb"} {a.orb}°
+                  {aspectLabel} · {lang === "it" ? "orbe" : lang === "es" ? "orbe" : "orb"} {a.orb}°
                 </span>
               </div>
               <p className="text-[12.5px] leading-relaxed" style={{ fontFamily: SERIF, color: INK }}>

@@ -289,15 +289,17 @@ export default function FullMoonTransit() {
             <p className="text-xs italic mb-3 text-center max-w-lg mx-auto" style={{ fontFamily: SERIF, color: MUTE }}>
               {lang === "it"
                 ? "Dove ti trovi ora? Il luogo di riferimento determina l'ascendente e le case per ogni plenilunio. Se lo lasci vuoto, si usa il luogo di nascita."
-                : "Where are you now? The location of reference sets the ascendant and houses for each full moon. Leave blank to use your birth place."}
+                : lang === "es"
+                  ? "¿Dónde estás ahora? El lugar de referencia determina el ascendente y las casas para cada plenilunio. Déjalo vacío para usar tu lugar de nacimiento."
+                  : "Where are you now? The location of reference sets the ascendant and houses for each full moon. Leave blank to use your birth place."}
             </p>
             <div className="max-w-md mx-auto space-y-3">
-              <FieldRow letter="R" label={lang === "it" ? "Luogo di riferimento (facoltativo)" : "Location of reference (optional)"}>
+              <FieldRow letter="R" label={lang === "it" ? "Luogo di riferimento (facoltativo)" : lang === "es" ? "Lugar de referencia (opcional)" : "Location of reference (optional)"}>
                 <PlaceInput
                   value={refPlace}
                   onChange={setRefPlace}
                   onCoords={setRefCoords}
-                  placeholder={lang === "it" ? "es. Roma, Italia" : "e.g. Rome, Italy"}
+                  placeholder={lang === "it" ? "es. Roma, Italia" : lang === "es" ? "ej. Madrid, España" : "e.g. Rome, Italy"}
                   inputClass={inputClass}
                   inputStyle={inputStyle}
                 />
@@ -313,7 +315,9 @@ export default function FullMoonTransit() {
                 <p className="text-[10px] italic" style={{ fontFamily: SERIF, color: "#a04040" }}>
                   {lang === "it"
                     ? "Scegli questo luogo dall'atlante per confermare la posizione."
-                    : "Choose this place from the world atlas to confirm its location."}
+                    : lang === "es"
+                      ? "Elige este lugar del atlas mundial para confirmar su ubicación."
+                      : "Choose this place from the world atlas to confirm its location."}
                 </p>
               )}
             </div>
@@ -419,7 +423,7 @@ export default function FullMoonTransit() {
                 <p className="text-xs italic mb-3 text-center" style={{ fontFamily: SERIF, color: MUTE }}>
                   {selected.dateLabel} — illuminating your {ordinal(selected.house)} house
                   {refPlace && selected.risingSign && (
-                    <> · {lang === "it" ? "ascendente" : "rising"} {selected.risingSign}</>
+                    <> · {lang === "it" ? "ascendente" : lang === "es" ? "ascendente" : "rising"} {selected.risingSign}</>
                   )}
                 </p>
                 <FullMoonWheel natal={data.natal} fullMoon={selected} />
