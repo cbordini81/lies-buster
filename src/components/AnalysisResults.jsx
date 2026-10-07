@@ -81,8 +81,8 @@ export default function AnalysisResults({ result, text, subjectName }) {
       <ExpertOpinion result={result} subjectName={subjectName} />
 
       <div className="flex justify-end items-center gap-2 -mt-1 mb-1">
-        <InstagramShare result={result} subjectName={subjectName} />
-        <FacebookShare result={result} subjectName={subjectName} />
+        <InstagramShare result={result} />
+        <FacebookShare result={result} />
       </div>
 
       <WhyVerdict result={{ ...result, text }} />
