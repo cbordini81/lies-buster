@@ -48,7 +48,7 @@ export default function CommunityList({ authorName, onOpen }) {
       setShowForm(false);
       onOpen(discussion.id);
     } catch (e) {
-      toast({ title: "Couldn't create community", description: e.message, variant: "destructive" });
+      toast({ title: "Couldn't create thread", description: e.message, variant: "destructive" });
     }
     setCreating(false);
   };
@@ -88,7 +88,7 @@ export default function CommunityList({ authorName, onOpen }) {
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => setShowForm(false)}>Cancel</Button>
             <Button onClick={create} disabled={!form.name.trim() || creating} className="bg-violet-600 hover:bg-violet-700 text-white rounded-full">
-              {creating ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : <Plus className="w-4 h-4 mr-1.5" />} Create
+              {creating ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : <Plus className="w-4 h-4 mr-1.5" />} Create thread
             </Button>
           </div>
         </Card>

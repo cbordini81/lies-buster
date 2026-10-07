@@ -49,7 +49,7 @@ export default function CommunityDetail({ communityId, authorName, currentUserId
   return localize(
     <div>
       <button onClick={onBack} className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-900 mb-4">
-        <ArrowLeft className="w-4 h-4" /> All communities
+        <ArrowLeft className="w-4 h-4" /> All threads
       </button>
 
       {loading || !community ? (

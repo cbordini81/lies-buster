@@ -9,61 +9,15 @@ import UserBadge from "@/components/UserBadge";
 
 export default function ThreadDetail({ threadId, authorName, currentUserId, userMilestones = [], onBack }) {
   const [thread, setThread] = useState(null);
-  const [replies, setReplies] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [replyCount, setReplyCount] = useState(0);
-  const [cursor, setCursor] = useState(null);
-  const [loadingMore, setLoadingMore] = useState(false);
   const { toast } = useToast();
 
-  const load = async () => {
-    setLoading(true);
-    try {
-      const [t, page, count] = await Promise.all([
-        base44.entities.Thread.get(threadId),
-        base44.entities.Reply.filter({ thread_id: threadId }, { sort: "-created_date", limit: 50 }),
-        base44.entities.Reply.count({ thread_id: threadId }),
-      ]);
-      setThread(t);
-      setReplies(page.items);
-      setCursor(page.has_more ? page.next_cursor : null);
-      setReplyCount(count);
-    } catch (e) {
-      toast({ title: "Couldn't load thread", description: e.message, variant: "destructive" });
-    }
-    setLoading(false);
-  };
-
   useEffect(() => {
-    load();
+    setLoading(true);
+    base44.entities.Thread.get(threadId).then(setThread).catch((e) => {
+      toast({ title: "Couldn't load thread", description: e.message, variant: "destructive" });
+    }).finally(() => setLoading(false));
   }, [threadId]);
-
-  const replyPosted = (reply) => {
-    setReplies((previous) => [reply, ...previous]);
-    base44.entities.Reply.count({ thread_id: threadId }).then(setReplyCount);
-  };
-
-  const loadMore = async () => {
-    setLoadingMore(true);
-    try {
-      const page = await base44.entities.Reply.filter({ thread_id: threadId }, { sort: "-created_date", limit: 50, cursor });
-      setReplies((previous) => [...previous, ...page.items]);
-      setCursor(page.has_more ? page.next_cursor : null);
-    } catch (e) {
-      toast({ title: "Couldn't load replies", description: e.message, variant: "destructive" });
-    } finally {
-      setLoadingMore(false);
-    }
-  };
-
-  const deleteReply = async (id) => {
-    try {
-      await base44.entities.Reply.delete(id);
-      load();
-    } catch (e) {
-      toast({ title: "Couldn't delete reply", description: e.message, variant: "destructive" });
-    }
-  };
 
   return localize(
     <div className="max-w-3xl mx-auto">
