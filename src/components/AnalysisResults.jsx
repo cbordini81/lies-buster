@@ -6,7 +6,6 @@ import { ShieldCheck, ShieldAlert, Gauge, Download } from "lucide-react";
 import { downloadAnalysisPDF } from "@/lib/exportAnalysis";
 import { getVerdict, getMarkerBand } from "@/lib/deceptionAnalyzer";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import ShareResults from "@/components/ShareResults";
 import InstagramShare from "@/components/InstagramShare";
 import DeceitGauge from "@/components/DeceitGauge";
 import WhyVerdict from "@/components/WhyVerdict";
@@ -81,7 +80,6 @@ export default function AnalysisResults({ result, text, subjectName }) {
       <ExpertOpinion result={result} subjectName={subjectName} />
 
       <div className="flex justify-end items-center gap-2 -mt-1 mb-1">
-        <ShareResults truthScore={truth_score} deceitScore={deceit_score} truthful={truthful} verdictLabel={verdictLabel} />
         <InstagramShare result={result} />
         <Button variant="outline" size="sm" onClick={() => downloadAnalysisPDF(text, result)} className="rounded-full border-slate-200 text-slate-600 hover:text-slate-900">
           <Download className="w-4 h-4 mr-1.5" /> {t("results.downloadReport")}
