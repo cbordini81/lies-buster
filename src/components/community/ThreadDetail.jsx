@@ -89,8 +89,6 @@ export default function ThreadDetail({ threadId, authorName, currentUserId, user
             </p>
           </Card>
 
-          <ThreadReplyComposer key={threadId} threadId={threadId} authorName={authorName} onPosted={replyPosted} />
-
           <h3 className="text-sm font-semibold text-slate-500 uppercase tracking-wide mb-3">
             {replyCount} {replyCount === 1 ? "reply" : "replies"}
           </h3>
@@ -115,6 +113,8 @@ export default function ThreadDetail({ threadId, authorName, currentUserId, user
           </div>
 
           {cursor && <Button type="button" variant="outline" onClick={loadMore} disabled={loadingMore}>{loadingMore ? <Loader2 className="animate-spin" /> : null} Load more replies</Button>}
+
+          <div className="mt-5"><ThreadReplyComposer key={threadId} threadId={threadId} authorName={authorName} onPosted={replyPosted} /></div>
         </>
       )}
     </div>

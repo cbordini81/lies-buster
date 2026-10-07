@@ -13,6 +13,7 @@ export default function CommunityDetail({ communityId, authorName, currentUserId
   const [community, setCommunity] = useState(null);
   const [threads, setThreads] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [showComposer, setShowComposer] = useState(false);
   const { toast } = useToast();
 
   const load = async () => {
@@ -31,6 +32,7 @@ export default function CommunityDetail({ communityId, authorName, currentUserId
   };
 
   useEffect(() => {
+    setShowComposer(false);
     load();
   }, [communityId]);
 
@@ -65,12 +67,12 @@ export default function CommunityDetail({ communityId, authorName, currentUserId
                 <p className="text-[11px] text-slate-400 mt-2">by {community.author_name || "Anonymous"}</p>
               </div>
             </div>
-            <Button type="button" onClick={() => document.getElementById("community-thread-body")?.focus()} className="bg-violet-600 hover:bg-violet-700 text-white rounded-full shrink-0">
+            <Button type="button" onClick={() => { setShowComposer(true); document.getElementById("community-thread-title")?.focus(); }} className="bg-violet-600 hover:bg-violet-700 text-white rounded-full shrink-0">
               <Plus className="w-4 h-4 mr-1.5" /> New thread
             </Button>
           </div>
 
-          <CommunityThreadComposer key={communityId} communityId={communityId} authorName={authorName} onPosted={onOpenThread} />
+          {showComposer && <CommunityThreadComposer key={communityId} communityId={communityId} authorName={authorName} onPosted={onOpenThread} onCancel={() => setShowComposer(false)} />}
 
           {threads.length === 0 ? (
             <Card className="p-10 text-center rounded-2xl border-slate-200/80">
