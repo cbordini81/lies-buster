@@ -29,7 +29,7 @@ export default function ShareCardActions({ image, platform }) {
           {busy ? <Loader2 className="animate-spin" /> : <Share2 />}{it ? "Condividi immagine" : "Share image"}
         </Button>}
         <Button asChild size="sm" variant="outline"><a href={image.url} download={image.file.name}><Download />{it ? "Salva immagine" : "Save image"}</a></Button>
-        <Button asChild size="sm" variant="outline"><a href={`https://www.${platform.toLowerCase()}.com/`} target="_blank" rel="noopener noreferrer"><ExternalLink />{it ? "Apri" : "Open"} {platform}</a></Button>
+        {platform && <Button asChild size="sm" variant="outline"><a href={`https://www.${platform.toLowerCase()}.com/`} target="_blank" rel="noopener noreferrer"><ExternalLink />{it ? "Apri" : "Open"} {platform}</a></Button>}
       </div>
       {status && <p role="status" className="text-sm text-muted-foreground">{status}</p>}
     </div>
