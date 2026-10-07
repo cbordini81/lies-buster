@@ -94,9 +94,9 @@ export default function CommunityDetail({ communityId, authorName, currentUserId
           </div>
 
           {showForm && (
-            <Card className="p-5 mb-5 rounded-2xl border-slate-200/80 shadow-sm space-y-3">
+            <Card className="relative z-10 p-5 mb-5 rounded-2xl border-slate-200/80 shadow-sm space-y-3">
               <Input placeholder="Thread title" value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} />
-              <Textarea placeholder="Write your post…" value={form.body} onChange={(e) => setForm((f) => ({ ...f, body: e.target.value }))} className="min-h-[120px]" />
+              <Textarea placeholder="Write your post…" value={form.body} onChange={(e) => setForm((f) => ({ ...f, body: e.target.value }))} className="min-h-[120px]" style={{ transform: "translateZ(0)" }} />
               <div className="flex justify-end gap-2">
                 <Button variant="ghost" onClick={() => setShowForm(false)}>Cancel</Button>
                 <Button onClick={createThread} disabled={!form.title.trim() || !form.body.trim() || creating} className="bg-violet-600 hover:bg-violet-700 text-white rounded-full">

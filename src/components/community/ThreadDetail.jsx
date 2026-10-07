@@ -107,12 +107,13 @@ export default function ThreadDetail({ threadId, authorName, currentUserId, user
             )}
           </div>
 
-          <Card className="p-4 rounded-2xl border-slate-200/80 shadow-sm">
+          <Card className="relative z-10 p-4 rounded-2xl border-slate-200/80 shadow-sm">
             <Textarea
               placeholder="Write a reply…"
               value={body}
               onChange={(e) => setBody(e.target.value)}
               className="min-h-[90px] resize-y"
+              style={{ transform: "translateZ(0)" }}
             />
             <div className="flex justify-end mt-2">
               <Button onClick={postReply} disabled={!body.trim() || posting} className="bg-violet-600 hover:bg-violet-700 text-white rounded-full">
