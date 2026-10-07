@@ -29,7 +29,7 @@ export default function CommunityDetail({ communityId, authorName, currentUserId
       setCommunity(c);
       setThreads(t);
     } catch (e) {
-      // ignore
+      toast({ title: "Couldn't load community", description: e.message, variant: "destructive" });
     }
     setLoading(false);
   };

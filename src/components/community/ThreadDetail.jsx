@@ -26,7 +26,7 @@ export default function ThreadDetail({ threadId, authorName, currentUserId, user
       setThread(t);
       setReplies(r);
     } catch (e) {
-      // ignore
+      toast({ title: "Couldn't load thread", description: e.message, variant: "destructive" });
     }
     setLoading(false);
   };

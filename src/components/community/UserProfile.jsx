@@ -32,7 +32,7 @@ export default function UserProfile({ user, onBack }) {
         setReplies(r || []);
         setReadings(rd || []);
       } catch (e) {
-        // ignore
+        toast({ title: "Couldn't load your activity", description: e.message, variant: "destructive" });
       }
       if (alive) setLoading(false);
     })();
