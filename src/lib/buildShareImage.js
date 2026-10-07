@@ -1,8 +1,17 @@
 import html2canvas from "html2canvas";
 
+async function waitForImages(node) {
+  const imgs = Array.from(node.querySelectorAll("img"));
+  await Promise.all(imgs.map((img) => img.complete ? Promise.resolve() : new Promise((resolve) => {
+    img.addEventListener("load", resolve, { once: true });
+    img.addEventListener("error", resolve, { once: true });
+  })));
+}
+
 export async function buildShareImage(node, filename = "lies-buster-share.png") {
   if (!node) throw new Error("The share card is not ready.");
   await document.fonts?.ready;
+  await waitForImages(node);
   const canvas = await html2canvas(node, {
     scale: 1, backgroundColor: null, useCORS: true, logging: false,
     width: 1080, height: 1080, windowWidth: 1080, windowHeight: 1080,
