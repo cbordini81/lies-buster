@@ -2,8 +2,8 @@ import React, { useState, useEffect } from "react";
 import localize from "@/lib/i18n/localize";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { ArrowLeft, Loader2, Send, Trash2 } from "lucide-react";
+import ThreadReplyComposer from "@/components/community/ThreadReplyComposer";
+import { ArrowLeft, Loader2, Trash2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
 import UserBadge from "@/components/UserBadge";
@@ -12,19 +12,23 @@ export default function ThreadDetail({ threadId, authorName, currentUserId, user
   const [thread, setThread] = useState(null);
   const [replies, setReplies] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [body, setBody] = useState("");
-  const [posting, setPosting] = useState(false);
+  const [replyCount, setReplyCount] = useState(0);
+  const [cursor, setCursor] = useState(null);
+  const [loadingMore, setLoadingMore] = useState(false);
   const { toast } = useToast();
 
   const load = async () => {
     setLoading(true);
     try {
-      const [t, r] = await Promise.all([
+      const [t, page, count] = await Promise.all([
         base44.entities.Thread.get(threadId),
-        base44.entities.Reply.filter({ thread_id: threadId }, "created_date", 100),
+        base44.entities.Reply.filter({ thread_id: threadId }, { sort: "-created_date", limit: 50 }),
+        base44.entities.Reply.count({ thread_id: threadId }),
       ]);
       setThread(t);
-      setReplies(r);
+      setReplies(page.items);
+      setCursor(page.has_more ? page.next_cursor : null);
+      setReplyCount(count);
     } catch (e) {
       toast({ title: "Couldn't load thread", description: e.message, variant: "destructive" });
     }
@@ -35,21 +39,22 @@ export default function ThreadDetail({ threadId, authorName, currentUserId, user
     load();
   }, [threadId]);
 
-  const postReply = async () => {
-    if (!body.trim()) return;
-    setPosting(true);
+  const replyPosted = (reply) => {
+    setReplies((previous) => [reply, ...previous]);
+    base44.entities.Reply.count({ thread_id: threadId }).then(setReplyCount);
+  };
+
+  const loadMore = async () => {
+    setLoadingMore(true);
     try {
-      await base44.entities.Reply.create({
-        body: body.trim(),
-        thread_id: threadId,
-        author_name: authorName,
-      });
-      setBody("");
-      load();
+      const page = await base44.entities.Reply.filter({ thread_id: threadId }, { sort: "-created_date", limit: 50, cursor });
+      setReplies((previous) => [...previous, ...page.items]);
+      setCursor(page.has_more ? page.next_cursor : null);
     } catch (e) {
-      toast({ title: "Couldn't post reply", description: e.message, variant: "destructive" });
+      toast({ title: "Couldn't load replies", description: e.message, variant: "destructive" });
+    } finally {
+      setLoadingMore(false);
     }
-    setPosting(false);
   };
 
   const deleteReply = async (id) => {
@@ -84,8 +89,10 @@ export default function ThreadDetail({ threadId, authorName, currentUserId, user
             </p>
           </Card>
 
+          <ThreadReplyComposer key={threadId} threadId={threadId} authorName={authorName} onPosted={replyPosted} />
+
           <h3 className="text-sm font-semibold text-slate-500 uppercase tracking-wide mb-3">
-            {replies.length} {replies.length === 1 ? "reply" : "replies"}
+            {replyCount} {replyCount === 1 ? "reply" : "replies"}
           </h3>
 
           <div className="space-y-3 mb-5">
@@ -107,20 +114,7 @@ export default function ThreadDetail({ threadId, authorName, currentUserId, user
             )}
           </div>
 
-          <Card className="relative z-10 p-4 rounded-2xl border-slate-200/80 shadow-sm">
-            <Textarea
-              placeholder="Write a reply…"
-              value={body}
-              onChange={(e) => setBody(e.target.value)}
-              className="min-h-[90px] resize-y"
-              style={{ transform: "translateZ(0)" }}
-            />
-            <div className="flex justify-end mt-2">
-              <Button onClick={postReply} disabled={!body.trim() || posting} className="bg-violet-600 hover:bg-violet-700 text-white rounded-full">
-                {posting ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : <Send className="w-4 h-4 mr-1.5" />} Reply
-              </Button>
-            </div>
-          </Card>
+          {cursor && <Button type="button" variant="outline" onClick={loadMore} disabled={loadingMore}>{loadingMore ? <Loader2 className="animate-spin" /> : null} Load more replies</Button>}
         </>
       )}
     </div>

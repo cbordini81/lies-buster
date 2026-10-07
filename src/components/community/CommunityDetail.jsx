@@ -2,8 +2,7 @@ import React, { useState, useEffect } from "react";
 import localize from "@/lib/i18n/localize";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import CommunityThreadComposer from "@/components/community/CommunityThreadComposer";
 import { ArrowLeft, Plus, Loader2, MessageSquare, Trash2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
@@ -14,9 +13,6 @@ export default function CommunityDetail({ communityId, authorName, currentUserId
   const [community, setCommunity] = useState(null);
   const [threads, setThreads] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState({ title: "", body: "" });
-  const [creating, setCreating] = useState(false);
   const { toast } = useToast();
 
   const load = async () => {
@@ -37,25 +33,6 @@ export default function CommunityDetail({ communityId, authorName, currentUserId
   useEffect(() => {
     load();
   }, [communityId]);
-
-  const createThread = async () => {
-    if (!form.title.trim() || !form.body.trim()) return;
-    setCreating(true);
-    try {
-      await base44.entities.Thread.create({
-        title: form.title.trim(),
-        body: form.body.trim(),
-        community_id: communityId,
-        author_name: authorName,
-      });
-      setForm({ title: "", body: "" });
-      setShowForm(false);
-      load();
-    } catch (e) {
-      toast({ title: "Couldn't post thread", description: e.message, variant: "destructive" });
-    }
-    setCreating(false);
-  };
 
   const deleteThread = async (id) => {
     try {
@@ -88,23 +65,12 @@ export default function CommunityDetail({ communityId, authorName, currentUserId
                 <p className="text-[11px] text-slate-400 mt-2">by {community.author_name || "Anonymous"}</p>
               </div>
             </div>
-            <Button onClick={() => setShowForm((s) => !s)} className="bg-violet-600 hover:bg-violet-700 text-white rounded-full shrink-0">
+            <Button type="button" onClick={() => document.getElementById("community-thread-title")?.focus()} className="bg-violet-600 hover:bg-violet-700 text-white rounded-full shrink-0">
               <Plus className="w-4 h-4 mr-1.5" /> New thread
             </Button>
           </div>
 
-          {showForm && (
-            <Card className="relative z-10 p-5 mb-5 rounded-2xl border-slate-200/80 shadow-sm space-y-3">
-              <Input placeholder="Thread title" value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} />
-              <Textarea placeholder="Write your post…" value={form.body} onChange={(e) => setForm((f) => ({ ...f, body: e.target.value }))} className="min-h-[120px]" style={{ transform: "translateZ(0)" }} />
-              <div className="flex justify-end gap-2">
-                <Button variant="ghost" onClick={() => setShowForm(false)}>Cancel</Button>
-                <Button onClick={createThread} disabled={!form.title.trim() || !form.body.trim() || creating} className="bg-violet-600 hover:bg-violet-700 text-white rounded-full">
-                  {creating ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : <MessageSquare className="w-4 h-4 mr-1.5" />} Post
-                </Button>
-              </div>
-            </Card>
-          )}
+          <CommunityThreadComposer key={communityId} communityId={communityId} authorName={authorName} onPosted={onOpenThread} />
 
           {threads.length === 0 ? (
             <Card className="p-10 text-center rounded-2xl border-slate-200/80">
