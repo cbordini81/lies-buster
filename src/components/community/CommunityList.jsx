@@ -129,8 +129,8 @@ export default function CommunityList({ authorName, isAdmin, currentUserId, onOp
                   </div>
                 </Card>
               </button>
-              {isAdmin && c.created_by_id !== currentUserId && (
-                <button onClick={() => deleteCommunity(c.id)} className="absolute top-2 right-2 p-1.5 rounded-lg bg-white/90 text-slate-400 hover:text-rose-500 shadow-sm" title="Delete (admin)">
+              {(isAdmin || c.created_by_id === currentUserId) && (
+                <button onClick={() => deleteCommunity(c.id)} className="absolute top-2 right-2 p-1.5 rounded-lg bg-white/90 text-slate-400 hover:text-rose-500 shadow-sm" title={isAdmin && c.created_by_id !== currentUserId ? "Delete (admin)" : "Delete"}>
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
               )}
