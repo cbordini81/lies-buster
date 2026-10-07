@@ -13,6 +13,7 @@ import CityScroll from "@/components/CityScroll";
 import PlaceInput from "@/components/PlaceInput";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import AmbientMusic from "@/components/AmbientMusic";
+import ReadingShare from "@/components/ReadingShare";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2b211a";
@@ -568,6 +569,17 @@ export default function AstroReading() {
             <Printer className="w-4 h-4" />
             <span>{t("astro.printReading")}</span>
           </button>
+        </div>
+      )}
+
+      {/* Share buttons */}
+      {!loading && reading && (
+        <div className="mt-4">
+          <ReadingShare
+            title={isNatal ? (lang === "it" ? "Il Tema Natale" : "My Natal Chart") : (lang === "it" ? "Sinastria — Due Anime" : "Synastry — Two Souls")}
+            text={reading}
+            theme="astro"
+          />
         </div>
       )}
 

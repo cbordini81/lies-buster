@@ -10,6 +10,7 @@ import CityScroll from "@/components/CityScroll";
 import { describeFullMoonAspect } from "@/lib/fullMoonAspects";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import AmbientMusic from "@/components/AmbientMusic";
+import ReadingShare from "@/components/ReadingShare";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2b211a";
@@ -502,6 +503,17 @@ export default function FullMoonTransit() {
           )}
 
           <FullMoonGlossary />
+        </div>
+      )}
+
+      {/* Share buttons */}
+      {!loading && data && selected?.interpretation && (
+        <div className="mt-4">
+          <ReadingShare
+            title={`Full Moon in ${selected.moonSign} — ${selected.dateLabel}`}
+            text={selected.interpretation}
+            theme="fullmoon"
+          />
         </div>
       )}
     </div>

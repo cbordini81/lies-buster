@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import localize from "@/lib/i18n/localize";
-import { Sparkles, HelpCircle, Printer, Share2 } from "lucide-react";
+import { Sparkles, HelpCircle, Printer } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { displayName } from "@/lib/userName";
 import CityScroll from "@/components/CityScroll";
@@ -12,8 +12,8 @@ import CompositeChartWheel from "@/components/CompositeChartWheel";
 import KarmicAspects from "@/components/KarmicAspects";
 import KarmicChartWheel from "@/components/KarmicChartWheel";
 import KarmicGlossary from "@/components/KarmicGlossary";
-import { useToast } from "@/components/ui/use-toast";
 import { printTwinFlamesReading } from "@/lib/twinFlamesPrint";
+import ReadingShare from "@/components/ReadingShare";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
@@ -79,7 +79,6 @@ export default function TwinFlames() {
   const [loading, setLoading] = useState(false);
   const [readingMode, setReadingMode] = useState("karmic");
   const [showCompositeInfo, setShowCompositeInfo] = useState(false);
-  const { toast } = useToast();
 
   useEffect(() => {
     base44.auth.me().then((u) => setName(displayName(u))).catch(() => {});
@@ -146,20 +145,6 @@ export default function TwinFlames() {
       theirName, theirBirthDate, theirBirthTime, theirBirthPlace,
       reading, chartData, mode: readingMode,
     });
-  };
-
-  const handleShare = async () => {
-    const shareText = `Twin Flames — ${readingMode === "composite" ? "Composite Chart" : "Karmic"} Reading\n\n${reading}\n\n— via Lies Buster`;
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: "Twin Flames Reading", text: shareText });
-      } else {
-        await navigator.clipboard.writeText(shareText);
-        toast({ title: "Copied", description: "Reading copied to clipboard — paste it anywhere." });
-      }
-    } catch (e) {
-      // user cancelled or unsupported
-    }
   };
 
   return localize(
@@ -514,34 +499,28 @@ export default function TwinFlames() {
       )}
 
       {!loading && reading && (
-        <div className="flex justify-center gap-3 mt-5">
-          <button
-            onClick={handleDownload}
-            className="flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium transition-all hover:scale-105 active:scale-95"
-            style={{
-              fontFamily: SERIF,
-              background: "linear-gradient(135deg, #c5a059, #a8843e)",
-              color: "#fff",
-              boxShadow: "0 2px 6px rgba(60,40,80,0.2)",
-              border: "1px solid #8b6f2e",
-            }}
-          >
-            <Printer className="w-4 h-4" />
-            <span>{t("twinflames.download")}</span>
-          </button>
-          <button
-            onClick={handleShare}
-            className="flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium transition-all hover:scale-105 active:scale-95"
-            style={{
-              fontFamily: SERIF,
-              background: "transparent",
-              color: SEAL,
-              border: `1px solid ${SEAL}`,
-            }}
-          >
-            <Share2 className="w-4 h-4" />
-            <span>{t("twinflames.share")}</span>
-          </button>
+        <div className="mt-5 space-y-3">
+          <div className="flex justify-center">
+            <button
+              onClick={handleDownload}
+              className="flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium transition-all hover:scale-105 active:scale-95"
+              style={{
+                fontFamily: SERIF,
+                background: "linear-gradient(135deg, #c5a059, #a8843e)",
+                color: "#fff",
+                boxShadow: "0 2px 6px rgba(60,40,80,0.2)",
+                border: "1px solid #8b6f2e",
+              }}
+            >
+              <Printer className="w-4 h-4" />
+              <span>{t("twinflames.download")}</span>
+            </button>
+          </div>
+          <ReadingShare
+            title={readingMode === "composite" ? "Twin Flames — Composite" : "Twin Flames — Karmic"}
+            text={reading}
+            theme="twinflames"
+          />
         </div>
       )}
 

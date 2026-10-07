@@ -12,6 +12,7 @@ import SoulAspects from "@/components/SoulAspects";
 import CityScroll from "@/components/CityScroll";
 import PlaceInput from "@/components/PlaceInput";
 import { printSoulReading } from "@/lib/soulPrint";
+import ReadingShare from "@/components/ReadingShare";
 import { planetName, zodiacName } from "@/lib/soulI18n";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
@@ -470,8 +471,19 @@ export default function Soul() {
                 : "The soul's inner geometry — how the planets speak to one another in the karmic layer beneath the personality."}
             />
           </div>
-            </>
-            )}
-            </div>
-            );
-            }
+
+          {/* Share buttons */}
+          <div className="mt-5">
+            <ReadingShare
+              title={lang === "it" ? "Anima — Tema Draconico" : "Soul — Draconic Chart"}
+              text={lang === "it"
+                ? `Confronto tra tema natale e tema draconico. Offset: ${data.nodeOffset}°. ${data.comparison.map((r) => `${planetName(r.planet, lang)}: ${zodiacName(r.natalSign, lang)} → ${zodiacName(r.draconicSign, lang)}`).join(", ")}.`
+                : `Natal vs draconic chart comparison. Offset: ${data.nodeOffset}°. ${data.comparison.map((r) => `${r.planet}: ${r.natalSign} → ${r.draconicSign}`).join(", ")}.`}
+              theme="soul"
+            />
+          </div>
+          </>
+          )}
+          </div>
+          );
+          }
