@@ -7,6 +7,7 @@ import { downloadAnalysisPDF } from "@/lib/exportAnalysis";
 import { getVerdict, getMarkerBand } from "@/lib/deceptionAnalyzer";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import InstagramShare from "@/components/InstagramShare";
+import FacebookShare from "@/components/FacebookShare";
 import DeceitGauge from "@/components/DeceitGauge";
 import WhyVerdict from "@/components/WhyVerdict";
 import NarcissistAlert from "@/components/NarcissistAlert";
@@ -81,6 +82,7 @@ export default function AnalysisResults({ result, text, subjectName }) {
 
       <div className="flex justify-end items-center gap-2 -mt-1 mb-1">
         <InstagramShare result={result} />
+        <FacebookShare result={result} />
         <Button variant="outline" size="sm" onClick={() => downloadAnalysisPDF(text, result)} className="rounded-full border-slate-200 text-slate-600 hover:text-slate-900">
           <Download className="w-4 h-4 mr-1.5" /> {t("results.downloadReport")}
         </Button>
