@@ -262,11 +262,11 @@ export default function Home() {
         }
 
         {tab === "analyze" ?
-        <>
-            <div className="mb-7">
-              <h2 className="text-3xl font-semibold tracking-tight text-slate-900 leading-tight">{t("analyze.heading")}</h2>
-              <p className="mt-2 text-slate-500 text-[15px] leading-relaxed">{t("analyze.subheading")}</p>
-            </div>
+        <div className="rounded-2xl p-5 sm:p-6" style={{ background: "#fde2e2" }}>
+          <div className="mb-7">
+            <h2 className="text-3xl font-semibold tracking-tight text-slate-900 leading-tight">{t("analyze.heading")}</h2>
+            <p className="mt-2 text-slate-500 text-[15px] leading-relaxed">{t("analyze.subheading")}</p>
+          </div>
 
             <Card className="p-5 shadow-sm border-slate-200/80 rounded-2xl">
               <div className="mb-3">
@@ -339,7 +339,7 @@ export default function Home() {
                 <Check className="w-3.5 h-3.5" /> {t("analyze.savedFlash")}
               </p>
           }
-          </> :
+        </div> :
         tab === "history" ?
         <>
             <div className="flex items-end justify-between mb-5 gap-4">
