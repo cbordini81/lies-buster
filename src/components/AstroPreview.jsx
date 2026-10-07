@@ -20,9 +20,9 @@ const SAMPLE_READING_IT = `Alex, nato sotto la mano ferma del Toro, porti una pa
 
 La tua Venere e il loro Marte tracciano un trigono attraverso i temi — un dono che scorre. L'affetto si muove facilmente tra voi, anche quando le parole no. Eppure Saturno pesa sulla tua settima casa, chiedendo a entrambi una pazienza che va guadagnata, mai pretesa. La strada davanti non è senza pietre, ma le stelle ricordano ogni gentilezza che estendi prima a te stesso. Cammina con dolcezza, e lascia che il tuo discernimento conquistato a fatica sia la lanterna che porti.`;
 
-export default function AstroPreview({ cycleCount }) {
+export default function AstroPreview({ analysisTotalCount }) {
   const { lang, t } = useTranslation();
-  const progress = Math.min(30, cycleCount || 0);
+  const progress = Math.min(30, analysisTotalCount || 0);
   const pct = Math.round((progress / 30) * 100);
   const sampleReading = lang === "it" ? SAMPLE_READING_IT : SAMPLE_READING_EN;
 

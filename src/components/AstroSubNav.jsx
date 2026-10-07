@@ -3,11 +3,9 @@ import localize from "@/lib/i18n/localize";
 import { Star, Lock, Sparkles } from "lucide-react";
 import FullMoonIcon from "@/components/FullMoonIcon";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { useToast } from "@/components/ui/use-toast";
 
 export default function AstroSubNav({ tab, setTab, astroUnlocked, twinFlamesUnlocked, soulUnlocked, analysisCycleCount, analysisTotalCount }) {
-  const { lang, t } = useLanguage();
-  const { toast } = useToast();
+  const { t } = useLanguage();
 
   const Hint = ({ remaining }) => (
     <span
@@ -19,13 +17,6 @@ export default function AstroSubNav({ tab, setTab, astroUnlocked, twinFlamesUnlo
   );
 
   const goAstro = () => {
-    if (!astroUnlocked) {
-      const remaining = 30 - analysisCycleCount;
-      toast({
-        title: t("toast.astroSealed.title"),
-        description: t("toast.astroSealed.body", { n: remaining, analyses: remaining === 1 ? (lang === "it" ? "analisi" : "analysis") : (lang === "it" ? "analisi" : "analyses") })
-      });
-    }
     setTab("astro");
   };
 
@@ -46,7 +37,7 @@ export default function AstroSubNav({ tab, setTab, astroUnlocked, twinFlamesUnlo
         <Star className="w-4 h-4 fill-amber-400 text-amber-500" /> {t("tab.astro")}
         {!astroUnlocked && <>
           <Lock className="w-3 h-3 text-amber-500/70" />
-          <Hint remaining={Math.max(0, 30 - (analysisCycleCount || 0))} />
+          <Hint remaining={Math.max(0, 30 - (analysisTotalCount || 0))} />
         </>}
       </button>
       <button

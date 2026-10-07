@@ -52,7 +52,7 @@ export default function Home() {
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [selectedIds, setSelectedIds] = useState([]);
   const [rewardQueue, setRewardQueue] = useState([]);
-  const [astroUnlocked, setAstroUnlocked] = useState(true);
+  const [astroUnlocked, setAstroUnlocked] = useState(false);
   const [twinFlamesUnlocked, setTwinFlamesUnlocked] = useState(false);
   const [soulUnlocked, setSoulUnlocked] = useState(false);
   const [analysisCycleCount, setAnalysisCycleCount] = useState(0);
@@ -168,13 +168,13 @@ export default function Home() {
 
   useEffect(() => {
     base44.auth.me().then((u) => {
-      setAstroUnlocked(!!u.astro_unlocked);
       setAnalysisCycleCount(u.analysis_cycle_count || 0);
     }).catch(() => {});
-    // Derive Twin Flames (400) and Soul (850) unlock state directly from the
-    // user's actual analysis count, so access never depends on a flag being set.
+    // Derive Astro (30), Twin Flames (400) and Soul (850) unlock state directly
+    // from the user's actual analysis count, so access never depends on a flag.
     base44.entities.Analysis.count({}).then((total) => {
       setAnalysisTotalCount(total);
+      setAstroUnlocked(total >= 30);
       setTwinFlamesUnlocked(total >= 400);
       setSoulUnlocked(total >= 850);
     }).catch(() => {});
@@ -394,7 +394,7 @@ export default function Home() {
         tab === "astro" ?
         <div>
           <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} analysisTotalCount={analysisTotalCount} />
-          {astroUnlocked ? <AstroReading /> : <AstroPreview cycleCount={analysisCycleCount} />}
+          {astroUnlocked ? <AstroReading /> : <AstroPreview analysisTotalCount={analysisTotalCount} />}
           <FeatureBottomBar setTab={setTab} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisTotalCount={analysisTotalCount} />
         </div> :
         tab === "fullmoon" ?
