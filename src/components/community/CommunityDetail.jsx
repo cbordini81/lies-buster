@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ArrowLeft, Plus, Loader2, MessageSquare, Trash2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { useToast } from "@/components/ui/use-toast";
 
 import UserBadge from "@/components/UserBadge";
 
@@ -16,6 +17,7 @@ export default function CommunityDetail({ communityId, authorName, currentUserId
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ title: "", body: "" });
   const [creating, setCreating] = useState(false);
+  const { toast } = useToast();
 
   const load = async () => {
     setLoading(true);
@@ -50,7 +52,7 @@ export default function CommunityDetail({ communityId, authorName, currentUserId
       setShowForm(false);
       load();
     } catch (e) {
-      // ignore
+      toast({ title: "Couldn't post thread", description: e.message, variant: "destructive" });
     }
     setCreating(false);
   };
@@ -60,7 +62,7 @@ export default function CommunityDetail({ communityId, authorName, currentUserId
       await base44.entities.Thread.delete(id);
       load();
     } catch (e) {
-      // ignore
+      toast({ title: "Couldn't delete thread", description: e.message, variant: "destructive" });
     }
   };
 

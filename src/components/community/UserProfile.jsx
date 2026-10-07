@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Loader2, MessageSquare, MessagesSquare, Sparkles, ArrowLeft, Trash2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { useToast } from "@/components/ui/use-toast";
 import { displayName } from "@/lib/userName";
 import { DECKS, SPREADS } from "@/lib/tarotDeck";
 
@@ -13,6 +14,7 @@ export default function UserProfile({ user, onBack }) {
   const [readings, setReadings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [deleting, setDeleting] = useState(null);
+  const { toast } = useToast();
 
   useEffect(() => {
     if (!user?.id) return;
@@ -43,7 +45,7 @@ export default function UserProfile({ user, onBack }) {
       await base44.entities.TarotReading.delete(id);
       setReadings((prev) => prev.filter((r) => r.id !== id));
     } catch (e) {
-      // ignore
+      toast({ title: "Couldn't delete reading", description: e.message, variant: "destructive" });
     }
     setDeleting(null);
   };

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ArrowLeft, Loader2, Send, Trash2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { useToast } from "@/components/ui/use-toast";
 import UserBadge from "@/components/UserBadge";
 
 export default function ThreadDetail({ threadId, authorName, currentUserId, userMilestones = [], onBack }) {
@@ -13,6 +14,7 @@ export default function ThreadDetail({ threadId, authorName, currentUserId, user
   const [loading, setLoading] = useState(true);
   const [body, setBody] = useState("");
   const [posting, setPosting] = useState(false);
+  const { toast } = useToast();
 
   const load = async () => {
     setLoading(true);
@@ -45,7 +47,7 @@ export default function ThreadDetail({ threadId, authorName, currentUserId, user
       setBody("");
       load();
     } catch (e) {
-      // ignore
+      toast({ title: "Couldn't post reply", description: e.message, variant: "destructive" });
     }
     setPosting(false);
   };
@@ -55,7 +57,7 @@ export default function ThreadDetail({ threadId, authorName, currentUserId, user
       await base44.entities.Reply.delete(id);
       load();
     } catch (e) {
-      // ignore
+      toast({ title: "Couldn't delete reply", description: e.message, variant: "destructive" });
     }
   };
 
@@ -110,7 +112,7 @@ export default function ThreadDetail({ threadId, authorName, currentUserId, user
               placeholder="Write a reply…"
               value={body}
               onChange={(e) => setBody(e.target.value)}
-              className="min-h-[90px] border-0 focus-visible:ring-0"
+              className="min-h-[90px] resize-y"
             />
             <div className="flex justify-end mt-2">
               <Button onClick={postReply} disabled={!body.trim() || posting} className="bg-violet-600 hover:bg-violet-700 text-white rounded-full">

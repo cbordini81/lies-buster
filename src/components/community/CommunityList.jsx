@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Users, Plus, Loader2, MessagesSquare } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { useToast } from "@/components/ui/use-toast";
 
 const EMOJIS = ["💬", "🔮", "🛡️", "💜", "🌙", "✨", "🃏", "🕯️", "🌿", "🦋"];
 
@@ -15,6 +16,7 @@ export default function CommunityList({ authorName, onOpen }) {
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ name: "", description: "", category: "", emoji: "💬" });
   const [creating, setCreating] = useState(false);
+  const { toast } = useToast();
 
   const load = async () => {
     setLoading(true);
@@ -46,7 +48,7 @@ export default function CommunityList({ authorName, onOpen }) {
       setShowForm(false);
       load();
     } catch (e) {
-      // ignore
+      toast({ title: "Couldn't create community", description: e.message, variant: "destructive" });
     }
     setCreating(false);
   };
