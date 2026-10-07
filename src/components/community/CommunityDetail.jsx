@@ -65,7 +65,7 @@ export default function CommunityDetail({ communityId, authorName, currentUserId
                 <p className="text-[11px] text-slate-400 mt-2">by {community.author_name || "Anonymous"}</p>
               </div>
             </div>
-            <Button type="button" onClick={() => document.getElementById("community-thread-title")?.focus()} className="bg-violet-600 hover:bg-violet-700 text-white rounded-full shrink-0">
+            <Button type="button" onClick={() => document.getElementById("community-thread-body")?.focus()} className="bg-violet-600 hover:bg-violet-700 text-white rounded-full shrink-0">
               <Plus className="w-4 h-4 mr-1.5" /> New thread
             </Button>
           </div>

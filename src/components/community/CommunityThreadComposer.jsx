@@ -14,11 +14,16 @@ export default function CommunityThreadComposer({ communityId, authorName, onPos
   const [error, setError] = useState("");
   const submit = async (event) => {
     event.preventDefault();
-    if (posting || !title.trim() || !body.trim()) return;
+    if (posting) return;
+    if (!body.trim()) {
+      setError(it ? "Scrivi un messaggio prima di pubblicare." : "Write a message before posting.");
+      return;
+    }
     setPosting(true);
     setError("");
     try {
-      const thread = await base44.entities.Thread.create({ title: title.trim(), body: body.trim(), community_id: communityId, author_name: authorName });
+      const threadTitle = title.trim() || body.trim().split(/\r?\n/)[0].slice(0, 100);
+      const thread = await base44.entities.Thread.create({ title: threadTitle, body: body.trim(), community_id: communityId, author_name: authorName });
       onPosted(thread.id);
     } catch (e) {
       setError(e.message || (it ? "Impossibile pubblicare. Riprova." : "Couldn't post. Please try again."));
@@ -28,14 +33,14 @@ export default function CommunityThreadComposer({ communityId, authorName, onPos
   };
   return (
     <Card className="p-5 mb-5 rounded-2xl shadow-sm">
-      <form onSubmit={submit} className="space-y-3">
+      <form onSubmit={submit} noValidate className="space-y-3">
         <h3 className="font-semibold">{it ? "Scrivi nella community" : "Write in this community"}</h3>
-        <label className="block text-sm" htmlFor="community-thread-title">{it ? "Titolo della discussione" : "Thread title"}</label>
-        <input id="community-thread-title" name="title" value={title} onChange={(e) => setTitle(e.target.value)} required autoFocus className="block w-full rounded-md border border-input bg-background px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-ring" />
+        <label className="block text-sm" htmlFor="community-thread-title">{it ? "Titolo della discussione (facoltativo)" : "Thread title (optional)"}</label>
+        <input id="community-thread-title" name="title" value={title} onChange={(e) => setTitle(e.target.value)} className="block w-full rounded-md border border-input bg-background px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-ring" />
         <label className="block text-sm" htmlFor="community-thread-body">{it ? "Il tuo messaggio" : "Your message"}</label>
-        <textarea id="community-thread-body" name="body" value={body} onChange={(e) => setBody(e.target.value)} required rows={5} placeholder={it ? "Scrivi il tuo messaggio…" : "Write your message…"} className="block w-full resize-y rounded-md border border-input bg-background px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-ring" />
+        <textarea id="community-thread-body" name="body" value={body} onChange={(e) => setBody(e.target.value)} autoFocus rows={5} placeholder={it ? "Scrivi il tuo messaggio…" : "Write your message…"} className="block w-full resize-y rounded-md border border-input bg-background px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-ring" />
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        <div className="flex justify-end"><Button type="submit" disabled={posting || !title.trim() || !body.trim()} className="rounded-full">{posting ? <Loader2 className="animate-spin" /> : <Send />}{it ? "Pubblica" : "Post"}</Button></div>
+        <div className="flex justify-end"><Button type="submit" disabled={posting} className="rounded-full">{posting ? <Loader2 className="animate-spin" /> : <Send />}{it ? "Pubblica" : "Post"}</Button></div>
       </form>
     </Card>
   );
