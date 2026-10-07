@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Loader2, Trash2 } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
-export default function ThreadMessageList({ discussion, currentUserId }) {
+export default function ThreadMessageList({ discussion, currentUserId, isAdmin }) {
   const { lang } = useLanguage();
   const it = lang === "it";
   const { messages, count, cursor, loading, loadingMore, error, load, loadMore, remove } = discussion;
@@ -18,7 +18,7 @@ export default function ThreadMessageList({ discussion, currentUserId }) {
           <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap break-words">{message.body}</p>
           <div className="flex items-center justify-between gap-3 mt-3 pt-2 border-t border-border">
             <span className="text-xs text-muted-foreground">{message.author_name || (it ? "Anonimo" : "Anonymous")} · {new Date(message.created_date).toLocaleString(it ? "it-IT" : "en")}</span>
-            {currentUserId && message.created_by_id === currentUserId && <Button type="button" variant="ghost" size="icon" onClick={() => remove(message.id)} aria-label={it ? "Elimina messaggio" : "Delete message"}><Trash2 /></Button>}
+            {currentUserId && (message.created_by_id === currentUserId || isAdmin) && <Button type="button" variant="ghost" size="icon" onClick={() => remove(message.id)} aria-label={it ? "Elimina messaggio" : "Delete message"}><Trash2 /></Button>}
           </div>
         </Card>
       ))}

@@ -10,7 +10,7 @@ import { useToast } from "@/components/ui/use-toast";
 
 import UserBadge from "@/components/UserBadge";
 
-export default function CommunityDetail({ communityId, authorName, currentUserId, userMilestones = [], onBack, onOpenThread }) {
+export default function CommunityDetail({ communityId, authorName, currentUserId, isAdmin, userMilestones = [], onBack, onOpenThread }) {
   const [community, setCommunity] = useState(null);
   const [threads, setThreads] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -92,7 +92,7 @@ export default function CommunityDetail({ communityId, authorName, currentUserId
                       )}
                       by {t.author_name || "Anonymous"} · {new Date(t.created_date).toLocaleDateString()}
                     </span>
-                    {t.created_by_id === currentUserId && (
+                    {(t.created_by_id === currentUserId || isAdmin) && (
                       <button onClick={() => deleteThread(t.id)} className="text-slate-400 hover:text-rose-500">
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>

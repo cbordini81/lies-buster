@@ -4,13 +4,13 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Users, Plus, Loader2, MessagesSquare } from "lucide-react";
+import { Users, Plus, Loader2, MessagesSquare, Trash2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
 
 const EMOJIS = ["💬", "🔮", "🛡️", "💜", "🌙", "✨", "🃏", "🕯️", "🌿", "🦋"];
 
-export default function CommunityList({ authorName, onOpen }) {
+export default function CommunityList({ authorName, isAdmin, currentUserId, onOpen }) {
   const [communities, setCommunities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -32,6 +32,15 @@ export default function CommunityList({ authorName, onOpen }) {
   useEffect(() => {
     load();
   }, []);
+
+  const deleteCommunity = async (id) => {
+    try {
+      await base44.entities.Community.delete(id);
+      load();
+    } catch (e) {
+      toast({ title: "Couldn't delete thread", description: e.message, variant: "destructive" });
+    }
+  };
 
   const create = async () => {
     if (!form.name.trim()) return;
@@ -106,19 +115,26 @@ export default function CommunityList({ authorName, onOpen }) {
       ) : (
         <div className="grid sm:grid-cols-2 gap-3">
           {communities.map((c) => (
-            <button key={c.id} onClick={() => onOpen(c.id)} className="text-left">
-              <Card className="p-4 rounded-2xl border-slate-200/80 shadow-sm hover:border-violet-300 hover:shadow transition h-full">
-                <div className="flex items-start gap-3">
-                  <span className="text-2xl">{c.emoji || "💬"}</span>
-                  <div className="min-w-0">
-                    <h3 className="font-semibold text-slate-900 truncate">{c.name}</h3>
-                    <p className="text-xs text-violet-500 mt-0.5">{c.category || "General"}</p>
-                    <p className="text-sm text-slate-500 mt-1.5 line-clamp-2 leading-snug">{c.description || "No description"}</p>
-                    <p className="text-[11px] text-slate-400 mt-2">by {c.author_name || "Anonymous"}</p>
+            <div key={c.id} className="relative">
+              <button onClick={() => onOpen(c.id)} className="text-left w-full">
+                <Card className="p-4 rounded-2xl border-slate-200/80 shadow-sm hover:border-violet-300 hover:shadow transition h-full">
+                  <div className="flex items-start gap-3">
+                    <span className="text-2xl">{c.emoji || "💬"}</span>
+                    <div className="min-w-0">
+                      <h3 className="font-semibold text-slate-900 truncate">{c.name}</h3>
+                      <p className="text-xs text-violet-500 mt-0.5">{c.category || "General"}</p>
+                      <p className="text-sm text-slate-500 mt-1.5 line-clamp-2 leading-snug">{c.description || "No description"}</p>
+                      <p className="text-[11px] text-slate-400 mt-2">by {c.author_name || "Anonymous"}</p>
+                    </div>
                   </div>
-                </div>
-              </Card>
-            </button>
+                </Card>
+              </button>
+              {isAdmin && c.created_by_id !== currentUserId && (
+                <button onClick={() => deleteCommunity(c.id)} className="absolute top-2 right-2 p-1.5 rounded-lg bg-white/90 text-slate-400 hover:text-rose-500 shadow-sm" title="Delete (admin)">
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
           ))}
         </div>
       )}

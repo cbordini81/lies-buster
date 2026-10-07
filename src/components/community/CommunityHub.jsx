@@ -20,6 +20,7 @@ export default function CommunityHub() {
 
   const authorName = (user?.display_name?.trim() || user?.full_name || user?.email || "Anonymous");
   const currentUserId = user?.id;
+  const isAdmin = user?.role === "admin";
 
   const openCommunity = (id) => { setCommunityId(id); setView("community"); };
   const openThread = (id) => { setThreadId(id); setView("thread"); };
@@ -35,13 +36,14 @@ export default function CommunityHub() {
           </Button>
         </div>
       )}
-      {view === "list" && <CommunityList authorName={authorName} onOpen={openCommunity} />}
+      {view === "list" && <CommunityList authorName={authorName} isAdmin={isAdmin} currentUserId={currentUserId} onOpen={openCommunity} />}
       {view === "profile" && <UserProfile user={user} onBack={backToList} />}
       {view === "community" && communityId && (
         <CommunityDetail
           communityId={communityId}
           authorName={authorName}
           currentUserId={currentUserId}
+          isAdmin={isAdmin}
           userMilestones={user?.total_milestones_reached || []}
           onBack={backToList}
           onOpenThread={openThread}
@@ -52,6 +54,7 @@ export default function CommunityHub() {
           threadId={threadId}
           authorName={authorName}
           currentUserId={currentUserId}
+          isAdmin={isAdmin}
           userMilestones={user?.total_milestones_reached || []}
           onBack={backToCommunity}
         />

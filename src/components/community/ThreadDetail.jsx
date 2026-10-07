@@ -7,7 +7,7 @@ import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
 import UserBadge from "@/components/UserBadge";
 
-export default function ThreadDetail({ threadId, authorName, currentUserId, userMilestones = [], onBack }) {
+export default function ThreadDetail({ threadId, authorName, currentUserId, isAdmin, userMilestones = [], onBack }) {
   const [thread, setThread] = useState(null);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
@@ -42,7 +42,7 @@ export default function ThreadDetail({ threadId, authorName, currentUserId, user
             </p>
           </Card>
 
-          <ThreadDiscussion key={threadId} threadId={threadId} authorName={authorName} currentUserId={currentUserId} />
+          <ThreadDiscussion key={threadId} threadId={threadId} authorName={authorName} currentUserId={currentUserId} isAdmin={isAdmin} />
         </>
       )}
     </div>
