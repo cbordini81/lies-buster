@@ -1,26 +1,30 @@
 import html2canvas from "html2canvas";
 
-// Captures an offscreen DOM node to a PNG File for social sharing.
 export async function buildShareImage(node, filename = "lies-buster-share.png") {
-  const canvas = await html2canvas(node, { scale: 1, backgroundColor: null, useCORS: true });
-  const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
+  if (!node) throw new Error("The share card is not ready.");
+  await document.fonts?.ready;
+  const canvas = await html2canvas(node, {
+    scale: 1, backgroundColor: null, useCORS: true, logging: false,
+    width: 1080, height: 1080, windowWidth: 1080, windowHeight: 1080,
+    scrollX: 0, scrollY: 0,
+    onclone: (document, card) => {
+      // Capture outside the offscreen wrapper and any animated/clipping ancestors.
+      document.body.appendChild(card);
+      Object.assign(card.style, { position: "fixed", left: "0", top: "0", margin: "0", transform: "none", visibility: "visible", opacity: "1" });
+    },
+  });
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+  if (!blob) throw new Error("The browser could not create the image.");
   return new File([blob], filename, { type: "image/png" });
 }
 
-// Shares an image File via the native share sheet when supported (mobile),
-// otherwise downloads it and opens the given social site (desktop fallback).
-// Returns a user-facing hint string for the fallback case, or null if shared natively.
-export async function shareImageCard(file, { text, title, fallbackUrl, fallbackHint }) {
-  if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    await navigator.share({ files: [file], text, title });
-    return null;
-  }
-  const url = URL.createObjectURL(file);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = file.name;
-  a.click();
-  URL.revokeObjectURL(url);
-  window.open(fallbackUrl, "_blank", "noopener");
-  return fallbackHint;
+export function canShareImage(file) {
+  const policy = document.permissionsPolicy || document.featurePolicy;
+  return Boolean(file && navigator.share && navigator.canShare?.({ files: [file] }) && (!policy?.allowsFeature || policy.allowsFeature("web-share")));
+}
+
+// Called directly from a fresh click, with an ALREADY prepared image.
+// File-only sharing stops social apps preferring a title/link over the actual card.
+export function shareImageCard(file) {
+  return navigator.share({ files: [file] });
 }
