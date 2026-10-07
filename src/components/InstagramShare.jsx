@@ -3,10 +3,11 @@ import localize from "@/lib/i18n/localize";
 import { Button } from "@/components/ui/button";
 import { Instagram, Loader2 } from "lucide-react";
 import html2canvas from "html2canvas";
-import { useTranslation } from "@/lib/i18n/LanguageContext";
+import { useTranslation, useLanguage } from "@/lib/i18n/LanguageContext";
 
 export default function InstagramShare({ result }) {
   const { t } = useTranslation();
+  const { lang } = useLanguage();
   const cardRef = useRef(null);
   const [busy, setBusy] = useState(false);
   const [hint, setHint] = useState("");
@@ -50,9 +51,9 @@ export default function InstagramShare({ result }) {
 
   return localize(
     <>
-      <Button variant="outline" size="sm" onClick={share} disabled={busy} className="rounded-full border-slate-200 text-slate-600 hover:text-slate-900">
-        {busy ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : <Instagram className="w-4 h-4 mr-1.5" />}
-        {busy ? t("ig.preparing") : t("ig.shareToInstagram")}
+      <Button variant="outline" size="sm" onClick={share} disabled={busy} className="rounded-full border-slate-200 text-slate-600 hover:text-slate-900 h-8 px-3 text-xs gap-1.5">
+        {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Instagram className="w-3.5 h-3.5" />}
+        {busy ? t("ig.preparing") : (lang === "it" ? "Condividi" : "Share")}
       </Button>
       {hint && <p className="text-xs text-slate-500 mt-1">{hint}</p>}
 
