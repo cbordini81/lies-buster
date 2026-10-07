@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from "react";
 import localize from "@/lib/i18n/localize";
 import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import ThreadReplyComposer from "@/components/community/ThreadReplyComposer";
-import { ArrowLeft, Loader2, Trash2 } from "lucide-react";
+import ThreadDiscussion from "@/components/community/ThreadDiscussion";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
 import UserBadge from "@/components/UserBadge";
@@ -89,32 +88,7 @@ export default function ThreadDetail({ threadId, authorName, currentUserId, user
             </p>
           </Card>
 
-          <h3 className="text-sm font-semibold text-slate-500 uppercase tracking-wide mb-3">
-            {replyCount} {replyCount === 1 ? "reply" : "replies"}
-          </h3>
-
-          <div className="space-y-3 mb-5">
-            {replies.map((r) => (
-              <Card key={r.id} className="p-4 rounded-xl border-slate-200/80 shadow-sm">
-                <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">{r.body}</p>
-                <div className="flex items-center justify-between mt-3 pt-2 border-t border-slate-100">
-                  <span className="text-[11px] text-slate-400">by {r.author_name || "Anonymous"} · {new Date(r.created_date).toLocaleString()}</span>
-                  {r.created_by_id === currentUserId && (
-                    <button onClick={() => deleteReply(r.id)} className="text-slate-400 hover:text-rose-500">
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                </div>
-              </Card>
-            ))}
-            {replies.length === 0 && !loading && (
-              <p className="text-sm text-slate-400 text-center py-4">No replies yet. Be the first to respond.</p>
-            )}
-          </div>
-
-          {cursor && <Button type="button" variant="outline" onClick={loadMore} disabled={loadingMore}>{loadingMore ? <Loader2 className="animate-spin" /> : null} Load more replies</Button>}
-
-          <div className="mt-5"><ThreadReplyComposer key={threadId} threadId={threadId} authorName={authorName} onPosted={replyPosted} /></div>
+          <ThreadDiscussion key={threadId} threadId={threadId} authorName={authorName} currentUserId={currentUserId} />
         </>
       )}
     </div>

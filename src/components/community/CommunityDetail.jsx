@@ -3,7 +3,8 @@ import localize from "@/lib/i18n/localize";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import CommunityThreadComposer from "@/components/community/CommunityThreadComposer";
-import { ArrowLeft, Plus, Loader2, MessageSquare, Trash2 } from "lucide-react";
+import ThreadDiscussion from "@/components/community/ThreadDiscussion";
+import { ArrowLeft, Plus, Loader2, Trash2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
 
@@ -63,7 +64,7 @@ export default function CommunityDetail({ communityId, authorName, currentUserId
               <div className="min-w-0">
                 <h2 className="text-2xl font-semibold tracking-tight text-slate-900">{community.name}</h2>
                 <p className="text-xs text-violet-500 mt-0.5">{community.category || "General"}</p>
-                {community.description && <p className="text-sm text-slate-500 mt-1.5 leading-relaxed">{community.description}</p>}
+                {community.description && <p className="text-sm text-slate-500 mt-1.5 leading-relaxed whitespace-pre-wrap break-words">{community.description}</p>}
                 <p className="text-[11px] text-slate-400 mt-2">by {community.author_name || "Anonymous"}</p>
               </div>
             </div>
@@ -74,12 +75,9 @@ export default function CommunityDetail({ communityId, authorName, currentUserId
 
           {showComposer && <CommunityThreadComposer key={communityId} communityId={communityId} authorName={authorName} onPosted={onOpenThread} onCancel={() => setShowComposer(false)} />}
 
-          {threads.length === 0 ? (
-            <Card className="p-10 text-center rounded-2xl border-slate-200/80">
-              <MessageSquare className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-              <p className="text-sm text-slate-500">No threads yet. Start the conversation.</p>
-            </Card>
-          ) : (
+          <ThreadDiscussion key={communityId} threadId={communityId} authorName={authorName} currentUserId={currentUserId} />
+
+          {threads.length > 0 && (
             <div className="space-y-3">
               {threads.map((t) => (
                 <Card key={t.id} className="p-4 rounded-2xl border-slate-200/80 shadow-sm hover:border-violet-300 transition">

@@ -37,7 +37,7 @@ export default function CommunityList({ authorName, onOpen }) {
     if (!form.name.trim()) return;
     setCreating(true);
     try {
-      await base44.entities.Community.create({
+      const discussion = await base44.entities.Community.create({
         name: form.name.trim(),
         description: form.description.trim(),
         category: form.category.trim() || "General",
@@ -46,7 +46,7 @@ export default function CommunityList({ authorName, onOpen }) {
       });
       setForm({ name: "", description: "", category: "", emoji: "💬" });
       setShowForm(false);
-      load();
+      onOpen(discussion.id);
     } catch (e) {
       toast({ title: "Couldn't create community", description: e.message, variant: "destructive" });
     }
@@ -60,10 +60,10 @@ export default function CommunityList({ authorName, onOpen }) {
           <h2 className="text-2xl font-semibold tracking-tight text-slate-900 flex items-center gap-2">
             <Users className="w-6 h-6 text-violet-500" /> Community
           </h2>
-          <p className="text-sm text-slate-500 mt-1">Browse public forums or start your own.</p>
+          <p className="text-sm text-slate-500 mt-1">Open any thread to read and write messages, or create a new thread.</p>
         </div>
         <Button onClick={() => setShowForm((s) => !s)} className="bg-violet-600 hover:bg-violet-700 text-white rounded-full shrink-0">
-          <Plus className="w-4 h-4 mr-1.5" /> New community
+          <Plus className="w-4 h-4 mr-1.5" /> New thread
         </Button>
       </div>
 
@@ -80,9 +80,11 @@ export default function CommunityList({ authorName, onOpen }) {
               </button>
             ))}
           </div>
-          <Input placeholder="Community name" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} />
+          <label htmlFor="new-discussion-title" className="block text-sm text-foreground">Thread title</label>
+          <Input id="new-discussion-title" placeholder="Name your new thread" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} autoFocus />
           <Input placeholder="Category (e.g. Healing, Narcissism, Tarot)" value={form.category} onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))} />
-          <Textarea placeholder="What is this community about?" value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} className="min-h-[80px]" />
+          <label htmlFor="new-discussion-message" className="block text-sm text-foreground">Your first message</label>
+          <Textarea id="new-discussion-message" placeholder="Write your opening message…" value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} className="min-h-[120px]" />
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => setShowForm(false)}>Cancel</Button>
             <Button onClick={create} disabled={!form.name.trim() || creating} className="bg-violet-600 hover:bg-violet-700 text-white rounded-full">
@@ -99,7 +101,7 @@ export default function CommunityList({ authorName, onOpen }) {
       ) : communities.length === 0 ? (
         <Card className="p-10 text-center rounded-2xl border-slate-200/80">
           <MessagesSquare className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-          <p className="text-sm text-slate-500">No communities yet. Be the first to start one.</p>
+          <p className="text-sm text-slate-500">No threads yet. Start one with the New thread button.</p>
         </Card>
       ) : (
         <div className="grid sm:grid-cols-2 gap-3">
