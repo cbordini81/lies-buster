@@ -40,7 +40,19 @@ export function buildFallbackOpinion(parameters, subjectName, lang) {
     : `${lead}, and ${body} That's not a verdict on you — it's a read on the road ${writer} is traveling. The wording is doing something, and now you can see what. Read it clear, hold your ground, and remember: what someone else sends your way says more about where they are than about where you stand.`;
 }
 
+const _opinionCache = new Map();
+const _whyCache = new Map();
+const sig = (result, lang) => `${(result?.text || "").length}-${result?.truth_score}-${result?.deceit_score}-${lang}`;
+
 export async function fetchExpertOpinion(result, subjectName, lang) {
+  const key = sig(result, lang);
+  if (!_opinionCache.has(key)) {
+    _opinionCache.set(key, _fetchExpertOpinion(result, subjectName, lang).catch((e) => { _opinionCache.delete(key); throw e; }));
+  }
+  return _opinionCache.get(key);
+}
+
+async function _fetchExpertOpinion(result, subjectName, lang) {
   const triggeredParams = (result.parameters || []).filter((p) => p.triggered);
   if (triggeredParams.length === 0) {
     return buildFallbackOpinion(result.parameters, subjectName, lang);
@@ -95,6 +107,14 @@ LANGUAGE: ${lang === "it" ? "Write the ENTIRE opinion in Italian. Keep the same 
 }
 
 export async function fetchWhyVerdict(result, lang) {
+  const key = sig(result, lang);
+  if (!_whyCache.has(key)) {
+    _whyCache.set(key, _fetchWhyVerdict(result, lang));
+  }
+  return _whyCache.get(key);
+}
+
+async function _fetchWhyVerdict(result, lang) {
   try {
     const res = await base44.functions.invoke("explain-deception", {
       text: result?.text || "",

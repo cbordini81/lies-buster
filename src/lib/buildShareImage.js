@@ -12,9 +12,11 @@ export async function buildShareImage(node, filename = "lies-buster-share.png") 
   if (!node) throw new Error("The share card is not ready.");
   await document.fonts?.ready;
   await waitForImages(node);
+  const width = node.offsetWidth || 1080;
+  const height = node.scrollHeight || node.offsetHeight || 1080;
   const canvas = await html2canvas(node, {
     scale: 1, backgroundColor: null, useCORS: true, logging: false,
-    width: 1080, height: 1080, windowWidth: 1080, windowHeight: 1080,
+    width, height, windowWidth: width, windowHeight: height,
     scrollX: 0, scrollY: 0,
     onclone: (document, card) => {
       // Capture outside the offscreen wrapper and any animated/clipping ancestors.

@@ -7,10 +7,10 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 import useShareCard from "@/components/sharing/useShareCard";
 import ShareCardActions from "@/components/sharing/ShareCardActions";
 
-export default function ShareCardDialog({ platform, onClose, cardRef, filename }) {
+export default function ShareCardDialog({ platform, onClose, cardRef, filename, ready = true }) {
   const { lang } = useLanguage();
   const it = lang === "it";
-  const { image, error, retry } = useShareCard(Boolean(platform), cardRef, filename);
+  const { image, error, retry } = useShareCard(Boolean(platform), cardRef, filename, ready);
   return (
     <Dialog open={Boolean(platform)} onOpenChange={(open) => { if (!open) onClose(); }}>
       <DialogContent className="w-[calc(100%-2rem)] max-w-sm max-h-[90dvh] overflow-y-auto rounded-lg p-4">
