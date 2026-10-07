@@ -265,6 +265,26 @@ const en = {
   "preview.glimpse": "A glimpse of what awaits",
   "preview.sealedUntil": "Sealed until 30",
 
+  // Twin Flames preview
+  "twinflames.preview.title": "Twin Flames",
+  "twinflames.preview.description": "The ultimate karmic astrology reading of the soul contract between two flames — the vertices, the nodes, the asteroids of karma and destiny, the angles that bind and so much more. A true map of your joint divine path.",
+  "twinflames.preview.unlocksAt": "This reading unlocks at 400 analyses",
+  "twinflames.preview.walkRoad": "Complete {n} more {reckoning} and the flame will ignite — the karmic chart of you and your twin will be revealed.",
+  "twinflames.preview.yourJourney": "Your journey",
+  "twinflames.preview.sealedUntil": "Sealed until 400",
+
+  // Soul preview
+  "soul.preview.title": "Soul",
+  "soul.preview.description": "The Draconic chart of your soul's deeper layer — the karmic memories, gifts and knots you carry from past lives. Compare your natal chart with your Draconic chart to see what your soul brought into this life.",
+  "soul.preview.unlocksAt": "This reading unlocks at 850 analyses",
+  "soul.preview.walkRoad": "Complete {n} more {reckoning} and the silver gate will open — the deeper layer of your soul will be revealed.",
+  "soul.preview.yourJourney": "Your journey",
+  "soul.preview.sealedUntil": "Sealed until 850",
+
+  // Full Moon intro
+  "fullmoon.intro.title": "Full Moon Transit",
+  "fullmoon.intro.description": "See how each month's full moon lights up your birth chart — which house it touches, what it aspects, and where its energy asks you to release, reflect, or act. A monthly compass for your emotional tides.",
+
   // Bunny companion
   "bunny.gift": "I have a gift for you",
   "bunny.relax": "let your mind relax...breath...sometimes you gotta follow your feet and see where they lead, choose a Rune",
@@ -596,6 +616,26 @@ const it = {
   "preview.yourJourney": "Il tuo percorso",
   "preview.glimpse": "Un assaggio di ciò che attende",
   "preview.sealedUntil": "Sigillato fino a 30",
+
+  // Twin Flames preview
+  "twinflames.preview.title": "Fiamme Gemelle",
+  "twinflames.preview.description": "La lettura astrologica karmica definitiva del contratto animico tra due fiamme — i vertici, i nodi, gli asteroidi del karma e del destino, gli angoli che legano e molto altro. Una vera mappa del vostro percorso divino congiunto.",
+  "twinflames.preview.unlocksAt": "Questa lettura si sblocca a 400 analisi",
+  "twinflames.preview.walkRoad": "Completa altri {n} {reckoning} e la fiamma si accenderà — il tema karmico tra te e la tua fiamma gemella sarà rivelato.",
+  "twinflames.preview.yourJourney": "Il tuo percorso",
+  "twinflames.preview.sealedUntil": "Sigillato fino a 400",
+
+  // Soul preview
+  "soul.preview.title": "Anima",
+  "soul.preview.description": "Il tema Draconico dello strato più profondo della tua anima — le memorie karmiche, i doni e i nodi che porti da vite precedenti. Confronta il tuo tema natale con il tema Draconico per vedere cosa la tua anima ha portato in questa vita.",
+  "soul.preview.unlocksAt": "Questa lettura si sblocca a 850 analisi",
+  "soul.preview.walkRoad": "Completa altri {n} {reckoning} e il cancello d'argento si aprirà — lo strato più profondo della tua anima sarà rivelato.",
+  "soul.preview.yourJourney": "Il tuo percorso",
+  "soul.preview.sealedUntil": "Sigillato fino a 850",
+
+  // Full Moon intro
+  "fullmoon.intro.title": "Transito di Luna Piena",
+  "fullmoon.intro.description": "Scopri come la luna piena di ogni mese illumina il tuo tema di nascita — in quale casa cade, quali aspetti forma e dove la sua energia ti chiede di lasciare andare, riflettere o agire. Una bussola mensile per le tue maree emotive.",
 
   // Bunny companion
   "bunny.gift": "Ho un dono per te",

@@ -27,6 +27,8 @@ import FullMoonTransit from "@/components/FullMoonTransit";
 import AstroSubNav from "@/components/AstroSubNav";
 import FeatureBottomBar from "@/components/FeatureBottomBar";
 import Soul from "@/components/Soul";
+import TwinFlamesPreview from "@/components/TwinFlamesPreview";
+import SoulPreview from "@/components/SoulPreview";
 import InspirationFeed from "@/components/InspirationFeed";
 import CommunityInspiration from "@/components/CommunityInspiration";
 import LanguageSelector from "@/components/LanguageSelector";
@@ -404,13 +406,13 @@ export default function Home() {
         tab === "twinflames" ?
         <div>
           <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} analysisTotalCount={analysisTotalCount} />
-          <TwinFlames />
+          {twinFlamesUnlocked ? <TwinFlames /> : <TwinFlamesPreview analysisTotalCount={analysisTotalCount} />}
           <FeatureBottomBar setTab={setTab} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisTotalCount={analysisTotalCount} />
         </div> :
         tab === "soul" ?
         <div>
           <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} analysisTotalCount={analysisTotalCount} />
-          <Soul />
+          {soulUnlocked ? <Soul /> : <SoulPreview analysisTotalCount={analysisTotalCount} />}
           <FeatureBottomBar setTab={setTab} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisTotalCount={analysisTotalCount} />
         </div> :
 

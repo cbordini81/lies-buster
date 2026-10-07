@@ -4,25 +4,15 @@ import { Lock } from "lucide-react";
 import FireFlame from "@/components/FireFlame";
 import AngelIcon from "@/components/AngelIcon";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { useToast } from "@/components/ui/use-toast";
 
 export default function FeatureBottomBar({ setTab, twinFlamesUnlocked, soulUnlocked, analysisTotalCount }) {
   const { t } = useLanguage();
-  const { toast } = useToast();
 
   const goTwinFlames = () => {
-    if (!twinFlamesUnlocked) {
-      toast({ title: t("toast.twinFlamesSealed.title"), description: t("toast.twinFlamesSealed.body") });
-      return;
-    }
     setTab("twinflames");
   };
 
   const goSoul = () => {
-    if (!soulUnlocked) {
-      toast({ title: t("toast.soulSealed.title"), description: t("toast.soulSealed.body") });
-      return;
-    }
     setTab("soul");
   };
 

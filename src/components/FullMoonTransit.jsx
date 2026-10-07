@@ -216,7 +216,7 @@ export default function FullMoonTransit() {
             className="text-sm text-center italic mb-8 max-w-xl mx-auto leading-relaxed"
             style={{ fontFamily: SERIF, color: MUTE }}
           >
-            A full moon is a Moon transit at full strength — the same passage the Moon makes each month, but caught at the moment it stands opposite the Sun and lights up completely. What would normally be a passing mood becomes a chapter. Trace the next twelve, and see which house of your life each one opens.
+            {t("fullmoon.intro.description")}
           </p>
 
           {/* Form fields */}
