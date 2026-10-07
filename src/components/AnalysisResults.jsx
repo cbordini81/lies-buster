@@ -83,14 +83,17 @@ export default function AnalysisResults({ result, text, subjectName }) {
       <div className="flex justify-end items-center gap-2 -mt-1 mb-1">
         <InstagramShare result={result} />
         <FacebookShare result={result} />
-        <Button variant="outline" size="sm" onClick={() => downloadAnalysisPDF(text, result)} className="rounded-full border-slate-200 text-slate-600 hover:text-slate-900">
-          <Download className="w-4 h-4 mr-1.5" /> {t("results.downloadReport")}
-        </Button>
       </div>
 
       <WhyVerdict result={{ ...result, text }} />
 
       <ReplySuggestions result={{ ...result, text }} />
+
+      <div className="flex justify-center pt-2">
+        <Button variant="outline" size="sm" onClick={() => downloadAnalysisPDF(text, result)} className="rounded-full border-slate-200 text-slate-600 hover:text-slate-900">
+          <Download className="w-4 h-4 mr-1.5" /> {t("results.downloadReport")}
+        </Button>
+      </div>
 
     </div>
   );
