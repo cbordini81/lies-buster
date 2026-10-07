@@ -7,18 +7,16 @@ import ShareCardDialog from "@/components/sharing/ShareCardDialog";
 import useShareCard from "@/components/sharing/useShareCard";
 import { buildFallbackOpinion, fetchExpertOpinion, fetchWhyVerdict } from "@/lib/expertOpinion";
 
-export default function AnalysisSocialShare({ result, platform, subjectName }) {
+// One card, one image build shared by both platform buttons — avoids rendering
+// two heavy offscreen dial SVGs and running two captures on mobile.
+export default function AnalysisShareButtons({ result, subjectName }) {
   const { lang } = useLanguage();
-  const [open, setOpen] = useState(false);
+  const [platform, setPlatform] = useState(null);
   const [expert, setExpert] = useState(() => buildFallbackOpinion(result?.parameters, subjectName, lang));
   const [why, setWhy] = useState(null);
   const [buildKey, setBuildKey] = useState(0);
   const cardRef = useRef(null);
-  const Icon = platform === "Facebook" ? Facebook : Instagram;
 
-  // Start from the instant fallback opinion, then upgrade once with the real
-  // expert opinion + why-verdict (cached, shared with the page components).
-  // A single rebuild after both arrive keeps html2canvas passes to two max.
   useEffect(() => {
     let cancelled = false;
     setExpert(buildFallbackOpinion(result?.parameters, subjectName, lang));
@@ -33,17 +31,22 @@ export default function AnalysisSocialShare({ result, platform, subjectName }) {
     return () => { cancelled = true; };
   }, [result, subjectName, lang]);
 
-  // Pre-build the image in the background while the user reads the results.
   const { image, error, building, retry } = useShareCard(cardRef, "lies-buster-result.png", true, buildKey);
   const pending = building && !image;
+  const label = lang === "it" ? "Condividi" : "Share";
 
   return (
     <>
-      <Button type="button" variant="outline" size="sm" onClick={() => setOpen(true)} aria-label={`${lang === "it" ? "Condividi su" : "Share on"} ${platform}`} className="rounded-full border-slate-200 text-slate-600 hover:text-slate-900 h-8 px-3 text-xs gap-1.5">
-        {pending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Icon className="w-3.5 h-3.5" />}{lang === "it" ? "Condividi" : "Share"}
-      </Button>
-      <ShareCardDialog platform={open ? platform : null} onClose={() => setOpen(false)} image={image} error={error} building={building} retry={retry} />
-      <div style={{ position: "fixed", left: "-99999px", top: 0 }} aria-hidden="true">
+      <div className="flex justify-end items-center gap-2 -mt-1 mb-1">
+        <Button type="button" variant="outline" size="sm" onClick={() => setPlatform("Instagram")} aria-label={`${lang === "it" ? "Condividi su" : "Share on"} Instagram`} className="rounded-full border-slate-200 text-slate-600 hover:text-slate-900 h-8 px-3 text-xs gap-1.5">
+          {pending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Instagram className="w-3.5 h-3.5" />}{label}
+        </Button>
+        <Button type="button" variant="outline" size="sm" onClick={() => setPlatform("Facebook")} aria-label={`${lang === "it" ? "Condividi su" : "Share on"} Facebook`} className="rounded-full border-slate-200 text-slate-600 hover:text-slate-900 h-8 px-3 text-xs gap-1.5">
+          {pending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Facebook className="w-3.5 h-3.5" />}{label}
+        </Button>
+      </div>
+      <ShareCardDialog platform={platform} onClose={() => setPlatform(null)} image={image} error={error} building={building} retry={retry} />
+      <div style={{ position: "fixed", left: "-99999px", top: 0, pointerEvents: "none" }} aria-hidden="true">
         <AnalysisShareCard ref={cardRef} result={result} subjectName={subjectName} expert={expert} why={why} />
       </div>
     </>
