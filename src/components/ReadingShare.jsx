@@ -21,7 +21,6 @@ export default function ReadingShare({ title, text, theme = "astro" }) {
 
   const palette = THEMES[theme] || THEMES.astro;
   const shareText = `${title}\n\n${(text || "").slice(0, 600)}\n\n— via Lies Buster`;
-  const shareUrl = typeof window !== "undefined" ? window.location.href : "";
 
   const buildImage = async () => {
     const node = cardRef.current;
@@ -30,23 +29,29 @@ export default function ReadingShare({ title, text, theme = "astro" }) {
     return new File([blob], "lies-buster-reading.png", { type: "image/png" });
   };
 
+  const shareCard = async (target) => {
+    const file = await buildImage();
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], text: shareText, title });
+      return null;
+    }
+    // Desktop fallback: download the image, then open the social site.
+    const url = URL.createObjectURL(file);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "lies-buster-reading.png";
+    a.click();
+    URL.revokeObjectURL(url);
+    window.open(target, "_blank", "noopener");
+    return lang === "it" ? "Immagine salvata — caricala e condividila." : "Image saved — upload and share it.";
+  };
+
   const shareIg = async () => {
     setIgBusy(true);
     setHint("");
     try {
-      const file = await buildImage();
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], text: shareText, title });
-      } else {
-        const url = URL.createObjectURL(file);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "lies-buster-reading.png";
-        a.click();
-        URL.revokeObjectURL(url);
-        window.open("https://www.instagram.com/", "_blank", "noopener");
-        setHint(lang === "it" ? "Immagine salvata — condividila su Instagram." : "Image saved — share it on Instagram.");
-      }
+      const h = await shareCard("https://www.instagram.com/");
+      if (h) setHint(h);
     } catch (e) {
       // user cancelled or error
     }
@@ -55,11 +60,12 @@ export default function ReadingShare({ title, text, theme = "astro" }) {
 
   const shareFb = async () => {
     setFbBusy(true);
+    setHint("");
     try {
-      const url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=${encodeURIComponent(shareText)}`;
-      window.open(url, "_blank", "noopener,noreferrer,width=600,height=600");
+      const h = await shareCard("https://www.facebook.com/");
+      if (h) setHint(h);
     } catch (e) {
-      // ignore
+      // user cancelled or error
     }
     setFbBusy(false);
   };
