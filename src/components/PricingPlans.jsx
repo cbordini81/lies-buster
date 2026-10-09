@@ -47,6 +47,7 @@ export default function PricingPlans() {
   const [override, setOverride] = useState(null);
   const [promoCode, setPromoCode] = useState("");
   const [promoError, setPromoError] = useState("");
+  const [trialEmail, setTrialEmail] = useState("");
   const detected = useMemo(() => detectCurrency(), []);
   const currency = override || detected;
   const native = useMemo(() => isNativeMobileApp(), []);
@@ -103,6 +104,14 @@ export default function PricingPlans() {
       alert("This plan is temporarily unavailable. Please try again.");
       return;
     }
+    // The weekly plan offers a 7-day trial; collect the email up front so the
+    // backend can verify the customer hasn't already redeemed it.
+    if (plan.id === "weekly") {
+      if (!trialEmail.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trialEmail.trim())) {
+        setPromoError("Enter your email to start the free trial.");
+        return;
+      }
+    }
     const isFramed = window.self !== window.top;
     const checkoutTab = isFramed ? window.open("", "_blank") : null;
     if (isFramed && !checkoutTab) {
@@ -114,11 +123,13 @@ export default function PricingPlans() {
     setPromoError("");
     setLoadingId(plan.id);
     try {
-      const response = await base44.functions.invoke("create-checkout", {
+      const checkoutPayload = {
         plan: plan.id,
         currency,
         promotion_code: promoCode.trim() || undefined
-      });
+      };
+      if (plan.id === "weekly") checkoutPayload.email = trialEmail.trim();
+      const response = await base44.functions.invoke("create-checkout", checkoutPayload);
       if (response.data?.promo_invalid) setPromoError("Invalid promo code");
       if (!response.data?.url) throw new Error("Missing checkout link");
       if (checkoutTab) {
@@ -166,7 +177,15 @@ export default function PricingPlans() {
                 <span className="text-sm text-slate-500">{plan.period}</span>
               </div>
               {plan.trial ?
-              <p className="text-xs text-emerald-600 font-medium mb-4">{plan.trial}</p> :
+              <div className="mb-4">
+                <p className="text-xs text-emerald-600 font-medium mb-2">{plan.trial}</p>
+                <input
+                  type="email"
+                  value={trialEmail}
+                  onChange={(e) => { setTrialEmail(e.target.value); setPromoError(""); }}
+                  placeholder="your@email.com"
+                  className="w-full text-sm px-3 py-1.5 rounded-full border border-slate-200 text-slate-700 focus:outline-none focus:border-slate-400" />
+              </div> :
 
               <div className="mb-4" />
               }
