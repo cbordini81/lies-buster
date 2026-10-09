@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import MysticPlanet from "@/components/MysticPlanet";
 
 // A mystical, animated zodiac wheel shown while the Soul chart computes.
 // Slowly rotating rings, twinkling stars, and cycling planet glyphs —
@@ -15,8 +16,6 @@ const ZODIAC = [
   { glyph: "♐", name: "Sagittarius" }, { glyph: "♑", name: "Capricorn" },
   { glyph: "♒", name: "Aquarius" }, { glyph: "♓", name: "Pisces" },
 ];
-
-const PLANETS = ["☉", "☽", "☿", "♀", "♂", "♃", "♄", "♅", "♆", "♇", "☊"];
 
 const STAR_SEEDS = Array.from({ length: 28 }, (_, i) => ({
   angle: (i * 137.5) % 360,
@@ -38,12 +37,7 @@ export default function MysticWheel() {
         @keyframes mystic-spin-ccw { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
         @keyframes mystic-twinkle { 0%, 100% { opacity: 0.15; } 50% { opacity: 1; } }
         @keyframes mystic-pulse { 0%, 100% { opacity: 0.3; transform: scale(0.92); } 50% { opacity: 0.7; transform: scale(1.08); } }
-        @keyframes mystic-glow { 0%, 100% { filter: drop-shadow(0 0 3px rgba(180,170,210,0.4)); } 50% { filter: drop-shadow(0 0 12px rgba(200,190,230,0.8)); } }
-        @keyframes mystic-planet-cycle {
-          0%, 8% { opacity: 0; transform: translateY(8px) scale(0.7); }
-          12%, 88% { opacity: 1; transform: translateY(0) scale(1); }
-          92%, 100% { opacity: 0; transform: translateY(-8px) scale(0.7); }
-        }
+
       `}</style>
 
       <div className="relative" style={{ width: 220, height: 220 }}>
@@ -57,18 +51,6 @@ export default function MysticWheel() {
         />
 
         <svg viewBox="0 0 220 220" className="absolute inset-0 w-full h-full">
-          {/* Bright luminous center — warmer and lighter than the page
-              background so the center reads as glowing, not as a dark spot */}
-          <defs>
-            <radialGradient id="mystic-center-glow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="rgba(255,252,245,0.95)" />
-              <stop offset="30%" stopColor="rgba(248,240,225,0.75)" />
-              <stop offset="60%" stopColor="rgba(240,228,210,0.35)" />
-              <stop offset="85%" stopColor="rgba(232,220,200,0.08)" />
-              <stop offset="100%" stopColor="rgba(232,220,200,0)" />
-            </radialGradient>
-          </defs>
-          <circle cx="110" cy="110" r="100" fill="url(#mystic-center-glow)" />
 
           {/* Outer zodiac ring — rotating clockwise */}
           <g style={{ transformOrigin: "110px 110px", animation: "mystic-spin-cw 40s linear infinite" }}>
@@ -136,43 +118,13 @@ export default function MysticWheel() {
             );
           })}
 
-          {/* Central sigil — pulsing glow */}
-          <g style={{ transformOrigin: "110px 110px", animation: "mystic-glow 3s ease-in-out infinite" }}>
-            <circle cx="110" cy="110" r="30" fill="none" stroke="#b8b3cc" strokeWidth="0.8" opacity="0.4" />
-            <circle cx="110" cy="110" r="22" fill="none" stroke="#9a93b0" strokeWidth="0.5" opacity="0.3" />
-            {/* Six-pointed star (Seal of Solomon) */}
-            <g transform="translate(110, 110)" opacity="0.5">
-              <polygon points="0,-16 14,8 -14,8" fill="none" stroke="#8a80a8" strokeWidth="0.8" />
-              <polygon points="0,16 14,-8 -14,-8" fill="none" stroke="#8a80a8" strokeWidth="0.8" />
-            </g>
-            <circle cx="110" cy="110" r="3" fill="#d8d4e4" opacity="0.8" />
-          </g>
+          {/* Clear central rings with exactly one changing planet symbol. */}
+          <circle cx="110" cy="110" r="30" fill="none" stroke="#b8b3cc" strokeWidth="0.8" opacity="0.4" />
+          <circle cx="110" cy="110" r="22" fill="none" stroke="#9a93b0" strokeWidth="0.5" opacity="0.3" />
+          <MysticPlanet />
         </svg>
 
-        {/* Cycling planet glyphs — overlaid in center */}
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <div
-            style={{
-              fontFamily: SERIF,
-              fontSize: "22px",
-              color: "#6a5e7a",
-              animation: "mystic-planet-cycle 11s ease-in-out infinite",
-            }}
-          >
-            {PLANETS.map((p, i) => (
-              <span
-                key={i}
-                style={{
-                  position: "absolute",
-                  animation: `mystic-planet-cycle 11s ease-in-out infinite`,
-                  animationDelay: `${i * 1}s`,
-                }}
-              >
-                {p}
-              </span>
-            ))}
-          </div>
-        </div>
+
       </div>
 
       <p
