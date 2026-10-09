@@ -1,26 +1,59 @@
 import { secrets } from "base44:runtime";
 
+// Server-side source of truth for plan → Stripe Price ID. Mirrors src/lib/pricing.js
+// so the client can never substitute an arbitrary price ID or trial length.
+const STRIPE_PRICE_MAP = {
+  weekly: {
+    aud: "price_1ULk8ADLjAzi7rf7sQXrbzPJ",
+    usd: "price_1ULk8BDLjAzi7rf7KU9xgXkr",
+    eur: "price_1ULk8BDLjAzi7rf7TXBbzfnI",
+    gbp: "price_1ULk8BDLjAzi7rf7LhSEqEW7"
+  },
+  monthly: {
+    aud: "price_1ULk8BDLjAzi7rf7Y2YZTPaK",
+    usd: "price_1ULk8CDLjAzi7rf7A1mGci44",
+    eur: "price_1ULk8CDLjAzi7rf7tLkNPpYu",
+    gbp: "price_1ULk8CDLjAzi7rf7KTBVNQC0"
+  },
+  yearly: {
+    aud: "price_1ULk8CDLjAzi7rf7bbTDiVDj",
+    usd: "price_1ULk8DDLjAzi7rf721BS2IOy",
+    eur: "price_1ULk8DDLjAzi7rf731HlPM4d",
+    gbp: "price_1ULk8DDLjAzi7rf7lvJvSdH7"
+  }
+};
+
+const VALID_CURRENCIES = ["aud", "usd", "eur", "gbp"];
+// Only the weekly plan offers a free trial, and only for 7 days.
+const TRIAL_DAYS = { weekly: 7 };
+
 export default async function(req) {
   try {
     const body = await req.json();
-    const { price_id, origin, email, promotion_code, trial_days } = body;
+    const { plan, currency, origin, email, promotion_code } = body;
 
-    if (!price_id) return Response.json({ error: "price_id required" }, { status: 400 });
+    const planSlug = String(plan || "").toLowerCase();
+    const cur = String(currency || "usd").toLowerCase();
+    const priceId = STRIPE_PRICE_MAP[planSlug]?.[VALID_CURRENCIES.includes(cur) ? cur : "usd"];
+    if (!priceId) {
+      return Response.json({ error: "Invalid plan" }, { status: 400 });
+    }
+    const trialDays = TRIAL_DAYS[planSlug] || 0;
 
     const key = secrets.get("STRIPE_SECRET_KEY");
     const appId = secrets.get("BASE44_APP_ID");
 
     const params = new URLSearchParams();
     params.append("mode", "subscription");
-    params.append("line_items[0][price]", price_id);
+    params.append("line_items[0][price]", priceId);
     params.append("line_items[0][quantity]", "1");
     params.append("success_url", `${origin || ""}/?success=true`);
     params.append("cancel_url", `${origin || ""}/`);
     params.append("metadata[base44_app_id]", appId || "");
     params.append("subscription_data[metadata][base44_app_id]", appId || "");
     if (email) params.append("customer_email", email);
-    if (trial_days && Number(trial_days) > 0) {
-      params.append("subscription_data[trial_period_days]", String(Math.floor(Number(trial_days))));
+    if (trialDays > 0) {
+      params.append("subscription_data[trial_period_days]", String(trialDays));
     }
 
     let promoInvalid = false;

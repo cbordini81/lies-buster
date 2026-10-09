@@ -238,6 +238,12 @@ export default async function(req) {
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
+    // Enforce the 400-analysis milestone server-side so the function can't be
+    // called directly before Twin Flames is unlocked, mirroring astro-chart.
+    if (!user.twin_flames_unlocked) {
+      return Response.json({ error: 'Twin Flames is sealed until 400 reckonings are complete.' }, { status: 403 });
+    }
+
     const body = await req.json();
     const { you, them } = body;
 

@@ -19,11 +19,21 @@ async function getAccessToken() {
   return token.access_token;
 }
 
+// Server-side source of truth for plan → PayPal billing plan ID. Mirrors
+// src/lib/pricing.js so the client can never substitute an arbitrary plan ID.
+const PAYPAL_PLAN_IDS = {
+  weekly: "P-7HJ36372AA0039025NK7G7YQ",
+  monthly: "P-22W272307P302004VNK7G7YQ",
+  yearly: "P-92906676MB695900YNK7G7YY"
+};
+
 export default async function (req) {
   try {
     const body = await req.json();
-    const { plan_id, origin } = body;
-    if (!plan_id) return Response.json({ error: "plan_id required" }, { status: 400 });
+    const { plan, origin } = body;
+    const planSlug = String(plan || "").toLowerCase();
+    const planId = PAYPAL_PLAN_IDS[planSlug];
+    if (!planId) return Response.json({ error: "Invalid plan" }, { status: 400 });
 
     const appId = secrets.get("BASE44_APP_ID");
     const accessToken = await getAccessToken();
@@ -37,7 +47,7 @@ export default async function (req) {
         "PayPal-Request-Id": crypto.randomUUID(),
       },
       body: JSON.stringify({
-        plan_id,
+        plan_id: planId,
         application_context: {
           brand_name: "Lies Buster",
           return_url: `${origin || ""}/?success=true`,
