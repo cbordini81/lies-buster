@@ -1,6 +1,8 @@
 // Italian translations for the Draconic aspect interpretations.
 // Mirrors the structure of draconicAspectMeanings.js so explainDraconicAspect
 // can branch on language without duplicating the composition logic.
+import { SUPPLEMENT_PLANETS_IT } from "@/lib/draconicAspects/supplementPlanets.it";
+import { SUPPLEMENT_ANGLES_IT } from "@/lib/draconicAspects/supplementAngles.it";
 
 export const ASPECT_TYPE_MEANINGS_IT = {
   conjunction: { label: "Congiunzione", glyph: "☌" },
@@ -38,6 +40,8 @@ export const DRACONIC_GEOMETRY_IT = {
 };
 
 const KEY_IT = {
+  ...SUPPLEMENT_PLANETS_IT,
+  ...SUPPLEMENT_ANGLES_IT,
   "Sun|Moon": [
     "La luce e la memoria dell'anima si muovono come una sola — la tua essenza sa ciò che sente e sente ciò che sa. Attraverso le vite, la scintilla e la nostalgia non sono mai state separate.",
     "La scintilla dell'anima tira contro la sua stessa memoria — una tensione tra la luce che porti e l'impronta emotiva con cui sei entrato. La lezione è lasciare che ciascuna informi l'altra senza che una inghiotta l'altra.",
@@ -213,20 +217,7 @@ export function explainDraconicAspectIT({ planetA, planetB, aspect }) {
     return readings[index];
   }
 
-  const bodyA = DRACONIC_BODY_IT[planetA] || planetA;
-  const bodyB = DRACONIC_BODY_IT[planetB] || planetB;
-  const geometry = DRACONIC_GEOMETRY_IT[aspect] || "";
-
-  if (index < 0 || !geometry) {
-    return `Nel tema Draconico, ${planetA} e ${planetB} si incontrano in una geometria che l'anima custodisce in silenzio. Questa combinazione appartiene al libro dei motivi privati dell'essenza.`;
-  }
-
-  const weavers = [
-    `Qui, ${bodyA} e ${bodyB} si fondono in un'unica corrente animica. ${geometry} Insieme formano un filo della tua essenza che si muove come uno solo attraverso questa vita.`,
-    `Qui, ${bodyA} sta di fronte a ${bodyB}. ${geometry} L'anima sta imparando a reggere entrambe le correnti in una volta, a lasciare che ciascuna completi l'altra.`,
-    `Qui, ${bodyA} e ${bodyB} scorrono in armonia guadagnata. ${geometry} È una grazia che l'anima già si fida, un dono portato avanti dal lavoro fatto prima.`,
-    `Qui, ${bodyA} incontra ${bodyB} in attrito. ${geometry} È un nodo karmico che l'essenza ha scelto di sciogliere, il luogo in cui la crescita dell'anima si forgia.`,
-    `Qui, ${bodyA} raggiunge gentilmente ${bodyB}. ${geometry} L'anima è invitata a raccogliere questo dono sommesso e a lasciare che le due correnti si sostengano a vicenda.`,
-  ];
-  return weavers[index];
+  // Ogni coppia che può apparire in un tema Draconico ha una lettura individuale sopra.
+  // Questo fallback si attiva solo per un corpo o un tipo di aspetto non riconosciuto.
+  return `Nel tema Draconico, ${planetA} e ${planetB} si incontrano in una geometria che l'anima custodisce in silenzio — una combinazione che appartiene al libro dei motivi privati dell'essenza.`;
 }

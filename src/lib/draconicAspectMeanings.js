@@ -5,6 +5,8 @@
 // reading; the weaver below composes specific soul-layer text for the rest.
 
 import { explainDraconicAspectIT } from "@/lib/draconicAspectMeanings.it";
+import { SUPPLEMENT_PLANETS } from "@/lib/draconicAspects/supplementPlanets";
+import { SUPPLEMENT_ANGLES } from "@/lib/draconicAspects/supplementAngles";
 
 export const ASPECT_TYPE_MEANINGS = {
   conjunction: { label: "Conjunction", glyph: "☌" },
@@ -49,6 +51,8 @@ export const DRACONIC_GEOMETRY = {
 const ASPECT_ORDER = ["conjunction", "opposition", "trine", "square", "sextile"];
 
 const KEY = {
+  ...SUPPLEMENT_PLANETS,
+  ...SUPPLEMENT_ANGLES,
   "Sun|Moon": [
     "The soul's light and memory move as one — your essence knows what it feels and feels what it knows. Across lifetimes, the spark and the longing have never been separate.",
     "The soul's spark pulls against its own memory — a tension between the light you carry and the emotional imprint you came in with. The lesson is to let each inform the other without one swallowing the other.",
@@ -229,21 +233,7 @@ export function explainDraconicAspect({ planetA, planetB, aspect, lang } = {}) {
     return readings[index];
   }
 
-  const bodyA = DRACONIC_BODY[planetA] || planetA;
-  const bodyB = DRACONIC_BODY[planetB] || planetB;
-  const geometry = DRACONIC_GEOMETRY[aspect] || "";
-
-  if (index < 0 || !geometry) {
-    return `In the Draconic chart, ${planetA} and ${planetB} meet in a geometry the soul holds quietly. This combination belongs to the essence's private pattern book.`;
-  }
-
-  // A specific weave — names both bodies and the geometry, never a bare template.
-  const weavers = [
-    `Here, ${bodyA} and ${bodyB} merge into a single soul-current. ${geometry} Together they form one thread of your essence that moves as one through this life.`,
-    `Here, ${bodyA} stands across from ${bodyB}. ${geometry} The soul is learning to hold both currents at once, to let each complete the other.`,
-    `Here, ${bodyA} and ${bodyB} flow in earned harmony. ${geometry} This is a grace the soul already trusts, a gift carried forward from work done before.`,
-    `Here, ${bodyA} meets ${bodyB} in friction. ${geometry} This is a karmic knot the essence chose to work through, the place where the soul's growth is forged.`,
-    `Here, ${bodyA} reaches gently toward ${bodyB}. ${geometry} The soul is invited to pick up this quiet gift and let the two currents support one another.`,
-  ];
-  return weavers[index];
+  // Every pair that can appear in a Draconic chart has an individual reading above.
+  // This fallback only fires for an unrecognised body or aspect type.
+  return `In the Draconic chart, ${planetA} and ${planetB} meet in a geometry the soul holds quietly — a combination that belongs to the essence's private pattern book.`;
 }
