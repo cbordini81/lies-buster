@@ -3,6 +3,7 @@ import localize from "@/lib/i18n/localize";
 import { Star, Sparkles } from "lucide-react";
 import { ASPECT_TYPE_MEANINGS, explainNatalAspect } from "@/lib/natalAspectMeanings";
 import { planetHouseMeaning } from "@/lib/planetHouseMeanings";
+import { risingSignMeaning } from "@/lib/risingSignMeanings";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
@@ -71,6 +72,30 @@ export default function NatalChartSummary({ chartData }) {
           ☉ {you.sunSign} · ↑ {you.risingSign}
         </p>
       </div>
+
+      {/* Rising Sign — professional explanation */}
+      {(() => {
+        const risingText = risingSignMeaning(you.risingSign, lang);
+        if (!risingText) return null;
+        return localize(
+          <div className="mb-5 rounded-xl p-4" style={{ background: "rgba(255,255,255,0.5)", border: `1px solid ${GOLD}60` }}>
+            <div className="flex items-center gap-2 mb-2">
+              <Star className="w-4 h-4" style={{ color: GOLD }} />
+              <h4 className="text-[13px] font-semibold" style={{ fontFamily: SERIF, color: INK }}>
+                {lang === "it" ? `Il tuo Segno Ascendente: ${you.risingSign}` : `Your Rising Sign: ${you.risingSign}`}
+              </h4>
+            </div>
+            <p className="text-[12px] mb-2 italic leading-relaxed" style={{ fontFamily: SERIF, color: MUTE }}>
+              {lang === "it"
+                ? "L'Ascendente è la lente attraverso cui incontri il mondo — il filtro su tutto il tuo tema, la prima impressione che dai e il tuo approccio a ogni situazione nuova."
+                : "The Ascendant is the lens through which you meet the world — the filter on your entire chart, the first impression you give, and your approach to every new situation."}
+            </p>
+            <p className="text-[12.5px] leading-relaxed" style={{ fontFamily: SERIF, color: INK }}>
+              {risingText}
+            </p>
+          </div>
+        );
+      })()}
 
       {/* Planets */}
       <div className="mb-3">
