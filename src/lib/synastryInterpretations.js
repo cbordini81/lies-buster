@@ -194,8 +194,13 @@ function pairKey(a, b) {
 }
 
 import { NODE_ASPECTS, VERTEX_ASPECTS } from "@/lib/synastryNodeAspects";
+import { PAIR_ASPECTS } from "@/lib/synastryPairAspects";
+import { PAIR_ASPECTS_OUTER } from "@/lib/synastryPairAspectsOuter";
 
 const ASPECT_ORDER = ["conjunction", "opposition", "trine", "square", "sextile"];
+
+// Merge both pair-aspect libraries into a single lookup.
+const ALL_PAIR_ASPECTS = { ...PAIR_ASPECTS, ...PAIR_ASPECTS_OUTER };
 
 const NODE_MEANINGS = {
   Sun:     "purpose illuminated, the path forward lit by essence",
@@ -275,6 +280,18 @@ export function interpretAspect(aspect) {
     return `${pair}. ${geom}. ${meaning}.`;
   }
 
+  // Detailed, aspect-specific professional readings for each planet pair.
+  // Each pair has five readings (one per aspect type) written with warmth,
+  // real-life examples, and professional depth — drawing on the approaches
+  // of Discepolo, Ambelain, Albanese, and des Lonchamps.
+  const aspectIndex = ASPECT_ORDER.indexOf(aspect.aspect);
+  const pairKeyDetailed = [planetA, planetB].sort().join("|");
+  const readings = ALL_PAIR_ASPECTS[pairKeyDetailed];
+  if (readings && aspectIndex >= 0 && readings[aspectIndex]) {
+    return readings[aspectIndex];
+  }
+
+  // Fallback: use the short PAIR_THEMES if no detailed reading is available
   const theme = PAIR_THEMES[pairKey(planetA, planetB)];
   if (theme) {
     return `${pair}. ${geom}. ${rel}. ${theme}.`;
