@@ -45,6 +45,7 @@ export default async function(req) {
     // same-origin match would block legitimate checkout. Accept the app's
     // own origin plus any base44.app origin (preview + published), and rely on
     // the per-IP rate limiter below to cap strangers hitting the public URL.
+    const appOrigin = new URL(req.url).origin;
     const isAllowedOrigin = (origin) => {
       if (!origin) return false;
       try {
