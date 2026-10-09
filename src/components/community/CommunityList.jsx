@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import localize from "@/lib/i18n/localize";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,10 +6,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Users, Plus, Loader2, MessagesSquare, Trash2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 const EMOJIS = ["💬", "🔮", "🛡️", "💜", "🌙", "✨", "🃏", "🕯️", "🌿", "🦋"];
 
 export default function CommunityList({ authorName, isAdmin, currentUserId, onOpen }) {
+  const { t } = useLanguage();
   const [communities, setCommunities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -38,7 +39,7 @@ export default function CommunityList({ authorName, isAdmin, currentUserId, onOp
       await base44.entities.Community.delete(id);
       load();
     } catch (e) {
-      toast({ title: "Couldn't delete thread", description: e.message, variant: "destructive" });
+      toast({ title: t("community.couldntDelete"), description: e.message, variant: "destructive" });
     }
   };
 
@@ -49,7 +50,7 @@ export default function CommunityList({ authorName, isAdmin, currentUserId, onOp
       const discussion = await base44.entities.Community.create({
         name: form.name.trim(),
         description: form.description.trim(),
-        category: form.category.trim() || "General",
+        category: form.category.trim() || t("community.general"),
         emoji: form.emoji,
         author_name: authorName,
       });
@@ -57,22 +58,22 @@ export default function CommunityList({ authorName, isAdmin, currentUserId, onOp
       setShowForm(false);
       onOpen(discussion.id);
     } catch (e) {
-      toast({ title: "Couldn't create thread", description: e.message, variant: "destructive" });
+      toast({ title: t("community.couldntCreate"), description: e.message, variant: "destructive" });
     }
     setCreating(false);
   };
 
-  return localize(
+  return (
     <div>
       <div className="flex items-center justify-between mb-5 gap-4">
         <div>
           <h2 className="text-2xl font-semibold tracking-tight text-slate-900 flex items-center gap-2">
-            <Users className="w-6 h-6 text-violet-500" /> Community
+            <Users className="w-6 h-6 text-violet-500" /> {t("community.heading")}
           </h2>
-          <p className="text-sm text-slate-500 mt-1">Open any thread to read and write messages, or create a new thread.</p>
+          <p className="text-sm text-slate-500 mt-1">{t("community.openThreadHint")}</p>
         </div>
         <Button onClick={() => setShowForm((s) => !s)} className="bg-violet-600 hover:bg-violet-700 text-white rounded-full shrink-0">
-          <Plus className="w-4 h-4 mr-1.5" /> New thread
+          <Plus className="w-4 h-4 mr-1.5" /> {t("community.createThread")}
         </Button>
       </div>
 
@@ -89,15 +90,15 @@ export default function CommunityList({ authorName, isAdmin, currentUserId, onOp
               </button>
             ))}
           </div>
-          <label htmlFor="new-discussion-title" className="block text-sm text-foreground">Thread title</label>
-          <Input id="new-discussion-title" placeholder="Name your new thread" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} autoFocus />
-          <Input placeholder="Category (e.g. Healing, Narcissism, Tarot)" value={form.category} onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))} />
-          <label htmlFor="new-discussion-message" className="block text-sm text-foreground">Your first message</label>
-          <Textarea id="new-discussion-message" placeholder="Write your opening message…" value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} className="min-h-[120px]" />
+          <label htmlFor="new-discussion-title" className="block text-sm text-foreground">{t("community.threadTitle")}</label>
+          <Input id="new-discussion-title" placeholder={t("community.threadTitlePlaceholder")} value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} autoFocus />
+          <Input placeholder={t("community.categoryPlaceholder")} value={form.category} onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))} />
+          <label htmlFor="new-discussion-message" className="block text-sm text-foreground">{t("community.firstMessage")}</label>
+          <Textarea id="new-discussion-message" placeholder={t("community.openingMessagePlaceholder")} value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} className="min-h-[120px]" />
           <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => setShowForm(false)}>Cancel</Button>
+            <Button variant="ghost" onClick={() => setShowForm(false)}>{t("community.cancel")}</Button>
             <Button onClick={create} disabled={!form.name.trim() || creating} className="bg-violet-600 hover:bg-violet-700 text-white rounded-full">
-              {creating ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : <Plus className="w-4 h-4 mr-1.5" />} Create thread
+              {creating ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : <Plus className="w-4 h-4 mr-1.5" />} {t("community.createThreadBtn")}
             </Button>
           </div>
         </Card>
@@ -110,7 +111,7 @@ export default function CommunityList({ authorName, isAdmin, currentUserId, onOp
       ) : communities.length === 0 ? (
         <Card className="p-10 text-center rounded-2xl border-slate-200/80">
           <MessagesSquare className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-          <p className="text-sm text-slate-500">No threads yet. Start one with the New thread button.</p>
+          <p className="text-sm text-slate-500">{t("community.noThreadsYet")}</p>
         </Card>
       ) : (
         <div className="grid sm:grid-cols-2 gap-3">
@@ -122,15 +123,15 @@ export default function CommunityList({ authorName, isAdmin, currentUserId, onOp
                     <span className="text-2xl">{c.emoji || "💬"}</span>
                     <div className="min-w-0">
                       <h3 className="font-semibold text-slate-900 truncate">{c.name}</h3>
-                      <p className="text-xs text-violet-500 mt-0.5">{c.category || "General"}</p>
-                      <p className="text-sm text-slate-500 mt-1.5 line-clamp-2 leading-snug">{c.description || "No description"}</p>
-                      <p className="text-[11px] text-slate-400 mt-2">by {c.author_name || "Anonymous"}</p>
+                      <p className="text-xs text-violet-500 mt-0.5">{c.category || t("community.general")}</p>
+                      <p className="text-sm text-slate-500 mt-1.5 line-clamp-2 leading-snug">{c.description || t("community.noDescription")}</p>
+                      <p className="text-[11px] text-slate-400 mt-2">{t("community.by")} {c.author_name || t("community.anonymous")}</p>
                     </div>
                   </div>
                 </Card>
               </button>
               {(isAdmin || c.created_by_id === currentUserId) && (
-                <button onClick={() => deleteCommunity(c.id)} className="absolute top-2 right-2 p-1.5 rounded-lg bg-white/90 text-slate-400 hover:text-rose-500 shadow-sm" title={isAdmin && c.created_by_id !== currentUserId ? "Delete (admin)" : "Delete"}>
+                <button onClick={() => deleteCommunity(c.id)} className="absolute top-2 right-2 p-1.5 rounded-lg bg-white/90 text-slate-400 hover:text-rose-500 shadow-sm" title={isAdmin && c.created_by_id !== currentUserId ? t("community.deleteAdmin") : t("community.delete")}>
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
               )}

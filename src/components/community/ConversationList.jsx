@@ -1,17 +1,18 @@
 import React from "react";
-import localize from "@/lib/i18n/localize";
 import { Card } from "@/components/ui/card";
 import { ArrowLeft, Mail, Loader2, MessageCircle } from "lucide-react";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 export default function ConversationList({ conversations, loading, onOpen, onBack }) {
-  return localize(
+  const { t } = useLanguage();
+  return (
     <div>
       <button onClick={onBack} className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-900 mb-4">
-        <ArrowLeft className="w-4 h-4" /> Back to communities
+        <ArrowLeft className="w-4 h-4" /> {t("dm.backToCommunities")}
       </button>
       <div className="flex items-center gap-2 mb-4">
         <Mail className="w-5 h-5 text-violet-500" />
-        <h2 className="text-xl font-semibold tracking-tight text-slate-900">Private Messages</h2>
+        <h2 className="text-xl font-semibold tracking-tight text-slate-900">{t("dm.privateMessages")}</h2>
       </div>
       {loading ? (
         <div className="flex justify-center py-10">
@@ -21,7 +22,7 @@ export default function ConversationList({ conversations, loading, onOpen, onBac
         <Card className="p-8 rounded-2xl border-slate-200/80 shadow-sm text-center">
           <MessageCircle className="w-8 h-8 text-slate-300 mx-auto mb-3" />
           <p className="text-sm text-slate-500 leading-relaxed">
-            No conversations yet. Open a community thread and tap "Message" on the author to start a private chat.
+            {t("dm.noConversations")}
           </p>
         </Card>
       ) : (

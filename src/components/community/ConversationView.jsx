@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import localize from "@/lib/i18n/localize";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ArrowLeft, Send, Loader2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 export default function ConversationView({ partner, myId, myName, onBack }) {
+  const { t } = useLanguage();
   const [messages, setMessages] = useState([]);
   const [draft, setDraft] = useState("");
   const [loading, setLoading] = useState(true);
@@ -71,10 +72,10 @@ export default function ConversationView({ partner, myId, myName, onBack }) {
       ? new Date(d).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })
       : "";
 
-  return localize(
+  return (
     <div>
       <button onClick={onBack} className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-900 mb-4">
-        <ArrowLeft className="w-4 h-4" /> Back to messages
+        <ArrowLeft className="w-4 h-4" /> {t("dm.backToMessages")}
       </button>
       <Card className="rounded-2xl border-slate-200/80 shadow-sm overflow-hidden">
         <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-3">
@@ -89,7 +90,7 @@ export default function ConversationView({ partner, myId, myName, onBack }) {
               <Loader2 className="w-5 h-5 animate-spin text-slate-400" />
             </div>
           ) : messages.length === 0 ? (
-            <p className="text-center text-sm text-slate-400 py-8">No messages yet. Say hello!</p>
+            <p className="text-center text-sm text-slate-400 py-8">{t("dm.noMessages")}</p>
           ) : (
             messages.map((m) => {
               const mine = m.created_by_id === myId;
@@ -114,7 +115,7 @@ export default function ConversationView({ partner, myId, myName, onBack }) {
           <Textarea
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            placeholder="Type a message..."
+            placeholder={t("dm.typeMessage")}
             className="min-h-[40px] max-h-24 resize-none text-sm"
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {

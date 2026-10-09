@@ -1,20 +1,21 @@
 import React, { useState, useEffect, useCallback } from "react";
-import localize from "@/lib/i18n/localize";
 import { base44 } from "@/api/base44Client";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { displayName } from "@/lib/userName";
 import ConversationList from "./ConversationList";
 import ConversationView from "./ConversationView";
 
 export default function DirectMessages({ user, initialRecipientId, initialRecipientName, onBack }) {
+  const { t } = useLanguage();
   const [conversations, setConversations] = useState([]);
   const [activePartner, setActivePartner] = useState(null);
   const [loading, setLoading] = useState(true);
   const myId = user?.id;
-  const myName = displayName(user) || user?.email || "Member";
+  const myName = displayName(user) || user?.email || t("community.member");
 
   useEffect(() => {
     if (initialRecipientId) {
-      setActivePartner({ id: initialRecipientId, name: initialRecipientName || "Member" });
+      setActivePartner({ id: initialRecipientId, name: initialRecipientName || t("community.member") });
     }
   }, [initialRecipientId, initialRecipientName]);
 
@@ -29,7 +30,7 @@ export default function DirectMessages({ user, initialRecipientId, initialRecipi
         if (!partnerId) continue;
         const partnerName = isSender ? m.recipient_name : m.sender_name;
         if (!map[partnerId]) {
-          map[partnerId] = { id: partnerId, name: partnerName || "Member", lastMessage: "", lastDate: m.created_date, unread: 0 };
+          map[partnerId] = { id: partnerId, name: partnerName || t("community.member"), lastMessage: "", lastDate: m.created_date, unread: 0 };
         }
         map[partnerId].lastMessage = m.body;
         map[partnerId].lastDate = m.created_date;
@@ -50,7 +51,7 @@ export default function DirectMessages({ user, initialRecipientId, initialRecipi
     return unsub;
   }, [loadConversations]);
 
-  return localize(
+  return (
     <div className="max-w-3xl mx-auto">
       {activePartner ? (
         <ConversationView partner={activePartner} myId={myId} myName={myName} onBack={() => setActivePartner(null)} />

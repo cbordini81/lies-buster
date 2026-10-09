@@ -1,14 +1,15 @@
 import React, { useState, useEffect } from "react";
-import localize from "@/lib/i18n/localize";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Loader2, MessageSquare, MessagesSquare, Sparkles, ArrowLeft, Trash2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { displayName } from "@/lib/userName";
 import { DECKS, SPREADS } from "@/lib/tarotDeck";
 
 export default function UserProfile({ user, onBack }) {
+  const { t } = useLanguage();
   const [threads, setThreads] = useState([]);
   const [replies, setReplies] = useState([]);
   const [readings, setReadings] = useState([]);
@@ -22,17 +23,17 @@ export default function UserProfile({ user, onBack }) {
     (async () => {
       setLoading(true);
       try {
-        const [t, r, rd] = await Promise.all([
+        const [threadItems, replyItems, readingItems] = await Promise.all([
           base44.entities.Thread.filter({ created_by_id: user.id }, "-created_date", 20),
           base44.entities.Reply.filter({ created_by_id: user.id }, "-created_date", 20),
           base44.entities.TarotReading.list("-created_date", 20),
         ]);
         if (!alive) return;
-        setThreads(t || []);
-        setReplies(r || []);
-        setReadings(rd || []);
+        setThreads(threadItems || []);
+        setReplies(replyItems || []);
+        setReadings(readingItems || []);
       } catch (e) {
-        toast({ title: "Couldn't load your activity", description: e.message, variant: "destructive" });
+        toast({ title: t("profile.couldntLoadActivity"), description: e.message, variant: "destructive" });
       }
       if (alive) setLoading(false);
     })();
@@ -45,7 +46,7 @@ export default function UserProfile({ user, onBack }) {
       await base44.entities.TarotReading.delete(id);
       setReadings((prev) => prev.filter((r) => r.id !== id));
     } catch (e) {
-      toast({ title: "Couldn't delete reading", description: e.message, variant: "destructive" });
+      toast({ title: t("profile.couldntDeleteReading"), description: e.message, variant: "destructive" });
     }
     setDeleting(null);
   };
@@ -53,19 +54,19 @@ export default function UserProfile({ user, onBack }) {
   const fmtDate = (d) => d ? new Date(d).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "";
 
   if (loading) {
-    return localize(
+    return (
       <div className="flex items-center justify-center py-20">
         <Loader2 className="w-6 h-6 animate-spin text-slate-400" />
       </div>
     );
   }
 
-  const name = displayName(user) || user?.email || "Member";
+  const name = displayName(user) || user?.email || t("community.member");
 
-  return localize(
+  return (
     <div className="max-w-3xl mx-auto">
       <button onClick={onBack} className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-900 mb-4">
-        <ArrowLeft className="w-4 h-4" /> Back to communities
+        <ArrowLeft className="w-4 h-4" /> {t("profile.backToCommunities")}
       </button>
 
       {/* Profile header */}
@@ -75,25 +76,25 @@ export default function UserProfile({ user, onBack }) {
         </div>
         <div className="min-w-0 flex-1">
           <h2 className="text-xl font-semibold tracking-tight text-slate-900 truncate">{name}</h2>
-          <p className="text-sm text-slate-500 mt-0.5">Your community activity & saved readings</p>
+          <p className="text-sm text-slate-500 mt-0.5">{t("profile.activityHeading")}</p>
         </div>
       </Card>
 
       {/* Recent threads */}
       <section className="mt-7">
         <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-700 mb-3">
-          <MessagesSquare className="w-4 h-4 text-violet-500" /> Recent Threads
+          <MessagesSquare className="w-4 h-4 text-violet-500" /> {t("profile.recentThreads")}
           <span className="ml-auto text-xs font-normal text-slate-400">{threads.length}</span>
         </h3>
         {threads.length === 0 ? (
-          <p className="text-sm text-slate-400 italic px-1">You haven't started any threads yet.</p>
+          <p className="text-sm text-slate-400 italic px-1">{t("profile.noThreads")}</p>
         ) : (
           <div className="space-y-2.5">
-            {threads.map((t) => (
-              <Card key={t.id} className="p-4 rounded-xl border-slate-200/80 shadow-sm">
-                <p className="text-sm font-semibold text-slate-800 leading-snug">{t.title}</p>
-                <p className="text-sm text-slate-500 mt-1 line-clamp-2 leading-relaxed">{t.body}</p>
-                <p className="text-xs text-slate-400 mt-2">{fmtDate(t.created_date)}</p>
+            {threads.map((threadItem) => (
+              <Card key={threadItem.id} className="p-4 rounded-xl border-slate-200/80 shadow-sm">
+                <p className="text-sm font-semibold text-slate-800 leading-snug">{threadItem.title}</p>
+                <p className="text-sm text-slate-500 mt-1 line-clamp-2 leading-relaxed">{threadItem.body}</p>
+                <p className="text-xs text-slate-400 mt-2">{fmtDate(threadItem.created_date)}</p>
               </Card>
             ))}
           </div>
@@ -103,11 +104,11 @@ export default function UserProfile({ user, onBack }) {
       {/* Recent replies */}
       <section className="mt-7">
         <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-700 mb-3">
-          <MessageSquare className="w-4 h-4 text-violet-500" /> Recent Replies
+          <MessageSquare className="w-4 h-4 text-violet-500" /> {t("profile.recentReplies")}
           <span className="ml-auto text-xs font-normal text-slate-400">{replies.length}</span>
         </h3>
         {replies.length === 0 ? (
-          <p className="text-sm text-slate-400 italic px-1">You haven't replied to any threads yet.</p>
+          <p className="text-sm text-slate-400 italic px-1">{t("profile.noReplies")}</p>
         ) : (
           <div className="space-y-2.5">
             {replies.map((r) => (
@@ -123,11 +124,11 @@ export default function UserProfile({ user, onBack }) {
       {/* Saved tarot readings */}
       <section className="mt-7">
         <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-700 mb-3">
-          <Sparkles className="w-4 h-4 text-violet-500" /> Saved Tarot Readings
+          <Sparkles className="w-4 h-4 text-violet-500" /> {t("profile.savedReadings")}
           <span className="ml-auto text-xs font-normal text-slate-400">{readings.length}</span>
         </h3>
         {readings.length === 0 ? (
-          <p className="text-sm text-slate-400 italic px-1">No saved readings yet — draw some cards in the Tarot tab.</p>
+          <p className="text-sm text-slate-400 italic px-1">{t("profile.noReadings")}</p>
         ) : (
           <div className="space-y-2.5">
             {readings.map((rd) => (

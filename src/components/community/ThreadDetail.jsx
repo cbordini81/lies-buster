@@ -1,14 +1,15 @@
 import React, { useState, useEffect } from "react";
-import localize from "@/lib/i18n/localize";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import ThreadDiscussion from "@/components/community/ThreadDiscussion";
 import { ArrowLeft, Loader2, Mail } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import UserBadge from "@/components/UserBadge";
 
 export default function ThreadDetail({ threadId, authorName, currentUserId, isAdmin, userMilestones = [], onBack, onMessageUser }) {
+  const { t } = useLanguage();
   const [thread, setThread] = useState(null);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
@@ -16,14 +17,14 @@ export default function ThreadDetail({ threadId, authorName, currentUserId, isAd
   useEffect(() => {
     setLoading(true);
     base44.entities.Thread.get(threadId).then(setThread).catch((e) => {
-      toast({ title: "Couldn't load thread", description: e.message, variant: "destructive" });
+      toast({ title: t("community.couldntLoadThread"), description: e.message, variant: "destructive" });
     }).finally(() => setLoading(false));
   }, [threadId]);
 
-  return localize(
+  return (
     <div className="max-w-3xl mx-auto">
       <button onClick={onBack} className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-900 mb-4">
-        <ArrowLeft className="w-4 h-4" /> Back to community
+        <ArrowLeft className="w-4 h-4" /> {t("community.backToCommunity")}
       </button>
 
       {loading || !thread ? (
@@ -40,16 +41,16 @@ export default function ThreadDetail({ threadId, authorName, currentUserId, isAd
                 {thread.created_by_id === currentUserId && userMilestones.length > 0 && (
                   <UserBadge reached={userMilestones} size={15} />
                 )}
-                by {thread.author_name || "Anonymous"} · {new Date(thread.created_date).toLocaleString()}
+                {t("community.by")} {thread.author_name || t("community.anonymous")} · {new Date(thread.created_date).toLocaleString()}
               </span>
               {thread.created_by_id && thread.created_by_id !== currentUserId && onMessageUser && (
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => onMessageUser(thread.created_by_id, thread.author_name || "Member")}
+                  onClick={() => onMessageUser(thread.created_by_id, thread.author_name || t("community.member"))}
                   className="h-7 rounded-full text-violet-600 border-violet-200 hover:bg-violet-50"
                 >
-                  <Mail className="w-3 h-3 mr-1" /> Message
+                  <Mail className="w-3 h-3 mr-1" /> {t("community.message")}
                 </Button>
               )}
             </div>

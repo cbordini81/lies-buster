@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import localize from "@/lib/i18n/localize";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import CommunityThreadComposer from "@/components/community/CommunityThreadComposer";
@@ -7,10 +6,12 @@ import ThreadDiscussion from "@/components/community/ThreadDiscussion";
 import { ArrowLeft, Plus, Loader2, Trash2, Mail } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 import UserBadge from "@/components/UserBadge";
 
 export default function CommunityDetail({ communityId, authorName, currentUserId, isAdmin, userMilestones = [], onBack, onOpenThread, onMessageUser }) {
+  const { t } = useLanguage();
   const [community, setCommunity] = useState(null);
   const [threads, setThreads] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -20,14 +21,14 @@ export default function CommunityDetail({ communityId, authorName, currentUserId
   const load = async () => {
     setLoading(true);
     try {
-      const [c, t] = await Promise.all([
+      const [c, threadItems] = await Promise.all([
         base44.entities.Community.get(communityId),
         base44.entities.Thread.filter({ community_id: communityId }, "-created_date", 50),
       ]);
       setCommunity(c);
-      setThreads(t);
+      setThreads(threadItems);
     } catch (e) {
-      toast({ title: "Couldn't load community", description: e.message, variant: "destructive" });
+      toast({ title: t("community.couldntLoad"), description: e.message, variant: "destructive" });
     }
     setLoading(false);
   };
@@ -42,14 +43,14 @@ export default function CommunityDetail({ communityId, authorName, currentUserId
       await base44.entities.Thread.delete(id);
       load();
     } catch (e) {
-      toast({ title: "Couldn't delete thread", description: e.message, variant: "destructive" });
+      toast({ title: t("community.couldntDelete"), description: e.message, variant: "destructive" });
     }
   };
 
-  return localize(
+  return (
     <div>
       <button onClick={onBack} className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-900 mb-4">
-        <ArrowLeft className="w-4 h-4" /> All threads
+        <ArrowLeft className="w-4 h-4" /> {t("community.allThreads")}
       </button>
 
       {loading || !community ? (
@@ -63,13 +64,13 @@ export default function CommunityDetail({ communityId, authorName, currentUserId
               <span className="text-3xl">{community.emoji || "💬"}</span>
               <div className="min-w-0">
                 <h2 className="text-2xl font-semibold tracking-tight text-slate-900">{community.name}</h2>
-                <p className="text-xs text-violet-500 mt-0.5">{community.category || "General"}</p>
+                <p className="text-xs text-violet-500 mt-0.5">{community.category || t("community.general")}</p>
                 {community.description && <p className="text-sm text-slate-500 mt-1.5 leading-relaxed whitespace-pre-wrap break-words">{community.description}</p>}
-                <p className="text-[11px] text-slate-400 mt-2">by {community.author_name || "Anonymous"}</p>
+                <p className="text-[11px] text-slate-400 mt-2">{t("community.by")} {community.author_name || t("community.anonymous")}</p>
               </div>
             </div>
             <Button type="button" onClick={() => { setShowComposer(true); document.getElementById("community-thread-title")?.focus(); }} className="bg-violet-600 hover:bg-violet-700 text-white rounded-full shrink-0">
-              <Plus className="w-4 h-4 mr-1.5" /> New thread
+              <Plus className="w-4 h-4 mr-1.5" /> {t("community.createThread")}
             </Button>
           </div>
 
@@ -79,31 +80,31 @@ export default function CommunityDetail({ communityId, authorName, currentUserId
 
           {threads.length > 0 && (
             <div className="space-y-3">
-              {threads.map((t) => (
-                <Card key={t.id} className="p-4 rounded-2xl border-slate-200/80 shadow-sm hover:border-violet-300 transition">
-                  <button onClick={() => onOpenThread(t.id)} className="text-left w-full">
-                    <h3 className="font-semibold text-slate-900">{t.title}</h3>
-                    <p className="text-sm text-slate-500 mt-1 line-clamp-2 leading-snug">{t.body}</p>
+              {threads.map((threadItem) => (
+                <Card key={threadItem.id} className="p-4 rounded-2xl border-slate-200/80 shadow-sm hover:border-violet-300 transition">
+                  <button onClick={() => onOpenThread(threadItem.id)} className="text-left w-full">
+                    <h3 className="font-semibold text-slate-900">{threadItem.title}</h3>
+                    <p className="text-sm text-slate-500 mt-1 line-clamp-2 leading-snug">{threadItem.body}</p>
                   </button>
                   <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100">
                     <span className="text-[11px] text-slate-400 flex items-center gap-1">
-                      {t.created_by_id === currentUserId && userMilestones.length > 0 && (
+                      {threadItem.created_by_id === currentUserId && userMilestones.length > 0 && (
                         <UserBadge reached={userMilestones} size={15} />
                       )}
-                      by {t.author_name || "Anonymous"} · {new Date(t.created_date).toLocaleDateString()}
+                      {t("community.by")} {threadItem.author_name || t("community.anonymous")} · {new Date(threadItem.created_date).toLocaleDateString()}
                     </span>
                     <div className="flex items-center gap-2">
-                      {t.created_by_id && t.created_by_id !== currentUserId && onMessageUser && (
+                      {threadItem.created_by_id && threadItem.created_by_id !== currentUserId && onMessageUser && (
                         <button
-                          onClick={() => onMessageUser(t.created_by_id, t.author_name || "Member")}
+                          onClick={() => onMessageUser(threadItem.created_by_id, threadItem.author_name || t("community.member"))}
                           className="text-violet-400 hover:text-violet-600"
-                          title="Send private message"
+                          title={t("community.sendPrivateMessage")}
                         >
                           <Mail className="w-3.5 h-3.5" />
                         </button>
                       )}
-                      {(t.created_by_id === currentUserId || isAdmin) && (
-                        <button onClick={() => deleteThread(t.id)} className="text-slate-400 hover:text-rose-500">
+                      {(threadItem.created_by_id === currentUserId || isAdmin) && (
+                        <button onClick={() => deleteThread(threadItem.id)} className="text-slate-400 hover:text-rose-500">
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       )}

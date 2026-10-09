@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react";
-import localize from "@/lib/i18n/localize";
 import { Button } from "@/components/ui/button";
 import { UserCircle, Mail } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import CommunityList from "./CommunityList";
 import CommunityDetail from "./CommunityDetail";
 import ThreadDetail from "./ThreadDetail";
@@ -10,6 +10,7 @@ import UserProfile from "./UserProfile";
 import DirectMessages from "./DirectMessages";
 
 export default function CommunityHub() {
+  const { t } = useLanguage();
   const [view, setView] = useState("list");
   const [communityId, setCommunityId] = useState(null);
   const [threadId, setThreadId] = useState(null);
@@ -20,7 +21,7 @@ export default function CommunityHub() {
     base44.auth.me().then(setUser).catch(() => setUser(null));
   }, []);
 
-  const authorName = (user?.display_name?.trim() || user?.full_name || user?.email || "Anonymous");
+  const authorName = (user?.display_name?.trim() || user?.full_name || user?.email || t("community.anonymous"));
   const currentUserId = user?.id;
   const isAdmin = user?.role === "admin";
 
@@ -34,15 +35,15 @@ export default function CommunityHub() {
     setView("messages");
   };
 
-  return localize(
+  return (
     <div>
       {view === "list" && (
         <div className="flex justify-end mb-3 gap-2">
           <Button variant="outline" size="sm" onClick={() => { setMessageRecipient(null); setView("messages"); }} className="rounded-full text-slate-600">
-            <Mail className="w-4 h-4 mr-1.5" /> Messages
+            <Mail className="w-4 h-4 mr-1.5" /> {t("community.messages")}
           </Button>
           <Button variant="outline" size="sm" onClick={() => setView("profile")} className="rounded-full text-slate-600">
-            <UserCircle className="w-4 h-4 mr-1.5" /> My Profile
+            <UserCircle className="w-4 h-4 mr-1.5" /> {t("community.myProfile")}
           </Button>
         </div>
       )}
