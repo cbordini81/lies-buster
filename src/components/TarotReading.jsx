@@ -11,10 +11,10 @@ import { useLanguage, useTranslation } from "@/lib/i18n/LanguageContext";
 import AmbientMusic from "@/components/AmbientMusic";
 
 const SPREAD_OPTIONS = [
-  { key: "one", label: "Single Card", desc: "One card — a quick, focused answer.", icon: "✦" },
-  { key: "three", label: "Three Card Spread", desc: "Past · Present · Future.", icon: "✦✦✦" },
-  { key: "celtic", label: "Celtic Cross", desc: "Ten cards — a deep, layered reading.", icon: "✦✦✦✦✦" },
-];
+{ key: "one", label: "Single Card", desc: "One card — a quick, focused answer.", icon: "✦" },
+{ key: "three", label: "Three Card Spread", desc: "Past · Present · Future.", icon: "✦✦✦" },
+{ key: "celtic", label: "Celtic Cross", desc: "Ten cards — a deep, layered reading.", icon: "✦✦✦✦✦" }];
+
 
 export default function TarotReading() {
   const { lang } = useLanguage();
@@ -45,9 +45,9 @@ export default function TarotReading() {
         const t = now + i * 0.1;
         // warm fundamental (sine) + shimmer harmonic (triangle)
         [
-          { type: "sine", mul: 1, vol: 0.16 },
-          { type: "triangle", mul: 2, vol: 0.05 },
-        ].forEach(({ type, mul, vol }) => {
+        { type: "sine", mul: 1, vol: 0.16 },
+        { type: "triangle", mul: 2, vol: 0.05 }].
+        forEach(({ type, mul, vol }) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = type;
@@ -79,9 +79,9 @@ export default function TarotReading() {
 
       setTimeout(() => ctx.close(), 2200);
     } catch (e) {
+
       // ignore audio errors
-    }
-  };
+    }};
 
   const draw = async () => {
     if (!question.trim()) return;
@@ -94,7 +94,7 @@ export default function TarotReading() {
     const seed = seedFromString(question.trim() + "|" + deck + "|" + spread + "|" + Date.now());
     const cards = drawCards(deck, def.count, seed).map((c, i) => ({
       ...c,
-      position: def.positions[i],
+      position: def.positions[i]
     }));
     setDrawn({ spread, deck, cards });
 
@@ -104,19 +104,19 @@ export default function TarotReading() {
         spreadType: spread,
         deckKey: deck,
         cards,
-        lang,
+        lang
       });
       // Remove any "for entertainment purposes only" disclaimer sentence the
       // model may append, so it never reaches the screen or the saved record.
       const cleanText = (s) =>
-        typeof s === "string"
-          ? s
-              .split(/(?<=[.!?])\s+/)
-              .filter((sent) => !/entertainment\s+purposes/i.test(sent))
-              .join(" ")
-              .replace(/\s{2,}/g, " ")
-              .trim()
-          : s;
+      typeof s === "string" ?
+      s.
+      split(/(?<=[.!?])\s+/).
+      filter((sent) => !/entertainment\s+purposes/i.test(sent)).
+      join(" ").
+      replace(/\s{2,}/g, " ").
+      trim() :
+      s;
       const data = res.data ? { ...res.data } : null;
       if (data) {
         data.overview = cleanText(data.overview);
@@ -134,12 +134,12 @@ export default function TarotReading() {
           cards: cards.map((c) => ({ name: c.name, position: c.position, orientation: c.orientation })),
           overview: data?.overview || "",
           guidance: data?.guidance || "",
-          interpretation_cards: Array.isArray(data?.cards) ? data.cards : [],
+          interpretation_cards: Array.isArray(data?.cards) ? data.cards : []
         });
       } catch (e) {
+
         // reading still displayed even if save fails
-      }
-    } catch (e) {
+      }} catch (e) {
       setError(e?.message || "The cards couldn't be read right now.");
     }
     setLoading(false);
@@ -173,29 +173,29 @@ export default function TarotReading() {
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           placeholder={t("tarot.questionPlaceholder")}
-          className="min-h-[100px] resize-y border-0 focus-visible:ring-0 text-[15px] leading-relaxed text-slate-800 placeholder:text-slate-400"
-        />
+          className="min-h-[100px] resize-y border-0 focus-visible:ring-0 text-[15px] leading-relaxed text-slate-800 placeholder:text-slate-400" />
+        
 
         <div className="mt-4">
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-2 flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5" /> {t("tarot.deckLabel")}
           </p>
           <div className="grid grid-cols-4 gap-2">
-            {DECK_OPTIONS.map((opt) => (
-              <button
-                key={opt.key}
-                onClick={() => setDeck(opt.key)}
-                className={`text-left rounded-xl border overflow-hidden transition ${deck === opt.key ? "border-violet-400 ring-1 ring-violet-200" : "border-slate-200 hover:border-slate-300"}`}
-              >
+            {DECK_OPTIONS.map((opt) =>
+            <button
+              key={opt.key}
+              onClick={() => setDeck(opt.key)}
+              className={`text-left rounded-xl border overflow-hidden transition ${deck === opt.key ? "border-violet-400 ring-1 ring-violet-200" : "border-slate-200 hover:border-slate-300"}`}>
+              
                 <div className="relative h-16 sm:h-24 w-full bg-slate-100">
-                  <Image src={DECKS[opt.key].artwork} alt={opt.label} className="w-full h-full" fittingType="fill" />
+                  <Image src="https://media.base44.com/images/public/6aafd5c24c489833c29eef62/91027de54_davinci_portait_of_a_very_handsome_man_with_dark_features_.png" alt={opt.label} className="w-full h-full" fittingType="fill" />
                 </div>
                 <div className="p-1.5 sm:p-2.5">
                   <span className="text-[11px] sm:text-sm font-semibold text-slate-800 leading-tight block">{opt.label}</span>
                   <p className="text-[10px] sm:text-xs text-slate-500 mt-0.5 leading-snug hidden sm:block">{opt.description}</p>
                 </div>
               </button>
-            ))}
+            )}
           </div>
         </div>
 
@@ -204,30 +204,30 @@ export default function TarotReading() {
             <Layers className="w-3.5 h-3.5" /> {t("tarot.spreadLabel")}
           </p>
           <div className="grid sm:grid-cols-3 gap-2.5">
-            {SPREAD_OPTIONS.map((opt) => (
-              <button
-                key={opt.key}
-                onClick={() => setSpread(opt.key)}
-                className={`text-left rounded-xl border p-3.5 transition ${spread === opt.key ? "border-violet-400 bg-violet-50 ring-1 ring-violet-200" : "border-slate-200 bg-white hover:border-slate-300"}`}
-              >
+            {SPREAD_OPTIONS.map((opt) =>
+            <button
+              key={opt.key}
+              onClick={() => setSpread(opt.key)}
+              className={`text-left rounded-xl border p-3.5 transition ${spread === opt.key ? "border-violet-400 bg-violet-50 ring-1 ring-violet-200" : "border-slate-200 bg-white hover:border-slate-300"}`}>
+              
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-semibold text-slate-800">{opt.label}</span>
                   <span className="text-violet-400 text-xs tracking-tight">{opt.icon}</span>
                 </div>
                 <p className="text-xs text-slate-500 mt-1 leading-snug">{opt.desc}</p>
               </button>
-            ))}
+            )}
           </div>
         </div>
 
         <div className="flex items-center justify-between mt-5 pt-4 border-t border-slate-100">
           <span className="text-xs text-slate-400">{t("analyze.characters", { n: question.length })}</span>
           <div className="flex items-center gap-2">
-            {(question || drawn) && (
-              <Button variant="ghost" size="sm" onClick={reset} className="text-slate-500 hover:text-slate-900">
+            {(question || drawn) &&
+            <Button variant="ghost" size="sm" onClick={reset} className="text-slate-500 hover:text-slate-900">
                 <RotateCcw className="w-4 h-4 mr-1.5" /> {t("analyze.clear")}
               </Button>
-            )}
+            }
             <Button onClick={draw} disabled={!question.trim() || loading} className="bg-violet-600 hover:bg-violet-700 text-white rounded-full">
               {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
               {loading ? t("tarot.drawing") : t("tarot.draw")}
@@ -238,16 +238,16 @@ export default function TarotReading() {
 
       {error && <p className="mt-4 text-sm text-rose-600">{error}</p>}
 
-      {drawn && (
-        <div className="mt-6 space-y-5 animate-in fade-in slide-in-from-bottom-2 duration-500">
+      {drawn &&
+      <div className="mt-6 space-y-5 animate-in fade-in slide-in-from-bottom-2 duration-500">
           {/* Drawn cards */}
           <Card className="p-5 rounded-2xl border-slate-200/80 shadow-sm">
             <h4 className="text-sm font-semibold text-slate-700 mb-4">
               Your draw — {DECKS[drawn.deck]?.label} · {SPREADS[drawn.spread].label}
             </h4>
             <div className={`grid gap-3 ${drawn.cards.length <= 3 ? "sm:grid-cols-3" : "sm:grid-cols-2 lg:grid-cols-5"}`}>
-              {drawn.cards.map((c, i) => (
-                <div key={i} className="rounded-xl border border-violet-100 bg-gradient-to-b from-violet-50/60 to-white p-3 text-center">
+              {drawn.cards.map((c, i) =>
+            <div key={i} className="rounded-xl border border-violet-100 bg-gradient-to-b from-violet-50/60 to-white p-3 text-center">
                   <p className="text-[10px] uppercase tracking-wide text-violet-400 font-semibold leading-tight min-h-[28px]">{c.position}</p>
                   <div className={`relative my-2 mx-auto w-24 h-36 rounded-lg overflow-hidden border border-violet-200 shadow-inner ${c.orientation === "reversed" ? "rotate-180" : ""}`}>
                     <Image src={DECKS[drawn.deck]?.artwork} alt={c.name} className="w-full h-full" fittingType="fill" />
@@ -259,21 +259,21 @@ export default function TarotReading() {
                     {c.orientation}
                   </p>
                 </div>
-              ))}
+            )}
             </div>
           </Card>
 
           {/* Interpretation */}
-          {reading && (
-            <>
+          {reading &&
+        <>
               <Card className="p-5 rounded-2xl border-violet-200/70 bg-violet-50/30 shadow-sm">
                 <p className="text-xs font-semibold uppercase tracking-wide text-violet-500 mb-2">{t("tarot.overview")}</p>
                 <p className="text-[15px] leading-relaxed text-slate-700">{reading.overview}</p>
               </Card>
 
               <div className="space-y-2.5">
-                {Array.isArray(reading.cards) && reading.cards.map((c, i) => (
-                  <Card key={i} className="p-4 rounded-xl border-slate-200/80 shadow-sm">
+                {Array.isArray(reading.cards) && reading.cards.map((c, i) =>
+            <Card key={i} className="p-4 rounded-xl border-slate-200/80 shadow-sm">
                     <div className="flex items-baseline gap-2 mb-1.5">
                       <span className="text-xs font-semibold text-violet-500">{c.position}</span>
                       <span className="text-sm font-semibold text-slate-800">{c.name}</span>
@@ -281,19 +281,19 @@ export default function TarotReading() {
                     </div>
                     <p className="text-sm leading-relaxed text-slate-600">{c.interpretation}</p>
                   </Card>
-                ))}
+            )}
               </div>
 
-              {reading.guidance && (
-                <Card className="p-5 rounded-2xl border-amber-200/70 bg-amber-50/40 shadow-sm">
+              {reading.guidance &&
+          <Card className="p-5 rounded-2xl border-amber-200/70 bg-amber-50/40 shadow-sm">
                   <p className="text-xs font-semibold uppercase tracking-wide text-amber-500 mb-2">{t("tarot.guidance")}</p>
                   <p className="text-[15px] leading-relaxed text-slate-700">{reading.guidance}</p>
                 </Card>
-              )}
+          }
             </>
-          )}
+        }
         </div>
-      )}
+      }
     </div>
   );
 }
