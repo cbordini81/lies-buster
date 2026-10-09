@@ -165,7 +165,7 @@ export default async function(req) {
 
     // The lunar path unlocks at 400 reckonings
     const analysisCount = await base44.entities.Analysis.count({}) || 0;
-    if (analysisCount < 0) {
+    if (analysisCount < 400) {
       return Response.json({ error: `The lunar path is sealed until your journey of 400 reckonings is complete. You have ${analysisCount} so far.` }, { status: 403 });
     }
 

@@ -34,9 +34,19 @@ export default async function(req) {
     const body = await req.json().catch(() => ({}));
     const analysisResult = body.analysisResult || null;
 
-    // Cycle count resets to 0 every time it reaches 111, so rewards re-earn each cycle.
-    const cycle = (user.analysis_cycle_count || 0) + 1;
-    const reached = Array.isArray(user.cycle_milestones_reached) ? user.cycle_milestones_reached : [];
+    // Derive the cycle from the actual Analysis count — not from a
+    // per-call increment — so repeated calls without a real analysis
+    // cannot inflate the count or unlock milestones prematurely.
+    const allAnalyses = await base44.entities.Analysis.list("-created_date", 2000);
+    const totalCount = allAnalyses.length;
+    const cycle = totalCount === 0 ? 0 : ((totalCount - 1) % 111) + 1;
+    const cycleNumber = Math.ceil(totalCount / 111) || 1;
+
+    // Reset the reached list when a new cycle begins so rewards re-earn.
+    const storedCycleNumber = user.current_cycle_number || 1;
+    const storedReached = Array.isArray(user.cycle_milestones_reached) ? user.cycle_milestones_reached : [];
+    const reached = cycleNumber !== storedCycleNumber ? [] : storedReached;
+
     const newly = MILESTONES.filter((m) => cycle >= m && !reached.includes(m));
 
     const updates = {};
@@ -52,16 +62,22 @@ export default async function(req) {
           updates.astro_unlocked = true;
           astroUnlocked = true;
           if (analysisResult) {
-            const patterns = (analysisResult.parameters || [])
-              .filter((p) => p.triggered)
+            // Validate and sanitize astro_seed fields before persisting —
+            // clamp numerics to valid ranges and cap string lengths so a
+            // caller cannot plant arbitrary content in their profile.
+            const patterns = (Array.isArray(analysisResult.parameters) ? analysisResult.parameters : [])
+              .filter((p) => p && p.triggered)
               .slice(0, 8)
-              .map((p) => ({ name: p.name, detail: p.detail }));
+              .map((p) => ({
+                name: String(p.name || "").slice(0, 200),
+                detail: String(p.detail || "").slice(0, 1000)
+              }));
             updates.astro_seed = {
-              truth_score: analysisResult.truth_score,
-              deceit_score: analysisResult.deceit_score,
-              triggered_count: analysisResult.triggeredCount,
-              total: analysisResult.total,
-              summary: analysisResult.summary,
+              truth_score: Math.max(0, Math.min(100, Number(analysisResult.truth_score) || 0)),
+              deceit_score: Math.max(0, Math.min(90, Number(analysisResult.deceit_score) || 0)),
+              triggered_count: Math.max(0, Math.min(25, Number(analysisResult.triggeredCount) || 0)),
+              total: Math.max(0, Math.min(25, Number(analysisResult.total) || 0)),
+              summary: String(analysisResult.summary || "").slice(0, 2000),
               patterns,
             };
           }
@@ -72,17 +88,15 @@ export default async function(req) {
       });
     }
 
-    if (cycle >= 111) {
-      // Capstone reached: reset the cycle so rewards re-earn each round.
-      updates.analysis_cycle_count = 0;
-      updates.cycle_milestones_reached = [];
-    } else {
-      updates.analysis_cycle_count = cycle;
+    // Track the current cycle number so milestones reset when it wraps.
+    if (cycleNumber !== storedCycleNumber) {
+      updates.current_cycle_number = cycleNumber;
+      if (!newly.length) {
+        updates.cycle_milestones_reached = [];
+      }
     }
 
     // Second-stage (tornado) milestones — cumulative total across all cycles
-    const allAnalyses = await base44.entities.Analysis.list("-created_date", 2000);
-    const totalCount = allAnalyses.length;
     const totalReached = Array.isArray(user.total_milestones_reached) ? user.total_milestones_reached : [];
     const newTotal = TORNADO_MILESTONES.filter((m) => totalCount >= m && !totalReached.includes(m));
     if (newTotal.length) {
@@ -96,10 +110,12 @@ export default async function(req) {
     const soulUnlocked = totalCount >= 850;
     if (soulUnlocked) updates.soul_unlocked = true;
 
-    await base44.auth.updateMe(updates);
+    if (Object.keys(updates).length > 0) {
+      await base44.auth.updateMe(updates);
+    }
 
     return Response.json({
-      cycle_count: updates.analysis_cycle_count !== undefined ? updates.analysis_cycle_count : cycle,
+      cycle_count: cycle,
       astro_unlocked: astroUnlocked,
       twin_flames_unlocked: twinFlamesUnlocked,
       soul_unlocked: soulUnlocked,
