@@ -6,7 +6,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Sparkles, Loader2, RotateCcw, Layers } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { base44 } from "@/api/base44Client";
-import { SPREADS, DECKS, DECK_OPTIONS, drawCards, seedFromString } from "@/lib/tarotDeck";
+import { SPREADS, DECKS, DECK_OPTIONS, drawCards } from "@/lib/tarotDeck";
+import TarotCardFace from "@/components/tarot/TarotCardFace";
 import { useLanguage, useTranslation } from "@/lib/i18n/LanguageContext";
 import AmbientMusic from "@/components/AmbientMusic";
 
@@ -91,8 +92,7 @@ export default function TarotReading() {
     setReading(null);
 
     const def = SPREADS[spread];
-    const seed = seedFromString(question.trim() + "|" + deck + "|" + spread + "|" + Date.now());
-    const cards = drawCards(deck, def.count, seed).map((c, i) => ({
+    const cards = drawCards(deck, def.count).map((c, i) => ({
       ...c,
       position: def.positions[i]
     }));
@@ -255,11 +255,7 @@ export default function TarotReading() {
               {drawn.cards.map((c, i) =>
             <div key={i} className="rounded-xl border border-violet-100 bg-gradient-to-b from-violet-50/60 to-white p-3 text-center">
                   <p className="text-[10px] uppercase tracking-wide text-violet-400 font-semibold leading-tight min-h-[28px]">{c.position}</p>
-                  <div className={`relative my-2 mx-auto w-24 h-36 rounded-lg overflow-hidden border border-violet-200 shadow-inner ${c.orientation === "reversed" ? "rotate-180" : ""}`}>
-                    <Image src={DECKS[drawn.deck]?.artwork} alt={c.name} className="w-full h-full" fittingType="fill" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
-                    <p className="absolute bottom-1.5 left-1.5 right-1.5 text-[11px] font-semibold text-white leading-tight drop-shadow-sm text-center">{c.name}</p>
-                  </div>
+                  <TarotCardFace card={c} deckArtwork={DECKS[drawn.deck]?.artwork} />
                   <p className="text-sm font-semibold text-slate-800 leading-tight">{c.name}</p>
                   <p className={`text-[11px] mt-0.5 font-medium ${c.orientation === "reversed" ? "text-rose-500" : "text-emerald-600"}`}>
                     {c.orientation}

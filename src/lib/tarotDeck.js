@@ -1,6 +1,8 @@
 // Tarot / oracle decks supported by the Lies Buster Tarot feature.
 // Each deck exports a list of cards with name + upright/reversed keywords.
-// drawCards(deckKey, count, seed) returns unique cards with orientation.
+// drawCards(deckKey, count) freshly shuffles unique cards with orientation.
+import marcelloArtwork from "@/components/tarot/marcelloArtwork";
+import randomIndex from "@/components/tarot/randomIndex";
 
 // ---------- Rider-Waite (classic) ----------
 const RW_MAJOR = [
@@ -200,7 +202,10 @@ export const DECKS = {
     label: "Marcello",
     description: "Let my warm, grounded voice guide you for practical insights",
     artwork: "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/09452a786_generated_image.png",
-    cards: buildTarotDeck(RW_MAJOR, RW_SUITS, RW_RANKS.slice(10)),
+    cards: buildTarotDeck(RW_MAJOR, RW_SUITS, RW_RANKS.slice(10)).map((card) => ({
+      ...card,
+      artwork: marcelloArtwork(card),
+    })),
   },
   thoth: {
     label: "Magic Luna",
@@ -256,43 +261,24 @@ export const SPREADS = {
 
 // Draws `count` unique cards, each with an orientation.
 // Angel deck draws upright only; tarot decks may be reversed.
-export function drawCards(deckKey, count, seed) {
+export function drawCards(deckKey, count) {
   const deck = (DECKS[deckKey] || DECKS.riderwaite).cards;
   const isOracle = deckKey === "angel";
-  const rng = mulberry32(seed);
   const shuffled = [...deck];
+  // Fisher-Yates: every remaining card has an equal chance at every position.
   for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
+    const j = randomIndex(i + 1);
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
   return shuffled.slice(0, count).map((card) => {
-    const reversed = isOracle ? false : rng() < 0.5;
+    const reversed = isOracle ? false : randomIndex(2) === 1;
     return {
       name: card.name,
       arcana: card.arcana,
       suit: card.suit || null,
+      artwork: card.artwork,
       orientation: reversed ? "reversed" : "upright",
       meaning: reversed ? card.reversed : card.upright,
     };
   });
-}
-
-// Simple string hash → 32-bit int seed.
-export function seedFromString(str) {
-  let h = 1779033703 ^ str.length;
-  for (let i = 0; i < str.length; i++) {
-    h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
-    h = (h << 13) | (h >>> 19);
-  }
-  return (h >>> 0) || 1;
-}
-
-function mulberry32(a) {
-  return function () {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
 }
