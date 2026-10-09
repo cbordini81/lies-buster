@@ -240,11 +240,42 @@ Write entirely in ${lang === "it" ? "Italian" : "English"}.`;
   return { comparisonInterpretations, ascendantInterpretation };
 }
 
+// --- Rate limiting: 5 calls per IP per hour (2 LLM calls each = 10 LLM credits max) ---
+const WINDOW_MS = 60 * 60 * 1000;
+const MAX_PER_WINDOW = 5;
+const ipHits = new Map<string, number[]>();
+
+function getClientIP(req: Request): string {
+  const headers = req.headers;
+  const fwd = headers.get('x-forwarded-for');
+  if (fwd) return fwd.split(',')[0].trim();
+  const real = headers.get('x-real-ip');
+  if (real) return real.trim();
+  const cf = headers.get('cf-connecting-ip');
+  if (cf) return cf.trim();
+  return 'unknown';
+}
+
+function rateLimitOk(ip: string): boolean {
+  const now = Date.now();
+  const hits = (ipHits.get(ip) || []).filter((t) => now - t < WINDOW_MS);
+  if (hits.length >= MAX_PER_WINDOW) {
+    ipHits.set(ip, hits);
+    return false;
+  }
+  hits.push(now);
+  ipHits.set(ip, hits);
+  return true;
+}
+
 export default async function(req) {
   try {
+    const clientIP = getClientIP(req);
+    if (!rateLimitOk(clientIP)) {
+      return Response.json({ error: 'Too many requests. Please try again later.' }, { status: 429 });
+    }
+
     const base44 = createClientFromRequest(req);
-    // Best-effort auth — Soul is a standalone feature, no milestone gate
-    try { await base44.auth.me(); } catch { /* public app: continue */ }
 
     const body = await req.json();
     const { you } = body;
