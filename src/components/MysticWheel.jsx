@@ -57,14 +57,15 @@ export default function MysticWheel() {
         />
 
         <svg viewBox="0 0 220 220" className="absolute inset-0 w-full h-full">
-          {/* Soft luminous center fill — fills the void so the dark
-              background doesn't show through as a dark spot */}
+          {/* Bright luminous center — warmer and lighter than the page
+              background so the center reads as glowing, not as a dark spot */}
           <defs>
             <radialGradient id="mystic-center-glow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="rgba(210,200,235,0.22)" />
-              <stop offset="45%" stopColor="rgba(190,180,220,0.12)" />
-              <stop offset="80%" stopColor="rgba(170,160,205,0.04)" />
-              <stop offset="100%" stopColor="rgba(170,160,205,0)" />
+              <stop offset="0%" stopColor="rgba(255,252,245,0.95)" />
+              <stop offset="30%" stopColor="rgba(248,240,225,0.75)" />
+              <stop offset="60%" stopColor="rgba(240,228,210,0.35)" />
+              <stop offset="85%" stopColor="rgba(232,220,200,0.08)" />
+              <stop offset="100%" stopColor="rgba(232,220,200,0)" />
             </radialGradient>
           </defs>
           <circle cx="110" cy="110" r="100" fill="url(#mystic-center-glow)" />
