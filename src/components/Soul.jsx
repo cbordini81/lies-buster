@@ -12,6 +12,7 @@ import SoulAspects from "@/components/SoulAspects";
 import CityScroll from "@/components/CityScroll";
 import PlaceInput from "@/components/PlaceInput";
 import { printSoulReading } from "@/lib/soulPrint";
+import MysticWheel from "@/components/MysticWheel";
 import ReadingShare from "@/components/ReadingShare";
 import { planetName, zodiacName } from "@/lib/soulI18n";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -316,15 +317,8 @@ export default function Soul() {
         <div className="h-3 rounded-b-2xl" style={{ background: `linear-gradient(0deg, ${SILVER_DEEP}, ${PARCHMENT})` }} />
       </div>
 
-      {/* Loading */}
-      {loading && (
-        <div className="flex items-center justify-center py-12">
-          <div
-            className="w-7 h-7 border-4 rounded-full animate-spin"
-            style={{ borderColor: PARCHMENT_SHADOW, borderTopColor: SILVER_DEEP }}
-          />
-        </div>
-      )}
+      {/* Loading — mystical wheel */}
+      {loading && <MysticWheel lang={lang} />}
 
       {/* Error */}
       {!loading && error && (

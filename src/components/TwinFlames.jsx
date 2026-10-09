@@ -14,6 +14,7 @@ import KarmicChartWheel from "@/components/KarmicChartWheel";
 import KarmicGlossary from "@/components/KarmicGlossary";
 import { printTwinFlamesReading } from "@/lib/twinFlamesPrint";
 import ReadingShare from "@/components/ReadingShare";
+import MysticWheel from "@/components/MysticWheel";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
@@ -337,11 +338,7 @@ export default function TwinFlames() {
         <div className="h-3 rounded-b-2xl" style={{ background: `linear-gradient(0deg, #c9b8d6, ${PARCHMENT})` }} />
       </div>
 
-      {loading && (
-        <div className="flex items-center justify-center py-12">
-          <div className="w-7 h-7 border-4 rounded-full animate-spin" style={{ borderColor: PARCHMENT_SHADOW, borderTopColor: GOLD }} />
-        </div>
-      )}
+      {loading && <MysticWheel />}
 
       {!loading && reading && (
         <div

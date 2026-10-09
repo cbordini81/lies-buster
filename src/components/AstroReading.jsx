@@ -15,6 +15,7 @@ import PlaceInput from "@/components/PlaceInput";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import AmbientMusic from "@/components/AmbientMusic";
 import ReadingShare from "@/components/ReadingShare";
+import MysticWheel from "@/components/MysticWheel";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2b211a";
@@ -412,14 +413,7 @@ export default function AstroReading() {
       </div>
 
       {/* Loading */}
-      {loading && (
-        <div className="flex items-center justify-center py-12">
-          <div
-            className="w-7 h-7 border-4 rounded-full animate-spin"
-            style={{ borderColor: PARCHMENT_SHADOW, borderTopColor: GOLD }}
-          />
-        </div>
-      )}
+      {loading && <MysticWheel />}
 
       {/* Reading result */}
       {!loading && reading && (
