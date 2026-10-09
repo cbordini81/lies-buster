@@ -266,6 +266,12 @@ export default function TarotReading() {
           </Card>
 
           {/* Interpretation */}
+          {loading && !reading &&
+            <Card className="p-6 rounded-2xl border-violet-200/70 bg-violet-50/30 shadow-sm flex items-center gap-3">
+              <Loader2 className="w-5 h-5 animate-spin text-violet-500" />
+              <p className="text-[15px] font-medium text-violet-600">{t("tarot.tuning")}</p>
+            </Card>
+          }
           {reading &&
         <>
               <Card className="p-5 rounded-2xl border-violet-200/70 bg-violet-50/30 shadow-sm">
