@@ -24,7 +24,7 @@ export default async function(req) {
     const lang = langRaw === "it" ? "it" : langRaw === "es" ? "es" : "en";
 
     const DECK_LABELS = {
-      riderwaite: "Rider-Waite",
+      riderwaite: "Marcello",
       thoth: "Thoth (Aleister Crowley)",
       marseille: "Marseille",
       angel: "Angel Cards (oracle deck of archangels)",
