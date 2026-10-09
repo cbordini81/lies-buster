@@ -255,11 +255,10 @@ export default function TarotReading() {
               {drawn.cards.map((c, i) =>
             <div key={i} className="rounded-xl border border-violet-100 bg-gradient-to-b from-violet-50/60 to-white p-3 text-center">
                   <p className="text-[10px] uppercase tracking-wide text-violet-400 font-semibold leading-tight min-h-[28px]">{c.position}</p>
-                  <div className={`relative my-2 mx-auto w-24 h-36 rounded-lg overflow-hidden border border-violet-300 shadow-inner bg-gradient-to-b from-violet-900 via-violet-800 to-indigo-900 ${c.orientation === "reversed" ? "rotate-180" : ""}`}>
-                    <div className="absolute inset-1.5 rounded-md border border-violet-400/40 flex flex-col items-center justify-center text-center px-1.5">
-                      <Sparkles className="w-4 h-4 text-violet-300 mb-1" />
-                      <p className="text-[11px] font-semibold text-violet-50 leading-tight">{c.name}</p>
-                    </div>
+                  <div className={`relative my-2 mx-auto w-24 h-36 rounded-lg overflow-hidden border border-violet-200 shadow-inner ${c.orientation === "reversed" ? "rotate-180" : ""}`}>
+                    <Image src={DECKS[drawn.deck]?.artwork} alt={c.name} className="w-full h-full" fittingType="fill" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+                    <p className="absolute bottom-1.5 left-1.5 right-1.5 text-[11px] font-semibold text-white leading-tight drop-shadow-sm text-center">{c.name}</p>
                   </div>
                   <p className="text-sm font-semibold text-slate-800 leading-tight">{c.name}</p>
                   <p className={`text-[11px] mt-0.5 font-medium ${c.orientation === "reversed" ? "text-rose-500" : "text-emerald-600"}`}>
