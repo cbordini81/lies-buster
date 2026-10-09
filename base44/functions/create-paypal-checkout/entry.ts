@@ -1,4 +1,8 @@
 import { secrets } from "base44:runtime";
+import { getClientIP, createRateLimiter } from "../../shared/rateLimit.ts";
+
+// Bound PayPal subscription creation per IP per hour.
+const checkoutLimiter = createRateLimiter(10);
 
 async function getAccessToken() {
   const clientId = secrets.get("PAYPAL_CLIENT_ID");
@@ -29,16 +33,28 @@ const PAYPAL_PLAN_IDS = {
 
 export default async function (req) {
   try {
+    // The app is public (no login), so there is no signed-in user to check.
+    // Verify the caller is the app's own frontend (same-origin) before using
+    // the app's PayPal credentials, and bound the rate per IP.
+    const appOrigin = new URL(req.url).origin;
+    const originHeader = req.headers.get("origin");
+    let refererOrigin = null;
+    const refererHeader = req.headers.get("referer");
+    if (refererHeader) {
+      try { refererOrigin = new URL(refererHeader).origin; } catch {}
+    }
+    if (originHeader !== appOrigin && refererOrigin !== appOrigin) {
+      return Response.json({ error: "Forbidden" }, { status: 403 });
+    }
+    if (!checkoutLimiter(getClientIP(req))) {
+      return Response.json({ error: "Too many checkout attempts. Please try again later." }, { status: 429 });
+    }
+
     const body = await req.json();
     const { plan } = body;
     const planSlug = String(plan || "").toLowerCase();
     const planId = PAYPAL_PLAN_IDS[planSlug];
     if (!planId) return Response.json({ error: "Invalid plan" }, { status: 400 });
-
-    // Derive return URLs from the request's own origin — never trust a
-    // client-supplied origin, which could redirect paying customers to an
-    // attacker-controlled site after checkout.
-    const appOrigin = new URL(req.url).origin;
 
     const appId = secrets.get("BASE44_APP_ID");
     const accessToken = await getAccessToken();

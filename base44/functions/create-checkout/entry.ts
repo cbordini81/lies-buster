@@ -1,4 +1,9 @@
 import { secrets } from "base44:runtime";
+import { getClientIP, createRateLimiter } from "../../shared/rateLimit.ts";
+
+// Bound checkout-session creation per IP per hour so a public caller cannot
+// spam Stripe API calls with the app's credentials.
+const checkoutLimiter = createRateLimiter(10);
 
 // Server-side source of truth for plan → Stripe Price ID. Mirrors src/lib/pricing.js
 // so the client can never substitute an arbitrary price ID or trial length.
@@ -29,13 +34,27 @@ const TRIAL_DAYS = { weekly: 7 };
 
 export default async function(req) {
   try {
+    // The app is public (no login), so there is no signed-in user to check.
+    // Verify the caller is the app's own frontend: the SDK calls functions
+    // same-origin, so a legitimate checkout always carries a matching
+    // Origin/Referer. This blocks strangers hitting the public URL to trigger
+    // Stripe API calls with the app's credentials.
+    const appOrigin = new URL(req.url).origin;
+    const originHeader = req.headers.get("origin");
+    let refererOrigin = null;
+    const refererHeader = req.headers.get("referer");
+    if (refererHeader) {
+      try { refererOrigin = new URL(refererHeader).origin; } catch {}
+    }
+    if (originHeader !== appOrigin && refererOrigin !== appOrigin) {
+      return Response.json({ error: "Forbidden" }, { status: 403 });
+    }
+    if (!checkoutLimiter(getClientIP(req))) {
+      return Response.json({ error: "Too many checkout attempts. Please try again later." }, { status: 429 });
+    }
+
     const body = await req.json();
     const { plan, currency, email, promotion_code } = body;
-
-    // Derive return URLs from the request's own origin — never trust a
-    // client-supplied origin, which could redirect paying customers to an
-    // attacker-controlled site after checkout.
-    const appOrigin = new URL(req.url).origin;
 
     const planSlug = String(plan || "").toLowerCase();
     const cur = String(currency || "usd").toLowerCase();
