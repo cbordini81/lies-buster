@@ -170,11 +170,11 @@ export default async function(req) {
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
-    // The Astro reading is a capstone reward, unlocked only when the user
-    // completes a full cycle of 111 analyses. Enforce this server-side so
-    // the function can't be called directly before the milestone is reached.
-    if (!user.astro_unlocked) {
-      return Response.json({ error: 'The Astrologer\'s Reckoning is sealed until your journey of 111 reckonings is complete.' }, { status: 403 });
+    // The Astro reading unlocks at 30 reckonings. Derive from the caller's
+    // own Analysis records server-side so a user-writable flag can't bypass it.
+    const analysisCount = await base44.entities.Analysis.count({}) || 0;
+    if (analysisCount < 30) {
+      return Response.json({ error: 'The Astrologer\'s Reckoning is sealed until your journey of 30 reckonings is complete.' }, { status: 403 });
     }
 
     const body = await req.json();

@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
+import { isPremiumActive } from '../../shared/entitlement.ts';
 
 // Interprets a tarot spread in the context of the user's question.
 // Receives the drawn cards (name + orientation + position) and returns a
@@ -10,7 +11,7 @@ export default async function(req) {
     // Premium feature: require an authenticated, subscribed user.
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
-    if (!user.premium_unlocked) {
+    if (!(await isPremiumActive(base44, user))) {
       return Response.json({ error: 'Premium subscription required' }, { status: 403 });
     }
 

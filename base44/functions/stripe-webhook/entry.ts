@@ -65,6 +65,13 @@ async function updateUserPremium(base44, email, premiumValue) {
     await base44.asServiceRole.entities.User.update(user.id, {
       premium_unlocked: premiumValue,
     });
+    // Mirror the authoritative entitlement into the locked Entitlement entity
+    // (admin-only writes) so backend functions can gate on a value the user
+    // cannot self-set via base44.auth.updateMe.
+    await base44.asServiceRole.entities.Entitlement.upsert(
+      [{ user_id: user.id, premium_unlocked: premiumValue }],
+      { key: 'user_id' }
+    );
     console.log(`premium_unlocked=${premiumValue} updated for user ${user.id} (${email})`);
   } catch (e) {
     console.error('Error updating user premium:', e.message);

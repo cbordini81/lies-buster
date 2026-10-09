@@ -264,9 +264,10 @@ export default async function(req) {
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
-    // Enforce the 400-analysis milestone server-side so the function can't be
-    // called directly before Twin Flames is unlocked, mirroring astro-chart.
-    if (!user.twin_flames_unlocked) {
+    // Twin Flames unlocks at 400 reckonings. Derive from the caller's own
+    // Analysis records server-side so a user-writable flag can't bypass it.
+    const analysisCount = await base44.entities.Analysis.count({}) || 0;
+    if (analysisCount < 400) {
       return Response.json({ error: 'Twin Flames is sealed until 400 reckonings are complete.' }, { status: 403 });
     }
 

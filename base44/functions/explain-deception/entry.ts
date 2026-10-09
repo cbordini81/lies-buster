@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
+import { isPremiumActive } from '../../shared/entitlement.ts';
 
 // Explains WHY a text was flagged as deceptive, based on the triggered
 // linguistic/behavioral indicators produced by the deterministic analyzer.
@@ -9,7 +10,7 @@ export default async function(req) {
     // Premium feature: require an authenticated, subscribed user.
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
-    if (!user.premium_unlocked) {
+    if (!(await isPremiumActive(base44, user))) {
       return Response.json({ error: 'Premium subscription required' }, { status: 403 });
     }
 
