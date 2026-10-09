@@ -209,8 +209,8 @@ export const DECKS = {
     cards: buildTarotDeck(THOTH_MAJOR, THOTH_SUITS, THOTH_COURT),
   },
   marseille: {
-    label: "Marseille",
-    description: "Traditional French pip deck — numerological minors.",
+    label: "Aunty Jenny",
+    description: "No matter how bad it seems, we'll find the light together",
     artwork: "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/7fbac71e1_generated_image.png",
     cards: buildTarotDeck(MARSEILLE_MAJOR, MARSEILLE_SUITS, MARSEILLE_COURT),
   },
