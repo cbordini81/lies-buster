@@ -191,7 +191,7 @@ export default function Home() {
       if (data.soul_unlocked) setSoulUnlocked(true);
       setAnalysisCycleCount(data.cycle_count || 0);
       const cycle = data.cycle_count || 0;
-      if (cycle > 0 && cycle % 27 === 0) {
+      if (cycle > 0 && cycle % 10 === 0) {
         setShowBunny(true);
       }
       if (Array.isArray(data.rewards) && data.rewards.length) {
