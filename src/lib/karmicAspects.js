@@ -72,6 +72,10 @@ const KARMIC_PRIORITY = new Set([
   'Ascendant', 'Amour', 'Psyche', 'Nessus',
 ]);
 
+import { KARMIC_PAIR_ASPECTS } from "@/lib/karmicPairAspects";
+
+const KARMIC_ASPECT_ORDER = ["conjunction", "opposition", "trine", "square", "sextile"];
+
 export function interpretKarmicAspect(aspect) {
   const aName = showName(aspect.planetA);
   const bName = showName(aspect.planetB);
@@ -79,6 +83,24 @@ export function interpretKarmicAspect(aspect) {
   const b = PLANET_ESSENCE[aspect.planetB];
   const frame = ASPECT_FRAME[aspect.aspect];
   if (!a || !b || !frame) return null;
+
+  // Check for a detailed, aspect-specific professional reading first.
+  const aspectIndex = KARMIC_ASPECT_ORDER.indexOf(aspect.aspect);
+  const pairKey = [aspect.planetA, aspect.planetB].sort().join("|");
+  const readings = KARMIC_PAIR_ASPECTS[pairKey];
+  if (readings && aspectIndex >= 0 && readings[aspectIndex]) {
+    return {
+      label: `${aName} ${aspect.aspect} ${bName}`,
+      planetA: aspect.planetA,
+      planetB: aspect.planetB,
+      type: aspect.aspect,
+      orb: aspect.orb,
+      priority: KARMIC_PRIORITY.has(aspect.planetA) || KARMIC_PRIORITY.has(aspect.planetB),
+      text: readings[aspectIndex],
+    };
+  }
+
+  // Fallback: use the template-based reading for exotic bodies (asteroids, points, etc.)
   return {
     label: `${aName} ${aspect.aspect} ${bName}`,
     planetA: aspect.planetA,

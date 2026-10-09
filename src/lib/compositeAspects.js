@@ -68,7 +68,13 @@ function cap(s) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-// Produce a druidic interpretation for a single composite aspect.
+import { COMPOSITE_PAIR_ASPECTS } from "@/lib/compositePairAspects";
+
+const COMPOSITE_ASPECT_ORDER = ["conjunction", "opposition", "trine", "square", "sextile"];
+
+// Produce a professional interpretation for a single composite aspect.
+// Uses detailed, aspect-specific readings for the 10 traditional planets;
+// falls back to the template-based reading for exotic bodies.
 // Returns null if the planets or aspect are not recognised.
 export function interpretCompositeAspect(aspect) {
   const aName = showName(aspect.planetA);
@@ -77,6 +83,21 @@ export function interpretCompositeAspect(aspect) {
   const b = PLANET_ESSENCE[aspect.planetB];
   const frame = ASPECT_FRAME[aspect.aspect];
   if (!a || !b || !frame) return null;
+
+  // Check for a detailed, aspect-specific professional reading first.
+  const aspectIndex = COMPOSITE_ASPECT_ORDER.indexOf(aspect.aspect);
+  const pairKey = [aspect.planetA, aspect.planetB].sort().join("|");
+  const readings = COMPOSITE_PAIR_ASPECTS[pairKey];
+  if (readings && aspectIndex >= 0 && readings[aspectIndex]) {
+    return {
+      label: `${aName} ${aspect.aspect} ${bName}`,
+      type: aspect.aspect,
+      orb: aspect.orb,
+      text: readings[aspectIndex],
+    };
+  }
+
+  // Fallback: use the template-based reading for exotic bodies (asteroids, points, etc.)
   return {
     label: `${aName} ${aspect.aspect} ${bName}`,
     type: aspect.aspect,
