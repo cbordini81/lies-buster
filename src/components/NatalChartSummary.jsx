@@ -3,6 +3,7 @@ import localize from "@/lib/i18n/localize";
 import { Star, Sparkles } from "lucide-react";
 import { ASPECT_TYPE_MEANINGS, explainNatalAspect } from "@/lib/natalAspectMeanings";
 import { planetHouseMeaning } from "@/lib/planetHouseMeanings";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2b211a";
@@ -23,6 +24,7 @@ const ZODIAC = [
 ];
 
 export default function NatalChartSummary({ chartData }) {
+  const { lang } = useLanguage();
   if (!chartData?.you) return null;
 
   const { you, natalAspects, angleAspects, natalHousePlacements } = chartData;
@@ -111,18 +113,18 @@ export default function NatalChartSummary({ chartData }) {
       {Array.isArray(natalHousePlacements) && natalHousePlacements.length > 0 && (
         <div className="mb-4">
           <p className="text-[11px] font-semibold mb-2 uppercase flex items-center gap-1.5" style={{ fontFamily: SERIF, color: MUTE, letterSpacing: "0.08em" }}>
-            <Sparkles className="w-3.5 h-3.5" /> Planets in the Houses
+            <Sparkles className="w-3.5 h-3.5" /> {lang === "it" ? "Pianeti nelle Case" : lang === "es" ? "Planetas en las Casas" : "Planets in the Houses"}
           </p>
           <div className="space-y-2.5">
             {natalHousePlacements
-              .filter((p) => planetHouseMeaning(p.planet, p.house))
+              .filter((p) => planetHouseMeaning(p.planet, p.house, lang))
               .sort((a, b) => {
                 const ra = PLANET_ORDER.indexOf(a.planet);
                 const rb = PLANET_ORDER.indexOf(b.planet);
                 return (ra === -1 ? 99 : ra) - (rb === -1 ? 99 : rb);
               })
               .map((p, i) => {
-                const meaning = planetHouseMeaning(p.planet, p.house);
+                const meaning = planetHouseMeaning(p.planet, p.house, lang);
                 return localize(
                   <div
                     key={i}
@@ -133,7 +135,7 @@ export default function NatalChartSummary({ chartData }) {
                       <span className="font-semibold">{p.planet}</span>
                       <span style={{ color: MUTE }}>in {p.sign} {p.degree}°</span>
                       <span style={{ color: MUTE }}>·</span>
-                      <span className="font-semibold">{p.house}{ordinal(p.house)} House</span>
+                      <span className="font-semibold">{lang === "it" ? `Casa ${p.house}` : lang === "es" ? `Casa ${p.house}` : `${p.house}${ordinal(p.house)} House`}</span>
                     </div>
                     <p className="text-[12.5px] leading-relaxed italic" style={{ fontFamily: SERIF, color: MUTE }}>
                       {meaning}
