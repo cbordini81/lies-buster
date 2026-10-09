@@ -205,7 +205,7 @@ export const DECKS = {
   thoth: {
     label: "Thoth (Crowley)",
     description: "Aleister Crowley's esoteric, astrological deck.",
-    artwork: "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/e050ffa14_generated_image.png",
+    artwork: "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/deff76189_davinci_portrait_of_a_mystical_looking_woman_holding_tarot.png",
     cards: buildTarotDeck(THOTH_MAJOR, THOTH_SUITS, THOTH_COURT),
   },
   marseille: {
