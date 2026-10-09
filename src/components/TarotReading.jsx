@@ -267,9 +267,15 @@ export default function TarotReading() {
 
           {/* Interpretation */}
           {loading && !reading &&
-            <Card className="p-6 rounded-2xl border-violet-200/70 bg-violet-50/30 shadow-sm flex items-center gap-3">
-              <Loader2 className="w-5 h-5 animate-spin text-violet-500" />
-              <p className="text-[15px] font-medium text-violet-600">{t("tarot.tuning")}</p>
+            <Card className="p-8 rounded-2xl border-violet-200/70 bg-gradient-to-b from-violet-50/50 to-indigo-50/30 shadow-sm">
+              <div className="flex flex-col items-center gap-4">
+                <div className="relative w-16 h-16 flex items-center justify-center">
+                  <span className="absolute inset-0 rounded-full bg-violet-400/20 animate-ping" />
+                  <span className="absolute inset-2 rounded-full bg-violet-500/25 animate-pulse" />
+                  <Sparkles className="relative w-7 h-7 text-violet-600 animate-pulse" />
+                </div>
+                <p className="text-[15px] font-medium text-violet-700 tracking-wide animate-pulse">{t("tarot.tuning")}</p>
+              </div>
             </Card>
           }
           {reading &&
