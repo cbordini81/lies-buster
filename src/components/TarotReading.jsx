@@ -27,6 +27,10 @@ export default function TarotReading() {
   const [reading, setReading] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [followUpQuestion, setFollowUpQuestion] = useState("");
+  const [followUpLoading, setFollowUpLoading] = useState(false);
+  const [followUpResult, setFollowUpResult] = useState(null);
+  const [followUpError, setFollowUpError] = useState("");
 
   const playDrawChime = () => {
     try {
@@ -150,6 +154,45 @@ export default function TarotReading() {
     setDrawn(null);
     setReading(null);
     setError("");
+    setFollowUpQuestion("");
+    setFollowUpLoading(false);
+    setFollowUpResult(null);
+    setFollowUpError("");
+  };
+
+  const askFollowUp = async () => {
+    if (!followUpQuestion.trim() || !drawn) return;
+    setFollowUpLoading(true);
+    setFollowUpError("");
+    setFollowUpResult(null);
+
+    const extra = drawCards(drawn.deck, 1)[0];
+
+    try {
+      const res = await base44.functions.invoke("tarot-reading", {
+        followUp: true,
+        question: question.trim(),
+        followUpQuestion: followUpQuestion.trim(),
+        deckKey: drawn.deck,
+        card: extra,
+        context: {
+          overview: reading?.overview || "",
+          cards: Array.isArray(reading?.cards) ? reading.cards : [],
+          guidance: reading?.guidance || "",
+        },
+        lang,
+      });
+      const data = res.data ? { ...res.data } : null;
+      if (data) {
+        data.interpretation = typeof data.interpretation === "string"
+          ? data.interpretation.split(/(?<=[.!?])\s+/).filter((s) => !/entertainment\s+purposes/i.test(s)).join(" ").replace(/\s{2,}/g, " ").trim()
+          : data.interpretation;
+      }
+      setFollowUpResult({ card: { ...extra, ...(data?.card || {}) }, interpretation: data?.interpretation || "" });
+    } catch (e) {
+      setFollowUpError(e?.message || "The card couldn't be read right now.");
+    }
+    setFollowUpLoading(false);
   };
 
   const isAngel = deck === "angel";
@@ -304,6 +347,55 @@ export default function TarotReading() {
                   <p className="text-[15px] leading-relaxed text-slate-700">{reading.guidance}</p>
                 </Card>
           }
+
+              {/* Follow-up: ask one more question, draw one more card */}
+              {!followUpResult && !followUpLoading &&
+                <Card className="p-5 rounded-2xl border-violet-200/70 bg-white shadow-sm">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-violet-500 mb-2">{t("tarot.followUpTitle")}</p>
+                  <p className="text-sm text-slate-500 mb-3 leading-relaxed">{t("tarot.followUpHint")}</p>
+                  <Textarea
+                    value={followUpQuestion}
+                    onChange={(e) => setFollowUpQuestion(e.target.value)}
+                    placeholder={t("tarot.followUpPlaceholder")}
+                    className="min-h-[70px] resize-y border border-slate-200 focus-visible:ring-violet-200 text-[15px] leading-relaxed text-slate-800 placeholder:text-slate-400"
+                  />
+                  <div className="flex justify-end mt-3">
+                    <Button onClick={askFollowUp} disabled={!followUpQuestion.trim()} className="bg-violet-600 hover:bg-violet-700 text-white rounded-full">
+                      <Sparkles className="w-4 h-4 mr-2" /> {t("tarot.followUpDraw")}
+                    </Button>
+                  </div>
+                  {followUpError && <p className="mt-3 text-sm text-rose-600">{followUpError}</p>}
+                </Card>
+              }
+
+              {followUpLoading &&
+                <Card className="p-8 rounded-2xl border-violet-200/70 bg-gradient-to-b from-violet-50/50 to-indigo-50/30 shadow-sm">
+                  <div className="flex flex-col items-center gap-4">
+                    <div className="relative w-16 h-16 flex items-center justify-center">
+                      <span className="absolute inset-0 rounded-full bg-violet-400/20 animate-ping" />
+                      <span className="absolute inset-2 rounded-full bg-violet-500/25 animate-pulse" />
+                      <Sparkles className="relative w-7 h-7 text-violet-600 animate-pulse" />
+                    </div>
+                    <p className="text-[15px] font-medium text-violet-700 tracking-wide animate-pulse">{t("tarot.tuning")}</p>
+                  </div>
+                </Card>
+              }
+
+              {followUpResult &&
+                <Card className="p-5 rounded-2xl border-violet-200/70 bg-violet-50/30 shadow-sm">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-violet-500 mb-3">{t("tarot.followUpCard")}</p>
+                  <div className="flex flex-col sm:flex-row gap-4">
+                    <div className="flex flex-col items-center sm:w-32 shrink-0">
+                      <TarotCardFace card={followUpResult.card} />
+                      <p className="text-sm font-semibold text-slate-800 leading-tight mt-1 text-center">{followUpResult.card.name}</p>
+                      <p className={`text-[11px] mt-0.5 font-medium ${followUpResult.card.orientation === "reversed" ? "text-rose-500" : "text-emerald-600"}`}>
+                        {followUpResult.card.orientation}
+                      </p>
+                    </div>
+                    <p className="text-sm leading-relaxed text-slate-600 flex-1">{followUpResult.interpretation}</p>
+                  </div>
+                </Card>
+              }
             </>
         }
         </div>

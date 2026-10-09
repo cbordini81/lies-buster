@@ -50,6 +50,91 @@ export default async function(req) {
     };
     const deckOverview = DECK_OVERVIEW[deckKey] || DECK_OVERVIEW.riderwaite;
 
+    // ---------- Follow-up mode ----------
+    // After a full reading, the user may ask one follow-up question and draw
+    // one more card. Here we interpret that single card in the context of the
+    // original reading and the new question.
+    if (body.followUp) {
+      const followUpQuestion = (body.followUpQuestion || "").toString().trim();
+      const followUpCard = body.card && typeof body.card === "object" ? body.card : null;
+      const prevOverview = (body.context?.overview || "").toString();
+      const prevCards = Array.isArray(body.context?.cards) ? body.context.cards : [];
+      const prevGuidance = (body.context?.guidance || "").toString();
+
+      if (!followUpQuestion) {
+        return Response.json({ error: "A follow-up question is required." }, { status: 400 });
+      }
+      if (!followUpCard || !followUpCard.name) {
+        return Response.json({ error: "No follow-up card was drawn." }, { status: 400 });
+      }
+
+      const prevCardList = prevCards.map((c, i) =>
+        `${i + 1}. ${c.name || "?"} (${c.orientation || "?"})${c.position ? ` — ${c.position}` : ""}`
+      ).join("\n");
+
+      const orientationNote = isOracle
+        ? "This is an angel oracle deck — all cards are drawn upright; speak to its angelic quality and message."
+        : "Respect the card orientation (reversed meanings apply when reversed).";
+
+      const followUpPrompt = `You are a warm, insightful tarot reader inside the "Lies Buster" app, reading with the ${deckLabel} deck. The user already received a full reading and now asks ONE follow-up question.
+
+ORIGINAL QUESTION:
+"""
+${question.slice(0, 1500)}
+"""
+
+ORIGINAL READING:
+Overview: ${prevOverview.slice(0, 1200)}
+Cards:
+${prevCardList}
+Guidance: ${prevGuidance.slice(0, 800)}
+
+FOLLOW-UP QUESTION:
+"""
+${followUpQuestion.slice(0, 1500)}
+"""
+
+ONE MORE CARD WAS DRAWN:
+${followUpCard.name} (${followUpCard.orientation || "upright"}). Keywords: ${followUpCard.meaning || ""}
+
+Interpret this single new card as a direct answer to the follow-up question, building on the original reading. Be specific — tie the card's meaning to the follow-up question and the context of the original spread. Use clear, plain language. ${orientationNote} ${deckVoice} ${lang === "it" ? "Write the ENTIRE response in Italian." : lang === "es" ? "Write the ENTIRE response in Spanish." : ""} Do not include any disclaimers, legal notices, or "for entertainment purposes only" lines anywhere in the response.
+
+Return JSON with:
+- "interpretation": a 3-5 sentence interpretation of this card as the answer to the follow-up question (string)`;
+
+      const followUpRes = await base44.asServiceRole.integrations.Core.InvokeLLM({
+        prompt: followUpPrompt,
+        response_json_schema: {
+          type: "object",
+          properties: {
+            interpretation: { type: "string" },
+          },
+          required: ["interpretation"],
+        },
+      });
+
+      const stripFollowUp = (s) => {
+        if (typeof s !== "string") return s;
+        return s
+          .replace(/this\s+[^.\n]{0,50}?is\s+for\s+entertainment\s+purposes\s+only[^.]*\.?/gi, "")
+          .replace(/for\s+entertainment\s+purposes\s+only[^.]*\.?/gi, "")
+          .replace(/\s{2,}/g, " ")
+          .trim();
+      };
+
+      return Response.json({
+        card: {
+          name: followUpCard.name,
+          orientation: followUpCard.orientation || "upright",
+          meaning: followUpCard.meaning || "",
+          artwork: followUpCard.artwork || null,
+          arcana: followUpCard.arcana || null,
+          suit: followUpCard.suit || null,
+        },
+        interpretation: stripFollowUp(followUpRes.interpretation),
+      });
+    }
+
     if (!question) {
       return Response.json({ error: "A question is required." }, { status: 400 });
     }
