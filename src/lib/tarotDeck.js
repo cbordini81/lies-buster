@@ -3,6 +3,8 @@
 // drawCards(deckKey, count) freshly shuffles unique cards with orientation.
 import marcelloArtwork from "@/components/tarot/marcelloArtwork";
 import thothArtwork from "@/components/tarot/thothArtwork";
+import marseilleArtwork from "@/components/tarot/marseilleArtwork";
+import angelArtwork from "@/components/tarot/angelArtwork";
 import randomIndex from "@/components/tarot/randomIndex";
 
 // ---------- Rider-Waite (classic) ----------
@@ -221,13 +223,19 @@ export const DECKS = {
     label: "Aunty Jenny",
     description: "No matter how bad it seems, we'll find the light together",
     artwork: "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/7fbac71e1_generated_image.png",
-    cards: buildTarotDeck(MARSEILLE_MAJOR, MARSEILLE_SUITS, MARSEILLE_COURT),
+    cards: buildTarotDeck(MARSEILLE_MAJOR, MARSEILLE_SUITS, MARSEILLE_COURT).map((card) => ({
+      ...card,
+      artwork: marseilleArtwork(card),
+    })),
   },
   angel: {
     label: "Orion",
     description: "The angels and the stars will lead you to your true home",
     artwork: "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/71b45f119_generated_image.png",
-    cards: ANGEL_CARDS.map((c, i) => ({ id: i + 1, name: c.name, arcana: "Oracle", upright: c.upright, reversed: c.reversed })),
+    cards: ANGEL_CARDS.map((c, i) => ({ id: i + 1, name: c.name, arcana: "Oracle", upright: c.upright, reversed: c.reversed })).map((card) => ({
+      ...card,
+      artwork: angelArtwork(card),
+    })),
   },
 };
 
