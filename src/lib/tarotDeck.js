@@ -197,7 +197,7 @@ function buildTarotDeck(major, suits, court) {
 
 export const DECKS = {
   riderwaite: {
-    label: "Rider-Waite",
+    label: "Magic Luna",
     description: "Marcello, a warm grounded voice for practical insights",
     artwork: "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/09452a786_generated_image.png",
     cards: buildTarotDeck(RW_MAJOR, RW_SUITS, RW_RANKS.slice(10)),
