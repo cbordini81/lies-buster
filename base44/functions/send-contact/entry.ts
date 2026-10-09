@@ -14,6 +14,22 @@ const rateLimitOk = createRateLimiter(3);
 
 export default async function(req: Request): Promise<Response> {
   try {
+    // The app is public (no login), so there is no signed-in user to check.
+    // Verify the caller is the app's own frontend: the SDK calls functions
+    // same-origin, so a legitimate submission always carries a matching
+    // Origin/Referer. This blocks strangers hitting the public URL to spam
+    // the support inbox; the per-IP rate limit bounds any spoofed-Origin abuse.
+    const appOrigin = new URL(req.url).origin;
+    const originHeader = req.headers.get('origin');
+    let refererOrigin = null;
+    const refererHeader = req.headers.get('referer');
+    if (refererHeader) {
+      try { refererOrigin = new URL(refererHeader).origin; } catch {}
+    }
+    if (originHeader !== appOrigin && refererOrigin !== appOrigin) {
+      return Response.json({ error: 'Forbidden' }, { status: 403 });
+    }
+
     const clientIP = getClientIP(req);
     if (!rateLimitOk(clientIP)) {
       return Response.json({ error: 'Too many messages. Please try again later.' }, { status: 429 });
