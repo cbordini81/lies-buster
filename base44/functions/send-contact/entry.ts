@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
+import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
 
 function escapeHtml(str) {
   return String(str)
@@ -9,33 +10,7 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
-// --- Rate limiting: 3 messages per IP per hour, best-effort in-memory ---
-const WINDOW_MS = 60 * 60 * 1000; // 1 hour
-const MAX_PER_WINDOW = 3;
-const ipHits = new Map<string, number[]>();
-
-function getClientIP(req: Request): string {
-  const headers = req.headers;
-  const fwd = headers.get('x-forwarded-for');
-  if (fwd) return fwd.split(',')[0].trim();
-  const real = headers.get('x-real-ip');
-  if (real) return real.trim();
-  const cf = headers.get('cf-connecting-ip');
-  if (cf) return cf.trim();
-  return 'unknown';
-}
-
-function rateLimitOk(ip: string): boolean {
-  const now = Date.now();
-  const hits = (ipHits.get(ip) || []).filter((t) => now - t < WINDOW_MS);
-  if (hits.length >= MAX_PER_WINDOW) {
-    ipHits.set(ip, hits);
-    return false;
-  }
-  hits.push(now);
-  ipHits.set(ip, hits);
-  return true;
-}
+const rateLimitOk = createRateLimiter(3);
 
 export default async function(req: Request): Promise<Response> {
   try {
