@@ -215,8 +215,8 @@ export const DECKS = {
     cards: buildTarotDeck(MARSEILLE_MAJOR, MARSEILLE_SUITS, MARSEILLE_COURT),
   },
   angel: {
-    label: "Angel Cards",
-    description: "Oracle deck of archangels & angelic qualities — no reversals.",
+    label: "Orion",
+    description: "The angels and the stars will lead you to your true home",
     artwork: "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/71b45f119_generated_image.png",
     cards: ANGEL_CARDS.map((c, i) => ({ id: i + 1, name: c.name, arcana: "Oracle", upright: c.upright, reversed: c.reversed })),
   },
