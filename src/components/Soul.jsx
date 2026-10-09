@@ -472,6 +472,30 @@ export default function Soul() {
             />
           </div>
 
+          {/* Print button at end of reading */}
+          <div className="flex justify-center mt-6">
+            <button
+              onClick={() => printSoulReading({
+                name, birthDate, birthTime, birthPlace,
+                resultsHtml: resultsRef.current?.innerHTML || "",
+                lang,
+              })}
+              className="group flex items-center gap-2 px-6 py-2.5 rounded-full transition-all hover:scale-105 active:scale-95"
+              style={{
+                fontFamily: SERIF,
+                background: "linear-gradient(135deg, #e8e4f0 0%, #c8c2dc 50%, #9a93b0 100%)",
+                color: "#3a2e4a",
+                boxShadow: "inset 0 1px 2px rgba(255,255,255,0.7), 0 2px 8px rgba(60,50,90,0.25)",
+                border: "1px solid #9a93b0",
+              }}
+            >
+              <Printer className="w-4 h-4" />
+              <span className="text-sm font-medium tracking-wide">
+                {lang === "it" ? "Stampa / Salva" : "Print / Save"}
+              </span>
+            </button>
+          </div>
+
           {/* Share buttons */}
           <div className="mt-5">
             <ReadingShare
