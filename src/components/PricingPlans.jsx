@@ -8,6 +8,7 @@ import { detectCurrency, getPrice, CURRENCY_LABELS, CURRENCIES, PAYPAL_PLAN_IDS 
 import { isNativeMobileApp } from "@/lib/nativeApp";
 import PlansPaywall from "@/components/PlansPaywall";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
+import PhoneVerify from "@/components/PhoneVerify";
 
 const PLANS = [
 {
@@ -47,7 +48,7 @@ export default function PricingPlans() {
   const [override, setOverride] = useState(null);
   const [promoCode, setPromoCode] = useState("");
   const [promoError, setPromoError] = useState("");
-  const [trialEmail, setTrialEmail] = useState("");
+  const [verifiedPhone, setVerifiedPhone] = useState(null);
   const detected = useMemo(() => detectCurrency(), []);
   const currency = override || detected;
   const native = useMemo(() => isNativeMobileApp(), []);
@@ -104,13 +105,10 @@ export default function PricingPlans() {
       alert("This plan is temporarily unavailable. Please try again.");
       return;
     }
-    // The weekly plan offers a 7-day trial; collect the email up front so the
-    // backend can verify the customer hasn't already redeemed it.
-    if (plan.id === "weekly") {
-      if (!trialEmail.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trialEmail.trim())) {
-        setPromoError("Enter your email to start the free trial.");
-        return;
-      }
+    // The weekly plan offers a 7-day trial gated by a verified phone number.
+    if (plan.id === "weekly" && !verifiedPhone) {
+      setPromoError("Verify your phone number to start the free trial.");
+      return;
     }
     const isFramed = window.self !== window.top;
     const checkoutTab = isFramed ? window.open("", "_blank") : null;
@@ -128,7 +126,7 @@ export default function PricingPlans() {
         currency,
         promotion_code: promoCode.trim() || undefined
       };
-      if (plan.id === "weekly") checkoutPayload.email = trialEmail.trim();
+      if (plan.id === "weekly") checkoutPayload.phone = verifiedPhone;
       const response = await base44.functions.invoke("create-checkout", checkoutPayload);
       if (response.data?.promo_invalid) setPromoError("Invalid promo code");
       if (!response.data?.url) throw new Error("Missing checkout link");
@@ -179,12 +177,7 @@ export default function PricingPlans() {
               {plan.trial ?
               <div className="mb-4">
                 <p className="text-xs text-emerald-600 font-medium mb-2">{plan.trial}</p>
-                <input
-                  type="email"
-                  value={trialEmail}
-                  onChange={(e) => { setTrialEmail(e.target.value); setPromoError(""); }}
-                  placeholder="your@email.com"
-                  className="w-full text-sm px-3 py-1.5 rounded-full border border-slate-200 text-slate-700 focus:outline-none focus:border-slate-400" />
+                <PhoneVerify onVerified={setVerifiedPhone} />
               </div> :
 
               <div className="mb-4" />
@@ -198,7 +191,7 @@ export default function PricingPlans() {
               </ul>
               <Button
                 onClick={() => handleSubscribe(plan)}
-                disabled={loadingId === plan.id || loadingId === `paypal-${plan.id}`}
+                disabled={loadingId === plan.id || loadingId === `paypal-${plan.id}` || (plan.id === "weekly" && !verifiedPhone)}
                 variant={plan.highlight ? "default" : "outline"}
                 className={`w-full rounded-full ${plan.highlight ? "bg-slate-900 hover:bg-slate-800 text-white" : "border-slate-300 text-slate-900 hover:bg-slate-50"}`}>
                 

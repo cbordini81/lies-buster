@@ -1,4 +1,5 @@
 import { secrets } from "base44:runtime";
+import { createClientFromRequest } from "npm:@base44/sdk@0.8.52";
 import { getClientIP, createRateLimiter } from "../../shared/rateLimit.ts";
 
 // Bound checkout-session creation per IP per hour so a public caller cannot
@@ -32,44 +33,6 @@ const VALID_CURRENCIES = ["aud", "usd", "eur", "gbp"];
 // Only the weekly plan offers a free trial, and only for 7 days.
 const TRIAL_DAYS = { weekly: 7 };
 
-// Returns true if a Stripe customer with this email has already started a
-// free trial on any weekly price. Used to stop the same person redeeming the
-// 7-day trial more than once (the app is public, so there is no app user to
-// gate on — email is the only stable key available before checkout).
-async function customerAlreadyTrialed(email, key, weeklyPriceIds) {
-  const stripeHeaders = { "Authorization": `Bearer ${key}`, "Stripe-Version": "2025-10-29.clover" };
-  let custUrl = `https://api.stripe.com/v1/customers?email=${encodeURIComponent(email)}&limit=100`;
-  while (custUrl) {
-    const custRes = await fetch(custUrl, { headers: stripeHeaders, signal: AbortSignal.timeout(10000) });
-    const custData = await custRes.json();
-    if (!custRes.ok) {
-      console.error("Trial eligibility customer lookup error:", custData);
-      return false; // never block checkout on a lookup failure
-    }
-    for (const cust of custData.data) {
-      let subUrl = `https://api.stripe.com/v1/subscriptions?customer=${cust.id}&status=all&limit=100`;
-      while (subUrl) {
-        const subRes = await fetch(subUrl, { headers: stripeHeaders, signal: AbortSignal.timeout(10000) });
-        const subData = await subRes.json();
-        if (!subRes.ok) break;
-        for (const sub of subData.data) {
-          if (sub.trial_end && sub.trial_end > 0) {
-            const usedWeekly = (sub.items?.data || []).some((it) => weeklyPriceIds.includes(it.price?.id));
-            if (usedWeekly) return true;
-          }
-        }
-        subUrl = subData.has_more
-          ? `https://api.stripe.com/v1/subscriptions?customer=${cust.id}&status=all&limit=100&starting_after=${subData.data[subData.data.length - 1].id}`
-          : null;
-      }
-    }
-    custUrl = custData.has_more
-      ? `https://api.stripe.com/v1/customers?email=${encodeURIComponent(email)}&limit=100&starting_after=${custData.data[custData.data.length - 1].id}`
-      : null;
-  }
-  return false;
-}
-
 export default async function(req) {
   try {
     // The app is public (no login), so there is no signed-in user to check.
@@ -92,7 +55,7 @@ export default async function(req) {
     }
 
     const body = await req.json();
-    const { plan, currency, email, promotion_code } = body;
+    const { plan, currency, email, phone, promotion_code } = body;
 
     const planSlug = String(plan || "").toLowerCase();
     const cur = String(currency || "usd").toLowerCase();
@@ -105,13 +68,24 @@ export default async function(req) {
     const key = secrets.get("STRIPE_SECRET_KEY");
     const appId = secrets.get("BASE44_APP_ID");
 
-    // For the trial plan, check Stripe for a prior trial on this email and
-    // strip the free week if they already used one.
+    // The weekly plan offers a 7-day trial gated by phone verification. The
+    // phone must be verified (via verify-phone) and not already used for a
+    // trial. This is the server-side gate, so a client cannot fake it.
     let effectiveTrialDays = trialDays;
-    if (trialDays > 0 && email) {
-      const weeklyPriceIds = Object.values(STRIPE_PRICE_MAP.weekly);
-      if (await customerAlreadyTrialed(email, key, weeklyPriceIds)) {
+    if (trialDays > 0) {
+      if (!phone) {
+        return Response.json({ error: "Verify your phone number to start the free trial." }, { status: 400 });
+      }
+      const base44 = createClientFromRequest(req);
+      const pvRes = await base44.asServiceRole.entities.PhoneVerification.filter({ phone }, { limit: 1 });
+      const pv = pvRes?.items?.[0];
+      if (!pv || !pv.verified) {
+        return Response.json({ error: "Verify your phone number to start the free trial." }, { status: 400 });
+      }
+      if (pv.trial_used) {
         effectiveTrialDays = 0;
+      } else {
+        await base44.asServiceRole.entities.PhoneVerification.update(pv.id, { trial_used: true });
       }
     }
 
