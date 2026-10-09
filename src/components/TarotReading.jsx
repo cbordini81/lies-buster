@@ -255,7 +255,7 @@ export default function TarotReading() {
               {drawn.cards.map((c, i) =>
             <div key={i} className="rounded-xl border border-violet-100 bg-gradient-to-b from-violet-50/60 to-white p-3 text-center">
                   <p className="text-[10px] uppercase tracking-wide text-violet-400 font-semibold leading-tight min-h-[28px]">{c.position}</p>
-                  <TarotCardFace card={c} deckArtwork={DECKS[drawn.deck]?.artwork} />
+                  <TarotCardFace card={c} />
                   <p className="text-sm font-semibold text-slate-800 leading-tight">{c.name}</p>
                   <p className={`text-[11px] mt-0.5 font-medium ${c.orientation === "reversed" ? "text-rose-500" : "text-emerald-600"}`}>
                     {c.orientation}
