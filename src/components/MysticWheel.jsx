@@ -57,6 +57,18 @@ export default function MysticWheel() {
         />
 
         <svg viewBox="0 0 220 220" className="absolute inset-0 w-full h-full">
+          {/* Soft luminous center fill — fills the void so the dark
+              background doesn't show through as a dark spot */}
+          <defs>
+            <radialGradient id="mystic-center-glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="rgba(210,200,235,0.22)" />
+              <stop offset="45%" stopColor="rgba(190,180,220,0.12)" />
+              <stop offset="80%" stopColor="rgba(170,160,205,0.04)" />
+              <stop offset="100%" stopColor="rgba(170,160,205,0)" />
+            </radialGradient>
+          </defs>
+          <circle cx="110" cy="110" r="100" fill="url(#mystic-center-glow)" />
+
           {/* Outer zodiac ring — rotating clockwise */}
           <g style={{ transformOrigin: "110px 110px", animation: "mystic-spin-cw 40s linear infinite" }}>
             <circle cx="110" cy="110" r="100" fill="none" stroke="#c9c0e0" strokeWidth="1" opacity="0.5" />
