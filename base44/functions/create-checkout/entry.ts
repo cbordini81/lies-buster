@@ -30,7 +30,12 @@ const TRIAL_DAYS = { weekly: 7 };
 export default async function(req) {
   try {
     const body = await req.json();
-    const { plan, currency, origin, email, promotion_code } = body;
+    const { plan, currency, email, promotion_code } = body;
+
+    // Derive return URLs from the request's own origin — never trust a
+    // client-supplied origin, which could redirect paying customers to an
+    // attacker-controlled site after checkout.
+    const appOrigin = new URL(req.url).origin;
 
     const planSlug = String(plan || "").toLowerCase();
     const cur = String(currency || "usd").toLowerCase();
@@ -47,8 +52,8 @@ export default async function(req) {
     params.append("mode", "subscription");
     params.append("line_items[0][price]", priceId);
     params.append("line_items[0][quantity]", "1");
-    params.append("success_url", `${origin || ""}/?success=true`);
-    params.append("cancel_url", `${origin || ""}/`);
+    params.append("success_url", `${appOrigin}/?success=true`);
+    params.append("cancel_url", `${appOrigin}/`);
     params.append("metadata[base44_app_id]", appId || "");
     params.append("subscription_data[metadata][base44_app_id]", appId || "");
     if (email) params.append("customer_email", email);

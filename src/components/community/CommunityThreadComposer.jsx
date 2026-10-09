@@ -24,9 +24,13 @@ export default function CommunityThreadComposer({ communityId, authorName, onPos
     setPosting(true);
     setError("");
     try {
-      const threadTitle = title.trim() || body.trim().split(/\r?\n/)[0].slice(0, 100);
-      const thread = await base44.entities.Thread.create({ title: threadTitle, body: body.trim(), community_id: communityId, author_name: authorName });
-      onPosted(thread.id);
+      const res = await base44.functions.invoke("create-community-post", {
+        type: "thread",
+        title: title.trim(),
+        body: body.trim(),
+        community_id: communityId
+      });
+      onPosted(res.data?.id);
     } catch (e) {
       setError(e.message || L("Impossibile pubblicare. Riprova.", "No se pudo publicar. Inténtalo de nuevo.", "Couldn't post. Please try again."));
     } finally {

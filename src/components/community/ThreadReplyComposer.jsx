@@ -23,9 +23,13 @@ export default function ThreadReplyComposer({ threadId, authorName, onPosted }) 
     setPosting(true);
     setError("");
     try {
-      const reply = await base44.entities.Reply.create({ body: body.trim(), thread_id: threadId, author_name: authorName });
+      const res = await base44.functions.invoke("create-community-post", {
+        type: "reply",
+        body: body.trim(),
+        thread_id: threadId
+      });
       setBody("");
-      onPosted(reply);
+      onPosted(res.data);
     } catch (e) {
       setError(e.message || L("Impossibile rispondere. Riprova.", "No se pudo responder. Inténtalo de nuevo.", "Couldn't post your reply. Please try again."));
     } finally {

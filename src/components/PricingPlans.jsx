@@ -81,8 +81,7 @@ export default function PricingPlans() {
     setLoadingId(`paypal-${plan.id}`);
     try {
       const response = await base44.functions.invoke("create-paypal-checkout", {
-        plan: plan.id,
-        origin: window.location.origin
+        plan: plan.id
       });
       if (!response.data?.url) throw new Error("Missing checkout link");
       if (checkoutTab) {
@@ -118,7 +117,6 @@ export default function PricingPlans() {
       const response = await base44.functions.invoke("create-checkout", {
         plan: plan.id,
         currency,
-        origin: window.location.origin,
         promotion_code: promoCode.trim() || undefined
       });
       if (response.data?.promo_invalid) setPromoError("Invalid promo code");

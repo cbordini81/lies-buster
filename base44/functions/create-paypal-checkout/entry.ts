@@ -30,10 +30,15 @@ const PAYPAL_PLAN_IDS = {
 export default async function (req) {
   try {
     const body = await req.json();
-    const { plan, origin } = body;
+    const { plan } = body;
     const planSlug = String(plan || "").toLowerCase();
     const planId = PAYPAL_PLAN_IDS[planSlug];
     if (!planId) return Response.json({ error: "Invalid plan" }, { status: 400 });
+
+    // Derive return URLs from the request's own origin — never trust a
+    // client-supplied origin, which could redirect paying customers to an
+    // attacker-controlled site after checkout.
+    const appOrigin = new URL(req.url).origin;
 
     const appId = secrets.get("BASE44_APP_ID");
     const accessToken = await getAccessToken();
@@ -50,8 +55,8 @@ export default async function (req) {
         plan_id: planId,
         application_context: {
           brand_name: "Lies Buster",
-          return_url: `${origin || ""}/?success=true`,
-          cancel_url: `${origin || ""}/`,
+          return_url: `${appOrigin}/?success=true`,
+          cancel_url: `${appOrigin}/`,
           user_action: "SUBSCRIBE_NOW",
         },
         custom_id: appId || "",

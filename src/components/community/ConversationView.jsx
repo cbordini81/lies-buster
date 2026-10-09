@@ -52,12 +52,11 @@ export default function ConversationView({ partner, myId, myName, onBack }) {
     if (!draft.trim() || sending) return;
     setSending(true);
     try {
-      await base44.entities.DirectMessage.create({
+      await base44.functions.invoke("create-community-post", {
+        type: "message",
         recipient_id: partner.id,
         recipient_name: partner.name,
-        sender_name: myName,
-        body: draft.trim(),
-        read: false
+        body: draft.trim()
       });
       setDraft("");
       loadMessages();

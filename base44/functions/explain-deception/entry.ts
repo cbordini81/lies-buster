@@ -6,6 +6,13 @@ export default async function(req) {
   try {
     const base44 = createClientFromRequest(req);
 
+    // Premium feature: require an authenticated, subscribed user.
+    const user = await base44.auth.me();
+    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    if (!user.premium_unlocked) {
+      return Response.json({ error: 'Premium subscription required' }, { status: 403 });
+    }
+
     const body = await req.json().catch(() => ({}));
     const text = (body.text || "").toString();
     const parameters = Array.isArray(body.parameters) ? body.parameters : [];

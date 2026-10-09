@@ -47,16 +47,16 @@ export default function CommunityList({ authorName, isAdmin, currentUserId, onOp
     if (!form.name.trim()) return;
     setCreating(true);
     try {
-      const discussion = await base44.entities.Community.create({
+      const res = await base44.functions.invoke("create-community-post", {
+        type: "community",
         name: form.name.trim(),
         description: form.description.trim(),
         category: form.category.trim() || t("community.general"),
-        emoji: form.emoji,
-        author_name: authorName,
+        emoji: form.emoji
       });
       setForm({ name: "", description: "", category: "", emoji: "💬" });
       setShowForm(false);
-      onOpen(discussion.id);
+      onOpen(res.data?.id);
     } catch (e) {
       toast({ title: t("community.couldntCreate"), description: e.message, variant: "destructive" });
     }
