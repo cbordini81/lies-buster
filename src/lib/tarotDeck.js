@@ -2,6 +2,7 @@
 // Each deck exports a list of cards with name + upright/reversed keywords.
 // drawCards(deckKey, count) freshly shuffles unique cards with orientation.
 import marcelloArtwork from "@/components/tarot/marcelloArtwork";
+import thothArtwork from "@/components/tarot/thothArtwork";
 import randomIndex from "@/components/tarot/randomIndex";
 
 // ---------- Rider-Waite (classic) ----------
@@ -211,7 +212,10 @@ export const DECKS = {
     label: "Magic Luna",
     description: "My powers are yours, lets look into the deepest secrets of the soul",
     artwork: "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/deff76189_davinci_portrait_of_a_mystical_looking_woman_holding_tarot.png",
-    cards: buildTarotDeck(THOTH_MAJOR, THOTH_SUITS, THOTH_COURT),
+    cards: buildTarotDeck(THOTH_MAJOR, THOTH_SUITS, THOTH_COURT).map((card) => ({
+      ...card,
+      artwork: thothArtwork(card),
+    })),
   },
   marseille: {
     label: "Aunty Jenny",
