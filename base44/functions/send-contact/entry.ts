@@ -1,4 +1,4 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
 
 function escapeHtml(str) {
@@ -14,20 +14,15 @@ const rateLimitOk = createRateLimiter(3);
 
 export default async function(req: Request): Promise<Response> {
   try {
-    // The app is public (no login), so there is no signed-in user to check.
-    // Verify the caller is the app's own frontend: the SDK calls functions
-    // same-origin, so a legitimate submission always carries a matching
-    // Origin/Referer. This blocks strangers hitting the public URL to spam
-    // the support inbox; the per-IP rate limit bounds any spoofed-Origin abuse.
-    const appOrigin = new URL(req.url).origin;
-    const originHeader = req.headers.get('origin');
-    let refererOrigin = null;
-    const refererHeader = req.headers.get('referer');
-    if (refererHeader) {
-      try { refererOrigin = new URL(refererHeader).origin; } catch {}
+    // Origin/Referer headers can be forged and do not identify the caller.
+    // Validate the caller's platform session before any privileged email send.
+    const base44 = createClientFromRequest(req);
+    if (!await base44.auth.isAuthenticated()) {
+      return Response.json({ error: 'Please sign in to send a support message.' }, { status: 401 });
     }
-    if (originHeader !== appOrigin && refererOrigin !== appOrigin) {
-      return Response.json({ error: 'Forbidden' }, { status: 403 });
+    const user = await base44.auth.me();
+    if (!user?.id) {
+      return Response.json({ error: 'Please sign in to send a support message.' }, { status: 401 });
     }
 
     const clientIP = getClientIP(req);
@@ -35,7 +30,6 @@ export default async function(req: Request): Promise<Response> {
       return Response.json({ error: 'Too many messages. Please try again later.' }, { status: 429 });
     }
 
-    const base44 = createClientFromRequest(req);
     const body = await req.json();
     const name = (body?.name || '').trim().slice(0, 100);
     const email = (body?.email || '').trim().slice(0, 200);
