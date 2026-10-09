@@ -16,6 +16,7 @@ export default function Contact() {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
+  const [honeypot, setHoneypot] = useState("");
 
   const submit = async (e) => {
     e.preventDefault();
@@ -30,6 +31,7 @@ export default function Contact() {
         name: name.trim(),
         email: email.trim(),
         message: message.trim(),
+        website: honeypot,
       });
       setSent(true);
       setName("");
@@ -74,6 +76,12 @@ export default function Contact() {
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1.5">{t("support.message")}</label>
               <Textarea value={message} onChange={(e) => setMessage(e.target.value)} placeholder={t("support.message")} className="min-h-[140px] resize-y rounded-xl" />
+            </div>
+
+            {/* Honeypot: hidden from real users, bots fill it and get silently rejected */}
+            <div aria-hidden="true" style={{ position: "absolute", left: "-9999px", top: "auto", width: "1px", height: "1px", overflow: "hidden" }}>
+              <label>Website (leave empty)</label>
+              <input tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
             </div>
 
             {error && (
