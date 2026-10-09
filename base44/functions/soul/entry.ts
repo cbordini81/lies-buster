@@ -177,6 +177,69 @@ function buildComparison(natal, draconic) {
   }).filter(Boolean);
 }
 
+async function generateInterpretations(base44, lang, natal, draconic, comparison) {
+  // Per-planet comparison interpretations
+  const rows = comparison
+    .map((r) => `- ${r.planet}: natal ${r.natalSign} (${r.natalDegree}°), draconic ${r.draconicSign} (${r.draconicDegree}°)`)
+    .join("\n");
+
+  const compPrompt = `You are a soulful astrologer interpreting the Draconic chart (the soul blueprint, North Node anchored at 0° Aries) against the Natal chart (the conscious personality expression at birth).
+For each celestial body below, the natal sign (personality) and draconic sign (soul-level evolutionary intent) are given.
+Write a 2-3 sentence interpretation for EACH body explaining what the shift from the natal sign to the draconic sign means at a soul level — the karmic lesson and the soul's deeper expression of that planetary energy. Use the example phrasing pattern: "Your natal [body] in [natal sign] ... but your draconic [body] in [draconic sign] means ...".
+Tone: warm, insightful, poetic yet grounded. Address the reader directly as "you".
+Write entirely in ${lang === "it" ? "Italian" : lang === "es" ? "Spanish" : "English"}.
+Bodies:
+${rows}`;
+
+  let comparisonInterpretations = [];
+  try {
+    const res = await base44.asServiceRole.integrations.Core.InvokeLLM({
+      prompt: compPrompt,
+      response_json_schema: {
+        type: "object",
+        properties: {
+          interpretations: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                planet: { type: "string" },
+                explanation: { type: "string" }
+              }
+            }
+          }
+        }
+      }
+    });
+    comparisonInterpretations = res.interpretations || [];
+  } catch (e) {
+    // Interpretations are optional — the chart data still displays
+  }
+
+  // Ascendant interpretation
+  const natalAsc = natal?.angles?.Ascendant;
+  const dracAsc = draconic?.angles?.Ascendant;
+  let ascendantInterpretation = "";
+  if (natalAsc && dracAsc) {
+    const ascPrompt = `You are a soulful astrologer interpreting the Ascendant (the rising sign — the mask, first impression, and way the soul meets the world).
+A person has:
+- Natal Ascendant in ${natalAsc.sign} (${natalAsc.degree}°) — the personality's rising mask in this lifetime.
+- Draconic Ascendant in ${dracAsc.sign} (${dracAsc.degree}°) — the soul's original rising identity, with the North Node anchored at 0° Aries.
+Write 3-4 sentences explaining the shift from the natal Ascendant to the draconic Ascendant: what the personality projects consciously versus the soul's deeper rising essence, and the karmic invitation in that difference. Use the phrasing pattern: "Your natal Ascendant in ${natalAsc.sign} ... but your draconic Ascendant in ${dracAsc.sign} means ...".
+Tone: warm, insightful, poetic yet grounded. Address the reader directly as "you".
+Write entirely in ${lang === "it" ? "Italian" : "English"}.`;
+
+    try {
+      const res = await base44.asServiceRole.integrations.Core.InvokeLLM({ prompt: ascPrompt });
+      ascendantInterpretation = typeof res === "string" ? res : res.text || "";
+    } catch (e) {
+      // Interpretation is optional
+    }
+  }
+
+  return { comparisonInterpretations, ascendantInterpretation };
+}
+
 export default async function(req) {
   try {
     const base44 = createClientFromRequest(req);
@@ -185,6 +248,8 @@ export default async function(req) {
 
     const body = await req.json();
     const { you } = body;
+    const langRaw = (body.lang || "en").toString();
+    const lang = langRaw === "it" ? "it" : langRaw === "es" ? "es" : "en";
 
     if (!you?.date || !you?.place) {
       return Response.json({ error: 'Date and place of birth are required' }, { status: 400 });
@@ -195,12 +260,17 @@ export default async function(req) {
     const comparison = buildComparison(natal, draconic);
     const nodeOffset = rev(360 - natal.planets.NorthNode.longitude);
 
+    const { comparisonInterpretations, ascendantInterpretation } =
+      await generateInterpretations(base44, lang, natal, draconic, comparison);
+
     return Response.json({
       natal,
       draconic,
       comparison,
       nodeOffset: Math.round(nodeOffset * 100) / 100,
-      northNodeLongitude: natal.planets.NorthNode.longitude
+      northNodeLongitude: natal.planets.NorthNode.longitude,
+      comparisonInterpretations,
+      ascendantInterpretation
     });
   } catch (error) {
     console.error('soul error:', error.message);

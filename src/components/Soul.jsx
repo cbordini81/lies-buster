@@ -155,7 +155,7 @@ export default function Soul() {
           ...(coords ? { lat: coords.lat, lon: coords.lon, timezone: coords.timezone } : {}),
         },
       };
-      const res = await base44.functions.invoke("soul", payload);
+      const res = await base44.functions.invoke("soul", { ...payload, lang });
       setData(res.data);
     } catch (e) {
       setError(e?.message || "The stars are dim — try again when the night has cleared.");
@@ -397,7 +397,7 @@ export default function Soul() {
           </div>
 
           {/* Ascendant comparison */}
-          <SoulAscendant natal={data.natal} draconic={data.draconic} />
+          <SoulAscendant natal={data.natal} draconic={data.draconic} interpretation={data.ascendantInterpretation} />
 
           {/* Comparison table */}
           <div
@@ -460,7 +460,7 @@ export default function Soul() {
             </div>
 
             {/* Per-planet soul vs personality interpretation */}
-            <SoulComparison comparison={data.comparison} />
+            <SoulComparison comparison={data.comparison} interpretations={data.comparisonInterpretations} />
 
             {/* Draconic aspect interpretations — soul-level geometry */}
             <SoulAspects

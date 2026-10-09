@@ -12,6 +12,12 @@ const ZODIAC = [
 
 function rev(x) { return ((x % 360) + 360) % 360; }
 
+function ordinal(n) {
+  const s = ["th", "st", "nd", "rd"];
+  const v = n % 100;
+  return s[(v - 20) % 10] || s[v] || s[0];
+}
+
 // Geocoding: place name → lat, lon, IANA timezone (Open-Meteo, free, no key)
 async function geocode(place) {
   const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(place)}&count=1&language=en&format=json`;
@@ -108,6 +114,56 @@ async function computeChart(person) {
   };
 }
 
+const fmtPlanets = (planets) =>
+  Object.entries(planets).map(([n, p]) => `${n} in ${p.sign} (${p.degree}°)`).join(", ");
+const fmtHouses = (houses) =>
+  Array.from({ length: 12 }, (_, i) => {
+    const h = i + 1;
+    const lon = houses[h];
+    const sign = ZODIAC[Math.floor(lon / 30) % 12];
+    const deg = Math.round((lon % 30) * 10) / 10;
+    return `${h}${ordinal(h)} house cusp: ${sign} ${deg}°`;
+  }).join("; ");
+const fmtAspects = (aspects) =>
+  aspects.map((a) => `${a.planetA} ${a.aspect} ${a.planetB} (orb ${a.orb}°)`).join(", ");
+const fmtOverlays = (overlays) =>
+  overlays.map((o) => `${o.planet} in their ${o.house}${ordinal(o.house)} house (${o.sign})`).join(", ");
+
+async function generateReading(base44, lang, you, them, chartData) {
+  const seedLine = `The seeker has completed a long journey of discernment that has sharpened their ability to see clearly. They come to this reading with that quiet wisdom.`;
+  const youLine = `The seeker, ${you.name || "the wanderer"}, was born on ${you.date} at ${you.time || "an unrecorded hour"} in ${you.place || "an unrecorded place"}.`;
+
+  if (!them) {
+    // Natal reading
+    let chartLine = "";
+    let useComputed = "";
+    if (chartData?.you) {
+      chartLine = `\n\nThe precise natal chart, computed from the actual planetary positions:\n\n${fmtPlanets(chartData.you.planets)}\nRising sign (Ascendant): ${chartData.you.risingSign}\nHouses: ${fmtHouses(chartData.you.houses)}\nInner aspects: ${fmtAspects(chartData.natalAspects || [])}\n\nUse these computed chart positions as the factual foundation of the reading. Name the specific signs, houses, and aspects. Do not guess the sun sign — use the computed one. Let the inner aspects and house placements drive the narrative of who this person is.`;
+      useComputed = "Use the computed chart positions to name the seeker's sun sign, rising sign, and the key inner aspects and house placements. Speak of how specific planets converse within the one chart — conjunctions as fused energies, trines as flowing gifts, squares as inner friction that tempers, oppositions as internal mirrors. ";
+    }
+
+    const res = await base44.asServiceRole.integrations.Core.InvokeLLM({
+      prompt: `You are a wise, compassionate astrologer with a mystical gift for reading the stars. ${youLine} ${seedLine}${chartLine}\n\nWrite a personalised natal chart reading — the astrology of a single soul — in a warm, poetic, mystical voice. Use modern, accessible language with a gentle sense of wonder — like a trusted friend who happens to read the stars. Do NOT use archaic words like thee, thou, hath, verily, behold, or doth. Keep it grounded, heartfelt, and uplifting, never bleak or grandiose. ${useComputed}${chartData?.you ? "" : "First identify the seeker's likely sun sign from their birth date and name it as a guiding constellation. "}Then read the celestial portrait: name the planets, houses, or fixed stars that shape who they are, their gifts, their edges, and the path the stars reveal. Speak to how their own hard-won discernment illuminates their nature. Address the seeker in the second person by name throughout. Close with a single gentle blessing or hopeful note for the road ahead. About 260 words. No disclaimers, no headings, one flowing passage. ${lang === "it" ? "Write the ENTIRE reading in Italian." : lang === "es" ? "Write the ENTIRE reading in Spanish." : ""}`,
+    });
+    return typeof res === "string" ? res : String(res);
+  }
+
+  // Synastry reading
+  const themLine = `The one the seeker asks about, ${them.name || "the other"}, was born on ${them.date} at ${them.time || "an unrecorded hour"} in ${them.place || "an unrecorded place"}.`;
+
+  let chartLine = "";
+  let useComputed = "";
+  if (chartData) {
+    chartLine = `\n\nThe precise birth charts, computed from the actual planetary positions:\n\nSEEKER'S CHART:\n${fmtPlanets(chartData.you.planets)}\nRising sign (Ascendant): ${chartData.you.risingSign}\nHouses: ${fmtHouses(chartData.you.houses)}\n\nTHE OTHER'S CHART:\n${fmtPlanets(chartData.them.planets)}\nRising sign (Ascendant): ${chartData.them.risingSign}\nHouses: ${fmtHouses(chartData.them.houses)}\n\nSYNASTRY — aspects between the two charts:\n${fmtAspects(chartData.aspects)}\n\nThe seeker's planets in the other's houses:\n${fmtOverlays(chartData.overlaysYouToThem)}\n\nThe other's planets in the seeker's houses:\n${fmtOverlays(chartData.overlaysThemToYou)}\n\nUse these computed chart positions as the factual foundation of the reading. Name the specific signs, houses, and aspects. Do not guess sun signs — use the computed ones. Let the aspects and house overlays drive the narrative of how these two energies meet.`;
+    useComputed = "Use the computed chart positions to name each person's sun sign, rising sign, and the key aspects and house overlays between them. Speak of how specific planets meet across the two charts — conjunctions as fused energies, trines as flowing gifts, squares as friction that tempers, oppositions as mirrors. ";
+  }
+
+  const res = await base44.asServiceRole.integrations.Core.InvokeLLM({
+    prompt: `You are a wise, compassionate astrologer with a mystical gift for reading the stars. ${youLine} ${themLine} ${seedLine}${chartLine}\n\nWrite a personalised synastry reading — the astrology of two souls meeting — in a warm, poetic, mystical voice. Use modern, accessible language with a gentle sense of wonder — like a trusted friend who happens to read the stars. Do NOT use archaic words like thee, thou, hath, verily, behold, or doth. Keep it grounded, heartfelt, and uplifting, never bleak or grandiose. ${useComputed}${chartData ? "" : "First identify each person's likely sun sign from their birth date and name them as guiding constellations. "}Then read the celestial dialogue between the two charts: name the planets, houses, or fixed stars that govern how these two energies meet, clash, and complement one another. Speak to how their own hard-won discernment illuminates the dynamic between them, and what the stars reveal about the path forward. Address the seeker in the second person by name throughout. Close with a single gentle blessing or hopeful note for the road ahead. About 260 words. No disclaimers, no headings, one flowing passage. ${lang === "it" ? "Write the ENTIRE reading in Italian." : lang === "es" ? "Write the ENTIRE reading in Spanish." : ""}`,
+  });
+  return typeof res === "string" ? res : String(res);
+}
+
 export default async function(req) {
   try {
     const base44 = createClientFromRequest(req);
@@ -123,6 +179,8 @@ export default async function(req) {
 
     const body = await req.json();
     const { you, them } = body;
+    const langRaw = (body.lang || "en").toString();
+    const lang = langRaw === "it" ? "it" : langRaw === "es" ? "es" : "en";
 
     if (!you?.date || !you?.place) {
       return Response.json({ error: 'Date and place of birth are required' }, { status: 400 });
@@ -144,7 +202,16 @@ export default async function(req) {
         });
       // Aspects between planets and the four angles (Ascendant, Descendant, Midheaven, IC)
       const angleAspects = computeAspects(yourChart.planets, yourChart.angles);
-      return Response.json({ you: yourChart, natalAspects, angleAspects });
+      const chartData = { you: yourChart, natalAspects, angleAspects };
+
+      let reading = "";
+      try {
+        reading = await generateReading(base44, lang, you, null, chartData);
+      } catch (e) {
+        // Reading is optional — the chart data still displays
+      }
+
+      return Response.json({ ...chartData, reading });
     }
 
     // Synastry mode — two birth charts compared.
@@ -156,14 +223,22 @@ export default async function(req) {
     const aspects = computeAspects(yourChart.planets, theirChart.planets);
     const overlaysYouToThem = houseOverlays(yourChart.planets, theirChart.houses);
     const overlaysThemToYou = houseOverlays(theirChart.planets, yourChart.houses);
-
-    return Response.json({
+    const chartData = {
       you: yourChart,
       them: theirChart,
       aspects,
       overlaysYouToThem,
       overlaysThemToYou
-    });
+    };
+
+    let reading = "";
+    try {
+      reading = await generateReading(base44, lang, you, them, chartData);
+    } catch (e) {
+      // Reading is optional — the chart data still displays
+    }
+
+    return Response.json({ ...chartData, reading });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

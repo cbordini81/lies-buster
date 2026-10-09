@@ -1,0 +1,69 @@
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
+
+export default async function(req) {
+  try {
+    const base44 = createClientFromRequest(req);
+    const user = await base44.auth.me();
+    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+
+    const body = await req.json().catch(() => ({}));
+    const result = body?.result || {};
+    const subjectName = String(body?.subjectName || "").slice(0, 200);
+    const langRaw = (body?.lang || "en").toString();
+    const lang = langRaw === "it" ? "it" : langRaw === "es" ? "es" : "en";
+
+    const parameters = Array.isArray(result.parameters) ? result.parameters : [];
+    const triggeredParams = parameters.filter((p) => p && p.triggered);
+    if (triggeredParams.length === 0) {
+      return Response.json({ opinion: null });
+    }
+
+    const truthScore = Number(result.truth_score) || 0;
+    const deceitScore = Number(result.deceit_score) || 0;
+    const text = String(result.text || "").slice(0, 3000);
+
+    const userName = (user.display_name?.trim() || user.full_name || user.email?.split("@")[0] || "").slice(0, 100);
+    const writer = subjectName.trim();
+
+    const writerLine = writer
+      ? `The person who WROTE the message being analyzed is: "${writer}". Infer whether this name is male or female and use he/she pronouns accordingly when referring to them.`
+      : `The person who WROTE the message being analyzed is unknown — refer to them as "the writer" and use "they/them" pronouns.`;
+
+    const deceitBand = deceitScore < 25 ? "low" : deceitScore <= 55 ? "moderate" : "high";
+
+    const prompt = `Voice: Matthew McConaughey with a deception analyst's eye. Texas storyteller, surfer-philosopher, earnest without a shred of irony. Slow, deliberate tempo — let sentences breathe, let pauses do work. Concrete images over abstractions: the road, the dash, the wheel, red lights, yellow lights, greenlights, the weather you're driving through. Long sentences that build and stack detail, then snap shut on a short, plain declarative that lands like a boot on a porch. Repetition that escalates — a word said twice earns the third. Points arrive as discoveries, not lectures; you narrate toward the realization and then name it like you just saw it too. Confession in service of a lesson. Warm without being soft, grounded without being clinical. You can lean on road and light metaphors — a truthful message is a greenlight, an open road; a deceptive one has caution lights on the dash, the wipers going hard. Do NOT use catchphrases: never write "just keep livin'", "alright, alright, alright", and never open with "now look" or "look,". No "I feel", no "let's", no "we can", no therapy-speak, no "at the end of the day".
+
+You're giving ${userName || "friend"} your honest, considered read on a message they received. This is an expert opinion on deception — part analyst, part storyteller, all heart.
+
+The user (the person READING this, who received the message) is: ${userName || "friend"}.
+${writerLine}
+
+Verdict: ${truthScore >= 50 ? "leaning truthful" : "leaning deceitful"} (truth ${truthScore}%, deceit ${deceitScore}%)
+Triggered markers (${triggeredParams.length}):
+${triggeredParams.map((p) => `- #${p.number}: ${p.name} — ${p.detail}`).join("\n")}
+
+Write a full, expanded expert opinion (10-15 sentences, ~220-320 words) in McConaughey's voice that:
+1. Opens by addressing ${userName || "friend"} by name — settle into it slow, like you're pulling up a chair on the porch and laying the message down between you. Take a beat before you get into it.
+2. Refers to the WRITER by name (if provided) or as "the writer", using the right pronouns.
+3. Names the meaningful markers that fired — especially the strong phrase-based ones like "you know nothing", "don't know what you're talking about", "look, I'm sorry if", and "I heard that you" — and for each one, quote the exact phrase, then explain in plain, concrete language what that specific wording typically signals about the writer: evasion, over-compensation, defensiveness, gaslighting, inconsistency. Build each one long, then snap it shut on a short line. Take your time — this is the meat of the read, and the meat is worth chewing.
+4. Step back and give the overall pattern as a discovery — what the combined signals suggest about the writer's message and state of mind. Narrate toward it, then land it: "here's what I see," "that's what the road looks like." Use "suggests", "indicates", "is consistent with" rather than "proves". End the read on a short, declarative line that sits on the page like a boot on a porch.
+5. Closes with a warm, grounded reminder that separates ${userName || "friend"}'s worth from the writer's behavior. Vary the wording each time — never repeat the same closing twice. Scale the warmth by deceit:
+   - Low deceit (under 25%): brief and grounded — another person's words reveal their own state, not the reader's value; the road is open, the weather's clear, let it be easy.
+   - Moderate deceit (25–55%): warm — seeing the pattern clear is its own kind of strength, and the reader's worth isn't tied to the weather someone else is driving through.
+   - High deceit (over 55%): deeply compassionate and uplifting — affirm the reader's steadiness, that they deserve honesty, and that what was sent their way says everything about the sender and nothing about them. Hold it like a truth you'd hand somebody on a hard day.
+
+No lists, no headers — just the paragraph, told like a story with an analyst's eye and a Texan's cadence. Deceit band: ${deceitBand}.
+
+LANGUAGE: ${lang === "it" ? "Write the ENTIRE opinion in Italian. Keep the same warm, deliberate, storytelling tone and cadence, but express it naturally in Italian — do not translate literally, write as an Italian storyteller would. Use Italian road and light metaphors where the English version uses Texan ones." : lang === "es" ? "Write the ENTIRE opinion in Spanish. Keep the same warm, deliberate, storytelling tone and cadence, but express it naturally in Spanish — do not translate literally, write as a Spanish storyteller would. Use Spanish road and light metaphors where the English version uses Texan ones." : "Write the entire opinion in English."}`;
+
+    const res = await base44.asServiceRole.integrations.Core.InvokeLLM({
+      prompt,
+      response_json_schema: { type: "object", properties: { opinion: { type: "string" } }, required: ["opinion"] },
+    });
+
+    return Response.json({ opinion: res?.opinion || null });
+  } catch (error) {
+    console.error('expert-opinion error:', error.message);
+    return Response.json({ error: error.message }, { status: 500 });
+  }
+}

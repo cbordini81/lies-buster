@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import React from "react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import localize from "@/lib/i18n/localize";
 import { Loader2 } from "lucide-react";
@@ -23,78 +22,13 @@ const PLANET_GLYPH = {
   Pallas: "⚶", Juno: "⚵", Amor: "♥", Destinn: "✦", Valentine: "❤", Karma: "♾"
 };
 
-export default function SoulComparison({ comparison }) {
+export default function SoulComparison({ comparison, interpretations }) {
   const { lang } = useLanguage();
-  const [items, setItems] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
 
-  useEffect(() => {
-    if (!comparison || comparison.length === 0) return;
-    let cancelled = false;
-    setLoading(true);
-    setError("");
-
-    const rows = comparison
-      .map((r) => `- ${r.planet}: natal ${r.natalSign} (${r.natalDegree}°), draconic ${r.draconicSign} (${r.draconicDegree}°)`)
-      .join("\n");
-
-    const prompt = `You are a soulful astrologer interpreting the Draconic chart (the soul blueprint, North Node anchored at 0° Aries) against the Natal chart (the conscious personality expression at birth).
-For each celestial body below, the natal sign (personality) and draconic sign (soul-level evolutionary intent) are given.
-Write a 2-3 sentence interpretation for EACH body explaining what the shift from the natal sign to the draconic sign means at a soul level — the karmic lesson and the soul's deeper expression of that planetary energy. Use the example phrasing pattern: "Your natal [body] in [natal sign] ... but your draconic [body] in [draconic sign] means ...".
-Tone: warm, insightful, poetic yet grounded. Address the reader directly as "you".
-Write entirely in ${lang === "it" ? "Italian" : lang === "es" ? "Spanish" : "English"}.
-Bodies:
-${rows}`;
-
-    base44.integrations.Core
-      .InvokeLLM({
-        prompt,
-        response_json_schema: {
-          type: "object",
-          properties: {
-            interpretations: {
-              type: "array",
-              items: {
-                type: "object",
-                properties: {
-                  planet: { type: "string" },
-                  explanation: { type: "string" }
-                }
-              }
-            }
-          }
-        }
-      })
-      .then((res) => {
-        if (cancelled) return;
-        setItems(res.interpretations || []);
-        setLoading(false);
-      })
-      .catch((e) => {
-        if (cancelled) return;
-        setError(e.message || "error");
-        setLoading(false);
-      });
-
-    return () => { cancelled = true; };
-  }, [comparison, lang]);
-
-  if (loading) {
-    return localize(
-      <div className="flex items-center justify-center py-10 gap-2">
-        <Loader2 className="w-4 h-4 animate-spin" style={{ color: SILVER_DEEP }} />
-        <span className="text-xs italic" style={{ fontFamily: SERIF, color: MUTE }}>
-          {lang === "it" ? "Lettura dell'anima in corso…" : lang === "es" ? "Leyendo las capas del alma…" : "Reading the soul layers…"}
-        </span>
-      </div>
-    );
-  }
-
-  if (error || !items) return null;
+  if (!comparison || comparison.length === 0) return null;
 
   const byPlanet = {};
-  items.forEach((it) => { byPlanet[it.planet] = it.explanation; });
+  (interpretations || []).forEach((it) => { byPlanet[it.planet] = it.explanation; });
 
   return localize(
     <div

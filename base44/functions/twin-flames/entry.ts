@@ -232,6 +232,32 @@ function computeKarmicAspects(pointsA, pointsB) {
   return aspects;
 }
 
+const fmtPoints = (points) =>
+  Object.entries(points).map(([n, p]) => `${n} in ${p.sign} (${p.degree}°)`).join(", ");
+const fmtAspects = (aspects) =>
+  aspects.map((a) => `${a.planetA} ${a.aspect} ${a.planetB} (orb ${a.orb}°)`).join(", ");
+
+async function generateReading(base44, lang, you, them, readingMode, chartData) {
+  const youLine = `${you.name || "The seeker"} was born on ${you.date} at ${you.time || "an unrecorded hour"} in ${you.place || "an unrecorded place"}.`;
+  const themLine = `${them.name || "The other"} was born on ${them.date} at ${them.time || "an unrecorded hour"} in ${them.place || "an unrecorded place"}.`;
+
+  let chartLine = "";
+  let promptFocus = "";
+
+  if (readingMode === "composite" && chartData?.composite) {
+    chartLine = `\n\nCOMPOSITE CHART (midpoints of both natal charts — the relationship as a third entity):\nPlanets: ${fmtPoints(chartData.composite.planets)}\nAsteroids: ${fmtPoints(chartData.composite.asteroids)}\nAngles: ${fmtPoints(chartData.composite.angles)}\n\nINTERNAL COMPOSITE ASPECTS:\n${fmtAspects(chartData.composite.aspects)}\n\nUse these computed composite positions as the factual foundation. Name the specific signs, degrees, and aspects. Do not guess — use the computed ones.`;
+    promptFocus = `Write a composite chart reading — the astrology of the relationship itself as a living third entity. The composite chart is built from the midpoints between two natal charts and reveals the nature, purpose, and destiny of the relationship as a whole. Focus on: the composite Sun (the core identity of the relationship), composite Moon (its emotional atmosphere), composite Venus and Mars (love and passion), composite Saturn (commitment and endurance), composite Ascendant (how the relationship appears to the world), composite MC (the relationship's calling), and the internal aspects between composite planets. Also speak of the karmic asteroids in composite — Karma, Valentino, Destiny, Juno, Vesta, Ceres, Pallas — and what they say about the relationship's soul contract. Use the computed composite positions to name each placement and aspect. `;
+  } else if (chartData) {
+    chartLine = `\n\nKARMIC CHART DATA:\n\nSEEKER'S KARMIC POINTS:\nPlanets: ${fmtPoints(chartData.you.planets)}\nAsteroids: ${fmtPoints(chartData.you.asteroids)}\nAngles: ${fmtPoints(chartData.you.angles)}\n\nTHE OTHER'S KARMIC POINTS:\nPlanets: ${fmtPoints(chartData.them.planets)}\nAsteroids: ${fmtPoints(chartData.them.asteroids)}\nAngles: ${fmtPoints(chartData.them.angles)}\n\nCROSS-CHART KARMIC ASPECTS:\n${fmtAspects(chartData.karmicAspects)}\n\nUse these computed positions as the factual foundation. Name the specific signs, degrees, and aspects. Do not guess — use the computed ones.`;
+    promptFocus = `Write a karmic twin flame reading that explores the spiritual and karmic dimensions of this connection. Focus on: the Vertex points (fateful encounters), Moon aspects (emotional bond), Saturn's reciprocal aspects to personal planets (karmic lessons), the Nodes (past-life and future destiny), Asteroid Karma (karmic debts), Asteroid Valentino (romantic destiny), Asteroid Amour (the heart's true longing), Asteroid Psyche (the soul's wound and becoming), Asteroid Nessus (the dark tutor of obsession and the wound to be healed), Part of Fortune (mutual fortune), the Angles — Ascendant, IC, Descendant, MC (identity, roots, partnership, calling), Juno (commitment), Vesta (devotion), Ceres (nurturing), Pallas (wisdom), and Asteroid Destiny (shared purpose). Use the computed karmic chart positions to name each person's specific placements and the cross-chart aspects. Speak of how the Vertex, Nodes, Karma asteroid, and other karmic points interact between the two charts. `;
+  }
+
+  const res = await base44.asServiceRole.integrations.Core.InvokeLLM({
+    prompt: `You are a wise, compassionate karmic astrologer with a deep understanding of twin flame connections and soul contracts. ${youLine} ${themLine}${chartLine}\n\n${promptFocus}Address the seeker in the second person by name. Be compassionate, insightful, and grounded — never bleak. About 300 words. No disclaimers, no headings, one flowing passage. Use precise grammar: "your" is possessive (your chart, your Moon); when you mean "you are", always write "you are" or "you're" — never substitute "your" for "you are". ${lang === "it" ? "Write the ENTIRE reading in Italian." : ""}`,
+  });
+  return typeof res === "string" ? res : String(res);
+}
+
 export default async function(req) {
   try {
     const base44 = createClientFromRequest(req);
@@ -246,6 +272,9 @@ export default async function(req) {
 
     const body = await req.json();
     const { you, them } = body;
+    const langRaw = (body.lang || "en").toString();
+    const lang = langRaw === "it" ? "it" : langRaw === "es" ? "es" : "en";
+    const readingMode = body.readingMode === "composite" ? "composite" : "karmic";
 
     if (!you?.date || !you?.place || !them?.date || !them?.place) {
       return Response.json({ error: 'Date and place of birth are required for both people' }, { status: 400 });
@@ -264,12 +293,21 @@ export default async function(req) {
     // Composite chart — midpoints of all points between the two charts
     const composite = computeCompositeChart(yourChart, theirChart);
 
-    return Response.json({
+    const chartData = {
       you: yourChart,
       them: theirChart,
       karmicAspects,
       composite
-    });
+    };
+
+    let reading = "";
+    try {
+      reading = await generateReading(base44, lang, you, them, readingMode, chartData);
+    } catch (e) {
+      // Reading is optional — the chart data still displays
+    }
+
+    return Response.json({ ...chartData, reading });
   } catch (error) {
     console.error('Twin Flames error:', error.message);
     return Response.json({ error: error.message }, { status: 500 });

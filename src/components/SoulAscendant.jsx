@@ -1,8 +1,6 @@
-import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import React from "react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import localize from "@/lib/i18n/localize";
-import { Loader2 } from "lucide-react";
 import { zodiacName } from "@/lib/soulI18n";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
@@ -17,44 +15,11 @@ const ZODIAC_GLYPH = {
   Libra: "♎", Scorpio: "♏", Sagittarius: "♐", Capricorn: "♑", Aquarius: "♒", Pisces: "♓"
 };
 
-export default function SoulAscendant({ natal, draconic }) {
+export default function SoulAscendant({ natal, draconic, interpretation }) {
   const { lang } = useLanguage();
-  const [text, setText] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
 
   const natalAsc = natal?.angles?.Ascendant;
   const dracAsc = draconic?.angles?.Ascendant;
-
-  useEffect(() => {
-    if (!natalAsc || !dracAsc) return;
-    let cancelled = false;
-    setLoading(true);
-    setError("");
-
-    const prompt = `You are a soulful astrologer interpreting the Ascendant (the rising sign — the mask, first impression, and way the soul meets the world).
-A person has:
-- Natal Ascendant in ${natalAsc.sign} (${natalAsc.degree}°) — the personality's rising mask in this lifetime.
-- Draconic Ascendant in ${dracAsc.sign} (${dracAsc.degree}°) — the soul's original rising identity, with the North Node anchored at 0° Aries.
-Write 3-4 sentences explaining the shift from the natal Ascendant to the draconic Ascendant: what the personality projects consciously versus the soul's deeper rising essence, and the karmic invitation in that difference. Use the phrasing pattern: "Your natal Ascendant in ${natalAsc.sign} ... but your draconic Ascendant in ${dracAsc.sign} means ...".
-Tone: warm, insightful, poetic yet grounded. Address the reader directly as "you".
-Write entirely in ${lang === "it" ? "Italian" : "English"}.`;
-
-    base44.integrations.Core
-      .InvokeLLM({ prompt })
-      .then((res) => {
-        if (cancelled) return;
-        setText(typeof res === "string" ? res : res.text || "");
-        setLoading(false);
-      })
-      .catch((e) => {
-        if (cancelled) return;
-        setError(e.message || "error");
-        setLoading(false);
-      });
-
-    return () => { cancelled = true; };
-  }, [natalAsc, dracAsc, lang]);
 
   if (!natalAsc || !dracAsc) return null;
 
@@ -98,23 +63,10 @@ Write entirely in ${lang === "it" ? "Italian" : "English"}.`;
         </div>
       </div>
 
-      {loading && (
-        <div className="flex items-center justify-center py-3 gap-2">
-          <Loader2 className="w-4 h-4 animate-spin" style={{ color: SILVER_DEEP }} />
-          <span className="text-xs italic" style={{ fontFamily: SERIF, color: MUTE }}>
-            {lang === "it" ? "Rivelazione dell'ascendente…" : "Revealing the ascendant…"}
-          </span>
-        </div>
-      )}
-
-      {!loading && text && (
+      {interpretation && (
         <p className="text-[13px] leading-relaxed text-center max-w-2xl mx-auto" style={{ fontFamily: SERIF, color: INK }}>
-          {text}
+          {interpretation}
         </p>
-      )}
-
-      {!loading && error && (
-        <p className="text-xs italic text-center" style={{ fontFamily: SERIF, color: MUTE }}>{error}</p>
       )}
     </div>
   );
