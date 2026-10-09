@@ -189,7 +189,7 @@ export default function TarotReading() {
               
                 <div className="relative h-16 sm:h-24 w-full bg-slate-100">
                   <Image
-                    src={opt.key === "thoth" ? "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/deff76189_davinci_portrait_of_a_mystical_looking_woman_holding_tarot.png" : opt.key === "marseille" ? "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/6a717de0b_davinci_portrait_of_an_sweet_older_woman_holding_a_pedulum.png" : opt.key === "angel" ? "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/632d366ba_davinci_image_1791549852445.png" : "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/a132bd028_generated_image.png"}
+                    src={opt.key === "thoth" ? "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/deff76189_davinci_portrait_of_a_mystical_looking_woman_holding_tarot.png" : opt.key === "marseille" ? "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/6a717de0b_davinci_portrait_of_an_sweet_older_woman_holding_a_pedulum.png" : opt.key === "angel" ? "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/632d366ba_davinci_image_1791549852445.png" : "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/91027de54_davinci_portait_of_a_very_handsome_man_with_dark_features_.png"}
                     alt={opt.label}
                     className="w-full h-full"
                     fittingType="fill"
