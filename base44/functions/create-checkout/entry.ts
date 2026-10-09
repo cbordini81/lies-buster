@@ -40,14 +40,27 @@ export default async function(req) {
     // same-origin, so a legitimate checkout always carries a matching
     // Origin/Referer. This blocks strangers hitting the public URL to trigger
     // Stripe API calls with the app's credentials.
-    const appOrigin = new URL(req.url).origin;
+    // The app frontend (builder preview iframe and the published site) runs
+    // on a different base44.app subdomain than this function URL, so a strict
+    // same-origin match would block legitimate checkout. Accept the app's
+    // own origin plus any base44.app origin (preview + published), and rely on
+    // the per-IP rate limiter below to cap strangers hitting the public URL.
+    const isAllowedOrigin = (origin) => {
+      if (!origin) return false;
+      try {
+        const host = new URL(origin).hostname;
+        return host === new URL(req.url).hostname || host.endsWith(".base44.app");
+      } catch {
+        return false;
+      }
+    };
     const originHeader = req.headers.get("origin");
     let refererOrigin = null;
     const refererHeader = req.headers.get("referer");
     if (refererHeader) {
       try { refererOrigin = new URL(refererHeader).origin; } catch {}
     }
-    if (originHeader !== appOrigin && refererOrigin !== appOrigin) {
+    if (!isAllowedOrigin(originHeader) && !isAllowedOrigin(refererOrigin)) {
       return Response.json({ error: "Forbidden" }, { status: 403 });
     }
     if (!checkoutLimiter(getClientIP(req))) {
