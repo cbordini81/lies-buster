@@ -15,6 +15,7 @@ const PLANET_GLYPH = {
   Sun: "☉", Moon: "☽", Mercury: "☿", Venus: "♀", Mars: "♂",
   Jupiter: "♃", Saturn: "♄", Uranus: "♅", Neptune: "♆", Pluto: "♇", NorthNode: "☊",
   Vertex: "Vx",
+  Pallas: "⚶", Juno: "⚵", Amor: "♥", Destinn: "✦", Valentine: "❤", Karma: "♾",
   Ascendant: "AC", Descendant: "DC", Midheaven: "MC", IC: "IC"
 };
 
@@ -38,7 +39,7 @@ export default function SoulAspects({ aspects, title, subtitle }) {
   const { lang } = useLanguage();
   if (!aspects || aspects.length === 0) return null;
 
-  const PLANET_ORDER = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Vertex', 'Ascendant', 'Midheaven', 'Descendant', 'IC'];
+  const PLANET_ORDER = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Vertex', 'Pallas', 'Juno', 'Amor', 'Destinn', 'Valentine', 'Karma', 'Ascendant', 'Midheaven', 'Descendant', 'IC'];
   const orderOf = (n) => { const i = PLANET_ORDER.indexOf(n); return i === -1 ? 99 : i; };
   const ordered = [...aspects].sort((a, b) => {
     const d = orderOf(a.planetA) - orderOf(b.planetA);

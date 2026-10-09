@@ -7,6 +7,7 @@
 import { explainDraconicAspectIT } from "@/lib/draconicAspectMeanings.it";
 import { SUPPLEMENT_PLANETS } from "@/lib/draconicAspects/supplementPlanets";
 import { SUPPLEMENT_ANGLES } from "@/lib/draconicAspects/supplementAngles";
+import { SUPPLEMENT_ASTEROIDS } from "@/lib/draconicAspects/supplementAsteroids";
 
 export const ASPECT_TYPE_MEANINGS = {
   conjunction: { label: "Conjunction", glyph: "☌" },
@@ -34,6 +35,12 @@ export const DRACONIC_BODY = {
   Descendant: "the soul's mirror — the bonds the essence came to meet and be met by",
   Midheaven: "the soul's calling — the work the essence signed up to offer the world",
   IC: "the soul's root — the private foundation, the ancestral memory beneath this life",
+  Pallas: "the soul's strategic wisdom — the pattern-recognition and creative intelligence carried across lifetimes",
+  Juno: "the soul's sacred contracts — the commitment patterns and partnership bonds woven through many lives",
+  Amor: "the soul's capacity for unconditional love — the love that transcends ego and circumstance",
+  Destinn: "the soul's destiny — the fated events and pre-planned turning points written into the journey",
+  Valentine: "the soul's romantic devotion — the heart's deepest commitment and the love worth sacrificing for",
+  Karma: "the soul's karmic ledger — the debts and credits, the cause and effect woven through every choice",
 };
 
 // How each geometry speaks at the soul layer.
@@ -53,6 +60,7 @@ const ASPECT_ORDER = ["conjunction", "opposition", "trine", "square", "sextile"]
 const KEY = {
   ...SUPPLEMENT_PLANETS,
   ...SUPPLEMENT_ANGLES,
+  ...SUPPLEMENT_ASTEROIDS,
   "Sun|Moon": [
     "The soul's light and memory move as one — your essence knows what it feels and feels what it knows. Across lifetimes, the spark and the longing have never been separate.",
     "The soul's spark pulls against its own memory — a tension between the light you carry and the emotional imprint you came in with. The lesson is to let each inform the other without one swallowing the other.",
@@ -235,5 +243,5 @@ export function explainDraconicAspect({ planetA, planetB, aspect, lang } = {}) {
 
   // Every pair that can appear in a Draconic chart has an individual reading above.
   // This fallback only fires for an unrecognised body or aspect type.
-  return `In the Draconic chart, ${planetA} and ${planetB} meet in a geometry the soul holds quietly — a combination that belongs to the essence's private pattern book.`;
+  return `In the Draconic chart, ${planetA} and ${planetB} meet in a ${aspect} — a soul-level geometry that speaks to the karmic pattern between these two energies. This combination is uncommon enough that it has not been individually written, but it carries the same soul-level significance as every other Draconic aspect: the deeper pattern beneath the personality, asking to be understood and integrated.`;
 }
