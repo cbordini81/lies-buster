@@ -25,7 +25,7 @@ export default async function(req) {
 
     const DECK_LABELS = {
       riderwaite: "Marcello",
-      thoth: "Thoth (Aleister Crowley)",
+      thoth: "Magic Luna",
       marseille: "Marseille",
       angel: "Angel Cards (oracle deck of archangels)",
     };

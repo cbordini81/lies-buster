@@ -203,8 +203,8 @@ export const DECKS = {
     cards: buildTarotDeck(RW_MAJOR, RW_SUITS, RW_RANKS.slice(10)),
   },
   thoth: {
-    label: "Thoth (Crowley)",
-    description: "Aleister Crowley's esoteric, astrological deck.",
+    label: "Magic Luna",
+    description: "My powers are yours, lets look into the deepest secrets of the soul",
     artwork: "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/deff76189_davinci_portrait_of_a_mystical_looking_woman_holding_tarot.png",
     cards: buildTarotDeck(THOTH_MAJOR, THOTH_SUITS, THOTH_COURT),
   },
