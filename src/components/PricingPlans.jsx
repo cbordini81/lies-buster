@@ -9,6 +9,7 @@ import { isNativeMobileApp } from "@/lib/nativeApp";
 import PlansPaywall from "@/components/PlansPaywall";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 import PhoneVerify from "@/components/PhoneVerify";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 const PLANS = [
 {
@@ -49,6 +50,7 @@ export default function PricingPlans() {
   const [promoCode, setPromoCode] = useState("");
   const [promoError, setPromoError] = useState("");
   const [verifiedPhone, setVerifiedPhone] = useState(null);
+  const [trialPlan, setTrialPlan] = useState(null);
   const detected = useMemo(() => detectCurrency(), []);
   const currency = override || detected;
   const native = useMemo(() => isNativeMobileApp(), []);
@@ -99,15 +101,10 @@ export default function PricingPlans() {
     }
   };
 
-  const handleSubscribe = async (plan) => {
+  const runCheckout = async (plan, phone) => {
     const price = getPrice(plan.id, currency);
     if (!price?.priceId) {
       alert("This plan is temporarily unavailable. Please try again.");
-      return;
-    }
-    // The weekly plan offers a 7-day trial gated by a verified phone number.
-    if (plan.id === "weekly" && !verifiedPhone) {
-      setPromoError("Verify your phone number to start the free trial.");
       return;
     }
     const isFramed = window.self !== window.top;
@@ -126,7 +123,7 @@ export default function PricingPlans() {
         currency,
         promotion_code: promoCode.trim() || undefined
       };
-      if (plan.id === "weekly") checkoutPayload.phone = verifiedPhone;
+      if (plan.id === "weekly") checkoutPayload.phone = phone;
       const response = await base44.functions.invoke("create-checkout", checkoutPayload);
       if (response.data?.promo_invalid) setPromoError("Invalid promo code");
       if (!response.data?.url) throw new Error("Missing checkout link");
@@ -141,6 +138,23 @@ export default function PricingPlans() {
     } finally {
       setLoadingId(null);
     }
+  };
+
+  const handleSubscribe = (plan) => {
+    // The weekly plan offers a 7-day trial gated by a verified phone number.
+    // All other plans go straight to checkout.
+    if (plan.id === "weekly" && !verifiedPhone) {
+      setTrialPlan(plan);
+      return;
+    }
+    runCheckout(plan, verifiedPhone);
+  };
+
+  const handlePhoneVerified = (phone) => {
+    setVerifiedPhone(phone);
+    const plan = trialPlan;
+    setTrialPlan(null);
+    if (plan) runCheckout(plan, phone);
   };
 
   return localize(
@@ -174,12 +188,10 @@ export default function PricingPlans() {
                 <span className="text-3xl font-bold text-slate-900">{price?.display || ""}</span>
                 <span className="text-sm text-slate-500">{plan.period}</span>
               </div>
-              {plan.trial ?
-              <div className="mb-4">
-                <p className="text-xs text-emerald-600 font-medium mb-2">{plan.trial}</p>
-                <PhoneVerify onVerified={setVerifiedPhone} />
-              </div> :
-
+              {plan.trial &&
+              <p className="mb-4 text-xs text-emerald-600 font-medium">{plan.trial}</p>
+              }
+              {!plan.trial &&
               <div className="mb-4" />
               }
               <ul className="space-y-2 mb-6 flex-1">
@@ -191,7 +203,7 @@ export default function PricingPlans() {
               </ul>
               <Button
                 onClick={() => handleSubscribe(plan)}
-                disabled={loadingId === plan.id || loadingId === `paypal-${plan.id}` || (plan.id === "weekly" && !verifiedPhone)}
+                disabled={loadingId === plan.id || loadingId === `paypal-${plan.id}`}
                 variant={plan.highlight ? "default" : "outline"}
                 className={`w-full rounded-full ${plan.highlight ? "bg-slate-900 hover:bg-slate-800 text-white" : "border-slate-300 text-slate-900 hover:bg-slate-50"}`}>
                 
@@ -244,6 +256,18 @@ export default function PricingPlans() {
       <p className="text-center text-[11px] text-slate-400/80 mt-4 max-w-2xl mx-auto leading-relaxed">
         Subscriptions auto-renew unless cancelled. Manage or cancel your subscription anytime from your account settings or via Stripe. Prices and availability are subject to change. Lies Buster is provided for informational purposes only and does not constitute legal, medical, or professional advice.
       </p>
+
+      <Dialog open={!!trialPlan} onOpenChange={(open) => { if (!open) setTrialPlan(null); }}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Verify your phone for the free trial</DialogTitle>
+            <DialogDescription>
+              The 1-week free trial needs a quick phone check so it can only be used once per number.
+            </DialogDescription>
+          </DialogHeader>
+          <PhoneVerify onVerified={handlePhoneVerified} />
+        </DialogContent>
+      </Dialog>
     </div>);
 
 }
