@@ -94,6 +94,10 @@ export default function TarotReading() {
     setLoading(true);
     setError("");
     setReading(null);
+    setFollowUpQuestion("");
+    setFollowUpLoading(false);
+    setFollowUpResult(null);
+    setFollowUpError("");
 
     const def = SPREADS[spread];
     const cards = drawCards(deck, def.count).map((c, i) => ({
