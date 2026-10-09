@@ -193,6 +193,10 @@ function pairKey(a, b) {
   return [a, b].sort().join("-");
 }
 
+import { NODE_ASPECTS, VERTEX_ASPECTS } from "@/lib/synastryNodeAspects";
+
+const ASPECT_ORDER = ["conjunction", "opposition", "trine", "square", "sextile"];
+
 const NODE_MEANINGS = {
   Sun:     "purpose illuminated, the path forward lit by essence",
   Moon:    "emotional growth toward destiny, the heart drawn toward its karmic north",
@@ -244,16 +248,30 @@ export function interpretAspect(aspect) {
   const mB = BODY_MEANINGS[planetB];
   const pair = `The energy of ${energy(dA, mA)} and ${energy(dB, mB)} ${meet}`;
 
-  // North Node aspects — points of destiny and karmic direction
+  // North Node aspects — points of destiny and karmic direction.
+  // Each planet-to-node pair has its own detailed, aspect-specific reading
+  // (written like a professional astrologer, with practical examples) rather
+  // than a single vague phrase reused for every aspect type.
   if (planetA === 'NorthNode' || planetB === 'NorthNode') {
     const other = planetA === 'NorthNode' ? planetB : planetA;
-    const meaning = NODE_MEANINGS[other] || `the karmic path stirred by this encounter — a thread of growth the soul is asked to walk consciously`;
+    const aspectIndex = ASPECT_ORDER.indexOf(aspect.aspect);
+    const readings = NODE_ASPECTS[other];
+    if (readings && aspectIndex >= 0 && readings[aspectIndex]) {
+      return readings[aspectIndex];
+    }
+    // Fallback only for an unrecognised body or aspect type
+    const meaning = NODE_MEANINGS[other] || `the karmic path stirred by this encounter`;
     return `${pair}. ${geom}. ${meaning}.`;
   }
   // Vertex aspects — the electric gate of fateful encounter
   if (planetA === 'Vertex' || planetB === 'Vertex') {
     const other = planetA === 'Vertex' ? planetB : planetA;
-    const meaning = VERTEX_MEANINGS[other] || `a fateful thread surfacing through this encounter — a meeting that carries the weight of something meant`;
+    const aspectIndex = ASPECT_ORDER.indexOf(aspect.aspect);
+    const readings = VERTEX_ASPECTS[other];
+    if (readings && aspectIndex >= 0 && readings[aspectIndex]) {
+      return readings[aspectIndex];
+    }
+    const meaning = VERTEX_MEANINGS[other] || `a fateful thread surfacing through this encounter`;
     return `${pair}. ${geom}. ${meaning}.`;
   }
 
