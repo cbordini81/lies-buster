@@ -41,6 +41,15 @@ export default async function(req) {
     };
     const deckVoice = DECK_VOICES[deckKey] || DECK_VOICES.riderwaite;
 
+    // Deck-specific overview framing. Marcello opens with a warm, personal address.
+    const DECK_OVERVIEW = {
+      riderwaite: `The overview MUST begin with the exact phrase "My darling" (in the response language: "My darling" for English, "Mia cara" for a woman or "Mio caro" for a man in Italian, "Mi querida" for a woman or "Mi querido" for a man in Spanish). Read the user's question carefully to infer whether the reading concerns a man or a woman, and adjust all pronouns accordingly (he/him/his or she/her/hers). Write the overview as a warm, personal, detailed paragraph of 4-6 sentences that speaks directly to the user, names what the cards are saying about their specific situation, and sets up the card-by-card breakdown. Make it feel like Marcello is talking directly to them.`,
+      thoth: "Write the overview as a 2-4 sentence framing of the reading as a whole.",
+      marseille: "Write the overview as a 2-4 sentence framing of the reading as a whole.",
+      angel: "Write the overview as a 2-4 sentence framing of the reading as a whole.",
+    };
+    const deckOverview = DECK_OVERVIEW[deckKey] || DECK_OVERVIEW.riderwaite;
+
     if (!question) {
       return Response.json({ error: "A question is required." }, { status: 400 });
     }
@@ -68,10 +77,10 @@ ${question.slice(0, 2000)}
 You drew a ${spreadName} (${cards.length} card${cards.length === 1 ? "" : "s"}):
 ${cardList}
 
-Give a compassionate reading that speaks directly to the user's question. Be specific — tie each card's meaning to the question rather than giving generic keywords. Use clear, plain language. ${orientationNote} ${deckVoice} ${lang === "it" ? "Write the ENTIRE response (overview, all card interpretations, and guidance) in Italian." : lang === "es" ? "Write the ENTIRE response (overview, all card interpretations, and guidance) in Spanish." : ""} Do not include any disclaimers, legal notices, or "for entertainment purposes only" lines anywhere in the response.
+Give a compassionate reading that speaks directly to the user's question. Be specific — tie each card's meaning to the question rather than giving generic keywords. Use clear, plain language. ${orientationNote} ${deckVoice} ${deckOverview} ${lang === "it" ? "Write the ENTIRE response (overview, all card interpretations, and guidance) in Italian." : lang === "es" ? "Write the ENTIRE response (overview, all card interpretations, and guidance) in Spanish." : ""} Do not include any disclaimers, legal notices, or "for entertainment purposes only" lines anywhere in the response.
 
 Return JSON with:
-- "overview": a 2-4 sentence framing of the reading as a whole (string)
+- "overview": the overview paragraph as described above (string)
 - "cards": an array, one object per card in order, each with { "position": string, "name": string, "orientation": string, "interpretation": string (2-3 sentences tying this card to the question) }
 - "guidance": a short closing piece of practical, empowering advice (1-2 sentences, string)`;
 
