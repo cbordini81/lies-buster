@@ -141,6 +141,52 @@ const PAIR_THEMES = {
   "Pluto-Sun":       "the underworld meets the radiant core — the self stripped to the bone and remade, identity forged in the deep; one's power meets the other's essence, and together they reach for a self that has died and been reborn",
   "Pluto-Uranus":    "the underworld meets the awakener — transformation through revolution, the deep broken open by the new; one reaches for the death and the other for the rebirth, and together they remake everything at once",
   "Pluto-Neptune":   "the underworld meets the oceanic — the deep that meets the boundless, transformation through the dream; one strips to the soul and the other dissolves the edges, and together they reach for what neither could touch alone, the bond a sea with a living floor",
+  "Pallas-Sun":      "the pattern-seer meets the radiant core — strategic intelligence that illuminates the essence, the wisdom that helps the other see themselves more clearly; one brings the vision and the other the life, and together they read the design within the living",
+  "Pallas-Moon":     "the strategist meets the inner tide — emotional intelligence and the wisdom that reads patterns in feeling; one sees the design beneath the other's depths, and the heart learns to trust the pattern-seer's counsel",
+  "Pallas-Mercury":  "the pattern-seer meets the messenger — thought given strategic depth, words that see the larger design; conversations between them reveal the pattern hiding in the details, and the mind is sharpened by wisdom",
+  "Pallas-Venus":    "the wisdom-keeper meets beauty — affection given strategic grace, love that sees the pattern within the beloved; one brings the vision and the other the warmth, and the bond is both beautiful and wise",
+  "Pallas-Mars":     "the strategist meets the forge — drive given direction and design, will that serves a larger pattern; one sees where the other's energy truly belongs, and the forge is tempered by foresight",
+  "Pallas-Jupiter":  "the wisdom-keeper meets the seeker — growth through strategic vision, faith that sees the larger design; one expands the other's understanding of the pattern, and meaning is found in the architecture of things",
+  "Pallas-Saturn":   "the pattern-seer meets the keeper — wisdom given structure and endurance, the design held to the test of time; one brings the vision and the other the patience, and what they build is both far-seeing and lasting",
+  "Pallas-Uranus":   "the strategist meets the awakener — original thought that sees the pattern in the new, wisdom that breaks old forms with foresight; one reads the design in the other's revolution, and change is given intelligent direction",
+  "Pallas-Neptune":  "the wisdom-keeper meets the oceanic — the pattern-seer meets the dream, strategic intelligence that reads the currents beneath the surface; one sees the design in the other's visions, and the dream is given a wise frame",
+  "Pallas-Pluto":    "the strategist meets the underworld — wisdom that reads the deep design, the pattern-seer who sees the structure within transformation; one reads the design in the other's power, and the deep is given intelligent purpose",
+  "Eros-Sun":        "soul-desire meets the radiant core — the longing that draws toward what it most wants meets the essence; one's erotic pull illuminates the other's self, and the attraction is to the very core of who they are",
+  "Eros-Moon":       "soul-desire meets the inner tide — the erotic longing meets the emotional depths; one's desire stirs the other's feeling, and the bond is both passionate and deeply tender, the body and the heart drawn together",
+  "Eros-Mercury":    "soul-desire meets the messenger — words that carry the erotic charge, thoughts drawn toward what they most want; conversations between them are charged with desire, and the mind is pulled by the longing",
+  "Eros-Venus":      "soul-desire meets beauty — the deepest longing meets affection and love; the attraction here is soul-deep, erotic and romantic at once, and the chemistry is both passionate and tender",
+  "Eros-Mars":       "soul-desire meets the forge — the erotic pull meets the drive, desire and will intertwined; the passion between them is total, the longing and the pursuit fused into a single force",
+  "Eros-Jupiter":    "soul-desire meets the seeker — the longing that expands toward meaning, desire blessed by growth and faith; one's erotic pull opens the other's horizons, and the attraction feels like an adventure of the soul",
+  "Eros-Saturn":     "soul-desire meets the keeper — the longing tested by time, desire given endurance and commitment; the attraction is no passing spark but a slow-burning devotion, and the bond asks for patience to feel its full depth",
+  "Eros-Uranus":     "soul-desire meets the awakener — the erotic pull that arrives in sudden flashes, desire that breaks old forms; one ignites the other's longing unpredictably, and the attraction is electric and liberating",
+  "Eros-Neptune":    "soul-desire meets the oceanic — the longing that dissolves boundaries, desire touched with the divine and the dream; the attraction is idealistic and all-encompassing, and the bond asks for both the dream and the truth to stay whole",
+  "Eros-Pluto":      "soul-desire meets the underworld — the erotic pull that goes all the way to the soul, desire and deep power intertwined; the attraction is total and uncompromising, and the bond asks for both passion and the willingness to be transformed",
+  "Juno-Sun":        "the bond-keeper meets the radiant core — commitment that honours the essence, the sacred contract that recognises the self; one brings the devotion and the other the life, and the bond is lasting because it is taken seriously",
+  "Juno-Moon":       "the bond-keeper meets the inner tide — commitment that honours the feeling, the sacred contract of the heart; one offers the devotion and the other the depth, and the emotional bond is both committed and nurturing",
+  "Juno-Mercury":    "the bond-keeper meets the messenger — commitment in communication, the sacred contract spoken and understood; one brings the devotion and the other the words, and the bond is built on promises kept and understood",
+  "Juno-Venus":      "the bond-keeper meets beauty — commitment in love, the sacred contract of affection; one brings the devotion and the other the warmth, and the love here is both passionate and committed, the kind that endures",
+  "Juno-Mars":       "the bond-keeper meets the forge — commitment that honours the drive, the sacred contract of shared will; one brings the devotion and the other the passion, and the bond is both committed and dynamic",
+  "Juno-Jupiter":    "the bond-keeper meets the seeker — commitment blessed by growth, the sacred contract that expands; one brings the devotion and the other the faith, and the bond grows wider and more generous over time",
+  "Juno-Saturn":     "the bond-keeper meets the keeper — commitment upon commitment, the sacred contract tested and proven by time; both bring endurance and devotion, and the bond is a fortress of the soul, lasting because both take it seriously",
+  "Juno-Uranus":     "the bond-keeper meets the awakener — commitment that breaks the mould, the sacred contract reinvented; one brings the devotion and the other the freedom, and the bond stays alive by redefining what commitment can be",
+  "Juno-Neptune":    "the bond-keeper meets the oceanic — commitment touched with the divine, the sacred contract as a soul-bond; one brings the devotion and the other the dream, and the bond feels both destined and ideal, asking for both the vision and the truth",
+  "Juno-Pluto":      "the bond-keeper meets the underworld — commitment that goes to the soul, the sacred contract as a bond of deep power; one brings the devotion and the other the transformation, and the bond is total, uncompromising, and remaking",
+  "Industria-Sun":   "the craft meets the radiant core — vocation that honours the essence, the work that serves the self; one brings the devoted work and the other the life, and the calling is both personal and purposeful",
+  "Industria-Moon":  "the craft meets the inner tide — vocation that honours the feeling, the work that serves the heart; one brings the devoted work and the other the depth, and the calling is both nurturing and purposeful",
+  "Industria-Mercury":"the craft meets the messenger — vocation in communication, the work of words and ideas; one brings the devoted work and the other the words, and the calling is both articulate and purposeful",
+  "Industria-Venus": "the craft meets beauty — vocation that serves love and beauty, the work of art and affection; one brings the devoted work and the other the warmth, and the calling is both beautiful and purposeful",
+  "Industria-Mars":  "the craft meets the forge — vocation that serves the drive, the work of will and passion; one brings the devoted work and the other the energy, and the calling is both dynamic and purposeful",
+  "Industria-Jupiter":"the craft meets the seeker — vocation blessed by growth, the work that expands; one brings the devoted work and the other the faith, and the calling grows wider and more meaningful over time",
+  "Industria-Saturn": "the craft meets the keeper — vocation given structure and endurance, the work that lasts; one brings the devoted work and the other the patience, and the calling is both far-seeing and lasting",
+  "Industria-Uranus": "the craft meets the awakener — vocation that breaks the mould, the work of originality and change; one brings the devoted work and the other the revolution, and the calling is reinvented by the new",
+  "Industria-Neptune":"the craft meets the oceanic — vocation touched with the dream, the work of imagination and the unseen; one brings the devoted work and the other the vision, and the calling is both inspired and purposeful",
+  "Industria-Pluto": "the craft meets the underworld — vocation that goes to the deep, the work of transformation and power; one brings the devoted work and the other the transformation, and the calling is total, uncompromising, and remaking",
+  "Eros-Juno":       "soul-desire meets the bond-keeper — the erotic longing meets the sacred contract, passion and commitment intertwined; one brings the desire and the other the devotion, and the bond is both passionate and lasting",
+  "Eros-Pallas":     "soul-desire meets the strategist — the erotic pull given intelligent design, desire that sees the pattern; one brings the longing and the other the wisdom, and the attraction is both passionate and far-seeing",
+  "Eros-Industria":  "soul-desire meets the craft — the erotic longing in service of vocation, desire that drives the work; one brings the passion and the other the devotion, and the calling is fueled by soul-desire",
+  "Juno-Pallas":     "the bond-keeper meets the strategist — commitment given intelligent design, the sacred contract seen with wisdom; one brings the devotion and the other the foresight, and the bond is both committed and far-seeing",
+  "Juno-Industria":  "the bond-keeper meets the craft — commitment in service of vocation, the sacred contract of shared work; one brings the devotion and the other the calling, and the bond is built through shared purpose",
+  "Industria-Pallas":"the craft meets the strategist — vocation given intelligent design, the work that sees the pattern; one brings the devoted work and the other the wisdom, and the calling is both purposeful and far-seeing",
 };
 
 function pairKey(a, b) {
@@ -160,6 +206,10 @@ const NODE_MEANINGS = {
   Pluto:   "the deep power harnessed to the path of purpose, transformation in service of destiny",
   NorthNode: "shared destiny — two souls walking the same karmic road north",
   Vertex:    "fate's calling meets the vertex of encounter, destiny activated through meeting",
+  Pallas:    "the pattern-seeing wisdom called toward the soul's evolutionary path — the strategic mind becomes a compass for the karmic road, recognising the deeper design in what unfolds between them",
+  Eros:      "soul-desire aimed at destiny — the erotic longing that draws one toward what it most wants becomes the compass of karmic growth, the pull pointing toward what the soul came here to learn through the other",
+  Juno:      "the sacred bond woven into the karmic path — the soul-contracts formed here are part of the destiny, partnerships that serve the soul's evolution and feel written into the reason they met",
+  Industria: "the vocation aligned with destiny — the craft one is meant to build becomes the vehicle of karmic growth, the devoted work that serves the soul's purpose through this connection",
 };
 
 const VERTEX_MEANINGS = {
@@ -175,6 +225,10 @@ const VERTEX_MEANINGS = {
   Pluto:   "fateful transformation, the deep power activated at destiny's gate",
   NorthNode: "fate's calling meets the vertex of encounter, destiny activated through meeting",
   Vertex:    "a double threshold of fate, encounters that reshape both souls",
+  Pallas:    "strategic wisdom arriving through fateful encounter — the pattern-seeing mind awakened at destiny's gate, and the meetings here carry a design the intelligence can read, as if the encounter itself were a puzzle meant for them",
+  Eros:      "soul-desire ignited by fate — the erotic longing arrives unbidden through the vertex, desire that feels written in the stars, the pull toward the other surfacing as if the meeting were always meant",
+  Juno:      "commitment forged by fateful encounter — the sacred bond of partnership arrives through destiny's gate, a soul-contract that feels pre-written, as though the promise between them was drafted before they ever met",
+  Industria: "vocation activated at destiny's threshold — the craft one is meant to build is awakened through fateful meeting, the work that arrives as if called forth by the encounter itself",
 };
 
 export function interpretAspect(aspect) {
@@ -193,13 +247,13 @@ export function interpretAspect(aspect) {
   // North Node aspects — points of destiny and karmic direction
   if (planetA === 'NorthNode' || planetB === 'NorthNode') {
     const other = planetA === 'NorthNode' ? planetB : planetA;
-    const meaning = NODE_MEANINGS[other] || `destiny woven into this energy`;
+    const meaning = NODE_MEANINGS[other] || `the karmic path stirred by this encounter — a thread of growth the soul is asked to walk consciously`;
     return `${pair}. ${geom}. ${meaning}.`;
   }
   // Vertex aspects — the electric gate of fateful encounter
   if (planetA === 'Vertex' || planetB === 'Vertex') {
     const other = planetA === 'Vertex' ? planetB : planetA;
-    const meaning = VERTEX_MEANINGS[other] || `fate activated through this energy`;
+    const meaning = VERTEX_MEANINGS[other] || `a fateful thread surfacing through this encounter — a meeting that carries the weight of something meant`;
     return `${pair}. ${geom}. ${meaning}.`;
   }
 
