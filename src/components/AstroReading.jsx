@@ -8,6 +8,7 @@ import SynastryWheel from "@/components/SynastryWheel";
 import NatalWheel from "@/components/NatalWheel";
 import NatalChartSummary from "@/components/NatalChartSummary";
 import { printSynastryReading } from "@/lib/synastryPrint";
+import { printNatalReading } from "@/lib/natalPrint";
 import MysticalSummary from "@/components/MysticalSummary";
 import CityScroll from "@/components/CityScroll";
 import PlaceInput from "@/components/PlaceInput";
@@ -501,6 +502,29 @@ export default function AstroReading() {
               name, birthDate, birthTime, birthPlace,
               theirName, theirBirthDate, theirBirthTime, theirBirthPlace,
               reading, chartData,
+            })}
+            className="flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium transition-all hover:scale-105 active:scale-95"
+            style={{
+              fontFamily: SERIF,
+              background: "linear-gradient(135deg, #c5a059, #a8843e)",
+              color: "#fff",
+              boxShadow: "0 2px 6px rgba(80,60,30,0.2)",
+              border: "1px solid #8b6f2e",
+            }}
+          >
+            <Printer className="w-4 h-4" />
+            <span>{t("astro.printReading")}</span>
+          </button>
+        </div>
+      )}
+
+      {/* Print button (natal only) */}
+      {!loading && reading && isNatal && (
+        <div className="flex justify-center mt-5">
+          <button
+            onClick={() => printNatalReading({
+              name, birthDate, birthTime, birthPlace,
+              reading, chartData, lang,
             })}
             className="flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium transition-all hover:scale-105 active:scale-95"
             style={{
