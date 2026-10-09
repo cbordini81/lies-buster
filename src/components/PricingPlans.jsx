@@ -19,7 +19,7 @@ const PLANS = [
   trial: "1 week free trial",
   description: "Most flexible",
   icon: Calendar,
-  features: ["Unlimited analyses", "Full 600+ parameters breakdown", "Save & compare history", "Unlimited interactive Tarot reading", "Full access to community board", "1 week free, then pay weekly", "Cancel anytime"],
+  features: ["Unlimited next generation features usage", "Unlimited analyses", "Full 600+ parameters breakdown", "Save & compare history", "Unlimited interactive Tarot reading", "Full access to community board", "1 week free, then pay weekly", "Cancel anytime"],
   highlight: false
 },
 {
@@ -29,7 +29,7 @@ const PLANS = [
   badge: "50% off",
   description: "Most popular — best balance",
   icon: TrendingUp,
-  features: ["Unlimited analyses", "Full 600+ parameters breakdown", "Save & compare history", "Unlimited interactive Tarot reading", "Full access to community board", "Save 50% vs weekly", "Cancel anytime"],
+  features: ["Unlimited next generation features usage", "Unlimited analyses", "Full 600+ parameters breakdown", "Save & compare history", "Unlimited interactive Tarot reading", "Full access to community board", "Save 50% vs weekly", "Cancel anytime"],
   highlight: true
 },
 {
@@ -38,7 +38,7 @@ const PLANS = [
   period: "/year",
   description: "Best value — save 58%",
   icon: Sparkles,
-  features: ["Unlimited analyses", "Full 600+ parameters breakdown", "Save & compare history", "Unlimited interactive Tarot reading", "Full access to community board", "Save 58% vs weekly", "Priority support", "Cancel anytime"],
+  features: ["Unlimited next generation features usage", "Unlimited analyses", "Full 600+ parameters breakdown", "Save & compare history", "Unlimited interactive Tarot reading", "Full access to community board", "Save 58% vs weekly", "Priority support", "Cancel anytime"],
   highlight: false
 }];
 
