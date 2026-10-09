@@ -2,7 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
 import { DateTime } from 'npm:luxon@3.5.0';
 import {
   julianDay, gmst, ascendant, vertex, midheaven, planetLongitude,
-  computePlanets, placidusHouses, computeAspects, houseOverlays
+  computePlanets, placidusHouses, computeAspects, houseOverlays, houseOf
 } from './astronomy.ts';
 
 const ZODIAC = [
@@ -202,7 +202,14 @@ export default async function(req) {
         });
       // Aspects between planets and the four angles (Ascendant, Descendant, Midheaven, IC)
       const angleAspects = computeAspects(yourChart.planets, yourChart.angles);
-      const chartData = { you: yourChart, natalAspects, angleAspects };
+      // Which natal house each of the native's own planets falls into
+      const natalHousePlacements = Object.entries(yourChart.planets).map(([name, pos]) => ({
+        planet: name,
+        sign: pos.sign,
+        degree: pos.degree,
+        house: houseOf(pos.longitude, yourChart.houses),
+      }));
+      const chartData = { you: yourChart, natalAspects, angleAspects, natalHousePlacements };
 
       let reading = "";
       try {

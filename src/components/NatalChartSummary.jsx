@@ -2,6 +2,7 @@ import React from "react";
 import localize from "@/lib/i18n/localize";
 import { Star, Sparkles } from "lucide-react";
 import { ASPECT_TYPE_MEANINGS, explainNatalAspect } from "@/lib/natalAspectMeanings";
+import { planetHouseMeaning } from "@/lib/planetHouseMeanings";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2b211a";
@@ -24,10 +25,10 @@ const ZODIAC = [
 export default function NatalChartSummary({ chartData }) {
   if (!chartData?.you) return null;
 
-  const { you, natalAspects, angleAspects } = chartData;
+  const { you, natalAspects, angleAspects, natalHousePlacements } = chartData;
   const planets = you.planets || {};
   const houses = you.houses || {};
-  const PLANET_ORDER = ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto"];
+  const PLANET_ORDER = ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto", "NorthNode", "Vertex"];
   const planetRank = (name) => {
     const idx = PLANET_ORDER.indexOf(name);
     return idx === -1 ? PLANET_ORDER.length : idx;
@@ -105,6 +106,44 @@ export default function NatalChartSummary({ chartData }) {
           })}
         </p>
       </div>
+
+      {/* Planets in the Houses — explained */}
+      {Array.isArray(natalHousePlacements) && natalHousePlacements.length > 0 && (
+        <div className="mb-4">
+          <p className="text-[11px] font-semibold mb-2 uppercase flex items-center gap-1.5" style={{ fontFamily: SERIF, color: MUTE, letterSpacing: "0.08em" }}>
+            <Sparkles className="w-3.5 h-3.5" /> Planets in the Houses
+          </p>
+          <div className="space-y-2.5">
+            {natalHousePlacements
+              .filter((p) => planetHouseMeaning(p.planet, p.house))
+              .sort((a, b) => {
+                const ra = PLANET_ORDER.indexOf(a.planet);
+                const rb = PLANET_ORDER.indexOf(b.planet);
+                return (ra === -1 ? 99 : ra) - (rb === -1 ? 99 : rb);
+              })
+              .map((p, i) => {
+                const meaning = planetHouseMeaning(p.planet, p.house);
+                return localize(
+                  <div
+                    key={i}
+                    className="rounded-lg p-3"
+                    style={{ background: "rgba(255,255,255,0.4)", border: `1px solid ${GOLD}40` }}
+                  >
+                    <div className="flex items-baseline gap-2 text-[14px] mb-1" style={{ fontFamily: SERIF, color: INK }}>
+                      <span className="font-semibold">{p.planet}</span>
+                      <span style={{ color: MUTE }}>in {p.sign} {p.degree}°</span>
+                      <span style={{ color: MUTE }}>·</span>
+                      <span className="font-semibold">{p.house}{ordinal(p.house)} House</span>
+                    </div>
+                    <p className="text-[12.5px] leading-relaxed italic" style={{ fontFamily: SERIF, color: MUTE }}>
+                      {meaning}
+                    </p>
+                  </div>
+                );
+              })}
+          </div>
+        </div>
+      )}
 
       {/* Natal aspects — explained */}
       {topAspects.length > 0 && (
