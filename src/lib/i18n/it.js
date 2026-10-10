@@ -39,7 +39,7 @@ const it = {
   // First-visit intro
   "intro.title": "Come funziona",
   "intro.whatItDoes": "Lies Buster fornisce un'analisi neurolinguistica dei modelli linguistici insieme a specifici marcatori crittologici progettati per segnalare potenziale inganno in qualsiasi testo. È destinato principalmente all'uso intrapersonale e non è progettato per analizzare documenti ufficiali.",
-  "intro.whatItDoesnt": "Ogni marcatore è stato progettato da un professionista, usalo come segnale di avvertimento e, si spera, come un'opportunità di fare un passo indietro e pensare prima di corrompere la tua pace. Ricorda, l'obiettivo qui è riprendere la tua luce e il tuo potere.",
+  "intro.whatItDoesnt": "Ogni marcatore è stato ideato da un professionista. Usalo come un segnale di allarme e, si spera, come un'occasione per fare un passo indietro prima che turbi la tua pace. Ricorda, l'obiettivo è riprenderti la tua luce e il tuo potere.",
   "intro.signIn": "Navigare è gratuito. Ti verrà chiesto di accedere solo quando esegui un'analisi o la salvi nella cronologia.",
   "intro.dismiss": "Capito",
 
