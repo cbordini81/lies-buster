@@ -8,6 +8,7 @@ import { detectCurrency, getPrice, CURRENCY_LABELS, CURRENCIES, PAYPAL_PLAN_IDS 
 import { isNativeMobileApp } from "@/lib/nativeApp";
 import PlansPaywall from "@/components/PlansPaywall";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
+import { useAuth } from "@/lib/AuthContext";
 
 
 const PLANS = [
@@ -44,6 +45,7 @@ const PLANS = [
 
 export default function PricingPlans() {
   const { t } = useTranslation();
+  const { isAuthenticated } = useAuth();
   const [loadingId, setLoadingId] = useState(null);
   const [override, setOverride] = useState(null);
   const [promoCode, setPromoCode] = useState("");
@@ -65,6 +67,7 @@ export default function PricingPlans() {
   }
 
   const handlePayPalSubscribe = async (plan) => {
+    if (!isAuthenticated) { base44.auth.redirectToLogin(window.location.pathname); return; }
     const paypalPlanId = PAYPAL_PLAN_IDS[plan.id];
     if (!paypalPlanId) {
       alert("PayPal is only available for USD payments.");
@@ -147,6 +150,7 @@ export default function PricingPlans() {
   };
 
   const handleSubscribe = (plan) => {
+    if (!isAuthenticated) { base44.auth.redirectToLogin(window.location.pathname); return; }
     runCheckout(plan);
   };
 
