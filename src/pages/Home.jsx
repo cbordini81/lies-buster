@@ -309,11 +309,6 @@ export default function Home() {
               <div className="flex items-center justify-between mt-4 pt-4 border-t border-neutral-800">
                 <div className="flex items-center gap-3">
                   <span className="text-xs text-neutral-500">{t("analyze.characters", { n: text.length })}</span>
-                  {!text && !result &&
-                <button onClick={() => setText(lang === "it" ? SAMPLE_IT : lang === "es" ? SAMPLE_ES : SAMPLE_EN)} className="text-xs text-neutral-400 hover:text-white underline underline-offset-2 decoration-neutral-600">
-                      {t("analyze.trySample")}
-                    </button>
-                }
                 </div>
                 <div className="flex items-center gap-2">
                   {(text || result) &&
