@@ -4,7 +4,7 @@ import { ShieldCheck, Eye, AlertCircle, LogIn, X } from "lucide-react";
 
 const STORAGE_KEY = "lb_intro_dismissed";
 
-export default function FirstVisitIntro() {
+export default function FirstVisitIntro({ forceOpen = false, onClose }) {
   const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
 
@@ -16,6 +16,10 @@ export default function FirstVisitIntro() {
     }
   }, []);
 
+  useEffect(() => {
+    if (forceOpen) setVisible(true);
+  }, [forceOpen]);
+
   const dismiss = () => {
     try {
       localStorage.setItem(STORAGE_KEY, "1");
@@ -23,6 +27,7 @@ export default function FirstVisitIntro() {
       // ignore
     }
     setVisible(false);
+    if (onClose) onClose();
   };
 
   if (!visible) return null;

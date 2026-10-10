@@ -66,6 +66,7 @@ export default function Home() {
   const [analysisCountLoading, setAnalysisCountLoading] = useState(true);
   const [showBunny, setShowBunny] = useState(false);
   const [showFeed, setShowFeed] = useState(false);
+  const [forceIntro, setForceIntro] = useState(false);
   const { toast } = useToast();
   const { lang, t } = useLanguage();
   const { refreshUser, isAuthenticated, navigateToLogin } = useAuth();
@@ -290,7 +291,16 @@ export default function Home() {
             <p className="mt-2 text-neutral-400 text-[15px] leading-relaxed">{t("analyze.subheading")}</p>
           </div>
 
-            <FirstVisitIntro />
+            <FirstVisitIntro forceOpen={forceIntro} onClose={() => setForceIntro(false)} />
+
+            <div className="flex justify-end mb-3">
+              <button
+                onClick={() => setForceIntro(true)}
+                className="text-xs text-neutral-500 hover:text-amber-300 transition underline underline-offset-2"
+              >
+                {lang === "it" ? "Mostra di nuovo l'introduzione" : lang === "es" ? "Mostrar la introducción de nuevo" : "Show intro again"}
+              </button>
+            </div>
 
             <Card className="p-5 shadow-lg border-neutral-800 bg-neutral-900 rounded-2xl">
               <div className="mb-3">
