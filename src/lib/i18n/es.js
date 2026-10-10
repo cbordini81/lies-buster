@@ -36,6 +36,13 @@ const es = {
   "analyze.savedToHistory": "Guardado en historial",
   "analyze.savedFlash": "Guardado en historial — míralo en la pestaña Historial.",
 
+  // First-visit intro
+  "intro.title": "Cómo funciona",
+  "intro.whatItDoes": "Lies Buster lee los patrones del lenguaje de un mensaje — vacilaciones, desvíos, repeticiones, presión emocional — y señala los marcadores de engaño que buscaría un analista experto.",
+  "intro.whatItDoesnt": "No puede leer la mente ni probar que alguien miente. Una puntuación alta significa que el mensaje tiene señales de alerta, no que la persona sea culpable. Úsalo como una señal para pensar con más claridad, no como veredicto.",
+  "intro.signIn": "Navegar es gratis. Se te pedirá iniciar sesión solo cuando ejecutes un análisis o lo guardes en tu historial.",
+  "intro.dismiss": "Entendido",
+
   // History tab
   "history.heading": "Historial de análisis",
   "history.subheading": "Selecciona dos análisis para compararlos lado a lado.",

@@ -36,6 +36,13 @@ const it = {
   "analyze.savedToHistory": "Salvato in cronologia",
   "analyze.savedFlash": "Salvato in cronologia — vedi nella scheda Cronologia.",
 
+  // First-visit intro
+  "intro.title": "Come funziona",
+  "intro.whatItDoes": "Lies Buster legge gli schemi linguistici di un messaggio — esitazioni, deviazioni, ripetizioni, pressione emotiva — e segnala i marcatori d'inganno che cercherebbe un analista esperto.",
+  "intro.whatItDoesnt": "Non può leggere la mente né provare che qualcuno stia mentendo. Un punteggio alto significa che il messaggio presenta segnali di allarme, non che la persona è colpevole. Usalo come spunto per pensare più chiaramente, non come verdetto.",
+  "intro.signIn": "Navigare è gratuito. Ti verrà chiesto di accedere solo quando esegui un'analisi o la salvi nella cronologia.",
+  "intro.dismiss": "Capito",
+
   // History tab
   "history.heading": "Cronologia delle analisi",
   "history.subheading": "Seleziona due analisi per confrontarle fianco a fianco.",

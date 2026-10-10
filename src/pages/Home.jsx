@@ -15,6 +15,7 @@ import ProfileMenu from "@/components/ProfileMenu";
 import AstroSubNav from "@/components/AstroSubNav";
 import FeatureBottomBar from "@/components/FeatureBottomBar";
 import LanguageSelector from "@/components/LanguageSelector";
+import FirstVisitIntro from "@/components/FirstVisitIntro";
 
 // Lazy-load feature tab components so they only load when their tab is opened
 const AnalysisResults = React.lazy(() => import("@/components/AnalysisResults"));
@@ -288,6 +289,8 @@ export default function Home() {
             <h2 className="text-3xl font-semibold tracking-tight text-white leading-tight">{t("analyze.heading")}</h2>
             <p className="mt-2 text-neutral-400 text-[15px] leading-relaxed">{t("analyze.subheading")}</p>
           </div>
+
+            <FirstVisitIntro />
 
             <Card className="p-5 shadow-lg border-neutral-800 bg-neutral-900 rounded-2xl">
               <div className="mb-3">
