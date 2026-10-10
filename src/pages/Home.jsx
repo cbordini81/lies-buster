@@ -251,7 +251,7 @@ export default function Home() {
           </button>
           <button
             onClick={() => setTab("trends")}
-            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-sm font-medium transition bg-black text-amber-400 ${tab === "trends" || ["astro","twinflames","fullmoon","soul","tarot"].includes(tab) ? "shadow-sm ring-1 ring-amber-400/50" : "hover:text-amber-300"}`}>
+            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-sm font-bold transition bg-black text-amber-300 ${tab === "trends" || ["astro","twinflames","fullmoon","soul","tarot"].includes(tab) ? "shadow-md ring-2 ring-amber-400/70 bg-amber-500/10" : "hover:text-amber-200 ring-1 ring-amber-500/30"}`}>
             <Orbit className="w-4 h-4" /> {t("tab.trends")}
           </button>
           <button
