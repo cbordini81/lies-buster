@@ -21,6 +21,7 @@ export default function ProfileMenu({ onNavigate }) {
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState("");
   const [savingName, setSavingName] = useState(false);
+  const [newSupportCount, setNewSupportCount] = useState(0);
   const fileRef = useRef(null);
   const menuRef = useRef(null);
 
@@ -34,6 +35,11 @@ export default function ProfileMenu({ onNavigate }) {
     if (open) {
       refreshUser();
       setLocalOverride(null);
+      if (authUser?.role === "admin") {
+        base44.entities.SupportMessage.count({ status: "new" })
+          .then(setNewSupportCount)
+          .catch(() => {});
+      }
     }
   }, [open]);
 
@@ -214,6 +220,11 @@ export default function ProfileMenu({ onNavigate }) {
                   className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition"
                 >
                   <Inbox className="w-4 h-4" /> Support Inbox
+                  {newSupportCount > 0 && (
+                    <span className="ml-auto min-w-[20px] h-5 px-1.5 rounded-full bg-rose-500 text-white text-xs font-semibold flex items-center justify-center">
+                      {newSupportCount}
+                    </span>
+                  )}
                 </a>
               )}
             </div>
