@@ -66,9 +66,16 @@ export default function TrendsDashboard({ onNavigate, astroUnlocked, twinFlamesU
   useEffect(() => {
     (async () => {
       try {
-        const data = await base44.entities.Analysis.list("-created_date", 200);
-        setItems(data);
-        const realTotal = await base44.entities.Analysis.count({});
+        // Fetch only the 3 fields the dashboard needs (not the heavy parameters/text arrays),
+        // and run list + count in parallel instead of sequentially.
+        const [page, realTotal] = await Promise.all([
+          base44.entities.Analysis.filter(
+            {},
+            { sort: "-created_date", limit: 200, fields: ["created_date", "truth_score", "deceit_score"] }
+          ),
+          base44.entities.Analysis.count({})
+        ]);
+        setItems(page.items || []);
         setTotalCount(realTotal);
       } catch (e) {
         setItems([]);
