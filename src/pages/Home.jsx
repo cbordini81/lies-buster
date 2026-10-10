@@ -244,17 +244,17 @@ export default function Home() {
         <div className="inline-flex gap-1 mb-6 bg-slate-100 p-1 rounded-xl">
           <button
             onClick={() => setTab("analyze")}
-            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-bold transition text-red-600 ${tab === "analyze" ? "bg-white shadow-sm" : "hover:text-red-700"}`}>
+            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-bold transition bg-black text-red-500 ${tab === "analyze" ? "shadow-sm" : "hover:text-red-400"}`}>
             <Search className="w-4 h-4" /> {t("tab.analyze")}
           </button>
           <button
             onClick={() => setTab("trends")}
-            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition bg-amber-100 text-amber-800 ${tab === "trends" || ["astro","twinflames","fullmoon","soul","tarot"].includes(tab) ? "shadow-sm ring-1 ring-amber-300" : "hover:bg-amber-200"}`}>
+            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition bg-black text-amber-400 ${tab === "trends" || ["astro","twinflames","fullmoon","soul","tarot"].includes(tab) ? "shadow-sm ring-1 ring-amber-400/50" : "hover:text-amber-300"}`}>
             <Orbit className="w-4 h-4" /> {t("tab.trends")}
           </button>
           <button
             onClick={() => setTab("community")}
-            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition ${tab === "community" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
+            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition bg-black text-teal-300 ${tab === "community" ? "shadow-sm" : "hover:text-teal-200"}`}>
             <MessagesSquare className="w-4 h-4" /> {t("tab.community")}
           </button>
         </div>
