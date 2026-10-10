@@ -205,7 +205,7 @@ export default function TarotReading() {
     <div>
       <div className="mb-7">
         <div className="flex items-start justify-between gap-3">
-          <h2 className="text-3xl font-semibold tracking-tight text-slate-900 leading-tight flex items-center gap-2">
+          <h2 className="text-3xl font-semibold tracking-tight text-violet-500 leading-tight flex items-center gap-2">
             <Sparkles className="w-7 h-7 text-violet-500" /> {t("tarot.heading")}
           </h2>
           <AmbientMusic track="tarot" tone="dark" />
