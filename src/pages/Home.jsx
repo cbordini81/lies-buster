@@ -222,7 +222,7 @@ export default function Home() {
   const canCompare = selectedAnalyses.length === 2;
 
   return localize(
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
+    <div className="min-h-screen bg-neutral-950">
       <header className="border-b border-black/40 bg-black backdrop-blur-md sticky top-0 z-10">
         <div className="max-w-5xl mx-auto px-4 py-2.5 sm:px-5 sm:py-4 flex items-center gap-2.5 sm:gap-3">
           <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl overflow-hidden shadow-sm shrink-0">
@@ -239,9 +239,9 @@ export default function Home() {
         </div>
       </header>
 
-      <main className={`mx-auto px-5 py-8 transition-all ${tab === "analyze" ? "max-w-3xl" : "max-w-5xl"}`}>
+      <main className={`mx-auto px-4 sm:px-5 py-6 sm:py-8 transition-all ${tab === "analyze" ? "max-w-3xl" : "max-w-5xl"}`}>
         {/* Tabs */}
-        <div className="flex w-full sm:inline-flex sm:w-auto gap-1 mb-6 bg-slate-100 p-1 rounded-xl">
+        <div className="flex w-full sm:inline-flex sm:w-auto gap-1 mb-6 bg-neutral-900 p-1 rounded-xl">
           <button
             onClick={() => setTab("analyze")}
             className={`flex-1 sm:flex-initial flex items-center justify-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-sm font-bold transition bg-black text-red-500 ${tab === "analyze" ? "shadow-sm" : "hover:text-red-400"}`}>
@@ -260,48 +260,48 @@ export default function Home() {
         </div>
 
         {showSuccess &&
-        <div className="mb-5 flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-700">
+        <div className="mb-5 flex items-center gap-2 rounded-xl bg-emerald-950/50 border border-emerald-800 px-4 py-3 text-sm text-emerald-400">
             <Check className="w-4 h-4" /> {t("success.subscription")}
           </div>
         }
 
         {tab === "analyze" ?
-        <div className="rounded-2xl p-5 sm:p-6" style={{ background: "#fde2e2" }}>
+        <div className="rounded-2xl p-5 sm:p-6 bg-neutral-900 border border-neutral-800">
           <div className="mb-7">
-            <h2 className="text-3xl font-semibold tracking-tight text-slate-900 leading-tight">{t("analyze.heading")}</h2>
-            <p className="mt-2 text-slate-500 text-[15px] leading-relaxed">{t("analyze.subheading")}</p>
+            <h2 className="text-3xl font-semibold tracking-tight text-white leading-tight">{t("analyze.heading")}</h2>
+            <p className="mt-2 text-neutral-400 text-[15px] leading-relaxed">{t("analyze.subheading")}</p>
           </div>
 
-            <Card className="p-5 shadow-sm border-slate-200/80 rounded-2xl">
+            <Card className="p-5 shadow-lg border-neutral-800 bg-neutral-900 rounded-2xl">
               <div className="mb-3">
                 <label className="block text-xs font-medium text-slate-500 mb-1.5">{t("analyze.whoWrote")}</label>
                 <input
                 value={subjectName}
                 onChange={(e) => setSubjectName(e.target.value)}
                 placeholder={t("analyze.whoPlaceholder")}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60 text-[15px] text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10" />
+                className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-700 bg-neutral-800 text-[15px] text-neutral-100 placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-red-500/20" />
               </div>
               <Textarea
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder={t("analyze.textPlaceholder")}
-              className="min-h-[180px] resize-y border-0 focus-visible:ring-0 text-[15px] leading-relaxed text-slate-800 placeholder:text-slate-400" />
-              <div className="flex items-center justify-between mt-4 pt-4 border-t border-slate-100">
+              className="min-h-[180px] resize-y border-0 focus-visible:ring-0 text-[15px] leading-relaxed text-neutral-100 placeholder:text-neutral-500" />
+              <div className="flex items-center justify-between mt-4 pt-4 border-t border-neutral-800">
                 <div className="flex items-center gap-3">
-                  <span className="text-xs text-slate-400">{t("analyze.characters", { n: text.length })}</span>
+                  <span className="text-xs text-neutral-500">{t("analyze.characters", { n: text.length })}</span>
                   {!text && !result &&
-                <button onClick={() => setText(lang === "it" ? SAMPLE_IT : lang === "es" ? SAMPLE_ES : SAMPLE_EN)} className="text-xs text-slate-500 hover:text-slate-900 underline underline-offset-2 decoration-slate-300">
+                <button onClick={() => setText(lang === "it" ? SAMPLE_IT : lang === "es" ? SAMPLE_ES : SAMPLE_EN)} className="text-xs text-neutral-400 hover:text-white underline underline-offset-2 decoration-neutral-600">
                       {t("analyze.trySample")}
                     </button>
                 }
                 </div>
                 <div className="flex items-center gap-2">
                   {(text || result) &&
-                <Button variant="ghost" size="sm" onClick={reset} className="text-slate-500 hover:text-slate-900">
+                <Button variant="ghost" size="sm" onClick={reset} className="text-neutral-400 hover:text-white">
                       <RotateCcw className="w-4 h-4 mr-1.5" /> {t("analyze.clear")}
                     </Button>
                 }
-                  <Button onClick={runAnalysis} disabled={!text.trim()} className="bg-slate-900 hover:bg-slate-800 text-white rounded-full">
+                  <Button onClick={runAnalysis} disabled={!text.trim()} className="bg-red-600 hover:bg-red-500 text-white rounded-full">
                     <ShieldCheck className="w-4 h-4 mr-2" /> {t("analyze.analyzeBtn")}
                   </Button>
                 </div>
@@ -314,7 +314,7 @@ export default function Home() {
               <div className="mt-4 flex justify-center">
                 <button
                   onClick={() => setShowFeed((s) => !s)}
-                  className="flex items-center gap-2 px-5 py-2 rounded-full border border-slate-200 bg-white text-sm font-medium text-slate-600 hover:text-slate-900 hover:border-slate-300 transition shadow-sm"
+                  className="flex items-center gap-2 px-5 py-2 rounded-full border border-neutral-700 bg-neutral-800 text-sm font-medium text-neutral-300 hover:text-white hover:border-neutral-600 transition shadow-sm"
                 >
                   <Quote className="w-4 h-4" />
                   {showFeed ? (lang === "it" ? "Nascondi" : "Hide") : (lang === "it" ? "Per te" : "For you")}
@@ -331,7 +331,7 @@ export default function Home() {
               size="sm"
               onClick={saveAnalysis}
               disabled={saving || saved}
-              className="rounded-full border-slate-200 text-slate-600 hover:text-slate-900">
+              className="rounded-full border-neutral-700 text-neutral-300 hover:text-white">
                   {saved ? <Check className="w-4 h-4 mr-1.5 text-emerald-600" /> : <History className="w-4 h-4 mr-1.5" />}
                   {saving ? t("analyze.saving") : saved ? t("analyze.savedToHistory") : t("analyze.saveToHistory")}
                   </Button>
@@ -339,7 +339,7 @@ export default function Home() {
           }
 
             {savedFlash &&
-          <p className="flex items-center gap-1.5 text-xs text-emerald-600 mt-3 animate-in fade-in">
+          <p className="flex items-center gap-1.5 text-xs text-emerald-400 mt-3 animate-in fade-in">
                 <Check className="w-3.5 h-3.5" /> {t("analyze.savedFlash")}
               </p>
           }
@@ -348,11 +348,11 @@ export default function Home() {
         <>
             <div className="flex items-end justify-between mb-5 gap-4">
               <div>
-                <h2 className="text-2xl font-semibold tracking-tight text-slate-900">{t("history.heading")}</h2>
-                <p className="text-sm text-slate-500 mt-1">{t("history.subheading")}</p>
+                <h2 className="text-2xl font-semibold tracking-tight text-white">{t("history.heading")}</h2>
+                <p className="text-sm text-neutral-400 mt-1">{t("history.subheading")}</p>
               </div>
               {selectedIds.length > 0 &&
-            <div className="flex items-center gap-2 text-sm font-medium text-slate-600 shrink-0">
+            <div className="flex items-center gap-2 text-sm font-medium text-neutral-300 shrink-0">
                   <GitCompare className="w-4 h-4" />
                   <span>{t("history.selected", { n: selectedIds.length })}</span>
                 </div>
@@ -361,7 +361,7 @@ export default function Home() {
 
             {canCompare &&
             <div className="mb-7">
-                <h3 className="text-sm font-semibold text-slate-500 uppercase tracking-wide mb-3">{t("history.compareHeading")}</h3>
+                <h3 className="text-sm font-semibold text-neutral-400 uppercase tracking-wide mb-3">{t("history.compareHeading")}</h3>
                 <AnalysisCompare analyses={selectedAnalyses} />
               </div>
             }
@@ -380,14 +380,14 @@ export default function Home() {
           <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} analysisTotalCount={analysisTotalCount} />
           <div className="max-w-3xl mx-auto">
             <TarotReading />
-            <p className="mt-6 text-center text-[10px] text-slate-300/60 leading-relaxed select-none" title={t("entertainmentOnly")}>
+            <p className="mt-6 text-center text-[10px] text-neutral-600 leading-relaxed select-none" title={t("entertainmentOnly")}>
               {t("entertainmentOnly")}
             </p>
           </div>
           <FeatureBottomBar setTab={setTab} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisTotalCount={analysisTotalCount} />
         </div> :
         tab === "community" ?
-        <div className="rounded-2xl p-5 sm:p-6" style={{ background: "#e6f7f3" }}>
+        <div className="rounded-2xl p-5 sm:p-6 bg-neutral-900 border border-neutral-800">
           <CommunityInspiration />
           <CommunityHub />
         </div> :
@@ -422,8 +422,8 @@ export default function Home() {
         }
       </main>
 
-      <footer className="max-w-5xl mx-auto px-5 py-8 text-center">
-        <p className="text-xs text-slate-400 leading-relaxed">
+      <footer className="max-w-5xl mx-auto px-4 sm:px-5 py-8 text-center">
+        <p className="text-xs text-neutral-500 leading-relaxed">
           {t("app.footer")}
         </p>
       </footer>
