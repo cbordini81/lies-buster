@@ -40,6 +40,16 @@ export default async function (req) {
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
     const appOrigin = new URL(req.url).origin;
+    // Return URLs must point at the app frontend the user came from, not the
+    // function's own host. The frontend origin is carried in the Origin/Referer
+    // header; fall back to the function host only if neither is present.
+    const originHeader = req.headers.get("origin");
+    let refererOrigin = null;
+    const refererHeader = req.headers.get("referer");
+    if (refererHeader) {
+      try { refererOrigin = new URL(refererHeader).origin; } catch {}
+    }
+    const frontendOrigin = originHeader || refererOrigin || appOrigin;
     if (!checkoutLimiter(getClientIP(req))) {
       return Response.json({ error: "Too many checkout attempts. Please try again later." }, { status: 429 });
     }
@@ -65,8 +75,8 @@ export default async function (req) {
         plan_id: planId,
         application_context: {
           brand_name: "Lies Buster",
-          return_url: `${appOrigin}/?success=true`,
-          cancel_url: `${appOrigin}/`,
+          return_url: `${frontendOrigin}/?success=true`,
+          cancel_url: `${frontendOrigin}/`,
           user_action: "SUBSCRIBE_NOW",
         },
         custom_id: appId || "",
