@@ -228,7 +228,7 @@ A person has:
 - Draconic Ascendant in ${dracAsc.sign} (${dracAsc.degree}°) — the soul's original rising identity, with the North Node anchored at 0° Aries.
 Write 3-4 sentences explaining the shift from the natal Ascendant to the draconic Ascendant: what the personality projects consciously versus the soul's deeper rising essence, and the karmic invitation in that difference. Use the phrasing pattern: "Your natal Ascendant in ${natalAsc.sign} ... but your draconic Ascendant in ${dracAsc.sign} means ...".
 Tone: warm, insightful, poetic yet grounded. Address the reader directly as "you".
-Write entirely in ${lang === "it" ? "Italian" : "English"}.`;
+Write entirely in ${lang === "it" ? "Italian" : lang === "es" ? "Spanish" : "English"}.`;
 
     try {
       const res = await base44.asServiceRole.integrations.Core.InvokeLLM({ prompt: ascPrompt });

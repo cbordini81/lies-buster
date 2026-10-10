@@ -35,6 +35,14 @@ const ASPECT_LABEL_IT = {
   sextile: "Sestile",
 };
 
+const ASPECT_LABEL_ES = {
+  conjunction: "Conjunción",
+  opposition: "Oposición",
+  trine: "Trígono",
+  square: "Cuadrado",
+  sextile: "Sextil",
+};
+
 export default function SoulAspects({ aspects, title, subtitle }) {
   const { lang } = useLanguage();
   if (!aspects || aspects.length === 0) return null;
@@ -66,7 +74,7 @@ export default function SoulAspects({ aspects, title, subtitle }) {
       <div className="space-y-3">
         {ordered.map((a, i) => {
           const meta = ASPECT_TYPE_MEANINGS[a.aspect] || { label: a.aspect, glyph: "" };
-          const aspectLabel = lang === "it" ? (ASPECT_LABEL_IT[a.aspect] || meta.label) : lang === "es" ? (ASPECT_LABEL_IT[a.aspect] || meta.label) : meta.label;
+          const aspectLabel = lang === "it" ? (ASPECT_LABEL_IT[a.aspect] || meta.label) : lang === "es" ? (ASPECT_LABEL_ES[a.aspect] || meta.label) : meta.label;
           const reading = explainDraconicAspect({ planetA: a.planetA, planetB: a.planetB, aspect: a.aspect, lang });
           const color = ASPECT_COLOR[a.aspect] || SEAL;
           return localize(

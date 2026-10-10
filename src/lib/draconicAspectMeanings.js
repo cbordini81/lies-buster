@@ -5,6 +5,7 @@
 // reading; the weaver below composes specific soul-layer text for the rest.
 
 import { explainDraconicAspectIT } from "@/lib/draconicAspectMeanings.it";
+import { explainDraconicAspectES } from "@/lib/draconicAspectMeanings.es";
 import { SUPPLEMENT_PLANETS } from "@/lib/draconicAspects/supplementPlanets";
 import { SUPPLEMENT_ANGLES } from "@/lib/draconicAspects/supplementAngles";
 import { SUPPLEMENT_ASTEROIDS } from "@/lib/draconicAspects/supplementAsteroids";
@@ -230,6 +231,9 @@ const KEY = {
 export function explainDraconicAspect({ planetA, planetB, aspect, lang } = {}) {
   if (lang === "it") {
     return explainDraconicAspectIT({ planetA, planetB, aspect });
+  }
+  if (lang === "es") {
+    return explainDraconicAspectES({ planetA, planetB, aspect });
   }
 
   const index = ASPECT_ORDER.indexOf(aspect);
