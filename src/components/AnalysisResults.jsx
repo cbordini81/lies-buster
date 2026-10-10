@@ -36,11 +36,11 @@ export default function AnalysisResults({ result, text, subjectName }) {
             {truthful ? <ShieldCheck className="w-6 h-6 text-white" /> : <ShieldAlert className="w-6 h-6 text-white" />}
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{t("results.assessment")}</p>
+            <p className="text-xs font-medium uppercase tracking-wide text-white">{t("results.assessment")}</p>
             <h3 className="text-2xl font-semibold tracking-tight mt-0.5 text-white">
               {verdictLabel}
             </h3>
-            <p className="mt-2 text-[15px] text-slate-600 leading-relaxed">{summary}</p>
+            <p className="mt-2 text-[15px] text-white leading-relaxed">{summary}</p>
           </div>
         </div>
 
