@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
 import SupportConversation from "@/components/support/SupportConversation";
-import { Loader2, Inbox, MailOpen, MailCheck, Archive } from "lucide-react";
+import { Loader2, Inbox, MailOpen, MailCheck, Archive, ArrowLeft } from "lucide-react";
 
 const STATUS_TABS = [
   { key: "new", label: "New", icon: MailOpen },
@@ -80,7 +80,10 @@ export default function SupportInbox() {
   return (
     <div className="min-h-screen bg-slate-50">
       <div className="max-w-2xl mx-auto px-4 py-6">
-        <div className="flex items-center gap-2 mb-6">
+        <div className="flex items-center gap-3 mb-6">
+          <a href="/" className="p-1.5 -ml-1 rounded-lg hover:bg-slate-200 transition" title="Back to app">
+            <ArrowLeft className="w-5 h-5 text-slate-600" />
+          </a>
           <Inbox className="w-6 h-6 text-slate-700" />
           <h1 className="text-xl font-bold text-slate-900">Support Inbox</h1>
         </div>
