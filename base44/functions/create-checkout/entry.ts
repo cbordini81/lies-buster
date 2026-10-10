@@ -109,8 +109,12 @@ export default async function(req) {
     params.append("mode", "subscription");
     params.append("line_items[0][price]", priceId);
     params.append("line_items[0][quantity]", "1");
-    params.append("success_url", `${appOrigin}/?success=true`);
-    params.append("cancel_url", `${appOrigin}/`);
+    // Return URLs must point at the app frontend the user came from, not the
+    // function's own host. The frontend origin is carried in the Origin/Referer
+    // header; fall back to the function host only if neither is present.
+    const frontendOrigin = originHeader || refererOrigin || appOrigin;
+    params.append("success_url", `${frontendOrigin}/?success=true`);
+    params.append("cancel_url", `${frontendOrigin}/`);
     params.append("metadata[base44_app_id]", appId || "");
     params.append("subscription_data[metadata][base44_app_id]", appId || "");
     if (email) params.append("customer_email", email);
