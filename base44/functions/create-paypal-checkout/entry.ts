@@ -1,4 +1,5 @@
 import { secrets } from "base44:runtime";
+import { createClientFromRequest } from "npm:@base44/sdk@0.8.52";
 import { getClientIP, createRateLimiter } from "../../shared/rateLimit.ts";
 
 // Bound PayPal subscription creation per IP per hour.
@@ -33,19 +34,12 @@ const PAYPAL_PLAN_IDS = {
 
 export default async function (req) {
   try {
-    // The app is public (no login), so there is no signed-in user to check.
-    // Verify the caller is the app's own frontend (same-origin) before using
-    // the app's PayPal credentials, and bound the rate per IP.
+    // Require a signed-in app user before using the app's PayPal credentials.
+    const base44 = createClientFromRequest(req);
+    const user = await base44.auth.me();
+    if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
+
     const appOrigin = new URL(req.url).origin;
-    const originHeader = req.headers.get("origin");
-    let refererOrigin = null;
-    const refererHeader = req.headers.get("referer");
-    if (refererHeader) {
-      try { refererOrigin = new URL(refererHeader).origin; } catch {}
-    }
-    if (originHeader !== appOrigin && refererOrigin !== appOrigin) {
-      return Response.json({ error: "Forbidden" }, { status: 403 });
-    }
     if (!checkoutLimiter(getClientIP(req))) {
       return Response.json({ error: "Too many checkout attempts. Please try again later." }, { status: 429 });
     }

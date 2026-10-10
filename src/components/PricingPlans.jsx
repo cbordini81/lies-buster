@@ -95,6 +95,11 @@ export default function PricingPlans() {
       }
     } catch (e) {
       checkoutTab?.close();
+      const status = e?.status || e?.response?.status;
+      if (status === 401) {
+        base44.auth.redirectToLogin(window.location.pathname);
+        return;
+      }
       setPromoError("Unable to open PayPal checkout. Please try again.");
     } finally {
       setLoadingId(null);
