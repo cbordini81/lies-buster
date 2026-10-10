@@ -78,35 +78,18 @@ export default function TrendsDashboard({ onNavigate, astroUnlocked, twinFlamesU
     })();
   }, []);
 
-  if (loading) {
-    return localize(
-      <div className="flex items-center justify-center py-20">
-        <div className="w-7 h-7 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin" />
-      </div>
-    );
-  }
-
-  if (items.length === 0) {
-    return localize(
-      <Card className="p-10 rounded-2xl border-slate-200/80 shadow-sm text-center">
-        <p className="text-slate-500">{t("history.empty.body")}</p>
-      </Card>
-    );
-  }
-
   const sorted = [...items].sort((a, b) => new Date(a.created_date) - new Date(b.created_date));
   const chartData = groupByDay(sorted);
-
-  const avgTruth = Math.round(items.reduce((s, x) => s + (x.truth_score || 0), 0) / items.length);
-  const avgDeceit = Math.round(items.reduce((s, x) => s + (x.deceit_score || 0), 0) / items.length);
-  const firstDate = formatDate(sorted[0].created_date);
-  const lastDate = formatDate(sorted[sorted.length - 1].created_date);
+  const avgTruth = items.length ? Math.round(items.reduce((s, x) => s + (x.truth_score || 0), 0) / items.length) : 0;
+  const avgDeceit = items.length ? Math.round(items.reduce((s, x) => s + (x.deceit_score || 0), 0) / items.length) : 0;
+  const firstDate = sorted.length ? formatDate(sorted[0].created_date) : "";
+  const lastDate = sorted.length ? formatDate(sorted[sorted.length - 1].created_date) : "";
 
   return localize(
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-bold tracking-tight text-amber-300">{t("trends.heading")}</h2>
-        <p className="text-sm text-neutral-400 mt-1">{t("trends.subheading")} ({firstDate} – {lastDate}).</p>
+        <p className="text-sm text-neutral-400 mt-1">{t("trends.subheading")} {sorted.length ? `(${firstDate} – {lastDate}).` : ""}</p>
       </div>
 
       {onNavigate && (
@@ -121,54 +104,66 @@ export default function TrendsDashboard({ onNavigate, astroUnlocked, twinFlamesU
         />
       )}
 
-      {/* Stat cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard icon={TrendingUp} label={t("trends.avgScore")} value={`${avgTruth}%`} tone="bg-emerald-500" />
-        <StatCard icon={TrendingDown} label={t("results.deceivingPotential")} value={`${avgDeceit}%`} tone="bg-rose-500" />
-        <StatCard icon={MessageSquareText} label={t("trends.totalAnalyses")} value={totalCount} tone="bg-indigo-500" />
-      </div>
+      {loading ? (
+        <div className="flex items-center justify-center py-16">
+          <div className="w-7 h-7 border-4 border-neutral-700 border-t-amber-400 rounded-full animate-spin" />
+        </div>
+      ) : items.length === 0 ? (
+        <Card className="p-10 rounded-2xl border-slate-200/80 shadow-sm text-center">
+          <p className="text-slate-500">{t("history.empty.body")}</p>
+        </Card>
+      ) : (
+        <>
+          {/* Stat cards */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <StatCard icon={TrendingUp} label={t("trends.avgScore")} value={`${avgTruth}%`} tone="bg-emerald-500" />
+            <StatCard icon={TrendingDown} label={t("results.deceivingPotential")} value={`${avgDeceit}%`} tone="bg-rose-500" />
+            <StatCard icon={MessageSquareText} label={t("trends.totalAnalyses")} value={totalCount} tone="bg-indigo-500" />
+          </div>
 
-      {/* Clarity gained */}
-      <Card
-        className="p-6 rounded-2xl shadow-sm bg-[#FAF4EA] border-[#E8DCC8]"
-        style={{ boxShadow: "0 2px 10px rgba(140,120,90,0.07)" }}
-      >
-        <h3
-          className="text-sm font-semibold mb-1"
-          style={{ fontFamily: "Georgia, 'Goudy Old Style', serif", color: "#4A3728" }}
-        >
-          {t("trends.elevation")}
-        </h3>
-        <p
-          className="text-xs mb-4 italic"
-          style={{ fontFamily: "Georgia, 'Goudy Old Style', serif", color: "#8B7355" }}
-        >
-          {t("trends.elevationSub")}
-        </p>
-        <JourneyOak data={chartData} total={totalCount} />
-        {!astroUnlocked && (
-          <p
-            className="mt-4 text-center text-xs italic"
-            style={{ fontFamily: "Georgia, 'Goudy Old Style', serif", color: "#8B7355" }}
+          {/* Clarity gained */}
+          <Card
+            className="p-6 rounded-2xl shadow-sm bg-[#FAF4EA] border-[#E8DCC8]"
+            style={{ boxShadow: "0 2px 10px rgba(140,120,90,0.07)" }}
           >
-            {t("trends.reach90")}
-          </p>
-        )}
-      </Card>
+            <h3
+              className="text-sm font-semibold mb-1"
+              style={{ fontFamily: "Georgia, 'Goudy Old Style', serif", color: "#4A3728" }}
+            >
+              {t("trends.elevation")}
+            </h3>
+            <p
+              className="text-xs mb-4 italic"
+              style={{ fontFamily: "Georgia, 'Goudy Old Style', serif", color: "#8B7355" }}
+            >
+              {t("trends.elevationSub")}
+            </p>
+            <JourneyOak data={chartData} total={totalCount} />
+            {!astroUnlocked && (
+              <p
+                className="mt-4 text-center text-xs italic"
+                style={{ fontFamily: "Georgia, 'Goudy Old Style', serif", color: "#8B7355" }}
+              >
+                {t("trends.reach90")}
+              </p>
+            )}
+          </Card>
 
-      {/* Volume ledger */}
-      <Card
-        className="p-6 rounded-2xl shadow-sm bg-[#F4ECF6] border-[#E0D4E8]"
-        style={{ boxShadow: "0 2px 10px rgba(140,120,150,0.07)" }}
-      >
-        <h3
-          className="text-sm font-semibold mb-1"
-          style={{ fontFamily: "Georgia, 'Goudy Old Style', serif", color: "#4A3728" }}
-        >
-          {t("trends.analysisVolume")}
-        </h3>
-        <VolumeLedger data={chartData} total={totalCount} />
-      </Card>
+          {/* Volume ledger */}
+          <Card
+            className="p-6 rounded-2xl shadow-sm bg-[#F4ECF6] border-[#E0D4E8]"
+            style={{ boxShadow: "0 2px 10px rgba(140,120,150,0.07)" }}
+          >
+            <h3
+              className="text-sm font-semibold mb-1"
+              style={{ fontFamily: "Georgia, 'Goudy Old Style', serif", color: "#4A3728" }}
+            >
+              {t("trends.analysisVolume")}
+            </h3>
+            <VolumeLedger data={chartData} total={totalCount} />
+          </Card>
+        </>
+      )}
 
       {/* Twin Flames & Soul launchers at the bottom */}
       {onNavigate && (

@@ -9,29 +9,31 @@ import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
 import { analyzeText } from "@/lib/deceptionAnalyzer";
 import { validateAnalysisInput } from "@/lib/analysisGuard";
-import AnalysisResults from "@/components/AnalysisResults";
-import AnalysisHistory from "@/components/AnalysisHistory";
-import AnalysisCompare from "@/components/AnalysisCompare";
-import PricingPlans from "@/components/PricingPlans";
-import TrendsDashboard from "@/components/TrendsDashboard";
-import TarotReading from "@/components/TarotReading";
-import CommunityHub from "@/components/community/CommunityHub";
-import Contact from "@/components/Contact";
 import MilestoneRewardPopup from "@/components/MilestoneRewardPopup";
 import BunnyCompanion from "@/components/BunnyCompanion";
 import ProfileMenu from "@/components/ProfileMenu";
-import AstroReading from "@/components/AstroReading";
-import AstroPreview from "@/components/AstroPreview";
-import TwinFlames from "@/components/TwinFlames";
-import FullMoonTransit from "@/components/FullMoonTransit";
 import AstroSubNav from "@/components/AstroSubNav";
 import FeatureBottomBar from "@/components/FeatureBottomBar";
-import Soul from "@/components/Soul";
-import TwinFlamesPreview from "@/components/TwinFlamesPreview";
-import SoulPreview from "@/components/SoulPreview";
-import InspirationFeed from "@/components/InspirationFeed";
-import CommunityInspiration from "@/components/CommunityInspiration";
 import LanguageSelector from "@/components/LanguageSelector";
+
+// Lazy-load feature tab components so they only load when their tab is opened
+const AnalysisResults = React.lazy(() => import("@/components/AnalysisResults"));
+const AnalysisHistory = React.lazy(() => import("@/components/AnalysisHistory"));
+const AnalysisCompare = React.lazy(() => import("@/components/AnalysisCompare"));
+const PricingPlans = React.lazy(() => import("@/components/PricingPlans"));
+const TrendsDashboard = React.lazy(() => import("@/components/TrendsDashboard"));
+const TarotReading = React.lazy(() => import("@/components/TarotReading"));
+const CommunityHub = React.lazy(() => import("@/components/community/CommunityHub"));
+const Contact = React.lazy(() => import("@/components/Contact"));
+const AstroReading = React.lazy(() => import("@/components/AstroReading"));
+const AstroPreview = React.lazy(() => import("@/components/AstroPreview"));
+const TwinFlames = React.lazy(() => import("@/components/TwinFlames"));
+const FullMoonTransit = React.lazy(() => import("@/components/FullMoonTransit"));
+const Soul = React.lazy(() => import("@/components/Soul"));
+const TwinFlamesPreview = React.lazy(() => import("@/components/TwinFlamesPreview"));
+const SoulPreview = React.lazy(() => import("@/components/SoulPreview"));
+const InspirationFeed = React.lazy(() => import("@/components/InspirationFeed"));
+const CommunityInspiration = React.lazy(() => import("@/components/CommunityInspiration"));
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { useAuth } from "@/lib/AuthContext";
 
@@ -267,6 +269,7 @@ export default function Home() {
           </div>
         }
 
+        <React.Suspense fallback={<div className="flex items-center justify-center py-20"><div className="w-7 h-7 border-4 border-neutral-700 border-t-amber-400 rounded-full animate-spin" /></div>}>
         {tab === "analyze" ?
         <div className="rounded-2xl p-5 sm:p-6 bg-neutral-900 border border-neutral-800 shadow-xl shadow-black/20">
           <div className="mb-7">
@@ -422,6 +425,7 @@ export default function Home() {
 
         <PricingPlans />
         }
+        </React.Suspense>
       </main>
 
       <footer className="max-w-5xl mx-auto px-4 sm:px-5 py-8 text-center">
