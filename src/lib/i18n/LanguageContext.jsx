@@ -1,8 +1,15 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
-import { translate } from "@/lib/i18n/translations";
+import { translate, registerCatalog, isCatalogLoaded } from "@/lib/i18n/translations";
 
 const STORAGE_KEY = "liesbuster_lang";
 const SUPPORTED = ["en", "it", "es"];
+
+// Dynamic importers for non-English catalogs. English is always loaded
+// (imported statically in translations.js as the fallback).
+const catalogLoaders = {
+  it: () => import("@/lib/i18n/it"),
+  es: () => import("@/lib/i18n/es"),
+};
 
 const LanguageContext = createContext({
   lang: "en",
@@ -20,6 +27,8 @@ function loadInitial() {
 
 export function LanguageProvider({ children }) {
   const [lang, setLangState] = useState(loadInitial);
+  // Bump to force re-render after a catalog finishes loading async.
+  const [, setCatalogReady] = useState(0);
 
   const setLang = useCallback((next) => {
     if (!SUPPORTED.includes(next)) return;
@@ -31,6 +40,21 @@ export function LanguageProvider({ children }) {
 
   useEffect(() => {
     document.documentElement.lang = lang;
+  }, [lang]);
+
+  // Dynamically load the selected language's catalog if not already loaded.
+  useEffect(() => {
+    if (lang === "en") return; // English is always loaded as the fallback.
+    if (isCatalogLoaded(lang)) return;
+    const loader = catalogLoaders[lang];
+    if (!loader) return;
+    let active = true;
+    loader().then((mod) => {
+      if (!active) return;
+      registerCatalog(lang, mod.default);
+      setCatalogReady((n) => n + 1);
+    });
+    return () => { active = false; };
   }, [lang]);
 
   const t = useCallback((key, vars) => translate(lang, key, vars), [lang]);

@@ -1,0 +1,412 @@
+// UI string catalog — Italian (it).
+// Dynamically loaded only when the user selects Italian.
+// Missing keys fall back to the English catalog (en.js).
+
+const it = {
+  // Header / shell
+  "app.tagline": "Analisi neurolinguistica e comportamentale dell'inganno basata su competenza professionale reale.",
+  "app.footer": "Lies Buster fornisce un'analisi neurolinguistica e comportamentale a scopo informativo only, e non deve essere usata come prova in decisioni legali, mediche o lavorative.",
+
+  // Tabs
+  "tab.analyze": "Analizza",
+  "tab.history": "Cronologia",
+  "tab.plans": "Piani",
+  "tab.trends": "Funzioni",
+  "tab.tarot": "Tarocchi",
+  "tab.community": "Community",
+  "tab.astro": "Astro",
+  "tab.twinflames": "Fiamme Gemelle",
+  "tab.fullmoon": "Luna piena",
+  "tab.support": "Supporto",
+
+  // Analyze tab
+  "analyze.heading": "Smaschera chi ti mente",
+  "analyze.subheading": "Il viaggio verso la chiarezza e la riconquista del tuo potere personale inizia qui.",
+  "analyze.whoWrote": "Chi ha scritto questo messaggio? (facoltativo)",
+  "analyze.whoPlaceholder": "es. Marco, Giulia…",
+  "analyze.textPlaceholder": "Incolla il messaggio o l'email che vuoi analizzare…",
+  "analyze.characters": "{n} caratteri",
+  "analyze.trySample": "Prova un esempio",
+  "analyze.clear": "Pulisci",
+  "analyze.analyzeBtn": "Analizza",
+  "analyze.analyzingBtn": "Analisi in corso…",
+  "analyze.needRealMessage": "Serve un messaggio reale",
+  "analyze.saveToHistory": "Salva in cronologia",
+  "analyze.saving": "Salvataggio…",
+  "analyze.savedToHistory": "Salvato in cronologia",
+  "analyze.savedFlash": "Salvato in cronologia — vedi nella scheda Cronologia.",
+
+  // History tab
+  "history.heading": "Cronologia delle analisi",
+  "history.subheading": "Seleziona due analisi per confrontarle fianco a fianco.",
+  "history.selected": "{n}/2 selezionate",
+  "history.compareHeading": "Confronto fianco a fianco",
+  "history.empty.title": "Nessuna analisi salvata",
+  "history.empty.body": "Esegui un'analizia dalla scheda Analizza e verrà salvata qui automaticamente.",
+
+  // Analysis results
+  "results.assessment": "Valutazione",
+  "results.truthful": "Sincero",
+  "results.deceitful": "Ingannevole",
+  "results.likelyTruthful": "Probabilmente sincero",
+  "results.likelyDeceitful": "Probabilmente ingannevole",
+  "results.deceivingPotential": "Potenziale d'inganno",
+  "results.mindFrameNote": "— analisi del loro stato mentale attuale",
+  "results.downloadReport": "Scarica report",
+
+  // Why verdict
+  "why.title": "Perché questo verdetto?",
+  "why.description": "Otteni una spiegazione chiara dei segnali d'inganno trovati.",
+  "why.descriptionIt": "Otteni una spiegazione chiara dei segnali d'inganno trovati.",
+  "why.explain": "Spiega",
+  "why.analyzing": "Analisi in corso…",
+  "why.show": "Mostra",
+  "why.hide": "Nascondi",
+  "why.keyReasons": "Motivi chiave",
+  "why.error": "Impossibile generare la spiegazione.",
+
+  // Reply suggestions
+  "reply.title": "Strappiamo loro la maschera",
+  "reply.description": "Risposte dirette che nominano la tattica e tengono la linea — senza addolcire, senza coprire.",
+  "reply.suggest": "Suggerisci",
+  "reply.drafting": "Bozze in corso…",
+  "reply.show": "Mostra",
+  "reply.hide": "Nascondi",
+  "reply.tacticsUsed": "Tattiche usate — e come smascherarle",
+  "reply.repliesExpose": "Risposte che smascherano la bugia",
+  "reply.copy": "Copia",
+  "reply.copied": "Copiato",
+  "reply.error": "Impossibile generare le risposte.",
+
+  // Compare
+  "compare.selectSecond": "Seleziona una seconda analisi",
+  "compare.pickTwo": "Scegline due dalla lista per confrontarle",
+  "compare.analysisA": "Analisi A",
+  "compare.analysisB": "Analisi B",
+  "compare.triggered": "Attivati",
+  "compare.confidence": "Confidenza",
+
+  // Toasts
+  "toast.astroSealed.title": "Lettura Astro sigillata",
+  "toast.astroSealed.body": "Completa altre {n} {analyses} per sbloccare la lettura Astro.",
+  "toast.twinFlamesSealed.title": "Fiamme Gemelle sigillate",
+  "toast.twinFlamesSealed.body": "La lettura astrologica karmica definitiva del contratto animico tra due fiamme — i vertici, i nodi, gli asteroidi del karma e del destino, gli angoli che legano e molto altro... una VERA mappa del vostro percorso divino congiunto",
+  "toast.soulSealed.title": "Anima sigillata",
+  "toast.soulSealed.body": "Il tema Draconico dello strato più profondo della tua anima — le memorie karmiche, i doni e i nodi che porti da vite precedenti — si sblocca a 850 verdetti.",
+
+  // Feature unlock hints (inline, shown on locked feature buttons)
+  "features.toUnlock": "{n} per sbloccare",
+
+  // Success
+  "success.subscription": "Abbonamento attivo — grazie per esserti abbonato a Lies Buster Premium!",
+
+  // Entertainment
+  "entertainmentOnly": "Solo a scopo di intrattenimento",
+
+  // Tarot
+  "tarot.heading": "Lettura dei Tarocchi",
+  "tarot.subheading": "Pesca le carte e lascia che parlino alla tua domanda.",
+  "tarot.questionLabel": "La tua domanda",
+  "tarot.questionPlaceholder": "Non aver paura... respira e chiedi. Siamo qui per te.",
+  "tarot.deckLabel": "Scegli un mazzo",
+  "tarot.readerLabel": "Scegli un lettore",
+  "tarot.spreadLabel": "Scegli una stesa",
+  "tarot.draw": "Pesca le carte",
+  "tarot.drawing": "Pesca in corso…",
+  "tarot.tuning": "Sintonizzando…",
+  "tarot.overview": "Panoramica",
+  "tarot.guidance": "Consiglio",
+  "tarot.followUpTitle": "Un'altra domanda?",
+  "tarot.followUpHint": "Fai una domanda di approfondimento e pesca un'altra carta per chiarire.",
+  "tarot.followUpPlaceholder": "Cos'altro vuoi chiedere alle carte?",
+  "tarot.followUpDraw": "Pesca un'altra",
+  "tarot.followUpCard": "La carta di approfondimento",
+  "tarot.needQuestion": "Fai prima una domanda.",
+  "tarot.reset": "Nuova lettura",
+
+  // Astro
+  "astro.heading": "Lettura Astro",
+  "astro.subheading": "Le stelle hanno storie da raccontare su di te.",
+  "astro.mode.natal": "Natale",
+  "astro.mode.synastry": "Sinastria",
+  "astro.yourName": "Il tuo nome",
+  "astro.yourDate": "La tua data di nascita",
+  "astro.yourTime": "Ora di nascita (facoltativo)",
+  "astro.yourPlace": "Luogo di nascita",
+  "astro.partnerName": "Nome del partner",
+  "astro.partnerDate": "Data di nascita del partner",
+  "astro.partnerTime": "Ora di nascita del partner (facoltativo)",
+  "astro.partnerPlace": "Luogo di nascita del partner",
+  "astro.generate": "Genera lettura",
+  "astro.generating": "Lettura delle stelle…",
+  "astro.print": "Stampa lettura",
+  "astro.needFields": "Nome, data e luogo sono obbligatori.",
+  "astro.needBoth": "Nome, data e luogo di entrambi sono obbligatori.",
+  "astro.datePlaceholder": "Giorno · Mese · Anno",
+
+  // Twin Flames
+  "twinflames.heading": "Fiamme Gemelle",
+  "twinflames.subheading": "L'astrologia karmica di due anime legate dal destino.",
+  "twinflames.mode.karmic": "Karmico",
+  "twinflames.mode.composite": "Composito",
+  "twinflames.you": "Tu",
+  "twinflames.them": "Lui/Lei",
+  "twinflames.generate": "Genera lettura",
+  "twinflames.generating": "Lettura delle fiamme…",
+  "twinflames.download": "Scarica",
+  "twinflames.share": "Condividi",
+  "twinflames.needFields": "Nome, data e luogo sono obbligatori per entrambi.",
+
+  // Full Moon
+  "fullmoon.heading": "Sentiero Lunare",
+  "fullmoon.subheading": "I tuoi prossimi dodici pleniluni e le case che illuminano.",
+  "fullmoon.generate": "Svela il sentiero",
+  "fullmoon.generating": "Mappatura dei pleniluni…",
+  "fullmoon.needFields": "Nome, data e luogo sono obbligatori.",
+  "fullmoon.selectMoon": "Seleziona un plenilunio",
+  "fullmoon.glossary": "Glossario",
+
+  // Community
+  "community.heading": "Community",
+  "community.subheading": "Condividi, discuti e trova la tua gente.",
+  "community.create": "Crea community",
+  "community.createThread": "Nuova discussione",
+  "community.name": "Nome",
+  "community.description": "Descrizione",
+  "community.category": "Categoria",
+  "community.emoji": "Emoji",
+  "community.createBtn": "Crea",
+  "community.title": "Titolo",
+  "community.body": "Contenuto",
+  "community.post": "Pubblica",
+  "community.reply": "Rispondi",
+  "community.replies": "Risposte",
+  "community.back": "Indietro",
+  "community.empty": "Nessuna community ancora — crea la prima.",
+  "community.threadsEmpty": "Nessuna discussione ancora — inizia la conversazione.",
+
+  // Plans
+  "plans.heading": "Piani",
+  "plans.subheading": "Scegli il piano adatto al tuo percorso.",
+  "plans.weekly": "Settimanale",
+  "plans.monthly": "Mensile",
+  "plans.yearly": "Annuale",
+  "plans.subscribe": "Abbonati",
+  "plans.currentPlan": "Piano attuale",
+  "plans.perWeek": "/settimana",
+  "plans.perMonth": "/mese",
+  "plans.perYear": "/anno",
+  "plans.promo": "Codice promozionale",
+  "plans.apply": "Applica",
+  "plans.currency": "Valuta",
+  "plans.cancel": "Cancella in qualsiasi momento",
+
+  // Expert opinion
+  "expert.label": "Parere dell'esperto",
+
+  // Trends
+  "trends.heading": "Trend",
+  "trends.subheading": "Il tuo percorso attraverso i verdetti, tracciato nel tempo.",
+  "trends.totalAnalyses": "Analisi totali",
+  "trends.avgScore": "Punteggio medio di verità",
+  "trends.thisMonth": "Questo mese",
+
+  // Support / Contact
+  "support.heading": "Supporto",
+  "support.subheading": "Ottieni aiuto o condividi un feedback.",
+  "support.name": "Il tuo nome",
+  "support.email": "La tua email",
+  "support.message": "Messaggio",
+  "support.send": "Invia",
+  "support.sending": "Invio in corso…",
+  "support.sent": "Messaggio inviato — ti contatteremo.",
+  "support.error": "Impossibile inviare il messaggio. Riprova.",
+
+  // Profile / account
+  "profile.signOut": "Esci",
+  "profile.signedInAs": "Connesso come",
+  "profile.elevationsEarned": "Elevazioni ottenute",
+  "profile.uploadPhoto": "Carica foto",
+  "profile.chooseName": "Scegli il tuo nome",
+  "profile.saveName": "Salva nome",
+  "profile.cancel": "Annulla",
+  "profile.yourProfile": "Il tuo profilo",
+  "profile.editName": "Modifica nome",
+  "profile.elevationsDeserved": "Elevazioni meritate",
+  "profile.uploading": "Caricamento…",
+  "profile.changePhoto": "Cambia foto",
+
+  // Share
+  "share.result": "Condividi risultato",
+  "share.shareTo": "Condividi su",
+  "share.copied": "Copiato!",
+  "share.copyMessage": "Copia messaggio",
+  "share.text": "Ho appena analizzato un messaggio con Lies Buster ed è risultato {verdict} — {truth}% sincero, {deceit}% ingannevole. Provalo anche tu!",
+  "share.title": "Risultato Lies Buster",
+
+  // Instagram share
+  "ig.preparing": "Preparazione…",
+  "ig.shareToInstagram": "Condividi su Instagram",
+  "ig.imageSaved": "Immagine salvata — caricala sul tuo feed o story di Instagram.",
+  "ig.assessment": "Valutazione",
+  "ig.truthful": "Sincero",
+  "ig.deceitful": "Ingannevole",
+  "ig.indicatorsTriggered": "{triggered} di {total} indicatori attivati",
+  "ig.analystConfidence": "Confidenza dell'analista: {n}%",
+  "ig.runYourOwn": "Fai la tua analisi su Lies Buster",
+
+  // Gauge
+  "gauge.truthful": "Sincero",
+  "gauge.uncertain": "Incerto",
+  "gauge.deceitful": "Ingannevole",
+  "gauge.deceitIndex": "INDICE·INGANNO",
+  "gauge.heal": "QUI È DOVE GUARISCI",
+
+  // Astro preview
+"astro.preview.description": "Le tue letture astrologiche natali e di sinastria — le stelle riflettono ciò che il tuo discernimento ha già scoperto. Vedi la ruota del tuo tema, l'ascendente, i significati dei pianeti nelle case e gli aspetti karmici tra due persone.",
+  "preview.title": "Il Calcolo dell'Astrologo",
+  "preview.gift": "Un dono per chi ha percorso l'antica strada dei venti verdetti.",
+  "preview.unlocksAt": "Questa lettura si sblocca a 20 analisi",
+  "preview.walkRoad": "Percorri l'antica strada — completa altri {n} {reckoning} — e le stelle specchieranno ciò che il tuo discernimento ha già svelato.",
+  "preview.reckoningSingular": "verdettto",
+  "preview.reckoningPlural": "verdetti",
+  "preview.yourJourney": "Il tuo percorso",
+  "preview.glimpse": "Un assaggio di ciò che attende",
+  "preview.sealedUntil": "Sigillato fino a 20",
+
+  // Twin Flames preview
+  "twinflames.preview.title": "Fiamme Gemelle",
+  "twinflames.preview.description": "La lettura astrologica karmica definitiva del contratto animico tra due fiamme — i vertici, i nodi, gli asteroidi del karma e del destino, gli angoli che legano e molto altro. Una vera mappa del vostro percorso divino congiunto.",
+  "twinflames.preview.unlocksAt": "Questa lettura si sblocca a 111 analisi",
+  "twinflames.preview.walkRoad": "Completa altri {n} {reckoning} e la fiamma si accenderà — il tema karmico tra te e la tua fiamma gemella sarà rivelato.",
+  "twinflames.preview.yourJourney": "Il tuo percorso",
+  "twinflames.preview.sealedUntil": "Sigillato fino a 111",
+
+  // Soul preview
+  "soul.preview.title": "Anima",
+  "soul.preview.description": "Il tema Draconico dello strato più profondo della tua anima — le memorie karmiche, i doni e i nodi che porti da vite precedenti. Confronta il tuo tema natale con il tema Draconico per vedere cosa la tua anima ha portato in questa vita.",
+  "soul.preview.unlocksAt": "Questa lettura si sblocca a 150 analisi",
+  "soul.preview.walkRoad": "Completa altri {n} {reckoning} e il cancello d'argento si aprirà — lo strato più profondo della tua anima sarà rivelato.",
+  "soul.preview.yourJourney": "Il tuo percorso",
+  "soul.preview.sealedUntil": "Sigillato fino a 150",
+
+  // Full Moon intro
+  "fullmoon.intro.title": "Transito di Luna Piena",
+  "fullmoon.intro.description": "Scopri come la luna piena di ogni mese illumina il tuo tema di nascita — in quale casa cade, quali aspetti forma e dove la sua energia ti chiede di lasciare andare, riflettere o agire. Una bussola mensile per le tue maree emotive.",
+
+  // Bunny companion
+  "bunny.gift": "Ho un dono per te",
+  "bunny.relax": "lascia rilassare la mente...respira...a volte devi seguire i tuoi piedi e vedere dove ti portano, scegli una Runa",
+  "bunny.tapStone": "Tocca una pietra per girarla",
+  "bunny.thankYou": "Grazie, piccolino",
+
+  // Milestone popup
+  "milestone.continue": "Continua il tuo percorso",
+
+  // Trends extras
+  "trends.elevation": "L'elevazione",
+  "trends.elevationSub": "Ogni verità che nomini ti solleva più in alto — un respiro diventato brezza, una radice diventata ala.",
+  "trends.analysisVolume": "Volume delle analisi",
+  "trends.reach90": "✦ Raggiungi 20 passi di potere per sbloccare la tua lettura astrologica personale gratuita.",
+
+  // Astro reading extras
+  "astro.printReading": "Stampa lettura",
+
+  // Twin flames extras
+  "twinflames.ascendant": "Ascendente",
+  "twinflames.midheaven": "Mezzo Cielo",
+
+  // Community extras
+  "community.cancel": "Annulla",
+  "community.namePlaceholder": "Nome della community",
+  "community.categoryPlaceholder": "Categoria (es. Guarigione, Narcisismo, Tarocchi)",
+  "community.descriptionPlaceholder": "Di cosa tratta questa community?",
+  "community.createBtnShort": "Crea",
+
+  // Community hub extras
+  "community.messages": "Messaggi",
+  "community.myProfile": "Il mio profilo",
+  "community.openThreadHint": "Apri qualsiasi discussione per leggere e scrivere messaggi, o creane una nuova.",
+  "community.threadTitle": "Titolo della discussione",
+  "community.threadTitlePlaceholder": "Dai un nome alla tua nuova discussione",
+  "community.firstMessage": "Il tuo primo messaggio",
+  "community.openingMessagePlaceholder": "Scrivi il tuo messaggio di apertura…",
+  "community.createThreadBtn": "Crea discussione",
+  "community.noThreadsYet": "Nessuna discussione ancora. Avviane una con il pulsante Nuova discussione.",
+  "community.noDescription": "Nessuna descrizione",
+  "community.by": "da",
+  "community.deleteAdmin": "Elimina (admin)",
+  "community.delete": "Elimina",
+  "community.couldntDelete": "Impossibile eliminare la discussione",
+  "community.couldntCreate": "Impossibile creare la discussione",
+  "community.general": "Generale",
+  "community.anonymous": "Anonimo",
+  "community.allThreads": "Tutte le discussioni",
+  "community.couldntLoad": "Impossibile caricare la community",
+  "community.sendPrivateMessage": "Invia messaggio privato",
+  "community.member": "Membro",
+  "community.backToCommunity": "Torna alla community",
+  "community.couldntLoadThread": "Impossibile caricare la discussione",
+  "community.message": "Messaggio",
+
+  // Profile / activity
+  "profile.backToCommunities": "Torna alle community",
+  "profile.activityHeading": "La tua attività nella community e letture salvate",
+  "profile.recentThreads": "Discussioni recenti",
+  "profile.noThreads": "Non hai ancora avviato nessuna discussione.",
+  "profile.recentReplies": "Risposte recenti",
+  "profile.noReplies": "Non hai ancora risposto a nessuna discussione.",
+  "profile.savedReadings": "Letture dei Tarocchi salvate",
+  "profile.noReadings": "Nessuna lettura salvata — pesca alcune carte nella scheda Tarocchi.",
+  "profile.couldntLoadActivity": "Impossibile caricare la tua attività",
+  "profile.couldntDeleteReading": "Impossibile eliminare la lettura",
+
+  // Direct messages
+  "dm.backToCommunities": "Torna alle community",
+  "dm.privateMessages": "Messaggi privati",
+  "dm.noConversations": "Nessuna conversazione ancora. Apri una discussione della community e tocca \"Messaggio\" sull'autore per iniziare una chat privata.",
+  "dm.backToMessages": "Torna ai messaggi",
+  "dm.noMessages": "Nessun messaggio ancora. Saluta!",
+  "dm.typeMessage": "Scrivi un messaggio…",
+
+  // City scroll
+  "city.closeAtlas": "Chiudi l'atlante delle città",
+  "city.chooseAtlas": "Scegli dall'atlante mondiale",
+
+  // Elevation badges
+  "badge.earned": "Ottenuto",
+  "badge.sealed": "Sigillato",
+
+  // Full moon locked
+"fullmoon.preview.description": "Osserva i transiti della Luna alla massima forza e i capitoli che apre nel tuo tema. Ogni luna piena illumina una nuova casa e un nuovo capitolo del tuo mondo interiore.",
+  "fullmoon.lockedTitle": "Il Sentiero Lunare",
+  "fullmoon.lockedBody1": "La funzione ",
+  "fullmoon.lockedBodyStrong1": "Luna Piena",
+  "fullmoon.lockedBody2": " — che osserva i transiti della Luna alla massima forza e i capitoli che apre nel tuo tema — verrà sbloccata al traguardo di",
+  "fullmoon.lockedBodyStrong2": " 60 verdetti",
+  "fullmoon.lockedBody3": ".",
+  "fullmoon.lockedProgress1": "Ne hai raccolti ",
+  "fullmoon.lockedProgress2": " finora. Continua il tuo percorso di ricerca della verità, e il sentiero lunare ti si aprirà a tempo debito.",
+
+  // Plans extras
+  "plans.name.weekly": "Settimanale",
+  "plans.name.monthly": "Mensile",
+  "plans.name.yearly": "Annuale",
+  "plans.desc.weekly": "Più flessibile",
+  "plans.desc.monthly": "Più popolare — miglior equilibrio",
+  "plans.desc.yearly": "Miglior valore — risparmia 58%",
+  "plans.trial.weekly": "1 settimana di prova gratuita",
+  "plans.badge.50off": "50% di sconto",
+  "plans.feature.unlimited": "Analisi illimitate",
+  "plans.feature.breakdown": "Analisi completa di 600+ parametri",
+  "plans.feature.history": "Salva e confronta la cronologia",
+  "plans.feature.tarot": "Lettura interattiva dei Tarocchi illimitata",
+  "plans.feature.community": "Accesso completo alla bacheca della community",
+  "plans.feature.weekTrial": "1 settimana gratis, poi pagamento settimanale",
+  "plans.feature.save50": "Risparmia 50% rispetto al settimanale",
+  "plans.feature.save58": "Risparmia 58% rispetto al settimanale",
+  "plans.feature.priority": "Supporto prioritario",
+  "plans.feature.cancel": "Cancella in qualsiasi momento",
+};
+
+export default it;
