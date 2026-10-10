@@ -67,7 +67,7 @@ export default function Home() {
   const [showFeed, setShowFeed] = useState(false);
   const { toast } = useToast();
   const { lang, t } = useLanguage();
-  const { refreshUser } = useAuth();
+  const { refreshUser, isAuthenticated, navigateToLogin } = useAuth();
   const prefetchCommunities = usePrefetchCommunities();
 
   const playClick = () => {
@@ -81,6 +81,7 @@ export default function Home() {
 
       // ignore audio errors
     }};const runAnalysis = async () => {
+    if (!isAuthenticated) { navigateToLogin(); return; }
     if (!text.trim()) return;
     const guard = validateAnalysisInput(text);
     if (!guard.ok) {
@@ -114,6 +115,7 @@ export default function Home() {
 
       // ignore save errors — result still displays
     }};const saveAnalysis = async () => {
+    if (!isAuthenticated) { navigateToLogin(); return; }
     if (!result) return;
     setSaving(true);
     try {
