@@ -58,6 +58,26 @@ const ordinal = (n) => {
   return n + (s[(v - 20) % 10] || s[v] || s[0]);
 };
 
+const HOUSE_MEANINGS_IT = [
+  { name: "Sé e Identità", desc: "il tuo senso di sé, la vitalità fisica e il modo in cui ti presenti al mondo" },
+  { name: "Valori e Risorse", desc: "le tue finanze, i beni personali e ciò che valorizzi davvero" },
+  { name: "Comunicazione e Mente", desc: "il tuo pensiero, l'apprendimento, l'ambiente circostante e gli scambi con fratelli e vicini" },
+  { name: "Casa e Radici", desc: "la tua famiglia, le fondamenta ancestrali e il santuario privato della casa" },
+  { name: "Creatività e Gioia", desc: "la tua autoespressione, la romanità, il gioco e i figli del cuore e della mente" },
+  { name: "Ritmo Quotidiano e Salute", desc: "le tue routine di lavoro, le abitudini, il corpo e il servizio agli altri" },
+  { name: "Partnership e Legami", desc: "le tue relazioni impegnate, il matrimonio e le alleanze uno-a-uno" },
+  { name: "Trasformazione e Intimità", desc: "le risorse condivise, l'intimità profonda, le fini e le rinascite, e ciò che fondi con un altro" },
+  { name: "Credenze e Orizzonti", desc: "la tua visione del mondo, l'apprendimento superiore, i viaggi e la ricerca di significato" },
+  { name: "Vocazione e Reputazione", desc: "il tuo ruolo pubblico, la carriera e l'eredità che stai costruendo nel mondo" },
+  { name: "Comunità e Desideri", desc: "le tue amicizie, le speranze e i circoli collettivi in cui ti muovi" },
+  { name: "Solitudine e l'Invisibile", desc: "il tuo ritiro interiore, l'inconscio, la guarigione e ciò che è nascosto o da rilasciare" },
+];
+
+const ordinal_it = (n) => {
+  const words = ["prima", "seconda", "terza", "quarta", "quinta", "sesta", "settima", "ottava", "nona", "decima", "undicesima", "dodicesima"];
+  return words[n - 1] || `${n}ª`;
+};
+
 function FieldRow({ letter, label, children }) {
   return localize(
     <div className="flex items-start gap-3">
@@ -379,7 +399,7 @@ export default function FullMoonTransit() {
           >
             <h3 className="text-sm font-semibold mb-3 text-center flex items-center justify-center gap-2" style={{ fontFamily: SERIF, color: INK }}>
               <Calendar className="w-4 h-4" style={{ color: GOLD }} />
-              The Next Twelve Full Moons
+              {lang === "it" ? "I Prossimi Dodici Pleniluni" : "The Next Twelve Full Moons"}
             </h3>
             <div className="flex gap-2 overflow-x-auto pb-2">
               {fullMoons.map((fm, i) => (
@@ -412,10 +432,10 @@ export default function FullMoonTransit() {
                 }}
               >
                 <h3 className="text-sm font-semibold mb-1 text-center" style={{ fontFamily: SERIF, color: INK }}>
-                  Full Moon in {selected.moonSign} {selected.moonDegree}°
+                  {lang === "it" ? "Plenilunio in" : "Full Moon in"} {selected.moonSign} {selected.moonDegree}°
                 </h3>
                 <p className="text-xs italic mb-3 text-center" style={{ fontFamily: SERIF, color: MUTE }}>
-                  {selected.dateLabel} — illuminating your {ordinal(selected.house)} house
+                  {selected.dateLabel} — {lang === "it" ? `che illumina la tua ${ordinal_it(selected.house)} casa` : `illuminating your ${ordinal(selected.house)} house`}
                   {refPlace && selected.risingSign && (
                     <> · {lang === "it" ? "ascendente" : lang === "es" ? "ascendente" : "rising"} {selected.risingSign}</>
                   )}
@@ -432,19 +452,27 @@ export default function FullMoonTransit() {
                 }}
               >
                 <h4 className="text-xs font-semibold uppercase tracking-wide mb-2 flex items-center gap-1.5" style={{ fontFamily: SERIF, color: MUTE }}>
-                  <HomeIcon className="w-3.5 h-3.5" /> House Placement
+                  <HomeIcon className="w-3.5 h-3.5" /> {lang === "it" ? "Posizione nella Casa" : "House Placement"}
                 </h4>
                 <p className="text-[17px] leading-relaxed mb-2" style={{ fontFamily: SERIF, color: INK }}>
-                  This full moon falls in your <strong style={{ color: '#6b3a8a' }}>{ordinal(selected.house)} house</strong>
-                  {cuspSignOf(selected.houses, selected.house) && (
-                    <> — the house with <strong>{cuspSignOf(selected.houses, selected.house)}</strong> on its cusp</>
-                  )}, the house of <strong>{HOUSE_MEANINGS[selected.house - 1].name}</strong>.
+                  {lang === "it" ? (
+                    <>Questo plenilunio cade nella tua <strong style={{ color: '#6b3a8a' }}>{ordinal_it(selected.house)} casa</strong>
+                      {cuspSignOf(selected.houses, selected.house) && (
+                        <> — la casa con <strong>{cuspSignOf(selected.houses, selected.house)}</strong> sul cuspide</>
+                      )}, la casa di <strong>{HOUSE_MEANINGS_IT[selected.house - 1].name}</strong>.</>
+                  ) : (
+                    <>This full moon falls in your <strong style={{ color: '#6b3a8a' }}>{ordinal(selected.house)} house</strong>
+                      {cuspSignOf(selected.houses, selected.house) && (
+                        <> — the house with <strong>{cuspSignOf(selected.houses, selected.house)}</strong> on its cusp</>
+                      )}, the house of <strong>{HOUSE_MEANINGS[selected.house - 1].name}</strong>.</>
+                  )}
                 </p>
                 <p className="text-[14px] leading-relaxed italic" style={{ fontFamily: SERIF, color: MUTE }}>
-                  This house governs {HOUSE_MEANINGS[selected.house - 1].desc}. A full moon here is a Moon
-                  transit turned to full strength in this realm — what was quietly building under the waxing
-                  weeks now becomes visible and reaches a turning point. This is the opening of a chapter in
-                  this house; the next full moon in this same sign, roughly six months from now, will close it.
+                  {lang === "it" ? (
+                    <>Questa casa governa {HOUSE_MEANINGS_IT[selected.house - 1].desc}. Un plenilunio qui è un transito di Luna alla massima forza in questo regno — ciò che si stava silenziosamente costruendo durante le settimane di crescita ora diventa visibile e raggiunge un punto di svolta. Questo è l'inizio di un capitolo in questa casa; il prossimo plenilunio in questo stesso segno, all'incirca sei mesi da ora, lo chiuderà.</>
+                  ) : (
+                    <>This house governs {HOUSE_MEANINGS[selected.house - 1].desc}. A full moon here is a Moon transit turned to full strength in this realm — what was quietly building under the waxing weeks now becomes visible and reaches a turning point. This is the opening of a chapter in this house; the next full moon in this same sign, roughly six months from now, will close it.</>
+                  )}
                 </p>
               </div>
 
@@ -458,13 +486,13 @@ export default function FullMoonTransit() {
                   }}
                 >
                   <h4 className="text-xs font-semibold uppercase tracking-wide mb-3 flex items-center gap-1.5" style={{ fontFamily: SERIF, color: MUTE }}>
-                    <Sparkles className="w-3.5 h-3.5" /> Aspects the full moon forms to your natal planets & angles
+                    <Sparkles className="w-3.5 h-3.5" /> {lang === "it" ? "Aspetti che il plenilunio forma ai tuoi pianeti e angoli natali" : "Aspects the full moon forms to your natal planets & angles"}
                   </h4>
                   <div className="space-y-3">
                     {selected.aspects.map((a, i) => (
                       <div key={i} className="rounded-lg p-3" style={{ background: "rgba(255,255,255,0.35)", border: "1px solid rgba(197,160,89,0.25)" }}>
                         <div className="flex items-baseline gap-2 text-[14px] mb-1" style={{ fontFamily: SERIF, color: INK }}>
-                          <span className="text-[#6b3a8a] font-semibold">Full Moon</span>
+                          <span className="text-[#6b3a8a] font-semibold">{lang === "it" ? "Plenilunio" : "Full Moon"}</span>
                           <span style={{ color: MUTE }}>{a.aspect}</span>
                           <span className="font-semibold">{a.planet}</span>
                           <span className="text-[11px] italic" style={{ color: MUTE }}>(orb {a.orb}°)</span>
