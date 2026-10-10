@@ -38,7 +38,7 @@ const es = {
 
   // First-visit intro
   "intro.title": "Cómo funciona",
-  "intro.whatItDoes": "Lies Buster lee los patrones del lenguaje de un mensaje — vacilaciones, desvíos, repeticiones, presión emocional — y señala los marcadores de engaño que buscaría un analista experto.",
+  "intro.whatItDoes": "Lies Buster proporciona un análisis neurolingüístico de los patrones del lenguaje junto con marcadores criptológicos específicos diseñados para señalar un posible engaño en cualquier texto. Es principalmente para uso intrapersonal y no está diseñado para analizar documentos oficiales.",
   "intro.whatItDoesnt": "No puede leer la mente ni probar que alguien miente. Una puntuación alta significa que el mensaje tiene señales de alerta, no que la persona sea culpable. Úsalo como una señal para pensar con más claridad, no como veredicto.",
   "intro.signIn": "Navegar es gratis. Se te pedirá iniciar sesión solo cuando ejecutes un análisis o lo guardes en tu historial.",
   "intro.dismiss": "Entendido",
