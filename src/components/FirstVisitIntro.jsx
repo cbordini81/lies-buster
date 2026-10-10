@@ -3,16 +3,21 @@ import { useTranslation } from "@/lib/i18n/LanguageContext";
 import { ShieldCheck, Eye, AlertCircle, LogIn, X } from "lucide-react";
 
 const STORAGE_KEY = "lb_intro_dismissed";
+const IS_PREVIEW = import.meta.env.DEV || window.location.hostname.startsWith("preview-sandbox--");
 
 export default function FirstVisitIntro({ forceOpen = false, onClose }) {
   const { t } = useTranslation();
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(IS_PREVIEW);
 
   useEffect(() => {
+    if (IS_PREVIEW) {
+      setVisible(true);
+      return;
+    }
     try {
       if (!localStorage.getItem(STORAGE_KEY)) setVisible(true);
     } catch (e) {
-      // ignore storage errors
+      setVisible(true);
     }
   }, []);
 

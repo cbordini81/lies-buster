@@ -241,6 +241,7 @@ export default function Home() {
 
   return localize(
     <div className="min-h-screen bg-neutral-950">
+      <FirstVisitIntro forceOpen={forceIntro} onClose={() => setForceIntro(false)} />
       <header className="bg-black/95 backdrop-blur-md sticky top-0 z-10 border-b border-amber-500/15">
         <div className="max-w-5xl mx-auto px-4 py-3 sm:px-5 sm:py-4 flex items-center gap-2.5 sm:gap-3">
           <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden shadow-sm shrink-0 ring-1 ring-amber-500/20">
@@ -290,8 +291,6 @@ export default function Home() {
             <h2 className="text-3xl font-semibold tracking-tight text-white leading-tight">{t("analyze.heading")}</h2>
             <p className="mt-2 text-neutral-400 text-[15px] leading-relaxed">{t("analyze.subheading")}</p>
           </div>
-
-            <FirstVisitIntro forceOpen={forceIntro} onClose={() => setForceIntro(false)} />
 
             <div className="flex justify-end mb-3">
               <button
