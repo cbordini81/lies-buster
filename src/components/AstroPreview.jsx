@@ -26,8 +26,8 @@ Tu Venus y su Marte trazan un trígono a través de las cartas — un dono que f
 
 export default function AstroPreview({ analysisTotalCount }) {
   const { lang, t } = useTranslation();
-  const progress = Math.min(20, analysisTotalCount || 0);
-  const pct = Math.round((progress / 20) * 100);
+  const progress = Math.min(30, analysisTotalCount || 0);
+  const pct = Math.round((progress / 30) * 100);
   const sampleReading = lang === "it" ? SAMPLE_READING_IT : lang === "es" ? SAMPLE_READING_ES : SAMPLE_READING_EN;
 
   return localize(
@@ -74,7 +74,7 @@ export default function AstroPreview({ analysisTotalCount }) {
               {t("preview.unlocksAt")}
             </p>
             <p className="text-sm leading-relaxed max-w-md" style={{ fontFamily: SERIF, color: MUTE }}>
-              {t("preview.walkRoad", { n: 20 - progress, reckoning: 20 - progress === 1 ? t("preview.reckoningSingular") : t("preview.reckoningPlural") })}
+              {t("preview.walkRoad", { n: 30 - progress, reckoning: 30 - progress === 1 ? t("preview.reckoningSingular") : t("preview.reckoningPlural") })}
             </p>
           </div>
 

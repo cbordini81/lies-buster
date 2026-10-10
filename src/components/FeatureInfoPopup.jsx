@@ -11,7 +11,7 @@ const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 
 const FEATURES = {
   astro: {
-    threshold: 20,
+    threshold: 30,
     titleKey: "preview.title",
     descKey: "astro.preview.description",
     unlocksKey: "preview.unlocksAt",
@@ -21,7 +21,7 @@ const FEATURES = {
     tint: "rgba(197,160,89,0.08)",
   },
   fullmoon: {
-    threshold: 60,
+    threshold: 400,
     titleKey: "fullmoon.lockedTitle",
     descKey: "fullmoon.preview.description",
     unlocksKey: "fullmoon.lockedBodyStrong2",
@@ -31,7 +31,7 @@ const FEATURES = {
     tint: "rgba(184,196,216,0.08)",
   },
   twinflames: {
-    threshold: 111,
+    threshold: 400,
     titleKey: "twinflames.preview.title",
     descKey: "twinflames.preview.description",
     unlocksKey: "twinflames.preview.unlocksAt",
@@ -41,7 +41,7 @@ const FEATURES = {
     tint: "rgba(224,89,58,0.08)",
   },
   soul: {
-    threshold: 150,
+    threshold: 850,
     titleKey: "soul.preview.title",
     descKey: "soul.preview.description",
     unlocksKey: "soul.preview.unlocksAt",

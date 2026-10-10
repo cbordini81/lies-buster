@@ -11,8 +11,8 @@ const INDIGO_BRIGHT = "#9CAAF5";
 
 // Feature unlock labels shown beside their milestone number
 const FEATURE_LABELS = {
-  111: "Twin Flames",
-  150: "Soul",
+  400: "Full Moon · Twin Flames",
+  850: "Soul",
 };
 
 export default function Tornado({ cx, groundY, total = 0 }) {

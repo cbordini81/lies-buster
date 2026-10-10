@@ -24,13 +24,11 @@ const UNREACHED_STONE = "#6A6A62";
 const UNREACHED_LIGHT = "#8A8A82";
 const UNREACHED_DARK = "#3E3E36";
 
-const HALLMARKS = [2, 5, 15, 20, 35, 60, 70, 90, 111];
+const HALLMARKS = [2, 5, 15, 30, 35, 70, 90, 111];
 
 // Feature unlock labels shown above their milestone pillar
 const FEATURE_LABELS = {
-  20: "Astro",
-  60: "Full Moon",
-  111: "Twin Flames",
+  30: "Astro",
 };
 
 const pr = (i, s) => {

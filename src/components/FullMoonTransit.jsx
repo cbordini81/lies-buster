@@ -146,7 +146,7 @@ export default function FullMoonTransit({ analysisTotalCount }) {
   // Use the count already fetched by Home so we don't make a redundant API
   // call on mount. Treat null (still loading) as locked so the heavy form
   // never flashes for users who can't use the feature yet.
-  const locked = (analysisTotalCount ?? 0) < 60;
+  const locked = (analysisTotalCount ?? 0) < 400;
 
   const canSubmit = isValidBirthDate(birthDate) && coords;
 
