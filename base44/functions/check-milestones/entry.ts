@@ -37,8 +37,7 @@ export default async function(req) {
     // Derive the cycle from the actual Analysis count — not from a
     // per-call increment — so repeated calls without a real analysis
     // cannot inflate the count or unlock milestones prematurely.
-    const allAnalyses = await base44.entities.Analysis.list("-created_date", 2000);
-    const totalCount = allAnalyses.length;
+    const totalCount = await base44.entities.Analysis.count({});
     const cycle = totalCount === 0 ? 0 : ((totalCount - 1) % 111) + 1;
     const cycleNumber = Math.ceil(totalCount / 111) || 1;
 
