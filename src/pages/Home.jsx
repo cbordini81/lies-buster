@@ -223,14 +223,14 @@ export default function Home() {
 
   return localize(
     <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
-      <header className="border-b border-slate-200/70 bg-white/80 backdrop-blur-md sticky top-0 z-10">
+      <header className="border-b border-black/40 bg-black backdrop-blur-md sticky top-0 z-10">
         <div className="max-w-5xl mx-auto px-5 py-4 flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl overflow-hidden shadow-sm shrink-0">
             <Image src="https://media.base44.com/images/public/6aafd5c24c489833c29eef62/1be59fbf7_davinci__image1__i_want_actual_binary_code_to_show_through2.png" alt="Lies Buster logo" className="w-full h-full" fittingType="fill" />
           </div>
           <div>
-            <h1 className="text-lg font-semibold tracking-tight text-slate-900 leading-none">Lies Buster</h1>
-            <p className="text-xs text-slate-500 mt-0.5">{t("app.tagline")}</p>
+            <h1 className="text-lg font-semibold tracking-tight text-red-500 leading-none">Lies Buster</h1>
+            <p className="text-xs text-slate-400 mt-0.5">{t("app.tagline")}</p>
           </div>
           <div className="ml-auto flex items-center gap-2">
             <LanguageSelector />
