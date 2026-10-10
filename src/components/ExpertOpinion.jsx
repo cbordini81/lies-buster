@@ -37,7 +37,7 @@ function ExpertOpinionImpl({ result, subjectName }) {
           <Lightbulb className="w-5 h-5 text-white" />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-xs font-medium uppercase tracking-wide text-amber-700 flex items-center gap-1.5">
+          <p className="text-xs font-bold uppercase tracking-wide text-amber-300 flex items-center gap-1.5">
             {t("expert.label")}
             {loading && <Loader2 className="w-3 h-3 animate-spin" />}
           </p>
