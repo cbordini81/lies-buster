@@ -329,7 +329,7 @@ export default function TarotReading() {
         <>
               <Card className="p-5 rounded-2xl border-violet-200/70 bg-violet-50/30 shadow-sm">
                 <p className="text-xs font-semibold uppercase tracking-wide text-violet-500 mb-2">{t("tarot.overview")}</p>
-                <p className="text-[15px] leading-relaxed text-slate-700">{reading.overview}</p>
+                <p className="text-[15px] leading-relaxed text-violet-500">{reading.overview}</p>
               </Card>
 
               <div className="space-y-2.5">
@@ -347,8 +347,8 @@ export default function TarotReading() {
 
               {reading.guidance &&
           <Card className="p-5 rounded-2xl border-amber-200/70 bg-amber-50/40 shadow-sm">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-amber-500 mb-2">{t("tarot.guidance")}</p>
-                  <p className="text-[15px] leading-relaxed text-slate-700">{reading.guidance}</p>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-violet-500 mb-2">{t("tarot.guidance")}</p>
+                  <p className="text-[15px] leading-relaxed text-violet-500">{reading.guidance}</p>
                 </Card>
           }
 
