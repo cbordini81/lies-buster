@@ -192,9 +192,23 @@ Write entirely in ${lang === "it" ? "Italian" : lang === "es" ? "Spanish" : "Eng
 Bodies:
 ${rows}`;
 
-  let comparisonInterpretations = [];
-  try {
-    const res = await base44.asServiceRole.integrations.Core.InvokeLLM({
+  // Ascendant interpretation prompt (built before the parallel call so both
+  // LLM requests can fire at once — they are fully independent).
+  const natalAsc = natal?.angles?.Ascendant;
+  const dracAsc = draconic?.angles?.Ascendant;
+  const ascPrompt = (natalAsc && dracAsc)
+    ? `You are a soulful astrologer interpreting the Ascendant (the rising sign — the mask, first impression, and way the soul meets the world).
+A person has:
+- Natal Ascendant in ${natalAsc.sign} (${natalAsc.degree}°) — the personality's rising mask in this lifetime.
+- Draconic Ascendant in ${dracAsc.sign} (${dracAsc.degree}°) — the soul's original rising identity, with the North Node anchored at 0° Aries.
+Write 3-4 sentences explaining the shift from the natal Ascendant to the draconic Ascendant: what the personality projects consciously versus the soul's deeper rising essence, and the karmic invitation in that difference. Use the phrasing pattern: "Your natal Ascendant in ${natalAsc.sign} ... but your draconic Ascendant in ${dracAsc.sign} means ...".
+Tone: warm, insightful, poetic yet grounded. Address the reader directly as "you".
+Write entirely in ${lang === "it" ? "Italian" : lang === "es" ? "Spanish" : "English"}.`
+    : null;
+
+  // Run both LLM calls in parallel — they don't depend on each other.
+  const [compRes, ascRes] = await Promise.allSettled([
+    base44.asServiceRole.integrations.Core.InvokeLLM({
       prompt: compPrompt,
       response_json_schema: {
         type: "object",
@@ -211,31 +225,18 @@ ${rows}`;
           }
         }
       }
-    });
-    comparisonInterpretations = res.interpretations || [];
-  } catch (e) {
-    // Interpretations are optional — the chart data still displays
-  }
+    }),
+    ascPrompt
+      ? base44.asServiceRole.integrations.Core.InvokeLLM({ prompt: ascPrompt })
+      : Promise.resolve(null),
+  ]);
 
-  // Ascendant interpretation
-  const natalAsc = natal?.angles?.Ascendant;
-  const dracAsc = draconic?.angles?.Ascendant;
+  const comparisonInterpretations =
+    compRes.status === "fulfilled" ? (compRes.value.interpretations || []) : [];
   let ascendantInterpretation = "";
-  if (natalAsc && dracAsc) {
-    const ascPrompt = `You are a soulful astrologer interpreting the Ascendant (the rising sign — the mask, first impression, and way the soul meets the world).
-A person has:
-- Natal Ascendant in ${natalAsc.sign} (${natalAsc.degree}°) — the personality's rising mask in this lifetime.
-- Draconic Ascendant in ${dracAsc.sign} (${dracAsc.degree}°) — the soul's original rising identity, with the North Node anchored at 0° Aries.
-Write 3-4 sentences explaining the shift from the natal Ascendant to the draconic Ascendant: what the personality projects consciously versus the soul's deeper rising essence, and the karmic invitation in that difference. Use the phrasing pattern: "Your natal Ascendant in ${natalAsc.sign} ... but your draconic Ascendant in ${dracAsc.sign} means ...".
-Tone: warm, insightful, poetic yet grounded. Address the reader directly as "you".
-Write entirely in ${lang === "it" ? "Italian" : lang === "es" ? "Spanish" : "English"}.`;
-
-    try {
-      const res = await base44.asServiceRole.integrations.Core.InvokeLLM({ prompt: ascPrompt });
-      ascendantInterpretation = typeof res === "string" ? res : res.text || "";
-    } catch (e) {
-      // Interpretation is optional
-    }
+  if (ascRes.status === "fulfilled" && ascRes.value) {
+    const r = ascRes.value;
+    ascendantInterpretation = typeof r === "string" ? r : r.text || "";
   }
 
   return { comparisonInterpretations, ascendantInterpretation };

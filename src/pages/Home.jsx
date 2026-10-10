@@ -426,7 +426,7 @@ export default function Home() {
         tab === "fullmoon" ?
         <div>
           <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} analysisTotalCount={analysisTotalCount} />
-          <FullMoonTransit />
+          <FullMoonTransit analysisTotalCount={analysisTotalCount} />
           <FeatureBottomBar setTab={setTab} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisTotalCount={analysisTotalCount} />
         </div> :
         tab === "twinflames" ?

@@ -123,7 +123,7 @@ function isValidBirthDate(d) {
   return year >= 1900 && year <= now;
 }
 
-export default function FullMoonTransit() {
+export default function FullMoonTransit({ analysisTotalCount }) {
   const { lang, t } = useLanguage();
   const [name, setName] = useState("");
   const [birthDate, setBirthDate] = useState("");
@@ -136,16 +136,17 @@ export default function FullMoonTransit() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [selectedIdx, setSelectedIdx] = useState(0);
-  const [analysisCount, setAnalysisCount] = useState(null);
 
   useEffect(() => {
     base44.auth.me().then((u) => {
       setName(displayName(u));
     }).catch(() => {});
-    base44.entities.Analysis.count({}).then(setAnalysisCount).catch(() => setAnalysisCount(0));
   }, []);
 
-  const locked = analysisCount != null && analysisCount < 60;
+  // Use the count already fetched by Home so we don't make a redundant API
+  // call on mount. Treat null (still loading) as locked so the heavy form
+  // never flashes for users who can't use the feature yet.
+  const locked = (analysisTotalCount ?? 0) < 60;
 
   const canSubmit = isValidBirthDate(birthDate) && coords;
 
@@ -201,7 +202,7 @@ export default function FullMoonTransit() {
               {t("fullmoon.lockedBody1")}<strong style={{ color: INK }}>{t("fullmoon.lockedBodyStrong1")}</strong>{t("fullmoon.lockedBody2")}<strong style={{ color: INK }}>{t("fullmoon.lockedBodyStrong2")}</strong>{t("fullmoon.lockedBody3")}
               </p>
               <p className="text-[13px] leading-relaxed mt-4 max-w-lg mx-auto" style={{ fontFamily: SERIF, color: MUTE }}>
-                {t("fullmoon.lockedProgress1")}<strong style={{ color: GOLD }}>{analysisCount}</strong>{t("fullmoon.lockedProgress2")}
+                {t("fullmoon.lockedProgress1")}<strong style={{ color: GOLD }}>{analysisTotalCount ?? 0}</strong>{t("fullmoon.lockedProgress2")}
               </p>
         </div>
       </div>
