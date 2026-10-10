@@ -105,8 +105,8 @@ export default function TrendsDashboard({ onNavigate, astroUnlocked, twinFlamesU
   return localize(
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-semibold tracking-tight text-slate-900">{t("trends.heading")}</h2>
-        <p className="text-sm text-slate-500 mt-1">{t("trends.subheading")} ({firstDate} – {lastDate}).</p>
+        <h2 className="text-2xl font-bold tracking-tight text-amber-300">{t("trends.heading")}</h2>
+        <p className="text-sm text-neutral-400 mt-1">{t("trends.subheading")} ({firstDate} – {lastDate}).</p>
       </div>
 
       {onNavigate && (
