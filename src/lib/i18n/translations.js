@@ -262,30 +262,30 @@ const en = {
 
   // Astro preview
   "preview.title": "The Astrologer's Reckoning",
-  "preview.gift": "A gift for those who have walked the ancient road of thirty reckonings.",
-  "preview.unlocksAt": "This reading unlocks at 30 analyses",
+  "preview.gift": "A gift for those who have walked the ancient road of twenty reckonings.",
+  "preview.unlocksAt": "This reading unlocks at 20 analyses",
   "preview.walkRoad": "Walk the ancient road — complete {n} more {reckoning} — and the stars will mirror what your own discernment has already uncovered.",
   "preview.reckoningSingular": "reckoning",
   "preview.reckoningPlural": "reckonings",
   "preview.yourJourney": "Your journey",
   "preview.glimpse": "A glimpse of what awaits",
-  "preview.sealedUntil": "Sealed until 30",
+  "preview.sealedUntil": "Sealed until 20",
 
   // Twin Flames preview
   "twinflames.preview.title": "Twin Flames",
   "twinflames.preview.description": "The ultimate karmic astrology reading of the soul contract between two flames — the vertices, the nodes, the asteroids of karma and destiny, the angles that bind and so much more. A true map of your joint divine path.",
-  "twinflames.preview.unlocksAt": "This reading unlocks at 400 analyses",
+  "twinflames.preview.unlocksAt": "This reading unlocks at 111 analyses",
   "twinflames.preview.walkRoad": "Complete {n} more {reckoning} and the flame will ignite — the karmic chart of you and your twin will be revealed.",
   "twinflames.preview.yourJourney": "Your journey",
-  "twinflames.preview.sealedUntil": "Sealed until 400",
+  "twinflames.preview.sealedUntil": "Sealed until 111",
 
   // Soul preview
   "soul.preview.title": "Soul",
   "soul.preview.description": "The Draconic chart of your soul's deeper layer — the karmic memories, gifts and knots you carry from past lives. Compare your natal chart with your Draconic chart to see what your soul brought into this life.",
-  "soul.preview.unlocksAt": "This reading unlocks at 850 analyses",
+  "soul.preview.unlocksAt": "This reading unlocks at 150 analyses",
   "soul.preview.walkRoad": "Complete {n} more {reckoning} and the silver gate will open — the deeper layer of your soul will be revealed.",
   "soul.preview.yourJourney": "Your journey",
-  "soul.preview.sealedUntil": "Sealed until 850",
+  "soul.preview.sealedUntil": "Sealed until 150",
 
   // Full Moon intro
   "fullmoon.intro.title": "Full Moon Transit",
@@ -304,7 +304,7 @@ const en = {
   "trends.elevation": "The elevation",
   "trends.elevationSub": "Each truth you name lifts you higher — a breath become a breeze, a root become a wing.",
   "trends.analysisVolume": "Analysis volume",
-  "trends.reach90": "✦ Reach 30 power steps to unlock your free personal astro reading.",
+  "trends.reach90": "✦ Reach 20 power steps to unlock your free personal astro reading.",
 
   // Astro reading extras
   "astro.printReading": "Print Reading",
@@ -379,7 +379,7 @@ const en = {
   "fullmoon.lockedBody1": "The ",
   "fullmoon.lockedBodyStrong1": "Full Moon",
   "fullmoon.lockedBody2": " feature — which watches the Moon's transits at full strength and the chapters they open in your chart — will be unblocked at the milestone of",
-  "fullmoon.lockedBodyStrong2": " 111 reckonings",
+  "fullmoon.lockedBodyStrong2": " 60 reckonings",
   "fullmoon.lockedBody3": ".",
   "fullmoon.lockedProgress1": "You have gathered ",
   "fullmoon.lockedProgress2": " so far. Continue your journey of truth-seeking, and the lunar path shall open to you in its own time.",
@@ -666,30 +666,30 @@ const it = {
 
   // Astro preview
   "preview.title": "Il Calcolo dell'Astrologo",
-  "preview.gift": "Un dono per chi ha percorso l'antica strada dei trenta verdetti.",
-  "preview.unlocksAt": "Questa lettura si sblocca a 30 analisi",
+  "preview.gift": "Un dono per chi ha percorso l'antica strada dei venti verdetti.",
+  "preview.unlocksAt": "Questa lettura si sblocca a 20 analisi",
   "preview.walkRoad": "Percorri l'antica strada — completa altri {n} {reckoning} — e le stelle specchieranno ciò che il tuo discernimento ha già svelato.",
   "preview.reckoningSingular": "verdettto",
   "preview.reckoningPlural": "verdetti",
   "preview.yourJourney": "Il tuo percorso",
   "preview.glimpse": "Un assaggio di ciò che attende",
-  "preview.sealedUntil": "Sigillato fino a 30",
+  "preview.sealedUntil": "Sigillato fino a 20",
 
   // Twin Flames preview
   "twinflames.preview.title": "Fiamme Gemelle",
   "twinflames.preview.description": "La lettura astrologica karmica definitiva del contratto animico tra due fiamme — i vertici, i nodi, gli asteroidi del karma e del destino, gli angoli che legano e molto altro. Una vera mappa del vostro percorso divino congiunto.",
-  "twinflames.preview.unlocksAt": "Questa lettura si sblocca a 400 analisi",
+  "twinflames.preview.unlocksAt": "Questa lettura si sblocca a 111 analisi",
   "twinflames.preview.walkRoad": "Completa altri {n} {reckoning} e la fiamma si accenderà — il tema karmico tra te e la tua fiamma gemella sarà rivelato.",
   "twinflames.preview.yourJourney": "Il tuo percorso",
-  "twinflames.preview.sealedUntil": "Sigillato fino a 400",
+  "twinflames.preview.sealedUntil": "Sigillato fino a 111",
 
   // Soul preview
   "soul.preview.title": "Anima",
   "soul.preview.description": "Il tema Draconico dello strato più profondo della tua anima — le memorie karmiche, i doni e i nodi che porti da vite precedenti. Confronta il tuo tema natale con il tema Draconico per vedere cosa la tua anima ha portato in questa vita.",
-  "soul.preview.unlocksAt": "Questa lettura si sblocca a 850 analisi",
+  "soul.preview.unlocksAt": "Questa lettura si sblocca a 150 analisi",
   "soul.preview.walkRoad": "Completa altri {n} {reckoning} e il cancello d'argento si aprirà — lo strato più profondo della tua anima sarà rivelato.",
   "soul.preview.yourJourney": "Il tuo percorso",
-  "soul.preview.sealedUntil": "Sigillato fino a 850",
+  "soul.preview.sealedUntil": "Sigillato fino a 150",
 
   // Full Moon intro
   "fullmoon.intro.title": "Transito di Luna Piena",
@@ -708,7 +708,7 @@ const it = {
   "trends.elevation": "L'elevazione",
   "trends.elevationSub": "Ogni verità che nomini ti solleva più in alto — un respiro diventato brezza, una radice diventata ala.",
   "trends.analysisVolume": "Volume delle analisi",
-  "trends.reach90": "✦ Raggiungi 30 passi di potere per sbloccare la tua lettura astrologica personale gratuita.",
+  "trends.reach90": "✦ Raggiungi 20 passi di potere per sbloccare la tua lettura astrologica personale gratuita.",
 
   // Astro reading extras
   "astro.printReading": "Stampa lettura",
@@ -783,7 +783,7 @@ const it = {
   "fullmoon.lockedBody1": "La funzione ",
   "fullmoon.lockedBodyStrong1": "Luna Piena",
   "fullmoon.lockedBody2": " — che osserva i transiti della Luna alla massima forza e i capitoli che apre nel tuo tema — verrà sbloccata al traguardo di",
-  "fullmoon.lockedBodyStrong2": " 111 verdetti",
+  "fullmoon.lockedBodyStrong2": " 60 verdetti",
   "fullmoon.lockedBody3": ".",
   "fullmoon.lockedProgress1": "Ne hai raccolti ",
   "fullmoon.lockedProgress2": " finora. Continua il tuo percorso di ricerca della verità, e il sentiero lunare ti si aprirà a tempo debito.",
@@ -1070,30 +1070,30 @@ const es = {
 
   // Astro preview
   "preview.title": "El Cómputo del Astrólogo",
-  "preview.gift": "Un regalo para quienes han recorrido el antiguo camino de treinta veredictos.",
-  "preview.unlocksAt": "Esta lectura se desbloquea a 30 análisis",
+  "preview.gift": "Un regalo para quienes han recorrido el antiguo camino de veinte veredictos.",
+  "preview.unlocksAt": "Esta lectura se desbloquea a 20 análisis",
   "preview.walkRoad": "Recorre el antiguo camino — completa {n} {reckoning} más — y las estrellas reflejarán lo que tu propio discernimiento ya ha descubierto.",
   "preview.reckoningSingular": "veredicto",
   "preview.reckoningPlural": "veredictos",
   "preview.yourJourney": "Tu viaje",
   "preview.glimpse": "Un vistazo de lo que espera",
-  "preview.sealedUntil": "Sellado hasta 30",
+  "preview.sealedUntil": "Sellado hasta 20",
 
   // Twin Flames preview
   "twinflames.preview.title": "Llamas Gemelas",
   "twinflames.preview.description": "La lectura astrológica kármica definitiva del contrato de alma entre dos llamas — los vértices, los nodos, los asteroides del karma y el destino, los ángulos que atan y mucho más. Un verdadero mapa de su camino divino conjunto.",
-  "twinflames.preview.unlocksAt": "Esta lectura se desbloquea a 400 análisis",
+  "twinflames.preview.unlocksAt": "Esta lectura se desbloquea a 111 análisis",
   "twinflames.preview.walkRoad": "Completa {n} {reckoning} más y la llama se encenderá — la carta kármica entre tú y tu llama gemela será revelada.",
   "twinflames.preview.yourJourney": "Tu viaje",
-  "twinflames.preview.sealedUntil": "Sellado hasta 400",
+  "twinflames.preview.sealedUntil": "Sellado hasta 111",
 
   // Soul preview
   "soul.preview.title": "Alma",
   "soul.preview.description": "La carta Dracónica de la capa más profunda de tu alma — las memorias kármicas, los dones y los nudos que llevas de vidas pasadas. Compara tu carta natal con tu carta Dracónica para ver lo que tu alma trajo a esta vida.",
-  "soul.preview.unlocksAt": "Esta lectura se desbloquea a 850 análisis",
+  "soul.preview.unlocksAt": "Esta lectura se desbloquea a 150 análisis",
   "soul.preview.walkRoad": "Completa {n} {reckoning} más y la puerta de plata se abrirá — la capa más profunda de tu alma será revelada.",
   "soul.preview.yourJourney": "Tu viaje",
-  "soul.preview.sealedUntil": "Sellado hasta 850",
+  "soul.preview.sealedUntil": "Sellado hasta 150",
 
   // Full Moon intro
   "fullmoon.intro.title": "Tránsito de Luna Llena",
@@ -1112,7 +1112,7 @@ const es = {
   "trends.elevation": "La elevación",
   "trends.elevationSub": "Cada verdad que nombras te eleva más alto — un aliento convertido en brisa, una raíz convertida en ala.",
   "trends.analysisVolume": "Volumen de análisis",
-  "trends.reach90": "✦ Alcanza 30 pasos de poder para desbloquear tu lectura astrológica personal gratuita.",
+  "trends.reach90": "✦ Alcanza 20 pasos de poder para desbloquear tu lectura astrológica personal gratuita.",
 
   // Astro reading extras
   "astro.printReading": "Imprimir Lectura",
@@ -1187,7 +1187,7 @@ const es = {
   "fullmoon.lockedBody1": "La función ",
   "fullmoon.lockedBodyStrong1": "Luna Llena",
   "fullmoon.lockedBody2": " — que observa los tránsitos de la Luna en su máxima fuerza y los capítulos que abre en tu carta — será desbloqueada en el hito de",
-  "fullmoon.lockedBodyStrong2": " 111 veredictos",
+  "fullmoon.lockedBodyStrong2": " 60 veredictos",
   "fullmoon.lockedBody3": ".",
   "fullmoon.lockedProgress1": "Has reunido ",
   "fullmoon.lockedProgress2": " hasta ahora. Continúa tu viaje de búsqueda de la verdad, y el sendero lunar se abrirá para ti a su debido tiempo.",

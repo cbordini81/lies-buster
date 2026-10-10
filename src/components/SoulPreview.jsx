@@ -11,7 +11,7 @@ const SILVER = "#b8b3cc";
 const PARCHMENT = "#eceaf4";
 const PARCHMENT_SHADOW = "#d8d4e8";
 const SEAL = "#5a4a7a";
-const THRESHOLD = 850;
+const THRESHOLD = 150;
 
 export default function SoulPreview({ analysisTotalCount }) {
   const { t } = useLanguage();

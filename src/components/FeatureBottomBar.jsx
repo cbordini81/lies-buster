@@ -31,7 +31,7 @@ export default function FeatureBottomBar({ setTab, twinFlamesUnlocked, soulUnloc
         {!twinFlamesUnlocked && (
           <span className="flex items-center gap-1 text-[10px] italic text-red-500/70">
             <Lock className="w-3 h-3" />
-            {t("features.toUnlock", { n: Math.max(0, 400 - (analysisTotalCount || 0)) })}
+            {t("features.toUnlock", { n: Math.max(0, 111 - (analysisTotalCount || 0)) })}
           </span>
         )}
       </button>
@@ -50,7 +50,7 @@ export default function FeatureBottomBar({ setTab, twinFlamesUnlocked, soulUnloc
         {!soulUnlocked && (
           <span className="flex items-center gap-1 text-[10px] italic text-violet-500/70">
             <Lock className="w-3 h-3" />
-            {t("features.toUnlock", { n: Math.max(0, 850 - (analysisTotalCount || 0)) })}
+            {t("features.toUnlock", { n: Math.max(0, 150 - (analysisTotalCount || 0)) })}
           </span>
         )}
       </button>

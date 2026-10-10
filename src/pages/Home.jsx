@@ -178,9 +178,9 @@ export default function Home() {
     // from the user's actual analysis count, so access never depends on a flag.
     base44.entities.Analysis.count({}).then((total) => {
       setAnalysisTotalCount(total);
-      setAstroUnlocked(total >= 30);
-      setTwinFlamesUnlocked(total >= 400);
-      setSoulUnlocked(total >= 850);
+      setAstroUnlocked(total >= 20);
+      setTwinFlamesUnlocked(total >= 111);
+      setSoulUnlocked(total >= 150);
     }).catch(() => {});
   }, []);
 
