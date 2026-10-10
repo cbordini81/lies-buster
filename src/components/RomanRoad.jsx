@@ -24,7 +24,7 @@ const UNREACHED_STONE = "#6A6A62";
 const UNREACHED_LIGHT = "#8A8A82";
 const UNREACHED_DARK = "#3E3E36";
 
-const HALLMARKS = [2, 5, 15, 35, 70, 90, 111];
+const HALLMARKS = [2, 5, 15, 20, 35, 60, 70, 90, 111];
 
 const pr = (i, s) => {
   const v = Math.sin(i * 12.9898 + s * 78.233) * 43758.5453;

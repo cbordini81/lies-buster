@@ -22,6 +22,7 @@ export default function Tornado({ cx, groundY, total = 0 }) {
     { y: topY + 150, w: topW * 0.32, milestone: 400 },
     { y: topY + 200, w: topW * 0.16, milestone: 250 },
     { y: topY + 240, w: topW * 0.06, milestone: 150 },
+    { y: topY + 268, w: topW * 0.02, milestone: 111 },
   ];
 
   return localize(

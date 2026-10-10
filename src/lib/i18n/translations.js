@@ -261,6 +261,7 @@ const en = {
   "gauge.heal": "THIS IS WHERE YOU HEAL",
 
   // Astro preview
+"astro.preview.description": "Your personal natal and synastry astrology readings — the stars mirror what your own discernment has already uncovered. See your chart wheel, rising sign, planet-in-house meanings, and the karmic aspects between two people.",
   "preview.title": "The Astrologer's Reckoning",
   "preview.gift": "A gift for those who have walked the ancient road of twenty reckonings.",
   "preview.unlocksAt": "This reading unlocks at 20 analyses",
@@ -375,6 +376,7 @@ const en = {
   "badge.sealed": "Sealed",
 
   // Full moon locked
+"fullmoon.preview.description": "Watch the Moon's transits at full strength and the chapters they open in your chart. Each full moon lights up a new house and a new chapter of your inner world.",
   "fullmoon.lockedTitle": "The Lunar Path",
   "fullmoon.lockedBody1": "The ",
   "fullmoon.lockedBodyStrong1": "Full Moon",
@@ -665,6 +667,7 @@ const it = {
   "gauge.heal": "QUI È DOVE GUARISCI",
 
   // Astro preview
+"astro.preview.description": "Le tue letture astrologiche natali e di sinastria — le stelle riflettono ciò che il tuo discernimento ha già scoperto. Vedi la ruota del tuo tema, l'ascendente, i significati dei pianeti nelle case e gli aspetti karmici tra due persone.",
   "preview.title": "Il Calcolo dell'Astrologo",
   "preview.gift": "Un dono per chi ha percorso l'antica strada dei venti verdetti.",
   "preview.unlocksAt": "Questa lettura si sblocca a 20 analisi",
@@ -779,6 +782,7 @@ const it = {
   "badge.sealed": "Sigillato",
 
   // Full moon locked
+"fullmoon.preview.description": "Osserva i transiti della Luna alla massima forza e i capitoli che apre nel tuo tema. Ogni luna piena illumina una nuova casa e un nuovo capitolo del tuo mondo interiore.",
   "fullmoon.lockedTitle": "Il Sentiero Lunare",
   "fullmoon.lockedBody1": "La funzione ",
   "fullmoon.lockedBodyStrong1": "Luna Piena",
@@ -1069,6 +1073,7 @@ const es = {
   "gauge.heal": "AQUÍ ES DONDE SANAS",
 
   // Astro preview
+"astro.preview.description": "Tus lecturas astrológicas natales y de sinastria — las estrellas reflejan lo que tu propio discernimiento ya ha descubierto. Ve la rueda de tu carta, el ascendente, los significados de los planetas en las casas y los aspectos kármicos entre dos personas.",
   "preview.title": "El Cómputo del Astrólogo",
   "preview.gift": "Un regalo para quienes han recorrido el antiguo camino de veinte veredictos.",
   "preview.unlocksAt": "Esta lectura se desbloquea a 20 análisis",
@@ -1183,6 +1188,7 @@ const es = {
   "badge.sealed": "Sellado",
 
   // Full moon locked
+"fullmoon.preview.description": "Observa los tránsitos de la Luna en su máxima fuerza y los capítulos que abre en tu carta. Cada luna llena ilumina una nueva casa y un nuevo capítulo de tu mundo interior.",
   "fullmoon.lockedTitle": "El Sendero Lunar",
   "fullmoon.lockedBody1": "La función ",
   "fullmoon.lockedBodyStrong1": "Luna Llena",
