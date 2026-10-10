@@ -36,7 +36,7 @@ export default function ExpertOpinion({ result, subjectName }) {
             {t("expert.label")}
             {loading && <Loader2 className="w-3 h-3 animate-spin" />}
           </p>
-          <p className="mt-1 text-[15px] text-slate-700 leading-relaxed">{opinion}</p>
+          <p className="mt-1 text-[15px] text-white leading-relaxed">{opinion}</p>
         </div>
       </div>
     </Card>
