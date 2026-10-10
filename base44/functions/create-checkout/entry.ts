@@ -69,7 +69,7 @@ export default async function(req) {
     }
 
     const body = await req.json();
-    const { plan, currency, email, phone, promotion_code } = body;
+    const { plan, currency, email, promotion_code } = body;
 
     const planSlug = String(plan || "").toLowerCase();
     const cur = String(currency || "usd").toLowerCase();
@@ -82,24 +82,26 @@ export default async function(req) {
     const key = secrets.get("STRIPE_SECRET_KEY");
     const appId = secrets.get("BASE44_APP_ID");
 
-    // The weekly plan offers a 7-day trial gated by phone verification. The
-    // phone must be verified (via verify-phone) and not already used for a
-    // trial. This is the server-side gate, so a client cannot fake it.
+    // The weekly plan offers a 7-day trial, one per signed-in user. The
+    // trial is tracked on the admin-only Entitlement entity (trial_used) so a
+    // user cannot reset it from the browser. No phone number is collected.
     let effectiveTrialDays = trialDays;
     if (trialDays > 0) {
-      if (!phone) {
-        return Response.json({ error: "Verify your phone number to start the free trial." }, { status: 400 });
-      }
       const base44 = createClientFromRequest(req);
-      const pvRes = await base44.asServiceRole.entities.PhoneVerification.filter({ phone }, { limit: 1 });
-      const pv = pvRes?.items?.[0];
-      if (!pv || !pv.verified) {
-        return Response.json({ error: "Verify your phone number to start the free trial." }, { status: 400 });
+      let user = null;
+      try { user = await base44.auth.me(); } catch {}
+      if (!user) {
+        return Response.json({ error: "Sign in to start your free trial." }, { status: 401 });
       }
-      if (pv.trial_used) {
+      const entRes = await base44.asServiceRole.entities.Entitlement.filter({ user_id: user.id }, { limit: 1 });
+      const ent = entRes?.items?.[0];
+      if (ent?.trial_used) {
         effectiveTrialDays = 0;
       } else {
-        await base44.asServiceRole.entities.PhoneVerification.update(pv.id, { trial_used: true });
+        await base44.asServiceRole.entities.Entitlement.upsert(
+          [{ user_id: user.id, trial_used: true }],
+          { key: "user_id" }
+        );
       }
     }
 

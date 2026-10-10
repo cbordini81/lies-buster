@@ -8,6 +8,10 @@
     "premium_unlocked": {
       "type": "boolean",
       "default": false
+    },
+    "trial_used": {
+      "type": "boolean",
+      "default": false
     }
   },
   "required": [

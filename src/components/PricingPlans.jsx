@@ -8,8 +8,7 @@ import { detectCurrency, getPrice, CURRENCY_LABELS, CURRENCIES, PAYPAL_PLAN_IDS 
 import { isNativeMobileApp } from "@/lib/nativeApp";
 import PlansPaywall from "@/components/PlansPaywall";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
-import PhoneVerify from "@/components/PhoneVerify";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+
 
 const PLANS = [
 {
@@ -49,8 +48,6 @@ export default function PricingPlans() {
   const [override, setOverride] = useState(null);
   const [promoCode, setPromoCode] = useState("");
   const [promoError, setPromoError] = useState("");
-  const [verifiedPhone, setVerifiedPhone] = useState(null);
-  const [trialPlan, setTrialPlan] = useState(null);
   const detected = useMemo(() => detectCurrency(), []);
   const currency = override || detected;
   const native = useMemo(() => isNativeMobileApp(), []);
@@ -106,7 +103,7 @@ export default function PricingPlans() {
     }
   };
 
-  const runCheckout = async (plan, phone) => {
+  const runCheckout = async (plan) => {
     const price = getPrice(plan.id, currency);
     if (!price?.priceId) {
       alert("This plan is temporarily unavailable. Please try again.");
@@ -128,7 +125,6 @@ export default function PricingPlans() {
         currency,
         promotion_code: promoCode.trim() || undefined
       };
-      if (plan.id === "weekly") checkoutPayload.phone = phone;
       const response = await base44.functions.invoke("create-checkout", checkoutPayload);
       if (response.data?.promo_invalid) setPromoError("Invalid promo code");
       if (!response.data?.url) throw new Error("Missing checkout link");
@@ -139,6 +135,11 @@ export default function PricingPlans() {
       }
     } catch (e) {
       checkoutTab?.close();
+      const status = e?.status || e?.response?.status;
+      if (status === 401) {
+        base44.auth.redirectToLogin(window.location.pathname);
+        return;
+      }
       setPromoError("Unable to open checkout. Please try again.");
     } finally {
       setLoadingId(null);
@@ -146,20 +147,7 @@ export default function PricingPlans() {
   };
 
   const handleSubscribe = (plan) => {
-    // The weekly plan offers a 7-day trial gated by a verified phone number.
-    // All other plans go straight to checkout.
-    if (plan.id === "weekly" && !verifiedPhone) {
-      setTrialPlan(plan);
-      return;
-    }
-    runCheckout(plan, verifiedPhone);
-  };
-
-  const handlePhoneVerified = (phone) => {
-    setVerifiedPhone(phone);
-    const plan = trialPlan;
-    setTrialPlan(null);
-    if (plan) runCheckout(plan, phone);
+    runCheckout(plan);
   };
 
   return localize(
@@ -262,17 +250,6 @@ export default function PricingPlans() {
         Subscriptions auto-renew unless cancelled. Manage or cancel your subscription anytime from your account settings or via Stripe. Prices and availability are subject to change. Lies Buster is provided for informational purposes only and does not constitute legal, medical, or professional advice.
       </p>
 
-      <Dialog open={!!trialPlan} onOpenChange={(open) => { if (!open) setTrialPlan(null); }}>
-        <DialogContent className="max-w-sm">
-          <DialogHeader>
-            <DialogTitle>Verify your phone for the free trial</DialogTitle>
-            <DialogDescription>
-              The 1-week free trial needs a quick phone check so it can only be used once per number.
-            </DialogDescription>
-          </DialogHeader>
-          <PhoneVerify onVerified={handlePhoneVerified} />
-        </DialogContent>
-      </Dialog>
     </div>);
 
 }
