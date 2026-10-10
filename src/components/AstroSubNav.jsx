@@ -1,13 +1,11 @@
-import React, { useState } from "react";
+import React from "react";
 import localize from "@/lib/i18n/localize";
 import { Star, Lock, Sparkles } from "lucide-react";
 import FullMoonIcon from "@/components/FullMoonIcon";
-import FeatureInfoPopup from "@/components/FeatureInfoPopup";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 export default function AstroSubNav({ tab, setTab, astroUnlocked, twinFlamesUnlocked, soulUnlocked, analysisCycleCount, analysisTotalCount }) {
   const { t } = useLanguage();
-  const [popupFeature, setPopupFeature] = useState(null);
 
   const Hint = ({ remaining }) => (
     <span
@@ -18,21 +16,10 @@ export default function AstroSubNav({ tab, setTab, astroUnlocked, twinFlamesUnlo
     </span>
   );
 
-  const goAstro = () => {
-    if (astroUnlocked) {
-      setTab("astro");
-    } else {
-      setPopupFeature("astro");
-    }
-  };
-
-  const goFullMoon = () => {
-    if ((analysisTotalCount || 0) >= 60) {
-      setTab("fullmoon");
-    } else {
-      setPopupFeature("fullmoon");
-    }
-  };
+  // Always navigate to the feature tab. Locked features show their preview
+  // screen so new users can see what's there without using it.
+  const goAstro = () => setTab("astro");
+  const goFullMoon = () => setTab("fullmoon");
 
   return localize(
     <div>
@@ -64,13 +51,6 @@ export default function AstroSubNav({ tab, setTab, astroUnlocked, twinFlamesUnlo
           <span className="bg-gradient-to-r from-slate-200 via-slate-400 to-slate-500 bg-clip-text text-transparent">{t("tab.fullmoon")}</span>
         </button>
       </div>
-
-      <FeatureInfoPopup
-        feature={popupFeature}
-        open={!!popupFeature}
-        onOpenChange={(o) => { if (!o) setPopupFeature(null); }}
-        analysisTotalCount={analysisTotalCount}
-      />
     </div>
   );
 }

@@ -1,30 +1,17 @@
-import React, { useState } from "react";
+import React from "react";
 import localize from "@/lib/i18n/localize";
 import { Lock } from "lucide-react";
 import FireFlame from "@/components/FireFlame";
 import AngelIcon from "@/components/AngelIcon";
-import FeatureInfoPopup from "@/components/FeatureInfoPopup";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 export default function FeatureBottomBar({ setTab, twinFlamesUnlocked, soulUnlocked, analysisTotalCount }) {
   const { t } = useLanguage();
-  const [popupFeature, setPopupFeature] = useState(null);
 
-  const goTwinFlames = () => {
-    if (twinFlamesUnlocked) {
-      setTab("twinflames");
-    } else {
-      setPopupFeature("twinflames");
-    }
-  };
-
-  const goSoul = () => {
-    if (soulUnlocked) {
-      setTab("soul");
-    } else {
-      setPopupFeature("soul");
-    }
-  };
+  // Always navigate to the feature tab. Locked features show their preview
+  // screen so new users can see what's there without using it.
+  const goTwinFlames = () => setTab("twinflames");
+  const goSoul = () => setTab("soul");
 
   return localize(
     <div>
@@ -66,13 +53,6 @@ export default function FeatureBottomBar({ setTab, twinFlamesUnlocked, soulUnloc
           )}
         </button>
       </div>
-
-      <FeatureInfoPopup
-        feature={popupFeature}
-        open={!!popupFeature}
-        onOpenChange={(o) => { if (!o) setPopupFeature(null); }}
-        analysisTotalCount={analysisTotalCount}
-      />
     </div>
   );
 }
