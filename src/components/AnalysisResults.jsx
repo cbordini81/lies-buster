@@ -66,9 +66,9 @@ export default function AnalysisResults({ result, text, subjectName }) {
         </div>
 
         <div className="mt-5 pt-4 border-t border-slate-200/60 space-y-3">
-          <div className="flex items-center gap-2 text-sm text-slate-500">
+          <div className="flex items-center gap-2 text-sm text-white">
             <Gauge className="w-4 h-4" />
-            <span>{t("results.deceivingPotential")}: <span className="font-semibold text-slate-700">{confidence}%</span> <span className="italic text-slate-400">{t("results.mindFrameNote")}</span></span>
+            <span>{t("results.deceivingPotential")}: <span className="font-semibold text-white">{confidence}%</span> <span className="italic text-neutral-300">{t("results.mindFrameNote")}</span></span>
           </div>
           <div className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-sm font-semibold border ${s.pill}`}>
             <span className={`w-2 h-2 rounded-full ${s.dot}`} />
