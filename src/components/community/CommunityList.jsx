@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,37 +7,26 @@ import { Users, Plus, Loader2, MessagesSquare, Trash2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { useCommunities } from "./useCommunities";
+import { useQueryClient } from "@tanstack/react-query";
 
 const EMOJIS = ["💬", "🔮", "🛡️", "💜", "🌙", "✨", "🃏", "🕯️", "🌿", "🦋"];
 
 export default function CommunityList({ authorName, isAdmin, currentUserId, onOpen }) {
   const { t } = useLanguage();
-  const [communities, setCommunities] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { data: communities = [], isLoading: loading } = useCommunities();
+  const queryClient = useQueryClient();
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ name: "", description: "", category: "", emoji: "💬" });
   const [creating, setCreating] = useState(false);
   const { toast } = useToast();
 
-  const load = async () => {
-    setLoading(true);
-    try {
-      const items = await base44.entities.Community.list("-created_date", 50);
-      setCommunities(items);
-    } catch (e) {
-      setCommunities([]);
-    }
-    setLoading(false);
-  };
-
-  useEffect(() => {
-    load();
-  }, []);
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: ["communities", "recent"] });
 
   const deleteCommunity = async (id) => {
     try {
       await base44.entities.Community.delete(id);
-      load();
+      invalidate();
     } catch (e) {
       toast({ title: t("community.couldntDelete"), description: e.message, variant: "destructive" });
     }
@@ -57,6 +46,7 @@ export default function CommunityList({ authorName, isAdmin, currentUserId, onOp
       setForm({ name: "", description: "", category: "", emoji: "💬" });
       setShowForm(false);
       onOpen(res.data?.id);
+      invalidate();
     } catch (e) {
       toast({ title: t("community.couldntCreate"), description: e.message, variant: "destructive" });
     }

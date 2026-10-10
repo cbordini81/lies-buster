@@ -36,6 +36,7 @@ const InspirationFeed = React.lazy(() => import("@/components/InspirationFeed"))
 const CommunityInspiration = React.lazy(() => import("@/components/CommunityInspiration"));
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { useAuth } from "@/lib/AuthContext";
+import { usePrefetchCommunities } from "@/components/community/useCommunities";
 
 const SAMPLE_EN = "Listen, I don't even know where to start. You don't know what it's like. I have a kind heart, I really do. I was at home the whole time, I swear. Mom is sick again, and honestly the money situation is just... I can't even. You said you'd understand but you don't. Forget it. Never contact me again. I'm hurt. You hurt me. I can't believe it. Are you serious?? I thought you were different. Come on now babe, just trust me. I have a kind heart...";
 
@@ -67,6 +68,7 @@ export default function Home() {
   const { toast } = useToast();
   const { lang, t } = useLanguage();
   const { refreshUser } = useAuth();
+  const prefetchCommunities = usePrefetchCommunities();
 
   const playClick = () => {
     try {
@@ -188,6 +190,10 @@ export default function Home() {
       setTwinFlamesUnlocked(total >= 111);
       setSoulUnlocked(total >= 150);
     }).catch(() => {}).finally(() => setAnalysisCountLoading(false));
+    // Prefetch community data and preload Community chunks so the tab opens instantly
+    prefetchCommunities();
+    import("@/components/community/CommunityHub");
+    import("@/components/CommunityInspiration");
   }, []);
 
   const checkMilestones = async (analysisResult) => {

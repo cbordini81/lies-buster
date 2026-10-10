@@ -1,8 +1,8 @@
-import React, { useState } from "react";
+import React, { useState, lazy, Suspense } from "react";
 import localize from "@/lib/i18n/localize";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { Quote, ChevronDown, ChevronUp } from "lucide-react";
-import InspirationFeed from "@/components/InspirationFeed";
+const InspirationFeed = lazy(() => import("@/components/InspirationFeed"));
 
 export default function CommunityInspiration() {
   const { lang } = useLanguage();
@@ -34,7 +34,9 @@ export default function CommunityInspiration() {
             className="w-full min-h-[120px] resize-y px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-[15px] leading-relaxed text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
           />
           {text.trim().length >= 12 ? (
-            <InspirationFeed text={text} />
+            <Suspense fallback={<div className="flex justify-center py-6"><div className="w-5 h-5 border-4 border-slate-200 border-t-slate-400 rounded-full animate-spin" /></div>}>
+              <InspirationFeed text={text} />
+            </Suspense>
           ) : (
             <p className="text-xs text-slate-400 italic mt-3">
               {lang === "it" ? "Solo 12 caratteri per dirmi come ti senti... ora respira..." : lang === "es" ? "Solo 12 caracteres para decirme cómo te sientes... ahora respira..." : "Just 12 characters to tell me how you feel....now breath..."}
