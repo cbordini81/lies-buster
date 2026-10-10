@@ -470,7 +470,7 @@ export default function FullMoonTransit() {
                           <span className="text-[11px] italic" style={{ color: MUTE }}>(orb {a.orb}°)</span>
                         </div>
                         <p className="text-[13px] leading-relaxed italic" style={{ fontFamily: SERIF, color: MUTE }}>
-                          {describeFullMoonAspect(a.aspect, a.planet)}
+                          {describeFullMoonAspect(a.aspect, a.planet, lang)}
                         </p>
                       </div>
                     ))}

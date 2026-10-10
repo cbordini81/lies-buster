@@ -23,8 +23,8 @@ const ASPECT_GLYPH = {
   sextile: "✶",
 };
 
-export default function CompositeAspects({ aspects }) {
-  const interpreted = interpretCompositeAspects(aspects);
+export default function CompositeAspects({ aspects, lang }) {
+  const interpreted = interpretCompositeAspects(aspects, Infinity, lang);
   if (interpreted.length === 0) return null;
 
   return localize(

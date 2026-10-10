@@ -24,8 +24,8 @@ const ASPECT_GLYPH = {
   sextile: "✶",
 };
 
-export default function KarmicAspects({ aspects, youName = "You", themName = "Them" }) {
-  const interpreted = interpretKarmicAspects(aspects);
+export default function KarmicAspects({ aspects, youName = "You", themName = "Them", lang }) {
+  const interpreted = interpretKarmicAspects(aspects, Infinity, lang);
   if (interpreted.length === 0) return null;
 
   return localize(

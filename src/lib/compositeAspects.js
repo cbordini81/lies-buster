@@ -69,6 +69,65 @@ function cap(s) {
 }
 
 import { COMPOSITE_PAIR_ASPECTS } from "@/lib/compositePairAspects";
+import { COMPOSITE_PAIR_ASPECTS_IT } from "@/lib/compositePairAspects.it";
+
+// Versioni italiane dell'essenza dei corpi e dei template di aspetto.
+const PLANET_ESSENCE_IT = {
+  Sun: "la fiamma vitale del legame — la sua identità nucleare e scopo cosciente",
+  Moon: "il pozzo fluente del legame — la sua corrente emotiva e sentimento condiviso",
+  Mercury: "il messaggero veloce — la voce tra voi, le parole che legano o recidono",
+  Venus: "la rosa della devozione — l'amore, la bellezza, l'attrazione che vi attira insieme",
+  Mars: "la volontà di ferro — la passione, l'impulso, l'attrito che tempra l'unione",
+  Jupiter: "la grande quercia — la crescita, la benedizione, la saggezza che espande il legame",
+  Saturn: "l'antica pietra — l'impegno, la resistenza, il peso che mette alla prova e regge",
+  Uranus: "la fucina del cielo del legame — cambiamento, originalità, e le rotture e i risvegli improvvisi che tengono la relazione onesta e libera",
+  Neptune: "il sogno oceanico del legame — le sue illusioni condivise, misticismo, e il longing che scioglie i bordi tra i due",
+  Pluto: "il trasformatore degli inferi — la morte e la rinascita, il potere profondo che spoglia il legame alla sua anima",
+  NorthNode: "la strada avanti dell'anima — il destino che la partnership è destinata a percorrere",
+  SouthNode: "il vecchio cammino dell'anima — il passato condiviso che il legame deve rilasciare",
+  Vertex: "il cancello fatato — l'incontro elettrico in cui la relazione era scritta",
+  PartOfFortune: "la sorte di fortuna — la mutua benedizione che il legame coltiva",
+  Ascendant: "il volto che la relazione mostra al mondo — la sua veste esteriore",
+  Midheaven: "la vocazione della relazione — la sua posizione e scopo nel mondo",
+  Descendant: "lo specchio del legame — come incontra e si unisce ad altri",
+  ImumCoeli: "la radice nascosta — la fondazione privata sotto il legame",
+  Ceres: "la madre del grano — il nutrimento che la relazione offre",
+  Pallas: "il saggio gufo — il consiglio e la strategia che il legame porta",
+  Juno: "la handfast — l'impegno e la fedeltà che il legame onora",
+  Vesta: "la fiamma del focolare — la devozione e il fuoco sacro che il legame tende",
+  Karma: "il libro mastro karmico — i debiti e i doveri che il legame è venuto a bilanciare",
+  Valentino: "la rosa del destino romantico — l'amore che il legame era scritto a incarnare",
+  Destiny: "il fuso del fato — lo scopo condiviso che il legame è tessuto per servire",
+  Amour: "la tenera freccia — il vero longing del cuore che il legame porta",
+  Psyche: "la ferita dell'anima — il profondo diventare che il legame deve sopportare",
+  Nessus: "il tutore oscuro — l'ossessione e la ferita che il legame deve curare",
+  Apollo: "la freccia radiante — la chiarezza e la visione lungimirante che il legame condivide",
+  Zeus: "il tuono — il potere sovrano e la legge che il legame obbedisce",
+  Machiavelli: "la mano astuta — il calcolo e la strategia tessuti nel legame",
+  Maria: "il vaso di misericordia — la devozione del femminile divino che il legame tiene",
+  Mary: "il cuore sacro — la compassione e il dolore che il legame trasmuta",
+  Eros: "la freccia primordiale — il desiderio che trafigge e lega il legame",
+  Atlantis: "la memoria sommersa — il mondo antico condiviso che il legame ricorda",
+  Aura: "il campo di respiro — l'atmosfera che il legame stesso esala",
+  Chiron: "il guaritore ferito — la ferita che il legame porta, e la medicina che la partnership offre attraverso l'averla attraversata",
+  Lust: "l'appetito crudo — la fame e il desiderio che il legame deve imparare a onorare senza esserne consumato",
+  Isis: "la sacerdotessa velata — la magia e la devozione tessute nel legame, il potere che guarisce e lega attraverso mistero",
+  Destinn: "la voce del fato — la canzone che il destino canta attraverso il legame, la chiamata che la relazione era scritta a rispondere",
+  A111111: "il cancello singolare — una convergenza a un punto del destino, la soglia maestra dove molti fili del fato si legano in un singolo nodo che il legame deve attraversare",
+};
+
+const ASPECT_FRAME_IT = {
+  conjunction: (a, b, ae, be) =>
+    `Dove ${a} e ${b} si congiungono nei cieli compositi, l'energia si fonde — ${ae} che si fonde con ${be} in un'unica corrente. Questa non è più due forze ma una singola fiamma vivente che la partnership deve portare ed esprimere. Ciò che tocca l'uno muove entrambi — il legame è definito qui, per il bene o per l'ombra.`,
+  opposition: (a, b, ae, be) =>
+    `L'opposizione di ${a} e ${b} sta come due pilastri dello stesso tempio — ${ae} che fronteggia ${be} attraverso la ruota. Non come nemici, ma come le due mani che devono imparare a sollevare lo stesso vaso. Il legame cresce forte nella tensione tra loro, e saggio nella riconciliazione.`,
+  trine: (a, b, ae, be) =>
+    `Il trigono tra ${a} e ${b} è armonia completa — un dono posto sul legame dai vecchi dei, dove ${ae} e ${be} scorrono l'uno nell'altro senza sforzo. Questa grazia era tessuta nella relazione prima del tempo; chiede solo di essere ricevuta, non guadagnata.`,
+  square: (a, b, ae, be) =>
+    `Il quadrato di ${a} e ${b} è attrito — la mola del bosco sacro, dove ${ae} grinda contro ${be}. Questa non è una maledizione ma una fucina — i bordi che si incatenano sono i bordi che, col tempo, taglieranno pulito. La partnership è affilata qui, o è spezzata.`,
+  sextile: (a, b, ae, be) =>
+    `Il sestile di ${a} e ${b} è un aspetto gentile di sforzo creativo — una quieta offerta al crocevia dove ${ae} e ${be} stanno abbastanza vicino da sussurrare. Il legame ha solo da tendere la mano per unirli e costruire qualcosa insieme. È un'opportunità, non un dono — la relazione deve scegliere di percorrere quella strada.`,
+};
 
 const COMPOSITE_ASPECT_ORDER = ["conjunction", "opposition", "trine", "square", "sextile"];
 
@@ -76,18 +135,22 @@ const COMPOSITE_ASPECT_ORDER = ["conjunction", "opposition", "trine", "square", 
 // Uses detailed, aspect-specific readings for the 10 traditional planets;
 // falls back to the template-based reading for exotic bodies.
 // Returns null if the planets or aspect are not recognised.
-export function interpretCompositeAspect(aspect) {
+export function interpretCompositeAspect(aspect, lang) {
+  const isIT = lang === "it";
   const aName = showName(aspect.planetA);
   const bName = showName(aspect.planetB);
-  const a = PLANET_ESSENCE[aspect.planetA];
-  const b = PLANET_ESSENCE[aspect.planetB];
-  const frame = ASPECT_FRAME[aspect.aspect];
+  const essenceMap = isIT ? PLANET_ESSENCE_IT : PLANET_ESSENCE;
+  const frameMap = isIT ? ASPECT_FRAME_IT : ASPECT_FRAME;
+  const pairMap = isIT ? COMPOSITE_PAIR_ASPECTS_IT : COMPOSITE_PAIR_ASPECTS;
+  const a = essenceMap[aspect.planetA];
+  const b = essenceMap[aspect.planetB];
+  const frame = frameMap[aspect.aspect];
   if (!a || !b || !frame) return null;
 
   // Check for a detailed, aspect-specific professional reading first.
   const aspectIndex = COMPOSITE_ASPECT_ORDER.indexOf(aspect.aspect);
   const pairKey = [aspect.planetA, aspect.planetB].sort().join("|");
-  const readings = COMPOSITE_PAIR_ASPECTS[pairKey];
+  const readings = pairMap[pairKey];
   if (readings && aspectIndex >= 0 && readings[aspectIndex]) {
     return {
       label: `${aName} ${aspect.aspect} ${bName}`,
@@ -107,10 +170,10 @@ export function interpretCompositeAspect(aspect) {
 }
 
 // Interpret a list of composite aspects, sorted by tightest orb first, capped to a readable count.
-export function interpretCompositeAspects(aspects, limit = Infinity) {
+export function interpretCompositeAspects(aspects, limit = Infinity, lang) {
   if (!Array.isArray(aspects)) return [];
   return aspects
-    .map(interpretCompositeAspect)
+    .map((a) => interpretCompositeAspect(a, lang))
     .filter(Boolean)
     .sort((x, y) => x.orb - y.orb)
     .slice(0, limit);

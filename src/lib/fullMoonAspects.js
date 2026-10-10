@@ -205,7 +205,10 @@ const FALLBACK = {
   sextile: "The full Moon whispers to your natal {body}, a gentle opening that offers a small chance around what it represents. It's a quiet gift, so reach for it. A small door appears — step through with a little courage and what this body signifies brightens.",
 };
 
-export function describeFullMoonAspect(aspect, body) {
+import { describeFullMoonAspectIT } from "@/lib/fullMoonAspects.it";
+
+export function describeFullMoonAspect(aspect, body, lang) {
+  if (lang === "it") return describeFullMoonAspectIT(aspect, body);
   const bodyMap = DESCRIPTIONS[body];
   if (bodyMap && bodyMap[aspect]) return bodyMap[aspect];
   const fb = FALLBACK[aspect];

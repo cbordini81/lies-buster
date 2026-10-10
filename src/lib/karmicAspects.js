@@ -73,21 +73,84 @@ const KARMIC_PRIORITY = new Set([
 ]);
 
 import { KARMIC_PAIR_ASPECTS } from "@/lib/karmicPairAspects";
+import { KARMIC_PAIR_ASPECTS_IT } from "@/lib/karmicPairAspects.it";
+
+// Versioni italiane dell'essenza dei corpi e dei template di aspetto.
+const PLANET_ESSENCE_IT = {
+  Sun: "la fiamma vitale — il nucleo radiante del sé, identità, vitalità e scopo cosciente",
+  Moon: "il pozzo del sentimento — emozione, istinto, bisogni e il sé subconscio",
+  Mercury: "la voce e il messaggero — mente, pensiero, comunicazione e scambio di idee",
+  Venus: "la rosa della devozione — bellezza e affetto, ciò che è valorizzato, e il modo di dare e ricevere amore",
+  Mars: "la volontà di ferro e la passione — desiderio, impulso e come si insegue ciò che si vuole",
+  Jupiter: "la quercia della crescita e della benedizione — generosità, fede e l'espansione del significato",
+  Saturn: "l'antica pietra della lezione karmica — struttura, responsabilità, pazienza, tempo e impegno",
+  Uranus: "la fucina del cielo del risveglio — ribellione, originalità, cambiamento improvviso e la libertà che rompe le vecchie forme",
+  Neptune: "il sogno oceanico — illusione, misticismo e lo scioglimento dei confini; il longing per l'invisibile e la sensibilità porosa che sente tutto",
+  Pluto: "il trasformatore degli inferi — morte e rinascita, il potere profondo che spoglia fino all'anima",
+  NorthNode: "la strada avanti dell'anima — la direzione karmica e il cammino della crescita",
+  SouthNode: "il vecchio cammino dell'anima — gli schemi familiari e i doni portati da prima",
+  Vertex: "il cancello fatato dell'incontro elettrico — la soglia dove il destino arriva senza invito",
+  PartOfFortune: "la sorte della fortuna reciproca — dove fortuna e abbondanza tendono a trovare il legame",
+  Ascendant: "il volto mostrato al mondo — la maschera della prima impressione e la lente attraverso cui si incontra la vita",
+  Midheaven: "la vocazione e la posizione — il ruolo pubblico, la reputazione e l'eredità che si costruisce",
+  Descendant: "lo specchio della partnership — la soglia dei legami uno-a-uno e ciò che si cerca nell'altro",
+  ImumCoeli: "la radice nascosta — le radici, l'ascendenza e la fondazione privata sotto tutte le cose",
+  Ceres: "la madre del grano del nutrimento — come si tende e si è tenduti, perdita e ritorno",
+  Pallas: "il saggio gufo del consiglio — strategia, riconoscimento degli schemi e intelligenza creativa",
+  Juno: "la handfast della fedeltà — contratti d'anima e il sacro legame della partnership impegnata",
+  Vesta: "la fiamma del focolare della devozione — fuoco sacro, devozione e il fuoco interiore che si tende",
+  Karma: "il libro mastro karmico dei debiti e dei doveri — i fili di causa e conseguenza tra le anime",
+  Valentino: "la rosa del destino romantico — il longing romantico dell'anima e le lezioni che l'amore porta",
+  Destiny: "il fuso del fato condiviso — lo scopo più grande che le due anime si sono iscritte a perseguire",
+  Amour: "la tenera freccia del vero longing del cuore — l'amore che vede l'anima piuttosto che la superficie",
+  Psyche: "la ferita profonda dell'anima e il suo lento diventare — la vulnerabilità che approfondisce il legame",
+  Nessus: "il tutore oscuro dell'ossessione e la ferita da curare — l'ombra che mette alla prova il legame",
+  Apollo: "la freccia radiante della chiarezza e la mente che vede lontano — visione, verità e illuminazione",
+  Zeus: "il tuono del potere sovrano e la legge tra voi — autorità e l'ordine che il legame obbedisce",
+  Machiavelli: "lo stratega astuto — il calcolo e la mano nascosta nella dinamica",
+  Maria: "il vaso del femminile divino di misericordia e devozione — compassione fatta forma",
+  Mary: "la madre addolorata di compassione e il cuore sacro — il dolore che il legame trasmuta",
+  Eros: "la freccia primordiale del desiderio che trafigge e lega — desiderio anima e la forza vitale creativa",
+  Atlantis: "la memoria sommersa di un mondo antico condiviso — la vecchia vita che le anime camminarono insieme",
+  Aura: "il campo di respiro — l'atmosfera che il legame esala, il sentimento che lascia in una stanza",
+  Chiron: "il guaritore ferito — la ferita non guarita che ciascuna anima porta, e la medicina nata dall'averla attraversata",
+  Lust: "l'appetito crudo — la fame del corpo e il desiderio della volontà di possedere e consumare",
+  Isis: "la sacerdotessa velata — magia tessuta nella devozione, il potere che guarisce e lega attraverso amore e mistero",
+  Destinn: "la voce del fato — la canzone che il destino canta attraverso il legame, la chiamata che era scritta prima che le anime potessero rifiutarla",
+  A111111: "il cancello singolare — una convergenza a un punto del destino, la soglia maestra dove molti fili del fato si legano in un singolo nodo che il legame deve attraversare",
+};
+
+const ASPECT_FRAME_IT = {
+  conjunction: (a, b, ae, be) =>
+    `Dove il tuo ${a} si congiunge al suo ${b}, l'energia si fonde — ${ae} che si fonde con ${be}. Questa è una fusione di anime: ciò che uno porta, l'altro riceve, e il legame è segnato qui come fatato e inseparabile. L'incontro era scritto; ora deve essere vissuto.`,
+  opposition: (a, b, ae, be) =>
+    `Il tuo ${a} fronteggia il suo ${b} attraverso la ruota — ${ae} che incontra ${be}. Si specchiano a vicenda, due metà della stessa verità. Il legame è insegnato attraverso la polarità; ciascuno tiene ciò che l'altro manca, e la relazione matura nell'incontro degli opposti.`,
+  trine: (a, b, ae, be) =>
+    `Il tuo ${a} trigona il suo ${b} — armonia completa, un fiume di grazia che scorre tra voi. Qui ${ae} e ${be} scorrono l'uno nell'altro senza sforzo. Questo è un dono che i vecchi dei hanno tessuto nel vostro incontro; ciò che scorre qui non chiede nulla, semplicemente benedice il legame.`,
+  square: (a, b, ae, be) =>
+    `Il tuo ${a} quadrata il suo ${b}, e l'attrito è una fucina — ${ae} che preme contro ${be}. Questa è la mola del legame: i bordi che si incatenano sono i bordi che insegnano. La relazione è temprata qui, o è spezzata; in entrambi i casi, è resa onesta.`,
+  sextile: (a, b, ae, be) =>
+    `Il tuo ${a} sestila il suo ${b} — un aspetto gentile di sforzo creativo, una quieta offerta al crocevia dove ${ae} sfiora ${be}. La porta è aperta; il legame ha solo da tendere la mano per attraversarla e costruire qualcosa insieme. È un'opportunità, non una garanzia — la relazione deve sceglierla.`,
+};
 
 const KARMIC_ASPECT_ORDER = ["conjunction", "opposition", "trine", "square", "sextile"];
 
-export function interpretKarmicAspect(aspect) {
+export function interpretKarmicAspect(aspect, lang) {
+  const isIT = lang === "it";
   const aName = showName(aspect.planetA);
   const bName = showName(aspect.planetB);
-  const a = PLANET_ESSENCE[aspect.planetA];
-  const b = PLANET_ESSENCE[aspect.planetB];
-  const frame = ASPECT_FRAME[aspect.aspect];
+  const essenceMap = isIT ? PLANET_ESSENCE_IT : PLANET_ESSENCE;
+  const frameMap = isIT ? ASPECT_FRAME_IT : ASPECT_FRAME;
+  const pairMap = isIT ? KARMIC_PAIR_ASPECTS_IT : KARMIC_PAIR_ASPECTS;
+  const a = essenceMap[aspect.planetA];
+  const b = essenceMap[aspect.planetB];
+  const frame = frameMap[aspect.aspect];
   if (!a || !b || !frame) return null;
 
   // Check for a detailed, aspect-specific professional reading first.
   const aspectIndex = KARMIC_ASPECT_ORDER.indexOf(aspect.aspect);
   const pairKey = [aspect.planetA, aspect.planetB].sort().join("|");
-  const readings = KARMIC_PAIR_ASPECTS[pairKey];
+  const readings = pairMap[pairKey];
   if (readings && aspectIndex >= 0 && readings[aspectIndex]) {
     return {
       label: `${aName} ${aspect.aspect} ${bName}`,
@@ -112,10 +175,10 @@ export function interpretKarmicAspect(aspect) {
   };
 }
 
-export function interpretKarmicAspects(aspects, limit = Infinity) {
+export function interpretKarmicAspects(aspects, limit = Infinity, lang) {
   if (!Array.isArray(aspects)) return [];
   return aspects
-    .map(interpretKarmicAspect)
+    .map((a) => interpretKarmicAspect(a, lang))
     .filter(Boolean)
     .sort((x, y) => (Number(y.priority) - Number(x.priority)) || (x.orb - y.orb))
     .slice(0, limit);

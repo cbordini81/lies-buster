@@ -404,7 +404,7 @@ export default function TwinFlames() {
             </>
           )}
 
-          <KarmicAspects aspects={chartData.karmicAspects} youName={name || "You"} themName={theirName || "Them"} />
+          <KarmicAspects aspects={chartData.karmicAspects} youName={name || "You"} themName={theirName || "Them"} lang={lang} />
           <KarmicGlossary />
         </div>
       )}
@@ -471,7 +471,7 @@ export default function TwinFlames() {
             </div>
           )}
 
-          <CompositeAspects aspects={chartData.composite.aspects} />
+          <CompositeAspects aspects={chartData.composite.aspects} lang={lang} />
         </div>
       )}
 
