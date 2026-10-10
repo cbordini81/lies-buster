@@ -28,10 +28,10 @@ export default function AnalysisResults({ result, text, subjectName }) {
   const fullResult = useMemo(() => ({ ...result, text }), [result, text]);
 
   return localize(
-    <div className="mt-6 space-y-5 animate-in fade-in slide-in-from-bottom-2 duration-500">
+    <div className="mt-8 space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-500">
       <NarcissistAlert deceitScore={deceit_score} />
       {/* Verdict card */}
-      <Card className={`p-6 rounded-2xl border shadow-sm ${s.card}`}>
+      <Card className={`p-6 sm:p-7 rounded-2xl border shadow-lg shadow-black/5 ${s.card}`}>
         <div className="flex items-start gap-4">
           <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${s.icon}`}>
             {truthful ? <ShieldCheck className="w-6 h-6 text-white" /> : <ShieldAlert className="w-6 h-6 text-white" />}

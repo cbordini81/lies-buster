@@ -225,9 +225,9 @@ export default function Home() {
 
   return localize(
     <div className="min-h-screen bg-neutral-950">
-      <header className="border-b border-black/40 bg-black backdrop-blur-md sticky top-0 z-10">
-        <div className="max-w-5xl mx-auto px-4 py-2.5 sm:px-5 sm:py-4 flex items-center gap-2.5 sm:gap-3">
-          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl overflow-hidden shadow-sm shrink-0">
+      <header className="bg-black/95 backdrop-blur-md sticky top-0 z-10 border-b border-amber-500/15">
+        <div className="max-w-5xl mx-auto px-4 py-3 sm:px-5 sm:py-4 flex items-center gap-2.5 sm:gap-3">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden shadow-sm shrink-0 ring-1 ring-amber-500/20">
             <Image src="https://media.base44.com/images/public/6aafd5c24c489833c29eef62/1be59fbf7_davinci__image1__i_want_actual_binary_code_to_show_through2.png" alt="Lies Buster logo" className="w-full h-full" fittingType="fill" />
           </div>
           <div>
@@ -243,20 +243,20 @@ export default function Home() {
 
       <main className={`mx-auto px-4 sm:px-5 py-6 sm:py-8 transition-all ${tab === "analyze" ? "max-w-3xl" : "max-w-5xl"}`}>
         {/* Tabs */}
-        <div className="flex w-full sm:inline-flex sm:w-auto gap-1 mb-6 bg-neutral-900 p-1 rounded-xl">
+        <div className="flex w-full sm:inline-flex sm:w-auto gap-1 mb-6 bg-neutral-900/80 p-1.5 rounded-2xl border border-neutral-800/60">
           <button
             onClick={() => setTab("analyze")}
-            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-sm font-bold transition bg-black text-red-500 ${tab === "analyze" ? "shadow-sm" : "hover:text-red-400"}`}>
+            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-sm font-bold transition bg-black text-red-500 ${tab === "analyze" ? "shadow-md ring-1 ring-red-500/30" : "hover:text-red-400"}`}>
             <Search className="w-4 h-4" /> {t("tab.analyze")}
           </button>
           <button
             onClick={() => setTab("trends")}
-            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-sm font-bold transition bg-black text-amber-300 ${tab === "trends" || ["astro","twinflames","fullmoon","soul","tarot"].includes(tab) ? "shadow-md ring-2 ring-amber-400/70 bg-amber-500/10" : "hover:text-amber-200 ring-1 ring-amber-500/30"}`}>
+            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-sm font-bold transition bg-black text-amber-300 ${tab === "trends" || ["astro","twinflames","fullmoon","soul","tarot"].includes(tab) ? "shadow-md ring-2 ring-amber-400/70 bg-amber-500/10" : "hover:text-amber-200 ring-1 ring-amber-500/30"}`}>
             <Orbit className="w-4 h-4" /> {t("tab.trends")}
           </button>
           <button
             onClick={() => setTab("community")}
-            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-sm font-medium transition bg-black text-teal-300 ${tab === "community" ? "shadow-sm" : "hover:text-teal-200"}`}>
+            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-sm font-medium transition bg-black text-teal-300 ${tab === "community" ? "shadow-md ring-1 ring-teal-400/30" : "hover:text-teal-200"}`}>
             <MessagesSquare className="w-4 h-4" /> {t("tab.community")}
           </button>
         </div>
@@ -268,7 +268,7 @@ export default function Home() {
         }
 
         {tab === "analyze" ?
-        <div className="rounded-2xl p-5 sm:p-6 bg-neutral-900 border border-neutral-800">
+        <div className="rounded-2xl p-5 sm:p-6 bg-neutral-900 border border-neutral-800 shadow-xl shadow-black/20">
           <div className="mb-7">
             <h2 className="text-3xl font-semibold tracking-tight text-white leading-tight">{t("analyze.heading")}</h2>
             <p className="mt-2 text-neutral-400 text-[15px] leading-relaxed">{t("analyze.subheading")}</p>
@@ -303,7 +303,7 @@ export default function Home() {
                       <RotateCcw className="w-4 h-4 mr-1.5" /> {t("analyze.clear")}
                     </Button>
                 }
-                  <Button onClick={runAnalysis} disabled={!text.trim()} className="bg-red-600 hover:bg-red-500 text-white rounded-full">
+                  <Button onClick={runAnalysis} disabled={!text.trim()} className="bg-red-600 hover:bg-red-500 text-white rounded-full shadow-lg shadow-red-900/30 px-6">
                     <ShieldCheck className="w-4 h-4 mr-2" /> {t("analyze.analyzeBtn")}
                   </Button>
                 </div>
