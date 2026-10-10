@@ -12,6 +12,10 @@ export default async function(req) {
 
     const base44 = createClientFromRequest(req);
 
+    // Require a signed-in app user before spending AI credits on quotes.
+    const user = await base44.auth.me();
+    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+
     const body = await req.json().catch(() => ({}));
     const text = String(body?.text || "").slice(0, 1200);
     const truthScore = Number(body?.truth_score) || 0;

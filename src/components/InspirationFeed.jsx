@@ -31,7 +31,12 @@ export default function InspirationFeed({ text, result }) {
       setQuotes(list.slice(0, 4));
     } catch (e) {
       if (id !== reqId.current) return;
-      setError(e?.message || "—");
+      const status = e?.status || e?.response?.status;
+      if (status === 401) {
+        setError("auth");
+      } else {
+        setError(e?.message || "—");
+      }
     }
     if (id === reqId.current) setLoading(false);
   };
@@ -72,7 +77,17 @@ export default function InspirationFeed({ text, result }) {
 
       {!loading && error && (
         <p className="text-xs text-slate-400 italic text-center py-4">
-          {lang === "it" ? "Le stelle tacciono per ora — riprova tra un istante." : lang === "es" ? "Las estrellas guardan silencio por ahora — inténtalo de nuevo en un momento." : "The stars are quiet for now — try again in a moment."}
+          {error === "auth"
+            ? (lang === "it"
+                ? "Accedi per ricevere le tue citazioni ispirazionali."
+                : lang === "es"
+                  ? "Inicia sesión para recibir tus citas inspiradoras."
+                  : "Sign in to receive your inspirational quotes.")
+            : (lang === "it"
+                ? "Le stelle tacciono per ora — riprova tra un istante."
+                : lang === "es"
+                  ? "Las estrellas guardan silencio por ahora — inténtalo de nuevo en un momento."
+                  : "The stars are quiet for now — try again in a moment.")}
         </p>
       )}
 
