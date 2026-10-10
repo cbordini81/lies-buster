@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, memo } from "react";
 import localize from "@/lib/i18n/localize";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { displayName } from "@/lib/userName";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
-export default function ReplySuggestions({ result }) {
+function ReplySuggestionsImpl({ result }) {
   const { user } = useAuth();
   const { lang, t } = useLanguage();
   const userName = displayName(user) || "friend";
@@ -119,3 +119,5 @@ export default function ReplySuggestions({ result }) {
     </Card>
   );
 }
+
+export default memo(ReplySuggestionsImpl);

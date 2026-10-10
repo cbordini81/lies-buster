@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, memo } from "react";
 import { Card } from "@/components/ui/card";
 import { Lightbulb, Loader2 } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { buildFallbackOpinion, fetchExpertOpinion } from "@/lib/expertOpinion";
 
-export default function ExpertOpinion({ result, subjectName }) {
+function ExpertOpinionImpl({ result, subjectName }) {
   const { lang, t } = useLanguage();
   const [opinion, setOpinion] = useState("");
   const [loading, setLoading] = useState(false);
@@ -28,7 +28,7 @@ export default function ExpertOpinion({ result, subjectName }) {
 
     run();
     return () => { cancelled = true; };
-  }, [result, lang]);
+  }, [result, lang, subjectName]);
 
   return (
     <Card className="p-5 rounded-2xl border-amber-200/70 bg-amber-50/40 shadow-sm">
@@ -51,3 +51,5 @@ export default function ExpertOpinion({ result, subjectName }) {
     </Card>
   );
 }
+
+export default memo(ExpertOpinionImpl);

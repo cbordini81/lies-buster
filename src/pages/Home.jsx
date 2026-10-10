@@ -98,8 +98,10 @@ export default function Home() {
         summary: res.summary,
         parameters: res.parameters
       });
-      setSaved(true);
-      checkMilestones(res);
+      setTimeout(() => {
+        setSaved(true);
+        checkMilestones(res);
+      }, 150);
     } catch (e) {
 
 

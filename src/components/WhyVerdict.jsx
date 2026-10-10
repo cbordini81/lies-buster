@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, memo } from "react";
 import localize from "@/lib/i18n/localize";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -6,7 +6,7 @@ import { Lightbulb, Loader2, ChevronDown, ChevronUp } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
-export default function WhyVerdict({ result }) {
+function WhyVerdictImpl({ result }) {
   const { lang, t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -84,3 +84,5 @@ export default function WhyVerdict({ result }) {
     </Card>
   );
 }
+
+export default memo(WhyVerdictImpl);

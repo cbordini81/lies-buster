@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import localize from "@/lib/i18n/localize";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -25,6 +25,7 @@ export default function AnalysisResults({ result, text, subjectName }) {
     rose: { card: "border-rose-200/70 bg-rose-50/40", icon: "bg-rose-500", text: "text-rose-700", pill: "bg-rose-50 border-rose-200 text-rose-700", dot: "bg-rose-500" },
   };
   const s = toneStyles[tone];
+  const fullResult = useMemo(() => ({ ...result, text }), [result, text]);
 
   return localize(
     <div className="mt-6 space-y-5 animate-in fade-in slide-in-from-bottom-2 duration-500">
@@ -81,9 +82,9 @@ export default function AnalysisResults({ result, text, subjectName }) {
 
       <AnalysisShareButtons result={result} subjectName={subjectName} />
 
-      <WhyVerdict result={{ ...result, text }} />
+      <WhyVerdict result={fullResult} />
 
-      <ReplySuggestions result={{ ...result, text }} />
+      <ReplySuggestions result={fullResult} />
 
       <div className="flex justify-center pt-2">
         <Button variant="outline" size="sm" onClick={() => downloadAnalysisPDF(text, result, subjectName, lang)} className="rounded-full border-slate-200 text-slate-600 hover:text-slate-900">
