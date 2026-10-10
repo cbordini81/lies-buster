@@ -1,25 +1,31 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, Suspense } from "react";
 import { Button } from "@/components/ui/button";
-import { UserCircle, Mail } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { UserCircle, Mail, Loader2 } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { useAuth } from "@/lib/AuthContext";
 import CommunityList from "./CommunityList";
-import CommunityDetail from "./CommunityDetail";
-import ThreadDetail from "./ThreadDetail";
-import UserProfile from "./UserProfile";
-import DirectMessages from "./DirectMessages";
+
+// Lazy-load sub-views so they don't bloat the initial Community chunk
+const CommunityDetail = React.lazy(() => import("./CommunityDetail"));
+const ThreadDetail = React.lazy(() => import("./ThreadDetail"));
+const UserProfile = React.lazy(() => import("./UserProfile"));
+const DirectMessages = React.lazy(() => import("./DirectMessages"));
+
+function ViewLoader() {
+  return (
+    <div className="flex justify-center py-10">
+      <Loader2 className="w-6 h-6 animate-spin text-slate-400" />
+    </div>
+  );
+}
 
 export default function CommunityHub() {
   const { t } = useLanguage();
+  const { user } = useAuth();
   const [view, setView] = useState("list");
   const [communityId, setCommunityId] = useState(null);
   const [threadId, setThreadId] = useState(null);
-  const [user, setUser] = useState(null);
   const [messageRecipient, setMessageRecipient] = useState(null);
-
-  useEffect(() => {
-    base44.auth.me().then(setUser).catch(() => setUser(null));
-  }, []);
 
   const authorName = (user?.display_name?.trim() || user?.full_name || user?.email || t("community.anonymous"));
   const currentUserId = user?.id;
@@ -48,37 +54,47 @@ export default function CommunityHub() {
         </div>
       )}
       {view === "list" && <CommunityList authorName={authorName} isAdmin={isAdmin} currentUserId={currentUserId} onOpen={openCommunity} />}
-      {view === "profile" && <UserProfile user={user} onBack={backToList} />}
+      {view === "profile" && (
+        <Suspense fallback={<ViewLoader />}>
+          <UserProfile user={user} onBack={backToList} />
+        </Suspense>
+      )}
       {view === "messages" && (
-        <DirectMessages
-          user={user}
-          initialRecipientId={messageRecipient?.id}
-          initialRecipientName={messageRecipient?.name}
-          onBack={backToList}
-        />
+        <Suspense fallback={<ViewLoader />}>
+          <DirectMessages
+            user={user}
+            initialRecipientId={messageRecipient?.id}
+            initialRecipientName={messageRecipient?.name}
+            onBack={backToList}
+          />
+        </Suspense>
       )}
       {view === "community" && communityId && (
-        <CommunityDetail
-          communityId={communityId}
-          authorName={authorName}
-          currentUserId={currentUserId}
-          isAdmin={isAdmin}
-          userMilestones={user?.total_milestones_reached || []}
-          onBack={backToList}
-          onOpenThread={openThread}
-          onMessageUser={startMessage}
-        />
+        <Suspense fallback={<ViewLoader />}>
+          <CommunityDetail
+            communityId={communityId}
+            authorName={authorName}
+            currentUserId={currentUserId}
+            isAdmin={isAdmin}
+            userMilestones={user?.total_milestones_reached || []}
+            onBack={backToList}
+            onOpenThread={openThread}
+            onMessageUser={startMessage}
+          />
+        </Suspense>
       )}
       {view === "thread" && threadId && (
-        <ThreadDetail
-          threadId={threadId}
-          authorName={authorName}
-          currentUserId={currentUserId}
-          isAdmin={isAdmin}
-          userMilestones={user?.total_milestones_reached || []}
-          onBack={backToCommunity}
-          onMessageUser={startMessage}
-        />
+        <Suspense fallback={<ViewLoader />}>
+          <ThreadDetail
+            threadId={threadId}
+            authorName={authorName}
+            currentUserId={currentUserId}
+            isAdmin={isAdmin}
+            userMilestones={user?.total_milestones_reached || []}
+            onBack={backToCommunity}
+            onMessageUser={startMessage}
+          />
+        </Suspense>
       )}
     </div>
   );
