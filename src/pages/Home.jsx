@@ -224,13 +224,13 @@ export default function Home() {
   return localize(
     <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
       <header className="border-b border-black/40 bg-black backdrop-blur-md sticky top-0 z-10">
-        <div className="max-w-5xl mx-auto px-5 py-4 flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl overflow-hidden shadow-sm shrink-0">
+        <div className="max-w-5xl mx-auto px-4 py-2.5 sm:px-5 sm:py-4 flex items-center gap-2.5 sm:gap-3">
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl overflow-hidden shadow-sm shrink-0">
             <Image src="https://media.base44.com/images/public/6aafd5c24c489833c29eef62/1be59fbf7_davinci__image1__i_want_actual_binary_code_to_show_through2.png" alt="Lies Buster logo" className="w-full h-full" fittingType="fill" />
           </div>
           <div>
-            <h1 className="text-lg font-semibold tracking-tight text-red-500 leading-none">Lies Buster</h1>
-            <p className="text-xs text-slate-400 mt-0.5">{t("app.tagline")}</p>
+            <h1 className="text-base sm:text-lg font-semibold tracking-tight text-red-500 leading-none">Lies Buster</h1>
+            <p className="text-xs text-slate-400 mt-0.5 hidden sm:block">{t("app.tagline")}</p>
           </div>
           <div className="ml-auto flex items-center gap-2">
             <LanguageSelector />
@@ -241,20 +241,20 @@ export default function Home() {
 
       <main className={`mx-auto px-5 py-8 transition-all ${tab === "analyze" ? "max-w-3xl" : "max-w-5xl"}`}>
         {/* Tabs */}
-        <div className="inline-flex gap-1 mb-6 bg-slate-100 p-1 rounded-xl">
+        <div className="flex w-full sm:inline-flex sm:w-auto gap-1 mb-6 bg-slate-100 p-1 rounded-xl">
           <button
             onClick={() => setTab("analyze")}
-            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-bold transition bg-black text-red-500 ${tab === "analyze" ? "shadow-sm" : "hover:text-red-400"}`}>
+            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-sm font-bold transition bg-black text-red-500 ${tab === "analyze" ? "shadow-sm" : "hover:text-red-400"}`}>
             <Search className="w-4 h-4" /> {t("tab.analyze")}
           </button>
           <button
             onClick={() => setTab("trends")}
-            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition bg-black text-amber-400 ${tab === "trends" || ["astro","twinflames","fullmoon","soul","tarot"].includes(tab) ? "shadow-sm ring-1 ring-amber-400/50" : "hover:text-amber-300"}`}>
+            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-sm font-medium transition bg-black text-amber-400 ${tab === "trends" || ["astro","twinflames","fullmoon","soul","tarot"].includes(tab) ? "shadow-sm ring-1 ring-amber-400/50" : "hover:text-amber-300"}`}>
             <Orbit className="w-4 h-4" /> {t("tab.trends")}
           </button>
           <button
             onClick={() => setTab("community")}
-            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition bg-black text-teal-300 ${tab === "community" ? "shadow-sm" : "hover:text-teal-200"}`}>
+            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-sm font-medium transition bg-black text-teal-300 ${tab === "community" ? "shadow-sm" : "hover:text-teal-200"}`}>
             <MessagesSquare className="w-4 h-4" /> {t("tab.community")}
           </button>
         </div>
