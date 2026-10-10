@@ -83,21 +83,6 @@ export default function ReplySuggestions({ result }) {
 
       {open && (
         <div className="mt-4 pt-4 border-t border-rose-100 space-y-4 animate-in fade-in slide-in-from-top-1 duration-300">
-          {/* Deterministic compassionate tips */}
-          {tips.tips.length > 0 && (
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-rose-500 mb-2">{t("reply.tacticsUsed")}</p>
-              <ul className="space-y-2">
-                {tips.tips.map((t) => (
-                  <li key={t.number} className="flex items-start gap-2 text-sm text-slate-700">
-                    <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-rose-400 shrink-0" />
-                    <span><span className="font-medium text-slate-800">{t.name}:</span> {t.tactic}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
           {/* AI-drafted replies */}
           {data && (
             <div className="pt-2">
