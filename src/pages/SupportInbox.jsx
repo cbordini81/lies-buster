@@ -1,0 +1,137 @@
+import React, { useState, useEffect, useCallback } from "react";
+import { base44 } from "@/api/base44Client";
+import { useAuth } from "@/lib/AuthContext";
+import SupportConversation from "@/components/support/SupportConversation";
+import { Loader2, Inbox, MailOpen, MailCheck, Archive } from "lucide-react";
+
+const STATUS_TABS = [
+  { key: "new", label: "New", icon: MailOpen },
+  { key: "replied", label: "Replied", icon: MailCheck },
+  { key: "archived", label: "Archived", icon: Archive },
+];
+
+export default function SupportInbox() {
+  const { user } = useAuth();
+  const [messages, setMessages] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState("new");
+  const [selected, setSelected] = useState(null);
+
+  const loadMessages = useCallback(async () => {
+    setLoading(true);
+    try {
+      const { items } = await base44.entities.SupportMessage.filter(
+        { status: activeTab },
+        { sort: "-created_date", limit: 100 }
+      );
+      setMessages(items);
+    } catch (e) {
+      setMessages([]);
+    }
+    setLoading(false);
+  }, [activeTab]);
+
+  useEffect(() => {
+    loadMessages();
+  }, [loadMessages]);
+
+  const handleReplied = (id, replyBody) => {
+    setMessages((prev) => prev.filter((m) => m.id !== id));
+    setSelected(null);
+  };
+
+  const handleArchive = async () => {
+    if (!selected) return;
+    try {
+      await base44.entities.SupportMessage.update(selected.id, { status: "archived" });
+      setMessages((prev) => prev.filter((m) => m.id !== selected.id));
+      setSelected(null);
+    } catch (e) {
+      // ignore
+    }
+  };
+
+  if (user?.role !== "admin") {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
+        <div className="text-center">
+          <p className="text-slate-600 font-medium">Admin access required</p>
+          <a href="/" className="text-sm text-slate-400 hover:text-slate-600 mt-2 inline-block">Back to app</a>
+        </div>
+      </div>
+    );
+  }
+
+  if (selected) {
+    return (
+      <div className="min-h-screen bg-white">
+        <div className="max-w-2xl mx-auto h-screen flex flex-col">
+          <SupportConversation
+            message={selected}
+            onBack={() => setSelected(null)}
+            onReplied={handleReplied}
+            onArchive={handleArchive}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <div className="max-w-2xl mx-auto px-4 py-6">
+        <div className="flex items-center gap-2 mb-6">
+          <Inbox className="w-6 h-6 text-slate-700" />
+          <h1 className="text-xl font-bold text-slate-900">Support Inbox</h1>
+        </div>
+
+        {/* Status tabs */}
+        <div className="flex gap-1 mb-4 bg-slate-100 rounded-xl p-1">
+          {STATUS_TABS.map(({ key, label, icon: Icon }) => (
+            <button
+              key={key}
+              onClick={() => setActiveTab(key)}
+              className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-sm font-medium transition ${
+                activeTab === key ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {loading ? (
+          <div className="flex justify-center py-20">
+            <Loader2 className="w-6 h-6 animate-spin text-slate-400" />
+          </div>
+        ) : messages.length === 0 ? (
+          <div className="text-center py-20 text-slate-400">
+            <p className="text-sm">No {activeTab} messages</p>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {messages.map((m) => (
+              <button
+                key={m.id}
+                onClick={() => setSelected(m)}
+                className="w-full text-left bg-white rounded-xl p-4 shadow-sm border border-slate-100 hover:border-slate-200 hover:shadow transition"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold text-slate-900 truncate">{m.name}</p>
+                    <p className="text-xs text-slate-400 truncate mb-1">{m.email}</p>
+                    <p className="text-sm text-slate-600 line-clamp-2">{m.message}</p>
+                  </div>
+                  <span className="text-[11px] text-slate-400 whitespace-nowrap shrink-0">
+                    {new Date(m.created_date).toLocaleDateString("en-AU", { day: "numeric", month: "short" })}
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

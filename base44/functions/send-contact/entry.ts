@@ -1,21 +1,10 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
 
-function escapeHtml(str) {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
 const rateLimitOk = createRateLimiter(3);
 
 export default async function(req: Request): Promise<Response> {
   try {
-    // Origin/Referer headers can be forged and do not identify the caller.
-    // Validate the caller's platform session before any privileged email send.
     const base44 = createClientFromRequest(req);
     if (!await base44.auth.isAuthenticated()) {
       return Response.json({ error: 'Please sign in to send a support message.' }, { status: 401 });
@@ -37,7 +26,7 @@ export default async function(req: Request): Promise<Response> {
 
     // Honeypot: bots fill hidden fields; real users never do
     if (body?.website || body?.company_url) {
-      return Response.json({ ok: true }); // pretend success, discard silently
+      return Response.json({ ok: true });
     }
 
     if (!name || !email || !message) {
@@ -50,20 +39,12 @@ export default async function(req: Request): Promise<Response> {
       return Response.json({ error: 'Message is too short.' }, { status: 400 });
     }
 
-    // Escape all user input before interpolating into the HTML email body
-    // to prevent content injection, and strip newlines from the subject to
-    // prevent header injection. A plain-text alternative is also provided.
-    const safeName = escapeHtml(name);
-    const safeEmail = escapeHtml(email);
-    const safeMessage = escapeHtml(message).replace(/\n/g, '<br/>');
-    const subjectName = name.replace(/[\r\n]+/g, ' ');
-
-    await base44.asServiceRole.integrations.Core.SendEmail({
-      to: 'cbordini@gmail.com',
-      subject: `New Lies Buster support message from ${subjectName}`,
-      body: `You received a new message via the Lies Buster support form.<br/><br/><strong>Name:</strong> ${safeName}<br/><strong>Email:</strong> ${safeEmail}<br/><br/><strong>Message:</strong><br/>${safeMessage}`,
-      text: `You received a new message via the Lies Buster support form.\n\nName: ${name}\nEmail: ${email}\n\nMessage:\n${message}`,
-      from_name: 'Lies Buster Support',
+    // Save to the in-app support inbox instead of emailing a personal address
+    await base44.entities.SupportMessage.create({
+      name,
+      email,
+      message,
+      status: 'new',
     });
 
     return Response.json({ ok: true });
