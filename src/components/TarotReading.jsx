@@ -225,7 +225,7 @@ export default function TarotReading() {
 
         <div className="mt-4">
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-2 flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5" /> {t("tarot.deckLabel")}
+            <Sparkles className="w-3.5 h-3.5" /> {t("tarot.readerLabel")}
           </p>
           <div className="grid grid-cols-4 gap-2">
             {DECK_OPTIONS.map((opt) =>
