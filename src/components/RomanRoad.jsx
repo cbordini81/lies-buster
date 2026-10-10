@@ -26,6 +26,13 @@ const UNREACHED_DARK = "#3E3E36";
 
 const HALLMARKS = [2, 5, 15, 20, 35, 60, 70, 90, 111];
 
+// Feature unlock labels shown above their milestone pillar
+const FEATURE_LABELS = {
+  20: "Astro",
+  60: "Full Moon",
+  111: "Twin Flames",
+};
+
 const pr = (i, s) => {
   const v = Math.sin(i * 12.9898 + s * 78.233) * 43758.5453;
   return v - Math.floor(v);
@@ -286,6 +293,19 @@ export default function RomanRoad({ x0, x1, roadTop, roadHeight, total }) {
               fill={inscColor} fontWeight={ms.reached ? "700" : "400"}>
               {ms.m}
             </text>
+            {/* Feature unlock label — small italic text above the pillar */}
+            {FEATURE_LABELS[ms.m] && (
+              <text x={ms.cx} y={pyTop - 5} textAnchor="middle" fontSize="7" fontFamily={SERIF}
+                fontStyle="italic"
+                fill={ms.reached ? REACHED_DARK : UNREACHED_DARK}
+                fontWeight={ms.reached ? "600" : "400"}
+                stroke="#FAF4EA"
+                strokeWidth="2.5"
+                paintOrder="stroke"
+                style={{ letterSpacing: "0.3px" }}>
+                {FEATURE_LABELS[ms.m]}
+              </text>
+            )}
           </g>
         );
       })}
