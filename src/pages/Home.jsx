@@ -21,7 +21,7 @@ const AnalysisResults = React.lazy(() => import("@/components/AnalysisResults"))
 const AnalysisHistory = React.lazy(() => import("@/components/AnalysisHistory"));
 const AnalysisCompare = React.lazy(() => import("@/components/AnalysisCompare"));
 const PricingPlans = React.lazy(() => import("@/components/PricingPlans"));
-const TrendsDashboard = React.lazy(() => import("@/components/TrendsDashboard"));
+import TrendsDashboard from "@/components/TrendsDashboard";
 const TarotReading = React.lazy(() => import("@/components/TarotReading"));
 const CommunityHub = React.lazy(() => import("@/components/community/CommunityHub"));
 const Contact = React.lazy(() => import("@/components/Contact"));
@@ -61,6 +61,7 @@ export default function Home() {
   const [soulUnlocked, setSoulUnlocked] = useState(false);
   const [analysisCycleCount, setAnalysisCycleCount] = useState(0);
   const [analysisTotalCount, setAnalysisTotalCount] = useState(0);
+  const [analysisCountLoading, setAnalysisCountLoading] = useState(true);
   const [showBunny, setShowBunny] = useState(false);
   const [showFeed, setShowFeed] = useState(false);
   const { toast } = useToast();
@@ -100,6 +101,7 @@ export default function Home() {
         summary: res.summary,
         parameters: res.parameters
       });
+      setAnalysisTotalCount((total) => total + 1);
       setTimeout(() => {
         setSaved(true);
         checkMilestones(res);
@@ -123,6 +125,7 @@ export default function Home() {
         summary: result.summary,
         parameters: result.parameters
       });
+      setAnalysisTotalCount((total) => total + 1);
       setSaved(true);
       setSavedFlash(true);
       setTimeout(() => setSavedFlash(false), 2500);
@@ -161,6 +164,7 @@ export default function Home() {
   const deleteAnalysis = async (id) => {
     try {
       await base44.entities.Analysis.delete(id);
+      setAnalysisTotalCount((total) => Math.max(0, total - 1));
       setAnalyses((prev) => prev.filter((a) => a.id !== id));
       setSelectedIds((prev) => prev.filter((x) => x !== id));
     } catch (e) {
@@ -183,7 +187,7 @@ export default function Home() {
       setAstroUnlocked(total >= 20);
       setTwinFlamesUnlocked(total >= 111);
       setSoulUnlocked(total >= 150);
-    }).catch(() => {});
+    }).catch(() => {}).finally(() => setAnalysisCountLoading(false));
   }, []);
 
   const checkMilestones = async (analysisResult) => {
@@ -379,7 +383,7 @@ export default function Home() {
             onDelete={deleteAnalysis} />
           </> :
         tab === "trends" ?
-        <TrendsDashboard onNavigate={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} analysisTotalCount={analysisTotalCount} /> :
+        <TrendsDashboard onNavigate={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} analysisTotalCount={analysisTotalCount} analysisCountLoading={analysisCountLoading} /> :
         tab === "tarot" ?
         <div>
           <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} analysisTotalCount={analysisTotalCount} />

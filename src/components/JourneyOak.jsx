@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import localize from "@/lib/i18n/localize";
-import { motion } from "framer-motion";
+import OakTree from "@/components/trends/OakTree";
 import RomanRoad from "@/components/RomanRoad";
 import Tornado from "@/components/Tornado";
 
@@ -62,69 +62,23 @@ function stageIndex(tier) {
   return 0;
 }
 
-function OakTree({ cx, groundY, active }) {
-  const imgW = 400;
-  const imgH = 310;
-  const ix = cx - imgW / 2;
-  const iy = groundY - 295;
 
-  return localize(
-    <g>
-      <defs>
-        <filter id="groundShadow" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur in="SourceGraphic" stdDeviation="6" />
-        </filter>
-      </defs>
 
-      {/* Soft grounding shadow under the tree */}
-      <ellipse cx={cx} cy={groundY + 10} rx={130} ry={15} fill="#3D3025" opacity={0.18} filter="url(#groundShadow)" />
-
-      {/* The live oak — three stages crossfade as the user grows.
-          The generated images have pure-white backgrounds, so mix-blend-mode:
-          multiply drops the white out entirely and leaves only the tree and its
-          diffused water base blending straight into the cream card — no mask, no
-          hard border, no vertical line. */}
-      {STAGE_IMG.map((src, i) => (
-        <motion.image
-          key={i}
-          href={src}
-          x={ix}
-          y={iy}
-          width={imgW}
-          height={imgH}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: i === active ? 1 : 0 }}
-          transition={{ duration: 0.8, ease: "easeInOut" }}
-          style={{ mixBlendMode: "multiply" }}
-        />
-      ))}
-    </g>
-  );
-}
-
-export default function JourneyOak({ data, total: totalProp }) {
-  const rows = useMemo(() => data.filter((d) => d.count > 0), [data]);
-
-  const computedTotal = rows.reduce((s, d) => s + d.count, 0);
-  const total = totalProp != null ? totalProp : computedTotal;
+export default function JourneyOak({ firstDate, lastDate, total }) {
   const message = pickMessage(total);
-
-  // Tree stage is tied to milestones: sapling (0–34), maturing (35–89), ancient (90+)
   const activeStage = stageIndex(growthTier(total));
-
-  // Day count = elapsed calendar days from the first analysis to today (inclusive),
-  // not just the number of distinct days that happened to have analyses.
   const journeyDay = useMemo(() => {
-    if (rows.length === 0) return 0;
-    const first = new Date(rows[0].sortKey);
+    if (!firstDate) return 0;
+    const first = new Date(firstDate);
     first.setHours(0, 0, 0, 0);
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    const elapsed = Math.floor((today - first) / 86400000) + 1;
-    return Math.max(1, elapsed);
-  }, [rows]);
+    return Math.max(1, Math.floor((today - first) / 86400000) + 1);
+  }, [firstDate]);
+  const dateLabel = (date) => new Date(date).toLocaleDateString("en-AU", { day: "numeric", month: "short" });
+  const sameDay = new Date(firstDate).toDateString() === new Date(lastDate).toDateString();
 
-  if (rows.length === 0) {
+  if (!firstDate) {
     return localize(
       <p className="text-sm italic" style={{ fontFamily: SERIF, color: MUTE }}>
         Your journey begins here. Like a sapling, every word you face sends down roots.
@@ -169,7 +123,7 @@ export default function JourneyOak({ data, total: totalProp }) {
           {isTornado ? (
             <Tornado cx={treeCx} groundY={groundY} total={total} />
           ) : (
-            <OakTree cx={treeCx} groundY={groundY} active={activeStage} />
+            <OakTree cx={treeCx} groundY={groundY} src={STAGE_IMG[activeStage]} />
           )}
 
           {/* Roman road with stone milestones — only under the oak */}
@@ -184,17 +138,17 @@ export default function JourneyOak({ data, total: totalProp }) {
               />
 
               {/* Start & end labels */}
-              {rows.length === 1 ? (
+              {sameDay ? (
                 <text x={W / 2} y={roadTop + roadHeight + 14} textAnchor="middle" fontSize="10" fill={MUTE} fontFamily={SERIF}>
-                  {rows[0].date}
+                  {dateLabel(firstDate)}
                 </text>
               ) : (
                 <>
                   <text x={plotL} y={roadTop + roadHeight + 14} textAnchor="start" fontSize="10" fill={MUTE} fontFamily={SERIF}>
-                    {rows[0].date}
+                    {dateLabel(firstDate)}
                   </text>
                   <text x={plotR} y={roadTop + roadHeight + 14} textAnchor="end" fontSize="10" fill={MUTE} fontFamily={SERIF}>
-                    {rows[rows.length - 1].date}
+                    {dateLabel(lastDate)}
                   </text>
                 </>
               )}

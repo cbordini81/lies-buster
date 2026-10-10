@@ -11,6 +11,12 @@ module.exports = {
   			sm: 'calc(var(--radius) - 4px)'
   		},
   		colors: {
+  			'journey-paper': 'hsl(var(--journey-paper))',
+  			'journey-border': 'hsl(var(--journey-border))',
+  			'journey-ink': 'hsl(var(--journey-ink))',
+  			'journey-muted': 'hsl(var(--journey-muted))',
+  			'ledger-paper': 'hsl(var(--ledger-paper))',
+  			'ledger-border': 'hsl(var(--ledger-border))',
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',
   			card: {

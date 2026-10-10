@@ -38,7 +38,7 @@ const pr = (i, s) => {
   return v - Math.floor(v);
 };
 
-export default function RomanRoad({ x0, x1, roadTop, roadHeight, total }) {
+export default React.memo(function RomanRoad({ x0, x1, roadTop, roadHeight, total }) {
   const roadW = x1 - x0;
 
   const rows = 2;
@@ -58,7 +58,7 @@ export default function RomanRoad({ x0, x1, roadTop, roadHeight, total }) {
 
   // === Pockmarks — deep worn pits ===
   const pockmarks = [];
-  for (let i = 0; i < 420; i++) {
+  for (let i = 0; i < 42; i++) {
     const x = x0 + pr(i, 1) * roadW;
     const y = roadTop + pr(i, 2) * roadHeight;
     const size = 0.5 + pr(i, 3) * 1.8;
@@ -75,7 +75,7 @@ export default function RomanRoad({ x0, x1, roadTop, roadHeight, total }) {
 
   // === Scratches — thin worn marks ===
   const scratches = [];
-  for (let i = 0; i < 240; i++) {
+  for (let i = 0; i < 24; i++) {
     const x = x0 + pr(i, 6) * roadW;
     const y = roadTop + pr(i, 7) * roadHeight;
     const length = 2 + pr(i, 8) * 8;
@@ -91,7 +91,7 @@ export default function RomanRoad({ x0, x1, roadTop, roadHeight, total }) {
 
   // === Moss / lichen — heavier, greener ===
   const moss = [];
-  for (let i = 0; i < 130; i++) {
+  for (let i = 0; i < 16; i++) {
     const x = x0 + pr(i, 11) * roadW;
     const y = roadTop + pr(i, 12) * roadHeight;
     const size = 1.2 + pr(i, 13) * 5;
@@ -107,7 +107,7 @@ export default function RomanRoad({ x0, x1, roadTop, roadHeight, total }) {
   milestones.forEach((ms, mi) => {
     const px = ms.cx - pillarW / 2;
     const pyTop = roadTop - pillarH;
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 3; i++) {
       const idx = mi * 100 + i;
       const x = px + 2 + pr(idx, 20) * (pillarW - 4);
       const y = pyTop + 6 + pr(idx, 21) * (pillarH - 8);
@@ -161,29 +161,7 @@ export default function RomanRoad({ x0, x1, roadTop, roadHeight, total }) {
           <stop offset="100%" stopColor="#1A0E04" stopOpacity="0.35" />
         </radialGradient>
 
-        {/* Glow for reached milestones */}
-        <filter id="reachedGlow" x="-80%" y="-80%" width="260%" height="260%">
-          <feGaussianBlur stdDeviation="2.5" result="b" />
-          <feMerge>
-            <feMergeNode in="b" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
 
-        <filter id="stoneGrain" x="0%" y="0%" width="100%" height="100%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.22" numOctaves="2" seed="5" result="noise" />
-          <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.25  0 0 0 0 0.18  0 0 0 0 0.1  0 0 0 0.35 0" />
-        </filter>
-
-        <filter id="roadFineGrain" x="0%" y="0%" width="100%" height="100%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="1" seed="13" result="noise" />
-          <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0 0.15  0 0 0 0.18 0" />
-        </filter>
-
-        <filter id="roadMicroGrain" x="0%" y="0%" width="100%" height="100%">
-          <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="23" result="noise" />
-          <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.4  0 0 0 0 0.3  0 0 0 0 0.18  0 0 0 0.12 0" />
-        </filter>
 
         <clipPath id="roadClip">
           <rect x={x0} y={roadTop} width={roadW} height={roadHeight} rx={2} />
@@ -193,10 +171,6 @@ export default function RomanRoad({ x0, x1, roadTop, roadHeight, total }) {
       {/* Road bed */}
       <rect x={x0} y={roadTop} width={roadW} height={roadHeight} fill="url(#roadStone)" stroke={STONE_DARK} strokeWidth={1} rx={2} />
 
-      {/* Surface grain noise */}
-      <rect x={x0} y={roadTop} width={roadW} height={roadHeight} fill="white" filter="url(#stoneGrain)" clipPath="url(#roadClip)" opacity={0.35} />
-      <rect x={x0} y={roadTop} width={roadW} height={roadHeight} fill="white" filter="url(#roadFineGrain)" clipPath="url(#roadClip)" opacity={0.18} />
-      <rect x={x0} y={roadTop} width={roadW} height={roadHeight} fill="white" filter="url(#roadMicroGrain)" clipPath="url(#roadClip)" opacity={0.1} />
 
       {/* Worn cart tracks — deeper, more visible */}
       <line x1={x0} y1={roadTop + roadHeight * 0.38} x2={x1} y2={roadTop + roadHeight * 0.38} stroke={STONE_DARK} strokeWidth={1.5} opacity={0.4} />
@@ -270,7 +244,7 @@ export default function RomanRoad({ x0, x1, roadTop, roadHeight, total }) {
         const lightColor = ms.reached ? REACHED_LIGHT : UNREACHED_LIGHT;
         const inscColor = ms.reached ? "#3A2A0E" : "#5A5A52";
         return localize(
-          <g key={`ms${i}`} filter={ms.reached ? "url(#reachedGlow)" : undefined}>
+          <g key={`ms${i}`}>
             {/* base block */}
             <rect x={px - 2} y={roadTop - 3} width={pillarW + 4} height={4} rx={1} fill={darkStroke} />
             {/* pillar */}
@@ -311,4 +285,4 @@ export default function RomanRoad({ x0, x1, roadTop, roadHeight, total }) {
       })}
     </g>
   );
-}
+});
