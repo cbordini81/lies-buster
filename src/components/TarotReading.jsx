@@ -356,7 +356,7 @@ export default function TarotReading() {
               {!followUpResult && !followUpLoading &&
                 <Card className="p-5 rounded-2xl border-violet-200/70 bg-white shadow-sm">
                   <p className="text-xs font-semibold uppercase tracking-wide text-violet-500 mb-2">{t("tarot.followUpTitle")}</p>
-                  <p className="text-sm text-slate-500 mb-3 leading-relaxed">{t("tarot.followUpHint")}</p>
+                  <p className="text-sm text-violet-500 mb-3 leading-relaxed">{t("tarot.followUpHint")}</p>
                   <Textarea
                     value={followUpQuestion}
                     onChange={(e) => setFollowUpQuestion(e.target.value)}
@@ -396,7 +396,7 @@ export default function TarotReading() {
                         {followUpResult.card.orientation}
                       </p>
                     </div>
-                    <p className="text-sm leading-relaxed text-slate-600 flex-1">{followUpResult.interpretation}</p>
+                    <p className="text-sm leading-relaxed text-violet-500 flex-1">{followUpResult.interpretation}</p>
                   </div>
                 </Card>
               }
