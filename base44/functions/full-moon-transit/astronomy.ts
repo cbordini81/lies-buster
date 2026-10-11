@@ -347,7 +347,7 @@ export function placidusHouses(RAMC, latDeg, ascDeg) {
   // Placidus iteration can scramble for some southern-hemisphere charts;
   // fall back to Equal House (always correctly ordered) when that happens.
   const order: { h: number; off: number }[] = [];
-  for (let h = 1; h <= 12; h++) order.push({ h, off: rev(houses[h] - ascDeg) });
+  for (let h = 1; h <= 12; h++) order.push({ h, off: rev(houses[h] - houses[1]) });
   order.sort((a, b) => a.off - b.off);
   const seq = order.map((o) => o.h).join(',');
   if (seq !== '1,2,3,4,5,6,7,8,9,10,11,12') {
