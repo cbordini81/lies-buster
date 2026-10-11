@@ -182,7 +182,12 @@ export default function TwinFlames() {
                 )}
               </FieldRow>
               <FieldRow letter="T" label="Time of birth">
-                <input type="time" value={birthTime} onChange={(e) => setBirthTime(e.target.value)} className={inputClass} style={inputStyle} />
+                <div className="flex items-center gap-2">
+                  <input type="time" value={birthTime} onChange={(e) => setBirthTime(e.target.value)} className={inputClass} style={inputStyle} />
+                  <button type="button" onClick={() => setBirthTime("12:00")} className="shrink-0 text-[10px] italic px-2 py-0.5 rounded transition-opacity hover:opacity-70" style={{ fontFamily: SERIF, color: MUTE, border: "1px solid #c9b8d6", background: "rgba(255,255,255,0.4)" }}>
+                    {lang === "it" ? "Ora ignota" : "Time unknown"}
+                  </button>
+                </div>
               </FieldRow>
               <FieldRow letter="P" label="Place of birth">
                 <PlaceInput
@@ -229,7 +234,12 @@ export default function TwinFlames() {
                 )}
               </FieldRow>
               <FieldRow letter="T" label="Time of birth">
-                <input type="time" value={theirBirthTime} onChange={(e) => setTheirBirthTime(e.target.value)} className={inputClass} style={inputStyle} />
+                <div className="flex items-center gap-2">
+                  <input type="time" value={theirBirthTime} onChange={(e) => setTheirBirthTime(e.target.value)} className={inputClass} style={inputStyle} />
+                  <button type="button" onClick={() => setTheirBirthTime("12:00")} className="shrink-0 text-[10px] italic px-2 py-0.5 rounded transition-opacity hover:opacity-70" style={{ fontFamily: SERIF, color: MUTE, border: "1px solid #c9b8d6", background: "rgba(255,255,255,0.4)" }}>
+                    {lang === "it" ? "Ora ignota" : "Time unknown"}
+                  </button>
+                </div>
               </FieldRow>
               <FieldRow letter="P" label="Place of birth">
                 <PlaceInput
