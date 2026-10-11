@@ -294,7 +294,7 @@ export function placidusHouses(RAMC, latDeg, ascDeg) {
       const decl = declination(lon);
       const sa = semiArc(decl, latDeg);
       if (sa === null) return null;
-      const newRA = isUpper ? rev(RAMC + fraction * sa) : rev(RAMC + 180 - fraction * sa);
+      const newRA = isUpper ? rev(RAMC + fraction * sa) : rev(RAMC + 180 - fraction * (180 - sa));
       if (angularDiff(newRA, ra) < 0.001) { ra = newRA; break; }
       ra = newRA;
     }
