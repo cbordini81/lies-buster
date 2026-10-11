@@ -161,7 +161,7 @@ function toDraconic(natal) {
 
 // Build a per-planet comparison: natal sign vs draconic sign
 function buildComparison(natal, draconic) {
-  const order = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Vertex', 'Pallas', 'Juno', 'Amor', 'Destinn', 'Valentine', 'Karma'];
+  const order = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Vertex', 'Pallas', 'Juno', 'Amor', 'Destinn', 'Valentine', 'Karma', 'Aura'];
   return order.map((name) => {
     const np = natal.planets[name];
     const dp = draconic.planets[name];

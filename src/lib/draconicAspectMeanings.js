@@ -42,6 +42,7 @@ export const DRACONIC_BODY = {
   Destinn: "the soul's destiny — the fated events and pre-planned turning points written into the journey",
   Valentine: "the soul's romantic devotion — the heart's deepest commitment and the love worth sacrificing for",
   Karma: "the soul's karmic ledger — the debts and credits, the cause and effect woven through every choice",
+  Aura: "the soul's atmosphere — the energetic field the essence carries across lifetimes, the vibration it exudes before it speaks or acts, the feeling it leaves in every room it has ever entered",
 };
 
 // How each geometry speaks at the soul layer.

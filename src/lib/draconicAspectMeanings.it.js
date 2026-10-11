@@ -29,6 +29,13 @@ export const DRACONIC_BODY_IT = {
   Descendant: "lo specchio dell'anima — i legami che l'essenza è venuta a incontrare e da cui farsi incontrare",
   Midheaven: "la vocazione dell'anima — l'opera che l'essenza si è impegnata a offrire al mondo",
   IC: "la radice dell'anima — la fondazione intima, la memoria ancestrale sotto questa vita",
+  Pallas: "la saggezza strategica dell'anima — il riconoscimento dei modelli e l'intelligenza creativa portata attraverso le vite",
+  Juno: "i contratti sacri dell'anima — i modelli di impegno e i legami di partnership tessuti attraverso molte vite",
+  Amor: "la capacità dell'anima di amare incondizionatamente — l'amore che trascende l'ego e le circostanze",
+  Destinn: "il destino dell'anima — gli eventi fatati e i punti di svolta pre-pianificati scritti nel cammino",
+  Valentine: "la devozione romantica dell'anima — l'impegno più profondo del cuore e l'amore per cui vale sacrificarsi",
+  Karma: "il libro mastro karmico dell'anima — i debiti e i crediti, la causa e l'effetto tessuti in ogni scelta",
+  Aura: "l'atmosfera dell'anima — il campo energetico che l'essenza porta attraverso le vite, la vibrazione che emana prima di parlare o agire, la sensazione che lascia in ogni stanza in cui è entrata",
 };
 
 export const DRACONIC_GEOMETRY_IT = {

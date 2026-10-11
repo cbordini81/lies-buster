@@ -11,7 +11,7 @@ const ZODIAC = [
 ];
 
 const PLANETS = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'];
-const ASTEROIDS = ['Pallas', 'Juno', 'Amor', 'Destinn', 'Valentine', 'Karma'];
+const ASTEROIDS = ['Pallas', 'Juno', 'Amor', 'Destinn', 'Valentine', 'Karma', 'Aura'];
 
 function rev(x) { return ((x % 360) + 360) % 360; }
 
@@ -43,7 +43,8 @@ function getElements(body, D) {
     Valentino: { N: 42.0, i: 10.6, w: 280.0, a: 2.79, e: 0.124, M: 238.716 + 0.212 * D },
     Destiny:   { N: 316.0, i: 6.92, w: 125.0, a: 2.66, e: 0.0992, M: 292.861 + 0.227 * D },
     Eros:      { N: 304.0, i: 10.8, w: 179.0, a: 1.46, e: 0.223, M: 54.58 + 0.56 * D },
-    Industria: { N: 282.0, i: 8.12, w: 268.0, a: 2.61, e: 0.0665, M: 8.262 + 0.234 * D }
+    Industria: { N: 282.0, i: 8.12, w: 268.0, a: 2.61, e: 0.0665, M: 8.262 + 0.234 * D },
+    Aura:      { N: 354.0, i: 10.6, w: 115.0, a: 3.04, e: 0.114, M: 189.798 + 0.186 * D }
   };
   return elems[body];
 }

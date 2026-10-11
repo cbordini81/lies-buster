@@ -25,6 +25,7 @@ export const PLANET_IT = {
   Destinn: "Destinn",
   Valentine: "Valentine",
   Karma: "Karma",
+  Aura: "Aura",
 };
 
 export const ZODIAC_IT = {
