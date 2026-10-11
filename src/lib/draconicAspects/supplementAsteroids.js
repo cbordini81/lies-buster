@@ -11,6 +11,7 @@
 // Destinn    — the soul's destiny, fated events, and pre-planned turning points
 // Valentine  — the soul's romantic devotion, the heart's deepest commitment
 // Karma      — the soul's karmic ledger, the debts and credits across lifetimes
+// Aura       — the soul's atmosphere, the energetic field and vibration the essence exudes across lifetimes
 
 export const SUPPLEMENT_ASTEROIDS = {
   // ═══════════════════════════════════════════════════════════════
