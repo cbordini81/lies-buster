@@ -28,7 +28,7 @@ export const PLANET_ESSENCE = {
   Karma: "the karmic ledger of debts and duties — the threads of cause and consequence between the souls",
   Valentino: "the rose of romantic destiny — the soul's romantic longing and the lessons love brings",
   Destiny: "the spindle of shared fate — the larger purpose the two souls signed up to walk toward",
-  Amour: "the tender arrow of the heart's true longing — the love that sees the soul rather than the surface",
+  Amor: "the tender arrow of the heart's true longing — the love that sees the soul rather than the surface",
   Psyche: "the soul's deep wound and its slow becoming — the vulnerability that deepens the bond",
   Nessus: "the dark tutor of obsession and the wound that must be healed — the shadow that tests the bond",
   Apollo: "the radiant arrow of clarity and the far-seeing mind — vision, truth, and illumination",
@@ -43,13 +43,10 @@ export const PLANET_ESSENCE = {
   Lust: "the raw appetite — the hunger of the body and the will's desire to possess and consume",
   Isis: "the veiled priestess — magic woven in devotion, the power that heals and binds through love and mystery",
   Destinn: "the voice of fate — the song destiny sings through the bond, the call that was written before the souls could refuse it",
-  A111111: "the singular gate — a one-point convergence of destiny, the master threshold where many threads of fate tie into a single knot that the bond must pass through",
 };
 
 // Display names for bodies whose backend key isn't a clean label.
-export const DISPLAY_NAME = {
-  A111111: "111111",
-};
+export const DISPLAY_NAME = {};
 export const showName = (n) => DISPLAY_NAME[n] || n;
 
 const ASPECT_FRAME = {
@@ -69,7 +66,7 @@ const ASPECT_FRAME = {
 const KARMIC_PRIORITY = new Set([
   'Valentino', 'Karma', 'Destiny', 'Vesta', 'Juno', 'Vertex',
   'NorthNode', 'SouthNode', 'Saturn', 'Pluto', 'Venus',
-  'Ascendant', 'Amour', 'Psyche', 'Nessus',
+  'Ascendant', 'Amor', 'Psyche', 'Nessus',
 ]);
 
 import { KARMIC_PAIR_ASPECTS } from "@/lib/karmicPairAspects";
@@ -102,7 +99,7 @@ const PLANET_ESSENCE_IT = {
   Karma: "il libro mastro karmico dei debiti e dei doveri — i fili di causa e conseguenza tra le anime",
   Valentino: "la rosa del destino romantico — il longing romantico dell'anima e le lezioni che l'amore porta",
   Destiny: "il fuso del fato condiviso — lo scopo più grande che le due anime si sono iscritte a perseguire",
-  Amour: "la tenera freccia del vero longing del cuore — l'amore che vede l'anima piuttosto che la superficie",
+  Amor: "la tenera freccia del vero longing del cuore — l'amore che vede l'anima piuttosto che la superficie",
   Psyche: "la ferita profonda dell'anima e il suo lento diventare — la vulnerabilità che approfondisce il legame",
   Nessus: "il tutore oscuro dell'ossessione e la ferita da curare — l'ombra che mette alla prova il legame",
   Apollo: "la freccia radiante della chiarezza e la mente che vede lontano — visione, verità e illuminazione",
@@ -117,7 +114,6 @@ const PLANET_ESSENCE_IT = {
   Lust: "l'appetito crudo — la fame del corpo e il desiderio della volontà di possedere e consumare",
   Isis: "la sacerdotessa velata — magia tessuta nella devozione, il potere che guarisce e lega attraverso amore e mistero",
   Destinn: "la voce del fato — la canzone che il destino canta attraverso il legame, la chiamata che era scritta prima che le anime potessero rifiutarla",
-  A111111: "il cancello singolare — una convergenza a un punto del destino, la soglia maestra dove molti fili del fato si legano in un singolo nodo che il legame deve attraversare",
 };
 
 const ASPECT_FRAME_IT = {

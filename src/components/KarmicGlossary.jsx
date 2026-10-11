@@ -27,9 +27,8 @@ const GROUPS = [
     title: "The Asteroids of Karma, Love & Soul",
     keys: [
       "Ceres", "Pallas", "Juno", "Vesta", "Karma", "Valentino", "Destiny",
-      "Amour", "Psyche", "Nessus", "Apollo", "Zeus", "Machiavelli", "Maria",
+      "Amor", "Psyche", "Nessus", "Apollo", "Zeus", "Machiavelli", "Maria",
       "Mary", "Eros", "Atlantis", "Aura", "Chiron", "Lust", "Isis", "Destinn",
-      "A111111",
     ],
   },
 ];

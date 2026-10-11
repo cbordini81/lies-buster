@@ -27,7 +27,7 @@ const PLANET_ESSENCE = {
   Karma: "the karmic ledger — the debts and duties the bond has come to balance",
   Valentino: "the rose of romantic destiny — the love the bond was written to embody",
   Destiny: "the spindle of fate — the shared purpose the bond is woven to serve",
-  Amour: "the tender arrow — the heart's true longing the bond carries",
+  Amor: "the tender arrow — the heart's true longing the bond carries",
   Psyche: "the soul's wound — the deep becoming the bond must endure",
   Nessus: "the dark tutor — the obsession and the wound the bond must heal",
   Apollo: "the radiant arrow — the clarity and far-seeing vision the bond shares",
@@ -42,13 +42,10 @@ const PLANET_ESSENCE = {
   Lust: "the raw appetite — the hunger and desire the bond must learn to honour without being consumed by",
   Isis: "the veiled priestess — the magic and devotion woven into the bond, the power that heals and binds through mystery",
   Destinn: "the voice of fate — the song destiny sings through the bond, the call the relationship was written to answer",
-  A111111: "the singular gate — a one-point convergence of destiny, the master threshold where many threads of fate tie into a single knot the bond must pass through",
 };
 
 // Display names for bodies whose backend key isn't a clean label.
-const DISPLAY_NAME = {
-  A111111: "111111",
-};
+const DISPLAY_NAME = {};
 const showName = (n) => DISPLAY_NAME[n] || n;
 
 const ASPECT_FRAME = {
@@ -98,7 +95,7 @@ const PLANET_ESSENCE_IT = {
   Karma: "il libro mastro karmico — i debiti e i doveri che il legame è venuto a bilanciare",
   Valentino: "la rosa del destino romantico — l'amore che il legame era scritto a incarnare",
   Destiny: "il fuso del fato — lo scopo condiviso che il legame è tessuto per servire",
-  Amour: "la tenera freccia — il vero longing del cuore che il legame porta",
+  Amor: "la tenera freccia — il vero longing del cuore che il legame porta",
   Psyche: "la ferita dell'anima — il profondo diventare che il legame deve sopportare",
   Nessus: "il tutore oscuro — l'ossessione e la ferita che il legame deve curare",
   Apollo: "la freccia radiante — la chiarezza e la visione lungimirante che il legame condivide",
@@ -113,7 +110,6 @@ const PLANET_ESSENCE_IT = {
   Lust: "l'appetito crudo — la fame e il desiderio che il legame deve imparare a onorare senza esserne consumato",
   Isis: "la sacerdotessa velata — la magia e la devozione tessute nel legame, il potere che guarisce e lega attraverso mistero",
   Destinn: "la voce del fato — la canzone che il destino canta attraverso il legame, la chiamata che la relazione era scritta a rispondere",
-  A111111: "il cancello singolare — una convergenza a un punto del destino, la soglia maestra dove molti fili del fato si legano in un singolo nodo che il legame deve attraversare",
 };
 
 const ASPECT_FRAME_IT = {
