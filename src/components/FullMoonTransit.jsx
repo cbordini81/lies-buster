@@ -130,8 +130,6 @@ export default function FullMoonTransit({ analysisTotalCount }) {
   const [birthTime, setBirthTime] = useState("12:00");
   const [birthPlace, setBirthPlace] = useState("");
   const [coords, setCoords] = useState(null);
-  const [refPlace, setRefPlace] = useState("");
-  const [refCoords, setRefCoords] = useState(null);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -162,9 +160,6 @@ export default function FullMoonTransit({ analysisTotalCount }) {
           name, date: birthDate, time: birthTime, place: birthPlace,
           lat: coords.lat, lon: coords.lon, timezone: coords.timezone,
         },
-        referenceLocation: refCoords
-          ? { lat: refCoords.lat, lon: refCoords.lon, timezone: refCoords.timezone, place: refPlace }
-          : (refPlace ? { place: refPlace } : null),
         lang,
       });
       if (res.data?.error) {
@@ -311,45 +306,6 @@ export default function FullMoonTransit({ analysisTotalCount }) {
             </div>
           </div>
 
-          {/* Location of reference — optional */}
-          <div className="mt-6 pt-5 border-t" style={{ borderColor: "#c9b89660" }}>
-            <p className="text-xs italic mb-3 text-center max-w-lg mx-auto" style={{ fontFamily: SERIF, color: MUTE }}>
-              {lang === "it"
-                ? "Dove ti trovi ora? Il luogo di riferimento determina l'ascendente e le case per ogni plenilunio. Se lo lasci vuoto, si usa il luogo di nascita."
-                : lang === "es"
-                  ? "¿Dónde estás ahora? El lugar de referencia determina el ascendente y las casas para cada plenilunio. Déjalo vacío para usar tu lugar de nacimiento."
-                  : "Where are you now? The location of reference sets the ascendant and houses for each full moon. Leave blank to use your birth place."}
-            </p>
-            <div className="max-w-md mx-auto space-y-3">
-              <FieldRow letter="R" label={lang === "it" ? "Luogo di riferimento (facoltativo)" : lang === "es" ? "Lugar de referencia (opcional)" : "Location of reference (optional)"}>
-                <PlaceInput
-                  value={refPlace}
-                  onChange={setRefPlace}
-                  onCoords={setRefCoords}
-                  placeholder={lang === "it" ? "es. Roma, Italia" : lang === "es" ? "ej. Madrid, España" : "e.g. Rome, Italy"}
-                  inputClass={inputClass}
-                  inputStyle={inputStyle}
-                />
-              </FieldRow>
-              <CityScroll
-                selectedPlace={refPlace}
-                onSelect={(label, lat, lon, timezone) => {
-                  setRefPlace(label);
-                  setRefCoords({ lat, lon, timezone });
-                }}
-              />
-              {refPlace && !refCoords && (
-                <p className="text-[10px] italic" style={{ fontFamily: SERIF, color: "#a04040" }}>
-                  {lang === "it"
-                    ? "Scegli questo luogo dall'atlante per confermare la posizione."
-                    : lang === "es"
-                      ? "Elige este lugar del atlas mundial para confirmar su ubicación."
-                      : "Choose this place from the world atlas to confirm its location."}
-                </p>
-              )}
-            </div>
-          </div>
-
           {/* Wax seal button */}
           <div className="flex justify-center mt-8">
             <button
@@ -442,9 +398,6 @@ export default function FullMoonTransit({ analysisTotalCount }) {
                 </h3>
                 <p className="text-xs italic mb-3 text-center" style={{ fontFamily: SERIF, color: MUTE }}>
                   {selected.dateLabel} — {lang === "it" ? `che illumina la tua ${ordinal_it(selected.house)} casa` : `illuminating your ${ordinal(selected.house)} house`}
-                  {refPlace && selected.risingSign && (
-                    <> · {lang === "it" ? "ascendente" : lang === "es" ? "ascendente" : "rising"} {selected.risingSign}</>
-                  )}
                 </p>
                 <FullMoonWheel natal={data.natal} fullMoon={selected} />
               </div>
