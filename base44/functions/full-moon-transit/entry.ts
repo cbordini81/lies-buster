@@ -23,21 +23,6 @@ async function geocode(place) {
   return { lat: r.latitude, lon: r.longitude, timezone: r.timezone || null };
 }
 
-// Compute houses and ascendant for a transit chart at a given moment and location.
-// Used for the "location of reference" — where the user currently is — so the
-// transit houses reflect their present surroundings, not their birth place.
-function computeTransitHouses(JD, lat, lon) {
-  const gstDeg = gmst(JD);
-  const lstDeg = rev(gstDeg + lon);
-  const ascLongitude = ascendant(lstDeg, lat);
-  const houses = placidusHouses(lstDeg, lat, ascLongitude);
-  return {
-    houses,
-    ascendantLongitude: Math.round(ascLongitude * 100) / 100,
-    risingSign: ZODIAC[Math.floor(ascLongitude / 30) % 12],
-  };
-}
-
 // Compute a natal chart from birth details
 async function computeChart(person) {
   let geo;
@@ -171,7 +156,6 @@ export default async function(req) {
 
     const body = await req.json().catch(() => ({}));
     const person = body.person;
-    const referenceLocation = body.referenceLocation || null;
     const langRaw = (body.lang || "en").toString();
     const lang = langRaw === "it" ? "it" : langRaw === "es" ? "es" : "en";
     if (!person?.date || !(person.place || (person.lat != null && person.lon != null))) {
@@ -181,41 +165,19 @@ export default async function(req) {
     // Compute the natal chart
     const natal = await computeChart(person);
 
-    // Resolve the reference location for transit houses.
-    // If provided, transit houses are computed from where the user currently is
-    // at each full moon's moment (like astro.com). Otherwise, fall back to natal houses.
-    let refGeo = null;
-    if (referenceLocation?.lat != null && referenceLocation?.lon != null) {
-      refGeo = { lat: referenceLocation.lat, lon: referenceLocation.lon, timezone: referenceLocation.timezone || null };
-    } else if (referenceLocation?.place) {
-      try { refGeo = await geocode(referenceLocation.place); } catch {}
-    }
-
     // Find the next 12 full moons from now
     const nowJD = julianDay(DateTime.utc());
     const fmJDs = findFullMoons(nowJD, 12);
 
-    // For each full moon: position, house, aspects to natal planets
+    // For each full moon: position, house in the NATAL chart, aspects to natal planets.
+    // The natal chart (including rising sign and houses) never changes —
+    // only the Moon's position moves, showing which natal house it illuminates.
     const fullMoons = fmJDs.map((fmJD) => {
       const moonLon = planetLongitude('Moon', fmJD);
       const moonSign = ZODIAC[Math.floor(moonLon / 30) % 12];
       const moonDegree = Math.round((moonLon % 30) * 100) / 100;
 
-      // Transit houses: from the reference location at this full moon's moment,
-      // or natal houses if no reference location was given.
-      let transitHouses, transitAsc, transitRising;
-      if (refGeo) {
-        const t = computeTransitHouses(fmJD, refGeo.lat, refGeo.lon);
-        transitHouses = t.houses;
-        transitAsc = t.ascendantLongitude;
-        transitRising = t.risingSign;
-      } else {
-        transitHouses = natal.houses;
-        transitAsc = natal.ascendantLongitude;
-        transitRising = natal.risingSign;
-      }
-
-      const house = houseOf(moonLon, transitHouses);
+      const house = houseOf(moonLon, natal.houses);
 
       // Aspects between the transiting full moon and natal planets
       const fmPoint = { FullMoon: { longitude: Math.round(moonLon * 100) / 100, sign: moonSign, degree: moonDegree } };
@@ -235,9 +197,9 @@ export default async function(req) {
         moonDegree,
         house,
         aspects,
-        houses: transitHouses,
-        ascendantLongitude: transitAsc,
-        risingSign: transitRising,
+        houses: natal.houses,
+        ascendantLongitude: natal.ascendantLongitude,
+        risingSign: natal.risingSign,
       };
     });
 
