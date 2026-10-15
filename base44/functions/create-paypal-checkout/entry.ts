@@ -39,17 +39,12 @@ export default async function (req) {
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
-    const appOrigin = new URL(req.url).origin;
-    // Return URLs must point at the app frontend the user came from, not the
-    // function's own host. The frontend origin is carried in the Origin/Referer
-    // header; fall back to the function host only if neither is present.
-    const originHeader = req.headers.get("origin");
-    let refererOrigin = null;
-    const refererHeader = req.headers.get("referer");
-    if (refererHeader) {
-      try { refererOrigin = new URL(refererHeader).origin; } catch {}
+    // Return URLs must point at the app frontend, derived from the server-set
+    // X-Base44-App-Url header — never from req.url, Host, or request Origin.
+    const appUrl = req.headers.get("X-Base44-App-Url");
+    if (!appUrl) {
+      return Response.json({ error: "Missing app URL header" }, { status: 500 });
     }
-    const frontendOrigin = originHeader || refererOrigin || appOrigin;
     if (!checkoutLimiter(getClientIP(req))) {
       return Response.json({ error: "Too many checkout attempts. Please try again later." }, { status: 429 });
     }
@@ -75,8 +70,8 @@ export default async function (req) {
         plan_id: planId,
         application_context: {
           brand_name: "Lies Buster",
-          return_url: `${frontendOrigin}/?success=true`,
-          cancel_url: `${frontendOrigin}/`,
+          return_url: `${appUrl}/?success=true`,
+          cancel_url: `${appUrl}/`,
           user_action: "SUBSCRIBE_NOW",
         },
         custom_id: appId || "",

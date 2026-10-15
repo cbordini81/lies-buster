@@ -101,8 +101,14 @@ export default async function (req) {
     let premiumValue = null;
 
     switch (event.type) {
-      case 'checkout.session.completed': {
+      case 'checkout.session.completed':
+      case 'checkout.session.async_payment_succeeded': {
         const session = event.data.object;
+        // Skip the merchant's Base44 self-test charge — not a customer order.
+        if (session.metadata?.base44_test_checkout === 'true') {
+          console.log('Skipping Base44 test checkout event');
+          return Response.json({ received: true });
+        }
         customerEmail = session.customer_email || session.customer_details?.email;
         premiumValue = true;
         break;
