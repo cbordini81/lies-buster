@@ -148,10 +148,10 @@ export default async function(req) {
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
-    // The lunar path unlocks at 400 reckonings
+    // The lunar path unlocks at 111 reckonings
     const analysisCount = await base44.entities.Analysis.count({}) || 0;
-    if (analysisCount < 400) {
-      return Response.json({ error: `The lunar path is sealed until your journey of 400 reckonings is complete. You have ${analysisCount} so far.` }, { status: 403 });
+    if (analysisCount < 111) {
+      return Response.json({ error: `The lunar path is sealed until your journey of 111 reckonings is complete. You have ${analysisCount} so far.` }, { status: 403 });
     }
 
     const body = await req.json().catch(() => ({}));

@@ -99,7 +99,7 @@ const it = {
   "toast.twinFlamesSealed.title": "Fiamme Gemelle sigillate",
   "toast.twinFlamesSealed.body": "La lettura astrologica karmica definitiva del contratto animico tra due fiamme — i vertici, i nodi, gli asteroidi del karma e del destino, gli angoli che legano e molto altro... una VERA mappa del vostro percorso divino congiunto",
   "toast.soulSealed.title": "Anima sigillata",
-  "toast.soulSealed.body": "Il tema Draconico dello strato più profondo della tua anima — le memorie karmiche, i doni e i nodi che porti da vite precedenti — si sblocca a 850 verdetti.",
+  "toast.soulSealed.body": "Il tema Draconico dello strato più profondo della tua anima — le memorie karmiche, i doni e i nodi che porti da vite precedenti — si sblocca a 400 verdetti.",
 
   // Feature unlock hints (inline, shown on locked feature buttons)
   "features.toUnlock": "{n} per sbloccare",
@@ -272,30 +272,30 @@ const it = {
   // Astro preview
 "astro.preview.description": "Le tue letture astrologiche natali e di sinastria — le stelle riflettono ciò che il tuo discernimento ha già scoperto. Vedi la ruota del tuo tema, l'ascendente, i significati dei pianeti nelle case e gli aspetti karmici tra due persone.",
   "preview.title": "Il Calcolo dell'Astrologo",
-  "preview.gift": "Un dono per chi ha percorso l'antica strada dei venti verdetti.",
-  "preview.unlocksAt": "Questa lettura si sblocca a 20 analisi",
+  "preview.gift": "Un dono per chi ha percorso l'antica strada dei trenta verdetti.",
+  "preview.unlocksAt": "Questa lettura si sblocca a 30 analisi",
   "preview.walkRoad": "Percorri l'antica strada — completa altri {n} {reckoning} — e le stelle specchieranno ciò che il tuo discernimento ha già svelato.",
   "preview.reckoningSingular": "verdettto",
   "preview.reckoningPlural": "verdetti",
   "preview.yourJourney": "Il tuo percorso",
   "preview.glimpse": "Un assaggio di ciò che attende",
-  "preview.sealedUntil": "Sigillato fino a 20",
+  "preview.sealedUntil": "Sigillato fino a 30",
 
   // Twin Flames preview
   "twinflames.preview.title": "Fiamme Gemelle",
   "twinflames.preview.description": "La lettura astrologica karmica definitiva del contratto animico tra due fiamme — i vertici, i nodi, gli asteroidi del karma e del destino, gli angoli che legano e molto altro. Una vera mappa del vostro percorso divino congiunto.",
-  "twinflames.preview.unlocksAt": "Questa lettura si sblocca a 111 analisi",
+  "twinflames.preview.unlocksAt": "Questa lettura si sblocca a 250 analisi",
   "twinflames.preview.walkRoad": "Completa altri {n} {reckoning} e la fiamma si accenderà — il tema karmico tra te e la tua fiamma gemella sarà rivelato.",
   "twinflames.preview.yourJourney": "Il tuo percorso",
-  "twinflames.preview.sealedUntil": "Sigillato fino a 111",
+  "twinflames.preview.sealedUntil": "Sigillato fino a 250",
 
   // Soul preview
   "soul.preview.title": "Anima",
   "soul.preview.description": "Il tema Draconico dello strato più profondo della tua anima — le memorie karmiche, i doni e i nodi che porti da vite precedenti. Confronta il tuo tema natale con il tema Draconico per vedere cosa la tua anima ha portato in questa vita.",
-  "soul.preview.unlocksAt": "Questa lettura si sblocca a 150 analisi",
+  "soul.preview.unlocksAt": "Questa lettura si sblocca a 400 analisi",
   "soul.preview.walkRoad": "Completa altri {n} {reckoning} e il cancello d'argento si aprirà — lo strato più profondo della tua anima sarà rivelato.",
   "soul.preview.yourJourney": "Il tuo percorso",
-  "soul.preview.sealedUntil": "Sigillato fino a 150",
+  "soul.preview.sealedUntil": "Sigillato fino a 400",
 
   // Full Moon intro
   "fullmoon.intro.title": "Transito di Luna Piena",
@@ -390,7 +390,7 @@ const it = {
   "fullmoon.lockedBody1": "La funzione ",
   "fullmoon.lockedBodyStrong1": "Luna Piena",
   "fullmoon.lockedBody2": " — che osserva i transiti della Luna alla massima forza e i capitoli che apre nel tuo tema — verrà sbloccata al traguardo di",
-  "fullmoon.lockedBodyStrong2": " 60 verdetti",
+  "fullmoon.lockedBodyStrong2": " 111 verdetti",
   "fullmoon.lockedBody3": ".",
   "fullmoon.lockedProgress1": "Ne hai raccolti ",
   "fullmoon.lockedProgress2": " finora. Continua il tuo percorso di ricerca della verità, e il sentiero lunare ti si aprirà a tempo debito.",

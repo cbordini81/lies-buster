@@ -11,7 +11,7 @@ const GOLD = "#c5a059";
 const PARCHMENT = "#f0eaf5";
 const PARCHMENT_SHADOW = "#d3c8e0";
 const SEAL = "#5a2a6b";
-const THRESHOLD = 400;
+const THRESHOLD = 250;
 
 export default function TwinFlamesPreview({ analysisTotalCount }) {
   const { t } = useLanguage();

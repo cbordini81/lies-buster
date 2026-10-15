@@ -103,10 +103,10 @@ export default async function(req) {
       newTotal.forEach((m) => rewards.push(TORNADO_REWARDS[m]));
     }
 
-    const twinFlamesUnlocked = totalCount >= 400;
+    const twinFlamesUnlocked = totalCount >= 250;
     if (twinFlamesUnlocked) updates.twin_flames_unlocked = true;
 
-    const soulUnlocked = totalCount >= 850;
+    const soulUnlocked = totalCount >= 400;
     if (soulUnlocked) updates.soul_unlocked = true;
 
     if (Object.keys(updates).length > 0) {

@@ -21,7 +21,7 @@ const FEATURES = {
     tint: "rgba(197,160,89,0.08)",
   },
   fullmoon: {
-    threshold: 400,
+    threshold: 111,
     titleKey: "fullmoon.lockedTitle",
     descKey: "fullmoon.preview.description",
     unlocksKey: "fullmoon.lockedBodyStrong2",
@@ -31,7 +31,7 @@ const FEATURES = {
     tint: "rgba(184,196,216,0.08)",
   },
   twinflames: {
-    threshold: 400,
+    threshold: 250,
     titleKey: "twinflames.preview.title",
     descKey: "twinflames.preview.description",
     unlocksKey: "twinflames.preview.unlocksAt",
@@ -41,7 +41,7 @@ const FEATURES = {
     tint: "rgba(224,89,58,0.08)",
   },
   soul: {
-    threshold: 850,
+    threshold: 400,
     titleKey: "soul.preview.title",
     descKey: "soul.preview.description",
     unlocksKey: "soul.preview.unlocksAt",
