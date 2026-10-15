@@ -7,6 +7,7 @@ import { MAJOR_BY_NAME } from "@/lib/tarotMajorArcana";
 import { composeMinorMeaning } from "@/lib/tarotMinorArcana";
 import { ANGEL_BY_NAME } from "@/lib/tarotAngelCards";
 import { VOICES, inferGender } from "@/lib/tarotVoices";
+import { selectMarcelloOverview } from "@/lib/marcelloOverviews";
 
 // Look up a card's meaning by name across all libraries.
 // Returns { essence, upright, reversed } in the requested language,
@@ -93,6 +94,17 @@ function composeCardInterpretation(card, voice, lang) {
 // spread's dominant themes, tied to the question.
 function composeOverview(voice, question, cards, spreadType, lang) {
   const l = lang === "it" ? "it" : "en";
+
+  // Marcello uses a warm, topic-aware catalogue of 100+ overview variants
+  // keyed to the words in the user's question and woven with the drawn cards.
+  if (voice === VOICES.riderwaite) {
+    const enriched = cards.map((c) => ({
+      name: c.name,
+      essence: lookupCard(c, lang).essence
+    }));
+    return selectMarcelloOverview(question, enriched, lang);
+  }
+
   const gender = inferGender(question);
   const opening = voice.opening[l](gender);
   const bridge = voice.overviewBridge[l];
