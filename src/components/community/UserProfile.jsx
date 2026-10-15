@@ -92,7 +92,7 @@ export default function UserProfile({ user, onBack }) {
           <div className="space-y-2.5">
             {threads.map((threadItem) => (
               <Card key={threadItem.id} className="p-4 rounded-xl border-slate-200/80 shadow-sm">
-                <p className="text-sm font-semibold text-slate-800 leading-snug">{threadItem.title}</p>
+                <p className="text-sm font-semibold leading-snug" style={{ color: "#7c3aed" }}>{threadItem.title}</p>
                 <p className="text-sm text-slate-500 mt-1 line-clamp-2 leading-relaxed">{threadItem.body}</p>
                 <p className="text-xs text-slate-400 mt-2">{fmtDate(threadItem.created_date)}</p>
               </Card>
