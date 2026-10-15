@@ -85,7 +85,7 @@ export default function AstroPreview({ analysisTotalCount }) {
                 {t("preview.yourJourney")}
               </span>
               <span className="text-xs font-semibold" style={{ fontFamily: SERIF, color: INK }}>
-                {progress} / 20
+                {progress} / 30
               </span>
             </div>
             <div
