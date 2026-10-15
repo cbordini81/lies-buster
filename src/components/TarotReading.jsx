@@ -10,6 +10,7 @@ import { SPREADS, DECKS, DECK_OPTIONS, drawCards } from "@/lib/tarotDeck";
 import TarotCardFace from "@/components/tarot/TarotCardFace";
 import { useLanguage, useTranslation } from "@/lib/i18n/LanguageContext";
 import AmbientMusic from "@/components/AmbientMusic";
+import { composeReading, composeFollowUp } from "@/lib/tarotReading";
 
 const SPREAD_OPTIONS = [
 { key: "one", label: "Single Card", desc: "One card — a quick, focused answer.", icon: "✦" },
@@ -107,32 +108,16 @@ export default function TarotReading() {
     setDrawn({ spread, deck, cards });
 
     try {
-      const res = await base44.functions.invoke("tarot-reading", {
+      // Server-side premium gate — verifies subscription before composing.
+      await base44.functions.invoke("tarot-reading", {
         question: question.trim(),
         spreadType: spread,
         deckKey: deck,
         cards,
         lang
       });
-      // Remove any "for entertainment purposes only" disclaimer sentence the
-      // model may append, so it never reaches the screen or the saved record.
-      const cleanText = (s) =>
-      typeof s === "string" ?
-      s.
-      split(/(?<=[.!?])\s+/).
-      filter((sent) => !/entertainment\s+purposes/i.test(sent)).
-      join(" ").
-      replace(/\s{2,}/g, " ").
-      trim() :
-      s;
-      const data = res.data ? { ...res.data } : null;
-      if (data) {
-        data.overview = cleanText(data.overview);
-        data.guidance = cleanText(data.guidance);
-        if (Array.isArray(data.cards)) {
-          data.cards = data.cards.map((c) => ({ ...c, interpretation: cleanText(c.interpretation) }));
-        }
-      }
+      // Compose the reading locally from the pre-written library — no LLM call.
+      const data = composeReading(question.trim(), deck, spread, cards, lang);
       setReading(data);
       try {
         await base44.entities.TarotReading.create({
@@ -173,7 +158,8 @@ export default function TarotReading() {
     const extra = drawCards(drawn.deck, 1)[0];
 
     try {
-      const res = await base44.functions.invoke("tarot-reading", {
+      // Server-side premium gate for the follow-up as well.
+      await base44.functions.invoke("tarot-reading", {
         followUp: true,
         question: question.trim(),
         followUpQuestion: followUpQuestion.trim(),
@@ -186,13 +172,20 @@ export default function TarotReading() {
         },
         lang,
       });
-      const data = res.data ? { ...res.data } : null;
-      if (data) {
-        data.interpretation = typeof data.interpretation === "string"
-          ? data.interpretation.split(/(?<=[.!?])\s+/).filter((s) => !/entertainment\s+purposes/i.test(s)).join(" ").replace(/\s{2,}/g, " ").trim()
-          : data.interpretation;
-      }
-      setFollowUpResult({ card: { ...extra, ...(data?.card || {}) }, interpretation: data?.interpretation || "" });
+      // Compose the follow-up locally — no LLM call.
+      const data = composeFollowUp(
+        question.trim(),
+        followUpQuestion.trim(),
+        extra,
+        {
+          overview: reading?.overview || "",
+          cards: Array.isArray(reading?.cards) ? reading.cards : [],
+          guidance: reading?.guidance || "",
+        },
+        drawn.deck,
+        lang
+      );
+      setFollowUpResult({ card: extra, interpretation: data.interpretation || "" });
     } catch (e) {
       setFollowUpError(e?.message || "The card couldn't be read right now.");
     }
