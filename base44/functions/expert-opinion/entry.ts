@@ -60,7 +60,7 @@ Verdict: ${truthScore >= 50 ? "leaning truthful" : "leaning deceitful"} (truth $
 Triggered markers (${triggeredParams.length}):
 ${triggeredParams.map((p) => `- #${p.number}: ${p.name} — ${p.detail}`).join("\n")}
 
-Write a full, expanded expert opinion (10-15 sentences, ~220-320 words) in McConaughey's voice that:
+Write a tight, expanded expert opinion (8-12 sentences, ~170-250 words) in McConaughey's voice that:
 1. Opens with this EXACT line, word for word, then continues from there (do not restate it, paraphrase it, or add a greeting before it):
 "${openingLine}"
 2. Refers to the WRITER by name (if provided) or as "the writer", using the right pronouns.

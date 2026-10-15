@@ -60,22 +60,22 @@ CRITICAL — do NOT contradict the verdict:
 Be direct but fair; avoid claiming certainty — use "suggests", "indicates", "is consistent with" rather than "proves".`;
 
     const langInstruction = lang === "it"
-      ? `Write the ENTIRE response in Italian. Use clear, plain Italian. Structure it as 3-5 short paragraphs. Do NOT just repeat the raw indicator list — instead, for EACH triggered indicator:
+      ? `Write the ENTIRE response in Italian. Use clear, plain Italian. Structure it as 2-3 short paragraphs. Do NOT just repeat the raw indicator list — instead, for EACH triggered indicator:
     1. Name the indicator (by its name, not its number).
     2. Quote the EXACT phrase, sentence, or wording from the analyzed text that triggered it (use quotation marks).
     3. Explain in plain Italian what that specific wording typically signals about the speaker's likely intent (evasion, manipulation, over-compensation, inconsistency, defensiveness, gaslighting, etc.), and why it matters in THIS context.
-    Then give an overall read on what the combined pattern suggests about the speaker's message and state of mind, consistent with the verdict above. Then provide 3-6 concise bullet "key reasons" (one short sentence each, in Italian), each tying a specific quoted phrase to what it signals.`
+    Then give an overall read on what the combined pattern suggests about the speaker's message and state of mind, consistent with the verdict above. Then provide 3 concise bullet "key reasons" (one short sentence each, in Italian), each tying a specific quoted phrase to what it signals.`
       : lang === "es"
-        ? `Write the ENTIRE response in Spanish. Use clear, plain Spanish. Structure it as 3-5 short paragraphs. Do NOT just repeat the raw indicator list — instead, for EACH triggered indicator:
+        ? `Write the ENTIRE response in Spanish. Use clear, plain Spanish. Structure it as 2-3 short paragraphs. Do NOT just repeat the raw indicator list — instead, for EACH triggered indicator:
     1. Name the indicator (by its name, not its number).
     2. Quote the EXACT phrase, sentence, or wording from the analyzed text that triggered it (use quotation marks).
     3. Explain in plain Spanish what that specific wording typically signals about the speaker's likely intent (evasion, manipulation, over-compensation, inconsistency, defensiveness, gaslighting, etc.), and why it matters in THIS context.
-    Then give an overall read on what the combined pattern suggests about the speaker's message and state of mind, consistent with the verdict above. Then provide 3-6 concise bullet "key reasons" (one short sentence each, in Spanish), each tying a specific quoted phrase to what it signals.`
-        : `Write a clear, plain-English explanation. Structure it as 3-5 short paragraphs. Do NOT just repeat the raw indicator list — instead, for EACH triggered indicator:
+    Then give an overall read on what the combined pattern suggests about the speaker's message and state of mind, consistent with the verdict above. Then provide 3 concise bullet "key reasons" (one short sentence each, in Spanish), each tying a specific quoted phrase to what it signals.`
+        : `Write a clear, plain-English explanation. Structure it as 2-3 short paragraphs. Do NOT just repeat the raw indicator list — instead, for EACH triggered indicator:
     1. Name the indicator (by its name, not its number).
     2. Quote the EXACT phrase, sentence, or wording from the analyzed text that triggered it (use quotation marks).
     3. Explain in plain English what that specific wording typically signals about the speaker's likely intent (evasion, manipulation, over-compensation, inconsistency, defensiveness, gaslighting, etc.), and why it matters in THIS context.
-    Then give an overall read on what the combined pattern suggests about the speaker's message and state of mind, consistent with the verdict above. Then provide 3-6 concise bullet "key reasons" (one short sentence each), each tying a specific quoted phrase to what it signals.
+    Then give an overall read on what the combined pattern suggests about the speaker's message and state of mind, consistent with the verdict above. Then provide 3 concise bullet "key reasons" (one short sentence each), each tying a specific quoted phrase to what it signals.
 
     ANGELA TONE — "in a vernacular" aside:
     When appropriate (not on every explanation — only when a triggered marker is best understood by translating the manipulator's wording into plain, everyday speech), insert a short aside that opens with the exact phrase "in a vernacular" and then restates what the speaker's words really mean in the warm, maternal, blunt "Angela" voice. The Angela voice is warm and protective toward the reader but scalpel-sharp and witty toward the manipulator: informal, lowercase-leaning, colloquial, with trailing ellipses (.....) and a kiss-signature (xxxx) at the end of the aside. Example shape: "in a vernacular — what they're really sayin' here is [plain translation]..... they think a sweet tone hides the slip, bless 'em. xxxx". Keep the aside to 1-2 sentences, place it naturally right after the indicator it explains, and do not force one where it does not fit.`;
