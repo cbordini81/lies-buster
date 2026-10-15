@@ -34,7 +34,7 @@ export default function ThreadDetail({ threadId, authorName, currentUserId, isAd
       ) : (
         <>
           <Card className="p-5 rounded-2xl border-slate-200/80 shadow-sm mb-5">
-            <h2 className="text-xl font-semibold tracking-tight text-violet-600">{thread.title}</h2>
+            <h2 className="text-xl font-semibold tracking-tight text-violet-600" style={{ color: "#7c3aed" }}>{thread.title}</h2>
             <p className="text-[15px] text-slate-600 mt-3 leading-relaxed whitespace-pre-wrap">{thread.body}</p>
             <div className="text-[11px] text-slate-400 mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
               <span className="flex items-center gap-1">
