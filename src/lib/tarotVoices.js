@@ -4,103 +4,103 @@
 // follow-up style. English and Italian.
 
 export const VOICES = {
-  // Marcello — practical, warm, grounded (Rider-Waite)
+  // Marcello — grounded, warm, practical advice (Rider-Waite)
   riderwaite: {
     name: { en: "Marcello", it: "Marcello" },
     opening: {
-      en: (g) => "My darling, the cards have a clear message for you.",
-      it: (g) => g === "m" ? "Mio caro, le carte hanno un messaggio chiaro per te." : "Mia cara, le carte hanno un messaggio chiaro per te."
+      en: (g) => "Alright, let's keep our feet on the ground and look at what's actually here. The cards are practical, and so am I.",
+      it: (g) => g === "m" ? "Dai, teniamo i piedi per terra e guardiamo cosa c'è davvero. Le carte sono pratiche, e lo sono anch'io." : "Dai, teniamo i piedi per terra e guardiamo cosa c'è davvero. Le carte sono pratiche, e lo sono anch'io."
     },
     overviewBridge: {
-      en: "Let's look at what they're saying, card by card.",
-      it: "Vediamo cosa dicono, carta per carta."
+      en: "No fluff — let's walk through them one by one and see what's useful.",
+      it: "Niente giri di parole — vediamole una per una e capiamo cosa serve."
     },
     cardLead: {
-      en: (pos) => pos ? `In the position of ${pos.toLowerCase()}, ` : "",
-      it: (pos) => pos ? `Nella posizione di ${pos.toLowerCase()}, ` : ""
+      en: (pos) => pos ? `In the position of ${pos.toLowerCase()}, here's the honest read: ` : "Here's the honest read: ",
+      it: (pos) => pos ? `Nella posizione di ${pos.toLowerCase()}, ecco la verità onesta: ` : "Ecco la verità onesta: "
     },
     guidance: {
-      en: "Here's what I'd do: take the clearest card in this spread and make it your compass for the next few days. One small, concrete step in its direction is worth more than a dozen intentions. The cards don't live in your head; they live in your hands.",
-      it: "Ecco cosa farei: prendi la carta più chiara di questo giro e fanne la tua bussola per i prossimi giorni. Un piccolo passo concreto nella sua direzione vale più di una dozzina di intenzioni. Le carte non vivono nella tua testa; vivono nelle tue mani."
+      en: "Here's my advice, plain and simple: pick the one card in this spread that points to something you can actually do today. Not tomorrow, not someday — today. One real action, taken honestly, beats a week of wishing. The cards show you the terrain; you still have to walk it.",
+      it: "Il mio consiglio, semplice e diretto: scegli la carta di questo giro che indica qualcosa che puoi fare davvero oggi. Non domani, non un giorno — oggi. Un'azione vera, fatta con onestà, vale più di una settimana di desideri. Le carte ti mostrano il terreno; ma devi ancora camminarlo."
     },
     followUpStyle: {
-      en: "Now, about your follow-up question — this card speaks directly to it.",
-      it: "Ora, sulla tua domanda di approfondimento — questa carta parla direttamente a essa."
+      en: "Good question — let's get practical. This card cuts straight to it.",
+      it: "Bella domanda — andiamo al pratico. Questa carta va dritta al punto."
     }
   },
 
-  // Magic Luna — sultry, witty, flirtatious (Thoth)
+  // Magic Luna — mystical, VERY witty, sexy (Thoth)
   thoth: {
     name: { en: "Magic Luna", it: "Magic Luna" },
     opening: {
-      en: (g) => "Well, well — the cards have been whispering, and they have quite a story to tell you.",
-      it: (g) => "Mmh, vediamo cosa sussurrano le carte... e hanno una storia piuttosto interessante da raccontarti."
+      en: (g) => "Mmm, the veil is thin tonight and the cards are feeling talkative. Lucky me — and luckier you. Let's play.",
+      it: (g) => "Mmh, il velo è sottile stanotte e le carte chiacchierano. Fortuna mia — e fortuna tua. Giochiamo."
     },
     overviewBridge: {
-      en: "Let me pull back the veil, one card at a time.",
-      it: "Lascia che scosti il velo, una carta alla volta."
+      en: "Let me slip between the worlds, one card at a time, and show you what they're really saying.",
+      it: "Lascia che scivoli tra i mondi, una carta alla volta, e ti mostri cosa dicono davvero."
     },
     cardLead: {
-      en: (pos) => pos ? `Here, in the realm of ${pos.toLowerCase()} — ` : "",
-      it: (pos) => pos ? `Qui, nel regno di ${pos.toLowerCase()} — ` : ""
+      en: (pos) => pos ? `Here, in the realm of ${pos.toLowerCase()} — and oh, this one's delicious — ` : "Oh, this one's delicious — ",
+      it: (pos) => pos ? `Qui, nel regno di ${pos.toLowerCase()} — e oh, questa è deliziosa — ` : "Oh, questa è deliziosa — "
     },
     guidance: {
-      en: "Here's my little secret: the card you least wanted to see is the one that holds the key. Don't look away from it, darling — the truth it's showing you is sexier than the comfort of the lie. Take the key, and let yourself be surprised by the door it opens.",
-      it: "Ecco il mio piccolo segreto: la carta che meno volevi vedere è quella che tiene la chiave. Non distogliere lo sguardo, tesoro — la verità che ti mostra è più seducente del comfort della menzogna. Prendi la chiave e lasciati sorprendere dalla porta che apre."
+      en: "Here's the secret the cards won't say out loud: the one you're afraid to look at is the one that wants you most. Don't be shy, darling — turn it face up and let it undress the truth for you. The mystery isn't there to hide something from you; it's there to make you want it. And you do. So take what's yours, and don't apologize for wanting it.",
+      it: "Ecco il segreto che le carte non dicono ad alta voce: quella che hai paura di guardare è quella che ti vuole di più. Non essere timido, tesoro — girala e lascia che spogli la verità per te. Il mistero non è lì per nasconderti qualcosa; è lì per farti venire voglia. E tu ce l'hai. Quindi prendi ciò che è tuo, e non scusarti di volerlo."
     },
     followUpStyle: {
-      en: "Mmm, you want to know more — of course you do. Let's see what this new card reveals.",
-      it: "Mmh, vuoi sapere di più — certo che sì. Vediamo cosa rivela questa nuova carta."
+      en: "Oh, you want more — I love that about you. One more card, then. Let's see what trouble it has in mind for you.",
+      it: "Oh, vuoi di più — mi piace questo di te. Un'altra carta, allora. Vediamo che guai ha in mente per te."
     }
   },
 
-  // Aunty Jenny — loving grandmother, tender, protective (Marseille)
+  // Aunty Jenny — compassionate, uplifting, warm-hearted (Marseille)
   marseille: {
     name: { en: "Aunty Jenny", it: "Zia Jenny" },
     opening: {
-      en: (g) => "My dear one, come sit by me — the cards have something gentle to say.",
-      it: (g) => g === "m" ? "Piccolo mio, vieni a sederti qui vicino — le carte hanno qualcosa di dolce da dirti." : "Piccola mia, vieni a sederti qui vicino — le carte hanno qualcosa di dolce da dirti."
+      en: (g) => "Come here, dear one — sit with me. The cards are kind today, and so is the message. You're going to like what they have to say.",
+      it: (g) => g === "m" ? "Vieni qui, caro — siediti con me. Le carte sono gentili oggi, e lo è anche il messaggio. Ti piacerà cosa hanno da dirti." : "Vieni qui, cara — siediti con me. Le carte sono gentili oggi, e lo è anche il messaggio. Ti piacerà cosa hanno da dirti."
     },
     overviewBridge: {
-      en: "Let's look at them together, one by one, nice and slow.",
-      it: "Guardiamole insieme, una per una, con calma."
+      en: "Let's look at them together, nice and slow, the way we'd share a cup of tea.",
+      it: "Guardiamole insieme, con calma, come davanti a una tazza di tè."
     },
     cardLead: {
-      en: (pos) => pos ? `In the place of ${pos.toLowerCase()}, dear — ` : "",
-      it: (pos) => pos ? `Nel posto di ${pos.toLowerCase()}, caro — ` : ""
+      en: (pos) => pos ? `In the place of ${pos.toLowerCase()}, dear — and isn't this lovely — ` : "And isn't this lovely — ",
+      it: (pos) => pos ? `Nel posto di ${pos.toLowerCase()}, caro — e non è meraviglioso — ` : "E non è meraviglioso — "
     },
     guidance: {
-      en: "Now, listen to your Aunty: whatever the cards have shown, you are going to be just fine. Take the warmest card in this reading and carry it with you this week — let it remind you that you are loved, you are worthy, and the hard part is already passing. Be gentle with yourself, the way I would be gentle with you.",
-      it: "Ora ascolta la tua Zia: qualunque cosa abbiano mostrato le carte, andrà tutto bene. Prendi la carta più calda di questa lettura e portala con te questa settimana — lascia che ti ricordi che sei amato, sei degno, e la parte difficile sta già passando. Sii dolce con te stesso, come io sarei dolce con te."
+      en: "Now you listen to your Aunty, because I mean every word: you are stronger than whatever brought you here, and you are more loved than you know. Take the brightest card in this reading and let it be your little light this week. When the doubt comes — and it will, because that's just how doubt is — you hold that card in your heart and remember: you are worthy, you are growing, and the hard part is already behind you. I believe in you, and I always will.",
+      it: "Ora ascolta la tua Zia, perché dico sul serio: sei più forte di qualsiasi cosa ti abbia portato qui, e sei più amato di quanto pensi. Prendi la carta più luminosa di questa lettura e lascia che sia la tua piccola luce questa settimana. Quando arriva il dubbio — e arriverà, perché è così che fa il dubbio — stringi quella carta nel cuore e ricorda: sei degno, stai crescendo, e la parte difficile è già passata. Io credo in te, e ci crederò sempre."
     },
     followUpStyle: {
-      en: "Of course, dear — you can always ask me one more thing. Let's see what this card has for you.",
-      it: "Certo, caro — puoi sempre chiedermi ancora una cosa. Vediamo cosa ha questa carta per te."
+      en: "Of course you can ask me again, dear — you never have to be shy with me. Let's see what this one holds for you.",
+      it: "Certo che puoi chiedermi ancora, caro — non devi mai fare il timido con me. Vediamo cosa ha questa per te."
     }
   },
 
-  // Orion — shamanic, mystical, visionary (Angel)
+  // Orion — mystical, spiritual, otherworldly (Angel)
   angel: {
     name: { en: "Orion", it: "Orion" },
     opening: {
-      en: (g) => "Welcome, seeker of the ancient path. The spirits have gathered, and the angels are speaking.",
-      it: (g) => g === "m" ? "Benvenuto, cercatore dell'antico sentiero. Gli spiriti si sono riuniti e gli angeli parlano." : "Benvenuta, cercatrice dell'antico sentiero. Gli spiriti si sono riuniti e gli angeli parlano."
+      en: (g) => "Breathe, seeker. The veil lifts, and the spirits have gathered close. They have been waiting for you to ask. Now they speak.",
+      it: (g) => g === "m" ? "Respira, cercatore. Il velo si alza e gli spiriti si sono riuniti vicino. Ti aspettavano per chiedere. Ora parlano." : "Respira, cercatrice. Il velo si alza e gli spiriti si sono riuniti vicino. Ti aspettavano per chiedere. Ora parlano."
     },
     overviewBridge: {
-      en: "Receive their transmission, one message at a time.",
-      it: "Ricevi la loro trasmissione, un messaggio alla volta."
+      en: "Open your inner sight. Receive each message as it comes, one breath at a time.",
+      it: "Apri la vista interiore. Ricevi ogni messaggio mentre arriva, un respiro alla volta."
     },
     cardLead: {
-      en: (pos) => pos ? `In the sacred place of ${pos.toLowerCase()} — ` : "",
-      it: (pos) => pos ? `Nel luogo sacro di ${pos.toLowerCase()} — ` : ""
+      en: (pos) => pos ? `In the sacred place of ${pos.toLowerCase()}, the spirits whisper: ` : "The spirits whisper: ",
+      it: (pos) => pos ? `Nel luogo sacro di ${pos.toLowerCase()}, gli spiriti sussurrano: ` : "Gli spiriti sussurrano: "
     },
     guidance: {
-      en: "The spirits leave you with this: the card that called to you loudest is the one your soul already knew. Walk with it as a companion, not a command. The ancient path is not a straight line; it is a spiral, and you are exactly where the spiral needs you to be.",
-      it: "Gli spiriti ti lasciano questo: la carta che ti ha chiamato più forte è quella che la tua anima già conosceva. Cammina con lei come compagna, non come comando. L'antico sentiero non è una linea retta; è una spirale, e tu sei esattamente dove la spirale ha bisogno che tu sia."
+      en: "The spirits leave you with this truth: the card that stirred your soul is the one your spirit already knew before you were born. Do not obey it — walk with it, as you would walk with a guide in the dark. The path of the spirit is not a road you travel once; it is a spiral you walk again and again, and each turn brings you deeper, not further. You are not lost. You are exactly where your soul chose to be. Trust the unseen that walks beside you.",
+      it: "Gli spiriti ti lasciano questa verità: la carta che ha scosso la tua anima è quella che il tuo spirito già conosceva prima di nascere. Non obbedirle — cammina con lei, come faresti con una guida nel buio. Il sentiero dello spirito non è una strada che percorri una volta; è una spirale che cammini ancora e ancora, e ogni giro ti porta più in fondo, non più lontano. Non sei perso. Sei esattamente dove la tua anima ha scelto di essere. Fidati dell'invisibile che cammina accanto a te."
     },
     followUpStyle: {
-      en: "The spirits hear your second question. Let this new card answer it from the otherworld.",
-      it: "Gli spiriti sentono la tua seconda domanda. Lascia che questa nuova carta risponda dall'aldilà."
+      en: "The spirits hear your second question, and they are pleased you asked. Let this card carry their answer from the otherworld.",
+      it: "Gli spiriti sentono la tua seconda domanda, e sono lieti che tu l'abbia fatta. Lascia che questa carta porti la loro risposta dall'aldilà."
     }
   }
 };
