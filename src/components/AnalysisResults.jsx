@@ -10,7 +10,6 @@ import AnalysisShareButtons from "@/components/sharing/AnalysisShareButtons";
 import DeceitGauge from "@/components/DeceitGauge";
 import WhyVerdict from "@/components/WhyVerdict";
 import NarcissistAlert from "@/components/NarcissistAlert";
-import ReplySuggestions from "@/components/ReplySuggestions";
 import ExpertOpinion from "@/components/ExpertOpinion";
 
 export default function AnalysisResults({ result, text, subjectName }) {
@@ -83,8 +82,6 @@ export default function AnalysisResults({ result, text, subjectName }) {
       <AnalysisShareButtons result={result} subjectName={subjectName} />
 
       <WhyVerdict result={fullResult} />
-
-      <ReplySuggestions result={fullResult} />
 
       <div className="flex justify-center pt-2">
         <Button variant="outline" size="sm" onClick={() => downloadAnalysisPDF(text, result, subjectName, lang)} className="rounded-full border-slate-200 text-slate-600 hover:text-slate-900">
