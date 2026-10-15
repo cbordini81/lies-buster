@@ -55,9 +55,17 @@ async function sendTwilioSMS(to, text) {
 
 export default async function(req) {
   try {
+    const base44 = createClientFromRequest(req);
+    // Require a signed-in app user for both send and verify — the 'send'
+    // action triggers a paid outbound Twilio SMS, so it must not be open to
+    // anonymous callers (SMS pumping / cost abuse).
+    const user = await base44.auth.me();
+    if (!user) {
+      return Response.json({ error: 'Sign in to verify your phone.' }, { status: 401 });
+    }
+
     const body = await req.json().catch(() => ({}));
     const action = body?.action;
-    const base44 = createClientFromRequest(req);
 
     if (action === 'send') {
       const phone = normalizePhone(body?.phone);
