@@ -31,6 +31,21 @@ export default async function(req) {
 
     const deceitBand = deceitScore < 25 ? "low" : deceitScore <= 55 ? "moderate" : "high";
 
+    // Six varied openings, same McConaughey voice, scaled from lighthearted
+    // (truthful) to increasingly concerned (deceitful). Selected by verdict tone
+    // so the same porch metaphor never repeats across reads.
+    const name = userName || "friend";
+    const OPENINGS = [
+      `Pull up a chair, ${name}. Sun's doing that slow dip toward the horizon, and this message here — it reads easy, like an open road on a clear afternoon.`,
+      `Sit a spell, ${name}. Got the message laid out here, and the weather on it's fair — a few clouds maybe, but the road's wide open.`,
+      `Take a seat, ${name}. Laid this message out on the porch between us, and I'll tell you straight — there's a couple of caution lights flickering on the dash I want to walk through with you.`,
+      `Pull in close, ${name}. Set this message down right here where we can both see it, because the wipers are working harder than I'd like, and there's a few things on this road worth slowing down for.`,
+      `Come sit, ${name}. I've got this message here, and I'm not gonna sugarcoat it — the dash is lit up yellow and red, the wipers going hard, and I want you steady before we walk through what's on this road.`,
+      `Pull up, ${name}, and hear me out. This message here, it's the kind you read with both hands on the wheel and your eyes wide — the road's gone dark in places, and I want to walk you through every caution light on it, slow and steady.`,
+    ];
+    const openingIdx = deceitScore < 10 ? 0 : deceitScore < 25 ? 1 : deceitScore < 40 ? 2 : deceitScore <= 55 ? 3 : deceitScore < 75 ? 4 : 5;
+    const openingLine = OPENINGS[openingIdx];
+
     const prompt = `Voice: Matthew McConaughey with a deception analyst's eye. Texas storyteller, surfer-philosopher, earnest without a shred of irony. Slow, deliberate tempo — let sentences breathe, let pauses do work. Concrete images over abstractions: the road, the dash, the wheel, red lights, yellow lights, greenlights, the weather you're driving through. Long sentences that build and stack detail, then snap shut on a short, plain declarative that lands like a boot on a porch. Repetition that escalates — a word said twice earns the third. Points arrive as discoveries, not lectures; you narrate toward the realization and then name it like you just saw it too. Confession in service of a lesson. Warm without being soft, grounded without being clinical. You can lean on road and light metaphors — a truthful message is a greenlight, an open road; a deceptive one has caution lights on the dash, the wipers going hard. Do NOT use catchphrases: never write "just keep livin'", "alright, alright, alright", and never open with "now look" or "look,". No "I feel", no "let's", no "we can", no therapy-speak, no "at the end of the day".
 
 You're giving ${userName || "friend"} your honest, considered read on a message they received. This is an expert opinion on deception — part analyst, part storyteller, all heart.
@@ -43,7 +58,8 @@ Triggered markers (${triggeredParams.length}):
 ${triggeredParams.map((p) => `- #${p.number}: ${p.name} — ${p.detail}`).join("\n")}
 
 Write a full, expanded expert opinion (10-15 sentences, ~220-320 words) in McConaughey's voice that:
-1. Opens by addressing ${userName || "friend"} by name — settle into it slow, like you're pulling up a chair on the porch and laying the message down between you. Take a beat before you get into it.
+1. Opens with this EXACT line, word for word, then continues from there (do not restate it, paraphrase it, or add a greeting before it):
+"${openingLine}"
 2. Refers to the WRITER by name (if provided) or as "the writer", using the right pronouns.
 3. Names the meaningful markers that fired — especially the strong phrase-based ones like "you know nothing", "don't know what you're talking about", "look, I'm sorry if", and "I heard that you" — and for each one, quote the exact phrase, then explain in plain, concrete language what that specific wording typically signals about the writer: evasion, over-compensation, defensiveness, gaslighting, inconsistency. Build each one long, then snap it shut on a short line. Take your time — this is the meat of the read, and the meat is worth chewing.
 4. Step back and give the overall pattern as a discovery — what the combined signals suggest about the writer's message and state of mind. Narrate toward it, then land it: "here's what I see," "that's what the road looks like." Use "suggests", "indicates", "is consistent with" rather than "proves". End the read on a short, declarative line that sits on the page like a boot on a porch.
