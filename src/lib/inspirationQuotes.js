@@ -1,10 +1,16 @@
 import { SOURCE_QUOTES } from "./sourceQuotes";
 import generatedQuotes from "./generatedQuotes.json";
 
-// 444 pre-written inspirational quotes compiled from:
+// 999 inspirational quotes compiled from:
 //  - Inc.com: "100 Best Motivational Quotes to Inspire Anyone" (Jeff Haden)
 //  - Goodreads: quotes tagged "inspirational"
 //  - WisdomQuotes: "100 Spiritual Quotes" (Maxime Lagace)
+//  - quotes.lifehack.org: "Inspirational Quotes from Poets"
+//  - internetpillar.com: "Timeless Quotes from Ancient Philosophers"
+//  - inspirationfeed.com: "Warrior Quotes"
+//  - burningforsuccess.com: "Kings and Queens Quotes"
+//  - azquotes.com: "Spiritual Healing Quotes"
+//  - Additional curated quotes from philosophers, poets, and spiritual leaders
 // Each entry: { text, author, theme } - theme is a 2-4 word tag used for
 // light keyword matching against the analyzed message.
 
