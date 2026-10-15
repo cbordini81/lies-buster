@@ -35,40 +35,26 @@ const TRIAL_DAYS = { weekly: 7 };
 
 export default async function(req) {
   try {
-    // The app is public (no login), so there is no signed-in user to check.
-    // Verify the caller is the app's own frontend: the SDK calls functions
-    // same-origin, so a legitimate checkout always carries a matching
-    // Origin/Referer. This blocks strangers hitting the public URL to trigger
-    // Stripe API calls with the app's credentials.
-    // The app frontend (builder preview iframe and the published site) runs
-    // on a different base44.app subdomain than this function URL, so a strict
-    // same-origin match would block legitimate checkout. Accept the app's
-    // own origin plus any base44.app origin (preview + published), and rely on
-    // the per-IP rate limiter below to cap strangers hitting the public URL.
-    const isAllowedOrigin = (origin) => {
-      if (!origin) return false;
-      try {
-        const host = new URL(origin).hostname;
-        return host === new URL(req.url).hostname || host.endsWith(".base44.app");
-      } catch {
-        return false;
-      }
-    };
-    const originHeader = req.headers.get("origin");
-    let refererOrigin = null;
-    const refererHeader = req.headers.get("referer");
-    if (refererHeader) {
-      try { refererOrigin = new URL(refererHeader).origin; } catch {}
-    }
-    if (!isAllowedOrigin(originHeader) && !isAllowedOrigin(refererOrigin)) {
-      return Response.json({ error: "Forbidden" }, { status: 403 });
+    // Require a signed-in app user before creating a Stripe checkout session.
+    // The function URL is public, so without this check any stranger could
+    // trigger paid Stripe API calls with the app's secret key. Auth also
+    // guarantees the checkout email matches a real account, so the webhook
+    // can reliably grant premium to the right user.
+    const base44 = createClientFromRequest(req);
+    let user = null;
+    try { user = await base44.auth.me(); } catch {}
+    if (!user) {
+      return Response.json({ error: "Sign in to subscribe." }, { status: 401 });
     }
     if (!checkoutLimiter(getClientIP(req))) {
       return Response.json({ error: "Too many checkout attempts. Please try again later." }, { status: 429 });
     }
 
     const body = await req.json();
-    const { plan, currency, email, promotion_code } = body;
+    const { plan, currency, promotion_code } = body;
+    // Use the authenticated user's email so the webhook can match the
+    // checkout back to this account — never trust a client-supplied email.
+    const email = user.email;
 
     const planSlug = String(plan || "").toLowerCase();
     const cur = String(currency || "usd").toLowerCase();
@@ -86,12 +72,6 @@ export default async function(req) {
     // user cannot reset it from the browser. No phone number is collected.
     let effectiveTrialDays = trialDays;
     if (trialDays > 0) {
-      const base44 = createClientFromRequest(req);
-      let user = null;
-      try { user = await base44.auth.me(); } catch {}
-      if (!user) {
-        return Response.json({ error: "Sign in to start your free trial." }, { status: 401 });
-      }
       const entRes = await base44.asServiceRole.entities.Entitlement.filter({ user_id: user.id }, { limit: 1 });
       const ent = entRes?.items?.[0];
       if (ent?.trial_used) {
