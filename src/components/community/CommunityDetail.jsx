@@ -83,7 +83,7 @@ export default function CommunityDetail({ communityId, authorName, currentUserId
               {threads.map((threadItem) => (
                 <Card key={threadItem.id} className="p-4 rounded-2xl border-slate-200/80 shadow-sm hover:border-violet-300 transition">
                   <button onClick={() => onOpenThread(threadItem.id)} className="text-left w-full">
-                    <h3 className="font-semibold text-slate-900">{threadItem.title}</h3>
+                    <h3 className="font-semibold text-violet-600">{threadItem.title}</h3>
                     <p className="text-sm text-slate-500 mt-1 line-clamp-2 leading-snug">{threadItem.body}</p>
                   </button>
                   <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100">
