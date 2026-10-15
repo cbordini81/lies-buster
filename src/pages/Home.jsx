@@ -186,11 +186,11 @@ export default function Home() {
     base44.auth.me().then((u) => {
       setAnalysisCycleCount(u.analysis_cycle_count || 0);
     }).catch(() => {});
-    // Derive Astro (30), Twin Flames (250) and Soul (400) unlock state directly
+    // Derive Astro (20), Twin Flames (250) and Soul (400) unlock state directly
     // from the user's actual analysis count, so access never depends on a flag.
     base44.entities.Analysis.count({}).then((total) => {
       setAnalysisTotalCount(total);
-      setAstroUnlocked(total >= 30);
+      setAstroUnlocked(total >= 20);
       setTwinFlamesUnlocked(total >= 250);
       setSoulUnlocked(total >= 400);
     }).catch(() => {}).finally(() => setAnalysisCountLoading(false));

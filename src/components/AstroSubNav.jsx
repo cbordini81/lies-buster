@@ -39,7 +39,7 @@ export default function AstroSubNav({ tab, setTab, astroUnlocked, twinFlamesUnlo
           <Star className="w-4 h-4 fill-amber-400 text-amber-500" /> {t("tab.astro")}
           {!astroUnlocked && <>
             <Lock className="w-3 h-3 text-amber-500/70" />
-            <Hint remaining={Math.max(0, 30 - (analysisTotalCount || 0))} />
+            <Hint remaining={Math.max(0, 20 - (analysisTotalCount || 0))} />
           </>}
         </button>
         <button

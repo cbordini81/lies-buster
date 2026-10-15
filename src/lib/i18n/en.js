@@ -272,14 +272,14 @@ const en = {
   // Astro preview
 "astro.preview.description": "Your personal natal and synastry astrology readings — the stars mirror what your own discernment has already uncovered. See your chart wheel, rising sign, planet-in-house meanings, and the karmic aspects between two people.",
   "preview.title": "The Astrologer's Reckoning",
-  "preview.gift": "A gift for those who have walked the ancient road of thirty reckonings.",
-  "preview.unlocksAt": "This reading unlocks at 30 analyses",
+  "preview.gift": "A gift for those who have walked the ancient road of twenty reckonings.",
+  "preview.unlocksAt": "This reading unlocks at 20 analyses",
   "preview.walkRoad": "Walk the ancient road — complete {n} more {reckoning} — and the stars will mirror what your own discernment has already uncovered.",
   "preview.reckoningSingular": "reckoning",
   "preview.reckoningPlural": "reckonings",
   "preview.yourJourney": "Your journey",
   "preview.glimpse": "A glimpse of what awaits",
-  "preview.sealedUntil": "Sealed until 30",
+  "preview.sealedUntil": "Sealed until 20",
 
   // Twin Flames preview
   "twinflames.preview.title": "Twin Flames",
@@ -314,7 +314,7 @@ const en = {
   "trends.elevation": "The elevation",
   "trends.elevationSub": "Each truth you name lifts you higher — a breath become a breeze, a root become a wing.",
   "trends.analysisVolume": "Analysis volume",
-  "trends.reach90": "✦ Reach 30 power steps to unlock your free personal astro reading.",
+  "trends.reach90": "✦ Reach 20 power steps to unlock your free personal astro reading.",
 
   // Astro reading extras
   "astro.printReading": "Print Reading",

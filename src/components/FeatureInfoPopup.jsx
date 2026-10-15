@@ -11,7 +11,7 @@ const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 
 const FEATURES = {
   astro: {
-    threshold: 30,
+    threshold: 20,
     titleKey: "preview.title",
     descKey: "astro.preview.description",
     unlocksKey: "preview.unlocksAt",

@@ -24,7 +24,7 @@ const MESSAGES = [
   { min: 2, text: "You are growing stronger. Each analysis deepens your roots and raises your branches." },
   { min: 5, text: "Your roots are taking hold. You are learning to stand in your own truth." },
   { min: 15, text: "Your roots run deep now. Storms may come, but you stand grounded in your own truth." },
-  { min: 30, text: "The stars open to you. Your Astro reading is unlocked — the sky mirrors what your discernment has already uncovered." },
+  { min: 20, text: "The stars open to you. Your Astro reading is unlocked — the sky mirrors what your discernment has already uncovered." },
   { min: 35, text: "What an ancient strength you've grown. You are rooted, you are reaching, you are whole." },
   { min: 70, text: "You have become the oak. Unshakable, enduring, and fully your own." },
   { min: 90, text: "Your branches shelter others now. A living testament to all you have weathered and overcome." },

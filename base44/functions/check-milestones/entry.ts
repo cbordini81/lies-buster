@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
 
-const MILESTONES = [2, 5, 15, 30, 35, 70, 90, 111];
+const MILESTONES = [2, 5, 15, 20, 35, 70, 90, 111];
 
 const REWARDS = {
   2: { type: "heart", emoji: "❤️", title: "A heart for you", message: "Two words faced — two breaths towards your true voice. Your heart is already leading the way." },
@@ -8,7 +8,7 @@ const REWARDS = {
   15: { type: "bunny", emoji: "🐰", title: "A little companion", message: "Fifteen power steps! A bunny has hopped onto your ancient road to keep you company on the way." },
   35: { type: "gold_star", emoji: "⭐", title: "A gold star beside your name", message: "A gold star now shines beside your name — a quiet, lasting mark of all you have faced and named." },
   70: { type: "fireworks", emoji: "🎆", title: "Fireworks in your honour", message: "Seventy power steps. The sky lights up to celebrate how far you've come." },
-  30: { type: "astro", emoji: "✨", title: "The stars open to you", message: "Thirty reckonings. The stars have been waiting for you — your Astro reading is now unlocked." },
+  20: { type: "astro", emoji: "✨", title: "The stars open to you", message: "Twenty reckonings. The stars have been waiting for you — your Astro reading is now unlocked." },
   90: { type: "badge", emoji: "🏅", title: "The Badge of Honour", message: "You've earned the Badge of Honour — a quiet mark of all you have faced and named." },
   111: { type: "astro", emoji: "✨", title: "The ancient road begins anew", message: "You've walked the full road — one hundred and eleven reckonings. The cycle resets, and your rewards await you once more." },
 };
@@ -57,7 +57,7 @@ export default async function(req) {
       newly.forEach((m) => {
         rewards.push(REWARDS[m]);
         if (m === 35) updates.has_gold_star = true;
-        if (m === 30) {
+        if (m === 20) {
           updates.astro_unlocked = true;
           astroUnlocked = true;
           if (analysisResult) {

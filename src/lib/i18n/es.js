@@ -272,14 +272,14 @@ const es = {
   // Astro preview
 "astro.preview.description": "Tus lecturas astrológicas natales y de sinastria — las estrellas reflejan lo que tu propio discernimiento ya ha descubierto. Ve la rueda de tu carta, el ascendente, los significados de los planetas en las casas y los aspectos kármicos entre dos personas.",
   "preview.title": "El Cómputo del Astrólogo",
-  "preview.gift": "Un regalo para quienes han recorrido el antiguo camino de treinta veredictos.",
-  "preview.unlocksAt": "Esta lectura se desbloquea a 30 análisis",
+  "preview.gift": "Un regalo para quienes han recorrido el antiguo camino de veinte veredictos.",
+  "preview.unlocksAt": "Esta lectura se desbloquea a 20 análisis",
   "preview.walkRoad": "Recorre el antiguo camino — completa {n} {reckoning} más — y las estrellas reflejarán lo que tu propio discernimiento ya ha descubierto.",
   "preview.reckoningSingular": "veredicto",
   "preview.reckoningPlural": "veredictos",
   "preview.yourJourney": "Tu viaje",
   "preview.glimpse": "Un vistazo de lo que espera",
-  "preview.sealedUntil": "Sellado hasta 30",
+  "preview.sealedUntil": "Sellado hasta 20",
 
   // Twin Flames preview
   "twinflames.preview.title": "Llamas Gemelas",
@@ -314,7 +314,7 @@ const es = {
   "trends.elevation": "La elevación",
   "trends.elevationSub": "Cada verdad que nombras te eleva más alto — un aliento convertido en brisa, una raíz convertida en ala.",
   "trends.analysisVolume": "Volumen de análisis",
-  "trends.reach90": "✦ Alcanza 30 pasos de poder para desbloquear tu lectura astrológica personal gratuita.",
+  "trends.reach90": "✦ Alcanza 20 pasos de poder para desbloquear tu lectura astrológica personal gratuita.",
 
   // Astro reading extras
   "astro.printReading": "Imprimir Lectura",

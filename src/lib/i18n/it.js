@@ -272,14 +272,14 @@ const it = {
   // Astro preview
 "astro.preview.description": "Le tue letture astrologiche natali e di sinastria — le stelle riflettono ciò che il tuo discernimento ha già scoperto. Vedi la ruota del tuo tema, l'ascendente, i significati dei pianeti nelle case e gli aspetti karmici tra due persone.",
   "preview.title": "Il Calcolo dell'Astrologo",
-  "preview.gift": "Un dono per chi ha percorso l'antica strada dei trenta verdetti.",
-  "preview.unlocksAt": "Questa lettura si sblocca a 30 analisi",
+  "preview.gift": "Un dono per chi ha percorso l'antica strada dei venti verdetti.",
+  "preview.unlocksAt": "Questa lettura si sblocca a 20 analisi",
   "preview.walkRoad": "Percorri l'antica strada — completa altri {n} {reckoning} — e le stelle specchieranno ciò che il tuo discernimento ha già svelato.",
   "preview.reckoningSingular": "verdettto",
   "preview.reckoningPlural": "verdetti",
   "preview.yourJourney": "Il tuo percorso",
   "preview.glimpse": "Un assaggio di ciò che attende",
-  "preview.sealedUntil": "Sigillato fino a 30",
+  "preview.sealedUntil": "Sigillato fino a 20",
 
   // Twin Flames preview
   "twinflames.preview.title": "Fiamme Gemelle",
@@ -314,7 +314,7 @@ const it = {
   "trends.elevation": "L'elevazione",
   "trends.elevationSub": "Ogni verità che nomini ti solleva più in alto — un respiro diventato brezza, una radice diventata ala.",
   "trends.analysisVolume": "Volume delle analisi",
-  "trends.reach90": "✦ Raggiungi 30 passi di potere per sbloccare la tua lettura astrologica personale gratuita.",
+  "trends.reach90": "✦ Raggiungi 20 passi di potere per sbloccare la tua lettura astrologica personale gratuita.",
 
   // Astro reading extras
   "astro.printReading": "Stampa lettura",
