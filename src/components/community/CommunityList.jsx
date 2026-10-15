@@ -112,7 +112,7 @@ export default function CommunityList({ authorName, isAdmin, currentUserId, onOp
                   <div className="flex items-start gap-3">
                     <span className="text-2xl">{c.emoji || "💬"}</span>
                     <div className="min-w-0">
-                      <h3 className="font-semibold text-slate-900 truncate">{c.name}</h3>
+                      <h3 className="font-semibold truncate" style={{ color: "#7c3aed" }}>{c.name}</h3>
                       <p className="text-xs text-violet-500 mt-0.5">{c.category || t("community.general")}</p>
                       <p className="text-sm text-slate-500 mt-1.5 line-clamp-2 leading-snug">{c.description || t("community.noDescription")}</p>
                       <p className="text-[11px] text-slate-400 mt-2">{t("community.by")} {c.author_name || t("community.anonymous")}</p>
