@@ -259,7 +259,7 @@ export function vertex(lstDeg, latDeg) {
   const coLatRad = coLat * RAD;
   const oblRad = OBLIQUITY * RAD;
   const y = -Math.cos(lstRad);
-  const x = -(Math.sin(oblRad) * Math.sin(lstRad) + Math.cos(oblRad) * Math.tan(coLatRad));
+  const x = Math.cos(oblRad) * Math.sin(lstRad) - Math.sin(oblRad) * Math.tan(coLatRad);
   return rev(Math.atan2(y, x) * DEG);
 }
 
