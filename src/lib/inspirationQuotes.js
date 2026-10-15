@@ -1,3 +1,6 @@
+import { SOURCE_QUOTES } from "./sourceQuotes";
+import generatedQuotes from "./generatedQuotes.json";
+
 // 444 pre-written inspirational quotes compiled from:
 //  - Inc.com: "100 Best Motivational Quotes to Inspire Anyone" (Jeff Haden)
 //  - Goodreads: quotes tagged "inspirational"
@@ -5,7 +8,7 @@
 // Each entry: { text, author, theme } - theme is a 2-4 word tag used for
 // light keyword matching against the analyzed message.
 
-export const INSPIRATION_QUOTES = [
+const _ORIGINAL_QUOTES = [
   { text: "May your choices reflect your hopes, not your fears.", author: "Nelson Mandela", theme: "Courage to Choose" },
   { text: "If one advances confidently in the direction of his dreams, and endeavors to live the life which he has imagined, he will meet with a success unexpected in common hours.", author: "Henry David Thoreau", theme: "Follow Your Dreams" },
   { text: "In a moment of decision, the best thing you can do is the right thing, the next best thing is the wrong thing, and the worst thing you can do is nothing.", author: "Theodore Roosevelt", theme: "Take Action" },
@@ -451,6 +454,16 @@ export const INSPIRATION_QUOTES = [
   { text: "Sometimes the closure you need is not an apology. It's accepting that they'll never give you one.", author: "Anonymous", theme: "Accept No Apology" },
   { text: "You can't heal a wound by pretending it isn't there.", author: "Anonymous", theme: "Acknowledge the Wound" },
 ];
+
+// Combine original quotes with sourced and generated quotes, dedup by text, trim to 999
+const _ALL_QUOTES = [..._ORIGINAL_QUOTES, ...SOURCE_QUOTES, ...generatedQuotes];
+const _seen = new Set();
+export const INSPIRATION_QUOTES = _ALL_QUOTES.filter((q) => {
+  const key = (q.text || "").toLowerCase().trim();
+  if (!key || _seen.has(key)) return false;
+  _seen.add(key);
+  return true;
+}).slice(0, 999);
 
 export const THEME_KEYWORDS = {
   courage: ["courage", "brave", "fear", "afraid", "strong", "strength"],
