@@ -57,7 +57,7 @@ export default function CommunityList({ authorName, isAdmin, currentUserId, onOp
     <div>
       <div className="flex items-center justify-between mb-5 gap-4">
         <div>
-          <h2 className="text-2xl font-semibold tracking-tight text-slate-900 flex items-center gap-2">
+          <h2 className="text-2xl font-semibold tracking-tight flex items-center gap-2" style={{ color: "#7c3aed" }}>
             <Users className="w-6 h-6 text-violet-500" /> {t("community.heading")}
           </h2>
           <p className="text-sm text-slate-500 mt-1">{t("community.openThreadHint")}</p>

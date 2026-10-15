@@ -63,7 +63,7 @@ export default function CommunityDetail({ communityId, authorName, currentUserId
             <div className="flex items-start gap-3 min-w-0">
               <span className="text-3xl">{community.emoji || "💬"}</span>
               <div className="min-w-0">
-                <h2 className="text-2xl font-semibold tracking-tight text-slate-900">{community.name}</h2>
+                <h2 className="text-2xl font-semibold tracking-tight" style={{ color: "#7c3aed" }}>{community.name}</h2>
                 <p className="text-xs text-violet-500 mt-0.5">{community.category || t("community.general")}</p>
                 {community.description && <p className="text-sm text-slate-500 mt-1.5 leading-relaxed whitespace-pre-wrap break-words">{community.description}</p>}
                 <p className="text-[11px] text-slate-400 mt-2">{t("community.by")} {community.author_name || t("community.anonymous")}</p>

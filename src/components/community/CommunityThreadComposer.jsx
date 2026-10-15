@@ -40,9 +40,9 @@ export default function CommunityThreadComposer({ communityId, authorName, onPos
   return (
     <Card className="p-5 mb-5 rounded-2xl shadow-sm">
       <form onSubmit={submit} noValidate className="space-y-3">
-        <h3 className="font-semibold">{L("Nuova discussione", "Nuevo hilo", "New thread")}</h3>
+        <h3 className="font-semibold" style={{ color: "#7c3aed" }}>{L("Nuova discussione", "Nuevo hilo", "New thread")}</h3>
         <label className="block text-sm" htmlFor="community-thread-title">{L("Titolo della discussione (facoltativo)", "Título del hilo (opcional)", "Thread title (optional)")}</label>
-        <input id="community-thread-title" name="title" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus className="block w-full rounded-md border border-input bg-background px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-ring" />
+        <input id="community-thread-title" name="title" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus className="block w-full rounded-md border border-input bg-background px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-ring" style={{ color: "#7c3aed" }} />
         <label className="block text-sm" htmlFor="community-thread-body">{L("Il tuo messaggio", "Tu mensaje", "Your message")}</label>
         <textarea id="community-thread-body" name="body" value={body} onChange={(e) => setBody(e.target.value)} rows={5} placeholder={L("Scrivi il tuo messaggio…", "Escribe tu mensaje…", "Write your message…")} className="block w-full resize-y rounded-md border border-input bg-background px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-ring" />
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
