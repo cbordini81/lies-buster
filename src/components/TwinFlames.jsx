@@ -13,6 +13,7 @@ import KarmicAspects from "@/components/KarmicAspects";
 import KarmicChartWheel from "@/components/KarmicChartWheel";
 import KarmicGlossary from "@/components/KarmicGlossary";
 import { printTwinFlamesReading } from "@/lib/twinFlamesPrint";
+import { composeTwinFlamesReading } from "@/lib/twinFlamesReading";
 import ReadingShare from "@/components/ReadingShare";
 import MysticWheel from "@/components/MysticWheel";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -113,7 +114,7 @@ export default function TwinFlames() {
       }
       setChartData(chartData);
 
-      setReading(chartData?.reading || "");
+      setReading(composeTwinFlamesReading(chartData, readingMode, lang, name, theirName));
     } catch (e) {
       setReading("The veil grows thick and the stars are dim — return when the night has cleared, and ask again.");
     }

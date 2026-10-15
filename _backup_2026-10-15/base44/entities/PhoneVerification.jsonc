@@ -1,0 +1,52 @@
+{
+  "name": "PhoneVerification",
+  "type": "object",
+  "properties": {
+    "phone": {
+      "type": "string"
+    },
+    "code_hash": {
+      "type": "string"
+    },
+    "code_expires": {
+      "type": "string"
+    },
+    "attempts": {
+      "type": "number",
+      "default": 0
+    },
+    "verified": {
+      "type": "boolean",
+      "default": false
+    },
+    "trial_used": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "phone"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
