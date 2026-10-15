@@ -314,7 +314,7 @@ const en = {
   "trends.elevation": "The elevation",
   "trends.elevationSub": "Each truth you name lifts you higher — a breath become a breeze, a root become a wing.",
   "trends.analysisVolume": "Analysis volume",
-  "trends.reach90": "✦ Reach 20 power steps to unlock your free personal astro reading.",
+  "trends.reach90": "✦ Reach 30 power steps to unlock your free personal astro reading.",
 
   // Astro reading extras
   "astro.printReading": "Print Reading",

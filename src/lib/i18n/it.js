@@ -314,7 +314,7 @@ const it = {
   "trends.elevation": "L'elevazione",
   "trends.elevationSub": "Ogni verità che nomini ti solleva più in alto — un respiro diventato brezza, una radice diventata ala.",
   "trends.analysisVolume": "Volume delle analisi",
-  "trends.reach90": "✦ Raggiungi 20 passi di potere per sbloccare la tua lettura astrologica personale gratuita.",
+  "trends.reach90": "✦ Raggiungi 30 passi di potere per sbloccare la tua lettura astrologica personale gratuita.",
 
   // Astro reading extras
   "astro.printReading": "Stampa lettura",

@@ -314,7 +314,7 @@ const es = {
   "trends.elevation": "La elevación",
   "trends.elevationSub": "Cada verdad que nombras te eleva más alto — un aliento convertido en brisa, una raíz convertida en ala.",
   "trends.analysisVolume": "Volumen de análisis",
-  "trends.reach90": "✦ Alcanza 20 pasos de poder para desbloquear tu lectura astrológica personal gratuita.",
+  "trends.reach90": "✦ Alcanza 30 pasos de poder para desbloquear tu lectura astrológica personal gratuita.",
 
   // Astro reading extras
   "astro.printReading": "Imprimir Lectura",
