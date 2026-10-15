@@ -493,6 +493,28 @@ export const THEME_KEYWORDS = {
 export function selectQuotes(text, count = 4) {
   const lower = (text || "").toLowerCase();
   const pool = INSPIRATION_QUOTES;
+  if (pool.length === 0 || count <= 0) return [];
+
+  // Deterministic seed from message text (changes with nonce appended by caller)
+  let seed = 0;
+  for (let i = 0; i < (text || "").length; i++) {
+    seed = (seed * 31 + (text || "").charCodeAt(i)) >>> 0;
+  }
+  let state = seed || 1;
+  const rand = () => {
+    state = (state * 1664525 + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+
+  // Fisher-Yates shuffle (deterministic, seeded)
+  const shuffle = (arr) => {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
 
   // Keyword match: collect indices whose theme keywords appear in the message
   const matched = new Set();
@@ -504,45 +526,27 @@ export function selectQuotes(text, count = 4) {
     }
   }
 
-  // Deterministic seed from message text
-  let seed = 0;
-  for (let i = 0; i < (text || "").length; i++) {
-    seed = (seed * 31 + (text || "").charCodeAt(i)) >>> 0;
-  }
-
-  // Simple LCG for reproducible picks
-  let state = seed || 1;
-  const rand = () => {
-    state = (state * 1664525 + 1013904223) >>> 0;
-    return state / 4294967296;
-  };
-
+  // First pass: shuffle matched indices, pick from them
   const picked = [];
   const used = new Set();
-
-  // First pass: from matched set
-  const matchedArr = [...matched];
-  while (picked.length < count && matchedArr.length > 0) {
-    const idx = matchedArr[Math.floor(rand() * matchedArr.length)];
-    if (!used.has(idx)) {
-      used.add(idx);
-      picked.push(pool[idx]);
-    }
-    if (used.size >= matchedArr.length) break;
+  for (const idx of shuffle([...matched])) {
+    if (picked.length >= count) break;
+    picked.push(pool[idx]);
+    used.add(idx);
   }
 
-  // Second pass: fill from full pool
-  let guard = 0;
-  while (picked.length < count && guard < pool.length * 4) {
-    guard++;
-    const idx = Math.floor(rand() * pool.length);
-    if (!used.has(idx)) {
-      used.add(idx);
-      picked.push(pool[idx]);
+  // Second pass: shuffle full pool, fill remaining slots
+  if (picked.length < count) {
+    for (const idx of shuffle([...pool.keys()])) {
+      if (picked.length >= count) break;
+      if (!used.has(idx)) {
+        picked.push(pool[idx]);
+        used.add(idx);
+      }
     }
   }
 
-  return picked.slice(0, count).map((q) => ({
+  return picked.map((q) => ({
     text: q.text,
     theme: q.theme,
     author: q.author,
