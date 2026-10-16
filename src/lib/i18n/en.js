@@ -411,7 +411,7 @@ const en = {
   "plans.feature.community": "Full access to community board",
   "plans.feature.weekTrial": "1 week free, then pay weekly",
   "plans.feature.save50": "Save 50% vs weekly",
-  "plans.feature.save58": "Save 58% vs weekly",
+  "plans.feature.save58": "Save 58% Vs Monthly",
   "plans.feature.priority": "Priority support",
   "plans.feature.cancel": "Cancel anytime",
 };

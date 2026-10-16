@@ -411,7 +411,7 @@ const it = {
   "plans.feature.community": "Accesso completo alla bacheca della community",
   "plans.feature.weekTrial": "1 settimana gratis, poi pagamento settimanale",
   "plans.feature.save50": "Risparmia 50% rispetto al settimanale",
-  "plans.feature.save58": "Risparmia 58% rispetto al settimanale",
+  "plans.feature.save58": "Risparmia 58% rispetto al mensile",
   "plans.feature.priority": "Supporto prioritario",
   "plans.feature.cancel": "Cancella in qualsiasi momento",
 };
