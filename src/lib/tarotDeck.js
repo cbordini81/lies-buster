@@ -283,13 +283,13 @@ export function drawCards(deckKey, count) {
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
   return shuffled.slice(0, count).map((card) => {
-    // Magic Luna (Thoth) tends to draw more upright cards than the others —
-    // roughly 72% upright vs the standard 50/50 — so her readings lean
-    // toward the constructive, illuminating side of the deck.
+    // Magic Luna (Thoth) tends to draw more upright cards than the others,
+    // but capped at ~7 out of 10 upright — so her readings lean toward the
+    // constructive, illuminating side without overwhelming the spread.
     const reversed = isOracle
       ? false
       : deckKey === "thoth"
-        ? randomIndex(100) < 28
+        ? randomIndex(100) < 32
         : randomIndex(2) === 1;
     return {
       name: card.name,
