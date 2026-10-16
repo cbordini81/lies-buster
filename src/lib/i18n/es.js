@@ -403,6 +403,7 @@ const es = {
   "plans.desc.monthly": "Más popular — mejor equilibrio",
   "plans.desc.yearly": "Mejor valor — ahorra 58%",
   "plans.trial.weekly": "1 semana de prueba gratis",
+  "plans.trial.billingStart": "El cobro comienza después de tu prueba gratis de 7 días",
   "plans.badge.50off": "50% de descuento",
   "plans.feature.unlimited": "Análisis ilimitados",
   "plans.feature.breakdown": "Desglose completo de 600+ parámetros",

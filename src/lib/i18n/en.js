@@ -403,6 +403,7 @@ const en = {
   "plans.desc.monthly": "Most popular — best balance",
   "plans.desc.yearly": "Best value — save 58%",
   "plans.trial.weekly": "1 week free trial",
+  "plans.trial.billingStart": "Billing starts after your 7-day free trial",
   "plans.badge.50off": "50% off",
   "plans.feature.unlimited": "Unlimited analyses",
   "plans.feature.breakdown": "Full 600+ parameters breakdown",

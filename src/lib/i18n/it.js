@@ -403,6 +403,7 @@ const it = {
   "plans.desc.monthly": "Più popolare — miglior equilibrio",
   "plans.desc.yearly": "Miglior valore — risparmia 58%",
   "plans.trial.weekly": "1 settimana di prova gratuita",
+  "plans.trial.billingStart": "L'addebito inizia dopo la tua prova gratuita di 7 giorni",
   "plans.badge.50off": "50% di sconto",
   "plans.feature.unlimited": "Analisi illimitate",
   "plans.feature.breakdown": "Analisi completa di 600+ parametri",

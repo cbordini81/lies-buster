@@ -186,7 +186,12 @@ export default function PricingPlans() {
                 <span className="text-sm text-slate-500">{plan.period}</span>
               </div>
               {plan.trial &&
-              <p className="mb-4 text-xs text-emerald-600 font-medium">{plan.trial}</p>
+              <div className="mb-4">
+                <p className="text-xs text-emerald-600 font-medium">{plan.trial}</p>
+                {plan.id === "weekly" &&
+                <p className="text-xs text-slate-500 mt-1">{t("plans.trial.billingStart")}</p>
+                }
+              </div>
               }
               {!plan.trial &&
               <div className="mb-4" />
