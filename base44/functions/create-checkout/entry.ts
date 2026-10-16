@@ -99,6 +99,9 @@ export default async function(req) {
     params.append("metadata[base44_app_id]", appId || "");
     params.append("subscription_data[metadata][base44_app_id]", appId || "");
     if (email) params.append("customer_email", email);
+    // Explicitly disable phone-number collection on the Stripe Checkout page,
+    // overriding any account-level Dashboard default that would prompt for it.
+    params.append("phone_number_collection[enabled]", "false");
     if (effectiveTrialDays > 0) {
       params.append("subscription_data[trial_period_days]", String(effectiveTrialDays));
     }
