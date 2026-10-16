@@ -210,6 +210,7 @@ const it = {
 
   // Expert opinion
   "expert.label": "Parere dell'esperto",
+  "expert.loading": "Mi siedo a leggere questo… un secondo.",
 
   // Trends
   "trends.heading": "Trend",
