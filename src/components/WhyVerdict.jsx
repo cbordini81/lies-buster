@@ -1,40 +1,55 @@
-import React, { useState, memo } from "react";
+import React, { useState, useMemo, memo } from "react";
 import localize from "@/lib/i18n/localize";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Lightbulb, Loader2, ChevronDown, ChevronUp } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { Lightbulb, Loader2, ChevronDown, ChevronUp, Lock } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { useAuth } from "@/lib/AuthContext";
+import { composeWhyVerdict } from "@/lib/whyVerdictComposer";
+import { isPremiumUser } from "@/lib/premiumCheck";
 
 function WhyVerdictImpl({ result }) {
   const { lang, t } = useLanguage();
+  const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [locked, setLocked] = useState(false);
   const [data, setData] = useState(null);
-  const [error, setError] = useState("");
 
-  const fetchExplanation = async () => {
-    if (data) {
-      setOpen((o) => !o);
+  // Compose instantly — pure client-side logic, no network call.
+  const composed = useMemo(() => {
+    return composeWhyVerdict({
+      text: result?.text || "",
+      parameters: result?.parameters || [],
+      verdict: result?.truth_score >= 50 ? "truthful" : "deceitful",
+      deceitScore: result?.deceit_score ?? 0,
+      truthScore: result?.truth_score ?? 0,
+      lang,
+    });
+  }, [result, lang]);
+
+  const handleToggle = async () => {
+    if (open) {
+      setOpen(false);
       return;
     }
-    setLoading(true);
-    setError("");
-    try {
-      const res = await base44.functions.invoke("explain-deception", {
-        text: result?.text || "",
-        parameters: result?.parameters || [],
-        verdict: result?.truth_score >= 50 ? "truthful" : "deceitful",
-        deceitScore: result?.deceit_score ?? 0,
-        truthScore: result?.truth_score ?? 0,
-        lang,
-      });
-      setData(res.data);
-      setOpen(true);
-    } catch (e) {
-      setError(e?.message || "Could not generate explanation.");
+    // First open: verify premium (cached, one lightweight query).
+    if (!data) {
+      setLoading(true);
+      try {
+        const premium = await isPremiumUser(user);
+        if (!premium) {
+          setLocked(true);
+          setLoading(false);
+          return;
+        }
+        setData(composed);
+      } catch {
+        setLocked(true);
+      }
+      setLoading(false);
     }
-    setLoading(false);
+    setOpen(true);
   };
 
   return localize(
@@ -50,17 +65,20 @@ function WhyVerdictImpl({ result }) {
         <Button
           variant="outline"
           size="sm"
-          onClick={fetchExplanation}
+          onClick={handleToggle}
           disabled={loading}
           className="rounded-full border-slate-200 text-slate-700 hover:text-slate-900 shrink-0"
         >
-          {loading ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : data ? (open ? <ChevronUp className="w-4 h-4 mr-1.5" /> : <ChevronDown className="w-4 h-4 mr-1.5" />) : <Lightbulb className="w-4 h-4 mr-1.5" />}
-          {loading ? t("why.analyzing") : data ? (open ? t("why.hide") : t("why.show")) : t("why.explain")}
+          {loading ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : open ? <ChevronUp className="w-4 h-4 mr-1.5" /> : <ChevronDown className="w-4 h-4 mr-1.5" />}
+          {loading ? t("why.analyzing") : open ? t("why.hide") : t("why.explain")}
         </Button>
       </div>
 
-      {error && (
-        <p className="mt-3 text-sm text-rose-600">{t("why.error")}</p>
+      {locked && (
+        <p className="mt-3 text-sm text-rose-600 flex items-center gap-1.5">
+          <Lock className="w-3.5 h-3.5" />
+          {lang === "it" ? "Questa analisi dettagliata è riservata agli abbonati Premium." : lang === "es" ? "Este análisis detallado es exclusivo para suscriptores Premium." : "This detailed analysis is a Premium feature."}
+        </p>
       )}
 
       {open && data && (
