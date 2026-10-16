@@ -70,17 +70,18 @@ export default async function(req) {
     // The weekly plan offers a 7-day trial, one per signed-in user. The
     // trial is tracked on the admin-only Entitlement entity (trial_used) so a
     // user cannot reset it from the browser. No phone number is collected.
+    // Check trial eligibility first, but only mark it consumed AFTER the
+    // checkout session is created — if Stripe's API fails, the user must
+    // not permanently lose their one-time 7-day trial.
     let effectiveTrialDays = trialDays;
+    let shouldMarkTrialUsed = false;
     if (trialDays > 0) {
       const entRes = await base44.asServiceRole.entities.Entitlement.filter({ user_id: user.id }, { limit: 1 });
       const ent = entRes?.items?.[0];
       if (ent?.trial_used) {
         effectiveTrialDays = 0;
       } else {
-        await base44.asServiceRole.entities.Entitlement.upsert(
-          [{ user_id: user.id, trial_used: true }],
-          { key: "user_id" }
-        );
+        shouldMarkTrialUsed = true;
       }
     }
 
