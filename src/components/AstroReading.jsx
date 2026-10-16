@@ -16,6 +16,7 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 import AmbientMusic from "@/components/AmbientMusic";
 import ReadingShare from "@/components/ReadingShare";
 import MysticWheel from "@/components/MysticWheel";
+import { composeAstroReading } from "@/lib/astroReading";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2b211a";
@@ -146,8 +147,10 @@ export default function AstroReading() {
         // If chart computation fails, proceed without computed data
       }
       setChartData(chartData);
-
-      setReading(chartData?.reading || "");
+      const composed = chartData
+        ? composeAstroReading(chartData, isNatal ? "natal" : "synastry", lang, name, theirName)
+        : "";
+      setReading(composed);
     } catch (e) {
       setReading("The veil grows thick and the stars are dim — return when the night has cleared, and ask again.");
     }
