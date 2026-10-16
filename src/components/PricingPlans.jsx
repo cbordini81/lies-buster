@@ -38,7 +38,7 @@ const PLANS = [
   period: "/year",
   description: "Best value — save 58%",
   icon: Sparkles,
-  features: ["Unlimited next generation features usage", "Unlimited analyses", "Full 600+ parameters breakdown", "Save & compare history", "Unlimited interactive Tarot reading", "Full access to community board", "Save 58% vs weekly", "Priority support", "Cancel anytime"],
+  features: ["Unlimited next generation features usage", "Unlimited analyses", "Full 600+ parameters breakdown", "Save & compare history", "Unlimited interactive Tarot reading", "Full access to community board", "Save 58% Vs Monthly", "Priority support", "Cancel anytime"],
   highlight: false
 }];
 
