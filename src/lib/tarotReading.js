@@ -66,7 +66,7 @@ function composeCardInterpretation(card, voice, lang) {
   const isReversed = card.orientation === "reversed";
   const body = isReversed && meaning.reversed ? meaning.reversed : meaning.upright;
 
-  const lead = voice.cardLead[l](card.position || "");
+  const lead = voice.cardLead[l](card.position || "", card.orientation, card.name);
   const voiceName = voice.name[l];
 
   // Each voice wraps the card meaning in its own phrasing.

@@ -3,6 +3,16 @@
 // style for card interpretations, a closing guidance template, and a
 // follow-up style. English and Italian.
 
+// Small deterministic hash so a given card always gets the same lead phrase
+// within a reading, while different cards get different phrases.
+function hashStr(s) {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) {
+    h = (h * 31 + s.charCodeAt(i)) | 0;
+  }
+  return Math.abs(h);
+}
+
 export const VOICES = {
   // Marcello — grounded, warm, practical advice (Rider-Waite)
   riderwaite: {
@@ -65,9 +75,53 @@ export const VOICES = {
       en: "Let's look at them together, nice and slow, the way we'd share a cup of tea.",
       it: "Guardiamole insieme, con calma, come davanti a una tazza di tè."
     },
+    // Aunty Jenny's card lead rotates through 6 uplifting phrases (upright)
+    // and 6 comforting phrases (reversed), chosen deterministically per card
+    // so the same card keeps its phrase within a reading while different
+    // cards get different ones — no more repeating the same line every time.
     cardLead: {
-      en: (pos) => pos ? `In the place of ${pos.toLowerCase()}, dear — and isn't this lovely — ` : "And isn't this lovely — ",
-      it: (pos) => pos ? `Nel posto di ${pos.toLowerCase()}, caro — e non è meraviglioso — ` : "E non è meraviglioso — "
+      en: (pos, orientation, name) => {
+        const upright = [
+          "— and isn't this a blessing — ",
+          "— and what a lovely sign this is — ",
+          "— and there's the light, dear — ",
+          "— and isn't that a comfort — ",
+          "— and see how it shines for you — ",
+          "— and isn't that a gift — "
+        ];
+        const reversed = [
+          "— and don't you worry, we'll find the light in this too — ",
+          "— and even upside-down, there's a kindness in it — ",
+          "— and it's alright, love, the hard cards have the softest lessons — ",
+          "— and don't be afraid, dear, we'll walk through this one together — ",
+          "— and there's no shame in this, not one bit — ",
+          "— and even here, the light is hiding just around the corner — "
+        ];
+        const pool = orientation === "reversed" ? reversed : upright;
+        const phrase = pool[hashStr((name || "") + "|" + (pos || "") + "|" + (orientation || "")) % pool.length];
+        return pos ? `In the place of ${pos.toLowerCase()}, dear ${phrase}` : `And here it is, dear ${phrase}`;
+      },
+      it: (pos, orientation, name) => {
+        const upright = [
+          "— e non è una benedizione, questa — ",
+          "— e che bel segno, caro — ",
+          "— e ecco la luce, tesoro — ",
+          "— e non è un conforto, questo — ",
+          "— e guarda come brilla per te — ",
+          "— e non è un dono, questo — "
+        ];
+        const reversed = [
+          "— e non ti preoccupare, troveremo la luce anche qui — ",
+          "— e anche al rovescio, c'è una gentilezza — ",
+          "— e va tutto bene, tesoro, le carte difficili hanno le lezioni più dolci — ",
+          "— e non aver paura, caro, attraversiamo questa insieme — ",
+          "— e non c'è vergogna qui, nemmeno un po' — ",
+          "— e anche qui, la luce si nasconde dietro l'angolo — "
+        ];
+        const pool = orientation === "reversed" ? reversed : upright;
+        const phrase = pool[hashStr((name || "") + "|" + (pos || "") + "|" + (orientation || "")) % pool.length];
+        return pos ? `Nel posto di ${pos.toLowerCase()}, caro ${phrase}` : `Ed eccola qui, caro ${phrase}`;
+      }
     },
     guidance: {
       en: "Now you listen to your Aunty, because I mean every word: you are stronger than whatever brought you here, and you are more loved than you know. Take the brightest card in this reading and let it be your little light this week. When the doubt comes — and it will, because that's just how doubt is — you hold that card in your heart and remember: you are worthy, you are growing, and the hard part is already behind you. I believe in you, and I always will.",

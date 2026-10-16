@@ -283,14 +283,17 @@ export function drawCards(deckKey, count) {
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
   return shuffled.slice(0, count).map((card) => {
-    // Magic Luna (Thoth) tends to draw more upright cards than the others,
-    // but capped at ~7 out of 10 upright — so her readings lean toward the
-    // constructive, illuminating side without overwhelming the spread.
+    // Magic Luna (Thoth) leans upright (~68%, capped at ~7 of 10) so her
+    // readings favor the constructive, illuminating side. Aunty Jenny
+    // (Marseille) draws even more upright (~80%) — her voice is warm and
+    // uplifting, so the deck leans toward the light for her.
     const reversed = isOracle
       ? false
       : deckKey === "thoth"
         ? randomIndex(100) < 32
-        : randomIndex(2) === 1;
+        : deckKey === "marseille"
+          ? randomIndex(100) < 20
+          : randomIndex(2) === 1;
     return {
       name: card.name,
       arcana: card.arcana,
