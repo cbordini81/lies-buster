@@ -4,7 +4,7 @@
 
 export const THEMES = {
   emotionalManipulation: {
-    nums: [5, 24, 37, 39, 40, 36],
+    nums: [5, 24, 37, 39, 40, 36, 66],
     signal: {
       en: "the wording is working to steer how you feel rather than simply state what happened",
       it: "il wording sta lavorando per pilotare come ti senti piuttosto che dichiarare semplicemente ciò che è successo",
@@ -12,7 +12,7 @@ export const THEMES = {
     },
   },
   defensiveness: {
-    nums: [27, 31, 32, 34, 46],
+    nums: [27, 31, 32, 34, 46, 56, 58, 59, 60, 63, 64, 68],
     signal: {
       en: "the language is deflecting, hedging, or pushing back before there is anything to push back against",
       it: "il linguaggio sta deviando, tergiversando o reagendo prima che ci sia qualcosa contro cui reagire",
@@ -20,7 +20,7 @@ export const THEMES = {
     },
   },
   overAssertion: {
-    nums: [26, 30, 38],
+    nums: [26, 30, 38, 61],
     signal: {
       en: "the sincerity is being over-asserted, which often signals the opposite",
       it: "la sincerità viene troppo rivendicata, il che spesso segnala il contrario",
@@ -36,7 +36,7 @@ export const THEMES = {
     },
   },
   inconsistency: {
-    nums: [41, 42, 43, 25],
+    nums: [41, 42, 43, 25, 57, 67, 69],
     signal: {
       en: "the message contradicts itself internally, which is worth noticing",
       it: "il messaggio si contraddice internamente, il che vale la pena notare",
@@ -44,7 +44,7 @@ export const THEMES = {
     },
   },
   overExplanation: {
-    nums: [33, 15, 17],
+    nums: [33, 15, 17, 62],
     signal: {
       en: "there is more explanation than the situation calls for, which can be a sign of constructing rather than recalling",
       it: "c'è più spiegazione di quanta la situazione ne richieda, il che può essere segno di costruzione piuttosto che di ricordo",
@@ -52,7 +52,7 @@ export const THEMES = {
     },
   },
   dismissiveGaslighting: {
-    nums: [47, 48, 49, 50, 10, 13],
+    nums: [47, 48, 49, 50, 10, 13, 65, 70],
     signal: {
       en: "the language is dismissing, minimizing, or invalidating — the kind of wording that can make you doubt your own reading",
       it: "il linguaggio sta sminuendo o invalidando — il tipo di wording che può farti dubitare della tua stessa lettura",

@@ -515,6 +515,96 @@ export const PARAM_META_IT = {
       ? `Trovato "${hit.words}" nelle parole iniziali.`
       : "Nessuna di quelle parole nelle prime 35 parole.",
   },
+  56: {
+    name: "Risposta selettiva (domande di deflessione che eludono il punto)",
+    detail: (hit) => hit.triggered
+      ? `Domanda di deflessione "${hit.phrase}" — risponde a una domanda con una sfida invece che con il punto.`
+      : "Nessuna deflessione da risposta selettiva rilevata.",
+  },
+  57: {
+    name: "Spostamento della sequenza temporale (riferimenti temporali mutevoli)",
+    detail: (hit) => hit.triggered
+      ? `${hit.words ? `Riferimenti temporali mutevoli ("${hit.words}")` : "Riferimenti temporali mutevoli"} — la sequenza continua a spostarsi.`
+      : "Meno di tre riferimenti temporali mutevoli.",
+  },
+  58: {
+    name: "Distacco spontaneo ('si'/'la gente' invece di 'io')",
+    detail: (hit) => hit.triggered
+      ? `Frase di distacco "${hit.phrase}" — parla delle azioni in astratto invece di assumerle.`
+      : "Nessun distacco spontaneo rilevato.",
+  },
+  59: {
+    name: "Evitamento della responsabilita ('e andata cosi', 'le cose capitano')",
+    detail: (hit) => hit.triggered
+      ? `Frase che evita la responsabilita "${hit.phrase}" — le scelte presentate come cose che capitano.`
+      : "Nessun linguaggio di evitamento della responsabilita rilevato.",
+  },
+  60: {
+    name: "Ambiguita strategica (parole vaghe di tempo/luogo)",
+    detail: (hit) => hit.triggered
+      ? `Riferimenti vaghi "${hit.words}" — i dettagli tenuti deliberatamente sfocati.`
+      : "Nessuna ambiguita strategica ripetuta.",
+  },
+  61: {
+    name: "Inflazione della certezza (assolutamente, definitivamente, al 100%…)",
+    detail: (hit) => hit.triggered
+      ? `${hit.count} parole di certezza inflata — over-assertion di quanto sono sicuri.`
+      : "Nessuna inflazione della certezza rilevata.",
+  },
+  62: {
+    name: "Squilibrio dei dettagli (dettagli secondari elaborati, punto chiave lasciato sottile)",
+    detail: (hit) => hit.triggered
+      ? `Squilibrio — ${hit.total} parole, una frase lunga e frammenti corti; il carico di dettagli e disomogeneo.`
+      : "Nessuno squilibrio di dettagli notevole.",
+  },
+  63: {
+    name: "Eco della domanda (ristatare la domanda invece di rispondere)",
+    detail: (hit) => hit.triggered
+      ? `${hit.count} frase/e riecheggiano la domanda senza rispondere — stallo.`
+      : "Nessun eco della domanda rilevato.",
+  },
+  64: {
+    name: "Controllo della conversazione (mettere limiti a cosa si puo chiedere)",
+    detail: (hit) => hit.triggered
+      ? `Frase di controllo "${hit.phrase}" — cerca di fissare i termini della conversazione.`
+      : "Nessun linguaggio di controllo della conversazione rilevato.",
+  },
+  65: {
+    name: "Inversione della colpa (spostare l'attenzione su chi chiede)",
+    detail: (hit) => hit.triggered
+      ? `Frase di inversione della colpa "${hit.phrase}" — rigira lo scrupolo su di te.`
+      : "Nessuna inversione della colpa rilevata.",
+  },
+  66: {
+    name: "Rassicurazione prematura (rassicurazione nelle parole iniziali)",
+    detail: (hit) => hit.triggered
+      ? `Rassicurazione prematura "${hit.phrase}" nelle prime 40 parole — offre conforto prima che sia richiesto.`
+      : "Nessuna rassicurazione prematura nelle parole iniziali.",
+  },
+  67: {
+    name: "Modifiche narrative inspiegate (in realta, aspetta, cioe…)",
+    detail: (hit) => hit.triggered
+      ? `${hit.count} autocorrezioni — la storia viene editata in tempo reale.`
+      : "Nessuna modifica narrativa inspiegata rilevata.",
+  },
+  68: {
+    name: "Sopra-accomodamento (assenso ripetuto per chiudere lo scrupolo)",
+    detail: (hit) => hit.triggered
+      ? `${hit.count} frasi di assenso — accordo ampio invece di chiarire.`
+      : "Nessun sopra-accomodamento rilevato.",
+  },
+  69: {
+    name: "Asimmetria della memoria (ricordo netto per i dettagli favorevoli, vago per il punto chiave)",
+    detail: (hit) => hit.triggered
+      ? "Dichiara memoria chiara per alcuni dettagli ma memoria povera per il punto chiave — il ricordo e selettivo."
+      : "Nessuna asimmetria della memoria rilevata.",
+  },
+  70: {
+    name: "Test dei limiti tramite umorismo ('scherzo' dopo un'affermazione)",
+    detail: (hit) => hit.triggered
+      ? `Disclaimer umoristico "${hit.phrase}" — lancia un'affermazione e si ritira dietro una battuta se sfidato.`
+      : "Nessun test dei limiti tramite umorismo rilevato.",
+  },
 };
 
 // Italian summary opinions + prefixes (mirror the English ones in analyzeText)

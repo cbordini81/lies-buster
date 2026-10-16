@@ -520,6 +520,96 @@ export const PARAM_META_ES = {
       ? `Encontrado "${hit.words}" en las palabras iniciales.`
       : "Ninguna de esas palabras en las primeras 35 palabras.",
   },
+  56: {
+    name: "Respuesta selectiva (preguntas de deflexion que eluden el punto)",
+    detail: (hit) => hit.triggered
+      ? `Pregunta de deflexion "${hit.phrase}" — responde a una pregunta con un reto en vez del punto.`
+      : "Ninguna deflexion de respuesta selectiva detectada.",
+  },
+  57: {
+    name: "Cambio de linea temporal (referencias temporales cambiantes)",
+    detail: (hit) => hit.triggered
+      ? `${hit.words ? `Referencias temporales cambiantes ("${hit.words}")` : "Referencias temporales cambiantes"} — la linea temporal sigue moviendose.`
+      : "Menos de tres referencias temporales cambiantes.",
+  },
+  58: {
+    name: "Distanciamiento espontaneo ('se'/'la gente' en vez de 'yo')",
+    detail: (hit) => hit.triggered
+      ? `Frase de distanciamiento "${hit.phrase}" — habla de las acciones en abstracto en vez de asumirlas.`
+      : "Ningun distanciamiento espontaneo detectado.",
+  },
+  59: {
+    name: "Evasion de responsabilidad ('asi pasan las cosas', 'simplemente paso')",
+    detail: (hit) => hit.triggered
+      ? `Frase que evita responsabilidad "${hit.phrase}" — las elecciones presentadas como cosas que pasan.`
+      : "Ningun lenguaje de evasion de responsabilidad detectado.",
+  },
+  60: {
+    name: "Ambiguedad estrategica (palabras vagas de tiempo/lugar)",
+    detail: (hit) => hit.triggered
+      ? `Referencias vagas "${hit.words}" — los detalles mantenidos deliberadamente imprecisos.`
+      : "Ninguna ambiguedad estrategica repetida.",
+  },
+  61: {
+    name: "Inflacion de certeza (absolutamente, definitivamente, 100%…)",
+    detail: (hit) => hit.triggered
+      ? `${hit.count} palabras de certeza inflada — over-assertion de lo seguros que estan.`
+      : "Ninguna inflacion de certeza detectada.",
+  },
+  62: {
+    name: "Desequilibrio de detalles (detalles secundarios elaborados, punto clave dejado delgado)",
+    detail: (hit) => hit.triggered
+      ? `Desequilibrio — ${hit.total} palabras, una frase larga mas fragmentos cortos; la carga de detalles es desigual.`
+      : "Ningun desequilibrio de detalles notable.",
+  },
+  63: {
+    name: "Eco de la pregunta (replantear la pregunta en vez de responder)",
+    detail: (hit) => hit.triggered
+      ? `${hit.count} frase(s) repiten la pregunta sin responder — estancamiento.`
+      : "Ningun eco de pregunta detectado.",
+  },
+  64: {
+    name: "Control de la conversacion (limitar lo que se puede preguntar)",
+    detail: (hit) => hit.triggered
+      ? `Frase de control "${hit.phrase}" — intenta fijar los terminos de la conversacion.`
+      : "Ningun lenguaje de control de conversacion detectado.",
+  },
+  65: {
+    name: "Inversion de culpa (dirigir la atencion al que pregunta)",
+    detail: (hit) => hit.triggered
+      ? `Frase de inversion de culpa "${hit.phrase}" — devuelve el escrutinio hacia ti.`
+      : "Ninguna inversion de culpa detectada.",
+  },
+  66: {
+    name: "Reaseguramiento prematuro (reaseguramiento en las palabras iniciales)",
+    detail: (hit) => hit.triggered
+      ? `Reaseguramiento prematuro "${hit.phrase}" en las primeras 40 palabras — ofrece consuelo antes de que se pida.`
+      : "Ningun reaseguramiento prematuro en las palabras iniciales.",
+  },
+  67: {
+    name: "Ediciones narrativas inexplicadas (en realidad, espera, o sea…)",
+    detail: (hit) => hit.triggered
+      ? `${hit.count} autocorrecciones — la historia se edita en tiempo real.`
+      : "Ninguna edicion narrativa inexplicada detectada.",
+  },
+  68: {
+    name: "Sobre-acomodacion (asentimiento repetido para cerrar el escrutinio)",
+    detail: (hit) => hit.triggered
+      ? `${hit.count} frases de acuerdo — asentir amplio en vez de aclarar.`
+      : "Ninguna sobre-acomodacion detectada.",
+  },
+  69: {
+    name: "Asimetria de memoria (recuerdo nitido para detalles favorables, vago para el punto clave)",
+    detail: (hit) => hit.triggered
+      ? "Declara memoria clara para algunos detalles pero memoria pobre para el punto clave — el recuerdo es selectivo."
+      : "Ninguna asimetria de memoria detectada.",
+  },
+  70: {
+    name: "Prueba de limites con humor ('bromeo' despues de una afirmacion)",
+    detail: (hit) => hit.triggered
+      ? `Descargo humoristico "${hit.phrase}" — lanza una afirmacion y se retira tras una broma si lo desafian.`
+      : "Ninguna prueba de limites con humor detectada.",
+  },
 };
 
 // Spanish summary opinions + prefixes (mirror the English/Italian ones)

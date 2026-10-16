@@ -227,6 +227,99 @@ const INVALIDATING_55 = [
   ...ES_INVALIDATING_55,
 ];
 
+// ─── New marker word lists (params 56–70) ────────────────────────
+
+const SELECTIVE_Q_56 = [
+  "why are you asking", "what about you", "who are you to", "what would you know",
+  "why dont you ask", "why do you ask", "what does it matter", "whats it to you",
+];
+
+const TIMELINE_MARKERS_57 = [
+  "yesterday", "today", "tonight", "last night", "earlier", "later", "this morning",
+  "that morning", "that night", "the other day", "a few days ago", "before that",
+  "after that", "then", "first", "afterwards", "ieri", "oggi", "stasera", "l altra sera",
+  "prima", "dopo", "questa mattina", "l altro giorno", "ayer", "hoy", "esta noche",
+  "anoche", "antes", "despues", "esta manana", "el otro dia",
+];
+
+const DISTANCING_58 = [
+  "one does", "one should", "one must", "one would", "people do", "people say",
+  "people think", "someone like me", "a person like me", "you know how people are",
+  "si sa", "si dice", "la gente", "uno fa", "uno dice", "se dice", "se hace",
+  "la gente hace", "uno haria", "se sabe",
+];
+
+const RESPONSIBILITY_59 = [
+  "it just happened", "things happen", "it is what it is", "whatever happens",
+  "stuff happens", "these things happen", "it just sort of", "it kind of just",
+  "capita cosi", "succede cosi", "e andata cosi", "le cose capitano", "sono cose che capitano",
+  "es lo que hay", "las cosas pasan", "asi pasan las cosas", "simplemente paso",
+];
+
+const AMBIGUITY_60 = [
+  "around", "somewhere", "some point", "at some point", "ish", "or so",
+  "more or less", "give or take", "i guess around", "sometime", "at some time",
+  "intorno", "piu o meno", "a un certo punto", "da qualche parte", "all incirca",
+  "alrededor", "mas o menos", "en algun momento", "por ahi", "a veces",
+];
+
+const CERTAINTY_61 = [
+  "absolutely", "definitely", "completely", "totally", "100 percent", "one hundred percent",
+  "i am certain", "i am sure", "i am positive", "without a doubt", "without doubt",
+  "no doubt about it", "i guarantee you", "for a fact",
+  "assolutamente", "definitivamente", "completamente", "totalmente", "sono certo",
+  "sono sicuro", "senza dubbio", "certamente", "al cento per cento",
+  "absolutamente", "definitivamente", "completamente", "totalmente", "estoy seguro",
+  "estoy cierto", "sin duda", "cien por cien", "por seguro",
+];
+
+const CONTROL_64 = [
+  "lets not", "can we just", "drop it", "let it go", "move on", "why are you asking",
+  "why do you ask", "thats enough", "enough of this", "not this again", "here we go again",
+  "non parliamone", "lascia stare", "andiamo avanti", "perche me lo chiedi", "basta cosi",
+  "non ricominciamo", "non stiamo a parlarne",
+  "no hablemos", "dejamelo", "sigamos", "por que me preguntas", "ya basta", "otra vez no",
+];
+
+const BLAME_REVERSAL_65 = [
+  "youre the one", "you are the one", "you always", "you never", "maybe you should",
+  "look at yourself", "you started this", "you made me", "youre the reason", "you caused this",
+  "sei tu quello", "sei tu quella", "tu sempre", "tu non mai", "forse dovresti",
+  "guardati", "hai cominciato tu", "tu mi hai fatto", "la colpa e tua",
+  "eres tu el que", "eres tu la que", "tu siempre", "tu nunca", "quizas tu deberias",
+  "mirate a ti", "tu empezaste", "tu me hiciste", "la culpa es tuya",
+];
+
+const REASSURANCE_66 = [
+  "dont worry", "everything is fine", "its all good", "nothing happened", "nothing went on",
+  "dont worry about it", "its fine", "nothing to worry about", "all good", "no worries",
+  "non preoccuparti", "tutto bene", "non e successo niente", "non ti preoccupare",
+  "tranquillo", "tranquilla", "nessun problema",
+  "no te preocupes", "todo esta bien", "no paso nada", "no te preocupes por eso",
+  "tranquilo", "tranquila", "sin problema",
+];
+
+const NARRATIVE_EDITS_67 = [
+  "actually", "wait", "i mean", "or rather", "what i meant", "let me rephrase",
+  "sorry i mean", "no wait", "well actually", "i should say",
+  "in realta", "aspetta", "cioe", "voglio dire", "intendevo", "mi correggo",
+  "in realidad", "espera", "o sea", "quiero decir", "me refiero", "me corrijo",
+];
+
+const ACCOMMODATION_68 = [
+  "youre right", "you are right", "of course", "sure", "whatever you say",
+  "you have a point", "fair enough", "i suppose so", "if you say so",
+  "hai ragione", "certo", "ovvio", "come vuoi", "dici bene", "hai un punto",
+  "tienes razon", "claro", "por supuesto", "como tu digas", "dices bien", "tienes un punto",
+];
+
+const HUMOR_DISCLAIM_70 = [
+  "just kidding", "jk", "lol just", "im joking", "i was joking", "just joking",
+  "kidding", "haha just", "lol jk", "im just kidding",
+  "scherzo", "stavo scherzando", "dai scherzo", "sto scherzando",
+  "bromeo", "es broma", "broma", "solo bromeo", "estaba bromeando",
+];
+
 // ─── Text utilities ──────────────────────────────────────────────
 
 function normalize(s) {
@@ -832,6 +925,139 @@ export function analyzeText(rawText, lang = "en") {
       hits.length ? `Found "${unique}" in the opening words.` : "None of those words in the first 35 words."));
   }
 
+  // 56 — Selective answering (deflection questions that dodge the point)
+  {
+    const hit = SELECTIVE_Q_56.find((p) => squashed.includes(normalize(p)));
+    params.push(mk(56, { triggered: !!hit, phrase: hit || "" },
+      "Selective answering (deflection questions that dodge the point)",
+      hit ? `Deflection question "${hit}" — answering a question with a challenge instead of the point.` : "No selective-answering deflection detected."));
+  }
+
+  // 57 — Timeline shifting (incompatible time references)
+  {
+    const found = [...new Set(TIMELINE_MARKERS_57.filter((m) => squashed.includes(normalize(m))))];
+    const triggered = found.length >= 3;
+    params.push(mk(57, { triggered, words: found.slice(0, 4).join(", ") },
+      "Timeline shifting (multiple shifting time references)",
+      triggered ? `${found.length} shifting time references ("${found.slice(0, 4).join('", "')}") — the timeline keeps moving.` : "Fewer than three shifting time references."));
+  }
+
+  // 58 — Unprompted distancing (generic "one"/"people" instead of "I")
+  {
+    const hit = DISTANCING_58.find((p) => squashed.includes(normalize(p)));
+    params.push(mk(58, { triggered: !!hit, phrase: hit || "" },
+      "Unprompted distancing (generic 'one'/'people' instead of 'I')",
+      hit ? `Distancing phrase "${hit}" — speaking about actions in the abstract rather than owning them.` : "No unprompted distancing detected."));
+  }
+
+  // 59 — Responsibility avoidance ("it just happened", "things happen")
+  {
+    const hit = RESPONSIBILITY_59.find((p) => squashed.includes(normalize(p)));
+    params.push(mk(59, { triggered: !!hit, phrase: hit || "" },
+      "Responsibility avoidance ('it just happened', 'things happen')",
+      hit ? `Responsibility-avoiding phrase "${hit}" — framing choices as things that just happened.` : "No responsibility-avoidance language detected."));
+  }
+
+  // 60 — Strategic ambiguity (vague time/place words)
+  {
+    const hits = AMBIGUITY_60.filter((p) => squashed.includes(normalize(p)));
+    params.push(mk(60, { triggered: hits.length >= 2, words: hits.slice(0, 3).join(", ") },
+      "Strategic ambiguity (vague time/place words: around, somewhere…)",
+      hits.length >= 2 ? `Vague references "${hits.slice(0, 3).join('", "')}" — specifics kept deliberately loose.` : "No repeated strategic ambiguity."));
+  }
+
+  // 61 — Certainty inflation (absolutely, definitely, 100%…)
+  {
+    const count = CERTAINTY_61.reduce((acc, w) => acc + (squashed.split(normalize(w)).length - 1), 0);
+    params.push(mk(61, { triggered: count > 1, count },
+      "Certainty inflation (absolutely, definitely, 100%…)",
+      count > 1 ? `${count} certainty-inflating words — over-asserting how sure they are.` : "No certainty inflation detected."));
+  }
+
+  // 62 — Detail imbalance (long message with very short choppy segments)
+  {
+    const sentences = splitSentences(raw);
+    const longOne = sentences.some((s) => (s.match(/[A-Za-zÀ-ÿ''-]+/g) || []).length > 30);
+    const shortOnes = sentences.filter((s) => {
+      const wc = (s.match(/[A-Za-zÀ-ÿ''-]+/g) || []).length;
+      return wc >= 1 && wc <= 3;
+    }).length;
+    const triggered = words.length > 100 && longOne && shortOnes >= 2;
+    params.push(mk(62, { triggered, total: words.length },
+      "Detail imbalance (elaborate side details, key point left thin)",
+      triggered ? `Imbalance — ${words.length} words, a long sentence plus ${shortOnes} very short fragments; detail load is uneven.` : "No notable detail imbalance."));
+  }
+
+  // 63 — Question echoing (reformulating the question instead of answering)
+  {
+    const echoStarts = splitSentences(raw).filter((s) => {
+      const n = normalize(s);
+      return (n.startsWith("why ") || n.startsWith("what ") || n.startsWith("so youre saying") || n.startsWith("so you are saying")) && !n.endsWith("?");
+    }).length;
+    params.push(mk(63, { triggered: echoStarts > 0, count: echoStarts },
+      "Question echoing (restating the question instead of answering)",
+      echoStarts > 0 ? `${echoStarts} sentence(s) echo the question back without answering — stalling.` : "No question-echoing detected."));
+  }
+
+  // 64 — Conversation control (setting limits on what may be asked)
+  {
+    const hit = CONTROL_64.find((p) => squashed.includes(normalize(p)));
+    params.push(mk(64, { triggered: !!hit, phrase: hit || "" },
+      "Conversation control (setting limits on what may be asked)",
+      hit ? `Control phrase "${hit}" — trying to set the terms of the conversation.` : "No conversation-control language detected."));
+  }
+
+  // 65 — Blame reversal (shifting attention to the questioner's character)
+  {
+    const hit = BLAME_REVERSAL_65.find((p) => squashed.includes(normalize(p)));
+    params.push(mk(65, { triggered: !!hit, phrase: hit || "" },
+      "Blame reversal (shifting attention to the questioner)",
+      hit ? `Blame-reversal phrase "${hit}" — turning the scrutiny back onto you.` : "No blame-reversal detected."));
+  }
+
+  // 66 — Premature reassurance (reassurance before a concern is raised)
+  {
+    const block = firstJoined(40);
+    const hit = REASSURANCE_66.find((p) => block.includes(normalize(p)));
+    params.push(mk(66, { triggered: !!hit, phrase: hit || "" },
+      "Premature reassurance (reassurance in the opening words)",
+      hit ? `Premature reassurance "${hit}" appears in the first 40 words — offering comfort before it's asked for.` : "No premature reassurance in the opening words."));
+  }
+
+  // 67 — Unexplained narrative edits (self-corrections: actually, wait, I mean)
+  {
+    const count = NARRATIVE_EDITS_67.reduce((acc, w) => acc + (squashed.split(normalize(w)).length - 1), 0);
+    params.push(mk(67, { triggered: count > 1, count },
+      "Unexplained narrative edits (actually, wait, I mean…)",
+      count > 1 ? `${count} self-corrections — the story is being edited in real time.` : "No unexplained narrative edits detected."));
+  }
+
+  // 68 — Over-accommodation (repeated agreement to end scrutiny)
+  {
+    const count = ACCOMMODATION_68.reduce((acc, w) => acc + (squashed.split(normalize(w)).length - 1), 0);
+    params.push(mk(68, { triggered: count > 1, count },
+      "Over-accommodation (repeated agreement to end scrutiny)",
+      count > 1 ? `${count} agreement phrases — agreeing broadly rather than clarifying.` : "No over-accommodation detected."));
+  }
+
+  // 69 — Memory asymmetry (perfect recall for favorable details, poor for the key point)
+  {
+    const hasRecall = squashed.includes("i remember") || squashed.includes("clearly remember") || squashed.includes("i clearly") || squashed.includes("ricordo bene") || squashed.includes("ricordo chiaramente") || squashed.includes("recuerdo claramente") || squashed.includes("recuerdo bien");
+    const hasNoRecall = squashed.includes("dont remember") || squashed.includes("i dont remember") || squashed.includes("cant remember") || squashed.includes("non ricordo") || squashed.includes("non mi ricordo") || squashed.includes("no recuerdo") || squashed.includes("no me acuerdo");
+    const triggered = hasRecall && hasNoRecall;
+    params.push(mk(69, { triggered },
+      "Memory asymmetry (sharp recall for favorable details, vague for the key point)",
+      triggered ? "Claims clear memory for some details but poor memory for the key point — recall is selective." : "No memory asymmetry detected."));
+  }
+
+  // 70 — Boundary-testing through humor (just kidding / jk after a claim)
+  {
+    const hit = HUMOR_DISCLAIM_70.find((p) => squashed.includes(normalize(p)));
+    params.push(mk(70, { triggered: !!hit, phrase: hit || "" },
+      "Boundary-testing through humor ('just kidding' / 'jk' after a claim)",
+      hit ? `Humor disclaimer "${hit}" — floating a claim and retreating behind a joke if challenged.` : "No humor-disclaimer boundary-testing detected."));
+  }
+
   // ─── Scoring (language-agnostic) ─────────────────────────────
   const triggeredCount = params.filter((p) => p.triggered).length;
   const deceit_score = Math.min(90, +(triggeredCount * 4.18).toFixed(1));
@@ -950,6 +1176,9 @@ const TRIGGER_TERMS = [
   "dont know what youre talking about", "non so di cosa stai parlando",
   "i heard that you", "ho sentito che tu",
   ...INVALIDATING_55,
+  ...SELECTIVE_Q_56, ...TIMELINE_MARKERS_57, ...DISTANCING_58, ...RESPONSIBILITY_59,
+  ...AMBIGUITY_60, ...CERTAINTY_61, ...CONTROL_64, ...BLAME_REVERSAL_65,
+  ...REASSURANCE_66, ...NARRATIVE_EDITS_67, ...ACCOMMODATION_68, ...HUMOR_DISCLAIM_70,
 ];
 
 function buildNormMap(raw) {
