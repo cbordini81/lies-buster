@@ -15,6 +15,7 @@ import { printSoulReading } from "@/lib/soulPrint";
 import MysticWheel from "@/components/MysticWheel";
 import ReadingShare from "@/components/ReadingShare";
 import { planetName, zodiacName } from "@/lib/soulI18n";
+import { composeComparisonInterpretations, composeAscendantInterpretation } from "@/lib/soulReading";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
@@ -133,6 +134,14 @@ export default function Soul() {
 
   const natalAspects = useMemo(() => (data ? computeChartAspects({ ...data.natal.planets, ...data.natal.angles }) : []), [data]);
   const draconicAspects = useMemo(() => (data ? computeChartAspects({ ...data.draconic.planets, ...data.draconic.angles }) : []), [data]);
+  const comparisonInterpretations = useMemo(
+    () => (data ? composeComparisonInterpretations(data.comparison, lang) : []),
+    [data, lang]
+  );
+  const ascendantInterpretation = useMemo(
+    () => (data ? composeAscendantInterpretation(data.natal?.angles?.Ascendant, data.draconic?.angles?.Ascendant, lang) : ""),
+    [data, lang]
+  );
 
   useEffect(() => {
     base44
@@ -401,7 +410,7 @@ export default function Soul() {
           </div>
 
           {/* Ascendant comparison */}
-          <SoulAscendant natal={data.natal} draconic={data.draconic} interpretation={data.ascendantInterpretation} />
+          <SoulAscendant natal={data.natal} draconic={data.draconic} interpretation={ascendantInterpretation} />
 
           {/* Comparison table */}
           <div
@@ -464,7 +473,7 @@ export default function Soul() {
             </div>
 
             {/* Per-planet soul vs personality interpretation */}
-            <SoulComparison comparison={data.comparison} interpretations={data.comparisonInterpretations} />
+            <SoulComparison comparison={data.comparison} interpretations={comparisonInterpretations} />
 
             {/* Draconic aspect interpretations — soul-level geometry */}
             <SoulAspects
