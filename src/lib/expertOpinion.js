@@ -1,11 +1,12 @@
-// Client-side expert opinion + why-verdict helpers.
-// Both composers are deterministic and local — no LLM, no backend call.
-// Used by the share card and PDF export, which need the text as a promise
-// (they await it in async flows).
+// Expert Opinion runs on the LLM backend (McConaughey voice).
+// "Why this verdict" runs on the local deterministic composer (no LLM).
 
+import { base44 } from "@/api/base44Client";
 import { composeExpertOpinion } from "./expertOpinionComposer";
 import { composeWhyVerdict } from "./whyVerdictComposer";
 
+// Local fallback used as the initial state in the share card and as a
+// graceful degradation if the LLM call fails.
 export function buildFallbackOpinion(parameters, subjectName, lang) {
   return composeExpertOpinion({
     parameters: parameters || [],
@@ -18,14 +19,33 @@ export function buildFallbackOpinion(parameters, subjectName, lang) {
 }
 
 export async function fetchExpertOpinion(result, subjectName, lang) {
-  return composeExpertOpinion({
-    parameters: result?.parameters || [],
-    truthScore: result?.truth_score ?? 0,
-    deceitScore: result?.deceit_score ?? 0,
-    subjectName: subjectName || "",
-    userName: "",
-    lang,
-  });
+  try {
+    const res = await base44.functions.invoke("expert-opinion", {
+      result,
+      subjectName,
+      lang,
+    });
+    if (res?.opinion) return res.opinion;
+    // LLM returned null (e.g. no triggered markers) — fall back to local.
+    return composeExpertOpinion({
+      parameters: result?.parameters || [],
+      truthScore: result?.truth_score ?? 0,
+      deceitScore: result?.deceit_score ?? 0,
+      subjectName: subjectName || "",
+      userName: "",
+      lang,
+    });
+  } catch (e) {
+    console.error("expert-opinion LLM call failed:", e);
+    return composeExpertOpinion({
+      parameters: result?.parameters || [],
+      truthScore: result?.truth_score ?? 0,
+      deceitScore: result?.deceit_score ?? 0,
+      subjectName: subjectName || "",
+      userName: "",
+      lang,
+    });
+  }
 }
 
 export async function fetchWhyVerdict(result, lang) {

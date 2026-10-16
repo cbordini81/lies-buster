@@ -1,8 +1,9 @@
-import React, { useMemo, memo } from "react";
+import React, { useState, useEffect, memo } from "react";
 import { Card } from "@/components/ui/card";
-import { Lightbulb } from "lucide-react";
+import { Lightbulb, Loader2 } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { useAuth } from "@/lib/AuthContext";
+import { base44 } from "@/api/base44Client";
 import { composeExpertOpinion } from "@/lib/expertOpinionComposer";
 import { displayName } from "@/lib/userName";
 
@@ -10,9 +11,13 @@ function ExpertOpinionImpl({ result, subjectName }) {
   const { lang, t } = useLanguage();
   const { user } = useAuth();
 
-  const opinion = useMemo(() => {
+  const [opinion, setOpinion] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
     const userName = displayName(user);
-    return composeExpertOpinion({
+    const fallback = composeExpertOpinion({
       parameters: result?.parameters || [],
       truthScore: result?.truth_score ?? 0,
       deceitScore: result?.deceit_score ?? 0,
@@ -20,13 +25,34 @@ function ExpertOpinionImpl({ result, subjectName }) {
       userName,
       lang,
     });
+    setOpinion(fallback);
+    setLoading(true);
+    base44.functions
+      .invoke("expert-opinion", { result, subjectName, lang })
+      .then((res) => {
+        if (cancelled) return;
+        if (res?.opinion) setOpinion(res.opinion);
+      })
+      .catch((e) => {
+        console.error("expert-opinion LLM call failed:", e);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [result, lang, subjectName, user]);
 
   return (
     <Card className="p-5 rounded-2xl border-amber-200/70 bg-amber-50/40 shadow-sm">
       <div className="flex items-start gap-3">
         <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-amber-500">
-          <Lightbulb className="w-5 h-5 text-white" />
+          {loading ? (
+            <Loader2 className="w-5 h-5 text-white animate-spin" />
+          ) : (
+            <Lightbulb className="w-5 h-5 text-white" />
+          )}
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-xs font-bold uppercase tracking-wide text-amber-300 flex items-center gap-1.5">
