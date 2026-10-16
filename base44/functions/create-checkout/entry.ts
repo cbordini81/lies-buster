@@ -158,6 +158,14 @@ export default async function(req) {
       return Response.json({ error: session.error?.message || "Checkout failed" }, { status: 500 });
     }
 
+    // Checkout session created successfully — now safely mark the trial as used.
+    if (shouldMarkTrialUsed) {
+      await base44.asServiceRole.entities.Entitlement.upsert(
+        [{ user_id: user.id, trial_used: true }],
+        { key: "user_id" }
+      );
+    }
+
     return Response.json({ url: session.url, promo_invalid: promoInvalid });
   } catch (error) {
     console.error("Checkout error:", error);
