@@ -62,10 +62,28 @@ const CLOSINGS = {
   },
 };
 
-const MARKER_LEADS = {
-  en: ["I'll point to", "Notice", "Here's one worth slowing down for —", "Look at this one —", "And then there's"],
-  it: ["Ti segnalo", "Nota", "Ecco uno per cui vale la pena rallentare —", "Guarda questo —", "E poi c'è"],
-  es: ["Te señalo", "Nota", "Aquí hay uno por el que vale la pena ir despacio —", "Mira este —", "Y luego está"],
+const THEME_LEADS = {
+  en: [
+    "There's a thread running through this where {signal}.",
+    "You can feel it in the rhythm of the wording — {signal}.",
+    "And then the language shifts, and {signal}.",
+    "Watch this part — {signal}.",
+    "Here's where it turns — {signal}.",
+  ],
+  it: [
+    "C'è un filo che attraversa tutto questo in cui {signal}.",
+    "Lo senti nel ritmo del wording — {signal}.",
+    "E poi il linguaggio si sposta, e {signal}.",
+    "Guarda questa parte — {signal}.",
+    "Ecco dove gira — {signal}.",
+  ],
+  es: [
+    "Hay un hilo que corre por todo esto en el que {signal}.",
+    "Lo sientes en el ritmo del wording — {signal}.",
+    "Y luego el lenguaje cambia, y {signal}.",
+    "Mira esta parte — {signal}.",
+    "Aquí es donde gira — {signal}.",
+  ],
 };
 
 const SYNTHESIS_LEADS = {
@@ -103,18 +121,20 @@ export function composeExpertOpinion({ parameters, truthScore, deceitScore, subj
   const idx = openingIdx(deceitScore);
   const opening = OPENINGS[l][idx].replace(/{name}/g, name);
 
-  // Marker discussion — weave through the top 3-4 triggered markers
-  const top = triggered.slice(0, 4);
-  const leads = MARKER_LEADS[l];
-  const markerParts = top.map((m, i) => {
-    const lead = leads[i % leads.length];
-    const detail = (m.detail || "").replace(/^Found /, "").replace(/^Trovato /, "").replace(/^Trovata /, "");
-    return `${lead} ${m.name}: ${detail}`;
-  });
-
-  // Synthesis — what the combined pattern suggests
+  // Behavior discussion — describe the top themes by what they signal,
+  // never naming markers or quoting the message.
   const triggeredNums = triggered.map((m) => m.number);
   const themes = topThemes(triggeredNums);
+  const leads = THEME_LEADS[l];
+  const topThemeKeys = themes.slice(0, 3).map((t) => t.key);
+  const behaviorParts = topThemeKeys.map((key, i) => {
+    const lead = leads[i % leads.length];
+    const signalText = THEMES[key].signal[l];
+    return lead.replace("{signal}", signalText);
+  });
+  const behaviorText = behaviorParts.join(" ");
+
+  // Synthesis — what the combined pattern suggests
   const synLead = SYNTHESIS_LEADS[l][idx % SYNTHESIS_LEADS[l].length];
   let synthesis;
   if (themes.length > 0) {
@@ -131,12 +151,11 @@ export function composeExpertOpinion({ parameters, truthScore, deceitScore, subj
   const band = deceitScore < 25 ? "low" : deceitScore <= 55 ? "moderate" : "high";
   const closing = CLOSINGS[l][band];
 
-  const markerText = markerParts.join(" ");
   if (l === "it") {
-    return `${opening} ${markerText} ${synthesis} Non è un verdetto su di te — è una lettura della strada che ${writer} sta percorrendo. ${closing}`;
+    return `${opening} ${behaviorText} ${synthesis} Non è un verdetto su di te — è una lettura della strada che ${writer} sta percorrendo. ${closing}`;
   }
   if (l === "es") {
-    return `${opening} ${markerText} ${synthesis} No es un veredicto sobre ti — es una lectura del camino que ${writer} está recorriendo. ${closing}`;
+    return `${opening} ${behaviorText} ${synthesis} No es un veredicto sobre ti — es una lectura del camino que ${writer} está recorriendo. ${closing}`;
   }
-  return `${opening} ${markerText} ${synthesis} That's not a verdict on you — it's a read on the road ${writer} is traveling. ${closing}`;
+  return `${opening} ${behaviorText} ${synthesis} That's not a verdict on you — it's a read on the road ${writer} is traveling. ${closing}`;
 }
