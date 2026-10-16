@@ -8,6 +8,8 @@ import FullMoonGlossary from "@/components/FullMoonGlossary";
 import PlaceInput from "@/components/PlaceInput";
 import CityScroll from "@/components/CityScroll";
 import { describeFullMoonAspect } from "@/lib/fullMoonAspects";
+import { fullMoonHouseMeaning } from "@/lib/fullMoonHouses";
+import { composeFullMoonInterpretation } from "@/lib/fullMoonReading";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import AmbientMusic from "@/components/AmbientMusic";
 import ReadingShare from "@/components/ReadingShare";
@@ -37,41 +39,11 @@ const cuspSignOf = (houses, houseNum) => {
   return ZODIAC_SIGNS[Math.floor(lon / 30) % 12];
 };
 
-const HOUSE_MEANINGS = [
-  { name: "Self & Identity", desc: "your sense of self, physical vitality, and the way you present to the world" },
-  { name: "Values & Resources", desc: "your finances, personal possessions, and what you truly value" },
-  { name: "Communication & Mind", desc: "your thinking, learning, close surroundings, and exchanges with siblings and neighbours" },
-  { name: "Home & Roots", desc: "your family, ancestral foundations, and the private sanctuary of home" },
-  { name: "Creativity & Joy", desc: "your self-expression, romance, play, and the children of your heart and mind" },
-  { name: "Daily Rhythm & Health", desc: "your work routines, habits, body, and service to others" },
-  { name: "Partnership & Bonds", desc: "your committed relationships, marriage, and one-to-one alliances" },
-  { name: "Transformation & Intimacy", desc: "shared resources, deep intimacy, endings and rebirths, and what you merge with another" },
-  { name: "Beliefs & Horizons", desc: "your worldview, higher learning, travel, and the search for meaning" },
-  { name: "Calling & Reputation", desc: "your public role, career, and the legacy you are building in the world" },
-  { name: "Community & Wishes", desc: "your friendships, hopes, and the collective circles you move within" },
-  { name: "Solitude & the Unseen", desc: "your inner retreat, the unconscious, healing, and what is hidden or yet to be released" },
-];
-
 const ordinal = (n) => {
   const s = ["th", "st", "nd", "rd"];
   const v = n % 100;
   return n + (s[(v - 20) % 10] || s[v] || s[0]);
 };
-
-const HOUSE_MEANINGS_IT = [
-  { name: "Sé e Identità", desc: "il tuo senso di sé, la vitalità fisica e il modo in cui ti presenti al mondo" },
-  { name: "Valori e Risorse", desc: "le tue finanze, i beni personali e ciò che valorizzi davvero" },
-  { name: "Comunicazione e Mente", desc: "il tuo pensiero, l'apprendimento, l'ambiente circostante e gli scambi con fratelli e vicini" },
-  { name: "Casa e Radici", desc: "la tua famiglia, le fondamenta ancestrali e il santuario privato della casa" },
-  { name: "Creatività e Gioia", desc: "la tua autoespressione, la romanità, il gioco e i figli del cuore e della mente" },
-  { name: "Ritmo Quotidiano e Salute", desc: "le tue routine di lavoro, le abitudini, il corpo e il servizio agli altri" },
-  { name: "Partnership e Legami", desc: "le tue relazioni impegnate, il matrimonio e le alleanze uno-a-uno" },
-  { name: "Trasformazione e Intimità", desc: "le risorse condivise, l'intimità profonda, le fini e le rinascite, e ciò che fondi con un altro" },
-  { name: "Credenze e Orizzonti", desc: "la tua visione del mondo, l'apprendimento superiore, i viaggi e la ricerca di significato" },
-  { name: "Vocazione e Reputazione", desc: "il tuo ruolo pubblico, la carriera e l'eredità che stai costruendo nel mondo" },
-  { name: "Comunità e Desideri", desc: "le tue amicizie, le speranze e i circoli collettivi in cui ti muovi" },
-  { name: "Solitudine e l'Invisibile", desc: "il tuo ritiro interiore, l'inconscio, la guarigione e ciò che è nascosto o da rilasciare" },
-];
 
 const ordinal_it = (n) => {
   const words = ["prima", "seconda", "terza", "quarta", "quinta", "sesta", "settima", "ottava", "nona", "decima", "undicesima", "dodicesima"];
@@ -175,6 +147,7 @@ export default function FullMoonTransit({ analysisTotalCount }) {
 
   const fullMoons = data?.fullMoons || [];
   const selected = fullMoons[selectedIdx];
+  const interpretation = selected ? composeFullMoonInterpretation(selected, lang) : "";
 
   if (locked) {
     return localize(
@@ -418,19 +391,19 @@ export default function FullMoonTransit({ analysisTotalCount }) {
                     <>Questo plenilunio cade nella tua <strong style={{ color: '#6b3a8a' }}>{ordinal_it(selected.house)} casa</strong>
                       {cuspSignOf(selected.houses, selected.house) && (
                         <> — la casa con <strong>{cuspSignOf(selected.houses, selected.house)}</strong> sul cuspide</>
-                      )}, la casa di <strong>{HOUSE_MEANINGS_IT[selected.house - 1].name}</strong>.</>
+                      )}, la casa di <strong>{fullMoonHouseMeaning(selected.house, "it").name}</strong>.</>
                   ) : (
                     <>This full moon falls in your <strong style={{ color: '#6b3a8a' }}>{ordinal(selected.house)} house</strong>
                       {cuspSignOf(selected.houses, selected.house) && (
                         <> — the house with <strong>{cuspSignOf(selected.houses, selected.house)}</strong> on its cusp</>
-                      )}, the house of <strong>{HOUSE_MEANINGS[selected.house - 1].name}</strong>.</>
+                      )}, the house of <strong>{fullMoonHouseMeaning(selected.house, "en").name}</strong>.</>
                   )}
                 </p>
                 <p className="text-[14px] leading-relaxed italic" style={{ fontFamily: SERIF, color: MUTE }}>
                   {lang === "it" ? (
-                    <>Questa casa governa {HOUSE_MEANINGS_IT[selected.house - 1].desc}. Un plenilunio qui è un transito di Luna alla massima forza in questo regno — ciò che si stava silenziosamente costruendo durante le settimane di crescita ora diventa visibile e raggiunge un punto di svolta. Questo è l'inizio di un capitolo in questa casa; il prossimo plenilunio in questo stesso segno, all'incirca sei mesi da ora, lo chiuderà.</>
+                    <>Questa casa governa {fullMoonHouseMeaning(selected.house, "it").desc}. Un plenilunio qui è un transito di Luna alla massima forza in questo regno — ciò che si stava silenziosamente costruendo durante le settimane di crescita ora diventa visibile e raggiunge un punto di svolta. Questo è l'inizio di un capitolo in questa casa; il prossimo plenilunio in questo stesso segno, all'incirca sei mesi da ora, lo chiuderà.</>
                   ) : (
-                    <>This house governs {HOUSE_MEANINGS[selected.house - 1].desc}. A full moon here is a Moon transit turned to full strength in this realm — what was quietly building under the waxing weeks now becomes visible and reaches a turning point. This is the opening of a chapter in this house; the next full moon in this same sign, roughly six months from now, will close it.</>
+                    <>This house governs {fullMoonHouseMeaning(selected.house, "en").desc}. A full moon here is a Moon transit turned to full strength in this realm — what was quietly building under the waxing weeks now becomes visible and reaches a turning point. This is the opening of a chapter in this house; the next full moon in this same sign, roughly six months from now, will close it.</>
                   )}
                 </p>
               </div>
@@ -466,7 +439,7 @@ export default function FullMoonTransit({ analysisTotalCount }) {
               )}
 
               {/* Interpretation */}
-              {selected.interpretation && (
+              {interpretation && (
                 <div
                   className="p-5 sm:p-6 rounded-2xl relative overflow-hidden"
                   style={{
@@ -477,10 +450,10 @@ export default function FullMoonTransit({ analysisTotalCount }) {
                   <div className="absolute top-3 right-4 text-2xl select-none" style={{ color: GOLD, opacity: 0.5 }}>☾</div>
                   <div className="absolute top-3 left-4 text-2xl select-none" style={{ color: GOLD, opacity: 0.5 }}>☾</div>
                   <p
-                    className="text-[15px] leading-relaxed italic px-2"
+                    className="text-[15px] leading-relaxed italic px-2 whitespace-pre-line"
                     style={{ fontFamily: SERIF, color: INK }}
                   >
-                    {selected.interpretation}
+                    {interpretation}
                   </p>
                 </div>
               )}
@@ -492,11 +465,11 @@ export default function FullMoonTransit({ analysisTotalCount }) {
       )}
 
       {/* Share buttons */}
-      {!loading && data && selected?.interpretation && (
+      {!loading && data && interpretation && (
         <div className="mt-4">
           <ReadingShare
             title={`Full Moon in ${selected.moonSign} — ${selected.dateLabel}`}
-            text={selected.interpretation}
+            text={interpretation}
             theme="fullmoon"
           />
         </div>

@@ -203,63 +203,14 @@ export default async function(req) {
       };
     });
 
-    // Generate LLM interpretations for all full moons in one call
-    const fmSummary = fullMoons.map((fm, i) => {
-      const cuspLon = fm.houses[fm.house];
-      const cuspSign = cuspLon != null ? ZODIAC[Math.floor(cuspLon / 30) % 12] : null;
-      return `Full Moon ${i + 1} — ${fm.dateLabel}: Moon at ${fm.moonSign} ${fm.moonDegree}°, falling in the ${fm.house}${ordinal(fm.house)} house${cuspSign ? ` (the house with ${cuspSign} on its cusp)` : ''}. Aspects to natal planets: ${fm.aspects.length ? fm.aspects.map((a) => `${a.aspect} ${a.planet} (orb ${a.orb}°)`).join(', ') : 'no major aspects within orb'}.`;
-    }).join('\n');
-
-    const natalSummary = `Natal chart: Sun in ${natal.sunSign}, Rising sign ${natal.risingSign}. Natal planets: ${Object.entries(natal.planets).map(([n, p]) => `${n} in ${p.sign} ${p.degree}°`).join(', ')}.`;
-
-    let interpretations = [];
-    try {
-      const res = await base44.asServiceRole.integrations.Core.InvokeLLM({
-        prompt: `You are a wise, compassionate astrologer. Below is a person's natal chart and the next 12 full moons. For each full moon, write a 4-5 sentence interpretation that covers three things in turn:
-
-1. THE SIGN: the essence of a full moon in that zodiac sign — what emotional flavour and theme it carries.
-2. THE HOUSE: frame the full moon as a Moon transit at full strength landing in this house. Always name the house number, the sign on its cusp, and the life area it governs (1st=identity, 2nd=values/resources, 3rd=communication/mind, 4th=home/roots, 5th=creativity/romance, 6th=daily routine/health, 7th=partnership, 8th=transformation/intimacy, 9th=beliefs/travel, 10th=calling/reputation, 11th=community/wishes, 12th=solitude/the unseen). Explain that an ordinary Moon transit through this house would be a passing mood, but at full moon it becomes a turning point: what was quietly building here under the waxing weeks now becomes visible and reaches culmination. State that this lunation opens a chapter in this house, and that the next full moon in this same sign — roughly six months from now — will close it.
-3. THE ASPECTS: frame the full moon as a transit in full flood. For each major aspect to a natal planet, name the aspect type (conjunction=fusion, opposition=tension/balance, trine=flowing gift, square=friction/catalyst, sextile=gentle opportunity) and explain how the lunar light, at full strength, amplifies, tests, or supports what that planet represents — more intensely than an ordinary Moon transit would manage.
-
-End each interpretation with one short sentence on what to watch for as this chapter unfolds toward its closing full moon.
-
-Use warm, accessible language — no archaic words, no disclaimers, no "for entertainment purposes" lines. ${lang === "it" ? "Write ALL interpretations in Italian." : lang === "es" ? "Write ALL interpretations in Spanish." : ""}
-
-${natalSummary}
-
-Full Moons:
-${fmSummary}
-
-Return a JSON object with an "interpretations" array — one string per full moon, in order.`,
-        response_json_schema: {
-          type: "object",
-          properties: {
-            interpretations: {
-              type: "array",
-              items: { type: "string" }
-            }
-          },
-          required: ["interpretations"]
-        }
-      });
-      interpretations = res.interpretations || [];
-    } catch (e) {
-      // Interpretations are optional — the chart data still displays
-    }
-
-    fullMoons.forEach((fm, i) => {
-      fm.interpretation = interpretations[i] || '';
-    });
+    // The per-full-moon interpretation is composed in the frontend from
+    // pre-written libraries (src/lib/fullMoonReading.js) — no LLM call, no
+    // integration-credit cost. The backend returns chart data only.
+    fullMoons.forEach((fm) => { fm.interpretation = ''; });
 
     return Response.json({ natal, fullMoons });
   } catch (error) {
     console.error('full-moon-transit error:', error);
     return Response.json({ error: error.message }, { status: 500 });
   }
-}
-
-function ordinal(n) {
-  const s = ["th", "st", "nd", "rd"];
-  const v = n % 100;
-  return s[(v - 20) % 10] || s[v] || s[0];
 }
