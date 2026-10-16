@@ -62,34 +62,57 @@ const CLOSINGS = {
   },
 };
 
-const THEME_LEADS = {
-  en: [
-    "There's a thread running through this where {signal}.",
-    "You can feel it in the rhythm of the wording — {signal}.",
-    "And then the language shifts, and {signal}.",
-    "Watch this part — {signal}.",
-    "Here's where it turns — {signal}.",
-  ],
-  it: [
-    "C'è un filo che attraversa tutto questo in cui {signal}.",
-    "Lo senti nel ritmo del wording — {signal}.",
-    "E poi il linguaggio si sposta, e {signal}.",
-    "Guarda questa parte — {signal}.",
-    "Ecco dove gira — {signal}.",
-  ],
-  es: [
-    "Hay un hilo que corre por todo esto en el que {signal}.",
-    "Lo sientes en el ritmo del wording — {signal}.",
-    "Y luego el lenguaje cambia, y {signal}.",
-    "Mira esta parte — {signal}.",
-    "Aquí es donde gira — {signal}.",
-  ],
-};
-
 const SYNTHESIS_LEADS = {
   en: ["All together, it suggests", "The combined pattern indicates", "Taken as a whole, this is consistent with"],
   it: ["Nel complesso, suggerisce", "Il pattern combinato indica", "Preso nel suo insieme, questo è coerente con"],
   es: ["Todo junto, sugiere", "El patrón combinado indica", "Tomado en su conjunto, esto es consistente con"],
+};
+
+// Per-theme dialogue blocks — each is a multi-sentence exchange: a rhetorical
+// question put to the reader, what the behavior signals, what it reveals
+// underneath, an imagined response, and a breath before the next. EN/IT/ES.
+const THEME_DIALOGUE = {
+  emotionalManipulation: {
+    en: (w) => `You feel that, ${""}? The way the wording is working to steer how you feel rather than simply state what happened. That is not an accident. When ${w} reaches for your emotions instead of the facts, what is really happening is an attempt to move you off your own footing, to get you reacting instead of thinking. You with me so far? Good. Because here is the thing — a person who is simply telling you the truth does not need to manage how you feel about it. They just say it. When the feeling is being led, the facts are usually being left behind. Sit with that a second. The kindness or the guilt or the warmth being laid on is not the message — it is the vehicle, and the destination is you doubting what you actually saw.`,
+    it: (w) => `Lo senti, ${""}? Il modo in cui il wording sta lavorando per pilotare come ti senti piuttosto che dichiarare semplicemente ciò che è successo. Non è un caso. Quando ${w} cerca di toccare le tue emozioni invece dei fatti, quello che sta succedendo davvero è un tentativo di spostarti dal tuo terreno, di farti reagire invece di pensare. Mi segui fin qui? Bene. Perché la questione è questa — una persona che ti dice semplicemente la verità non ha bisogno di gestire come la senti. La dice e basta. Quando il sentimento viene guidato, i fatti di solito restano indietro. Resta un attimo con questo. La gentilezza o il senso di colpa o il calore che viene steso non sono il messaggio — sono il veicolo, e la destinazione sei tu che dubiti di ciò che hai visto davvero.`,
+    es: (w) => `¿Lo sientes, ${""}? El modo en que el wording busca dirigir cómo te sientes en lugar de simplemente decir lo que pasó. No es accidente. Cuando ${w} busca tocar tus emociones en vez de los hechos, lo que realmente pasa es un intento de sacarte de tu terreno, de hacerte reaccionar en vez de pensar. ¿Me sigues hasta aquí? Bien. Porque aquí está la cosa — una persona que simplemente te dice la verdad no necesita manejar cómo te la sientes. La dice nada más. Cuando el sentimiento se guía, los hechos suelen quedarse atrás. Quédate un momento con eso. La amabilidad o la culpa o el calor que se pone encima no son el mensaje — son el vehículo, y el destino es tú dudando de lo que realmente viste.`,
+  },
+  defensiveness: {
+    en: (w) => `Now watch this part with me. The language is deflecting, hedging, pushing back before there is even anything to push back against. You notice that? The wall going up before the question finishes landing. Here is what that tells you — ${w} is not answering, ${w} is defending. And a person who defends before they are accused is a person who already knows what the accusation would be. That is worth slowing down for. The deflection is not about you being wrong; it is about ${w} keeping the spotlight off the spot that would not hold up under it. You see how the energy goes sideways instead of forward? That sideways motion is the tell. Where the words should meet the question, they slide past it, and that gap is where the truth would have been standing if it were standing there at all.`,
+    it: (w) => `Ora guarda questa parte con me. Il linguaggio sta deviando, tergiversando, reagendo prima ancora che ci sia qualcosa contro cui reagire. Lo noti? Il muro che si alza prima che la domanda finisca di atterrare. Ecco cosa ti dice — ${w} non sta rispondendo, ${w} si sta difendendo. E una persona che si difende prima di essere accusata è una persona che sa già quale sarebbe l'accusa. Vale la pena rallentare. La deviazione non riguarda te che sbagli; riguarda ${w} che tiene la luce lontana dal punto che non reggerebbe sotto quella luce. Vedi come l'energia va di lato invece che avanti? Quel movimento laterale è il segnale. Dove le parole dovrebbero incontrare la domanda, la scivolano oltre, e quel vuoto è dove la verità sarebbe stata se fosse stata lì.`,
+    es: (w) => `Ahora mira esta parte conmigo. El lenguaje está desviando, evadiendo, reaccionando antes de que haya algo contra lo que reaccionar. ¿Lo notas? El muro que sube antes de que la pregunta termine de llegar. Esto es lo que te dice — ${w} no está respondiendo, ${w} se está defendiendo. Y una persona que se defiende antes de ser acusada es una persona que ya sabe cuál sería la acusación. Vale la pena ir despacio. La desviación no trata de que tú estés equivocado; trata de ${w} manteniendo la luz lejos del punto que no aguantaría bajo esa luz. ¿Ves cómo la energía va de lado en vez de hacia adelante? Ese movimiento lateral es la señal. Donde las palabras deberían encontrarse con la pregunta, se deslizan pasado, y ese vacío es donde la verdad habría estado si hubiera estado ahí.`,
+  },
+  overAssertion: {
+    en: (w) => `And then there is this — the sincerity is being over-asserted, which often signals the opposite. You know the sound of someone who keeps telling you how honest they are? It is a sound that earns itself the more it has to be announced. A plain truth stands on its own legs; it does not need to be propped up with extra insistence. So when ${w} leans that hard into proving their own straightness, the right question is not whether to believe it — the right question is why it needs selling. You see where I am going? The oversold sincerity is not a guarantee; it is a tell. The louder the insistence, the quieter the thing underneath it tends to be, and what is quiet underneath an over-asserted truth is usually the part that would not survive being said plainly.`,
+    it: (w) => `E poi c'è questo — la sincerità viene troppo rivendicata, il che spesso segnala il contrario. Conosci il suono di qualcuno che continua a dirti quanto è onesto? È un suono che si guadagna da solo più deve essere annunciato. Una verità semplice sta in piedi da sola; non ha bisogno di essere sorretta con insistenza extra. Quindi quando ${w} si appoggia così tanto per dimostrare la propria onestà, la domanda giusta non è se credergli — la domanda giusta è perché ha bisogno di essere venduta. Vedi dove sto andando? La sincerità troppo venduta non è una garanzia; è un segnale. Più forte è l'insistenza, più silenziosa tende a essere la cosa sotto, e ciò che è silenzioso sotto una verità troppo rivendicata di solito è la parte che non sopravviverebbe a essere detta semplicemente.`,
+    es: (w) => `Y luego está esto — la sinceridad se reivindica en exceso, lo que a menudo señala lo contrario. ¿Conoces el sonido de alguien que sigue diciéndote lo honesto que es? Es un sonido que se gana a sí mismo cuanto más tiene que anunciarse. Una verdad simple se sostiene sola; no necesita ser apuntalada con insistencia extra. Así que cuando ${w} se apoya tan fuerte en probar su propia rectitud, la pregunta correcta no es si creerle — la pregunta correcta es por qué necesita venderse. ¿Ves a dónde voy? La sinceridad demasiado vendida no es una garantía; es una señal. Más fuerte es la insistencia, más silenciosa suele ser lo que está debajo, y lo que está silencioso bajo una verdad sobre-reivindicada suele ser la parte que no sobreviviría a que se dijera simplemente.`,
+  },
+  aggression: {
+    en: (w) => `Here is where it turns, and I want you steady for it. The tone has turned hostile or aggressive, which can be a way to overwhelm and control. You feel that shift in the air? That is not passion, that is pressure. When ${w} turns the heat up, the heat is doing a job — it is making it harder for you to hold your line, easier for you to back down just to make the noise stop. That is what aggression buys in a conversation: not agreement, but surrender. And I know, I know — when someone comes at you like that, the instinct is to shrink or to swing back. But sit a second before you do either. The hostility is not a response to what you said; it is a wall against what you might say next. The anger is the loudest part, but it is not the truest part — the truest part is what the anger is trying to cover, and you do not have to meet the volume to see what is underneath it.`,
+    it: (w) => `Ecco dove gira, e voglio che tu sia saldo. Il tono è diventato ostile o aggressivo, il che può essere un modo per sopraffare e controllare. Senti quel cambio nell'aria? Non è passione, è pressione. Quando ${w} alza il calore, il calore sta facendo un lavoro — sta rendendo più difficile per te tenere la tua linea, più facile per te arretrare solo per far smettere il rumore. È questo che l'aggressività compra in una conversazione: non accordo, ma resa. E lo so, lo so — quando qualcuno ti viene incontro così, l'istinto è di rimpicciolirti o di rispondere colpo su colpo. Ma aspetta un secondo prima di fare l'uno o l'altro. L'ostilità non è una risposta a ciò che hai detto; è un muro contro ciò che potresti dire dopo. La rabbia è la parte più forte, ma non è la parte più vera — la parte più vera è ciò che la rabbia cerca di coprire, e non devi incontrare il volume per vedere cosa c'è sotto.`,
+    es: (w) => `Aquí es donde gira, y quiero que estés firme. El tono se ha vuelto hostil o agresivo, lo que puede ser una forma de abrumar y controlar. ¿Sientes ese cambio en el aire? No es pasión, es presión. Cuando ${w} sube el calor, el calor está haciendo un trabajo — está haciendo más difícil que sostengas tu línea, más fácil que retrocedas solo para que el ruido pare. Eso es lo que la agresividad compra en una conversación: no acuerdo, sino rendición. Y lo sé, lo sé — cuando alguien te viene así, el instinto es encogerse o devolver el golpe. Pero espera un momento antes de hacer cualquiera de las dos. La hostilidad no es una respuesta a lo que dijiste; es un muro contra lo que podrías decir después. La rabia es la parte más fuerte, pero no es la parte más verdadera — la parte más verdadera es lo que la rabia intenta cubrir, y no tienes que encontrar el volumen para ver lo que hay debajo.`,
+  },
+  inconsistency: {
+    en: (w) => `Pull in close on this one, because it is easy to miss. The message contradicts itself internally, which is worth noticing. You catch that? One part of what ${w} wrote does not line up with another part, and that misalignment is not a slip of the tongue — it is the sound of a story being held together by hand. A person who lived something does not have to keep their details straight, because the details keep themselves straight; they just remember. But a person who is constructing has to remember what they already said, and the load shows. So when the threads do not weave into the same cloth, the right move is not to pick which thread to believe — the right move is to notice that the weaving itself is the tell. You with me? The inconsistency is not confusion; it is construction showing its seams, and the seams are where the truth would have been seamless.`,
+    it: (w) => `Avvicinati su questo, perché è facile perderlo. Il messaggio si contraddice internamente, il che vale la pena notare. Lo colgi? Una parte di ciò che ${w} ha scritto non si allinea con un'altra parte, e quel disallineamento non è uno scivolone — è il suono di una storia tenuta insieme a mano. Una persona che ha vissuto qualcosa non deve tenere i dettagli in ordine, perché i dettagli si tengono in ordine da soli; semplicemente ricorda. Ma una persona che sta costruendo deve ricordare cosa ha già detto, e il peso si vede. Quindi quando i fili non si intrecciano nella stessa stoffa, la mossa giusta non è scegliere quale filo credere — la mossa giusta è notare che l'intreccio stesso è il segnale. Mi segui? L'incoerenza non è confusione; è costruzione che mostra le sue cuciture, e le cuciture sono dove la verità sarebbe stata senza cuciture.`,
+    es: (w) => `Acércate en este, porque es fácil perderlo. El mensaje se contradice internamente, lo que vale la pena notar. ¿Lo captas? Una parte de lo que ${w} escribió no cuadra con otra parte, y esa desalineación no es un lapsus — es el sonido de una historia sostenida a mano. Una persona que vivió algo no tiene que mantener sus detalles en orden, porque los detalles se mantienen en orden solos; simplemente recuerdan. Pero una persona que está construyendo tiene que recordar lo que ya dijo, y la carga se nota. Así que cuando los hilos no tejen la misma tela, lo correcto no es elegir qué hilo creer — lo correcto es notar que el tejer mismo es la señal. ¿Me sigues? La inconsistencia no es confusión; es construcción mostrando sus costuras, y las costuras son donde la verdad habría sido sin costuras.`,
+  },
+  overExplanation: {
+    en: (w) => `Now here is something subtle, and I want you to hear it before you move on. There is more explanation than the situation calls for, which can be a sign of constructing rather than recalling. You know the feeling — someone gives you four sentences where one would have done, and somewhere around the third sentence you start to wonder why they are still talking. That is the tell. A memory does not over-explain itself; it just is what it is. But a story that is being built in real time needs scaffolding, and the scaffolding is the extra words, the extra detail, the part that did not need to be there but is. So when ${w} gives you more than the moment asked for, the question is not whether the extra is true — the question is what the extra is doing there at all. The surplus is the sound of effort, and effort belongs to construction, not to memory.`,
+    it: (w) => `Ora ecco qualcosa di sottile, e voglio che tu lo senta prima di andare avanti. C'è più spiegazione di quanta la situazione ne richieda, il che può essere segno di costruzione piuttosto che di ricordo. Conosci la sensazione — qualcuno ti dà quattro frasi dove una sarebbe bastata, e intorno alla terza frase inizi a chiederti perché sta ancora parlando. Quello è il segnale. Un ricordo non si sovra-spiega; è semplicemente ciò che è. Ma una storia che viene costruita in tempo reale ha bisogno di impalcature, e le impalcature sono le parole extra, il dettaglio extra, la parte che non doveva esserci ma c'è. Quindi quando ${w} ti dà più di quanto il momento chiedesse, la domanda non è se l'extra è vero — la domanda è cosa ci fa l'extra. Il surplus è il suono dello sforzo, e lo sforzo appartiene alla costruzione, non al ricordo.`,
+    es: (w) => `Ahora aquí hay algo sutil, y quiero que lo escuches antes de seguir. Hay más explicación de la que la situación requiere, lo que puede ser señal de construcción en lugar de recuerdo. Conoces la sensación — alguien te da cuatro frases donde una habría bastado, y por la tercera frase empiezas a preguntarte por qué sigue hablando. Esa es la señal. Un recuerdo no se sobre-explica; simplemente es lo que es. Pero una historia que se construye en tiempo real necesita andamios, y los andamios son las palabras extra, el detalle extra, la parte que no necesitaba estar pero está. Así que cuando ${w} te da más de lo que el momento pedía, la pregunta no es si el extra es verdad — la pregunta es qué hace el extra ahí. El excedente es el sonido del esfuerzo, y el esfuerzo pertenece a la construcción, no al recuerdo.`,
+  },
+  dismissiveGaslighting: {
+    en: (w) => `This is the one I want you to hold onto longest. The language is dismissing, minimizing, invalidating — the kind of wording that can make you doubt your own reading. You feel that? The way what you saw gets shrunk down until you wonder if you saw it at all. That is not carelessness; that is a move. When ${w} makes your perception the problem, the conversation stops being about what happened and starts being about whether you can trust yourself. And that shift, that quiet little shift, is one of the heaviest things one person can do to another. Because if they can move you off your own eyes and ears, they do not have to answer for what your eyes and ears saw and heard. You with me? Good. So when the minimizing comes, do not meet it by questioning yourself — meet it by noticing what it is trying to do. The shrinking is not about you being wrong; it is about making the truth smaller so it does not have to be answered.`,
+    it: (w) => `Questo è quello che voglio che tu tenga più a lungo. Il linguaggio sta sminuendo, invalidando — il tipo di wording che può farti dubitare della tua stessa lettura. Lo senti? Il modo in cui ciò che hai visto viene rimpicciolito finché non ti chiedi se lo hai visto davvero. Non è distrazione; è una mossa. Quando ${w} fa della tua percezione il problema, la conversazione smette di riguardare ciò che è successo e inizia a riguardare se puoi fidarti di te stesso. E quel cambio, quel piccolo cambio silenzioso, è una delle cose più pesanti che una persona possa fare a un'altra. Perché se possono spostarti dai tuoi occhi e dalle tue orecchie, non devono rispondere di ciò che i tuoi occhi e le tue orecchie hanno visto e sentito. Mi segui? Bene. Quindi quando arriva la minimizzazione, non incontrarla mettendoti in discussione — incontrala notando cosa sta cercando di fare. Il rimpicciolimento non riguarda te che sbagli; riguarda rendere la verità più piccola così non deve essere risposta.`,
+    es: (w) => `Este es el que quiero que sostengas más tiempo. El lenguaje minimiza, invalida — el tipo de wording que puede hacerte dudar de tu propia lectura. ¿Lo sientes? El modo en que lo que viste se encoge hasta que te preguntas si lo viste en absoluto. No es descuido; es un movimiento. Cuando ${w} hace de tu percepción el problema, la conversación deja de ser sobre lo que pasó y empieza a ser sobre si puedes confiar en ti mismo. Y ese cambio, ese pequeño cambio silencioso, es una de las cosas más pesadas que una persona puede hacerle a otra. Porque si pueden moverte de tus propios ojos y oídos, no tienen que responder por lo que tus ojos y oídos vieron y oyeron. ¿Me sigues? Bien. Así que cuando llega la minimización, no la encuentres cuestionándote — encuéntrala notando lo que intenta hacer. El encogimiento no trata de que tú estés equivocado; trata de hacer la verdad más pequeña para que no tenga que ser respondida.`,
+  },
+};
+
+const TRANSITIONS = {
+  en: ["And then there is more on this road.", "But wait, there is another turn here.", "Now lean in, because this next part matters.", "And here is where it gets clearer.", "Steady now — there is one more thing on this road."],
+  it: ["E poi c'è altro su questa strada.", "Ma aspetta, c'è un'altra curva qui.", "Ora avvicinati, perché questa parte conta.", "Ed ecco dove diventa più chiaro.", "Saldo ora — c'è un'altra cosa su questa strada."],
+  es: ["Y hay más en este camino.", "Pero espera, hay otro giro aquí.", "Ahora acércate, porque esta parte importa.", "Y aquí es donde se aclara.", "Firme ahora — hay una cosa más en este camino."],
 };
 
 function openingIdx(deceitScore) {
@@ -121,18 +144,20 @@ export function composeExpertOpinion({ parameters, truthScore, deceitScore, subj
   const idx = openingIdx(deceitScore);
   const opening = OPENINGS[l][idx].replace(/{name}/g, name);
 
-  // Behavior discussion — describe the top themes by what they signal,
-  // never naming markers or quoting the message.
+  // Behavior discussion — one dialogue block per triggered theme, woven
+  // with transitions into a long, living discourse. Never names markers,
+  // never quotes the message.
   const triggeredNums = triggered.map((m) => m.number);
   const themes = topThemes(triggeredNums);
-  const leads = THEME_LEADS[l];
-  const topThemeKeys = themes.slice(0, 3).map((t) => t.key);
-  const behaviorParts = topThemeKeys.map((key, i) => {
-    const lead = leads[i % leads.length];
-    const signalText = THEMES[key].signal[l];
-    return lead.replace("{signal}", signalText);
+  const topThemeKeys = themes.slice(0, 4).map((t) => t.key);
+  const transitions = TRANSITIONS[l];
+
+  const blocks = topThemeKeys.map((key, i) => {
+    const block = THEME_DIALOGUE[key][l](writer);
+    if (i === 0) return block;
+    return `${transitions[(i - 1) % transitions.length]} ${block}`;
   });
-  const behaviorText = behaviorParts.join(" ");
+  const behaviorText = blocks.join(" ");
 
   // Synthesis — what the combined pattern suggests
   const synLead = SYNTHESIS_LEADS[l][idx % SYNTHESIS_LEADS[l].length];
@@ -140,22 +165,24 @@ export function composeExpertOpinion({ parameters, truthScore, deceitScore, subj
   if (themes.length > 0) {
     const topTheme = THEMES[themes[0].key];
     const signalText = topTheme.signal[l];
-    synthesis = `${synLead} ${signalText}.`;
+    if (l === "it") synthesis = `Tiriamo i fili. ${synLead} ${signalText}. E questo, ${name}, non è un dettaglio — è il disegno che emerge quando guardi i pezzi insieme invece che uno alla volta. La strada che ${writer} sta percorrendo non è una strada qualunque; è una strada con una direzione, e la direzione te la danno i pezzi quando smetti di guardarli isolati.`;
+    else if (l === "es") synthesis = `Jalemos los hilos. ${synLead} ${signalText}. Y eso, ${name}, no es un detalle — es el dibujo que emerge cuando miras las piezas juntas en vez de una a una. El camino que ${writer} está recorriendo no es un camino cualquiera; es un camino con una dirección, y la dirección te la dan las piezas cuando dejas de mirarlas aisladas.`;
+    else synthesis = `Let's pull the threads. ${synLead} ${signalText}. And that, ${name}, is not a detail — it is the shape that shows up when you look at the pieces together instead of one at a time. The road ${writer} is traveling is not just any road; it is a road with a direction, and the direction is what the pieces give you when you stop looking at them in isolation.`;
   } else {
     if (l === "it") synthesis = `${synLead} qualcosa nel wording che chiede attenzione.`;
     else if (l === "es") synthesis = `${synLead} algo en el wording que pide atención.`;
     else synthesis = `${synLead} something in the wording that asks for attention.`;
   }
 
-  // Closing — scaled by deceit band
+  // Closing — scaled by deceit band, delivered like the last thing you'd
+  // say to a friend before they drive home.
   const band = deceitScore < 25 ? "low" : deceitScore <= 55 ? "moderate" : "high";
   const closing = CLOSINGS[l][band];
 
-  if (l === "it") {
-    return `${opening} ${behaviorText} ${synthesis} Non è un verdetto su di te — è una lettura della strada che ${writer} sta percorrendo. ${closing}`;
-  }
-  if (l === "es") {
-    return `${opening} ${behaviorText} ${synthesis} No es un veredicto sobre ti — es una lectura del camino que ${writer} está recorriendo. ${closing}`;
-  }
-  return `${opening} ${behaviorText} ${synthesis} That's not a verdict on you — it's a read on the road ${writer} is traveling. ${closing}`;
+  let prelude;
+  if (l === "it") prelude = `E non è un verdetto su di te — è una lettura della strada che ${writer} sta percorrendo. `;
+  else if (l === "es") prelude = `Y no es un veredicto sobre ti — es una lectura del camino que ${writer} está recorriendo. `;
+  else prelude = `And that is not a verdict on you — it is a read on the road ${writer} is traveling. `;
+
+  return `${opening} ${behaviorText} ${synthesis} ${prelude}${closing}`;
 }
