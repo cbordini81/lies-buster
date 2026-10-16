@@ -6,17 +6,14 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 export default async function(req) {
   try {
     const base44 = createClientFromRequest(req);
+    const user = await base44.auth.me();
+    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+
     const body = await req.json().catch(() => ({}));
     const result = body?.result || {};
     const subjectName = String(body?.subjectName || "").slice(0, 200);
     const langRaw = (body?.lang || "en").toString();
     const lang = langRaw === "it" ? "it" : langRaw === "es" ? "es" : "en";
-
-    // Auth is optional — this is a public app. Use the authenticated user's
-    // name when available, otherwise fall back to the name passed by the client.
-    let user = null;
-    try { user = await base44.auth.me(); } catch (_) {}
-    const clientUserName = String(body?.userName || "").slice(0, 100);
 
     const parameters = Array.isArray(result.parameters) ? result.parameters : [];
     const triggeredParams = parameters.filter((p) => p && p.triggered);
@@ -28,7 +25,7 @@ export default async function(req) {
     const deceitScore = Number(result.deceit_score) || 0;
     const text = String(result.text || "").slice(0, 3000);
 
-    const userName = (user?.display_name?.trim() || user?.full_name || user?.email?.split("@")[0] || clientUserName || "").slice(0, 100);
+    const userName = (user.display_name?.trim() || user.full_name || user.email?.split("@")[0] || "").slice(0, 100);
     const writer = subjectName.trim();
 
     const writerLine = writer

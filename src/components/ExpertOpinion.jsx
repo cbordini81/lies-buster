@@ -25,20 +25,16 @@ function ExpertOpinionImpl({ result, subjectName }) {
       userName,
       lang,
     });
-    // Don't show the short fallback while the LLM is loading — only use it
-    // if the LLM call actually fails. This way the user sees the real dialogue.
-    setOpinion(null);
+    setOpinion(fallback);
     setLoading(true);
     base44.functions
-      .invoke("expert-opinion", { result, subjectName, lang, userName })
+      .invoke("expert-opinion", { result, subjectName, lang })
       .then((res) => {
         if (cancelled) return;
         if (res?.opinion) setOpinion(res.opinion);
-        else setOpinion(fallback);
       })
       .catch((e) => {
         console.error("expert-opinion LLM call failed:", e);
-        if (!cancelled) setOpinion(fallback);
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -63,7 +59,7 @@ function ExpertOpinionImpl({ result, subjectName }) {
             {t("expert.label")}
           </p>
           <p className="mt-1 text-[15px] text-white leading-relaxed">
-            {opinion || (loading ? t("expert.loading") : "")}
+            {opinion}
           </p>
         </div>
       </div>
