@@ -258,6 +258,8 @@ const LILITH_MEANINGS = {
   Uranus:  "the shadow meeting the awakener — the exiled self liberated by the other's freedom, an electric break with what was repressed",
   Neptune: "the shadow meeting the oceanic — repressed longing dissolved into the other's dream, a seductive blurring of desire and illusion",
   Pluto:   "the shadow meeting the underworld — the deep instinct meeting the other's power, a consuming transformation between two depths",
+  NorthNode: "the shadow meeting the path of growth — the exiled self drawn forward by the other's karmic direction, a wildness asked to come along rather than be left behind",
+  Vertex:    "the shadow meeting the fateful gate — the exiled self surfaced through the other's threshold of encounter, a wildness activated by destiny's electric pull",
 };
 
 export function interpretAspect(aspect) {
