@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import localize from "@/lib/i18n/localize";
 import { motion } from "framer-motion";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
@@ -8,12 +8,7 @@ import { useTranslation } from "@/lib/i18n/LanguageContext";
 export default function DeceitGauge({ deceitScore }) {
   const { t } = useTranslation();
   const MAX = 90;
-  const value = Math.min(MAX, Math.round((deceitScore / 100) * MAX));
-  const [display, setDisplay] = useState(0);
-
-  useEffect(() => {
-    setDisplay(value);
-  }, [value]);
+  const display = Math.min(MAX, Math.round((deceitScore / 100) * MAX));
 
   const VB = 300;
   const cx = 150;
@@ -697,9 +692,9 @@ export default function DeceitGauge({ deceitScore }) {
 
         {/* ═══ SINGLE NEEDLE ═══ */}
         <motion.g
-          initial={false}
+          initial={{ rotate: 240 }}
           animate={{ rotate: needleRotation }}
-          style={{ originX: `${cx}px`, originY: `${cy}px` }}
+          style={{ transformOrigin: `${cx}px ${cy}px` }}
           transition={{ type: "tween", duration: 0.5, ease: "easeOut" }}
         >
           {/* Counterweight tail */}
