@@ -17,6 +17,7 @@ const PLANET_OVERLAY = {
   Pluto:   { verb: "transforms",    gift: "Thy deep power reshapes this realm — what was buried here rises, and the house is remade by the fire of transformation." },
   NorthNode: { verb: "points toward", gift: "Thy dragon's head turns toward this realm — destiny calls through this house, the path of growth runs here." },
   Vertex:    { verb: "electrifies",  gift: "Thy vertex lights this realm — fateful encounters arrive through this house, destiny's gate stands here." },
+  Lilith:    { verb: "shadows",      gift: "Thy Black Moon falls upon this realm — the exiled self surfaces here, the wild instinct that asks to be reclaimed rather than hidden." },
 };
 
 const HOUSES = {
@@ -81,6 +82,7 @@ const BODY_MEANINGS = {
   Pluto:       "the underworld transformer — death and rebirth, deep power, and the soul stripped to its core; the buried truths and the hunger for control",
   NorthNode:  "the dragon's head — the soul's karmic direction and the path of growth",
   Vertex:     "the electric gate — the threshold where fateful encounters arrive",
+  Lilith:     "the Black Moon — the shadow-self, the wild and repressed instinct that surfaces through intimacy and desire",
   Pallas:     "the asteroid of wisdom — strategy, pattern-recognition, and creative intelligence",
   Eros:       "the asteroid of soul-desire — erotic love and the longing that draws one toward what it most wants",
   Juno:       "the asteroid of commitment — soul-contracts and the sacred bond of partnership",
@@ -91,7 +93,11 @@ const BODY_MEANINGS = {
   IC:         "the IC — the roots, the ancestral ground, and the private foundation beneath all things",
 };
 
-const display = (n) => (n === 'NorthNode' ? 'North Node' : n);
+const display = (n) => {
+  if (n === 'NorthNode') return 'North Node';
+  if (n === 'Lilith') return 'Black Moon Lilith';
+  return n;
+};
 
 const energy = (name, meaning) => meaning ? `${name} (${meaning})` : name;
 
@@ -196,6 +202,7 @@ function pairKey(a, b) {
 import { NODE_ASPECTS, VERTEX_ASPECTS } from "@/lib/synastryNodeAspects";
 import { PAIR_ASPECTS } from "@/lib/synastryPairAspects";
 import { PAIR_ASPECTS_OUTER } from "@/lib/synastryPairAspectsOuter";
+import { LILITH_ASPECTS } from "@/lib/synastryLilithAspects";
 
 const ASPECT_ORDER = ["conjunction", "opposition", "trine", "square", "sextile"];
 
@@ -240,6 +247,19 @@ const VERTEX_MEANINGS = {
   Industria: "vocation activated at destiny's threshold — the craft one is meant to build is awakened through fateful meeting, the work that arrives as if called forth by the encounter itself",
 };
 
+const LILITH_MEANINGS = {
+  Sun:     "the shadow meeting the essence — the exiled self drawn out by the other's light, a wildness activated through being seen",
+  Moon:    "the shadow meeting the inner tide — repressed depths stirring the other's emotional currents, a rawness surfaced through intimacy",
+  Mercury: "the shadow meeting the messenger — the unsayable finding words, hidden truths drawn out through the other's voice",
+  Venus:   "the shadow meeting beauty — repressed desire activated by the other's affection, a hunger surfaced through love and attraction",
+  Mars:    "the shadow meeting the forge — suppressed wildness igniting the other's drive, a combustive intensity between instinct and will",
+  Jupiter: "the shadow meeting the seeker — repressed excess awakened by the other's faith, a hunger enlarged through shared meaning",
+  Saturn:  "the shadow meeting the keeper — the wild self contained or confined by the other's structure, a gravity between instinct and control",
+  Uranus:  "the shadow meeting the awakener — the exiled self liberated by the other's freedom, an electric break with what was repressed",
+  Neptune: "the shadow meeting the oceanic — repressed longing dissolved into the other's dream, a seductive blurring of desire and illusion",
+  Pluto:   "the shadow meeting the underworld — the deep instinct meeting the other's power, a consuming transformation between two depths",
+};
+
 export function interpretAspect(aspect) {
   const { planetA, planetB } = aspect;
   const a = ASPECTS[aspect.aspect];
@@ -277,6 +297,18 @@ export function interpretAspect(aspect) {
       return readings[aspectIndex];
     }
     const meaning = VERTEX_MEANINGS[other] || `a fateful thread surfacing through this encounter`;
+    return `${pair}. ${geom}. ${meaning}.`;
+  }
+
+  // Lilith aspects — the shadow-self activated through the bond
+  if (planetA === 'Lilith' || planetB === 'Lilith') {
+    const other = planetA === 'Lilith' ? planetB : planetA;
+    const aspectIndex = ASPECT_ORDER.indexOf(aspect.aspect);
+    const readings = LILITH_ASPECTS[other];
+    if (readings && aspectIndex >= 0 && readings[aspectIndex]) {
+      return readings[aspectIndex];
+    }
+    const meaning = LILITH_MEANINGS[other] || `the shadow-self stirred by this encounter`;
     return `${pair}. ${geom}. ${meaning}.`;
   }
 

@@ -3,6 +3,7 @@ import angles from "@/lib/natalAspects/angles";
 import points from "@/lib/natalAspects/points";
 import pointPairs from "@/lib/natalAspects/pointPairs";
 import pointAngles from "@/lib/natalAspects/pointAngles";
+import lilith from "@/lib/natalAspects/lilith";
 
 // Individually written readings for every pairing emitted by the natal chart.
 // No assembled geometry templates, shared closings, or runtime AI calls.
@@ -31,6 +32,7 @@ export const PLANET_MEANINGS = {
   SouthNode: "your karmic past — the familiar patterns and gifts you carry from before",
   Chiron: "your core wound and the healing gift it holds for yourself and others",
   Vertex: "the electric gate of fateful encounter — where destiny tends to arrive unbidden",
+  Lilith: "your shadow-self — the wild, instinctual, exiled parts that were shamed or repressed, and the empowerment that comes from reclaiming them",
   Ceres: "how you nurture and are nurtured, and your relationship to loss and return",
   Pallas: "your pattern-seeing wisdom, strategy, and creative intelligence",
   Juno: "your longing for committed partnership and the contracts of the heart",
@@ -51,7 +53,7 @@ export const PLANET_MEANINGS = {
 };
 
 const ASPECT_ORDER = ["conjunction", "opposition", "trine", "square", "sextile"];
-const INTERPRETATIONS = { ...planets, ...angles, ...points, ...pointPairs, ...pointAngles };
+const INTERPRETATIONS = { ...planets, ...angles, ...points, ...pointPairs, ...pointAngles, ...lilith };
 
 export function explainNatalAspect({ planetA, planetB, aspect }) {
   const index = ASPECT_ORDER.indexOf(aspect);
