@@ -455,7 +455,7 @@ export default function Home() {
         </p>
       </footer>
 
-      {rewardQueue.length > 0 &&
+      {rewardQueue.length > 0 && !showBunny &&
       <MilestoneRewardPopup
         reward={rewardQueue[0]}
         onClose={() => setRewardQueue((q) => q.slice(1))} />
