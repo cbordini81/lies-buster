@@ -441,6 +441,7 @@ const CREDIBILITY_ATTACK_74 = [
 // than genuine transparency.
 const ABSOLUTE_DENIAL_75 = [
   "i have never lied to you about anything",
+  "i never lied to you",
   "i would never lie to you",
   "i have never been anything but honest",
   "i never lie to you",
