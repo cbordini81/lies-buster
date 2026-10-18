@@ -17,13 +17,15 @@ export default async function(req) {
 
     const parameters = Array.isArray(result.parameters) ? result.parameters : [];
     const triggeredParams = parameters.filter((p) => p && p.triggered);
-    if (triggeredParams.length === 0) {
-      return Response.json({ opinion: null });
-    }
-
     const truthScore = Number(result.truth_score) || 0;
     const deceitScore = Number(result.deceit_score) || 0;
     const text = String(result.text || "").slice(0, 3000);
+    // Only a truly clean result (no markers AND zero deceit) gets no opinion.
+    // A nonzero deceit score with no individual marker triggers still needs a
+    // score-appropriate narrative, so we fall through to the LLM.
+    if (triggeredParams.length === 0 && deceitScore === 0) {
+      return Response.json({ opinion: null });
+    }
 
     const userName = (user.display_name?.trim() || user.full_name || user.email?.split("@")[0] || "").slice(0, 100);
     const writer = subjectName.trim();
@@ -60,14 +62,17 @@ The user (the person READING this, who received the message) is: ${userName || "
 ${writerLine}
 
 Verdict: ${truthScore >= 50 ? "leaning truthful" : "leaning deceitful"} (truth ${truthScore}%, deceit ${deceitScore}%)
-Behaviors detected in the message (${triggeredParams.length}):
-${triggeredParams.map((p) => `- ${p.name}`).join("\n")}
+${triggeredParams.length > 0
+  ? `Behaviors detected in the message (${triggeredParams.length}):\n${triggeredParams.map((p) => `- ${p.name}`).join("\n")}`
+  : `No single behavioral marker crossed its threshold, but the overall language pattern still produced a deceit score of ${deceitScore}%. This is not an all-clear — the combined weight of subtle cues (hedging, tone shifts, slight inconsistencies, pacing) adds up to a mild but real caution signal. Treat this as a low-to-moderate caution read, not a greenlight.`}
 
 Write a LENGTHY, ARTICULATED, deeply personal, human DIALOGUE (28-40 sentences, ~600-850 words) in McConaughey's voice that:
 1. Opens with this EXACT line, word for word, then continues from there (do not restate it, paraphrase it, or add a greeting before it):
 "${openingLine}"
 2. Talks WITH ${userName || "friend"} by name, directly and warmly, like a friend who showed up and settled in for a real talk — not a reading, not a report, a conversation. Refer to the WRITER by name (if provided) or as "the writer", using the right pronouns. Ask them questions. React to what they'd be feeling. Let them into the talk.
-3. Take your time and go DEEP — one behavior at a time, give each one its own breath and its own turn in the conversation. For every behavior listed above, tell ${userName || "friend"} what that kind of wording typically signals about the writer's state of mind and intentions: evasion, over-compensation, defensiveness, gaslighting, inconsistency, emotional steering, dismissiveness. Explain WHY it matters, what it reveals, what the writer is likely doing underneath it — plainly, like you're sitting next to them reading the message together and pointing at what the behavior DOES. Be specific about the KIND of behavior (a defensive deflection, a bid to make them doubt themselves, sincerity being oversold) so they learn to spot it. Make each behavior a little exchange — name what you're seeing, ask them if they notice it too, then unpack what it means underneath. But NEVER quote, reproduce, or paraphrase any actual words or phrases from the analyzed message. NEVER name the markers or list them as items. NEVER use bullet points, headers, or any list format. Weave each behavior's meaning into the flow of the conversation — one thought leads into the next the way a real, unhurried talk does. Let it breathe; let it build; take the scenic route.
+3. Take your time and go DEEP. ${triggeredParams.length > 0
+  ? "One behavior at a time, give each one its own breath and its own turn in the conversation. For every behavior listed above, tell " + (userName || "friend") + " what that kind of wording typically signals about the writer's state of mind and intentions: evasion, over-compensation, defensiveness, gaslighting, inconsistency, emotional steering, dismissiveness. Explain WHY it matters, what it reveals, what the writer is likely doing underneath it — plainly, like you're sitting next to them reading the message together and pointing at what the behavior DOES. Be specific about the KIND of behavior (a defensive deflection, a bid to make them doubt themselves, sincerity being oversold) so they learn to spot it. Make each behavior a little exchange — name what you're seeing, ask them if they notice it too, then unpack what it means underneath."
+  : "No single marker fired, so do not invent or list specific behaviors. Instead, talk about the overall texture of the language — the way the wording sits, the faint hedging, the tone that almost matches but not quite, the small gaps between what is said and how it is said. Tell " + (userName || "friend") + " what a low-grade caution signal like this usually means: not a lie, not an all-clear, but a message worth holding at arm's length and reading twice. Explain why a score like this matters even when nothing screams — the quiet ones are the ones that ask you to stay awake."} But NEVER quote, reproduce, or paraphrase any actual words or phrases from the analyzed message. NEVER name the markers or list them as items. NEVER use bullet points, headers, or any list format. Weave each thought into the flow of the conversation — one thought leads into the next the way a real, unhurried talk does. Let it breathe; let it build; take the scenic route.
 4. After you've given each behavior its due, step back and give the overall pattern as a discovery — what the combined signals suggest about the writer's message and state of mind. Narrate toward it, let it build, then land it on a short, FRESH declarative — never reuse the same landing line across reads, and never fall back on "here's what I see" or "that's what the road looks like" (find a new snap-shut line each time). Use "suggests", "indicates", "is consistent with" rather than "proves".
 5. Closes with a warm, grounded, LENGTHY reminder, scaled by deceit band. Vary the wording each time — never repeat the same closing twice, and never reuse an image or landing line you already used earlier in the piece.
    - Low deceit (under 25%): a calm, lighthearted, uplifting reassurance. The message reads easy and there is nothing here that asks the reader to second-guess what they saw. Do NOT mention worth, do NOT say "another person's words reveal their own state", and do NOT separate the reader's value from the writer's behavior — those belong only to higher deceit bands. This close should feel like a friend confirming the weather is fair and the road is open. Rotate among varied lighthearted closings — sometimes a greenlight, sometimes "sometimes a message is just a message," sometimes "the air's clear, take it straight." Keep it light, warm, and easy.
