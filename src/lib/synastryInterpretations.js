@@ -315,7 +315,7 @@ export function interpretAspect(aspect) {
   if (planetA === 'Vertex' || planetB === 'Vertex') {
     const other = planetA === 'Vertex' ? planetB : planetA;
     const aspectIndex = ASPECT_ORDER.indexOf(aspect.aspect);
-    const readings = VERTEX_ASPECTS[other];
+    const readings = VERTEX_ASPECTS_ALL[other];
     if (readings && aspectIndex >= 0 && readings[aspectIndex]) {
       return readings[aspectIndex];
     }
@@ -327,7 +327,7 @@ export function interpretAspect(aspect) {
   if (planetA === 'Lilith' || planetB === 'Lilith') {
     const other = planetA === 'Lilith' ? planetB : planetA;
     const aspectIndex = ASPECT_ORDER.indexOf(aspect.aspect);
-    const readings = LILITH_ASPECTS[other];
+    const readings = LILITH_ASPECTS_ALL[other];
     if (readings && aspectIndex >= 0 && readings[aspectIndex]) {
       return readings[aspectIndex];
     }
@@ -338,13 +338,13 @@ export function interpretAspect(aspect) {
   // Dedicated asteroid aspect libraries — each asteroid has its own file
   // with detailed, aspect-specific readings for every planet contact.
   const ASTEROID_LIBS = [
-    { names: ['Vesta'],      lib: VESTA_ASPECTS,      fallback: 'the sacred flame tended through this encounter' },
-    { names: ['Ceres'],      lib: CERES_ASPECTS,      fallback: 'the nurturing cycle stirred by this encounter' },
-    { names: ['Karma'],      lib: KARMA_ASPECTS,      fallback: 'the threads of cause and consequence woven through this encounter' },
-    { names: ['Destiny'],    lib: DESTINY_ASPECTS,    fallback: 'the sense of purpose activated through this encounter' },
-    { names: ['Industria'],  lib: INDUSTRIA_ASPECTS,  fallback: 'the devoted craft awakened through this encounter' },
-    { names: ['Fortuna'],    lib: FORTUNA_ASPECTS,    fallback: 'the wheel of fortune turning through this encounter' },
-    { names: ['Valentine'],  lib: VALENTINE_ASPECTS,  fallback: 'the sacrificial love awakened through this encounter' },
+    { names: ['Vesta'],      lib: VESTA_ASPECTS_ALL,      fallback: 'the sacred flame tended through this encounter' },
+    { names: ['Ceres'],      lib: CERES_ASPECTS_ALL,      fallback: 'the nurturing cycle stirred by this encounter' },
+    { names: ['Karma'],      lib: KARMA_ASPECTS,          fallback: 'the threads of cause and consequence woven through this encounter' },
+    { names: ['Destiny'],    lib: DESTINY_ASPECTS_ALL,    fallback: 'the sense of purpose activated through this encounter' },
+    { names: ['Industria'],  lib: INDUSTRIA_ASPECTS,      fallback: 'the devoted craft awakened through this encounter' },
+    { names: ['Fortuna'],    lib: FORTUNA_ASPECTS_ALL,    fallback: 'the wheel of fortune turning through this encounter' },
+    { names: ['Valentine'],  lib: VALENTINE_ASPECTS_ALL,  fallback: 'the sacrificial love awakened through this encounter' },
   ];
   for (const { names, lib, fallback } of ASTEROID_LIBS) {
     if (names.includes(planetA) || names.includes(planetB)) {
