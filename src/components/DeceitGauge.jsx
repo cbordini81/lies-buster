@@ -692,9 +692,9 @@ export default function DeceitGauge({ deceitScore }) {
 
         {/* ═══ SINGLE NEEDLE ═══ */}
         <motion.g
-          initial={{ rotate: 240 }}
+          initial={false}
           animate={{ rotate: needleRotation }}
-          style={{ transformOrigin: `${cx}px ${cy}px` }}
+          style={{ originX: `${cx}px`, originY: `${cy}px` }}
           transition={{ type: "tween", duration: 0.5, ease: "easeOut" }}
         >
           {/* Counterweight tail */}
