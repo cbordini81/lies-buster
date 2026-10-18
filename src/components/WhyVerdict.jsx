@@ -1,4 +1,4 @@
-import React, { useState, useMemo, memo } from "react";
+import React, { useState, useMemo, useEffect, memo } from "react";
 import localize from "@/lib/i18n/localize";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -27,6 +27,14 @@ function WhyVerdictImpl({ result }) {
       lang,
     });
   }, [result, lang]);
+
+  // A new analysis means a fresh verdict — drop any cached state so the
+  // panel never shows the previous analysis's explanation.
+  useEffect(() => {
+    setOpen(false);
+    setLocked(false);
+    setData(null);
+  }, [composed]);
 
   const handleToggle = async () => {
     if (open) {
@@ -83,12 +91,12 @@ function WhyVerdictImpl({ result }) {
 
       {open && data && (
         <div className="mt-4 pt-4 border-t border-slate-100 animate-in fade-in slide-in-from-top-1 duration-300">
-          <p className="text-[15px] leading-relaxed text-slate-700 whitespace-pre-wrap">{data.explanation}</p>
-          {Array.isArray(data.keyReasons) && data.keyReasons.length > 0 && (
+          <p className="text-[15px] leading-relaxed text-slate-700 whitespace-pre-wrap">{composed.explanation}</p>
+          {Array.isArray(composed.keyReasons) && composed.keyReasons.length > 0 && (
             <>
               <h5 className="mt-5 mb-2 text-xs font-semibold uppercase tracking-wide text-amber-700">{t("why.keyReasons")}</h5>
               <ul className="space-y-2.5">
-                {data.keyReasons.map((r, i) => (
+                {composed.keyReasons.map((r, i) => (
                   <li key={i} className="flex items-start gap-2.5 text-sm text-slate-600 leading-relaxed">
                     <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
                     <span>{r}</span>
