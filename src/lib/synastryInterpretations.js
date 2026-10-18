@@ -210,11 +210,25 @@ import { DESTINY_ASPECTS } from "@/lib/synastryDestinyAspects";
 import { INDUSTRIA_ASPECTS } from "@/lib/synastryIndustriaAspects";
 import { FORTUNA_ASPECTS } from "@/lib/synastryFortunaAspects";
 import { VALENTINE_ASPECTS } from "@/lib/synastryValentineAspects";
+import { ASTEROID_NODE_ASPECTS, ASTEROID_VERTEX_ASPECTS, ASTEROID_LILITH_ASPECTS } from "@/lib/synastryAsteroidPoints";
+import { VESTA_MINOR, CERES_MINOR, DESTINY_MINOR, FORTUNA_MINOR, VALENTINE_MINOR } from "@/lib/synastryAsteroidBodies";
 
 const ASPECT_ORDER = ["conjunction", "opposition", "trine", "square", "sextile"];
 
 // Merge both pair-aspect libraries into a single lookup.
 const ALL_PAIR_ASPECTS = { ...PAIR_ASPECTS, ...PAIR_ASPECTS_OUTER };
+
+// Merge the 5 core asteroids into the node, vertex, and lilith lookups.
+const NODE_ASPECTS_ALL = { ...NODE_ASPECTS, ...ASTEROID_NODE_ASPECTS };
+const VERTEX_ASPECTS_ALL = { ...VERTEX_ASPECTS, ...ASTEROID_VERTEX_ASPECTS };
+const LILITH_ASPECTS_ALL = { ...LILITH_ASPECTS, ...ASTEROID_LILITH_ASPECTS };
+
+// Merge minor-body aspects into each asteroid's synastry library.
+const VESTA_ASPECTS_ALL = { ...VESTA_ASPECTS, ...VESTA_MINOR };
+const CERES_ASPECTS_ALL = { ...CERES_ASPECTS, ...CERES_MINOR };
+const DESTINY_ASPECTS_ALL = { ...DESTINY_ASPECTS, ...DESTINY_MINOR };
+const FORTUNA_ASPECTS_ALL = { ...FORTUNA_ASPECTS, ...FORTUNA_MINOR };
+const VALENTINE_ASPECTS_ALL = { ...VALENTINE_ASPECTS, ...VALENTINE_MINOR };
 
 const NODE_MEANINGS = {
   Sun:     "purpose illuminated, the path forward lit by essence",
@@ -289,7 +303,7 @@ export function interpretAspect(aspect) {
   if (planetA === 'NorthNode' || planetB === 'NorthNode') {
     const other = planetA === 'NorthNode' ? planetB : planetA;
     const aspectIndex = ASPECT_ORDER.indexOf(aspect.aspect);
-    const readings = NODE_ASPECTS[other];
+    const readings = NODE_ASPECTS_ALL[other];
     if (readings && aspectIndex >= 0 && readings[aspectIndex]) {
       return readings[aspectIndex];
     }
