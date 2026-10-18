@@ -21,11 +21,11 @@ const ASPECT_QUALITY = {
 
 const PLANET_ORDER = [
   "Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn",
-  "Uranus", "Neptune", "Pluto", "NorthNode", "Vertex",
+  "Uranus", "Neptune", "Pluto", "NorthNode", "Lilith", "Vertex",
   "Pallas", "Eros", "Juno", "Industria",
 ];
 
-const SENSITIVE = new Set(["NorthNode", "Vertex", "SouthNode"]);
+const SENSITIVE = new Set(["NorthNode", "Vertex", "SouthNode", "Lilith"]);
 
 function planetRank(name) {
   const idx = PLANET_ORDER.indexOf(name);
@@ -50,7 +50,9 @@ function shorten(text, maxSentences = 2) {
 }
 
 function display(n) {
-  return n === "NorthNode" ? "North Node" : n;
+  if (n === "NorthNode") return "North Node";
+  if (n === "Lilith") return "Black Moon Lilith";
+  return n;
 }
 
 // --- Natal ---------------------------------------------------------------

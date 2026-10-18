@@ -143,6 +143,13 @@ export function computePlanets(JD) {
     sign: ZODIAC[Math.floor(nodeLon / 30) % 12],
     degree: Math.round((nodeLon % 30) * 100) / 100
   };
+  // Mean Black Moon Lilith — the lunar apogee, a point of shadow and raw instinct
+  const lilithLon = lilith(JD);
+  positions.Lilith = {
+    longitude: Math.round(lilithLon * 100) / 100,
+    sign: ZODIAC[Math.floor(lilithLon / 30) % 12],
+    degree: Math.round((lilithLon % 30) * 100) / 100
+  };
   return positions;
 }
 
@@ -237,6 +244,16 @@ export function northNode(JD) {
 // South Node — opposite of the North Node, the karmic past
 export function southNode(JD) {
   return rev(northNode(JD) + 180);
+}
+
+// Mean Black Moon Lilith — the mean lunar apogee, the point where the Moon
+// is furthest from Earth. Computed from the Moon's mean orbital elements:
+// longitude of apogee = ascending node + argument of perigee + 180°.
+export function lilith(JD) {
+  const D = JD - 2451543.5;
+  const N = 125.1228 - 0.0529538083 * D;
+  const w = 318.0634 + 0.1643573223 * D;
+  return rev(N + w + 180);
 }
 
 // Vertex — ecliptic longitude where the prime vertical meets the ecliptic (western side), the electric gate of fateful encounter
@@ -371,7 +388,7 @@ const ASPECTS = [
 // Cross-chart aspects between two sets of planet positions
 export function computeAspects(planetsA, planetsB) {
   const aspects = [];
-  const sensitive = new Set(['NorthNode', 'Vertex']);
+  const sensitive = new Set(['NorthNode', 'Vertex', 'Lilith']);
   for (const [nameA, posA] of Object.entries(planetsA)) {
     for (const [nameB, posB] of Object.entries(planetsB)) {
       const diff = angularDiff(posA.longitude, posB.longitude);
