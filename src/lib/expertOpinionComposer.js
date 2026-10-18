@@ -46,19 +46,55 @@ const OPENINGS = {
 
 const CLOSINGS = {
   en: {
-    low: "Another person's words reveal their own state, not your value. The road is open, the weather's clear — let it be easy.",
-    moderate: "Seeing the pattern clear is its own kind of strength, and your worth isn't tied to the weather someone else is driving through.",
-    high: "You deserve honesty, and what was sent your way says everything about the sender and nothing about you. Hold that like a truth you'd hand somebody on a hard day.",
+    low: [
+      "The road is open, the weather's clear — take it for what it is and let it be easy.",
+      "Nothing here asks you to read between the lines. Let it be light, and let it be simple.",
+      "The message reads fair and plain. You can trust that, and you can let it rest.",
+    ],
+    moderate: [
+      "Seeing the pattern clear is its own kind of strength, and your worth isn't tied to the weather someone else is driving through.",
+      "Another person's words reveal their own state, not your value. You can hold that steady and keep your feet on the ground.",
+      "What showed up here is about them, not about you. Seeing it clearly is the strength — carry that and let the rest fall where it will.",
+    ],
+    high: [
+      "You deserve honesty, and what was sent your way says everything about the sender and nothing about you. Hold that like a truth you'd hand somebody on a hard day.",
+      "Another person's words reveal their own state, not your value. What landed on you belongs to the one who sent it, and you are allowed to set it down.",
+      "What came your way is their weather, not yours. You deserve honesty, and the absence of it says everything about them and nothing about you.",
+    ],
   },
   it: {
-    low: "Le parole di un altro rivelano il suo stato, non il tuo valore. La strada è aperta, il tempo è sereno — lascia che sia facile.",
-    moderate: "Vedere il pattern chiaramente è una forma di forza, e il tuo valore non è legato al tempo che qualcun altro sta attraversando.",
-    high: "Meriti onestà, e ciò che ti è stato inviato dice tutto sul mittente e nulla su di te. Tienilo come una verità che daresti a qualcuno in un giorno difficile.",
+    low: [
+      "La strada è aperta, il tempo è sereno — prendilo per quello che è e lascia che sia facile.",
+      "Non c'è nulla qui che ti chieda di leggere tra le righe. Lascialo essere leggero, e lascialo essere semplice.",
+      "Il messaggio si legge onesto e piano. Puoi fidartene, e puoi lasciarlo riposare.",
+    ],
+    moderate: [
+      "Vedere il pattern chiaramente è una forma di forza, e il tuo valore non è legato al tempo che qualcun altro sta attraversando.",
+      "Le parole di un altro rivelano il suo stato, non il tuo valore. Puoi tenerlo fermo e restare con i piedi per terra.",
+      "Ciò che è emerso qui riguarda loro, non te. Vederlo chiaramente è la forza — portala con te e lascia che il resto cada dove deve.",
+    ],
+    high: [
+      "Meriti onestà, e ciò che ti è stato inviato dice tutto sul mittente e nulla su di te. Tienilo come una verità che daresti a qualcuno in un giorno difficile.",
+      "Le parole di un altro rivelano il suo stato, non il tuo valore. Ciò che è caduto su di te appartiene a chi lo ha inviato, e puoi metterlo giù.",
+      "Ciò che ti è arrivato è il loro tempo, non il tuo. Meriti onestà, e la sua assenza dice tutto su di loro e nulla su di te.",
+    ],
   },
   es: {
-    low: "Las palabras de otro revelan su propio estado, no tu valor. El camino está abierto, el clima está despejado — déjalo ser fácil.",
-    moderate: "Ver el patrón con claridad es su propia forma de fuerza, y tu valor no está atado al clima que alguien más está atravesando.",
-    high: "Mereces honestidad, y lo que te enviaron dice todo sobre quien lo envió y nada sobre ti. Sostén eso como una verdad que le entregarías a alguien en un día difícil.",
+    low: [
+      "El camino está abierto, el clima está despejado — tómalo por lo que es y déjalo ser fácil.",
+      "No hay nada aquí que te pida leer entre líneas. Déjalo ser ligero, y déjalo ser simple.",
+      "El mensaje se lee honesto y llano. Puedes confiar en eso, y puedes dejarlo descansar.",
+    ],
+    moderate: [
+      "Ver el patrón con claridad es su propia forma de fuerza, y tu valor no está atado al clima que alguien más está atravesando.",
+      "Las palabras de otro revelan su propio estado, no tu valor. Puedes sostener eso firme y mantener los pies en la tierra.",
+      "Lo que surgió aquí es sobre ellos, no sobre ti. Verlo claro es la fuerza — llévala contigo y deja que el resto caiga donde tenga que caer.",
+    ],
+    high: [
+      "Mereces honestidad, y lo que te enviaron dice todo sobre quien lo envió y nada sobre ti. Sostén eso como una verdad que le entregarías a alguien en un día difícil.",
+      "Las palabras de otro revelan su propio estado, no tu valor. Lo que cayó sobre ti pertenece a quien lo envió, y puedes dejarlo abajo.",
+      "Lo que te llegó es su clima, no el tuyo. Mereces honestidad, y su ausencia dice todo sobre ellos y nada sobre ti.",
+    ],
   },
 };
 
@@ -134,11 +170,25 @@ export function composeExpertOpinion({ parameters, truthScore, deceitScore, subj
 
   const triggered = (parameters || []).filter((p) => p && p.triggered);
   if (triggered.length === 0) {
-    return l === "it"
-      ? `Questo messaggio si legge pulito, ${name}. Niente esitazioni, niente contraddizioni, nessun segno che ${writer} stia cercando di pilotare come vedi le cose — il linguaggio è diretto e coerente, e questo vale la pena notarlo. Un messaggio che non ti chiede di leggere tra le righe è un messaggio che ti affida la verità. Prendilo per quello che dice, e lascialo essere semplice. Le parole di un altro rivelano il suo stato, non il tuo valore. La strada è aperta, il tempo è sereno — lascia che sia facile.`
-      : l === "es"
-        ? `Este mensaje se lee limpio, ${name}. Sin titubeos, sin contradicciones, sin señales de que ${writer} esté intentando dirigir cómo ves las cosas — el lenguaje es directo y coherente, y eso vale la pena notarlo. Un mensaje que no te pide leer entre líneas te confía la verdad. Tómalo por lo que dice, y déjalo ser simple. Las palabras de otro revelan su propio estado, no tu valor. El camino está abierto, el clima está despejado — déjalo ser fácil.`
-        : `This one reads clean, ${name}. No hedging, no contradiction, no sign that ${writer} is working to steer how you see things — the language is direct and consistent, and that's worth noticing. A message that doesn't ask you to read between the lines is a message that trusts you with the truth. Take it at face value, and let it be easy. Another person's words reveal their own state, not your value. The road is open, the weather's clear — let it be easy.`;
+    const cleanVariants = {
+      en: [
+        `This one reads clean, ${name}. No hedging, no contradiction, no sign that ${writer} is working to steer how you see things — the language is direct and consistent, and that's worth noticing. A message that doesn't ask you to read between the lines is a message that trusts you with the truth. Take it at face value, and let it be easy.`,
+        `Nothing tripped the wire on this one, ${name}. The wording is plain, the thread runs straight, and there's no sign of ${writer} working to manage how you take it. That kind of directness is its own kind of respect. You can take this one for what it says and let it be light.`,
+        `This one's fair weather, ${name}. The language is steady and open, no hedging, no over-assertion, nothing that asks you to second-guess what you read. A message that just says what it says is a message you can trust at face value. Let it be simple.`,
+      ],
+      it: [
+        `Questo messaggio si legge pulito, ${name}. Niente esitazioni, niente contraddizioni, nessun segno che ${writer} stia cercando di pilotare come vedi le cose — il linguaggio è diretto e coerente, e questo vale la pena notarlo. Un messaggio che non ti chiede di leggere tra le righe è un messaggio che ti affida la verità. Prendilo per quello che dice, e lascialo essere semplice.`,
+        `Niente ha fatto scattare il segnale qui, ${name}. Il wording è piano, il filo va dritto, e non c'è segno che ${writer} stia cercando di gestire come lo prendi. Quella diretta è una forma di rispetto. Puoi prendere questo per quello che dice e lasciarlo essere leggero.`,
+        `Questo è tempo sereno, ${name}. Il linguaggio è fermo e aperto, niente esitazioni, niente over-assertion, niente che ti chieda di dubitare di ciò che hai letto. Un messaggio che dice semplicemente ciò che dice è un messaggio di cui puoi fidarti a faccia valore. Lascialo essere semplice.`,
+      ],
+      es: [
+        `Este mensaje se lee limpio, ${name}. Sin titubeos, sin contradicciones, sin señales de que ${writer} esté intentando dirigir cómo ves las cosas — el lenguaje es directo y coherente, y eso vale la pena notarlo. Un mensaje que no te pide leer entre líneas te confía la verdad. Tómalo por lo que dice, y déjalo ser simple.`,
+        `Nada hizo saltar la señal aquí, ${name}. El wording es llano, el hilo va derecho, y no hay señal de que ${writer} esté intentando manejar cómo lo tomas. Esa directez es su propia forma de respeto. Puedes tomar este por lo que dice y dejarlo ser ligero.`,
+        `Este es clima sereno, ${name}. El lenguaje es firme y abierto, sin titubeos, sin sobre-afirmación, nada que te pida dudar de lo que leíste. Un mensaje que simplemente dice lo que dice es un mensaje en el que puedes confiar a valor nominal. Déjalo ser simple.`,
+      ],
+    };
+    const pool = cleanVariants[l];
+    return pool[((subjectName || "").length + (userName || "").length) % pool.length];
   }
 
   const idx = openingIdx(deceitScore);
@@ -175,14 +225,23 @@ export function composeExpertOpinion({ parameters, truthScore, deceitScore, subj
   }
 
   // Closing — scaled by deceit band, delivered like the last thing you'd
-  // say to a friend before they drive home.
+  // say to a friend before they drive home. The worth-separation reminder
+  // only appears for moderate and high deceit; low deceit gets a calm,
+  // affirming close with no mention of worth.
   const band = deceitScore < 25 ? "low" : deceitScore <= 55 ? "moderate" : "high";
-  const closing = CLOSINGS[l][band];
+  const closingPool = CLOSINGS[l][band];
+  const closing = closingPool[Math.floor(deceitScore) % closingPool.length];
 
   let prelude;
-  if (l === "it") prelude = `E non è un verdetto su di te — è una lettura della strada che ${writer} sta percorrendo. `;
-  else if (l === "es") prelude = `Y no es un veredicto sobre ti — es una lectura del camino que ${writer} está recorriendo. `;
-  else prelude = `And that is not a verdict on you — it is a read on the road ${writer} is traveling. `;
+  if (band === "low") {
+    if (l === "it") prelude = `Prendilo per quello che è, ${name}. `;
+    else if (l === "es") prelude = `Tómalo por lo que es, ${name}. `;
+    else prelude = `Take it for what it is, ${name}. `;
+  } else {
+    if (l === "it") prelude = `E non è un verdetto su di te — è una lettura della strada che ${writer} sta percorrendo. `;
+    else if (l === "es") prelude = `Y no es un veredicto sobre ti — es una lectura del camino que ${writer} está recorriendo. `;
+    else prelude = `And that is not a verdict on you — it is a read on the road ${writer} is traveling. `;
+  }
 
   return `${opening} ${behaviorText} ${synthesis} ${prelude}${closing}`;
 }
