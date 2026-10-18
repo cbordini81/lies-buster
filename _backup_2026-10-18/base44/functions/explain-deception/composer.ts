@@ -1,0 +1,300 @@
+// Local deterministic "Why is this verdict?" composer — Angela's voice.
+//
+// Angela: grounded, direct, kind and compassionate. Plainspoken warmth,
+// practical wisdom, and gentle humor — her OWN expressions, not anyone
+// else's distinctive phrasing or persona. She names what the wording
+// DOES, plainly and without harshness, asks the quiet question behind it,
+// and separates the reader's worth from the writer's behavior. She can
+// be direct without being clinical, warm without being soft.
+//
+// Key reasons quote the ACTUAL words from the message (extracted from
+// each marker's detail) and explain why those words matter — they never
+// name the parameter. EN/IT/ES. No LLM, no external research.
+
+import { themeOf, topThemes, type Lang } from "../../shared/deceptionThemes.ts";
+
+interface Marker {
+  number: number;
+  name: string;
+  triggered: boolean;
+  detail: string;
+}
+
+interface ComposerInput {
+  text: string;
+  parameters: Marker[];
+  verdict: string;
+  deceitScore: number;
+  truthScore: number;
+  lang: Lang;
+}
+
+// ─── Quote extraction ────────────────────────────────────────────────
+// Each marker's `detail` string wraps the actual matched words/phrases in
+// double quotes (e.g. 'Found "you know nothing" in the message.'). Pulling
+// those quoted spans gives us the real words the writer used, so key
+// reasons can quote them instead of naming the parameter.
+const QUOTE_RE = /"([^"]+)"/g;
+
+function extractQuotes(detail: string): string[] {
+  if (!detail) return [];
+  const out: string[] = [];
+  for (const m of detail.matchAll(QUOTE_RE)) {
+    const q = m[1].trim();
+    if (q.length < 1) continue;
+    if (/^(en|in|the|nel|nella|nella message|nel messaggio)$/i.test(q)) continue;
+    out.push(q);
+  }
+  return out;
+}
+
+function joinQuotes(qs: string[], lang: Lang): string {
+  if (qs.length === 0) return "";
+  if (qs.length === 1) return `"${qs[0]}"`;
+  const and = lang === "it" ? "e" : lang === "es" ? "y" : "and";
+  return `"${qs.slice(0, -1).join('", "')}" ${and} "${qs[qs.length - 1]}"`;
+}
+
+// ─── Deep per-theme signal explanations (body paragraphs) ─────────────
+// Angela's own voice: names what the behavior does, asks her own quiet
+// question, offers practical wisdom plainly and without harshness. Two
+// to three sentences each. Never claims it proves deceit.
+const SIGNALS_DEEP: Record<Lang, { [theme: string]: string }> = {
+  en: {
+    emotionalManipulation: "That wording isn't telling you what happened — it's steering how you feel about it, and those are two different things. A person who's simply recounting events doesn't need to reach for your emotions to do it, so it's worth pausing to ask: what would change for them if you felt calm instead of upset? That tells you something about what the words are for.",
+    defensiveness: "That language is pushing back before there's anything to push back against, and that's a tell in itself. When someone's guards go up that fast, it's fair to wonder what they're standing in front of — people who have nothing to hide rarely work this hard to hide it. They may not even notice they're doing it, but you can.",
+    overAssertion: "When someone works that hard to tell you they're honest, the effort is what stands out. Sincerity that needs to be sold usually has a reason it needs selling, and the plain truth tends to just sit there without any help. You don't have to convince someone you're telling the truth if you are.",
+    aggression: "That tone isn't really talking — it's overwhelming, and there's a difference worth noticing. Hostility can be a way to shut the door before the questions come through it, so notice how you feel after reading it: if you feel smaller, or quieter, or like you'd rather not ask the thing you wanted to ask, that's information worth holding onto.",
+    inconsistency: "That message doesn't line up with itself, and the place where it doesn't is the place to look. When words contradict each other, something's being smoothed over, and the smoothing is usually right where the truth is leaking through. It's worth asking plainly: what would make someone say two things that don't fit together?",
+    overExplanation: "That's more detail than the moment calls for, and the volume is the thing to notice. People who remember what happened tend to give you what you asked for; people who are constructing a story tend to give you everything. The truth doesn't usually need that much scaffolding around it.",
+    dismissiveGaslighting: "That wording isn't disagreeing with you — it's trying to make you doubt your own reading of things, and those are two very different things. When someone needs you to question yourself, it's worth asking whose perspective that serves, because it usually isn't yours. You're allowed to trust what you saw and what you felt.",
+  },
+  it: {
+    emotionalManipulation: "Quel wording non ti sta dicendo cosa è successo — sta pilotando come ti senti al riguardo, e sono due cose diverse. Chi sta semplicemente raccontando i fatti non ha bisogno di toccare le tue emozioni per farlo, quindi vale la pena fermarsi e chiedersi: cosa cambierebbe per loro se ti sentissi calmo invece che turbato? Questo ti dice qualcosa su a cosa servono quelle parole.",
+    defensiveness: "Quel linguaggio reagisce prima che ci sia qualcosa contro cui reagire, e questo è già un segnale. Quando le difese di qualcuno si alzano così in fretta, è legittimo chiedersi cosa stanno proteggendo — chi non ha nulla da nascondere raramente lavora così tanto per nasconderlo. Forse non se ne accorgono nemmeno, ma tu sì.",
+    overAssertion: "Quando qualcuno lavora così tanto per dirti che è onesto, è lo sforzo a saltare agli occhi. La sincerità che ha bisogno di essere venduta di solito ha un motivo per cui le serve, e la verità semplice tende a stare semplicemente lì senza aiuto. Non devi convincere qualcuno che stai dicendo la verità se la stai dicendo.",
+    aggression: "Quel tono non sta davvero parlando — sta sopraffacendo, e c'è una differenza che vale la pena notare. L'ostilità può essere un modo per chiudere la porta prima che le domande entrino, quindi nota come ti senti dopo averlo letto: se ti senti più piccolo, o più silenzioso, o come se preferissi non fare la domanda che volevi fare, quella è un'informazione da tenere stretta.",
+    inconsistency: "Quel messaggio non torna con se stesso, e il punto dove non torna è il punto da guardare. Quando le parole si contraddicono, qualcosa viene lisciato, e il lisciamento di solito è proprio dove la verità sta filtrando. Vale la pena chiederselo chiaramente: cosa farebbe dire a qualcuno due cose che non vanno insieme?",
+    overExplanation: "Sono più dettagli di quanti il momento ne richieda, e il volume è la cosa da notare. Chi ricorda cosa è successo tende a darti quello che hai chiesto; chi sta costruendo una storia tende a darti tutto. La verità non ha di solito bisogno di così tanto impalcatura intorno.",
+    dismissiveGaslighting: "Quel wording non sta dissentendo da te — sta cercando di farti dubitare della tua stessa lettura delle cose, e sono due cose molto diverse. Quando qualcuno ha bisogno che tu metta in dubbio te stesso, vale la pena chiedersi a chi serva quella prospettiva, perché di solito non è la tua. Hai il diritto di fidarti di quello che hai visto e di quello che hai sentito.",
+  },
+  es: {
+    emotionalManipulation: "Ese wording no te está diciendo qué pasó — está dirigiendo cómo te sientes al respecto, y son dos cosas distintas. Quien simplemente relata los hechos no necesita tocar tus emociones para hacerlo, así que vale la pena detenerse y preguntarse: ¿qué cambiaría para ellos si te sintieras tranquilo en vez de alterado? Eso te dice algo sobre para qué son esas palabras.",
+    defensiveness: "Ese lenguaje reacciona antes de que haya algo contra lo que reaccionar, y eso ya es una señal. Cuando las defensas de alguien suben tan rápido, es legítimo preguntarse qué están protegiendo — quien no tiene nada que ocultar rara vez trabaja tanto para ocultarlo. Puede que ni siquiera se den cuenta, pero tú sí.",
+    overAssertion: "Cuando alguien trabaja tanto para decirte que es honesto, lo que destaca es el esfuerzo. La sinceridad que necesita ser vendida suele tener un motivo para necesitarlo, y la verdad simple tiende a simplemente estar ahí sin ayuda. No tienes que convencer a alguien de que dices la verdad si la dices.",
+    aggression: "Ese tono no está realmente hablando — está abrumando, y hay una diferencia que vale la pena notar. La hostilidad puede ser una forma de cerrar la puerta antes de que las preguntas entren, así que nota cómo te sientes al leerlo: si te sientes más pequeño, o más callado, o como si prefirieras no hacer la pregunta que querías hacer, eso es información que vale la pena guardar.",
+    inconsistency: "Ese mensaje no cuadra consigo mismo, y el lugar donde no cuadra es el lugar a mirar. Cuando las palabras se contradicen, algo se está suavizando, y el suavizado suele estar justo donde la verdad se filtra. Vale la pena preguntarlo claramente: ¿qué haría que alguien dijera dos cosas que no encajan?",
+    overExplanation: "Son más detalles de los que el momento requiere, y el volumen es lo que hay que notar. Quien recuerda lo que pasó tiende a darte lo que pediste; quien está construyendo una historia tiende a darte todo. La verdad no suele necesitar tanto andamiaje alrededor.",
+    dismissiveGaslighting: "Ese wording no está disintiendo de ti — está intentando que dudes de tu propia lectura de las cosas, y son dos cosas muy distintas. Cuando alguien necesita que te cuestiones, vale la pena preguntar para quién es esa perspectiva, porque normalmente no es la tuya. Tienes derecho a confiar en lo que viste y en lo que sentiste.",
+  },
+};
+
+// ─── Concise "why those words matter" (key reasons) ───────────────────
+// Used after the quoted words. Direct, plain, one quiet question or
+// insight where it lands. Never names the parameter.
+const REASON_WHY: Record<Lang, { [theme: string]: string }> = {
+  en: {
+    emotionalManipulation: "that wording is steering your feelings, not stating the facts — and it's worth asking what would change for them if you felt calm instead.",
+    defensiveness: "that's deflection — they're answering a question you didn't ask, and when the guards go up that fast, it's fair to wonder what they're in front of.",
+    overAssertion: "that's sincerity working too hard to sell itself, and the effort is what stands out — the plain truth doesn't need a pitch.",
+    aggression: "that tone overwhelms rather than communicates, and if it leaves you feeling smaller, that's information worth holding onto.",
+    inconsistency: "that wording contradicts itself, and the contradiction is where to look — something's being smoothed over.",
+    overExplanation: "that's more detail than the moment needs, and the volume is the tell — people who remember give you what you asked for, people who build give you everything.",
+    dismissiveGaslighting: "that's not disagreement, that's an attempt to make you doubt your own reading — and you're allowed to trust what you saw and felt.",
+  },
+  it: {
+    emotionalManipulation: "quel wording sta pilotando i tuoi sentimenti, non dichiarando i fatti — e vale la pena chiedersi cosa cambierebbe per loro se ti sentissi calmo.",
+    defensiveness: "quella è deflessione — stanno rispondendo a una domanda che non hai fatto, e quando le difese si alzano così in fretta, è legittimo chiedersi cosa stiano proteggendo.",
+    overAssertion: "è sincerità che lavora troppo per vendersi, e lo sforzo è ciò che salta agli occhi — la verità semplice non ha bisogno di un pitch.",
+    aggression: "quel tono sopraffà invece di comunicare, e se ti lascia sentire più piccolo, quella è un'informazione da tenere stretta.",
+    inconsistency: "quel wording si contraddice, e la contraddizione è dove guardare — qualcosa viene lisciato.",
+    overExplanation: "sono più dettagli di quanti il momento ne richieda, e il volume è il segnale — chi ricorda ti dà quello che hai chiesto, chi costruisce ti dà tutto.",
+    dismissiveGaslighting: "non è dissenso, è un tentativo di farti dubitare della tua lettura — e hai il diritto di fidarti di quello che hai visto e sentito.",
+  },
+  es: {
+    emotionalManipulation: "ese wording dirige tus sentimientos, no declara los hechos — y vale la pena preguntarse qué cambiaría para ellos si te sintieras tranquilo.",
+    defensiveness: "eso es deflexión — están respondiendo una pregunta que no hiciste, y cuando las defensas suben tan rápido, es legítimo preguntarse qué están protegiendo.",
+    overAssertion: "es sinceridad que trabaja demasiado para venderse, y el esfuerzo es lo que destaca — la verdad simple no necesita un discurso.",
+    aggression: "ese tono abruma en lugar de comunicar, y si te deja sintiéndote más pequeño, eso es información que vale la pena guardar.",
+    inconsistency: "ese wording se contradice, y la contradicción es donde mirar — algo se está suavizando.",
+    overExplanation: "son más detalles de los que el momento requiere, y el volumen es la señal — quien recuerda te da lo que pediste, quien construye te lo da todo.",
+    dismissiveGaslighting: "no es desacuerdo, es un intento de hacerte dudar de tu propia lectura — y tienes derecho a confiar en lo que viste y sentiste.",
+  },
+};
+
+// ─── Openings — verdict-aware, direct, plain, sets up the read ────────
+const OPENINGS: Record<Lang, { truthful: string; deceitful: string }> = {
+  en: {
+    truthful: "The overall verdict leans truthful, but a few markers still came up, and they're worth a straight look before you move on. Here's each one, plainly, what the actual words do, and why the message still reads as sincere on the whole.",
+    deceitful: "The overall verdict leans deceitful, and there's no kind way to pretty that up — so let's be straight about what's here. Every marker that fired, the actual words behind it, what those words do, and what the pattern suggests when you line them up. You deserve an honest read, not a softened one.",
+  },
+  it: {
+    truthful: "Il verdetto generale è sincero, ma alcuni indicatori sono emersi, e meritano uno sguardo onesto prima di andare avanti. Ecco ciascuno, chiaramente, cosa fanno le parole reali, e perché il messaggio nel complesso si legge come sincero.",
+    deceitful: "Il verdetto generale è ingannevole, e non c'è un modo gentile di abbellirlo — quindi parliamone chiaramente. Ogni indicatore attivato, le parole reali dietro, cosa fanno quelle parole e cosa suggerisce il pattern quando le metti in fila. Meriti una lettura onesta, non addolcita.",
+  },
+  es: {
+    truthful: "El veredicto general es sincero, pero algunos indicadores surgieron, y merecen una mirada honesta antes de seguir. Aquí está cada uno, claramente, qué hacen las palabras reales, y por qué el mensaje en conjunto se lee como sincero.",
+    deceitful: "El veredicto general es engañoso, y no hay una forma amable de adornarlo — así que hablemos claro de lo que hay. Cada indicador activado, las palabras reales detrás, qué hacen esas palabras y qué sugiere el patrón cuando los alineas. Mereces una lectura honesta, no suavizada.",
+  },
+};
+
+// ─── Connectors between marker paragraphs ────────────────────────────
+const CONNECTORS: Record<Lang, string[]> = {
+  en: ["", "Then there's ", "There's also ", "And one more worth looking at — ", "And this one too: ", "And don't overlook this: ", "And then there's "],
+  it: ["", "Poi c'è ", "C'è anche ", "E un altro da guardare — ", "E anche questo: ", "E non trascurare questo: ", "E poi c'è "],
+  es: ["", "Luego está ", "También hay ", "Y uno más que vale la pena mirar — ", "Y este también: ", "Y no pases por alto este: ", "Y luego está "],
+};
+
+// ─── Overall synthesis — connects the markers into a balanced read ───
+const OVERALL: Record<Lang, { truthful: string; deceitful: string }> = {
+  en: {
+    truthful: "When you line those up, the picture is this: the markers that fired are mild, and they don't tip the message into deception. The direct, consistent language around them carries more weight, so the read lands on the truthful side. A flag or two isn't a verdict — it's a flag. You don't ignore it, but you don't build a case on it either. You notice it, you set it down, and you keep your eyes open.",
+    deceitful: "When you line those up, a pattern comes through — and it's not random. These signals lean the same direction, and together they suggest the message is doing more than simply communicating. You can't take them one at a time and explain each one away; you have to look at the whole of it and ask whether they'd all point the same way by accident. That's not how patterns work. This is something to read with your eyes open and your feet on the ground.",
+  },
+  it: {
+    truthful: "Quando li metti in fila, il quadro è questo: gli indicatori attivati sono lievi, e non fanno pendere il messaggio verso l'inganno. Il linguaggio diretto e coerente che li circonda pesa di più, quindi la lettura resta sul lato sincero. Un campanello o due non sono un verdetto — sono un campanello. Non lo ignori, ma non ci costruisci nemmeno un caso sopra. Lo noti, lo posi, e tieni gli occhi aperti.",
+    deceitful: "Quando li metti in fila, emerge un pattern — e non è casuale. Questi segnali pendono nella stessa direzione, e insieme suggeriscono che il messaggio sta facendo più che comunicare semplicemente. Non puoi prenderli uno alla volta e spiegarli via uno per uno; devi guardare il quadro intero e chiederti se puntassero tutti nella stessa direzione per caso. Non è così che funzionano i pattern. È qualcosa da leggere con gli occhi aperti e i piedi per terra.",
+  },
+  es: {
+    truthful: "Cuando los alineas, el cuadro es este: los indicadores que se activaron son leves, y no inclinan el mensaje hacia el engaño. El lenguaje directo y coherente que los rodea pesa más, así que la lectura se queda del lado sincero. Una o dos señales no son un veredicto — son una señal. No la ignoras, pero tampoco construyes un caso sobre ella. La notas, la dejas, y mantienes los ojos abiertos.",
+    deceitful: "Cuando los alineas, se ve un patrón — y no es al azar. Estas señales inclinan en la misma dirección, y juntas sugieren que el mensaje está haciendo más que simplemente comunicar. No puedes tomarlos uno a uno y explicarlos cada uno; tienes que mirar el cuadro entero y preguntarte si todos apuntarían en la misma dirección por casualidad. Así no funcionan los patrones. Es algo que conviene leer con los ojos abiertos y los pies en la tierra.",
+  },
+};
+
+// ─── Compassionate closing — separates the reader's worth ────────────
+const CLOSING: Record<Lang, { truthful: string; deceitful: string }> = {
+  en: {
+    truthful: "And here's the part worth holding onto: what someone else's words show you is about them, not about you. You can read it clearly and still let it be light.",
+    deceitful: "And here's the part that matters most: whatever that message is doing, it says something about the person who wrote it — not about you, and not about your worth. You don't earn honesty by making yourself smaller. You just keep being you, and you let their words be theirs to carry.",
+  },
+  it: {
+    truthful: "E questa è la parte a cui aggrapparsi: ciò che le parole di qualcun altro ti mostrano riguarda loro, non te. Puoi leggerlo chiaramente e comunque lasciarlo leggero.",
+    deceitful: "E questa è la parte più importante: qualunque cosa stia facendo quel messaggio, dice qualcosa di chi lo ha scritto — non di te, e non del tuo valore. Non ti guadagni l'onestà facendoti più piccolo. Continua a essere te stesso, e lascia che le loro parole siano loro da portare.",
+  },
+  es: {
+    truthful: "Y esta es la parte que vale la pena retener: lo que te muestran las palabras de otra persona es sobre ellos, no sobre ti. Puedes leerlo claro y aún así dejarlo ser ligero.",
+    deceitful: "Y esta es la parte que más importa: sea lo que sea que haga ese mensaje, dice algo de quien lo escribió — no de ti, y no de tu valor. No te ganas la honestidad haciéndote más pequeño. Solo sigue siendo tú, y deja que sus palabras sean de ellos para cargar.",
+  },
+};
+
+// Generic per-theme lead-in for the body when the marker has no extractable
+// quote (rare) — keeps the read anchored to behaviour, not the parameter.
+const BODY_FALLBACK: Record<Lang, { [theme: string]: string }> = {
+  en: {
+    emotionalManipulation: "This marker points to wording that manages how you feel rather than states what happened.",
+    defensiveness: "This marker points to language that deflects before there's anything to defend against.",
+    overAssertion: "This marker points to sincerity being over-asserted.",
+    aggression: "This marker points to a hostile or aggressive tone.",
+    inconsistency: "This marker points to the message contradicting itself.",
+    overExplanation: "This marker points to more explanation than the moment calls for.",
+    dismissiveGaslighting: "This marker points to wording that dismisses or invalidates your read of things.",
+  },
+  it: {
+    emotionalManipulation: "Questo indicatore punta a un wording che gestisce come ti senti invece di dichiarare cosa è successo.",
+    defensiveness: "Questo indicatore punta a un linguaggio che devia prima che ci sia qualcosa da cui difendersi.",
+    overAssertion: "Questo indicatore punta a una sincerità troppo rivendicata.",
+    aggression: "Questo indicatore punta a un tono ostile o aggressivo.",
+    inconsistency: "Questo indicatore punta al messaggio che si contraddice.",
+    overExplanation: "Questo indicatore punta a più spiegazione di quanta il momento ne richieda.",
+    dismissiveGaslighting: "Questo indicatore punta a un wording che sminuisce o invalida la tua lettura delle cose.",
+  },
+  es: {
+    emotionalManipulation: "Este indicador apunta a un wording que maneja cómo te sientes en lugar de declarar lo que pasó.",
+    defensiveness: "Este indicador apunta a un lenguaje que se desvía antes de que haya algo de lo que defenderse.",
+    overAssertion: "Este indicador apunta a una sinceridad demasiado reivindicada.",
+    aggression: "Este indicador apunta a un tono hostil o agresivo.",
+    inconsistency: "Este indicador apunta al mensaje contradiciéndose a sí mismo.",
+    overExplanation: "Este indicador apunta a más explicación de la que el momento requiere.",
+    dismissiveGaslighting: "Este indicador apunta a un wording que minimiza o invalida tu lectura de las cosas.",
+  },
+};
+
+export function composeWhyVerdict(input: ComposerInput): { explanation: string; keyReasons: string[] } {
+  const { parameters, verdict, lang } = input;
+  const l = lang;
+  const leaningTruthful = verdict === "truthful" || input.truthScore >= 50;
+
+  const triggered = parameters.filter((p) => p && p.triggered);
+  if (triggered.length === 0) {
+    return {
+      explanation: l === "it"
+        ? "Questo testo si legge come probabilmente sincero. Nessuno degli indicatori linguistici o comportamentali di inganno è stato attivato, quindi non ci sono prove di evasività, manipolazione o incoerenza nel linguaggio. C'è un detto che calza: a volte un messaggio è solo un messaggio. Ciò che c'è qui è diretto, e merita di essere preso per quello che dice."
+        : l === "es"
+          ? "Este texto se lee como probablemente sincero. Ninguno de los indicadores lingüísticos o conductuales de engaño fue activado, por lo que no hay evidencia de evasividad, manipulación o incoherencia en el lenguaje. Hay un dicho que encaja: a veces un mensaje es solo un mensaje. Lo que hay aquí es directo, y merece tomarse por lo que dice."
+          : "This text reads as likely truthful. None of the proven linguistic or behavioral deception indicators were triggered, so there's no evidence of evasiveness, manipulation, or inconsistency in the wording. There's a saying that fits here: sometimes a message is just a message. What's here is direct, and it deserves to be taken for what it says.",
+      keyReasons: l === "it"
+        ? ["Nessun indicatore di inganno attivato", "Il linguaggio è diretto e coerente"]
+        : l === "es"
+          ? ["Ningún indicador de engaño activado", "El lenguaje es directo y coherente"]
+          : ["No deception indicators triggered", "Language is direct and consistent"],
+    };
+  }
+
+  const opening = OPENINGS[l][leaningTruthful ? "truthful" : "deceitful"];
+  const connectors = CONNECTORS[l];
+
+  // ── Body: group ALL triggered markers by theme. For each theme that
+  // fired, quote every extractable word once, then give the deep
+  // explanation once. Covers ALL markers (not just the top few) while
+  // avoiding repetition when several markers share a theme. Reads as
+  // one connected analysis — every signal gets named, none get skipped.
+  const themeGroups = topThemes(triggered.map((m) => m.number));
+  const themeParagraphs: string[] = [];
+  let themeIdx = 0;
+  for (const group of themeGroups) {
+    const deep = SIGNALS_DEEP[l][group.key];
+    if (!deep) continue;
+    // Gather every extractable quote across this theme's triggered markers.
+    const quotes: string[] = [];
+    for (const m of triggered) {
+      if (themeOf(m.number) !== group.key) continue;
+      for (const q of extractQuotes(m.detail || "")) quotes.push(q);
+    }
+    const conn = connectors[themeIdx % connectors.length];
+    if (quotes.length > 0) {
+      themeParagraphs.push(`${conn}${joinQuotes(quotes, l)} — ${deep}`);
+    } else {
+      themeParagraphs.push(`${conn}${BODY_FALLBACK[l][group.key]} ${deep}`);
+    }
+    themeIdx++;
+  }
+
+  // Markers with no theme classification — keep them visible so EVERY
+  // triggered marker is addressed, not just the themed ones.
+  const unthemed = triggered.filter((m) => !themeOf(m.number));
+  for (const m of unthemed) {
+    const quotes = extractQuotes(m.detail || "");
+    const conn = connectors[themeIdx % connectors.length];
+    themeIdx++;
+    if (quotes.length > 0) {
+      themeParagraphs.push(`${conn}${joinQuotes(quotes, l)} — ${m.detail || ""}`);
+    } else if (m.detail) {
+      themeParagraphs.push(`${conn}${m.detail}`);
+    }
+  }
+
+  const markerText = themeParagraphs.join(" ");
+  const overall = OVERALL[l][leaningTruthful ? "truthful" : "deceitful"];
+  const closing = CLOSING[l][leaningTruthful ? "truthful" : "deceitful"];
+
+  const explanation = `${opening} ${markerText} ${overall} ${closing}`;
+
+  // ── Key reasons: quote the actual words, explain why they matter ─────
+  // Never name the parameter. Top 3 markers with extractable quotes,
+  // each anchored in the writer's real words.
+  const keyReasons: string[] = [];
+  for (const m of triggered.slice(0, 5)) {
+    if (keyReasons.length >= 3) break;
+    const quotes = extractQuotes(m.detail || "");
+    if (quotes.length === 0) continue;
+    const quoteStr = joinQuotes(quotes, l);
+    const themeKey = themeOf(m.number);
+    const why = themeKey ? REASON_WHY[l][themeKey] : null;
+    if (!why) continue;
+    keyReasons.push(`${quoteStr} — ${why}`);
+  }
+
+  // If we couldn't build 3 quote-anchored reasons, leave it at what we have
+  // rather than falling back to parameter names (per the requirement).
+  return { explanation, keyReasons };
+}

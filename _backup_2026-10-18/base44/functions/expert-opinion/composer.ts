@@ -1,0 +1,170 @@
+// Local deterministic Expert Opinion composer — McConaughey voice.
+// Replaces the InvokeLLM call with prewritten text in EN/IT/ES.
+// Uses the verdict, triggered markers, and their details to build
+// a warm, analyst-voiced read scaled by deceit score.
+
+import { THEMES, topThemes, type Lang } from "../../shared/deceptionThemes.ts";
+
+interface Marker {
+  number: number;
+  name: string;
+  triggered: boolean;
+  detail: string;
+}
+
+interface ComposerInput {
+  parameters: Marker[];
+  truthScore: number;
+  deceitScore: number;
+  text: string;
+  subjectName: string;
+  userName: string;
+  lang: Lang;
+}
+
+// Nine openings scaled from lighthearted (truthful) to concerned (deceitful).
+// The index is chosen by deceit score band in composeOpinion().
+const OPENINGS: Record<Lang, string[]> = {
+  en: [
+    "Pull up a chair, {name}. Sun's doing that slow dip toward the horizon, and this message here — it reads easy, like an open road on a clear afternoon.",
+    "Sit a spell, {name}. Got the message laid out here, and the weather on it's fair — a few clouds maybe, but the road's wide open.",
+    "Settle in, {name}. Message's laid out here, and the road mostly runs clear — though I'm seeing a small shadow or two cross it I want to point out before you drive on.",
+    "Take a seat, {name}. Laid this message out on the porch between us, and I'll tell you straight — there's a couple of caution lights flickering on the dash I want to walk through with you.",
+    "Come on over, {name}. Got this message in front of me, and I'll be plain — the weather's turning on it, a few caution lights coming on that we need to look at steady.",
+    "Pull in close, {name}. Set this message down right here where we can both see it, because the wipers are working harder than I'd like, and there's a few things on this road worth slowing down for.",
+    "Have a seat right here, {name}. I've read this message twice now, and the wipers are kicking on, the dash showing more yellow than I'd like — let's walk through it together before you go any further down this road.",
+    "Come sit, {name}. I've got this message here, and I'm not gonna sugarcoat it — the dash is lit up yellow and red, the wipers going hard, and I want you steady before we walk through what's on this road.",
+    "Pull up, {name}, and hear me out. This message here, it's the kind you read with both hands on the wheel and your eyes wide — the road's gone dark in places, and I want to walk you through every caution light on it, slow and steady.",
+  ],
+  it: [
+    "Accomodati, {name}. Il sole sta calando lento verso l'orizzonte, e questo messaggio — si legge facile, come una strada aperta in un pomeriggio limpido.",
+    "Mettiti comodo, {name}. Ho il messaggio qui davanti, e il tempo è sereno — qualche nuvola forse, ma la strada è spalancata.",
+    "Siediti un attimo, {name}. Il messaggio è qui, e la strada scorre quasi tutta chiara — anche se vedo un'ombra o due attraversarla che voglio segnalarti prima di andare avanti.",
+    "Accomodati, {name}. Ho steso questo messaggio sul tavolo tra noi, e te lo dico chiaro — ci sono un paio di luci di cautela che lampeggiano sul cruscotto che voglio guardare con te.",
+    "Vieni qui, {name}. Ho questo messaggio davanti, e sarò franco — il tempo sta girando, qualche luce di cautela si sta accendendo e dobbiamo guardarla con attenzione.",
+    "Avvicinati, {name}. Ho posato questo messaggio qui dove possiamo vederlo entrambi, perché i tergicristalli lavorano più del dovuto, e ci sono un paio di cose su questa strada per cui vale la pena rallentare.",
+    "Siediti proprio qui, {name}. Ho letto questo messaggio due volte, e i tergicristalli stanno andando, il cruscotto mostra più giallo di quanto vorrei — guardiamolo insieme prima di proseguire su questa strada.",
+    "Vieni a sederti, {name}. Ho questo messaggio qui, e non te la addolcirò — il cruscotto è acceso di giallo e rosso, i tergicristalli vanno forte, e voglio che tu sia saldo prima di attraversare ciò che c'è su questa strada.",
+    "Avvicinati, {name}, e ascoltami. Questo messaggio è di quelli che si leggono con le due mani sul volante e gli occhi bene aperti — la strada si è fatta buia in alcuni punti, e voglio attraversare con te ogni luce di cautela, lenta e ferma.",
+  ],
+  es: [
+    "Acércate, {name}. El sol va cayendo despacio hacia el horizonte, y este mensaje — se lee fácil, como un camino abierto en una tarde despejada.",
+    "Siéntate un rato, {name}. Tengo el mensaje aquí, y el clima es sereno — alguna nube quizá, pero el camino está abierto.",
+    "Acomódate, {name}. El mensaje está aquí, y el camino casi todo va claro — aunque veo una sombra o dos cruzándolo que quiero señalarte antes de seguir.",
+    "Toma asiento, {name}. Puse este mensaje en la mesa entre nosotros, y te lo digo claro — hay un par de luces de precaución parpadeando en el tablero que quiero ver contigo.",
+    "Ven acá, {name}. Tengo este mensaje enfrente, y seré franco — el clima está cambiando, algunas luces de precaución se encienden y hay que mirarlas con atención.",
+    "Acércate más, {name}. Puse este mensaje aquí donde los dos podemos verlo, porque los limpiaparabrisas van más fuerte de lo que me gustaría, y hay un par de cosas en este camino por las que vale la pena ir despacio.",
+    "Siéntate justo aquí, {name}. He leído este mensaje dos veces, y los limpiaparabrisas van, el tablero muestra más amarillo del que me gustaría — veámoslo juntos antes de seguir por este camino.",
+    "Ven, siéntate, {name}. Tengo este mensaje aquí, y no te lo voy a endulzar — el tablero está encendido en amarillo y rojo, los limpiaparabrisas van fuerte, y quiero que estés firme antes de cruzar lo que hay en este camino.",
+    "Acércate, {name}, y escúchame. Este mensaje es de los que se leen con las dos manos en el volante y los ojos bien abiertos — el camino se ha oscurecido en partes, y quiero cruzar contigo cada luz de precaución, despacio y firme.",
+  ],
+};
+
+// Closing reminders scaled by deceit band.
+const CLOSINGS: Record<Lang, { low: string; moderate: string; high: string }> = {
+  en: {
+    low: "Another person's words reveal their own state, not your value. The road is open, the weather's clear — let it be easy.",
+    moderate: "Seeing the pattern clear is its own kind of strength, and your worth isn't tied to the weather someone else is driving through.",
+    high: "You deserve honesty, and what was sent your way says everything about the sender and nothing about you. Hold that like a truth you'd hand somebody on a hard day.",
+  },
+  it: {
+    low: "Le parole di un altro rivelano il suo stato, non il tuo valore. La strada è aperta, il tempo è sereno — lascia che sia facile.",
+    moderate: "Vedere il pattern chiaramente è una forma di forza, e il tuo valore non è legato al tempo che qualcun altro sta attraversando.",
+    high: "Meriti onestà, e ciò che ti è stato inviato dice tutto sul mittente e nulla su di te. Tienilo come una verità che daresti a qualcuno in un giorno difficile.",
+  },
+  es: {
+    low: "Las palabras de otro revelan su propio estado, no tu valor. El camino está abierto, el clima está despejado — déjalo ser fácil.",
+    moderate: "Ver el patrón con claridad es su propia forma de fuerza, y tu valor no está atado al clima que alguien más está atravesando.",
+    high: "Mereces honestidad, y lo que te enviaron dice todo sobre quien lo envió y nada sobre ti. Sostén eso como una verdad que le entregarías a alguien en un día difícil.",
+  },
+};
+
+// Connector phrases for weaving marker details into prose.
+const MARKER_LEADS: Record<Lang, string[]> = {
+  en: ["I'll point to", "Notice", "Here's one worth slowing down for —", "Look at this one —", "And then there's"],
+  it: ["Ti segnalo", "Nota", "Ecco uno per cui vale la pena rallentare —", "Guarda questo —", "E poi c'è"],
+  es: ["Te señalo", "Nota", "Aquí hay uno por el que vale la pena ir despacio —", "Mira este —", "Y luego está"],
+};
+
+const SYNTHESIS_LEADS: Record<Lang, string[]> = {
+  en: ["All together, it suggests", "The combined pattern indicates", "Taken as a whole, this is consistent with"],
+  it: ["Nel complesso, suggerisce", "Il pattern combinato indica", "Preso nel suo insieme, questo è coerente con"],
+  es: ["Todo junto, sugiere", "El patrón combinado indica", "Tomado en su conjunto, esto es consistente con"],
+};
+
+function pickByScore<T>(arr: T[], score: number, bands: number[]): T {
+  for (let i = 0; i < bands.length; i++) {
+    if (score < bands[i]) return arr[i];
+  }
+  return arr[arr.length - 1];
+}
+
+function openingIdx(deceitScore: number): number {
+  if (deceitScore < 10) return 0;
+  if (deceitScore < 15) return 1;
+  if (deceitScore < 25) return 2;
+  if (deceitScore < 31) return 3;
+  if (deceitScore < 40) return 4;
+  if (deceitScore < 50) return 5;
+  if (deceitScore <= 55) return 6;
+  if (deceitScore < 75) return 7;
+  return 8;
+}
+
+export function composeOpinion(input: ComposerInput): string {
+  const { parameters, truthScore, deceitScore, subjectName, userName, lang } = input;
+  const l = lang;
+  const name = userName || (l === "it" ? "amico" : l === "es" ? "amigo" : "friend");
+  const writer = subjectName.trim() || (l === "it" ? "chi ha scritto" : l === "es" ? "quien escribió" : "the writer");
+
+  const triggered = parameters.filter((p) => p && p.triggered);
+  if (triggered.length === 0) return "";
+
+  // Opening
+  const idx = openingIdx(deceitScore);
+  const opening = OPENINGS[l][idx].replace(/{name}/g, name);
+
+  // Marker discussion — weave through the top 3-4 triggered markers
+  const top = triggered.slice(0, 4);
+  const leads = MARKER_LEADS[l];
+  const markerParts = top.map((m, i) => {
+    const lead = leads[i % leads.length];
+    const detail = (m.detail || "").replace(/^Found /, "").replace(/^Trovato /, "").replace(/^Trovata /, "");
+    if (l === "it") {
+      return `${lead} ${m.name}: ${detail}`;
+    }
+    if (l === "es") {
+      return `${lead} ${m.name}: ${detail}`;
+    }
+    return `${lead} ${m.name}: ${detail}`;
+  });
+
+  // Synthesis — what the combined pattern suggests
+  const triggeredNums = triggered.map((m) => m.number);
+  const themes = topThemes(triggeredNums);
+  const synLead = SYNTHESIS_LEADS[l][idx % SYNTHESIS_LEADS[l].length];
+  let synthesis: string;
+  if (themes.length > 0) {
+    const topTheme = THEMES[themes[0].key];
+    const signalText = topTheme.signal[l];
+    synthesis = `${synLead} ${signalText}.`;
+  } else {
+    if (l === "it") synthesis = `${synLead} qualcosa nel wording che chiede attenzione.`;
+    else if (l === "es") synthesis = `${synLead} algo en el wording que pide atención.`;
+    else synthesis = `${synLead} something in the wording that asks for attention.`;
+  }
+
+  // Closing — scaled by deceit band
+  const band = deceitScore < 25 ? "low" : deceitScore <= 55 ? "moderate" : "high";
+  const closing = CLOSINGS[l][band];
+
+  // Assemble
+  const markerText = markerParts.join(" ");
+  if (l === "it") {
+    return `${opening} ${markerText} ${synthesis} Non è un verdetto su di te — è una lettura della strada che ${writer} sta percorrendo. ${closing}`;
+  }
+  if (l === "es") {
+    return `${opening} ${markerText} ${synthesis} No es un veredicto sobre ti — es una lectura del camino que ${writer} está recorriendo. ${closing}`;
+  }
+  return `${opening} ${markerText} ${synthesis} That's not a verdict on you — it's a read on the road ${writer} is traveling. ${closing}`;
+}

@@ -1,0 +1,468 @@
+import React, { useState, useEffect } from "react";
+import localize from "@/lib/i18n/localize";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Textarea } from "@/components/ui/textarea";
+import { ShieldCheck, RotateCcw, History, Search, GitCompare, Check, Orbit, MessagesSquare, Quote } from "lucide-react";
+import { Image } from "@/components/ui/image";
+import { base44 } from "@/api/base44Client";
+import { useToast } from "@/components/ui/use-toast";
+import { analyzeText } from "@/lib/deceptionAnalyzer";
+import { validateAnalysisInput } from "@/lib/analysisGuard";
+import MilestoneRewardPopup from "@/components/MilestoneRewardPopup";
+import BunnyCompanion from "@/components/BunnyCompanion";
+import ProfileMenu from "@/components/ProfileMenu";
+import AstroSubNav from "@/components/AstroSubNav";
+import FeatureBottomBar from "@/components/FeatureBottomBar";
+import LanguageSelector from "@/components/LanguageSelector";
+import FirstVisitIntro from "@/components/FirstVisitIntro";
+
+// Lazy-load feature tab components so they only load when their tab is opened
+const AnalysisResults = React.lazy(() => import("@/components/AnalysisResults"));
+const AnalysisHistory = React.lazy(() => import("@/components/AnalysisHistory"));
+const AnalysisCompare = React.lazy(() => import("@/components/AnalysisCompare"));
+const PricingPlans = React.lazy(() => import("@/components/PricingPlans"));
+import TrendsDashboard from "@/components/TrendsDashboard";
+const TarotReading = React.lazy(() => import("@/components/TarotReading"));
+const CommunityHub = React.lazy(() => import("@/components/community/CommunityHub"));
+const Contact = React.lazy(() => import("@/components/Contact"));
+const AstroReading = React.lazy(() => import("@/components/AstroReading"));
+const AstroPreview = React.lazy(() => import("@/components/AstroPreview"));
+const TwinFlames = React.lazy(() => import("@/components/TwinFlames"));
+const FullMoonTransit = React.lazy(() => import("@/components/FullMoonTransit"));
+const Soul = React.lazy(() => import("@/components/Soul"));
+const TwinFlamesPreview = React.lazy(() => import("@/components/TwinFlamesPreview"));
+const SoulPreview = React.lazy(() => import("@/components/SoulPreview"));
+const InspirationFeed = React.lazy(() => import("@/components/InspirationFeed"));
+const CommunityInspiration = React.lazy(() => import("@/components/CommunityInspiration"));
+import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { useAuth } from "@/lib/AuthContext";
+import { usePrefetchCommunities } from "@/components/community/useCommunities";
+
+const SAMPLE_EN = "Listen, I don't even know where to start. You don't know what it's like. I have a kind heart, I really do. I was at home the whole time, I swear. Mom is sick again, and honestly the money situation is just... I can't even. You said you'd understand but you don't. Forget it. Never contact me again. I'm hurt. You hurt me. I can't believe it. Are you serious?? I thought you were different. Come on now babe, just trust me. I have a kind heart...";
+
+const SAMPLE_IT = "Senti, non so nemmeno da dove iniziare. Non sai cosa si prova. Ho un cuore gentile, davvero. Ero a casa tutto il tempo, lo giuro. La mamma è di nuovo malata, e onestamente la situazione dei soldi è... non ce la faccio. Avevi detto che avresti capito ma non è così. Lascia stare. Non contattarmi mai più. Sono ferito. Mi hai ferito. Non riesco a crederci. Ma sei serio?? Pensavo che tu fossi diverso. Dai su amore, fidati di me. Ho un cuore gentile...";
+
+const SAMPLE_ES = "Mira, no sé ni por dónde empezar. No sabes lo que se siente. Tengo un corazón bueno, de verdad. Estaba en casa todo el tiempo, lo juro. Mamá está enferma otra vez, y honestamente la situación del dinero es... no puedo ni. Habías dicho que entenderías pero no. Déjalo. No me contactes nunca más. Estoy herido. Me heriste. No puedo creerlo. ¿En serio?? Pensé que eras diferente. Venga cariño, confía en mí. Tengo un corazón bueno...";
+
+export default function Home() {
+  const [tab, setTab] = useState("analyze");
+  const [text, setText] = useState("");
+  const [subjectName, setSubjectName] = useState("");
+  const [result, setResult] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [savedFlash, setSavedFlash] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [analyses, setAnalyses] = useState([]);
+  const [loadingHistory, setLoadingHistory] = useState(false);
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [rewardQueue, setRewardQueue] = useState([]);
+  const [astroUnlocked, setAstroUnlocked] = useState(false);
+  const [twinFlamesUnlocked, setTwinFlamesUnlocked] = useState(false);
+  const [soulUnlocked, setSoulUnlocked] = useState(false);
+  const [analysisCycleCount, setAnalysisCycleCount] = useState(0);
+  const [analysisTotalCount, setAnalysisTotalCount] = useState(0);
+  const [analysisCountLoading, setAnalysisCountLoading] = useState(true);
+  const [showBunny, setShowBunny] = useState(false);
+  const [showFeed, setShowFeed] = useState(false);
+  const [forceIntro, setForceIntro] = useState(false);
+  const { toast } = useToast();
+  const { lang, t } = useLanguage();
+  const { refreshUser, isAuthenticated, navigateToLogin } = useAuth();
+  const prefetchCommunities = usePrefetchCommunities();
+
+  const playClick = () => {
+    try {
+      const audio = new Audio("https://assets.mixkit.co/active_storage/sfx/1364/1364-preview.mp3");
+      audio.volume = 0.5;
+      audio.play().catch(() => {});
+    } catch (e) {
+
+
+
+      // ignore audio errors
+    }};const runAnalysis = async () => {
+    if (!isAuthenticated) { navigateToLogin(); return; }
+    if (!text.trim()) return;
+    const guard = validateAnalysisInput(text);
+    if (!guard.ok) {
+      toast({ title: t("analyze.needRealMessage"), description: guard.message });
+      return;
+    }
+    playClick();
+    const res = analyzeText(text, lang);
+    setResult(res);
+    setSaved(false);
+    setShowFeed(false);
+    try {
+      await base44.entities.Analysis.create({
+        text: text.trim(),
+        truth_score: res.truth_score,
+        deceit_score: res.deceit_score,
+        triggered_count: res.triggeredCount,
+        weighted_count: res.weightedCount,
+        total: res.total,
+        confidence: res.confidence,
+        summary: res.summary,
+        parameters: res.parameters
+      });
+      setAnalysisTotalCount((total) => total + 1);
+      setTimeout(() => {
+        setSaved(true);
+        checkMilestones(res);
+      }, 150);
+    } catch (e) {
+
+
+
+      // ignore save errors — result still displays
+    }};const saveAnalysis = async () => {
+    if (!isAuthenticated) { navigateToLogin(); return; }
+    if (!result) return;
+    setSaving(true);
+    try {
+      await base44.entities.Analysis.create({
+        text: text.trim(),
+        truth_score: result.truth_score,
+        deceit_score: result.deceit_score,
+        triggered_count: result.triggeredCount,
+        weighted_count: result.weightedCount,
+        total: result.total,
+        confidence: result.confidence,
+        summary: result.summary,
+        parameters: result.parameters
+      });
+      setAnalysisTotalCount((total) => total + 1);
+      setSaved(true);
+      setSavedFlash(true);
+      setTimeout(() => setSavedFlash(false), 2500);
+    } catch (e) {
+
+
+
+      // ignore
+    }setSaving(false);};
+  const reset = () => {
+    setText("");
+    setSubjectName("");
+    setResult(null);
+    setShowFeed(false);
+  };
+
+  const loadHistory = async () => {
+    setLoadingHistory(true);
+    try {
+      const items = await base44.entities.Analysis.list("-created_date", 50);
+      setAnalyses(items);
+    } catch (e) {
+      setAnalyses([]);
+    }
+    setLoadingHistory(false);
+  };
+
+  const toggleSelect = (id) => {
+    setSelectedIds((prev) => {
+      if (prev.includes(id)) return prev.filter((x) => x !== id);
+      if (prev.length >= 2) return [prev[1], id];
+      return [...prev, id];
+    });
+  };
+
+  const deleteAnalysis = async (id) => {
+    try {
+      await base44.entities.Analysis.delete(id);
+      setAnalysisTotalCount((total) => Math.max(0, total - 1));
+      setAnalyses((prev) => prev.filter((a) => a.id !== id));
+      setSelectedIds((prev) => prev.filter((x) => x !== id));
+    } catch (e) {
+
+
+
+      // ignore
+    }};useEffect(() => {
+    if (tab === "history") loadHistory();
+  }, [tab]);
+
+  useEffect(() => {
+    base44.auth.me().then((u) => {
+      setAnalysisCycleCount(u.analysis_cycle_count || 0);
+    }).catch(() => {});
+    // Derive Astro (20), Twin Flames (250) and Soul (400) unlock state directly
+    // from the user's actual analysis count, so access never depends on a flag.
+    base44.entities.Analysis.count({}).then((total) => {
+      setAnalysisTotalCount(total);
+      setAstroUnlocked(total >= 20);
+      setTwinFlamesUnlocked(total >= 250);
+      setSoulUnlocked(total >= 400);
+    }).catch(() => {}).finally(() => setAnalysisCountLoading(false));
+    // Prefetch community data and preload Community chunks so the tab opens instantly
+    prefetchCommunities();
+    import("@/components/community/CommunityHub");
+    import("@/components/CommunityInspiration");
+  }, []);
+
+  const checkMilestones = async (analysisResult) => {
+    try {
+      const res = await base44.functions.invoke("check-milestones", { analysisResult });
+      const data = res.data;
+      if (data.astro_unlocked) setAstroUnlocked(true);
+      if (data.twin_flames_unlocked) setTwinFlamesUnlocked(true);
+      if (data.soul_unlocked) setSoulUnlocked(true);
+      setAnalysisCycleCount(data.cycle_count || 0);
+      const cycle = data.cycle_count || 0;
+      if (cycle > 0 && cycle % 10 === 0) {
+        setShowBunny(true);
+      }
+      if (Array.isArray(data.rewards) && data.rewards.length) {
+        setRewardQueue((q) => [...q, ...data.rewards]);
+      }
+      // Refresh the shared user so ProfileMenu badges reflect new milestones.
+      refreshUser();
+    } catch (e) {
+
+
+
+      // ignore
+    }};useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("success") === "true") {
+      setShowSuccess(true);
+      setTab("analyze");
+      window.history.replaceState({}, "", window.location.pathname);
+      return;
+    }
+    const tabParam = params.get("tab");
+    if (tabParam && ["analyze","history","plans","trends","tarot","community","contact","astro","twinflames","fullmoon","soul"].includes(tabParam)) {
+      setTab(tabParam);
+    }
+  }, []);
+
+  const selectedAnalyses = selectedIds.map((id) => analyses.find((a) => a.id === id)).filter(Boolean);
+  const canCompare = selectedAnalyses.length === 2;
+
+  return localize(
+    <div className="min-h-screen bg-neutral-950">
+      <FirstVisitIntro forceOpen={forceIntro} onClose={() => setForceIntro(false)} />
+      <header className="bg-black/95 backdrop-blur-md sticky top-0 z-10 border-b border-amber-500/15 pt-safe">
+        <div className="max-w-5xl mx-auto px-4 py-3 sm:px-5 sm:py-4 flex items-center gap-2.5 sm:gap-3">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden shadow-sm shrink-0 ring-1 ring-amber-500/20">
+            <Image src="https://media.base44.com/images/public/6aafd5c24c489833c29eef62/1be59fbf7_davinci__image1__i_want_actual_binary_code_to_show_through2.png" alt="Lies Buster logo" className="w-full h-full" fittingType="fill" />
+          </div>
+          <div>
+            <h1 className="text-base sm:text-lg font-semibold tracking-tight text-red-500 leading-none">Lies Buster</h1>
+            <p className="text-xs text-slate-400 mt-0.5 hidden sm:block">{t("app.tagline")}</p>
+          </div>
+          <div className="ml-auto flex items-center gap-2">
+            <LanguageSelector />
+            <ProfileMenu onNavigate={setTab} />
+          </div>
+        </div>
+      </header>
+
+      <main className={`mx-auto px-4 sm:px-5 py-6 sm:py-8 transition-all ${tab === "analyze" ? "max-w-3xl" : "max-w-5xl"}`}>
+        {/* Tabs */}
+        <div className="flex w-full sm:inline-flex sm:w-auto gap-1 mb-6 bg-neutral-900/80 p-1.5 rounded-2xl border border-neutral-800/60">
+          <button
+            onClick={() => setTab("analyze")}
+            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-2.5 sm:py-2 rounded-xl text-sm font-bold transition bg-black text-red-500 whitespace-nowrap active:scale-95 ${tab === "analyze" ? "shadow-md ring-1 ring-red-500/30" : "hover:text-red-400"}`}>
+            <Search className="w-4 h-4 shrink-0" /> <span className="truncate">{t("tab.analyze")}</span>
+          </button>
+          <button
+            onClick={() => setTab("trends")}
+            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-2.5 sm:py-2 rounded-xl text-sm font-bold transition bg-black text-amber-300 whitespace-nowrap active:scale-95 ${tab === "trends" || ["astro","twinflames","fullmoon","soul","tarot"].includes(tab) ? "shadow-md ring-2 ring-amber-400/70 bg-amber-500/10" : "hover:text-amber-200 ring-1 ring-amber-500/30"}`}>
+            <Orbit className="w-4 h-4 shrink-0" /> <span className="truncate">{t("tab.trends")}</span>
+          </button>
+          <button
+            onClick={() => setTab("community")}
+            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-2.5 sm:py-2 rounded-xl text-sm font-medium transition bg-black text-teal-300 whitespace-nowrap active:scale-95 ${tab === "community" ? "shadow-md ring-1 ring-teal-400/30" : "hover:text-teal-200"}`}>
+            <MessagesSquare className="w-4 h-4 shrink-0" /> <span className="truncate">{t("tab.community")}</span>
+          </button>
+        </div>
+
+        {showSuccess &&
+        <div className="mb-5 flex items-center gap-2 rounded-xl bg-emerald-950/50 border border-emerald-800 px-4 py-3 text-sm text-emerald-400">
+            <Check className="w-4 h-4" /> {t("success.subscription")}
+          </div>
+        }
+
+        <React.Suspense fallback={<div className="flex items-center justify-center py-20"><div className="w-7 h-7 border-4 border-neutral-700 border-t-amber-400 rounded-full animate-spin" /></div>}>
+        {tab === "analyze" ?
+        <div className="rounded-2xl p-5 sm:p-6 bg-neutral-900 border border-neutral-800 shadow-xl shadow-black/20">
+          <div className="mb-7">
+            <h2 className="text-3xl font-semibold tracking-tight text-white leading-tight">{t("analyze.heading")}</h2>
+            <p className="mt-2 text-neutral-400 text-[15px] leading-relaxed">{t("analyze.subheading")}</p>
+          </div>
+
+            <div className="flex justify-end mb-3">
+              <button
+                onClick={() => setForceIntro(true)}
+                className="text-xs text-neutral-500 hover:text-amber-300 transition underline underline-offset-2"
+              >
+                {lang === "it" ? "Mostra di nuovo l'introduzione" : lang === "es" ? "Mostrar la introducción de nuevo" : "Show intro again"}
+              </button>
+            </div>
+
+            <Card className="p-5 shadow-lg border-neutral-800 bg-neutral-900 rounded-2xl">
+              <div className="mb-3">
+                <label className="block text-xs font-medium text-slate-500 mb-1.5">{t("analyze.whoWrote")}</label>
+                <input
+                value={subjectName}
+                onChange={(e) => setSubjectName(e.target.value)}
+                placeholder={t("analyze.whoPlaceholder")}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-700 bg-neutral-800 text-[15px] text-neutral-100 placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-red-500/20" />
+              </div>
+              <Textarea
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder={t("analyze.textPlaceholder")}
+              className="min-h-[180px] resize-y border-0 focus-visible:ring-0 text-[15px] leading-relaxed text-neutral-100 placeholder:text-neutral-500" />
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mt-4 pt-4 border-t border-neutral-800">
+                <div className="flex items-center gap-3">
+                  <span className="text-xs text-neutral-500">{t("analyze.characters", { n: text.length })}</span>
+                </div>
+                <div className="flex items-center gap-2 w-full sm:w-auto">
+                  {(text || result) &&
+                <Button variant="ghost" size="sm" onClick={reset} className="text-neutral-400 hover:text-white">
+                      <RotateCcw className="w-4 h-4 mr-1.5" /> {t("analyze.clear")}
+                    </Button>
+                }
+                  <Button onClick={runAnalysis} disabled={!text.trim()} className="flex-1 sm:flex-initial h-11 sm:h-9 bg-red-600 hover:bg-red-500 text-white rounded-full shadow-lg shadow-red-900/30 px-4 sm:px-6 active:scale-95">
+                    <ShieldCheck className="w-4 h-4 mr-2" /> {t("analyze.analyzeBtn")}
+                  </Button>
+                </div>
+              </div>
+            </Card>
+
+            {result && <AnalysisResults result={result} text={text} subjectName={subjectName} />}
+
+            {result && (
+              <div className="mt-4 flex justify-center">
+                <button
+                  onClick={() => setShowFeed((s) => !s)}
+                  className="flex items-center gap-2 px-5 py-2 rounded-full border border-neutral-700 bg-neutral-800 text-sm font-medium text-neutral-300 hover:text-white hover:border-neutral-600 transition shadow-sm"
+                >
+                  <Quote className="w-4 h-4" />
+                  {showFeed ? (lang === "it" ? "Nascondi" : "Hide") : (lang === "it" ? "Per te" : "For you")}
+                </button>
+              </div>
+            )}
+
+            {result && showFeed && <InspirationFeed text={text} result={result} />}
+
+            {result &&
+          <div className="flex justify-end mt-3">
+                <Button
+              variant="outline"
+              size="sm"
+              onClick={saveAnalysis}
+              disabled={saving || saved}
+              className="rounded-full border-neutral-700 text-neutral-300 hover:text-white">
+                  {saved ? <Check className="w-4 h-4 mr-1.5 text-emerald-600" /> : <History className="w-4 h-4 mr-1.5" />}
+                  {saving ? t("analyze.saving") : saved ? t("analyze.savedToHistory") : t("analyze.saveToHistory")}
+                  </Button>
+              </div>
+          }
+
+            {savedFlash &&
+          <p className="flex items-center gap-1.5 text-xs text-emerald-400 mt-3 animate-in fade-in">
+                <Check className="w-3.5 h-3.5" /> {t("analyze.savedFlash")}
+              </p>
+          }
+        </div> :
+        tab === "history" ?
+        <>
+            <div className="flex items-end justify-between mb-5 gap-4">
+              <div>
+                <h2 className="text-2xl font-semibold tracking-tight text-white">{t("history.heading")}</h2>
+                <p className="text-sm text-neutral-400 mt-1">{t("history.subheading")}</p>
+              </div>
+              {selectedIds.length > 0 &&
+            <div className="flex items-center gap-2 text-sm font-medium text-neutral-300 shrink-0">
+                  <GitCompare className="w-4 h-4" />
+                  <span>{t("history.selected", { n: selectedIds.length })}</span>
+                </div>
+            }
+            </div>
+
+            {canCompare &&
+            <div className="mb-7">
+                <h3 className="text-sm font-semibold text-neutral-400 uppercase tracking-wide mb-3">{t("history.compareHeading")}</h3>
+                <AnalysisCompare analyses={selectedAnalyses} />
+              </div>
+            }
+
+            <AnalysisHistory
+            analyses={analyses}
+            loading={loadingHistory}
+            selectedIds={selectedIds}
+            onToggleSelect={toggleSelect}
+            onDelete={deleteAnalysis} />
+          </> :
+        tab === "trends" ?
+        <TrendsDashboard onNavigate={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} analysisTotalCount={analysisTotalCount} analysisCountLoading={analysisCountLoading} /> :
+        tab === "tarot" ?
+        <div>
+          <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} analysisTotalCount={analysisTotalCount} />
+          <div className="max-w-3xl mx-auto">
+            <TarotReading />
+            <p className="mt-6 text-center text-[10px] text-neutral-600 leading-relaxed select-none" title={t("entertainmentOnly")}>
+              {t("entertainmentOnly")}
+            </p>
+          </div>
+          <FeatureBottomBar setTab={setTab} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisTotalCount={analysisTotalCount} />
+        </div> :
+        tab === "community" ?
+        <div className="rounded-2xl p-5 sm:p-6 bg-neutral-900 border border-neutral-800">
+          <CommunityInspiration />
+          <CommunityHub />
+        </div> :
+        tab === "contact" ?
+        <Contact /> :
+        tab === "astro" ?
+        <div>
+          <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} analysisTotalCount={analysisTotalCount} />
+          {astroUnlocked ? <AstroReading /> : <AstroPreview analysisTotalCount={analysisTotalCount} />}
+          <FeatureBottomBar setTab={setTab} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisTotalCount={analysisTotalCount} />
+        </div> :
+        tab === "fullmoon" ?
+        <div>
+          <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} analysisTotalCount={analysisTotalCount} />
+          <FullMoonTransit analysisTotalCount={analysisTotalCount} />
+          <FeatureBottomBar setTab={setTab} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisTotalCount={analysisTotalCount} />
+        </div> :
+        tab === "twinflames" ?
+        <div>
+          <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} analysisTotalCount={analysisTotalCount} />
+          {twinFlamesUnlocked ? <TwinFlames /> : <TwinFlamesPreview analysisTotalCount={analysisTotalCount} />}
+          <FeatureBottomBar setTab={setTab} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisTotalCount={analysisTotalCount} />
+        </div> :
+        tab === "soul" ?
+        <div>
+          <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} analysisTotalCount={analysisTotalCount} />
+          {soulUnlocked ? <Soul /> : <SoulPreview analysisTotalCount={analysisTotalCount} />}
+          <FeatureBottomBar setTab={setTab} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisTotalCount={analysisTotalCount} />
+        </div> :
+
+        <PricingPlans />
+        }
+        </React.Suspense>
+      </main>
+
+      <footer className="max-w-5xl mx-auto px-4 sm:px-5 pt-8 pb-[max(2rem,env(safe-area-inset-bottom))] text-center">
+        <p className="text-xs text-neutral-500 leading-relaxed">
+          {t("app.footer")}
+        </p>
+      </footer>
+
+      {rewardQueue.length > 0 && !showBunny &&
+      <MilestoneRewardPopup
+        reward={rewardQueue[0]}
+        onClose={() => setRewardQueue((q) => q.slice(1))} />
+
+      }
+
+      {showBunny && <BunnyCompanion onClose={() => setShowBunny(false)} />}
+    </div>);
+
+}

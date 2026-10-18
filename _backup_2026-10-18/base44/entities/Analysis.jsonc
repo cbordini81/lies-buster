@@ -1,0 +1,78 @@
+{
+  "name": "Analysis",
+  "type": "object",
+  "properties": {
+    "text": {
+      "type": "string"
+    },
+    "truth_score": {
+      "type": "number"
+    },
+    "deceit_score": {
+      "type": "number"
+    },
+    "triggered_count": {
+      "type": "number"
+    },
+    "weighted_count": {
+      "type": "number"
+    },
+    "total": {
+      "type": "number"
+    },
+    "confidence": {
+      "type": "number"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "parameters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          },
+          "triggered": {
+            "type": "boolean"
+          },
+          "count": {
+            "type": "number"
+          },
+          "matches": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "text",
+    "truth_score",
+    "deceit_score",
+    "triggered_count",
+    "total",
+    "summary"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

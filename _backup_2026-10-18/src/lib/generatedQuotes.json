@@ -1,0 +1,2002 @@
+[
+  {
+    "text": "Truth is ever to be found in simplicity.",
+    "author": "Isaac Newton",
+    "theme": "Truth"
+  },
+  {
+    "text": "The truth is rarely pure and never simple.",
+    "author": "Oscar Wilde",
+    "theme": "Truth"
+  },
+  {
+    "text": "Truth is the only safe ground to stand on.",
+    "author": "Elizabeth Cady Stanton",
+    "theme": "Truth"
+  },
+  {
+    "text": "There are no whole truths; all truths are half-truths.",
+    "author": "Alfred North Whitehead",
+    "theme": "Truth"
+  },
+  {
+    "text": "Truth never damages a cause that is just.",
+    "author": "Mahatma Gandhi",
+    "theme": "Truth"
+  },
+  {
+    "text": "The truth does not change according to our ability to stomach it.",
+    "author": "Flannery O'Connor",
+    "theme": "Truth"
+  },
+  {
+    "text": "Three things cannot be long hidden: the sun, the moon, and the truth.",
+    "author": "Buddha",
+    "theme": "Truth"
+  },
+  {
+    "text": "To tell the truth is often difficult, but it is always just.",
+    "author": "Søren Kierkegaard",
+    "theme": "Truth"
+  },
+  {
+    "text": "Honesty is the best policy.",
+    "author": "Benjamin Franklin",
+    "theme": "Honesty"
+  },
+  {
+    "text": "No legacy is so rich as honesty.",
+    "author": "William Shakespeare",
+    "theme": "Honesty"
+  },
+  {
+    "text": "Honesty is a very expensive gift. Don't expect it from cheap people.",
+    "author": "Warren Buffett",
+    "theme": "Honesty"
+  },
+  {
+    "text": "Real integrity is doing the right thing, knowing that nobody's going to know whether you did it or not.",
+    "author": "Oprah Winfrey",
+    "theme": "Honesty"
+  },
+  {
+    "text": "An honest man's word is as good as his bond.",
+    "author": "Miguel de Cervantes",
+    "theme": "Honesty"
+  },
+  {
+    "text": "Honesty's the best policy, but he who is governed by that maxim is not an honest man.",
+    "author": "Richard Whately",
+    "theme": "Honesty"
+  },
+  {
+    "text": "Oh, what a tangled web we weave, when first we practise to deceive.",
+    "author": "Sir Walter Scott",
+    "theme": "Deception"
+  },
+  {
+    "text": "All men are liable to deceive themselves.",
+    "author": "John Locke",
+    "theme": "Deception"
+  },
+  {
+    "text": "Deceit is the false road to happiness; and all the joys that we put faith in beforehand, prove but illusions.",
+    "author": "Pierre Corneille",
+    "theme": "Deception"
+  },
+  {
+    "text": "The greatest deception men suffer is from their own opinions.",
+    "author": "Leonardo da Vinci",
+    "theme": "Deception"
+  },
+  {
+    "text": "Lying is done with words and also with silence.",
+    "author": "Adrienne Rich",
+    "theme": "Deception"
+  },
+  {
+    "text": "A lie can travel half way around the world while the truth is putting on its shoes.",
+    "author": "Mark Twain",
+    "theme": "Deception"
+  },
+  {
+    "text": "Et tu, Brute? Then fall, Caesar!",
+    "author": "William Shakespeare",
+    "theme": "Betrayal"
+  },
+  {
+    "text": "Forgive your enemies, but never forget their names.",
+    "author": "John F. Kennedy",
+    "theme": "Betrayal"
+  },
+  {
+    "text": "Betrayal is the only truth that sticks.",
+    "author": "Arthur Miller",
+    "theme": "Betrayal"
+  },
+  {
+    "text": "It is easier to forgive an enemy than to forgive a friend.",
+    "author": "William Blake",
+    "theme": "Betrayal"
+  },
+  {
+    "text": "Love all, trust a few, do wrong to none.",
+    "author": "William Shakespeare",
+    "theme": "Betrayal"
+  },
+  {
+    "text": "Every betrayal contains a perverse element of revelation.",
+    "author": "Jeanette Winterson",
+    "theme": "Betrayal"
+  },
+  {
+    "text": "Trust yourself. You know more than you think you do.",
+    "author": "Benjamin Spock",
+    "theme": "Trust"
+  },
+  {
+    "text": "The best way to find out if you can trust somebody is to trust them.",
+    "author": "Ernest Hemingway",
+    "theme": "Trust"
+  },
+  {
+    "text": "To be trusted is a greater compliment than being loved.",
+    "author": "George MacDonald",
+    "theme": "Trust"
+  },
+  {
+    "text": "He who does not trust enough, will not be trusted.",
+    "author": "Lao Tzu",
+    "theme": "Trust"
+  },
+  {
+    "text": "Trust, but verify.",
+    "author": "Ronald Reagan",
+    "theme": "Trust"
+  },
+  {
+    "text": "The glue that holds all relationships together—including the relationship between the leader and the led—is trust, and trust is based on integrity.",
+    "author": "Brian Tracy",
+    "theme": "Trust"
+  },
+  {
+    "text": "Trust is the fruit of a relationship in which you know you are loved.",
+    "author": "William Paul Young",
+    "theme": "Trust"
+  },
+  {
+    "text": "Courage is not the absence of fear, but the triumph over it.",
+    "author": "Nelson Mandela",
+    "theme": "Courage"
+  },
+  {
+    "text": "You cannot swim for new horizons until you have courage to lose sight of the shore.",
+    "author": "William Faulkner",
+    "theme": "Courage"
+  },
+  {
+    "text": "Courage is resistance to fear, mastery of fear, not absence of fear.",
+    "author": "Mark Twain",
+    "theme": "Courage"
+  },
+  {
+    "text": "It takes courage to grow up and become who you really are.",
+    "author": "E. E. Cummings",
+    "theme": "Courage"
+  },
+  {
+    "text": "Courage is the most important of all the virtues because without courage, you can't practice any other virtue consistently.",
+    "author": "Maya Angelou",
+    "theme": "Courage"
+  },
+  {
+    "text": "Fortune favors the bold.",
+    "author": "Virgil",
+    "theme": "Courage"
+  },
+  {
+    "text": "Courage doesn't always roar. Sometimes courage is the quiet voice at the end of the day saying, 'I will try again tomorrow.'",
+    "author": "Mary Anne Radmacher",
+    "theme": "Courage"
+  },
+  {
+    "text": "Bravery is being the only one who knows you're afraid.",
+    "author": "Franklin P. Jones",
+    "theme": "Bravery"
+  },
+  {
+    "text": "True bravery is shown by performing without witness what one might be capable of before the world.",
+    "author": "François de La Rochefoucauld",
+    "theme": "Bravery"
+  },
+  {
+    "text": "It is not the strength of the body that counts, but the strength of the spirit.",
+    "author": "J.R.R. Tolkien",
+    "theme": "Bravery"
+  },
+  {
+    "text": "Brave men rejoice in adversity, just as brave soldiers triumph in war.",
+    "author": "Seneca",
+    "theme": "Bravery"
+  },
+  {
+    "text": "A hero is no braver than an ordinary man, but he is brave five minutes longer.",
+    "author": "Ralph Waldo Emerson",
+    "theme": "Bravery"
+  },
+  {
+    "text": "She stood in the storm, and when the wind did not blow her away, she adjusted her sails.",
+    "author": "Elizabeth Edwards",
+    "theme": "Bravery"
+  },
+  {
+    "text": "Fear is the main source of superstition, and one of the main sources of cruelty.",
+    "author": "Bertrand Russell",
+    "theme": "Fear"
+  },
+  {
+    "text": "Fear is that little darkroom where negatives are developed.",
+    "author": "Michael Pritchard",
+    "theme": "Fear"
+  },
+  {
+    "text": "The only thing we have to fear is fear itself.",
+    "author": "Franklin D. Roosevelt",
+    "theme": "Fear"
+  },
+  {
+    "text": "He who is not everyday conquering some fear has not learned the secret of life.",
+    "author": "Ralph Waldo Emerson",
+    "theme": "Fear"
+  },
+  {
+    "text": "Fear is a natural reaction to moving closer to the truth.",
+    "author": "Pema Chödrön",
+    "theme": "Fear"
+  },
+  {
+    "text": "Everything you want is on the other side of fear.",
+    "author": "Jack Canfield",
+    "theme": "Fear"
+  },
+  {
+    "text": "Healing takes courage, and we all have courage, even if we have to dig a little to find it.",
+    "author": "Tori Amos",
+    "theme": "Healing"
+  },
+  {
+    "text": "There is a crack in everything, that's how the light gets in.",
+    "author": "Leonard Cohen",
+    "theme": "Healing"
+  },
+  {
+    "text": "What mental health needs is more sunlight, more candor, and more unashamed conversation.",
+    "author": "Glenn Close",
+    "theme": "Healing"
+  },
+  {
+    "text": "Healing yourself is connected with healing others.",
+    "author": "Yoko Ono",
+    "theme": "Healing"
+  },
+  {
+    "text": "Give sorrow words; the grief that does not speak whispers the o'er-fraught heart and bids it break.",
+    "author": "William Shakespeare",
+    "theme": "Healing"
+  },
+  {
+    "text": "Healing is a matter of time, but it is sometimes also a matter of opportunity.",
+    "author": "Hippocrates",
+    "theme": "Healing"
+  },
+  {
+    "text": "You yourself, as much as anybody in the entire universe, deserve your love and affection.",
+    "author": "Buddha",
+    "theme": "Self Worth"
+  },
+  {
+    "text": "Your self-worth is determined by you. You don't have to depend on someone telling you who you are.",
+    "author": "Beyoncé",
+    "theme": "Self Worth"
+  },
+  {
+    "text": "No one can make you feel inferior without your consent.",
+    "author": "Eleanor Roosevelt",
+    "theme": "Self Worth"
+  },
+  {
+    "text": "Self-worth comes from one thing - thinking that you are worthy.",
+    "author": "Wayne Dyer",
+    "theme": "Self Worth"
+  },
+  {
+    "text": "You alone are enough. You have nothing to prove to anybody.",
+    "author": "Maya Angelou",
+    "theme": "Self Worth"
+  },
+  {
+    "text": "To establish true self-esteem we must concentrate on our successes and forget about the failures and the negatives in our lives.",
+    "author": "Denis Waitley",
+    "theme": "Self Worth"
+  },
+  {
+    "text": "Self-respect is the root of discipline.",
+    "author": "Abraham Joshua Heschel",
+    "theme": "Self Respect"
+  },
+  {
+    "text": "Without self-respect, true happiness becomes almost an impossibility.",
+    "author": "Joan Didion",
+    "theme": "Self Respect"
+  },
+  {
+    "text": "Self-respect knows no considerations.",
+    "author": "Mahatma Gandhi",
+    "theme": "Self Respect"
+  },
+  {
+    "text": "Respect yourself and others will respect you.",
+    "author": "Confucius",
+    "theme": "Self Respect"
+  },
+  {
+    "text": "One cannot consent to creep when one feels an impulse to soar.",
+    "author": "Helen Keller",
+    "theme": "Self Respect"
+  },
+  {
+    "text": "The greatest thing in the world is to know how to belong to oneself.",
+    "author": "Michel de Montaigne",
+    "theme": "Self Respect"
+  },
+  {
+    "text": "The human capacity for burden is like bamboo - far more flexible than you'd ever believe.",
+    "author": "Jodi Picoult",
+    "theme": "Resilience"
+  },
+  {
+    "text": "Resilience is accepting your new reality, even if it's less good than the one you had before.",
+    "author": "Elizabeth Edwards",
+    "theme": "Resilience"
+  },
+  {
+    "text": "Rock bottom became the solid foundation on which I rebuilt my life.",
+    "author": "J.K. Rowling",
+    "theme": "Resilience"
+  },
+  {
+    "text": "Out of suffering have emerged the strongest souls; the most massive characters are seared with scars.",
+    "author": "Khalil Gibran",
+    "theme": "Resilience"
+  },
+  {
+    "text": "The gem cannot be polished without friction, nor man perfected without trials.",
+    "author": "Confucius",
+    "theme": "Resilience"
+  },
+  {
+    "text": "In the midst of winter, I found there was, within me, an invincible summer.",
+    "author": "Albert Camus",
+    "theme": "Resilience"
+  },
+  {
+    "text": "Daring to set boundaries is about having the courage to love ourselves even when we risk disappointing others.",
+    "author": "Brené Brown",
+    "theme": "Boundaries"
+  },
+  {
+    "text": "Boundaries are a part of self-care. They are healthy, normal, and necessary.",
+    "author": "Doreen Virtue",
+    "theme": "Boundaries"
+  },
+  {
+    "text": "Compassionate people ask for what they need. They say no when they need to, and when they say yes, they mean it.",
+    "author": "Brené Brown",
+    "theme": "Boundaries"
+  },
+  {
+    "text": "The word 'no' is a complete sentence.",
+    "author": "Anne Lamott",
+    "theme": "Boundaries"
+  },
+  {
+    "text": "When we fail to set boundaries and hold people accountable, we feel used and mistreated.",
+    "author": "Brené Brown",
+    "theme": "Boundaries"
+  },
+  {
+    "text": "Boundaries are the distance at which I can love you and me simultaneously.",
+    "author": "Prentis Hemphill",
+    "theme": "Boundaries"
+  },
+  {
+    "text": "Sometimes letting things go is an act of far greater power than defending or hanging on.",
+    "author": "Eckhart Tolle",
+    "theme": "Moving On"
+  },
+  {
+    "text": "The only way to make sense out of change is to plunge into it, move with it, and join the dance.",
+    "author": "Alan Watts",
+    "theme": "Moving On"
+  },
+  {
+    "text": "Every new beginning comes from some other beginning's end.",
+    "author": "Seneca",
+    "theme": "Moving On"
+  },
+  {
+    "text": "Nothing in the world is permanent, and we're foolish when we ask anything to last.",
+    "author": "W. Somerset Maugham",
+    "theme": "Moving On"
+  },
+  {
+    "text": "We must let go of the life we have planned, so as to accept the one that is waiting for us.",
+    "author": "Joseph Campbell",
+    "theme": "Moving On"
+  },
+  {
+    "text": "The art of life is a constant readjustment to our surroundings.",
+    "author": "Kakuzo Okakura",
+    "theme": "Moving On"
+  },
+  {
+    "text": "The weak can never forgive. Forgiveness is the attribute of the strong.",
+    "author": "Mahatma Gandhi",
+    "theme": "Forgiveness"
+  },
+  {
+    "text": "Forgiveness is a gift you give yourself.",
+    "author": "Suzanne Somers",
+    "theme": "Forgiveness"
+  },
+  {
+    "text": "To forgive is to set a prisoner free and discover that the prisoner was you.",
+    "author": "Lewis B. Smedes",
+    "theme": "Forgiveness"
+  },
+  {
+    "text": "Forgiveness does not change the past, but it does enlarge the future.",
+    "author": "Paul Boese",
+    "theme": "Forgiveness"
+  },
+  {
+    "text": "The practice of forgiveness is our most important contribution to the healing of the world.",
+    "author": "Marianne Williamson",
+    "theme": "Forgiveness"
+  },
+  {
+    "text": "Always forgive your enemies - nothing annoys them so much.",
+    "author": "Oscar Wilde",
+    "theme": "Forgiveness"
+  },
+  {
+    "text": "Some of us think holding on makes us strong, but sometimes it is letting go.",
+    "author": "Hermann Hesse",
+    "theme": "Letting Go"
+  },
+  {
+    "text": "Letting go gives us freedom, and freedom is the only condition for happiness.",
+    "author": "Thich Nhat Hanh",
+    "theme": "Letting Go"
+  },
+  {
+    "text": "To let go is to release the images and emotions, the grudges and fears, the clingings and disappointments of the past that bind our spirit.",
+    "author": "Jack Kornfield",
+    "theme": "Letting Go"
+  },
+  {
+    "text": "Attachment is the great fabricator of illusions; reality can be obtained only by someone who is detached.",
+    "author": "Simone Weil",
+    "theme": "Letting Go"
+  },
+  {
+    "text": "The things that we love tell us what we are.",
+    "author": "Thomas Aquinas",
+    "theme": "Letting Go"
+  },
+  {
+    "text": "Nature teaches more than she preaches. There are no sermons in stones. It is easier to get a spark out of a stone than a moral.",
+    "author": "John Burroughs",
+    "theme": "Letting Go"
+  },
+  {
+    "text": "No one can make you feel inferior without your consent.",
+    "author": "Eleanor Roosevelt",
+    "theme": "Self-Acceptance"
+  },
+  {
+    "text": "Love yourself unconditionally, just as you love those closest to you despite their faults.",
+    "author": "Les Brown",
+    "theme": "Self-Acceptance"
+  },
+  {
+    "text": "You yourself, as much as anybody in the entire universe, deserve your love and affection.",
+    "author": "Buddha",
+    "theme": "Self-Acceptance"
+  },
+  {
+    "text": "Owning our story and loving ourselves through that process is the bravest thing that we'll ever do.",
+    "author": "Brené Brown",
+    "theme": "Self-Acceptance"
+  },
+  {
+    "text": "You are imperfect, you are wired for struggle, but you are worthy of love and belonging.",
+    "author": "Brené Brown",
+    "theme": "Self-Acceptance"
+  },
+  {
+    "text": "Self-compassion is simply giving the same kindness to ourselves that we would give to others.",
+    "author": "Christopher Germer",
+    "theme": "Self-Acceptance"
+  },
+  {
+    "text": "To love oneself is the beginning of a lifelong romance.",
+    "author": "Oscar Wilde",
+    "theme": "Self-Acceptance"
+  },
+  {
+    "text": "You have within you right now, everything you need to deal with whatever the world can throw at you.",
+    "author": "Brian Tracy",
+    "theme": "Empowerment"
+  },
+  {
+    "text": "A woman is like a tea bag; you can't tell how strong she is until you put her in hot water.",
+    "author": "Eleanor Roosevelt",
+    "theme": "Empowerment"
+  },
+  {
+    "text": "The question isn't who is going to let me; it's who is going to stop me.",
+    "author": "Ayn Rand",
+    "theme": "Empowerment"
+  },
+  {
+    "text": "Well-behaved women seldom make history.",
+    "author": "Laurel Thatcher Ulrich",
+    "theme": "Empowerment"
+  },
+  {
+    "text": "I am no bird; and no net ensnares me: I am a free human being with an independent will.",
+    "author": "Charlotte Brontë",
+    "theme": "Empowerment"
+  },
+  {
+    "text": "Each time a woman stands up for herself, without knowing it possibly, without claiming it, she stands up for all women.",
+    "author": "Maya Angelou",
+    "theme": "Empowerment"
+  },
+  {
+    "text": "Freedom is what you do with what's been done to you.",
+    "author": "Jean-Paul Sartre",
+    "theme": "Empowerment"
+  },
+  {
+    "text": "There is no limit to what we, as women, can accomplish.",
+    "author": "Michelle Obama",
+    "theme": "Empowerment"
+  },
+  {
+    "text": "Vulnerability is not weakness; it's our greatest measure of courage.",
+    "author": "Brené Brown",
+    "theme": "Vulnerability"
+  },
+  {
+    "text": "Vulnerability is the birthplace of innovation, creativity and change.",
+    "author": "Brené Brown",
+    "theme": "Vulnerability"
+  },
+  {
+    "text": "Only when we are brave enough to explore the darkness will we discover the infinite power of our light.",
+    "author": "Brené Brown",
+    "theme": "Vulnerability"
+  },
+  {
+    "text": "To love at all is to be vulnerable.",
+    "author": "C.S. Lewis",
+    "theme": "Vulnerability"
+  },
+  {
+    "text": "Courage starts with showing up and letting ourselves be seen.",
+    "author": "Brené Brown",
+    "theme": "Vulnerability"
+  },
+  {
+    "text": "What makes you vulnerable makes you beautiful.",
+    "author": "Brené Brown",
+    "theme": "Vulnerability"
+  },
+  {
+    "text": "Strength does not come from physical capacity. It comes from an indomitable will.",
+    "author": "Mahatma Gandhi",
+    "theme": "Inner Strength"
+  },
+  {
+    "text": "Out of suffering have emerged the strongest souls; the most massive characters are seared with scars.",
+    "author": "Khalil Gibran",
+    "theme": "Inner Strength"
+  },
+  {
+    "text": "Rock bottom became the solid foundation on which I rebuilt my life.",
+    "author": "J.K. Rowling",
+    "theme": "Inner Strength"
+  },
+  {
+    "text": "When we are no longer able to change a situation, we are challenged to change ourselves.",
+    "author": "Viktor Frankl",
+    "theme": "Inner Strength"
+  },
+  {
+    "text": "What is to give light must endure burning.",
+    "author": "Viktor Frankl",
+    "theme": "Inner Strength"
+  },
+  {
+    "text": "The human capacity for burden is like bamboo - far more flexible than you'd ever believe at first glance.",
+    "author": "Jodi Picoult",
+    "theme": "Inner Strength"
+  },
+  {
+    "text": "She remembered who she was and the game changed.",
+    "author": "Lalah Delia",
+    "theme": "Inner Strength"
+  },
+  {
+    "text": "Let yourself be silently drawn by the strange pull of what you really love.",
+    "author": "Rumi",
+    "theme": "Spiritual Awakening"
+  },
+  {
+    "text": "Sell your cleverness and buy bewilderment.",
+    "author": "Rumi",
+    "theme": "Spiritual Awakening"
+  },
+  {
+    "text": "Awakening is not changing who you are, but discarding who you are not.",
+    "author": "Deepak Chopra",
+    "theme": "Spiritual Awakening"
+  },
+  {
+    "text": "Enlightenment is a destructive process. It has nothing to do with becoming better or being happier.",
+    "author": "Adyashanti",
+    "theme": "Spiritual Awakening"
+  },
+  {
+    "text": "The spiritual journey is individual, highly personal. It can't be organized or regulated.",
+    "author": "Ram Dass",
+    "theme": "Spiritual Awakening"
+  },
+  {
+    "text": "You are not a drop in the ocean. You are the entire ocean in a drop.",
+    "author": "Rumi",
+    "theme": "Spiritual Awakening"
+  },
+  {
+    "text": "The soul has been given its own ears to hear things the mind does not understand.",
+    "author": "Rumi",
+    "theme": "Spiritual Awakening"
+  },
+  {
+    "text": "Intuition is a spiritual faculty and does not explain, but simply points the way.",
+    "author": "Florence Scovel Shinn",
+    "theme": "Intuition"
+  },
+  {
+    "text": "The intuitive mind is a sacred gift and the rational mind is a faithful servant.",
+    "author": "Albert Einstein",
+    "theme": "Intuition"
+  },
+  {
+    "text": "Trust your hunches. They're usually based on facts filed away just below the conscious level.",
+    "author": "Dr. Joyce Brothers",
+    "theme": "Intuition"
+  },
+  {
+    "text": "The inner voice has both gentleness and clarity. So to get to authenticity, you really keep going down to the bare bones.",
+    "author": "Meredith Monk",
+    "theme": "Intuition"
+  },
+  {
+    "text": "Follow your instincts. That's where true wisdom manifests itself.",
+    "author": "Oprah Winfrey",
+    "theme": "Intuition"
+  },
+  {
+    "text": "Learn to trust the still, small voice within.",
+    "author": "Shakti Gawain",
+    "theme": "Intuition"
+  },
+  {
+    "text": "Be who you are and say what you feel, because those who mind don't matter and those who matter don't mind.",
+    "author": "Dr. Seuss",
+    "theme": "Authenticity"
+  },
+  {
+    "text": "To be nobody but yourself in a world which is doing its best to make you everybody else means to fight the hardest battle.",
+    "author": "E.E. Cummings",
+    "theme": "Authenticity"
+  },
+  {
+    "text": "I'd rather be hated for who I am, than loved for who I am not.",
+    "author": "Kurt Cobain",
+    "theme": "Authenticity"
+  },
+  {
+    "text": "Authenticity is the alignment of head, mouth, heart, and feet.",
+    "author": "Brené Brown",
+    "theme": "Authenticity"
+  },
+  {
+    "text": "This above all: to thine own self be true.",
+    "author": "William Shakespeare",
+    "theme": "Authenticity"
+  },
+  {
+    "text": "Just be who you are and let your personality shine through.",
+    "author": "Donna Karan",
+    "theme": "Authenticity"
+  },
+  {
+    "text": "The gem cannot be polished without friction, nor man perfected without trials.",
+    "author": "Confucius",
+    "theme": "Overcoming Adversity"
+  },
+  {
+    "text": "Adversity causes some men to break; others to break records.",
+    "author": "William Arthur Ward",
+    "theme": "Overcoming Adversity"
+  },
+  {
+    "text": "Fall seven times, stand up eight.",
+    "author": "Japanese Proverb",
+    "theme": "Overcoming Adversity"
+  },
+  {
+    "text": "I can be changed by what happens to me. But I refuse to be reduced by it.",
+    "author": "Maya Angelou",
+    "theme": "Overcoming Adversity"
+  },
+  {
+    "text": "You may encounter many defeats, but you must not be defeated.",
+    "author": "Maya Angelou",
+    "theme": "Overcoming Adversity"
+  },
+  {
+    "text": "Every adversity, every failure, every heartache carries with it the seed of an equal or greater benefit.",
+    "author": "Napoleon Hill",
+    "theme": "Overcoming Adversity"
+  },
+  {
+    "text": "Pain is inevitable. Suffering is optional.",
+    "author": "Haruki Murakami",
+    "theme": "Overcoming Adversity"
+  },
+  {
+    "text": "Life is a succession of lessons which must be lived to be understood.",
+    "author": "Ralph Waldo Emerson",
+    "theme": "Personal Growth"
+  },
+  {
+    "text": "We cannot become what we need to be by remaining what we are.",
+    "author": "Max DePree",
+    "theme": "Personal Growth"
+  },
+  {
+    "text": "Growth is the only evidence of life.",
+    "author": "John Henry Newman",
+    "theme": "Personal Growth"
+  },
+  {
+    "text": "Everything you need you already have. You are complete right now, you are a whole, total person, not an apprentice person on the way to someplace else.",
+    "author": "Wayne Dyer",
+    "theme": "Personal Growth"
+  },
+  {
+    "text": "Change is the end result of all true learning.",
+    "author": "Leo Buscaglia",
+    "theme": "Personal Growth"
+  },
+  {
+    "text": "Life shrinks or expands in proportion to one's courage.",
+    "author": "Anaïs Nin",
+    "theme": "Personal Growth"
+  },
+  {
+    "text": "Not till we are lost, in other words, not till we have lost the world, do we begin to find ourselves.",
+    "author": "Henry David Thoreau",
+    "theme": "Transformation"
+  },
+  {
+    "text": "The curious paradox is that when I accept myself just as I am, then I can change.",
+    "author": "Carl Rogers",
+    "theme": "Transformation"
+  },
+  {
+    "text": "A diamond is a chunk of coal that did well under pressure.",
+    "author": "Henry Kissinger",
+    "theme": "Transformation"
+  },
+  {
+    "text": "The snake which cannot cast its skin has to die.",
+    "author": "Friedrich Nietzsche",
+    "theme": "Transformation"
+  },
+  {
+    "text": "Those who do not have power over the story that dominates their lives, power to retell it, rethink it, deconstruct it, joke about it, and change it as times change, truly are powerless.",
+    "author": "Salman Rushdie",
+    "theme": "Transformation"
+  },
+  {
+    "text": "The only way to make sense out of change is to plunge into it, move with it, and join the dance.",
+    "author": "Alan Watts",
+    "theme": "Transformation"
+  },
+  {
+    "text": "Knowledge of self is the mother of all knowledge. So it is incumbent on me to know my self, to know it completely.",
+    "author": "Khalil Gibran",
+    "theme": "Self-Discovery"
+  },
+  {
+    "text": "What you are looking for is already in you.",
+    "author": "Rumi",
+    "theme": "Self-Discovery"
+  },
+  {
+    "text": "I went to the woods because I wished to live deliberately.",
+    "author": "Henry David Thoreau",
+    "theme": "Self-Discovery"
+  },
+  {
+    "text": "There are far, far better things ahead than any we leave behind.",
+    "author": "C.S. Lewis",
+    "theme": "Self-Discovery"
+  },
+  {
+    "text": "Until you make the unconscious conscious, it will direct your life and you will call it fate.",
+    "author": "Carl Jung",
+    "theme": "Self-Discovery"
+  },
+  {
+    "text": "Life can only be understood backwards; but it must be lived forwards.",
+    "author": "Søren Kierkegaard",
+    "theme": "Self-Discovery"
+  },
+  {
+    "text": "The only true wisdom is in knowing you know nothing.",
+    "author": "Socrates",
+    "theme": "Wisdom"
+  },
+  {
+    "text": "The fool doth think he is wise, but the wise man knows himself to be a fool.",
+    "author": "William Shakespeare",
+    "theme": "Wisdom"
+  },
+  {
+    "text": "It is the mark of an educated mind to be able to entertain a thought without accepting it.",
+    "author": "Aristotle",
+    "theme": "Wisdom"
+  },
+  {
+    "text": "Real knowledge is to know the extent of one's ignorance.",
+    "author": "Confucius",
+    "theme": "Wisdom"
+  },
+  {
+    "text": "Wisdom begins in wonder.",
+    "author": "Socrates",
+    "theme": "Wisdom"
+  },
+  {
+    "text": "The invariable mark of wisdom is to see the miraculous in the common.",
+    "author": "Ralph Waldo Emerson",
+    "theme": "Wisdom"
+  },
+  {
+    "text": "Wherever you are, be there totally.",
+    "author": "Eckhart Tolle",
+    "theme": "Mindfulness"
+  },
+  {
+    "text": "The present moment is the only time over which we have dominion.",
+    "author": "Thich Nhat Hanh",
+    "theme": "Mindfulness"
+  },
+  {
+    "text": "Feelings come and go like clouds in a windy sky. Conscious breathing is my anchor.",
+    "author": "Thich Nhat Hanh",
+    "theme": "Mindfulness"
+  },
+  {
+    "text": "You can't stop the waves, but you can learn to surf.",
+    "author": "Jon Kabat-Zinn",
+    "theme": "Mindfulness"
+  },
+  {
+    "text": "Mindfulness is a way of befriending ourselves and our experience.",
+    "author": "Jon Kabat-Zinn",
+    "theme": "Mindfulness"
+  },
+  {
+    "text": "Smile, breathe and go slowly.",
+    "author": "Thich Nhat Hanh",
+    "theme": "Mindfulness"
+  },
+  {
+    "text": "Drink your tea slowly and reverently, as if it is the axis on which the world earth revolves.",
+    "author": "Thich Nhat Hanh",
+    "theme": "Mindfulness"
+  },
+  {
+    "text": "Peace cannot be kept by force; it can only be achieved by understanding.",
+    "author": "Albert Einstein",
+    "theme": "Peace"
+  },
+  {
+    "text": "If you want to make peace with your enemy, you have to work with your enemy. Then he becomes your partner.",
+    "author": "Nelson Mandela",
+    "theme": "Peace"
+  },
+  {
+    "text": "An eye for an eye only ends up making the whole world blind.",
+    "author": "Mahatma Gandhi",
+    "theme": "Peace"
+  },
+  {
+    "text": "Peace begins with a smile.",
+    "author": "Mother Teresa",
+    "theme": "Peace"
+  },
+  {
+    "text": "There is no path to peace. Peace is the path.",
+    "author": "Mahatma Gandhi",
+    "theme": "Peace"
+  },
+  {
+    "text": "Nothing can bring you peace but yourself.",
+    "author": "Ralph Waldo Emerson",
+    "theme": "Peace"
+  },
+  {
+    "text": "Patience is bitter, but its fruit is sweet.",
+    "author": "Aristotle",
+    "theme": "Patience"
+  },
+  {
+    "text": "Have patience. All things are difficult before they become easy.",
+    "author": "Saadi",
+    "theme": "Patience"
+  },
+  {
+    "text": "Rivers know this: there is no hurry. We shall get there some day.",
+    "author": "A.A. Milne",
+    "theme": "Patience"
+  },
+  {
+    "text": "One moment of patience may ward off great disaster. One moment of impatience may ruin a whole life.",
+    "author": "Confucius",
+    "theme": "Patience"
+  },
+  {
+    "text": "Patience, persistence and perspiration make an unbeatable combination for success.",
+    "author": "Napoleon Hill",
+    "theme": "Patience"
+  },
+  {
+    "text": "Adopt the pace of nature: her secret is patience.",
+    "author": "Ralph Waldo Emerson",
+    "theme": "Patience"
+  },
+  {
+    "text": "The two most important days in your life are the day you are born and the day you find out why.",
+    "author": "Mark Twain",
+    "theme": "Self-Discovery"
+  },
+  {
+    "text": "Courage is not having the strength to go on; it is going on when you don't have the strength.",
+    "author": "Theodore Roosevelt",
+    "theme": "Inner Strength"
+  },
+  {
+    "text": "The greatest weapon against stress is our ability to choose one thought over another.",
+    "author": "William James",
+    "theme": "Mindfulness"
+  },
+  {
+    "text": "Love is composed of a single soul inhabiting two bodies.",
+    "author": "Aristotle",
+    "theme": "Unconditional Love"
+  },
+  {
+    "text": "To love and be loved is to feel the sun from both sides.",
+    "author": "David Viscott",
+    "theme": "Unconditional Love"
+  },
+  {
+    "text": "Love is an untamed force.",
+    "author": "Toni Morrison",
+    "theme": "Unconditional Love"
+  },
+  {
+    "text": "Love recognizes no barriers.",
+    "author": "Maya Angelou",
+    "theme": "Unconditional Love"
+  },
+  {
+    "text": "The best thing to hold onto in life is each other.",
+    "author": "Audrey Hepburn",
+    "theme": "Unconditional Love"
+  },
+  {
+    "text": "Love is the only force capable of transforming an enemy into a friend.",
+    "author": "Martin Luther King Jr.",
+    "theme": "Unconditional Love"
+  },
+  {
+    "text": "We are shaped and fashioned by what we love.",
+    "author": "Johann Wolfgang von Goethe",
+    "theme": "Unconditional Love"
+  },
+  {
+    "text": "Hope is the thing with feathers that perches in the soul.",
+    "author": "Emily Dickinson",
+    "theme": "Hope and Inspiration"
+  },
+  {
+    "text": "Hope is being able to see that there is light despite all of the darkness.",
+    "author": "Desmond Tutu",
+    "theme": "Hope and Inspiration"
+  },
+  {
+    "text": "We must accept finite disappointment, but never lose infinite hope.",
+    "author": "Martin Luther King Jr.",
+    "theme": "Hope and Inspiration"
+  },
+  {
+    "text": "Once you choose hope, anything's possible.",
+    "author": "Christopher Reeve",
+    "theme": "Hope and Inspiration"
+  },
+  {
+    "text": "Hope is a waking dream.",
+    "author": "Aristotle",
+    "theme": "Hope and Inspiration"
+  },
+  {
+    "text": "The very least you can do in your life is figure out what you hope for.",
+    "author": "Barbara Kingsolver",
+    "theme": "Hope and Inspiration"
+  },
+  {
+    "text": "May your choices reflect your hopes, not your fears.",
+    "author": "Nelson Mandela",
+    "theme": "Hope and Inspiration"
+  },
+  {
+    "text": "All our dreams can come true, if we have the courage to pursue them.",
+    "author": "Walt Disney",
+    "theme": "Pursuing Dreams"
+  },
+  {
+    "text": "A dream you dream alone is only a dream. A dream you dream together is reality.",
+    "author": "John Lennon",
+    "theme": "Pursuing Dreams"
+  },
+  {
+    "text": "Dreams are the touchstones of our character.",
+    "author": "Henry David Thoreau",
+    "theme": "Pursuing Dreams"
+  },
+  {
+    "text": "Hold fast to dreams, for if dreams die, life is a broken-winged bird that cannot fly.",
+    "author": "Langston Hughes",
+    "theme": "Pursuing Dreams"
+  },
+  {
+    "text": "All men dream, but not equally.",
+    "author": "T.E. Lawrence",
+    "theme": "Pursuing Dreams"
+  },
+  {
+    "text": "The future belongs to those who believe in the beauty of their dreams.",
+    "author": "Eleanor Roosevelt",
+    "theme": "Pursuing Dreams"
+  },
+  {
+    "text": "Every great dream begins with a dreamer.",
+    "author": "Harriet Tubman",
+    "theme": "Pursuing Dreams"
+  },
+  {
+    "text": "Action is the foundational key to all success.",
+    "author": "Pablo Picasso",
+    "theme": "Taking Action"
+  },
+  {
+    "text": "Well done is better than well said.",
+    "author": "Benjamin Franklin",
+    "theme": "Taking Action"
+  },
+  {
+    "text": "Knowing is not enough; we must apply. Willing is not enough; we must do.",
+    "author": "Johann Wolfgang von Goethe",
+    "theme": "Taking Action"
+  },
+  {
+    "text": "An ounce of action is worth a ton of theory.",
+    "author": "Ralph Waldo Emerson",
+    "theme": "Taking Action"
+  },
+  {
+    "text": "Action may not always bring happiness, but there is no happiness without action.",
+    "author": "William James",
+    "theme": "Taking Action"
+  },
+  {
+    "text": "Vision without action is merely a dream.",
+    "author": "Joel A. Barker",
+    "theme": "Taking Action"
+  },
+  {
+    "text": "Action is the real measure of intelligence.",
+    "author": "Napoleon Hill",
+    "theme": "Taking Action"
+  },
+  {
+    "text": "Our greatest weakness lies in giving up. The most certain way to succeed is always to try just one more time.",
+    "author": "Thomas Edison",
+    "theme": "Perseverance and Grit"
+  },
+  {
+    "text": "Fall seven times, stand up eight.",
+    "author": "Japanese Proverb",
+    "theme": "Perseverance and Grit"
+  },
+  {
+    "text": "Perseverance is not a long race; it is many short races one after the other.",
+    "author": "Walter Elliot",
+    "theme": "Perseverance and Grit"
+  },
+  {
+    "text": "Energy and persistence conquer all things.",
+    "author": "Benjamin Franklin",
+    "theme": "Perseverance and Grit"
+  },
+  {
+    "text": "Through perseverance many people win success out of what seemed destined to be certain failure.",
+    "author": "Benjamin Disraeli",
+    "theme": "Perseverance and Grit"
+  },
+  {
+    "text": "It's not that I'm so smart, it's just that I stay with problems longer.",
+    "author": "Albert Einstein",
+    "theme": "Perseverance and Grit"
+  },
+  {
+    "text": "Nothing in this world can take the place of persistence.",
+    "author": "Calvin Coolidge",
+    "theme": "Perseverance and Grit"
+  },
+  {
+    "text": "Gratitude unlocks the fullness of life.",
+    "author": "Melody Beattie",
+    "theme": "Gratitude and Thankfulness"
+  },
+  {
+    "text": "Acknowledging the good that you already have in your life is the foundation for all abundance.",
+    "author": "Eckhart Tolle",
+    "theme": "Gratitude and Thankfulness"
+  },
+  {
+    "text": "Gratitude is not only the greatest of virtues but the parent of all others.",
+    "author": "Cicero",
+    "theme": "Gratitude and Thankfulness"
+  },
+  {
+    "text": "When I started counting my blessings, my whole life turned around.",
+    "author": "Willie Nelson",
+    "theme": "Gratitude and Thankfulness"
+  },
+  {
+    "text": "Gratitude is the fairest blossom which springs from the soul.",
+    "author": "Henry Ward Beecher",
+    "theme": "Gratitude and Thankfulness"
+  },
+  {
+    "text": "As we express our gratitude, we must never forget that the highest appreciation is not to utter words, but to live by them.",
+    "author": "John F. Kennedy",
+    "theme": "Gratitude and Thankfulness"
+  },
+  {
+    "text": "Be thankful for what you have; you'll end up having more.",
+    "author": "Oprah Winfrey",
+    "theme": "Gratitude and Thankfulness"
+  },
+  {
+    "text": "Compassion is the basis of all morality.",
+    "author": "Arthur Schopenhauer",
+    "theme": "Compassion and Empathy"
+  },
+  {
+    "text": "If you want others to be happy, practice compassion. If you want to be happy, practice compassion.",
+    "author": "Dalai Lama",
+    "theme": "Compassion and Empathy"
+  },
+  {
+    "text": "Compassion and tolerance are not a sign of weakness, but a sign of strength.",
+    "author": "Dalai Lama",
+    "theme": "Compassion and Empathy"
+  },
+  {
+    "text": "No one has ever become poor by giving.",
+    "author": "Anne Frank",
+    "theme": "Compassion and Empathy"
+  },
+  {
+    "text": "Compassion is the radicalism of our time.",
+    "author": "Dalai Lama",
+    "theme": "Compassion and Empathy"
+  },
+  {
+    "text": "Three things in human life are important: the first is to be kind; the second is to be kind; and the third is to be kind.",
+    "author": "Henry James",
+    "theme": "Compassion and Empathy"
+  },
+  {
+    "text": "Compassion for others begins with kindness to ourselves.",
+    "author": "Pema Chödrön",
+    "theme": "Compassion and Empathy"
+  },
+  {
+    "text": "Kindness is a language which the deaf can hear and the blind can see.",
+    "author": "Mark Twain",
+    "theme": "Acts of Kindness"
+  },
+  {
+    "text": "Carry out a random act of kindness, with no expectation of reward.",
+    "author": "Princess Diana",
+    "theme": "Acts of Kindness"
+  },
+  {
+    "text": "Kindness is the sunshine in which virtue grows.",
+    "author": "Robert Green Ingersoll",
+    "theme": "Acts of Kindness"
+  },
+  {
+    "text": "A warm smile is the universal language of kindness.",
+    "author": "William Arthur Ward",
+    "theme": "Acts of Kindness"
+  },
+  {
+    "text": "Kindness in words creates confidence. Kindness in thinking creates profoundness. Kindness in giving creates love.",
+    "author": "Lao Tzu",
+    "theme": "Acts of Kindness"
+  },
+  {
+    "text": "Constant kindness can accomplish much. As the sun makes ice melt, kindness causes misunderstanding, mistrust, and hostility to evaporate.",
+    "author": "Albert Schweitzer",
+    "theme": "Acts of Kindness"
+  },
+  {
+    "text": "A single act of kindness throws out roots in all directions, and the roots spring up and make new trees.",
+    "author": "Amelia Earhart",
+    "theme": "Acts of Kindness"
+  },
+  {
+    "text": "A leader is one who knows the way, goes the way, and shows the way.",
+    "author": "John C. Maxwell",
+    "theme": "Effective Leadership"
+  },
+  {
+    "text": "Leadership is the capacity to translate vision into reality.",
+    "author": "Warren Bennis",
+    "theme": "Effective Leadership"
+  },
+  {
+    "text": "The function of leadership is to produce more leaders, not more followers.",
+    "author": "Ralph Nader",
+    "theme": "Effective Leadership"
+  },
+  {
+    "text": "A genuine leader is not a searcher for consensus but a molder of consensus.",
+    "author": "Martin Luther King Jr.",
+    "theme": "Effective Leadership"
+  },
+  {
+    "text": "Leadership is not about being in charge. It is about taking care of those in your charge.",
+    "author": "Simon Sinek",
+    "theme": "Effective Leadership"
+  },
+  {
+    "text": "Management is doing things right; leadership is doing the right things.",
+    "author": "Peter Drucker",
+    "theme": "Effective Leadership"
+  },
+  {
+    "text": "Leadership is the art of getting someone else to do something you want done because he wants to do it.",
+    "author": "Dwight D. Eisenhower",
+    "theme": "Effective Leadership"
+  },
+  {
+    "text": "What we do for ourselves dies with us. What we do for others and the world remains and is immortal.",
+    "author": "Albert Pine",
+    "theme": "Lasting Legacy"
+  },
+  {
+    "text": "We make a living by what we get, but we make a life by what we give.",
+    "author": "Winston Churchill",
+    "theme": "Lasting Legacy"
+  },
+  {
+    "text": "Carve your name on hearts, not tombstones. A legacy is etched into the minds of others and the stories they share about you.",
+    "author": "Shannon L. Alder",
+    "theme": "Lasting Legacy"
+  },
+  {
+    "text": "I want to be remembered as someone who used herself and anything she could touch to work for justice and freedom.",
+    "author": "Dorothy Height",
+    "theme": "Lasting Legacy"
+  },
+  {
+    "text": "It's not what you gather, but what you scatter that tells what kind of life you have lived.",
+    "author": "Helen Walton",
+    "theme": "Lasting Legacy"
+  },
+  {
+    "text": "Legacy is not leaving something for people. It's leaving something in people.",
+    "author": "Peter Strople",
+    "theme": "Lasting Legacy"
+  },
+  {
+    "text": "I've learned that people will forget what you said, people will forget what you did, but people will never forget how you made them feel.",
+    "author": "Maya Angelou",
+    "theme": "Lasting Legacy"
+  },
+  {
+    "text": "Honor is better than honors.",
+    "author": "Abraham Lincoln",
+    "theme": "Honor and Integrity"
+  },
+  {
+    "text": "Better to die ten thousand deaths than wound my honor.",
+    "author": "Joseph Addison",
+    "theme": "Honor and Integrity"
+  },
+  {
+    "text": "The louder he talked of his honor, the faster we counted our spoons.",
+    "author": "Ralph Waldo Emerson",
+    "theme": "Honor and Integrity"
+  },
+  {
+    "text": "Honor is simply the morality of superior men.",
+    "author": "H.L. Mencken",
+    "theme": "Honor and Integrity"
+  },
+  {
+    "text": "Fame is vapor, popularity an accident, riches take wings, only character endures.",
+    "author": "Horace Greeley",
+    "theme": "Honor and Integrity"
+  },
+  {
+    "text": "I hope I shall always possess firmness and virtue enough to maintain what I consider the most enviable of all titles, the character of an honest man.",
+    "author": "George Washington",
+    "theme": "Honor and Integrity"
+  },
+  {
+    "text": "Duty is the sublimest word in our language. Do your duty in all things.",
+    "author": "Robert E. Lee",
+    "theme": "Sense of Duty"
+  },
+  {
+    "text": "Let us do our duty in our shop or our kitchen, the market, the street, the office, the school, the home.",
+    "author": "Phillips Brooks",
+    "theme": "Sense of Duty"
+  },
+  {
+    "text": "Duty makes us do things well, but love makes us do them beautifully.",
+    "author": "Phillips Brooks",
+    "theme": "Sense of Duty"
+  },
+  {
+    "text": "To know what is right and not do it is the worst cowardice.",
+    "author": "Confucius",
+    "theme": "Sense of Duty"
+  },
+  {
+    "text": "Whenever you do a thing, act as if all the world were watching.",
+    "author": "Thomas Jefferson",
+    "theme": "Sense of Duty"
+  },
+  {
+    "text": "Duty is ours; results are God's.",
+    "author": "John Quincy Adams",
+    "theme": "Sense of Duty"
+  },
+  {
+    "text": "Family is not an important thing, it's everything.",
+    "author": "Michael J. Fox",
+    "theme": "Family Bonds"
+  },
+  {
+    "text": "In time of test, family is best.",
+    "author": "Burmese Proverb",
+    "theme": "Family Bonds"
+  },
+  {
+    "text": "Other things may change us, but we start and end with the family.",
+    "author": "Anthony Brandt",
+    "theme": "Family Bonds"
+  },
+  {
+    "text": "Family is the compass that guides us.",
+    "author": "Brad Henry",
+    "theme": "Family Bonds"
+  },
+  {
+    "text": "The family is one of nature's masterpieces.",
+    "author": "George Santayana",
+    "theme": "Family Bonds"
+  },
+  {
+    "text": "You don't choose your family. They are God's gift to you, as you are to them.",
+    "author": "Desmond Tutu",
+    "theme": "Family Bonds"
+  },
+  {
+    "text": "The quality of your life is the quality of your relationships.",
+    "author": "Tony Robbins",
+    "theme": "Meaningful Relationships"
+  },
+  {
+    "text": "Alone we can do so little; together we can do so much.",
+    "author": "Helen Keller",
+    "theme": "Meaningful Relationships"
+  },
+  {
+    "text": "Friendship is born at that moment when one person says to another, 'What! You too? I thought I was the only one.'",
+    "author": "C.S. Lewis",
+    "theme": "Meaningful Relationships"
+  },
+  {
+    "text": "Love does not consist in gazing at each other, but in looking outward together in the same direction.",
+    "author": "Antoine de Saint-Exupéry",
+    "theme": "Meaningful Relationships"
+  },
+  {
+    "text": "Many people will walk in and out of your life, but only true friends will leave footprints in your heart.",
+    "author": "Eleanor Roosevelt",
+    "theme": "Meaningful Relationships"
+  },
+  {
+    "text": "You are the average of the five people you spend the most time with.",
+    "author": "Jim Rohn",
+    "theme": "Meaningful Relationships"
+  },
+  {
+    "text": "Every new beginning comes from some other beginning's end.",
+    "author": "Seneca",
+    "theme": "New Beginnings"
+  },
+  {
+    "text": "The secret of getting ahead is getting started.",
+    "author": "Mark Twain",
+    "theme": "New Beginnings"
+  },
+  {
+    "text": "Start where you are. Use what you have. Do what you can.",
+    "author": "Arthur Ashe",
+    "theme": "New Beginnings"
+  },
+  {
+    "text": "Every moment is a fresh beginning.",
+    "author": "T.S. Eliot",
+    "theme": "New Beginnings"
+  },
+  {
+    "text": "New beginnings are often disguised as painful endings.",
+    "author": "Lao Tzu",
+    "theme": "New Beginnings"
+  },
+  {
+    "text": "When one door closes another opens; but we often look so long and so regretfully upon the closed door that we do not see the ones which open for us.",
+    "author": "Alexander Graham Bell",
+    "theme": "New Beginnings"
+  },
+  {
+    "text": "Out of difficulties grow miracles.",
+    "author": "Jean de la Bruyère",
+    "theme": "Facing Challenges"
+  },
+  {
+    "text": "The gem cannot be polished without friction, nor man perfected without trials.",
+    "author": "Confucius",
+    "theme": "Facing Challenges"
+  },
+  {
+    "text": "Challenges are what make life interesting; overcoming them is what makes life meaningful.",
+    "author": "Joshua J. Marine",
+    "theme": "Facing Challenges"
+  },
+  {
+    "text": "A ship is safe in harbor, but that's not what ships are for.",
+    "author": "William G.T. Shedd",
+    "theme": "Facing Challenges"
+  },
+  {
+    "text": "Smooth seas do not make skillful sailors.",
+    "author": "African Proverb",
+    "theme": "Facing Challenges"
+  },
+  {
+    "text": "The oak fought the wind and was broken, the willow bent when it must and survived.",
+    "author": "Robert Jordan",
+    "theme": "Facing Challenges"
+  },
+  {
+    "text": "Obstacles are those frightful things you see when you take your eyes off your goal.",
+    "author": "Henry Ford",
+    "theme": "Facing Challenges"
+  },
+  {
+    "text": "He who has overcome his fears will truly be free.",
+    "author": "Aristotle",
+    "theme": "Facing Challenges"
+  },
+  {
+    "text": "Tough times never last, but tough people do.",
+    "author": "Robert H. Schuller",
+    "theme": "Facing Challenges"
+  },
+  {
+    "text": "Character is destiny.",
+    "author": "Heraclitus",
+    "theme": "Building Character"
+  },
+  {
+    "text": "Character is doing the right thing when nobody's looking.",
+    "author": "J.C. Watts",
+    "theme": "Building Character"
+  },
+  {
+    "text": "Many persons have a wrong idea of what constitutes true happiness. It is not attained through self-gratification but through fidelity to a worthy purpose.",
+    "author": "Helen Keller",
+    "theme": "Building Character"
+  },
+  {
+    "text": "Reputation is what men and women think of us; character is what God and angels know of us.",
+    "author": "Thomas Paine",
+    "theme": "Building Character"
+  },
+  {
+    "text": "The true test of character is not how much we know how to do, but how we behave when we don't know what to do.",
+    "author": "John Holt",
+    "theme": "Building Character"
+  },
+  {
+    "text": "Character cannot be developed in ease and quiet. Only through experience of trial and suffering can the soul be strengthened.",
+    "author": "Helen Keller",
+    "theme": "Building Character"
+  },
+  {
+    "text": "The measure of a man's character is what he would do if he knew he would never be found out.",
+    "author": "Thomas Babington Macaulay",
+    "theme": "Building Character"
+  },
+  {
+    "text": "Character is like a tree and reputation like its shadow. The shadow is what we think of it; the tree is the real thing.",
+    "author": "Abraham Lincoln",
+    "theme": "Building Character"
+  },
+  {
+    "text": "Discipline is the bridge between goals and accomplishment.",
+    "author": "Jim Rohn",
+    "theme": "Developing Discipline"
+  },
+  {
+    "text": "We must all suffer one of two things: the pain of discipline or the pain of regret.",
+    "author": "Jim Rohn",
+    "theme": "Developing Discipline"
+  },
+  {
+    "text": "Discipline is the refining fire by which talent becomes ability.",
+    "author": "Roy L. Smith",
+    "theme": "Developing Discipline"
+  },
+  {
+    "text": "Without discipline, there's no life at all.",
+    "author": "Katharine Hepburn",
+    "theme": "Developing Discipline"
+  },
+  {
+    "text": "The first and best victory is to conquer self.",
+    "author": "Plato",
+    "theme": "Developing Discipline"
+  },
+  {
+    "text": "Self-discipline is the magic power that makes you virtually unstoppable.",
+    "author": "Dan Kennedy",
+    "theme": "Developing Discipline"
+  },
+  {
+    "text": "It is discipline, more than intelligence or talent, that determines whether an idea gets translated into action.",
+    "author": "Gretchen Rubin",
+    "theme": "Developing Discipline"
+  },
+  {
+    "text": "Joy is the simplest form of gratitude.",
+    "author": "Karl Barth",
+    "theme": "Cultivating Joy"
+  },
+  {
+    "text": "Find joy in everything you choose to do. Every job, relationship, home... it's your responsibility to love it, or change it.",
+    "author": "Chuck Palahniuk",
+    "theme": "Cultivating Joy"
+  },
+  {
+    "text": "The present moment is filled with joy and happiness. If you are attentive, you will see it.",
+    "author": "Thich Nhat Hanh",
+    "theme": "Cultivating Joy"
+  },
+  {
+    "text": "Joy does not simply happen to us. We have to choose joy and keep choosing it every day.",
+    "author": "Henri Nouwen",
+    "theme": "Cultivating Joy"
+  },
+  {
+    "text": "Let us be grateful to people who make us happy; they are the charming gardeners who make our souls blossom.",
+    "author": "Marcel Proust",
+    "theme": "Cultivating Joy"
+  },
+  {
+    "text": "Joy is not in things; it is in us.",
+    "author": "Richard Wagner",
+    "theme": "Cultivating Joy"
+  },
+  {
+    "text": "Where there is joy there is creation.",
+    "author": "Rabindranath Tagore",
+    "theme": "Cultivating Joy"
+  },
+  {
+    "text": "Self-care is not self-indulgence, it is self-preservation.",
+    "author": "Audre Lorde",
+    "theme": "Practicing Self-Care"
+  },
+  {
+    "text": "Almost everything will work again if you unplug it for a few minutes, including you.",
+    "author": "Anne Lamott",
+    "theme": "Practicing Self-Care"
+  },
+  {
+    "text": "You yourself, as much as anybody in the entire universe, deserve your love and affection.",
+    "author": "Buddha",
+    "theme": "Practicing Self-Care"
+  },
+  {
+    "text": "Take care of your body. It's the only place you have to live.",
+    "author": "Jim Rohn",
+    "theme": "Practicing Self-Care"
+  },
+  {
+    "text": "Rest and self-care are so important. When you take time to replenish your spirit, it allows you to serve others from the overflow.",
+    "author": "Eleanor Brownn",
+    "theme": "Practicing Self-Care"
+  },
+  {
+    "text": "To love oneself is the beginning of a lifelong romance.",
+    "author": "Oscar Wilde",
+    "theme": "Practicing Self-Care"
+  },
+  {
+    "text": "Nourishing yourself in a way that helps you blossom in the direction you want to go is attainable, and you are worth the effort.",
+    "author": "Deborah Day",
+    "theme": "Practicing Self-Care"
+  },
+  {
+    "text": "Creativity takes courage.",
+    "author": "Henri Matisse",
+    "theme": "Nurturing Creativity"
+  },
+  {
+    "text": "You can't use up creativity. The more you use, the more you have.",
+    "author": "Maya Angelou",
+    "theme": "Nurturing Creativity"
+  },
+  {
+    "text": "Every child is an artist. The problem is how to remain an artist once we grow up.",
+    "author": "Pablo Picasso",
+    "theme": "Nurturing Creativity"
+  },
+  {
+    "text": "Creativity is intelligence having fun.",
+    "author": "Albert Einstein",
+    "theme": "Nurturing Creativity"
+  },
+  {
+    "text": "The creative adult is the child who survived.",
+    "author": "Ursula K. Le Guin",
+    "theme": "Nurturing Creativity"
+  },
+  {
+    "text": "Creativity is contagious, pass it on.",
+    "author": "Albert Einstein",
+    "theme": "Nurturing Creativity"
+  },
+  {
+    "text": "Imagination is more important than knowledge.",
+    "author": "Albert Einstein",
+    "theme": "Nurturing Creativity"
+  },
+  {
+    "text": "I never found a companion that was so companionable as solitude.",
+    "author": "Henry David Thoreau",
+    "theme": "Embracing Solitude"
+  },
+  {
+    "text": "Solitude is where I place my chaos to rest and seek direction.",
+    "author": "Jon Katz",
+    "theme": "Embracing Solitude"
+  },
+  {
+    "text": "I live in that solitude which is painful in youth, but delicious in the years of maturity.",
+    "author": "Albert Einstein",
+    "theme": "Embracing Solitude"
+  },
+  {
+    "text": "In solitude the mind gains strength and learns to lean upon itself.",
+    "author": "Laurence Sterne",
+    "theme": "Embracing Solitude"
+  },
+  {
+    "text": "Solitude is creativity's best friend, and solitude is refreshment for our souls.",
+    "author": "Naomi Judd",
+    "theme": "Embracing Solitude"
+  },
+  {
+    "text": "Be comfortable being alone. You won't feel so desperate to make something work.",
+    "author": "Mandy Hale",
+    "theme": "Embracing Solitude"
+  },
+  {
+    "text": "Alone we can do so little; together we can do so much.",
+    "author": "Helen Keller",
+    "theme": "Finding Strength In Community"
+  },
+  {
+    "text": "If you want to go fast, go alone. If you want to go far, go together.",
+    "author": "African Proverb",
+    "theme": "Finding Strength In Community"
+  },
+  {
+    "text": "None of us is as smart as all of us.",
+    "author": "Ken Blanchard",
+    "theme": "Finding Strength In Community"
+  },
+  {
+    "text": "Unity is strength... when there is teamwork and collaboration, wonderful things can be achieved.",
+    "author": "Mattie Stepanek",
+    "theme": "Finding Strength In Community"
+  },
+  {
+    "text": "Coming together is a beginning; keeping together is progress; working together is success.",
+    "author": "Henry Ford",
+    "theme": "Finding Strength In Community"
+  },
+  {
+    "text": "No one can whistle a symphony. It takes a whole orchestra to play it.",
+    "author": "H.E. Luccock",
+    "theme": "Finding Strength In Community"
+  },
+  {
+    "text": "Every new beginning comes from some other beginning's end.",
+    "author": "Seneca",
+    "theme": "Starting Over"
+  },
+  {
+    "text": "It's never too late to be what you might have been.",
+    "author": "George Eliot",
+    "theme": "Starting Over"
+  },
+  {
+    "text": "The secret of change is to focus all of your energy, not on fighting the old, but on building the new.",
+    "author": "Socrates",
+    "theme": "Starting Over"
+  },
+  {
+    "text": "Every exit is an entry somewhere else.",
+    "author": "Tom Stoppard",
+    "theme": "Starting Over"
+  },
+  {
+    "text": "Each morning we are born again. What we do today is what matters most.",
+    "author": "Buddha",
+    "theme": "Starting Over"
+  },
+  {
+    "text": "The best time to plant a tree was 20 years ago. The second best time is now.",
+    "author": "Chinese Proverb",
+    "theme": "Starting Over"
+  },
+  {
+    "text": "Finish each day and be done with it. You have done what you could.",
+    "author": "Ralph Waldo Emerson",
+    "theme": "Starting Over"
+  },
+  {
+    "text": "The only constant in life is change.",
+    "author": "Heraclitus",
+    "theme": "Embracing Change"
+  },
+  {
+    "text": "Change is the law of life. And those who look only to the past or present are certain to miss the future.",
+    "author": "John F. Kennedy",
+    "theme": "Embracing Change"
+  },
+  {
+    "text": "To improve is to change; to be perfect is to change often.",
+    "author": "Winston Churchill",
+    "theme": "Embracing Change"
+  },
+  {
+    "text": "Things do not change; we change.",
+    "author": "Henry David Thoreau",
+    "theme": "Embracing Change"
+  },
+  {
+    "text": "Progress is impossible without change, and those who cannot change their minds cannot change anything.",
+    "author": "George Bernard Shaw",
+    "theme": "Embracing Change"
+  },
+  {
+    "text": "Change your life today. Don't gamble on the future, act now, without delay.",
+    "author": "Simone de Beauvoir",
+    "theme": "Embracing Change"
+  },
+  {
+    "text": "The two most important days in your life are the day you are born and the day you find out why.",
+    "author": "Mark Twain",
+    "theme": "Finding Your Purpose"
+  },
+  {
+    "text": "What is the point of being alive if you don't at least try to do something remarkable?",
+    "author": "John Green",
+    "theme": "Finding Your Purpose"
+  },
+  {
+    "text": "Your purpose in life is to find your purpose and give your whole heart and soul to it.",
+    "author": "Buddha",
+    "theme": "Finding Your Purpose"
+  },
+  {
+    "text": "Everyone has a purpose in life... a unique gift or special talent to give to others.",
+    "author": "Deepak Chopra",
+    "theme": "Finding Your Purpose"
+  },
+  {
+    "text": "The meaning of life is to find your gift. The purpose of life is to give it away.",
+    "author": "Pablo Picasso",
+    "theme": "Finding Your Purpose"
+  },
+  {
+    "text": "Many people die with their music still in them.",
+    "author": "Oliver Wendell Holmes",
+    "theme": "Finding Your Purpose"
+  },
+  {
+    "text": "It's not the destination, it's the journey.",
+    "author": "Ralph Waldo Emerson",
+    "theme": "Trusting The Journey"
+  },
+  {
+    "text": "Not all those who wander are lost.",
+    "author": "J.R.R. Tolkien",
+    "theme": "Trusting The Journey"
+  },
+  {
+    "text": "Life is a journey, not a destination.",
+    "author": "Ralph Waldo Emerson",
+    "theme": "Trusting The Journey"
+  },
+  {
+    "text": "Have patience with all things, but first of all with yourself.",
+    "author": "Saint Francis de Sales",
+    "theme": "Trusting The Journey"
+  },
+  {
+    "text": "Trust yourself. You know more than you think you do.",
+    "author": "Benjamin Spock",
+    "theme": "Trusting The Journey"
+  },
+  {
+    "text": "The future belongs to those who believe in the beauty of their dreams.",
+    "author": "Eleanor Roosevelt",
+    "theme": "Trusting The Journey"
+  },
+  {
+    "text": "Realize deeply that the present moment is all you have.",
+    "author": "Eckhart Tolle",
+    "theme": "Living In The Present"
+  },
+  {
+    "text": "The present moment is the only time over which we have dominion.",
+    "author": "Thich Nhat Hanh",
+    "theme": "Living In The Present"
+  },
+  {
+    "text": "Forever is composed of nows.",
+    "author": "Emily Dickinson",
+    "theme": "Living In The Present"
+  },
+  {
+    "text": "Each moment is all we need, not more.",
+    "author": "Thich Nhat Hanh",
+    "theme": "Living In The Present"
+  },
+  {
+    "text": "The best thing about the future is that it comes only one day at a time.",
+    "author": "Abraham Lincoln",
+    "theme": "Living In The Present"
+  },
+  {
+    "text": "Yesterday is history, tomorrow is a mystery, today is a gift.",
+    "author": "Alice Morse Earle",
+    "theme": "Living In The Present"
+  },
+  {
+    "text": "You don't have to see the whole staircase, just take the first step.",
+    "author": "Martin Luther King Jr.",
+    "theme": "Taking Action"
+  },
+  {
+    "text": "Action is the foundational key to all success.",
+    "author": "Pablo Picasso",
+    "theme": "Taking Action"
+  },
+  {
+    "text": "A year from now you may wish you had started today.",
+    "author": "Karen Lamb",
+    "theme": "Taking Action"
+  },
+  {
+    "text": "Well done is better than well said.",
+    "author": "Benjamin Franklin",
+    "theme": "Taking Action"
+  },
+  {
+    "text": "Action expresses priorities.",
+    "author": "Mahatma Gandhi",
+    "theme": "Taking Action"
+  },
+  {
+    "text": "You miss 100% of the shots you don't take.",
+    "author": "Wayne Gretzky",
+    "theme": "Taking Action"
+  },
+  {
+    "text": "Fear is only as deep as the mind allows.",
+    "author": "Japanese Proverb",
+    "theme": "Overcoming Fear"
+  },
+  {
+    "text": "Everything you want is on the other side of fear.",
+    "author": "Jack Canfield",
+    "theme": "Overcoming Fear"
+  },
+  {
+    "text": "Do the thing you fear and the death of fear is certain.",
+    "author": "Ralph Waldo Emerson",
+    "theme": "Overcoming Fear"
+  },
+  {
+    "text": "Fear is the main source of superstition, and one of the main sources of cruelty.",
+    "author": "Bertrand Russell",
+    "theme": "Overcoming Fear"
+  },
+  {
+    "text": "Fear is a reaction. Courage is a decision.",
+    "author": "Winston Churchill",
+    "theme": "Overcoming Fear"
+  },
+  {
+    "text": "I learned that courage was not the absence of fear, but the triumph over it.",
+    "author": "Nelson Mandela",
+    "theme": "Overcoming Fear"
+  }
+]

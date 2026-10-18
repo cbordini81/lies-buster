@@ -1,0 +1,257 @@
+import React, { useState, useRef, useEffect } from "react";
+import localize from "@/lib/i18n/localize";
+import { base44 } from "@/api/base44Client";
+import { Image as ImageIcon, LogOut, Loader2, Camera, Pencil, Check, History, CreditCard, Heart, Inbox } from "lucide-react";
+import { Image } from "@/components/ui/image";
+import { Input } from "@/components/ui/input";
+import { useAuth } from "@/lib/AuthContext";
+import WhirlpoolBadges from "@/components/WhirlpoolBadges";
+import { StarEmblem } from "@/components/ElevationBadges";
+import Medallion from "@/components/Medallion";
+import UserBadge from "@/components/UserBadge";
+import { displayName } from "@/lib/userName";
+import { useTranslation } from "@/lib/i18n/LanguageContext";
+
+export default function ProfileMenu({ onNavigate }) {
+  const { user: authUser, refreshUser } = useAuth();
+  const { t } = useTranslation();
+  const [localOverride, setLocalOverride] = useState(null);
+  const [open, setOpen] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [editingName, setEditingName] = useState(false);
+  const [nameDraft, setNameDraft] = useState("");
+  const [savingName, setSavingName] = useState(false);
+  const [newSupportCount, setNewSupportCount] = useState(0);
+  const fileRef = useRef(null);
+  const menuRef = useRef(null);
+
+  // Merge the AuthContext user (already loaded, reliable) with any local
+  // optimistic override (e.g. right after a photo/name change before the
+  // server round-trip completes).
+  const user = localOverride ? { ...authUser, ...localOverride } : authUser;
+
+  // Re-fetch whenever the menu opens so newly-earned badges appear.
+  useEffect(() => {
+    if (open) {
+      refreshUser();
+      setLocalOverride(null);
+      if (authUser?.role === "admin") {
+        base44.entities.SupportMessage.count({ status: "new" })
+          .then(setNewSupportCount)
+          .catch(() => {});
+      }
+    }
+  }, [open]);
+
+  useEffect(() => {
+    const onClick = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) setOpen(false);
+    };
+    if (open) document.addEventListener("mousedown", onClick);
+    return () => document.removeEventListener("mousedown", onClick);
+  }, [open]);
+
+  const handleUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const { file_url } = await base44.integrations.Core.UploadPublicFile({ file });
+      await base44.auth.updateMe({ profile_image_url: file_url });
+      setLocalOverride({ profile_image_url: file_url });
+      refreshUser();
+    } catch (err) {
+      // ignore
+    }
+    setUploading(false);
+    if (fileRef.current) fileRef.current.value = "";
+  };
+
+  const handleLogout = async () => {
+    await base44.auth.logout();
+  };
+
+  const startEditName = () => {
+    setNameDraft(displayName(user) || "");
+    setEditingName(true);
+  };
+
+  const saveName = async () => {
+    const name = nameDraft.trim();
+    if (!name) return;
+    setSavingName(true);
+    try {
+      // full_name is a built-in that updateMe cannot change, so the editable
+      // name is stored in the custom display_name field.
+      await base44.auth.updateMe({ display_name: name });
+      setLocalOverride({ display_name: name });
+      refreshUser();
+      setEditingName(false);
+    } catch (e) {
+      // ignore
+    }
+    setSavingName(false);
+  };
+
+  const initial = (displayName(user) || user?.email || "?")[0]?.toUpperCase() || "?";
+  const hasBadge = user?.has_badge_of_honour;
+  const hasStar = user?.has_gold_star;
+  const whirlpoolReached = Array.isArray(user?.total_milestones_reached) ? user.total_milestones_reached : [];
+
+  return localize(
+    <div className="relative" ref={menuRef}>
+      <button
+        onClick={() => setOpen((o) => !o)}
+        className="relative w-9 h-9 rounded-full overflow-hidden shadow-sm shrink-0 ring-1 ring-slate-200 hover:ring-slate-300 transition group"
+        aria-label="Profile"
+      >
+        {user?.profile_image_url ? (
+          <Image src={user.profile_image_url} alt="Profile" className="w-full h-full" fittingType="fill" />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center bg-slate-900 text-white text-sm font-semibold">
+            {initial}
+          </div>
+        )}
+      </button>
+      <div
+        className="absolute top-1/2 -translate-y-1/2 left-full ml-1"
+        title={t("profile.elevationsEarned")}
+      >
+        {whirlpoolReached.length > 0 ? (
+          <UserBadge reached={whirlpoolReached} size={26} />
+        ) : (hasBadge || hasStar) ? (
+          <Medallion earned size={26}>
+            <StarEmblem earned />
+          </Medallion>
+        ) : null}
+      </div>
+
+      {open && (
+        <div className="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden z-50 animate-in fade-in slide-in-from-top-1 duration-150">
+          {/* Profile head */}
+          <div className="p-4 flex flex-col items-center text-center border-b border-slate-100 bg-slate-50/50">
+            <div className="relative">
+              <div className="w-16 h-16 rounded-full overflow-hidden ring-2 ring-slate-200 shadow-sm">
+                {user?.profile_image_url ? (
+                  <Image src={user.profile_image_url} alt="Profile" className="w-full h-full" fittingType="fill" />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center bg-slate-900 text-white text-xl font-semibold">
+                    {initial}
+                  </div>
+                )}
+              </div>
+              <button
+                onClick={() => fileRef.current?.click()}
+                disabled={uploading}
+                className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-white shadow-md ring-1 ring-slate-200 flex items-center justify-center hover:bg-slate-50 transition disabled:opacity-50"
+                title={t("profile.uploadPhoto")}
+              >
+                {uploading ? <Loader2 className="w-3 h-3 animate-spin text-slate-600" /> : <Camera className="w-3 h-3 text-slate-600" />}
+              </button>
+            </div>
+            {editingName ? (
+              <div className="mt-2.5 w-full flex items-center gap-1.5 justify-center">
+                <Input
+                  value={nameDraft}
+                  onChange={(e) => setNameDraft(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && saveName()}
+                  placeholder={t("profile.chooseName")}
+                  maxLength={40}
+                  autoFocus
+                  className="h-8 text-sm max-w-[140px]"
+                />
+                <button
+                  onClick={saveName}
+                  disabled={savingName || !nameDraft.trim()}
+                  className="w-7 h-7 rounded-full bg-slate-900 text-white flex items-center justify-center disabled:opacity-50 hover:bg-slate-700 transition"
+                  title={t("profile.saveName")}
+                >
+                  {savingName ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
+                </button>
+                <button
+                  onClick={() => setEditingName(false)}
+                  className="text-xs text-slate-400 hover:text-slate-600 px-1"
+                  title={t("profile.cancel")}
+                >
+                  {t("profile.cancel")}
+                </button>
+              </div>
+            ) : (
+              <div className="mt-2.5 flex items-center justify-center gap-1.5 max-w-full">
+                <p className="text-sm font-semibold text-slate-900 truncate max-w-[150px]">{displayName(user) || t("profile.yourProfile")}</p>
+                <button
+                  onClick={startEditName}
+                  className="text-slate-400 hover:text-slate-700 transition shrink-0"
+                  title={t("profile.editName")}
+                >
+                  <Pencil className="w-3 h-3" />
+                </button>
+              </div>
+            )}
+            <p className="text-xs text-slate-500 truncate max-w-full mt-1">{user?.email}</p>
+            <input ref={fileRef} type="file" accept="image/*" onChange={handleUpload} className="hidden" />
+          </div>
+
+          {/* Navigation */}
+          {onNavigate && (
+            <div className="p-2 border-b border-slate-100">
+              <button
+                onClick={() => { onNavigate("history"); setOpen(false); }}
+                className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition"
+              >
+                <History className="w-4 h-4" /> {t("tab.history")}
+              </button>
+              <button
+                onClick={() => { onNavigate("plans"); setOpen(false); }}
+                className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition"
+              >
+                <CreditCard className="w-4 h-4" /> {t("tab.plans")}
+              </button>
+              <button
+                onClick={() => { onNavigate("contact"); setOpen(false); }}
+                className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition"
+              >
+                <Heart className="w-4 h-4" /> {t("tab.support")}
+              </button>
+              {user?.role === "admin" && (
+                <a
+                  href="/support-inbox"
+                  onClick={() => setOpen(false)}
+                  className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition"
+                >
+                  <Inbox className="w-4 h-4" /> Support Inbox
+                  {newSupportCount > 0 && (
+                    <span className="ml-auto min-w-[20px] h-5 px-1.5 rounded-full bg-rose-500 text-white text-xs font-semibold flex items-center justify-center">
+                      {newSupportCount}
+                    </span>
+                  )}
+                </a>
+              )}
+            </div>
+          )}
+
+          {/* Magic achieved — all badges in one place */}
+          <WhirlpoolBadges reached={whirlpoolReached} hasStar={hasStar} hasBadge={hasBadge} />
+
+          {/* Actions */}
+          <div className="p-2">
+            <button
+              onClick={() => fileRef.current?.click()}
+              disabled={uploading}
+              className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition disabled:opacity-50"
+            >
+              {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImageIcon className="w-4 h-4" />}
+              {uploading ? t("profile.uploading") : t("profile.changePhoto")}
+            </button>
+            <button
+              onClick={handleLogout}
+              className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-rose-600 hover:bg-rose-50 transition"
+            >
+              <LogOut className="w-4 h-4" /> {t("profile.signOut")}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

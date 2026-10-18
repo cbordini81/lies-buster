@@ -1,0 +1,82 @@
+// Client-side theme grouping for deception markers.
+// Mirrors base44/shared/deceptionThemes.ts so the client-side composers
+// can group triggered markers by behavioural theme without a backend call.
+
+export const THEMES = {
+  emotionalManipulation: {
+    nums: [5, 24, 37, 39, 40, 36, 66],
+    signal: {
+      en: "the wording is working to steer how you feel rather than simply state what happened",
+      it: "il wording sta lavorando per pilotare come ti senti piuttosto che dichiarare semplicemente ciò che è successo",
+      es: "el wording busca dirigir cómo te sientes en lugar de simplemente decir lo que pasó",
+    },
+  },
+  defensiveness: {
+    nums: [27, 31, 32, 34, 46, 56, 58, 59, 60, 63, 64, 68],
+    signal: {
+      en: "the language is deflecting, hedging, or pushing back before there is anything to push back against",
+      it: "il linguaggio sta deviando, tergiversando o reagendo prima che ci sia qualcosa contro cui reagire",
+      es: "el lenguaje está desviando, evadiendo o reaccionando antes de que haya algo contra lo que reaccionar",
+    },
+  },
+  overAssertion: {
+    nums: [26, 30, 38, 61],
+    signal: {
+      en: "the sincerity is being over-asserted, which often signals the opposite",
+      it: "la sincerità viene troppo rivendicata, il che spesso segnala il contrario",
+      es: "la sinceridad se reivindica en exceso, lo que a menudo señala lo contrario",
+    },
+  },
+  aggression: {
+    nums: [1, 16, 18, 45],
+    signal: {
+      en: "the tone has turned hostile or aggressive, which can be a way to overwhelm and control",
+      it: "il tono è diventato ostile o aggressivo, il che può essere un modo per sopraffare e controllare",
+      es: "el tono se ha vuelto hostil o agresivo, lo que puede ser una forma de abrumar y controlar",
+    },
+  },
+  inconsistency: {
+    nums: [41, 42, 43, 25, 57, 67, 69],
+    signal: {
+      en: "the message contradicts itself internally, which is worth noticing",
+      it: "il messaggio si contraddice internamente, il che vale la pena notare",
+      es: "el mensaje se contradice internamente, lo que vale la pena notar",
+    },
+  },
+  overExplanation: {
+    nums: [33, 15, 17, 62],
+    signal: {
+      en: "there is more explanation than the situation calls for, which can be a sign of constructing rather than recalling",
+      it: "c'è più spiegazione di quanta la situazione ne richieda, il che può essere segno di costruzione piuttosto che di ricordo",
+      es: "hay más explicación de la que la situación requiere, lo que puede ser señal de construcción en lugar de recuerdo",
+    },
+  },
+  dismissiveGaslighting: {
+    nums: [47, 48, 49, 50, 10, 13, 65, 70],
+    signal: {
+      en: "the language is dismissing, minimizing, or invalidating — the kind of wording that can make you doubt your own reading",
+      it: "il linguaggio sta sminuendo o invalidando — il tipo di wording che può farti dubitare della tua stessa lettura",
+      es: "el lenguaje minimiza o invalida — el tipo de wording que puede hacerte dudar de su propia lectura",
+    },
+  },
+};
+
+const NUM_TO_THEME = {};
+for (const [key, theme] of Object.entries(THEMES)) {
+  for (const n of theme.nums) NUM_TO_THEME[n] = key;
+}
+
+export function themeOf(num) {
+  return NUM_TO_THEME[num] || null;
+}
+
+export function topThemes(triggeredNums) {
+  const counts = {};
+  for (const n of triggeredNums) {
+    const key = NUM_TO_THEME[n];
+    if (key) counts[key] = (counts[key] || 0) + 1;
+  }
+  return Object.entries(counts)
+    .map(([key, count]) => ({ key, count }))
+    .sort((a, b) => b.count - a.count);
+}
