@@ -151,6 +151,15 @@ export const IT_CREDIBILITY_ATTACK_74 = [
   "hai problemi di fiducia", "magari sei solo tu",
 ];
 
+// 75 — Negazione assoluta / innocenza over-asserta ("non ti ho mai mentito su nulla").
+export const IT_ABSOLUTE_DENIAL_75 = [
+  "non ti ho mai mentito su niente", "non ti ho mai mentito su nulla",
+  "non ti ho mai mentito", "non le ho mai mentito", "non ho mai mentito",
+  "non ti mentirei mai", "non ho mai mentito su niente", "non ho mai mentito su nulla",
+  "non ti ho mai mentito su nulla", "non le ho mai mentito su nulla",
+  "non ho mai mentito a te", "non ti ho mai mentito a te",
+];
+
 export const IT_EVASIVE_OPENINGS = [
   "beh", "ecco", "senti", "guarda", "allora", "vabbe", "diciamo che",
   "mettiamola cosi", "vedi un po",
@@ -645,6 +654,12 @@ export const PARAM_META_IT = {
     detail: (hit) => hit.triggered
       ? `Frase di attacco al carattere "${hit.phrase}" — presenta il sospetto di chi domanda come un difetto personale per screditare le domande.`
       : "Nessun attacco alla credibilita di chi domanda rilevato.",
+  },
+  75: {
+    name: 'Negazione assoluta ("non ti ho mai mentito su nulla")',
+    detail: (hit) => hit.triggered
+      ? `Negazione categorica "${hit.phrase}" — affermare un onesta totale su tutto e per sempre, un pattern che spesso accompagna la difensivita piuttosto che una vera trasparenza.`
+      : "Nessun linguaggio di negazione categorica rilevato.",
   },
 };
 

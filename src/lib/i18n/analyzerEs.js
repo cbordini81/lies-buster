@@ -154,6 +154,15 @@ export const ES_MINIMIZATION_40 = [
   "todos los demas", "todos verian", "cualquier otro diria",
 ];
 
+// 75 — Negacion absoluta / inocencia sobre-afirmada ("nunca te he mentido sobre nada").
+export const ES_ABSOLUTE_DENIAL_75 = [
+  "nunca te he mentido sobre nada", "nunca te he mentido sobre nada",
+  "nunca te he mentido", "nunca le he mentido", "nunca he mentido",
+  "nunca te mentiria", "nunca he mentido sobre nada",
+  "no te he mentido nunca", "nunca te he mentido en nada",
+  "nunca te he mentido sobre nada",
+];
+
 export const ES_EVASIVE_OPENINGS = [
   "bueno", "mira", "oye", "bueno entonces", "entonces mira", "veras",
   "o sea que", "ahora mira", "a ver",
@@ -647,6 +656,12 @@ export const PARAM_META_ES = {
     detail: (hit) => hit.triggered
       ? `Frase de ataque al caracter "${hit.phrase}" — presenta la sospecha de quien pregunta como un defecto personal para desacreditar las preguntas.`
       : "Ningun ataque a la credibilidad de quien pregunta detectado.",
+  },
+  75: {
+    name: 'Negacion absoluta ("nunca te he mentido sobre nada")',
+    detail: (hit) => hit.triggered
+      ? `Negacion categorica "${hit.phrase}" — afirmar una honestidad total sobre todo y para siempre, un patron que a menudo acompana la defensividad mas que una transparencia real.`
+      : "Ningun lenguaje de negacion categorica detectado.",
   },
 };
 

@@ -11,7 +11,7 @@ import {
   IT_INDIGNATION_36, IT_GUILT_37, IT_REASSURANCE_38, IT_VICTIM_39,
   IT_MINIMIZATION_40, IT_EVASIVE_OPENINGS, IT_QUESTION_STARTERS,
   IT_CONTRADICTION_PAIRS, IT_COMMON_WORDS, IT_INVALIDATING_55,
-  IT_CREDIBILITY_ATTACK_74,
+  IT_CREDIBILITY_ATTACK_74, IT_ABSOLUTE_DENIAL_75,
   PARAM_META_IT, IT_OPINIONS, IT_PREFIXES, IT_MARKER_BANDS, IT_VERDICTS,
 } from "@/lib/i18n/analyzerIt";
 import {
@@ -21,7 +21,7 @@ import {
   ES_INDIGNATION_36, ES_GUILT_37, ES_REASSURANCE_38, ES_VICTIM_39,
   ES_MINIMIZATION_40, ES_EVASIVE_OPENINGS, ES_QUESTION_STARTERS,
   ES_CONTRADICTION_PAIRS, ES_COMMON_WORDS, ES_INVALIDATING_55,
-  ES_CREDIBILITY_ATTACK_74,
+  ES_CREDIBILITY_ATTACK_74, ES_ABSOLUTE_DENIAL_75,
   PARAM_META_ES, ES_OPINIONS, ES_PREFIXES, ES_MARKER_BANDS, ES_VERDICTS,
 } from "@/lib/i18n/analyzerEs";
 
@@ -433,6 +433,20 @@ const CREDIBILITY_ATTACK_74 = [
   "youve got trust issues", "you have trust issues",
   ...IT_CREDIBILITY_ATTACK_74,
   ...ES_CREDIBILITY_ATTACK_74,
+];
+
+// 75 — Absolute denial / over-asserted innocence ("I have never lied to you
+// about anything"). An emphatic, blanket denial that asserts total honesty
+// across all time — a pattern that often accompanies defensiveness rather
+// than genuine transparency.
+const ABSOLUTE_DENIAL_75 = [
+  "i have never lied to you about anything",
+  "i would never lie to you",
+  "i have never been anything but honest",
+  "i never lie to you",
+  "never lied to you about a single thing",
+  ...IT_ABSOLUTE_DENIAL_75,
+  ...ES_ABSOLUTE_DENIAL_75,
 ];
 
 // ─── Text utilities ──────────────────────────────────────────────
@@ -1210,6 +1224,15 @@ export function analyzeText(rawText, lang = "en") {
       hits.length ? `Character-attack phrase "${hits[0]}" — framing the questioner's suspicion as a personal flaw to discredit the questioning.` : "No credibility attack on the questioner detected."));
   }
 
+  // 75 — Absolute denial / over-asserted innocence ("I have never lied to
+  // you about anything").
+  {
+    const hits = ABSOLUTE_DENIAL_75.filter((p) => squashed.includes(normalize(p)));
+    params.push(mk(75, { triggered: hits.length > 0, phrase: hits[0] || "", count: hits.length },
+      'Absolute denial ("I have never lied to you about anything")',
+      hits.length ? `Emphatic blanket denial "${hits[0]}" — asserting total honesty across all time, a pattern that often accompanies defensiveness rather than genuine transparency.` : "No absolute blanket-denial language detected."));
+  }
+
   // ─── Scoring (language-agnostic) ─────────────────────────────
   const triggeredCount = params.filter((p) => p.triggered).length;
   const weightedCount = params.reduce((sum, p) => sum + (p.count || 0), 0);
@@ -1333,7 +1356,7 @@ const TRIGGER_TERMS = [
   ...AMBIGUITY_60, ...CERTAINTY_61, ...CONTROL_64, ...BLAME_REVERSAL_65,
   ...REASSURANCE_66, ...NARRATIVE_EDITS_67, ...ACCOMMODATION_68, ...HUMOR_DISCLAIM_70,
   ...DISBELIEF_REVERSAL_71, ...REPEAT_DEFLECTION_72, ...ANSWER_FUTILITY_73,
-  ...CREDIBILITY_ATTACK_74,
+  ...CREDIBILITY_ATTACK_74, ...ABSOLUTE_DENIAL_75,
 ];
 
 function buildNormMap(raw) {
