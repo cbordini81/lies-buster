@@ -17,6 +17,7 @@ import AmbientMusic from "@/components/AmbientMusic";
 import ReadingShare from "@/components/ReadingShare";
 import MysticWheel from "@/components/MysticWheel";
 import { composeAstroReading } from "@/lib/astroReading";
+import AstroGlossary from "@/components/AstroGlossary";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2b211a";
@@ -558,6 +559,9 @@ export default function AstroReading() {
           />
         </div>
       )}
+
+      {/* Celestial Identity glossary */}
+      <AstroGlossary />
 
     </div>
   );
