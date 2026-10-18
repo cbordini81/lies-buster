@@ -89,7 +89,7 @@ ${triggeredParams.length > 0
 
 Write a personal DIALOGUE in McConaughey's voice. Length scales with behaviors fired — cover EVERY behavior, none skipped. Target ~${wordTarget} words (~${sentenceTarget} sentences): ${perBehaviorParas === 2 ? "2 paragraphs (3-5 sentences each) per behavior" : "1 tight paragraph (3-5 sentences) per behavior"}, plus a brief opening, short synthesis, and brief closing. Make each point land without lingering.
 
-FORMATTING: Separate EVERY paragraph with a blank line (TWO newlines) so each renders as its own block. Each paragraph is a 3-5 sentence unit.
+FORMATTING (critical): Separate EVERY paragraph with a blank line — put TWO newline characters (\\n\\n) between paragraphs so each renders as its own distinct block. Never run paragraphs together. Each paragraph is a self-contained 3-5 sentence unit. The opening, every behavior block, the synthesis, and the closing must each be their own paragraph separated by a blank line.
 1. Open with this EXACT line, word for word, then continue (do not restate or add a greeting before it):
 "${openingLine}"
 2. Talk WITH ${userName || "friend"} by name, warmly, like a friend settling in for a real talk. ${writer ? `Refer to the WRITER by their actual name ("${writer}") throughout — never fall back to "the writer" when the name is known.` : `Refer to the WRITER as "the writer" and use "they/them" pronouns.`} Ask questions, react to what they'd be feeling.
