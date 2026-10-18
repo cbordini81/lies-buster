@@ -4,6 +4,11 @@ import points from "@/lib/natalAspects/points";
 import pointPairs from "@/lib/natalAspects/pointPairs";
 import pointAngles from "@/lib/natalAspects/pointAngles";
 import lilith from "@/lib/natalAspects/lilith";
+import vesta from "@/lib/natalAspects/vesta";
+import valentine from "@/lib/natalAspects/valentine";
+import ceres from "@/lib/natalAspects/ceres";
+import fortuna from "@/lib/natalAspects/fortuna";
+import destiny from "@/lib/natalAspects/destiny";
 
 // Individually written readings for every pairing emitted by the natal chart.
 // No assembled geometry templates, shared closings, or runtime AI calls.
@@ -53,7 +58,7 @@ export const PLANET_MEANINGS = {
 };
 
 const ASPECT_ORDER = ["conjunction", "opposition", "trine", "square", "sextile"];
-const INTERPRETATIONS = { ...planets, ...angles, ...points, ...pointPairs, ...pointAngles, ...lilith };
+const INTERPRETATIONS = { ...planets, ...angles, ...points, ...pointPairs, ...pointAngles, ...lilith, ...vesta, ...valentine, ...ceres, ...fortuna, ...destiny };
 
 export function explainNatalAspect({ planetA, planetB, aspect }) {
   const index = ASPECT_ORDER.indexOf(aspect);
