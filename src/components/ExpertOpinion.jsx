@@ -35,8 +35,9 @@ function ExpertOpinionImpl({ result, subjectName }) {
       .invoke("expert-opinion", { result, subjectName, lang })
       .then((res) => {
         if (cancelled) return;
-        if (res?.opinion) {
-          setOpinion(res.opinion);
+        const opinionText = res?.data?.opinion || res?.opinion;
+        if (opinionText) {
+          setOpinion(opinionText);
         } else {
           // LLM returned null (clean result, no markers) — use fallback.
           setOpinion(fallback);

@@ -25,7 +25,8 @@ export async function fetchExpertOpinion(result, subjectName, lang) {
       subjectName,
       lang,
     });
-    if (res?.opinion) return res.opinion;
+    const opinionText = res?.data?.opinion || res?.opinion;
+    if (opinionText) return opinionText;
     // LLM returned null (e.g. no triggered markers) — fall back to local.
     return composeExpertOpinion({
       parameters: result?.parameters || [],
