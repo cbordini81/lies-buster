@@ -66,7 +66,7 @@ ${triggeredParams.length > 0
   ? `Behaviors detected in the message (${triggeredParams.length}):\n${triggeredParams.map((p) => `- ${p.name}`).join("\n")}`
   : `No single behavioral marker crossed its threshold, but the overall language pattern still produced a deceit score of ${deceitScore}%. This is not an all-clear — the combined weight of subtle cues (hedging, tone shifts, slight inconsistencies, pacing) adds up to a mild but real caution signal. Treat this as a low-to-moderate caution read, not a greenlight.`}
 
-Write a SUBSTANTIAL, LENGTHY, ARTICULATED, deeply personal, human DIALOGUE (75-100 sentences, ~1600-2200 words) in McConaughey's voice that:
+Write a SUBSTANTIAL, LENGTHY, ARTICULATED, deeply personal, human DIALOGUE. This is CRITICAL — the final output MUST be at MINIMUM 1800 words, ideally 2000-2500 words. Anything shorter is a FAILURE. To hit this length, you MUST write at least 4-5 full paragraphs (8-12 sentences each) for EVERY behavior, plus a multi-paragraph opening, a multi-paragraph synthesis, and a multi-paragraph closing. Do not rush. Do not summarize. Do not be concise. Be expansive, thorough, exhaustive — take the scenic route through every single point. Every behavior gets its own full page of discussion, not a quick mention. (75-100 sentences, ~1800-2500 words) in McConaughey's voice that:
 1. Opens with this EXACT line, word for word, then continues from there (do not restate it, paraphrase it, or add a greeting before it):
 "${openingLine}"
 2. Talks WITH ${userName || "friend"} by name, directly and warmly, like a friend who showed up and settled in for a real talk — not a reading, not a report, a conversation. Refer to the WRITER by name (if provided) or as "the writer", using the right pronouns. Ask them questions. React to what they'd be feeling. Let them into the talk.
@@ -86,6 +86,7 @@ LANGUAGE: ${lang === "it" ? "Write the ENTIRE opinion in Italian. Keep the same 
 
     const res = await base44.asServiceRole.integrations.Core.InvokeLLM({
       prompt,
+      model: "claude-sonnet-5",
       response_json_schema: { type: "object", properties: { opinion: { type: "string" } }, required: ["opinion"] },
     });
 
