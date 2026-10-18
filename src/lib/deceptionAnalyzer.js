@@ -456,6 +456,13 @@ const CREDIBILITY_ATTACK_74 = [
   "youre seeing things", "you are seeing things",
   "maybe youre just", "maybe you are just",
   "youve got trust issues", "you have trust issues",
+  "insulting that youd even suggest it",
+  "insulting that you would even suggest it",
+  "insulting that youd suggest it",
+  "insulting that you would suggest it",
+  "even suggest it",
+  "youd even suggest",
+  "you would even suggest",
   ...IT_CREDIBILITY_ATTACK_74,
   ...ES_CREDIBILITY_ATTACK_74,
 ];
@@ -466,6 +473,7 @@ const CREDIBILITY_ATTACK_74 = [
 // than genuine transparency.
 const ABSOLUTE_DENIAL_75 = [
   "i have never lied to you about anything",
+  "i have never lied to you",
   "i never lied to you",
   "i would never lie to you",
   "i have never been anything but honest",
