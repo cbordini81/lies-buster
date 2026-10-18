@@ -16,7 +16,7 @@ export default function AnalysisResults({ result, text, subjectName }) {
   const { parameters, truth_score, deceit_score, summary, confidence, triggeredCount, total } = result;
   const { lang, t } = useLanguage();
   const { truthful, label: verdictLabel } = getVerdict(deceit_score, truth_score, lang);
-  const markerBand = getMarkerBand(triggeredCount, lang);
+  const markerBand = getMarkerBand(result.weightedCount ?? result.weighted_count ?? triggeredCount ?? 0, lang);
   const tone = truthful ? (deceit_score <= 5 ? "emerald" : "amber") : "rose";
   const toneStyles = {
     emerald: { card: "border-emerald-200/70 bg-emerald-50/40", icon: "bg-emerald-500", text: "text-emerald-700", pill: "bg-emerald-50 border-emerald-200 text-emerald-700", dot: "bg-emerald-500" },

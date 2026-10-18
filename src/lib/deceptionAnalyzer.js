@@ -489,6 +489,7 @@ export function analyzeText(rawText, lang = "en") {
     number: num,
     name: it ? PARAM_META_IT[num].name : es ? PARAM_META_ES[num].name : enName,
     triggered: hit.triggered,
+    count: hit.triggered ? Math.min(3, hit.count != null ? hit.count : 1) : 0,
     detail: it ? PARAM_META_IT[num].detail(hit) : es ? PARAM_META_ES[num].detail(hit) : enDetail,
   });
 
@@ -587,10 +588,10 @@ export function analyzeText(rawText, lang = "en") {
   // 11
   {
     const block = firstJoined(75);
-    const hit = PHRASES_11.find((p) => block.includes(normalize(p)));
-    params.push(mk(11, { triggered: !!hit, phrase: hit || "" },
+    const hits = PHRASES_11.filter((p) => block.includes(normalize(p)));
+    params.push(mk(11, { triggered: hits.length > 0, phrase: hits[0] || "", count: hits.length },
       "Dismissive/dramatic phrases in first 75 words",
-      hit ? `Found "${hit}" in the first 75 words.` : "None of the flagged phrases appear in the first 75 words."));
+      hits.length ? `Found "${hits[0]}" in the first 75 words.` : "None of the flagged phrases appear in the first 75 words."));
   }
 
   // 12
@@ -794,7 +795,7 @@ export function analyzeText(rawText, lang = "en") {
   // 30
   {
     const hits = FORMAL_30.filter((f) => squashed.includes(normalize(f)));
-    params.push(mk(30, { triggered: hits.length > 0, phrase: hits[0] || "" },
+    params.push(mk(30, { triggered: hits.length > 0, phrase: hits[0] || "", count: hits.length },
       "Overly formal or stilted phrasing",
       hits.length ? `Formal phrasing "${hits[0]}" detected.` : "No sudden formal phrasing."));
   }
@@ -802,7 +803,7 @@ export function analyzeText(rawText, lang = "en") {
   // 31
   {
     const hits = DEFLECTION_31.filter((d) => squashed.includes(normalize(d)));
-    params.push(mk(31, { triggered: hits.length > 0, phrase: hits[0] || "" },
+    params.push(mk(31, { triggered: hits.length > 0, phrase: hits[0] || "", count: hits.length },
       "Sudden topic change / deflection",
       hits.length ? `Deflection phrase "${hits[0]}" detected.` : "No deflection phrases detected."));
   }
@@ -849,7 +850,7 @@ export function analyzeText(rawText, lang = "en") {
   // 36
   {
     const hits = INDIGNATION_36.filter((p) => squashed.includes(normalize(p)));
-    params.push(mk(36, { triggered: hits.length > 0, phrase: hits[0] || "" },
+    params.push(mk(36, { triggered: hits.length > 0, phrase: hits[0] || "", count: hits.length },
       "Feigned indignation (how dare you…)",
       hits.length ? `Indignant phrase "${hits[0]}" detected.` : "No feigned indignation."));
   }
@@ -857,7 +858,7 @@ export function analyzeText(rawText, lang = "en") {
   // 37
   {
     const hits = GUILT_37.filter((p) => squashed.includes(normalize(p)));
-    params.push(mk(37, { triggered: hits.length > 0, phrase: hits[0] || "" },
+    params.push(mk(37, { triggered: hits.length > 0, phrase: hits[0] || "", count: hits.length },
       "Guilt-tripping (after everything I've done…)",
       hits.length ? `Guilt-trip phrase "${hits[0]}" detected.` : "No guilt-tripping detected."));
   }
@@ -873,7 +874,7 @@ export function analyzeText(rawText, lang = "en") {
   // 39
   {
     const hits = VICTIM_39.filter((p) => squashed.includes(normalize(p)));
-    params.push(mk(39, { triggered: hits.length > 0, phrase: hits[0] || "" },
+    params.push(mk(39, { triggered: hits.length > 0, phrase: hits[0] || "", count: hits.length },
       "Victim positioning (I'm the one who's hurt…)",
       hits.length ? `Victim-positioning phrase "${hits[0]}" detected.` : "No victim positioning detected."));
   }
@@ -881,7 +882,7 @@ export function analyzeText(rawText, lang = "en") {
   // 40
   {
     const hits = MINIMIZATION_40.filter((p) => squashed.includes(normalize(p)));
-    params.push(mk(40, { triggered: hits.length > 0, phrase: hits[0] || "" },
+    params.push(mk(40, { triggered: hits.length > 0, phrase: hits[0] || "", count: hits.length },
       "Minimization (it's not a big deal, you're overreacting…)",
       hits.length ? `Minimizing phrase "${hits[0]}" detected.` : "No minimization detected."));
   }
@@ -1026,48 +1027,48 @@ export function analyzeText(rawText, lang = "en") {
   {
     const hits = first(35).filter((w) => INVALIDATING_55.includes(w));
     const unique = [...new Set(hits)].join(", ");
-    params.push(mk(55, { triggered: hits.length > 0, words: unique },
+    params.push(mk(55, { triggered: hits.length > 0, words: unique, count: hits.length },
       "Invalidating/accusatory words in first 35 words (crazy, delusional, lies…)",
       hits.length ? `Found "${unique}" in the opening words.` : "None of those words in the first 35 words."));
   }
 
   // 56 — Selective answering (deflection questions that dodge the point)
   {
-    const hit = SELECTIVE_Q_56.find((p) => squashed.includes(normalize(p)));
-    params.push(mk(56, { triggered: !!hit, phrase: hit || "" },
+    const hits = SELECTIVE_Q_56.filter((p) => squashed.includes(normalize(p)));
+    params.push(mk(56, { triggered: hits.length > 0, phrase: hits[0] || "", count: hits.length },
       "Selective answering (deflection questions that dodge the point)",
-      hit ? `Deflection question "${hit}" — answering a question with a challenge instead of the point.` : "No selective-answering deflection detected."));
+      hits.length ? `Deflection question "${hits[0]}" — answering a question with a challenge instead of the point.` : "No selective-answering deflection detected."));
   }
 
   // 57 — Timeline shifting (incompatible time references)
   {
     const found = [...new Set(TIMELINE_MARKERS_57.filter((m) => squashed.includes(normalize(m))))];
     const triggered = found.length >= 3;
-    params.push(mk(57, { triggered, words: found.slice(0, 4).join(", ") },
+    params.push(mk(57, { triggered, words: found.slice(0, 4).join(", "), count: found.length },
       "Timeline shifting (multiple shifting time references)",
       triggered ? `${found.length} shifting time references ("${found.slice(0, 4).join('", "')}") — the timeline keeps moving.` : "Fewer than three shifting time references."));
   }
 
   // 58 — Unprompted distancing (generic "one"/"people" instead of "I")
   {
-    const hit = DISTANCING_58.find((p) => squashed.includes(normalize(p)));
-    params.push(mk(58, { triggered: !!hit, phrase: hit || "" },
+    const hits = DISTANCING_58.filter((p) => squashed.includes(normalize(p)));
+    params.push(mk(58, { triggered: hits.length > 0, phrase: hits[0] || "", count: hits.length },
       "Unprompted distancing (generic 'one'/'people' instead of 'I')",
-      hit ? `Distancing phrase "${hit}" — speaking about actions in the abstract rather than owning them.` : "No unprompted distancing detected."));
+      hits.length ? `Distancing phrase "${hits[0]}" — speaking about actions in the abstract rather than owning them.` : "No unprompted distancing detected."));
   }
 
   // 59 — Responsibility avoidance ("it just happened", "things happen")
   {
-    const hit = RESPONSIBILITY_59.find((p) => squashed.includes(normalize(p)));
-    params.push(mk(59, { triggered: !!hit, phrase: hit || "" },
+    const hits = RESPONSIBILITY_59.filter((p) => squashed.includes(normalize(p)));
+    params.push(mk(59, { triggered: hits.length > 0, phrase: hits[0] || "", count: hits.length },
       "Responsibility avoidance ('it just happened', 'things happen')",
-      hit ? `Responsibility-avoiding phrase "${hit}" — framing choices as things that just happened.` : "No responsibility-avoidance language detected."));
+      hits.length ? `Responsibility-avoiding phrase "${hits[0]}" — framing choices as things that just happened.` : "No responsibility-avoidance language detected."));
   }
 
   // 60 — Strategic ambiguity (vague time/place words)
   {
     const hits = AMBIGUITY_60.filter((p) => squashed.includes(normalize(p)));
-    params.push(mk(60, { triggered: hits.length >= 2, words: hits.slice(0, 3).join(", ") },
+    params.push(mk(60, { triggered: hits.length >= 2, words: hits.slice(0, 3).join(", "), count: hits.length },
       "Strategic ambiguity (vague time/place words: around, somewhere…)",
       hits.length >= 2 ? `Vague references "${hits.slice(0, 3).join('", "')}" — specifics kept deliberately loose.` : "No repeated strategic ambiguity."));
   }
@@ -1107,27 +1108,27 @@ export function analyzeText(rawText, lang = "en") {
 
   // 64 — Conversation control (setting limits on what may be asked)
   {
-    const hit = CONTROL_64.find((p) => squashed.includes(normalize(p)));
-    params.push(mk(64, { triggered: !!hit, phrase: hit || "" },
+    const hits = CONTROL_64.filter((p) => squashed.includes(normalize(p)));
+    params.push(mk(64, { triggered: hits.length > 0, phrase: hits[0] || "", count: hits.length },
       "Conversation control (setting limits on what may be asked)",
-      hit ? `Control phrase "${hit}" — trying to set the terms of the conversation.` : "No conversation-control language detected."));
+      hits.length ? `Control phrase "${hits[0]}" — trying to set the terms of the conversation.` : "No conversation-control language detected."));
   }
 
   // 65 — Blame reversal (shifting attention to the questioner's character)
   {
-    const hit = BLAME_REVERSAL_65.find((p) => squashed.includes(normalize(p)));
-    params.push(mk(65, { triggered: !!hit, phrase: hit || "" },
+    const hits = BLAME_REVERSAL_65.filter((p) => squashed.includes(normalize(p)));
+    params.push(mk(65, { triggered: hits.length > 0, phrase: hits[0] || "", count: hits.length },
       "Blame reversal (shifting attention to the questioner)",
-      hit ? `Blame-reversal phrase "${hit}" — turning the scrutiny back onto you.` : "No blame-reversal detected."));
+      hits.length ? `Blame-reversal phrase "${hits[0]}" — turning the scrutiny back onto you.` : "No blame-reversal detected."));
   }
 
   // 66 — Premature reassurance (reassurance before a concern is raised)
   {
     const block = firstJoined(40);
-    const hit = REASSURANCE_66.find((p) => block.includes(normalize(p)));
-    params.push(mk(66, { triggered: !!hit, phrase: hit || "" },
+    const hits = REASSURANCE_66.filter((p) => block.includes(normalize(p)));
+    params.push(mk(66, { triggered: hits.length > 0, phrase: hits[0] || "", count: hits.length },
       "Premature reassurance (reassurance in the opening words)",
-      hit ? `Premature reassurance "${hit}" appears in the first 40 words — offering comfort before it's asked for.` : "No premature reassurance in the opening words."));
+      hits.length ? `Premature reassurance "${hits[0]}" appears in the first 40 words — offering comfort before it's asked for.` : "No premature reassurance in the opening words."));
   }
 
   // 67 — Unexplained narrative edits (self-corrections: actually, wait, I mean)
@@ -1158,55 +1159,56 @@ export function analyzeText(rawText, lang = "en") {
 
   // 70 — Boundary-testing through humor (just kidding / jk after a claim)
   {
-    const hit = HUMOR_DISCLAIM_70.find((p) => squashed.includes(normalize(p)));
-    params.push(mk(70, { triggered: !!hit, phrase: hit || "" },
+    const hits = HUMOR_DISCLAIM_70.filter((p) => squashed.includes(normalize(p)));
+    params.push(mk(70, { triggered: hits.length > 0, phrase: hits[0] || "", count: hits.length },
       "Boundary-testing through humor ('just kidding' / 'jk' after a claim)",
-      hit ? `Humor disclaimer "${hit}" — floating a claim and retreating behind a joke if challenged.` : "No humor-disclaimer boundary-testing detected."));
+      hits.length ? `Humor disclaimer "${hits[0]}" — floating a claim and retreating behind a joke if challenged.` : "No humor-disclaimer boundary-testing detected."));
   }
 
   // 71 — Pre-emptive disbelief reversal (framing the questioner as already
   // having made up their mind)
   {
-    const hit = DISBELIEF_REVERSAL_71.find((p) => squashed.includes(normalize(p)));
-    params.push(mk(71, { triggered: !!hit, phrase: hit || "" },
+    const hits = DISBELIEF_REVERSAL_71.filter((p) => squashed.includes(normalize(p)));
+    params.push(mk(71, { triggered: hits.length > 0, phrase: hits[0] || "", count: hits.length },
       "Pre-emptive disbelief reversal ('you've already decided not to believe me')",
-      hit ? `Disbelief-reversal phrase "${hit}" — shifting scrutiny onto the questioner's supposed bias.` : "No pre-emptive disbelief reversal detected."));
+      hits.length ? `Disbelief-reversal phrase "${hits[0]}" — shifting scrutiny onto the questioner's supposed bias.` : "No pre-emptive disbelief reversal detected."));
   }
 
   // 72 — Repeated-question deflection (objecting to being asked again without
   // giving a clearer answer)
   {
-    const hit = REPEAT_DEFLECTION_72.find((p) => squashed.includes(normalize(p)));
-    params.push(mk(72, { triggered: !!hit, phrase: hit || "" },
+    const hits = REPEAT_DEFLECTION_72.filter((p) => squashed.includes(normalize(p)));
+    params.push(mk(72, { triggered: hits.length > 0, phrase: hits[0] || "", count: hits.length },
       "Repeated-question deflection ('I already told you', 'why do you keep asking')",
-      hit ? `Deflection phrase "${hit}" — resisting the question rather than resolving it.` : "No repeated-question deflection detected."));
+      hits.length ? `Deflection phrase "${hits[0]}" — resisting the question rather than resolving it.` : "No repeated-question deflection detected."));
   }
 
   // 73 — Answer futility / defensive exhaustion (suggesting no answer will
   // satisfy, then emphasizing the burden of explaining)
   {
-    const hit = ANSWER_FUTILITY_73.find((p) => squashed.includes(normalize(p)));
-    params.push(mk(73, { triggered: !!hit, phrase: hit || "" },
+    const hits = ANSWER_FUTILITY_73.filter((p) => squashed.includes(normalize(p)));
+    params.push(mk(73, { triggered: hits.length > 0, phrase: hits[0] || "", count: hits.length },
       "Answer futility / defensive exhaustion ('whatever I say won't be enough', 'tired of explaining')",
-      hit ? `Futility/exhaustion phrase "${hit}" — framing further answers as pointless to shut down scrutiny.` : "No answer-futility or defensive-exhaustion language detected."));
+      hits.length ? `Futility/exhaustion phrase "${hits[0]}" — framing further answers as pointless to shut down scrutiny.` : "No answer-futility or defensive-exhaustion language detected."));
   }
 
   // 74 — Credibility / character attack on the questioner (framing the
   // questioner's suspicion as a personal flaw to discredit the questioning).
   {
-    const hit = CREDIBILITY_ATTACK_74.find((p) => squashed.includes(normalize(p)));
-    params.push(mk(74, { triggered: !!hit, phrase: hit || "" },
+    const hits = CREDIBILITY_ATTACK_74.filter((p) => squashed.includes(normalize(p)));
+    params.push(mk(74, { triggered: hits.length > 0, phrase: hits[0] || "", count: hits.length },
       "Credibility attack on the questioner ('you're so suspicious', 'you're paranoid')",
-      hit ? `Character-attack phrase "${hit}" — framing the questioner's suspicion as a personal flaw to discredit the questioning.` : "No credibility attack on the questioner detected."));
+      hits.length ? `Character-attack phrase "${hits[0]}" — framing the questioner's suspicion as a personal flaw to discredit the questioning.` : "No credibility attack on the questioner detected."));
   }
 
   // ─── Scoring (language-agnostic) ─────────────────────────────
   const triggeredCount = params.filter((p) => p.triggered).length;
-  const deceit_score = Math.min(90, +(triggeredCount * 4.18).toFixed(1));
+  const weightedCount = params.reduce((sum, p) => sum + (p.count || 0), 0);
+  const deceit_score = Math.min(90, +(weightedCount * 4.18).toFixed(1));
   const truth_score = 100 - Math.round((deceit_score / 90) * 100);
   const confidence = Math.round(10 + (deceit_score / 90) * 90);
 
-  const markerBand = getMarkerBand(triggeredCount, lang);
+  const markerBand = getMarkerBand(weightedCount, lang);
 
   const opinions = it ? IT_OPINIONS : es ? ES_OPINIONS : [
     "Nothing here raises a red flag — the language reads as straightforward and consistent.",
@@ -1217,12 +1219,12 @@ export function analyzeText(rawText, lang = "en") {
     "A condemning volume of markers fired — deception looks likely.",
     "An overwhelming number of markers triggered — this strongly signals deceit.",
   ];
-  const opinionIdx = triggeredCount === 0 ? 0
-    : triggeredCount <= 3 ? 1
-    : triggeredCount <= 9 ? 2
-    : triggeredCount <= 16 ? 3
-    : triggeredCount <= 25 ? 4
-    : triggeredCount <= 32 ? 5
+  const opinionIdx = weightedCount === 0 ? 0
+    : weightedCount <= 3 ? 1
+    : weightedCount <= 9 ? 2
+    : weightedCount <= 16 ? 3
+    : weightedCount <= 25 ? 4
+    : weightedCount <= 32 ? 5
     : 6;
 
   const prefixes = it ? IT_PREFIXES : es ? ES_PREFIXES : [
@@ -1231,13 +1233,13 @@ export function analyzeText(rawText, lang = "en") {
     "A few linguistic and behavioral markers were flagged in this message.",
     "Several linguistic and behavioral markers were flagged in this message.",
   ];
-  const prefixIdx = triggeredCount === 0 ? 0
-    : triggeredCount <= 3 ? 1
-    : triggeredCount <= 9 ? 2
+  const prefixIdx = weightedCount === 0 ? 0
+    : weightedCount <= 3 ? 1
+    : weightedCount <= 9 ? 2
     : 3;
   const summary = `${prefixes[prefixIdx]} ${opinions[opinionIdx]}`;
 
-  return { parameters: params, triggeredCount, total: params.length, truth_score, deceit_score, summary, confidence };
+  return { parameters: params, triggeredCount, weightedCount, total: params.length, truth_score, deceit_score, summary, confidence };
 }
 
 // Returns a plain-word description of how many deceptive markers fired.

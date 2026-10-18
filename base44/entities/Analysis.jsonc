@@ -14,6 +14,9 @@
     "triggered_count": {
       "type": "number"
     },
+    "weighted_count": {
+      "type": "number"
+    },
     "total": {
       "type": "number"
     },
@@ -36,6 +39,9 @@
           },
           "triggered": {
             "type": "boolean"
+          },
+          "count": {
+            "type": "number"
           },
           "detail": {
             "type": "string"
