@@ -700,7 +700,7 @@ export default function DeceitGauge({ deceitScore }) {
           initial={false}
           animate={{ rotate: needleRotation }}
           style={{ originX: `${cx}px`, originY: `${cy}px` }}
-          transition={{ type: "spring", stiffness: 180, damping: 22, mass: 0.8 }}
+          transition={{ type: "tween", duration: 0.5, ease: "easeOut" }}
         >
           {/* Counterweight tail */}
           <circle cx={cx} cy={cy + 18} r="3.2" fill="#8A6D33" stroke="#5C3522" strokeWidth="0.4" />
