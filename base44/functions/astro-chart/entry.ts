@@ -56,7 +56,7 @@ async function computeChart(person) {
   };
   // Additional asteroids and sensitive points — matching the full celestial
   // identity glossary (all bodies that can appear in natal or synastry work)
-  const extraBodies = ['Ceres', 'Pallas', 'Juno', 'Vesta', 'Eros', 'Industria', 'Karma', 'Valentino', 'Destiny', 'Amor', 'Chiron', 'Fortuna', 'Valentine', 'Atlas'];
+  const extraBodies = ['Ceres', 'Pallas', 'Juno', 'Vesta', 'Eros', 'Industria', 'Karma', 'Destiny', 'Amor', 'Chiron', 'Fortuna', 'Valentine', 'Atlas'];
   for (const body of extraBodies) {
     const lon = planetLongitude(body, JD);
     planets[body] = {
