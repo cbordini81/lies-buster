@@ -175,6 +175,8 @@ const MINIMIZATION_40 = [
   "wasnt a big deal", "wasnt even a big deal", "isnt a big deal", "not such a big deal",
   "worse than it was", "much worse than it was", "making it sound worse",
   "making this sound worse", "making it sound much worse", "making it out to be",
+  "making it sound much bigger than it was",
+  "making it sound bigger than it was",
   "blowing it out of proportion", "blowing things out of proportion",
   "blowing this out of proportion", "making a big deal out of",
   "making something out of nothing", "making a mountain out of a molehill",
@@ -406,6 +408,10 @@ const REPEAT_DEFLECTION_72 = [
   "ive explained this", "you keep twisting", "you keep trying",
   "continui a rigirare", "continui a girare",
   "sigues retorciendo", "sigues intentando",
+  "that should answer the main question",
+  "that should answer the question",
+  "instead of trusting what ive already said",
+  "instead of trusting what i already said",
 ];
 
 // 73 — Answer futility / defensive exhaustion (suggesting no answer will
@@ -818,10 +824,13 @@ export function analyzeText(rawText, lang = "en") {
   // 26
   {
     const matchedQ26 = QUALIFIERS_26.filter((q) => squashed.includes(normalize(q)));
-    const count = matchedQ26.reduce((acc, q) => acc + (squashed.split(normalize(q)).length - 1), 0);
-    params.push(mk(26, { triggered: count > 1, count, matches: matchedQ26 },
+    let count = matchedQ26.reduce((acc, q) => acc + (squashed.split(normalize(q)).length - 1), 0);
+    const earlyHonestly = first(18).includes("honestly");
+    const q26Triggered = count > 1 || earlyHonestly;
+    if (earlyHonestly && count < 1) count = 1;
+    params.push(mk(26, { triggered: q26Triggered, count, matches: matchedQ26 },
       "Overuse of sincerity qualifiers (honestly, literally, basically…)",
-      count > 1 ? `${count} sincerity qualifiers — over-asserting honesty.` : "No overuse of sincerity qualifiers."));
+      q26Triggered ? `${count} sincerity qualifier${count === 1 ? "" : "s"} — over-asserting honesty.` : "No overuse of sincerity qualifiers."));
   }
 
   // 27
