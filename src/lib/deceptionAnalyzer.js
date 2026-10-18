@@ -318,8 +318,9 @@ const BLAME_REVERSAL_65 = [
   "eres la unica persona", "eres el unico que", "eres la unica que",
   "lo estas convirtiendo en un problema", "lo estas haciendo un problema",
   "make me feel guilty", "make me feel bad",
-  "farmi sentire in colpa", "mi fai sentire in colpa",
-  "hacerme sentir culpable", "me haces sentir culpable",
+  "creating problems", "youre the problem", "you are the problem",
+  "crei problemi", "sei il problema", "sei tu il problema",
+  "creas problemas", "eres el problema", "tu eres el problema",
 ];
 
 const REASSURANCE_66 = [
