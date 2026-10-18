@@ -283,7 +283,8 @@ export function composeExpertOpinion({ parameters, truthScore, deceitScore, subj
   // never quotes the message.
   const triggeredNums = triggered.map((m) => m.number);
   const themes = topThemes(triggeredNums);
-  const topThemeKeys = themes.map((t) => t.key);
+  // Keep the fallback roughly half-length: cover the top 2 themes only.
+  const topThemeKeys = themes.map((t) => t.key).slice(0, 2);
   const transitions = TRANSITIONS[l];
 
   const blocks = topThemeKeys.map((key, i) => {
