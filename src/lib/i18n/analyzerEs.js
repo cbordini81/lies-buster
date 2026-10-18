@@ -151,6 +151,7 @@ export const ES_MINIMIZATION_40 = [
   "peor de lo que era", "mucho peor de lo que era", "peor de lo que fue",
   "lo estas haciendo parecer peor", "lo estas exagerando",
   "haciendo un drama de nada", "estás inflando las cosas",
+  "todos los demas", "todos verian", "cualquier otro diria",
 ];
 
 export const ES_EVASIVE_OPENINGS = [

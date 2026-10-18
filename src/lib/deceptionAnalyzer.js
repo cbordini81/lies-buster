@@ -178,6 +178,8 @@ const MINIMIZATION_40 = [
   "blowing it out of proportion", "blowing things out of proportion",
   "blowing this out of proportion", "making a big deal out of",
   "making something out of nothing", "making a mountain out of a molehill",
+  "everyone else would", "everyone else can see", "everyone else knows", "anyone else would",
+  "everyone would see", "anyone can see",
   ...IT_MINIMIZATION_40,
   ...ES_MINIMIZATION_40,
 ];
@@ -315,6 +317,9 @@ const BLAME_REVERSAL_65 = [
   "mirate a ti", "tu empezaste", "tu me hiciste", "la culpa es tuya",
   "eres la unica persona", "eres el unico que", "eres la unica que",
   "lo estas convirtiendo en un problema", "lo estas haciendo un problema",
+  "make me feel guilty", "make me feel bad",
+  "farmi sentire in colpa", "mi fai sentire in colpa",
+  "hacerme sentir culpable", "me haces sentir culpable",
 ];
 
 const REASSURANCE_66 = [
@@ -378,6 +383,9 @@ const REPEAT_DEFLECTION_72 = [
   "sigues preguntando", "ya te lo dije", "ya te dije", "ya lo dije",
   "ya explique", "ya respondi", "por que sigues preguntando", "cuantas veces",
   "ya te lo explique", "ya te dije que paso", "ya te dije que",
+  "ive explained this", "you keep twisting", "you keep trying",
+  "continui a rigirare", "continui a girare",
+  "sigues retorciendo", "sigues intentando",
 ];
 
 // 73 — Answer futility / defensive exhaustion (suggesting no answer will

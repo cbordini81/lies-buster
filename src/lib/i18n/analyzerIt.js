@@ -136,6 +136,7 @@ export const IT_MINIMIZATION_40 = [
   "peggio di quanto era", "molto peggio di quanto era", "peggio di quanto fosse",
   "fai sembrare peggio", "fai sembrare molto peggio", "stai ingigantendo",
   "fai un dramma di niente", "stai esagerando le cose",
+  "tutti gli altri", "tutti vedrebbero", "chiunque altro vedrebbe",
 ];
 
 // 74 — Attacco alla credibilita / carattere di chi fa la domanda
