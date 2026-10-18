@@ -12,7 +12,7 @@ export const THEMES = {
     },
   },
   defensiveness: {
-    nums: [27, 31, 32, 34, 46, 56, 58, 59, 60, 63, 64, 68],
+    nums: [27, 31, 32, 34, 46, 56, 58, 59, 60, 63, 64, 68, 71, 72, 73],
     signal: {
       en: "the language is deflecting, hedging, or pushing back before there is anything to push back against",
       it: "il linguaggio sta deviando, tergiversando o reagendo prima che ci sia qualcosa contro cui reagire",
@@ -20,7 +20,7 @@ export const THEMES = {
     },
   },
   overAssertion: {
-    nums: [26, 30, 38, 61],
+    nums: [26, 30, 38, 61, 75],
     signal: {
       en: "the sincerity is being over-asserted, which often signals the opposite",
       it: "la sincerità viene troppo rivendicata, il che spesso segnala il contrario",
@@ -52,7 +52,7 @@ export const THEMES = {
     },
   },
   dismissiveGaslighting: {
-    nums: [47, 48, 49, 50, 10, 13, 65, 70],
+    nums: [47, 48, 49, 50, 10, 13, 65, 70, 74],
     signal: {
       en: "the language is dismissing, minimizing, or invalidating — the kind of wording that can make you doubt your own reading",
       it: "il linguaggio sta sminuendo o invalidando — il tipo di wording che può farti dubitare della tua stessa lettura",
