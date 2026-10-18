@@ -283,7 +283,7 @@ export function composeExpertOpinion({ parameters, truthScore, deceitScore, subj
   // never quotes the message.
   const triggeredNums = triggered.map((m) => m.number);
   const themes = topThemes(triggeredNums);
-  const topThemeKeys = themes.slice(0, 4).map((t) => t.key);
+  const topThemeKeys = themes.slice(0, 6).map((t) => t.key);
   const transitions = TRANSITIONS[l];
 
   const blocks = topThemeKeys.map((key, i) => {
@@ -308,6 +308,13 @@ export function composeExpertOpinion({ parameters, truthScore, deceitScore, subj
     else synthesis = `${synLead} something in the wording that asks for attention.`;
   }
 
+  // Score connection — how the patterns add up to the number on the dash,
+  // and the caveat that patterns are signals, not proof of intent.
+  let scoreConnection;
+  if (l === "it") scoreConnection = ` E quel ${deceitScore}% sul cruscotto, ${name}? Non è un numero a caso. È il peso di questi pezzi sommati insieme — ogni comportamento che abbiamo appena guardato aggiunge la sua parte al totale. Ma trattalo per quello che è: una lettura del linguaggio, non un verdetto sull'anima di ${writer}. I pattern possono segnalare uno stato d'animo — nervosismo, difensiva, il desiderio di pilotare — senza provare che ${writer} stia mentendo deliberatamente. La gente esita quando è in ansia, non solo quando inganna. Il punteggio riflette quanti pattern sono emersi e quanto forte; non legge la mente.`;
+  else if (l === "es") scoreConnection = ` ¿Y ese ${deceitScore}% en el tablero, ${name}? No es un número al azar. Es el peso de estas piezas sumadas — cada comportamiento que acabamos de mirar aporta su parte al total. Pero trátalo por lo que es: una lectura del lenguaje, no un veredicto sobre el alma de ${writer}. Los patrones pueden señalar un estado de ánimo — nerviosismo, defensiva, el deseo de dirigir — sin probar que ${writer} esté mintiendo deliberadamente. La gente titubea cuando está ansiosa, no solo cuando engaña. El puntaje refleja cuántos patrones surgieron y qué tan fuerte; no lee mentes.`;
+  else scoreConnection = ` And that ${deceitScore}% on the dash, ${name}? It is not a random number. It is the weight of these pieces added together — every behavior we just looked at contributes its part to the total. But hold it for what it is: a read of the language, not a verdict on ${writer}'s soul. Patterns can signal a state of mind — nervousness, defensiveness, a wish to steer — without proving ${writer} is deliberately lying. People hedge when they are anxious, not just when they are deceitful. The score reflects how many patterns showed up and how strongly; it does not read minds.`;
+
   // Closing — scaled by deceit band, delivered like the last thing you'd
   // say to a friend before they drive home. The worth-separation reminder
   // only appears for moderate and high deceit; low deceit gets a calm,
@@ -331,5 +338,5 @@ export function composeExpertOpinion({ parameters, truthScore, deceitScore, subj
     else prelude = `And that is not a verdict on you — it is a read on the road ${writer} is traveling. `;
   }
 
-  return `${opening} ${behaviorText} ${synthesis} ${prelude}${closing}`;
+  return `${opening} ${behaviorText} ${synthesis} ${scoreConnection} ${prelude}${closing}`;
 }
