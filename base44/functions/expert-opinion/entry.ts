@@ -6,9 +6,10 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 export default async function(req) {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
-    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
-
+    // Auth is optional — public app users may not be logged in. Use a
+    // default name if not authenticated so the LLM still produces output.
+    let user = null;
+    try { user = await base44.auth.me(); } catch {}
     const body = await req.json().catch(() => ({}));
     const result = body?.result || {};
     const subjectName = String(body?.subjectName || "").slice(0, 200);
@@ -27,7 +28,9 @@ export default async function(req) {
       return Response.json({ opinion: null });
     }
 
-    const userName = (user.display_name?.trim() || user.full_name || user.email?.split("@")[0] || "").slice(0, 100);
+    const userName = user
+      ? (user.display_name?.trim() || user.full_name || user.email?.split("@")[0] || "").slice(0, 100)
+      : "";
     const writer = subjectName.trim();
 
     const writerLine = writer
@@ -86,7 +89,6 @@ LANGUAGE: ${lang === "it" ? "Write the ENTIRE opinion in Italian. Keep the same 
 
     const res = await base44.asServiceRole.integrations.Core.InvokeLLM({
       prompt,
-      model: "claude-sonnet-5",
       response_json_schema: { type: "object", properties: { opinion: { type: "string" } }, required: ["opinion"] },
     });
 
