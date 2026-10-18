@@ -478,6 +478,8 @@ const ABSOLUTE_DENIAL_75 = [
   "i would never lie to you",
   "i have never been anything but honest",
   "i never lie to you",
+  "i never lie",
+  "i never lied",
   "never lied to you about a single thing",
   ...IT_ABSOLUTE_DENIAL_75,
   ...ES_ABSOLUTE_DENIAL_75,
