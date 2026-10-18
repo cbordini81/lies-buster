@@ -132,6 +132,22 @@ export const IT_MINIMIZATION_40 = [
   "non e un grosso problema", "non e niente di che", "non e la fine del mondo",
   "stai esagerando", "non era niente", "stai facendo un dramma", "stai esagerando",
   "fai un dramma per niente", "tempesta in un bicchier dacqua",
+  "non era cosi grave", "non e cosi grave", "non sara mica un grosso problema",
+  "peggio di quanto era", "molto peggio di quanto era", "peggio di quanto fosse",
+  "fai sembrare peggio", "fai sembrare molto peggio", "stai ingigantendo",
+  "fai un dramma di niente", "stai esagerando le cose",
+];
+
+// 74 — Attacco alla credibilita / carattere di chi fa la domanda
+// (incornicia il sospetto come un difetto personale).
+export const IT_CREDIBILITY_ATTACK_74 = [
+  "sei cosi sospettoso", "sei troppo sospettoso", "sei sempre sospettoso",
+  "sei paranoico", "sei paranoica", "stai being paranoico", "ti stai inventando tutto",
+  "te lo stai immaginando", "te lo inventi", "nella tua testa", "te la stai immaginando",
+  "sei insicuro", "sei insicura", "stai proiettando", "proietti",
+  "chiediti perche sei cosi", "chiediti perche", "stai pensando troppo",
+  "pensi troppo", "stai vedendo cose che non ci sono", "ti fai dei film",
+  "hai problemi di fiducia", "magari sei solo tu",
 ];
 
 export const IT_EVASIVE_OPENINGS = [
@@ -622,6 +638,12 @@ export const PARAM_META_IT = {
     detail: (hit) => hit.triggered
       ? `Frase di inutilita/esaurimento "${hit.phrase}" — presenta ulteriori risposte come inutili per chiudere il dibattito.`
       : "Nessun linguaggio di inutilita della risposta o esaurimento difensivo rilevato.",
+  },
+  74: {
+    name: "Attacco alla credibilita di chi domanda ('sei cosi sospettoso', 'sei paranoico')",
+    detail: (hit) => hit.triggered
+      ? `Frase di attacco al carattere "${hit.phrase}" — presenta il sospetto di chi domanda come un difetto personale per screditare le domande.`
+      : "Nessun attacco alla credibilita di chi domanda rilevato.",
   },
 };
 

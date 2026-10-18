@@ -133,11 +133,24 @@ export const ES_VICTIM_39 = [
   "soy la parte perjudicada",
 ];
 
+export const ES_CREDIBILITY_ATTACK_74 = [
+  "eres tan sospechoso", "eres tan desconfiado", "eres siempre sospechoso",
+  "eres paranoico", "eres paranoica", "te lo estas imaginando", "te lo inventas",
+  "en tu cabeza", "todo en tu cabeza", "eres inseguro", "eres insegura",
+  "estas proyectando", "proyectas", "preguntate por que eres tan",
+  "preguntate por que", "piensas demasiado", "estas viendo cosas que no hay",
+  "te haces peliculas", "tienes problemas de confianza", "a lo mejor eres tu",
+];
+
 export const ES_MINIMIZATION_40 = [
   "no es gran cosa", "no es para tanto", "no es el fin del mundo",
   "estas exagerando", "no fue nada", "estas haciendo un drama",
   "estas siendo dramatico", "exagerando", "haciendo una montaña",
   "tormenta en un vaso de agua",
+  "no fue tan grave", "no es tan grave", "no es para tanto",
+  "peor de lo que era", "mucho peor de lo que era", "peor de lo que fue",
+  "lo estas haciendo parecer peor", "lo estas exagerando",
+  "haciendo un drama de nada", "estás inflando las cosas",
 ];
 
 export const ES_EVASIVE_OPENINGS = [
@@ -627,6 +640,12 @@ export const PARAM_META_ES = {
     detail: (hit) => hit.triggered
       ? `Frase de inutilidad/agotamiento "${hit.phrase}" — presenta mas respuestas como inutiles para cerrar el escrutinio.`
       : "Ningun lenguaje de inutilidad de la respuesta o agotamiento defensivo detectado.",
+  },
+  74: {
+    name: "Ataque a la credibilidad de quien pregunta ('eres tan sospechoso', 'eres paranoico')",
+    detail: (hit) => hit.triggered
+      ? `Frase de ataque al caracter "${hit.phrase}" — presenta la sospecha de quien pregunta como un defecto personal para desacreditar las preguntas.`
+      : "Ningun ataque a la credibilidad de quien pregunta detectado.",
   },
 };
 

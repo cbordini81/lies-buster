@@ -11,6 +11,7 @@ import {
   IT_INDIGNATION_36, IT_GUILT_37, IT_REASSURANCE_38, IT_VICTIM_39,
   IT_MINIMIZATION_40, IT_EVASIVE_OPENINGS, IT_QUESTION_STARTERS,
   IT_CONTRADICTION_PAIRS, IT_COMMON_WORDS, IT_INVALIDATING_55,
+  IT_CREDIBILITY_ATTACK_74,
   PARAM_META_IT, IT_OPINIONS, IT_PREFIXES, IT_MARKER_BANDS, IT_VERDICTS,
 } from "@/lib/i18n/analyzerIt";
 import {
@@ -20,6 +21,7 @@ import {
   ES_INDIGNATION_36, ES_GUILT_37, ES_REASSURANCE_38, ES_VICTIM_39,
   ES_MINIMIZATION_40, ES_EVASIVE_OPENINGS, ES_QUESTION_STARTERS,
   ES_CONTRADICTION_PAIRS, ES_COMMON_WORDS, ES_INVALIDATING_55,
+  ES_CREDIBILITY_ATTACK_74,
   PARAM_META_ES, ES_OPINIONS, ES_PREFIXES, ES_MARKER_BANDS, ES_VERDICTS,
 } from "@/lib/i18n/analyzerEs";
 
@@ -170,6 +172,12 @@ const MINIMIZATION_40 = [
   "not a big deal", "no big deal", "its not a big deal", "youre overreacting",
   "it was nothing", "youre making a big deal", "youre being dramatic",
   "overreacting", "making a mountain", "storm in a teacup",
+  "wasnt a big deal", "wasnt even a big deal", "isnt a big deal", "not such a big deal",
+  "worse than it was", "much worse than it was", "making it sound worse",
+  "making this sound worse", "making it sound much worse", "making it out to be",
+  "blowing it out of proportion", "blowing things out of proportion",
+  "blowing this out of proportion", "making a big deal out of",
+  "making something out of nothing", "making a mountain out of a molehill",
   ...IT_MINIMIZATION_40,
   ...ES_MINIMIZATION_40,
 ];
@@ -232,6 +240,9 @@ const INVALIDATING_55 = [
 const SELECTIVE_Q_56 = [
   "why are you asking", "what about you", "who are you to", "what would you know",
   "why dont you ask", "why do you ask", "what does it matter", "whats it to you",
+  "instead of questioning me", "questioning me about every",
+  "questioning every little detail", "questioning every detail",
+  "instead of asking me", "stop questioning me", "instead of questioning",
 ];
 
 const TIMELINE_MARKERS_57 = [
@@ -276,18 +287,34 @@ const CERTAINTY_61 = [
 const CONTROL_64 = [
   "lets not", "can we just", "drop it", "let it go", "move on", "why are you asking",
   "why do you ask", "thats enough", "enough of this", "not this again", "here we go again",
+  "i dont want to argue", "i dont want to fight", "i dont want to spend",
+  "dont want to argue about", "dont want to fight about", "dont want to keep arguing",
+  "spend the whole night arguing", "spend all night arguing",
+  "lets not argue", "lets not fight", "i dont want to keep arguing",
   "non parliamone", "lascia stare", "andiamo avanti", "perche me lo chiedi", "basta cosi",
-  "non ricominciamo", "non stiamo a parlarne",
+  "non ricominciamo", "non stiamo a parlarne", "non voglio litigare", "non voglio discutere",
+  "non voglio passare la notte", "non voglio stare a litigare",
   "no hablemos", "dejamelo", "sigamos", "por que me preguntas", "ya basta", "otra vez no",
+  "no quiero discutir", "no quiero pelear", "no quiero pasar la noche", "no sigamos peleando",
 ];
 
 const BLAME_REVERSAL_65 = [
   "youre the one", "you are the one", "you always", "you never", "maybe you should",
   "look at yourself", "you started this", "you made me", "youre the reason", "you caused this",
+  "youre the only one", "you are the only one", "youre the only person",
+  "you are the only person", "turning it into a problem", "making it a problem",
+  "youre making it a problem", "you are making it a problem",
+  "youre turning this into", "you are turning this into",
+  "youre the one making", "you are the one making",
+  "youre the one turning", "you are the one turning",
   "sei tu quello", "sei tu quella", "tu sempre", "tu non mai", "forse dovresti",
   "guardati", "hai cominciato tu", "tu mi hai fatto", "la colpa e tua",
+  "sei lunica persona", "sei l unica persona", "sei lunico a", "sei l unico a",
+  "stai trasformando in un problema", "lo stai facendo diventare un problema",
   "eres tu el que", "eres tu la que", "tu siempre", "tu nunca", "quizas tu deberias",
   "mirate a ti", "tu empezaste", "tu me hiciste", "la culpa es tuya",
+  "eres la unica persona", "eres el unico que", "eres la unica que",
+  "lo estas convirtiendo en un problema", "lo estas haciendo un problema",
 ];
 
 const REASSURANCE_66 = [
@@ -373,6 +400,30 @@ const ANSWER_FUTILITY_73 = [
   "cansada de tener que explicar", "cansada de explicarme",
   "no he hecho nada malo", "no he hecho nada mal", "lo que sea que diga",
   "cualquier cosa que diga", "nada de lo que diga", "nada es suficiente",
+];
+
+// 74 — Credibility / character attack on the questioner (framing the
+// questioner's suspicion as a personal flaw: being suspicious, paranoid,
+// insecure, projecting, overthinking, imagining things). Distinct from
+// blame reversal (you caused this) and disbelief reversal (you've already
+// decided not to believe me): this one attacks the questioner's state of mind
+// to discredit the questioning itself.
+const CREDIBILITY_ATTACK_74 = [
+  "youre so suspicious", "you are so suspicious", "so suspicious lately",
+  "youre being suspicious", "you are being suspicious", "youre always suspicious",
+  "you are always suspicious", "youre paranoid", "you are paranoid", "being paranoid",
+  "youre being paranoid", "youre imagining things", "you are imagining things",
+  "imagining things", "all in your head", "its all in your head", "in your head",
+  "youre insecure", "you are insecure", "youre just insecure",
+  "youre projecting", "you are projecting", "youre just projecting",
+  "ask yourself why youre", "ask yourself why you are", "ask yourself why",
+  "youre overthinking", "you are overthinking", "overthinking things",
+  "youre reading too much into", "you are reading too much into",
+  "youre seeing things", "you are seeing things",
+  "maybe youre just", "maybe you are just",
+  "youve got trust issues", "you have trust issues",
+  ...IT_CREDIBILITY_ATTACK_74,
+  ...ES_CREDIBILITY_ATTACK_74,
 ];
 
 // ─── Text utilities ──────────────────────────────────────────────
@@ -1140,6 +1191,15 @@ export function analyzeText(rawText, lang = "en") {
       hit ? `Futility/exhaustion phrase "${hit}" — framing further answers as pointless to shut down scrutiny.` : "No answer-futility or defensive-exhaustion language detected."));
   }
 
+  // 74 — Credibility / character attack on the questioner (framing the
+  // questioner's suspicion as a personal flaw to discredit the questioning).
+  {
+    const hit = CREDIBILITY_ATTACK_74.find((p) => squashed.includes(normalize(p)));
+    params.push(mk(74, { triggered: !!hit, phrase: hit || "" },
+      "Credibility attack on the questioner ('you're so suspicious', 'you're paranoid')",
+      hit ? `Character-attack phrase "${hit}" — framing the questioner's suspicion as a personal flaw to discredit the questioning.` : "No credibility attack on the questioner detected."));
+  }
+
   // ─── Scoring (language-agnostic) ─────────────────────────────
   const triggeredCount = params.filter((p) => p.triggered).length;
   const deceit_score = Math.min(90, +(triggeredCount * 4.18).toFixed(1));
@@ -1262,6 +1322,7 @@ const TRIGGER_TERMS = [
   ...AMBIGUITY_60, ...CERTAINTY_61, ...CONTROL_64, ...BLAME_REVERSAL_65,
   ...REASSURANCE_66, ...NARRATIVE_EDITS_67, ...ACCOMMODATION_68, ...HUMOR_DISCLAIM_70,
   ...DISBELIEF_REVERSAL_71, ...REPEAT_DEFLECTION_72, ...ANSWER_FUTILITY_73,
+  ...CREDIBILITY_ATTACK_74,
 ];
 
 function buildNormMap(raw) {
