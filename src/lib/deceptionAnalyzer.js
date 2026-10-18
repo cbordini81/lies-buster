@@ -508,14 +508,29 @@ export function analyzeText(rawText, lang = "en") {
   const it = lang === "it";
   const es = lang === "es";
 
-  // Helper: build a param with EN (inline), IT, or ES (from catalog) name/detail
-  const mk = (num, hit, enName, enDetail) => ({
-    number: num,
-    name: it ? PARAM_META_IT[num].name : es ? PARAM_META_ES[num].name : enName,
-    triggered: hit.triggered,
-    count: hit.triggered ? Math.min(3, hit.count != null ? hit.count : 1) : 0,
-    detail: it ? PARAM_META_IT[num].detail(hit) : es ? PARAM_META_ES[num].detail(hit) : enDetail,
-  });
+  // Helper: build a param with EN (inline), IT, or ES (from catalog) name/detail.
+  // Also collects the actual matched words/phrases from the hit object so the
+  // Expert Opinion LLM can quote the exact language that set off each behavior.
+  const mk = (num, hit, enName, enDetail) => {
+    const matches = [];
+    const addMatch = (v) => {
+      if (!v || typeof v !== "string") return;
+      v.split(",").map((s) => s.trim()).filter(Boolean).forEach((s) => {
+        if (s && s !== "(pattern match)" && !matches.includes(s)) matches.push(s);
+      });
+    };
+    addMatch(hit.words); addMatch(hit.phrase); addMatch(hit.word);
+    addMatch(hit.name); addMatch(hit.slip); addMatch(hit.first); addMatch(hit.second);
+    if (Array.isArray(hit.matches)) hit.matches.forEach(addMatch);
+    return {
+      number: num,
+      name: it ? PARAM_META_IT[num].name : es ? PARAM_META_ES[num].name : enName,
+      triggered: hit.triggered,
+      count: hit.triggered ? Math.min(3, hit.count != null ? hit.count : 1) : 0,
+      matches: hit.triggered ? matches.slice(0, 6) : [],
+      detail: it ? PARAM_META_IT[num].detail(hit) : es ? PARAM_META_ES[num].detail(hit) : enDetail,
+    };
+  };
 
   // 1
   {
@@ -677,8 +692,9 @@ export function analyzeText(rawText, lang = "en") {
 
   // 18
   {
-    const count = (raw.match(/!{3,}/g) || []).length;
-    params.push(mk(18, { triggered: count > 1, count },
+    const exclaimHits = raw.match(/!{3,}/g) || [];
+    const count = exclaimHits.length;
+    params.push(mk(18, { triggered: count > 1, count, matches: exclaimHits.slice(0, 3) },
       '"!!!" used more than once',
       count > 1 ? `"!!!" appears ${count} times.` : `"!!!" is not used more than once.`));
   }
@@ -782,16 +798,18 @@ export function analyzeText(rawText, lang = "en") {
 
   // 26
   {
-    const count = QUALIFIERS_26.reduce((acc, q) => acc + (squashed.split(normalize(q)).length - 1), 0);
-    params.push(mk(26, { triggered: count > 1, count },
+    const matchedQ26 = QUALIFIERS_26.filter((q) => squashed.includes(normalize(q)));
+    const count = matchedQ26.reduce((acc, q) => acc + (squashed.split(normalize(q)).length - 1), 0);
+    params.push(mk(26, { triggered: count > 1, count, matches: matchedQ26 },
       "Overuse of sincerity qualifiers (honestly, literally, basically…)",
       count > 1 ? `${count} sincerity qualifiers — over-asserting honesty.` : "No overuse of sincerity qualifiers."));
   }
 
   // 27
   {
-    const count = HEDGES_27.reduce((acc, h) => acc + (squashed.split(normalize(h)).length - 1), 0);
-    params.push(mk(27, { triggered: count > 1, count },
+    const matchedH27 = HEDGES_27.filter((h) => squashed.includes(normalize(h)));
+    const count = matchedH27.reduce((acc, h) => acc + (squashed.split(normalize(h)).length - 1), 0);
+    params.push(mk(27, { triggered: count > 1, count, matches: matchedH27 },
       "Hedging / distancing language (I think, maybe, sort of…)",
       count > 1 ? `${count} hedging phrases — softening claims.` : "No repeated hedging language."));
   }
@@ -810,10 +828,10 @@ export function analyzeText(rawText, lang = "en") {
   // 29
   {
     const passiveRe = /\b(was|were|been|being|is|are|am|veniva|venivano|viene|vengono|era|erano|stato|stata)\s+[a-zà-ÿ]+(ed|to|ato|uta|iti|ute)\b/gi;
-    const matches = (raw.match(passiveRe) || []).length;
-    params.push(mk(29, { triggered: matches > 1, count: matches },
+    const passiveHits = raw.match(passiveRe) || [];
+    params.push(mk(29, { triggered: passiveHits.length > 1, count: passiveHits.length, matches: passiveHits.slice(0, 3) },
       "Passive voice (avoiding personal agency)",
-      matches > 1 ? `${matches} passive-voice constructions detected.` : "No repeated passive-voice constructions."));
+      passiveHits.length > 1 ? `${passiveHits.length} passive-voice constructions detected.` : "No repeated passive-voice constructions."));
   }
 
   // 30
@@ -889,8 +907,9 @@ export function analyzeText(rawText, lang = "en") {
 
   // 38
   {
-    const count = REASSURANCE_38.reduce((acc, p) => acc + (squashed.split(normalize(p)).length - 1), 0);
-    params.push(mk(38, { triggered: count > 1, count },
+    const matchedR38 = REASSURANCE_38.filter((p) => squashed.includes(normalize(p)));
+    const count = matchedR38.reduce((acc, p) => acc + (squashed.split(normalize(p)).length - 1), 0);
+    params.push(mk(38, { triggered: count > 1, count, matches: matchedR38 },
       "Excessive reassurance (I promise, I swear…)",
       count > 1 ? `${count} reassurance phrases — over-asserting trustworthiness.` : "No excessive reassurance."));
   }
@@ -952,7 +971,7 @@ export function analyzeText(rawText, lang = "en") {
       const firstWord = normalize(m).split(" ")[0];
       return !QUESTION_STARTERS.has(firstWord);
     });
-    params.push(mk(44, { triggered: stmtQuestions.length > 0, count: stmtQuestions.length },
+    params.push(mk(44, { triggered: stmtQuestions.length > 0, count: stmtQuestions.length, matches: stmtQuestions.map((s) => s.trim()).slice(0, 3) },
       'Excessive question marks in statements ("I was at home??")',
       stmtQuestions.length > 0 ? `${stmtQuestions.length} statement(s) ending in "??" — defensive questioning.` : "No excessive question marks in statements."));
   }
@@ -1099,8 +1118,9 @@ export function analyzeText(rawText, lang = "en") {
 
   // 61 — Certainty inflation (absolutely, definitely, 100%…)
   {
-    const count = CERTAINTY_61.reduce((acc, w) => acc + (squashed.split(normalize(w)).length - 1), 0);
-    params.push(mk(61, { triggered: count > 1, count },
+    const matchedC61 = CERTAINTY_61.filter((w) => squashed.includes(normalize(w)));
+    const count = matchedC61.reduce((acc, w) => acc + (squashed.split(normalize(w)).length - 1), 0);
+    params.push(mk(61, { triggered: count > 1, count, matches: matchedC61 },
       "Certainty inflation (absolutely, definitely, 100%…)",
       count > 1 ? `${count} certainty-inflating words — over-asserting how sure they are.` : "No certainty inflation detected."));
   }
@@ -1157,16 +1177,18 @@ export function analyzeText(rawText, lang = "en") {
 
   // 67 — Unexplained narrative edits (self-corrections: actually, wait, I mean)
   {
-    const count = NARRATIVE_EDITS_67.reduce((acc, w) => acc + (squashed.split(normalize(w)).length - 1), 0);
-    params.push(mk(67, { triggered: count > 1, count },
+    const matchedN67 = NARRATIVE_EDITS_67.filter((w) => squashed.includes(normalize(w)));
+    const count = matchedN67.reduce((acc, w) => acc + (squashed.split(normalize(w)).length - 1), 0);
+    params.push(mk(67, { triggered: count > 1, count, matches: matchedN67 },
       "Unexplained narrative edits (actually, wait, I mean…)",
       count > 1 ? `${count} self-corrections — the story is being edited in real time.` : "No unexplained narrative edits detected."));
   }
 
   // 68 — Over-accommodation (repeated agreement to end scrutiny)
   {
-    const count = ACCOMMODATION_68.reduce((acc, w) => acc + (squashed.split(normalize(w)).length - 1), 0);
-    params.push(mk(68, { triggered: count > 1, count },
+    const matchedA68 = ACCOMMODATION_68.filter((w) => squashed.includes(normalize(w)));
+    const count = matchedA68.reduce((acc, w) => acc + (squashed.split(normalize(w)).length - 1), 0);
+    params.push(mk(68, { triggered: count > 1, count, matches: matchedA68 },
       "Over-accommodation (repeated agreement to end scrutiny)",
       count > 1 ? `${count} agreement phrases — agreeing broadly rather than clarifying.` : "No over-accommodation detected."));
   }

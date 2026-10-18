@@ -43,6 +43,12 @@
           "count": {
             "type": "number"
           },
+          "matches": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "detail": {
             "type": "string"
           }
