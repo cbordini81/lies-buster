@@ -54,8 +54,10 @@ async function computeChart(person) {
     sign: ZODIAC[Math.floor(vertexLon / 30) % 12],
     degree: Math.round((vertexLon % 30) * 100) / 100
   };
-  // Additional asteroids — Pallas, Eros, Juno, Industria
-  for (const body of ['Pallas', 'Eros', 'Juno', 'Industria']) {
+  // Additional asteroids and sensitive points — matching the full celestial
+  // identity glossary (all bodies that can appear in natal or synastry work)
+  const extraBodies = ['Ceres', 'Pallas', 'Juno', 'Vesta', 'Eros', 'Industria', 'Karma', 'Valentino', 'Destiny', 'Amor', 'Chiron', 'Fortuna', 'Valentine', 'Atlas'];
+  for (const body of extraBodies) {
     const lon = planetLongitude(body, JD);
     planets[body] = {
       longitude: Math.round(lon * 100) / 100,
@@ -63,6 +65,13 @@ async function computeChart(person) {
       degree: Math.round((lon % 30) * 100) / 100
     };
   }
+  // South Node — the karmic past, opposite the North Node
+  const southLon = rev(planets.NorthNode.longitude + 180);
+  planets.SouthNode = {
+    longitude: Math.round(southLon * 100) / 100,
+    sign: ZODIAC[Math.floor(southLon / 30) % 12],
+    degree: Math.round((southLon % 30) * 100) / 100
+  };
   const houses = placidusHouses(lstDeg, geo.lat, ascLongitude);
 
   // The four angles — the chart's structural cross
