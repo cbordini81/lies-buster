@@ -46,7 +46,7 @@ const OPENINGS = {
 
 const CLOSINGS = {
   en: {
-    low: [
+    clean: [
       "The road is open, the weather's clear — take it for what it is and let it be easy.",
       "Nothing here asks you to read between the lines. Let it be light, and let it be simple.",
       "The message reads fair and plain. You can trust that, and you can let it rest.",
@@ -54,6 +54,15 @@ const CLOSINGS = {
       "This one's a greenlight. Drive on through and don't give it a second thought.",
       "Sometimes a message is just a message, and this is one of those. Let it be what it is, and let yourself be easy about it.",
       "The air's clear on this one. Take it straight, no need to hold your breath or look over your shoulder.",
+    ],
+    low: [
+      "The road is mostly open, but keep your hands on the wheel and your eyes on it.",
+      "A few small things add up to a mild caution — nothing that screams, but enough to read it twice.",
+      "You can take it for what it is and still keep your eyes open. The mostly is the part to watch.",
+      "It's not a greenlight and it's not a red light — it's a steady yellow, and a steady yellow asks you to ease off and take a breath.",
+      "The message is mostly what it says it is. Mostly is a kind of honesty, but it's not the whole kind, and that's worth knowing.",
+      "Don't hand it a free pass and don't build a case on it. Hold it at arm's length, read it twice, and let your eyes do the work.",
+      "The weather's fair with a haze on it — not a storm, not a clear sky. Keep your jacket close and drive on.",
     ],
     moderate: [
       "Seeing the pattern clear is its own kind of strength, and your worth isn't tied to the weather someone else is driving through.",
@@ -73,7 +82,7 @@ const CLOSINGS = {
     ],
   },
   it: {
-    low: [
+    clean: [
       "La strada è aperta, il tempo è sereno — prendilo per quello che è e lascia che sia facile.",
       "Non c'è nulla qui che ti chieda di leggere tra le righe. Lascialo essere leggero, e lascialo essere semplice.",
       "Il messaggio si legge onesto e piano. Puoi fidartene, e puoi lasciarlo riposare.",
@@ -81,6 +90,15 @@ const CLOSINGS = {
       "Questo è un semaforo verde. Passa oltre e non pensarci due volte.",
       "A volte un messaggio è solo un messaggio, e questo è uno di quelli. Lascialo essere ciò che è, e lascia te stesso essere leggero.",
       "L'aria è limpida su questo. Prendilo così com'è, non c'è bisogno di trattenere il respiro o guardarsi alle spalle.",
+    ],
+    low: [
+      "La strada è quasi tutta aperta, ma tieni le mani sul volante e gli occhi su di essa.",
+      "Qualche piccola cosa si somma in un segnale di cautela — niente che gridi, ma abbastanza da leggerlo due volte.",
+      "Puoi prenderlo per quello che è e comunque tenere gli occhi aperti. Il quasi è la parte da guardare.",
+      "Non è un semaforo verde e non è un semaforo rosso — è un giallo fermo, e un giallo fermo ti chiede di rallentare e prendere un respiro.",
+      "Il messaggio è quasi quello che dice di essere. Quasi è una forma di onestà, ma non è tutta, e questo vale la pena saperlo.",
+      "Non dargli un pass gratuito e non costruirci un caso sopra. Tienilo a distanza di braccio, leggilo due volte, e lascia che gli occhi facciano il lavoro.",
+      "Il tempo è sereno con una caligine — non una tempesta, non un cielo limpido. Tieni la giacca vicina e vai avanti.",
     ],
     moderate: [
       "Vedere il pattern chiaramente è una forma di forza, e il tuo valore non è legato al tempo che qualcun altro sta attraversando.",
@@ -100,7 +118,7 @@ const CLOSINGS = {
     ],
   },
   es: {
-    low: [
+    clean: [
       "El camino está abierto, el clima está despejado — tómalo por lo que es y déjalo ser fácil.",
       "No hay nada aquí que te pida leer entre líneas. Déjalo ser ligero, y déjalo ser simple.",
       "El mensaje se lee honesto y llano. Puedes confiar en eso, y puedes dejarlo descansar.",
@@ -108,6 +126,15 @@ const CLOSINGS = {
       "Este es un semáforo verde. Pasa de largo y no le des una segunda pensada.",
       "A veces un mensaje es solo un mensaje, y este es uno de esos. Déjalo ser lo que es, y déjate ser ligero.",
       "El aire está despejado en este. Tómalo directo, no hay necesidad de aguantar la respiración ni mirar por encima del hombro.",
+    ],
+    low: [
+      "El camino está casi abierto, pero mantén las manos en el volante y los ojos en él.",
+      "Algunas cosas pequeñas se suman en una señal de cautela — nada que grite, pero suficiente para leerlo dos veces.",
+      "Puedes tomarlo por lo que es y aun así mantener los ojos abiertos. El casi es la parte a vigilar.",
+      "No es un semáforo verde y no es un semáforo rojo — es un amarillo firme, y un amarillo firme te pide que aflojes y respires.",
+      "El mensaje es casi lo que dice ser. Casi es una forma de honestidad, pero no es toda, y eso vale la pena saberlo.",
+      "No le des un pase gratis y no le construyas un caso encima. Sosténlo a distancia de brazo, léelo dos veces, y deja que tus ojos hagan el trabajo.",
+      "El clima es sereno con una calina — no una tormenta, no un cielo despejado. Mantén la chaqueta cerca y sigue.",
     ],
     moderate: [
       "Ver el patrón con claridad es su propia forma de fuerza, y tu valor no está atado al clima que alguien más está atravesando.",
@@ -285,15 +312,19 @@ export function composeExpertOpinion({ parameters, truthScore, deceitScore, subj
   // say to a friend before they drive home. The worth-separation reminder
   // only appears for moderate and high deceit; low deceit gets a calm,
   // affirming close with no mention of worth.
-  const band = deceitScore < 25 ? "low" : deceitScore <= 55 ? "moderate" : "high";
+  const band = deceitScore === 0 ? "clean" : deceitScore < 25 ? "low" : deceitScore <= 55 ? "moderate" : "high";
   const closingPool = CLOSINGS[l][band];
   const closing = closingPool[Math.floor(deceitScore) % closingPool.length];
 
   let prelude;
-  if (band === "low") {
+  if (band === "clean") {
     if (l === "it") prelude = `Prendilo per quello che è, ${name}. `;
     else if (l === "es") prelude = `Tómalo por lo que es, ${name}. `;
     else prelude = `Take it for what it is, ${name}. `;
+  } else if (band === "low") {
+    if (l === "it") prelude = `Prendilo per quello che è, ${name}, e tieni gli occhi aperti. `;
+    else if (l === "es") prelude = `Tómalo por lo que es, ${name}, y mantén los ojos abiertos. `;
+    else prelude = `Take it for what it is, ${name}, and keep your eyes open. `;
   } else {
     if (l === "it") prelude = `E non è un verdetto su di te — è una lettura della strada che ${writer} sta percorrendo. `;
     else if (l === "es") prelude = `Y no es un veredicto sobre ti — es una lectura del camino que ${writer} está recorriendo. `;
