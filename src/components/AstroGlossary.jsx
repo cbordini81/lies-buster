@@ -37,6 +37,7 @@ const BODIES = {
   Atlas: { name: "Atlas", meaning: "endurance and burden — the one who holds up the world. It governs the weight you carry, your stamina, and the question of what is truly yours to bear. In synastry it can describe where one person carries weight for the other, for better or for worse." },
   Industria: { name: "Industria", meaning: "devotion to work — craftsmanship, diligence, and the dignity of labor. It governs your dedication to your craft and the meaning you find in sustained effort. In synastry it describes the shared work ethic or vocational connection between two people." },
   Fortuna: { name: "Fortuna", meaning: "fortune and abundance — luck, the lot of plenty, and where grace tends to find you. It governs your relationship with ease, receiving, and the flow of good things. In synastry it can indicate where one person brings luck or ease to the other's life." },
+  Valentino: { name: "Valentino", meaning: "the soul's romantic longing — the yearning for ideal love and the lessons love brings. It governs the idealized image of the beloved and the ache of loving beyond the ordinary. In synastry it describes the romantic longing that draws two people together and the lessons woven through it." },
   Valentine: { name: "Valentine", meaning: "love and devotion — the heart given and received, romance, and heartfelt commitment. It governs your capacity to love wholly, to be loved in return, and to honor the bonds of the heart. In synastry it describes the romantic devotion between two people." },
   Ascendant: { name: "Ascendant", meaning: "the rising sign and the face you wear — your persona, your body, your first impression, and the way you meet the world. It governs how you begin things and how others first see you. In synastry the Ascendant shows how one person experiences the other's presence at first contact." },
   Midheaven: { name: "Midheaven (MC)", meaning: "the highest point of the chart — your calling, your public standing, your reputation, and the direction you're meant to grow in the world. It governs your vocation and your visibility. In synastry it can describe how two people's public lives and callings interact." },
@@ -59,7 +60,7 @@ const GROUPS = [
   },
   {
     title: "The Asteroids of Soul, Wound & Fate",
-    keys: ["Chiron", "Ceres", "Pallas", "Juno", "Vesta", "Eros", "Amor", "Destiny", "Karma", "Atlas", "Industria", "Fortuna", "Valentine"],
+    keys: ["Chiron", "Ceres", "Pallas", "Juno", "Vesta", "Eros", "Amor", "Destiny", "Karma", "Atlas", "Industria", "Fortuna", "Valentino", "Valentine"],
   },
 ];
 
