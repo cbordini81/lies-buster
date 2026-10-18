@@ -15,10 +15,10 @@ export default function FeatureBottomBar({ setTab, twinFlamesUnlocked, soulUnloc
 
   return localize(
     <div>
-      <div className="grid grid-cols-2 gap-4 pt-4 mt-2">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 pt-4 mt-2">
         <button
           onClick={goTwinFlames}
-          className={`flex flex-col items-center gap-1.5 p-4 rounded-2xl border transition ${
+          className={`flex flex-col items-center gap-1.5 p-4 sm:p-5 rounded-2xl border transition active:scale-95 ${
             twinFlamesUnlocked
               ? "bg-red-50/60 border-red-200/60 hover:bg-red-50"
               : "bg-slate-50 border-slate-200 opacity-80"
@@ -35,7 +35,7 @@ export default function FeatureBottomBar({ setTab, twinFlamesUnlocked, soulUnloc
         </button>
         <button
           onClick={goSoul}
-          className={`flex flex-col items-center gap-1.5 p-4 rounded-2xl border transition ${
+          className={`flex flex-col items-center gap-1.5 p-4 sm:p-5 rounded-2xl border transition active:scale-95 ${
             soulUnlocked
               ? "bg-violet-50/60 border-violet-200/60 hover:bg-violet-50"
               : "bg-slate-50 border-slate-200 opacity-80"

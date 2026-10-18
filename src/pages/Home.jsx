@@ -244,7 +244,7 @@ export default function Home() {
   return localize(
     <div className="min-h-screen bg-neutral-950">
       <FirstVisitIntro forceOpen={forceIntro} onClose={() => setForceIntro(false)} />
-      <header className="bg-black/95 backdrop-blur-md sticky top-0 z-10 border-b border-amber-500/15">
+      <header className="bg-black/95 backdrop-blur-md sticky top-0 z-10 border-b border-amber-500/15 pt-safe">
         <div className="max-w-5xl mx-auto px-4 py-3 sm:px-5 sm:py-4 flex items-center gap-2.5 sm:gap-3">
           <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden shadow-sm shrink-0 ring-1 ring-amber-500/20">
             <Image src="https://media.base44.com/images/public/6aafd5c24c489833c29eef62/1be59fbf7_davinci__image1__i_want_actual_binary_code_to_show_through2.png" alt="Lies Buster logo" className="w-full h-full" fittingType="fill" />
@@ -265,18 +265,18 @@ export default function Home() {
         <div className="flex w-full sm:inline-flex sm:w-auto gap-1 mb-6 bg-neutral-900/80 p-1.5 rounded-2xl border border-neutral-800/60">
           <button
             onClick={() => setTab("analyze")}
-            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-sm font-bold transition bg-black text-red-500 ${tab === "analyze" ? "shadow-md ring-1 ring-red-500/30" : "hover:text-red-400"}`}>
-            <Search className="w-4 h-4" /> {t("tab.analyze")}
+            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-2.5 sm:py-2 rounded-xl text-sm font-bold transition bg-black text-red-500 whitespace-nowrap active:scale-95 ${tab === "analyze" ? "shadow-md ring-1 ring-red-500/30" : "hover:text-red-400"}`}>
+            <Search className="w-4 h-4 shrink-0" /> <span className="truncate">{t("tab.analyze")}</span>
           </button>
           <button
             onClick={() => setTab("trends")}
-            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-sm font-bold transition bg-black text-amber-300 ${tab === "trends" || ["astro","twinflames","fullmoon","soul","tarot"].includes(tab) ? "shadow-md ring-2 ring-amber-400/70 bg-amber-500/10" : "hover:text-amber-200 ring-1 ring-amber-500/30"}`}>
-            <Orbit className="w-4 h-4" /> {t("tab.trends")}
+            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-2.5 sm:py-2 rounded-xl text-sm font-bold transition bg-black text-amber-300 whitespace-nowrap active:scale-95 ${tab === "trends" || ["astro","twinflames","fullmoon","soul","tarot"].includes(tab) ? "shadow-md ring-2 ring-amber-400/70 bg-amber-500/10" : "hover:text-amber-200 ring-1 ring-amber-500/30"}`}>
+            <Orbit className="w-4 h-4 shrink-0" /> <span className="truncate">{t("tab.trends")}</span>
           </button>
           <button
             onClick={() => setTab("community")}
-            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-sm font-medium transition bg-black text-teal-300 ${tab === "community" ? "shadow-md ring-1 ring-teal-400/30" : "hover:text-teal-200"}`}>
-            <MessagesSquare className="w-4 h-4" /> {t("tab.community")}
+            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-2.5 sm:py-2 rounded-xl text-sm font-medium transition bg-black text-teal-300 whitespace-nowrap active:scale-95 ${tab === "community" ? "shadow-md ring-1 ring-teal-400/30" : "hover:text-teal-200"}`}>
+            <MessagesSquare className="w-4 h-4 shrink-0" /> <span className="truncate">{t("tab.community")}</span>
           </button>
         </div>
 
@@ -317,17 +317,17 @@ export default function Home() {
               onChange={(e) => setText(e.target.value)}
               placeholder={t("analyze.textPlaceholder")}
               className="min-h-[180px] resize-y border-0 focus-visible:ring-0 text-[15px] leading-relaxed text-neutral-100 placeholder:text-neutral-500" />
-              <div className="flex items-center justify-between mt-4 pt-4 border-t border-neutral-800">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mt-4 pt-4 border-t border-neutral-800">
                 <div className="flex items-center gap-3">
                   <span className="text-xs text-neutral-500">{t("analyze.characters", { n: text.length })}</span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 w-full sm:w-auto">
                   {(text || result) &&
                 <Button variant="ghost" size="sm" onClick={reset} className="text-neutral-400 hover:text-white">
                       <RotateCcw className="w-4 h-4 mr-1.5" /> {t("analyze.clear")}
                     </Button>
                 }
-                  <Button onClick={runAnalysis} disabled={!text.trim()} className="bg-red-600 hover:bg-red-500 text-white rounded-full shadow-lg shadow-red-900/30 px-6">
+                  <Button onClick={runAnalysis} disabled={!text.trim()} className="flex-1 sm:flex-initial h-11 sm:h-9 bg-red-600 hover:bg-red-500 text-white rounded-full shadow-lg shadow-red-900/30 px-4 sm:px-6 active:scale-95">
                     <ShieldCheck className="w-4 h-4 mr-2" /> {t("analyze.analyzeBtn")}
                   </Button>
                 </div>
@@ -449,7 +449,7 @@ export default function Home() {
         </React.Suspense>
       </main>
 
-      <footer className="max-w-5xl mx-auto px-4 sm:px-5 py-8 text-center">
+      <footer className="max-w-5xl mx-auto px-4 sm:px-5 pt-8 pb-[max(2rem,env(safe-area-inset-bottom))] text-center">
         <p className="text-xs text-neutral-500 leading-relaxed">
           {t("app.footer")}
         </p>
