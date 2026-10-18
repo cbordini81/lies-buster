@@ -180,6 +180,22 @@ const MINIMIZATION_40 = [
   "making something out of nothing", "making a mountain out of a molehill",
   "everyone else would", "everyone else can see", "everyone else knows", "anyone else would",
   "everyone would see", "anyone can see",
+  "nothing worth making a whole conversation out of",
+  "nothing worth making a conversation out of",
+  "nothing worth talking about",
+  "nothing worth discussing",
+  "nothing worth mentioning",
+  "not worth making a big deal out of",
+  "not worth talking about",
+  "not worth discussing",
+  "not worth making a whole conversation",
+  "not worth a whole conversation",
+  "the usual stuff",
+  "it was the usual",
+  "just the usual",
+  "nothing to tell",
+  "not much to tell",
+  "nothing much to tell",
   ...IT_MINIMIZATION_40,
   ...ES_MINIMIZATION_40,
 ];
@@ -272,6 +288,9 @@ const RESPONSIBILITY_59 = [
 const AMBIGUITY_60 = [
   "around", "somewhere", "some point", "at some point", "ish", "or so",
   "more or less", "give or take", "i guess around", "sometime", "at some time",
+  "probably around", "around the time", "around that time",
+  "dont remember exactly when", "not sure exactly when",
+  "cant remember exactly when", "not exactly sure when",
   "intorno", "piu o meno", "a un certo punto", "da qualche parte", "all incirca",
   "alrededor", "mas o menos", "en algun momento", "por ahi", "a veces",
 ];
@@ -324,8 +343,8 @@ const BLAME_REVERSAL_65 = [
 ];
 
 const REASSURANCE_66 = [
-  "dont worry", "everything is fine", "its all good", "nothing happened", "nothing went on",
-  "dont worry about it", "its fine", "nothing to worry about", "all good", "no worries",
+  "dont worry", "everything is fine", "everything was fine", "its all good", "nothing happened", "nothing went on",
+  "dont worry about it", "its fine", "nothing to worry about", "anything to worry about", "all good", "no worries",
   "non preoccuparti", "tutto bene", "non e successo niente", "non ti preoccupare",
   "tranquillo", "tranquilla", "nessun problema",
   "no te preocupes", "todo esta bien", "no paso nada", "no te preocupes por eso",
@@ -925,9 +944,9 @@ export function analyzeText(rawText, lang = "en") {
   // 40
   {
     const hits = MINIMIZATION_40.filter((p) => squashed.includes(normalize(p)));
-    params.push(mk(40, { triggered: hits.length > 0, phrase: hits[0] || "", count: hits.length },
+    params.push(mk(40, { triggered: hits.length > 0, phrase: hits[0] || "", count: hits.length, matches: hits },
       "Minimization (it's not a big deal, you're overreacting…)",
-      hits.length ? `Minimizing phrase "${hits[0]}" detected.` : "No minimization detected."));
+      hits.length ? `Minimizing phrases detected: "${hits.join('", "')}".` : "No minimization detected."));
   }
 
   // 41
@@ -1111,9 +1130,9 @@ export function analyzeText(rawText, lang = "en") {
   // 60 — Strategic ambiguity (vague time/place words)
   {
     const hits = AMBIGUITY_60.filter((p) => squashed.includes(normalize(p)));
-    params.push(mk(60, { triggered: hits.length >= 2, words: hits.slice(0, 3).join(", "), count: hits.length },
+    params.push(mk(60, { triggered: hits.length >= 2, words: hits.slice(0, 3).join(", "), count: hits.length, matches: hits },
       "Strategic ambiguity (vague time/place words: around, somewhere…)",
-      hits.length >= 2 ? `Vague references "${hits.slice(0, 3).join('", "')}" — specifics kept deliberately loose.` : "No repeated strategic ambiguity."));
+      hits.length >= 2 ? `Vague references detected: "${hits.slice(0, 3).join('", "')}" — specifics kept deliberately loose.` : "No repeated strategic ambiguity."));
   }
 
   // 61 — Certainty inflation (absolutely, definitely, 100%…)
