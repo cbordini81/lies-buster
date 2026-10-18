@@ -71,8 +71,13 @@ function ExpertOpinionImpl({ result, subjectName }) {
       ? "Opinión completa no disponible ahora — mostrando un análisis abreviado."
       : "Full opinion unavailable right now — showing a brief analysis.";
 
+  const paragraphs = (opinion || "")
+    .split(/\n{1,}/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
   return (
-    <Card className="p-5 rounded-2xl border-amber-200/70 bg-amber-50/40 shadow-sm">
+    <Card className="p-4 sm:p-5 rounded-2xl border-amber-200/70 bg-amber-50/40 shadow-sm">
       <div className="flex items-start gap-3">
         <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-amber-500">
           {loading ? (
@@ -99,9 +104,13 @@ function ExpertOpinionImpl({ result, subjectName }) {
               {failed && (
                 <p className="mt-1 text-xs text-amber-300/70 italic">{failedText}</p>
               )}
-              <p className="mt-1 text-[15px] text-white leading-relaxed whitespace-pre-wrap">
-                {opinion}
-              </p>
+              <div className="mt-2 space-y-3 sm:space-y-3.5">
+                {paragraphs.map((para, i) => (
+                  <p key={i} className="text-sm sm:text-[15px] text-white leading-relaxed sm:leading-relaxed">
+                    {para}
+                  </p>
+                ))}
+              </div>
             </>
           )}
         </div>
