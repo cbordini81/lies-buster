@@ -605,6 +605,24 @@ export const PARAM_META_IT = {
       ? `Disclaimer umoristico "${hit.phrase}" — lancia un'affermazione e si ritira dietro una battuta se sfidato.`
       : "Nessun test dei limiti tramite umorismo rilevato.",
   },
+  71: {
+    name: "Inversione preventiva della incredulita ('hai gia deciso di non credermi')",
+    detail: (hit) => hit.triggered
+      ? `Frase di inversione "${hit.phrase}" — sposta l'attenzione sul presunto pregiudizio di chi fa la domanda.`
+      : "Nessuna inversione preventiva della incredulita rilevata.",
+  },
+  72: {
+    name: "Deflessione da domanda ripetuta ('te l ho gia detto', 'perche continui a chiedere')",
+    detail: (hit) => hit.triggered
+      ? `Frase di deflessione "${hit.phrase}" — resiste alla domanda invece di risolverla.`
+      : "Nessuna deflessione da domanda ripetuta rilevata.",
+  },
+  73: {
+    name: "Inutilita della risposta / esaurimento difensivo ('qualunque cosa dica non basta', 'stanco di spiegarmi')",
+    detail: (hit) => hit.triggered
+      ? `Frase di inutilita/esaurimento "${hit.phrase}" — presenta ulteriori risposte come inutili per chiudere il dibattito.`
+      : "Nessun linguaggio di inutilita della risposta o esaurimento difensivo rilevato.",
+  },
 };
 
 // Italian summary opinions + prefixes (mirror the English ones in analyzeText)

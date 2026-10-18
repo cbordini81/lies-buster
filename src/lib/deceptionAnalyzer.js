@@ -320,6 +320,61 @@ const HUMOR_DISCLAIM_70 = [
   "bromeo", "es broma", "broma", "solo bromeo", "estaba bromeando",
 ];
 
+// 71 — Pre-emptive disbelief reversal (framing the questioner as already
+// having made up their mind, shifting scrutiny onto the questioner's bias).
+const DISBELIEF_REVERSAL_71 = [
+  "already decided not to believe", "already decided", "you dont believe me",
+  "you wont believe me", "youre not going to believe", "you already made up your mind",
+  "youve already made up your mind", "youve made up your mind", "you already decided",
+  "nothing i say will change", "you dont want to believe", "you never believe me",
+  "you never believe", "you already think", "you already decided im",
+  "hai gia deciso", "hai gia deciso di non credermi", "non mi crederai", "non mi credi",
+  "ti sei gia fatto un idea", "non crederai a niente", "non mi credi mai",
+  "hai gia deciso", "ti sei gia fatto un idea", "gia deciso",
+  "ya decidiste no creerme", "ya decidiste", "no me crees", "no me vas a creer",
+  "ya te hiciste una idea", "ya te formaste una opinion", "nunca me crees",
+  "ya tienes decidido", "ya decidiste que",
+];
+
+// 72 — Repeated-question deflection (objecting to being asked again without
+// giving a clearer answer).
+const REPEAT_DEFLECTION_72 = [
+  "keep asking me", "keep asking the same", "asking me the same thing",
+  "asked you already", "i already told you", "i already said", "i already answered",
+  "already told you", "told you before", "how many times", "why do you keep asking",
+  "why do you keep", "i told you what happened", "already explained",
+  "i already told you what", "i already explained", "you keep asking the same",
+  "continui a chiedermi", "continui a chiedere", "te l ho gia detto",
+  "gliel ho gia detto", "l ho gia detto", "gia detto", "gia spiegato",
+  "gia risposto", "perche continui a chiedere", "quante volte", "te l ho spiegato",
+  "ho gia detto", "ho gia spiegato", "ho gia risposto",
+  "sigues preguntando", "ya te lo dije", "ya te dije", "ya lo dije",
+  "ya explique", "ya respondi", "por que sigues preguntando", "cuantas veces",
+  "ya te lo explique", "ya te dije que paso", "ya te dije que",
+];
+
+// 73 — Answer futility / defensive exhaustion (suggesting no answer will
+// satisfy, then emphasizing the burden of explaining).
+const ANSWER_FUTILITY_73 = [
+  "wont be enough", "probably wont be enough", "nothing will be enough",
+  "nothing i say will be enough", "nothing i do will be enough",
+  "tired of explaining", "tired of having to explain", "tired of explaining myself",
+  "sick of explaining", "sick of having to explain", "done nothing wrong",
+  "ive done nothing wrong", "i have done nothing wrong", "nothing i say matters",
+  "whatever i say", "whatever answer i give", "no answer will be enough",
+  "no matter what i say", "nothing is ever enough",
+  "non sara mai abbastanza", "non basta mai", "niente sara mai abbastanza",
+  "stanco di spiegare", "stanco di dover spiegare", "stanco di spiegarmi",
+  "non ho fatto niente di male", "non ho fatto nulla di male",
+  "non ho fatto niente di sbagliato", "qualunque cosa dica", "qualsiasi cosa dica",
+  "non basta mai niente", "niente e mai abbastanza",
+  "nunca sera suficiente", "nada sera suficiente", "cansado de explicar",
+  "cansado de tener que explicar", "cansado de explicarme", "cansada de explicar",
+  "cansada de tener que explicar", "cansada de explicarme",
+  "no he hecho nada malo", "no he hecho nada mal", "lo que sea que diga",
+  "cualquier cosa que diga", "nada de lo que diga", "nada es suficiente",
+];
+
 // ─── Text utilities ──────────────────────────────────────────────
 
 function normalize(s) {
@@ -1058,6 +1113,33 @@ export function analyzeText(rawText, lang = "en") {
       hit ? `Humor disclaimer "${hit}" — floating a claim and retreating behind a joke if challenged.` : "No humor-disclaimer boundary-testing detected."));
   }
 
+  // 71 — Pre-emptive disbelief reversal (framing the questioner as already
+  // having made up their mind)
+  {
+    const hit = DISBELIEF_REVERSAL_71.find((p) => squashed.includes(normalize(p)));
+    params.push(mk(71, { triggered: !!hit, phrase: hit || "" },
+      "Pre-emptive disbelief reversal ('you've already decided not to believe me')",
+      hit ? `Disbelief-reversal phrase "${hit}" — shifting scrutiny onto the questioner's supposed bias.` : "No pre-emptive disbelief reversal detected."));
+  }
+
+  // 72 — Repeated-question deflection (objecting to being asked again without
+  // giving a clearer answer)
+  {
+    const hit = REPEAT_DEFLECTION_72.find((p) => squashed.includes(normalize(p)));
+    params.push(mk(72, { triggered: !!hit, phrase: hit || "" },
+      "Repeated-question deflection ('I already told you', 'why do you keep asking')",
+      hit ? `Deflection phrase "${hit}" — resisting the question rather than resolving it.` : "No repeated-question deflection detected."));
+  }
+
+  // 73 — Answer futility / defensive exhaustion (suggesting no answer will
+  // satisfy, then emphasizing the burden of explaining)
+  {
+    const hit = ANSWER_FUTILITY_73.find((p) => squashed.includes(normalize(p)));
+    params.push(mk(73, { triggered: !!hit, phrase: hit || "" },
+      "Answer futility / defensive exhaustion ('whatever I say won't be enough', 'tired of explaining')",
+      hit ? `Futility/exhaustion phrase "${hit}" — framing further answers as pointless to shut down scrutiny.` : "No answer-futility or defensive-exhaustion language detected."));
+  }
+
   // ─── Scoring (language-agnostic) ─────────────────────────────
   const triggeredCount = params.filter((p) => p.triggered).length;
   const deceit_score = Math.min(90, +(triggeredCount * 4.18).toFixed(1));
@@ -1179,6 +1261,7 @@ const TRIGGER_TERMS = [
   ...SELECTIVE_Q_56, ...TIMELINE_MARKERS_57, ...DISTANCING_58, ...RESPONSIBILITY_59,
   ...AMBIGUITY_60, ...CERTAINTY_61, ...CONTROL_64, ...BLAME_REVERSAL_65,
   ...REASSURANCE_66, ...NARRATIVE_EDITS_67, ...ACCOMMODATION_68, ...HUMOR_DISCLAIM_70,
+  ...DISBELIEF_REVERSAL_71, ...REPEAT_DEFLECTION_72, ...ANSWER_FUTILITY_73,
 ];
 
 function buildNormMap(raw) {

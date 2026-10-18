@@ -610,6 +610,24 @@ export const PARAM_META_ES = {
       ? `Descargo humoristico "${hit.phrase}" — lanza una afirmacion y se retira tras una broma si lo desafian.`
       : "Ninguna prueba de limites con humor detectada.",
   },
+  71: {
+    name: "Inversion preventiva de la incredulidad ('ya decidiste no creerme')",
+    detail: (hit) => hit.triggered
+      ? `Frase de inversion "${hit.phrase}" — desvia la atencion hacia el supuesto sesgo de quien pregunta.`
+      : "Ninguna inversion preventiva de la incredulidad detectada.",
+  },
+  72: {
+    name: "Deflexion por pregunta repetida ('ya te lo dije', 'por que sigues preguntando')",
+    detail: (hit) => hit.triggered
+      ? `Frase de deflexion "${hit.phrase}" — resiste la pregunta en lugar de resolverla.`
+      : "Ninguna deflexion por pregunta repetida detectada.",
+  },
+  73: {
+    name: "Inutilidad de la respuesta / agotamiento defensivo ('lo que sea que diga no basta', 'cansado de explicarme')",
+    detail: (hit) => hit.triggered
+      ? `Frase de inutilidad/agotamiento "${hit.phrase}" — presenta mas respuestas como inutiles para cerrar el escrutinio.`
+      : "Ningun lenguaje de inutilidad de la respuesta o agotamiento defensivo detectado.",
+  },
 };
 
 // Spanish summary opinions + prefixes (mirror the English/Italian ones)
