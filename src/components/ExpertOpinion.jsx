@@ -72,8 +72,8 @@ function ExpertOpinionImpl({ result, subjectName }) {
       : "Full opinion unavailable right now — showing a brief analysis.";
 
   const paragraphs = (opinion || "")
-    .split(/\n{1,}/)
-    .map((p) => p.trim())
+    .split(/\n{2,}/)
+    .map((p) => p.replace(/\s+/g, " ").trim())
     .filter(Boolean);
 
   return (
@@ -104,9 +104,9 @@ function ExpertOpinionImpl({ result, subjectName }) {
               {failed && (
                 <p className="mt-1 text-xs text-amber-300/70 italic">{failedText}</p>
               )}
-              <div className="mt-2 space-y-3 sm:space-y-3.5">
+              <div className="mt-2.5 space-y-4 sm:space-y-5">
                 {paragraphs.map((para, i) => (
-                  <p key={i} className="text-sm sm:text-[15px] text-white leading-relaxed sm:leading-relaxed">
+                  <p key={i} className="text-sm sm:text-[15px] text-white leading-relaxed sm:leading-relaxed border-l-2 border-amber-400/40 pl-3.5 sm:pl-4">
                     {para}
                   </p>
                 ))}
