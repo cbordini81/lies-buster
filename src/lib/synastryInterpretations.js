@@ -203,6 +203,13 @@ import { NODE_ASPECTS, VERTEX_ASPECTS } from "@/lib/synastryNodeAspects";
 import { PAIR_ASPECTS } from "@/lib/synastryPairAspects";
 import { PAIR_ASPECTS_OUTER } from "@/lib/synastryPairAspectsOuter";
 import { LILITH_ASPECTS } from "@/lib/synastryLilithAspects";
+import { VESTA_ASPECTS } from "@/lib/synastryVestaAspects";
+import { CERES_ASPECTS } from "@/lib/synastryCeresAspects";
+import { KARMA_ASPECTS } from "@/lib/synastryKarmaAspects";
+import { DESTINY_ASPECTS } from "@/lib/synastryDestinyAspects";
+import { INDUSTRIA_ASPECTS } from "@/lib/synastryIndustriaAspects";
+import { FORTUNA_ASPECTS } from "@/lib/synastryFortunaAspects";
+import { VALENTINE_ASPECTS } from "@/lib/synastryValentineAspects";
 
 const ASPECT_ORDER = ["conjunction", "opposition", "trine", "square", "sextile"];
 
@@ -312,6 +319,29 @@ export function interpretAspect(aspect) {
     }
     const meaning = LILITH_MEANINGS[other] || `the shadow-self stirred by this encounter`;
     return `${pair}. ${geom}. ${meaning}.`;
+  }
+
+  // Dedicated asteroid aspect libraries — each asteroid has its own file
+  // with detailed, aspect-specific readings for every planet contact.
+  const ASTEROID_LIBS = [
+    { names: ['Vesta'],      lib: VESTA_ASPECTS,      fallback: 'the sacred flame tended through this encounter' },
+    { names: ['Ceres'],      lib: CERES_ASPECTS,      fallback: 'the nurturing cycle stirred by this encounter' },
+    { names: ['Karma'],      lib: KARMA_ASPECTS,      fallback: 'the threads of cause and consequence woven through this encounter' },
+    { names: ['Destiny'],    lib: DESTINY_ASPECTS,    fallback: 'the sense of purpose activated through this encounter' },
+    { names: ['Industria'],  lib: INDUSTRIA_ASPECTS,  fallback: 'the devoted craft awakened through this encounter' },
+    { names: ['Fortuna'],    lib: FORTUNA_ASPECTS,    fallback: 'the wheel of fortune turning through this encounter' },
+    { names: ['Valentine'],  lib: VALENTINE_ASPECTS,  fallback: 'the sacrificial love awakened through this encounter' },
+  ];
+  for (const { names, lib, fallback } of ASTEROID_LIBS) {
+    if (names.includes(planetA) || names.includes(planetB)) {
+      const other = names.includes(planetA) ? planetB : planetA;
+      const aspectIndex = ASPECT_ORDER.indexOf(aspect.aspect);
+      const readings = lib[other];
+      if (readings && aspectIndex >= 0 && readings[aspectIndex]) {
+        return readings[aspectIndex];
+      }
+      return `${pair}. ${geom}. ${fallback}.`;
+    }
   }
 
   // Detailed, aspect-specific professional readings for each planet pair.
