@@ -283,7 +283,7 @@ const LILITH_MEANINGS = {
   Vertex:    "the shadow meeting the fateful gate — the exiled self surfaced through the other's threshold of encounter, a wildness activated by destiny's electric pull",
 };
 
-export function interpretAspect(aspect) {
+export function interpretAspect(aspect, lang = "en") {
   const { planetA, planetB } = aspect;
   const a = ASPECTS[aspect.aspect];
   const geom = a?.geom || `a ${aspect.aspect} between them`;
@@ -377,7 +377,15 @@ export function interpretAspect(aspect) {
   return `${pair}. ${geom}. ${rel}.`;
 }
 
-export function interpretOverlay(overlay, direction = "youToThem") {
+export function interpretOverlay(overlay, direction = "youToThem", lang = "en") {
+  if (lang === "it") {
+    const houseIt = HOUSES_IT[overlay.house] || `la ${overlay.house}ª casa`;
+    const pIt = PLANET_OVERLAY_IT[overlay.planet];
+    if (!pIt) return `Il tuo ${overlay.planet} entra nella loro ${overlay.house}ª casa, ${houseIt}.`;
+    const subject = direction === "youToThem" ? "Il tuo" : "Il loro";
+    const possessor = direction === "youToThem" ? "loro" : "tua";
+    return `${subject} ${overlay.planet} ${pIt.verb} ${possessor} ${overlay.house}ª casa, ${houseIt}. ${pIt.gift}`;
+  }
   const p = PLANET_OVERLAY[overlay.planet];
   const house = HOUSES[overlay.house] || `the ${overlay.house}th realm`;
   if (!p) return `Thy ${overlay.planet} enters their ${overlay.house}${ordinal(overlay.house)} house, the realm of ${house}.`;
@@ -387,7 +395,39 @@ export function interpretOverlay(overlay, direction = "youToThem") {
   return `${subject} ${overlay.planet} ${p.verb} ${possessor} ${overlay.house}${ordinal(overlay.house)} house, the realm of ${house}. ${p.gift}`;
 }
 
-export function generateMysticalSummary(chartData) {
+// Italian versions of the overlay descriptions and house meanings.
+const HOUSES_IT = {
+  1:  "il sé e la prima impressione, la soglia dell'identità",
+  2:  "i valori e ciò che è custodito, il tesoro dell'anima",
+  3:  "la comunicazione e la via vicina, le parole tra vicini",
+  4:  "la casa, le radici e il focolare, il suolo ancestrale",
+  5:  "la gioia, la creazione e il gioco del cuore, il campo dell'amore",
+  6:  "il servizio, la salute e il ritmo quotidiano, la devozione dell'ognigiorno",
+  7:  "la partnership e lo specchio dell'altro, il legame di due",
+  8:  "la trasformazione e le profondità condivise, le acque profonde del destino",
+  9:  "il significato, il viaggio e la via lontana, la ricerca della verità",
+  10: "la vocazione, la carriera e la vetta pubblica, la corona dello scopo",
+  11: "le speranze, i sogni e gli spiriti affini, il cerchio delle stelle",
+  12: "l'invisibile e il tempio nascosto, le correnti sotto tutte le cose",
+};
+
+const PLANET_OVERLAY_IT = {
+  Sun:     { verb: "illumina",   gift: "La tua luce brilla ovunque questo regno tocchi — la tua essenza diventa una lampada per la loro casa." },
+  Moon:    { verb: "si posa in", gift: "La tua marea interiore plasma le acque di questa casa — le correnti emotive scorrono sotto il suo pavimento." },
+  Mercury: { verb: "sussurra attraverso", gift: "Le tue parole e i tuoi pensieri colorano questa parte del loro mondo — il messaggero cammina libero in queste sale." },
+  Venus:   { verb: "adorna",     gift: "Il tuo affetto e la tua bellezza portano grazia in questo regno — l'amore addolcisce tutto ciò che vi dimora." },
+  Mars:    { verb: "accende",    gift: "La tua passione e il tuo impulso risvegliano i fuochi di questa casa — il desiderio smuove le braci di questo regno." },
+  Jupiter: { verb: "benedice",   gift: "La tua generosità e la tua crescita espandono quest'area della loro vita — la fortuna spalanca le porte." },
+  Saturn:  { verb: "ancora",     gift: "La tua pazienza e la tua saggezza portano struttura in questo regno — il guardiano pianta il suo bastone su questo suolo." },
+  Uranus:  { verb: "elettrizza",  gift: "La tua libertà e la tua originalità risvegliano questo regno — cambi improvvisi e visioni fresche spezzano le vecchie forme di questa casa." },
+  Neptune: { verb: "sogna attraverso", gift: "I tuoi sogni e il tuo anelito colorano questo regno — le correnti invisibili scorrono sotto il suo pavimento, e l'immaginazione addolcisce tutto ciò che vi dimora." },
+  Pluto:   { verb: "trasforma",   gift: "Il tuo potere profondo ridefinisce questo regno — ciò che era sepolto qui risorge, e la casa è rifatta dal fuoco della trasformazione." },
+  NorthNode: { verb: "indica verso", gift: "La testa del tuo drago si volge verso questo regno — il destino chiama attraverso questa casa, il cammino della crescita passa di qui." },
+  Vertex:    { verb: "elettrizza",  gift: "Il tuo vertice illumina questo regno — incontri fatidici arrivano attraverso questa casa, la porta del destino si trova qui." },
+  Lilith:    { verb: "adombra",     gift: "La tua Luna Nera cade su questo regno — il sé esiliato affiora qui, l'istinto selvaggio che chiede di essere riconquistato anziché nascosto." },
+};
+
+export function generateMysticalSummary(chartData, lang = "en") {
   if (!chartData) return null;
 
   const { aspects, overlaysYouToThem, overlaysThemToYou } = chartData;
@@ -417,14 +457,14 @@ export function generateMysticalSummary(chartData) {
     label: `${display(a.planetA)} ${a.aspect} ${display(a.planetB)}`,
     planetA: display(a.planetA),
     planetB: display(a.planetB),
-    interpretation: interpretAspect(a),
+    interpretation: interpretAspect(a, lang),
   }));
 
   const nodeVertexLines = allNodeVertex.map((a) => ({
     label: `${display(a.planetA)} ${a.aspect} ${display(a.planetB)}`,
     planetA: display(a.planetA),
     planetB: display(a.planetB),
-    interpretation: interpretAspect(a),
+    interpretation: interpretAspect(a, lang),
   }));
 
   // Overlays: planets first, node/vertex appended after — all included
@@ -433,7 +473,7 @@ export function generateMysticalSummary(chartData) {
     ...overlaysYouToThem.filter(o => sensitive.has(o.planet))
   ].map((o) => ({
     label: `${display(o.planet)} in their ${o.house}${ordinal(o.house)}`,
-    interpretation: interpretOverlay(o, "youToThem"),
+    interpretation: interpretOverlay(o, "youToThem", lang),
   }));
 
   const theirOverlays = [
@@ -441,7 +481,7 @@ export function generateMysticalSummary(chartData) {
     ...overlaysThemToYou.filter(o => sensitive.has(o.planet))
   ].map((o) => ({
     label: `${display(o.planet)} in thy ${o.house}${ordinal(o.house)}`,
-    interpretation: interpretOverlay(o, "themToYou"),
+    interpretation: interpretOverlay(o, "themToYou", lang),
   }));
 
   return { aspectLines, nodeVertexLines, yourOverlays, theirOverlays };

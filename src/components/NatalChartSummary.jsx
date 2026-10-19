@@ -196,7 +196,7 @@ export default function NatalChartSummary({ chartData }) {
                     <span className="text-[11px] italic" style={{ color: MUTE }}>(orb {a.orb}°)</span>
                   </div>
                   <p className="text-[12.5px] leading-relaxed italic" style={{ fontFamily: SERIF, color: MUTE }}>
-                    {explainNatalAspect(a)}
+                    {explainNatalAspect(a, lang)}
                   </p>
                 </div>
               );
@@ -229,7 +229,7 @@ export default function NatalChartSummary({ chartData }) {
                     <span className="text-[11px] italic" style={{ color: MUTE }}>(orb {a.orb}°)</span>
                   </div>
                   <p className="text-[12.5px] leading-relaxed italic" style={{ fontFamily: SERIF, color: MUTE }}>
-                    {explainNatalAspect(a)}
+                    {explainNatalAspect(a, lang)}
                   </p>
                 </div>
               );

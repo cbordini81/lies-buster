@@ -2,6 +2,7 @@ import React from "react";
 import localize from "@/lib/i18n/localize";
 import { Sparkles } from "lucide-react";
 import { generateMysticalSummary } from "@/lib/synastryInterpretations";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2b211a";
@@ -42,7 +43,8 @@ function Section({ title, lines, directional, youName, themName }) {
 }
 
 export default function MysticalSummary({ chartData, youName = "You", themName = "Them" }) {
-  const summary = generateMysticalSummary(chartData);
+  const { lang } = useLanguage();
+  const summary = generateMysticalSummary(chartData, lang);
   if (!summary) return null;
 
   const { aspectLines, nodeVertexLines, yourOverlays, theirOverlays } = summary;
