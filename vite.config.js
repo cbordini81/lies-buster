@@ -1,6 +1,7 @@
 import base44 from "@base44/vite-plugin"
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import viteCompression from 'vite-plugin-compression'
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -15,5 +16,9 @@ export default defineConfig({
       visualEditAgent: true
     }),
     react(),
+    // Pre-compress build output with Brotli — all modern browsers support it,
+    // and it gives the best ratio. The platform serves .br when the browser
+    // advertises 'br' in Accept-Encoding.
+    viteCompression({ algorithm: 'brotliCompress', threshold: 1024, deleteOriginFile: false })
   ]
 });
