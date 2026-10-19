@@ -16,6 +16,7 @@ import atlas from "@/lib/natalAspects/atlas";
 import southNode from "@/lib/natalAspects/southNode";
 import chiron from "@/lib/natalAspects/chiron";
 import amor from "@/lib/natalAspects/amor";
+import karma from "@/lib/natalAspects/karma";
 
 // Individually written readings for every pairing emitted by the natal chart.
 // No assembled geometry templates, shared closings, or runtime AI calls.
@@ -65,7 +66,7 @@ export const PLANET_MEANINGS = {
 };
 
 const ASPECT_ORDER = ["conjunction", "opposition", "trine", "square", "sextile"];
-const INTERPRETATIONS = { ...planets, ...angles, ...points, ...pointPairs, ...pointAngles, ...lilith, ...vesta, ...valentine, ...ceres, ...fortuna, ...destiny, ...asteroidAngles, ...asteroidPoints, ...asteroidPairs, ...atlas, ...southNode, ...chiron, ...amor };
+const INTERPRETATIONS = { ...planets, ...angles, ...points, ...pointPairs, ...pointAngles, ...lilith, ...vesta, ...valentine, ...ceres, ...fortuna, ...destiny, ...asteroidAngles, ...asteroidPoints, ...asteroidPairs, ...atlas, ...southNode, ...chiron, ...amor, ...karma };
 
 export function explainNatalAspect({ planetA, planetB, aspect }) {
   const index = ASPECT_ORDER.indexOf(aspect);
