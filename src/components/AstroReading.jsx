@@ -67,7 +67,7 @@ function FieldRow({ letter, label, children }) {
 }
 
 const inputClass =
-  "w-full px-0 py-1 bg-transparent border-0 border-b focus:outline-none text-[15px] placeholder:text-[#b8a78a] transition-colors";
+  "w-full px-0 py-1.5 bg-transparent border-0 border-b focus:outline-none text-base placeholder:text-[#b8a78a] transition-colors";
 const inputStyle = {
   fontFamily: SERIF,
   color: INK,
@@ -174,7 +174,7 @@ export default function AstroReading() {
           style={{ background: `linear-gradient(180deg, #c9b896, ${PARCHMENT})` }}
         />
 
-        <div className="px-6 sm:px-10 py-8">
+        <div className="px-4 sm:px-10 py-6 sm:py-8">
           {/* Title */}
           <div className="flex items-center justify-center gap-2.5 mb-2">
             <Star className="w-5 h-5" style={{ color: GOLD }} />
@@ -195,7 +195,7 @@ export default function AstroReading() {
           </p>
 
           {/* Mode toggle */}
-          <div className="flex justify-center gap-2 mb-8">
+          <div className="flex flex-col sm:flex-row justify-center gap-2 mb-8">
             {[
               { key: "synastry", label: "Two Souls — Synastry" },
               { key: "natal", label: "My Own Natal Chart" },
@@ -203,7 +203,7 @@ export default function AstroReading() {
               <button
                 key={opt.key}
                 onClick={() => { setMode(opt.key); setReading(""); setChartData(null); }}
-                className="px-4 py-2 rounded-full text-xs font-medium tracking-wide transition-all"
+                className="px-4 py-2.5 sm:py-2 rounded-full text-xs font-medium tracking-wide transition-all w-full sm:w-auto"
                 style={{
                   fontFamily: SERIF,
                   background: mode === opt.key ? `linear-gradient(135deg, ${GOLD}, #a8843e)` : "transparent",
@@ -239,8 +239,7 @@ export default function AstroReading() {
               </>
             )}
 
-            {/* Left column — Thy Stars */}
-            <div className="pr-4 sm:pr-8 space-y-5">
+            <div className="pr-0 sm:pr-8 space-y-5">
               <h3
                 className="text-center text-base font-semibold pb-2 border-b"
                 style={{ fontFamily: SERIF, color: INK, borderColor: GOLD }}
@@ -282,7 +281,7 @@ export default function AstroReading() {
                     className={inputClass}
                     style={inputStyle}
                   />
-                  <button type="button" onClick={() => setBirthTime("12:00")} className="shrink-0 text-[10px] italic px-2 py-0.5 rounded transition-opacity hover:opacity-70" style={{ fontFamily: SERIF, color: MUTE, border: "1px solid #c9b896", background: "rgba(255,255,255,0.4)" }}>
+                  <button type="button" onClick={() => setBirthTime("12:00")} className="shrink-0 text-[11px] italic px-2.5 py-1 rounded transition-opacity hover:opacity-70" style={{ fontFamily: SERIF, color: MUTE, border: "1px solid #c9b896", background: "rgba(255,255,255,0.4)" }}>
                     {lang === "it" ? "Ora ignota" : "Time unknown"}
                   </button>
                 </div>
@@ -355,7 +354,7 @@ export default function AstroReading() {
                       className={inputClass}
                       style={inputStyle}
                     />
-                    <button type="button" onClick={() => setTheirBirthTime("12:00")} className="shrink-0 text-[10px] italic px-2 py-0.5 rounded transition-opacity hover:opacity-70" style={{ fontFamily: SERIF, color: MUTE, border: "1px solid #c9b896", background: "rgba(255,255,255,0.4)" }}>
+                    <button type="button" onClick={() => setTheirBirthTime("12:00")} className="shrink-0 text-[11px] italic px-2.5 py-1 rounded transition-opacity hover:opacity-70" style={{ fontFamily: SERIF, color: MUTE, border: "1px solid #c9b896", background: "rgba(255,255,255,0.4)" }}>
                       {lang === "it" ? "Ora ignota" : "Time unknown"}
                     </button>
                   </div>
@@ -432,7 +431,7 @@ export default function AstroReading() {
       {/* Reading result */}
       {!loading && reading && (
         <div
-          className="mt-6 p-6 sm:p-8 rounded-2xl relative overflow-hidden"
+          className="mt-4 sm:mt-6 p-4 sm:p-8 rounded-2xl relative overflow-hidden"
           style={{
             background: `linear-gradient(180deg, ${PARCHMENT} 0%, ${PARCHMENT_SHADOW} 100%)`,
             boxShadow: "0 4px 24px rgba(80,60,30,0.15), inset 0 0 60px rgba(180,150,100,0.12)",
@@ -452,7 +451,7 @@ export default function AstroReading() {
       {/* Natal chart wheel */}
       {!loading && chartData && isNatal && (
         <div
-          className="mt-6 p-5 rounded-2xl"
+          className="mt-4 sm:mt-6 p-3 sm:p-5 rounded-2xl"
           style={{
             background: `linear-gradient(180deg, ${PARCHMENT} 0%, ${PARCHMENT_SHADOW} 100%)`,
             boxShadow: "0 4px 24px rgba(120,130,145,0.1)",
@@ -476,7 +475,7 @@ export default function AstroReading() {
       {/* Synastry chart wheel — seeker inside, the other outside */}
       {!loading && chartData && !isNatal && (
         <div
-          className="mt-6 p-5 rounded-2xl"
+          className="mt-4 sm:mt-6 p-3 sm:p-5 rounded-2xl"
           style={{
             background: `linear-gradient(180deg, ${PARCHMENT} 0%, ${PARCHMENT_SHADOW} 100%)`,
             boxShadow: "0 4px 24px rgba(80,60,30,0.1)",

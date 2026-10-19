@@ -33,7 +33,7 @@ export default function AstroChartSummary({ chartData }) {
 
   return localize(
     <div
-      className="mt-4 rounded-2xl p-5 sm:p-6"
+      className="mt-4 rounded-2xl p-4 sm:p-6"
       style={{
         background: `linear-gradient(180deg, ${PARCHMENT} 0%, ${PARCHMENT_SHADOW} 100%)`,
         boxShadow: "0 2px 12px rgba(80,60,30,0.1), inset 0 0 40px rgba(180,150,100,0.08)",

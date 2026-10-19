@@ -96,7 +96,7 @@ export default function SynastryWheel({ you, them, aspects }) {
                   x={pos(0, 0, innerR + 11, lon).x}
                   y={pos(0, 0, innerR + 11, lon).y}
                   textAnchor="middle" dominantBaseline="central"
-                  fontSize="8" fontWeight="700" fill={isAngle ? "#8a6a2a" : MUTE}
+                  fontSize="9" fontWeight="700" fill={isAngle ? "#8a6a2a" : MUTE}
                   style={{ fontFamily: SERIF }}
                 >
                   {h}

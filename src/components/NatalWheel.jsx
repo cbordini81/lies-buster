@@ -154,7 +154,7 @@ export default function NatalWheel({ natal, aspects, planetsLabel, variant = "na
                 <text
                   x={numP.x} y={numP.y}
                   textAnchor="middle" dominantBaseline="central"
-                  fontSize="8" fontWeight="700"
+                  fontSize="9" fontWeight="700"
                   fill={isAngle ? t.asc : t.mute}
                   style={{ fontFamily: SERIF }}
                 >

@@ -49,7 +49,7 @@ export default function MysticalSummary({ chartData, youName = "You", themName =
 
   return localize(
     <div
-      className="mt-4 rounded-2xl p-6 sm:p-8 relative overflow-hidden"
+      className="mt-4 rounded-2xl p-4 sm:p-8 relative overflow-hidden"
       style={{
         background: `linear-gradient(180deg, ${PARCHMENT} 0%, ${PARCHMENT_SHADOW} 100%)`,
         boxShadow: "0 4px 24px rgba(80,60,30,0.15), inset 0 0 60px rgba(180,150,100,0.12)",
