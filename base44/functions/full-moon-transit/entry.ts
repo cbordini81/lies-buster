@@ -1,7 +1,8 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
 import { DateTime } from 'npm:luxon@3.5.0';
 import {
-  julianDay, gmst, ascendant, computePlanets, placidusHouses, northNode, vertex
+  julianDay, gmst, ascendant, computePlanets, placidusHouses, northNode, vertex,
+  planetLongitude, houseOf, computeAspects
 } from './astronomy.ts';
 import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
 import { hasFullAccess } from '../../shared/entitlement.ts';
