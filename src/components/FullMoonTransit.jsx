@@ -212,16 +212,16 @@ export default function FullMoonTransit({ analysisTotalCount }) {
           {/* Form fields */}
           <div className="grid sm:grid-cols-2 gap-0 sm:gap-6">
             <div className="space-y-5">
-              <FieldRow letter="N" label="Thy name">
+              <FieldRow letter="N" label={t("astro.yourName")}>
                 <input
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. Alex"
+                  placeholder={t("analyze.whoPlaceholder")}
                   className={inputClass}
                   style={inputStyle}
                 />
               </FieldRow>
-              <FieldRow letter="D" label="Date of birth">
+              <FieldRow letter="D" label={t("astro.yourDate")}>
                 <input
                   type="date"
                   value={birthDate}
@@ -230,17 +230,17 @@ export default function FullMoonTransit({ analysisTotalCount }) {
                   style={inputStyle}
                 />
                 <p className="text-[10px] mt-1" style={{ fontFamily: SERIF, color: MUTE }}>
-                  Day · Month · Year
+                  {t("astro.datePlaceholder")}
                 </p>
                 {birthDate && !isValidBirthDate(birthDate) && (
                   <p className="text-[10px] italic mt-1" style={{ fontFamily: SERIF, color: "#a04040" }}>
-                    Please enter a valid date of birth.
+                    {t("astro.validDate")}
                   </p>
                 )}
               </FieldRow>
             </div>
             <div className="space-y-5 mt-5 sm:mt-0">
-              <FieldRow letter="T" label="Time of birth">
+              <FieldRow letter="T" label={t("astro.yourTime")}>
                 <div className="flex items-center gap-2">
                   <input
                     type="time"
@@ -254,7 +254,7 @@ export default function FullMoonTransit({ analysisTotalCount }) {
                   </button>
                 </div>
               </FieldRow>
-              <FieldRow letter="P" label="Place of birth">
+              <FieldRow letter="P" label={t("astro.yourPlace")}>
                 <PlaceInput
                   value={birthPlace}
                   onChange={setBirthPlace}
@@ -273,7 +273,7 @@ export default function FullMoonTransit({ analysisTotalCount }) {
               />
               {birthPlace && !coords && (
                 <p className="text-[10px] italic mt-1" style={{ fontFamily: SERIF, color: "#a04040" }}>
-                  Choose this place from the world atlas above to confirm its location.
+                  {t("astro.confirmPlace")}
                 </p>
               )}
             </div>
@@ -295,15 +295,15 @@ export default function FullMoonTransit({ analysisTotalCount }) {
             >
               <Sparkles className="w-4 h-4" />
               <span className="text-sm font-semibold tracking-wide">
-                {loading ? "The moon is rising…" : "Reveal the lunar path"}
+                {loading ? t("fullmoon.moonRising") : t("fullmoon.generate")}
               </span>
             </button>
           </div>
           {!canSubmit && (
             <p className="text-center text-xs mt-3" style={{ fontFamily: SERIF, color: MUTE }}>
               {(!isValidBirthDate(birthDate))
-                ? "A valid date of birth is required to trace the lunar path."
-                : "Please choose a birth place from the world atlas to confirm its location."}
+                ? t("fullmoon.needValidDate")
+                : t("astro.confirmPlace")}
             </p>
           )}
         </div>

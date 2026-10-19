@@ -166,23 +166,23 @@ export default function TwinFlames() {
 
             <div className="pr-4 sm:pr-8 space-y-5">
               <h3 className="text-center text-base font-semibold pb-2 border-b" style={{ fontFamily: SERIF, color: INK, borderColor: GOLD }}>
-                Thy Flame
+                {t("twinflames.yourFlame")}
               </h3>
-              <FieldRow letter="N" label="Thy name">
-                <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Alex" className={inputClass} style={inputStyle} />
+              <FieldRow letter="N" label={t("astro.yourName")}>
+                <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("analyze.whoPlaceholder")} className={inputClass} style={inputStyle} />
               </FieldRow>
-              <FieldRow letter="D" label="Date of birth">
+              <FieldRow letter="D" label={t("astro.yourDate")}>
                 <input type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} className={inputClass} style={inputStyle} />
                 <p className="text-[10px] mt-1" style={{ fontFamily: SERIF, color: MUTE }}>
-                  Day · Month · Year
+                  {t("astro.datePlaceholder")}
                 </p>
                 {birthDate && !isValidBirthDate(birthDate) && (
                   <p className="text-[10px] italic mt-1" style={{ fontFamily: SERIF, color: "#b06820" }}>
-                    Please enter a valid date of birth.
+                    {t("astro.validDate")}
                   </p>
                 )}
               </FieldRow>
-              <FieldRow letter="T" label="Time of birth">
+              <FieldRow letter="T" label={t("astro.yourTime")}>
                 <div className="flex items-center gap-2">
                   <input type="time" value={birthTime} onChange={(e) => setBirthTime(e.target.value)} className={inputClass} style={inputStyle} />
                   <button type="button" onClick={() => setBirthTime("12:00")} className="shrink-0 text-[10px] italic px-2 py-0.5 rounded transition-opacity hover:opacity-70" style={{ fontFamily: SERIF, color: MUTE, border: "1px solid #c9b8d6", background: "rgba(255,255,255,0.4)" }}>
@@ -190,7 +190,7 @@ export default function TwinFlames() {
                   </button>
                 </div>
               </FieldRow>
-              <FieldRow letter="P" label="Place of birth">
+              <FieldRow letter="P" label={t("astro.yourPlace")}>
                 <PlaceInput
                   value={birthPlace}
                   onChange={setBirthPlace}
@@ -211,30 +211,30 @@ export default function TwinFlames() {
               />
               {birthPlace && !youCoords && (
                 <p className="text-[10px] italic mt-1" style={{ fontFamily: SERIF, color: "#b06820" }}>
-                  Choose this place from the world atlas above to confirm its location.
+                  {t("astro.confirmPlace")}
                 </p>
               )}
             </div>
 
             <div className="pl-0 sm:pl-8 sm:mt-0 mt-8 space-y-5">
               <h3 className="text-center text-base font-semibold pb-2 border-b" style={{ fontFamily: SERIF, color: INK, borderColor: GOLD }}>
-                Their Flame
+                {t("twinflames.theirFlame")}
               </h3>
-              <FieldRow letter="N" label="Their name">
-                <input value={theirName} onChange={(e) => setTheirName(e.target.value)} placeholder="e.g. Jordan" className={inputClass} style={inputStyle} />
+              <FieldRow letter="N" label={t("astro.partnerName")}>
+                <input value={theirName} onChange={(e) => setTheirName(e.target.value)} placeholder={t("analyze.whoPlaceholder")} className={inputClass} style={inputStyle} />
               </FieldRow>
-              <FieldRow letter="D" label="Date of birth">
+              <FieldRow letter="D" label={t("astro.partnerDate")}>
                 <input type="date" value={theirBirthDate} onChange={(e) => setTheirBirthDate(e.target.value)} className={inputClass} style={inputStyle} />
                 <p className="text-[10px] mt-1" style={{ fontFamily: SERIF, color: MUTE }}>
-                  Day · Month · Year
+                  {t("astro.datePlaceholder")}
                 </p>
                 {theirBirthDate && !isValidBirthDate(theirBirthDate) && (
                   <p className="text-[10px] italic mt-1" style={{ fontFamily: SERIF, color: "#b06820" }}>
-                    Please enter a valid date of birth.
+                    {t("astro.validDate")}
                   </p>
                 )}
               </FieldRow>
-              <FieldRow letter="T" label="Time of birth">
+              <FieldRow letter="T" label={t("astro.partnerTime")}>
                 <div className="flex items-center gap-2">
                   <input type="time" value={theirBirthTime} onChange={(e) => setTheirBirthTime(e.target.value)} className={inputClass} style={inputStyle} />
                   <button type="button" onClick={() => setTheirBirthTime("12:00")} className="shrink-0 text-[10px] italic px-2 py-0.5 rounded transition-opacity hover:opacity-70" style={{ fontFamily: SERIF, color: MUTE, border: "1px solid #c9b8d6", background: "rgba(255,255,255,0.4)" }}>
@@ -242,7 +242,7 @@ export default function TwinFlames() {
                   </button>
                 </div>
               </FieldRow>
-              <FieldRow letter="P" label="Place of birth">
+              <FieldRow letter="P" label={t("astro.partnerPlace")}>
                 <PlaceInput
                   value={theirBirthPlace}
                   onChange={setTheirBirthPlace}
@@ -263,7 +263,7 @@ export default function TwinFlames() {
               />
               {theirBirthPlace && !theirCoords && (
                 <p className="text-[10px] italic mt-1" style={{ fontFamily: SERIF, color: "#b06820" }}>
-                  Choose this place from the world atlas above to confirm its location.
+                  {t("astro.confirmPlace")}
                 </p>
               )}
             </div>
@@ -333,7 +333,7 @@ export default function TwinFlames() {
             >
               <Sparkles className="w-4 h-4" />
               <span className="text-sm font-semibold tracking-wide">
-                {loading ? "The stars are aligning…" : readingMode === "composite" ? "Reveal our composite chart" : "Reveal our karmic bond"}
+                {loading ? t("twinflames.starsAligning") : readingMode === "composite" ? t("twinflames.revealComposite") : t("twinflames.revealKarmic")}
               </span>
             </button>
           </div>

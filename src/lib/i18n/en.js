@@ -464,6 +464,33 @@ const en = {
   "clarity.insightSingular": "insight",
   "clarity.insightPlural": "insights",
   "clarity.earned": "earned",
+
+  // Astro shared
+  "astro.validDate": "Please enter a valid date of birth.",
+  "astro.confirmPlace": "Choose this place from the world atlas above to confirm its location.",
+
+  // Twin Flames — additional
+  "twinflames.yourFlame": "Thy Flame",
+  "twinflames.theirFlame": "Their Flame",
+  "twinflames.starsAligning": "The stars are aligning…",
+  "twinflames.revealComposite": "Reveal our composite chart",
+  "twinflames.revealKarmic": "Reveal our karmic bond",
+
+  // Full Moon — additional
+  "fullmoon.moonRising": "The moon is rising…",
+  "fullmoon.needValidDate": "A valid date of birth is required to trace the lunar path.",
+
+  // Plans paywall (native)
+  "paywall.heading": "Subscribe on our website",
+  "paywall.body": "Apple and Google require digital subscriptions to be completed through our website. Tap below to open it in your browser, choose a plan, and your Premium access will unlock here automatically.",
+  "paywall.feature1": "Unlimited deception & behaviour analyses",
+  "paywall.feature2": "Full 600+ parameters breakdown",
+  "paywall.feature3": "Save & compare history",
+  "paywall.feature4": "Unlimited interactive Tarot reading",
+  "paywall.feature5": "Full access to the community board",
+  "paywall.feature6": "Astro, Twin Flames & Full Moon tools",
+  "paywall.continue": "Continue to website",
+  "paywall.opensInBrowser": "Opens in your browser. Cancel anytime.",
 };
 
 export default en;
