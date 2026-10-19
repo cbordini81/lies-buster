@@ -1,13 +1,18 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
+import { hasFullAccess } from '../../shared/entitlement.ts';
 
 // Creates community content (threads, replies, communities, direct messages)
 // with the author/sender display name resolved server-side from the
 // authenticated user, so callers cannot spoof another member's identity.
+// Requires full access (active subscription or active 7-day trial).
 export default async function(req) {
   try {
     const base44 = createClientFromRequest(req);
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    if (!(await hasFullAccess(base44, user))) {
+      return Response.json({ error: 'Subscription required' }, { status: 403 });
+    }
 
     const name = (user.display_name?.trim() || user.full_name || user.email || 'Member');
 

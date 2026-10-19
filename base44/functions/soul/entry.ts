@@ -1,9 +1,11 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { DateTime } from 'npm:luxon@3.5.0';
 import {
-  julianDay, gmst, ascendant, computePlanets, placidusHouses, northNode, vertex
+  julianDay, gmst, ascendant, vertex, computePlanets, placidusHouses,
+  computeAspects, houseOf, planetLongitude
 } from './astronomy.ts';
 import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
+import { hasFullAccess } from '../../shared/entitlement.ts';
 
 const ZODIAC = [
   'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo',
@@ -196,6 +198,9 @@ export default async function(req) {
 
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    if (!(await hasFullAccess(base44, user))) {
+      return Response.json({ error: 'Subscription required' }, { status: 403 });
+    }
 
     // The Soul path unlocks at 400 reckonings
     const analysisCount = await base44.entities.Analysis.count({}) || 0;

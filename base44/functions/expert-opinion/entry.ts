@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
-import { isPremiumActive } from '../../shared/entitlement.ts';
+import { hasFullAccess } from '../../shared/entitlement.ts';
 import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
 import { THEMES, topThemes, type Lang } from '../../shared/deceptionThemes.ts';
 import { composeOpinion } from './composer.ts';
@@ -132,10 +132,11 @@ export default async function(req) {
       ? (user.display_name?.trim() || user.full_name || user.email?.split("@")[0] || "").slice(0, 100)
       : "";
 
-    // Premium gate — only paying users trigger the paid LLM call.
-    const isPremium = user ? await isPremiumActive(base44, user) : false;
+    // Access gate — paying subscribers AND active 7-day trial users trigger
+    // the paid LLM call. Anonymous/expired users get the local fallback.
+    const hasAccess = user ? await hasFullAccess(base44, user) : false;
 
-    if (!user || !isPremium) {
+    if (!user || !hasAccess) {
       // Local fallback — no integration credit cost.
       const opinion = composeOpinion({
         parameters,

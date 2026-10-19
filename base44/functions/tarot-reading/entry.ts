@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
-import { isPremiumActive } from '../../shared/entitlement.ts';
+import { hasFullAccess } from '../../shared/entitlement.ts';
 
 // Tarot reading endpoint.
 // The interpretation is now composed locally on the client from a pre-written
@@ -14,8 +14,8 @@ export default async function(req) {
 
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
-    if (!(await isPremiumActive(base44, user))) {
-      return Response.json({ error: 'Premium subscription required' }, { status: 403 });
+    if (!(await hasFullAccess(base44, user))) {
+      return Response.json({ error: 'Subscription required' }, { status: 403 });
     }
 
     // Premium verified — the client composes the reading locally.

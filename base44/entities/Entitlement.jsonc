@@ -12,6 +12,14 @@
     "trial_used": {
       "type": "boolean",
       "default": false
+    },
+    "trial_start_date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "trial_end_date": {
+      "type": "string",
+      "format": "date-time"
     }
   },
   "required": [

@@ -4,6 +4,7 @@ import {
   julianDay, gmst, ascendant, vertex, midheaven, planetLongitude,
   computePlanets, placidusHouses, computeAspects, houseOverlays, houseOf
 } from './astronomy.ts';
+import { hasFullAccess } from '../../shared/entitlement.ts';
 
 const ZODIAC = [
   'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo',
@@ -126,6 +127,9 @@ export default async function(req) {
     const base44 = createClientFromRequest(req);
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    if (!(await hasFullAccess(base44, user))) {
+      return Response.json({ error: 'Subscription required' }, { status: 403 });
+    }
 
     // The Astro reading unlocks at 20 reckonings. Derive from the caller's
     // own Analysis records server-side so a user-writable flag can't bypass it.
