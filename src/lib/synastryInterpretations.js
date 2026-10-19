@@ -202,6 +202,7 @@ function pairKey(a, b) {
 import { NODE_ASPECTS, VERTEX_ASPECTS } from "@/lib/synastryNodeAspects";
 import { PAIR_ASPECTS } from "@/lib/synastryPairAspects";
 import { PAIR_ASPECTS_OUTER } from "@/lib/synastryPairAspectsOuter";
+import { getItalian } from "@/lib/italianInterpretations";
 import { LILITH_ASPECTS } from "@/lib/synastryLilithAspects";
 import { VESTA_ASPECTS } from "@/lib/synastryVestaAspects";
 import { CERES_ASPECTS } from "@/lib/synastryCeresAspects";
@@ -364,6 +365,18 @@ export function interpretAspect(aspect, lang = "en") {
   // of Discepolo, Ambelain, Albanese, and des Lonchamps.
   const aspectIndex = ASPECT_ORDER.indexOf(aspect.aspect);
   const pairKeyDetailed = [planetA, planetB].sort().join("|");
+
+  // Italian translations are loaded on demand — see italianInterpretations.js.
+  if (lang === "it") {
+    const it = getItalian();
+    if (it?.synastryPairs) {
+      const itReadings = it.synastryPairs[pairKeyDetailed];
+      if (itReadings && aspectIndex >= 0 && itReadings[aspectIndex]) {
+        return itReadings[aspectIndex];
+      }
+    }
+  }
+
   const readings = ALL_PAIR_ASPECTS[pairKeyDetailed];
   if (readings && aspectIndex >= 0 && readings[aspectIndex]) {
     return readings[aspectIndex];

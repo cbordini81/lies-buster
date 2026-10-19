@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { translate, registerCatalog, isCatalogLoaded } from "@/lib/i18n/translations";
+import { loadItalian } from "@/lib/italianInterpretations";
 
 const STORAGE_KEY = "liesbuster_lang";
 const SUPPORTED = ["en", "it", "es"];
@@ -55,6 +56,14 @@ export function LanguageProvider({ children }) {
       setCatalogReady((n) => n + 1);
     });
     return () => { active = false; };
+  }, [lang]);
+
+  // Pre-load Italian interpretation data on demand so the lazy chunk is
+  // fetched before the user opens an Astro reading. The interpretation
+  // functions read from a synchronous cache and fall back to English
+  // until the chunk arrives.
+  useEffect(() => {
+    if (lang === "it") loadItalian();
   }, [lang]);
 
   const t = useCallback((key, vars) => translate(lang, key, vars), [lang]);

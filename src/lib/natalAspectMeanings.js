@@ -1,7 +1,6 @@
 import planets from "@/lib/natalAspects/planets";
-import planetsIt from "@/lib/natalAspects/planets.it";
 import angles from "@/lib/natalAspects/angles";
-import anglesIt from "@/lib/natalAspects/angles.it";
+import { getItalian } from "@/lib/italianInterpretations";
 import points from "@/lib/natalAspects/points";
 import pointPairs from "@/lib/natalAspects/pointPairs";
 import pointAngles from "@/lib/natalAspects/pointAngles";
@@ -70,17 +69,15 @@ export const PLANET_MEANINGS = {
 const ASPECT_ORDER = ["conjunction", "opposition", "trine", "square", "sextile"];
 const INTERPRETATIONS = { ...planets, ...angles, ...points, ...pointPairs, ...pointAngles, ...lilith, ...vesta, ...valentine, ...ceres, ...fortuna, ...destiny, ...asteroidAngles, ...asteroidPoints, ...asteroidPairs, ...atlas, ...southNode, ...chiron, ...amor, ...karma };
 
-// Italian translations exist for the core planet pairs and the four angles.
-// Everything else (asteroids, nodes, vertex, lilith) falls back to English
-// until its Italian library is added in a later batch.
-const INTERPRETATIONS_IT = { ...planetsIt, ...anglesIt };
-
 export function explainNatalAspect({ planetA, planetB, aspect }, lang = "en") {
   const index = ASPECT_ORDER.indexOf(aspect);
   if (lang === "it") {
-    const itReadings = INTERPRETATIONS_IT[`${planetA}|${planetB}`] || INTERPRETATIONS_IT[`${planetB}|${planetA}`];
-    if (itReadings && index >= 0 && itReadings[index]) {
-      return itReadings[index];
+    const it = getItalian();
+    if (it?.natal) {
+      const itReadings = it.natal[`${planetA}|${planetB}`] || it.natal[`${planetB}|${planetA}`];
+      if (itReadings && index >= 0 && itReadings[index]) {
+        return itReadings[index];
+      }
     }
   }
   const readings = INTERPRETATIONS[`${planetA}|${planetB}`] || INTERPRETATIONS[`${planetB}|${planetA}`];
