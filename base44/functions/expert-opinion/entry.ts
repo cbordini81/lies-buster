@@ -1,47 +1,169 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
+import { isPremiumActive } from '../../shared/entitlement.ts';
+import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
+import { THEMES, topThemes, type Lang } from '../../shared/deceptionThemes.ts';
 import { composeOpinion } from './composer.ts';
 
-// Expert Opinion endpoint — deterministic local composer (McConaughey voice).
-// Previously called InvokeLLM, which let anyone on the internet trigger paid
-// third-party AI calls with the app's credentials. The local composer produces
-// the same warm, analyst-voiced read without consuming integration credits, so
-// there is no paid call left to abuse.
+// Expert Opinion endpoint — LLM-backed (McConaughey voice), secured.
+//
+// Protections:
+//  - Rate limited: 10 requests/hour per IP (shared limiter).
+//  - Auth required: anonymous callers get the deterministic local fallback,
+//    never the paid LLM call.
+//  - Premium required: only authenticated, subscribed users trigger the LLM.
+//    Free users get the same local fallback — no integration credits burned.
+//  - Input caps: text 3000 chars, subjectName 200, userName 100.
+//  - The prompt never includes raw marker names, trigger phrases, or the
+//    user's source text — only theme-level patterns and the verdict band.
+const rateLimitOk = createRateLimiter(10);
+
+function deceitBand(score: number): "low" | "moderate" | "high" {
+  if (score < 25) return "low";
+  if (score <= 55) return "moderate";
+  return "high";
+}
+
+function buildPrompt(params: {
+  triggeredNums: number[];
+  deceitScore: number;
+  truthScore: number;
+  subjectName: string;
+  userName: string;
+  lang: Lang;
+}): string {
+  const { triggeredNums, deceitScore, truthScore, subjectName, userName, lang } = params;
+  const band = deceitBand(deceitScore);
+  const themes = topThemes(triggeredNums);
+  const writer = subjectName.trim() || (lang === "it" ? "chi ha scritto" : lang === "es" ? "quien escribió" : "the writer");
+  const name = userName || (lang === "it" ? "amico" : lang === "es" ? "amigo" : "friend");
+
+  // Theme signal descriptions — never marker names or source text.
+  const themeSignals = themes.map((t) => THEMES[t.key].signal[lang]);
+
+  const langName = lang === "it" ? "Italian" : lang === "es" ? "Spanish" : "English";
+  const langLabel = lang === "it" ? "ITALIAN" : lang === "es" ? "SPANISH" : "ENGLISH";
+
+  const voiceGuide = lang === "it"
+    ? `Scrivi nell'italiano di ${name}, con la voce calda, umana e narrativa di Matthew McConaughey — come un amico saggio seduto con te al tramonto che riflette sul messaggio. Tono colloquiale, metafore di strada, cielo, tempo, volante. Frasi che si muovono come un viaggio.`
+    : lang === "es"
+    ? `Escribe en el español de ${name}, con la voz cálida, humana y narrativa de Matthew McConaughey — como un amigo sabio sentado contigo al atardecer reflexionando sobre el mensaje. Tono conversacional, metáforas de camino, cielo, clima, volante. Frases que se mueven como un viaje.`
+    : `Write in ${name}'s English, with the warm, human, storytelling voice of Matthew McConaughey — like a wise friend sitting with you at sunset reflecting on the message. Conversational tone, metaphors of the road, the sky, the weather, the wheel. Sentences that move like a journey.`;
+
+  const patternGuide = themeSignals.length > 0
+    ? (lang === "it"
+      ? `I pattern che vedo in questo messaggio: ${themeSignals.join("; ")}.`
+      : lang === "es"
+      ? `Los patrones que veo en este mensaje: ${themeSignals.join("; ")}.`
+      : `The patterns I see in this message: ${themeSignals.join("; ")}.`)
+    : "";
+
+  const verdictContext = lang === "it"
+    ? `Il punteggio di inganno è ${deceitScore} su 100, quindi la lettura è nella fascia "${band}".`
+    : lang === "es"
+    ? `El puntaje de engaño es ${deceitScore} de 100, así que la lectura está en la banda "${band}".`
+    : `The deceit score is ${deceitScore} out of 100, so the reading is in the "${band}" band.`;
+
+  const closingGuide = band === "low"
+    ? (lang === "it"
+      ? `Chiudi con un tono leggero, incoraggiante e comprensivo. NON menzionare il valore o il merito della persona.`
+      : lang === "es"
+      ? `Cierra con un tono ligero, alentador y comprensivo. NO menciones el valor o el mérito de la persona.`
+      : `Close with a lighthearted, uplifting, understanding tone. Do NOT mention the person's worth or value.`)
+    : (lang === "it"
+      ? `Chiudi includendo esattamente questa frase: "Le parole di un altro rivelano il proprio stato, non il tuo valore." Puoi variare la frase attorno, ma questo significato deve essere presente.`
+      : lang === "es"
+      ? `Cierra incluyendo exactamente esta frase: "Las palabras de otro revelan su propio estado, no tu valor." Puedes variar la frase alrededor, pero este significado debe estar presente.`
+      : `Close by including exactly this phrase: "Another person's words reveal their own state, not your value." You can vary the surrounding phrasing, but this meaning must be present.`);
+
+  const antiCodeSwitch = lang === "it"
+    ? `CRITICO: Scrivi ESCLUSIVAMENTE in italiano. Non inserire parole spagnole, inglesi o riempitivi stranieri come "que", "well", "you know". Non cambiare lingua a metà frase.`
+    : lang === "es"
+    ? `CRÍTICO: Escribe EXCLUSIVAMENTE en español. No insertes palabras italianas, inglesas o rellenos extranjeros como "que", "well", "you know". No cambies de idioma a mitad de la frase.`
+    : `CRITICAL: Write EXCLUSIVELY in English. Do not insert Italian, Spanish, or foreign filler words like "que", "bene", "capisce". Do not code-switch mid-sentence.`;
+
+  const rules = [
+    voiceGuide,
+    verdictContext,
+    patternGuide,
+    `The person who wrote the message is "${writer}". Use this name naturally throughout — do not overuse it, but let it appear as a real person would in conversation.`,
+    `NEVER list, name, or quote specific deception markers, trigger phrases, or technical indicator names. Integrate every insight into flowing narrative prose.`,
+    `NEVER quote or reproduce the original message text. Refer to patterns and tone only.`,
+    `Vary your sentence structure and metaphors — avoid repeating the same phrasing or imagery across paragraphs.`,
+    `Target length: 400-600 words. Write in 3-5 natural paragraphs separated by blank lines.`,
+    closingGuide,
+    antiCodeSwitch,
+    `Output ONLY the opinion text in ${langName}. No preamble, no labels, no headings — just the narrative.`,
+  ].filter(Boolean).join("\n\n");
+
+  return rules;
+}
+
 export default async function(req) {
   try {
     const base44 = createClientFromRequest(req);
-    // Auth is optional — public app users may not be logged in. Use a
-    // default name if not authenticated so the composer still produces output.
-    let user = null;
-    try { user = await base44.auth.me(); } catch {}
+
+    // Rate limit — applies to everyone, before any work.
+    const clientIP = getClientIP(req);
+    if (!rateLimitOk(clientIP)) {
+      return Response.json({ error: 'Too many requests. Please try again later.' }, { status: 429 });
+    }
+
     const body = await req.json().catch(() => ({}));
     const result = body?.result || {};
     const subjectName = String(body?.subjectName || "").slice(0, 200);
     const langRaw = (body?.lang || "en").toString();
-    const lang = langRaw === "it" ? "it" : langRaw === "es" ? "es" : "en";
+    const lang: Lang = langRaw === "it" ? "it" : langRaw === "es" ? "es" : "en";
 
     const parameters = Array.isArray(result.parameters) ? result.parameters : [];
     const triggeredParams = parameters.filter((p) => p && p.triggered);
     const truthScore = Number(result.truth_score) || 0;
     const deceitScore = Number(result.deceit_score) || 0;
 
-    // Only a truly clean result (no markers AND zero deceit) gets no opinion.
+    // Clean result — no opinion needed.
     if (triggeredParams.length === 0 && deceitScore === 0) {
       return Response.json({ opinion: null });
     }
+
+    // Auth — anonymous users get the local fallback, never the LLM.
+    let user = null;
+    try { user = await base44.auth.me(); } catch {}
 
     const userName = user
       ? (user.display_name?.trim() || user.full_name || user.email?.split("@")[0] || "").slice(0, 100)
       : "";
 
-    const opinion = composeOpinion({
-      parameters,
-      truthScore,
+    // Premium gate — only paying users trigger the paid LLM call.
+    const isPremium = user ? await isPremiumActive(base44, user) : false;
+
+    if (!user || !isPremium) {
+      // Local fallback — no integration credit cost.
+      const opinion = composeOpinion({
+        parameters,
+        truthScore,
+        deceitScore,
+        text: String(result.text || "").slice(0, 3000),
+        subjectName,
+        userName,
+        lang,
+      });
+      return Response.json({ opinion: opinion || null });
+    }
+
+    // Premium user — invoke the LLM with a secured, sanitized prompt.
+    const triggeredNums = triggeredParams.map((p) => p.number);
+    const prompt = buildPrompt({
+      triggeredNums,
       deceitScore,
-      text: String(result.text || "").slice(0, 3000),
+      truthScore,
       subjectName,
       userName,
       lang,
     });
+
+    const llmRes = await base44.integrations.Core.InvokeLLM({ prompt });
+    const opinion = typeof llmRes === "string"
+      ? llmRes
+      : (llmRes as any)?.opinion || (llmRes as any)?.text || String(llmRes || "");
 
     return Response.json({ opinion: opinion || null });
   } catch (error) {
