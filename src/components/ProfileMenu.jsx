@@ -114,7 +114,7 @@ export default function ProfileMenu({ onNavigate }) {
         )}
       </button>
       <div
-        className="absolute top-1/2 -translate-y-1/2 left-full ml-1"
+        className="absolute top-1/2 -translate-y-1/2 left-full ml-1 hidden sm:block"
         title={t("profile.elevationsEarned")}
       >
         {whirlpoolReached.length > 0 ? (

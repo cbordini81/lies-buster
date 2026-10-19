@@ -269,7 +269,7 @@ export default function TwinFlames() {
             </div>
           </div>
 
-          <div className="flex justify-center gap-2 mb-5">
+          <div className="flex flex-wrap justify-center gap-2 mb-5">
             <button
               onClick={() => setReadingMode("karmic")}
               className="px-4 py-1.5 rounded-full text-xs font-medium transition"

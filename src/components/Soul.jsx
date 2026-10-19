@@ -177,13 +177,12 @@ export default function Soul() {
     <div className="max-w-4xl mx-auto">
       {/* Scroll */}
       <div
-        className="relative rounded-2xl shadow-md"
+        className="relative rounded-2xl shadow-md animate-soul-shimmer"
         style={{
           background: SHIMMER_BG,
           backgroundSize: "200% 100%",
           boxShadow: "0 4px 24px rgba(70,60,100,0.18), inset 0 0 60px rgba(200,195,220,0.18), inset 0 1px 0 rgba(255,255,255,0.6)",
         }}
-        className="relative rounded-2xl shadow-md animate-soul-shimmer"
       >
         <div className="h-3 rounded-t-2xl" style={{ background: `linear-gradient(180deg, ${SILVER_DEEP}, ${PARCHMENT})` }} />
 
