@@ -9,6 +9,7 @@ import { explainDraconicAspectES } from "@/lib/draconicAspectMeanings.es";
 import { SUPPLEMENT_PLANETS } from "@/lib/draconicAspects/supplementPlanets";
 import { SUPPLEMENT_ANGLES } from "@/lib/draconicAspects/supplementAngles";
 import { SUPPLEMENT_ASTEROIDS } from "@/lib/draconicAspects/supplementAsteroids";
+import EXPANDED_OUTER from "@/lib/draconicAspects/expandedJupiterSaturnNodeUranus";
 
 export const ASPECT_TYPE_MEANINGS = {
   conjunction: { label: "Conjunction", glyph: "☌" },
@@ -63,6 +64,7 @@ const KEY = {
   ...SUPPLEMENT_PLANETS,
   ...SUPPLEMENT_ANGLES,
   ...SUPPLEMENT_ASTEROIDS,
+  ...EXPANDED_OUTER,
   "Sun|Moon": [
     "In the Draconic chart, the Sun is the soul's eternal spark — the conscious identity you carry from life to life — and the Moon is the soul's memory body, the emotional imprint of everything you have already lived through. When these two are conjunct, your essence came into this life with its light and its memory already fused: you know what you feel and you feel what you know, and the common split between the conscious self and the emotional self that most people spend decades trying to heal is simply not there at the soul level. You likely have an unusual degree of inner coherence — your identity goals and your emotional needs point in the same direction, and you do not experience the exhausting tug-of-war between who you think you should be and who you emotionally are. Across lifetimes, the spark and the longing have never been separate; the soul has been doing this integration work for a long time and it shows. The work in this life is to honor this wholeness and not let the world's expectations — or a partner's, or a family's — create a split that was not there before. A real example: when faced with a decision, you do not feel torn between your head and your heart because they are already speaking the same language; trust that inner coherence and do not let anyone convince you that you should be more conflicted than you are.",
     "In the Draconic chart, the Sun is the soul's eternal spark and the Moon is the soul's memory body. When these two stand in opposition, your essence came into this life carrying a tension between the light you carry — your conscious identity, who you know yourself to be — and the emotional imprint you came in with — the feelings, needs, and patterns your soul remembers from lives already lived. This is the 'full moon' soul: your identity and your emotional nature stand across from each other, each holding what the other lacks, and the pull between them is magnetic and lifelong. You may feel torn between who you want to be and what you emotionally need — for example, your Sun-side says 'I want to build a career, be seen, achieve' while your Moon-side says 'I need safety, home, emotional connection,' and the two do not easily agree. The lesson, carried across lifetimes, is to let each inform the other without one swallowing the other — to build a life that honors both your identity and your emotional needs rather than sacrificing one for the other. The opposition is not a flaw but a curriculum: the soul chose this tension to learn the art of holding both, and the growth comes through meeting across the divide rather than picking a side. A real example: you may be drawn to partners or life paths that embody the side you have been neglecting, and the work is to integrate that missing piece into yourself rather than outsourcing it to someone else.",
@@ -126,20 +128,7 @@ const KEY = {
     "A karmic knot between the soul's assertion and its responsibility. The friction is the lesson — the essence is learning that courage can live within patience.",
     "A gentle invitation to let the soul's discipline direct its fire, to let the structure become a channel rather than a dam.",
   ],
-  "Jupiter|Saturn": [
-    "The soul's faith and its chosen structure move together — your essence's growth is shaped by the discipline it carries. Expansion and limit are one thread.",
-    "The soul's faith pulls against its own limits — a tension between what the essence believes possible and what it came to build carefully.",
-    "A gift earned across lives: your essence's faith and its discipline support one another. The growth is steady and grounded.",
-    "A karmic knot between the soul's hope and its responsibility. The friction asks the essence to build its faith into form.",
-    "A gentle invitation to let the soul's structure hold its faith, to let the discipline become a vessel for the expansion.",
-  ],
-  "Saturn|NorthNode": [
-    "The soul's chosen burden sits on its true direction — your essence's discipline and its karmic path are one. The work you came to do is the path itself.",
-    "The soul's structure pulls against its own evolution — a tension between the limits the essence chose and the growth it reaches for.",
-    "A profound gift: your essence's discipline flows in grace toward its soul-purpose. The work feels meaningful and directed.",
-    "A karmic knot between the soul's old responsibilities and its new direction. The friction is the work of letting the structure serve the becoming.",
-    "A gentle invitation to let the soul's discipline follow its direction, to let the burden become the path rather than block it.",
-  ],
+
   "Sun|Vertex": [
     "In the Draconic chart, the Sun is the soul's eternal spark — the conscious identity you carry from life to life — and the Vertex is the soul's gate of fate, where destiny has repeatedly arrived unbidden across the journey. When these two are conjunct, your identity and your fated encounters are fused at the soul level: destiny arrives through who you most truly are, and your sense of self is inseparable from the encounters that find you. You likely have a quality of destiny or inevitability that feels like the most authentic expression of your identity — being yourself means being found by fate. Across lifetimes, the soul has been aligning its light with its gate of fate, and it shows in how the right people and situations tend to arrive when you are being most authentic. The work is to trust this fusion and to meet your fated encounters as your true self rather than hiding from them. A real example: when you are being most authentic, the right people and opportunities seem to find you — that coherence between who you are and what destiny brings is the gift of this aspect.",
     "In the Draconic chart, the Sun is the soul's eternal spark and the Vertex is the soul's gate of fate. When these two stand in opposition, your essence carries a tension between the light you are — your core identity — and the fated encounters you cannot control. You may feel that your identity and your destiny are at odds, or that the encounters that find you challenge who you know yourself to be. A real example: you build a clear sense of who you are, but then a fated encounter arrives that disrupts your identity and asks you to become someone different, and the tension between your will and your fate creates a lifelong pull. The lesson, carried across lifetimes, is to let your fate serve your identity without shattering it — to meet destiny as yourself rather than as who destiny demands you become. The opposition is the curriculum of learning that true identity can hold fated change: the soul is learning to meet destiny as itself, not as who it pretends to be.",
@@ -202,27 +191,6 @@ const KEY = {
     "A gift of destiny: your essence's love flows in grace toward its fated meetings. The right bonds arrive through what the soul already loves.",
     "A karmic knot between the soul's old love patterns and its fate. The friction asks the essence to meet destiny with an open heart.",
     "A gentle invitation to let the soul's love open its gate of fate, to let the essence be met through what it truly values.",
-  ],
-  "Mars|NorthNode": [
-    "The soul's will sits on its true direction — your essence's drive and its karmic path are one. You came in already pushing toward the lesson.",
-    "The soul's will pulls against its own evolution — a tension between how the essence has asserted and who it is becoming.",
-    "A profound gift: your essence's will flows in grace toward its soul-purpose. The path feels energized and right.",
-    "A karmic knot between the soul's old assertion and its new direction. The friction asks the essence to let the will serve the becoming.",
-    "A gentle invitation to let the soul's drive follow its direction, to let the essence act its way toward the lesson.",
-  ],
-  "Mercury|NorthNode": [
-    "The soul's voice sits on its true direction — your essence's way of naming and its karmic path are one. You came in already speaking toward the lesson.",
-    "The soul's voice pulls against its own evolution — a tension between how the essence has thought and who it is becoming.",
-    "A profound gift: your essence's voice flows in grace toward its soul-purpose. The path feels clear and articulate.",
-    "A karmic knot between the soul's old thinking and its new direction. The friction asks the essence to let the words serve the becoming.",
-    "A gentle invitation to let the soul's voice follow its direction, to let the essence speak its way toward the lesson.",
-  ],
-  "Jupiter|NorthNode": [
-    "The soul's faith sits on its true direction — your essence's meaning and its karmic path are one. You came in already believing toward the lesson.",
-    "The soul's faith pulls against its own evolution — a tension between what the essence has believed and who it is becoming.",
-    "A profound gift: your essence's faith flows in grace toward its soul-purpose. The path feels meaningful and supported.",
-    "A karmic knot between the soul's old beliefs and its new direction. The friction asks the essence to let the meaning evolve with the path.",
-    "A gentle invitation to let the soul's faith follow its direction, to let the essence trust its way toward the lesson.",
   ],
 };
 
