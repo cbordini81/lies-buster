@@ -887,6 +887,49 @@ const FALLBACK = {
   ]
 };
 
+// --- warmth wrapper --------------------------------------------------------
+// Marcello's voice stays grounded and practical, but we open with a warm
+// greeting and close with a grounding, encouraging line. This softens the
+// tone and expands each overview without rewriting the practical core.
+
+const WARM_OPENERS = {
+  en: [
+    "Hey — thanks for bringing this to the cards. ",
+    "Take a breath here with me for a second. ",
+    "I'm glad you asked this; it matters. ",
+    "Let's settle in and look at this together. ",
+    "Good question, and a brave one to ask out loud. ",
+    "Alright, let's give this the care it deserves. ",
+  ],
+  it: [
+    "Ehi — grazie per aver portato questo alle carte. ",
+    "Fai un respiro qui con me un momento. ",
+    "Sono contento che l'hai chiesto; conta. ",
+    "Sediamoci e guardiamolo insieme. ",
+    "Bella domanda, e coraggiosa a dirla ad alta voce. ",
+    "Diamo a questo la cura che merita. ",
+  ],
+};
+
+const WARM_CLOSERS = {
+  en: [
+    " Whatever comes of this, you don't have to carry it alone — that's what these cards are for, and what I'm here for too.",
+    " Be gentle with yourself through this; you're doing better than the worry lets you feel, and I mean that.",
+    " You've got more steadiness in you than this moment shows, and the cards will keep pointing the way if you let them.",
+    " Trust yourself here — you know more than you think you do, and the cards are just confirming what's already in you.",
+    " Whatever the next step is, take it at your own pace. The cards don't rush you, and neither do I.",
+    " You're in good hands with this — yours and the deck's together. That's always been enough.",
+  ],
+  it: [
+    " Qualunque ne venga, non devi portarlo da solo — è per questo che ci sono le carte, ed è per questo che ci sono io.",
+    " Sii gentile con te attraverso questo; stai andando meglio di quanto ti fa sentire la preoccupazione, e lo penso davvero.",
+    " Hai più fermezza in te di quanto mostri questo momento, e le carte continueranno a indicare la via se le lasci fare.",
+    " Fidati di te qui — sai più di quanto pensi, e le carte confermano solo ciò che già hai dentro.",
+    " Qualunque sia il prossimo passo, fallo al tuo ritmo. Le carte non ti affrettano, e nemmeno io.",
+    " Sei in buone mani con questo — le tue e quelle del mazzo insieme. È sempre bastato.",
+  ],
+};
+
 // --- selection -------------------------------------------------------------
 
 export function selectMarcelloOverview(question, cards, lang) {
@@ -909,11 +952,18 @@ export function selectMarcelloOverview(question, cards, lang) {
   const ctx = buildCtx(cards, l);
   const seed = hashStr((question || "") + "|" + cards.map((c) => c.name).join(","));
 
+  let body;
   if (!best || bestScore === 0) {
     const pool = FALLBACK[l];
-    return fillTemplate(pool[seed % pool.length], ctx);
+    body = fillTemplate(pool[seed % pool.length], ctx);
+  } else {
+    const pool = best[l] || best.en;
+    body = fillTemplate(pool[seed % pool.length], ctx);
   }
 
-  const pool = best[l] || best.en;
-  return fillTemplate(pool[seed % pool.length], ctx);
+  // Wrap with a warm opener and a grounding closer — same seed keeps them
+  // stable across re-reads of the same question and cards.
+  const opener = WARM_OPENERS[l][seed % WARM_OPENERS[l].length];
+  const closer = WARM_CLOSERS[l][seed % WARM_CLOSERS[l].length];
+  return opener + body + closer;
 }
