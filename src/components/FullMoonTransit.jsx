@@ -401,9 +401,11 @@ export default function FullMoonTransit({ analysisTotalCount }) {
                 </p>
                 <p className="text-[14px] leading-relaxed italic" style={{ fontFamily: SERIF, color: MUTE }}>
                   {lang === "it" ? (
-                    <>Questa casa governa {fullMoonHouseMeaning(selected.house, "it").desc}. Un plenilunio qui è un transito di Luna alla massima forza in questo regno — ciò che si stava silenziosamente costruendo durante le settimane di crescita ora diventa visibile e raggiunge un punto di svolta. Questo è l'inizio di un capitolo in questa casa; il prossimo plenilunio in questo stesso segno, all'incirca sei mesi da ora, lo chiuderà.</>
+                    <>{fullMoonHouseMeaning(selected.house, "it").fullMoon} Questo plenilunio culmina ciò che fu seminato al novilunio in questa stessa casa circa sei mesi fa; il prossimo plenilunio in questo stesso segno, tra circa un anno, riaprirà il capitolo, mentre tra circa sei mesi il plenilunio nel segno opposto illuminerà la casa opposta e chiuderà questo asse.</>
+                  ) : lang === "es" ? (
+                    <>{fullMoonHouseMeaning(selected.house, "es").fullMoon} Este plenilunio culmina lo que se sembró en la luna nueva en esta misma casa hace unos seis meses; el próximo plenilunio en este mismo signo, dentro de aproximadamente un año, reabrirá el capítulo, mientras que dentro de unos seis meses el plenilunio en el signo opuesto iluminará la casa opuesta y cerrará este eje.</>
                   ) : (
-                    <>This house governs {fullMoonHouseMeaning(selected.house, "en").desc}. A full moon here is a Moon transit turned to full strength in this realm — what was quietly building under the waxing weeks now becomes visible and reaches a turning point. This is the opening of a chapter in this house; the next full moon in this same sign, roughly six months from now, will close it.</>
+                    <>{fullMoonHouseMeaning(selected.house, "en").fullMoon} This full moon culminates what was seeded at the new moon in this same house roughly six months ago; the next full moon in this same sign, about a year from now, will reopen the chapter, while in roughly six months the full moon in the opposite sign will light the opposite house and close this axis.</>
                   )}
                 </p>
               </div>
