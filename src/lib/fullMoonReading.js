@@ -19,6 +19,11 @@ const ordinal_it = (n) => {
   return words[n - 1] || `${n}ª`;
 };
 
+const ordinal_es = (n) => {
+  const words = ["primera", "segunda", "tercera", "cuarta", "quinta", "sexta", "séptima", "octava", "novena", "décima", "undécima", "duodécima"];
+  return words[n - 1] || `${n}ª`;
+};
+
 const ZODIAC_SIGNS = [
   "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo",
   "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces",
@@ -34,7 +39,7 @@ const cuspSignOf = (houses, houseNum) => {
 // the backend): { moonSign, moonDegree, house, houses, aspects, dateLabel }.
 export function composeFullMoonInterpretation(fm, lang) {
   if (!fm) return "";
-  const l = lang === "it" ? "it" : "en";
+  const l = lang === "it" ? "it" : lang === "es" ? "es" : "en";
 
   const sign = fm.moonSign;
   const house = fm.house;
@@ -42,10 +47,10 @@ export function composeFullMoonInterpretation(fm, lang) {
   const cusp = cuspSignOf(fm.houses, house);
   const signMeaning = fullMoonSignMeaning(sign, l);
 
-  const ord = l === "it" ? ordinal_it(house) : ordinal(house);
-  const houseNoun = l === "it" ? "casa" : "house";
+  const ord = l === "it" ? ordinal_it(house) : l === "es" ? ordinal_es(house) : ordinal(house);
+  const houseNoun = l === "it" || l === "es" ? "casa" : "house";
   const cuspClause = cusp
-    ? (l === "it" ? ` — la casa con ${cusp} sul cuspide` : ` — the house with ${cusp} on its cusp`)
+    ? (l === "it" ? ` — la casa con ${cusp} sul cuspide` : l === "es" ? ` — la casa con ${cusp} en el cúspide` : ` — the house with ${cusp} on its cusp`)
     : "";
 
   const lines = [];
@@ -55,7 +60,9 @@ export function composeFullMoonInterpretation(fm, lang) {
     lines.push(
       l === "it"
         ? `Questo plenilunio in ${sign} ${signMeaning.toLowerCase()}`
-        : `This full moon in ${sign} ${signMeaning.toLowerCase()}`
+        : l === "es"
+          ? `Este plenilunio en ${sign} ${signMeaning.toLowerCase()}`
+          : `This full moon in ${sign} ${signMeaning.toLowerCase()}`
     );
   }
 
@@ -63,7 +70,9 @@ export function composeFullMoonInterpretation(fm, lang) {
   lines.push(
     l === "it"
       ? `Cade nella tua ${ord} ${houseNoun}${cuspClause}, la casa di ${houseInfo.name}, che governa ${houseInfo.desc}. Un plenilunio qui è un transito di Luna alla massima forza in questo regno — ciò che si stava silenziosamente costruendo durante le settimane di crescita ora diventa visibile e raggiunge un punto di svolta. Questo è l'inizio di un capitolo in questa casa; il prossimo plenilunio in questo stesso segno, all'incirca sei mesi da ora, lo chiuderà.`
-      : `It falls in your ${ord} ${houseNoun}${cuspClause}, the house of ${houseInfo.name}, which governs ${houseInfo.desc}. A full moon here is a Moon transit turned to full strength in this realm — what was quietly building under the waxing weeks now becomes visible and reaches a turning point. This is the opening of a chapter in this house; the next full moon in this same sign, roughly six months from now, will close it.`
+      : l === "es"
+        ? `Cae en tu ${ord} ${houseNoun}${cuspClause}, la casa de ${houseInfo.name}, que rige ${houseInfo.desc}. Un plenilunio aquí es un tránsito de Luna a su máxima fuerza en este reino — lo que se construía silenciosamente durante las semanas de crecimiento ahora se vuelve visible y alcanza un punto de inflexión. Este es el inicio de un capítulo en esta casa; el próximo plenilunio en este mismo signo, aproximadamente seis meses desde ahora, lo cerrará.`
+        : `It falls in your ${ord} ${houseNoun}${cuspClause}, the house of ${houseInfo.name}, which governs ${houseInfo.desc}. A full moon here is a Moon transit turned to full strength in this realm — what was quietly building under the waxing weeks now becomes visible and reaches a turning point. This is the opening of a chapter in this house; the next full moon in this same sign, roughly six months from now, will close it.`
   );
 
   // 3. THE ASPECTS — weave the top aspects using the same library as the cards
@@ -76,6 +85,12 @@ export function composeFullMoonInterpretation(fm, lang) {
         top.map((a) => describeFullMoonAspect(a.aspect, a.planet, "it")).join(" ") +
         ` Osserva ciò che emerge mentre questo capitolo si avvia verso il plenilunio che lo chiuderà.`
       );
+    } else if (l === "es") {
+      lines.push(
+        `En plenitud, la luz lunar forma ${top.length === 1 ? "un aspecto" : "aspectos"} a tus puntos natales: ` +
+        top.map((a) => describeFullMoonAspect(a.aspect, a.planet, "es")).join(" ") +
+        ` Observa lo que surge mientras este capítulo se desenvuelve hacia el plenilunio que lo cerrará.`
+      );
     } else {
       lines.push(
         `At full flood, the lunar light forms ${top.length === 1 ? "an aspect" : "aspects"} to your natal points: ` +
@@ -87,7 +102,9 @@ export function composeFullMoonInterpretation(fm, lang) {
     lines.push(
       l === "it"
         ? `Non ci sono aspetti maggiori entro orbite strette questo plenilunio — il capitolo si apre in modo più sommesso, e chiede di essere osservato piuttosto che agito.`
-        : `There are no major aspects within tight orb this full moon — the chapter opens more quietly, asking to be observed rather than acted upon.`
+        : l === "es"
+          ? `No hay aspectos mayores dentro de orbe estrecho este plenilunio — el capítulo se abre de forma más silenciosa, pidiendo ser observado en lugar de actuado.`
+          : `There are no major aspects within tight orb this full moon — the chapter opens more quietly, asking to be observed rather than acted upon.`
     );
   }
 

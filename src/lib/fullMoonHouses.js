@@ -34,8 +34,24 @@ const HOUSE_MEANINGS_IT = [
   { name: "Solitudine e l'Invisibile", desc: "il tuo ritiro interiore, l'inconscio, la guarigione e ciò che è nascosto o da rilasciare" },
 ];
 
+const HOUSE_MEANINGS_ES = [
+  { name: "Yo e Identidad", desc: "tu sentido de ti mismo, la vitalidad física y la forma en que te presentas al mundo" },
+  { name: "Valores y Recursos", desc: "tus finanzas, las posesiones personales y lo que verdaderamente valoras" },
+  { name: "Comunicación y Mente", desc: "tu pensamiento, aprendizaje, entorno cercano e intercambios con hermanos y vecinos" },
+  { name: "Hogar y Raíces", desc: "tu familia, los cimientos ancestrales y el santuario privado del hogar" },
+  { name: "Creatividad y Alegría", desc: "tu autoexpresión, el romance, el juego y los hijos de tu corazón y tu mente" },
+  { name: "Ritmo Diario y Salud", desc: "tus rutinas de trabajo, los hábitos, el cuerpo y el servicio a los demás" },
+  { name: "Pareja y Vínculos", desc: "tus relaciones comprometidas, el matrimonio y las alianzas uno a uno" },
+  { name: "Transformación e Intimidad", desc: "los recursos compartidos, la intimidad profunda, los finales y renacimientos, y lo que fusionas con otro" },
+  { name: "Creencias y Horizontes", desc: "tu visión del mundo, el aprendizaje superior, los viajes y la búsqueda de significado" },
+  { name: "Vocación y Reputación", desc: "tu rol público, la carrera y el legado que estás construyendo en el mundo" },
+  { name: "Comunidad y Deseos", desc: "tus amistades, las esperanzas y los círculos colectivos en los que te mueves" },
+  { name: "Soledad y lo Invisible", desc: "tu retiro interior, el inconsciente, la sanación y lo que está oculto o por liberar" },
+];
+
 export function fullMoonHouseMeaning(house, lang) {
   const idx = (house || 1) - 1;
   if (lang === "it") return HOUSE_MEANINGS_IT[idx] || HOUSE_MEANINGS_IT[0];
+  if (lang === "es") return HOUSE_MEANINGS_ES[idx] || HOUSE_MEANINGS_ES[0];
   return HOUSE_MEANINGS[idx] || HOUSE_MEANINGS[0];
 }

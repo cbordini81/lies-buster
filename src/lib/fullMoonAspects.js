@@ -206,9 +206,11 @@ const FALLBACK = {
 };
 
 import { describeFullMoonAspectIT } from "@/lib/fullMoonAspects.it";
+import { describeFullMoonAspectES } from "@/lib/fullMoonAspects.es";
 
 export function describeFullMoonAspect(aspect, body, lang) {
   if (lang === "it") return describeFullMoonAspectIT(aspect, body);
+  if (lang === "es") return describeFullMoonAspectES(aspect, body);
   const bodyMap = DESCRIPTIONS[body];
   if (bodyMap && bodyMap[aspect]) return bodyMap[aspect];
   const fb = FALLBACK[aspect];

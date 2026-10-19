@@ -67,6 +67,7 @@ function cap(s) {
 
 import { COMPOSITE_PAIR_ASPECTS } from "@/lib/compositePairAspects";
 import { COMPOSITE_PAIR_ASPECTS_IT } from "@/lib/compositePairAspects.it";
+import { COMPOSITE_PAIR_ASPECTS_ES } from "@/lib/compositePairAspects.es";
 
 // Versioni italiane dell'essenza dei corpi e dei template di aspetto.
 const PLANET_ESSENCE_IT = {
@@ -125,6 +126,63 @@ const ASPECT_FRAME_IT = {
     `Il sestile di ${a} e ${b} è un aspetto gentile di sforzo creativo — una quieta offerta al crocevia dove ${ae} e ${be} stanno abbastanza vicino da sussurrare. Il legame ha solo da tendere la mano per unirli e costruire qualcosa insieme. È un'opportunità, non un dono — la relazione deve scegliere di percorrere quella strada.`,
 };
 
+// Versiones españolas de la esencia de los cuerpos y las plantillas de aspecto.
+const PLANET_ESSENCE_ES = {
+  Sun: "la llama vital del vínculo — su identidad nuclear y propósito consciente",
+  Moon: "el pozo fluido del vínculo — su corriente emocional y sentimiento compartido",
+  Mercury: "el mensajero veloz — la voz entre vosotros, las palabras que atan o cortan",
+  Venus: "la rosa de la devoción — el amor, la belleza, la atracción que os une",
+  Mars: "la voluntad de hierro — la pasión, el impulso, la fricción que templa la unión",
+  Jupiter: "el gran roble — el crecimiento, la bendición, la sabiduría que expande el vínculo",
+  Saturn: "la antigua piedra — el compromiso, la resistencia, el peso que pone a prueba y sostiene",
+  Uranus: "la fragua del cielo del vínculo — cambio, originalidad, y las rupturas y despertares repentinos que mantienen la relación honesta y libre",
+  Neptune: "el sueño oceánico del vínculo — sus ilusiones compartidas, misticismo, y el anhelo que disuelve los bordes entre los dos",
+  Pluto: "el transformador del inframundo — la muerte y el renacimiento, el poder profundo que desnuda el vínculo hasta su alma",
+  NorthNode: "el camino adelante del alma — el destino que la pareja está destinada a recorrer",
+  SouthNode: "el viejo camino del alma — el pasado compartido que el vínculo debe soltar",
+  Vertex: "la puerta fatídica — el encuentro eléctrico en el que la relación estaba escrita",
+  PartOfFortune: "el lote de la fortuna — la mutua bendición que el vínculo cultiva",
+  Ascendant: "el rostro que la relación muestra al mundo — su apariencia exterior",
+  Midheaven: "la vocación de la relación — su posición y propósito en el mundo",
+  Descendant: "el espejo del vínculo — cómo encuentra y se une a otros",
+  ImumCoeli: "la raíz oculta — la fundación privada bajo el vínculo",
+  Ceres: "la madre del grano — el nutrimento que la relación ofrece",
+  Pallas: "el búho sabio — el consejo y la estrategia que el vínculo lleva",
+  Juno: "el pacto — el compromiso y la fidelidad que el vínculo honra",
+  Vesta: "la llama del hogar — la devoción y el fuego sagrado que el vínculo atiende",
+  Karma: "el libro mayor kármico — las deudas y los deberes que el vínculo vino a equilibrar",
+  Valentino: "la rosa del destino romántico — el amor que el vínculo estaba escrito para encarnar",
+  Destiny: "el huso del destino — el propósito compartido que el vínculo está tejido para servir",
+  Amor: "la tierna flecha — el verdadero anhelo del corazón que el vínculo lleva",
+  Psyche: "la herida del alma — el profundo devenir que el vínculo debe soportar",
+  Nessus: "el tutor oscuro — la obsesión y la herida que el vínculo debe sanar",
+  Apollo: "la flecha radiante — la claridad y la visión de largo alcance que el vínculo comparte",
+  Zeus: "el trueno — el poder soberano y la ley que el vínculo obedece",
+  Machiavelli: "la mano astuta — el cálculo y la estrategia tejidos en el vínculo",
+  Maria: "el vaso de misericordia — la devoción de lo femenino divino que el vínculo sostiene",
+  Mary: "el corazón sagrado — la compasión y el dolor que el vínculo transmuta",
+  Eros: "la flecha primordial — el deseo que atraviesa y ata el vínculo",
+  Atlantis: "la memoria sumergida — el mundo antiguo compartido que el vínculo recuerda",
+  Aura: "el campo de aliento — la atmósfera que el vínculo mismo exhala",
+  Chiron: "el sanador herido — la herida que el vínculo lleva, y la medicina que la pareja ofrece a través de haberla atravesado",
+  Lust: "el apetito crudo — el hambre y el deseo que el vínculo debe aprender a honrar sin ser consumido por él",
+  Isis: "la sacerdotisa velada — la magia y la devoción tejidas en el vínculo, el poder que sana y ata a través del misterio",
+  Destinn: "la voz del destino — la canción que el destino canta a través del vínculo, el llamado que la relación estaba escrita para responder",
+};
+
+const ASPECT_FRAME_ES = {
+  conjunction: (a, b, ae, be) =>
+    `Donde ${a} y ${b} se conjungan en los cielos compuestos, la energía se funde — ${ae} fusionándose con ${be} en una sola corriente. Ya no son dos fuerzas sino una sola llama viviente que la pareja debe llevar y expresar. Lo que toca a uno mueve a ambos — el vínculo está definido aquí, para bien o para sombra.`,
+  opposition: (a, b, ae, be) =>
+    `La oposición de ${a} y ${b} se yergue como dos pilares del mismo templo — ${ae} enfrentando ${be} a través de la rueda. No como enemigos, sino como las dos manos que deben aprender a levantar la misma vasija. El vínculo crece fuerte en la tensión entre ellos, y sabio en la reconciliación.`,
+  trine: (a, b, ae, be) =>
+    `El trigono entre ${a} y ${b} es armonía completa — un don puesto sobre el vínculo por los viejos dioses, donde ${ae} y ${be} fluyen uno en otro sin esfuerzo. Esta gracia fue tejida en la relación antes del tiempo; solo pide ser recibida, no ganada.`,
+  square: (a, b, ae, be) =>
+    `El cuadrado de ${a} y ${b} es fricción — la muela del bosque sagrado, donde ${ae} muele contra ${be}. Esta no es una maldición sino una fragua — los bordes que se enganchan son los bordes que, con el tiempo, cortarán limpio. La pareja se afila aquí, o se quiebra.`,
+  sextile: (a, b, ae, be) =>
+    `El sextil de ${a} y ${b} es un aspecto gentil de esfuerzo creativo — una oferta tranquila en la encrucijada donde ${ae} y ${be} están lo bastante cerca para susurrar. El vínculo solo tiene que tender la mano para unirlos y construir algo juntos. Es una oportunidad, no un don — la relación debe elegir recorrer ese camino.`,
+};
+
 const COMPOSITE_ASPECT_ORDER = ["conjunction", "opposition", "trine", "square", "sextile"];
 
 // Produce a professional interpretation for a single composite aspect.
@@ -133,11 +191,12 @@ const COMPOSITE_ASPECT_ORDER = ["conjunction", "opposition", "trine", "square", 
 // Returns null if the planets or aspect are not recognised.
 export function interpretCompositeAspect(aspect, lang) {
   const isIT = lang === "it";
+  const isES = lang === "es";
   const aName = showName(aspect.planetA);
   const bName = showName(aspect.planetB);
-  const essenceMap = isIT ? PLANET_ESSENCE_IT : PLANET_ESSENCE;
-  const frameMap = isIT ? ASPECT_FRAME_IT : ASPECT_FRAME;
-  const pairMap = isIT ? COMPOSITE_PAIR_ASPECTS_IT : COMPOSITE_PAIR_ASPECTS;
+  const essenceMap = isES ? PLANET_ESSENCE_ES : (isIT ? PLANET_ESSENCE_IT : PLANET_ESSENCE);
+  const frameMap = isES ? ASPECT_FRAME_ES : (isIT ? ASPECT_FRAME_IT : ASPECT_FRAME);
+  const pairMap = isES ? COMPOSITE_PAIR_ASPECTS_ES : (isIT ? COMPOSITE_PAIR_ASPECTS_IT : COMPOSITE_PAIR_ASPECTS);
   const a = essenceMap[aspect.planetA];
   const b = essenceMap[aspect.planetB];
   const frame = frameMap[aspect.aspect];

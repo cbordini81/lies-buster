@@ -71,6 +71,7 @@ const KARMIC_PRIORITY = new Set([
 
 import { KARMIC_PAIR_ASPECTS } from "@/lib/karmicPairAspects";
 import { KARMIC_PAIR_ASPECTS_IT } from "@/lib/karmicPairAspects.it";
+import { KARMIC_PAIR_ASPECTS_ES } from "@/lib/karmicPairAspects.es";
 
 // Versioni italiane dell'essenza dei corpi e dei template di aspetto.
 const PLANET_ESSENCE_IT = {
@@ -129,15 +130,73 @@ const ASPECT_FRAME_IT = {
     `Il tuo ${a} sestila il suo ${b} — un aspetto gentile di sforzo creativo, una quieta offerta al crocevia dove ${ae} sfiora ${be}. La porta è aperta; il legame ha solo da tendere la mano per attraversarla e costruire qualcosa insieme. È un'opportunità, non una garanzia — la relazione deve sceglierla.`,
 };
 
+// Versiones españolas de la esencia de los cuerpos y las plantillas de aspecto.
+const PLANET_ESSENCE_ES = {
+  Sun: "la llama vital — el núcleo radiante del yo, identidad, vitalidad y propósito consciente",
+  Moon: "el pozo del sentimiento — emoción, instinto, necesidades y el yo subconsciente",
+  Mercury: "la voz y el mensajero — mente, pensamiento, comunicación e intercambio de ideas",
+  Venus: "la rosa de la devoción — belleza y afecto, lo que se valora, y el modo de dar y recibir amor",
+  Mars: "la voluntad de hierro y la pasión — deseo, impulso y cómo se persigue lo que se quiere",
+  Jupiter: "el roble del crecimiento y la bendición — generosidad, fe y la expansión del significado",
+  Saturn: "la antigua piedra de la lección kármica — estructura, responsabilidad, paciencia, tiempo y compromiso",
+  Uranus: "la fragua del cielo del despertar — rebelión, originalidad, cambio repentino y la libertad que rompe las viejas formas",
+  Neptune: "el sueño oceánico — ilusión, misticismo y la disolución de las fronteras; el anhelo de lo invisible y la sensibilidad porosa que lo siente todo",
+  Pluto: "el transformador del inframundo — muerte y renacimiento, el poder profundo que desnuda hasta el alma",
+  NorthNode: "el camino adelante del alma — la dirección kármica y la senda del crecimiento",
+  SouthNode: "el viejo camino del alma — los patrones familiares y los dones traídos de antes",
+  Vertex: "la puerta fatídica del encuentro eléctrico — el umbral donde el destino llega sin invitación",
+  PartOfFortune: "el lote de la fortuna mutua — donde la suerte y la abundancia tienden a encontrar el vínculo",
+  Ascendant: "el rostro mostrado al mundo — la máscara de la primera impresión y la lente a través de la cual se encuentra la vida",
+  Midheaven: "la vocación y la posición — el rol público, la reputación y el legado que se construye",
+  Descendant: "el espejo de la pareja — el umbral de los vínculos uno a uno y lo que se busca en el otro",
+  ImumCoeli: "la raíz oculta — las raíces, la ascendencia y la fundación privada bajo todas las cosas",
+  Ceres: "la madre del grano del nutrimento — cómo se cuida y se es cuidado, pérdida y retorno",
+  Pallas: "el búho sabio del consejo — estrategia, reconocimiento de patrones e inteligencia creativa",
+  Juno: "el pacto de la fidelidad — contratos de alma y el vínculo sagrado de la pareja comprometida",
+  Vesta: "la llama del hogar de la devoción — fuego sagrado, devoción y el fuego interior que se atiende",
+  Karma: "el libro mayor kármico de deudas y deberes — los hilos de causa y consecuencia entre las almas",
+  Valentino: "la rosa del destino romántico — el anhelo romántico del alma y las lecciones que el amor trae",
+  Destiny: "el huso del destino compartido — el propósito mayor que las dos almas se inscribieron para perseguir",
+  Amor: "la tierna flecha del verdadero anhelo del corazón — el amor que ve el alma en lugar de la superficie",
+  Psyche: "la herida profunda del alma y su lento devenir — la vulnerabilidad que profundiza el vínculo",
+  Nessus: "el tutor oscuro de la obsesión y la herida por sanar — la sombra que pone a prueba el vínculo",
+  Apollo: "la flecha radiante de la claridad y la mente que ve lejos — visión, verdad e iluminación",
+  Zeus: "el trueno del poder soberano y la ley entre vosotros — autoridad y el orden que el vínculo obedece",
+  Machiavelli: "el estratega astuto — el cálculo y la mano oculta en la dinámica",
+  Maria: "el vaso de lo femenino divino de misericordia y devoción — compasión hecha forma",
+  Mary: "la madre dolorosa de compasión y el corazón sagrado — el dolor que el vínculo transmuta",
+  Eros: "la flecha primordial del deseo que atraviesa y ata — deseo del alma y la fuerza vital creativa",
+  Atlantis: "la memoria sumergida de un mundo antiguo compartido — la vida vieja que las almas caminaron juntas",
+  Aura: "el campo de aliento — la atmósfera que el vínculo exhala, el sentimiento que deja en una habitación",
+  Chiron: "el sanador herido — la herida no sanada que cada alma lleva, y la medicina nacida de haberla atravesado",
+  Lust: "el apetito crudo — el hambre del cuerpo y el deseo de la voluntad de poseer y consumir",
+  Isis: "la sacerdotisa velada — magia tejida en la devoción, el poder que sana y ata a través del amor y el misterio",
+  Destinn: "la voz del destino — la canción que el destino canta a través del vínculo, el llamado que estaba escrito antes de que las almas pudieran rechazarlo",
+};
+
+const ASPECT_FRAME_ES = {
+  conjunction: (a, b, ae, be) =>
+    `Donde tu ${a} se conjuga con su ${b}, la energía se funde — ${ae} fusionándose con ${be}. Esta es una fusión de almas: lo que uno lleva, el otro lo recibe, y el vínculo está marcado aquí como fatídico e inseparable. El encuentro estaba escrito; ahora debe ser vivido.`,
+  opposition: (a, b, ae, be) =>
+    `Tu ${a} enfrenta su ${b} a través de la rueda — ${ae} encontrando ${be}. Se espejan mutuamente, dos mitades de la misma verdad. El vínculo se enseña a través de la polaridad; cada uno sostiene lo que al otro le falta, y la relación madura en el encuentro de opuestos.`,
+  trine: (a, b, ae, be) =>
+    `Tu ${a} trigona su ${b} — armonía completa, un río de gracia fluyendo entre vosotros. Aquí ${ae} y ${be} fluyen uno en otro sin esfuerzo. Este es un don que los viejos dioses tejieron en vuestro encuentro; lo que fluye aquí no pide nada, simplemente bendice el vínculo.`,
+  square: (a, b, ae, be) =>
+    `Tu ${a} cuadra su ${b}, y la fricción es una fragua — ${ae} presionando contra ${be}. Esta es la muela del vínculo: los bordes que se enganchan son los bordes que enseñan. La relación se templa aquí, o se quiebra; de cualquier forma, se vuelve honesta.`,
+  sextile: (a, b, ae, be) =>
+    `Tu ${a} sextila su ${b} — un aspecto gentil de esfuerzo creativo, una oferta tranquila en la encrucijada donde ${ae} roza ${be}. La puerta está abierta; el vínculo solo tiene que tender la mano para cruzarla y construir algo juntos. Es una oportunidad, no una garantía — la relación debe elegirla.`,
+};
+
 const KARMIC_ASPECT_ORDER = ["conjunction", "opposition", "trine", "square", "sextile"];
 
 export function interpretKarmicAspect(aspect, lang) {
   const isIT = lang === "it";
+  const isES = lang === "es";
   const aName = showName(aspect.planetA);
   const bName = showName(aspect.planetB);
-  const essenceMap = isIT ? PLANET_ESSENCE_IT : PLANET_ESSENCE;
-  const frameMap = isIT ? ASPECT_FRAME_IT : ASPECT_FRAME;
-  const pairMap = isIT ? KARMIC_PAIR_ASPECTS_IT : KARMIC_PAIR_ASPECTS;
+  const essenceMap = isES ? PLANET_ESSENCE_ES : (isIT ? PLANET_ESSENCE_IT : PLANET_ESSENCE);
+  const frameMap = isES ? ASPECT_FRAME_ES : (isIT ? ASPECT_FRAME_IT : ASPECT_FRAME);
+  const pairMap = isES ? KARMIC_PAIR_ASPECTS_ES : (isIT ? KARMIC_PAIR_ASPECTS_IT : KARMIC_PAIR_ASPECTS);
   const a = essenceMap[aspect.planetA];
   const b = essenceMap[aspect.planetB];
   const frame = frameMap[aspect.aspect];

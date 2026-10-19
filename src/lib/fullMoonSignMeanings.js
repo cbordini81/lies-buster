@@ -33,7 +33,23 @@ const SIGN_MEANINGS_IT = {
   Pisces: "Una Luna piena in Pesci porta sensibilità emotiva e lo scioglimento dei confini — sogni, compassione e l'invisibile emergono forti. Il plenilunio chiede di sentire profondamente mantenendo un piede a terra.",
 };
 
+const SIGN_MEANINGS_ES = {
+  Aries: "Una Luna llena en Aries trae fuego emocional — un oleaje de coraje, independencia y el impulso de actuar sobre lo que venías conteniendo. Los ánimos y las pasiones corren calientes, y el impulso es moverse primero y pensar después.",
+  Taurus: "Una Luna llena en Tauro trae estabilidad emocional y un hambre de lo tangible — confort, belleza y los placeres del cuerpo. Lo que se construía silenciosamente en el reino de la seguridad y el valor ahora llega a un punto culminante.",
+  Gemini: "Una Luna llena en Géminis trae una inundación de energía mental — pensamientos, conversaciones y el impulso de nombrar lo no dicho. La mente acelera, y el plenilunio te pide distinguir la señal del ruido.",
+  Cancer: "Una Luna llena en Cáncer trae profundidad emocional a la superficie — los sentimientos, la familia y la necesidad de seguridad emergan fuertes. Es un plenilunio de tierna vulnerabilidad y el anhelo de hogar, dentro y fuera.",
+  Leo: "Una Luna llena en Leo trae calidez, drama y el deseo de ser visto — la autoexpresión creativa y el orgullo del corazón se hinchan al máximo. El plenilunio te pide brillar sin disculpa y compartir la luz.",
+  Virgo: "Una Luna llena en Virgo trae discernimiento y el impulso de refinar — el foco emocional se vuelve hacia el orden, la salud y los pequeños ajustes que hacen funcionar la vida. Lo que necesita atención se vuelve claro.",
+  Libra: "Una Luna llena en Libra trae el foco emocional a la relación y el equilibrio — la tensión entre uno mismo y el otro, la justicia y la armonía, llega a un punto culminante. El plenilunio te pide sopesar lo que das y lo que recibes.",
+  Scorpio: "Una Luna llena en Escorpio trae intensidad emocional y profundidad — lo oculto emerge a la luz, y el plenilunio pide honestidad sobre el poder, la intimidad y lo que has estado sosteniendo bajo la superficie.",
+  Sagittarius: "Una Luna llena en Sagitario trae expansión emocional y el hambre de significado — el impulso de buscar, viajar, creer. El plenilunio te pide ampliar tu mirada y confiar en el cuadro más grande.",
+  Capricorn: "Una Luna llena en Capricornio trae gravedad emocional y el foco en la estructura, la responsabilidad y la ambición. Lo que has estado construyendo en el mundo llega a un punto de inflexión, y el plenilunio pide integridad.",
+  Aquarius: "Una Luna llena en Acuario trae desapego emocional y el foco en la comunidad, la libertad y el futuro. El plenilunio te pide dar un paso atrás, ver el patrón más grande y honrar lo que es únicamente tuyo para ofrecer.",
+  Pisces: "Una Luna llena en Piscis trae sensibilidad emocional y la disolución de las fronteras — sueños, compasión y lo invisible emergan fuertes. El plenilunio te pide sentir profundamente manteniendo un pie en la tierra.",
+};
+
 export function fullMoonSignMeaning(sign, lang) {
   if (lang === "it") return SIGN_MEANINGS_IT[sign] || SIGN_MEANINGS[sign] || "";
+  if (lang === "es") return SIGN_MEANINGS_ES[sign] || SIGN_MEANINGS[sign] || "";
   return SIGN_MEANINGS[sign] || "";
 }
