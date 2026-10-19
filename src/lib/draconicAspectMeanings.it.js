@@ -3,6 +3,7 @@
 // can branch on language without duplicating the composition logic.
 import { SUPPLEMENT_PLANETS_IT } from "@/lib/draconicAspects/supplementPlanets.it";
 import { SUPPLEMENT_ANGLES_IT } from "@/lib/draconicAspects/supplementAngles.it";
+import EXPANDED_OUTER_IT from "@/lib/draconicAspects/expandedJupiterSaturnNodeUranus.it";
 
 export const ASPECT_TYPE_MEANINGS_IT = {
   conjunction: { label: "Congiunzione", glyph: "☌" },
@@ -49,6 +50,7 @@ export const DRACONIC_GEOMETRY_IT = {
 const KEY_IT = {
   ...SUPPLEMENT_PLANETS_IT,
   ...SUPPLEMENT_ANGLES_IT,
+  ...EXPANDED_OUTER_IT,
   "Sun|Moon": [
     "La luce e la memoria dell'anima si muovono come una sola — la tua essenza sa ciò che sente e sente ciò che sa. Attraverso le vite, la scintilla e la nostalgia non sono mai state separate.",
     "La scintilla dell'anima tira contro la sua stessa memoria — una tensione tra la luce che porti e l'impronta emotiva con cui sei entrato. La lezione è lasciare che ciascuna informi l'altra senza che una inghiotta l'altra.",
@@ -112,20 +114,6 @@ const KEY_IT = {
     "Un nodo karmico tra l'assertione dell'anima e la sua responsabilità. L'attrito è la lezione — l'essenza sta imparando che il coraggio può vivere dentro la pazienza.",
     "Un invito gentile a lasciare che la disciplina dell'anima diriga il suo fuoco, a lasciare che la struttura diventi un canale anziché una diga.",
   ],
-  "Jupiter|Saturn": [
-    "La fede dell'anima e la sua struttura scelta si muovono insieme — la crescita della tua essenza è modellata dalla disciplina che porta. Espansione e limite sono un solo filo.",
-    "La fede dell'anima tira contro i suoi stessi limiti — una tensione tra ciò che l'essenza crede possibile e ciò che è venuta a costruire con cura.",
-    "Un dono guadagnato attraverso le vite: la fede e la disciplina della tua essenza si sostengono a vicenda. La crescita è costante e radicata.",
-    "Un nodo karmico tra la speranza dell'anima e la sua responsabilità. L'attrito chiede all'essenza di costruire la sua fede in forma.",
-    "Un invito gentile a lasciare che la struttura dell'anima regga la sua fede, a lasciare che la disciplina diventi un vaso per l'espansione.",
-  ],
-  "Saturn|NorthNode": [
-    "Il peso scelto dall'anima posa sulla sua vera direzione — la disciplina e il cammino karmico della tua essenza sono una cosa sola. Il lavoro che sei venuto a fare è il cammino stesso.",
-    "La struttura dell'anima tira contro la sua stessa evoluzione — una tensione tra i limiti che l'essenza ha scelto e la crescita che ricerca.",
-    "Un dono profondo: la disciplina della tua essenza scorre in grazia verso il suo scopo animico. Il lavoro sembra significativo e diretto.",
-    "Un nodo karmico tra le vecchie responsabilità dell'anima e la sua nuova direzione. L'attrito è il lavoro di lasciare che la struttura serva il diventare.",
-    "Un invito gentile a lasciare che la disciplina dell'anima segua la sua direzione, a lasciare che il fardello diventi il cammino anziché bloccarlo.",
-  ],
   "Sun|Vertex": [
     "La scintilla dell'anima posa alla sua porta del destino — la luce della tua essenza e i suoi incontri destinati sono una cosa sola. Il destino arriva attraverso chi sei più veramente.",
     "La scintilla dell'anima tira contro il suo stesso destino — una tensione tra la volontà dell'essenza e gli incontri che non può controllare.",
@@ -188,27 +176,6 @@ const KEY_IT = {
     "Un dono del destino: l'amore della tua essenza scorre in grazia verso i suoi incontri fatati. I legami giusti arrivano attraverso ciò che l'anima già ama.",
     "Un nodo karmico tra i vecchi schemi d'amore dell'anima e il suo destino. L'attrito chiede all'essenza di incontrare il destino con il cuore aperto.",
     "Un invito gentile a lasciare che l'amore dell'anima apra la sua porta del destino, a lasciare che l'essenza sia incontrata attraverso ciò che veramente apprezza.",
-  ],
-  "Mars|NorthNode": [
-    "La volontà dell'anima posa sulla sua vera direzione — la spinta e il cammino karmico della tua essenza sono una cosa sola. Sei entrato già spingendo verso la lezione.",
-    "La volontà dell'anima tira contro la sua stessa evoluzione — una tensione tra come l'essenza si è affermata e chi sta diventando.",
-    "Un dono profondo: la volontà della tua essenza scorre in grazia verso il suo scopo animico. Il cammino sembra energizzato e giusto.",
-    "Un nodo karmico tra la vecchia assertività dell'anima e la sua nuova direzione. L'attrito chiede all'essenza di lasciare che la volontà serva il diventare.",
-    "Un invito gentile a lasciare che la spinta dell'anima segua la sua direzione, a lasciare che l'essenza agisca la sua via verso la lezione.",
-  ],
-  "Mercury|NorthNode": [
-    "La voce dell'anima posa sulla sua vera direzione — il modo di nominare della tua essenza e il suo cammino karmico sono una cosa sola. Sei entrato già parlando verso la lezione.",
-    "La voce dell'anima tira contro la sua stessa evoluzione — una tensione tra come l'essenza ha pensato e chi sta diventando.",
-    "Un dono profondo: la voce della tua essenza scorre in grazia verso il suo scopo animico. Il cammino sembra chiaro e articolato.",
-    "Un nodo karmico tra il vecchio pensiero dell'anima e la sua nuova direzione. L'attrito chiede all'essenza di lasciare che le parole servano il diventare.",
-    "Un invito gentile a lasciare che la voce dell'anima segua la sua direzione, a lasciare che l'essenza parli la sua via verso la lezione.",
-  ],
-  "Jupiter|NorthNode": [
-    "La fede dell'anima posa sulla sua vera direzione — il senso della tua essenza e il suo cammino karmico sono una cosa sola. Sei entrato già credendo verso la lezione.",
-    "La fede dell'anima tira contro la sua stessa evoluzione — una tensione tra ciò che l'essenza ha creduto e chi sta diventando.",
-    "Un dono profondo: la fede della tua essenza scorre in grazia verso il suo scopo animico. Il cammino sembra significativo e sostenuto.",
-    "Un nodo karmico tra le vecchie credenze dell'anima e la sua nuova direzione. L'attrito chiede all'essenza di lasciare che il senso evolva con il cammino.",
-    "Un invito gentile a lasciare che la fede dell'anima segua la sua direzione, a lasciare che l'essenza si fidi della sua via verso la lezione.",
   ],
 };
 
