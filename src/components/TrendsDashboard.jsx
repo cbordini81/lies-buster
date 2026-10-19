@@ -4,12 +4,13 @@ import FeatureBottomBar from "@/components/FeatureBottomBar";
 import TrendsStats from "@/components/trends/TrendsStats";
 import TrendsCharts from "@/components/trends/TrendsCharts";
 import useTrendsSummary from "@/components/trends/useTrendsSummary";
-import { useTranslation } from "@/lib/i18n/LanguageContext";
+import { useTranslation, useLanguage } from "@/lib/i18n/LanguageContext";
 
 export default function TrendsDashboard({ onNavigate, astroUnlocked, twinFlamesUnlocked, soulUnlocked, analysisCycleCount, analysisTotalCount, analysisCountLoading = false }) {
   const { t } = useTranslation();
+  const { lang } = useLanguage();
   const { data: summary, isPending } = useTrendsSummary(analysisTotalCount, analysisCountLoading);
-  const dateLabel = (date) => new Date(date).toLocaleDateString("en-AU", { day: "numeric", month: "short" });
+  const dateLabel = (date) => new Date(date).toLocaleDateString(lang === "it" ? "it-IT" : lang === "es" ? "es-ES" : "en-AU", { day: "numeric", month: "short" });
   const dateRange = summary?.min_created_date && summary?.max_created_date
     ? `(${dateLabel(summary.min_created_date)} – ${dateLabel(summary.max_created_date)}).`
     : "";

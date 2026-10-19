@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
 import localize from "@/lib/i18n/localize";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#4A3728";
@@ -8,22 +9,17 @@ const RULE = "#E0D4C0";
 const GOLD = "#B8865A";
 const FILL = "#D4A86A";
 
-const MESSAGES = [
-  { min: 0, text: "Every journey begins with a single step. You've started seeing clearly — that takes courage." },
-  { min: 3, text: "You're learning to trust yourself again. Each text you face makes you wiser." },
-  { min: 8, text: "Look how far you've come. Your awareness is growing, and so is your strength." },
-  { min: 15, text: "You've faced so much with open eyes. That kind of clarity is hard-won — be proud." },
-  { min: 25, text: "You are no longer in the dark. The wisdom you've gathered is yours to keep." },
-  { min: 40, text: "What a journey. You've turned confusion into clarity, and doubt into self-trust." },
+const MESSAGE_KEYS = [
+  { min: 0, key: "clarity.msg0" },
+  { min: 3, key: "clarity.msg3" },
+  { min: 8, key: "clarity.msg8" },
+  { min: 15, key: "clarity.msg15" },
+  { min: 25, key: "clarity.msg25" },
+  { min: 40, key: "clarity.msg40" },
 ];
 
-function pickMessage(total) {
-  let msg = MESSAGES[0];
-  for (const m of MESSAGES) if (total >= m.min) msg = m;
-  return msg.text;
-}
-
 export default function ClarityGained({ data }) {
+  const { t } = useLanguage();
   const rows = useMemo(
     () => data.filter((d) => d.count > 0).slice(-14),
     [data]
@@ -38,12 +34,14 @@ export default function ClarityGained({ data }) {
   }, [rows]);
 
   const total = cumulative.length ? cumulative[cumulative.length - 1].value : 0;
-  const message = pickMessage(total);
+  let msgKey = MESSAGE_KEYS[0].key;
+  for (const m of MESSAGE_KEYS) if (total >= m.min) msgKey = m.key;
+  const message = t(msgKey);
 
   if (cumulative.length === 0) {
     return localize(
       <p className="text-sm italic" style={{ fontFamily: SERIF, color: MUTE }}>
-        Your journey toward clarity begins with your first analysis.
+        {t("clarity.begins")}
       </p>
     );
   }
@@ -127,10 +125,10 @@ export default function ClarityGained({ data }) {
 
       <div className="flex items-center justify-between mt-3">
         <span className="text-xs" style={{ fontFamily: SERIF, color: MUTE }}>
-          Clarity gained over time
+          {t("clarity.gainedOverTime")}
         </span>
         <span className="text-xs" style={{ fontFamily: SERIF, color: INK }}>
-          {total} {total === 1 ? "insight" : "insights"} earned
+          {total} {total === 1 ? t("clarity.insightSingular") : t("clarity.insightPlural")} {t("clarity.earned")}
         </span>
       </div>
     </div>

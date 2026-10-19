@@ -46,7 +46,7 @@ export default function AnalysisHistory({ analyses, loading, selectedIds, onTogg
                 <span className={`font-semibold ${truthful ? "text-emerald-600" : "text-rose-600"}`}>
                   {truthful ? t("results.truthful") : t("results.deceitful")} · {a.deceit_score}% {t("results.deceitful").toLowerCase()}
                 </span>
-                <span className="text-slate-400">{new Date(a.created_date).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</span>
+                <span className="text-slate-400">{new Date(a.created_date).toLocaleDateString(lang === "it" ? "it-IT" : lang === "es" ? "es-ES" : undefined, { month: "short", day: "numeric", year: "numeric" })}</span>
               </div>
             </div>
             <Button

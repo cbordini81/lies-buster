@@ -415,6 +415,70 @@ const it = {
   "plans.feature.save58": "Risparmia 58% rispetto al mensile",
   "plans.feature.priority": "Supporto prioritario",
   "plans.feature.cancel": "Cancella in qualsiasi momento",
+
+  // Plans — additional
+  "plans.choosePlan": "Scegli il tuo piano",
+  "plans.unlockUnlimited": "Sblocca analisi illimitate di inganno e comportamento. Cancella in qualsiasi momento.",
+  "plans.paypalOnly": "PayPal è disponibile solo per pagamenti in USD.",
+  "plans.allowPopups": "Consenti i popup per continuare al checkout.",
+  "plans.paypalError": "Impossibile aprire il checkout PayPal. Riprova.",
+  "plans.planUnavailable": "Questo piano è temporaneamente non disponibile. Riprova.",
+  "plans.invalidPromo": "Codice promozionale non valido",
+  "plans.checkoutError": "Impossibile aprire il checkout. Riprova.",
+  "plans.paypal": "PayPal",
+  "plans.codeApplied": "Il codice \"{code}\" verrà applicato al checkout →",
+  "plans.allPrices": "Tutti i prezzi sono in {currency}. Checkout sicuro powered by Stripe.",
+  "plans.autoRenew": "Gli abbonamenti si rinnovano automaticamente se non cancellati. Gestisci o cancella il tuo abbonamento in qualsiasi momento dalle impostazioni del tuo account o tramite Stripe. Prezzi e disponibilità sono soggetti a cambiamenti. Lies Buster è fornito solo a scopo informativo e non costituisce consulenza legale, medica o professionale.",
+  "plans.feature.unlimitedFeatures": "Uso illimitato delle funzionalità di nuova generazione",
+
+  // Tarot — additional
+  "tarot.spread.one": "Carta Singola",
+  "tarot.spread.one.desc": "Una carta — una risposta rapida e mirata.",
+  "tarot.spread.three": "Stesa di Tre Carte",
+  "tarot.spread.three.desc": "Passato · Presente · Futuro.",
+  "tarot.spread.celtic": "Croce Celtica",
+  "tarot.spread.celtic.desc": "Dieci carte — una lettura profonda e stratificata.",
+  "tarot.yourDraw": "La tua pescata",
+  "tarot.error": "Le carte non possono essere lette in questo momento.",
+  "tarot.followUpError": "La carta non può essere letta in questo momento.",
+
+  // Profile — additional
+  "profile.supportInbox": "Posta supporto",
+
+  // Soul tab
+  "tab.soul": "Anima",
+
+  // Contact — additional
+  "support.honeypot": "Sito web (lascia vuoto)",
+  "support.emailPlaceholder": "tu@esempio.com",
+
+  // Clarity gained
+  "clarity.msg0": "Ogni viaggio inizia con un singolo passo. Hai iniziato a vedere chiaramente — questo richiede coraggio.",
+  "clarity.msg3": "Stai imparando a fidarti di nuovo di te. Ogni testo che affronti ti rende più saggio.",
+  "clarity.msg8": "Guarda quanto sei arrivato lontano. La tua consapevolezza cresce, e con essa la tua forza.",
+  "clarity.msg15": "Hai affrontato così tanto a occhi aperti. Quel tipo di chiarezza è conquistata a fatica — sii fiero.",
+  "clarity.msg25": "Non sei più al buio. La saggezza che hai raccolto è tua da tenere.",
+  "clarity.msg40": "Che viaggio. Hai trasformato la confusione in chiarezza, e il dubbio in fiducia in te stesso.",
+  "clarity.begins": "Il tuo viaggio verso la chiarezza inizia con la tua prima analisi.",
+  "clarity.gainedOverTime": "Chiarezza conquistata nel tempo",
+  "clarity.insightSingular": "intuizione",
+  "clarity.insightPlural": "intuizioni",
+  "clarity.earned": "ottenute",
+
+  // Astro shared
+  "astro.validDate": "Inserisci una data di nascita valida.",
+  "astro.confirmPlace": "Scegli questo luogo dall'atlante mondiale sopra per confermare la sua posizione.",
+
+  // Twin Flames — additional
+  "twinflames.yourFlame": "La tua fiamma",
+  "twinflames.theirFlame": "La loro fiamma",
+  "twinflames.starsAligning": "Le stelle si stanno allineando…",
+  "twinflames.revealComposite": "Rivela il nostro tema composito",
+  "twinflames.revealKarmic": "Rivela il nostro legame karmico",
+
+  // Full Moon — additional
+  "fullmoon.moonRising": "La luna sta sorgendo…",
+  "fullmoon.needValidDate": "È necessaria una data di nascita valida per tracciare il sentiero lunare.",
 };
 
 export default it;

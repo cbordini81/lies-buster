@@ -219,7 +219,7 @@ export default function ProfileMenu({ onNavigate }) {
                   onClick={() => setOpen(false)}
                   className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition"
                 >
-                  <Inbox className="w-4 h-4" /> Support Inbox
+                  <Inbox className="w-4 h-4" /> {t("profile.supportInbox")}
                   {newSupportCount > 0 && (
                     <span className="ml-auto min-w-[20px] h-5 px-1.5 rounded-full bg-rose-500 text-white text-xs font-semibold flex items-center justify-center">
                       {newSupportCount}

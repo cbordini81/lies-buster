@@ -415,6 +415,55 @@ const en = {
   "plans.feature.save58": "Save 58% Vs Monthly",
   "plans.feature.priority": "Priority support",
   "plans.feature.cancel": "Cancel anytime",
+
+  // Plans — additional
+  "plans.choosePlan": "Choose your plan",
+  "plans.unlockUnlimited": "Unlock unlimited deception and behaviour analysis. Cancel anytime.",
+  "plans.paypalOnly": "PayPal is only available for USD payments.",
+  "plans.allowPopups": "Allow popups to continue to checkout.",
+  "plans.paypalError": "Unable to open PayPal checkout. Please try again.",
+  "plans.planUnavailable": "This plan is temporarily unavailable. Please try again.",
+  "plans.invalidPromo": "Invalid promo code",
+  "plans.checkoutError": "Unable to open checkout. Please try again.",
+  "plans.paypal": "PayPal",
+  "plans.codeApplied": "Code \"{code}\" will be applied at checkout →",
+  "plans.allPrices": "All prices shown in {currency}. Secure checkout powered by Stripe.",
+  "plans.autoRenew": "Subscriptions auto-renew unless cancelled. Manage or cancel your subscription anytime from your account settings or via Stripe. Prices and availability are subject to change. Lies Buster is provided for informational purposes only and does not constitute legal, medical, or professional advice.",
+  "plans.feature.unlimitedFeatures": "Unlimited next generation features usage",
+
+  // Tarot — additional
+  "tarot.spread.one": "Single Card",
+  "tarot.spread.one.desc": "One card — a quick, focused answer.",
+  "tarot.spread.three": "Three Card Spread",
+  "tarot.spread.three.desc": "Past · Present · Future.",
+  "tarot.spread.celtic": "Celtic Cross",
+  "tarot.spread.celtic.desc": "Ten cards — a deep, layered reading.",
+  "tarot.yourDraw": "Your draw",
+  "tarot.error": "The cards couldn't be read right now.",
+  "tarot.followUpError": "The card couldn't be read right now.",
+
+  // Profile — additional
+  "profile.supportInbox": "Support Inbox",
+
+  // Soul tab
+  "tab.soul": "Soul",
+
+  // Contact — additional
+  "support.honeypot": "Website (leave empty)",
+  "support.emailPlaceholder": "you@example.com",
+
+  // Clarity gained
+  "clarity.msg0": "Every journey begins with a single step. You've started seeing clearly — that takes courage.",
+  "clarity.msg3": "You're learning to trust yourself again. Each text you face makes you wiser.",
+  "clarity.msg8": "Look how far you've come. Your awareness is growing, and so is your strength.",
+  "clarity.msg15": "You've faced so much with open eyes. That kind of clarity is hard-won — be proud.",
+  "clarity.msg25": "You are no longer in the dark. The wisdom you've gathered is yours to keep.",
+  "clarity.msg40": "What a journey. You've turned confusion into clarity, and doubt into self-trust.",
+  "clarity.begins": "Your journey toward clarity begins with your first analysis.",
+  "clarity.gainedOverTime": "Clarity gained over time",
+  "clarity.insightSingular": "insight",
+  "clarity.insightPlural": "insights",
+  "clarity.earned": "earned",
 };
 
 export default en;

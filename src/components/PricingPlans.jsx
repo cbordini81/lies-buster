@@ -14,31 +14,31 @@ import { useAuth } from "@/lib/AuthContext";
 const PLANS = [
 {
   id: "weekly",
-  name: "Weekly",
-  period: "/week",
-  trial: "1 week free trial",
-  description: "Most flexible",
+  nameKey: "plans.name.weekly",
+  periodKey: "plans.perWeek",
+  trialKey: "plans.trial.weekly",
+  descKey: "plans.desc.weekly",
   icon: Calendar,
-  features: ["Unlimited next generation features usage", "Unlimited analyses", "Full 600+ parameters breakdown", "Save & compare history", "Unlimited interactive Tarot reading", "Full access to community board", "1 week free, then pay weekly", "Cancel anytime"],
+  featureKeys: ["plans.feature.unlimitedFeatures", "plans.feature.unlimited", "plans.feature.breakdown", "plans.feature.history", "plans.feature.tarot", "plans.feature.community", "plans.feature.weekTrial", "plans.feature.cancel"],
   highlight: false
 },
 {
   id: "monthly",
-  name: "Monthly",
-  period: "/month",
-  badge: "50% off",
-  description: "Most popular — best balance",
+  nameKey: "plans.name.monthly",
+  periodKey: "plans.perMonth",
+  badgeKey: "plans.badge.50off",
+  descKey: "plans.desc.monthly",
   icon: TrendingUp,
-  features: ["Unlimited next generation features usage", "Unlimited analyses", "Full 600+ parameters breakdown", "Save & compare history", "Unlimited interactive Tarot reading", "Full access to community board", "Save 50% vs weekly", "Cancel anytime"],
+  featureKeys: ["plans.feature.unlimitedFeatures", "plans.feature.unlimited", "plans.feature.breakdown", "plans.feature.history", "plans.feature.tarot", "plans.feature.community", "plans.feature.save50", "plans.feature.cancel"],
   highlight: true
 },
 {
   id: "yearly",
-  name: "Yearly",
-  period: "/year",
-  description: "Best value — save 58%",
+  nameKey: "plans.name.yearly",
+  periodKey: "plans.perYear",
+  descKey: "plans.desc.yearly",
   icon: Sparkles,
-  features: ["Unlimited next generation features usage", "Unlimited analyses", "Full 600+ parameters breakdown", "Save & compare history", "Unlimited interactive Tarot reading", "Full access to community board", "Save 58% Vs Monthly", "Priority support", "Cancel anytime"],
+  featureKeys: ["plans.feature.unlimitedFeatures", "plans.feature.unlimited", "plans.feature.breakdown", "plans.feature.history", "plans.feature.tarot", "plans.feature.community", "plans.feature.save58", "plans.feature.priority", "plans.feature.cancel"],
   highlight: false
 }];
 
@@ -58,8 +58,8 @@ export default function PricingPlans() {
     return localize(
       <div>
         <div className="mb-7 text-center">
-          <h2 className="text-3xl font-semibold tracking-tight text-slate-900">Choose your plan</h2>
-          <p className="mt-2 text-slate-500 text-[15px]">Unlock unlimited deception and behaviour analysis. Cancel anytime.</p>
+          <h2 className="text-3xl font-semibold tracking-tight text-slate-900">{t("plans.choosePlan")}</h2>
+          <p className="mt-2 text-slate-500 text-[15px]">{t("plans.unlockUnlimited")}</p>
         </div>
         <PlansPaywall />
       </div>);
@@ -70,13 +70,13 @@ export default function PricingPlans() {
     if (!isAuthenticated) { base44.auth.redirectToLogin(window.location.pathname); return; }
     const paypalPlanId = PAYPAL_PLAN_IDS[plan.id];
     if (!paypalPlanId) {
-      alert("PayPal is only available for USD payments.");
+      alert(t("plans.paypalOnly"));
       return;
     }
     const isFramed = window.self !== window.top;
     const checkoutTab = isFramed ? window.open("", "_blank") : null;
     if (isFramed && !checkoutTab) {
-      alert("Allow popups to continue to checkout.");
+      alert(t("plans.allowPopups"));
       return;
     }
     if (checkoutTab) checkoutTab.opener = null;
@@ -100,7 +100,7 @@ export default function PricingPlans() {
         base44.auth.redirectToLogin(window.location.pathname);
         return;
       }
-      setPromoError("Unable to open PayPal checkout. Please try again.");
+      setPromoError(t("plans.paypalError"));
     } finally {
       setLoadingId(null);
     }
@@ -109,13 +109,13 @@ export default function PricingPlans() {
   const runCheckout = async (plan) => {
     const price = getPrice(plan.id, currency);
     if (!price?.priceId) {
-      alert("This plan is temporarily unavailable. Please try again.");
+      alert(t("plans.planUnavailable"));
       return;
     }
     const isFramed = window.self !== window.top;
     const checkoutTab = isFramed ? window.open("", "_blank") : null;
     if (isFramed && !checkoutTab) {
-      alert("Allow popups to continue to checkout.");
+      alert(t("plans.allowPopups"));
       return;
     }
     if (checkoutTab) checkoutTab.opener = null;
@@ -129,7 +129,7 @@ export default function PricingPlans() {
         promotion_code: promoCode.trim() || undefined
       };
       const response = await base44.functions.invoke("create-checkout", checkoutPayload);
-      if (response.data?.promo_invalid) setPromoError("Invalid promo code");
+      if (response.data?.promo_invalid) setPromoError(t("plans.invalidPromo"));
       if (!response.data?.url) throw new Error("Missing checkout link");
       if (checkoutTab) {
         checkoutTab.location.replace(response.data.url);
@@ -143,7 +143,7 @@ export default function PricingPlans() {
         base44.auth.redirectToLogin(window.location.pathname);
         return;
       }
-      setPromoError("Unable to open checkout. Please try again.");
+      setPromoError(t("plans.checkoutError"));
     } finally {
       setLoadingId(null);
     }
@@ -170,36 +170,36 @@ export default function PricingPlans() {
               key={plan.id}
               className={`p-6 rounded-2xl shadow-sm flex flex-col relative ${plan.highlight ? "border-slate-900 ring-2 ring-slate-900" : "border-slate-200/80"}`}>
               
-              {plan.badge &&
+              {plan.badgeKey &&
               <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-semibold px-3 py-1 rounded-full whitespace-nowrap">
-                  {plan.badge}
-                </span>
-              }
-              <div className="flex items-center gap-2 mb-1">
-                <Icon className="w-5 h-5 text-slate-700" />
-                <h3 className="text-lg font-semibold text-slate-900">{plan.name}</h3>
-              </div>
-              <p className="text-xs text-slate-500 mb-4">{plan.description}</p>
-              <div className="flex items-baseline gap-1.5 mb-1">
-                {price?.originalDisplay && <span className="text-sm text-slate-400 line-through">{price.originalDisplay}</span>}
-                <span className="text-3xl font-bold text-slate-900">{price?.display || ""}</span>
-                <span className="text-sm text-slate-500">{plan.period}</span>
-              </div>
-              {plan.trial &&
-              <div className="mb-4">
-                <p className="text-xs text-emerald-600 font-medium">{plan.trial}</p>
+                   {t(plan.badgeKey)}
+                 </span>
+               }
+               <div className="flex items-center gap-2 mb-1">
+                 <Icon className="w-5 h-5 text-slate-700" />
+                <h3 className="text-lg font-semibold text-slate-900">{t(plan.nameKey)}</h3>
+               </div>
+              <p className="text-xs text-slate-500 mb-4">{t(plan.descKey)}</p>
+               <div className="flex items-baseline gap-1.5 mb-1">
+                 {price?.originalDisplay && <span className="text-sm text-slate-400 line-through">{price.originalDisplay}</span>}
+                 <span className="text-3xl font-bold text-slate-900">{price?.display || ""}</span>
+                <span className="text-sm text-slate-500">{t(plan.periodKey)}</span>
+               </div>
+              {plan.trialKey &&
+               <div className="mb-4">
+                <p className="text-xs text-emerald-600 font-medium">{t(plan.trialKey)}</p>
                 {plan.id === "weekly" &&
                 <p className="text-xs text-slate-500 mt-1">{t("plans.trial.billingStart")}</p>
                 }
               </div>
               }
-              {!plan.trial &&
+              {!plan.trialKey &&
               <div className="mb-4" />
               }
               <ul className="space-y-2 mb-6 flex-1">
-                {plan.features.map((f, i) =>
+                {plan.featureKeys.map((f, i) =>
                 <li key={i} className="flex items-start gap-2 text-sm text-slate-600">
-                    <Check className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" /> {f}
+                    <Check className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" /> {t(f)}
                   </li>
                 )}
               </ul>
@@ -218,7 +218,7 @@ export default function PricingPlans() {
                 variant="outline"
                 className="w-full rounded-full border-[#0070ba] text-[#0070ba] hover:bg-[#0070ba]/5">
                 
-                  {loadingId === `paypal-${plan.id}` ? "…" : "PayPal"}
+                  {loadingId === `paypal-${plan.id}` ? "…" : t("plans.paypal")}
                 </Button>
               }
             </Card>);
@@ -249,14 +249,14 @@ export default function PricingPlans() {
         
       </div>
       {promoCode && !promoError &&
-      <p className="text-center text-xs text-emerald-600 mt-1.5">Code "{promoCode}" will be applied at checkout →</p>
+      <p className="text-center text-xs text-emerald-600 mt-1.5">{t("plans.codeApplied", { code: promoCode })}</p>
       }
       {promoError &&
       <p className="text-center text-xs text-rose-500 mt-1.5">{promoError}</p>
       }
-      <p className="text-center text-xs text-slate-400 mt-3">All prices shown in {CURRENCY_LABELS[currency]}. Secure checkout powered by Stripe.</p>
+      <p className="text-center text-xs text-slate-400 mt-3">{t("plans.allPrices", { currency: CURRENCY_LABELS[currency] })}</p>
       <p className="text-center text-[11px] text-slate-400/80 mt-4 max-w-2xl mx-auto leading-relaxed">
-        Subscriptions auto-renew unless cancelled. Manage or cancel your subscription anytime from your account settings or via Stripe. Prices and availability are subject to change. Lies Buster is provided for informational purposes only and does not constitute legal, medical, or professional advice.
+        {t("plans.autoRenew")}
       </p>
 
     </div>);

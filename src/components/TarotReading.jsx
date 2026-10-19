@@ -13,9 +13,9 @@ import AmbientMusic from "@/components/AmbientMusic";
 import { composeReading, composeFollowUp } from "@/lib/tarotReading";
 
 const SPREAD_OPTIONS = [
-{ key: "one", label: "Single Card", desc: "One card — a quick, focused answer.", icon: "✦" },
-{ key: "three", label: "Three Card Spread", desc: "Past · Present · Future.", icon: "✦✦✦" },
-{ key: "celtic", label: "Celtic Cross", desc: "Ten cards — a deep, layered reading.", icon: "✦✦✦✦✦" }];
+{ key: "one", labelKey: "tarot.spread.one", descKey: "tarot.spread.one.desc", icon: "✦" },
+{ key: "three", labelKey: "tarot.spread.three", descKey: "tarot.spread.three.desc", icon: "✦✦✦" },
+{ key: "celtic", labelKey: "tarot.spread.celtic", descKey: "tarot.spread.celtic.desc", icon: "✦✦✦✦✦" }];
 
 
 export default function TarotReading() {
@@ -133,7 +133,7 @@ export default function TarotReading() {
 
         // reading still displayed even if save fails
       }} catch (e) {
-      setError(e?.message || "The cards couldn't be read right now.");
+      setError(e?.message || t("tarot.error"));
     }
     setLoading(false);
   };
@@ -187,7 +187,7 @@ export default function TarotReading() {
       );
       setFollowUpResult({ card: extra, interpretation: data.interpretation || "" });
     } catch (e) {
-      setFollowUpError(e?.message || "The card couldn't be read right now.");
+      setFollowUpError(e?.message || t("tarot.followUpError"));
     }
     setFollowUpLoading(false);
   };
@@ -257,10 +257,10 @@ export default function TarotReading() {
               className={`text-left rounded-xl border p-3.5 transition ${spread === opt.key ? "border-violet-400 bg-violet-50 ring-1 ring-violet-200" : "border-slate-200 bg-white hover:border-slate-300"}`}>
               
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-slate-800">{opt.label}</span>
+                  <span className="text-sm font-semibold text-slate-800">{t(opt.labelKey)}</span>
                   <span className="text-violet-400 text-xs tracking-tight">{opt.icon}</span>
                 </div>
-                <p className="text-xs text-slate-500 mt-1 leading-snug">{opt.desc}</p>
+                <p className="text-xs text-slate-500 mt-1 leading-snug">{t(opt.descKey)}</p>
               </button>
             )}
           </div>
@@ -289,7 +289,7 @@ export default function TarotReading() {
           {/* Drawn cards */}
           <Card className="p-5 rounded-2xl border-slate-200/80 shadow-sm">
             <h4 className="text-sm font-semibold text-slate-700 mb-4">
-              Your draw — {DECKS[drawn.deck]?.label} · {SPREADS[drawn.spread].label}
+              {t("tarot.yourDraw")} — {DECKS[drawn.deck]?.label} · {SPREADS[drawn.spread].label}
             </h4>
             <div className={`grid gap-3 ${drawn.cards.length <= 3 ? "sm:grid-cols-3" : "sm:grid-cols-2 lg:grid-cols-5"}`}>
               {drawn.cards.map((c, i) =>

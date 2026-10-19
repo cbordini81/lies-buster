@@ -71,7 +71,7 @@ export default function Contact() {
             </div>
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1.5">{t("support.email")}</label>
-              <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className="rounded-xl" />
+              <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t("support.emailPlaceholder")} className="rounded-xl" />
             </div>
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1.5">{t("support.message")}</label>
@@ -80,7 +80,7 @@ export default function Contact() {
 
             {/* Honeypot: hidden from real users, bots fill it and get silently rejected */}
             <div aria-hidden="true" style={{ position: "absolute", left: "-9999px", top: "auto", width: "1px", height: "1px", overflow: "hidden" }}>
-              <label>Website (leave empty)</label>
+              <label>{t("support.honeypot")}</label>
               <input tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
             </div>
 
