@@ -22,7 +22,7 @@ const AnalysisResults = React.lazy(() => import("@/components/AnalysisResults"))
 const AnalysisHistory = React.lazy(() => import("@/components/AnalysisHistory"));
 const AnalysisCompare = React.lazy(() => import("@/components/AnalysisCompare"));
 const PricingPlans = React.lazy(() => import("@/components/PricingPlans"));
-import TrendsDashboard from "@/components/TrendsDashboard";
+const TrendsDashboard = React.lazy(() => import("@/components/TrendsDashboard"));
 const TarotReading = React.lazy(() => import("@/components/TarotReading"));
 const CommunityHub = React.lazy(() => import("@/components/community/CommunityHub"));
 const Contact = React.lazy(() => import("@/components/Contact"));
@@ -37,7 +37,7 @@ const InspirationFeed = React.lazy(() => import("@/components/InspirationFeed"))
 const CommunityInspiration = React.lazy(() => import("@/components/CommunityInspiration"));
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { useAuth } from "@/lib/AuthContext";
-import { usePrefetchCommunities } from "@/components/community/useCommunities";
+
 
 const SAMPLE_EN = "Listen, I don't even know where to start. You don't know what it's like. I have a kind heart, I really do. I was at home the whole time, I swear. Mom is sick again, and honestly the money situation is just... I can't even. You said you'd understand but you don't. Forget it. Never contact me again. I'm hurt. You hurt me. I can't believe it. Are you serious?? I thought you were different. Come on now babe, just trust me. I have a kind heart...";
 
@@ -70,7 +70,6 @@ export default function Home() {
   const { toast } = useToast();
   const { lang, t } = useLanguage();
   const { refreshUser, isAuthenticated, navigateToLogin } = useAuth();
-  const prefetchCommunities = usePrefetchCommunities();
 
   const playClick = () => {
     try {
@@ -196,10 +195,6 @@ export default function Home() {
       setTwinFlamesUnlocked(total >= 250);
       setSoulUnlocked(total >= 400);
     }).catch(() => {}).finally(() => setAnalysisCountLoading(false));
-    // Prefetch community data and preload Community chunks so the tab opens instantly
-    prefetchCommunities();
-    import("@/components/community/CommunityHub");
-    import("@/components/CommunityInspiration");
   }, []);
 
   const checkMilestones = async (analysisResult) => {
