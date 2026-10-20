@@ -136,9 +136,21 @@ export default async function (req) {
         break;
       case "BILLING.SUBSCRIPTION.CANCELLED":
       case "BILLING.SUBSCRIPTION.EXPIRED":
+      // PayPal suspends a subscription once it stops collecting the payment.
+      // Billing has stopped, so access must stop with it — otherwise a member
+      // whose card keeps failing keeps full access for free.
+      case "BILLING.SUBSCRIPTION.SUSPENDED":
         subscriptionId = event.resource?.id || null;
         customerEmail = event.resource?.subscriber?.email_address;
         premiumValue = false;
+        break;
+      case "BILLING.SUBSCRIPTION.RE-ACTIVATED":
+        // Billing resumed after a suspension — restore access. The recorded
+        // subscription id is still on the record (a suspension does not clear
+        // it), so the member resolves exactly as on activation.
+        subscriptionId = event.resource?.id || null;
+        customerEmail = event.resource?.subscriber?.email_address;
+        premiumValue = true;
         break;
       case "PAYMENT.SALE.COMPLETED": {
         subscriptionId = event.resource?.billing_agreement_id || null;

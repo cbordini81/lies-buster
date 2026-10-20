@@ -31,6 +31,24 @@ async function getPayPalToken() {
   return token.access_token;
 }
 
+// True only while PayPal reports the subscription as ACTIVE. A subscription id
+// is written to the record as soon as the approval link is created (so the
+// webhook can resolve the member), so CREATED / APPROVAL_PENDING — a checkout
+// the buyer never approved — SUSPENDED, CANCELLED, EXPIRED, or a missing
+// subscription must all count as "not billing": an abandoned PayPal checkout
+// must never look like an active membership.
+async function isPayPalSubscriptionLive(subscriptionId) {
+  const token = await getPayPalToken();
+  if (!token) return false;
+  const res = await fetch(
+    `https://api-m.paypal.com/v1/billing/subscriptions/${subscriptionId}`,
+    { headers: { Authorization: "Bearer " + token } }
+  );
+  if (!res.ok) return false;
+  const sub = await res.json().catch(() => null);
+  return sub?.status === "ACTIVE";
+}
+
 // Checkout creates the Stripe customer with the account email, so the newest
 // match is this user's billing customer.
 async function findStripeCustomer(email) {
@@ -78,25 +96,32 @@ export default async function (req) {
     const ent = entRes?.items?.[0];
     const premium = Boolean(ent?.premium_unlocked);
 
-    let provider = ent?.paypal_subscription_id ? "paypal" : "none";
-    let stripeSubIds = [];
-    if (provider === "none") {
-      const customerId = await findStripeCustomer(user.email);
-      if (customerId) {
-        stripeSubIds = await findOpenStripeSubscriptions(customerId);
-        if (stripeSubIds.length) provider = "stripe";
+    // The PayPal subscription id on the record is only a pointer — it does not
+    // mean the buyer ever approved that checkout. Both providers are therefore
+    // always checked, and neither field alone decides who is billing.
+    const paypalSubId = ent?.paypal_subscription_id || "";
+
+    // Status check only — the membership window asks this when it opens. A
+    // recorded PayPal subscription counts as a membership only while PayPal
+    // reports it ACTIVE; an abandoned checkout must not look like one.
+    if (!body.confirm) {
+      if (paypalSubId && await isPayPalSubscriptionLive(paypalSubId)) {
+        return Response.json({ active: premium, provider: "paypal" });
       }
+      const customerId = await findStripeCustomer(user.email);
+      const openIds = customerId ? await findOpenStripeSubscriptions(customerId) : [];
+      return Response.json({ active: premium, provider: openIds.length ? "stripe" : "none" });
     }
 
-    // Status check only — the membership window asks this when it opens.
-    if (!body.confirm) return Response.json({ active: premium, provider });
     if (!ent) return Response.json({ canceled: true, provider: "none" });
 
-    if (provider === "paypal") {
+    let provider = "none";
+
+    if (paypalSubId) {
       const token = await getPayPalToken();
       if (!token) return Response.json({ error: "PayPal authentication failed" }, { status: 502 });
       const res = await fetch(
-        `https://api-m.paypal.com/v1/billing/subscriptions/${ent.paypal_subscription_id}/cancel`,
+        `https://api-m.paypal.com/v1/billing/subscriptions/${paypalSubId}/cancel`,
         {
           method: "POST",
           headers: {
@@ -107,25 +132,32 @@ export default async function (req) {
           body: JSON.stringify({ reason: "Member cancelled from the app" }),
         }
       );
-      // PayPal answers 204 on success; 422 usually means it is already cancelled.
+      // PayPal answers 204 on success; 422/404 mean it is already gone.
       if (!res.ok && res.status !== 422 && res.status !== 404) {
         const err = await res.json().catch(() => null);
         console.error("PayPal subscription cancel failed:", err?.message || res.status);
         return Response.json({ error: "PayPal cancellation failed" }, { status: 502 });
       }
-    } else if (provider === "stripe") {
-      for (const id of stripeSubIds) {
-        const res = await fetch(`https://api.stripe.com/v1/subscriptions/${id}`, {
-          method: "DELETE",
-          headers: STRIPE_HEADERS(),
-        });
-        if (!res.ok && res.status !== 404) {
-          const err = await res.json().catch(() => null);
-          console.error("Stripe subscription cancel failed:", err?.error?.message || res.status);
-          return Response.json({ error: "Stripe cancellation failed" }, { status: 502 });
-        }
+      provider = "paypal";
+    }
+
+    // Stripe is always checked and cancelled as well: a member whose record
+    // points at PayPal can still have a live Stripe subscription, and stopping
+    // only one provider would leave the other one charging them.
+    const customerId = await findStripeCustomer(user.email);
+    const stripeSubIds = customerId ? await findOpenStripeSubscriptions(customerId) : [];
+    for (const id of stripeSubIds) {
+      const res = await fetch(`https://api.stripe.com/v1/subscriptions/${id}`, {
+        method: "DELETE",
+        headers: STRIPE_HEADERS(),
+      });
+      if (!res.ok && res.status !== 404) {
+        const err = await res.json().catch(() => null);
+        console.error("Stripe subscription cancel failed:", err?.error?.message || res.status);
+        return Response.json({ error: "Stripe cancellation failed" }, { status: 502 });
       }
     }
+    if (stripeSubIds.length) provider = provider === "paypal" ? "both" : "stripe";
 
     await revokeAccess(base44, user.id, { clearPaypalSubscriptionId: true });
     console.log(`Membership cancelled for user ${user.id} (provider: ${provider})`);
