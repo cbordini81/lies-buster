@@ -424,7 +424,13 @@ const es = {
   "subDialog.eyebrow": "Membresía Premium",
   "subDialog.title": "Planes de membresía",
   "subDialog.features": "Lo que desbloquea la membresía",
-  "subDialog.manageExisting": "Gestionar o cancelar mi suscripción actual",
+  "subDialog.cancelMembership": "Cancelar mi suscripción",
+  "subDialog.cancelConfirmBody": "¿Seguro? Tu acceso premium termina de inmediato y puedes suscribirte de nuevo aquí abajo cuando quieras.",
+  "subDialog.cancelConfirm": "Sí, cancelar mi suscripción",
+  "subDialog.cancelKeep": "Mantener mi suscripción",
+  "subDialog.cancelling": "Cancelando…",
+  "subDialog.cancelDone": "Tu suscripción ha sido cancelada. Puedes suscribirte de nuevo aquí abajo cuando quieras.",
+  "subDialog.cancelError": "No se pudo cancelar ahora. Inténtalo de nuevo.",
 };
 
 export default es;

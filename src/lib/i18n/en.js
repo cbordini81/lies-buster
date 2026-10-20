@@ -508,7 +508,13 @@ const en = {
   "subDialog.eyebrow": "Premium membership",
   "subDialog.title": "Membership plans",
   "subDialog.features": "What membership unlocks",
-  "subDialog.manageExisting": "Manage or cancel my existing subscription",
+  "subDialog.cancelMembership": "Cancel my membership",
+  "subDialog.cancelConfirmBody": "Are you sure? Your premium access ends right away, and you can subscribe again anytime below.",
+  "subDialog.cancelConfirm": "Yes, cancel my membership",
+  "subDialog.cancelKeep": "Keep my membership",
+  "subDialog.cancelling": "Cancelling…",
+  "subDialog.cancelDone": "Your membership has been cancelled. You can subscribe again below whenever you like.",
+  "subDialog.cancelError": "Could not cancel right now. Please try again.",
 };
 
 export default en;

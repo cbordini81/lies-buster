@@ -1,0 +1,93 @@
+import React, { useEffect, useState } from "react";
+import localize from "@/lib/i18n/localize";
+import { base44 } from "@/api/base44Client";
+import { Loader2 } from "lucide-react";
+import { useTranslation } from "@/lib/i18n/LanguageContext";
+
+// In-app cancellation for a member who already has a subscription: the app
+// asks its own backend to stop the billing, so nobody is sent to an outside
+// site. Shown only when there is something to cancel.
+export default function MembershipCancel() {
+  const { t } = useTranslation();
+  const [hasMembership, setHasMembership] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [canceled, setCanceled] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let alive = true;
+    base44.functions
+      .invoke("cancel-subscription", {})
+      .then((res) => {
+        if (!alive) return;
+        const data = res?.data || {};
+        // Offer cancellation whenever there is something to cancel: an active
+        // membership, or a subscription already recorded with a provider.
+        setHasMembership(Boolean(data.active) || Boolean(data.provider && data.provider !== "none"));
+        setLoaded(true);
+      })
+      .catch(() => alive && setLoaded(true));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const cancelMembership = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      const res = await base44.functions.invoke("cancel-subscription", { confirm: true });
+      if (res?.data?.canceled) {
+        setCanceled(true);
+        setConfirming(false);
+        setHasMembership(false);
+      } else {
+        setError(t("subDialog.cancelError"));
+      }
+    } catch (e) {
+      setError(t("subDialog.cancelError"));
+    }
+    setBusy(false);
+  };
+
+  if (!loaded || (!hasMembership && !canceled)) return null;
+
+  return localize(
+    <div className="mx-auto mt-8 max-w-md rounded-2xl border border-slate-200 bg-slate-50/70 px-5 py-4 text-center">
+      {canceled ? (
+        <p className="text-xs leading-relaxed text-emerald-600">{t("subDialog.cancelDone")}</p>
+      ) : confirming ? (
+        <>
+          <p className="text-xs leading-relaxed text-slate-600">{t("subDialog.cancelConfirmBody")}</p>
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+            <button
+              onClick={cancelMembership}
+              disabled={busy}
+              className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-rose-500 disabled:opacity-60"
+            >
+              {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              {busy ? t("subDialog.cancelling") : t("subDialog.cancelConfirm")}
+            </button>
+            <button
+              onClick={() => setConfirming(false)}
+              disabled={busy}
+              className="rounded-full border border-slate-300 px-4 py-2 text-xs font-medium text-slate-700 transition hover:bg-white disabled:opacity-60"
+            >
+              {t("subDialog.cancelKeep")}
+            </button>
+          </div>
+        </>
+      ) : (
+        <button
+          onClick={() => setConfirming(true)}
+          className="text-xs font-medium text-rose-600 underline-offset-4 transition hover:underline"
+        >
+          {t("subDialog.cancelMembership")}
+        </button>
+      )}
+      {error && <p className="mt-2 text-xs text-rose-500">{error}</p>}
+    </div>
+  );
+}

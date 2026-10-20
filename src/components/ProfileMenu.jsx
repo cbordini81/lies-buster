@@ -24,7 +24,6 @@ export default function ProfileMenu({ onNavigate }) {
   const [savingName, setSavingName] = useState(false);
   const [newSupportCount, setNewSupportCount] = useState(0);
   const [subDialogOpen, setSubDialogOpen] = useState(false);
-  const [manageLink, setManageLink] = useState("");
   const fileRef = useRef(null);
   const menuRef = useRef(null);
 
@@ -74,22 +73,12 @@ export default function ProfileMenu({ onNavigate }) {
     await base44.auth.logout();
   };
 
-  // Opens the membership window inside the app: brand, features and every
-  // plan. A member who already has a subscription is offered a plain link to
-  // its provider page, resolved in the background — opening this never
-  // redirects anyone away from the app.
-  const handleManageSubscription = async () => {
+  // Opens the membership window inside the app: brand, features, every plan,
+  // and an in-app way to cancel an existing subscription. Nothing here ever
+  // sends anyone to an outside site.
+  const handleManageSubscription = () => {
     setOpen(false);
     setSubDialogOpen(true);
-    setManageLink("");
-    try {
-      const res = await base44.functions.invoke("create-portal-session", {});
-      const data = res?.data || {};
-      if (data.provider === "paypal") setManageLink("https://www.paypal.com/myaccount/autopay/");
-      else if (data.url) setManageLink(data.url);
-    } catch (e) {
-      // Nothing to manage yet — the plans in the window are the way forward.
-    }
   };
 
   const startEditName = () => {
@@ -284,7 +273,6 @@ export default function ProfileMenu({ onNavigate }) {
       <MembershipDialog
         open={subDialogOpen}
         onOpenChange={setSubDialogOpen}
-        manageUrl={manageLink}
       />
     </div>
   );

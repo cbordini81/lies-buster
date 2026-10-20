@@ -500,7 +500,13 @@ const it = {
   "subDialog.eyebrow": "Abbonamento Premium",
   "subDialog.title": "Piani di abbonamento",
   "subDialog.features": "Cosa sblocca l'abbonamento",
-  "subDialog.manageExisting": "Gestisci o annulla il mio abbonamento attuale",
+  "subDialog.cancelMembership": "Annulla il mio abbonamento",
+  "subDialog.cancelConfirmBody": "Sei sicuro? Il tuo accesso premium termina subito e puoi riabbonarti qui sotto quando vuoi.",
+  "subDialog.cancelConfirm": "Sì, annulla il mio abbonamento",
+  "subDialog.cancelKeep": "Mantieni il mio abbonamento",
+  "subDialog.cancelling": "Annullamento…",
+  "subDialog.cancelDone": "Il tuo abbonamento è stato annullato. Puoi riabbonarti qui sotto quando vuoi.",
+  "subDialog.cancelError": "Non è stato possibile annullare ora. Riprova.",
 };
 
 export default it;

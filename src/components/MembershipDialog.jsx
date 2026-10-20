@@ -2,9 +2,10 @@ import React from "react";
 import localize from "@/lib/i18n/localize";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Image } from "@/components/ui/image";
-import { Check, Settings } from "lucide-react";
+import { Check } from "lucide-react";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 import PricingPlans from "@/components/PricingPlans";
+import MembershipCancel from "@/components/MembershipCancel";
 
 const LOGO_URL = "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/1be59fbf7_davinci__image1__i_want_actual_binary_code_to_show_through2.png";
 
@@ -21,7 +22,7 @@ const FEATURE_KEYS = [
 
 // The membership window opened from the profile menu: the app's brand, what
 // membership unlocks, and every plan — all inside the app, never a redirect.
-export default function MembershipDialog({ open, onOpenChange, manageUrl }) {
+export default function MembershipDialog({ open, onOpenChange }) {
   const { t } = useTranslation();
 
   return localize(
@@ -61,16 +62,7 @@ export default function MembershipDialog({ open, onOpenChange, manageUrl }) {
             <PricingPlans />
           </div>
 
-          {manageUrl && (
-            <a
-              href={manageUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-6 flex items-center justify-center gap-2 text-xs text-slate-400 underline-offset-4 transition hover:text-slate-600 hover:underline"
-            >
-              <Settings className="h-3.5 w-3.5" /> {t("subDialog.manageExisting")}
-            </a>
-          )}
+          <MembershipCancel />
         </div>
       </DialogContent>
     </Dialog>
