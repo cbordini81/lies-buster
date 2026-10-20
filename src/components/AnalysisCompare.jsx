@@ -9,8 +9,8 @@ function ScoreCard({ item, label }) {
   if (!item) {
     return localize(
       <Card className="p-5 rounded-2xl border-dashed border-slate-200 flex flex-col items-center justify-center text-center min-h-[180px]">
-        <p className="text-sm text-slate-400">{t("compare.selectSecond")}</p>
-        <p className="text-xs text-slate-300 mt-1">{t("compare.pickTwo")}</p>
+        <p className="text-sm text-slate-700">{t("compare.selectSecond")}</p>
+        <p className="text-xs text-slate-700 mt-1">{t("compare.pickTwo")}</p>
       </Card>
     );
   }
@@ -22,19 +22,19 @@ function ScoreCard({ item, label }) {
           {truthful ? <ShieldCheck className="w-5 h-5 text-white" /> : <ShieldAlert className="w-5 h-5 text-white" />}
         </div>
         <div>
-          <p className="text-[11px] uppercase tracking-wide text-slate-500">{label}</p>
-          <p className={`text-lg font-semibold ${truthful ? "text-emerald-700" : "text-rose-700"}`}>
+          <p className="text-[11px] uppercase tracking-wide text-slate-700">{label}</p>
+          <p className={`text-lg font-semibold ${truthful ? "text-emerald-800" : "text-rose-800"}`}>
             {truthful ? t("results.likelyTruthful") : t("results.likelyDeceitful")}
           </p>
         </div>
       </div>
       <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-        <div className="flex justify-between"><span className="text-slate-500">{t("results.truthful")}</span><span className="font-semibold text-emerald-600">{item.truth_score}%</span></div>
-        <div className="flex justify-between"><span className="text-slate-500">{t("results.deceitful")}</span><span className="font-semibold text-rose-600">{item.deceit_score}%</span></div>
-        <div className="flex justify-between"><span className="text-slate-500">{t("compare.triggered")}</span><span className="font-semibold text-slate-700">{item.total ? Math.round((item.triggered_count / item.total) * 100) : 0}%</span></div>
-        <div className="flex justify-between"><span className="text-slate-500">{t("compare.confidence")}</span><span className="font-semibold text-slate-700">{item.confidence}%</span></div>
+        <div className="flex justify-between"><span className="text-slate-700">{t("results.truthful")}</span><span className="font-semibold text-emerald-700">{item.truth_score}%</span></div>
+        <div className="flex justify-between"><span className="text-slate-700">{t("results.deceitful")}</span><span className="font-semibold text-rose-700">{item.deceit_score}%</span></div>
+        <div className="flex justify-between"><span className="text-slate-700">{t("compare.triggered")}</span><span className="font-semibold text-slate-900">{item.total ? Math.round((item.triggered_count / item.total) * 100) : 0}%</span></div>
+        <div className="flex justify-between"><span className="text-slate-700">{t("compare.confidence")}</span><span className="font-semibold text-slate-900">{item.confidence}%</span></div>
       </div>
-      <p className="mt-3 pt-3 border-t border-slate-200/50 text-xs text-slate-500 line-clamp-3 leading-relaxed">{item.text}</p>
+      <p className="mt-3 pt-3 border-t border-slate-200/50 text-xs text-slate-700 line-clamp-3 leading-relaxed">{item.text}</p>
     </Card>
   );
 }
