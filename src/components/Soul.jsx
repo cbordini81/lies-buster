@@ -10,6 +10,7 @@ import SoulComparison from "@/components/SoulComparison";
 import SoulAscendant from "@/components/SoulAscendant";
 import SoulAspects from "@/components/SoulAspects";
 import CityScroll from "@/components/CityScroll";
+import { isValidBirthDate } from "@/lib/birthDate";
 import PlaceInput from "@/components/PlaceInput";
 import { printSoulReading } from "@/lib/soulPrint";
 import MysticWheel from "@/components/MysticWheel";
@@ -75,14 +76,7 @@ function computeChartAspects(bodies) {
   return aspects;
 }
 
-function isValidBirthDate(d) {
-  if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
-  const dt = new Date(`${d}T00:00:00`);
-  if (isNaN(dt.getTime())) return false;
-  const year = parseInt(d.slice(0, 4), 10);
-  const now = new Date().getFullYear();
-  return year >= 1900 && year <= now;
-}
+
 
 function FieldRow({ letter, label, children }) {
   return localize(

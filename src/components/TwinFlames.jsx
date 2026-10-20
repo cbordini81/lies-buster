@@ -10,6 +10,7 @@ import AmbientMusic from "@/components/AmbientMusic";
 import CompositeAspects from "@/components/CompositeAspects";
 import CompositeChartWheel from "@/components/CompositeChartWheel";
 import KarmicAspects from "@/components/KarmicAspects";
+import { isValidBirthDate } from "@/lib/birthDate";
 import KarmicChartWheel from "@/components/KarmicChartWheel";
 import KarmicGlossary from "@/components/KarmicGlossary";
 import { printTwinFlamesReading } from "@/lib/twinFlamesPrint";
@@ -55,14 +56,7 @@ function FieldRow({ letter, label, children }) {
 const inputClass = "w-full px-0 py-1 bg-transparent border-0 border-b focus:outline-none text-[15px] placeholder:text-[#b8a7c8] transition-colors";
 const inputStyle = { fontFamily: SERIF, color: INK, borderColor: "#c9b8d6" };
 
-function isValidBirthDate(d) {
-  if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
-  const dt = new Date(`${d}T00:00:00`);
-  if (isNaN(dt.getTime())) return false;
-  const year = parseInt(d.slice(0, 4), 10);
-  const now = new Date().getFullYear();
-  return year >= 1900 && year <= now;
-}
+
 
 export default function TwinFlames() {
   const { lang, t } = useLanguage();

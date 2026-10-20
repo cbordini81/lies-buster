@@ -10,6 +10,7 @@ import NatalChartSummary from "@/components/NatalChartSummary";
 import { printSynastryReading } from "@/lib/synastryPrint";
 import { printNatalReading } from "@/lib/natalPrint";
 import MysticalSummary from "@/components/MysticalSummary";
+import { isValidBirthDate } from "@/lib/birthDate";
 import CityScroll from "@/components/CityScroll";
 import PlaceInput from "@/components/PlaceInput";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -74,14 +75,7 @@ const inputStyle = {
   borderColor: "#c9b896",
 };
 
-function isValidBirthDate(d) {
-  if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
-  const dt = new Date(`${d}T00:00:00`);
-  if (isNaN(dt.getTime())) return false;
-  const year = parseInt(d.slice(0, 4), 10);
-  const now = new Date().getFullYear();
-  return year >= 1900 && year <= now;
-}
+
 
 export default function AstroReading() {
   const { lang, t } = useLanguage();
