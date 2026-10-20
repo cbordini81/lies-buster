@@ -679,6 +679,30 @@ export const PARAM_META_IT = {
       ? `Spiegazioni alternative "${hit.phrase}" — indica un altro colpevole o un altra versione delle tue azioni invece dei dettagli richiesti.`
       : "Nessuna spiegazione alternativa che sposta la responsabilita rilevata.",
   },
+  79: {
+    name: "Ammissione di una modifica nascosta a un documento condiviso",
+    detail: (hit) => hit.triggered
+      ? `Modifica ammessa "${hit.phrase}" — il documento e stato cambiato dopo che l avevi gia visto, senza dirlo.`
+      : "Nessuna ammissione di modifica nascosta rilevata.",
+  },
+  80: {
+    name: 'Omissione ammessa ("non te l ho detto")',
+    detail: (hit) => hit.triggered
+      ? `Omissione ammessa "${hit.phrase}" — la modifica e stata taciuta invece di essere dichiarata.`
+      : "Nessuna omissione ammessa rilevata.",
+  },
+  81: {
+    name: 'Richiesta di lasciare la cosa fuori dal registro ("non riaprire la cronologia")',
+    detail: (hit) => hit.triggered
+      ? `Richiesta di soppressione "${hit.phrase}" — ti chiede di non sollevare, riaprire o controllare la questione.`
+      : "Nessuna richiesta di lasciare la cosa fuori dal registro rilevata.",
+  },
+  82: {
+    name: 'Proposta di procedere con la versione modificata ("teniamo i dati aggiornati")',
+    detail: (hit) => hit.triggered
+      ? `Proposta "${hit.phrase}" — tenere la versione modificata e proseguire da li.`
+      : "Nessuna proposta di procedere con la versione modificata rilevata.",
+  },
 };
 
 // Italian summary opinions + prefixes (mirror the English ones in analyzeText)

@@ -651,6 +651,103 @@ const ALT_EXPLANATION_78 = [
   "o quizas", "o tal vez", "probablemente te olvidaste",
 ];
 
+// 79 — Admitted covert change to a shared record ("I changed the figures after
+// you reviewed it"). The edit itself is owned, while conceding it was made
+// after the other person had already seen the record — unannounced.
+const COVERT_CHANGE_79 = [
+  "i changed the figures", "i changed the numbers", "i changed the report",
+  "i changed the document", "i changed it after", "i changed them after",
+  "i edited the figures", "i edited the numbers", "i edited the report",
+  "i edited the document", "i altered the figures", "i altered the numbers",
+  "i altered the report", "i adjusted the figures", "i adjusted the numbers",
+  "i updated the figures", "i updated the numbers", "i updated the report",
+  "after you reviewed it", "after you reviewed them", "after youd reviewed it",
+  "after you saw it", "after you had seen it", "after you already reviewed",
+  "after you had already seen", "behind your back", "without telling you",
+  "without asking you", "without checking with you", "without saying anything to you",
+  // Italian
+  "ho cambiato i dati", "ho cambiato le cifre", "ho cambiato i numeri",
+  "ho modificato i dati", "ho modificato le cifre", "ho modificato il rapporto",
+  "ho cambiato il rapporto", "ho cambiato il documento", "dopo che lo avevi visto",
+  "dopo che l avevi visto", "dopo che lo avevi letto", "senza dirtelo",
+  "senza chiedertelo", "senza dire niente", "alle tue spalle",
+  // Spanish
+  "cambie las cifras", "cambie los datos", "cambie los numeros",
+  "modifique las cifras", "modifique los datos", "modifique el informe",
+  "cambie el informe", "cambie el documento", "despues de que lo revisaste",
+  "despues de que lo viste", "despues de que lo leiste", "sin decirte",
+  "sin preguntarte", "sin decir nada", "a tus espaldas",
+];
+
+// 80 — Withholding by omission, admitted ("I didn't mention the edits"). The
+// change was left unsaid, and the message says so outright instead of
+// accounting for the silence.
+const WITHHELD_80 = [
+  "i didnt mention", "i did not mention", "i didnt tell you", "i did not tell you",
+  "i didnt say anything", "i did not say anything", "i never mentioned",
+  "i never told you", "i left that out", "i left it out", "i left this out",
+  "i left out the part", "i kept it from you", "i kept this from you",
+  "i kept that from you", "i withheld", "i chose not to mention",
+  "i chose not to tell you", "i decided not to mention", "i decided not to tell you",
+  "i didnt bring it up", "didnt bring it up", "i omitted", "i left it unsaid",
+  // Italian
+  "non te l ho detto", "non l ho menzionato", "non l ho detto",
+  "non ti ho detto niente", "non ne ho parlato", "non ho detto niente",
+  "l ho tenuto per me", "ho preferito non dirtelo", "ho deciso di non dirtelo",
+  "non l ho fatto presente", "l ho omesso", "non l ho tirato fuori",
+  // Spanish
+  "no te lo dije", "no te lo mencione", "no lo mencione", "no te dije nada",
+  "no te lo conte", "no dije nada", "no lo comente", "me lo guarde para mi",
+  "preferi no decirte", "decidi no decirte", "lo omiti", "no lo saque a relucir",
+];
+
+// 81 — Asking to keep it out of the record ("don't reopen the version history").
+// A request that the matter not be raised, reopened or checked at all, so the
+// record stays as it is.
+const BURY_RECORD_81 = [
+  "dont reopen the version history", "dont reopen the history", "dont reopen it",
+  "please dont reopen", "dont bring this up", "dont bring it up",
+  "dont mention this", "dont mention it", "dont raise this", "dont raise it",
+  "dont talk about this", "dont talk about it", "lets not talk about this",
+  "lets not discuss this", "keep this between us", "keep it between us",
+  "no need to mention this", "no need to bring this up", "leave the version history",
+  "leave it out of the record", "keep it out of the record", "not worth bringing up",
+  // Italian
+  "non riaprire la cronologia", "non riaprire la storia", "non tirare fuori questo",
+  "non tirarlo fuori", "non parlarne", "non nominarlo", "non farlo presente",
+  "tienilo tra noi", "resti tra noi", "non portarlo in riunione",
+  "non sollevare la cosa", "non serve parlarne",
+  // Spanish
+  "no reabras el historial", "no reabras la historia", "no saques esto",
+  "no lo saques", "no menciones esto", "no lo menciones", "no hablemos de esto",
+  "no lo traigas a colacion", "que quede entre nosotros",
+  "no lo pongas sobre la mesa", "no hace falta mencionarlo",
+];
+
+// 82 — Proposing to proceed on the altered version ("we should stick to the
+// revised figures"). Once the change is on the record, the message asks to keep
+// the altered version and carry on from it.
+const KEEP_ALTERED_82 = [
+  "stick to the revised", "stick with the revised", "stick to the updated",
+  "stick with the updated", "keep the revised", "keep the updated figures",
+  "keep the updated numbers", "keep the new figures", "keep the new numbers",
+  "keep the new version", "keep the edited version", "use the revised figures",
+  "use the updated figures", "go with the revised", "go with the updated",
+  "say the report was updated", "say it was updated", "leave the revised figures",
+  "leave the version as it is", "leave the file as it is", "leave the document as it is",
+  "keep the change in place", "keep the edit",
+  // Italian
+  "teniamo i dati aggiornati", "teniamo le cifre aggiornate", "restiamo sui dati aggiornati",
+  "usiamo i dati aggiornati", "lasciamo i dati aggiornati", "teniamo la versione aggiornata",
+  "diciamo che il rapporto e stato aggiornato", "diciamo che e stato aggiornato",
+  "lasciamo la versione cosi", "teniamo la modifica",
+  // Spanish
+  "quedemonos con los datos actualizados", "quedemonos con las cifras actualizadas",
+  "usemos los datos actualizados", "dejemos los datos actualizados",
+  "mantengamos la version actualizada", "digamos que el informe fue actualizado",
+  "digamos que se actualizo", "dejemos la version asi", "mantengamos el cambio",
+];
+
 // ─── Text utilities ──────────────────────────────────────────────
 
 // Phones and word processors paste typographic apostrophes (’ ‘ ‛ ′) instead of
@@ -1528,6 +1625,46 @@ export function analyzeText(rawText, lang = "en") {
         : "No responsibility-shifting alternative explanations detected."));
   }
 
+  // 79 — Admitted covert change to a shared record.
+  {
+    const hits = collectMatches(COVERT_CHANGE_79, squashed);
+    params.push(mk(79, { triggered: hits.length > 0, phrase: hits[0] || "", count: hits.length, matches: hits },
+      'Admitted covert change to a shared record ("I changed the figures after you reviewed it")',
+      hits.length
+        ? `Admitted change "${hits[0]}" — the record was altered after you had already seen it, without saying so.`
+        : "No admitted covert change to a shared record detected."));
+  }
+
+  // 80 — Withholding by omission, admitted.
+  {
+    const hits = collectMatches(WITHHELD_80, squashed);
+    params.push(mk(80, { triggered: hits.length > 0, phrase: hits[0] || "", count: hits.length, matches: hits },
+      'Withholding by omission, admitted ("I didn\'t mention the edits")',
+      hits.length
+        ? `Admitted omission "${hits[0]}" — the change was left unsaid rather than disclosed.`
+        : "No admitted withholding by omission detected."));
+  }
+
+  // 81 — Asking to keep it out of the record.
+  {
+    const hits = collectMatches(BURY_RECORD_81, squashed);
+    params.push(mk(81, { triggered: hits.length > 0, phrase: hits[0] || "", count: hits.length, matches: hits },
+      'Asking to keep it out of the record ("don\'t reopen the version history")',
+      hits.length
+        ? `Suppression request "${hits[0]}" — asking you not to raise, reopen or check the matter at all.`
+        : "No request to keep the matter out of the record detected."));
+  }
+
+  // 82 — Proposing to proceed on the altered version.
+  {
+    const hits = collectMatches(KEEP_ALTERED_82, squashed);
+    params.push(mk(82, { triggered: hits.length > 0, phrase: hits[0] || "", count: hits.length, matches: hits },
+      'Proposing to proceed on the altered version ("we should stick to the revised figures")',
+      hits.length
+        ? `Proposal "${hits[0]}" — keeping the altered version and carrying on from it.`
+        : "No proposal to proceed on the altered version detected."));
+  }
+
   // ─── Scoring (language-agnostic) ─────────────────────────────
   const triggeredCount = params.filter((p) => p.triggered).length;
   const weightedCount = params.reduce((sum, p) => sum + (p.count || 0) * (SEVERITY[p.number] || 1), 0);
@@ -1654,6 +1791,7 @@ const TRIGGER_TERMS = [
   ...CREDIBILITY_ATTACK_74, ...ABSOLUTE_DENIAL_75,
   ...VAGUE_TIMELINE_76, ...VAGUE_CLOSURE_76, ...RESIST_CHECKIN_77,
   ...ALT_EXPLANATION_78,
+  ...COVERT_CHANGE_79, ...WITHHELD_80, ...BURY_RECORD_81, ...KEEP_ALTERED_82,
 ];
 
 function buildNormMap(raw) {

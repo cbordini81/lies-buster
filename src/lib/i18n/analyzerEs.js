@@ -681,6 +681,30 @@ export const PARAM_META_ES = {
       ? `Explicaciones alternativas "${hit.phrase}" — señala a otro culpable o a otra version de tus acciones en lugar de los detalles pedidos.`
       : "Ninguna explicacion alternativa que desvie la responsabilidad detectada.",
   },
+  79: {
+    name: "Cambio encubierto admitido en un documento compartido",
+    detail: (hit) => hit.triggered
+      ? `Cambio admitido "${hit.phrase}" — el documento se modifico despues de que ya lo habias visto, sin avisar.`
+      : "Ningun cambio encubierto admitido detectado.",
+  },
+  80: {
+    name: 'Omision admitida ("no te lo dije")',
+    detail: (hit) => hit.triggered
+      ? `Omision admitida "${hit.phrase}" — el cambio se callo en vez de declararse.`
+      : "Ninguna omision admitida detectada.",
+  },
+  81: {
+    name: 'Peticion de dejar el asunto fuera del registro ("no reabras el historial")',
+    detail: (hit) => hit.triggered
+      ? `Peticion de supresion "${hit.phrase}" — te pide no sacar, reabrir ni revisar el asunto.`
+      : "Ninguna peticion de dejar el asunto fuera del registro detectada.",
+  },
+  82: {
+    name: 'Propuesta de seguir con la version modificada ("quedemonos con los datos actualizados")',
+    detail: (hit) => hit.triggered
+      ? `Propuesta "${hit.phrase}" — mantener la version modificada y continuar desde ahi.`
+      : "Ninguna propuesta de seguir con la version modificada detectada.",
+  },
 };
 
 // Spanish summary opinions + prefixes (mirror the English/Italian ones)

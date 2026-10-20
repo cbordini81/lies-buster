@@ -67,6 +67,14 @@ export const THEMES: Record<string, Theme> = {
       es: "el lenguaje minimiza o invalida — el tipo de wording que puede hacerte dudar de tu propia lectura",
     },
   },
+  concealment: {
+    nums: [79, 80, 81, 82],
+    signal: {
+      en: "a change was made to a shared record behind your back and then kept quiet, with a request to leave it alone and carry on from the altered version",
+      it: "una modifica è stata fatta a un documento condiviso alle tue spalle e poi taciuta, con la richiesta di lasciarla stare e proseguire dalla versione modificata",
+      es: "se hizo un cambio en un documento compartido a tus espaldas y luego se calló, con la petición de dejarlo así y seguir con la versión modificada",
+    },
+  },
 };
 
 // Map a parameter number to its theme key, or null if unclassified.
