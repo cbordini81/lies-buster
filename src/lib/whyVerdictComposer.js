@@ -1,5 +1,4 @@
 // Client-side deterministic "Why this verdict?" composer — Angela's voice.
-// Port of base44/functions/explain-deception/composer.ts.
 // Grounded, direct, kind, compassionate. Plainspoken warmth, practical
 // wisdom, gentle humor — her OWN expressions. Quotes the actual words
 // from the message and explains why they matter. EN/IT/ES. No LLM, no
