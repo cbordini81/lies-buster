@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
-import { ShieldCheck, Eye, AlertCircle, LogIn, X } from "lucide-react";
+import { Eye, AlertCircle, LogIn, X } from "lucide-react";
+import { Image } from "@/components/ui/image";
+
+const LOGO_URL = "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/1be59fbf7_davinci__image1__i_want_actual_binary_code_to_show_through2.png";
 
 const STORAGE_KEY = "lb_intro_dismissed";
 const IS_PREVIEW = import.meta.env.DEV || window.location.hostname.startsWith("preview-sandbox--");
@@ -40,8 +43,10 @@ export default function FirstVisitIntro({ forceOpen = false, onClose }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-black/80 backdrop-blur-sm">
       <div className="w-full max-w-lg rounded-2xl border border-amber-500/20 bg-neutral-900 p-6 sm:p-8 shadow-2xl">
-        <div className="flex items-center gap-2 mb-5">
-          <ShieldCheck className="w-6 h-6 text-amber-300" />
+        <div className="flex items-center gap-3 mb-5">
+          <div className="w-11 h-11 rounded-xl overflow-hidden shrink-0 ring-1 ring-amber-500/20">
+            <Image src={LOGO_URL} alt="Lies Buster logo" className="w-full h-full" fittingType="fill" />
+          </div>
           <h3 className="text-lg font-semibold text-amber-300">{t("intro.title")}</h3>
         </div>
         <div className="space-y-4 text-sm leading-relaxed text-neutral-300">
