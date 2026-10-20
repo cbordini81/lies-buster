@@ -66,6 +66,12 @@ export default function CityScroll({ selectedPlace, onSelect }) {
       setLiveLoading(false);
       return;
     }
+    // A name the offline atlas already holds exactly needs no server round-trip.
+    if (WORLD_CITIES.some((c) => c.city.toLowerCase() === q.toLowerCase())) {
+      setLiveResults([]);
+      setLiveLoading(false);
+      return;
+    }
     setLiveLoading(true);
     const t = setTimeout(async () => {
       try {

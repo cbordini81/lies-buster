@@ -11,6 +11,7 @@ import DeceitGauge from "@/components/DeceitGauge";
 import WhyVerdict from "@/components/WhyVerdict";
 import NarcissistAlert from "@/components/NarcissistAlert";
 import ExpertOpinion from "@/components/ExpertOpinion";
+import useExpertOpinion from "@/hooks/useExpertOpinion";
 
 export default function AnalysisResults({ result, text, subjectName }) {
   const { parameters, truth_score, deceit_score, summary, confidence, triggeredCount, total } = result;
@@ -25,6 +26,8 @@ export default function AnalysisResults({ result, text, subjectName }) {
   };
   const s = toneStyles[tone];
   const fullResult = useMemo(() => ({ ...result, text }), [result, text]);
+  // One LLM request per analysis, shared by the opinion card and the share card.
+  const expert = useExpertOpinion(fullResult, subjectName);
 
   return localize(
     <div className="mt-8 space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-500">
@@ -77,9 +80,9 @@ export default function AnalysisResults({ result, text, subjectName }) {
         </div>
       </Card>
 
-      <ExpertOpinion result={fullResult} subjectName={subjectName} />
+      <ExpertOpinion opinion={expert.opinion} loading={expert.loading} failed={expert.failed} />
 
-      <AnalysisShareButtons result={fullResult} subjectName={subjectName} />
+      <AnalysisShareButtons result={fullResult} subjectName={subjectName} expert={expert} />
 
       <WhyVerdict result={fullResult} />
 

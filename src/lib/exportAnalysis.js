@@ -1,10 +1,11 @@
-import { jsPDF } from "jspdf";
 import { getVerdict } from "@/lib/deceptionAnalyzer";
 import { fetchExpertOpinion, fetchWhyVerdict } from "@/lib/expertOpinion";
 import { translate } from "@/lib/i18n/translations";
 
 export async function downloadAnalysisPDF(originalText, result, subjectName, lang) {
   const t = (key, vars) => translate(lang, key, vars);
+  // Loaded on the first download, not when the results screen opens.
+  const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "pt", format: "a4" });
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();

@@ -9,7 +9,6 @@ import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
 import { analyzeText } from "@/lib/deceptionAnalyzer";
 import { validateAnalysisInput } from "@/lib/analysisGuard";
-import MilestoneRewardPopup from "@/components/MilestoneRewardPopup";
 import BunnyCompanion from "@/components/BunnyCompanion";
 import ProfileMenu from "@/components/ProfileMenu";
 import AstroSubNav from "@/components/AstroSubNav";
@@ -35,6 +34,9 @@ const TwinFlamesPreview = React.lazy(() => import("@/components/TwinFlamesPrevie
 const SoulPreview = React.lazy(() => import("@/components/SoulPreview"));
 const InspirationFeed = React.lazy(() => import("@/components/InspirationFeed"));
 const CommunityInspiration = React.lazy(() => import("@/components/CommunityInspiration"));
+// Only pulled in when a milestone reward actually appears — keeps the
+// animation library and confetti out of the first screen.
+const MilestoneRewardPopup = React.lazy(() => import("@/components/MilestoneRewardPopup"));
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { useAuth } from "@/lib/AuthContext";
 import { getAccessStatus } from "@/lib/accessCheck";
@@ -51,6 +53,9 @@ export default function Home() {
   const [text, setText] = useState("");
   const [subjectName, setSubjectName] = useState("");
   const [result, setResult] = useState(null);
+  // The text the current result belongs to — kept separate from the editable
+  // box so editing the next message cannot re-file an opinion for this one.
+  const [analyzedText, setAnalyzedText] = useState("");
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [savedFlash, setSavedFlash] = useState(false);
@@ -70,7 +75,7 @@ export default function Home() {
   const [forceIntro, setForceIntro] = useState(false);
   const { toast } = useToast();
   const { lang, t } = useLanguage();
-  const { refreshUser, isAuthenticated, navigateToLogin } = useAuth();
+  const { user, refreshUser, isAuthenticated, navigateToLogin } = useAuth();
 
   const playClick = () => {
     try {
@@ -93,6 +98,7 @@ export default function Home() {
     playClick();
     const res = analyzeText(text, lang);
     setResult(res);
+    setAnalyzedText(text.trim());
     setSaved(false);
     setShowFeed(false);
     try {
@@ -147,6 +153,7 @@ export default function Home() {
     setText("");
     setSubjectName("");
     setResult(null);
+    setAnalyzedText("");
     setShowFeed(false);
   };
 
@@ -185,12 +192,16 @@ export default function Home() {
   }, [tab]);
 
   useEffect(() => {
-    base44.auth.me().then((u) => {
-      setAnalysisCycleCount(u.analysis_cycle_count || 0);
-      // First use of the app — starts the one-time 7-day trial through the
-      // get-access function, so every gated feature opens for trial users.
-      getAccessStatus();
-    }).catch(() => {});
+    // The auth layer has already loaded the user — reuse it rather than asking
+    // for the same profile a second time on every app open.
+    if (!user) return;
+    setAnalysisCycleCount(user.analysis_cycle_count || 0);
+    // First use of the app — starts the one-time 7-day trial through the
+    // get-access function, so every gated feature opens for trial users.
+    getAccessStatus();
+  }, [user?.id]);
+
+  useEffect(() => {
     // Derive Astro (20), Twin Flames (250) and Soul (400) unlock state directly
     // from the user's actual analysis count, so access never depends on a flag.
     base44.entities.Analysis.count({}).then((total) => {
@@ -333,7 +344,7 @@ export default function Home() {
               </div>
             </Card>
 
-            {result && <AnalysisResults result={result} text={text} subjectName={subjectName} />}
+            {result && <AnalysisResults result={result} text={analyzedText} subjectName={subjectName} />}
 
             {result && (
               <div className="mt-4 flex justify-center">
@@ -455,10 +466,11 @@ export default function Home() {
       </footer>
 
       {rewardQueue.length > 0 && !showBunny &&
-      <MilestoneRewardPopup
-        reward={rewardQueue[0]}
-        onClose={() => setRewardQueue((q) => q.slice(1))} />
-
+      <React.Suspense fallback={null}>
+        <MilestoneRewardPopup
+          reward={rewardQueue[0]}
+          onClose={() => setRewardQueue((q) => q.slice(1))} />
+      </React.Suspense>
       }
 
       {showBunny && <BunnyCompanion onClose={() => setShowBunny(false)} />}

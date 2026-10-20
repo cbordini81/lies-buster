@@ -5,33 +5,33 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 import AnalysisShareCard from "@/components/AnalysisShareCard";
 import ShareCardDialog from "@/components/sharing/ShareCardDialog";
 import useShareCard from "@/components/sharing/useShareCard";
-import { buildFallbackOpinion, fetchExpertOpinion, fetchWhyVerdict } from "@/lib/expertOpinion";
+import { fetchWhyVerdict } from "@/lib/expertOpinion";
 
 // One card, one image build shared by both platform buttons — avoids rendering
 // two heavy offscreen dial SVGs and running two captures on mobile.
-export default function AnalysisShareButtons({ result, subjectName }) {
+// The expert opinion arrives as a prop (one LLM request per analysis, owned by
+// the results screen); "why this verdict" is composed locally, no request.
+export default function AnalysisShareButtons({ result, subjectName, expert }) {
   const { lang } = useLanguage();
   const [platform, setPlatform] = useState(null);
   // The share image is only built once the user actually asks to share.
   const [shareRequested, setShareRequested] = useState(false);
-  const [expert, setExpert] = useState(() => buildFallbackOpinion(result?.parameters, subjectName, lang));
   const [why, setWhy] = useState(null);
   const [buildKey, setBuildKey] = useState(0);
   const cardRef = useRef(null);
 
   useEffect(() => {
     let cancelled = false;
-    setExpert(buildFallbackOpinion(result?.parameters, subjectName, lang));
     setWhy(null);
-    const expertP = fetchExpertOpinion(result, subjectName, lang)
-      .then((t) => { if (!cancelled && t) setExpert(t); })
-      .catch(() => {});
-    const whyP = fetchWhyVerdict(result, lang)
+    fetchWhyVerdict(result, lang)
       .then((d) => { if (!cancelled && d) setWhy(d); })
       .catch(() => {});
-    Promise.all([expertP, whyP]).then(() => { if (!cancelled) setBuildKey((k) => k + 1); });
     return () => { cancelled = true; };
-  }, [result, subjectName, lang]);
+  }, [result, lang]);
+
+  // Re-capture the card once the live opinion and the local verdict are on it.
+  const settled = !expert?.loading && !!why;
+  useEffect(() => { if (settled) setBuildKey((k) => k + 1); }, [settled]);
 
   // The capture is heavy: html2canvas rasterises the whole 1080px card, and it
   // used to run eagerly twice per result (on mount, then again when the live
@@ -53,7 +53,7 @@ export default function AnalysisShareButtons({ result, subjectName }) {
       </div>
       <ShareCardDialog platform={platform} onClose={() => setPlatform(null)} image={image} error={error} building={building} retry={retry} />
       <div style={{ position: "fixed", left: "-99999px", top: 0, pointerEvents: "none" }} aria-hidden="true">
-        <AnalysisShareCard ref={cardRef} result={result} subjectName={subjectName} expert={expert} why={why} />
+        <AnalysisShareCard ref={cardRef} result={result} subjectName={subjectName} expert={expert?.opinion || ""} why={why} />
       </div>
     </>
   );

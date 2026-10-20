@@ -47,8 +47,20 @@ export default function DirectMessages({ user, initialRecipientId, initialRecipi
 
   useEffect(() => {
     loadConversations();
-    const unsub = base44.entities.DirectMessage.subscribe(() => loadConversations());
-    return unsub;
+    // A burst of messages used to fire one full reload per event; coalesce them
+    // into a single refresh.
+    let timer = null;
+    const unsub = base44.entities.DirectMessage.subscribe(() => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        timer = null;
+        loadConversations();
+      }, 400);
+    });
+    return () => {
+      if (timer) clearTimeout(timer);
+      unsub();
+    };
   }, [loadConversations]);
 
   return (

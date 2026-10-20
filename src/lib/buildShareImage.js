@@ -1,5 +1,3 @@
-import html2canvas from "html2canvas";
-
 async function waitForImages(node) {
   const imgs = Array.from(node.querySelectorAll("img"));
   await Promise.all(imgs.map((img) => img.complete ? Promise.resolve() : new Promise((resolve) => {
@@ -10,6 +8,8 @@ async function waitForImages(node) {
 
 export async function buildShareImage(node, filename = "lies-buster-share.png") {
   if (!node) throw new Error("The share card is not ready.");
+  // Loaded on the first share, not when the results screen opens.
+  const { default: html2canvas } = await import("html2canvas");
   await document.fonts?.ready;
   await waitForImages(node);
   const width = node.offsetWidth || 1080;

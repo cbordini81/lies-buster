@@ -1,61 +1,13 @@
-import React, { useState, useEffect, memo } from "react";
+import React, { memo } from "react";
 import { Card } from "@/components/ui/card";
 import { Lightbulb, Loader2, AlertCircle } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { useAuth } from "@/lib/AuthContext";
-import { base44 } from "@/api/base44Client";
-import { composeExpertOpinion } from "@/lib/expertOpinionComposer";
-import { displayName } from "@/lib/userName";
 
-function ExpertOpinionImpl({ result, subjectName }) {
+// Presentational only. The single LLM request per analysis lives in
+// useExpertOpinion on the results screen, so the share card reuses this exact
+// text instead of asking the model a second time.
+function ExpertOpinionImpl({ opinion, loading, failed }) {
   const { lang, t } = useLanguage();
-  const { user } = useAuth();
-
-  const [opinion, setOpinion] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    const userName = displayName(user);
-    const fallback = composeExpertOpinion({
-      parameters: result?.parameters || [],
-      truthScore: result?.truth_score ?? 0,
-      deceitScore: result?.deceit_score ?? 0,
-      subjectName: subjectName || "",
-      userName,
-      lang,
-    });
-
-    setLoading(true);
-    setFailed(false);
-    setOpinion(null);
-
-    base44.functions
-      .invoke("expert-opinion", { result, subjectName, lang })
-      .then((res) => {
-        if (cancelled) return;
-        const opinionText = res?.data?.opinion || res?.opinion;
-        if (opinionText) {
-          setOpinion(opinionText);
-        } else {
-          // LLM returned null (clean result, no markers) — use fallback.
-          setOpinion(fallback);
-        }
-      })
-      .catch((e) => {
-        if (cancelled) return;
-        console.error("expert-opinion LLM call failed:", e);
-        setFailed(true);
-        setOpinion(fallback);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [result, lang, subjectName, user]);
 
   const loadingText =
     lang === "it"
