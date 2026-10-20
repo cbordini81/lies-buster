@@ -13,8 +13,10 @@ import { composeOpinion } from './composer.ts';
 //  - Premium required: only authenticated, subscribed users trigger the LLM.
 //    Free users get the same local fallback — no integration credits burned.
 //  - Input caps: text 3000 chars, subjectName 200, userName 100.
-//  - The prompt never includes raw marker names, trigger phrases, or the
-//    user's source text — only theme-level patterns and the verdict band.
+//  - The prompt never includes raw marker names, indicator labels, or
+//    per-marker scores, but it does carry the message text and the wordings
+//    that stood out, so the opinion can quote the real evidence and explain
+//    why it matters.
 const rateLimitOk = createRateLimiter(10);
 
 function deceitBand(score: number): "low" | "moderate" | "high" {
@@ -25,13 +27,16 @@ function deceitBand(score: number): "low" | "moderate" | "high" {
 
 function buildPrompt(params: {
   triggeredNums: number[];
+  flaggedPhrases: string[];
+  text: string;
   deceitScore: number;
   truthScore: number;
   subjectName: string;
   userName: string;
   lang: Lang;
 }): string {
-  const { triggeredNums, deceitScore, truthScore, subjectName, userName, lang } = params;
+  const { triggeredNums, flaggedPhrases, text, deceitScore, truthScore, subjectName, userName, lang } = params;
+  const flaggedList = flaggedPhrases.length > 0 ? flaggedPhrases.map((p) => `"${p}"`).join(", ") : "";
   const band = deceitBand(deceitScore);
   const themes = topThemes(triggeredNums);
   const writer = subjectName.trim() || (lang === "it" ? "chi ha scritto" : lang === "es" ? "quien escribió" : "the writer");
@@ -86,8 +91,15 @@ function buildPrompt(params: {
     verdictContext,
     patternGuide,
     `The person who wrote the message is "${writer}". Use this name naturally throughout — do not overuse it, but let it appear as a real person would in conversation.`,
-    `NEVER list, name, or quote specific deception markers, trigger phrases, or technical indicator names. Integrate every insight into flowing narrative prose.`,
-    `NEVER quote or reproduce the original message text. Refer to patterns and tone only.`,
+    `Here is the message ${writer} sent, exactly as written:\n"""\n${text}\n"""`,
+    flaggedList
+      ? `These wordings stood out to the analysis, listed in normalised form: ${flaggedList}. Locate each one in the message above and quote it as it actually appears there.`
+      : "",
+    `Ground every point in that message. Quote the specific words or short phrases that stood out — keep each quote to a few words — and explain in plain language why that wording could be a red flag in this message: what it does, what it leaves vague or deflects, and what a direct answer would have said instead.`,
+    `Cover each flagged wording once. Never repeat the same quote or the same point in a later paragraph.`,
+    `Name a flagged wording by quoting it, never by category. NEVER name, number, or label analysis categories, indicators, parameters or markers, and never say a word "triggered" something or that a marker fired.`,
+    `Never present the read as proof. Say plainly where a wording may simply be uncertainty, nerves, or habit rather than deceit, and keep clear the difference between what the language suggests and what it proves.`,
+    `Stay in your voice, but do not fill space with extended metaphors or generic reflection about people, life, or roads in the abstract — every paragraph must touch the actual words and content of this message.`,
     `Vary your sentence structure and metaphors — avoid repeating the same phrasing or imagery across paragraphs.`,
     `Target length: 400-600 words. Write in 3-5 natural paragraphs separated by blank lines.`,
     closingGuide,
@@ -118,6 +130,19 @@ export default async function(req) {
     const triggeredParams = parameters.filter((p) => p && p.triggered);
     const truthScore = Number(result.truth_score) || 0;
     const deceitScore = Number(result.deceit_score) || 0;
+    const text = String(result.text || "").slice(0, 3000);
+
+    // The wordings that stood out — passed as quotes so the opinion can point
+    // at real evidence in the message. Marker names/numbers are never passed.
+    const flaggedPhrases: string[] = [];
+    for (const p of triggeredParams) {
+      const matches = Array.isArray(p.matches) ? p.matches : [];
+      for (const m of matches) {
+        const phrase = String(m || "").trim().slice(0, 60);
+        if (phrase && !flaggedPhrases.includes(phrase)) flaggedPhrases.push(phrase);
+      }
+      if (flaggedPhrases.length >= 12) break;
+    }
 
     // Clean result — no opinion needed.
     if (triggeredParams.length === 0 && deceitScore === 0) {
@@ -142,7 +167,7 @@ export default async function(req) {
         parameters,
         truthScore,
         deceitScore,
-        text: String(result.text || "").slice(0, 3000),
+        text,
         subjectName,
         userName,
         lang,
@@ -154,6 +179,8 @@ export default async function(req) {
     const triggeredNums = triggeredParams.map((p) => p.number);
     const prompt = buildPrompt({
       triggeredNums,
+      flaggedPhrases,
+      text,
       deceitScore,
       truthScore,
       subjectName,

@@ -77,9 +77,9 @@ export default function AnalysisResults({ result, text, subjectName }) {
         </div>
       </Card>
 
-      <ExpertOpinion result={result} subjectName={subjectName} />
+      <ExpertOpinion result={fullResult} subjectName={subjectName} />
 
-      <AnalysisShareButtons result={result} subjectName={subjectName} />
+      <AnalysisShareButtons result={fullResult} subjectName={subjectName} />
 
       <WhyVerdict result={fullResult} />
 
