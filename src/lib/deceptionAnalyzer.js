@@ -342,6 +342,16 @@ const CONTROL_64 = [
   "no quiero discutir", "no quiero pelear", "no quiero pasar la noche", "no sigamos peleando",
   "si sigues sacando esto", "si sigues sacandolo", "sigues sacando esto", "lo sacas otra vez",
   "dejo de responder", "ya no hablo de esto", "si sigues insistiendo", "no hablemos mas de esto",
+  // Also covers reframing the exchange as an accusation in order to close it
+  // down — a behaviour the owner named directly. Entries here are deliberately
+  // kept free of one another, because this marker counts every phrase that
+  // matches.
+  "making this into an accusation", "making it into an accusation",
+  "turning this into an accusation", "turning it into an accusation",
+  "making this an accusation", "making it an accusation",
+  "non trasformare questo in un accusa", "stai trasformando questo in un accusa",
+  "non farne un accusa",
+  "convertir esto en una acusacion", "conviertas esto en una acusacion",
 ];
 
 const BLAME_REVERSAL_65 = [
