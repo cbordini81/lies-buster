@@ -49,10 +49,10 @@ function buildPrompt(params: {
   const langLabel = lang === "it" ? "ITALIAN" : lang === "es" ? "SPANISH" : "ENGLISH";
 
   const voiceGuide = lang === "it"
-    ? `Scrivi nell'italiano di ${name}, con la voce calda, umana e narrativa di Matthew McConaughey — come un amico saggio seduto con te al tramonto che riflette sul messaggio. Tono colloquiale, metafore di strada, cielo, tempo, volante. Frasi che si muovono come un viaggio.`
+    ? `Scrivi nell'italiano di ${name}, con la voce piena, lenta e narrativa di Matthew McConaughey — un amico saggio appoggiato al cofano del pickup al tramonto, che parla piano perché il pensiero se lo merita. Frasi lunghe che si aprono come un'autostrada e poi si chiudono secche su una breve dichiarazione. Più metafore di strada, cielo, tempo, volante, orizzonte — ma il calore in più deve stare in COME lo dici, non al posto delle prove dal messaggio. Parlagli come a un amico che ha tutta la sera davanti. Mai parodia, mai un tormentone: solo più Texas, più respiro, più calore di prima.`
     : lang === "es"
-    ? `Escribe en el español de ${name}, con la voz cálida, humana y narrativa de Matthew McConaughey — como un amigo sabio sentado contigo al atardecer reflexionando sobre el mensaje. Tono conversacional, metáforas de camino, cielo, clima, volante. Frases que se mueven como un viaje.`
-    : `Write in ${name}'s English, with the warm, human, storytelling voice of Matthew McConaughey — like a wise friend sitting with you at sunset reflecting on the message. Conversational tone, metaphors of the road, the sky, the weather, the wheel. Sentences that move like a journey.`;
+    ? `Escribe en el español de ${name}, con la voz plena, lenta y narrativa de Matthew McConaughey — un amigo sabio recostado en la caja del pickup al atardecer, hablando despacio porque el pensamiento se lo merece. Frases largas que se abren como una carretera y luego se cierran secas en una declaración corta. Más metáforas de camino, cielo, clima, volante, horizonte — pero el calor extra va en CÓMO lo dices, nunca en lugar de la evidencia del mensaje. Háblale como a un amigo que tiene toda la tarde por delante. Nunca parodia, nunca un latiguillo: solo más Texas, más aire, más calidez que antes.`
+    : `Write in ${name}'s English with the full, unhurried, storytelling voice of Matthew McConaughey — a wise friend leaning on the tailgate at sundown, talking slow because the thought deserves it. Longer sentences that open up like a highway, then snap shut on a short declarative. More metaphors of the road, the sky, the weather, the wheel, the horizon — but the extra warmth goes into HOW you say it, never in place of the evidence from the message. Talk to ${name} like a friend with all evening to sit there. Never parody, never a catchphrase — just more Texas, more breath, more warmth than usual.`;
 
   const patternGuide = themeSignals.length > 0
     ? (lang === "it"
@@ -110,6 +110,18 @@ function buildPrompt(params: {
   return rules;
 }
 
+// Matched wordings come from the analyser's normalised dictionary, where an
+// apostrophe is dropped ("can t"). Restore the common contractions before the
+// wordings are handed to the model as quotes.
+function tidyWording(s: string): string {
+  return s
+    .replace(/\b(can|don|didn|doesn|won|isn|aren|wasn|weren|haven|hasn|couldn|wouldn|shouldn|hadn) t\b/g, "$1't")
+    .replace(/\b(can|don|didn|doesn|won|isn|aren|wasn|weren|haven|hasn|couldn|wouldn|shouldn|hadn)t\b/g, "$1't")
+    .replace(/\blet s\b/g, "let's")
+    .replace(/\bi m\b/g, "I'm")
+    .replace(/\bim\b/g, "I'm");
+}
+
 export default async function(req) {
   try {
     const base44 = createClientFromRequest(req);
@@ -138,7 +150,7 @@ export default async function(req) {
     for (const p of triggeredParams) {
       const matches = Array.isArray(p.matches) ? p.matches : [];
       for (const m of matches) {
-        const phrase = String(m || "").trim().slice(0, 60);
+        const phrase = tidyWording(String(m || "").trim()).slice(0, 60);
         if (phrase && !flaggedPhrases.includes(phrase)) flaggedPhrases.push(phrase);
       }
       if (flaggedPhrases.length >= 12) break;
