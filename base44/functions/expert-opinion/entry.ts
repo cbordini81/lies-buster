@@ -6,6 +6,11 @@ import { composeOpinion } from './composer.ts';
 
 // Expert Opinion endpoint — LLM-backed (McConaughey voice), secured.
 //
+// LOCKED SETTINGS — see EXPERT_OPINION_PARAMS.md at the repo root. The persona
+// level, evidence rules, length, closings, model and access caps in this file
+// are approved as-is. Change them only when the owner explicitly asks for that
+// specific change, and update EXPERT_OPINION_PARAMS.md in the same turn.
+//
 // Protections:
 //  - Rate limited: 10 requests/hour per IP (shared limiter).
 //  - Auth required: anonymous callers get the deterministic local fallback,

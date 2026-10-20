@@ -24,6 +24,15 @@ npx skills add base44/skills
 - `vite.config.js`: Vite config and Base44 Vite plugin setup.
 - `.env.local`: local-only environment values; never commit secrets.
 
+## Locked Features
+
+- **Expert Opinion settings are frozen** — see `EXPERT_OPINION_PARAMS.md`. Do not change the
+  persona/voice level, evidence-quoting rules, length, closing rules, model, gating or input
+  caps unless the owner explicitly asks for that specific change. If a related change is
+  requested, change only what was asked and update `EXPERT_OPINION_PARAMS.md` in the same turn.
+- The deception analyzer marker parameters (1–75) are frozen the same way: a new marker is
+  added only when the owner names the exact wording/behaviour to detect.
+
 ## Working Notes
 
 - Use `base44 dev` as the default local development command when you need the local Base44 backend. It can run the backend and frontend together.

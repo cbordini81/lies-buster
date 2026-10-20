@@ -1,0 +1,82 @@
+# Expert Opinion — LOCKED SETTINGS
+
+**Status: FROZEN.** These are the exact Expert Opinion settings the app owner approved.
+Do **not** change the voice, evidence rules, length, closing rules, gating, or caps below
+unless the owner explicitly asks for that specific change in a message.
+
+Owner's instruction (2026-10-20): *"save these parameters for the expert opinion and DO NOT
+ALTER THEM UNLESS SPECIFICALLY ASKED BY ME."*
+
+When a change to this feature is requested, read this file first, change **only** the specific
+thing asked for, and update this file in the same turn to record the new approved value.
+
+Implementation: `base44/functions/expert-opinion/entry.ts` (prompt + gating),
+`base44/functions/expert-opinion/composer.ts` (deterministic fallback),
+`src/components/ExpertOpinion.jsx` (display).
+
+---
+
+## 1. Voice (persona)
+
+- Matthew McConaughey: a wise friend leaning on the tailgate at sundown, talking slow.
+- Warmth/persona strength is the **approved current level** (the "+15%" boost): "just more
+  Texas, more breath, more warmth than usual. Never parody, never a catchphrase."
+- Long sentences that open like a highway, then snap shut on a short declarative.
+- Metaphors of road, sky, weather, wheel, horizon — but the extra warmth goes into **how**
+  it is said, never in place of the message evidence.
+- Writes in the app user's language (English / Italian / Spanish) with the same voice.
+
+## 2. Evidence rules (non-negotiable)
+
+- The **full message text** is passed to the model verbatim (no masking).
+- The wordings that stood out are passed as quotes: up to **12** phrases, each trimmed to
+  **60** characters, de-duplicated, with common contractions repaired (`can t` → `can't`).
+- The model must **quote the actual wording** and explain in plain language why it could be
+  a red flag *in this message* — what it does, what it leaves vague or deflects, and what a
+  direct answer would have said instead.
+- Each flagged wording is covered **once** — no repeating the same quote or the same point.
+- A wording is named **by quoting it**, never by category, number, or label. The model must
+  never say a marker "triggered" or a parameter fired.
+- Never presented as proof: the opinion must say where a wording may simply be uncertainty,
+  nerves, or habit.
+- No filler: no extended metaphor or abstract reflection that does not touch the actual words.
+
+## 3. Length and shape
+
+- **400–600 words**, **3–5 paragraphs** separated by blank lines.
+- Structure and imagery varied between paragraphs.
+- Output is the opinion narrative only: no preamble, labels, or headings.
+
+## 4. Closings
+
+- Deceit band **low** (< 25): lighthearted, uplifting, understanding tone; must **not**
+  mention the person's worth or value.
+- Any other band: closes with the exact meaning
+  *"Another person's words reveal their own state, not your value."*
+  (EN / IT / ES variants as written in the prompt).
+
+## 5. Language safety
+
+- Explicit anti-code-switching instruction is mandatory (no foreign fillers such as "que",
+  "well", "bene", "capisce" leaking into Italian/Spanish/English output).
+- The writer's name (`subjectName`) and the user's name are woven in naturally, not overused.
+
+## 6. Model and cost
+
+- Called via the **default** `InvokeLLM` model — no explicit model override (keeps latency
+  and integration-credit cost at the approved level).
+
+## 7. Access, caps and protections
+
+- Rate limit: **10 requests/hour per IP**, applied before any work.
+- Input caps: text **3000** chars, subjectName **200**, userName **100**.
+- Premium subscribers **and** active 7-day trial users → LLM opinion.
+- Anonymous / expired users → deterministic local composer, no integration credits burned.
+- Clean result (no triggered markers and deceit score 0) → `opinion: null`, no call.
+- Response shape: `{ opinion }`. Note the SDK wraps backend responses in `data`, so the
+  frontend must read `res.data.opinion` — not `res.opinion`.
+
+## 8. Marker set
+
+- The analyzer's marker parameters (1–75) are also frozen: add a new marker only when the
+  owner names the exact behaviour/phrase to detect.
