@@ -419,6 +419,7 @@ const es = {
   "plans.feature.save58": "Ahorra 58% frente al mensual",
   "plans.feature.priority": "Soporte prioritario",
   "plans.feature.cancel": "Cancela cuando quieras",
+  "plans.paypalTrial": "Empieza con tus 7 días de prueba gratis. El primer cobro llega después de la prueba.",
 
   // Membership dialog (plans window)
   "subDialog.eyebrow": "Membresía Premium",

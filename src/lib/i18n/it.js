@@ -430,6 +430,7 @@ const it = {
   "plans.invalidPromo": "Codice promozionale non valido",
   "plans.checkoutError": "Impossibile aprire il checkout. Riprova.",
   "plans.paypal": "PayPal",
+  "plans.paypalTrial": "Inizia con i tuoi 7 giorni di prova gratuita. Il primo pagamento arriva dopo la prova.",
   "plans.codeApplied": "Il codice \"{code}\" verrà applicato al checkout →",
   "plans.allPrices": "Tutti i prezzi sono in {currency}. Checkout sicuro powered by Stripe.",
   "plans.autoRenew": "Gli abbonamenti si rinnovano automaticamente se non cancellati. Gestisci o cancella il tuo abbonamento in qualsiasi momento dalle impostazioni del tuo account o tramite Stripe. Prezzi e disponibilità sono soggetti a cambiamenti. Lies Buster è fornito solo a scopo informativo e non costituisce consulenza legale, medica o professionale.",

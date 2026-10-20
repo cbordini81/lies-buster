@@ -430,6 +430,7 @@ const en = {
   "plans.invalidPromo": "Invalid promo code",
   "plans.checkoutError": "Unable to open checkout. Please try again.",
   "plans.paypal": "PayPal",
+  "plans.paypalTrial": "Starts with your 7-day free trial. Your first payment comes after the trial.",
   "plans.codeApplied": "Code \"{code}\" will be applied at checkout →",
   "plans.allPrices": "All prices shown in {currency}. Secure checkout powered by Stripe.",
   "plans.autoRenew": "Subscriptions auto-renew unless cancelled. Manage or cancel your subscription anytime from your account settings or via Stripe. Prices and availability are subject to change. Lies Buster is provided for informational purposes only and does not constitute legal, medical, or professional advice.",

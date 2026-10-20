@@ -212,14 +212,19 @@ export default function PricingPlans() {
                 {loadingId === plan.id ? "…" : t("plans.subscribe")}
               </Button>
               {currency === "usd" &&
-              <Button
-                onClick={() => handlePayPalSubscribe(plan)}
-                disabled={loadingId === plan.id || loadingId === `paypal-${plan.id}`}
-                variant="outline"
-                className="w-full rounded-full border-[#0070ba] text-[#0070ba] hover:bg-[#0070ba]/5">
-                
-                  {loadingId === `paypal-${plan.id}` ? "…" : t("plans.paypal")}
-                </Button>
+              <>
+                <Button
+                  onClick={() => handlePayPalSubscribe(plan)}
+                  disabled={loadingId === plan.id || loadingId === `paypal-${plan.id}`}
+                  variant="outline"
+                  className="w-full rounded-full border-[#0070ba] text-[#0070ba] hover:bg-[#0070ba]/5">
+
+                    {loadingId === `paypal-${plan.id}` ? "…" : t("plans.paypal")}
+                  </Button>
+                {plan.trialKey &&
+                <p className="text-[11px] text-slate-500 text-center mt-2">{t("plans.paypalTrial")}</p>
+                }
+              </>
               }
             </Card>);
 
