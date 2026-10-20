@@ -87,10 +87,13 @@ export default async function(req) {
 
     const params = new URLSearchParams();
     params.append("mode", "subscription");
-    // Restrict to card-only. Klarna and Link (auto-enabled by Stripe based on
-    // currency/region) both collect a phone number in their own hosted flow,
-    // which the phone_number_collection=false setting does not suppress.
+    // Restrict to card-only. Klarna collects a phone number in its own hosted
+    // flow, which the phone_number_collection=false setting does not suppress.
+    // Link asks the customer for a phone number while enrolling, and it rides
+    // along with card even on a card-only session — so it is switched off here
+    // for the session, and also in the account's payment method configuration.
     params.append("payment_method_types[]", "card");
+    params.append("wallet_options[link][display]", "never");
     params.append("line_items[0][price]", priceId);
     params.append("line_items[0][quantity]", "1");
     // Return URLs must point at the app frontend, derived from the server-set
