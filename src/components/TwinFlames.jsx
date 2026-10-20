@@ -140,6 +140,27 @@ export default function TwinFlames() {
     setLoading(false);
   };
 
+  // The reveal button used to be disabled until both places were confirmed,
+  // so an incomplete form did nothing at all when clicked. Say what is missing.
+  const handleReveal = () => {
+    if (loading) return;
+    if (!isValidBirthDate(birthDate) || !isValidBirthDate(theirBirthDate)) {
+      setGenError(t("twinflames.needDates"));
+      return;
+    }
+    if (!youCoords || !theirCoords) {
+      setGenError(t("twinflames.needPlaces"));
+      return;
+    }
+    setGenError("");
+    generate();
+  };
+
+  // Clear a stale "field missing" message once the form is complete.
+  useEffect(() => {
+    if (canSubmit) setGenError("");
+  }, [canSubmit]);
+
   const handleDownload = () => {
     printTwinFlamesReading({
       name, birthDate, birthTime, birthPlace,
@@ -339,8 +360,8 @@ export default function TwinFlames() {
           )}
           <div className="flex justify-center mt-3">
             <button
-              onClick={generate}
-              disabled={!canSubmit || loading}
+              onClick={handleReveal}
+              disabled={loading}
               className="group flex items-center gap-2 px-8 py-3 rounded-full transition-all disabled:opacity-40 disabled:cursor-not-allowed hover:scale-105 active:scale-95"
               style={{
                 fontFamily: SERIF,
@@ -356,11 +377,11 @@ export default function TwinFlames() {
               </span>
             </button>
           </div>
-          {!canSubmit && (
+          {!canSubmit && !genError && (
             <p className="text-center text-xs mt-3" style={{ fontFamily: SERIF, color: MUTE }}>
               {(!isValidBirthDate(birthDate) || !isValidBirthDate(theirBirthDate))
-                ? "Both dates of birth must be valid to cast the reading."
-                : "Please choose both birth places from the world atlas to confirm their locations."}
+                ? t("twinflames.needDates")
+                : t("twinflames.needPlaces")}
             </p>
           )}
           {genError && !loading && (

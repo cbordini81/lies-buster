@@ -162,6 +162,8 @@ const it = {
   "twinflames.generating": "Lettura delle fiamme…",
   "twinflames.download": "Scarica",
   "twinflames.sealed": "Twin Flames si apre a 250 responsi — continua ad analizzare e le fiamme si avvicinano.",
+  "twinflames.needDates": "Entrambe le date di nascita devono essere valide per leggere il legame.",
+  "twinflames.needPlaces": "Tocca la città corrispondente nell'elenco sotto ogni Luogo di nascita: digitare il nome non conferma la posizione.",
   "twinflames.error": "Non è stato possibile leggere il legame ora. Riprova.",
   "twinflames.share": "Condividi",
   "twinflames.needFields": "Nome, data e luogo sono obbligatori per entrambi.",

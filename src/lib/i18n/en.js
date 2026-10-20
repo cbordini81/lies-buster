@@ -162,6 +162,8 @@ const en = {
   "twinflames.generating": "Reading the flames…",
   "twinflames.download": "Download",
   "twinflames.sealed": "Twin Flames opens at 250 reckonings — keep analysing and the flames draw nearer.",
+  "twinflames.needDates": "Both dates of birth must be valid to cast the reading.",
+  "twinflames.needPlaces": "Tap the matching city in the list under each Birth Place so both locations are confirmed — typing the name alone does not confirm it.",
   "twinflames.error": "The reading could not be cast just now. Please try again.",
   "twinflames.share": "Share",
   "twinflames.needFields": "Name, date and place are required for both.",
