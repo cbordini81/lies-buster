@@ -17,12 +17,17 @@ export default function MilestoneRewardPopup({ reward, onClose }) {
       firedRef.current = true;
       const end = Date.now() + 2600;
       const colors = ["#D4A86A", "#A0522D", "#E8DCC8", "#B8A78A"];
+      let raf = 0;
       const frame = () => {
         confetti({ particleCount: 5, angle: 60, spread: 75, origin: { x: 0, y: 0.7 }, colors });
         confetti({ particleCount: 5, angle: 120, spread: 75, origin: { x: 1, y: 0.7 }, colors });
-        if (Date.now() < end) requestAnimationFrame(frame);
+        if (Date.now() < end) raf = requestAnimationFrame(frame);
       };
       frame();
+      // Without this the burst kept painting for its full 2.6s after the popup
+      // was gone (e.g. dismissed straight away), leaving a full-screen confetti
+      // canvas animating over the app at z-index 100.
+      return () => cancelAnimationFrame(raf);
     }
   }, [reward]);
 
