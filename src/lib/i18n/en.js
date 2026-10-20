@@ -161,6 +161,8 @@ const en = {
   "twinflames.generate": "Generate reading",
   "twinflames.generating": "Reading the flames…",
   "twinflames.download": "Download",
+  "twinflames.sealed": "Twin Flames opens at 250 reckonings — keep analysing and the flames draw nearer.",
+  "twinflames.error": "The reading could not be cast just now. Please try again.",
   "twinflames.share": "Share",
   "twinflames.needFields": "Name, date and place are required for both.",
 

@@ -161,6 +161,8 @@ const it = {
   "twinflames.generate": "Genera lettura",
   "twinflames.generating": "Lettura delle fiamme…",
   "twinflames.download": "Scarica",
+  "twinflames.sealed": "Twin Flames si apre a 250 responsi — continua ad analizzare e le fiamme si avvicinano.",
+  "twinflames.error": "Non è stato possibile leggere il legame ora. Riprova.",
   "twinflames.share": "Condividi",
   "twinflames.needFields": "Nome, data e luogo sono obbligatori per entrambi.",
 

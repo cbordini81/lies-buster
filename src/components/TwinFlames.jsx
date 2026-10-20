@@ -81,6 +81,7 @@ export default function TwinFlames() {
   const [loading, setLoading] = useState(false);
   const [readingMode, setReadingMode] = useState("karmic");
   const [showCompositeInfo, setShowCompositeInfo] = useState(false);
+  const [genError, setGenError] = useState("");
 
   useEffect(() => {
     base44.auth.me().then((u) => setName(displayName(u))).catch(() => {});
@@ -93,8 +94,10 @@ export default function TwinFlames() {
     setLoading(true);
     setReading("");
     setChartData(null);
+    setGenError("");
     try {
       let chartData = null;
+      let chartError = null;
       try {
         const chartRes = await base44.functions.invoke("twin-flames", {
           you: {
@@ -110,11 +113,27 @@ export default function TwinFlames() {
         });
         chartData = chartRes.data;
       } catch (e) {
-        // proceed without computed data
+        // A rejected call used to fail silently, leaving the page blank with no
+        // explanation of why. Keep the reason and show it under the button.
+        chartError = e;
       }
       setChartData(chartData);
 
-      setReading(composeTwinFlamesReading(chartData, readingMode, lang, name, theirName));
+      if (chartError) {
+        const status = chartError?.response?.status || chartError?.status;
+        const serverMessage = String(
+          chartError?.response?.data?.error || chartError?.data?.error || ""
+        ).toLowerCase();
+        setGenError(
+          status === 403
+            ? serverMessage.includes("subscription")
+              ? t("gate.subscribeToContinue")
+              : t("twinflames.sealed")
+            : t("twinflames.error")
+        );
+      } else {
+        setReading(composeTwinFlamesReading(chartData, readingMode, lang, name, theirName));
+      }
     } catch (e) {
       setReading("The veil grows thick and the stars are dim — return when the night has cleared, and ask again.");
     }
@@ -342,6 +361,11 @@ export default function TwinFlames() {
               {(!isValidBirthDate(birthDate) || !isValidBirthDate(theirBirthDate))
                 ? "Both dates of birth must be valid to cast the reading."
                 : "Please choose both birth places from the world atlas to confirm their locations."}
+            </p>
+          )}
+          {genError && !loading && (
+            <p className="text-center text-xs mt-3 font-medium" style={{ fontFamily: SERIF, color: "#a04040" }}>
+              {genError}
             </p>
           )}
         </div>
