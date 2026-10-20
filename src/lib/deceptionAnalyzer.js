@@ -459,6 +459,8 @@ const REPEAT_DEFLECTION_72 = [
   "we keep having the same conversation", "keep having the same conversation",
   "going over the same thing", "going over this again", "gone over this",
   "weve been over this", "been over this already",
+  // Ground that keeps coming round again ("why are we still going over this?").
+  "still going over this", "still going over it", "going over it again",
   "feels like we keep", "we keep coming back to this", "coming back to this again",
 ];
 
@@ -543,12 +545,19 @@ const ABSOLUTE_DENIAL_75 = [
 
 // ─── Text utilities ──────────────────────────────────────────────
 
+// Phones and word processors paste typographic apostrophes (’ ‘ ‛ ′) instead of
+// the straight quote. They are stripped exactly like the straight one, so
+// apostrophe-based markers ("wasn’t", "don’t", "can’t", "you’re") match the way
+// the detection lists expect, no matter which apostrophe the text arrived with.
+const APOSTROPHE_RE = /['`´’‘‛′]/;
+const APOSTROPHE_RE_G = /['`´’‘‛′]/g;
+
 function normalize(s) {
   return s
     .toLowerCase()
     .replace(/[àáâãä]/g, "a").replace(/[èéêë]/g, "e").replace(/[ìíîï]/g, "i")
     .replace(/[òóôõö]/g, "o").replace(/[ùúûü]/g, "u").replace(/[ç]/g, "c")
-    .replace(/ñ/g, "n").replace(/['`´]/g, "")
+    .replace(/ñ/g, "n").replace(APOSTROPHE_RE_G, "")
     .replace(/[^a-z0-9 ]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
@@ -1481,7 +1490,7 @@ function buildNormMap(raw) {
   const map = [];
   for (let i = 0; i < raw.length; i++) {
     const ch = raw[i];
-    if (ch === "'" || ch === "`" || ch === "´") continue;
+    if (APOSTROPHE_RE.test(ch)) continue;
     let nc;
     if (/[a-z0-9àáâãäèéêëìíîïòóôõöùúûüç]/i.test(ch)) nc = ch.toLowerCase();
     else nc = " ";
