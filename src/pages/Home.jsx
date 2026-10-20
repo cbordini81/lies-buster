@@ -34,8 +34,9 @@ const TwinFlamesPreview = React.lazy(() => import("@/components/TwinFlamesPrevie
 const SoulPreview = React.lazy(() => import("@/components/SoulPreview"));
 const InspirationFeed = React.lazy(() => import("@/components/InspirationFeed"));
 const CommunityInspiration = React.lazy(() => import("@/components/CommunityInspiration"));
-// Only pulled in when a milestone reward actually appears — keeps the
-// animation library and confetti out of the first screen.
+// Only pulled in when a milestone reward actually appears — keeps confetti and
+// the reward animation off the first screen. (The animation library itself is
+// still on the first screen: the fire-flame badge in the bottom bar uses it.)
 const MilestoneRewardPopup = React.lazy(() => import("@/components/MilestoneRewardPopup"));
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { useAuth } from "@/lib/AuthContext";
