@@ -10,7 +10,7 @@ import AmbientMusic from "@/components/AmbientMusic";
 import CompositeAspects from "@/components/CompositeAspects";
 import CompositeChartWheel from "@/components/CompositeChartWheel";
 import KarmicAspects from "@/components/KarmicAspects";
-import { isValidBirthDate } from "@/lib/birthDate";
+import { isValidBirthDate, MIN_BIRTH_DATE, MAX_BIRTH_DATE } from "@/lib/birthDate";
 import KarmicChartWheel from "@/components/KarmicChartWheel";
 import KarmicGlossary from "@/components/KarmicGlossary";
 import { printTwinFlamesReading } from "@/lib/twinFlamesPrint";
@@ -206,7 +206,7 @@ export default function TwinFlames() {
                 <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("analyze.whoPlaceholder")} className={inputClass} style={inputStyle} />
               </FieldRow>
               <FieldRow letter="D" label={t("astro.yourDate")}>
-                <input type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} className={inputClass} style={inputStyle} />
+                <input type="date" min={MIN_BIRTH_DATE} max={MAX_BIRTH_DATE} value={birthDate} onChange={(e) => setBirthDate(e.target.value)} className={inputClass} style={inputStyle} />
                 <p className="text-[10px] mt-1" style={{ fontFamily: SERIF, color: MUTE }}>
                   {t("astro.datePlaceholder")}
                 </p>
@@ -258,7 +258,7 @@ export default function TwinFlames() {
                 <input value={theirName} onChange={(e) => setTheirName(e.target.value)} placeholder={t("analyze.whoPlaceholder")} className={inputClass} style={inputStyle} />
               </FieldRow>
               <FieldRow letter="D" label={t("astro.partnerDate")}>
-                <input type="date" value={theirBirthDate} onChange={(e) => setTheirBirthDate(e.target.value)} className={inputClass} style={inputStyle} />
+                <input type="date" min={MIN_BIRTH_DATE} max={MAX_BIRTH_DATE} value={theirBirthDate} onChange={(e) => setTheirBirthDate(e.target.value)} className={inputClass} style={inputStyle} />
                 <p className="text-[10px] mt-1" style={{ fontFamily: SERIF, color: MUTE }}>
                   {t("astro.datePlaceholder")}
                 </p>

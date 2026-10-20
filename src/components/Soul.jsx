@@ -10,7 +10,7 @@ import SoulComparison from "@/components/SoulComparison";
 import SoulAscendant from "@/components/SoulAscendant";
 import SoulAspects from "@/components/SoulAspects";
 import CityScroll from "@/components/CityScroll";
-import { isValidBirthDate } from "@/lib/birthDate";
+import { isValidBirthDate, MIN_BIRTH_DATE, MAX_BIRTH_DATE } from "@/lib/birthDate";
 import PlaceInput from "@/components/PlaceInput";
 import { printSoulReading } from "@/lib/soulPrint";
 import MysticWheel from "@/components/MysticWheel";
@@ -233,6 +233,8 @@ export default function Soul() {
             <FieldRow letter="D" label={lang === "it" ? "Data di nascita" : "Date of birth"}>
               <input
                 type="date"
+                min={MIN_BIRTH_DATE}
+                max={MAX_BIRTH_DATE}
                 value={birthDate}
                 onChange={(e) => setBirthDate(e.target.value)}
                 className={inputClass}

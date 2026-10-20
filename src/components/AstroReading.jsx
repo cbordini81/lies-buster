@@ -10,7 +10,7 @@ import NatalChartSummary from "@/components/NatalChartSummary";
 import { printSynastryReading } from "@/lib/synastryPrint";
 import { printNatalReading } from "@/lib/natalPrint";
 import MysticalSummary from "@/components/MysticalSummary";
-import { isValidBirthDate } from "@/lib/birthDate";
+import { isValidBirthDate, MIN_BIRTH_DATE, MAX_BIRTH_DATE } from "@/lib/birthDate";
 import CityScroll from "@/components/CityScroll";
 import PlaceInput from "@/components/PlaceInput";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -252,6 +252,8 @@ export default function AstroReading() {
               <FieldRow letter="D" label="Date of birth">
                 <input
                   type="date"
+                  min={MIN_BIRTH_DATE}
+                  max={MAX_BIRTH_DATE}
                   value={birthDate}
                   onChange={(e) => setBirthDate(e.target.value)}
                   className={inputClass}
@@ -325,6 +327,8 @@ export default function AstroReading() {
                 <FieldRow letter="D" label="Date of birth">
                   <input
                     type="date"
+                    min={MIN_BIRTH_DATE}
+                    max={MAX_BIRTH_DATE}
                     value={theirBirthDate}
                     onChange={(e) => setTheirBirthDate(e.target.value)}
                     className={inputClass}

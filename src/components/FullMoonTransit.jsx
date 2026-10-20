@@ -10,7 +10,7 @@ import CityScroll from "@/components/CityScroll";
 import { describeFullMoonAspect } from "@/lib/fullMoonAspects";
 import { fullMoonHouseMeaning } from "@/lib/fullMoonHouses";
 import { composeFullMoonInterpretation } from "@/lib/fullMoonReading";
-import { isValidBirthDate } from "@/lib/birthDate";
+import { isValidBirthDate, MIN_BIRTH_DATE, MAX_BIRTH_DATE } from "@/lib/birthDate";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import AmbientMusic from "@/components/AmbientMusic";
 import ReadingShare from "@/components/ReadingShare";
@@ -218,6 +218,8 @@ export default function FullMoonTransit({ analysisTotalCount }) {
               <FieldRow letter="D" label={t("astro.yourDate")}>
                 <input
                   type="date"
+                  min={MIN_BIRTH_DATE}
+                  max={MAX_BIRTH_DATE}
                   value={birthDate}
                   onChange={(e) => setBirthDate(e.target.value)}
                   className={inputClass}
