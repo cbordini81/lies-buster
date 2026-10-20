@@ -198,6 +198,12 @@ const MINIMIZATION_40 = [
   "nothing to tell",
   "not much to tell",
   "nothing much to tell",
+  // Reassurance that a bond is merely platonic — dismissing the concern
+  // outright ("she/he is just a friend").
+  "just a friend", "just my friend", "only a friend",
+  "nothing is going on", "nothings going on", "nothing going on",
+  "solo un amico", "solo un amica", "solo amici", "non c e niente",
+  "solo un amigo", "solo una amiga", "solo amigos", "no hay nada",
   ...IT_MINIMIZATION_40,
   ...ES_MINIMIZATION_40,
 ];
