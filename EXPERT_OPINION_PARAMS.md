@@ -26,8 +26,17 @@ Implementation: `base44/functions/expert-opinion/entry.ts` (prompt + gating),
   it is said, never in place of the message evidence.
 - Writes in the app user's language (English / Italian / Spanish) with the same voice.
 
-## 2. Evidence rules (non-negotiable)
+## 2. Perspective and evidence rules (non-negotiable)
 
+- **The message is always someone else's.** The user *received* it; they never wrote it. This is
+  stated as the model's first, foundational rule, before the voice guide and everything else
+  (added 2026-10-20 on the owner's explicit request).
+  - Every "I / me / my / we" inside the message belongs to the message's author
+    (`subjectName`; shown as "the writer" when that field is left blank) — never to the user.
+  - The opinion must never say or imply that the user wrote, said, sent or chose any wording,
+    and must never praise or criticise the user for it: the author is always discussed in the
+    third person, and the user is addressed only as the recipient.
+  - Quoted wordings are explicitly the author's words, spoken to the user.
 - The **full message text** is passed to the model verbatim (no masking).
 - The wordings that stood out are passed as quotes: up to **12** phrases, each trimmed to
   **60** characters, de-duplicated, with common contractions repaired (`can t` → `can't`).

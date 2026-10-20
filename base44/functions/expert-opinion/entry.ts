@@ -91,16 +91,25 @@ function buildPrompt(params: {
     ? `CRÍTICO: Escribe EXCLUSIVAMENTE en español. No insertes palabras italianas, inglesas o rellenos extranjeros como "que", "well", "you know". No cambies de idioma a mitad de la frase.`
     : `CRITICAL: Write EXCLUSIVELY in English. Do not insert Italian, Spanish, or foreign filler words like "que", "bene", "capisce". Do not code-switch mid-sentence.`;
 
+  // Perspective anchor — the message always belongs to someone else. Stated
+  // first so the model never reads the app user as its author.
+  const perspectiveRule = lang === "it"
+    ? `PERSPETTIVA — REGOLA FONDAMENTALE, PRIMA DI TUTTO IL RESTO: ${name} ha RICEVUTO questo messaggio. Non è ${name} ad averlo scritto — l'ha scritto e inviato qualcun altro, ${writer}. Ogni "io", "me", "mio", "noi" dentro il messaggio appartiene a ${writer}, mai a ${name}. Non dire e non lasciare intendere che ${name} abbia scritto, detto, inviato o scelto quelle parole: non lodare e non criticare ${name} per esse. Parla di ${writer} come di una persona separata, sempre in terza persona, e rivolgiti a ${name} solo come a chi ha ricevuto il messaggio.`
+    : lang === "es"
+    ? `PERSPECTIVA — REGLA FUNDAMENTAL, ANTES QUE NADA: ${name} RECIBIÓ este mensaje. No lo escribió ${name} — lo escribió y lo envió otra persona, ${writer}. Cada "yo", "me", "mi", "nosotros" dentro del mensaje pertenece a ${writer}, nunca a ${name}. No digas ni dejes entender que ${name} escribió, dijo, envió o eligió esas palabras: no elogies ni critiques a ${name} por ellas. Habla de ${writer} como una persona separada, siempre en tercera persona, y dirígete a ${name} solo como quien recibió el mensaje.`
+    : `PERSPECTIVE — FOUNDATIONAL RULE, BEFORE EVERYTHING ELSE: ${name} RECEIVED this message. ${name} did not write it — someone else, ${writer}, wrote it and sent it. Every "I", "me", "my", "we" inside the message belongs to ${writer}, never to ${name}. Never say or imply that ${name} wrote, said, sent or chose any of those words; never praise or criticise ${name} for them. Speak about ${writer} as a separate person, always in the third person, and address ${name} only as the one who received the message.`;
+
   const rules = [
+    perspectiveRule,
     voiceGuide,
     verdictContext,
     patternGuide,
-    `The person who wrote the message is "${writer}". Use this name naturally throughout — do not overuse it, but let it appear as a real person would in conversation.`,
+    `The person who wrote and sent this message is ${writer} — never ${name}. Use that name naturally for the message's author — do not overuse it, but let it appear as a real person would in conversation.`,
     `Here is the message ${writer} sent, exactly as written:\n"""\n${text}\n"""`,
     flaggedList
       ? `These wordings stood out to the analysis, listed in normalised form: ${flaggedList}. Locate each one in the message above and quote it as it actually appears there.`
       : "",
-    `Ground every point in that message. Quote the specific words or short phrases that stood out — keep each quote to a few words — and explain in plain language why that wording could be a red flag in this message: what it does, what it leaves vague or deflects, and what a direct answer would have said instead.`,
+    `Ground every point in that message. Quote the specific words or short phrases that stood out — keep each quote to a few words — and explain in plain language why that wording could be a red flag in this message: what it does, what it leaves vague or deflects, and what a direct answer would have said instead. Those quoted words are ${writer}'s, spoken to ${name}.`,
     `Cover each flagged wording once. Never repeat the same quote or the same point in a later paragraph.`,
     `Name a flagged wording by quoting it, never by category. NEVER name, number, or label analysis categories, indicators, parameters or markers, and never say a word "triggered" something or that a marker fired.`,
     `Never present the read as proof. Say plainly where a wording may simply be uncertainty, nerves, or habit rather than deceit, and keep clear the difference between what the language suggests and what it proves.`,
