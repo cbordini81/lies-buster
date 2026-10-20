@@ -295,7 +295,7 @@ export default function Home() {
         {/* Tabs */}
         <div className="flex w-full sm:inline-flex sm:w-auto gap-1 mb-6 bg-neutral-900/80 p-1.5 rounded-2xl border border-neutral-800/60">
           <button
-            onClick={() => setTab("analyze")}
+            onClick={() => { playClick(); setTab("analyze"); }}
             className={`flex-1 sm:flex-initial flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-2.5 sm:py-2 rounded-xl text-sm font-bold transition bg-black text-red-500 active:scale-95 ${tab === "analyze" ? "shadow-md ring-1 ring-red-500/30" : "hover:text-red-400"}`}>
             <Search className="w-4 h-4 shrink-0" /> <span className="truncate">{t("tab.analyze")}</span>
           </button>
