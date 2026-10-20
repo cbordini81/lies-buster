@@ -62,3 +62,59 @@ export async function revokeAccess(base44, userId, { clearPaypalSubscriptionId =
     await base44.asServiceRole.entities.Entitlement.create({ user_id: userId, ...patch });
   }
 }
+
+// Grants full access everywhere it is read: the mirrored flag on the User record
+// and the authoritative, admin-only Entitlement record. Used by the payment
+// webhooks on a completed checkout, a renewal, or a reactivation.
+export async function grantAccess(base44, userId) {
+  await base44.asServiceRole.entities.User.update(userId, { premium_unlocked: true });
+  await base44.asServiceRole.entities.Entitlement.upsert(
+    [{ user_id: userId, premium_unlocked: true }],
+    { key: 'user_id' }
+  );
+}
+
+// Finds an app user id by email address. The runtime refuses filter() on the
+// User entity ("Not available for the User entity"), which is why the payment
+// webhooks could not resolve a payer at all — so the lookup lists users and
+// matches the email here. The webhooks run with no signed-in user, and a payer
+// address only ever comes from a signature-verified provider event or from the
+// email our own checkout put on the session.
+export async function resolveUserIdByEmail(base44, email) {
+  const target = String(email || '').trim().toLowerCase();
+  if (!target) return null;
+  const users = await base44.asServiceRole.entities.User.list('-created_date', 1000);
+  const match = (users || []).find(
+    (u) => String(u.email || '').trim().toLowerCase() === target
+  );
+  return match ? match.id : null;
+}
+
+// Resolves the app user a payment belongs to, most dependable signal first:
+// the user id our own checkout wrote into the session/subscription metadata,
+// then the subscription id recorded on the entitlement, then the payer email.
+export async function resolvePayingUser(base44, { userId, subscriptionId, email } = {}) {
+  if (userId) {
+    try {
+      const user = await base44.asServiceRole.entities.User.get(userId);
+      if (user && user.id) return user;
+    } catch (e) {
+      console.error('User id lookup failed:', e.message);
+    }
+  }
+  if (subscriptionId) {
+    try {
+      const entRes = await base44.asServiceRole.entities.Entitlement.filter(
+        { paypal_subscription_id: subscriptionId },
+        { limit: 1 }
+      );
+      const ent = entRes?.items?.[0];
+      if (ent?.user_id) return await base44.asServiceRole.entities.User.get(ent.user_id);
+    } catch (e) {
+      console.error('Subscription lookup failed:', e.message);
+    }
+  }
+  const byEmailId = await resolveUserIdByEmail(base44, email);
+  if (!byEmailId) return null;
+  return await base44.asServiceRole.entities.User.get(byEmailId);
+}

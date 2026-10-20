@@ -106,6 +106,12 @@ export default async function(req) {
     params.append("cancel_url", `${appUrl}/`);
     params.append("metadata[base44_app_id]", appId || "");
     params.append("subscription_data[metadata][base44_app_id]", appId || "");
+    // The paying app user's id, taken from the authenticated session (never from
+    // the client body). The webhook resolves the member from this id, so a
+    // completed payment always unlocks the right account — email matching alone
+    // silently failed, because the User entity cannot be filtered by email.
+    params.append("metadata[base44_user_id]", user.id);
+    params.append("subscription_data[metadata][base44_user_id]", user.id);
     if (email) params.append("customer_email", email);
     // Explicitly disable phone-number collection on the Stripe Checkout page,
     // overriding any account-level Dashboard default that would prompt for it.

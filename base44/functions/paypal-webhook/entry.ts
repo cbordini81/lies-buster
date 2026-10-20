@@ -1,6 +1,6 @@
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.52";
 import { secrets } from "base44:runtime";
-import { revokeAccess } from "../../shared/entitlement.ts";
+import { revokeAccess, grantAccess, resolvePayingUser } from "../../shared/entitlement.ts";
 
 async function getAccessToken() {
   const clientId = secrets.get("PAYPAL_CLIENT_ID");
@@ -55,55 +55,23 @@ async function getSubscriptionEmail(accessToken, subscriptionId) {
   return sub.subscriber?.email_address || null;
 }
 
-// Resolves the app user a PayPal subscription belongs to. The subscription id
-// recorded at checkout is the dependable link; the PayPal payer email is only a
-// fallback, since it need not match the email on the app account.
-async function resolveUser(base44, { email, subscriptionId }) {
-  if (subscriptionId) {
-    try {
-      const entRes = await base44.asServiceRole.entities.Entitlement.filter(
-        { paypal_subscription_id: subscriptionId },
-        { limit: 1 }
-      );
-      const ent = entRes?.items?.[0];
-      if (ent?.user_id) return await base44.asServiceRole.entities.User.get(ent.user_id);
-    } catch (e) {
-      console.error("Subscription lookup failed — falling back to email:", e.message);
-    }
-  }
-  if (email) {
-    const userRes = await base44.asServiceRole.entities.User.filter({ email }, { limit: 1 });
-    return userRes?.items?.[0] || null;
-  }
-  return null;
-}
-
+// Applies the paid/unpaid state to the member the subscription belongs to.
+// Returns false when no account matched, so the handler can answer 5xx and let
+// PayPal retry — a payment that granted nothing must not be acknowledged.
 async function updateUserPremium(base44, { email, subscriptionId }, premiumValue) {
-  try {
-    const user = await resolveUser(base44, { email, subscriptionId });
-    if (!user) {
-      console.log(`No registered user found for subscription ${subscriptionId || "-"} / ${email || "-"}`);
-      return;
-    }
-    if (premiumValue === false) {
-      // Cancellation or expiry: cut access and close the one-time trial
-      // window too, so a former subscriber never gets another free week.
-      await revokeAccess(base44, user.id);
-      console.log(`Access revoked for user ${user.id} (${email || subscriptionId || "-"})`);
-      return;
-    }
-    await base44.asServiceRole.entities.User.update(user.id, { premium_unlocked: true });
-    // Mirror the authoritative entitlement into the locked Entitlement entity
-    // (admin-only writes) so backend functions can gate on a value the user
-    // cannot self-set via base44.auth.updateMe.
-    await base44.asServiceRole.entities.Entitlement.upsert(
-      [{ user_id: user.id, premium_unlocked: true }],
-      { key: 'user_id' }
-    );
-    console.log(`premium_unlocked=true updated for ${user.id} (${email || subscriptionId || "-"})`);
-  } catch (e) {
-    console.error("Error updating user premium:", e.message);
+  const user = await resolvePayingUser(base44, { subscriptionId, email });
+  if (!user) {
+    console.error(`No app user matched subscription ${subscriptionId || "-"} / ${email || "-"}`);
+    return false;
   }
+  if (premiumValue === false) {
+    await revokeAccess(base44, user.id);
+    console.log(`Access revoked for user ${user.id} (${subscriptionId || email || "-"})`);
+    return true;
+  }
+  await grantAccess(base44, user.id);
+  console.log(`Access granted for user ${user.id} (${subscriptionId || email || "-"})`);
+  return true;
 }
 
 export default async function (req) {
@@ -166,7 +134,12 @@ export default async function (req) {
     }
 
     if (premiumValue !== null) {
-      await updateUserPremium(base44, { email: customerEmail, subscriptionId }, premiumValue);
+      const applied = await updateUserPremium(base44, { email: customerEmail, subscriptionId }, premiumValue);
+      if (!applied) {
+        // 5xx asks PayPal to redeliver, rather than acknowledging an event that
+        // changed nothing.
+        return Response.json({ error: "Access could not be applied" }, { status: 500 });
+      }
     }
 
     return Response.json({ received: true });

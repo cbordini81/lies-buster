@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { secrets } from 'base44:runtime';
-import { revokeAccess } from '../../shared/entitlement.ts';
+import { revokeAccess, grantAccess, resolvePayingUser } from '../../shared/entitlement.ts';
 
 // Verifies the Stripe-Signature header using HMAC-SHA256 (Web Crypto).
 // Returns the timestamp if valid, null otherwise.
@@ -47,41 +47,23 @@ async function getCustomerEmail(customerId) {
   return customer.email || null;
 }
 
-// Finds a user by email and sets their premium_unlocked flag.
-async function updateUserPremium(base44, email, premiumValue) {
-  if (!email) {
-    console.log('No email to match user — skipping premium update');
-    return;
+// Applies the paid/unpaid state to the paying member. Returns false when no
+// account matched, so the caller can answer 5xx and let Stripe retry — a
+// payment that granted nothing must never be acknowledged as delivered.
+async function updateUserPremium(base44, { userId, email }, premiumValue) {
+  const user = await resolvePayingUser(base44, { userId, email });
+  if (!user) {
+    console.error(`No app user matched the payment (user id: ${userId || '-'}, email: ${email || '-'})`);
+    return false;
   }
-  try {
-    const result = await base44.asServiceRole.entities.User.filter(
-      { email },
-      { limit: 1 }
-    );
-    const user = result.items && result.items[0];
-    if (!user) {
-      console.log(`No registered user found for ${email} — premium not set`);
-      return;
-    }
-    if (premiumValue === false) {
-      // Cancellation or expiry: cut access and close the one-time trial
-      // window too, so a former subscriber never gets another free week.
-      await revokeAccess(base44, user.id);
-      console.log(`Access revoked for user ${user.id} (${email})`);
-      return;
-    }
-    await base44.asServiceRole.entities.User.update(user.id, { premium_unlocked: true });
-    // Mirror the authoritative entitlement into the locked Entitlement entity
-    // (admin-only writes) so backend functions can gate on a value the user
-    // cannot self-set via base44.auth.updateMe.
-    await base44.asServiceRole.entities.Entitlement.upsert(
-      [{ user_id: user.id, premium_unlocked: true }],
-      { key: 'user_id' }
-    );
-    console.log(`premium_unlocked=true updated for user ${user.id} (${email})`);
-  } catch (e) {
-    console.error('Error updating user premium:', e.message);
+  if (premiumValue === false) {
+    await revokeAccess(base44, user.id);
+    console.log(`Access revoked for user ${user.id}`);
+    return true;
   }
+  await grantAccess(base44, user.id);
+  console.log(`Access granted for user ${user.id}`);
+  return true;
 }
 
 export default async function (req) {
@@ -104,6 +86,7 @@ export default async function (req) {
     console.log(`Stripe webhook received: ${event.type}`);
 
     let customerEmail = null;
+    let customerUserId = null;
     let premiumValue = null;
 
     switch (event.type) {
@@ -116,6 +99,7 @@ export default async function (req) {
           return Response.json({ received: true });
         }
         customerEmail = session.customer_email || session.customer_details?.email;
+        customerUserId = session.metadata?.base44_user_id || null;
         premiumValue = true;
         break;
       }
@@ -128,6 +112,11 @@ export default async function (req) {
           customerEmail = invoice.customer_email
             || invoice.customer_details?.email
             || await getCustomerEmail(invoice.customer);
+          // Both are written onto the subscription at checkout, so a renewal
+          // re-grants to the same account even without a usable email.
+          customerUserId = invoice.subscription_details?.metadata?.base44_user_id
+            || invoice.metadata?.base44_user_id
+            || null;
           premiumValue = true;
         }
         break;
@@ -135,6 +124,7 @@ export default async function (req) {
       case 'customer.subscription.deleted': {
         const subscription = event.data.object;
         customerEmail = await getCustomerEmail(subscription.customer);
+        customerUserId = subscription.metadata?.base44_user_id || null;
         premiumValue = false;
         break;
       }
@@ -145,7 +135,12 @@ export default async function (req) {
     }
 
     if (premiumValue !== null) {
-      await updateUserPremium(base44, customerEmail, premiumValue);
+      const applied = await updateUserPremium(base44, { userId: customerUserId, email: customerEmail }, premiumValue);
+      if (!applied) {
+        // Never acknowledge an access change we could not apply: a 5xx makes
+        // Stripe retry the event instead of stranding a paying member.
+        return Response.json({ error: 'Access could not be applied' }, { status: 500 });
+      }
     }
 
     return Response.json({ received: true });
