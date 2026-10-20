@@ -2,6 +2,7 @@ import React from "react";
 import localize from "@/lib/i18n/localize";
 import { Star, Lock, Sparkles } from "lucide-react";
 import FullMoonIcon from "@/components/FullMoonIcon";
+import FeatureExplainer from "@/components/FeatureExplainer";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 export default function AstroSubNav({ tab, setTab, astroUnlocked, twinFlamesUnlocked, soulUnlocked, analysisCycleCount, analysisTotalCount }) {
@@ -51,6 +52,9 @@ export default function AstroSubNav({ tab, setTab, astroUnlocked, twinFlamesUnlo
           <span className="bg-gradient-to-r from-slate-200 via-slate-400 to-slate-500 bg-clip-text text-transparent truncate">{t("tab.fullmoon")}</span>
         </button>
       </div>
+      {/* Full explanation of whatever feature is open — shown by itself the
+          first time, and on demand afterwards. */}
+      <FeatureExplainer feature={tab} />
     </div>
   );
 }
