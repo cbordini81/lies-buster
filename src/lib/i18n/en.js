@@ -40,7 +40,7 @@ const en = {
   "intro.title": "How it works",
   "intro.whatItDoes": "Lies Buster provides a neurolinguistic analysis of language patterns along with specific cryptology markers designed to flag any potential deceit in any text. It is primarily for intrapersonal use.",
   "intro.whatItDoesnt": "Every marker is designed by professionals in their field, use it as a valuable instrument to protect your peace. Any Oak was just rain once, explore the 10 years in the making features to allow your growth.",
-  "intro.signIn": "Browsing is free. You'll be asked to sign in only when you run an analysis or save it to your history.",
+  "intro.signIn": "Explore, sign in and enjoy a 7 days FREE trial to find truth, and through our knowledge....direction.",
   "intro.dismiss": "Yep",
 
   // History tab
