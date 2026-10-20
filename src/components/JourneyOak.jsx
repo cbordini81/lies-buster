@@ -4,6 +4,7 @@ import OakTree from "@/components/trends/OakTree";
 import RomanRoad from "@/components/RomanRoad";
 import Tornado from "@/components/Tornado";
 import TornadoScene from "@/components/TornadoScene";
+import OakScene from "@/components/OakScene";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#4A3728";
@@ -99,24 +100,32 @@ export default function JourneyOak({ firstDate, lastDate, total }) {
 
   const isTornado = total >= 111;
 
+  // Scene geometry, shared by the full canvas and the phone-sized crop of it.
+  const oakScene = { width: W, height: H, cx: treeCx, groundY, plotL, plotR, baseLine, roadTop, roadHeight };
+
   return localize(
     <div>
       <p className="text-sm italic mb-4 leading-relaxed" style={{ fontFamily: SERIF, color: INK }}>
         “{message}”
       </p>
 
-      {/* Phones: the very same funnel scene, cropped around the storm so it
-          sits centred and legible instead of being clipped by the wide
-          scrolling canvas. */}
-      {isTornado && (
-        <div className="w-full sm:hidden">
-          <svg viewBox={`${treeCx - 170} 0 340 ${H}`} className="w-full">
+      {/* Phones: the same scene, cropped around the storm or the tree so the
+          subject sits centred and legible rather than being clipped by the wide
+          scrolling canvas. The full canvas below stays for larger screens. */}
+      <div className="w-full sm:hidden">
+        <svg
+          viewBox={isTornado ? `${treeCx - 170} 0 340 ${H}` : `${treeCx - 220} 0 440 ${H}`}
+          className="w-full"
+        >
+          {isTornado ? (
             <TornadoScene width={W} height={H} cx={treeCx} groundY={groundY} total={total} />
-          </svg>
-        </div>
-      )}
+          ) : (
+            <OakScene {...oakScene} total={total} treeSrc={STAGE_IMG[activeStage]} />
+          )}
+        </svg>
+      </div>
 
-      <div className={`w-full overflow-x-auto ${isTornado ? "hidden sm:block" : ""}`}>
+      <div className="w-full overflow-x-auto hidden sm:block">
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ minWidth: 560 }}>
           {/* Backdrop — lilac under the tornado, cream under the oak */}
           <rect x="0" y="0" width={W} height={H} fill={isTornado ? NIGHT : "#FAF4EA"} />
