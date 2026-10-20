@@ -37,6 +37,16 @@ Implementation: `base44/functions/expert-opinion/entry.ts` (prompt + gating),
     and must never praise or criticise the user for it: the author is always discussed in the
     third person, and the user is addressed only as the recipient.
   - Quoted wordings are explicitly the author's words, spoken to the user.
+- Verified 2026-10-20 with three live LLM runs (EN / IT / ES, including a blank `subjectName`):
+  every run opened by placing the message in someone else's hands ("you're just the one holding
+  the message, not the one who wrote the script" / "Hai ricevuto queste righe da chi ha scritto" /
+  "Recibiste estas líneas de Ana") and discussed the author in the third person.
+- The deterministic fallback composers (`base44/functions/expert-opinion/composer.ts`,
+  `src/lib/expertOpinionComposer.js`) and every display/export consumer were audited the same day:
+  all address the user only as the recipient and name the author in the third person. The single
+  remaining "what you said" phrasing in the aggression dialogue block was rewritten
+  ("a response to anything of yours" / "a qualcosa di tuo" / "a nada tuyo") so no output path
+  casts the user as a speaker of the analysed words.
 - The **full message text** is passed to the model verbatim (no masking).
 - The wordings that stood out are passed as quotes: up to **12** phrases, each trimmed to
   **60** characters, de-duplicated, with common contractions repaired (`can t` → `can't`).
