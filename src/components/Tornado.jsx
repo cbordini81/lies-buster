@@ -1,36 +1,20 @@
 import React from "react";
 import localize from "@/lib/i18n/localize";
 import { motion } from "framer-motion";
-
-const TORNADO_IMG =
-  "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/fefac995a_tornado.png/v1/fit/w_1520,h_1520,q_92,usm_0.66_1.00_0.01,enc_webp,quality_auto/fefac995a_tornado.webp";
+import { TORNADO_IMG, TORNADO_BANDS } from "@/lib/tornadoMilestones";
+import { useTranslation } from "@/lib/i18n/LanguageContext";
 
 const PINK = "#FFB8D4";
 const GOLD_BRIGHT = "#FFF0C0";
 const INDIGO_BRIGHT = "#9CAAF5";
 
-// Feature unlock labels shown beside their milestone number
-const FEATURE_LABELS = {
-  111: "Full Moon",
-  250: "Twin Flames",
-  400: "Soul",
-};
-
 export default function Tornado({ cx, groundY, total = 0 }) {
+  const { t } = useTranslation();
   const topY = groundY - 270;
-  const topW = 85;
 
-  // Milestone marker positions — mirror the original funnel bands so the
-  // numbers keep their place beside the tornado.
-  const bands = [
-    { y: topY + 15, w: topW * 0.9, milestone: 1111 },
-    { y: topY + 55, w: topW * 0.72, milestone: 850 },
-    { y: topY + 100, w: topW * 0.52, milestone: 600 },
-    { y: topY + 150, w: topW * 0.32, milestone: 400 },
-    { y: topY + 200, w: topW * 0.16, milestone: 250 },
-    { y: topY + 240, w: topW * 0.06, milestone: 150 },
-    { y: topY + 268, w: topW * 0.02, milestone: 111 },
-  ];
+  // Milestone markers run down the funnel — shared with the phone layout so
+  // both read the same milestones.
+  const bands = TORNADO_BANDS.map((b) => ({ ...b, y: topY + b.dy }));
 
   return localize(
     <g>
@@ -69,7 +53,7 @@ export default function Tornado({ cx, groundY, total = 0 }) {
       {/* Milestone numbers — dim until reached, then luminous silver */}
       {bands.map((b, i) => {
         const reached = total >= b.milestone;
-        const label = FEATURE_LABELS[b.milestone];
+        const label = b.labelKey ? t(b.labelKey) : null;
         return localize(
           <g key={`band${i}`}>
             <motion.text
