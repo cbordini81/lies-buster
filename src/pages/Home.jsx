@@ -41,6 +41,7 @@ const MilestoneRewardPopup = React.lazy(() => import("@/components/MilestoneRewa
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { useAuth } from "@/lib/AuthContext";
 import { getAccessStatus } from "@/lib/accessCheck";
+import { usePrefetchCommunities } from "@/components/community/useCommunities";
 
 
 const SAMPLE_EN = "Listen, I don't even know where to start. You don't know what it's like. I have a kind heart, I really do. I was at home the whole time, I swear. Mom is sick again, and honestly the money situation is just... I can't even. You said you'd understand but you don't. Forget it. Never contact me again. I'm hurt. You hurt me. I can't believe it. Are you serious?? I thought you were different. Come on now babe, just trust me. I have a kind heart...";
@@ -77,6 +78,7 @@ export default function Home() {
   const { toast } = useToast();
   const { lang, t } = useLanguage();
   const { user, refreshUser, isAuthenticated, navigateToLogin } = useAuth();
+  const prefetchCommunities = usePrefetchCommunities();
 
   const playClick = () => {
     try {
@@ -212,6 +214,24 @@ export default function Home() {
       setSoulUnlocked(total >= 400);
     }).catch(() => {}).finally(() => setAnalysisCountLoading(false));
   }, []);
+
+  useEffect(() => {
+    // The Community tab used to wait for its code and its list only after the
+    // click. Warm both while the analyze screen sits idle, so the tab paints
+    // with the list already there.
+    const warm = () => {
+      import("@/components/CommunityInspiration").catch(() => {});
+      import("@/components/community/CommunityHub").catch(() => {});
+      prefetchCommunities();
+    };
+    const idle = window.requestIdleCallback
+      ? window.requestIdleCallback(warm, { timeout: 3000 })
+      : setTimeout(warm, 1500);
+    return () => {
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
+      else clearTimeout(idle);
+    };
+  }, [prefetchCommunities]);
 
   const checkMilestones = async (analysisResult) => {
     try {
