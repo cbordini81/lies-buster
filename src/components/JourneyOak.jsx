@@ -3,7 +3,7 @@ import localize from "@/lib/i18n/localize";
 import OakTree from "@/components/trends/OakTree";
 import RomanRoad from "@/components/RomanRoad";
 import Tornado from "@/components/Tornado";
-import TornadoMobile from "@/components/TornadoMobile";
+import TornadoScene from "@/components/TornadoScene";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#4A3728";
@@ -105,11 +105,14 @@ export default function JourneyOak({ firstDate, lastDate, total }) {
         “{message}”
       </p>
 
-      {/* Phones: the funnel is centred with its milestones stacked beneath it,
-          rather than being clipped by the wide scrolling canvas. */}
+      {/* Phones: the very same funnel scene, cropped around the storm so it
+          sits centred and legible instead of being clipped by the wide
+          scrolling canvas. */}
       {isTornado && (
-        <div className="sm:hidden">
-          <TornadoMobile total={total} />
+        <div className="w-full sm:hidden">
+          <svg viewBox={`${treeCx - 170} 0 340 ${H}`} className="w-full">
+            <TornadoScene width={W} height={H} cx={treeCx} groundY={groundY} total={total} />
+          </svg>
         </div>
       )}
 
