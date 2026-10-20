@@ -36,3 +36,29 @@ export async function hasFullAccess(base44, user) {
 export async function isPremiumActive(base44, user) {
   return hasFullAccess(base44, user);
 }
+
+// Ends a member's access everywhere it is read, and closes the one-time trial
+// window in the same write: a cancelled membership must never be followed by
+// another free 7 days on the next sign-in. `trial_used` is what stops
+// get-access from issuing a fresh trial, so it is set here too, and the trial
+// end is pulled back to now so no leftover trial day survives the
+// cancellation. Writes go through service-role because the Entitlement entity
+// is admin-only.
+export async function revokeAccess(base44, userId, { clearPaypalSubscriptionId = false } = {}) {
+  const patch: Record<string, unknown> = {
+    premium_unlocked: false,
+    trial_used: true,
+    trial_end_date: new Date().toISOString(),
+  };
+  if (clearPaypalSubscriptionId) patch.paypal_subscription_id = '';
+
+  await base44.asServiceRole.entities.User.update(userId, { premium_unlocked: false });
+
+  const res = await base44.asServiceRole.entities.Entitlement.filter({ user_id: userId }, { limit: 1 });
+  const ent = res?.items?.[0];
+  if (ent) {
+    await base44.asServiceRole.entities.Entitlement.update(ent.id, patch);
+  } else {
+    await base44.asServiceRole.entities.Entitlement.create({ user_id: userId, ...patch });
+  }
+}

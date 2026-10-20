@@ -1,6 +1,7 @@
 import { secrets } from "base44:runtime";
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.52";
 import { getClientIP, createRateLimiter } from "../../shared/rateLimit.ts";
+import { revokeAccess } from "../../shared/entitlement.ts";
 
 // Bound cancellation attempts per IP per hour.
 const cancelLimiter = createRateLimiter(10);
@@ -58,16 +59,6 @@ async function findOpenStripeSubscriptions(customerId) {
   return (data.data || [])
     .filter((s) => ["active", "trialing", "past_due", "unpaid"].includes(s.status))
     .map((s) => s.id);
-}
-
-// Turn premium off everywhere it is read: the locked Entitlement entity that
-// gates every backend feature, and the mirror flag on the User record.
-async function revokePremium(base44, user, entitlement) {
-  await base44.asServiceRole.entities.Entitlement.update(entitlement.id, {
-    premium_unlocked: false,
-    paypal_subscription_id: "",
-  });
-  await base44.asServiceRole.entities.User.update(user.id, { premium_unlocked: false });
 }
 
 // Cancels the member's subscription at whichever provider bills them, from
@@ -136,7 +127,7 @@ export default async function (req) {
       }
     }
 
-    await revokePremium(base44, user, ent);
+    await revokeAccess(base44, user.id, { clearPaypalSubscriptionId: true });
     console.log(`Membership cancelled for user ${user.id} (provider: ${provider})`);
     return Response.json({ canceled: true, provider });
   } catch (error) {
