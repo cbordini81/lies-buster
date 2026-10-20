@@ -15,6 +15,7 @@ import AstroSubNav from "@/components/AstroSubNav";
 import FeatureBottomBar from "@/components/FeatureBottomBar";
 import LanguageSelector from "@/components/LanguageSelector";
 import FirstVisitIntro from "@/components/FirstVisitIntro";
+import CommunityAmbience from "@/components/CommunityAmbience";
 
 // Lazy-load feature tab components so they only load when their tab is opened
 const AnalysisResults = React.lazy(() => import("@/components/AnalysisResults"));
@@ -445,6 +446,7 @@ export default function Home() {
         </div> :
         tab === "community" ?
         <div className="rounded-2xl p-5 sm:p-6 bg-neutral-900 border border-neutral-800">
+          <CommunityAmbience />
           <CommunityInspiration />
           <CommunityHub />
         </div> :
