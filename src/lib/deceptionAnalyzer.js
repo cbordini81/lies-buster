@@ -571,8 +571,9 @@ const VAGUE_TIMELINE_76 = [
 
 // Summary closures decisive enough to flag on their own.
 const VAGUE_CLOSURE_76 = [
-  "basically what happened", "basicamente lo que paso", "quello che e successo",
-  "that's basically it", "that's pretty much it", "that's about it",
+  "that's basically what happened", "e piu o meno quello che e successo",
+  "eso es basicamente lo que paso", "that's basically it", "that's pretty much it",
+  "that's about it",
 ];
 
 // 77 — Resisting accountability for a requested check-in (reframing the request
@@ -647,6 +648,20 @@ function isProperName(token, isFirstInSentence) {
   if (COMMON_WORDS.has(token.toLowerCase())) return false;
   if (token === token.toUpperCase() && token.length > 1) return false;
   return /^[A-Za-zÀ-ÿ]+$/.test(token);
+}
+
+// Longest-first match collection: when one flagged wording sits inside another
+// (e.g. "pretty much what happened" inside "that's pretty much what happened"),
+// it counts once instead of inflating the marker's weight or repeating the same
+// quote in the explanations.
+function collectMatches(list, squashedText) {
+  const found = list.filter((p) => squashedText.includes(normalize(p)));
+  found.sort((a, b) => b.length - a.length);
+  const kept = [];
+  for (const p of found) {
+    if (!kept.some((k) => normalize(k).includes(normalize(p)))) kept.push(p);
+  }
+  return kept;
 }
 
 // ─── Analysis ────────────────────────────────────────────────────
@@ -1420,25 +1435,26 @@ export function analyzeText(rawText, lang = "en") {
   // happened"). Fires on a single summary closure, or on a cluster of gap-filling
   // excuses that never account for the gap.
   {
-    const matched = VAGUE_TIMELINE_76.filter((p) => squashed.includes(normalize(p)));
+    const matched = collectMatches(VAGUE_TIMELINE_76, squashed);
     const closure = VAGUE_CLOSURE_76.find((p) => squashed.includes(normalize(p)));
     const triggered = matched.length >= 2 || !!closure;
-    const shown = matched.slice(0, 3).join('", "');
+    const others = matched.filter((p) => !closure || !normalize(closure).includes(normalize(p)));
+    const shown = others.slice(0, 3).join('", "');
     params.push(mk(76, { triggered, phrase: closure || matched[0] || "", count: matched.length, words: matched.slice(0, 4).join(", "), matches: matched },
       'Vague timeline summary / gaps left unexplained ("that\'s basically what happened")',
       triggered
-        ? (closure && matched.length >= 2
-          ? `${matched.length} vague-timeline wordings ("${shown}") closed off with "${closure}" — a broad sequence instead of the specifics that were asked for.`
+        ? (closure && others.length
+          ? `A broad sequence ("${shown}") closed off with "${closure}" — the specifics that were asked for are never given.`
           : closure
-          ? `Summary closure "${closure}" — the account is shut down with a general statement rather than specifics.`
-          : `Vague-timeline wordings ("${shown}") — the gap is filled with excuses instead of an account of what happened.`)
+          ? `Summary closure "${closure}" — the account is closed off with a general statement instead of the specifics that were asked for.`
+          : `Vague-timeline wordings ("${shown}") — the gap is filled with broad excuses instead of an account of what happened.`)
         : "No vague timeline summary or unexplained gap detected."));
   }
 
   // 77 — Resisting accountability for a requested check-in (reframing the
   // request itself as unreasonable instead of answering it).
   {
-    const hits = RESIST_CHECKIN_77.filter((p) => squashed.includes(normalize(p)));
+    const hits = collectMatches(RESIST_CHECKIN_77, squashed);
     params.push(mk(77, { triggered: hits.length > 0, phrase: hits[0] || "", count: hits.length, matches: hits },
       'Resisting accountability for a requested check-in ("I didn\'t think I needed to report every stop along the way")',
       hits.length ? `Accountability-reframing phrase "${hits[0]}" — treating a requested check-in as an unreasonable demand rather than answering why it was missed.` : "No accountability-reframing around a requested check-in detected."));

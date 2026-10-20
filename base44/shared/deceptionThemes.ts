@@ -20,7 +20,7 @@ export const THEMES: Record<string, Theme> = {
     },
   },
   defensiveness: {
-    nums: [27, 31, 32, 34, 46, 56, 58, 59, 60, 63, 64, 68, 71, 72, 73],
+    nums: [27, 31, 32, 34, 46, 56, 58, 59, 60, 63, 64, 68, 71, 72, 73, 76],
     signal: {
       en: "the language is deflecting, hedging, or pushing back before there is anything to push back against",
       it: "il linguaggio sta deviando, tergiversando o reagendo prima che ci sia qualcosa contro cui reagire",
@@ -44,7 +44,7 @@ export const THEMES: Record<string, Theme> = {
     },
   },
   inconsistency: {
-    nums: [41, 42, 43, 25, 57, 67, 69, 76],
+    nums: [41, 42, 43, 25, 57, 67, 69],
     signal: {
       en: "the message contradicts itself internally, which is worth noticing",
       it: "il messaggio si contraddice internamente, il che vale la pena notare",
