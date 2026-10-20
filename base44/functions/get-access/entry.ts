@@ -1,9 +1,11 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 
-// Returns the caller's current access status. On first app use, creates the
-// Entitlement record (via service-role, admin-only writes) with a 7-day trial
-// window. Subsequent calls read the existing record. The trial is one-time and
-// cannot be reset from the browser.
+// Returns the caller's current access status. On first app use by a new user,
+// creates the Entitlement record (via service-role, admin-only writes) with a
+// one-time 7-day trial window and marks it used. An active trial is never
+// extended or reissued: dates are only written when the record has no trial and
+// trial_used is still false. Admins and active subscribers keep full access and
+// are never given a trial.
 //
 // Response: { access: "subscription" | "trial" | "expired", trial_end_date, premium }
 
@@ -27,7 +29,8 @@ export default async function (req) {
     let ent = entRes?.items?.[0];
 
     if (!ent) {
-      // First app use — start the one-time 7-day trial.
+      // First app use — start the one-time 7-day trial and mark it consumed
+      // in the same write, so it can never be issued a second time.
       const now = new Date();
       const end = new Date(now.getTime() + TRIAL_MS);
       const startStr = now.toISOString();
@@ -35,19 +38,20 @@ export default async function (req) {
       await base44.asServiceRole.entities.Entitlement.create({
         user_id: user.id,
         premium_unlocked: false,
-        trial_used: false,
+        trial_used: true,
         trial_start_date: startStr,
         trial_end_date: endStr,
       });
       ent = { premium_unlocked: false, trial_start_date: startStr, trial_end_date: endStr };
-    } else if (!ent.trial_start_date) {
-      // Record exists (e.g. created by a webhook before first app use) but no
-      // trial was ever started — start it now.
+    } else if (!ent.trial_start_date && !ent.trial_used && !ent.premium_unlocked) {
+      // Record exists (e.g. created by a webhook before first app use) and no
+      // trial was ever started or used — start it now and mark it consumed.
       const now = new Date();
       const end = new Date(now.getTime() + TRIAL_MS);
       const startStr = now.toISOString();
       const endStr = end.toISOString();
       await base44.asServiceRole.entities.Entitlement.update(ent.id, {
+        trial_used: true,
         trial_start_date: startStr,
         trial_end_date: endStr,
       });
