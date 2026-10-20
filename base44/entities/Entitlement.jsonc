@@ -21,6 +21,11 @@
       "type": "string",
       "format": "date-time"
     },
+    "plan_trial_used": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the one-time free first week on the weekly plan has been used. Deliberately separate from trial_used (the app's own first-use 7-day trial) so neither trial consumes the other"
+    },
     "paypal_subscription_id": {
       "type": "string",
       "description": "The PayPal subscription created at checkout, recorded so the webhook can grant premium from the subscription id rather than the payer email"

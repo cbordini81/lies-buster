@@ -67,21 +67,23 @@ export default async function(req) {
     const key = secrets.get("STRIPE_SECRET_KEY");
     const appId = secrets.get("BASE44_APP_ID");
 
-    // The weekly plan offers a 7-day trial, one per signed-in user. The
-    // trial is tracked on the admin-only Entitlement entity (trial_used) so a
-    // user cannot reset it from the browser. No phone number is collected.
-    // Check trial eligibility first, but only mark it consumed AFTER the
-    // checkout session is created — if Stripe's API fails, the user must
-    // not permanently lose their one-time 7-day trial.
+    // The weekly plan opens with a free first week (7 days), one per signed-in
+    // user. Eligibility lives on the admin-only Entitlement entity as
+    // plan_trial_used, deliberately separate from trial_used (the app's own
+    // first-use 7-day trial): using one must never consume the other, and the
+    // browser cannot write either flag. No phone number is collected.
+    // Check eligibility first, but only mark it consumed AFTER the checkout
+    // session is created — if Stripe's API fails, the user must not
+    // permanently lose their free week.
     let effectiveTrialDays = trialDays;
-    let shouldMarkTrialUsed = false;
+    let shouldMarkPlanTrialUsed = false;
     if (trialDays > 0) {
       const entRes = await base44.asServiceRole.entities.Entitlement.filter({ user_id: user.id }, { limit: 1 });
       const ent = entRes?.items?.[0];
-      if (ent?.trial_used) {
+      if (ent?.plan_trial_used) {
         effectiveTrialDays = 0;
       } else {
-        shouldMarkTrialUsed = true;
+        shouldMarkPlanTrialUsed = true;
       }
     }
 
@@ -171,10 +173,10 @@ export default async function(req) {
       return Response.json({ error: session.error?.message || "Checkout failed" }, { status: 500 });
     }
 
-    // Checkout session created successfully — now safely mark the trial as used.
-    if (shouldMarkTrialUsed) {
+    // Checkout session created successfully — now safely mark the free week as used.
+    if (shouldMarkPlanTrialUsed) {
       await base44.asServiceRole.entities.Entitlement.upsert(
-        [{ user_id: user.id, trial_used: true }],
+        [{ user_id: user.id, plan_trial_used: true }],
         { key: "user_id" }
       );
     }

@@ -410,8 +410,9 @@ const es = {
   "plans.desc.weekly": "Más flexible",
   "plans.desc.monthly": "Más popular — mejor equilibrio",
   "plans.desc.yearly": "Mejor valor — ahorra 58%",
-  "plans.trial.weekly": "Sin compromiso a largo plazo",
-  "plans.trial.billingStart": "El primer cobro se realiza hoy",
+  "plans.trial.weekly": "7 días gratis",
+  "plans.trial.billingStart": "Luego {price} por semana, cancela cuando quieras",
+  "plans.trial.repeat": "Tu semana gratis ya se ha usado, así que el cobro empieza hoy",
   "plans.badge.50off": "50% de descuento",
   "plans.feature.unlimited": "Análisis ilimitados",
   "plans.feature.breakdown": "Desglose completo de 600+ parámetros",
@@ -423,7 +424,7 @@ const es = {
   "plans.feature.save58": "Ahorra 58% frente al mensual",
   "plans.feature.priority": "Soporte prioritario",
   "plans.feature.cancel": "Cancela cuando quieras",
-  "plans.paypalTrial": "El primer cobro se realiza de inmediato.",
+  "plans.paypalTrial": "Primera semana gratis con PayPal, luego {price} por semana.",
 
   // Membership dialog (plans window)
   "subDialog.eyebrow": "Membresía Premium",

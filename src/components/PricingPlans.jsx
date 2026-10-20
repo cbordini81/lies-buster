@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import localize from "@/lib/i18n/localize";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -6,6 +6,7 @@ import { Check, Sparkles, TrendingUp, Calendar } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { detectCurrency, getPrice, CURRENCY_LABELS, CURRENCIES, PAYPAL_PLAN_IDS } from "@/lib/pricing";
 import { isNativeMobileApp } from "@/lib/nativeApp";
+import { getAccessStatus } from "@/lib/accessCheck";
 import PlansPaywall from "@/components/PlansPaywall";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 import { useAuth } from "@/lib/AuthContext";
@@ -53,6 +54,21 @@ export default function PricingPlans() {
   const detected = useMemo(() => detectCurrency(), []);
   const currency = override || detected;
   const native = useMemo(() => isNativeMobileApp(), []);
+  // Whether the one-time free first week on the weekly plan is still available.
+  // Only an explicit false switches the copy to immediate billing, so a
+  // signed-out visitor (no status yet) still sees the trial offer.
+  const [planTrialAvailable, setPlanTrialAvailable] = useState(undefined);
+  const trialAvailable = planTrialAvailable !== false;
+
+  useEffect(() => {
+    let active = true;
+    getAccessStatus().then((status) => {
+      if (active && typeof status?.plan_trial_available === "boolean") {
+        setPlanTrialAvailable(status.plan_trial_available);
+      }
+    }).catch(() => {});
+    return () => { active = false; };
+  }, []);
 
   if (native) {
     return localize(
@@ -187,9 +203,15 @@ export default function PricingPlans() {
                </div>
               {plan.trialKey &&
                <div className="mb-4">
-                <p className="text-xs text-emerald-600 font-medium">{t(plan.trialKey)}</p>
-                {plan.id === "weekly" &&
-                <p className="text-xs text-slate-500 mt-1">{t("plans.trial.billingStart")}</p>
+                {!trialAvailable ?
+                <p className="text-xs text-slate-500 font-medium">{t("plans.trial.repeat")}</p> :
+
+                <>
+                  <p className="text-xs text-emerald-600 font-medium">{t(plan.trialKey)}</p>
+                  {plan.id === "weekly" &&
+                  <p className="text-xs text-slate-500 mt-1">{t("plans.trial.billingStart", { price: price?.display || "" })}</p>
+                  }
+                </>
                 }
               </div>
               }
@@ -222,7 +244,9 @@ export default function PricingPlans() {
                     {loadingId === `paypal-${plan.id}` ? "…" : t("plans.paypal")}
                   </Button>
                 {plan.trialKey &&
-                <p className="text-[11px] text-slate-500 text-center mt-2">{t("plans.paypalTrial")}</p>
+                <p className="text-[11px] text-slate-500 text-center mt-2">
+                  {trialAvailable ? t("plans.paypalTrial", { price: price?.display || "" }) : t("plans.trial.repeat")}
+                </p>
                 }
               </>
               }

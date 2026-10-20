@@ -33,10 +33,10 @@ const PAYPAL_PLAN_IDS = {
 };
 
 // The weekly billing plan above carries a one-week trial cycle ($0 for the
-// first week, then $5.99 weekly), so it may only be used for a user's first
-// paid week. Repeat buyers use this identical plan stripped of the trial
-// cycle, so they are charged from week one — the same one-free-week rule the
-// Stripe path enforces.
+// first week, then $5.99 weekly) — the free first week offered on the weekly
+// plan — so it may only be used once per user. Repeat buyers use this
+// identical plan stripped of the trial cycle, so they are charged from week
+// one — the same one-free-week rule the Stripe path enforces.
 const PAYPAL_NO_TRIAL_PLAN_IDS = {
   weekly: "P-51582422RT2856459NLLTT5I"
 };
@@ -64,19 +64,21 @@ export default async function (req) {
     let planId = PAYPAL_PLAN_IDS[planSlug];
     if (!planId) return Response.json({ error: "Invalid plan" }, { status: 400 });
 
-    // The free week lives in the billing plan, so it has to be selected here:
-    // give it only to a user who has not already had one (the app's own
-    // first-use trial counts). Tracked on the admin-only Entitlement entity,
-    // which the browser cannot write. Repeat buyers get the no-trial plan and
-    // are charged from week one, exactly as on the Stripe path.
-    let shouldMarkTrialUsed = false;
+    // The free first week lives in the billing plan, so it has to be selected
+    // here: give it only to a user who has not already had the weekly-plan
+    // trial. Eligibility is plan_trial_used on the admin-only Entitlement
+    // entity (which the browser cannot write), kept separate from trial_used —
+    // the app's own first-use 7-day trial — so neither one consumes the other.
+    // Repeat buyers get the no-trial plan and are charged from week one,
+    // exactly as on the Stripe path.
+    let shouldMarkPlanTrialUsed = false;
     if (planSlug === "weekly") {
       const entRes = await base44.asServiceRole.entities.Entitlement.filter({ user_id: user.id }, { limit: 1 });
       const ent = entRes?.items?.[0];
-      if (ent?.trial_used) {
+      if (ent?.plan_trial_used) {
         planId = PAYPAL_NO_TRIAL_PLAN_IDS[planSlug] || planId;
       } else {
-        shouldMarkTrialUsed = true;
+        shouldMarkPlanTrialUsed = true;
       }
     }
 
@@ -121,7 +123,7 @@ export default async function (req) {
     // safely consumed — the same ordering the Stripe path uses.
     try {
       const record: Record<string, unknown> = { user_id: user.id, paypal_subscription_id: sub.id };
-      if (shouldMarkTrialUsed) record.trial_used = true;
+      if (shouldMarkPlanTrialUsed) record.plan_trial_used = true;
       await base44.asServiceRole.entities.Entitlement.upsert([record], { key: "user_id" });
     } catch (e) {
       console.error("Could not record PayPal subscription for user:", e.message);

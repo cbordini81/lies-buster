@@ -7,7 +7,10 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 // trial_used is still false. Admins and active subscribers keep full access and
 // are never given a trial.
 //
-// Response: { access: "subscription" | "trial" | "expired", trial_end_date, premium }
+// Response: { access: "subscription" | "trial" | "expired", trial_end_date, premium,
+//            plan_trial_available } — the last flag tells the pricing screen
+//            whether the one-time free first week on the weekly plan is still
+//            available (independent of the app's own first-use trial).
 
 const TRIAL_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -18,7 +21,7 @@ export default async function (req) {
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
     if (user.role === 'admin') {
-      return Response.json({ access: 'subscription', premium: true, trial_end_date: null });
+      return Response.json({ access: 'subscription', premium: true, trial_end_date: null, plan_trial_available: true });
     }
 
     // Service-role reads/writes the admin-only Entitlement record.
@@ -67,6 +70,10 @@ export default async function (req) {
       access,
       trial_end_date: ent.trial_end_date || null,
       premium: subActive,
+      // Whether the free first week on the weekly plan is still available, so
+      // the pricing screen shows the trial terms to eligible users and
+      // immediate billing to anyone who has already had it.
+      plan_trial_available: !ent.plan_trial_used,
     });
   } catch (error) {
     console.error('get-access error:', error);
