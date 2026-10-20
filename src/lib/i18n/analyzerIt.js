@@ -673,6 +673,12 @@ export const PARAM_META_IT = {
       ? `Frase che riframa la richiesta "${hit.phrase}" — tratta la richiesta di aggiornamento come una pretesa irragionevole invece di rispondere.`
       : "Nessun rifiuto della responsabilita su un check-in richiesto rilevato.",
   },
+  78: {
+    name: "Spiegazioni alternative che spostano la responsabilita ('forse hai speso tu', 'o forse qualcuno l ha spostato')",
+    detail: (hit) => hit.triggered
+      ? `Spiegazioni alternative "${hit.phrase}" — indica un altro colpevole o un altra versione delle tue azioni invece dei dettagli richiesti.`
+      : "Nessuna spiegazione alternativa che sposta la responsabilita rilevata.",
+  },
 };
 
 // Italian summary opinions + prefixes (mirror the English ones in analyzeText)

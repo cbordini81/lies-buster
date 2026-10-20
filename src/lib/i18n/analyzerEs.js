@@ -675,6 +675,12 @@ export const PARAM_META_ES = {
       ? `Frase que reencuadra el pedido "${hit.phrase}" — trata el chequeo pedido como una exigencia irrazonable en lugar de responder.`
       : "Ningun rechazo de la responsabilidad sobre un chequeo pedido detectado.",
   },
+  78: {
+    name: "Explicaciones alternativas que desvian la responsabilidad ('quizas lo gastaste tu', 'o quizas alguien lo movio')",
+    detail: (hit) => hit.triggered
+      ? `Explicaciones alternativas "${hit.phrase}" — señala a otro culpable o a otra version de tus acciones en lugar de los detalles pedidos.`
+      : "Ninguna explicacion alternativa que desvie la responsabilidad detectada.",
+  },
 };
 
 // Spanish summary opinions + prefixes (mirror the English/Italian ones)

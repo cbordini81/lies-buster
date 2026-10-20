@@ -601,6 +601,46 @@ const RESIST_CHECKIN_77 = [
   "no estoy obligado a", "no estoy obligada a", "por que tendria que reportar",
 ];
 
+// 78 — Unsupported alternative explanations that redirect responsibility
+// ("Maybe you spent it at the market and forgot, or maybe someone moved it
+// while cleaning"). Another culprit, or another version of the questioner's own
+// actions, is offered in place of an account of the gap that was asked about.
+// The owner named this behaviour as a loud signal on its own, so it is matched
+// across the shapes the pattern takes and carries extra severity in the score.
+const ALT_EXPLANATION_78 = [
+  // An alternative culprit the questioner cannot check
+  "maybe someone", "maybe somebody", "perhaps someone", "perhaps somebody",
+  "maybe it was someone", "someone must have", "someone might have",
+  "someone could have", "somebody must have", "somebody might have",
+  "somebody could have", "someone else must have", "someone else might have",
+  "probably someone", "someone probably", "must have been someone",
+  "must have been somebody", "could have been someone", "could have been somebody",
+  "someone moved it", "someone took it", "someone must have taken",
+  "or maybe someone", "or maybe somebody", "or perhaps someone",
+  // An alternative version of the questioner's own actions
+  "maybe you spent", "maybe you forgot", "maybe you lost", "maybe you took",
+  "maybe you moved", "maybe you misplaced", "maybe you dropped",
+  "maybe you dont remember", "maybe you dont recall", "maybe you just forgot",
+  "perhaps you forgot", "perhaps you spent", "perhaps you dont remember",
+  "you must have forgotten", "you probably forgot", "you may have forgotten",
+  "you might have forgotten", "you must have spent", "you probably spent",
+  "or maybe you", "or perhaps you",
+  // Italian
+  "forse qualcuno", "magari qualcuno", "forse sei stato", "forse sei stata",
+  "magari sei stato", "magari sei stata", "forse hai speso", "magari hai speso",
+  "forse ti sei dimenticato", "forse te lo sei dimenticato", "forse non ricordi",
+  "non te lo ricordi", "qualcuno deve averlo", "qualcuno potrebbe averlo",
+  "qualcuno lo ha preso", "qualcuno lo ha spostato", "o forse", "o magari",
+  "probabilmente ti sei dimenticato", "forse e stato qualcuno",
+  // Spanish
+  "quizas alguien", "tal vez alguien", "a lo mejor alguien", "quizas fuiste",
+  "quiza fuiste", "tal vez fuiste", "quizas lo gastaste", "tal vez lo gastaste",
+  "quizas te olvidaste", "tal vez te olvidaste", "quizas se te olvido",
+  "tal vez se te olvido", "quizas no recuerdas", "tal vez no recuerdas",
+  "alguien debio", "alguien podria haberlo", "alguien lo tomo", "alguien lo movio",
+  "o quizas", "o tal vez", "probablemente te olvidaste",
+];
+
 // ─── Text utilities ──────────────────────────────────────────────
 
 // Phones and word processors paste typographic apostrophes (’ ‘ ‛ ′) instead of
@@ -665,6 +705,11 @@ function collectMatches(list, squashedText) {
 }
 
 // ─── Analysis ────────────────────────────────────────────────────
+
+// Markers the owner has called out as loud signals in their own right, with how
+// heavily each one weighs. Every other marker counts once per instance, exactly
+// as before. Tune a value here to make a marker louder or quieter.
+const SEVERITY = { 78: 3 };
 
 export function analyzeText(rawText, lang = "en") {
   const raw = rawText || "";
@@ -1460,9 +1505,22 @@ export function analyzeText(rawText, lang = "en") {
       hits.length ? `Accountability-reframing phrase "${hits[0]}" — treating a requested check-in as an unreasonable demand rather than answering why it was missed.` : "No accountability-reframing around a requested check-in detected."));
   }
 
+  // 78 — Alternative explanations that redirect responsibility. One alternative
+  // offered is already a loud signal (it counts as two instances), and a cluster
+  // reaches the per-marker cap.
+  {
+    const hits = collectMatches(ALT_EXPLANATION_78, squashed);
+    const count = hits.length ? Math.min(3, hits.length + 1) : 0;
+    params.push(mk(78, { triggered: hits.length > 0, phrase: hits[0] || "", count, matches: hits },
+      "Alternative explanations that redirect responsibility ('maybe you spent it and forgot, or maybe someone moved it')",
+      hits.length
+        ? `${hits.length} alternative explanation${hits.length === 1 ? "" : "s"} offered in place of an account: "${hits.slice(0, 3).join('", "')}" — pointing at another culprit, or another version of your own actions, instead of the details that were asked for.`
+        : "No responsibility-shifting alternative explanations detected."));
+  }
+
   // ─── Scoring (language-agnostic) ─────────────────────────────
   const triggeredCount = params.filter((p) => p.triggered).length;
-  const weightedCount = params.reduce((sum, p) => sum + (p.count || 0), 0);
+  const weightedCount = params.reduce((sum, p) => sum + (p.count || 0) * (SEVERITY[p.number] || 1), 0);
   const deceit_score = Math.min(90, +(weightedCount * 4.18).toFixed(1));
   const truth_score = 100 - Math.round((deceit_score / 90) * 100);
   const confidence = Math.round(10 + (deceit_score / 90) * 90);
@@ -1585,6 +1643,7 @@ const TRIGGER_TERMS = [
   ...DISBELIEF_REVERSAL_71, ...REPEAT_DEFLECTION_72, ...ANSWER_FUTILITY_73,
   ...CREDIBILITY_ATTACK_74, ...ABSOLUTE_DENIAL_75,
   ...VAGUE_TIMELINE_76, ...VAGUE_CLOSURE_76, ...RESIST_CHECKIN_77,
+  ...ALT_EXPLANATION_78,
 ];
 
 function buildNormMap(raw) {

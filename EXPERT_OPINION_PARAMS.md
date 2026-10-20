@@ -97,5 +97,11 @@ Implementation: `base44/functions/expert-opinion/entry.ts` (prompt + gating),
 
 ## 8. Marker set
 
-- The analyzer's marker parameters (1–75) are also frozen: add a new marker only when the
+- The analyzer's marker parameters (1–77) are also frozen: add a new marker only when the
   owner names the exact behaviour/phrase to detect.
+- **78 — Alternative explanations that redirect responsibility.** Added on the owner's
+  instruction ("maybe you spent it at the market and forgot, or maybe someone moved it
+  while cleaning"). It matches the *shapes* of that pattern (another culprit, another
+  version of the questioner's actions), never one exact sentence, and it carries extra
+  severity in the score (`SEVERITY` in `src/lib/deceptionAnalyzer.js`): one alternative
+  counts as two instances, a cluster reaches the per-marker cap.
