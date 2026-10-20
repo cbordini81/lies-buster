@@ -1,6 +1,6 @@
 // Shared theme grouping + signal descriptions for deception markers.
-// Used by both the expert-opinion and explain-deception composers to
-// explain what clusters of triggered markers typically signal.
+// Used by the expert-opinion composer to explain what clusters of
+// triggered markers typically signal.
 // Languages: en, it, es.
 
 export type Lang = "en" | "it" | "es";
