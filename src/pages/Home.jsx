@@ -300,12 +300,12 @@ export default function Home() {
             <Search className="w-4 h-4 shrink-0" /> <span className="truncate">{t("tab.analyze")}</span>
           </button>
           <button
-            onClick={() => setTab("trends")}
+            onClick={() => { playClick(); setTab("trends"); }}
             className={`flex-1 sm:flex-initial flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-2.5 sm:py-2 rounded-xl text-sm font-bold transition bg-black text-amber-300 active:scale-95 ${tab === "trends" || ["astro","twinflames","fullmoon","soul","tarot"].includes(tab) ? "shadow-md ring-2 ring-amber-400/70 bg-amber-500/10" : "hover:text-amber-200 ring-1 ring-amber-500/30"}`}>
             <Orbit className="w-4 h-4 shrink-0" /> <span className="truncate">{t("tab.trends")}</span>
           </button>
           <button
-            onClick={() => setTab("community")}
+            onClick={() => { playClick(); setTab("community"); }}
             className={`flex-1 sm:flex-initial flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-2.5 sm:py-2 rounded-xl text-sm font-medium transition bg-black text-teal-300 active:scale-95 ${tab === "community" ? "shadow-md ring-1 ring-teal-400/30" : "hover:text-teal-200"}`}>
             <MessagesSquare className="w-4 h-4 shrink-0" /> <span className="truncate">{t("tab.community")}</span>
           </button>
