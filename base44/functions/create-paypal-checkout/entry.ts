@@ -87,6 +87,20 @@ export default async function (req) {
     const approveLink = sub.links?.find((l) => l.rel === "approve");
     if (!approveLink) return Response.json({ error: "No approval link returned" }, { status: 502 });
 
+    // Record which app user this PayPal subscription belongs to, so the webhook
+    // can grant premium from the subscription id. The payer's PayPal email need
+    // not match their app account email, so email matching alone can silently
+    // fail to unlock a subscription that was actually paid for. A failure here
+    // must not block the checkout link — the email fallback still applies.
+    try {
+      await base44.asServiceRole.entities.Entitlement.upsert(
+        [{ user_id: user.id, paypal_subscription_id: sub.id }],
+        { key: "user_id" }
+      );
+    } catch (e) {
+      console.error("Could not record PayPal subscription for user:", e.message);
+    }
+
     return Response.json({ url: approveLink.href });
   } catch (error) {
     console.error("PayPal checkout error:", error);

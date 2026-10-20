@@ -54,19 +54,34 @@ async function getSubscriptionEmail(accessToken, subscriptionId) {
   return sub.subscriber?.email_address || null;
 }
 
-async function updateUserPremium(base44, email, premiumValue) {
-  if (!email) {
-    console.log("No email to match user — skipping premium update");
-    return;
+// Resolves the app user a PayPal subscription belongs to. The subscription id
+// recorded at checkout is the dependable link; the PayPal payer email is only a
+// fallback, since it need not match the email on the app account.
+async function resolveUser(base44, { email, subscriptionId }) {
+  if (subscriptionId) {
+    try {
+      const entRes = await base44.asServiceRole.entities.Entitlement.filter(
+        { paypal_subscription_id: subscriptionId },
+        { limit: 1 }
+      );
+      const ent = entRes?.items?.[0];
+      if (ent?.user_id) return await base44.asServiceRole.entities.User.get(ent.user_id);
+    } catch (e) {
+      console.error("Subscription lookup failed — falling back to email:", e.message);
+    }
   }
+  if (email) {
+    const userRes = await base44.asServiceRole.entities.User.filter({ email }, { limit: 1 });
+    return userRes?.items?.[0] || null;
+  }
+  return null;
+}
+
+async function updateUserPremium(base44, { email, subscriptionId }, premiumValue) {
   try {
-    const result = await base44.asServiceRole.entities.User.filter(
-      { email },
-      { limit: 1 }
-    );
-    const user = result.items && result.items[0];
+    const user = await resolveUser(base44, { email, subscriptionId });
     if (!user) {
-      console.log(`No registered user found for ${email}`);
+      console.log(`No registered user found for subscription ${subscriptionId || "-"} / ${email || "-"}`);
       return;
     }
     await base44.asServiceRole.entities.User.update(user.id, {
@@ -104,22 +119,25 @@ export default async function (req) {
     console.log(`PayPal webhook received: ${event.event_type}`);
 
     let customerEmail = null;
+    let subscriptionId = null;
     let premiumValue = null;
 
     switch (event.event_type) {
       case "BILLING.SUBSCRIPTION.ACTIVATED":
+        subscriptionId = event.resource?.id || null;
         customerEmail = event.resource?.subscriber?.email_address;
         premiumValue = true;
         break;
       case "BILLING.SUBSCRIPTION.CANCELLED":
       case "BILLING.SUBSCRIPTION.EXPIRED":
+        subscriptionId = event.resource?.id || null;
         customerEmail = event.resource?.subscriber?.email_address;
         premiumValue = false;
         break;
       case "PAYMENT.SALE.COMPLETED": {
-        const subId = event.resource?.billing_agreement_id;
-        if (subId) {
-          customerEmail = await getSubscriptionEmail(accessToken, subId);
+        subscriptionId = event.resource?.billing_agreement_id || null;
+        if (subscriptionId) {
+          customerEmail = await getSubscriptionEmail(accessToken, subscriptionId);
         }
         premiumValue = true;
         break;
@@ -130,7 +148,7 @@ export default async function (req) {
     }
 
     if (premiumValue !== null) {
-      await updateUserPremium(base44, customerEmail, premiumValue);
+      await updateUserPremium(base44, { email: customerEmail, subscriptionId }, premiumValue);
     }
 
     return Response.json({ received: true });

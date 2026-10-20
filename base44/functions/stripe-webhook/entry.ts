@@ -117,7 +117,11 @@ export default async function (req) {
         const invoice = event.data.object;
         // Only act on subscription renewal invoices (not one-off payments)
         if (invoice.subscription) {
-          customerEmail = invoice.customer_email;
+          // Fall back to the customer record when the invoice carries no email,
+          // so a renewal can still re-grant premium to the right account.
+          customerEmail = invoice.customer_email
+            || invoice.customer_details?.email
+            || await getCustomerEmail(invoice.customer);
           premiumValue = true;
         }
         break;

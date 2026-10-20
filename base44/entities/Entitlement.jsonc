@@ -20,6 +20,10 @@
     "trial_end_date": {
       "type": "string",
       "format": "date-time"
+    },
+    "paypal_subscription_id": {
+      "type": "string",
+      "description": "The PayPal subscription created at checkout, recorded so the webhook can grant premium from the subscription id rather than the payer email"
     }
   },
   "required": [
