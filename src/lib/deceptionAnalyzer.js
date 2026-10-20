@@ -442,6 +442,24 @@ const REPEAT_DEFLECTION_72 = [
   "that should answer the question",
   "instead of trusting what ive already said",
   "instead of trusting what i already said",
+  // Frustration about revisiting the same detail — the same objection to the
+  // question, expressed as weariness at going over it again.
+  "we keep returning to the same", "keep returning to the same",
+  "returning to the same part", "returning to the same point",
+  "we keep coming back to the same", "keep coming back to the same",
+  "coming back to the same part", "coming back to the same point",
+  "we keep going back to the same", "keep going back to the same",
+  "going back to the same part", "going back to that same point",
+  "we keep revisiting the same", "keep revisiting the same",
+  "we keep circling back", "keep circling back to",
+  "circling back to the same", "we keep going in circles",
+  "going around in circles", "going round in circles",
+  "same part of the evening", "same part of the night", "same part of the day",
+  "same point again", "same thing again", "same conversation again",
+  "we keep having the same conversation", "keep having the same conversation",
+  "going over the same thing", "going over this again", "gone over this",
+  "weve been over this", "been over this already",
+  "feels like we keep", "we keep coming back to this", "coming back to this again",
 ];
 
 // 73 — Answer futility / defensive exhaustion (suggesting no answer will
