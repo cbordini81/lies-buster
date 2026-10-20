@@ -23,7 +23,7 @@ export default function AstroSubNav({ tab, setTab, astroUnlocked, twinFlamesUnlo
   const goFullMoon = () => setTab("fullmoon");
 
   return localize(
-    <div>
+    <div className="flex flex-wrap items-start justify-between gap-x-3">
       <div className="flex w-full sm:inline-flex sm:w-auto flex-wrap sm:flex-nowrap gap-1.5 mb-6 bg-amber-50/60 p-1.5 rounded-xl border border-amber-200/60">
         <button
           onClick={() => setTab("tarot")}

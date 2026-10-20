@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Info, Sparkles } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { useTranslation } from "@/lib/i18n/LanguageContext";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { getFeatureExplanation } from "@/lib/featureExplanations";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
@@ -14,7 +14,7 @@ const PARCHMENT_SHADOW = "#d3bfa0";
 const SEEN_KEY = (feature) => `lb_feature_explained_${feature}`;
 
 export default function FeatureExplainer({ feature }) {
-  const { lang } = useTranslation();
+  const { lang } = useLanguage();
   const copy = getFeatureExplanation(feature, lang);
   const [open, setOpen] = useState(false);
 
@@ -27,7 +27,7 @@ export default function FeatureExplainer({ feature }) {
     } catch (e) {
       // ignore
     }
-  }, [feature, copy]);
+  }, [feature]);
 
   if (!copy) return null;
 
@@ -42,7 +42,7 @@ export default function FeatureExplainer({ feature }) {
 
   return (
     <>
-      <div className="flex justify-end mb-4">
+      <div className="flex justify-end mb-6 sm:mt-1.5">
         <button
           onClick={() => setOpen(true)}
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition active:scale-95"
@@ -77,7 +77,7 @@ export default function FeatureExplainer({ feature }) {
                 className="text-[10px] font-semibold uppercase"
                 style={{ fontFamily: SERIF, color: MUTE, letterSpacing: "0.22em" }}
               >
-                {copy.open.replace("?", "")}
+                {copy.eyebrow}
               </span>
               <Sparkles className="w-4 h-4" style={{ color: copy.accent }} />
             </div>

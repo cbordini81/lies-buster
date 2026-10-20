@@ -3,9 +3,9 @@
 // something written rather than translated word for word.
 
 const LABELS = {
-  en: { open: "What is this?", dismiss: "Understood" },
-  it: { open: "Cos'è questo?", dismiss: "Ho capito" },
-  es: { open: "¿Qué es esto?", dismiss: "Entendido" },
+  en: { open: "What is this?", eyebrow: "What this is", dismiss: "Understood" },
+  it: { open: "Cos'è questo?", eyebrow: "Di cosa si tratta", dismiss: "Ho capito" },
+  es: { open: "¿Qué es esto?", eyebrow: "De qué se trata", dismiss: "Entendido" },
 };
 
 const FEATURES = {
