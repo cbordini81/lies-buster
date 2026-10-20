@@ -4,7 +4,48 @@ import { hasFullAccess } from '../../shared/entitlement.ts';
 // Creates community content (threads, replies, communities, direct messages)
 // with the author/sender display name resolved server-side from the
 // authenticated user, so callers cannot spoof another member's identity.
+// Also raises the in-app notification for the member on the receiving end.
 // Requires full access (active subscription or active 7-day trial).
+
+const PREVIEW_LENGTH = 140;
+
+// The reply is already saved when this runs, so a notification problem is
+// logged and never turned into a failure for the member who posted.
+async function notifyThreadAuthor(base44, user, name, threadId, preview) {
+  try {
+    const thread = await base44.entities.Thread.get(threadId);
+    const authorId = thread?.created_by_id;
+    if (!authorId || authorId === user.id) return;
+    await base44.asServiceRole.entities.Notification.create({
+      user_id: authorId,
+      kind: 'reply',
+      actor_name: name,
+      preview: preview.slice(0, PREVIEW_LENGTH),
+      thread_id: threadId,
+      community_id: thread.community_id || '',
+      read: false
+    });
+  } catch (error) {
+    console.error('reply notification failed:', error);
+  }
+}
+
+async function notifyMessageRecipient(base44, user, name, data) {
+  if (!data.recipient_id || data.recipient_id === user.id) return;
+  try {
+    await base44.asServiceRole.entities.Notification.create({
+      user_id: data.recipient_id,
+      kind: 'message',
+      actor_name: name,
+      preview: data.body.trim().slice(0, PREVIEW_LENGTH),
+      partner_id: user.id,
+      read: false
+    });
+  } catch (error) {
+    console.error('message notification failed:', error);
+  }
+}
+
 export default async function(req) {
   try {
     const base44 = createClientFromRequest(req);
@@ -38,11 +79,13 @@ export default async function(req) {
         if (!data.body?.trim() || !data.thread_id) {
           return Response.json({ error: 'Body and thread_id are required' }, { status: 400 });
         }
+        const replyBody = data.body.trim();
         record = await base44.entities.Reply.create({
-          body: data.body.trim(),
+          body: replyBody,
           thread_id: data.thread_id,
           author_name: name
         });
+        await notifyThreadAuthor(base44, user, name, data.thread_id, replyBody);
         break;
       }
       case 'community': {
@@ -69,6 +112,7 @@ export default async function(req) {
           body: data.body.trim(),
           read: false
         });
+        await notifyMessageRecipient(base44, user, name, data);
         break;
       }
       default:

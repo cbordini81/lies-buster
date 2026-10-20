@@ -11,6 +11,7 @@ import { analyzeText } from "@/lib/deceptionAnalyzer";
 import { validateAnalysisInput } from "@/lib/analysisGuard";
 import BunnyCompanion from "@/components/BunnyCompanion";
 import ProfileMenu from "@/components/ProfileMenu";
+import NotificationBell from "@/components/NotificationBell";
 import AstroSubNav from "@/components/AstroSubNav";
 import FeatureBottomBar from "@/components/FeatureBottomBar";
 import LanguageSelector from "@/components/LanguageSelector";
@@ -74,6 +75,9 @@ export default function Home() {
   const [analysisTotalCount, setAnalysisTotalCount] = useState(0);
   const [analysisCountLoading, setAnalysisCountLoading] = useState(true);
   const [showBunny, setShowBunny] = useState(false);
+  // A tapped notification tells the Community tab which thread or conversation
+  // to open, so the bell lands the member straight on the reply.
+  const [communityIntent, setCommunityIntent] = useState(null);
   const [showFeed, setShowFeed] = useState(false);
   const [forceIntro, setForceIntro] = useState(false);
   const { toast } = useToast();
@@ -286,6 +290,7 @@ export default function Home() {
             <p className="text-xs text-slate-400 mt-0.5 hidden sm:block">{t("app.tagline")}</p>
           </div>
           <div className="ml-auto flex items-center gap-2">
+            <NotificationBell onOpen={(item) => { setCommunityIntent(item); setTab("community"); }} />
             <LanguageSelector />
             <ProfileMenu onNavigate={setTab} />
           </div>
@@ -448,7 +453,7 @@ export default function Home() {
         <div className="rounded-2xl p-5 sm:p-6 bg-neutral-900 border border-neutral-800">
           <CommunityAmbience />
           <CommunityInspiration />
-          <CommunityHub />
+          <CommunityHub intent={communityIntent} onIntentHandled={() => setCommunityIntent(null)} />
         </div> :
         tab === "contact" ?
         <Contact /> :

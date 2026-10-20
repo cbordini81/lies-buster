@@ -364,6 +364,13 @@ const it = {
   "community.couldntLoadThread": "Impossibile caricare la discussione",
   "community.message": "Messaggio",
 
+  // Notification bell
+  "notif.title": "Notifiche",
+  "notif.empty": "Nessuna notifica per ora.",
+  "notif.reply": "{name} ha risposto al tuo thread",
+  "notif.message": "{name} ti ha inviato un messaggio privato",
+  "notif.markAll": "Segna tutte come lette",
+
   // Profile / activity
   "profile.backToCommunities": "Torna alle community",
   "profile.activityHeading": "La tua attività nella community e letture salvate",

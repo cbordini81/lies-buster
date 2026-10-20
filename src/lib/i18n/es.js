@@ -364,6 +364,13 @@ const es = {
   "community.couldntLoadThread": "No se pudo cargar el hilo",
   "community.message": "Mensaje",
 
+  // Notification bell
+  "notif.title": "Notificaciones",
+  "notif.empty": "Aún no hay notificaciones.",
+  "notif.reply": "{name} respondió a tu hilo",
+  "notif.message": "{name} te envió un mensaje privado",
+  "notif.markAll": "Marcar todo como leído",
+
   // Profile / activity
   "profile.backToCommunities": "Volver a las comunidades",
   "profile.activityHeading": "Tu actividad en la comunidad y lecturas guardadas",

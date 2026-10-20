@@ -364,6 +364,13 @@ const en = {
   "community.couldntLoadThread": "Couldn't load thread",
   "community.message": "Message",
 
+  // Notification bell
+  "notif.title": "Notifications",
+  "notif.empty": "No notifications yet.",
+  "notif.reply": "{name} replied to your thread",
+  "notif.message": "{name} sent you a private message",
+  "notif.markAll": "Mark all as read",
+
   // Profile / activity
   "profile.backToCommunities": "Back to communities",
   "profile.activityHeading": "Your community activity & saved readings",

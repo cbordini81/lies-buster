@@ -1,4 +1,4 @@
-import React, { useState, Suspense } from "react";
+import React, { useState, useEffect, Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { UserCircle, Mail, Loader2 } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -19,13 +19,28 @@ function ViewLoader() {
   );
 }
 
-export default function CommunityHub() {
+export default function CommunityHub({ intent, onIntentHandled }) {
   const { t } = useLanguage();
   const { user } = useAuth();
   const [view, setView] = useState("list");
   const [communityId, setCommunityId] = useState(null);
   const [threadId, setThreadId] = useState(null);
   const [messageRecipient, setMessageRecipient] = useState(null);
+
+  // Arrived from the notification bell — open the thread or the conversation
+  // the notification points at, then clear the request so it fires once.
+  useEffect(() => {
+    if (!intent) return;
+    if (intent.kind === "message" && intent.partner_id) {
+      setMessageRecipient({ id: intent.partner_id, name: intent.actor_name || t("community.member") });
+      setView("messages");
+    } else if (intent.thread_id) {
+      setCommunityId(intent.community_id || null);
+      setThreadId(intent.thread_id);
+      setView("thread");
+    }
+    onIntentHandled?.();
+  }, [intent]);
 
   const authorName = (user?.display_name?.trim() || user?.full_name || user?.email || t("community.anonymous"));
   const currentUserId = user?.id;
