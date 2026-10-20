@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 // Kept to a whisper so it only colours the Community room.
 const TRACK_SRC =
   "https://cdn.pixabay.com/download/audio/2024/10/07/audio_4a66e69b7d.mp3?filename=leberch-whimsical-248036.mp3";
-const TARGET_VOLUME = 0.1;
+const TARGET_VOLUME = 0.07;
 
 /**
  * CommunityAmbience — a very faint, looping background track that exists only
