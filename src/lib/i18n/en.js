@@ -242,6 +242,10 @@ const en = {
   "profile.elevationsDeserved": "Elevations deserved",
   "profile.uploading": "Uploading…",
   "profile.changePhoto": "Change photo",
+  "profile.manageSubscription": "Manage subscription",
+  "profile.managePaypal": "Manage or cancel your subscription in PayPal.",
+  "profile.noSubscription": "No active subscription found.",
+  "profile.manageError": "Could not open subscription settings.",
 
   // Share
   "share.result": "Share result",

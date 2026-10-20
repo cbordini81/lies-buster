@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import localize from "@/lib/i18n/localize";
 import { base44 } from "@/api/base44Client";
-import { Image as ImageIcon, LogOut, Loader2, Camera, Pencil, Check, History, CreditCard, Heart, Inbox } from "lucide-react";
+import { Image as ImageIcon, LogOut, Loader2, Camera, Pencil, Check, History, CreditCard, Heart, Inbox, Settings } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/lib/AuthContext";
@@ -22,6 +22,8 @@ export default function ProfileMenu({ onNavigate }) {
   const [nameDraft, setNameDraft] = useState("");
   const [savingName, setSavingName] = useState(false);
   const [newSupportCount, setNewSupportCount] = useState(0);
+  const [managingSub, setManagingSub] = useState(false);
+  const [subMessage, setSubMessage] = useState("");
   const fileRef = useRef(null);
   const menuRef = useRef(null);
 
@@ -69,6 +71,39 @@ export default function ProfileMenu({ onNavigate }) {
 
   const handleLogout = async () => {
     await base44.auth.logout();
+  };
+
+  // Opens the provider's own subscription page so a member can cancel or
+  // update their card themselves: Stripe's billing portal for card
+  // subscriptions, PayPal's automatic payments page for PayPal ones.
+  const handleManageSubscription = async () => {
+    setSubMessage("");
+    const tab = window.open("", "_blank");
+    if (tab) tab.opener = null;
+    setManagingSub(true);
+    try {
+      const res = await base44.functions.invoke("create-portal-session", {});
+      const data = res?.data || {};
+      if (data.provider === "paypal") {
+        const paypalUrl = "https://www.paypal.com/myaccount/autopay/";
+        if (tab) tab.location.replace(paypalUrl);
+        else window.location.assign(paypalUrl);
+        setSubMessage(t("profile.managePaypal"));
+        return;
+      }
+      if (!data.url) {
+        tab?.close();
+        setSubMessage(t("profile.noSubscription"));
+        return;
+      }
+      if (tab) tab.location.replace(data.url);
+      else window.location.assign(data.url);
+    } catch (e) {
+      tab?.close();
+      setSubMessage(t("profile.manageError"));
+    } finally {
+      setManagingSub(false);
+    }
   };
 
   const startEditName = () => {
@@ -243,6 +278,17 @@ export default function ProfileMenu({ onNavigate }) {
               {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImageIcon className="w-4 h-4" />}
               {uploading ? t("profile.uploading") : t("profile.changePhoto")}
             </button>
+            <button
+              onClick={handleManageSubscription}
+              disabled={managingSub}
+              className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition disabled:opacity-50"
+            >
+              {managingSub ? <Loader2 className="w-4 h-4 animate-spin" /> : <Settings className="w-4 h-4" />}
+              {t("profile.manageSubscription")}
+            </button>
+            {subMessage && (
+              <p className="px-3 pb-1 text-xs text-slate-500">{subMessage}</p>
+            )}
             <button
               onClick={handleLogout}
               className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-rose-600 hover:bg-rose-50 transition"

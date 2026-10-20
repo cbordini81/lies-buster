@@ -32,6 +32,15 @@ const PAYPAL_PLAN_IDS = {
   yearly: "P-92906676MB695900YNK7G7YY"
 };
 
+// The weekly billing plan above carries a one-week trial cycle ($0 for the
+// first week, then $5.99 weekly), so it may only be used for a user's first
+// paid week. Repeat buyers use this identical plan stripped of the trial
+// cycle, so they are charged from week one — the same one-free-week rule the
+// Stripe path enforces.
+const PAYPAL_NO_TRIAL_PLAN_IDS = {
+  weekly: "P-51582422RT2856459NLLTT5I"
+};
+
 export default async function (req) {
   try {
     // Require a signed-in app user before using the app's PayPal credentials.
@@ -52,8 +61,24 @@ export default async function (req) {
     const body = await req.json();
     const { plan } = body;
     const planSlug = String(plan || "").toLowerCase();
-    const planId = PAYPAL_PLAN_IDS[planSlug];
+    let planId = PAYPAL_PLAN_IDS[planSlug];
     if (!planId) return Response.json({ error: "Invalid plan" }, { status: 400 });
+
+    // The free week lives in the billing plan, so it has to be selected here:
+    // give it only to a user who has not already had one (the app's own
+    // first-use trial counts). Tracked on the admin-only Entitlement entity,
+    // which the browser cannot write. Repeat buyers get the no-trial plan and
+    // are charged from week one, exactly as on the Stripe path.
+    let shouldMarkTrialUsed = false;
+    if (planSlug === "weekly") {
+      const entRes = await base44.asServiceRole.entities.Entitlement.filter({ user_id: user.id }, { limit: 1 });
+      const ent = entRes?.items?.[0];
+      if (ent?.trial_used) {
+        planId = PAYPAL_NO_TRIAL_PLAN_IDS[planSlug] || planId;
+      } else {
+        shouldMarkTrialUsed = true;
+      }
+    }
 
     const appId = secrets.get("BASE44_APP_ID");
     const accessToken = await getAccessToken();
@@ -92,11 +117,12 @@ export default async function (req) {
     // not match their app account email, so email matching alone can silently
     // fail to unlock a subscription that was actually paid for. A failure here
     // must not block the checkout link — the email fallback still applies.
+    // The subscription exists now, so the free week (if it was offered) is
+    // safely consumed — the same ordering the Stripe path uses.
     try {
-      await base44.asServiceRole.entities.Entitlement.upsert(
-        [{ user_id: user.id, paypal_subscription_id: sub.id }],
-        { key: "user_id" }
-      );
+      const record: Record<string, unknown> = { user_id: user.id, paypal_subscription_id: sub.id };
+      if (shouldMarkTrialUsed) record.trial_used = true;
+      await base44.asServiceRole.entities.Entitlement.upsert([record], { key: "user_id" });
     } catch (e) {
       console.error("Could not record PayPal subscription for user:", e.message);
     }

@@ -242,6 +242,10 @@ const it = {
   "profile.elevationsDeserved": "Elevazioni meritate",
   "profile.uploading": "Caricamento…",
   "profile.changePhoto": "Cambia foto",
+  "profile.manageSubscription": "Gestisci abbonamento",
+  "profile.managePaypal": "Gestisci o annulla l'abbonamento in PayPal.",
+  "profile.noSubscription": "Nessun abbonamento attivo trovato.",
+  "profile.manageError": "Impossibile aprire le impostazioni dell'abbonamento.",
 
   // Share
   "share.result": "Condividi risultato",
