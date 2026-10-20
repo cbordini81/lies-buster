@@ -162,7 +162,7 @@ export default function ProfileMenu({ onNavigate }) {
       </div>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden z-50 animate-in fade-in slide-in-from-top-1 duration-150">
+        <div className="absolute right-0 mt-2 w-64 max-h-[calc(100dvh_-_6rem)] overflow-y-auto overscroll-contain bg-white rounded-2xl shadow-xl border border-slate-200 z-50 animate-in fade-in slide-in-from-top-1 duration-150">
           {/* Profile head */}
           <div className="p-4 flex flex-col items-center text-center border-b border-slate-100 bg-slate-50/50">
             <div className="relative">
