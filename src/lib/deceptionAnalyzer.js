@@ -298,6 +298,12 @@ const AMBIGUITY_60 = [
   "probably around", "around the time", "around that time",
   "dont remember exactly when", "not sure exactly when",
   "cant remember exactly when", "not exactly sure when",
+  // Vagueness about the very timing being asked about ("I can't tell you
+  // exactly how long afterward") — both straight- and curly-apostrophe
+  // spellings, since phones paste the curly one.
+  "cant tell you exactly", "can t tell you exactly",
+  "cant say exactly", "can t say exactly",
+  "exactly how long",
   "intorno", "piu o meno", "a un certo punto", "da qualche parte", "all incirca",
   "alrededor", "mas o menos", "en algun momento", "por ahi", "a veces",
 ];
