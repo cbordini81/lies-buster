@@ -14,17 +14,16 @@ export default function SupportConversation({ message, onBack, onReplied, onArch
     setSending(true);
     setError("");
     try {
-      const res = await fetch("/functions/reply-support", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message_id: message.id, reply_body: reply.trim() }),
+      // Must go through the SDK client: a bare fetch carries no auth token, so
+      // this admin-only function rejected every reply with 401 "Please sign in."
+      await base44.functions.invoke("reply-support", {
+        message_id: message.id,
+        reply_body: reply.trim(),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed to send reply");
       onReplied(message.id, reply.trim());
       setReply("");
     } catch (e) {
-      setError(e.message);
+      setError(e?.response?.data?.error || e.message);
     }
     setSending(false);
   };
