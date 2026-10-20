@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import localize from "@/lib/i18n/localize";
 import { base44 } from "@/api/base44Client";
+import { resetAccessCache } from "@/lib/accessCheck";
+import { resetPremiumCache } from "@/lib/premiumCheck";
 import { Loader2 } from "lucide-react";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 
@@ -40,6 +42,10 @@ export default function MembershipCancel() {
     try {
       const res = await base44.functions.invoke("cancel-subscription", { confirm: true });
       if (res?.data?.canceled) {
+        // Membership really ended on the server — make the app re-check access
+        // instead of trusting the status it cached at sign-in.
+        resetAccessCache();
+        resetPremiumCache();
         setCanceled(true);
         setConfirming(false);
         setHasMembership(false);
