@@ -503,6 +503,13 @@ const en = {
   "paywall.feature6": "Astro, Twin Flames & Full Moon tools",
   "paywall.continue": "Continue to website",
   "paywall.opensInBrowser": "Opens in your browser. Cancel anytime.",
+
+  // Subscription dialog (no active plan)
+  "subDialog.eyebrow": "Premium membership",
+  "subDialog.title": "You're not on a plan yet",
+  "subDialog.subtitle": "No active subscription is linked to this account. Here is what opens up the moment you join:",
+  "subDialog.cta": "See membership plans",
+  "subDialog.later": "Maybe later",
 };
 
 export default en;

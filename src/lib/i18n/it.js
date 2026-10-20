@@ -495,6 +495,13 @@ const it = {
   "paywall.feature6": "Strumenti Astro, Fiamme Gemelle e Luna Piena",
   "paywall.continue": "Continua al sito web",
   "paywall.opensInBrowser": "Si apre nel tuo browser. Cancella in qualsiasi momento.",
+
+  // Subscription dialog (no active plan)
+  "subDialog.eyebrow": "Abbonamento Premium",
+  "subDialog.title": "Non hai ancora un piano attivo",
+  "subDialog.subtitle": "Nessun abbonamento attivo è collegato a questo account. Ecco cosa si apre appena ti iscrivi:",
+  "subDialog.cta": "Vedi i piani di abbonamento",
+  "subDialog.later": "Più tardi",
 };
 
 export default it;

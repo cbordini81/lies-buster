@@ -419,6 +419,13 @@ const es = {
   "plans.feature.save58": "Ahorra 58% frente al mensual",
   "plans.feature.priority": "Soporte prioritario",
   "plans.feature.cancel": "Cancela cuando quieras",
+
+  // Subscription dialog (no active plan)
+  "subDialog.eyebrow": "Membresía Premium",
+  "subDialog.title": "Aún no tienes un plan activo",
+  "subDialog.subtitle": "No hay ninguna suscripción activa vinculada a esta cuenta. Esto se desbloquea en cuanto te suscribes:",
+  "subDialog.cta": "Ver planes de membresía",
+  "subDialog.later": "Más tarde",
 };
 
 export default es;

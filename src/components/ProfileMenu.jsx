@@ -6,6 +6,7 @@ import { Image } from "@/components/ui/image";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/lib/AuthContext";
 import WhirlpoolBadges from "@/components/WhirlpoolBadges";
+import SubscriptionDialog from "@/components/SubscriptionDialog";
 import { StarEmblem } from "@/components/ElevationBadges";
 import Medallion from "@/components/Medallion";
 import UserBadge from "@/components/UserBadge";
@@ -24,6 +25,7 @@ export default function ProfileMenu({ onNavigate }) {
   const [newSupportCount, setNewSupportCount] = useState(0);
   const [managingSub, setManagingSub] = useState(false);
   const [subMessage, setSubMessage] = useState("");
+  const [subDialogOpen, setSubDialogOpen] = useState(false);
   const fileRef = useRef(null);
   const menuRef = useRef(null);
 
@@ -92,8 +94,11 @@ export default function ProfileMenu({ onNavigate }) {
         return;
       }
       if (!data.url) {
+        // No subscription on this account: invite them to the plans instead of
+        // leaving them with a dead-end line of text.
         tab?.close();
-        setSubMessage(t("profile.noSubscription"));
+        setOpen(false);
+        setSubDialogOpen(true);
         return;
       }
       if (tab) tab.location.replace(data.url);
@@ -298,6 +303,15 @@ export default function ProfileMenu({ onNavigate }) {
           </div>
         </div>
       )}
+
+      <SubscriptionDialog
+        open={subDialogOpen}
+        onOpenChange={setSubDialogOpen}
+        onSeePlans={() => {
+          setSubDialogOpen(false);
+          onNavigate?.("plans");
+        }}
+      />
     </div>
   );
 }
