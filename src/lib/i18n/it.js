@@ -496,12 +496,11 @@ const it = {
   "paywall.continue": "Continua al sito web",
   "paywall.opensInBrowser": "Si apre nel tuo browser. Cancella in qualsiasi momento.",
 
-  // Subscription dialog (no active plan)
+  // Membership dialog (plans window)
   "subDialog.eyebrow": "Abbonamento Premium",
-  "subDialog.title": "Non hai ancora un piano attivo",
-  "subDialog.subtitle": "Nessun abbonamento attivo è collegato a questo account. Ecco cosa si apre appena ti iscrivi:",
-  "subDialog.cta": "Vedi i piani di abbonamento",
-  "subDialog.later": "Più tardi",
+  "subDialog.title": "Piani di abbonamento",
+  "subDialog.features": "Cosa sblocca l'abbonamento",
+  "subDialog.manageExisting": "Gestisci o annulla il mio abbonamento attuale",
 };
 
 export default it;

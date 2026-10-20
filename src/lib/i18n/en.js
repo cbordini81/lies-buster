@@ -504,12 +504,11 @@ const en = {
   "paywall.continue": "Continue to website",
   "paywall.opensInBrowser": "Opens in your browser. Cancel anytime.",
 
-  // Subscription dialog (no active plan)
+  // Membership dialog (plans window)
   "subDialog.eyebrow": "Premium membership",
-  "subDialog.title": "You're not on a plan yet",
-  "subDialog.subtitle": "No active subscription is linked to this account. Here is what opens up the moment you join:",
-  "subDialog.cta": "See membership plans",
-  "subDialog.later": "Maybe later",
+  "subDialog.title": "Membership plans",
+  "subDialog.features": "What membership unlocks",
+  "subDialog.manageExisting": "Manage or cancel my existing subscription",
 };
 
 export default en;

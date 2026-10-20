@@ -6,7 +6,7 @@ import { Image } from "@/components/ui/image";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/lib/AuthContext";
 import WhirlpoolBadges from "@/components/WhirlpoolBadges";
-import SubscriptionDialog from "@/components/SubscriptionDialog";
+import MembershipDialog from "@/components/MembershipDialog";
 import { StarEmblem } from "@/components/ElevationBadges";
 import Medallion from "@/components/Medallion";
 import UserBadge from "@/components/UserBadge";
@@ -23,9 +23,8 @@ export default function ProfileMenu({ onNavigate }) {
   const [nameDraft, setNameDraft] = useState("");
   const [savingName, setSavingName] = useState(false);
   const [newSupportCount, setNewSupportCount] = useState(0);
-  const [managingSub, setManagingSub] = useState(false);
-  const [subMessage, setSubMessage] = useState("");
   const [subDialogOpen, setSubDialogOpen] = useState(false);
+  const [manageLink, setManageLink] = useState("");
   const fileRef = useRef(null);
   const menuRef = useRef(null);
 
@@ -75,39 +74,21 @@ export default function ProfileMenu({ onNavigate }) {
     await base44.auth.logout();
   };
 
-  // Opens the provider's own subscription page so a member can cancel or
-  // update their card themselves: Stripe's billing portal for card
-  // subscriptions, PayPal's automatic payments page for PayPal ones.
+  // Opens the membership window inside the app: brand, features and every
+  // plan. A member who already has a subscription is offered a plain link to
+  // its provider page, resolved in the background — opening this never
+  // redirects anyone away from the app.
   const handleManageSubscription = async () => {
-    setSubMessage("");
-    const tab = window.open("", "_blank");
-    if (tab) tab.opener = null;
-    setManagingSub(true);
+    setOpen(false);
+    setSubDialogOpen(true);
+    setManageLink("");
     try {
       const res = await base44.functions.invoke("create-portal-session", {});
       const data = res?.data || {};
-      if (data.provider === "paypal") {
-        const paypalUrl = "https://www.paypal.com/myaccount/autopay/";
-        if (tab) tab.location.replace(paypalUrl);
-        else window.location.assign(paypalUrl);
-        setSubMessage(t("profile.managePaypal"));
-        return;
-      }
-      if (!data.url) {
-        // No subscription on this account: invite them to the plans instead of
-        // leaving them with a dead-end line of text.
-        tab?.close();
-        setOpen(false);
-        setSubDialogOpen(true);
-        return;
-      }
-      if (tab) tab.location.replace(data.url);
-      else window.location.assign(data.url);
+      if (data.provider === "paypal") setManageLink("https://www.paypal.com/myaccount/autopay/");
+      else if (data.url) setManageLink(data.url);
     } catch (e) {
-      tab?.close();
-      setSubMessage(t("profile.manageError"));
-    } finally {
-      setManagingSub(false);
+      // Nothing to manage yet — the plans in the window are the way forward.
     }
   };
 
@@ -285,15 +266,11 @@ export default function ProfileMenu({ onNavigate }) {
             </button>
             <button
               onClick={handleManageSubscription}
-              disabled={managingSub}
-              className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition disabled:opacity-50"
+              className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition"
             >
-              {managingSub ? <Loader2 className="w-4 h-4 animate-spin" /> : <Settings className="w-4 h-4" />}
+              <Settings className="w-4 h-4" />
               {t("profile.manageSubscription")}
             </button>
-            {subMessage && (
-              <p className="px-3 pb-1 text-xs text-slate-500">{subMessage}</p>
-            )}
             <button
               onClick={handleLogout}
               className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-rose-600 hover:bg-rose-50 transition"
@@ -304,13 +281,10 @@ export default function ProfileMenu({ onNavigate }) {
         </div>
       )}
 
-      <SubscriptionDialog
+      <MembershipDialog
         open={subDialogOpen}
         onOpenChange={setSubDialogOpen}
-        onSeePlans={() => {
-          setSubDialogOpen(false);
-          onNavigate?.("plans");
-        }}
+        manageUrl={manageLink}
       />
     </div>
   );

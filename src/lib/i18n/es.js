@@ -420,12 +420,11 @@ const es = {
   "plans.feature.priority": "Soporte prioritario",
   "plans.feature.cancel": "Cancela cuando quieras",
 
-  // Subscription dialog (no active plan)
+  // Membership dialog (plans window)
   "subDialog.eyebrow": "Membresía Premium",
-  "subDialog.title": "Aún no tienes un plan activo",
-  "subDialog.subtitle": "No hay ninguna suscripción activa vinculada a esta cuenta. Esto se desbloquea en cuanto te suscribes:",
-  "subDialog.cta": "Ver planes de membresía",
-  "subDialog.later": "Más tarde",
+  "subDialog.title": "Planes de membresía",
+  "subDialog.features": "Lo que desbloquea la membresía",
+  "subDialog.manageExisting": "Gestionar o cancelar mi suscripción actual",
 };
 
 export default es;
