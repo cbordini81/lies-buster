@@ -21,7 +21,19 @@ export default async function (req) {
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
     if (user.role === 'admin') {
-      return Response.json({ access: 'subscription', premium: true, trial_end_date: null, plan_trial_available: true });
+      // Admins keep full access without a personal trial, but the free-week
+      // flag still belongs to them: report it truthfully so the pricing screen
+      // never promises a free week that checkout would not actually apply.
+      const adminEntRes = await base44.asServiceRole.entities.Entitlement.filter(
+        { user_id: user.id },
+        { limit: 1 }
+      );
+      return Response.json({
+        access: 'subscription',
+        premium: true,
+        trial_end_date: null,
+        plan_trial_available: !adminEntRes?.items?.[0]?.plan_trial_used,
+      });
     }
 
     // Service-role reads/writes the admin-only Entitlement record.
