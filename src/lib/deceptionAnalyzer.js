@@ -669,7 +669,8 @@ const COVERT_CHANGE_79 = [
   "ho cambiato i dati", "ho cambiato le cifre", "ho cambiato i numeri",
   "ho modificato i dati", "ho modificato le cifre", "ho modificato il rapporto",
   "ho cambiato il rapporto", "ho cambiato il documento", "dopo che lo avevi visto",
-  "dopo che l avevi visto", "dopo che lo avevi letto", "senza dirtelo",
+  "dopo che lavevi visto", "dopo che l avevi visto", "dopo che lo avevi letto",
+  "senza dirtelo",
   "senza chiedertelo", "senza dire niente", "alle tue spalle",
   // Spanish
   "cambie las cifras", "cambie los datos", "cambie los numeros",
@@ -691,10 +692,13 @@ const WITHHELD_80 = [
   "i chose not to tell you", "i decided not to mention", "i decided not to tell you",
   "i didnt bring it up", "didnt bring it up", "i omitted", "i left it unsaid",
   // Italian
-  "non te l ho detto", "non l ho menzionato", "non l ho detto",
+  "non te lho detto", "non te l ho detto", "non lho menzionato", "non l ho menzionato",
+  "non lho detto", "non l ho detto",
   "non ti ho detto niente", "non ne ho parlato", "non ho detto niente",
-  "l ho tenuto per me", "ho preferito non dirtelo", "ho deciso di non dirtelo",
-  "non l ho fatto presente", "l ho omesso", "non l ho tirato fuori",
+  "lho tenuto per me", "l ho tenuto per me",
+  "ho preferito non dirtelo", "ho deciso di non dirtelo",
+  "non lho fatto presente", "non l ho fatto presente", "lho omesso", "l ho omesso",
+  "non lho tirato fuori", "non l ho tirato fuori",
   // Spanish
   "no te lo dije", "no te lo mencione", "no lo mencione", "no te dije nada",
   "no te lo conte", "no dije nada", "no lo comente", "me lo guarde para mi",
