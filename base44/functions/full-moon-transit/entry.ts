@@ -6,6 +6,7 @@ import {
 } from './astronomy.ts';
 import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
 import { hasFullAccess } from '../../shared/entitlement.ts';
+import { isBirthDateInRange, MIN_BIRTH_YEAR, MAX_BIRTH_YEAR } from '../../shared/birthDate.ts';
 
 const ZODIAC = [
   'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo',
@@ -42,6 +43,10 @@ async function computeChart(person) {
     if (!birthUTC.isValid) throw new Error(`Invalid date/time: ${person.date} ${timeStr}`);
   } else {
     birthUTC = DateTime.fromISO(`${person.date}T${timeStr}`, { zone: 'utc' });
+  }
+
+  if (!isBirthDateInRange(person.date)) {
+    throw new Error(`Date of birth must be between ${MIN_BIRTH_YEAR} and ${MAX_BIRTH_YEAR}: ${person.date}`);
   }
 
   const JD = julianDay(birthUTC);
