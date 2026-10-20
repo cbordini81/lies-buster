@@ -663,6 +663,18 @@ export const PARAM_META_ES = {
       ? `Negacion categorica "${hit.phrase}" — afirmar una honestidad total sobre todo y para siempre, un patron que a menudo acompana la defensividad mas que una transparencia real.`
       : "Ningun lenguaje de negacion categorica detectado.",
   },
+  76: {
+    name: "Resumen vago de la cronologia / detalles sin explicar ('eso es basicamente lo que paso')",
+    detail: (hit) => hit.triggered
+      ? `Formulacion vaga sobre la cronologia "${hit.phrase}" — una secuencia general cerrada con un resumen en lugar de los detalles pedidos.`
+      : "Ningun resumen vago de la cronologia detectado.",
+  },
+  77: {
+    name: "Rechazo de la responsabilidad sobre un chequeo pedido ('no pensaba que tenia que reportar cada parada')",
+    detail: (hit) => hit.triggered
+      ? `Frase que reencuadra el pedido "${hit.phrase}" — trata el chequeo pedido como una exigencia irrazonable en lugar de responder.`
+      : "Ningun rechazo de la responsabilidad sobre un chequeo pedido detectado.",
+  },
 };
 
 // Spanish summary opinions + prefixes (mirror the English/Italian ones)

@@ -543,6 +543,63 @@ const ABSOLUTE_DENIAL_75 = [
   ...ES_ABSOLUTE_DENIAL_75,
 ];
 
+// 76 — Vague timeline summary / gaps left unexplained ("That's basically what
+// happened"). A broad sequence of events is closed off with a summary, so the
+// part actually asked about is never specified. Distinct from strategic
+// ambiguity (60) and timeline shifting (57): here it is one thin account that
+// refuses to go any deeper.
+const VAGUE_TIMELINE_76 = [
+  // Summary closures that shut the account down
+  "that's basically what happened", "that is basically what happened",
+  "basically what happened", "pretty much what happened",
+  "that's pretty much what happened", "that's basically it", "that's pretty much it",
+  "that's about it", "that was pretty much it", "that was basically it",
+  "that's all that happened", "nothing else happened", "nothing else really happened",
+  "and then i came home", "and then i went home", "i came home after",
+  "i was busy", "i was really busy", "i was so busy", "i was just busy",
+  "my phone was away", "my phone was off", "i had my phone away",
+  "e piu o meno quello che e successo", "piu o meno quello che e successo",
+  "ero occupato", "ero occupata", "ero molto occupato", "ero molto occupata",
+  "il telefono era via", "il telefono era spento", "avevo il telefono via",
+  "poi sono tornato a casa", "poi sono tornata a casa", "non e successo altro",
+  "y eso es basicamente lo que paso", "eso es basicamente lo que paso",
+  "basicamente eso fue lo que paso", "estaba ocupado", "estaba ocupada",
+  "estaba muy ocupado", "estaba muy ocupada", "el telefono estaba fuera",
+  "el telefono estaba apagado", "tenia el telefono fuera",
+  "luego volvi a casa", "despues volvi a casa", "no paso nada mas",
+];
+
+// Summary closures decisive enough to flag on their own.
+const VAGUE_CLOSURE_76 = [
+  "basically what happened", "basicamente lo que paso", "quello che e successo",
+  "that's basically it", "that's pretty much it", "that's about it",
+];
+
+// 77 — Resisting accountability for a requested check-in (reframing the request
+// itself as an unreasonable demand instead of answering it: "I didn't think I
+// needed to report every stop along the way"). Distinct from minimization (40)
+// and conversation control (64): this one recasts the other person's request as
+// an overreach, so the missing answer becomes the questioner's fault.
+const RESIST_CHECKIN_77 = [
+  "didn't think i needed to", "didnt think i needed to", "didn't think i had to",
+  "didnt think i had to", "didn't think i needed", "didn't think i had",
+  "i don't need to report", "i dont need to report", "didn't need to report",
+  "don't need to report", "dont need to report", "don't have to report",
+  "shouldn't have to report", "not obligated to report", "no obligation to report",
+  "report every stop", "reporting every stop", "every stop along the way",
+  "every single stop", "why do i need to report", "why do i have to report",
+  "don't need to check in", "dont need to check in", "didn't need to check in",
+  "don't have to check in", "don't need to tell you every", "dont need to tell you every",
+  "don't have to tell you every", "don't need to justify", "don't have to justify",
+  "non pensavo di doverlo fare", "non pensavo di dover", "non credo di dover",
+  "non devo riferire", "non devo dirti tutto", "non devo raccontarti tutto",
+  "ogni piccola cosa", "non sono obbligato a", "non sono obbligata a",
+  "perche dovrei riferire", "perche dovrei dirtelo",
+  "no pensaba que tenia que", "no creia que tenia que", "no tengo que reportar",
+  "no tengo que contarte todo", "no tengo que decirte todo", "cada pequena cosa",
+  "no estoy obligado a", "no estoy obligada a", "por que tendria que reportar",
+];
+
 // ─── Text utilities ──────────────────────────────────────────────
 
 // Phones and word processors paste typographic apostrophes (’ ‘ ‛ ′) instead of
@@ -1359,6 +1416,34 @@ export function analyzeText(rawText, lang = "en") {
       hits.length ? `Emphatic blanket denial "${hits[0]}" — asserting total honesty across all time, a pattern that often accompanies defensiveness rather than genuine transparency.` : "No absolute blanket-denial language detected."));
   }
 
+  // 76 — Vague timeline summary / gaps left unexplained ("That's basically what
+  // happened"). Fires on a single summary closure, or on a cluster of gap-filling
+  // excuses that never account for the gap.
+  {
+    const matched = VAGUE_TIMELINE_76.filter((p) => squashed.includes(normalize(p)));
+    const closure = VAGUE_CLOSURE_76.find((p) => squashed.includes(normalize(p)));
+    const triggered = matched.length >= 2 || !!closure;
+    const shown = matched.slice(0, 3).join('", "');
+    params.push(mk(76, { triggered, phrase: closure || matched[0] || "", count: matched.length, words: matched.slice(0, 4).join(", "), matches: matched },
+      'Vague timeline summary / gaps left unexplained ("that\'s basically what happened")',
+      triggered
+        ? (closure && matched.length >= 2
+          ? `${matched.length} vague-timeline wordings ("${shown}") closed off with "${closure}" — a broad sequence instead of the specifics that were asked for.`
+          : closure
+          ? `Summary closure "${closure}" — the account is shut down with a general statement rather than specifics.`
+          : `Vague-timeline wordings ("${shown}") — the gap is filled with excuses instead of an account of what happened.`)
+        : "No vague timeline summary or unexplained gap detected."));
+  }
+
+  // 77 — Resisting accountability for a requested check-in (reframing the
+  // request itself as unreasonable instead of answering it).
+  {
+    const hits = RESIST_CHECKIN_77.filter((p) => squashed.includes(normalize(p)));
+    params.push(mk(77, { triggered: hits.length > 0, phrase: hits[0] || "", count: hits.length, matches: hits },
+      'Resisting accountability for a requested check-in ("I didn\'t think I needed to report every stop along the way")',
+      hits.length ? `Accountability-reframing phrase "${hits[0]}" — treating a requested check-in as an unreasonable demand rather than answering why it was missed.` : "No accountability-reframing around a requested check-in detected."));
+  }
+
   // ─── Scoring (language-agnostic) ─────────────────────────────
   const triggeredCount = params.filter((p) => p.triggered).length;
   const weightedCount = params.reduce((sum, p) => sum + (p.count || 0), 0);
@@ -1483,6 +1568,7 @@ const TRIGGER_TERMS = [
   ...REASSURANCE_66, ...NARRATIVE_EDITS_67, ...ACCOMMODATION_68, ...HUMOR_DISCLAIM_70,
   ...DISBELIEF_REVERSAL_71, ...REPEAT_DEFLECTION_72, ...ANSWER_FUTILITY_73,
   ...CREDIBILITY_ATTACK_74, ...ABSOLUTE_DENIAL_75,
+  ...VAGUE_TIMELINE_76, ...VAGUE_CLOSURE_76, ...RESIST_CHECKIN_77,
 ];
 
 function buildNormMap(raw) {

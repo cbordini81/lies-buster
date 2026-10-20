@@ -36,7 +36,7 @@ export const THEMES = {
     },
   },
   inconsistency: {
-    nums: [41, 42, 43, 25, 57, 67, 69],
+    nums: [41, 42, 43, 25, 57, 67, 69, 76],
     signal: {
       en: "the message contradicts itself internally, which is worth noticing",
       it: "il messaggio si contraddice internamente, il che vale la pena notare",
@@ -52,7 +52,7 @@ export const THEMES = {
     },
   },
   dismissiveGaslighting: {
-    nums: [47, 48, 49, 50, 10, 13, 65, 70, 74],
+    nums: [47, 48, 49, 50, 10, 13, 65, 70, 74, 77],
     signal: {
       en: "the language is dismissing, minimizing, or invalidating — the kind of wording that can make you doubt your own reading",
       it: "il linguaggio sta sminuendo o invalidando — il tipo di wording che può farti dubitare della tua stessa lettura",

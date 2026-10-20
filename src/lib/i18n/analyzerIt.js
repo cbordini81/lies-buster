@@ -661,6 +661,18 @@ export const PARAM_META_IT = {
       ? `Negazione categorica "${hit.phrase}" — affermare un onesta totale su tutto e per sempre, un pattern che spesso accompagna la difensivita piuttosto che una vera trasparenza.`
       : "Nessun linguaggio di negazione categorica rilevato.",
   },
+  76: {
+    name: "Riassunto vago della cronologia / dettagli lasciati in sospeso ('e piu o meno quello che e successo')",
+    detail: (hit) => hit.triggered
+      ? `Formulazione vaga sulla cronologia "${hit.phrase}" — una sequenza generica chiusa con un riassunto invece che con i dettagli richiesti.`
+      : "Nessun riassunto vago della cronologia rilevato.",
+  },
+  77: {
+    name: "Rifiuto della responsabilita su un check-in richiesto ('non pensavo di dover riferire ogni tappa')",
+    detail: (hit) => hit.triggered
+      ? `Frase che riframa la richiesta "${hit.phrase}" — tratta la richiesta di aggiornamento come una pretesa irragionevole invece di rispondere.`
+      : "Nessun rifiuto della responsabilita su un check-in richiesto rilevato.",
+  },
 };
 
 // Italian summary opinions + prefixes (mirror the English ones in analyzeText)
