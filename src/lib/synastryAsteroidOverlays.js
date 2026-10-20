@@ -1,13 +1,18 @@
-// House-overlay interpretations for the asteroid and sensitive-point bodies
-// (Ceres, Pallas, Juno, Vesta, Eros, Industria, Karma, Destiny, Amor, Chiron,
-// Fortuna, Valentine, Atlas, South Node) when they fall into the other
+// House-overlay interpretations for the bodies that fall into the other
 // person's houses — the "Thy Light in Their Houses" section.
 //
-// The ten planets keep their own short entries in synastryInterpretations.js.
-// These are fuller on purpose: an asteroid's name tells a reader nothing, so
-// each one states what the body signifies and then how that principle shows up
-// in the particular house it occupies. Every entry is self-contained per
-// language (no shared sentence fragments across languages).
+// Carries two kinds of entry:
+//  * the Sun and the Moon, whose meaning changes with every house, so each
+//    house gets its own reading (`houses`);
+//  * the asteroid and sensitive-point bodies (Ceres, Pallas, Juno, Vesta,
+//    Eros, Industria, Karma, Destiny, Amor, Chiron, Fortuna, Valentine, Atlas,
+//    South Node), whose meaning is fixed and whose name tells a reader
+//    nothing, so each states what it signifies and how that principle behaves
+//    in the house it occupies (`principle` + `gift`).
+//
+// The remaining planets keep their short entries in synastryInterpretations.js.
+// Every entry is self-contained per language (no shared sentence fragments
+// across languages).
 
 const ORDINAL = (n) => {
   const s = ["th", "st", "nd", "rd"];
@@ -36,6 +41,42 @@ const EN = {
     12: "the unseen and the hidden temple, the currents beneath all things",
   },
   bodies: {
+    Sun: {
+      name: "Sun",
+      verb: "illuminates",
+      houses: {
+        1: "Your liking for them reaches their whole self — their style, their manner, their way of walking through the world — and arrives as approval, so they feel more themselves in your company and drop their guard without quite meaning to. It is one of the warmest overlays there is: two people who simply seem to be on the same page. The only real risk is mutual inflation, each propping up the other's image instead of seeing them plainly.",
+        2: "They feel valued here, and the value is concrete — your regard reaches their money, their comfort, and their sense of what they are worth. The two of you work well together towards something practical, and being needed by you raises their confidence. Its shadow is being treated as an asset: if they sense your interest is in what they provide, they will feel used long before they say so.",
+        3: "Your warmth falls into their daily words and their near world: conversation runs longer, curiosity returns, and the ordinary day brightens under it. They find you sensible and clear, and they discover themselves more articulate and quick in your presence. The caution is small but real — they may begin to defer to your version of things rather than trust their own.",
+        4: "This is the deepest familiarity of any Sun overlay: your presence lands in their home and roots, and even early on they feel they have known you before, trusting you without a guard. Security arrives from the gut rather than the bank — they feel no one can harm them while you are near, and setting up house together comes easily. Its shadow is that the hearth also goes dark when you are absent, so their whole sense of safety becomes something you hold.",
+        5: "Your light falls on their joy, and joy is what the Sun does best: pleasure, play, romance, and creative delight all come easily here, and they find you beautiful in a way that has little to do with logic. They feel adored, and life tastes sweet while you are together. The caution is the rose-tinted view: this overlay loves without necessarily building, and pleasure can quietly stand in for commitment.",
+        6: "Your light falls on their working days — routines, health, the small maintenance of a life — and the drudgery gains a purpose. One of you naturally organises and the other helps, and together you are markedly productive. Watch the imbalance: the helpful one can slide into service, and service that is never named turns into resentment.",
+        7: "Here you meet them as the missing half: they feel they fit with you as they have fitted with nobody else, and welcome you like some long-lost part of themselves. The bond is intensely real, and it can also be intensely uncomfortable, because a person who completes you can live inside your own head. The work of this house is balance — holding on to who each of you is while the other makes you whole.",
+        8: "Your light reaches into what they keep buried: intimacy, shared money, and the parts of themselves they do not show. It is not a comfortable overlay — it is magnetic, unsettling, and difficult to walk away from, and it awakens hungers they did not know they had. Handled honestly it can transform them; handled carelessly it becomes possession, and leaving will not be easy for either of you.",
+        9: "Your light falls on their beliefs and horizons: you broaden their world, they travel further with you, and the two of you find you see life in much the same way. You teach each other, and the ground here is genuine friendship — ideas, faith, and causes shared. Keep an eye on discipleship: admiration for a worldview is not the same as holding one.",
+        10: "Your light falls on their calling, and it lands with authority: they treat your judgement as sound, assume you see things more clearly than they do, and grow more confident under your respect. This is powerful for anything built in the world together — a business, a public life, a purpose. Its shadow is a quiet hierarchy, where one of you always holds the last word.",
+        11: "This is friendship first: your light falls on their hopes and their circle, and they feel accepted, unjudged, and free to think out loud with you. Nothing here is heavy — you encourage each other's pipe dreams instead of picking them apart, and the ease is real. Its risk is that ease substitutes for depth, so the bond stays companionable while the tender things go unsaid.",
+        12: "Your light falls on what they keep hidden, and the result is fascination: they find you strange, exotic, and hard to read, drawn to you against their own judgement. There is real compassion in this house, and real fog — the two of you can miss each other's meaning entirely and still feel the pull. It rewards patience beyond most people's supply, and what it gives is quiet, private, and often strangely fated.",
+      },
+    },
+    Moon: {
+      name: "Moon",
+      verb: "softens",
+      houses: {
+        1: "Feelings are safe here: your openness touches a soft spot in them, and a tender, caring side of themselves comes forward that they may not have known was there. They let their guard down with you instinctively, and the exchange is warm in both directions — one of the strongest overlays for a life shared. The risk is mood-merging: in a bond this porous, it becomes hard to say whose feeling is whose.",
+        2: "Your feeling for them reaches their money, their comfort, and their sense of worth: being wanted by you makes them feel valuable, and they answer with a steady, practical generosity. It is a tender overlay rather than a romantic one — the satisfaction lies in being needed, and it is quietly sustaining. Watch possessiveness: if they sense your interest is in what they provide, they hold on harder and love has less room to grow.",
+        3: "Your moods fall into their words and their daily round, and the ordinary becomes companionable: you find their way of doing things sensible and tell them so, they think of you often through the day, and talk between you is easy and productive. It is not a romantic overlay, but a friendly one that lightens any bond. The caution is mood as weather — they read your silences, so what is left unsaid lands as strongly as what is said.",
+        4: "Your feeling falls on their home and roots, and it is the most familial of all the Moon overlays: they feel you are family, deeply and instinctively, with the closeness and the friction that family brings. The bond goes blood-deep and pre-verbal — comfort, belonging, and old patterns all stirred at once. Its shadow is the same depth: it can be intense enough that they need distance to breathe, and cold the moment your presence withdraws.",
+        5: "Your feeling falls on their joy: pleasure, play, and romance come naturally, they see you as something lovely and are flattered by your appreciation, and affection is shown openly rather than inferred. This is one of the warmest placements for love to grow. The caution is appetite: a bond that is always warm and always fun has little practice with ordinary weather.",
+        6: "Your feeling expresses itself as care in practice — meals, routines, the small maintenance of another person's days — and they feel looked after in a way they rarely name. Together you are kind and productive, and one of you naturally carries the load the other bears badly. Watch the accounting: care given freely is a gift, care given endlessly without recognition turns into a quiet martyrdom.",
+        7: "Your feeling falls on partnership itself: needs, moods, and comforts become a shared climate, and being together simply feels natural — one of the strongest Moon overlays for marriage. You are both accepting and unfussy with each other, and the bond gains staying power rather than excitement. Its risk is the weather report: one of you holds the feelings and the other holds the umbrella, and the one holding the umbrella eventually tires.",
+        8: "Your feeling goes into what they keep private — intimacy, shared resources, the deep water — and it is powerful and difficult at once: attraction at a level that ignores logic, plus the pull to go further than either of you expected. Where the two of you have restraint, this depth nourishes; where you do not, it brings out the worst in both. It is a bond hard to leave and hard to settle, and it tends to return years later as if unfinished.",
+        9: "Your feeling falls on their beliefs: you idealise them, see them as bigger and better than they see themselves, and their horizons widen under your faith. They answer by becoming more than they were, and the two of you share attitudes, causes, and direction rather than simple affection. Watch the pedestal — admiration that has become dependence stops being a gift, and distance (sometimes literal) tempts this house.",
+        10: "Your feeling falls on their standing and ambition, and the result is practical rather than private: you make a formidable team in the world, and their public life is warmed by your support. The closeness is real but impersonal — the bond works best when it works towards something. Its shadow is the trophy: being wanted for what one represents, or shown off rather than held.",
+        11: "Your feeling falls on their hopes and their circle, and it is a happy overlay: they feel at ease with you at once, as though they have known you all their life, and neither of you worries about the impression you make. Nothing is performed, and this placement can calm whatever is difficult between you. The caution is that it can stay a castle in the air — a beautiful possibility, warm and unrealised, unless someone builds the road to it.",
+        12: "Your feeling falls on what they hide, and the tenderness is real but the trust is difficult: they sense something in you they cannot read, you sense it in them, and a private, dreamlike bond forms in the space where honesty has not yet arrived. Compassion flows here freely — care given without being asked, sometimes without being known. Left unspoken, though, this house breeds doubt, and the doubt reaches deeper than any reassurance.",
+      },
+    },
     Ceres: {
       name: "Ceres",
       verb: "nourishes",
@@ -145,6 +186,43 @@ const IT = {
     12: "l'invisibile e il tempio nascosto, le correnti sotto tutte le cose",
   },
   bodies: {
+    Sun: {
+      name: "Sole",
+      verb: "illumina",
+      houses: {
+        1: "Il tuo apprezzamento arriva a tutto il loro essere — lo stile, i modi, il modo di camminare nel mondo — e giunge come approvazione: si sentono più sé stessi in tua compagnia e abbassano la guardia senza quasi accorgersene. È una delle sovrapposizioni più calde che esistano: due persone che sembrano semplicemente sulla stessa pagina. L'unico rischio vero è l'inflazione reciproca, ciascuno che sostiene l'immagine dell'altro invece di guardarlo davvero.",
+        2: "Qui si sentono valorizzati, e il valore è concreto — la tua stima tocca i loro soldi, il loro comfort e il loro senso di ciò che valgono. Con te lavorano bene verso qualcosa di pratico, e sentirsi necessari a te alza la loro fiducia. L'ombra è essere trattati come una risorsa: se percepiscono che il tuo interesse è per ciò che forniscono, si sentono usati molto prima di dirlo.",
+        3: "Il tuo calore cade nelle loro parole quotidiane e nel loro mondo vicino: le conversazioni si allungano, la curiosità torna, la giornata ordinaria si illumina. Ti trovano sensato e chiaro, e in tua presenza si scoprono più lucidi e pronti. L'avvertenza è piccola ma reale — possono iniziare a rimettersi alla tua versione dei fatti invece di fidarsi della propria.",
+        4: "È la familiarità più profonda di tutte le sovrapposizioni del Sole: la tua presenza atterra nella loro casa e nelle loro radici, e già dai primi tempi sentono di conoscerti da sempre, fidandosi senza difese. La sicurezza arriva dallo stomaco, non dal conto in banca — sentono che nessuno può far loro del male finché ci sei, e mettere su casa insieme viene naturale. L'ombra è che il focolare si spegne anche quando manchi tu, e tutto il loro senso di sicurezza diventa qualcosa che tieni in mano tu.",
+        5: "La tua luce cade sulla loro gioia, e la gioia è ciò che il Sole sa fare meglio: piacere, gioco, romanticismo e delizia creativa vengono facili qui, e ti trovano bello in un modo che ha poco a che fare con la logica. Si sentono adorati, e la vita ha un sapore dolce finché state insieme. L'avvertenza è il velo rosa: questa sovrapposizione ama senza necessariamente costruire, e il piacere può sostituirsi in silenzio all'impegno.",
+        6: "La tua luce cade sulle loro giornate di lavoro — routine, salute, la piccola manutenzione di una vita — e la fatica acquista uno scopo. Uno di voi organizza e l'altro aiuta, e insieme siete decisamente produttivi. Attenzione allo squilibrio: chi aiuta può scivolare nel servizio, e il servizio che nessuno nomina diventa risentimento.",
+        7: "Qui li incontri come la metà che mancava: sentono di essere fatti per te come con nessun altro, e ti accolgono come una parte di sé a lungo perduta. Il legame è intensamente reale e può essere intensamente scomodo, perché chi ti completa può abitare dentro la tua testa. Il compito di questa casa è l'equilibrio — restare ciascuno sé stesso mentre l'altro vi rende interi.",
+        8: "La tua luce entra in ciò che tengono sepolto: intimità, denaro condiviso, le parti di sé che non mostrano. Non è una sovrapposizione comoda — è magnetica, inquietante, difficile da lasciare, e risveglia fame che non sapevano di avere. Affrontata con onestà può trasformarli; affrontata con leggerezza diventa possesso, e per nessuno dei due sarà facile andarsene.",
+        9: "La tua luce cade sulle loro convinzioni e sui loro orizzonti: allarghi il loro mondo, con te viaggiano più lontano, e scoprono di vedere la vita in modo molto simile al tuo. Vi insegnate a vicenda, e il terreno qui è di vera amicizia — idee, fede e cause condivise. Bada al discepolato: ammirare una visione del mondo non è la stessa cosa che averne una.",
+        10: "La tua luce cade sulla loro vocazione, e vi arriva con autorità: considerano solido il tuo giudizio, danno per scontato che tu veda le cose più chiaramente di loro, e sotto il tuo rispetto acquistano fiducia in sé. È potente per tutto ciò che si costruisce nel mondo insieme — un lavoro, una vita pubblica, uno scopo. L'ombra è una gerarchia silenziosa, dove l'ultima parola è sempre di uno dei due.",
+        11: "Qui c'è prima di tutto l'amicizia: la tua luce cade sulle loro speranze e sul loro cerchio, e si sentono accolti, non giudicati, liberi di pensare ad alta voce con te. Nulla qui è pesante — incoraggiate i sogni irrealizzabili l'uno dell'altro invece di smontarli, e la facilità è autentica. Il rischio è che la facilità sostituisca la profondità: il legame resta cordiale mentre le cose tenere restano non dette.",
+        12: "La tua luce cade su ciò che nascondono, e il risultato è fascinazione: ti trovano strano, esotico, difficile da leggere, attratti contro il proprio buon senso. C'è vera compassione in questa casa, e vera nebbia — potete mancare completamente il senso l'uno dell'altro e sentire comunque la spinta. Richiede una pazienza oltre la misura di quasi tutti, e ciò che dona è quieto, privato e spesso stranamente fatale.",
+      },
+    },
+    Moon: {
+      name: "Luna",
+      fem: true,
+      verb: "addolcisce",
+      houses: {
+        1: "Qui i sentimenti sono al sicuro: la tua apertura tocca un punto tenero in loro, e fanno emergere un lato delicato e protettivo di sé che forse non sapevano di avere. Abbassano la guardia con te per istinto, e lo scambio è caldo in entrambe le direzioni — una delle sovrapposizioni più forti per una vita condivisa. Il rischio è la fusione degli umori: in un legame così poroso diventa difficile dire di chi è il sentimento che si prova.",
+        2: "Il tuo sentire raggiunge i loro soldi, il loro comfort e il loro senso di valore: essere voluti da te li fa sentire preziosi, e rispondono con una generosità pratica e stabile. È una sovrapposizione tenera più che romantica — la soddisfazione sta nell'essere necessari, e nutre in silenzio. Attento al possesso: se percepiscono che il tuo interesse è per ciò che forniscono, stringono la presa e l'amore ha meno spazio per crescere.",
+        3: "I tuoi umori cadono nelle loro parole e nel loro giro quotidiano, e l'ordinario diventa compagnia: trovi sensato il loro modo di fare e glielo dici, loro pensano spesso a te durante la giornata, e parlare tra voi è facile e produttivo. Non è una sovrapposizione romantica, ma è amichevole e alleggerisce qualsiasi legame. L'avvertenza è l'umore come tempo atmosferico — leggono i tuoi silenzi, e ciò che non viene detto arriva con la stessa forza di ciò che viene detto.",
+        4: "Il tuo sentire cade sulla loro casa e sulle loro radici, ed è la più familiare di tutte le sovrapposizioni della Luna: ti sentono famiglia, profondamente e per istinto, con la vicinanza e gli attriti che porta la famiglia. Il legame va giù fino al sangue e prima delle parole — conforto, appartenenza e vecchi schemi smossi insieme. L'ombra è la stessa profondità: può essere così intensa che hanno bisogno di distanza per respirare, e fredda nel momento in cui la tua presenza si ritira.",
+        5: "Il tuo sentire cade sulla loro gioia: piacere, gioco e romanticismo vengono naturali, ti vedono come qualcosa di bello e sono lusingati dal tuo apprezzamento, e l'affetto si mostra apertamente invece di essere dedotto. È una delle posizioni più calde perché l'amore cresca. L'avvertenza è l'appetito: un legame sempre caldo e sempre divertente ha poca pratica con il tempo ordinario.",
+        6: "Il tuo sentire si esprime come cura concreta — pasti, routine, la piccola manutenzione delle giornate di un altro — e si sentono accuditi in un modo che raramente nominano. Insieme siete gentili e produttivi, e uno di voi si prende naturalmente il carico che l'altro porta male. Attenzione ai conti: la cura donata liberamente è un dono, la cura donata senza fine e senza riconoscimento diventa un martirio silenzioso.",
+        7: "Il tuo sentire cade sulla partnership stessa: bisogni, umori e comodità diventano un clima condiviso, e stare insieme sembra semplicemente naturale — è una delle sovrapposizioni lunari più forti per il matrimonio. Siete accoglienti e poco esigenti l'uno con l'altra, e il legame guadagna tenuta più che eccitazione. Il rischio è il bollettino meteo: uno tiene i sentimenti e l'altro tiene l'ombrello, e chi tiene l'ombrello prima o poi si stanca.",
+        8: "Il tuo sentire entra in ciò che tengono privato — intimità, risorse condivise, acqua profonda — ed è potente e difficile insieme: attrazione a un livello che ignora la logica, più la spinta ad andare oltre quanto entrambi prevedessero. Dove avete misura, questa profondità nutre; dove non l'avete, tira fuori il peggio di entrambi. È un legame difficile da lasciare e difficile da assestare, e tende a tornare anni dopo come se fosse rimasto incompiuto.",
+        9: "Il tuo sentire cade sulle loro convinzioni: li idealizzi, li vedi più grandi e migliori di come si vedono, e i loro orizzonti si allargano sotto la tua fiducia. Rispondono diventando più di ciò che erano, e condividete atteggiamenti, cause e direzione più che semplice affetto. Bada al piedistallo — l'ammirazione diventata dipendenza smette di essere un dono, e la distanza (a volte anche fisica) tenta questa casa.",
+        10: "Il tuo sentire cade sulla loro posizione nel mondo e sulle loro ambizioni, e il risultato è pratico più che privato: insieme siete una squadra formidabile, e la loro vita pubblica si scalda col tuo sostegno. La vicinanza è reale ma impersonale — il legame funziona meglio quando lavora verso qualcosa. L'ombra è il trofeo: essere voluti per ciò che si rappresenta, o mostrati invece che tenuti.",
+        11: "Il tuo sentire cade sulle loro speranze e sul loro cerchio, ed è una sovrapposizione felice: si sentono subito a proprio agio con te, come se ti conoscessero da sempre, e nessuno dei due si preoccupa dell'impressione che fa. Nulla viene recitato, e questa posizione può calmare ciò che tra voi è difficile. L'avvertenza è che può restare un castello in aria — una possibilità bellissima, calda e non realizzata, se nessuno costruisce la strada.",
+        12: "Il tuo sentire cade su ciò che nascondono, e la tenerezza è reale ma la fiducia è difficile: percepiscono in te qualcosa che non riescono a leggere, tu lo percepisci in loro, e nel punto in cui l'onestà non è ancora arrivata si forma un legame privato e simile a un sogno. La compassione qui scorre libera — cura data senza essere chiesta, a volte senza essere conosciuta. Se resta non detta, però, questa casa genera dubbio, e il dubbio va più a fondo di qualsiasi rassicurazione.",
+      },
+    },
     Ceres: {
       name: "Cerere",
       fem: true,
@@ -259,6 +337,42 @@ const ES = {
     12: "lo invisible y el templo oculto, las corrientes bajo todas las cosas",
   },
   bodies: {
+    Sun: {
+      name: "Sol",
+      verb: "ilumina",
+      houses: {
+        1: "Tu aprecio llega a todo su ser — su estilo, sus modales, su manera de moverse por el mundo — y lo reciben como aprobación: se sienten más ellos mismos en tu compañía y bajan la guardia sin casi darse cuenta. Es una de las superposiciones más cálidas que existen: dos personas que simplemente parecen estar en la misma página. El único riesgo real es la inflación mutua, cada uno sosteniendo la imagen del otro en lugar de mirarlo de verdad.",
+        2: "Aquí se sienten valorados, y el valor es concreto: tu estima alcanza su dinero, su comodidad y su sentido de lo que valen. Contigo trabajan bien hacia algo práctico, y sentirse necesarios para ti eleva su confianza. Su sombra es ser tratados como un recurso: si perciben que tu interés está en lo que aportan, se sentirán usados mucho antes de decirlo.",
+        3: "Tu calor cae en sus palabras cotidianas y en su mundo cercano: las conversaciones se alargan, vuelve la curiosidad, el día corriente se ilumina. Te encuentran sensato y claro, y en tu presencia se descubren más lúcidos y rápidos. El aviso es pequeño pero real: pueden empezar a remitirse a tu versión de las cosas en vez de fiarse de la suya.",
+        4: "Es la familiaridad más profunda de todas las superposiciones del Sol: tu presencia aterriza en su hogar y sus raíces, y desde el principio sienten que te conocen de siempre, confiando sin defensas. La seguridad llega del estómago, no del banco: sienten que nadie puede hacerles daño mientras estás cerca, y poner casa juntos les sale natural. Su sombra es que el hogar también se apaga cuando faltas, y toda su sensación de seguridad pasa a ser algo que sostienes tú.",
+        5: "Tu luz cae en su alegría, y la alegría es lo que el Sol hace mejor: placer, juego, romance y deleite creativo salen fáciles aquí, y te encuentran bello de un modo que tiene poco que ver con la lógica. Se sienten adorados, y la vida les sabe dulce mientras están juntos. El aviso es el velo rosa: esta superposición ama sin construir necesariamente, y el placer puede sustituir en silencio al compromiso.",
+        6: "Tu luz cae en sus días de trabajo — rutinas, salud, el pequeño mantenimiento de una vida — y el esfuerzo gana un propósito. Uno de los dos organiza y el otro ayuda, y juntos son notablemente productivos. Cuidado con el desequilibrio: quien ayuda puede deslizarse hacia el servicio, y el servicio que nadie nombra se convierte en resentimiento.",
+        7: "Aquí los encuentras como la mitad que faltaba: sienten que encajan contigo como con nadie, y te reciben como una parte perdida de sí mismos. El vínculo es intensamente real y puede ser intensamente incómodo, porque quien te completa puede vivir dentro de tu cabeza. La tarea de esta casa es el equilibrio: sostener quién es cada uno mientras el otro los hace enteros.",
+        8: "Tu luz entra en lo que tienen enterrado: intimidad, dinero compartido, las partes de sí que no muestran. No es una superposición cómoda: es magnética, inquietante, difícil de abandonar, y despierta hambres que no sabían que tenían. Afrontada con honestidad puede transformarles; afrontada a la ligera se vuelve posesión, y a ninguno de los dos le resultará fácil irse.",
+        9: "Tu luz cae en sus convicciones y sus horizontes: amplías su mundo, contigo viajan más lejos, y descubren que ven la vida de un modo muy parecido al tuyo. Se enseñan mutuamente, y el terreno aquí es de amistad verdadera: ideas, fe y causas compartidas. Ojo con el discipulado: admirar una visión del mundo no es lo mismo que tener una.",
+        10: "Tu luz cae en su vocación, y llega con autoridad: consideran sólido tu juicio, dan por hecho que ves las cosas con más claridad que ellos, y bajo tu respeto ganan confianza en sí mismos. Es poderosa para todo lo que se construye en el mundo juntos: un negocio, una vida pública, un propósito. Su sombra es una jerarquía silenciosa, donde la última palabra es siempre de uno.",
+        11: "Aquí está primero la amistad: tu luz cae en sus esperanzas y su círculo, y se sienten aceptados, sin juicio, libres de pensar en voz alta contigo. Nada aquí pesa: se animan los sueños imposibles en lugar de desmontarlos, y la facilidad es auténtica. El riesgo es que la facilidad sustituya a la profundidad: el vínculo se queda cordial mientras lo tierno no se dice.",
+        12: "Tu luz cae en lo que esconden, y el resultado es fascinación: te encuentran extraño, exótico, difícil de leer, atraídos contra su propio buen juicio. Hay compasión verdadera en esta casa y también verdadera niebla: pueden no entenderse en absoluto y sentir aun así el tirón. Exige una paciencia fuera de lo común, y lo que da es silencioso, privado y a menudo extrañamente fatídico.",
+      },
+    },
+    Moon: {
+      name: "Luna",
+      verb: "suaviza",
+      houses: {
+        1: "Aquí los sentimientos están a salvo: tu apertura toca un punto tierno en ellos, y hacen salir un lado delicado y cuidador de sí mismos que quizá no sabían que tenían. Bajan la guardia contigo por instinto, y el intercambio es cálido en las dos direcciones: una de las superposiciones más fuertes para una vida compartida. El riesgo es la fusión de estados de ánimo: en un vínculo tan poroso se vuelve difícil decir de quién es el sentimiento que se siente.",
+        2: "Tu sentir alcanza su dinero, su comodidad y su sentido del valor: sentirse queridos por ti les hace sentirse valiosos, y responden con una generosidad práctica y estable. Es una superposición tierna más que romántica: la satisfacción está en ser necesarios, y nutre en silencio. Cuidado con la posesión: si perciben que tu interés está en lo que aportan, aprietan la presa y el amor tiene menos espacio para crecer.",
+        3: "Tus estados de ánimo caen en sus palabras y en su ronda diaria, y lo ordinario se vuelve compañía: te parece sensato su modo de hacer las cosas y se lo dices, ellos piensan en ti a menudo durante el día, y hablar entre vosotros es fácil y productivo. No es una superposición romántica, pero sí amistosa y aligera cualquier vínculo. El aviso es el ánimo como clima: leen tus silencios, y lo que no se dice llega con la misma fuerza que lo que se dice.",
+        4: "Tu sentir cae en su hogar y sus raíces, y es la más familiar de todas las superposiciones de la Luna: te sienten familia, profunda e instintivamente, con la cercanía y la fricción que trae la familia. El vínculo va hasta la sangre y antes de las palabras: consuelo, pertenencia y viejos patrones removidos a la vez. Su sombra es esa misma profundidad: puede ser tan intensa que necesiten distancia para respirar, y fría en el momento en que tu presencia se retira.",
+        5: "Tu sentir cae en su alegría: placer, juego y romance salen naturales, te ven como algo hermoso y les halaga tu aprecio, y el afecto se muestra abiertamente en lugar de deducirse. Es una de las posiciones más cálidas para que el amor crezca. El aviso es el apetito: un vínculo siempre cálido y siempre divertido tiene poca práctica con el tiempo corriente.",
+        6: "Tu sentir se expresa como cuidado concreto — comidas, rutinas, el pequeño mantenimiento de los días de otra persona — y se sienten atendidos de un modo que rara vez nombran. Juntos son amables y productivos, y uno de los dos carga naturalmente lo que al otro le pesa. Cuidado con las cuentas: el cuidado dado libremente es un don; el cuidado dado sin fin y sin reconocimiento se vuelve un martirio silencioso.",
+        7: "Tu sentir cae sobre la pareja misma: necesidades, ánimos y comodidades se vuelven un clima compartido, y estar juntos simplemente parece natural: una de las superposiciones lunares más fuertes para el matrimonio. Son acogedores y poco exigentes entre sí, y el vínculo gana permanencia más que emoción. El riesgo es el parte meteorológico: uno sostiene los sentimientos y el otro sostiene el paraguas, y quien sostiene el paraguas acaba cansándose.",
+        8: "Tu sentir entra en lo que guardan en privado — intimidad, recursos compartidos, agua profunda — y es potente y difícil a la vez: atracción a un nivel que ignora la lógica, más el impulso de ir más lejos de lo que ambos preveían. Donde hay medida, esta profundidad nutre; donde no la hay, saca lo peor de los dos. Es un vínculo difícil de dejar y difícil de asentar, y tiende a volver años después como si estuviera sin terminar.",
+        9: "Tu sentir cae en sus convicciones: los idealizas, los ves más grandes y mejores de como se ven, y sus horizontes se ensanchan bajo tu fe. Responden volviéndose más de lo que eran, y comparten actitudes, causas y dirección más que simple afecto. Ojo con el pedestal: la admiración convertida en dependencia deja de ser un don, y la distancia (a veces literal) tienta a esta casa.",
+        10: "Tu sentir cae en su posición en el mundo y en sus ambiciones, y el resultado es práctico más que privado: juntos son un equipo formidable, y su vida pública se calienta con tu apoyo. La cercanía es real pero impersonal: el vínculo funciona mejor cuando trabaja hacia algo. Su sombra es el trofeo: ser querido por lo que uno representa, o mostrado en lugar de sostenido.",
+        11: "Tu sentir cae en sus esperanzas y su círculo, y es una superposición feliz: se sienten a gusto contigo de inmediato, como si te conocieran de toda la vida, y ninguno se preocupa por la impresión que causa. Nada se interpreta, y esta posición puede calmar lo que entre vosotros es difícil. El aviso es que puede quedarse en un castillo en el aire: una posibilidad hermosísima, cálida y no realizada, si nadie construye el camino.",
+        12: "Tu sentir cae en lo que esconden, y la ternura es real pero la confianza es difícil: perciben en ti algo que no logran leer, tú lo percibes en ellos, y en el punto donde la honestidad aún no ha llegado se forma un vínculo privado y parecido a un sueño. La compasión fluye libre aquí: cuidado dado sin que se pida, a veces sin que se conozca. Sin embargo, si queda sin decirse, esta casa engendra duda, y la duda llega más hondo que cualquier consuelo.",
+      },
+    },
     Ceres: {
       name: "Ceres",
       verb: "nutre",
@@ -349,11 +463,12 @@ const ES = {
 const TABLES = { en: EN, it: IT, es: ES };
 
 /**
- * A full interpretation for an asteroid or sensitive point falling into the
- * other person's house. Returns null when the body has no entry here (the ten
- * planets and the points already covered in synastryInterpretations.js).
+ * A full interpretation for a body falling into the other person's house —
+ * the luminaries house by house, the asteroids by their fixed meaning.
+ * Returns null when the body has no entry here (the remaining planets keep
+ * their own short entries in synastryInterpretations.js).
  */
-export function interpretAsteroidOverlay(overlay, direction = "youToThem", lang = "en") {
+export function interpretBodyOverlay(overlay, direction = "youToThem", lang = "en") {
   const table = TABLES[lang] || EN;
   const body = table.bodies[overlay.planet];
   const realm = table.realms[overlay.house];
@@ -367,5 +482,7 @@ export function interpretAsteroidOverlay(overlay, direction = "youToThem", lang 
     overlay.house,
     realm
   );
-  return `${head} ${body.principle} ${body.gift}`;
+  const reading = body.houses ? body.houses[overlay.house] : `${body.principle} ${body.gift}`;
+  if (!reading) return null;
+  return `${head} ${reading}`;
 }

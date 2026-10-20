@@ -213,7 +213,7 @@ import { FORTUNA_ASPECTS } from "@/lib/synastryFortunaAspects";
 import { VALENTINE_ASPECTS } from "@/lib/synastryValentineAspects";
 import { ASTEROID_NODE_ASPECTS, ASTEROID_VERTEX_ASPECTS, ASTEROID_LILITH_ASPECTS } from "@/lib/synastryAsteroidPoints";
 import { VESTA_MINOR, CERES_MINOR, DESTINY_MINOR, FORTUNA_MINOR, VALENTINE_MINOR } from "@/lib/synastryAsteroidBodies";
-import { interpretAsteroidOverlay } from "@/lib/synastryAsteroidOverlays";
+import { interpretBodyOverlay } from "@/lib/synastryAsteroidOverlays";
 
 const ASPECT_ORDER = ["conjunction", "opposition", "trine", "square", "sextile"];
 
@@ -392,25 +392,20 @@ export function interpretAspect(aspect, lang = "en") {
 }
 
 export function interpretOverlay(overlay, direction = "youToThem", lang = "en") {
+  // The Sun, the Moon and the asteroids carry full house readings of their own.
+  const bodyReading = interpretBodyOverlay(overlay, direction, lang);
+  if (bodyReading) return bodyReading;
   if (lang === "it") {
     const houseIt = HOUSES_IT[overlay.house] || `la ${overlay.house}ª casa`;
     const pIt = PLANET_OVERLAY_IT[overlay.planet];
-    if (!pIt) {
-      const asteroidIt = interpretAsteroidOverlay(overlay, direction, "it");
-      if (asteroidIt) return asteroidIt;
-      return `Il tuo ${overlay.planet} entra nella loro ${overlay.house}ª casa, ${houseIt}.`;
-    }
+    if (!pIt) return `Il tuo ${overlay.planet} entra nella loro ${overlay.house}ª casa, ${houseIt}.`;
     const subject = direction === "youToThem" ? "Il tuo" : "Il loro";
     const possessor = direction === "youToThem" ? "loro" : "tua";
     return `${subject} ${overlay.planet} ${pIt.verb} ${possessor} ${overlay.house}ª casa, ${houseIt}. ${pIt.gift}`;
   }
   const p = PLANET_OVERLAY[overlay.planet];
   const house = HOUSES[overlay.house] || `the ${overlay.house}th realm`;
-  if (!p) {
-    const asteroid = interpretAsteroidOverlay(overlay, direction, lang);
-    if (asteroid) return asteroid;
-    return `Thy ${overlay.planet} enters their ${overlay.house}${ordinal(overlay.house)} house, the realm of ${house}.`;
-  }
+  if (!p) return `Thy ${overlay.planet} enters their ${overlay.house}${ordinal(overlay.house)} house, the realm of ${house}.`;
 
   const subject = direction === "youToThem" ? "Thy" : "Their";
   const possessor = direction === "youToThem" ? "their" : "thy";
