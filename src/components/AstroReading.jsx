@@ -191,7 +191,7 @@ export default function AstroReading() {
             className="text-sm text-center italic mb-6 max-w-xl mx-auto leading-relaxed"
             style={{ fontFamily: SERIF, color: MUTE }}
           >
-            A gift for those who have walked the full ancient road of one hundred and eleven reckonings. The stars shall mirror what thy own discernment hath already uncovered.
+            A gift for those who have walked the ancient road of twenty reckonings. The stars shall mirror what thy own discernment hath already uncovered.
           </p>
 
           {/* Mode toggle */}

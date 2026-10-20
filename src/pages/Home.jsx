@@ -37,6 +37,7 @@ const InspirationFeed = React.lazy(() => import("@/components/InspirationFeed"))
 const CommunityInspiration = React.lazy(() => import("@/components/CommunityInspiration"));
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { useAuth } from "@/lib/AuthContext";
+import { getAccessStatus } from "@/lib/accessCheck";
 
 
 const SAMPLE_EN = "Listen, I don't even know where to start. You don't know what it's like. I have a kind heart, I really do. I was at home the whole time, I swear. Mom is sick again, and honestly the money situation is just... I can't even. You said you'd understand but you don't. Forget it. Never contact me again. I'm hurt. You hurt me. I can't believe it. Are you serious?? I thought you were different. Come on now babe, just trust me. I have a kind heart...";
@@ -186,6 +187,9 @@ export default function Home() {
   useEffect(() => {
     base44.auth.me().then((u) => {
       setAnalysisCycleCount(u.analysis_cycle_count || 0);
+      // First use of the app — starts the one-time 7-day trial through the
+      // get-access function, so every gated feature opens for trial users.
+      getAccessStatus();
     }).catch(() => {});
     // Derive Astro (20), Twin Flames (250) and Soul (400) unlock state directly
     // from the user's actual analysis count, so access never depends on a flag.
