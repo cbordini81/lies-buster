@@ -97,6 +97,8 @@ export const ES_HEDGES_27 = [
   "creo", "pienso", "quizas", "tal vez", "tipo", "o sea", "vaya",
   "imagino", "supongo", "quiero decir", "asumo", "me parece",
   "digamos que", "en cierto sentido", "mas o menos",
+  "no estoy seguro", "no estoy del todo seguro", "no sabria decir",
+  "no te puedo decir con certeza", "no puedo decir exactamente",
 ];
 
 export const ES_FORMAL_30 = [

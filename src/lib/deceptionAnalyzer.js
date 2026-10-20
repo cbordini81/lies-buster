@@ -120,6 +120,9 @@ const QUALIFIERS_26 = [
 const HEDGES_27 = [
   "i think", "i believe", "maybe", "sort of", "kind of", "perhaps", "possibly",
   "i guess", "i suppose", "i mean", "i assume", "i imagine",
+  // Hedged uncertainty about one's own account ("I'm not completely sure…")
+  "not sure", "im not sure", "not completely sure", "not entirely sure",
+  "not so sure", "cant say for sure", "i cant tell you", "i cant say",
   ...IT_HEDGES_27,
   ...ES_HEDGES_27,
 ];
@@ -273,7 +276,10 @@ const SELECTIVE_Q_56 = [
 const TIMELINE_MARKERS_57 = [
   "yesterday", "today", "tonight", "last night", "earlier", "later", "this morning",
   "that morning", "that night", "the other day", "a few days ago", "before that",
-  "after that", "then", "first", "afterwards", "ieri", "oggi", "stasera", "l altra sera",
+  "after that", "then", "first", "afterwards",
+  "just before", "just after", "right before", "shortly after", "afterward",
+  "how long after", "how long afterward",
+  "ieri", "oggi", "stasera", "l altra sera",
   "prima", "dopo", "questa mattina", "l altro giorno", "ayer", "hoy", "esta noche",
   "anoche", "antes", "despues", "esta manana", "el otro dia",
 ];
@@ -298,6 +304,10 @@ const AMBIGUITY_60 = [
   "probably around", "around the time", "around that time",
   "dont remember exactly when", "not sure exactly when",
   "cant remember exactly when", "not exactly sure when",
+  // Vagueness about the very timing being asked about ("can't tell you
+  // exactly how long afterward").
+  "cant tell you exactly", "cant say exactly", "exactly how long",
+  "not sure exactly", "hard to say", "difficult to say",
   "intorno", "piu o meno", "a un certo punto", "da qualche parte", "all incirca",
   "alrededor", "mas o menos", "en algun momento", "por ahi", "a veces",
 ];
@@ -524,7 +534,11 @@ function normalize(s) {
     .toLowerCase()
     .replace(/[àáâãä]/g, "a").replace(/[èéêë]/g, "e").replace(/[ìíîï]/g, "i")
     .replace(/[òóôõö]/g, "o").replace(/[ùúûü]/g, "u").replace(/[ç]/g, "c")
-    .replace(/ñ/g, "n").replace(/['`´]/g, "")
+    // Strip every apostrophe-like mark (straight, backtick, acute, and the
+    // curly ones phones and word processors paste in: don’t, can’t, I’m).
+    // Leaving the curly ones to the punctuation sweep below turned them into
+    // a space ("can t"), which silently broke every contraction phrase.
+    .replace(/ñ/g, "n").replace(/['`´‘’‛ʼʹ′]/g, "")
     .replace(/[^a-z0-9 ]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
@@ -565,7 +579,7 @@ export function analyzeText(rawText, lang = "en") {
   const raw = rawText || "";
   const squashed = normalize(raw);
   const words = squashed ? squashed.split(" ") : [];
-  const tokens = raw.match(/[A-Za-zÀ-ÿ''-]+/g) || [];
+  const tokens = raw.match(/[A-Za-zÀ-ÿ''‘’ʼ-]+/g) || [];
 
   const first = (n) => words.slice(0, n);
   const firstJoined = (n) => first(n).join(" ");
@@ -749,7 +763,7 @@ export function analyzeText(rawText, lang = "en") {
   {
     const segments = raw.split(/[.]+/).map((s) => s.trim()).filter(Boolean);
     const shortInner = segments.slice(1, -1).some((s) => {
-      const wc = (s.match(/[A-Za-zÀ-ÿ''-]+/g) || []).length;
+      const wc = (s.match(/[A-Za-zÀ-ÿ''‘’ʼ-]+/g) || []).length;
       return wc >= 1 && wc <= 3;
     });
     params.push(mk(17, { triggered: shortInner },
@@ -851,7 +865,7 @@ export function analyzeText(rawText, lang = "en") {
     const allow = new Set(["hi there", "hey there", "good morning", "good night", "thank you", "take care", "see you", "lets talk", "lets go", "my bad", "im sorry", "i see", "you know", "you too", "no worries", "love you", "miss you", "ciao ciao", "ti amo", "grazie mille"]);
     if (!slips.length) {
       for (const s of splitSentences(raw)) {
-        const wc = (s.match(/[A-Za-zÀ-ÿ''-]+/g) || []).length;
+        const wc = (s.match(/[A-Za-zÀ-ÿ''‘’ʼ-]+/g) || []).length;
         if (wc === 2 && !allow.has(normalize(s))) {
           slips.push(`two-word fragment "${s}"`);
           break;
@@ -931,7 +945,7 @@ export function analyzeText(rawText, lang = "en") {
   // 33
   {
     const sentences = splitSentences(raw);
-    const longest = sentences.reduce((m, s) => Math.max(m, (s.match(/[A-Za-zÀ-ÿ''-]+/g) || []).length), 0);
+    const longest = sentences.reduce((m, s) => Math.max(m, (s.match(/[A-Za-zÀ-ÿ''‘’ʼ-]+/g) || []).length), 0);
     const triggered = longest > 40 || words.length > 250;
     params.push(mk(33, { triggered, longest, total: words.length },
       "Over-explaining / unnecessary detail",
@@ -1198,9 +1212,9 @@ export function analyzeText(rawText, lang = "en") {
   // 62 — Detail imbalance (long message with very short choppy segments)
   {
     const sentences = splitSentences(raw);
-    const longOne = sentences.some((s) => (s.match(/[A-Za-zÀ-ÿ''-]+/g) || []).length > 30);
+    const longOne = sentences.some((s) => (s.match(/[A-Za-zÀ-ÿ''‘’ʼ-]+/g) || []).length > 30);
     const shortOnes = sentences.filter((s) => {
-      const wc = (s.match(/[A-Za-zÀ-ÿ''-]+/g) || []).length;
+      const wc = (s.match(/[A-Za-zÀ-ÿ''‘’ʼ-]+/g) || []).length;
       return wc >= 1 && wc <= 3;
     }).length;
     const triggered = words.length > 100 && longOne && shortOnes >= 2;
@@ -1266,7 +1280,7 @@ export function analyzeText(rawText, lang = "en") {
   // 69 — Memory asymmetry (perfect recall for favorable details, poor for the key point)
   {
     const hasRecall = squashed.includes("i remember") || squashed.includes("clearly remember") || squashed.includes("i clearly") || squashed.includes("ricordo bene") || squashed.includes("ricordo chiaramente") || squashed.includes("recuerdo claramente") || squashed.includes("recuerdo bien");
-    const hasNoRecall = squashed.includes("dont remember") || squashed.includes("i dont remember") || squashed.includes("cant remember") || squashed.includes("non ricordo") || squashed.includes("non mi ricordo") || squashed.includes("no recuerdo") || squashed.includes("no me acuerdo");
+    const hasNoRecall = squashed.includes("dont remember") || squashed.includes("i dont remember") || squashed.includes("cant remember") || squashed.includes("cant tell you how long") || squashed.includes("couldnt tell you how long") || squashed.includes("cant tell you exactly") || squashed.includes("cant say exactly") || squashed.includes("non ricordo") || squashed.includes("non mi ricordo") || squashed.includes("no recuerdo") || squashed.includes("no me acuerdo");
     const triggered = hasRecall && hasNoRecall;
     params.push(mk(69, { triggered },
       "Memory asymmetry (sharp recall for favorable details, vague for the key point)",

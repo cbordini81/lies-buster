@@ -92,6 +92,8 @@ export const IT_HEDGES_27 = [
   "penso", "credo", "forse", "tipo", "magari", "boh", "mah",
   "immagino", "suppongo", "voglio dire", "intendo", "assumo", "mi sa",
   "diciamo che", "in un certo senso",
+  "non sono sicuro", "non sono del tutto sicuro", "non saprei dire",
+  "non ti so dire", "non posso dirti con certezza",
 ];
 
 export const IT_FORMAL_30 = [
