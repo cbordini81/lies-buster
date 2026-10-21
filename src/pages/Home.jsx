@@ -81,7 +81,10 @@ export default function Home() {
   const navigate = useNavigate();
   const tab = tabFromPath(location.pathname);
   const setTab = (next) => {
-    if (!TAB_PATHS[next] || next === tab) return;
+    if (!TAB_PATHS[next]) return;
+    // Tapping the tab you are already on returns to that tab's main screen —
+    // from inside a community thread, for instance, back to the list.
+    if (next === tab && location.pathname === TAB_PATHS[next]) return;
     navigate(TAB_PATHS[next]);
   };
   const [text, setText] = useState("");
@@ -481,7 +484,8 @@ export default function Home() {
             loading={loadingHistory}
             selectedIds={selectedIds}
             onToggleSelect={toggleSelect}
-            onDelete={deleteAnalysis} />
+            onDelete={deleteAnalysis}
+            onRefresh={loadHistory} />
           </> :
         tab === "trends" ?
         <TrendsDashboard onNavigate={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} analysisTotalCount={analysisTotalCount} analysisCountLoading={analysisCountLoading} /> :

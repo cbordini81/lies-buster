@@ -86,7 +86,7 @@ export default function ConversationView({ partner, myId, myName, onBack }) {
 
   return (
     <div>
-      <button onClick={onBack} className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-900 mb-4">
+      <button onClick={onBack} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground min-h-[44px] mb-4">
         <ArrowLeft className="w-4 h-4" /> {t("dm.backToMessages")}
       </button>
       <Card className="rounded-2xl border-slate-200/80 shadow-sm overflow-hidden">
