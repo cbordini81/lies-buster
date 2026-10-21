@@ -1,28 +1,37 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 import { Eye, AlertCircle, LogIn, X } from "lucide-react";
 import { Image } from "@/components/ui/image";
+import { useAuth } from "@/lib/AuthContext";
 
 const LOGO_URL = "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/1be59fbf7_davinci__image1__i_want_actual_binary_code_to_show_through2.png";
 
 const STORAGE_KEY = "lb_intro_dismissed";
 const IS_PREVIEW = import.meta.env.DEV || window.location.hostname.startsWith("preview-sandbox--");
 
+// The "already seen" flag belongs to the member, not the device: someone who
+// joins on a browser where the intro was already dismissed must still meet it
+// on their own first visit.
+const seenKey = (userId) => (userId ? `${STORAGE_KEY}_${userId}` : STORAGE_KEY);
+
 export default function FirstVisitIntro({ forceOpen = false, onClose }) {
   const { t } = useTranslation();
+  const { user, isLoadingAuth } = useAuth();
   const [visible, setVisible] = useState(IS_PREVIEW);
+  const decided = useRef(false);
 
   useEffect(() => {
-    if (IS_PREVIEW) {
-      setVisible(true);
-      return;
-    }
+    if (IS_PREVIEW) return; // the builder preview always shows it
+    // Decide once, and only once the member is known, so the flag read is this
+    // member's own.
+    if (decided.current || isLoadingAuth) return;
+    decided.current = true;
     try {
-      if (!localStorage.getItem(STORAGE_KEY)) setVisible(true);
+      if (!localStorage.getItem(seenKey(user?.id))) setVisible(true);
     } catch (e) {
       setVisible(true);
     }
-  }, []);
+  }, [user?.id, isLoadingAuth]);
 
   useEffect(() => {
     if (forceOpen) setVisible(true);
@@ -30,7 +39,7 @@ export default function FirstVisitIntro({ forceOpen = false, onClose }) {
 
   const dismiss = () => {
     try {
-      localStorage.setItem(STORAGE_KEY, "1");
+      localStorage.setItem(seenKey(user?.id), "1");
     } catch (e) {
       // ignore
     }
