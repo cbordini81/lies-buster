@@ -235,6 +235,13 @@ const en = {
 
   // Profile / account
   "profile.signOut": "Sign out",
+  "profile.deleteAccount": "Delete account",
+  "profile.deleteAccountTitle": "Delete your account?",
+  "profile.deleteAccountBody": "This permanently deletes your account along with your analyses, private messages, community threads and saved tarot readings. It cannot be undone.",
+  "profile.deleteAccountConfirm": "Delete my account",
+  "profile.deleteAccountCancel": "Keep my account",
+  "profile.deleteAccountDeleting": "Deleting…",
+  "profile.deleteAccountError": "Could not delete your account. Please try again.",
   "profile.signedInAs": "Signed in as",
   "profile.elevationsEarned": "Elevations earned",
   "profile.uploadPhoto": "Upload photo",

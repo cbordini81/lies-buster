@@ -106,6 +106,18 @@
     overscroll-behavior-y: none;
   }
 
+  /* Native-app feel: a tap on a control must never raise a text selection.
+     Typed text, messages and message bodies stay selectable. */
+  button,
+  [role="tab"],
+  [role="button"],
+  header,
+  nav {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
   /* Safe-area insets for notched / home-indicator phones */
   .pt-safe { padding-top: env(safe-area-inset-top); }
   .pb-safe { padding-bottom: env(safe-area-inset-bottom); }

@@ -235,6 +235,13 @@ const es = {
 
   // Profile / account
   "profile.signOut": "Cerrar sesión",
+  "profile.deleteAccount": "Eliminar cuenta",
+  "profile.deleteAccountTitle": "¿Eliminar tu cuenta?",
+  "profile.deleteAccountBody": "Esto elimina permanentemente tu cuenta junto con tus análisis, mensajes privados, hilos de la comunidad y lecturas de tarot guardadas. No se puede deshacer.",
+  "profile.deleteAccountConfirm": "Eliminar mi cuenta",
+  "profile.deleteAccountCancel": "Mantener mi cuenta",
+  "profile.deleteAccountDeleting": "Eliminando…",
+  "profile.deleteAccountError": "No se pudo eliminar tu cuenta. Inténtalo de nuevo.",
   "profile.signedInAs": "Sesión iniciada como",
   "profile.elevationsEarned": "Elevaciones obtenidas",
   "profile.uploadPhoto": "Subir foto",

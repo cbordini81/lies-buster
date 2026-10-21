@@ -79,7 +79,7 @@ export default function NotificationBell({ onOpen }) {
       <button
         onClick={() => setOpen((o) => !o)}
         aria-label={t("notif.title")}
-        className="relative w-9 h-9 rounded-full flex items-center justify-center text-neutral-300 hover:text-amber-300 hover:bg-white/5 transition active:scale-95"
+        className="relative w-11 h-11 rounded-full flex items-center justify-center text-neutral-300 hover:text-amber-300 hover:bg-white/5 transition active:scale-95"
       >
         <Bell className="w-5 h-5" />
         {unread > 0 && (

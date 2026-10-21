@@ -49,19 +49,32 @@ export default function ConversationView({ partner, myId, myName, onBack }) {
   }, [messages]);
 
   const send = async () => {
-    if (!draft.trim() || sending) return;
+    const body = draft.trim();
+    if (!body || sending) return;
+    // The message shows up in the feed on the spot; the saved copy replaces it
+    // as soon as it lands, and a failure takes the bubble back out again.
+    const optimistic = {
+      id: `pending-${Date.now()}`,
+      created_by_id: myId,
+      recipient_id: partner.id,
+      body,
+      created_date: new Date().toISOString(),
+      pending: true
+    };
+    setMessages((prev) => [...prev, optimistic]);
+    setDraft("");
     setSending(true);
     try {
       await base44.functions.invoke("create-community-post", {
         type: "message",
         recipient_id: partner.id,
         recipient_name: partner.name,
-        body: draft.trim()
+        body
       });
-      setDraft("");
-      loadMessages();
+      await loadMessages();
     } catch (e) {
-      // ignore
+      setMessages((prev) => prev.filter((m) => m.id !== optimistic.id));
+      setDraft(body);
     }
     setSending(false);
   };
@@ -96,7 +109,7 @@ export default function ConversationView({ partner, myId, myName, onBack }) {
               return (
                 <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
                   <div
-                    className={`max-w-[75%] px-3.5 py-2 rounded-2xl text-sm leading-relaxed ${
+                    className={`max-w-[75%] px-3.5 py-2 rounded-2xl text-sm leading-relaxed ${m.pending ? "opacity-60 " : ""}${
                       mine
                         ? "bg-violet-500 text-white rounded-br-sm"
                         : "bg-white border border-slate-200 text-slate-700 rounded-bl-sm"

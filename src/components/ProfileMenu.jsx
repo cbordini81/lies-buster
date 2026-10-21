@@ -1,13 +1,14 @@
 import React, { useState, useRef, useEffect } from "react";
 import localize from "@/lib/i18n/localize";
 import { base44 } from "@/api/base44Client";
-import { Image as ImageIcon, LogOut, Loader2, Camera, Pencil, Check, History, CreditCard, Heart, Inbox, Settings, KeyRound } from "lucide-react";
+import { Image as ImageIcon, LogOut, Loader2, Camera, Pencil, Check, History, CreditCard, Heart, Inbox, Settings, KeyRound, Trash2 } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/lib/AuthContext";
 import WhirlpoolBadges from "@/components/WhirlpoolBadges";
 import MembershipDialog from "@/components/MembershipDialog";
 import AdminAccessGrant from "@/components/AdminAccessGrant";
+import DeleteAccountDialog from "@/components/DeleteAccountDialog";
 import { StarEmblem } from "@/components/ElevationBadges";
 import Medallion from "@/components/Medallion";
 import UserBadge from "@/components/UserBadge";
@@ -26,6 +27,7 @@ export default function ProfileMenu({ onNavigate }) {
   const [newSupportCount, setNewSupportCount] = useState(0);
   const [subDialogOpen, setSubDialogOpen] = useState(false);
   const [grantOpen, setGrantOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const fileRef = useRef(null);
   const menuRef = useRef(null);
 
@@ -114,7 +116,7 @@ export default function ProfileMenu({ onNavigate }) {
     <div className="relative" ref={menuRef}>
       <button
         onClick={() => setOpen((o) => !o)}
-        className="relative w-9 h-9 rounded-full overflow-hidden shadow-sm shrink-0 ring-1 ring-slate-200 hover:ring-slate-300 transition group"
+        className="relative w-11 h-11 rounded-full overflow-hidden shadow-sm shrink-0 ring-1 ring-slate-200 hover:ring-slate-300 transition group"
         aria-label="Profile"
       >
         {user?.profile_image_url ? (
@@ -155,7 +157,7 @@ export default function ProfileMenu({ onNavigate }) {
               <button
                 onClick={() => fileRef.current?.click()}
                 disabled={uploading}
-                className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-white shadow-md ring-1 ring-slate-200 flex items-center justify-center hover:bg-slate-50 transition disabled:opacity-50"
+                className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-white shadow-md ring-1 ring-slate-200 flex items-center justify-center hover:bg-slate-50 transition disabled:opacity-50 after:absolute after:-inset-2.5 after:content-['']"
                 title={t("profile.uploadPhoto")}
               >
                 {uploading ? <Loader2 className="w-3 h-3 animate-spin text-slate-600" /> : <Camera className="w-3 h-3 text-slate-600" />}
@@ -209,19 +211,19 @@ export default function ProfileMenu({ onNavigate }) {
             <div className="p-2 border-b border-slate-100">
               <button
                 onClick={() => { onNavigate("history"); setOpen(false); }}
-                className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition"
+                className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition"
               >
                 <History className="w-4 h-4" /> {t("tab.history")}
               </button>
               <button
                 onClick={() => { onNavigate("plans"); setOpen(false); }}
-                className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition"
+                className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition"
               >
                 <CreditCard className="w-4 h-4" /> {t("tab.plans")}
               </button>
               <button
                 onClick={() => { onNavigate("contact"); setOpen(false); }}
-                className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition"
+                className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition"
               >
                 <Heart className="w-4 h-4" /> {t("tab.support")}
               </button>
@@ -229,7 +231,7 @@ export default function ProfileMenu({ onNavigate }) {
                 <a
                   href="/support-inbox"
                   onClick={() => setOpen(false)}
-                  className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition"
+                  className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition"
                 >
                   <Inbox className="w-4 h-4" /> {t("profile.supportInbox")}
                   {newSupportCount > 0 && (
@@ -242,7 +244,7 @@ export default function ProfileMenu({ onNavigate }) {
               {user?.role === "admin" && (
                 <button
                   onClick={() => { setGrantOpen(true); setOpen(false); }}
-                  className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition"
+                  className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition"
                 >
                   <KeyRound className="w-4 h-4" /> {t("admin.grants")}
                 </button>
@@ -258,23 +260,29 @@ export default function ProfileMenu({ onNavigate }) {
             <button
               onClick={() => fileRef.current?.click()}
               disabled={uploading}
-              className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition disabled:opacity-50"
+              className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition disabled:opacity-50"
             >
               {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImageIcon className="w-4 h-4" />}
               {uploading ? t("profile.uploading") : t("profile.changePhoto")}
             </button>
             <button
               onClick={handleManageSubscription}
-              className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition"
+              className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition"
             >
               <Settings className="w-4 h-4" />
               {t("profile.manageSubscription")}
             </button>
             <button
               onClick={handleLogout}
-              className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-rose-600 hover:bg-rose-50 transition"
+              className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-rose-600 hover:bg-rose-50 transition"
             >
               <LogOut className="w-4 h-4" /> {t("profile.signOut")}
+            </button>
+            <button
+              onClick={() => { setDeleteOpen(true); setOpen(false); }}
+              className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-rose-600 hover:bg-rose-50 transition"
+            >
+              <Trash2 className="w-4 h-4" /> {t("profile.deleteAccount")}
             </button>
           </div>
         </div>
@@ -286,6 +294,8 @@ export default function ProfileMenu({ onNavigate }) {
       />
 
       <AdminAccessGrant open={grantOpen} onOpenChange={setGrantOpen} />
+
+      <DeleteAccountDialog open={deleteOpen} onOpenChange={setDeleteOpen} />
     </div>
   );
 }

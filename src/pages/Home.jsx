@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import localize from "@/lib/i18n/localize";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -52,8 +53,36 @@ const SAMPLE_IT = "Senti, non so nemmeno da dove iniziare. Non sai cosa si prova
 
 const SAMPLE_ES = "Mira, no sé ni por dónde empezar. No sabes lo que se siente. Tengo un corazón bueno, de verdad. Estaba en casa todo el tiempo, lo juro. Mamá está enferma otra vez, y honestamente la situación del dinero es... no puedo ni. Habías dicho que entenderías pero no. Déjalo. No me contactes nunca más. Estoy herido. Me heriste. No puedo creerlo. ¿En serio?? Pensé que eras diferente. Venga cariño, confía en mí. Tengo un corazón bueno...";
 
+// One route path per tab. The tab is read from the URL and a tab change pushes
+// a history entry, so the WebView back gesture returns through the app instead
+// of closing it — and Home itself never remounts, so nothing in progress is lost.
+const TAB_PATHS = {
+  analyze: "/analyze",
+  history: "/history",
+  plans: "/plans",
+  trends: "/trends",
+  tarot: "/tarot",
+  community: "/community",
+  contact: "/contact",
+  astro: "/astro",
+  twinflames: "/twinflames",
+  fullmoon: "/fullmoon",
+  soul: "/soul"
+};
+
+const tabFromPath = (pathname) => {
+  const slug = String(pathname || "").replace(/^\/+|\/+$/g, "");
+  return TAB_PATHS[slug] ? slug : "analyze";
+};
+
 export default function Home() {
-  const [tab, setTab] = useState("analyze");
+  const location = useLocation();
+  const navigate = useNavigate();
+  const tab = tabFromPath(location.pathname);
+  const setTab = (next) => {
+    if (!TAB_PATHS[next] || next === tab) return;
+    navigate(TAB_PATHS[next]);
+  };
   const [text, setText] = useState("");
   const [subjectName, setSubjectName] = useState("");
   const [result, setResult] = useState(null);
@@ -276,15 +305,16 @@ export default function Home() {
       // ignore
     }};useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    // A returning checkout lands here with the query string still on the URL —
+    // the tab path replaces it so the browser history stays clean.
     if (params.get("success") === "true") {
       setShowSuccess(true);
-      setTab("analyze");
-      window.history.replaceState({}, "", window.location.pathname);
+      navigate("/analyze", { replace: true });
       return;
     }
     const tabParam = params.get("tab");
-    if (tabParam && ["analyze","history","plans","trends","tarot","community","contact","astro","twinflames","fullmoon","soul"].includes(tabParam)) {
-      setTab(tabParam);
+    if (tabParam && TAB_PATHS[tabParam] && tabParam !== tab) {
+      navigate(TAB_PATHS[tabParam], { replace: true });
     }
   }, []);
 
