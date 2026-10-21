@@ -16,8 +16,13 @@
 //      (trial_end_date is in the future).
 
 export async function hasFullAccess(base44, user) {
-  if (user?.role === 'admin') return true;
-  const res = await base44.entities.Entitlement.filter(
+  if (!user?.id) return false;
+  if (user.role === 'admin') return true;
+  // Service-role read of the caller's own record, the same way get-access and
+  // the checkout functions read it. A request-scoped read of this admin-only
+  // entity came back empty inside a backend function even for a member whose
+  // trial was running, so every gated feature refused them with a 403.
+  const res = await base44.asServiceRole.entities.Entitlement.filter(
     { user_id: user.id },
     { limit: 1 }
   );
@@ -127,7 +132,9 @@ export async function resolvePayingUser(base44, { userId, subscriptionId, email 
 export async function hasAllFeatures(client, user) {
   if (!user?.id) return false;
   try {
-    const res = await client.entities.Entitlement.filter({ user_id: user.id }, { limit: 1 });
+    // Service-role read, as in hasFullAccess — the request-scoped read of this
+    // admin-only entity returns nothing inside a backend function.
+    const res = await client.asServiceRole.entities.Entitlement.filter({ user_id: user.id }, { limit: 1 });
     return !!res?.items?.[0]?.all_features;
   } catch (e) {
     console.error('all-features lookup failed:', e.message);

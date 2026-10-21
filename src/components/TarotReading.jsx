@@ -133,7 +133,10 @@ export default function TarotReading() {
 
         // reading still displayed even if save fails
       }} catch (e) {
-      setError(e?.message || t("tarot.error"));
+      // A refused gate is a subscription state, not a system fault — say so
+      // instead of showing the raw "Request failed with status code 403".
+      const status = e?.response?.status || e?.status;
+      setError(status === 403 ? t("gate.subscribeToContinue") : e?.message || t("tarot.error"));
     }
     setLoading(false);
   };
@@ -187,7 +190,8 @@ export default function TarotReading() {
       );
       setFollowUpResult({ card: extra, interpretation: data.interpretation || "" });
     } catch (e) {
-      setFollowUpError(e?.message || t("tarot.followUpError"));
+      const status = e?.response?.status || e?.status;
+      setFollowUpError(status === 403 ? t("gate.subscribeToContinue") : e?.message || t("tarot.followUpError"));
     }
     setFollowUpLoading(false);
   };
