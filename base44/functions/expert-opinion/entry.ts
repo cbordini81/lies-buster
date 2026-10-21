@@ -214,7 +214,7 @@ export default async function(req) {
       lang,
     });
 
-    const llmRes = await base44.integrations.Core.InvokeLLM({ prompt });
+    const llmRes = await base44.asServiceRole.integrations.Core.InvokeLLM({ prompt });
     const opinion = typeof llmRes === "string"
       ? llmRes
       : (llmRes as any)?.opinion || (llmRes as any)?.text || String(llmRes || "");
