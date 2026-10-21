@@ -341,6 +341,8 @@ const es = {
   // Community hub extras
   "community.messages": "Mensajes",
   "community.myProfile": "Mi perfil",
+  "community.musicOn": "Música on",
+  "community.musicOff": "Música off",
   "community.openThreadHint": "Abre cualquier hilo para leer y escribir mensajes, o crea uno nuevo.",
   "community.threadTitle": "Título del hilo",
   "community.threadTitlePlaceholder": "Nombra tu nuevo hilo",

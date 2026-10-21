@@ -341,6 +341,8 @@ const it = {
   // Community hub extras
   "community.messages": "Messaggi",
   "community.myProfile": "Il mio profilo",
+  "community.musicOn": "Musica on",
+  "community.musicOff": "Musica off",
   "community.openThreadHint": "Apri qualsiasi discussione per leggere e scrivere messaggi, o creane una nuova.",
   "community.threadTitle": "Titolo della discussione",
   "community.threadTitlePlaceholder": "Dai un nome alla tua nuova discussione",

@@ -341,6 +341,8 @@ const en = {
   // Community hub extras
   "community.messages": "Messages",
   "community.myProfile": "My Profile",
+  "community.musicOn": "Music on",
+  "community.musicOff": "Music off",
   "community.openThreadHint": "Open any thread to read and write messages, or create a new thread.",
   "community.threadTitle": "Thread title",
   "community.threadTitlePlaceholder": "Name your new thread",
