@@ -132,11 +132,11 @@ export default function UserProfile({ user, onBack }) {
         ) : (
           <div className="space-y-2.5">
             {readings.map((rd) => (
-              <Card key={rd.id} className="p-4 rounded-xl border-violet-100 bg-violet-50/30 shadow-sm">
+              <Card key={rd.id} className="p-4 rounded-xl border-violet-200 bg-white shadow-sm">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-slate-800 leading-snug">{rd.question}</p>
-                    <p className="text-xs text-violet-500 mt-0.5">
+                    <p className="text-[15px] font-semibold text-slate-950 leading-snug">{rd.question}</p>
+                    <p className="text-xs font-medium text-violet-700 mt-0.5">
                       {DECKS[rd.deck]?.label || rd.deck} · {SPREADS[rd.spread]?.label || rd.spread}
                     </p>
                   </div>
@@ -150,11 +150,11 @@ export default function UserProfile({ user, onBack }) {
                     {deleting === rd.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
                   </Button>
                 </div>
-                {rd.overview && <p className="text-sm text-slate-600 mt-2 leading-relaxed line-clamp-3">{rd.overview}</p>}
+                {rd.overview && <p className="text-sm text-slate-700 mt-2 leading-relaxed line-clamp-3">{rd.overview}</p>}
                 {Array.isArray(rd.cards) && rd.cards.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 mt-2.5">
                     {rd.cards.slice(0, 6).map((c, i) => (
-                      <span key={i} className="text-[11px] px-2 py-0.5 rounded-full bg-white border border-violet-200 text-slate-600">
+                      <span key={i} className="text-[11px] px-2 py-0.5 rounded-full bg-violet-50 border border-violet-300 text-slate-700">
                         {c.name}{c.orientation === "reversed" ? " ↺" : ""}
                       </span>
                     ))}
