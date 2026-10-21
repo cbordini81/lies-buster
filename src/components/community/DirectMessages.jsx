@@ -5,19 +5,24 @@ import { displayName } from "@/lib/userName";
 import ConversationList from "./ConversationList";
 import ConversationView from "./ConversationView";
 
-export default function DirectMessages({ user, initialRecipientId, initialRecipientName, onBack }) {
+export default function DirectMessages({ user, initialRecipientId, initialRecipientName, onBack, onOpenConversation }) {
   const { t } = useLanguage();
   const [conversations, setConversations] = useState([]);
-  const [activePartner, setActivePartner] = useState(null);
   const [loading, setLoading] = useState(true);
   const myId = user?.id;
   const myName = displayName(user) || user?.email || t("community.member");
 
-  useEffect(() => {
-    if (initialRecipientId) {
-      setActivePartner({ id: initialRecipientId, name: initialRecipientName || t("community.member") });
-    }
-  }, [initialRecipientId, initialRecipientName]);
+  // The open conversation is the one named in the URL. Its name arrives with
+  // the tap, and a cold open reads it back from the loaded conversations.
+  const activePartner = initialRecipientId
+    ? {
+        id: initialRecipientId,
+        name:
+          initialRecipientName ||
+          conversations.find((c) => c.id === initialRecipientId)?.name ||
+          t("community.member"),
+      }
+    : null;
 
   const loadConversations = useCallback(async () => {
     if (!myId) return;
@@ -66,9 +71,15 @@ export default function DirectMessages({ user, initialRecipientId, initialRecipi
   return (
     <div className="max-w-3xl mx-auto">
       {activePartner ? (
-        <ConversationView partner={activePartner} myId={myId} myName={myName} onBack={() => setActivePartner(null)} />
+        <ConversationView partner={activePartner} myId={myId} myName={myName} onBack={onBack} />
       ) : (
-        <ConversationList conversations={conversations} loading={loading} onOpen={setActivePartner} onBack={onBack} />
+        <ConversationList
+          conversations={conversations}
+          loading={loading}
+          onOpen={onOpenConversation}
+          onBack={onBack}
+          onRefresh={loadConversations}
+        />
       )}
     </div>
   );

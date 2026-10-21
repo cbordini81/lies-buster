@@ -94,15 +94,15 @@ export default function ConversationView({ partner, myId, myName, onBack }) {
           <div className="w-9 h-9 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-white text-sm font-semibold shrink-0">
             {(partner.name || "M").charAt(0).toUpperCase()}
           </div>
-          <h3 className="text-sm font-semibold text-slate-800">{partner.name}</h3>
+          <h3 className="text-sm font-semibold text-foreground">{partner.name}</h3>
         </div>
-        <div ref={scrollRef} className="px-4 py-4 space-y-3 max-h-[400px] overflow-y-auto bg-slate-50/40">
+        <div ref={scrollRef} className="px-4 py-4 space-y-3 max-h-[400px] overflow-y-auto bg-muted/40">
           {loading ? (
             <div className="flex justify-center py-8">
-              <Loader2 className="w-5 h-5 animate-spin text-slate-400" />
+              <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
             </div>
           ) : messages.length === 0 ? (
-            <p className="text-center text-sm text-slate-400 py-8">{t("dm.noMessages")}</p>
+            <p className="text-center text-sm text-muted-foreground py-8">{t("dm.noMessages")}</p>
           ) : (
             messages.map((m) => {
               const mine = m.created_by_id === myId;
@@ -112,18 +112,18 @@ export default function ConversationView({ partner, myId, myName, onBack }) {
                     className={`max-w-[75%] px-3.5 py-2 rounded-2xl text-sm leading-relaxed ${m.pending ? "opacity-60 " : ""}${
                       mine
                         ? "bg-violet-500 text-white rounded-br-sm"
-                        : "bg-white border border-slate-200 text-slate-700 rounded-bl-sm"
+                        : "bg-card border border-border text-foreground rounded-bl-sm"
                     }`}
                   >
                     <p className="whitespace-pre-wrap">{m.body}</p>
-                    <p className={`text-[10px] mt-1 ${mine ? "text-violet-100" : "text-slate-400"}`}>{fmtTime(m.created_date)}</p>
+                    <p className={`text-[10px] mt-1 ${mine ? "text-violet-100" : "text-muted-foreground"}`}>{fmtTime(m.created_date)}</p>
                   </div>
                 </div>
               );
             })
           )}
         </div>
-        <div className="p-3 border-t border-slate-100 flex items-end gap-2">
+        <div className="p-3 border-t border-border flex items-end gap-2">
           <Textarea
             value={draft}
             onChange={(e) => setDraft(e.target.value)}

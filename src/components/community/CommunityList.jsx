@@ -9,6 +9,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { useCommunities } from "./useCommunities";
 import { useQueryClient } from "@tanstack/react-query";
+import PullToRefresh from "@/components/PullToRefresh";
 
 const EMOJIS = ["💬", "🔮", "🛡️", "💜", "🌙", "✨", "🃏", "🕯️", "🌿", "🦋"];
 
@@ -22,6 +23,7 @@ export default function CommunityList({ authorName, isAdmin, currentUserId, onOp
   const { toast } = useToast();
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ["communities", "recent"] });
+  const refresh = () => queryClient.refetchQueries({ queryKey: ["communities", "recent"] });
 
   const deleteCommunity = async (id) => {
     try {
@@ -60,7 +62,7 @@ export default function CommunityList({ authorName, isAdmin, currentUserId, onOp
           <h2 className="text-2xl font-semibold tracking-tight flex items-center gap-2" style={{ color: "#7c3aed" }}>
             <Users className="w-6 h-6 text-violet-500" /> {t("community.heading")}
           </h2>
-          <p className="text-sm text-slate-500 mt-1">{t("community.openThreadHint")}</p>
+          <p className="text-sm text-muted-foreground mt-1">{t("community.openThreadHint")}</p>
         </div>
         <Button onClick={() => setShowForm((s) => !s)} className="bg-violet-600 hover:bg-violet-700 text-white rounded-full shrink-0">
           <Plus className="w-4 h-4 mr-1.5" /> {t("community.createThread")}
@@ -68,13 +70,13 @@ export default function CommunityList({ authorName, isAdmin, currentUserId, onOp
       </div>
 
       {showForm && (
-        <Card className="p-5 mb-5 rounded-2xl border-slate-200/80 shadow-sm space-y-3">
+        <Card className="p-5 mb-5 rounded-2xl border-border shadow-sm space-y-3">
           <div className="flex flex-wrap gap-1">
             {EMOJIS.map((e) => (
               <button
                 key={e}
                 onClick={() => setForm((f) => ({ ...f, emoji: e }))}
-                className={`text-xl w-9 h-9 rounded-lg ${form.emoji === e ? "bg-violet-100 ring-1 ring-violet-300" : "hover:bg-slate-100"}`}
+                className={`text-xl w-11 h-11 sm:w-9 sm:h-9 rounded-lg ${form.emoji === e ? "bg-violet-100 ring-1 ring-violet-300" : "hover:bg-muted"}`}
               >
                 {e}
               </button>
@@ -94,34 +96,35 @@ export default function CommunityList({ authorName, isAdmin, currentUserId, onOp
         </Card>
       )}
 
+      <PullToRefresh onRefresh={refresh}>
       {loading ? (
         <div className="flex justify-center py-10">
-          <Loader2 className="w-6 h-6 animate-spin text-slate-400" />
+          <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
         </div>
       ) : communities.length === 0 ? (
-        <Card className="p-10 text-center rounded-2xl border-slate-200/80">
-          <MessagesSquare className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-          <p className="text-sm text-slate-500">{t("community.noThreadsYet")}</p>
+        <Card className="p-10 text-center rounded-2xl border-border">
+          <MessagesSquare className="w-8 h-8 text-muted-foreground/60 mx-auto mb-2" />
+          <p className="text-sm text-muted-foreground">{t("community.noThreadsYet")}</p>
         </Card>
       ) : (
         <div className="grid sm:grid-cols-2 gap-3">
           {communities.map((c) => (
             <div key={c.id} className="relative">
               <button onClick={() => onOpen(c.id)} className="text-left w-full">
-                <Card className="p-4 rounded-2xl border-slate-200/80 shadow-sm hover:border-violet-300 hover:shadow transition h-full">
+                <Card className="p-4 rounded-2xl border-border shadow-sm hover:border-violet-300 hover:shadow transition h-full">
                   <div className="flex items-start gap-3">
                     <span className="text-2xl">{c.emoji || "💬"}</span>
                     <div className="min-w-0">
                       <h3 className="font-semibold truncate" style={{ color: "#7c3aed" }}>{c.name}</h3>
                       <p className="text-xs text-violet-500 mt-0.5">{c.category || t("community.general")}</p>
-                      <p className="text-sm text-slate-500 mt-1.5 line-clamp-2 leading-snug">{c.description || t("community.noDescription")}</p>
-                      <p className="text-[11px] text-slate-400 mt-2">{t("community.by")} {c.author_name || t("community.anonymous")}</p>
+                      <p className="text-sm text-muted-foreground mt-1.5 line-clamp-2 leading-snug">{c.description || t("community.noDescription")}</p>
+                      <p className="text-[11px] text-muted-foreground/80 mt-2">{t("community.by")} {c.author_name || t("community.anonymous")}</p>
                     </div>
                   </div>
                 </Card>
               </button>
               {(isAdmin || c.created_by_id === currentUserId) && (
-                <button onClick={() => deleteCommunity(c.id)} className="absolute top-2 right-2 p-1.5 rounded-lg bg-white/90 text-slate-400 hover:text-rose-500 shadow-sm" title={isAdmin && c.created_by_id !== currentUserId ? t("community.deleteAdmin") : t("community.delete")}>
+                <button onClick={() => deleteCommunity(c.id)} className="absolute top-1 right-1 w-11 h-11 flex items-center justify-center rounded-lg bg-card/80 text-muted-foreground hover:text-rose-500 shadow-sm" title={isAdmin && c.created_by_id !== currentUserId ? t("community.deleteAdmin") : t("community.delete")}>
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
               )}
@@ -129,6 +132,7 @@ export default function CommunityList({ authorName, isAdmin, currentUserId, onOp
           ))}
         </div>
       )}
+      </PullToRefresh>
     </div>
   );
 }

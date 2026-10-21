@@ -9,6 +9,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 import UserBadge from "@/components/UserBadge";
+import PullToRefresh from "@/components/PullToRefresh";
 
 export default function CommunityDetail({ communityId, authorName, currentUserId, isAdmin, userMilestones = [], onBack, onOpenThread, onMessageUser }) {
   const { t } = useLanguage();
@@ -18,8 +19,10 @@ export default function CommunityDetail({ communityId, authorName, currentUserId
   const [showComposer, setShowComposer] = useState(false);
   const { toast } = useToast();
 
-  const load = async () => {
-    setLoading(true);
+  // silent = a pull-to-refresh, which keeps the threads on screen instead of
+  // swapping them for the spinner.
+  const load = async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const [c, threadItems] = await Promise.all([
         base44.entities.Community.get(communityId),
@@ -49,13 +52,13 @@ export default function CommunityDetail({ communityId, authorName, currentUserId
 
   return (
     <div>
-      <button onClick={onBack} className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-900 mb-4">
+      <button onClick={onBack} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground min-h-[44px] mb-4">
         <ArrowLeft className="w-4 h-4" /> {t("community.allThreads")}
       </button>
 
       {loading || !community ? (
         <div className="flex justify-center py-10">
-          <Loader2 className="w-6 h-6 animate-spin text-slate-400" />
+          <Loader2 className="w-6 h-6 animate-spin text-muted-foreground/80" />
         </div>
       ) : (
         <>
@@ -65,8 +68,8 @@ export default function CommunityDetail({ communityId, authorName, currentUserId
               <div className="min-w-0">
                 <h2 className="text-2xl font-semibold tracking-tight" style={{ color: "#7c3aed" }}>{community.name}</h2>
                 <p className="text-xs text-violet-500 mt-0.5">{community.category || t("community.general")}</p>
-                {community.description && <p className="text-sm text-slate-500 mt-1.5 leading-relaxed whitespace-pre-wrap break-words">{community.description}</p>}
-                <p className="text-[11px] text-slate-400 mt-2">{t("community.by")} {community.author_name || t("community.anonymous")}</p>
+                {community.description && <p className="text-sm text-muted-foreground mt-1.5 leading-relaxed whitespace-pre-wrap break-words">{community.description}</p>}
+                <p className="text-[11px] text-muted-foreground/80 mt-2">{t("community.by")} {community.author_name || t("community.anonymous")}</p>
               </div>
             </div>
             <Button type="button" onClick={() => { setShowComposer(true); document.getElementById("community-thread-title")?.focus(); }} className="bg-violet-600 hover:bg-violet-700 text-white rounded-full shrink-0">
@@ -78,16 +81,17 @@ export default function CommunityDetail({ communityId, authorName, currentUserId
 
           <ThreadDiscussion key={communityId} threadId={communityId} authorName={authorName} currentUserId={currentUserId} />
 
+          <PullToRefresh onRefresh={() => load(true)}>
           {threads.length > 0 && (
             <div className="space-y-3">
               {threads.map((threadItem) => (
-                <Card key={threadItem.id} className="p-4 rounded-2xl border-slate-200/80 shadow-sm hover:border-violet-300 transition">
+                <Card key={threadItem.id} className="p-4 rounded-2xl border-border shadow-sm hover:border-violet-300 transition">
                   <button onClick={() => onOpenThread(threadItem.id)} className="text-left w-full">
                     <h3 className="font-semibold text-violet-600" style={{ color: "#7c3aed" }}>{threadItem.title}</h3>
-                    <p className="text-sm text-slate-500 mt-1 line-clamp-2 leading-snug">{threadItem.body}</p>
+                    <p className="text-sm text-muted-foreground mt-1 line-clamp-2 leading-snug">{threadItem.body}</p>
                   </button>
-                  <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100">
-                    <span className="text-[11px] text-slate-400 flex items-center gap-1">
+                  <div className="flex items-center justify-between mt-3 pt-3 border-t border-border">
+                    <span className="text-[11px] text-muted-foreground/80 flex items-center gap-1">
                       {threadItem.created_by_id === currentUserId && userMilestones.length > 0 && (
                         <UserBadge reached={userMilestones} size={15} />
                       )}
@@ -97,14 +101,14 @@ export default function CommunityDetail({ communityId, authorName, currentUserId
                       {threadItem.created_by_id && threadItem.created_by_id !== currentUserId && onMessageUser && (
                         <button
                           onClick={() => onMessageUser(threadItem.created_by_id, threadItem.author_name || t("community.member"))}
-                          className="text-violet-400 hover:text-violet-600"
+                          className="w-11 h-11 -my-4 flex items-center justify-center text-violet-400 hover:text-violet-600"
                           title={t("community.sendPrivateMessage")}
                         >
                           <Mail className="w-3.5 h-3.5" />
                         </button>
                       )}
                       {(threadItem.created_by_id === currentUserId || isAdmin) && (
-                        <button onClick={() => deleteThread(threadItem.id)} className="text-slate-400 hover:text-rose-500">
+                        <button onClick={() => deleteThread(threadItem.id)} className="w-11 h-11 -my-4 -mr-2 flex items-center justify-center text-muted-foreground hover:text-rose-500">
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       )}
@@ -114,6 +118,7 @@ export default function CommunityDetail({ communityId, authorName, currentUserId
               ))}
             </div>
           )}
+          </PullToRefresh>
         </>
       )}
     </div>

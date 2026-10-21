@@ -21,10 +21,12 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-9 px-4 py-2",
-        sm: "h-8 rounded-md px-3 text-xs",
-        lg: "h-10 rounded-md px-8",
-        icon: "h-9 w-9",
+        // A touch target is at least 44px on a phone and returns to the
+        // compact desktop height from the tablet breakpoint up.
+        default: "h-11 sm:h-9 px-4 py-2",
+        sm: "h-11 sm:h-8 rounded-md px-3 text-xs",
+        lg: "h-11 sm:h-10 rounded-md px-8",
+        icon: "h-11 w-11 sm:h-9 sm:w-9",
       },
     },
     defaultVariants: {

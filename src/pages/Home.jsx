@@ -18,6 +18,7 @@ import FeatureBottomBar from "@/components/FeatureBottomBar";
 import LanguageSelector from "@/components/LanguageSelector";
 import FirstVisitIntro from "@/components/FirstVisitIntro";
 import CommunityAmbience from "@/components/CommunityAmbience";
+import MobileTabBar from "@/components/MobileTabBar";
 
 // Lazy-load feature tab components so they only load when their tab is opened
 const AnalysisResults = React.lazy(() => import("@/components/AnalysisResults"));
@@ -71,7 +72,7 @@ const TAB_PATHS = {
 };
 
 const tabFromPath = (pathname) => {
-  const slug = String(pathname || "").replace(/^\/+|\/+$/g, "");
+  const slug = String(pathname || "").split("/").filter(Boolean)[0] || "";
   return TAB_PATHS[slug] ? slug : "analyze";
 };
 
@@ -343,7 +344,9 @@ export default function Home() {
 
       <main className={`mx-auto px-4 sm:px-5 py-6 sm:py-8 transition-all ${tab === "analyze" ? "max-w-3xl" : "max-w-5xl"}`}>
         {/* Tabs */}
-        <div className="flex w-full sm:inline-flex sm:w-auto gap-1 mb-6 bg-neutral-900/80 p-1.5 rounded-2xl border border-neutral-800/60">
+        {/* Phones use the fixed bottom bar below; from the tablet breakpoint up
+            this is the tab control. */}
+        <div className="hidden md:inline-flex w-auto gap-1 mb-6 bg-neutral-900/80 p-1.5 rounded-2xl border border-neutral-800/60">
           <button
             onClick={() => { playClick(); setTab("analyze"); }}
             className={`flex-1 sm:flex-initial flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-2.5 sm:py-2 rounded-xl text-sm font-bold transition bg-black text-red-500 active:scale-95 ${tab === "analyze" ? "shadow-md ring-2 ring-red-500/60 animate-tab-shimmer bg-[length:220%_100%] bg-[linear-gradient(110deg,rgba(239,68,68,0)_35%,rgba(239,68,68,0.55)_50%,rgba(239,68,68,0)_65%)]" : "hover:text-red-400"}`}>
@@ -531,7 +534,11 @@ export default function Home() {
         </React.Suspense>
       </main>
 
-      <footer className="max-w-5xl mx-auto px-4 sm:px-5 pt-8 pb-[max(2rem,env(safe-area-inset-bottom))] text-center">
+      <MobileTabBar tab={tab} onSelect={setTab} onPlay={playClick} />
+
+      {/* On phones the tab bar is fixed to the foot of the screen, so the
+          footer keeps its last line clear of it. */}
+      <footer className="max-w-5xl mx-auto px-4 sm:px-5 pt-8 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-[max(2rem,env(safe-area-inset-bottom))] text-center">
         <p className="text-xs text-neutral-500 leading-relaxed">
           {t("app.footer")}
         </p>

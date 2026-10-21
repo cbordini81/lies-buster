@@ -44,7 +44,10 @@ const HOME_PATHS = new Set([
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
   const location = useLocation();
-  const transitionKey = HOME_PATHS.has(location.pathname) ? "app" : location.pathname;
+  // Nested paths — a community thread, a private conversation — are the same
+  // screen as their tab, so they share its transition key too.
+  const basePath = "/" + (location.pathname.split("/").filter(Boolean)[0] || "");
+  const transitionKey = HOME_PATHS.has(basePath) ? "app" : location.pathname;
 
   // Show loading spinner while checking app public settings or auth
   if (isLoadingPublicSettings || isLoadingAuth) {
@@ -95,6 +98,9 @@ const AuthenticatedApp = () => {
       <Route path="/trends" element={<Home />} />
       <Route path="/tarot" element={<Home />} />
       <Route path="/community" element={<Home />} />
+      {/* Community sub-views are real path segments, so the back gesture walks
+          list → community → thread instead of leaving the app. */}
+      <Route path="/community/*" element={<Home />} />
       <Route path="/contact" element={<Home />} />
       <Route path="/astro" element={<Home />} />
       <Route path="/twinflames" element={<Home />} />
