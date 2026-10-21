@@ -2,6 +2,10 @@
 // Queries the Entitlement entity once per session (RLS lets a user read
 // their own record). Avoids a full backend-function round-trip on every
 // premium-gated feature render.
+//
+// An active first-use 7-day trial counts exactly like a subscription — the
+// same rule the backend's hasFullAccess applies — so a member inside their
+// trial is never shown a Premium lock on a gated feature.
 
 import { base44 } from "@/api/base44Client";
 
@@ -14,7 +18,9 @@ export async function isPremiumUser(user) {
   if (!_promise) {
     _promise = base44.entities.Entitlement.filter({ user_id: user.id }, { limit: 1 })
       .then((res) => {
-        _cache = !!res?.items?.[0]?.premium_unlocked;
+        const ent = res?.items?.[0];
+        const trialRunning = !!ent?.trial_end_date && new Date(ent.trial_end_date).getTime() > Date.now();
+        _cache = !!ent?.premium_unlocked || trialRunning;
         return _cache;
       })
       .catch(() => {
