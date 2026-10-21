@@ -14,7 +14,9 @@ export default async function(req) {
 
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
-    if (!(await hasFullAccess(base44, user))) {
+    const allowed = await hasFullAccess(base44, user);
+    console.log('tarot-reading gate:', user.id, user.email, 'allowed=', allowed);
+    if (!allowed) {
       return Response.json({ error: 'Subscription required' }, { status: 403 });
     }
 
