@@ -1,12 +1,13 @@
 import React, { useState, useRef, useEffect } from "react";
 import localize from "@/lib/i18n/localize";
 import { base44 } from "@/api/base44Client";
-import { Image as ImageIcon, LogOut, Loader2, Camera, Pencil, Check, History, CreditCard, Heart, Inbox, Settings } from "lucide-react";
+import { Image as ImageIcon, LogOut, Loader2, Camera, Pencil, Check, History, CreditCard, Heart, Inbox, Settings, KeyRound } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/lib/AuthContext";
 import WhirlpoolBadges from "@/components/WhirlpoolBadges";
 import MembershipDialog from "@/components/MembershipDialog";
+import AdminAccessGrant from "@/components/AdminAccessGrant";
 import { StarEmblem } from "@/components/ElevationBadges";
 import Medallion from "@/components/Medallion";
 import UserBadge from "@/components/UserBadge";
@@ -24,6 +25,7 @@ export default function ProfileMenu({ onNavigate }) {
   const [savingName, setSavingName] = useState(false);
   const [newSupportCount, setNewSupportCount] = useState(0);
   const [subDialogOpen, setSubDialogOpen] = useState(false);
+  const [grantOpen, setGrantOpen] = useState(false);
   const fileRef = useRef(null);
   const menuRef = useRef(null);
 
@@ -237,6 +239,14 @@ export default function ProfileMenu({ onNavigate }) {
                   )}
                 </a>
               )}
+              {user?.role === "admin" && (
+                <button
+                  onClick={() => { setGrantOpen(true); setOpen(false); }}
+                  className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition"
+                >
+                  <KeyRound className="w-4 h-4" /> {t("admin.grants")}
+                </button>
+              )}
             </div>
           )}
 
@@ -274,6 +284,8 @@ export default function ProfileMenu({ onNavigate }) {
         open={subDialogOpen}
         onOpenChange={setSubDialogOpen}
       />
+
+      <AdminAccessGrant open={grantOpen} onOpenChange={setGrantOpen} />
     </div>
   );
 }

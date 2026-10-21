@@ -118,3 +118,32 @@ export async function resolvePayingUser(base44, { userId, subscriptionId, email 
   if (!byEmailId) return null;
   return await base44.asServiceRole.entities.User.get(byEmailId);
 }
+
+// The owner-granted all-features override, read on the caller's own entitlement
+// record. It opens the analysis-count features (Astro 20, Full Moon 111, Twin
+// Flames 250, Soul 400) without touching the member's role, their premium
+// subscription, or their trial — a member cannot write this field themselves
+// because Entitlement writes are admin-only.
+export async function hasAllFeatures(client, user) {
+  if (!user?.id) return false;
+  try {
+    const res = await client.entities.Entitlement.filter({ user_id: user.id }, { limit: 1 });
+    return !!res?.items?.[0]?.all_features;
+  } catch (e) {
+    console.error('all-features lookup failed:', e.message);
+    return false;
+  }
+}
+
+// Sets or clears the override on a member's entitlement record, creating the
+// record when the member has none yet so the grant survives alongside their
+// premium and trial fields. Admin-only writes.
+export async function setAllFeatures(base44, userId, enabled) {
+  const res = await base44.asServiceRole.entities.Entitlement.filter({ user_id: userId }, { limit: 1 });
+  const ent = res?.items?.[0];
+  if (ent) {
+    await base44.asServiceRole.entities.Entitlement.update(ent.id, { all_features: !!enabled });
+  } else {
+    await base44.asServiceRole.entities.Entitlement.create({ user_id: userId, all_features: !!enabled });
+  }
+}

@@ -5,7 +5,7 @@ import {
   planetLongitude, houseOf, computeAspects
 } from './astronomy.ts';
 import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
-import { hasFullAccess } from '../../shared/entitlement.ts';
+import { hasFullAccess, hasAllFeatures } from '../../shared/entitlement.ts';
 import { isBirthDateInRange, MIN_BIRTH_YEAR, MAX_BIRTH_YEAR } from '../../shared/birthDate.ts';
 
 const ZODIAC = [
@@ -160,7 +160,7 @@ export default async function(req) {
 
     // The lunar path unlocks at 111 reckonings
     const analysisCount = await base44.entities.Analysis.count({}) || 0;
-    if (analysisCount < 111) {
+    if (analysisCount < 111 && !(await hasAllFeatures(base44, user))) {
       return Response.json({ error: `The lunar path is sealed until your journey of 111 reckonings is complete. You have ${analysisCount} so far.` }, { status: 403 });
     }
 

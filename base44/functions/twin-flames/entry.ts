@@ -4,7 +4,7 @@ import {
   julianDay, gmst, ascendant, vertex, computePlanets, placidusHouses,
   computeAsteroids, southNode, partOfFortune, midheaven, houseOf
 } from './astronomy.ts';
-import { hasFullAccess } from '../../shared/entitlement.ts';
+import { hasFullAccess, hasAllFeatures } from '../../shared/entitlement.ts';
 import { isBirthDateInRange, MIN_BIRTH_YEAR, MAX_BIRTH_YEAR } from '../../shared/birthDate.ts';
 
 const ZODIAC = [
@@ -254,7 +254,7 @@ export default async function(req) {
     // Twin Flames unlocks at 250 reckonings. Derive from the caller's own
     // Analysis records server-side so a user-writable flag can't bypass it.
     const analysisCount = await base44.entities.Analysis.count({}) || 0;
-    if (analysisCount < 250) {
+    if (analysisCount < 250 && !(await hasAllFeatures(base44, user))) {
       return Response.json({ error: 'Twin Flames is sealed until 250 reckonings are complete.' }, { status: 403 });
     }
 

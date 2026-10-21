@@ -4,7 +4,7 @@ import {
   julianDay, gmst, ascendant, vertex, midheaven, planetLongitude,
   computePlanets, placidusHouses, computeAspects, houseOverlays, houseOf
 } from './astronomy.ts';
-import { hasFullAccess } from '../../shared/entitlement.ts';
+import { hasFullAccess, hasAllFeatures } from '../../shared/entitlement.ts';
 import { isBirthDateInRange, MIN_BIRTH_YEAR, MAX_BIRTH_YEAR } from '../../shared/birthDate.ts';
 
 const ZODIAC = [
@@ -139,7 +139,7 @@ export default async function(req) {
     // The Astro reading unlocks at 20 reckonings. Derive from the caller's
     // own Analysis records server-side so a user-writable flag can't bypass it.
     const analysisCount = await base44.entities.Analysis.count({}) || 0;
-    if (analysisCount < 20) {
+    if (analysisCount < 20 && !(await hasAllFeatures(base44, user))) {
       return Response.json({ error: 'The Astrologer\'s Reckoning is sealed until your journey of 20 reckonings is complete.' }, { status: 403 });
     }
 

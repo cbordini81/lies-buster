@@ -42,7 +42,7 @@ const CommunityInspiration = React.lazy(() => import("@/components/CommunityInsp
 const MilestoneRewardPopup = React.lazy(() => import("@/components/MilestoneRewardPopup"));
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { useAuth } from "@/lib/AuthContext";
-import { getAccessStatus } from "@/lib/accessCheck";
+import { getAccessStatus, allFeaturesUnlocked } from "@/lib/accessCheck";
 import { usePrefetchCommunities } from "@/components/community/useCommunities";
 
 
@@ -71,6 +71,8 @@ export default function Home() {
   const [astroUnlocked, setAstroUnlocked] = useState(false);
   const [twinFlamesUnlocked, setTwinFlamesUnlocked] = useState(false);
   const [soulUnlocked, setSoulUnlocked] = useState(false);
+  // Owner-granted override that opens every feature without the analyses.
+  const [allFeatures, setAllFeatures] = useState(false);
   const [analysisCycleCount, setAnalysisCycleCount] = useState(0);
   const [analysisTotalCount, setAnalysisTotalCount] = useState(0);
   const [analysisCountLoading, setAnalysisCountLoading] = useState(true);
@@ -206,19 +208,31 @@ export default function Home() {
     setAnalysisCycleCount(user.analysis_cycle_count || 0);
     // First use of the app — starts the one-time 7-day trial through the
     // get-access function, so every gated feature opens for trial users.
-    getAccessStatus();
+    getAccessStatus().then((status) => setAllFeatures(allFeaturesUnlocked(status)));
   }, [user?.id]);
+
+  useEffect(() => {
+    // A granted override is recognised without a reload: when the member comes
+    // back to the app, the access status is re-read once.
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      getAccessStatus({ force: true }).then((status) => setAllFeatures(allFeaturesUnlocked(status)));
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, []);
 
   useEffect(() => {
     // Derive Astro (20), Twin Flames (250) and Soul (400) unlock state directly
     // from the user's actual analysis count, so access never depends on a flag.
+    // An owner-granted override opens all three regardless of the count.
     base44.entities.Analysis.count({}).then((total) => {
       setAnalysisTotalCount(total);
-      setAstroUnlocked(total >= 20);
-      setTwinFlamesUnlocked(total >= 250);
-      setSoulUnlocked(total >= 400);
+      setAstroUnlocked(allFeatures || total >= 20);
+      setTwinFlamesUnlocked(allFeatures || total >= 250);
+      setSoulUnlocked(allFeatures || total >= 400);
     }).catch(() => {}).finally(() => setAnalysisCountLoading(false));
-  }, []);
+  }, [allFeatures]);
 
   useEffect(() => {
     // The Community tab used to wait for its code and its list only after the
@@ -466,7 +480,7 @@ export default function Home() {
         tab === "fullmoon" ?
         <div>
           <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} analysisTotalCount={analysisTotalCount} />
-          <FullMoonTransit analysisTotalCount={analysisTotalCount} />
+          <FullMoonTransit analysisTotalCount={analysisTotalCount} allFeaturesUnlocked={allFeatures} />
           <FeatureBottomBar setTab={setTab} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisTotalCount={analysisTotalCount} />
         </div> :
         tab === "twinflames" ?

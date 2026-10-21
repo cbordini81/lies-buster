@@ -29,6 +29,11 @@
     "paypal_subscription_id": {
       "type": "string",
       "description": "The PayPal subscription created at checkout, recorded so the webhook can grant premium from the subscription id rather than the payer email"
+    },
+    "all_features": {
+      "type": "boolean",
+      "default": false,
+      "description": "Owner-granted override that opens every analysis-count feature (Astro, Full Moon, Twin Flames, Soul) without waiting for the thresholds. Independent of role and billing; written only by admins"
     }
   },
   "required": [

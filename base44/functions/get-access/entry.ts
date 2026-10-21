@@ -33,6 +33,9 @@ export default async function (req) {
         premium: true,
         trial_end_date: null,
         plan_trial_available: !adminEntRes?.items?.[0]?.plan_trial_used,
+        // Owner-granted override, reported as-is so the feature gates on the
+        // client open for a member who was granted it.
+        all_features: !!adminEntRes?.items?.[0]?.all_features,
       });
     }
 
@@ -86,6 +89,9 @@ export default async function (req) {
       // the pricing screen shows the trial terms to eligible users and
       // immediate billing to anyone who has already had it.
       plan_trial_available: !ent.plan_trial_used,
+      // Owner-granted all-features override — opens the analysis-count
+      // features for this member without touching their role or billing.
+      all_features: !!ent.all_features,
     });
   } catch (error) {
     console.error('get-access error:', error);

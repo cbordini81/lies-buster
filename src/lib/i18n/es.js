@@ -446,6 +446,17 @@ const es = {
   "subDialog.cancelling": "Cancelando…",
   "subDialog.cancelDone": "Tu suscripción ha sido cancelada. Puedes suscribirte de nuevo aquí abajo cuando quieras.",
   "subDialog.cancelError": "No se pudo cancelar ahora. Inténtalo de nuevo.",
+
+  // Owner-only all-features grant
+  "admin.grants": "Acceso completo",
+  "admin.grantsTitle": "Conceder todas las funciones",
+  "admin.grantsBody": "Abre todas las funciones para un miembro ahora, sin esperar los hitos de análisis. Su rol y su suscripción siguen igual.",
+  "admin.grantsEmail": "Email del miembro",
+  "admin.grantsGrant": "Conceder acceso",
+  "admin.grantsRevoke": "Revocar acceso",
+  "admin.grantsDone": "Todas las funciones desbloqueadas para {email}.",
+  "admin.grantsRevoked": "Acceso completo eliminado para {email}.",
+  "admin.grantsError": "No se pudo actualizar el acceso. Inténtalo de nuevo.",
 };
 
 export default es;

@@ -522,6 +522,17 @@ const it = {
   "subDialog.cancelling": "Annullamento…",
   "subDialog.cancelDone": "Il tuo abbonamento è stato annullato. Puoi riabbonarti qui sotto quando vuoi.",
   "subDialog.cancelError": "Non è stato possibile annullare ora. Riprova.",
+
+  // Owner-only all-features grant
+  "admin.grants": "Accesso completo",
+  "admin.grantsTitle": "Concedi tutte le funzioni",
+  "admin.grantsBody": "Apri subito ogni funzione a un membro, senza attendere i traguardi di analisi. Il suo ruolo e il suo abbonamento restano invariati.",
+  "admin.grantsEmail": "Email del membro",
+  "admin.grantsGrant": "Concedi accesso",
+  "admin.grantsRevoke": "Revoca accesso",
+  "admin.grantsDone": "Tutte le funzioni sbloccate per {email}.",
+  "admin.grantsRevoked": "Accesso completo rimosso per {email}.",
+  "admin.grantsError": "Impossibile aggiornare l'accesso. Riprova.",
 };
 
 export default it;

@@ -530,6 +530,17 @@ const en = {
   "subDialog.cancelling": "Cancelling…",
   "subDialog.cancelDone": "Your membership has been cancelled. You can subscribe again below whenever you like.",
   "subDialog.cancelError": "Could not cancel right now. Please try again.",
+
+  // Owner-only all-features grant
+  "admin.grants": "All-features access",
+  "admin.grantsTitle": "Grant all features",
+  "admin.grantsBody": "Open every feature for one member now, without waiting for the analysis milestones. Their role and their subscription stay exactly as they are.",
+  "admin.grantsEmail": "Member email",
+  "admin.grantsGrant": "Grant access",
+  "admin.grantsRevoke": "Revoke access",
+  "admin.grantsDone": "All features unlocked for {email}.",
+  "admin.grantsRevoked": "All-features access removed for {email}.",
+  "admin.grantsError": "Could not update access. Please try again.",
 };
 
 export default en;

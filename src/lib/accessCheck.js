@@ -7,7 +7,13 @@ import { base44 } from "@/api/base44Client";
 let _cache = null;
 let _promise = null;
 
-export async function getAccessStatus() {
+export async function getAccessStatus({ force = false } = {}) {
+  // `force` re-reads the server (used when the member returns to the app, so an
+  // owner-granted all-features override lands without a full reload).
+  if (force) {
+    _cache = null;
+    _promise = null;
+  }
   if (_cache !== null) return _cache;
   if (!_promise) {
     _promise = base44.functions
@@ -22,6 +28,12 @@ export async function getAccessStatus() {
       });
   }
   return _promise;
+}
+
+// The owner-granted override that opens the analysis-count features for this
+// member, independent of their role, their subscription and their count.
+export function allFeaturesUnlocked(accessStatus) {
+  return !!accessStatus?.all_features;
 }
 
 export function resetAccessCache() {
