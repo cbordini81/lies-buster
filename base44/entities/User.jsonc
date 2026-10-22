@@ -16,6 +16,10 @@
       "type": "number",
       "description": "Analyses in the current cycle; resets to 0 at 111"
     },
+    "current_cycle_number": {
+      "type": "number",
+      "description": "The 111-cycle the member is currently in, so cycle milestone rewards reset and re-earn when a new cycle begins"
+    },
     "cycle_milestones_reached": {
       "type": "array",
       "items": {
@@ -41,6 +45,10 @@
     },
     "twin_flames_unlocked": {
       "type": "boolean"
+    },
+    "soul_unlocked": {
+      "type": "boolean",
+      "description": "The Soul path (400 reckonings) has been reached"
     },
     "premium_unlocked": {
       "type": "boolean",
