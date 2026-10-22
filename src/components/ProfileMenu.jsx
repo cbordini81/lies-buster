@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { useAuth } from "@/lib/AuthContext";
 import WhirlpoolBadges from "@/components/WhirlpoolBadges";
 import MembershipDialog from "@/components/MembershipDialog";
+import TrialStatusNote from "@/components/TrialStatusNote";
 import AdminAccessGrant from "@/components/AdminAccessGrant";
 import DeleteAccountDialog from "@/components/DeleteAccountDialog";
 import { StarEmblem } from "@/components/ElevationBadges";
@@ -251,6 +252,12 @@ export default function ProfileMenu({ onNavigate }) {
               )}
             </div>
           )}
+
+          {/* Trial status — the exact day the free trial ends, and that it never charges. */}
+          <TrialStatusNote
+            variant="compact"
+            onSeePlans={onNavigate ? () => { onNavigate("plans"); setOpen(false); } : undefined}
+          />
 
           {/* Magic achieved — all badges in one place */}
           <WhirlpoolBadges reached={whirlpoolReached} hasStar={hasStar} hasBadge={hasBadge} />

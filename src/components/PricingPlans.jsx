@@ -8,6 +8,7 @@ import { detectCurrency, getPrice, CURRENCY_LABELS, CURRENCIES, PAYPAL_PLAN_IDS 
 import { isNativeMobileApp } from "@/lib/nativeApp";
 import { getAccessStatus } from "@/lib/accessCheck";
 import PlansPaywall from "@/components/PlansPaywall";
+import TrialStatusNote from "@/components/TrialStatusNote";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 import { useAuth } from "@/lib/AuthContext";
 
@@ -77,6 +78,7 @@ export default function PricingPlans() {
           <h2 className="text-3xl font-semibold tracking-tight text-slate-900">{t("plans.choosePlan")}</h2>
           <p className="mt-2 text-slate-500 text-[15px]">{t("plans.unlockUnlimited")}</p>
         </div>
+        <TrialStatusNote />
         <PlansPaywall />
       </div>);
 
@@ -177,6 +179,8 @@ export default function PricingPlans() {
         <p className="mt-2 text-slate-500 text-[15px]">{t("plans.subheading")}</p>
       </div>
 
+      <TrialStatusNote />
+
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {PLANS.map((plan) => {
           const Icon = plan.icon;
@@ -210,6 +214,9 @@ export default function PricingPlans() {
                   <p className="text-xs text-emerald-600 font-medium">{t(plan.trialKey)}</p>
                   {plan.id === "weekly" &&
                   <p className="text-xs text-slate-500 mt-1">{t("plans.trial.billingStart", { price: price?.display || "" })}</p>
+                  }
+                  {plan.id === "weekly" &&
+                  <p className="text-xs text-slate-500 mt-1">{t("plans.trial.planSeparate")}</p>
                   }
                 </>
                 }
