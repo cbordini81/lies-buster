@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
 import SupportConversation from "@/components/support/SupportConversation";
+import AdminDataBackup from "@/components/AdminDataBackup";
 import { Loader2, Inbox, MailOpen, MailCheck, Archive, ArrowLeft } from "lucide-react";
 
 const STATUS_TABS = [
@@ -87,6 +88,8 @@ export default function SupportInbox() {
           <Inbox className="w-6 h-6 text-slate-700" />
           <h1 className="text-xl font-bold text-slate-900">Support Inbox</h1>
         </div>
+
+        <AdminDataBackup />
 
         {/* Status tabs */}
         <div className="flex gap-1 mb-4 bg-slate-100 rounded-xl p-1">
