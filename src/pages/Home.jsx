@@ -559,6 +559,11 @@ export default function Home() {
         <p className="text-xs text-neutral-500 leading-relaxed">
           {t("app.footer")}
         </p>
+        {/* The name of this build, so this exact version can be recognised at a
+            glance on any tab while older versions are previewed. */}
+        <span className="inline-block mt-3 px-2.5 py-1 rounded-full border border-neutral-800 bg-neutral-900/60 text-[10px] font-medium tracking-[0.18em] text-neutral-500 select-none">
+          Buster26/10
+        </span>
       </footer>
 
       {rewardQueue.length > 0 && !showBunny &&
