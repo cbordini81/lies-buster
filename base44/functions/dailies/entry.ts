@@ -126,6 +126,7 @@ export default async function (req) {
       selfBelief: transits.selfBelief,
       comms: transits.comms,
       clarity: transits.clarity,
+      bright: transits.bright,
       timeKnown: transits.timeKnown,
     });
 

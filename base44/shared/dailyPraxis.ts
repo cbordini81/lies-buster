@@ -242,3 +242,23 @@ export const NEPTUNE_FOG: Record<string, string> = {
 // out loud rather than assumed.
 export const NEPTUNE_CLEAR_MOVE =
   "before they act on it, name what is actually in front of them rather than what they hope is there: ask the plain question out loud and wait for the answer, look at what the person or the situation is actually doing rather than at what was said, and get the one detail nobody has confirmed checked before the decision is made";
+
+// The day a genuinely good idea arrives. An easy contact — a conjunction, a
+// sextile or a trine — to natal Sun, Jupiter or Neptune is not another small
+// opening: it is the day handing the member something that moves the whole
+// board. The brief says so plainly, as the day's good news, and gives them the
+// move that takes it before the day is out.
+export const BRIGHT_IDEA: Record<string, { field: string; move: string }> = {
+  Sun: {
+    field: "their own path and the light they are seen in: who they are being asked to be, and the version of themselves they have kept putting off becoming",
+    move: "write the idea down the moment it arrives — the note on the phone, the voice memo in the car — and act on the smallest piece of it before the day ends: the call, the first page, the one enquiry sent tonight",
+  },
+  Jupiter: {
+    field: "growth, and the invitation that opens more than it costs: the chance to learn, travel or pitch something bigger, or to say a whole-hearted yes to someone who is offering more than they realise",
+    move: "say yes to the invitation while it is still live, ask for the larger version of what is on offer, and put the idea in front of the one person who can act on it rather than keeping it warm in a drawer",
+  },
+  Neptune: {
+    field: "their imagination: the picture, the design, the story, or the kind thing they have been circling for months and have not yet made real",
+    move: "get the idea out of their head and into something they can look at today — the sketch, the draft, the paragraph, the voice note — and show it to one person rather than perfecting it alone",
+  },
+};

@@ -29,7 +29,7 @@ import {
   julianDay, gmst, ascendant, midheaven, planetLongitude, computePlanets,
   placidusHouses, houseOf, rev, angularDiff, signedMotion, positionOf, ZODIAC
 } from './astronomy.ts';
-import { BODY_PRAXIS, ASPECT_TONE, TARGET_FIELD, HOUSE_FIELD, RETROGRADE_NOTE, LOVE_PRAXIS, SIXTH_HOUSE_CARE, SIXTH_HOUSE_UPKEEP, SELF_BELIEF_FIELD, COMMS_TECH_PRAXIS, NEPTUNE_FOG, NEPTUNE_CLEAR_MOVE } from './dailyPraxis.ts';
+import { BODY_PRAXIS, ASPECT_TONE, TARGET_FIELD, HOUSE_FIELD, RETROGRADE_NOTE, LOVE_PRAXIS, SIXTH_HOUSE_CARE, SIXTH_HOUSE_UPKEEP, SELF_BELIEF_FIELD, COMMS_TECH_PRAXIS, NEPTUNE_FOG, NEPTUNE_CLEAR_MOVE, BRIGHT_IDEA } from './dailyPraxis.ts';
 import { isBirthDateInRange, MIN_BIRTH_YEAR, MAX_BIRTH_YEAR } from './birthDate.ts';
 
 // The bodies the daily brief watches: the luminaries, the personal planets, and
@@ -76,6 +76,12 @@ const SELF_BELIEF_POINTS = new Set(['Sun', 'Moon', 'Ascendant', 'Mars', 'Saturn'
 // they are seen at work). A hard contact to one of them and the day's snags
 // arrive in words and devices, and the brief hands them a way through it.
 const COMMS_POINTS = new Set(['Uranus', 'NorthNode', 'SouthNode', 'Midheaven']);
+
+// Where the day's good idea lands. An easy contact to the natal Sun, Jupiter or
+// Neptune is the day opening something that moves the whole board, and the brief
+// says so outright: a brilliant idea, a real game changer, is at hand.
+const BRIGHT_POINTS = new Set(['Sun', 'Jupiter', 'Neptune']);
+const BENEFIC_ASPECTS = new Set(['conjunction', 'sextile', 'trine']);
 
 // A hard contact to a house cusp — the day pressing on that room of life. On a
 // cusp a conjunction is hard too: it sets the room alight. The orb is tighter
@@ -303,6 +309,21 @@ export function computeDailyTransits(natal: any, when: DateTime) {
       : '',
   };
 
+  // The day's good idea. An easy contact to the natal Sun, Jupiter or Neptune —
+  // the conjunction, the sextile, the trine — is the day handing the member
+  // something that moves the whole board, so the brief names it as the day's good
+  // news and gives them the move that takes it before the day is out. Never
+  // dressed as a promise of how it turns out: what the day opens, and what to
+  // reach for.
+  const brightHits = contacts.filter((c) => BRIGHT_POINTS.has(c.target) && BENEFIC_ASPECTS.has(c.aspect));
+  const bright = {
+    active: brightHits.length > 0,
+    points: [...new Set(brightHits.map((c) => c.target))],
+    note: brightHits.length
+      ? `${brightHits.slice(0, 2).map((c) => `An easy contact between ${c.body} and the natal ${c.target} is landing today (${c.aspect}, within ${c.orb}°), and what it opens is ${BRIGHT_IDEA[c.target].field}.`).join(' ')} This is the day's game changer: the brief has to say plainly, as its own good news, that a brilliant idea — the real kind, the one that changes the game — is at hand today, and name the move that takes it: ${[...new Set(brightHits.slice(0, 2).map((c) => BRIGHT_IDEA[c.target].move))].join(' Or: ')}.`
+      : '',
+  };
+
   // The sixth house — the body, the daily routine and the upkeep. A hard contact
   // to its cusp is the day's note about the body, and it is the one note the
   // brief turns into real upkeep (the vitamins, the water, the meal, the earlier
@@ -349,6 +370,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     selfBelief,
     comms,
     clarity,
+    bright,
     timeKnown,
     hardCount,
     softCount,

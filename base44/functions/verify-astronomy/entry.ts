@@ -337,6 +337,9 @@ export default async function (req: any) {
         const hits = t.contacts.filter((c: any) => t.selfBelief.points.includes(c.target) && hard(c));
         const commsHits = t.contacts.filter((c: any) => t.comms.points.includes(c.target) && hard(c));
         const fogHits = t.contacts.filter((c: any) => c.target === 'Neptune' && hard(c));
+        const brightHits = t.contacts.filter(
+          (c: any) => ['Sun', 'Jupiter', 'Neptune'].includes(c.target) && ['conjunction', 'sextile', 'trine'].includes(c.aspect),
+        );
         return {
           when: when.toISO(),
           active: t.selfBelief.active,
@@ -345,9 +348,12 @@ export default async function (req: any) {
           commsHits: commsHits.map((c: any) => `${c.body} ${c.aspect} ${c.target} ${c.orb}`),
           fogActive: t.clarity.active,
           fogHits: fogHits.map((c: any) => `${c.body} ${c.aspect} Neptune ${c.orb}`),
+          brightActive: t.bright.active,
+          brightHits: brightHits.map((c: any) => `${c.body} ${c.aspect} ${c.target} ${c.orb}`),
           note: t.selfBelief.note,
           commsNote: t.comms.note,
           fogNote: t.clarity.note,
+          brightNote: t.bright.note,
         };
       });
       out.push({ person, rows });
@@ -357,6 +363,7 @@ export default async function (req: any) {
       hits: o.rows.flatMap((r: any) => r.hits),
       comms: o.rows.flatMap((r: any) => r.commsHits),
       fog: o.rows.flatMap((r: any) => r.fogHits),
+      bright: o.rows.flatMap((r: any) => r.brightHits),
     }))));
     report.selfBelief = out;
     return Response.json(report);

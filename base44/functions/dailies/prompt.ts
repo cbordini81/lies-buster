@@ -176,11 +176,15 @@ export function buildDailyPrompt(params: {
   // contacts to natal Neptune. Inactive when nothing lands on it, and the brief
   // then says nothing about fog, confusion or what is really going on.
   clarity: { active: boolean; note: string };
+  // The day's good idea, worked out from an easy contact to the natal Sun,
+  // Jupiter or Neptune. Inactive when nothing easy lands on them, and the brief
+  // then makes no claim about a game changer.
+  bright: { active: boolean; note: string };
   // False when no birth time was given: the rising sign and the houses are then
   // unknown, and the notes carry nothing that depends on them.
   timeKnown: boolean;
 }): string {
-  const { name, lang, dateLabel, natal, signals, retrogrades, leaning, haste, love, bodyCare, selfBelief, comms, clarity, timeKnown } = params;
+  const { name, lang, dateLabel, natal, signals, retrogrades, leaning, haste, love, bodyCare, selfBelief, comms, clarity, bright, timeKnown } = params;
   // A name reaches the brief only when the member actually typed one. The
   // placeholder words this used to fall back on ("friend", "amico", "amigo")
   // were read as a name by the model, which then filled in one of its own —
@@ -212,6 +216,9 @@ export function buildDailyPrompt(params: {
       : '',
     clarity.active
       ? `Reading the situation clearly today (private background — never name or hint at where this comes from): ${clarity.note}`
+      : '',
+    bright.active
+      ? `The day's good idea (private background — never name or hint at where this comes from): ${bright.note}`
       : '',
     `The day overall leans: ${leaning}.`,
     haste
@@ -257,6 +264,10 @@ export function buildDailyPrompt(params: {
     `COVER THE DAY IT ACTUALLY IS: take the notes above and turn each one into a plain instruction or caution, keeping the strongest note strongest. In this order: first what the day is opening for them and the move that takes it, then what to watch out for, then the one thing that wants doing and the one thing better left until tomorrow. The openings take more room on the page than the cautions.`,
 
     `NAME THE DAY'S NEW OPENINGS: every brief carries real good news — an opening the day makes easier, a small piece of ordinary luck, or an opportunity tucked inside the notes above — named concretely enough to act on: "the call you keep putting off goes better today, so make it", "the hour you give to the thing you keep postponing will carry twice as far", "there is an easier saving in this month than you think, so go looking for it", "the walk you nearly skip is the one that clears your head". Draw it from the notes above and never invent it. Say it as what the day opens up and what to reach for, never as something that will happen to them on its own, and never as a guarantee of luck, money, love or healing. Put it first: the opening sentence or two of the brief say what today is giving them — what is easier, quicker, warmer or more open than usual — and only then do the cautions come, so the first thing they read is something to lean on. On a day whose notes offer nothing easy, the good news is the small real one: what can be put down, the rest they are allowed, the person who would gladly take the call.`,
+
+    bright.active
+      ? `THE GAME CHANGER — SAY IT OUT LOUD: the private note above says today is handing them an idea that moves the whole board, so the brief says it plainly, warmly and without hedging: a brilliant idea is at hand today, the kind that changes the game — and then names, concretely, what it is about and the one move that takes it before the day ends: "send the two-line message that puts the idea in front of the one person who can act on it", "ask for the bigger version while they are still offering", "say yes to the invitation that stretches you", "write the first page tonight rather than next month", "say the sentence that starts it out loud". Ground it in the note above so it is their own idea rather than a general pep talk, and make it specific enough that they recognise it. It is the day's good news, so it leads: the first sentence or two of the brief carry it. Where the openings rule above is already asking for the day's opportunity, this IS that opportunity — name it once, in these terms, and never say the same thing twice. What the day opens and what to reach for, never a promise of how it turns out: no guarantee of money, work, luck or love, and no more than two sentences.`
+      : `NO GAME CHANGER TODAY: never call anything a brilliant idea, a game changer, a breakthrough, a turning point or a once-in-a-while chance, and never suggest that something big is about to arrive — the day's openings are the ordinary, real ones the notes give, named plainly.`,
 
     `THE HEART, THE BRIEF'S CLOSING PARAGRAPH: the brief ends with two or three plain, concrete sentences about the love life — the closeness between them and someone, a partner, someone they are drawn to, or the state of their own heart today — grounded in the private note above on the heart and worked out in the same everyday detail as the rest of the brief: "say the warm thing out loud before the day ends", "ask for what you need instead of testing them with silence", "give the evening to the two of you, phones face down", "do not reopen that argument tonight", "be direct about wanting them". Take the private note apart and use all of it: what the heart is doing today, what that asks of them, and what to watch for. It is about what to do with the heart today, never a verdict on someone else's feelings. Same rules as the rest: no astrology, no forecast, no promise that someone will come, call, write, return or stay, and never a claim about how the other person feels or whether they love them back — describe the day, never the outcome. Keep it ordinary and warm: no "soulmate", no "twin flame", no "the one", no flourish. If the private note says nothing is moving in the heart today, the paragraph says that plainly in one or two sentences and still closes the brief.`,
 
