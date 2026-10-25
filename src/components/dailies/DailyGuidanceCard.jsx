@@ -13,12 +13,12 @@ export default function DailyGuidanceCard({ guidance, dateLabel }) {
   const { t } = useLanguage();
 
   return (
-    <div className="dailies-candy relative rounded-[30px] p-[10px] mt-6" style={CANDY_SURFACE}>
+    <div className="dailies-candy relative rounded-[24px] p-2 mt-5 sm:rounded-[30px] sm:p-[10px] sm:mt-6" style={CANDY_SURFACE}>
       <style>{CANDY_CSS}</style>
 
-      <div className="h-3 rounded-[18px]" style={{ background: CANDY_STRIP }} />
+      <div className="h-2.5 rounded-[14px] sm:h-3 sm:rounded-[18px]" style={{ background: CANDY_STRIP }} />
 
-      <div className="relative px-5 sm:px-[35px] py-[26px]">
+      <div className="relative px-4 py-[22px] sm:px-[35px] sm:py-[26px]">
         {/* The same sprinkles and sparks as the scroll, so the brief reads as
             the second half of one thing rather than another feature. */}
         <span className="candy-deco candy-sprinkle" style={{ left: "20px", top: "24px" }} />
@@ -40,12 +40,12 @@ export default function DailyGuidanceCard({ guidance, dateLabel }) {
           </div>
 
           <div
-            className="mx-auto mb-5"
+            className="mx-auto mb-4 sm:mb-5"
             style={{ width: "64px", height: "1px", background: `linear-gradient(90deg, transparent, ${CANDY.pink}, transparent)` }}
           />
 
           <p
-            className="text-[15px] leading-relaxed whitespace-pre-line px-1 sm:px-2"
+            className="text-[16px] leading-[1.78] whitespace-pre-line px-0.5 sm:px-2 sm:text-[15px]"
             style={{ fontFamily: SERIF, color: CANDY.ink }}
           >
             {guidance}
@@ -53,7 +53,7 @@ export default function DailyGuidanceCard({ guidance, dateLabel }) {
         </div>
       </div>
 
-      <div className="h-3 rounded-[18px]" style={{ background: CANDY_STRIP }} />
+      <div className="h-2.5 rounded-[14px] sm:h-3 sm:rounded-[18px]" style={{ background: CANDY_STRIP }} />
     </div>
   );
 }

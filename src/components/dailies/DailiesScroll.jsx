@@ -109,14 +109,14 @@ export default function DailiesScroll({ onCast, loading }) {
 
   return (
     <div
-      className="dailies-candy relative rounded-[30px] p-[10px]"
+      className="dailies-candy relative rounded-[24px] p-2 sm:rounded-[30px] sm:p-[10px]"
       style={CANDY_SURFACE}
     >
       <style>{CANDY_CSS}</style>
 
-      <div className="h-3 rounded-[18px]" style={{ background: CANDY_STRIP }} />
+      <div className="h-2.5 rounded-[14px] sm:h-3 sm:rounded-[18px]" style={{ background: CANDY_STRIP }} />
 
-      <div className="relative px-4 sm:px-[35px] pt-[26px] pb-[29px]">
+      <div className="relative px-3.5 pt-5 pb-6 sm:px-[35px] sm:pt-[26px] sm:pb-[29px]">
         {/* Confetti — the scroll's signature: sprinkles and sparks drifting
             behind the form, so a glance never mistakes it for the Astro reading. */}
         <span className="candy-deco candy-sprinkle" style={{ left: "17px", top: "22px" }} />
@@ -133,7 +133,7 @@ export default function DailiesScroll({ onCast, loading }) {
             <div className="flex items-center justify-center gap-3 px-12 sm:px-0">
               <Sun className="candy-sun hidden sm:block w-[21px] h-[21px]" style={{ color: ORANGE }} />
               <h2
-                className="text-center text-[22px] sm:text-[28px] font-extrabold"
+                className="text-center text-[20px] sm:text-[28px] font-extrabold"
                 style={{ color: "#a9295a", letterSpacing: "-0.7px", lineHeight: 1.15 }}
               >
                 {t("dailies.heading")}
@@ -145,14 +145,14 @@ export default function DailiesScroll({ onCast, loading }) {
             </div>
           </div>
           <p
-            className="mx-auto mt-2 mb-[26px] max-w-[620px] text-center italic"
-            style={{ fontFamily: SERIF, color: MUTE, fontSize: "14px", lineHeight: 1.55 }}
+            className="mx-auto mt-1.5 mb-5 max-w-[620px] text-center text-[13.5px] italic sm:mt-2 sm:mb-[26px] sm:text-[14px]"
+            style={{ fontFamily: SERIF, color: MUTE, lineHeight: 1.6 }}
           >
             {t("dailies.intro.description")}
           </p>
 
-          <div className="grid sm:grid-cols-2 gap-0 sm:gap-[28px]">
-            <div className="flex flex-col gap-[19px]">
+          <div className="grid gap-[18px] sm:grid-cols-2 sm:gap-[28px]">
+            <div className="flex flex-col gap-[18px] sm:gap-[19px]">
               <FieldRow letter="N" label={t("astro.yourName")}>
                 <input
                   value={name}
@@ -181,9 +181,9 @@ export default function DailiesScroll({ onCast, loading }) {
               </FieldRow>
             </div>
 
-            <div className="flex flex-col gap-[19px] mt-5 sm:mt-0">
+            <div className="flex flex-col gap-[18px] sm:gap-[19px]">
               <FieldRow letter="T" label={t("astro.yourTime")} tone="mint">
-                <div className="flex items-center gap-[9px]">
+                <div className="flex flex-wrap items-center gap-2.5">
                   <input
                     type="time"
                     value={birthTime}
@@ -258,7 +258,7 @@ export default function DailiesScroll({ onCast, loading }) {
         </div>
       </div>
 
-      <div className="h-3 rounded-[18px]" style={{ background: CANDY_STRIP }} />
+      <div className="h-2.5 rounded-[14px] sm:h-3 sm:rounded-[18px]" style={{ background: CANDY_STRIP }} />
     </div>
   );
 }

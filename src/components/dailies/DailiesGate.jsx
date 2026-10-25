@@ -23,12 +23,12 @@ export default function DailiesGate({ mode, onSignIn, onUpgrade }) {
   const act = mode === "signin" ? onSignIn : onUpgrade;
 
   return (
-    <div className="dailies-candy relative rounded-[30px] p-[10px]" style={CANDY_SURFACE}>
+    <div className="dailies-candy relative rounded-[24px] p-2 sm:rounded-[30px] sm:p-[10px]" style={CANDY_SURFACE}>
       <style>{CANDY_CSS}</style>
 
-      <div className="h-3 rounded-[18px]" style={{ background: CANDY_STRIP }} />
+      <div className="h-2.5 rounded-[14px] sm:h-3 sm:rounded-[18px]" style={{ background: CANDY_STRIP }} />
 
-      <div className="relative px-5 sm:px-[35px] py-[34px] text-center">
+      <div className="relative px-4 py-8 text-center sm:px-[35px] sm:py-[34px]">
         <span className="candy-deco candy-sprinkle" style={{ left: "26px", top: "28px" }} />
         <span className="candy-deco candy-spark candy-spark-mint" style={{ right: "34px", top: "46%" }} />
         <span className="candy-deco candy-spark" style={{ left: "38px", bottom: "30px" }} />
@@ -60,7 +60,7 @@ export default function DailiesGate({ mode, onSignIn, onUpgrade }) {
         </div>
       </div>
 
-      <div className="h-3 rounded-[18px]" style={{ background: CANDY_STRIP }} />
+      <div className="h-2.5 rounded-[14px] sm:h-3 sm:rounded-[18px]" style={{ background: CANDY_STRIP }} />
     </div>
   );
 }

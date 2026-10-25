@@ -57,7 +57,12 @@ export default function PlaceInput({
       if (wrapRef.current && !wrapRef.current.contains(e.target)) setFocused(false);
     };
     document.addEventListener("mousedown", h);
-    return () => document.removeEventListener("mousedown", h);
+    // A tap on a phone fires no mousedown, so the suggestions would never close.
+    document.addEventListener("touchstart", h);
+    return () => {
+      document.removeEventListener("mousedown", h);
+      document.removeEventListener("touchstart", h);
+    };
   }, []);
 
   const show = focused && value.trim().length >= 3 && (loading || results.length > 0);
@@ -99,7 +104,7 @@ export default function PlaceInput({
                 key={i}
                 type="button"
                 onClick={() => pick(c)}
-                className="w-full text-left px-3 py-2 flex items-center justify-between gap-2 transition-colors"
+                className="w-full text-left px-3 py-2.5 flex items-center justify-between gap-2 transition-colors sm:py-2"
                 style={{
                   fontFamily: SERIF,
                   color: ink,
@@ -110,7 +115,7 @@ export default function PlaceInput({
                 onMouseLeave={(e) => { if (!isSel) e.currentTarget.style.background = "transparent"; }}
               >
                 <div className="min-w-0">
-                  <p className="text-[13px] font-medium truncate">{c.city}</p>
+                  <p className="text-[14px] font-medium truncate sm:text-[13px]">{c.city}</p>
                   <p className="text-[10px] truncate" style={{ color: mute }}>{c.country}</p>
                 </div>
                 <span className="text-[10px] shrink-0 tabular-nums" style={{ color: mute, fontVariantNumeric: "tabular-nums" }}>

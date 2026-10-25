@@ -23,7 +23,7 @@ function Row({ c, isSelected, isLast, onSelect }) {
     <button
       type="button"
       onClick={onSelect}
-      className="w-full text-left px-3 py-2 transition-colors flex items-center justify-between gap-2"
+      className="w-full text-left px-3 py-2.5 transition-colors flex items-center justify-between gap-2 sm:py-2"
       style={{
         fontFamily: SERIF,
         color: INK,
@@ -34,7 +34,7 @@ function Row({ c, isSelected, isLast, onSelect }) {
       onMouseLeave={(e) => { if (!isSelected) e.currentTarget.style.background = "transparent"; }}
     >
       <div className="min-w-0">
-        <p className="text-[13px] font-medium truncate">{c.city}</p>
+        <p className="text-[14px] font-medium truncate sm:text-[13px]">{c.city}</p>
         <p className="text-[10px] truncate" style={{ color: MUTE }}>{c.country}</p>
       </div>
       <span className="text-[10px] shrink-0 tabular-nums" style={{ color: MUTE, fontVariantNumeric: "tabular-nums" }}>
@@ -57,7 +57,12 @@ export default function CityScroll({ selectedPlace, onSelect }) {
       if (containerRef.current && !containerRef.current.contains(e.target)) setOpen(false);
     };
     document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
+    // On a phone a tap outside fires no mousedown, so the panel would stay open.
+    document.addEventListener("touchstart", handler);
+    return () => {
+      document.removeEventListener("mousedown", handler);
+      document.removeEventListener("touchstart", handler);
+    };
   }, []);
 
   // Debounced live geocoding — any town on Earth not in the offline atlas.
@@ -112,7 +117,7 @@ export default function CityScroll({ selectedPlace, onSelect }) {
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="flex items-center gap-1.5 text-[11px] transition-colors hover:opacity-70"
+        className="flex items-center gap-1.5 py-1 text-[12px] transition-colors hover:opacity-70 sm:py-0 sm:text-[11px]"
         style={{ fontFamily: SERIF, color: MUTE }}
       >
         <MapPin className="w-3 h-3" style={{ color: GOLD }} />
@@ -134,7 +139,7 @@ export default function CityScroll({ selectedPlace, onSelect }) {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t("city.search")}
-              className="flex-1 bg-transparent border-0 outline-none text-[13px] placeholder:text-[#b8a78a]"
+              className="flex-1 min-w-0 bg-transparent border-0 outline-none text-[16px] placeholder:text-[#b8a78a] sm:text-[13px]"
               style={{ fontFamily: SERIF, color: INK }}
               autoFocus
             />
@@ -142,7 +147,7 @@ export default function CityScroll({ selectedPlace, onSelect }) {
           </div>
 
           {/* Scrollable list */}
-          <div className="overflow-y-auto" style={{ maxHeight: "260px", scrollbarWidth: "thin" }}>
+          <div className="overflow-y-auto" style={{ maxHeight: "300px", scrollbarWidth: "thin", WebkitOverflowScrolling: "touch" }}>
             {!hasOffline && !hasLive && !liveLoading && (
               <p className="px-3 py-4 text-center text-[12px] italic" style={{ fontFamily: SERIF, color: MUTE }}>
                 {t("city.empty")}
