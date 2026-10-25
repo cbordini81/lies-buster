@@ -57,6 +57,11 @@ export default function DailiesScroll({ onCast, loading }) {
   const written = useRef(false);
   const [birthDate, setBirthDate] = useState("");
   const [birthTime, setBirthTime] = useState("12:00");
+  // The member can say the hour is unknown. The chart still needs an hour to be
+  // cast at all, so noon is what the field shows, but the reading is told there
+  // is no real time — which is why the scroll reports an empty time rather than
+  // that noon: a guessed hour must never reach the brief as the member's own.
+  const [timeUnknown, setTimeUnknown] = useState(false);
   const [birthPlace, setBirthPlace] = useState("");
   const [coords, setCoords] = useState(null);
 
@@ -73,6 +78,9 @@ export default function DailiesScroll({ onCast, loading }) {
       if (!saved) return;
       setBirthDate(saved.date);
       if (saved.time) setBirthTime(saved.time);
+      // A chart saved without an hour was one the member left unknown, so the
+      // scroll opens the same way instead of quietly making noon exact.
+      else setTimeUnknown(true);
       setBirthPlace(saved.place);
       if (saved.coords) setCoords(saved.coords);
     };
@@ -91,7 +99,7 @@ export default function DailiesScroll({ onCast, loading }) {
     onCast({
       name,
       date: birthDate,
-      time: birthTime,
+      time: timeUnknown ? "" : birthTime,
       place: birthPlace,
       lat: coords.lat,
       lon: coords.lon,
@@ -179,12 +187,18 @@ export default function DailiesScroll({ onCast, loading }) {
                   <input
                     type="time"
                     value={birthTime}
-                    onChange={(e) => setBirthTime(e.target.value)}
+                    onChange={(e) => {
+                      setTimeUnknown(false);
+                      setBirthTime(e.target.value);
+                    }}
                     className="candy-input min-w-0"
                   />
                   <button
                     type="button"
-                    onClick={() => setBirthTime("12:00")}
+                    onClick={() => {
+                      setTimeUnknown(true);
+                      setBirthTime("12:00");
+                    }}
                     className="candy-unknown"
                   >
                     {t("astro.timeUnknown")}

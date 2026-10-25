@@ -57,10 +57,23 @@ export default function Dailies() {
       return;
     }
     let active = true;
-    getAccessStatus()
-      .then((status) => { if (active) setEntitled(hasAccess(status)); })
-      .catch(() => { if (active) setEntitled(false); });
-    return () => { active = false; };
+    const read = (force) =>
+      getAccessStatus({ force })
+        .then((status) => {
+          if (!active) return;
+          const open = hasAccess(status);
+          setEntitled(open);
+          // Access granted a moment ago — a plan taken in another tab or window
+          // — clears the refusal this screen was still holding.
+          if (open) setRefusedGate(null);
+        })
+        .catch(() => { if (active) setEntitled(false); });
+    read(false);
+    // Coming back to the app is exactly when a member who has just subscribed
+    // expects the brief to open, so the status is re-read rather than cached.
+    const onVisible = () => { if (document.visibilityState === "visible") read(true); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => { active = false; document.removeEventListener("visibilitychange", onVisible); };
   }, [isAuthenticated, user?.id]);
 
   // A brief is written in one language only. Switching language takes the old
