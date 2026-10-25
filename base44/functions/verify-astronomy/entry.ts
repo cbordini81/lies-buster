@@ -161,6 +161,26 @@ function cuspCheck(houses: Record<number, number>, lst: number, lat: number) {
   };
 }
 
+// The same instant asked for the other way: the geometric geocentric position in
+// the J2000 ecliptic frame, with no light-time or aberration correction — the
+// frame our own orbital elements are written in. Comparing our longitude with
+// this isolates a fault in the element set from a fault in the frame, because
+// the two answers differ by exactly the precession in longitude.
+async function horizonsVector(id: string, iso: string) {
+  const next = DateTime.fromISO(iso, { zone: 'utc' }).plus({ days: 1 }).toISODate();
+  const url = 'https://ssd.jpl.nasa.gov/api/horizons.api' +
+    `?format=text&COMMAND='${id}'&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE='VECTORS'` +
+    `&CENTER='500@399'&VEC_CORR='NONE'&REF_PLANE='ECLIPTIC'&REF_SYSTEM='J2000'&OUT_UNITS='AU-D'` +
+    `&START_TIME='${iso}'&STOP_TIME='${next}'&STEP_SIZE='1 d'&CSV_FORMAT='YES'`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Horizons vectors ${id} failed: ${res.status}`);
+  const text = await res.text();
+  const line = text.slice(text.indexOf('$$SOE') + 5, text.indexOf('$$EOE')).split('\n').map((l) => l.trim()).find((l) => /^\d{7}\./.test(l));
+  if (!line) return null;
+  const c = line.split(',');
+  return rev(Math.atan2(parseFloat(c[3]), parseFloat(c[2])) * DEG);
+}
+
 async function compareBody(body: string, epochs: string[]) {
   const id = HORIZONS_ID[body];
   const rows: any[] = [];
@@ -176,11 +196,14 @@ async function compareBody(body: string, epochs: string[]) {
     const ourMotion = signedMotion(planetLongitude(body, JD + 5), planetLongitude(body, JD - 5));
     const theirMotion = rev(h[2].lon - h[0].lon + 180) - 180;
     const precession = precessionInLongitude(JD);
+    const vector = await horizonsVector(id, iso);
     const raw = rev(ours - theirAt + 180) - 180;
     const dated = rev(ours + precession - theirAt + 180) - 180;
     rows.push({
       date: iso,
       julianDayDiff: Math.round((JD - h[1].jd) * 100000) / 100000,
+      elementError: vector == null ? null : Math.round((rev(ours - vector + 180) - 180) * 1000) / 1000,
+      frameError: vector == null ? null : Math.round((rev(vector - theirAt + 180) - 180) * 1000) / 1000,
       precession: Math.round(precession * 1000) / 1000,
       ours: Math.round(ours * 1000) / 1000,
       horizons: Math.round(theirAt * 1000) / 1000,
@@ -302,7 +325,7 @@ export default async function (req: any) {
     clockOk: report.clock.timezones.every((z: any) => z.ok) && report.clock.siderealTime.got === report.clock.siderealTime.expected,
     equinox: equinoxes.map((e: any) => `${e.what}: sun raw ${e.sunAsItStands} carried ${e.sunCarriedToTheDay} (short-vs-long ${e.shortWayVsLongWay})`),
     sky: results.map((r) => `${r.body}: raw ${r.worstRaw} / dated ${r.worstDated} (tol ${r.tolerance})${r.retrogradeAgrees ? '' : ' RETRO-MISMATCH'}${r.signsAgree ? '' : ' SIGN-MISMATCH'}`),
-    rows: results.flatMap((r) => r.rows.filter((x: any) => x.rawDiff != null).map((x: any) => `${r.body} ${x.date} raw ${x.rawDiff} dated ${x.dateDiff}`)),
+    rows: results.flatMap((r) => r.rows.filter((x: any) => x.rawDiff != null).map((x: any) => `${r.body} ${x.date} raw ${x.rawDiff} elements ${x.elementError ?? '?'} frame ${x.frameError ?? '?'}`)),
   }));
 
   return Response.json(report);
