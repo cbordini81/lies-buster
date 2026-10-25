@@ -141,7 +141,7 @@ export default function DailiesScroll({ onCast, loading }) {
               <Sun className="candy-sun hidden sm:block w-[21px] h-[21px]" style={{ color: ORANGE }} />
             </div>
             <div className="absolute top-0 right-0">
-              <AmbientMusic track="astro" tone="dark" />
+              <AmbientMusic track="dailies" tone="dark" />
             </div>
           </div>
           <p

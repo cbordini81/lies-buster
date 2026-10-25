@@ -24,11 +24,18 @@ const TRACKS = {
     src: "https://assets.mixkit.co/music/114/114.mp3",
     label: "Kodama Night Town",
   },
+  // Dailies is the light, practical half of the app, so it gets the one bright,
+  // happy-go-lucky tune of the set rather than the Astro meditation it used to
+  // borrow.
+  dailies: {
+    src: "https://assets.mixkit.co/music/5/5.mp3",
+    label: "Feeling Happy",
+  },
 };
 
 /**
  * AmbientMusic — a small, self-contained looping background-music toggle.
- * @param {string} track — one of "tarot" | "astro" | "fullmoon" | "soul" | "twinflames"
+ * @param {string} track — one of "tarot" | "astro" | "fullmoon" | "soul" | "twinflames" | "dailies"
  * @param {string} tone — "light" (for dark surfaces) or "dark" (for light surfaces)
  */
 export default function AmbientMusic({ track = "tarot", tone = "dark" }) {
