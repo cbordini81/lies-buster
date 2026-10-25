@@ -168,11 +168,15 @@ export function buildDailyPrompt(params: {
   // to the points that carry self-worth and self-trust. Inactive when nothing
   // lands on them, and the brief then makes no claim about it either way.
   selfBelief: { active: boolean; note: string };
+  // The day's note about communication and technology, worked out from hard
+  // contacts to Uranus, the Nodes or the Midheaven. Inactive when nothing lands
+  // on them, and the brief then says nothing about words or devices going wrong.
+  comms: { active: boolean; note: string };
   // False when no birth time was given: the rising sign and the houses are then
   // unknown, and the notes carry nothing that depends on them.
   timeKnown: boolean;
 }): string {
-  const { name, lang, dateLabel, natal, signals, retrogrades, leaning, haste, love, bodyCare, selfBelief, timeKnown } = params;
+  const { name, lang, dateLabel, natal, signals, retrogrades, leaning, haste, love, bodyCare, selfBelief, comms, timeKnown } = params;
   // A name reaches the brief only when the member actually typed one. The
   // placeholder words this used to fall back on ("friend", "amico", "amigo")
   // were read as a name by the model, which then filled in one of its own —
@@ -198,6 +202,9 @@ export function buildDailyPrompt(params: {
       : '',
     selfBelief.active
       ? `Their belief in themselves today (private background — never name or hint at where this comes from): ${selfBelief.note}`
+      : '',
+    comms.active
+      ? `Communication and technology today (private background — never name or hint at where this comes from): ${comms.note}`
       : '',
     `The day overall leans: ${leaning}.`,
     haste
@@ -253,6 +260,10 @@ export function buildDailyPrompt(params: {
     selfBelief.active
       ? `BELIEVING IN THEMSELVES — ONE REAL SENTENCE: the private note above says something is landing hard on their trust in their own worth and their own judgement today, so the brief says plainly, once, that they can believe in themselves, and says why it matters today in everyday terms: a decision is waiting on it, a step they take will read as theirs, the doubt is what costs them the hour. Earn it with what the day is actually giving them, in their own situation: "the call you make today is the right one, so do not wait for anyone to confirm it", "you already know the answer you keep asking other people for", "your read of this is sound, so back it and stop rehearsing the doubt", "the hesitation costs you the window, not the decision - take the step". Make it concrete and about today, said the way a friend who is on their side says it, and never explained or justified. Never a bare affirmation ("you are enough", "just believe in yourself"), never a promise of how it turns out, never a claim about what anyone else thinks of them, and never a remark about their confidence, their childhood or their personality. One sentence, two at the very most, set inside the practical paragraph where the advice it belongs to already sits. Say it once: a brief that keeps repeating it loses it.`
       : `NOTHING IS PRESSING ON THEIR SELF-BELIEF TODAY: the brief does not need a line about believing in themselves — no affirmation, no encouragement about their worth. The day's advice stays on its openings, the routine and the heart.`,
+
+    comms.active
+      ? `WORDS AND DEVICES — ONE PRACTICAL MOVE, WITH A REAL EXAMPLE: the private note above says today's friction is landing in communication and technology, so the brief carries one concrete way through it, named as the everyday moment it belongs to — "ring instead of sending the fourth message", "send the short version and ask them to confirm it landed", "check the name in the recipient line before you hit send", "if the file will not open, save it twice and attach it before you write the email", "put the phone in another room for the meeting", "say the difficult thing out loud rather than in writing today", "the update can wait until after the call", "restart it, then ring the person". Take the move from the note above so it fits the day, and make it ordinary and calm: a thing anyone would do, not a warning that something will break. One sentence, two at the very most, set inside the practical paragraph. Never a general remark about "communication" or "technology" — the value is entirely in the specific snag and the specific way round it.`
+      : `NOTHING IS PRESSING ON THEIR WORDS OR THEIR DEVICES TODAY: give no technical snag and no communication obstacle — no call dropping, no message misfiring, no app, update or file trouble. Writing the message they have been putting off is still an opening worth naming; a device failing them is not.`,
 
     haste
       ? `TODAY CARRIES HEAT AND SPEED: give one short, calm practical caution (the house, the road, hot things, anything done in a rush) and one way to put the restlessness somewhere physical. Say it once, reassuringly, then move on to what the day opens. Never stack warnings and never make the day sound dangerous.`

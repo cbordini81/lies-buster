@@ -198,3 +198,27 @@ export const SELF_BELIEF_FIELD: Record<string, string> = {
   Mars: "their nerve to act, and their right to want what they want",
   Saturn: "their own authority: their experience, and the right to take charge of their own life",
 };
+
+// Where today's friction in words and devices lands. A hard contact to one of
+// these points puts the member's communication and their tools to the test — the
+// message that reads wrong, the call that drops, the file that will not open — so
+// the brief hands them one concrete way through it, in the everyday terms of a
+// snag they would recognise on the day it happens.
+export const COMMS_TECH_PRAXIS: Record<string, { field: string; move: string }> = {
+  Uranus: {
+    field: "the part of them that will not be managed: the interruption nobody asked for, and the freedom they will not trade",
+    move: "expect the unplanned interruption — the update, the outage, the meeting moved at the last minute — so put the important message out early, keep a copy of what matters off the one device, and have the phone call ready as the fallback when the app will not carry it",
+  },
+  NorthNode: {
+    field: "the direction they are growing toward, where their words are still unpractised because the room is new",
+    move: "say it plainly to the new person rather than perfectly to the old one: send the short version, ask the question they are embarrassed not to know, and confirm it landed",
+  },
+  SouthNode: {
+    field: "the old comfortable habit they are outgrowing, and the familiar conversation they keep having instead of the one the day needs",
+    move: "have the conversation they keep circling: say the difficult thing out loud rather than in writing, and do not re-send the message that has already been answered once",
+  },
+  Midheaven: {
+    field: "their work, their reputation and how they are seen in public — the meetings, the pitch and the paper trail",
+    move: "check the name in the recipient line before sending, put the phone in another room for the meeting, and send the summary while the call is still fresh rather than trusting the memory of it",
+  },
+};

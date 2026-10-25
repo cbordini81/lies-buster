@@ -333,14 +333,17 @@ export default async function (req: any) {
           ? DateTime.fromISO(date, { zone: person.timezone || 'utc' })
           : DateTime.fromISO(`${date}T12:00`, { zone: person.timezone || 'utc' });
         const t = computeDailyTransits(natal, when);
-        const hits = t.contacts.filter(
-          (c: any) => t.selfBelief.points.includes(c.target) && ['square', 'opposition'].includes(c.aspect),
-        );
+        const hard = (c: any) => ['square', 'opposition'].includes(c.aspect);
+        const hits = t.contacts.filter((c: any) => t.selfBelief.points.includes(c.target) && hard(c));
+        const commsHits = t.contacts.filter((c: any) => t.comms.points.includes(c.target) && hard(c));
         return {
           when: when.toISO(),
           active: t.selfBelief.active,
           hits: hits.map((c: any) => `${c.body} ${c.aspect} ${c.target} ${c.orb}`),
+          commsActive: t.comms.active,
+          commsHits: commsHits.map((c: any) => `${c.body} ${c.aspect} ${c.target} ${c.orb}`),
           note: t.selfBelief.note,
+          commsNote: t.comms.note,
         };
       });
       out.push({ person, rows });
@@ -348,6 +351,7 @@ export default async function (req: any) {
     console.log('selfBelief ' + JSON.stringify(out.map((o) => ({
       p: `${o.person.date} ${o.person.time || ''}`,
       hits: o.rows.flatMap((r: any) => r.hits),
+      comms: o.rows.flatMap((r: any) => r.commsHits),
     }))));
     report.selfBelief = out;
     return Response.json(report);

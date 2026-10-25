@@ -124,6 +124,7 @@ export default async function (req) {
       love: transits.love,
       bodyCare: transits.bodyCare,
       selfBelief: transits.selfBelief,
+      comms: transits.comms,
       timeKnown: transits.timeKnown,
     });
 

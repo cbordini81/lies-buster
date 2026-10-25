@@ -29,7 +29,7 @@ import {
   julianDay, gmst, ascendant, midheaven, planetLongitude, computePlanets,
   placidusHouses, houseOf, rev, angularDiff, signedMotion, positionOf, ZODIAC
 } from './astronomy.ts';
-import { BODY_PRAXIS, ASPECT_TONE, TARGET_FIELD, HOUSE_FIELD, RETROGRADE_NOTE, LOVE_PRAXIS, SIXTH_HOUSE_CARE, SIXTH_HOUSE_UPKEEP, SELF_BELIEF_FIELD } from './dailyPraxis.ts';
+import { BODY_PRAXIS, ASPECT_TONE, TARGET_FIELD, HOUSE_FIELD, RETROGRADE_NOTE, LOVE_PRAXIS, SIXTH_HOUSE_CARE, SIXTH_HOUSE_UPKEEP, SELF_BELIEF_FIELD, COMMS_TECH_PRAXIS } from './dailyPraxis.ts';
 import { isBirthDateInRange, MIN_BIRTH_YEAR, MAX_BIRTH_YEAR } from './birthDate.ts';
 
 // The bodies the daily brief watches: the luminaries, the personal planets, and
@@ -69,6 +69,13 @@ const HARD = new Set(['square', 'opposition']);
 // authority), and the Ascendant (how they meet the day). A hard contact to one of
 // them is the day pressing on that belief, and the brief is asked to answer it.
 const SELF_BELIEF_POINTS = new Set(['Sun', 'Moon', 'Ascendant', 'Mars', 'Saturn']);
+
+// The chart points the member's communication and their tools are held in: Uranus
+// (the interruption nobody asked for), the Nodes (the new room where their words
+// are unpractised, the old conversation they keep having) and the Midheaven (how
+// they are seen at work). A hard contact to one of them and the day's snags
+// arrive in words and devices, and the brief hands them a way through it.
+const COMMS_POINTS = new Set(['Uranus', 'NorthNode', 'SouthNode', 'Midheaven']);
 
 // A hard contact to a house cusp — the day pressing on that room of life. On a
 // cusp a conjunction is hard too: it sets the room alight. The orb is tighter
@@ -267,6 +274,21 @@ export function computeDailyTransits(natal: any, when: DateTime) {
       : '',
   };
 
+  // Words and devices. A hard contact to Uranus, the Nodes or the Midheaven is
+  // the day putting the member's communication and their tools to the test: the
+  // message that lands wrong, the call that drops, the file that will not open.
+  // The brief then hands them one concrete way through it, in a moment they would
+  // recognise. The Midheaven is an angle, so a chart without a birth time can
+  // never trigger this from it.
+  const commsHits = contacts.filter((c) => COMMS_POINTS.has(c.target) && HARD.has(c.aspect));
+  const comms = {
+    active: commsHits.length > 0,
+    points: [...new Set(commsHits.map((c) => c.target))],
+    note: commsHits.length
+      ? `${commsHits.slice(0, 2).map((c) => `Something is landing hard on ${COMMS_TECH_PRAXIS[c.target].field} (${c.aspect}, within ${c.orb}°).`).join(' ')} Today's snags arrive in words and in devices, and this is how to get through them: ${[...new Set(commsHits.slice(0, 2).map((c) => COMMS_TECH_PRAXIS[c.target].move))].join('. Or: ')}. The brief has to hand them one of those moves, said as an everyday moment they will recognise.`
+      : '',
+  };
+
   // The sixth house — the body, the daily routine and the upkeep. A hard contact
   // to its cusp is the day's note about the body, and it is the one note the
   // brief turns into real upkeep (the vitamins, the water, the meal, the earlier
@@ -311,6 +333,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     love,
     bodyCare,
     selfBelief,
+    comms,
     timeKnown,
     hardCount,
     softCount,
