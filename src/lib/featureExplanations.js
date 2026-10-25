@@ -36,7 +36,7 @@ const FEATURES = {
       title: "Il Giorno",
       tagline: "La tua giornata e ciò che porta con sé.",
       intro:
-        "Ogni mattina il cielo si è spostato di un poco, e sfiora il tema del tuo primo respiro in un modo che è soltanto suo. Il Giorno legge quel contatto e ti riconsegna la giornata in parole comuni: dove mettere il peso, dove rallentare e quale piccolo contrattempo conviene prevenire.",
+        "Ogni mattina il cielo si è spostato di un poco, e sfiora il tema del tuo primo respiro in un modo che è soltanto suo. Analizzando il tuo vero tema natale (e non soltanto il tuo segno zodiacale), Il Giorno ti offre una previsione personalizzata della giornata che ti aspetta.",
       points: [
         {
           label: "Ogni giorno",
@@ -57,7 +57,7 @@ const FEATURES = {
       title: "El Día",
       tagline: "Tu día y lo que trae consigo.",
       intro:
-        "Cada mañana el cielo se ha movido un poco más, y roza la carta de tu primer aliento de una manera que es solo suya. El Día lee ese roce y te devuelve la jornada en palabras corrientes: dónde poner el peso, dónde bajar el ritmo y qué pequeño contratiempo conviene evitar antes de que ocurra.",
+        "Cada mañana el cielo se ha movido un poco más, y roza la carta de tu primer aliento de una manera que es solo suya. Al analizar tu verdadera carta natal (y no solo tu signo astrológico), El Día te ofrece una previsión personalizada de la jornada que te espera.",
       points: [
         {
           label: "Cada día",
