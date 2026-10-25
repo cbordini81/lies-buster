@@ -262,3 +262,29 @@ export const BRIGHT_IDEA: Record<string, { field: string; move: string }> = {
     move: "get the idea out of their head and into something they can look at today — the sketch, the draft, the paragraph, the voice note — and show it to one person rather than perfecting it alone",
   },
 };
+
+// How the day's good news arrives, body by body. The wording of the opening
+// follows whatever is carrying it: the Moon's own reading is the longer one in
+// moonPraxis.ts, where it changes with the natal point it lands on and the aspect
+// it meets it with, and Fast's is in fastPraxis.ts. This table covers the rest,
+// so the brief never inflates a warm passing opening into a game changer.
+export const OPENING_VOICE: Record<string, { arrives: string }> = {
+  Sun: {
+    arrives: "it arrives as confidence: the day puts them in the light, so what they say carries further than they expect and the right person is more likely to listen",
+  },
+  Moon: {
+    arrives: "it arrives as a mood rather than a plan — a felt sense that the moment is right, real but passing, which is why it has to be acted on while it is still felt",
+  },
+  Mercury: {
+    arrives: "it arrives in words: the sentence that suddenly lands, the message that almost writes itself, the question that finally gets a straight answer",
+  },
+  Venus: {
+    arrives: "it arrives as warmth between people: an easier yes, a kinder exchange, something worth having offered without being asked for",
+  },
+  Mars: {
+    arrives: "it arrives as nerve: the moment they can simply do the thing instead of planning it, with the energy to carry it through",
+  },
+  Fast: {
+    arrives: "it arrives quickly and does not stay — a genuine opening on the table now and gone by tomorrow if it is left there",
+  },
+};

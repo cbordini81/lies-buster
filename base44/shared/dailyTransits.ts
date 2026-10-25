@@ -29,7 +29,14 @@ import {
   julianDay, gmst, ascendant, midheaven, planetLongitude, computePlanets,
   placidusHouses, houseOf, rev, angularDiff, signedMotion, positionOf, ZODIAC
 } from './astronomy.ts';
-import { BODY_PRAXIS, ASPECT_TONE, TARGET_FIELD, HOUSE_FIELD, RETROGRADE_NOTE, LOVE_PRAXIS, SIXTH_HOUSE_CARE, SIXTH_HOUSE_UPKEEP, SELF_BELIEF_FIELD, COMMS_TECH_PRAXIS, NEPTUNE_FOG, NEPTUNE_CLEAR_MOVE, BRIGHT_IDEA } from './dailyPraxis.ts';
+import { BODY_PRAXIS, ASPECT_TONE, TARGET_FIELD, HOUSE_FIELD, RETROGRADE_NOTE, LOVE_PRAXIS, SIXTH_HOUSE_CARE, SIXTH_HOUSE_UPKEEP, SELF_BELIEF_FIELD, COMMS_TECH_PRAXIS, NEPTUNE_FOG, NEPTUNE_CLEAR_MOVE, BRIGHT_IDEA, OPENING_VOICE } from './dailyPraxis.ts';
+// The Moon and Fast are read point by point rather than body by body: what the
+// Moon does depends on the natal point it lands on and the shape it meets it
+// with, and Fast's hurry is felt differently in the mind, in love, in drive and
+// in duty. Both tables are shared with nothing else, and neither is ever named
+// in the reading.
+import { MOON_TO_NATAL, MOON_VOICE, type MoonAspect } from './moonPraxis.ts';
+import { FAST_TO_NATAL, FAST_VOICE } from './fastPraxis.ts';
 import { isBirthDateInRange, MIN_BIRTH_YEAR, MAX_BIRTH_YEAR } from './birthDate.ts';
 
 // The bodies the daily brief watches: the luminaries, the personal planets, and
@@ -204,12 +211,19 @@ export function computeDailyTransits(natal: any, when: DateTime) {
   // Each ranked contact becomes a plain practical note: what it feels like, what
   // to do, what to watch, where it plays out.
   const signals = contacts.slice(0, 6).map((c) => {
-    const praxis = BODY_PRAXIS[c.body];
+    // The Moon and Fast are read through their point-by-point tables: the same
+    // body means something different on the Sun than on Saturn, and the same
+    // point means something different met by a square than by a trine. Everything
+    // else uses the body's own praxis.
+    const moon = c.body === 'Moon' ? MOON_TO_NATAL[c.target] : null;
+    const fast = c.body === 'Fast' ? FAST_TO_NATAL[c.target] : null;
+    const praxis: { field: string; do: string; watch: string; hard: string; soft: string } =
+      moon || fast || BODY_PRAXIS[c.body];
     const hard = HARD.has(c.aspect);
     const soft = c.aspect === 'trine' || c.aspect === 'sextile';
     return [
       `${praxis.field} — ${ASPECT_TONE[c.aspect]}.`,
-      `Do: ${praxis.do}.`,
+      `Do: ${moon ? moon.byAspect[c.aspect as MoonAspect] : praxis.do}.`,
       `Watch: ${praxis.watch}.`,
       hard ? `Because this contact is tense: ${praxis.hard}.` : soft ? `Because this contact is easy: ${praxis.soft}.` : '',
       TARGET_FIELD[c.target] ? `What it lands on: ${TARGET_FIELD[c.target]}.` : '',
@@ -309,18 +323,44 @@ export function computeDailyTransits(natal: any, when: DateTime) {
       : '',
   };
 
-  // The day's good idea. An easy contact to the natal Sun, Jupiter or Neptune —
-  // the conjunction, the sextile, the trine — is the day handing the member
-  // something that moves the whole board, so the brief names it as the day's good
-  // news and gives them the move that takes it before the day is out. Never
-  // dressed as a promise of how it turns out: what the day opens, and what to
-  // reach for.
+  // The day's good news. An easy contact to the natal Sun, Jupiter or Neptune —
+  // the conjunction, the sextile, the trine — is the day handing the member an
+  // opening worth acting on, so the brief names it as the day's good news and
+  // gives them the move that takes it before the day is out.
+  //
+  // Its wording follows the body that carries it, and where that body is the
+  // Moon it follows the point the Moon lands on and the shape it meets it with:
+  // the Moon on the natal Sun is not worded like the Moon on Jupiter, and the
+  // trine is not worded like the square. Only an opening the notes call an idea
+  // that moves the whole board is ever called that. Never dressed as a promise
+  // of how it turns out: what the day opens, and what to reach for.
   const brightHits = contacts.filter((c) => BRIGHT_POINTS.has(c.target) && BENEFIC_ASPECTS.has(c.aspect));
+  const brightLead = brightHits[0];
   const bright = {
     active: brightHits.length > 0,
     points: [...new Set(brightHits.map((c) => c.target))],
+    // Which body is carrying the day's opening, so the wording can be checked
+    // against the reading it came from.
+    carrier: brightLead ? brightLead.body : '',
     note: brightHits.length
-      ? `${brightHits.slice(0, 2).map((c) => `An easy contact between ${c.body} and the natal ${c.target} is landing today (${c.aspect}, within ${c.orb}°), and what it opens is ${BRIGHT_IDEA[c.target].field}.`).join(' ')} This is the day's game changer: the brief has to say plainly, as its own good news, that a brilliant idea — the real kind, the one that changes the game — is at hand today, and name the move that takes it: ${[...new Set(brightHits.slice(0, 2).map((c) => BRIGHT_IDEA[c.target].move))].join(' Or: ')}.`
+      ? [
+          // One opening, one carrier, one set of words. The strongest contact
+          // leads; anything else in the air is secondary and stays that way, so
+          // the good news cannot be worded as two things at once or inflated past
+          // what is actually there.
+          `${brightLead.body} is carrying today's one opening: an easy contact to the natal ${brightLead.target} (${brightLead.aspect}, within ${brightLead.orb}°), and what it opens is ${brightLead.body === 'Moon' && MOON_TO_NATAL[brightLead.target] ? MOON_TO_NATAL[brightLead.target].field : BRIGHT_IDEA[brightLead.target].field}.`,
+          `The wording follows it exactly: ${OPENING_VOICE[brightLead.body]?.arrives || OPENING_VOICE.Sun.arrives}.`,
+          // The Moon's own wording: the natal point decides what the opening is
+          // about, and the aspect decides how it is said.
+          brightLead.body === 'Moon' && MOON_TO_NATAL[brightLead.target]
+            ? `Because the Moon is carrying it, these are the words: "${MOON_TO_NATAL[brightLead.target].byAspect[brightLead.aspect as MoonAspect]}". ${MOON_VOICE.move}.`
+            : '',
+          brightLead.body === 'Fast' ? `Because speed is carrying it: ${FAST_VOICE.arrives}. ${FAST_VOICE.move}.` : '',
+          `The move that takes it: ${BRIGHT_IDEA[brightLead.target].move}.`,
+          brightHits.length > 1
+            ? `Also live today, and secondary to it: ${brightHits.slice(1, 3).map((c) => `${c.body} on the natal ${c.target}`).join(', ')}. Mention one of those only if it fits inside the same opening sentence — never as a second piece of good news, and never as a bigger one.`
+            : '',
+        ].filter(Boolean).join(' ')
       : '',
   };
 
