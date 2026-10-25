@@ -23,9 +23,13 @@ import { buildDailyPrompt, LANGUAGE_RETRY, BANNED_RETRY, looksWrongLanguage, ban
 //  - No milestone: Dailies is always open for an entitled member, like Tarot, so
 //    it never waits on a count of reckonings.
 //
-// Every cast is read from today's sky as it stands, and nothing is held between
-// taps: the brief on the screen is always the day it is, and no brief can carry
-// over into another day or reach a member it was not written for.
+// The brief is filed against the member's own calendar day, so one day holds one
+// brief: it is written the first time they ask for it and stands until their
+// midnight, when the date turns over and the new day's brief is written from that
+// day's sky. A brief can never carry over into another day, it is filed per
+// member, per language and per chart — so it never reaches anyone else, and a
+// member who corrects their birth details is not left reading the old chart's
+// brief.
 const rateLimitOk = createRateLimiter(20);
 
 export default async function (req) {
@@ -89,6 +93,23 @@ export default async function (req) {
       return Response.json({ errorCode, error: message }, { status: 400 });
     }
 
+    // The day's brief, if it has already been written. The date is the member's
+    // own calendar day, so this is what makes their midnight the moment the brief
+    // changes and nothing else: closing the app and coming back an hour later in
+    // the same day reads the brief already written for it, not a second one about
+    // the same day. The chart is part of the key, so corrected birth details are
+    // never answered with the brief read from the old chart.
+    const chartKey = [person.date, person.time || '', natal.latitude, natal.longitude].join('|');
+    const filed = await base44.asServiceRole.entities.DailyBrief.filter({
+      user_id: user.id,
+      date: readingDate,
+      lang,
+      chart_key: chartKey,
+    });
+    if (filed?.length) {
+      return Response.json({ guidance: filed[0].guidance, date: readingDate });
+    }
+
     const transits = computeDailyTransits(natal, localNow);
 
     const prompt = buildDailyPrompt({
@@ -137,6 +158,22 @@ export default async function (req) {
     if (guidance.length < 60) {
       console.error('dailies: model returned an unusable brief', { length: guidance.length });
       return Response.json({ error: 'The brief could not be written just now. Please try again shortly.' }, { status: 500 });
+    }
+
+    // The brief is filed against the day it was written for. Failing to file it
+    // costs the member nothing: the brief is written and is returned all the same,
+    // and the next visit writes that day's brief again.
+    try {
+      await base44.asServiceRole.entities.DailyBrief.create({
+        user_id: user.id,
+        date: readingDate,
+        lang,
+        chart_key: chartKey,
+        timezone: zone || 'UTC',
+        guidance,
+      });
+    } catch (err) {
+      console.warn('dailies: could not file the day\'s brief', { message: (err as any)?.message });
     }
 
     return Response.json({ guidance, date: readingDate });

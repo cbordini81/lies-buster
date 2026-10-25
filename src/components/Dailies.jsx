@@ -50,6 +50,10 @@ export default function Dailies() {
   // server just said instead of what it assumed.
   const [refusedGate, setRefusedGate] = useState(null);
   const briefRef = useRef(null);
+  // The details the brief on the screen was cast from, so the midnight rollover
+  // below can cast the new day's brief without the member filling the scroll in
+  // a second time.
+  const lastCast = useRef(null);
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -99,6 +103,8 @@ export default function Dailies() {
     : "";
 
   const read = async (person) => {
+    // Remembered so the rollover below can cast the new day from the same details.
+    lastCast.current = person;
     setLoading(true);
     setError("");
     setGuidance("");
@@ -143,6 +149,20 @@ export default function Dailies() {
     }
     setLoading(false);
   };
+
+  // The brief belongs to the member's own calendar day: their midnight is what
+  // turns it over, never the hour the app happened to be opened at. If midnight
+  // rings while the app is open, yesterday's brief is cast again for the new day
+  // rather than left standing on the screen as though the day had not changed.
+  useEffect(() => {
+    if (!guidance) return;
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const id = setInterval(() => {
+      const today = new Date().toLocaleDateString('en-CA', { timeZone: zone });
+      if (readingDate && today !== readingDate && lastCast.current) read(lastCast.current);
+    }, 60000);
+    return () => clearInterval(id);
+  }, [guidance, readingDate]);
 
   const gate =
     refusedGate ||
