@@ -3,6 +3,7 @@ import localize from "@/lib/i18n/localize";
 import { Moon, Sparkles, Calendar, Home as HomeIcon } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { displayName } from "@/lib/userName";
+import { readBirthDetails, saveBirthDetails } from "@/lib/birthDetails";
 import FullMoonWheel from "@/components/FullMoonWheel";
 import FullMoonGlossary from "@/components/FullMoonGlossary";
 import PlaceInput from "@/components/PlaceInput";
@@ -104,6 +105,15 @@ export default function FullMoonTransit({ analysisTotalCount, allFeaturesUnlocke
   useEffect(() => {
     base44.auth.me().then((u) => {
       setName(displayName(u));
+      // Their birth details are kept on the profile, so the scroll opens
+      // already written with them — and stays editable.
+      const saved = readBirthDetails(u);
+      if (saved) {
+        setBirthDate(saved.date);
+        if (saved.time) setBirthTime(saved.time);
+        setBirthPlace(saved.place);
+        if (saved.coords) setCoords(saved.coords);
+      }
     }).catch(() => {});
   }, []);
 
@@ -120,6 +130,16 @@ export default function FullMoonTransit({ analysisTotalCount, allFeaturesUnlocke
     setError("");
     setData(null);
     setSelectedIdx(0);
+    // The member's details belong to their profile rather than to this screen.
+    // Still editable, and a save that fails never costs the reading.
+    saveBirthDetails({
+      date: birthDate,
+      time: birthTime,
+      place: birthPlace,
+      lat: coords?.lat,
+      lon: coords?.lon,
+      timezone: coords?.timezone,
+    }).catch(() => {});
     try {
       const res = await base44.functions.invoke("full-moon-transit", {
         person: {

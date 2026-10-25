@@ -3,6 +3,7 @@ import localize from "@/lib/i18n/localize";
 import { Sparkles, HelpCircle, Printer } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { displayName } from "@/lib/userName";
+import { readBirthDetails, saveBirthDetails } from "@/lib/birthDetails";
 import CityScroll from "@/components/CityScroll";
 import PlaceInput from "@/components/PlaceInput";
 import FireFlame from "@/components/FireFlame";
@@ -78,7 +79,19 @@ export default function TwinFlames() {
   const [genError, setGenError] = useState("");
 
   useEffect(() => {
-    base44.auth.me().then((u) => setName(displayName(u))).catch(() => {});
+    base44.auth.me().then((u) => {
+      setName(displayName(u));
+      // The member's own details are kept on their profile, so the scroll opens
+      // already written with them. Their partner's details are never kept —
+      // those belong to someone else.
+      const saved = readBirthDetails(u);
+      if (saved) {
+        setBirthDate(saved.date);
+        if (saved.time) setBirthTime(saved.time);
+        setBirthPlace(saved.place);
+        if (saved.coords) setYouCoords(saved.coords);
+      }
+    }).catch(() => {});
   }, []);
 
   const canSubmit = isValidBirthDate(birthDate) && isValidBirthDate(theirBirthDate) && youCoords && theirCoords;
@@ -89,6 +102,16 @@ export default function TwinFlames() {
     setReading("");
     setChartData(null);
     setGenError("");
+    // The member's details belong to their profile rather than to this screen.
+    // Still editable, and a save that fails never costs the reading.
+    saveBirthDetails({
+      date: birthDate,
+      time: birthTime,
+      place: birthPlace,
+      lat: youCoords?.lat,
+      lon: youCoords?.lon,
+      timezone: youCoords?.timezone,
+    }).catch(() => {});
     try {
       let chartData = null;
       let chartError = null;
