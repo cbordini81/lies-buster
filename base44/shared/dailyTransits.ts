@@ -29,7 +29,7 @@ import {
   julianDay, gmst, ascendant, midheaven, planetLongitude, computePlanets,
   placidusHouses, houseOf, rev, angularDiff, signedMotion, positionOf, ZODIAC
 } from './astronomy.ts';
-import { BODY_PRAXIS, ASPECT_TONE, TARGET_FIELD, HOUSE_FIELD, RETROGRADE_NOTE, LOVE_PRAXIS, SIXTH_HOUSE_CARE, SIXTH_HOUSE_UPKEEP, SELF_BELIEF_FIELD, COMMS_TECH_PRAXIS } from './dailyPraxis.ts';
+import { BODY_PRAXIS, ASPECT_TONE, TARGET_FIELD, HOUSE_FIELD, RETROGRADE_NOTE, LOVE_PRAXIS, SIXTH_HOUSE_CARE, SIXTH_HOUSE_UPKEEP, SELF_BELIEF_FIELD, COMMS_TECH_PRAXIS, NEPTUNE_FOG, NEPTUNE_CLEAR_MOVE } from './dailyPraxis.ts';
 import { isBirthDateInRange, MIN_BIRTH_YEAR, MAX_BIRTH_YEAR } from './birthDate.ts';
 
 // The bodies the daily brief watches: the luminaries, the personal planets, and
@@ -289,6 +289,20 @@ export function computeDailyTransits(natal: any, when: DateTime) {
       : '',
   };
 
+  // Reading the situation clearly. A hard contact to natal Neptune is fog: the
+  // account of things that is warmer than the facts, the detail never confirmed,
+  // the decision taken on a hope. The brief does not warn them that anyone is
+  // lying to them — it gently has them look at the situation and the dynamics in
+  // front of them, and check the one thing nobody has said out loud.
+  const fogHits = contacts.filter((c) => c.target === 'Neptune' && HARD.has(c.aspect));
+  const clarity = {
+    active: fogHits.length > 0,
+    points: [...new Set(fogHits.map((c) => c.body))],
+    note: fogHits.length
+      ? `${fogHits.slice(0, 2).map((c) => `Something is landing hard on their grip on the facts today, and what the fog looks like when it comes from ${c.body.toLowerCase()}: ${NEPTUNE_FOG[c.body]} (${c.aspect}, within ${c.orb}°).`).join(' ')} This is how to read it clearly: ${NEPTUNE_CLEAR_MOVE}. The brief has to invite them into that, gently, as a friend steadying them rather than as a warning that anyone is being less than straight with them.`
+      : '',
+  };
+
   // The sixth house — the body, the daily routine and the upkeep. A hard contact
   // to its cusp is the day's note about the body, and it is the one note the
   // brief turns into real upkeep (the vitamins, the water, the meal, the earlier
@@ -334,6 +348,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     bodyCare,
     selfBelief,
     comms,
+    clarity,
     timeKnown,
     hardCount,
     softCount,

@@ -336,14 +336,18 @@ export default async function (req: any) {
         const hard = (c: any) => ['square', 'opposition'].includes(c.aspect);
         const hits = t.contacts.filter((c: any) => t.selfBelief.points.includes(c.target) && hard(c));
         const commsHits = t.contacts.filter((c: any) => t.comms.points.includes(c.target) && hard(c));
+        const fogHits = t.contacts.filter((c: any) => c.target === 'Neptune' && hard(c));
         return {
           when: when.toISO(),
           active: t.selfBelief.active,
           hits: hits.map((c: any) => `${c.body} ${c.aspect} ${c.target} ${c.orb}`),
           commsActive: t.comms.active,
           commsHits: commsHits.map((c: any) => `${c.body} ${c.aspect} ${c.target} ${c.orb}`),
+          fogActive: t.clarity.active,
+          fogHits: fogHits.map((c: any) => `${c.body} ${c.aspect} Neptune ${c.orb}`),
           note: t.selfBelief.note,
           commsNote: t.comms.note,
+          fogNote: t.clarity.note,
         };
       });
       out.push({ person, rows });
@@ -352,6 +356,7 @@ export default async function (req: any) {
       p: `${o.person.date} ${o.person.time || ''}`,
       hits: o.rows.flatMap((r: any) => r.hits),
       comms: o.rows.flatMap((r: any) => r.commsHits),
+      fog: o.rows.flatMap((r: any) => r.fogHits),
     }))));
     report.selfBelief = out;
     return Response.json(report);

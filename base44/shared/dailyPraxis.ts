@@ -222,3 +222,23 @@ export const COMMS_TECH_PRAXIS: Record<string, { field: string; move: string }> 
     move: "check the name in the recipient line before sending, put the phone in another room for the meeting, and send the summary while the call is still fresh rather than trusting the memory of it",
   },
 };
+
+// Reading the day clearly. A hard contact to natal Neptune is fog on the facts:
+// the story that is warmer than the truth, the detail nobody ever confirmed out
+// loud, the decision made on a hope. The brief is asked — gently, as a friend
+// would, never as a warning that someone is lying to them — to have them read the
+// situation and the dynamics in front of them before they act on them.
+export const NEPTUNE_FOG: Record<string, string> = {
+  Sun: "the flattering version of the story: what they would like to be true about themselves and their standing, held more loosely than the facts",
+  Moon: "their feelings about the situation arriving before the facts do, so a mood starts to read as evidence",
+  Mercury: "the account of events with a piece missing: the version told by one side, the detail that was never confirmed out loud",
+  Venus: "the person or the offer seen through what they hope for, with the awkward detail politely left out",
+  Mars: "a decision taken on an assumption, with the step after it never checked",
+  Fast: "speed on top of fog: the thing answered, sent or signed in a hurry before anyone read it properly",
+};
+
+// The one plain way to check, whatever the fog looks like: what is actually in
+// front of them rather than what they hope is there, and the detail confirmed
+// out loud rather than assumed.
+export const NEPTUNE_CLEAR_MOVE =
+  "before they act on it, name what is actually in front of them rather than what they hope is there: ask the plain question out loud and wait for the answer, look at what the person or the situation is actually doing rather than at what was said, and get the one detail nobody has confirmed checked before the decision is made";

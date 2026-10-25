@@ -172,11 +172,15 @@ export function buildDailyPrompt(params: {
   // contacts to Uranus, the Nodes or the Midheaven. Inactive when nothing lands
   // on them, and the brief then says nothing about words or devices going wrong.
   comms: { active: boolean; note: string };
+  // The day's note about reading the situation clearly, worked out from hard
+  // contacts to natal Neptune. Inactive when nothing lands on it, and the brief
+  // then says nothing about fog, confusion or what is really going on.
+  clarity: { active: boolean; note: string };
   // False when no birth time was given: the rising sign and the houses are then
   // unknown, and the notes carry nothing that depends on them.
   timeKnown: boolean;
 }): string {
-  const { name, lang, dateLabel, natal, signals, retrogrades, leaning, haste, love, bodyCare, selfBelief, comms, timeKnown } = params;
+  const { name, lang, dateLabel, natal, signals, retrogrades, leaning, haste, love, bodyCare, selfBelief, comms, clarity, timeKnown } = params;
   // A name reaches the brief only when the member actually typed one. The
   // placeholder words this used to fall back on ("friend", "amico", "amigo")
   // were read as a name by the model, which then filled in one of its own —
@@ -205,6 +209,9 @@ export function buildDailyPrompt(params: {
       : '',
     comms.active
       ? `Communication and technology today (private background — never name or hint at where this comes from): ${comms.note}`
+      : '',
+    clarity.active
+      ? `Reading the situation clearly today (private background — never name or hint at where this comes from): ${clarity.note}`
       : '',
     `The day overall leans: ${leaning}.`,
     haste
@@ -264,6 +271,10 @@ export function buildDailyPrompt(params: {
     comms.active
       ? `WORDS AND DEVICES — ONE PRACTICAL MOVE, WITH A REAL EXAMPLE: the private note above says today's friction is landing in communication and technology, so the brief carries one concrete way through it, named as the everyday moment it belongs to — "ring instead of sending the fourth message", "send the short version and ask them to confirm it landed", "check the name in the recipient line before you hit send", "if the file will not open, save it twice and attach it before you write the email", "put the phone in another room for the meeting", "say the difficult thing out loud rather than in writing today", "the update can wait until after the call", "restart it, then ring the person". Take the move from the note above so it fits the day, and make it ordinary and calm: a thing anyone would do, not a warning that something will break. One sentence, two at the very most, set inside the practical paragraph. Never a general remark about "communication" or "technology" — the value is entirely in the specific snag and the specific way round it.`
       : `NOTHING IS PRESSING ON THEIR WORDS OR THEIR DEVICES TODAY: give no technical snag and no communication obstacle — no call dropping, no message misfiring, no app, update or file trouble. Writing the message they have been putting off is still an opening worth naming; a device failing them is not.`,
+
+    clarity.active
+      ? `THE FOG — ONE GENTLE INVITATION TO SEE IT CLEARLY: the private note above says something is blurring the facts today, so the brief carries one gentle, warm sentence inviting them to look at the situation and the dynamics in front of them clearly before they act on them — what is actually happening rather than what they hope is happening, and what the other person is actually doing rather than what was said — and it hands them one plain way to check: ask the question out loud and wait for the answer, read it again before replying, confirm the one detail nobody has said out loud, look at what is being done rather than promised, sleep on the decision. Take it from the note above so it fits the day. Never a warning that anyone is lying to them, never a lecture about being careful, never "be careful who you trust", and never a word about deception, illusion, confusion or manipulation, and never the least hint that a partner, a friend or a colleague is untrustworthy — a friend steadying them before they decide, not a caution about people. One sentence, two at the very most, set inside the practical paragraph.`
+      : `NOTHING IS CLOUDING THE FACTS TODAY: give no line about seeing clearly, checking the facts, mixed signals, confusion or what is really going on, no reminder to read the situation carefully, and no hint that anyone is being less than straight with them. The brief stays on the day's openings, the routine, the heart, and the body and words where the notes call for them.`,
 
     haste
       ? `TODAY CARRIES HEAT AND SPEED: give one short, calm practical caution (the house, the road, hot things, anything done in a rush) and one way to put the restlessness somewhere physical. Say it once, reassuringly, then move on to what the day opens. Never stack warnings and never make the day sound dangerous.`
