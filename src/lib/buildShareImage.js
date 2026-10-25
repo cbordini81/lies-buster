@@ -29,9 +29,13 @@ export async function buildShareImage(node, filename = "lies-buster-share.png") 
   return new File([blob], filename, { type: "image/png" });
 }
 
-export function canShareImage(file) {
-  const policy = document.permissionsPolicy || document.featurePolicy;
-  return Boolean(file && navigator.share && navigator.canShare?.({ files: [file] }) && (!policy?.allowsFeature || policy.allowsFeature("web-share")));
+// The phone's own share menu is the only place Instagram and Facebook accept a
+// picture, so it is offered wherever the browser exposes it at all. Whether it
+// truly opens cannot be read from here — a frame without the web-share
+// permission looks identical until it refuses — so a refusal is answered by
+// saving the image rather than by hiding the button.
+export function canOpenShareSheet() {
+  return typeof navigator !== "undefined" && typeof navigator.share === "function";
 }
 
 // Called directly from a fresh click, with an ALREADY prepared image.

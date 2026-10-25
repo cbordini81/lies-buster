@@ -22,7 +22,16 @@ export default function ReadingShare({ title, text, theme = "astro" }) {
           {pending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Facebook className="w-3.5 h-3.5" />}{lang === "it" ? "Condividi" : "Share"}
         </Button>
       </div>
-      <ShareCardDialog platform={platform} onClose={() => setPlatform(null)} image={image} error={error} building={building} retry={retry} />
+      <ShareCardDialog
+        platform={platform}
+        onClose={() => setPlatform(null)}
+        image={image}
+        error={error}
+        building={building}
+        retry={retry}
+        // The words on the card, so a reader who has to post by hand has them ready to paste.
+        caption={[title, text].filter(Boolean).join("\n\n")}
+      />
       <div style={{ position: "fixed", left: "-99999px", top: 0 }} aria-hidden="true"><ReadingShareCard ref={cardRef} title={title} text={text} theme={theme} /></div>
     </>
   );

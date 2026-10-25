@@ -9,7 +9,7 @@ import ShareCardActions from "@/components/sharing/ShareCardActions";
 // Pure display: the image is prepared by the caller (useShareCard) so it's
 // ready before the user opens the dialog. While a rebuild runs in the
 // background we keep showing the previous image instead of blanking it.
-export default function ShareCardDialog({ platform, onClose, image, error, building, retry }) {
+export default function ShareCardDialog({ platform, onClose, image, error, building, retry, caption }) {
   const { lang } = useLanguage();
   const it = lang === "it";
   return (
@@ -18,8 +18,8 @@ export default function ShareCardDialog({ platform, onClose, image, error, build
         <DialogHeader>
           <DialogTitle>{it ? "Condividi su" : "Share on"} {platform}</DialogTitle>
           <DialogDescription>{it
-            ? `Condividi questa immagine e scegli ${platform}. Se non è disponibile, salva l'immagine, apri ${platform} e allegala a un nuovo post.`
-            : `Share this image and choose ${platform}. If it isn't available, save the image, open ${platform}, and attach it to a new post.`}
+            ? `Il telefono apre il suo menu di condivisione: scegli ${platform} e l'immagine viaggia già allegata. Se il menu non si apre (su un computer, o dentro l'anteprima), salva l'immagine, copia le parole e incollale in un nuovo post.`
+            : `Your phone opens its own share menu: choose ${platform} and the image travels already attached. If that menu cannot open (on a computer, or inside the preview), save the image, copy the words, and paste them into a new post.`}
           </DialogDescription>
         </DialogHeader>
         {!image && !error && <div role="status" className="flex items-center justify-center gap-2 py-12 text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" />{it ? "Preparo l'immagine…" : "Preparing image…"}</div>}
@@ -27,7 +27,7 @@ export default function ShareCardDialog({ platform, onClose, image, error, build
         {image && <>
           <Image src={image.url} alt={it ? "L'immagine del risultato da condividere" : "The actual result image to share"} className="aspect-square w-full rounded-md border border-border" fittingType="fit" />
           {building && <p role="status" className="flex items-center gap-2 text-xs text-muted-foreground"><Loader2 className="h-3.5 w-3.5 animate-spin" />{it ? "Aggiorno l'immagine…" : "Refreshing image…"}</p>}
-          <ShareCardActions key={image.url} image={image} platform={platform} />
+          <ShareCardActions key={image.url} image={image} platform={platform} caption={caption} />
         </>}
       </DialogContent>
     </Dialog>
