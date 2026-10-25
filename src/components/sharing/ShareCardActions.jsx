@@ -4,14 +4,14 @@ import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { canSendToShareSheet, shareImageCard } from "@/lib/buildShareImage";
 
-// Instagram and Facebook have no web address that accepts a picture, so a button
+// Instagram and Facebook have no web page that accepts a picture, so a button
 // that merely "opens" them can never carry the image. The phone's own share menu
 // is the one place both apps do accept a picture — but it is refused inside a
 // frame without the web-share permission (the builder preview) and in most
-// in-app webviews, so it is only offered when it can really take the image.
-// Where it cannot, the image is put on the screen to press and hold, the words
-// are copied, and the app is one tap away: a finished post either way, never a
-// button that leads nowhere.
+// in-app webviews. So where the menu can really take the picture it is one tap
+// and it travels attached; where it cannot, the panel sets out the numbered
+// steps that do finish the post — save, open the app, attach and paste — rather
+// than offering a button that only looks like it shares.
 export default function ShareCardActions({ image, platform, caption }) {
   const { lang } = useLanguage();
   const it = lang === "it";
@@ -19,21 +19,25 @@ export default function ShareCardActions({ image, platform, caption }) {
   const [status, setStatus] = useState("");
   const sheet = canSendToShareSheet(image.file);
   const framed = typeof window !== "undefined" && window.self !== window.top;
-  const where = platform || (it ? "L'app" : "the app");
+  const appUrl = platform ? `https://www.${platform.toLowerCase()}.com/` : null;
 
-  const saveImage = () => {
-    const link = document.createElement("a");
-    link.href = image.url;
-    link.download = image.file.name;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-  };
-
-  const saveAndCopy = async (note) => {
+  const saveImage = async () => {
     setBusy(true);
     setStatus("");
-    saveImage();
+    if (framed) {
+      // A framed page (the builder preview) commonly has its downloads refused,
+      // so the image opens in its own tab instead — from there it can always be
+      // saved, by long-press on a phone and by right-click on a computer. Opened
+      // in the tap itself, before anything is awaited, so it isn't blocked.
+      window.open(image.url, "_blank", "noopener");
+    } else {
+      const link = document.createElement("a");
+      link.href = image.url;
+      link.download = image.file.name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    }
     let copied = false;
     if (caption) {
       try {
@@ -45,8 +49,8 @@ export default function ShareCardActions({ image, platform, caption }) {
     }
     setStatus(
       it
-        ? `${note} ${where}: avvia un nuovo post, allega l'immagine salvata${copied ? " e incolla le parole, già negli appunti." : "."}`
-        : `${note} ${where}: start a new post, attach the saved image${copied ? ", then paste the words, which are already on your clipboard." : "."}`
+        ? `Immagine ${framed ? "aperta in una nuova scheda: salvala da lì" : "salvata"}${copied ? ", parole copiate" : ""}.${platform ? ` Poi apri ${platform} e allega l'immagine al nuovo post.` : ""}`
+        : `Image ${framed ? "opened in a new tab: save it from there" : "saved"}${copied ? ", words copied" : ""}.${platform ? ` Then open ${platform} and attach the image to your new post.` : ""}`
     );
     setBusy(false);
   };
@@ -55,64 +59,56 @@ export default function ShareCardActions({ image, platform, caption }) {
     setBusy(true);
     setStatus("");
     try {
-      // No image generation/await before this call: preserve the tap's permission.
+      // Called with nothing awaited before it, so the tap's permission survives.
       await shareImageCard(image.file);
-      setStatus(it ? "Immagine inviata all'app scelta. Completa il post lì." : "Image sent to the app you chose. Finish your post there.");
+      setStatus(it ? "Immagine inviata all'app che hai scelto. Completa il post lì." : "Image sent to the app you chose. Finish your post there.");
     } catch (error) {
-      if (error?.name === "AbortError") {
-        setStatus(it ? "Condivisione annullata. Puoi riprovare o salvare l'immagine." : "Sharing cancelled. Try again, or save the image instead.");
-      } else {
-        await saveAndCopy(
-          it
-            ? "Il menu di condivisione non si è aperto, quindi l'immagine è stata salvata."
-            : "The share menu did not open, so the image was saved."
-        );
-      }
+      if (error?.name === "AbortError") setStatus(it ? "Condivisione annullata." : "Sharing cancelled.");
+      else await saveImage();
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap gap-2">
-        {sheet && (
-          <Button type="button" size="sm" onClick={handOver} disabled={busy}>
+    <div className="space-y-2.5">
+      {sheet ? (
+        <>
+          <Button type="button" className="w-full" onClick={handOver} disabled={busy}>
             {busy ? <Loader2 className="animate-spin" /> : <Share2 />}
-            {it ? "Condividi l'immagine" : "Share the image"}
+            {it ? `Condividi su ${platform}` : `Share to ${platform}`}
           </Button>
-        )}
-        <Button
-          type="button"
-          size="sm"
-          variant={sheet ? "outline" : "default"}
-          onClick={() => saveAndCopy(it ? "Immagine salvata." : "Image saved.")}
-          disabled={busy}
-        >
-          <Download />
-          {caption
-            ? (it ? "Salva e copia le parole" : "Save image & copy words")
-            : (it ? "Salva l'immagine" : "Save the image")}
-        </Button>
-        {platform && (
-          <Button asChild size="sm" variant="outline">
-            <a href={`https://www.${platform.toLowerCase()}.com/`} target="_blank" rel="noopener noreferrer">
-              <ExternalLink />
-              {it ? "Apri" : "Open"} {platform}
-            </a>
+          <button type="button" onClick={saveImage} disabled={busy} className="w-full text-xs text-muted-foreground underline underline-offset-2 disabled:opacity-50">
+            {it ? "Oppure salva l'immagine" : "Or save the image instead"}
+          </button>
+        </>
+      ) : (
+        <>
+          <Button type="button" className="w-full" onClick={saveImage} disabled={busy}>
+            {busy ? <Loader2 className="animate-spin" /> : <Download />}
+            {it ? "1 · Salva l'immagine" : "1 · Save the image"}
           </Button>
-        )}
-      </div>
+          {appUrl && (
+            <Button asChild variant="outline" className="w-full">
+              <a href={appUrl} target="_blank" rel="noopener noreferrer">
+                <ExternalLink />
+                {it ? `2 · Apri ${platform}` : `2 · Open ${platform}`}
+              </a>
+            </Button>
+          )}
+          <p className="text-xs text-muted-foreground">
+            {appUrl
+              ? (it ? "3 · Allega l'immagine al nuovo post e incolla le parole." : "3 · Attach the image to your new post and paste the words.")
+              : (it ? "2 · Allega l'immagine al nuovo post e incolla le parole." : "2 · Attach the image to your new post and paste the words.")}
+          </p>
+        </>
+      )}
 
-      {!sheet && (
+      {framed && (
         <p className="text-xs text-muted-foreground">
           {it
-            ? framed
-              ? `L'anteprima gira dentro un riquadro, dove il menu di condivisione del telefono non si apre — e ${where} non accetta comunque un'immagine da un sito. Apri l'app pubblicata sul telefono per condividere, oppure tieni premuta l'immagine qui sopra per salvarla e allegarla a un nuovo post.`
-              : `Il menu di condivisione del telefono non è disponibile qui, quindi ${where} non può ricevere l'immagine direttamente. Tieni premuta l'immagine qui sopra per salvarla, poi allega l'immagine al nuovo post.`
-            : framed
-              ? `The preview runs inside a frame, where your phone's share menu cannot open — and ${where} cannot take a picture straight from a website in any case. Open the published app on your phone to share, or press and hold the image above to save it and attach it to a new post.`
-              : `Your phone's share menu is not available here, so ${where} cannot receive the picture directly. Press and hold the image above to save it, then attach it to your new post.`}
+            ? "L'anteprima non può aprire il menu di condivisione del telefono. Sul telefono, nell'app pubblicata, il primo pulsante apre quel menu con l'immagine già allegata."
+            : "The preview cannot open your phone's share menu. On your phone in the published app, the first button opens that menu with the picture already attached."}
         </p>
       )}
 

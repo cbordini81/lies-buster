@@ -2,24 +2,47 @@ import React, { useRef, useState } from "react";
 import { Instagram, Facebook, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { canSendToShareSheet, shareImageCard } from "@/lib/buildShareImage";
 import ReadingShareCard from "@/components/sharing/ReadingShareCard";
 import ShareCardDialog from "@/components/sharing/ShareCardDialog";
 import useShareCard from "@/components/sharing/useShareCard";
 
+const BUTTON_CLASS = "rounded-full border-slate-200 text-slate-600 hover:text-slate-900 h-8 px-3 text-xs gap-1.5";
+
 export default function ReadingShare({ title, text, theme = "astro" }) {
   const { lang } = useLanguage();
+  const it = lang === "it";
   const cardRef = useRef(null);
   const [platform, setPlatform] = useState(null);
+  // The card is built as soon as the reading is on screen, which is what lets a
+  // phone whose share menu can take the picture do the whole thing in one tap.
   const { image, error, building, retry } = useShareCard(cardRef, "lies-buster-reading.png", true, 0);
   const pending = building && !image;
+
+  const share = async (target) => {
+    // One tap, straight to the phone's own share menu, with the picture already
+    // attached — the only route Instagram and Facebook accept an image by. Where
+    // that menu cannot take it, the panel opens instead and spells out the steps
+    // that do finish the post.
+    if (image && canSendToShareSheet(image.file)) {
+      try {
+        await shareImageCard(image.file);
+        return;
+      } catch (err) {
+        if (err?.name === "AbortError") return;
+      }
+    }
+    setPlatform(target);
+  };
+
   return (
     <>
       <div className="flex justify-center items-center gap-2">
-        <Button type="button" variant="outline" size="sm" onClick={() => setPlatform("Instagram")} aria-label={lang === "it" ? "Condividi su Instagram" : "Share on Instagram"} className="rounded-full border-slate-200 text-slate-600 hover:text-slate-900 h-8 px-3 text-xs gap-1.5">
-          {pending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Instagram className="w-3.5 h-3.5" />}{lang === "it" ? "Condividi" : "Share"}
+        <Button type="button" variant="outline" size="sm" onClick={() => share("Instagram")} aria-label={it ? "Condividi su Instagram" : "Share on Instagram"} className={BUTTON_CLASS}>
+          {pending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Instagram className="w-3.5 h-3.5" />}Instagram
         </Button>
-        <Button type="button" variant="outline" size="sm" onClick={() => setPlatform("Facebook")} aria-label={lang === "it" ? "Condividi su Facebook" : "Share on Facebook"} className="rounded-full border-slate-200 text-slate-600 hover:text-slate-900 h-8 px-3 text-xs gap-1.5">
-          {pending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Facebook className="w-3.5 h-3.5" />}{lang === "it" ? "Condividi" : "Share"}
+        <Button type="button" variant="outline" size="sm" onClick={() => share("Facebook")} aria-label={it ? "Condividi su Facebook" : "Share on Facebook"} className={BUTTON_CLASS}>
+          {pending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Facebook className="w-3.5 h-3.5" />}Facebook
         </Button>
       </div>
       <ShareCardDialog
