@@ -1,0 +1,210 @@
+// dailyTransits.ts — the engine behind the Dailies reading.
+//
+// Method, in the order the transit guides insist on:
+//  1. Start from the natal chart: the chart's promise comes first, the sky only
+//     times it.
+//  2. Hierarchy of what matters: the angles and the Sun/Moon first, then the
+//     personal planets, and among the transiting bodies the Moon as the day's
+//     emotional weather, the Sun as the day's focus, Mercury as words and small
+//     decisions, Venus as value and affection, Mars as drive and heat.
+//  3. Fast transits are triggers, not chapters: they pinpoint a day's event, so
+//     the orbs are kept tight (a couple of degrees) exactly as a fast-moving
+//     contact deserves. The Moon moves ~13°/day, so a 3° contact is a few hours.
+//  4. The aspect gives the dynamic: conjunction = intensification and reset,
+//     sextile = an opportunity that needs a step, square = useful friction,
+//     trine = flow to consolidate, opposition = the mirror of the other person.
+//  5. The natal house the body is passing through gives the setting, and the
+//     natal point it touches gives the life it lands on.
+//  6. Retrograde motion means the same ground walked twice: review, re-check,
+//     expect the repeat, do not force.
+//  7. Transits are temporary weather. The brief never issues a verdict from a
+//     passing mood — it names what the day favours, what it warns about, and
+//     what is better left until tomorrow.
+//
+// Everything above is used to produce plain practical notes. The reading the
+// member reads names none of it.
+
+import { DateTime } from 'npm:luxon@3.5.0';
+import {
+  julianDay, gmst, ascendant, midheaven, planetLongitude, computePlanets,
+  placidusHouses, houseOf, rev, angularDiff, signedMotion, positionOf, ZODIAC
+} from './astronomy.ts';
+import { BODY_PRAXIS, ASPECT_TONE, TARGET_FIELD, HOUSE_FIELD, RETROGRADE_NOTE } from './dailyPraxis.ts';
+import { isBirthDateInRange, MIN_BIRTH_YEAR, MAX_BIRTH_YEAR } from './birthDate.ts';
+
+// The bodies the daily brief watches: the luminaries, the personal planets, and
+// asteroid 27719 Fast — the body of speed and hurry.
+export const TRANSIT_BODIES = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Fast'];
+
+// Only these can ever appear retrograde; the Sun and Moon never do.
+const CAN_RETROGRADE = new Set(['Mercury', 'Venus', 'Mars', 'Fast']);
+
+// Fast-transit orbs. Wide enough to catch the day's live contacts, tight enough
+// that a Moon contact still means "today" rather than "this week".
+const ASPECTS = [
+  { name: 'conjunction', angle: 0, orb: 3 },
+  { name: 'opposition', angle: 180, orb: 3 },
+  { name: 'square', angle: 90, orb: 2.5 },
+  { name: 'trine', angle: 120, orb: 2.5 },
+  { name: 'sextile', angle: 60, orb: 2 },
+];
+
+// The points a fast transit can meaningfully touch, and what each one is worth.
+const TARGET_WEIGHT: Record<string, number> = {
+  Ascendant: 1.3, Midheaven: 1.3, Sun: 1.3, Moon: 1.3,
+  Mercury: 1.05, Venus: 1.05, Mars: 1.05,
+};
+const TARGETS = [
+  'Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto',
+  'NorthNode', 'SouthNode', 'Lilith', 'Chiron', 'Ascendant', 'Descendant', 'Midheaven', 'IC',
+];
+
+const BODY_WEIGHT: Record<string, number> = { Sun: 1.2, Moon: 1.15, Mercury: 1.1, Venus: 1.0, Mars: 1.3, Fast: 1.15 };
+const ASPECT_WEIGHT: Record<string, number> = { conjunction: 1.15, square: 1.1, opposition: 1.0, trine: 0.85, sextile: 0.75 };
+
+const HARD = new Set(['square', 'opposition']);
+
+function signOf(longitude: number) {
+  return ZODIAC[Math.floor(rev(longitude) / 30) % 12];
+}
+
+// Geocoding: place name → lat, lon, IANA timezone (Open-Meteo, free, no key)
+export async function geocode(place: string) {
+  const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(place)}&count=1&language=en&format=json`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Geocoding failed for "${place}"`);
+  const data = await res.json();
+  if (!data?.results || data.results.length === 0) throw new Error(`Could not find place: "${place}"`);
+  const r = data.results[0];
+  return { lat: r.latitude, lon: r.longitude, timezone: r.timezone || null };
+}
+
+// The natal chart — the fixed map every transit is read against.
+export async function computeNatal(person: {
+  name?: string; date: string; time?: string; place?: string;
+  lat?: number; lon?: number; timezone?: string;
+}) {
+  if (!person?.date || (!person?.place && (person?.lat == null || person?.lon == null))) {
+    throw new Error('Date and place of birth are required');
+  }
+  if (!isBirthDateInRange(person.date)) {
+    throw new Error(`Date of birth must be between ${MIN_BIRTH_YEAR} and ${MAX_BIRTH_YEAR}: ${person.date}`);
+  }
+
+  const geo = person.lat != null && person.lon != null
+    ? { lat: person.lat, lon: person.lon, timezone: person.timezone || null }
+    : await geocode(person.place as string);
+
+  const timeStr = person.time || '12:00';
+  const birthUTC = geo.timezone
+    ? DateTime.fromISO(`${person.date}T${timeStr}`, { zone: geo.timezone }).toUTC()
+    : DateTime.fromISO(`${person.date}T${timeStr}`, { zone: 'utc' });
+  if (!birthUTC.isValid) throw new Error(`Invalid date or time of birth: ${person.date} ${timeStr}`);
+
+  const JD = julianDay(birthUTC);
+  const lstDeg = rev(gmst(JD) + geo.lon);
+  const ascLon = ascendant(lstDeg, geo.lat);
+  const mcLon = midheaven(lstDeg);
+  const planets = computePlanets(JD);
+
+  const angles = {
+    Ascendant: { longitude: ascLon, sign: signOf(ascLon), degree: Math.round((ascLon % 30) * 100) / 100 },
+    Descendant: { longitude: rev(ascLon + 180), sign: signOf(rev(ascLon + 180)), degree: Math.round((rev(ascLon + 180) % 30) * 100) / 100 },
+    Midheaven: { longitude: mcLon, sign: signOf(mcLon), degree: Math.round((mcLon % 30) * 100) / 100 },
+    IC: { longitude: rev(mcLon + 180), sign: signOf(rev(mcLon + 180)), degree: Math.round((rev(mcLon + 180) % 30) * 100) / 100 },
+  };
+
+  return {
+    name: person.name || '',
+    latitude: Math.round(geo.lat * 10000) / 10000,
+    longitude: Math.round(geo.lon * 10000) / 10000,
+    timezone: geo.timezone,
+    timeProvided: !!person.time,
+    planets,
+    angles,
+    houses: placidusHouses(lstDeg, geo.lat, ascLon),
+    sunSign: planets.Sun.sign,
+    moonSign: planets.Moon.sign,
+    risingSign: signOf(ascLon),
+  };
+}
+
+// Today's sky, compared against that map: where each body stands now, whether it
+// is doubling back, which natal point it touches, and how strong that contact is.
+export function computeDailyTransits(natal: any, when: DateTime) {
+  const JD = julianDay(when);
+  const sky: any[] = [];
+  const contacts: any[] = [];
+
+  for (const body of TRANSIT_BODIES) {
+    const pos = positionOf(body, JD);
+    const retrograde = CAN_RETROGRADE.has(body)
+      ? signedMotion(planetLongitude(body, JD + 5), planetLongitude(body, JD - 5)) < 0
+      : false;
+    const house = houseOf(pos.longitude, natal.houses);
+    sky.push({ body, sign: pos.sign, degree: pos.degree, house, retrograde });
+
+    for (const target of TARGETS) {
+      const natalPos = natal.planets[target] || natal.angles[target];
+      if (!natalPos) continue;
+      const diff = angularDiff(pos.longitude, natalPos.longitude);
+      for (const aspect of ASPECTS) {
+        // The stronger the natal point, the wider the orb it is allowed to hold.
+        const orbLimit = aspect.orb + (TARGET_WEIGHT[target] > 1.2 ? 0.5 : 0);
+        const orb = Math.abs(diff - aspect.angle);
+        if (orb > orbLimit) continue;
+
+        const tightness = 1 - orb / orbLimit;
+        const weight = BODY_WEIGHT[body] * ASPECT_WEIGHT[aspect.name] * (TARGET_WEIGHT[target] || 0.8) * (0.7 + 0.6 * tightness);
+
+        contacts.push({ body, target, aspect: aspect.name, orb: Math.round(orb * 100) / 100, house, retrograde, weight, tightness });
+        break;
+      }
+    }
+  }
+
+  contacts.sort((a, b) => b.weight - a.weight);
+
+  // Each ranked contact becomes a plain practical note: what it feels like, what
+  // to do, what to watch, where it plays out.
+  const signals = contacts.slice(0, 6).map((c) => {
+    const praxis = BODY_PRAXIS[c.body];
+    const hard = HARD.has(c.aspect);
+    const soft = c.aspect === 'trine' || c.aspect === 'sextile';
+    return [
+      `${praxis.field} — ${ASPECT_TONE[c.aspect]}.`,
+      `Do: ${praxis.do}.`,
+      `Watch: ${praxis.watch}.`,
+      hard ? `Because this contact is tense: ${praxis.hard}.` : soft ? `Because this contact is easy: ${praxis.soft}.` : '',
+      `Where it plays out: ${HOUSE_FIELD[c.house]}.`,
+      c.orb <= 0.75 ? 'This one is exact — it is the loudest thing in the day.' : '',
+    ].filter(Boolean).join(' ');
+  });
+
+  const retrogrades = sky.filter((s) => s.retrograde).map((s) => RETROGRADE_NOTE[s.body]).filter(Boolean);
+
+  const hardCount = contacts.filter((c) => HARD.has(c.aspect)).length;
+  const softCount = contacts.filter((c) => c.aspect === 'trine' || c.aspect === 'sextile').length;
+  const haste = contacts.some((c) => (c.body === 'Mars' || c.body === 'Fast') && HARD.has(c.aspect) && c.weight > 0.9);
+
+  // The three-bucket model: push, consolidate, experiment.
+  const leaning = softCount > hardCount + 1
+    ? 'push — the day carries a tailwind, so ask, start, send, celebrate'
+    : hardCount > softCount + 1
+      ? 'consolidate — the day is for cleaning up, keeping promises and fixing what is already in front of you, not for launching'
+      : 'experiment — small bets and small steps, nothing irreversible';
+
+  return {
+    date: when.toISODate(),
+    sky,
+    contacts: contacts.map((c) => ({ body: c.body, target: c.target, aspect: c.aspect, orb: c.orb, house: c.house })),
+    signals,
+    retrogrades,
+    haste,
+    leaning,
+    hardCount,
+    softCount,
+    moonHouse: sky.find((s) => s.body === 'Moon')?.house || 1,
+    moonSign: sky.find((s) => s.body === 'Moon')?.sign || '',
+  };
+}

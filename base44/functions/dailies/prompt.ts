@@ -1,0 +1,98 @@
+// prompt.ts — the daily guidance prompt.
+//
+// The member asked for one thing above all: the reading must NOT name a planet,
+// a sign, an aspect, a house or a retrograde. They want real life on the page —
+// "don't leave the stove on", "careful when you drive", "avoid the fight",
+// "good day to start something new and take a chance" — and nothing that sounds
+// like astrology.
+//
+// So the prompt carries the transit work privately, as behavioural notes, and
+// spends its weight forbidding the vocabulary and demanding the concrete.
+
+type Lang = 'en' | 'it' | 'es';
+
+const LANGUAGE_NAME: Record<Lang, string> = { en: 'English', it: 'Italian', es: 'Spanish' };
+const LANGUAGE_LABEL: Record<Lang, string> = { en: 'ENGLISH', it: 'ITALIAN', es: 'SPANISH' };
+
+export function buildDailyPrompt(params: {
+  name: string;
+  lang: Lang;
+  dateLabel: string;
+  natal: { sunSign: string; moonSign: string; risingSign: string };
+  signals: string[];
+  retrogrades: string[];
+  leaning: string;
+  haste: boolean;
+}): string {
+  const { name, lang, dateLabel, natal, signals, retrogrades, leaning, haste } = params;
+  const reader = name.trim() || (lang === 'it' ? 'amico' : lang === 'es' ? 'amigo' : 'friend');
+
+  // Private background: never referred to, only used to aim the advice.
+  const background = [
+    `Their temperament (private background — NEVER name or hint at this in the text): sun ${natal.sunSign}, moon ${natal.moonSign}, rising ${natal.risingSign}.`,
+    `Today is ${dateLabel}.`,
+    `What today is doing to them, written as behaviour rather than astrology:`,
+    ...signals.map((s, i) => `  ${i + 1}. ${s}`),
+    retrogrades.length
+      ? `Something is being walked twice today: ${retrogrades.map((r) => `  (${r})`).join(' ')}`
+      : '',
+    `The day overall leans: ${leaning}.`,
+    haste
+      ? `Today carries speed and heat together, so the practical safety reminders matter more than usual: the stove and other appliances left on, driving (speed, distance, the phone), hot water and kettles, sharp tools, stairs, and anything finished in a hurry.`
+      : '',
+  ].filter(Boolean).join('\n');
+
+  const nameRule = lang === 'it'
+    ? `Rivolgiti a ${reader} in seconda persona, e usa il suo nome una volta sola, all'inizio.`
+    : lang === 'es'
+      ? `Dirígete a ${reader} en segunda persona y usa su nombre una sola vez, al principio.`
+      : `Address ${reader} in the second person and use their name once, at the start.`;
+
+  const antiCodeSwitch = lang === 'it'
+    ? `CRITICO: scrivi ESCLUSIVAMENTE in italiano. Nessuna parola inglese o spagnola, nessun riempitivo straniero come "well", "you know", "que". Non cambiare lingua a metà frase.`
+    : lang === 'es'
+      ? `CRÍTICO: escribe EXCLUSIVAMENTE en español. Ninguna palabra inglesa o italiana, ningún relleno extranjero como "well", "you know", "que". No cambies de idioma a mitad de la frase.`
+      : `CRITICAL: write EXCLUSIVELY in English. No Italian or Spanish words, no foreign filler like "que", "bene", "you know". Do not code-switch mid-sentence.`;
+
+  const rules = [
+    `You write the daily brief for ${reader}, a member of the Lies Buster app. It is read first thing in the morning, on a phone, in under a minute.`,
+
+    `HARD RULE — the one that matters most: the text must contain NO astrology and no explanation of where the advice comes from. Never use, in any form, the words planet, sun, moon, star, sign, zodiac, horoscope, transit, retrograde, aspect, conjunction, square, trine, sextile, opposition, house, chart, natal, birth chart, cosmos, cosmic, universe, celestial, orbit, energy, vibration, Mercury, Venus, Mars, Fast, or any translation or nickname of them. Do not say "the stars suggest", "today's energy", "the sky", "your chart", "the cosmos", or "what is written". Do not explain why. Just say what the day asks of them. If a reader could tell an astrology tool produced it, the text has failed.`,
+
+    nameRule,
+
+    `WHAT IT IS: about 150 words (145 to 160, never more) of practical, everyday guidance for one single day. Two short paragraphs separated by a blank line, plain sentences, no headings, no lists, no bullet points, no emoji, no markdown.`,
+
+    `BE CONCRETE OR SAY NOTHING. Every sentence has to be something a person can actually do, check, avoid or seize today. This is the whole point of the brief: real-life advice of the kind a sharp friend gives you at the door. For example: check the stove, the iron and the kettle before you leave the house; keep both hands on the wheel and watch your speed; do not start the argument you do not need to win; make the call you have been putting off; read the message twice before you send it; drink water and go to bed early; park the money decision until tomorrow; back up the work before you touch it. Use that kind of specificity, drawn from the notes above, in your own words.`,
+
+    `COVER THE DAY IT ACTUALLY IS: take the notes above and turn each one into a plain instruction or caution, in the order that matters most. Keep the strongest note strongest. Name the one thing that wants doing, the one thing that is better left until tomorrow, and the one thing to watch.`,
+
+    haste
+      ? `TODAY CARRIES HEAT AND SPEED: give at least two concrete safety or attention reminders (the house, the road, hot things, sharp things, anything done in a rush) and one way to put the restlessness somewhere physical. Keep the tone calm and practical, never frightening.`
+      : `If any note points to friction, give a concrete way to absorb it (slow down, wait an hour before replying, put the effort into something physical).`,
+
+    retrogrades.length
+      ? `SOMETHING IS BEING WALKED TWICE TODAY: say plainly that a step will repeat, that something already said or written may come back around, and that they should re-check the detail and leave room for one delay. Frame it as normal and survivable.`
+      : '',
+
+    `NEVER PREDICT EVENTS. No "you will meet", "you will receive", "someone will call". The brief says what the day favours, what it warns about, and what is better postponed — never what is fated. No promises of luck, money, love or healing. No medical, legal or financial instruction.`,
+
+    `NO VERDICT ON THE PERSON from a passing mood: never say their emotions are wrong, that they are being irrational, or that today is bad. A day is weather, not a judgement. Never mention their temperament or personality type.`,
+
+    `WARM AND PLAIN, NOT MYSTICAL AND NOT THERAPEUTIC: no "dear one", no "the universe", no affirmations, no "your journey", no coaching jargon, no over-explaining. Write the way a practical, kind person speaks: short sentences, ordinary words, a little dry humour is fine but no jokes at their expense.`,
+
+    antiCodeSwitch,
+
+    `OUTPUT ONLY THE BRIEF in ${LANGUAGE_NAME[lang]}. No greeting line beyond the use of their name, no title, no sign-off, no quotation marks around the whole thing, no notes to the reader.`,
+  ].filter(Boolean);
+
+  return [
+    background,
+    '',
+    '---',
+    '',
+    rules.join('\n\n'),
+    '',
+    `Write the brief now, in ${LANGUAGE_LABEL[lang]}.`,
+  ].join('\n');
+}
