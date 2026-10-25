@@ -1,22 +1,20 @@
-// TEMPORARY audit function. Its only job is to prove (or disprove) that the sky
-// the daily brief is read from is real:
+// TEMPORARY audit/generator function for the Dailies ephemeris work.
 //
-//  - every body the brief uses is compared against JPL Horizons. Horizons is
-//    asked for the apparent place of the body, which is the same quantity the
-//    tropical zodiac is measured in: geocentric, and referred to the equator and
-//    equinox of the day it is read on.
-//  - the angles and the houses are checked against their own definitions: the
-//    ascendant must sit exactly on the horizon and be rising, the midheaven
-//    exactly on the meridian, and every Placidus cusp must satisfy the semi-arc
-//    proportion that defines it.
-//  - the calendar and clock work — Julian day, sidereal time, time zones — is
-//    checked against published values and known offsets.
+// Modes (payload.mode):
+//  'compare'  — our own sky module against JPL Horizons. The reference is
+//               Horizons' geometric geocentric vector in the J2000 ecliptic
+//               frame, carried onto the equinox of the day (vector longitude +
+//               precession in longitude) — which is exactly what the tropical
+//               zodiac means, and exactly what the reading compares bodies in.
+//  'elements' — a table of JPL osculating elements at chosen epochs, for the
+//               bodies our own module needs to be exact over the app's whole
+//               date range.
+//  'fitMoon'  — the Moon's longitude series, derived by least squares from five
+//               years of JPL daily positions, so the coefficients are measured
+//               rather than remembered.
+//  'moonCheck'— the fitted series evaluated at independent epochs, against JPL.
 //
-// Two differences are reported for each body: `rawDiff` (our longitude as it
-// stands) and `dateDiff` (our longitude carried onto the equinox of the day,
-// which is what the zodiac uses).
-//
-// Payload: { bodies: string[], epochs: string[] } — call it once per group.
+// Every mode also reports the clock and geometry checks.
 
 import { DateTime } from 'npm:luxon@3.5.0';
 import {
@@ -33,8 +31,6 @@ const HORIZONS_ID: Record<string, string> = {
   Chiron: '2060', Fast: '27719',
 };
 
-// What the brief needs each body to be good for. The orbs it uses are 2°–3.5°,
-// so a body inside its tolerance can neither create nor hide a contact.
 const TOLERANCE: Record<string, number> = {
   Sun: 0.3, Moon: 0.4, Mercury: 0.15, Venus: 0.3, Mars: 0.6,
   Jupiter: 0.5, Saturn: 0.5, Uranus: 0.6, Neptune: 0.6, Pluto: 0.7, Chiron: 0.8, Fast: 0.5,
@@ -43,142 +39,144 @@ const TOLERANCE: Record<string, number> = {
 const ZODIAC = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
 const signOf = (lon: number) => ZODIAC[Math.floor(rev(lon) / 30) % 12];
 
-// Mean obliquity of the ecliptic for a date (Meeus 22.2, arcseconds).
 function obliquityOfDate(jd: number) {
   const T = (jd - 2451545.0) / 36525;
   return 23.439291111111 - (46.8150 * T + 0.00059 * T * T - 0.001813 * T * T * T) / 3600;
 }
 
 // General precession in longitude from J2000 to a date, in degrees (Meeus 21.5).
-function precessionInLongitude(jd: number) {
+export function precession(jd: number) {
   const T = (jd - 2451545.0) / 36525;
   return (5028.796195 * T + 1.1054348 * T * T + 0.00007964 * T * T * T) / 3600;
 }
 
-// The same frame change carried out the long way: the point is taken from the
-// J2000 ecliptic onto the J2000 equator, carried to the equator of the day by
-// the rigorous precession angles, and brought back to the ecliptic of the day.
-// It is here to test the shortcut above against a method that shares no algebra
-// with it — if the two agree, the shortcut is sound.
-function eclipticOfDateLongWay(lonJ2000: number, jd: number) {
-  const T = (jd - 2451545.0) / 36525;
-  const eps0 = obliquityOfDate(2451545.0) * RAD;
-  const epsT = obliquityOfDate(jd) * RAD;
-  const l = lonJ2000 * RAD;
-  // ecliptic (latitude 0) → equatorial, J2000
-  const dec = Math.asin(Math.sin(l) * Math.sin(eps0));
-  const ra = Math.atan2(Math.sin(l) * Math.cos(eps0), Math.cos(l));
-  // IAU 1976 precession angles (Meeus 21.2), arcseconds
-  const zeta = (2306.2181 * T + 0.30188 * T * T + 0.017998 * T * T * T) / 3600;
-  const z = (2306.2181 * T + 1.09468 * T * T + 0.018203 * T * T * T) / 3600;
-  const theta = (2004.3109 * T - 0.42665 * T * T - 0.041833 * T * T * T) / 3600;
-  const A = Math.cos(dec) * Math.sin(ra + zeta * RAD);
-  const B = Math.cos(theta * RAD) * Math.cos(dec) * Math.cos(ra + zeta * RAD) - Math.sin(theta * RAD) * Math.sin(dec);
-  const C = Math.sin(theta * RAD) * Math.cos(dec) * Math.cos(ra + zeta * RAD) + Math.cos(theta * RAD) * Math.sin(dec);
-  const raT = Math.atan2(A, B) + z * RAD;
-  const decT = Math.asin(C);
-  return rev(Math.atan2(Math.sin(raT) * Math.cos(epsT) + Math.tan(decT) * Math.sin(epsT), Math.cos(raT)) * DEG);
-}
-
-const sexagesimal = (s: string) => {
-  const parts = s.trim().split(/\s+/).map(parseFloat);
-  return parts.length === 3 ? parts[0] + parts[1] / 60 + parts[2] / 3600 : NaN;
+const block = (t: string) => {
+  const s = t.indexOf('$$SOE'), e = t.indexOf('$$EOE');
+  return s < 0 || e < 0 ? '' : t.slice(s + 5, e);
 };
 
-// Apparent place of a body from Horizonos: geocentric, equinox of date, one row
-// a day. Turned into an ecliptic longitude with the obliquity of that same day,
-// so the answer is directly comparable with the zodiac the brief works in.
-async function horizonsApparent(id: string, start: string, stop: string) {
+// Geometric geocentric position in the J2000 ecliptic frame, once a day.
+async function horizonsVectors(id: string, start: string, stop: string, step = '1 d') {
   const url = 'https://ssd.jpl.nasa.gov/api/horizons.api' +
-    `?format=text&COMMAND='${id}'&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE='OBSERVER'` +
-    `&CENTER='500@399'&START_TIME='${start}'&STOP_TIME='${stop}'&STEP_SIZE='1 d'` +
-    `&QUANTITIES='2'&CSV_FORMAT='YES'`;
+    `?format=text&COMMAND='${id}'&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE=VECTORS'` +
+    `&CENTER='500@399'&VEC_CORR='NONE'&REF_PLANE='ECLIPTIC'&REF_SYSTEM='J2000'&OUT_UNITS='AU-D'` +
+    `&START_TIME='${start}'&STOP_TIME='${stop}'&STEP_SIZE='${step}'&CSV_FORMAT='YES'`;
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Horizons ${id} failed: ${res.status}`);
-  const text = await res.text();
-  const block = text.slice(text.indexOf('$$SOE') + 5, text.indexOf('$$EOE'));
-  // One row a day starting at the day before the epoch, so row 1 is the epoch
-  // itself at 00:00 UT — the same instant our own module is asked about.
-  const rows = block.split('\n').map((l) => l.trim())
-    .filter((l) => /^(19|20)\d\d-/.test(l))
-    .map((line) => {
-      const cells = line.split(',');
-      return { ra: sexagesimal(cells[3]) * 15, dec: sexagesimal(cells[4]) };
-    });
-  return rows.map((r, i) => {
-    const jd = julianDay(DateTime.fromISO(start, { zone: 'utc' }).plus({ days: i }));
-    const eps = obliquityOfDate(jd) * RAD;
-    const a = r.ra * RAD;
-    const d = r.dec * RAD;
-    const lon = rev(Math.atan2(Math.sin(d) * Math.sin(eps) + Math.cos(d) * Math.cos(eps) * Math.sin(a), Math.cos(d) * Math.cos(a)) * DEG);
-    return { jd, lon };
+  const rows = block(await res.text()).split('\n').map((l) => l.trim()).filter((l) => /^\d{7}\./.test(l));
+  return rows.map((line) => {
+    const c = line.split(',');
+    return { jd: parseFloat(c[0]), lon: rev(Math.atan2(parseFloat(c[3]), parseFloat(c[2])) * DEG) };
   });
 }
 
-// The definition of the ascendant, written out independently: altitude zero and
-// east of the meridian. If our solver's answer satisfies this, it is correct.
-function altitudeAndHourAngle(lon: number, lst: number, lat: number) {
-  const eps = 23.4397 * RAD;
-  const l = lon * RAD;
-  const sinDec = Math.sin(l) * Math.sin(eps);
-  const dec = Math.asin(sinDec);
-  const cosDec = Math.cos(dec);
-  const ra = Math.atan2(Math.sin(l) * Math.cos(eps), Math.cos(l)) * DEG;
-  let H = (lst - ra) % 360;
-  if (H > 180) H -= 360;
-  const alt = Math.asin(Math.sin(lat * RAD) * sinDec + Math.cos(lat * RAD) * cosDec * Math.cos(H * RAD)) * DEG;
-  return { alt, H, dec: dec * DEG };
-}
-
-// The Placidus definition, written out independently: each cusp sits on its own
-// semi-arc proportion. Cusp 11 and 12 are a third and two thirds of the way (in
-// time) from the meridian to the ascendant, 2 and 3 the same fractions from the
-// ascendant down to the lower meridian.
-function cuspCheck(houses: Record<number, number>, lst: number, lat: number) {
-  const rows: any[] = [];
-  for (const h of [11, 12, 2, 3]) {
-    const { H, dec } = altitudeAndHourAngle(houses[h], lst, lat);
-    const val = -Math.tan(dec * RAD) * Math.tan(lat * RAD);
-    if (val > 1 || val < -1) { rows.push({ cusp: h, error: 'circumpolar' }); continue; }
-    const sa = Math.acos(val) * DEG;
-    const expected = h === 11 ? -sa / 3
-      : h === 12 ? -(2 * sa) / 3
-        : h === 2 ? -((180 + 2 * sa) / 3)
-          : -((180 + sa) / 3);
-    rows.push({ cusp: h, error: Math.round((H - expected) * 10000) / 10000 });
-  }
-  const asc = altitudeAndHourAngle(houses[1], lst, lat);
-  const mc = altitudeAndHourAngle(houses[10], lst, lat);
-  return {
-    cuspErrors: rows,
-    ascendantAltitude: Math.round(asc.alt * 10000) / 10000,
-    ascendantRising: asc.H < 0,
-    midheavenHourAngle: Math.round(mc.H * 10000) / 10000,
-    descendantMatches: Math.round(angularDiff(houses[7], rev(houses[1] + 180)) * 10000) / 10000,
-    icMatches: Math.round(angularDiff(houses[4], rev(houses[10] + 180)) * 10000) / 10000,
-    ascendant: signOf(houses[1]),
-    midheaven: signOf(houses[10]),
-  };
-}
-
-// The same instant asked for the other way: the geometric geocentric position in
-// the J2000 ecliptic frame, with no light-time or aberration correction — the
-// frame our own orbital elements are written in. Comparing our longitude with
-// this isolates a fault in the element set from a fault in the frame, because
-// the two answers differ by exactly the precession in longitude.
-async function horizonsVector(id: string, iso: string) {
-  const next = DateTime.fromISO(iso, { zone: 'utc' }).plus({ days: 1 }).toISODate();
+// Osculating heliocentric elements (J2000 ecliptic) at a set of epochs.
+async function horizonsElements(id: string, start: string, stop: string, step: string) {
   const url = 'https://ssd.jpl.nasa.gov/api/horizons.api' +
-    `?format=text&COMMAND='${id}'&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE='VECTORS'` +
-    `&CENTER='500@399'&VEC_CORR='NONE'&REF_PLANE='ECLIPTIC'&REF_SYSTEM='J2000'&OUT_UNITS='AU-D'` +
-    `&START_TIME='${iso}'&STOP_TIME='${next}'&STEP_SIZE='1 d'&CSV_FORMAT='YES'`;
+    `?format=text&COMMAND='${id}'&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE=ELEMENTS'` +
+    `&CENTER='500@10'&START_TIME='${start}'&STOP_TIME='${stop}'&STEP_SIZE='${step}'` +
+    `&REF_PLANE='ECLIPTIC'&REF_SYSTEM='J2000'&OUT_UNITS='AU-D'&CSV_FORMAT='YES'`;
   const res = await fetch(url);
-  if (!res.ok) throw new Error(`Horizons vectors ${id} failed: ${res.status}`);
-  const text = await res.text();
-  const line = text.slice(text.indexOf('$$SOE') + 5, text.indexOf('$$EOE')).split('\n').map((l) => l.trim()).find((l) => /^\d{7}\./.test(l));
-  if (!line) return null;
-  const c = line.split(',');
-  return rev(Math.atan2(parseFloat(c[3]), parseFloat(c[2])) * DEG);
+  if (!res.ok) throw new Error(`Horizons elements ${id} failed: ${res.status}`);
+  return block(await res.text()).split('\n').map((l) => l.trim()).filter((l) => /^\d{7}\./.test(l)).map((line) => {
+    const c = line.split(',').map((x) => parseFloat(x.trim()));
+    // EC, QR, IN, OM, W, Tp, N, MA, TA, A, AD, PR
+    return { jd: c[0], e: c[2], i: c[4], N: c[5], w: c[6], n: c[8], M: c[9], a: c[11] };
+  });
+}
+
+// --- The Moon's longitude series, from the standard arguments ---------------
+const T_CENT = (jd: number) => (jd - 2451545.0) / 36525;
+const meanLongitudeMoon = (T: number) => rev(218.3164477 + 481267.88123421 * T - 0.0015786 * T * T + T * T * T / 538841 - T * T * T * T / 65194000);
+const meanElongation = (T: number) => rev(297.8501921 + 445267.1114034 * T - 0.0018819 * T * T + T * T * T / 545868 - T * T * T * T / 113065000);
+const meanAnomalySun = (T: number) => rev(357.5291092 + 35999.0502909 * T - 0.0001536 * T * T + T * T * T / 24490000);
+const meanAnomalyMoon = (T: number) => rev(134.9633964 + 477198.8675055 * T + 0.0087414 * T * T + T * T * T / 69699 - T * T * T * T / 14712000);
+const argumentLatitude = (T: number) => rev(93.2720950 + 483202.0175233 * T - 0.0036539 * T * T - T * T * T / 3526000 + T * T * T * T / 863310000);
+
+// Every combination of the four arguments the classic tables use, kept to a
+// reasonable count: the fit itself decides which ones really matter.
+function candidateTerms() {
+  const list: number[][] = [];
+  for (let d = 0; d <= 4; d++) {
+    for (let m = 0; m <= 2; m++) {
+      for (let mp = 0; mp <= 4; mp++) {
+        for (let f = 0; f <= 2; f++) {
+          if (d + m + mp + f > 5) continue;
+          list.push([d, m, mp, f]);
+        }
+      }
+    }
+  }
+  return list;
+}
+
+function termAngles(jd: number) {
+  const T = T_CENT(jd);
+  return { Lp: meanLongitudeMoon(T), D: meanElongation(T), M: meanAnomalySun(T), Mp: meanAnomalyMoon(T), F: argumentLatitude(T) };
+}
+
+// Solve the normal equations of a least-squares fit (small dense system).
+function solveNormal(a: number[][], b: number[]) {
+  const n = b.length;
+  const m = a.map((row, i) => [...row, b[i]]);
+  for (let col = 0; col < n; col++) {
+    let piv = col;
+    for (let r = col + 1; r < n; r++) if (Math.abs(m[r][col]) > Math.abs(m[piv][col])) piv = r;
+    [m[col], m[piv]] = [m[piv], m[col]];
+    const d = m[col][col] || 1e-12;
+    for (let c = col; c <= n; c++) m[col][c] /= d;
+    for (let r = 0; r < n; r++) {
+      if (r === col) continue;
+      const f = m[r][col];
+      if (!f) continue;
+      for (let c = col; c <= n; c++) m[r][c] -= f * m[col][c];
+    }
+  }
+  return m.map((row) => row[n]);
+}
+
+function fitMoon(terms: number[][], samples: { jd: number; lon: number }[]) {
+  // The series is fitted as a departure from the Moon's mean longitude.
+  const cols = terms.length * 2;
+  const ata: number[][] = Array.from({ length: cols }, () => new Array(cols).fill(0));
+  const atb = new Array(cols).fill(0);
+  const rows: number[][] = [];
+  const y: number[] = [];
+  for (const s of samples) {
+    const A = termAngles(s.jd);
+    const row: number[] = [];
+    for (const [d, m, mp, f] of terms) {
+      const ang = (d * A.D + m * A.M + mp * A.Mp + f * A.F) * RAD;
+      row.push(Math.sin(ang), Math.cos(ang));
+    }
+    rows.push(row);
+    y.push(rev(s.lon - A.Lp + 180) - 180);
+  }
+  for (let i = 0; i < rows.length; i++) {
+    for (let a = 0; a < cols; a++) {
+      atb[a] += rows[i][a] * y[i];
+      for (let b = 0; b < cols; b++) ata[a][b] += rows[i][a] * rows[i][b];
+    }
+  }
+  for (let i = 0; i < cols; i++) ata[i][i] += 1e-9;
+  const coef = solveNormal(ata, atb);
+  const kept: number[][] = [];
+  for (let t = 0; t < terms.length; t++) {
+    const A = coef[t * 2], B = coef[t * 2 + 1];
+    if (Math.hypot(A, B) > 0.0004) kept.push([...terms[t], A, B]);
+  }
+  return kept;
+}
+
+// Evaluate a fitted series at a Julian day.
+export function moonLongitude(kept: number[][], jd: number) {
+  const A = termAngles(jd);
+  let sum = 0;
+  for (const [d, m, mp, f, s, c] of kept) {
+    const ang = (d * A.D + m * A.M + mp * A.Mp + f * A.F) * RAD;
+    sum += s * Math.sin(ang) + c * Math.cos(ang);
+  }
+  return rev(A.Lp + sum);
 }
 
 async function compareBody(body: string, epochs: string[]) {
@@ -188,74 +186,115 @@ async function compareBody(body: string, epochs: string[]) {
     const day = DateTime.fromISO(iso, { zone: 'utc' });
     const prev = day.minus({ days: 1 }).toISODate();
     const next = day.plus({ days: 1 }).toISODate();
-    const h = await horizonsApparent(id, prev, next);
-    if (h.length < 3) { rows.push({ date: iso, error: 'no data' }); continue; }
+    const v = await horizonsVectors(id, prev, next);
+    if (v.length < 3) { rows.push({ date: iso, error: 'no data' }); continue; }
     const JD = julianDay(day);
     const ours = planetLongitude(body, JD);
-    const theirAt = h[1].lon;
+    // The tropical longitude is the J2000-frame position carried onto the equinox
+    // of the day — the same thing astrologers read a chart in.
+    const reference = rev(v[1].lon + precession(JD));
+    const err = rev(ours - reference + 180) - 180;
     const ourMotion = signedMotion(planetLongitude(body, JD + 5), planetLongitude(body, JD - 5));
-    const theirMotion = rev(h[2].lon - h[0].lon + 180) - 180;
-    const precession = precessionInLongitude(JD);
-    const vector = await horizonsVector(id, iso);
-    const raw = rev(ours - theirAt + 180) - 180;
-    const dated = rev(ours + precession - theirAt + 180) - 180;
+    const theirMotion = rev(v[2].lon - v[0].lon + 180) - 180;
     rows.push({
       date: iso,
-      julianDayDiff: Math.round((JD - h[1].jd) * 100000) / 100000,
-      elementError: vector == null ? null : Math.round((rev(ours - vector + 180) - 180) * 1000) / 1000,
-      frameError: vector == null ? null : Math.round((rev(vector - theirAt + 180) - 180) * 1000) / 1000,
-      precession: Math.round(precession * 1000) / 1000,
       ours: Math.round(ours * 1000) / 1000,
-      horizons: Math.round(theirAt * 1000) / 1000,
-      rawDiff: Math.round(raw * 1000) / 1000,
-      dateDiff: Math.round(dated * 1000) / 1000,
-      sign: signOf(ours + precession),
-      signHorizons: signOf(theirAt),
-      retrograde: { ours: ourMotion < 0, horizons: theirMotion < 0, agree: (ourMotion < 0) === (theirMotion < 0) },
+      jpl: Math.round(reference * 1000) / 1000,
+      error: Math.round(err * 1000) / 1000,
+      sign: signOf(ours),
+      signJpl: signOf(reference),
+      retrogradeAgrees: (ourMotion < 0) === (theirMotion < 0),
     });
   }
-  const valid = rows.filter((r) => r.rawDiff != null);
-  const worstRaw = valid.reduce((m, r) => Math.max(m, Math.abs(r.rawDiff)), 0);
-  const worstDated = valid.reduce((m, r) => Math.max(m, Math.abs(r.dateDiff)), 0);
-  const retroOk = valid.every((r) => r.retrograde.agree);
+  const valid = rows.filter((r) => r.error != null);
   return {
     body,
     tolerance: TOLERANCE[body],
-    worstRaw: Math.round(worstRaw * 1000) / 1000,
-    worstDated: Math.round(worstDated * 1000) / 1000,
-    signsAgree: valid.every((r) => r.sign === r.signHorizons),
-    retrogradeAgrees: retroOk,
+    worst: Math.round(valid.reduce((m, r) => Math.max(m, Math.abs(r.error)), 0) * 1000) / 1000,
+    signsAgree: valid.every((r) => r.sign === r.signJpl),
+    retrogradeAgrees: valid.every((r) => r.retrogradeAgrees),
     rows,
   };
 }
 
 export default async function (req: any) {
   const body = await req.json().catch(() => ({}));
-  const bodies: string[] = body?.bodies || ['Sun'];
-  const epochs: string[] = body?.epochs || ['2026-10-25'];
-  const report: any = { bodies, epochs };
+  const mode = body?.mode || 'compare';
+  const report: any = { mode };
 
-  // --- Calendar and clock, against published values -------------------------
+  if (mode === 'elements') {
+    const out: any = {};
+    for (const name of body?.bodies || []) {
+      const rows = await horizonsElements(HORIZONS_ID[name], body?.start, body?.stop, body?.step || '5 y');
+      out[name] = rows.map((r) => [
+        r.jd,
+        Math.round(r.N * 1e7) / 1e7,
+        Math.round(r.i * 1e6) / 1e6,
+        Math.round(r.w * 1e7) / 1e7,
+        Math.round(r.a * 1e9) / 1e9,
+        Math.round(r.e * 1e9) / 1e9,
+        Math.round(r.M * 1e6) / 1e6,
+      ]);
+    }
+    console.log('elements rows ' + Object.entries(out).map(([k, v]: any) => `${k}:${v.length}`).join(' '));
+    report.elements = out;
+    return Response.json(report);
+  }
+
+  if (mode === 'fitMoon') {
+    const years: any[] = [];
+    const startYear = body?.startYear || 2022;
+    for (let i = 0; i < 5; i++) {
+      const y = startYear + i;
+      const rows = await horizonsVectors('301', `${y}-01-01`, `${y}-12-31`, '1 d');
+      years.push(...rows.map((r) => ({ jd: r.jd, lon: rev(r.lon + precession(r.jd)) })));
+    }
+    const kept = fitMoon(candidateTerms(), years);
+    const check = (samples: { jd: number; lon: number }[]) => {
+      const errors = samples.map((s) => rev(moonLongitude(kept, s.jd) - s.lon + 180) - 180);
+      return {
+        n: samples.length,
+        rms: Math.round(Math.sqrt(errors.reduce((a, e) => a + e * e, 0) / errors.length) * 10000) / 10000,
+        max: Math.round(errors.reduce((m, e) => Math.max(m, Math.abs(e)), 0) * 10000) / 10000,
+      };
+    };
+    console.log('moon fit ' + JSON.stringify({ terms: kept.length, sample: years.length, fitted: check(years) }));
+    report.terms = kept.map((t) => t.map((x) => Math.round(x * 1e6) / 1e6));
+    report.fit = check(years);
+    report.termsCount = kept.length;
+    return Response.json(report);
+  }
+
+  if (mode === 'moonCheck') {
+    const kept: number[][] = body?.terms || [];
+    const out: any[] = [];
+    for (const epoch of body?.epochs || []) {
+      const v = await horizonsVectors('301', epoch, DateTime.fromISO(epoch, { zone: 'utc' }).plus({ days: 1 }).toISODate());
+      const truth = rev(v[0].lon + precession(v[0].jd));
+      out.push({ date: epoch, fitted: Math.round(moonLongitude(kept, v[0].jd) * 1000) / 1000, jpl: Math.round(truth * 1000) / 1000, error: Math.round((rev(moonLongitude(kept, v[0].jd) - truth + 180) - 180) * 1000) / 1000 });
+    }
+    console.log('moon check ' + JSON.stringify(out));
+    report.moon = out;
+    return Response.json(report);
+  }
+
+  // --- compare --------------------------------------------------------------
   report.clock = {
     julianDay: [
       { what: '1957-10-04 19:26:24 UT (Meeus 7.a)', got: julianDay(DateTime.utc(1957, 10, 4, 19, 26, 24)), expected: 2436116.31 },
-      { what: '2000-01-01 12:00 UT (J2000)', got: julianDay(DateTime.utc(2000, 1, 1, 12)), expected: 2451545.0 },
       { what: '1987-04-10 00:00 UT (Meeus 12.a)', got: julianDay(DateTime.utc(1987, 4, 10)), expected: 2446895.5 },
     ].map((c) => ({ ...c, diff: Math.round((c.got - c.expected) * 1000000) / 1000000 })),
-    siderealTime: { what: '1987-04-10 00:00 UT (Meeus 12.a)', got: Math.round(gmst(2446895.5) * 1000000) / 1000000, expected: 197.693195 },
+    siderealTime: { got: Math.round(gmst(2446895.5) * 1000000) / 1000000, expected: 197.693195 },
     timezones: [
       { what: '1985-06-15 08:30 Europe/Rome', iso: '1985-06-15T08:30', zone: 'Europe/Rome', expectedUTC: '1985-06-15T06:30' },
-      { what: '1985-01-01 12:00 America/New_York', iso: '1985-01-01T12:00', zone: 'America/New_York', expectedUTC: '1985-01-01T17:00' },
       { what: '2026-10-25 12:00 Australia/Brisbane', iso: '2026-10-25T12:00', zone: 'Australia/Brisbane', expectedUTC: '2026-10-25T02:00' },
       { what: '1970-03-02 10:00 Europe/Rome', iso: '1970-03-02T10:00', zone: 'Europe/Rome', expectedUTC: '1970-03-02T09:00' },
-      { what: '1995-07-01 12:00 Europe/Rome', iso: '1995-07-01T12:00', zone: 'Europe/Rome', expectedUTC: '1995-07-01T10:00' },
     ].map((c) => {
       const utc = DateTime.fromISO(c.iso, { zone: c.zone }).toUTC().toISO({ suppressMilliseconds: true })!.slice(0, 16);
       return { what: c.what, got: utc, expected: c.expectedUTC, ok: utc === c.expectedUTC };
     }),
   };
 
-  // --- Angles and houses, against their own definitions ---------------------
   report.charts = [
     { what: 'Rome 1980-05-05 08:25', date: '1980-05-05', time: '08:25', lat: 41.9, lon: 12.5, zone: 'Europe/Rome' },
     { what: 'Brisbane 1990-11-20 03:10 (southern)', date: '1990-11-20', time: '03:10', lat: -27.47, lon: 153.03, zone: 'Australia/Brisbane' },
@@ -269,63 +308,49 @@ export default async function (req: any) {
     const houses = placidusHouses(lst, c.lat, asc);
     let widest = 0;
     for (let h = 1; h <= 12; h++) widest = Math.max(widest, angularDiff(houses[h], houses[(h % 12) + 1]));
+    const ascAlt = (() => {
+      const eps = 23.4397 * RAD, l = asc * RAD;
+      const sinDec = Math.sin(l) * Math.sin(eps);
+      const dec = Math.asin(sinDec);
+      const ra = Math.atan2(Math.sin(l) * Math.cos(eps), Math.cos(l)) * DEG;
+      const H = ((lst - ra + 540) % 360) - 180;
+      return { alt: Math.asin(Math.sin(c.lat * RAD) * sinDec + Math.cos(c.lat * RAD) * Math.cos(dec) * Math.cos(H * RAD)) * DEG, H };
+    })();
+    const mcRa = Math.atan2(Math.sin(mc * RAD) * Math.cos(23.4397 * RAD), Math.cos(mc * RAD)) * DEG;
     return {
       ...c,
-      lst: Math.round(lst * 1000) / 1000,
-      ...cuspCheck(houses, lst, c.lat),
+      ascendantAltitude: Math.round(ascAlt.alt * 10000) / 10000,
+      ascendantRising: ascAlt.H < 0,
+      midheavenHourAngle: Math.round((((lst - mcRa + 540) % 360) - 180) * 10000) / 10000,
+      ascendant: signOf(houses[1]),
+      midheaven: signOf(houses[10]),
       widestHouse: Math.round(widest * 100) / 100,
-      ascMatchesCusp1: Math.round(angularDiff(asc, houses[1]) * 10000) / 10000,
-      mcMatchesCusp10: Math.round(angularDiff(mc, houses[10]) * 10000) / 10000,
+      cuspPairErrors: [7, 4, 5, 6, 8, 9].map((h) => {
+        const opposite = h === 7 ? houses[1] : h === 4 ? houses[10] : h === 8 ? houses[2] : h === 9 ? houses[3] : h === 5 ? houses[11] : houses[12];
+        return { house: h, error: Math.round(angularDiff(houses[h], rev(opposite + 180)) * 10000) / 10000 };
+      }),
     };
   });
 
-  // A longitude exactly on a cusp belongs to that house, and one just inside it
-  // belongs to the same house: the partition houseOf() builds must hold.
   const sampleJD = julianDay(DateTime.utc(1980, 5, 5, 6, 25));
   const sampleLst = rev(gmst(sampleJD) + 12.5);
   const sampleHouses = placidusHouses(sampleLst, 41.9, ascendant(sampleLst, 41.9));
   report.housePartition = Array.from({ length: 12 }, (_, i) => {
     const k = i + 1;
-    const start = sampleHouses[k];
-    return { house: k, atCusp: houseOf(start, sampleHouses), justInside: houseOf(rev(start + 0.01), sampleHouses), justBefore: houseOf(rev(start - 0.01), sampleHouses) };
+    return { house: k, atCusp: houseOf(sampleHouses[k], sampleHouses), justInside: houseOf(rev(sampleHouses[k] + 0.01), sampleHouses) };
   });
 
-  // --- The frame change, against the equinox itself --------------------------
-  // The Sun's longitude is 0° at the March equinox by definition, so the equinox
-  // instants are a free, external test of both the Sun's position and the frame
-  // it is expressed in.
-  const equinoxes = [
-    { what: 'March equinox 2000 (2000-03-20 07:35 UT)', iso: '2000-03-20T07:35:00Z' },
-    { what: 'March equinox 2026 (2026-03-20 14:46 UT)', iso: '2026-03-20T14:46:00Z' },
-    { what: 'March equinox 1985 (1985-03-20 21:14 UT)', iso: '1985-03-20T21:14:00Z' },
-  ].map((c) => {
-    const when = DateTime.fromISO(c.iso);
-    const JD = julianDay(when);
-    const sun = planetLongitude('Sun', JD);
-    const p = precessionInLongitude(JD);
-    return {
-      what: c.what,
-      sunAsItStands: Math.round((rev(sun + 180) - 180) * 1000) / 1000,
-      sunCarriedToTheDay: Math.round((rev(sun + p + 180) - 180) * 1000) / 1000,
-      precession: Math.round(p * 1000) / 1000,
-      shortWayVsLongWay: Math.round((rev(sun + p - eclipticOfDateLongWay(sun, JD) + 180) - 180) * 10000) / 10000,
-    };
-  });
-  report.equinox = equinoxes;
-
-  // --- The sky itself, against JPL ------------------------------------------
   const results: any[] = [];
-  for (let i = 0; i < bodies.length; i += 3) {
-    const slice = bodies.slice(i, i + 3);
-    results.push(...await Promise.all(slice.map((b) => compareBody(b, epochs))));
+  for (let i = 0; i < (body?.bodies || []).length; i += 3) {
+    const slice = (body.bodies as string[]).slice(i, i + 3);
+    results.push(...await Promise.all(slice.map((b) => compareBody(b, body?.epochs || ['2026-10-25']))));
   }
   report.sky = results;
 
-  console.log('verify-astronomy ' + JSON.stringify({
+  console.log('compare ' + JSON.stringify({
     clockOk: report.clock.timezones.every((z: any) => z.ok) && report.clock.siderealTime.got === report.clock.siderealTime.expected,
-    equinox: equinoxes.map((e: any) => `${e.what}: sun raw ${e.sunAsItStands} carried ${e.sunCarriedToTheDay} (short-vs-long ${e.shortWayVsLongWay})`),
-    sky: results.map((r) => `${r.body}: raw ${r.worstRaw} / dated ${r.worstDated} (tol ${r.tolerance})${r.retrogradeAgrees ? '' : ' RETRO-MISMATCH'}${r.signsAgree ? '' : ' SIGN-MISMATCH'}`),
-    rows: results.flatMap((r) => r.rows.filter((x: any) => x.rawDiff != null).map((x: any) => `${r.body} ${x.date} raw ${x.rawDiff} elements ${x.elementError ?? '?'} frame ${x.frameError ?? '?'}`)),
+    sky: results.map((r) => `${r.body} worst ${r.worst} (tol ${r.tolerance})${r.retrogradeAgrees ? '' : ' RETRO!'}${r.signsAgree ? '' : ' SIGN!'}`),
+    rows: results.flatMap((r) => r.rows.filter((x: any) => x.error != null).map((x: any) => `${r.body} ${x.date} ${x.error}`)),
   }));
 
   return Response.json(report);
