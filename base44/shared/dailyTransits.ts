@@ -196,7 +196,10 @@ export function computeDailyTransits(natal: any, when: DateTime) {
 
   const hardCount = contacts.filter((c) => HARD.has(c.aspect)).length;
   const softCount = contacts.filter((c) => c.aspect === 'trine' || c.aspect === 'sextile').length;
-  const haste = contacts.some((c) => (c.body === 'Mars' || c.body === 'Fast') && HARD.has(c.aspect) && c.weight > 0.9);
+  // Only Mars or the Moon in a hard contact of the chart earns the practical
+  // safety reminder: those are the two that carry speed and heat. Nothing else
+  // is allowed to make the day sound dangerous.
+  const haste = contacts.some((c) => (c.body === 'Mars' || c.body === 'Moon') && HARD.has(c.aspect) && c.weight > 0.9);
 
   // The three-bucket model: push, consolidate, experiment.
   const leaning = softCount > hardCount + 1

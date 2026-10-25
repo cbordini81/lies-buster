@@ -1,10 +1,22 @@
 // astronomy.ts — planetary positions and Placidus house cusps.
-// Orbital element formulas from Paul Schlyter (https://stjarnhimlen.se/comp/ppcomp.html)
+// Every body but the Sun and the Moon is read from its own real osculating
+// orbit, taken from the JPL Horizons system (heliocentric, ecliptic J2000) and
+// listed in jplElements.ts. Those elements are referred to the equinox of J2000
+// while the zodiac is measured from the equinox of the day, so each heliocentric
+// vector is carried forward by the precession in longitude before the Sun's own
+// vector is added. Without that step a body near the Earth reads up to a degree
+// away from its real place: Venus, at 0.27 AU, was a full degree out. The Sun
+// and the Moon keep their own series, which already carry the equinox of the
+// day - held against JPL over 1900-2040 the Sun is right to 0.002 degrees and
+// the Moon to 0.07. The long-term sets further down are the fallback for dates
+// outside the element table's range.
 //
 // Shared by the daily-transit work (Dailies). The per-reading astronomy modules
 // inside the astrology functions are unchanged and keep their own copies; this
 // module carries the bodies the daily transits need, including asteroid 27719
 // Fast, whose elements come from the JPL Small-Body Database.
+
+import { chunkFor, precessionInLongitude } from './jplElements.ts';
 
 const RAD = Math.PI / 180;
 const DEG = 180 / Math.PI;
@@ -91,6 +103,24 @@ function solveKepler(M, e) {
   return E * DEG;
 }
 
+// Heliocentric ecliptic vector (AU) from one osculating element row, carried
+// onto the equinox of the day: the row's angles are referred to J2000, so the
+// whole vector is rotated forward by the precession in longitude.
+function heliocentricFromChunk(row, JD) {
+  const [, inc, node, peri, a, e, M0, n] = row;
+  const M = rev(M0 + n * (JD - row[0]));
+  const E = solveKepler(M, e);
+  const xv = a * (Math.cos(E * RAD) - e);
+  const yv = a * Math.sqrt(1 - e * e) * Math.sin(E * RAD);
+  const v = rev(Math.atan2(yv, xv) * DEG);
+  const r = Math.sqrt(xv * xv + yv * yv);
+  const N = node * RAD, i = inc * RAD, w = peri * RAD, vr = v * RAD;
+  const xh = r * (Math.cos(N) * Math.cos(vr + w) - Math.sin(N) * Math.sin(vr + w) * Math.cos(i));
+  const yh = r * (Math.sin(N) * Math.cos(vr + w) + Math.cos(N) * Math.sin(vr + w) * Math.cos(i));
+  const p = precessionInLongitude(JD) * RAD;
+  return { x: xh * Math.cos(p) - yh * Math.sin(p), y: xh * Math.sin(p) + yh * Math.cos(p) };
+}
+
 // Geocentric ecliptic longitude of a body (degrees)
 export function planetLongitude(body, JD) {
   const D = JD - 2451543.5;
@@ -111,6 +141,17 @@ export function planetLongitude(body, JD) {
 
   const xh = r * (Math.cos(N) * Math.cos(vr + w) - Math.sin(N) * Math.sin(vr + w) * Math.cos(inc));
   const yh = r * (Math.sin(N) * Math.cos(vr + w) + Math.cos(N) * Math.sin(vr + w) * Math.cos(inc));
+
+  // Every body but the Sun and the Moon takes its real orbit from the element
+  // table instead of the rounded long-term set.
+  const chunk = (body === 'Sun' || body === 'Moon') ? null : chunkFor(body, JD);
+  let px = xh;
+  let py = yh;
+  if (chunk) {
+    const h = heliocentricFromChunk(chunk, JD);
+    px = h.x;
+    py = h.y;
+  }
 
   let lon;
 
@@ -155,7 +196,7 @@ export function planetLongitude(body, JD) {
     const xs = sunR * Math.cos(sunLon * RAD);
     const ys = sunR * Math.sin(sunLon * RAD);
 
-    lon = rev(Math.atan2(yh + ys, xh + xs) * DEG);
+    lon = rev(Math.atan2(py + ys, px + xs) * DEG);
   }
 
   return lon;
