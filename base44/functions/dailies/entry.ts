@@ -52,18 +52,28 @@ export default async function (req) {
     const lang = langRaw === 'it' ? 'it' : langRaw === 'es' ? 'es' : 'en';
 
     // The member's own calendar day, taken from their device's time zone, so the
-    // brief turns over at their midnight rather than at UTC's.
-    const zone = typeof body?.timezone === 'string' ? body.timezone : '';
-    const localNow = zone ? DateTime.now().setZone(zone) : DateTime.now().toUTC();
-    const readingDate = (localNow.isValid ? localNow : DateTime.now().toUTC()).toISODate() as string;
+    // brief turns over at their midnight rather than at UTC's. The zone is
+    // validated once here and that same clock is used for the chart work below,
+    // so the day a brief is filed under and the sky it is read from never disagree.
+    const zone = typeof body?.timezone === 'string' ? body.timezone.trim() : '';
+    const zoned = zone ? DateTime.now().setZone(zone) : null;
+    const localNow = zoned?.isValid ? zoned : DateTime.now().toUTC();
+    const readingDate = localNow.toISODate() as string;
 
     // One brief per member per day: the day's reading, if it has already been
     // cast, comes back from the record without touching the model again.
-    const cachedRes = await base44.entities.DailyReading.filter(
-      { user_id: user.id, reading_date: readingDate, language: lang },
-      { limit: 1, sort: '-created_date' },
-    );
-    const cached = cachedRes?.items?.[0];
+    // The held brief is an economy, never a dependency: if the day's record
+    // cannot be read, the brief is simply cast again.
+    let cached: any = null;
+    try {
+      const cachedRes = await base44.entities.DailyReading.filter(
+        { user_id: user.id, reading_date: readingDate, language: lang },
+        { limit: 1, sort: '-created_date' },
+      );
+      cached = cachedRes?.items?.[0] || null;
+    } catch (e) {
+      console.warn('dailies: could not read the held brief, casting one instead', { message: (e as Error)?.message });
+    }
     if (cached?.guidance) {
       return Response.json({ guidance: cached.guidance, date: readingDate, cached: true });
     }
@@ -77,7 +87,7 @@ export default async function (req) {
       (user.full_name || '').trim();
 
     const natal = await computeNatal(person);
-    const transits = computeDailyTransits(natal, DateTime.now().toUTC());
+    const transits = computeDailyTransits(natal, localNow);
 
     const prompt = buildDailyPrompt({
       name: memberName,
@@ -121,12 +131,18 @@ export default async function (req) {
     // A brief written in the wrong language is still shown, but it is never kept
     // for the day: the next tap casts the day afresh in the right language.
     if (!wrongLanguage) {
-      await base44.entities.DailyReading.create({
-        user_id: user.id,
-        reading_date: readingDate,
-        language: lang,
-        guidance,
-      });
+      // Held for the day when it can be. A failed write costs a re-cast, never
+      // the brief the member is waiting for.
+      try {
+        await base44.entities.DailyReading.create({
+          user_id: user.id,
+          reading_date: readingDate,
+          language: lang,
+          guidance,
+        });
+      } catch (e) {
+        console.warn('dailies: could not hold the brief for the day', { message: (e as Error)?.message });
+      }
     }
 
     return Response.json({ guidance, date: readingDate, cached: false });
