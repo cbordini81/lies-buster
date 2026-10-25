@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import localize from "@/lib/i18n/localize";
-import { Moon, Sparkles, Calendar, Home as HomeIcon } from "lucide-react";
+import { Moon, Sparkles, Calendar, Home as HomeIcon, Printer } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { displayName } from "@/lib/userName";
 import { readBirthDetails, saveBirthDetails } from "@/lib/birthDetails";
@@ -11,6 +11,7 @@ import CityScroll from "@/components/CityScroll";
 import { describeFullMoonAspect } from "@/lib/fullMoonAspects";
 import { fullMoonHouseMeaning } from "@/lib/fullMoonHouses";
 import { composeFullMoonInterpretation } from "@/lib/fullMoonReading";
+import { printFullMoonReading } from "@/lib/fullMoonPrint";
 import { isValidBirthDate, MIN_BIRTH_DATE, MAX_BIRTH_DATE } from "@/lib/birthDate";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import AmbientMusic from "@/components/AmbientMusic";
@@ -162,6 +163,12 @@ export default function FullMoonTransit({ analysisTotalCount, allFeaturesUnlocke
   const fullMoons = data?.fullMoons || [];
   const selected = fullMoons[selectedIdx];
   const interpretation = selected ? composeFullMoonInterpretation(selected, lang) : "";
+
+  // The reading on screen, laid out for paper — the browser's print dialog is
+  // also where it is saved as a PDF.
+  const handlePrint = () => {
+    printFullMoonReading({ name, birthDate, birthTime, birthPlace, fullMoon: selected, interpretation, lang });
+  };
 
   if (locked) {
     return localize(
@@ -484,7 +491,23 @@ export default function FullMoonTransit({ analysisTotalCount, allFeaturesUnlocke
 
       {/* Share buttons */}
       {!loading && data && interpretation && (
-        <div className="mt-4">
+        <div className="mt-4 space-y-4">
+          <div className="flex justify-center">
+            <button
+              onClick={handlePrint}
+              className="group flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium transition-all hover:scale-105 active:scale-95"
+              style={{
+                fontFamily: SERIF,
+                background: "linear-gradient(135deg, #c5a059, #a8843e)",
+                color: "#fff",
+                boxShadow: "0 2px 6px rgba(60,40,80,0.2)",
+                border: "1px solid #8b6f2e",
+              }}
+            >
+              <Printer className="w-4 h-4" />
+              <span>{lang === "it" ? "Stampa / Salva" : lang === "es" ? "Imprimir / Guardar" : "Print / Save"}</span>
+            </button>
+          </div>
           <ReadingShare
             title={`Full Moon in ${selected.moonSign} — ${selected.dateLabel}`}
             text={interpretation}
