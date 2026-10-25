@@ -15,7 +15,7 @@ const FEATURES = {
       title: "Dailies",
       tagline: "Your day and what it holds.",
       intro:
-        "Every morning the sky has moved a little further on, and it brushes against the chart of your first breath in a way that is entirely its own. Dailies reads that brush and hands the day back to you in ordinary language: where to put your weight, where to slow down, and which small mishap is worth heading off before it happens.",
+        "Every morning the sky has moved a little further on, and it brushes against the chart of your first breath in a way that is entirely its own. By analyzing your actual natal chart (and not just going by your astrological sign), Dailies provides a personalized forecast of the day ahead.",
       points: [
         {
           label: "Each day",
