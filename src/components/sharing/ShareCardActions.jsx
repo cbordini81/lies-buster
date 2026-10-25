@@ -2,20 +2,24 @@ import React, { useState } from "react";
 import { Download, ExternalLink, Loader2, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { canOpenShareSheet, shareImageCard } from "@/lib/buildShareImage";
+import { canSendToShareSheet, shareImageCard } from "@/lib/buildShareImage";
 
 // Instagram and Facebook have no web address that accepts a picture, so a button
-// that merely "opens" them can never carry the image — which is why the old one
-// led nowhere. The phone's own share menu is the one place both apps do accept a
-// picture, so that is offered first; and where the menu cannot open (a desktop
-// browser, or the app running inside a frame) the image is saved and the words
-// copied, so the post can still be finished by hand instead of dead-ending.
+// that merely "opens" them can never carry the image. The phone's own share menu
+// is the one place both apps do accept a picture — but it is refused inside a
+// frame without the web-share permission (the builder preview) and in most
+// in-app webviews, so it is only offered when it can really take the image.
+// Where it cannot, the image is put on the screen to press and hold, the words
+// are copied, and the app is one tap away: a finished post either way, never a
+// button that leads nowhere.
 export default function ShareCardActions({ image, platform, caption }) {
   const { lang } = useLanguage();
   const it = lang === "it";
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
-  const sheet = canOpenShareSheet();
+  const sheet = canSendToShareSheet(image.file);
+  const framed = typeof window !== "undefined" && window.self !== window.top;
+  const where = platform || (it ? "L'app" : "the app");
 
   const saveImage = () => {
     const link = document.createElement("a");
@@ -26,8 +30,6 @@ export default function ShareCardActions({ image, platform, caption }) {
     link.remove();
   };
 
-  // The last resort that always completes: the picture on the device, the words
-  // on the clipboard.
   const saveAndCopy = async (note) => {
     setBusy(true);
     setStatus("");
@@ -41,7 +43,6 @@ export default function ShareCardActions({ image, platform, caption }) {
         copied = false;
       }
     }
-    const where = platform || (it ? "L'app" : "The app");
     setStatus(
       it
         ? `${note} ${where}: avvia un nuovo post, allega l'immagine salvata${copied ? " e incolla le parole, già negli appunti." : "."}`
@@ -63,8 +64,8 @@ export default function ShareCardActions({ image, platform, caption }) {
       } else {
         await saveAndCopy(
           it
-            ? "Qui il menu di condivisione non si apre, quindi l'immagine è stata salvata."
-            : "The share menu cannot open here, so the image was saved."
+            ? "Il menu di condivisione non si è aperto, quindi l'immagine è stata salvata."
+            : "The share menu did not open, so the image was saved."
         );
       }
     } finally {
@@ -106,8 +107,12 @@ export default function ShareCardActions({ image, platform, caption }) {
       {!sheet && (
         <p className="text-xs text-muted-foreground">
           {it
-            ? `${platform || "Instagram e Facebook"} non accetta un'immagine da un sito: salvala qui, aprila nell'app e allega l'immagine al nuovo post.`
-            : `${platform || "Instagram and Facebook"} cannot take a picture straight from a website: save it here, open the app, and attach it to your new post.`}
+            ? framed
+              ? `L'anteprima gira dentro un riquadro, dove il menu di condivisione del telefono non si apre — e ${where} non accetta comunque un'immagine da un sito. Apri l'app pubblicata sul telefono per condividere, oppure tieni premuta l'immagine qui sopra per salvarla e allegarla a un nuovo post.`
+              : `Il menu di condivisione del telefono non è disponibile qui, quindi ${where} non può ricevere l'immagine direttamente. Tieni premuta l'immagine qui sopra per salvarla, poi allega l'immagine al nuovo post.`
+            : framed
+              ? `The preview runs inside a frame, where your phone's share menu cannot open — and ${where} cannot take a picture straight from a website in any case. Open the published app on your phone to share, or press and hold the image above to save it and attach it to a new post.`
+              : `Your phone's share menu is not available here, so ${where} cannot receive the picture directly. Press and hold the image above to save it, then attach it to your new post.`}
         </p>
       )}
 

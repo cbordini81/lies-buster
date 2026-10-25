@@ -18,14 +18,19 @@ export default function ShareCardDialog({ platform, onClose, image, error, build
         <DialogHeader>
           <DialogTitle>{it ? "Condividi su" : "Share on"} {platform}</DialogTitle>
           <DialogDescription>{it
-            ? `Il telefono apre il suo menu di condivisione: scegli ${platform} e l'immagine viaggia già allegata. Se il menu non si apre (su un computer, o dentro l'anteprima), salva l'immagine, copia le parole e incollale in un nuovo post.`
-            : `Your phone opens its own share menu: choose ${platform} and the image travels already attached. If that menu cannot open (on a computer, or inside the preview), save the image, copy the words, and paste them into a new post.`}
+            ? `${platform} non accetta un'immagine da un sito: ci arriva solo passando dal menu di condivisione del telefono, dove l'immagine viaggia già allegata. Dove quel menu non è disponibile, salva l'immagine, copia le parole e incollale in un nuovo post.`
+            : `${platform} cannot take a picture straight from a website: it arrives only through your phone's share menu, with the image already attached. Where that menu is not available, save the image, copy the words, and paste them into a new post.`}
           </DialogDescription>
         </DialogHeader>
         {!image && !error && <div role="status" className="flex items-center justify-center gap-2 py-12 text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" />{it ? "Preparo l'immagine…" : "Preparing image…"}</div>}
         {error && !image && <div className="space-y-2"><p role="alert" className="text-sm text-destructive">{it ? "Impossibile preparare l'immagine" : "Couldn't prepare the image"}: {error}</p><Button type="button" variant="outline" onClick={retry}>{it ? "Riprova" : "Try again"}</Button></div>}
         {image && <>
           <Image src={image.url} alt={it ? "L'immagine del risultato da condividere" : "The actual result image to share"} className="aspect-square w-full rounded-md border border-border" fittingType="fit" />
+          {/* The picture on the screen is itself a way through: every phone lets
+              it be pressed and held and saved, even where a download is refused. */}
+          <p className="text-xs text-muted-foreground text-center">
+            {it ? "Tieni premuta l'immagine per salvarla sul telefono." : "Press and hold the image to save it to your phone."}
+          </p>
           {building && <p role="status" className="flex items-center gap-2 text-xs text-muted-foreground"><Loader2 className="h-3.5 w-3.5 animate-spin" />{it ? "Aggiorno l'immagine…" : "Refreshing image…"}</p>}
           <ShareCardActions key={image.url} image={image} platform={platform} caption={caption} />
         </>}
