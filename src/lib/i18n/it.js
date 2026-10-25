@@ -316,7 +316,7 @@ const it = {
   // Full Moon intro
   "dailies.heading": "Il Giorno",
   "dailies.today": "Oggi",
-  "dailies.intro.description": "La giornata che hai davanti, letta dalla tua carta e detta con parole semplici: dove mettere il peso, dove rallentare, cosa conviene rimandare a domani. Circa centocinquanta parole di vita quotidiana — nessun pianeta, nessun aspetto, nessun gergo.",
+  "dailies.intro.description": "La giornata che hai davanti, letta dalle influenze dei transiti REALI sulla tua carta e spiegata con parole semplici con cui puoi lavorare",
   "dailies.generate": "Leggi il testo di oggi",
   "dailies.reading": "Sto leggendo la giornata…",
   "dailies.needValidDate": "Serve una data di nascita per leggere la giornata.",

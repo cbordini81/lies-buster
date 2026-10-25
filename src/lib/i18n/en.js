@@ -316,7 +316,7 @@ const en = {
   // Full Moon intro
   "dailies.heading": "Dailies",
   "dailies.today": "Today",
-  "dailies.intro.description": "The day ahead, read from your own chart and said plainly: what to put your weight behind, where to slow down, and what is better left until tomorrow. About a hundred and fifty words of ordinary life — no planets, no aspects, no jargon.",
+  "dailies.intro.description": "The day ahead, read with the influences of REAL transits on your own chart and explained in plain words you can work with",
   "dailies.generate": "Read today's brief",
   "dailies.reading": "Reading the day…",
   "dailies.needValidDate": "A date of birth is needed to read the day.",
