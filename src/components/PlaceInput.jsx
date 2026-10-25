@@ -93,7 +93,7 @@ export default function PlaceInput({
       )}
       {show && (
         <div
-          className="absolute z-50 left-0 right-0 mt-1 rounded-lg shadow-lg overflow-hidden"
+          className="absolute z-30 left-0 right-0 mt-1 rounded-lg shadow-lg overflow-hidden"
           style={{ background: parchment, border: `1px solid ${gold}`, boxShadow: "0 4px 16px rgba(80,60,30,0.2)" }}
         >
           {results.map((c, i) => {

@@ -330,7 +330,12 @@ export default function Home() {
   return localize(
     <div className="min-h-screen bg-neutral-950">
       <FirstVisitIntro forceOpen={forceIntro} onClose={() => setForceIntro(false)} />
-      <header className="bg-black/95 backdrop-blur-md sticky top-0 z-10 border-b border-amber-500/15 pt-safe">
+      {/* The bar owns the top layer, above every card in the page: the feature
+          cards sit at z-10 inside main, which is later in the document, so at an
+          equal z-index they painted over the bar and slid across the top of the
+          screen as the page scrolled. Opaque, too, so nothing showing through it
+          ever muddies the top of the screen. Dialogs stay above it at z-50. */}
+      <header className="bg-black sticky top-0 z-40 border-b border-amber-500/15 pt-safe">
         <div className="max-w-5xl mx-auto px-4 py-3 sm:px-5 sm:py-4 flex items-center gap-2.5 sm:gap-3">
           <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden shadow-sm shrink-0 ring-1 ring-amber-500/20">
             <Image src="https://media.base44.com/images/public/6aafd5c24c489833c29eef62/1be59fbf7_davinci__image1__i_want_actual_binary_code_to_show_through2.png" alt="Lies Buster logo" className="w-full h-full" fittingType="fill" />

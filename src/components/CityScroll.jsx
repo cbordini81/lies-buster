@@ -126,7 +126,7 @@ export default function CityScroll({ selectedPlace, onSelect }) {
 
       {open && (
         <div
-          className="absolute z-50 mt-2 w-full rounded-lg shadow-lg overflow-hidden"
+          className="absolute z-30 mt-2 w-full rounded-lg shadow-lg overflow-hidden"
           style={{ background: PARCHMENT, border: `1px solid ${GOLD}`, boxShadow: "0 4px 16px rgba(80,60,30,0.2)" }}
         >
           {/* Search bar */}
