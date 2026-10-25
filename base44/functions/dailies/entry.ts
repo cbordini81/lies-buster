@@ -1,7 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { DateTime } from 'npm:luxon@3.5.0';
 import { computeNatal, computeDailyTransits } from '../../shared/dailyTransits.ts';
-import { hasFullAccess, hasAllFeatures } from '../../shared/entitlement.ts';
+import { hasFullAccess } from '../../shared/entitlement.ts';
 import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
 import { buildDailyPrompt } from './prompt.ts';
 
@@ -19,12 +19,9 @@ import { buildDailyPrompt } from './prompt.ts';
 //    members are refused before any chart work or credit is spent.
 //  - One reading per member per day per language: the day's brief is cached, so
 //    re-opening the screen costs nothing and cannot be made to re-run the model.
-//  - The owner-granted all-features override opens it without the milestone.
+//  - No milestone: Dailies is always open for an entitled member, like Tarot, so
+//    it never waits on a count of reckonings.
 const rateLimitOk = createRateLimiter(20);
-
-// Dailies belongs to the natal-chart family, so it opens with the Astro reading
-// at the same milestone of twenty reckonings.
-const MILESTONE = 20;
 
 export default async function (req) {
   try {
@@ -43,16 +40,6 @@ export default async function (req) {
 
     if (!(await hasFullAccess(base44, user))) {
       return Response.json({ error: 'Subscription required' }, { status: 403 });
-    }
-
-    // Derived from the caller's own records server-side, so a client flag cannot
-    // open the feature early.
-    const analysisCount = await base44.entities.Analysis.count({}) || 0;
-    if (analysisCount < MILESTONE && !(await hasAllFeatures(base44, user))) {
-      return Response.json(
-        { error: `The daily brief opens at the milestone of ${MILESTONE} reckonings.` },
-        { status: 403 },
-      );
     }
 
     const body = await req.json().catch(() => ({}));

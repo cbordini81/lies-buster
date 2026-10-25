@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import DailiesScroll from "@/components/dailies/DailiesScroll";
 import DailyGuidanceCard from "@/components/dailies/DailyGuidanceCard";
-import DailiesLocked from "@/components/dailies/DailiesLocked";
 import MysticWheel from "@/components/MysticWheel";
 import ReadingShare from "@/components/ReadingShare";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -21,7 +20,7 @@ const LOCALES = { en: "en-AU", it: "it-IT", es: "es-ES" };
 // The reading is held server-side for the day, so reopening Dailies on the same
 // day — in the same language — shows the same brief and costs nothing.
 
-export default function Dailies({ analysisTotalCount, allFeaturesUnlocked }) {
+export default function Dailies() {
   const { lang, t } = useLanguage();
   const [guidance, setGuidance] = useState("");
   const [readingDate, setReadingDate] = useState("");
@@ -34,10 +33,6 @@ export default function Dailies({ analysisTotalCount, allFeaturesUnlocked }) {
   useEffect(() => {
     if (guidance) briefRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [guidance]);
-
-  // Dailies opens together with the Astro reading, at the same milestone, and
-  // opens for anyone the owner has granted all features to.
-  const locked = !allFeaturesUnlocked && (analysisTotalCount ?? 0) < 20;
 
   const dateLabel = readingDate
     ? new Date(`${readingDate}T12:00:00`).toLocaleDateString(LOCALES[lang] || LOCALES.en, {
@@ -71,8 +66,6 @@ export default function Dailies({ analysisTotalCount, allFeaturesUnlocked }) {
     }
     setLoading(false);
   };
-
-  if (locked) return <DailiesLocked analysisTotalCount={analysisTotalCount} />;
 
   return (
     <div className="max-w-3xl mx-auto">

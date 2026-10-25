@@ -525,7 +525,7 @@ export default function Home() {
         tab === "dailies" ?
         <div>
           <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} analysisTotalCount={analysisTotalCount} />
-          <Dailies analysisTotalCount={analysisTotalCount} allFeaturesUnlocked={allFeatures} />
+          <Dailies />
           <FeatureBottomBar setTab={setTab} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisTotalCount={analysisTotalCount} />
         </div> :
         tab === "twinflames" ?

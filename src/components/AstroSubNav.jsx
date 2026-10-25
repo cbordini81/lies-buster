@@ -37,6 +37,14 @@ export default function AstroSubNav({ tab, setTab, astroUnlocked, twinFlamesUnlo
           }`}>
           <Sparkles className="w-4 h-4 fill-indigo-400 text-indigo-500 shrink-0" /> <span className="truncate">{t("tab.tarot")}</span>
         </button>
+        {/* Dailies stands beside Tarot: it is always open, so it carries no lock. */}
+        <button
+          onClick={() => setTab("dailies")}
+          className={`w-full sm:w-auto flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 sm:py-1.5 rounded-lg text-sm font-medium transition border active:scale-95 ${
+            tab === "dailies" ? "bg-orange-50 text-orange-900 shadow-sm border-orange-300" : "text-orange-700 hover:text-orange-900 border-orange-200/60 hover:bg-orange-50/50"
+          }`}>
+          <Sun className="w-4 h-4 shrink-0" /> <span className="truncate">{t("tab.dailies")}</span>
+        </button>
         <button
           onClick={goAstro}
           className={`w-full sm:w-auto flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 sm:py-1.5 rounded-lg text-sm font-medium transition border active:scale-95 ${
@@ -55,17 +63,6 @@ export default function AstroSubNav({ tab, setTab, astroUnlocked, twinFlamesUnlo
           }`}>
           <FullMoonIcon className="w-4 h-4 shrink-0" />
           <span className="bg-gradient-to-r from-slate-200 via-slate-400 to-slate-500 bg-clip-text text-transparent truncate">{t("tab.fullmoon")}</span>
-        </button>
-        <button
-          onClick={() => setTab("dailies")}
-          className={`w-full sm:w-auto flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 sm:py-1.5 rounded-lg text-sm font-medium transition border active:scale-95 ${
-            tab === "dailies" ? "bg-orange-50 text-orange-900 shadow-sm border-orange-300" : "text-orange-700 hover:text-orange-900 border-orange-200/60 hover:bg-orange-50/50"
-          }`}>
-          <Sun className="w-4 h-4 shrink-0" /> <span className="truncate">{t("tab.dailies")}</span>
-          {!astroUnlocked && <>
-            <Lock className="w-3 h-3 text-orange-500/70 shrink-0" />
-            <Hint remaining={Math.max(0, 20 - (analysisTotalCount || 0))} />
-          </>}
         </button>
       </div>
       {/* Full explanation of whatever feature is open — shown by itself the
