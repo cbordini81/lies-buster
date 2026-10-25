@@ -37,13 +37,23 @@ export default function AstroSubNav({ tab, setTab, astroUnlocked, twinFlamesUnlo
           }`}>
           <Sparkles className="w-4 h-4 fill-indigo-400 text-indigo-500 shrink-0" /> <span className="truncate">{t("tab.tarot")}</span>
         </button>
-        {/* Dailies stands beside Tarot: it is always open, so it carries no lock. */}
+        {/* Dailies stands beside Tarot: it is always open, so it carries no lock.
+            It wears the Candy Confetti tangerine-to-pink rather than the pale
+            outline its neighbours use, so it reads at a glance as its own thing.
+            Its sun is filled and glowing instead of a thin outline, so the mark
+            actually reads as a sun. */}
         <button
           onClick={() => setTab("dailies")}
-          className={`w-full sm:w-auto flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 sm:py-1.5 rounded-lg text-sm font-medium transition border active:scale-95 ${
-            tab === "dailies" ? "bg-orange-50 text-orange-900 shadow-sm border-orange-300" : "text-orange-700 hover:text-orange-900 border-orange-200/60 hover:bg-orange-50/50"
+          className={`w-full sm:w-auto flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 sm:py-1.5 rounded-lg text-sm font-extrabold text-white border transition active:scale-95 ${
+            tab === "dailies"
+              ? "bg-gradient-to-br from-orange-500 to-pink-500 border-white/50 ring-2 ring-orange-300 shadow-lg shadow-orange-500/40"
+              : "bg-gradient-to-br from-orange-400 to-orange-600 border-orange-300/70 shadow-md shadow-orange-500/25 hover:from-orange-500 hover:to-pink-500"
           }`}>
-          <Sun className="w-4 h-4 shrink-0" /> <span className="truncate">{t("tab.dailies")}</span>
+          <Sun
+            className="w-[17px] h-[17px] shrink-0 fill-amber-100 text-amber-100 drop-shadow-[0_0_5px_rgba(255,255,255,0.95)]"
+            strokeWidth={2.5}
+          />
+          <span className="truncate">{t("tab.dailies")}</span>
         </button>
         <button
           onClick={goAstro}
