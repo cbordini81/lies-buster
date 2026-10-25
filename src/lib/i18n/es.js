@@ -507,6 +507,43 @@ const es = {
   "admin.grantsDone": "Todas las funciones desbloqueadas para {email}.",
   "admin.grantsRevoked": "Acceso completo eliminado para {email}.",
   "admin.grantsError": "No se pudo actualizar el acceso. Inténtalo de nuevo.",
+
+  // Contact, shell and badges — additional
+  "support.honeypot": "Sitio web (dejar vacío)",
+  "support.emailPlaceholder": "tu@ejemplo.com",
+  "tab.soul": "Alma",
+  "profile.supportInbox": "Bandeja de soporte",
+  "gate.subscribeToContinue": "Suscríbete para continuar",
+  "fullmoon.moonRising": "La luna está saliendo…",
+  "fullmoon.needValidDate": "Se necesita una fecha de nacimiento válida para trazar el sendero lunar.",
+
+  // Readings — additional
+  "tarot.yourDraw": "Tu tirada",
+  "tarot.error": "No se pudieron leer las cartas ahora mismo.",
+  "tarot.followUpError": "No se pudo leer la carta ahora mismo.",
+  "twinflames.yourFlame": "Tu Llama",
+  "twinflames.theirFlame": "Su Llama",
+  "twinflames.starsAligning": "Las estrellas se están alineando…",
+  "twinflames.revealComposite": "Revelar nuestra carta compuesta",
+  "twinflames.revealKarmic": "Revelar nuestro vínculo kármico",
+
+  // Paywall and plans — additional
+  "paywall.heading": "Suscríbete en nuestra web",
+  "paywall.body": "Apple y Google exigen que las suscripciones digitales se completen a través de nuestra web. Toca abajo para abrirla en tu navegador, elige un plan y tu acceso Premium se desbloqueará aquí automáticamente.",
+  "paywall.continue": "Continuar en la web",
+  "paywall.opensInBrowser": "Se abre en tu navegador. Cancela cuando quieras.",
+  "plans.choosePlan": "Elige tu plan",
+  "plans.unlockUnlimited": "Desbloquea el análisis ilimitado de engaño y conducta. Cancela cuando quieras.",
+  "plans.paypal": "PayPal",
+  "plans.paypalOnly": "PayPal solo está disponible para pagos en USD.",
+  "plans.allowPopups": "Permite las ventanas emergentes para continuar al pago.",
+  "plans.paypalError": "No se pudo abrir el pago con PayPal. Inténtalo de nuevo.",
+  "plans.planUnavailable": "Este plan no está disponible ahora mismo. Inténtalo de nuevo.",
+  "plans.invalidPromo": "Código promocional no válido",
+  "plans.checkoutError": "No se pudo abrir el pago. Inténtalo de nuevo.",
+  "plans.codeApplied": "El código \"{code}\" se aplicará al pagar →",
+  "plans.allPrices": "Todos los precios se muestran en {currency}. Pago seguro con Stripe.",
+  "plans.autoRenew": "Las suscripciones se renuevan automáticamente salvo cancelación. Gestiona o cancela tu suscripción cuando quieras desde los ajustes de tu cuenta o a través de Stripe. Los precios y la disponibilidad pueden cambiar. Lies Buster se ofrece solo con fines informativos y no constituye asesoramiento legal, médico ni profesional.",
 };
 
 export default es;

@@ -5,7 +5,7 @@
 const it = {
   // Header / shell
   "app.tagline": "Analisi neurolinguistica e comportamentale dell'inganno basata su competenza professionale reale.",
-  "app.footer": "Lies Buster fornisce un'analisi neurolinguistica e comportamentale a scopo informativo only, e non deve essere usata come prova in decisioni legali, mediche o lavorative.",
+  "app.footer": "Lies Buster fornisce un'analisi neurolinguistica e comportamentale a scopo puramente informativo, e non deve essere usata come prova in decisioni legali, mediche o lavorative.",
 
   // Tabs
   "tab.analyze": "Analizza",
@@ -581,6 +581,9 @@ const it = {
   "admin.grantsDone": "Tutte le funzioni sbloccate per {email}.",
   "admin.grantsRevoked": "Accesso completo rimosso per {email}.",
   "admin.grantsError": "Impossibile aggiornare l'accesso. Riprova.",
+
+  // Gate — additional
+  "gate.subscribeToContinue": "Abbonati per continuare",
 };
 
 export default it;
