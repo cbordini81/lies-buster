@@ -157,7 +157,7 @@ export const BANNED_RETRY: Record<Lang, (words: string[]) => string> = {
 // words: the rules above hold the brief at about 185-200, and one that comes back
 // slightly over that is still the brief the member is owed. What the guard is for
 // is the day a model adds the notes up instead of fitting them in.
-export const MAX_WORDS = 225;
+export const MAX_WORDS = 208;
 
 export function countWords(text: string): number {
   return String(text || '').trim().split(/\s+/).filter(Boolean).length;
@@ -169,11 +169,11 @@ export function countWords(text: string): number {
 // shorter" alone leaves a model where it was: it has to be told what to cut.
 export const LENGTH_RETRY: Record<Lang, (words: number) => string> = {
   en: (n) =>
-    `The brief you wrote is ${n} words, which is too long: it has to be read in under a minute, at about 185 words and never more than 200. Write the WHOLE brief again, in English, and cut at least ${Math.max(30, n - 190)} words out of it by removing padding — the idea said twice, the second example, the sentence that only decorates, and any note given two sentences that fits in one short one. Keep what the day opens for them first, then what to watch, then the heart, and keep the body, words and reading-it-clearly notes wherever the notes called for them, each inside a single short sentence. Cut the padding, never the advice, and never a note that was asked for.`,
+    `The brief you wrote is ${n} words, which is too long: it has to be read in under a minute, at about 185 words and never more than 200. Write the WHOLE brief again, in English, as exactly three short paragraphs — each one about 60 words and none longer than 65 — and no more than 195 words in total, counting the words as you write. Cut at least ${Math.max(30, n - 190)} words out of it, taking out only padding — the idea said twice, the second example, the sentence that only decorates, and any note given two sentences that fits in one short one. Keep what the day opens for them first, then what to watch, then the heart, and keep the body, words and reading-it-clearly notes wherever the notes called for them, each inside a single short sentence. Cut the padding, never the advice, and never a note that was asked for.`,
   it: (n) =>
-    `Il brief che hai scritto è di ${n} parole: è troppo lungo, va letto in meno di un minuto, intorno alle 185 parole e mai più di 200. Scrivi di nuovo l'INTERO brief, in italiano, togliendo almeno ${Math.max(30, n - 190)} parole di riempitivo — l'idea detta due volte, il secondo esempio, la frase che decora soltanto, e ogni nota scritta in due frasi che sta in una sola. Tieni prima ciò che il giorno apre, poi ciò a cui fare attenzione, poi il cuore, e mantieni le note su corpo, parole e lettura chiara dove le note le chiedevano, ognuna in una sola frase breve. Taglia il riempitivo, mai il consiglio, e mai una nota richiesta.`,
+    `Il brief che hai scritto è di ${n} parole: è troppo lungo, va letto in meno di un minuto, intorno alle 185 parole e mai più di 200. Scrivi di nuovo l'INTERO brief, in italiano, come esattamente tre paragrafi brevi — ognuno di circa 60 parole e nessuno più lungo di 65 — e non più di 195 parole in tutto, contando le parole mentre scrivi. Togli almeno ${Math.max(30, n - 190)} parole, solo di riempitivo — l'idea detta due volte, il secondo esempio, la frase che decora soltanto, e ogni nota scritta in due frasi che sta in una sola. Tieni prima ciò che il giorno apre, poi ciò a cui fare attenzione, poi il cuore, e mantieni le note su corpo, parole e lettura chiara dove le note le chiedevano, ognuna in una sola frase breve. Taglia il riempitivo, mai il consiglio, e mai una nota richiesta.`,
   es: (n) =>
-    `El informe que has escrito tiene ${n} palabras: es demasiado largo, se lee en menos de un minuto, unas 185 palabras y nunca más de 200. Escribe de nuevo el INFORME ENTERO, en español, quitando al menos ${Math.max(30, n - 190)} palabras de relleno — la idea dicha dos veces, el segundo ejemplo, la frase que solo decora, y cada nota escrita en dos frases que cabe en una. Mantén primero lo que el día abre, luego lo que hay que vigilar, luego el corazón, y conserva las notas sobre el cuerpo, las palabras y la lectura clara donde las notas las pedían, cada una en una sola frase breve. Recorta el relleno, nunca el consejo, y nunca una nota pedida.`,
+    `El informe que has escrito tiene ${n} palabras: es demasiado largo, se lee en menos de un minuto, unas 185 palabras y nunca más de 200. Escribe de nuevo el INFORME ENTERO, en español, como exactamente tres párrafos breves — cada uno de unas 60 palabras y ninguno de más de 65 — y no más de 195 palabras en total, contando las palabras mientras escribes. Quita al menos ${Math.max(30, n - 190)} palabras, solo de relleno — la idea dicha dos veces, el segundo ejemplo, la frase que solo decora, y cada nota escrita en dos frases que cabe en una. Mantén primero lo que el día abre, luego lo que hay que vigilar, luego el corazón, y conserva las notas sobre el cuerpo, las palabras y la lectura clara donde las notas las pedían, cada una en una sola frase breve. Recorta el relleno, nunca el consejo, y nunca una nota pedida.`,
 };
 
 export function buildDailyPrompt(params: {
@@ -281,7 +281,7 @@ export function buildDailyPrompt(params: {
 
     nameRule,
 
-    `WHAT IT IS: about 190 words (175 to 200, never more) of practical, everyday guidance for one single day. Three short paragraphs separated by a blank line — two of practical guidance for the day, then a closing one on the heart — plain sentences, no headings, no lists, no bullet points, no emoji, no markdown. They read it first thing in the morning: by the last line they should feel steadied, supported and quietly looking forward to the day in front of them. Every note below sits inside this same budget rather than adding to it, so if the brief is running long, cut the padding — the repeated idea, the second example, the sentence that only decorates — and never one of the notes it was asked to carry.`,
+    `WHAT IT IS: practical, everyday guidance for one single day: about 185 words in total, never more than 200, in exactly three short paragraphs separated by a blank line — each of the three about 60 words and never more than 65 — two of practical guidance for the day, then a closing one on the heart — plain sentences, no headings, no lists, no bullet points, no emoji, no markdown. They read it first thing in the morning: by the last line they should feel steadied, supported and quietly looking forward to the day in front of them. Every note below sits inside this same budget rather than adding to it, so if the brief is running long, cut the padding — the repeated idea, the second example, the sentence that only decorates — and never one of the notes it was asked to carry.`,
 
     `WHAT IT IS FOR — THE DAY'S NEW OPPORTUNITIES AND WHAT TO WATCH, IN A COMPASSIONATE, PRACTICAL VOICE: the brief hands them two things and nothing else: the openings this particular day is making for them (what is easier, quicker, warmer or more open than usual today, and the one move that takes it), and the few things worth watching out for (what the day can trip them on, said early enough to step around it). Write it the way a kind, practical person who has already lived this day would: on their side from the first word to the last, never scolding, never disappointed in them, never implying they have been careless until now. A heavy day is weather, not their fault - say what the day asks of them, never what it says about them.`,
 
@@ -334,6 +334,17 @@ export function buildDailyPrompt(params: {
 
     `OUTPUT ONLY THE BRIEF in ${LANGUAGE_NAME[lang]}. No greeting line beyond the use of their name, no title, no sign-off, no quotation marks around the whole thing, no notes to the reader.`,
   ].filter(Boolean);
+
+  // On a day when several of the optional notes are live at once — the body, the
+  // belief, the words and devices, the seeing clearly, the good idea — they must
+  // not each take a sentence of their own: the brief is still one short read, so
+  // they are carried as short clauses inside the sentences already being written.
+  const optionalNotes = [bodyCare.active, selfBelief.active, comms.active, clarity.active, bright.active].filter(Boolean).length;
+  if (optionalNotes >= 3) {
+    rules.push(
+      `SEVERAL EXTRA NOTES ARE LIVE TODAY (${optionalNotes} of them): every one of them still has to reach the brief, but none of them gets a sentence of its own — each one goes inside a sentence you are already writing, as a short clause. If each one takes its own sentence the brief runs long and stops being the short read it promises. Before you finish, read the brief back once and check that every one of those notes is in it.`,
+    );
+  }
 
   return [
     LANGUAGE_DIRECTIVE[lang],
