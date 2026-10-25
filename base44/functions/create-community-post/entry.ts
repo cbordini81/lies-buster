@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
 import { hasFullAccess } from '../../shared/entitlement.ts';
+import { requireUser } from '../../shared/auth.ts';
 
 // Creates community content (threads, replies, communities, direct messages)
 // with the author/sender display name resolved server-side from the
@@ -49,7 +50,7 @@ async function notifyMessageRecipient(base44, user, name, data) {
 export default async function(req) {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
+    const user = await requireUser(base44);
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
     if (!(await hasFullAccess(base44, user))) {
       return Response.json({ error: 'Subscription required' }, { status: 403 });

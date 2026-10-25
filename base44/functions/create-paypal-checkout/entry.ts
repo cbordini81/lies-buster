@@ -1,6 +1,7 @@
 import { secrets } from "base44:runtime";
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.52";
 import { getClientIP, createRateLimiter } from "../../shared/rateLimit.ts";
+import { requireUser } from "../../shared/auth.ts";
 
 // Bound PayPal subscription creation per IP per hour.
 const checkoutLimiter = createRateLimiter(10);
@@ -45,7 +46,7 @@ export default async function (req) {
   try {
     // Require a signed-in app user before using the app's PayPal credentials.
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
+    const user = await requireUser(base44);
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
     // Return URLs must point at the app frontend, derived from the server-set

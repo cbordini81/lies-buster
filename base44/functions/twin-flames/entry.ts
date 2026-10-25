@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
+import { requireUser } from '../../shared/auth.ts';
 import { DateTime } from 'npm:luxon@3.5.0';
 import {
   julianDay, gmst, ascendant, vertex, computePlanets, placidusHouses,
@@ -245,7 +246,7 @@ function computeKarmicAspects(pointsA, pointsB) {
 export default async function(req) {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
+    const user = await requireUser(base44);
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
     if (!(await hasFullAccess(base44, user))) {
       return Response.json({ error: 'Subscription required' }, { status: 403 });

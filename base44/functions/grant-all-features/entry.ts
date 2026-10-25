@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { resolveUserIdByEmail, setAllFeatures } from '../../shared/entitlement.ts';
+import { requireUser } from '../../shared/auth.ts';
 
 // Owner-only switch for the analysis-count features. The caller must be an
 // admin; the grant is stored on the target member's Entitlement record (whose
@@ -10,7 +11,7 @@ import { resolveUserIdByEmail, setAllFeatures } from '../../shared/entitlement.t
 export default async function (req) {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
+    const user = await requireUser(base44);
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
     if (user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
 

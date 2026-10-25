@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
+import { requireUser } from '../../shared/auth.ts';
 
 // Returns the caller's current access status. On first app use by a new user,
 // creates the Entitlement record (via service-role, admin-only writes) with a
@@ -17,7 +18,7 @@ const TRIAL_MS = 7 * 24 * 60 * 60 * 1000;
 export default async function (req) {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
+    const user = await requireUser(base44);
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
     if (user.role === 'admin') {

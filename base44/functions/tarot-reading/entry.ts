@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { hasFullAccess } from '../../shared/entitlement.ts';
+import { requireUser } from '../../shared/auth.ts';
 
 // Tarot reading endpoint.
 // The interpretation is now composed locally on the client from a pre-written
@@ -12,7 +13,7 @@ export default async function(req) {
   try {
     const base44 = createClientFromRequest(req);
 
-    const user = await base44.auth.me();
+    const user = await requireUser(base44);
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
     const allowed = await hasFullAccess(base44, user);
     console.log('tarot-reading gate:', user.id, user.email, 'allowed=', allowed);

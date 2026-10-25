@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
+import { requireUser } from '../../shared/auth.ts';
 
 const MILESTONES = [2, 5, 15, 20, 35, 70, 90, 111];
 
@@ -28,7 +29,7 @@ const TORNADO_REWARDS = {
 export default async function(req) {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
+    const user = await requireUser(base44);
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
     const body = await req.json().catch(() => ({}));

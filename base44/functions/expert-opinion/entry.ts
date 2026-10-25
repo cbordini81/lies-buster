@@ -170,24 +170,26 @@ export default async function(req) {
       if (flaggedPhrases.length >= 12) break;
     }
 
+    // Auth first — the endpoint is closed to anonymous callers: nothing at all
+    // is served without a signed-in member, not even the "no opinion needed"
+    // answer. `auth.me()` throws for a caller with no session, hence the catch.
+    let user = null;
+    try { user = await base44.auth.me(); } catch {}
+    if (!user?.id) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+
     // Clean result — no opinion needed.
     if (triggeredParams.length === 0 && deceitScore === 0) {
       return Response.json({ opinion: null });
     }
 
-    // Auth — anonymous users get the local fallback, never the LLM.
-    let user = null;
-    try { user = await base44.auth.me(); } catch {}
-
-    const userName = user
-      ? (user.display_name?.trim() || user.full_name || user.email?.split("@")[0] || "").slice(0, 100)
-      : "";
+    const userName = (user.display_name?.trim() || user.full_name || user.email?.split("@")[0] || "").slice(0, 100);
 
     // Access gate — paying subscribers AND active 7-day trial users trigger
-    // the paid LLM call. Anonymous/expired users get the local fallback.
-    const hasAccess = user ? await hasFullAccess(base44, user) : false;
+    // the paid LLM call. A signed-in member past their trial and without a
+    // subscription gets the local fallback instead.
+    const hasAccess = await hasFullAccess(base44, user);
 
-    if (!user || !hasAccess) {
+    if (!hasAccess) {
       // Local fallback — no integration credit cost.
       const opinion = composeOpinion({
         parameters,

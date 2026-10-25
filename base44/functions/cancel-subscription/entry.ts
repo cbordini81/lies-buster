@@ -2,6 +2,7 @@ import { secrets } from "base44:runtime";
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.52";
 import { getClientIP, createRateLimiter } from "../../shared/rateLimit.ts";
 import { revokeAccess } from "../../shared/entitlement.ts";
+import { requireUser } from "../../shared/auth.ts";
 
 // Bound cancellation attempts per IP per hour.
 const cancelLimiter = createRateLimiter(10);
@@ -85,7 +86,7 @@ async function findOpenStripeSubscriptions(customerId) {
 export default async function (req) {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
+    const user = await requireUser(base44);
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
     if (!cancelLimiter(getClientIP(req))) {
       return Response.json({ error: "Too many attempts. Please try again later." }, { status: 429 });
