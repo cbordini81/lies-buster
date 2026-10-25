@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/AuthContext";
 import PlaceInput from "@/components/PlaceInput";
 import CityScroll from "@/components/CityScroll";
 import AmbientMusic from "@/components/AmbientMusic";
+import { readBirthDetails } from "@/lib/birthDetails";
 import { isValidBirthDate, MIN_BIRTH_DATE, MAX_BIRTH_DATE } from "@/lib/birthDate";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
@@ -55,22 +56,35 @@ export default function DailiesScroll({ onCast, loading }) {
   const [name, setName] = useState("");
   // A name the member has typed is theirs to keep — the profile never overwrites it.
   const nameTouched = useRef(false);
+  // The saved details are written on the scroll once, and never again, so
+  // anything the member changes afterwards stays theirs.
+  const written = useRef(false);
   const [birthDate, setBirthDate] = useState("");
   const [birthTime, setBirthTime] = useState("12:00");
   const [birthPlace, setBirthPlace] = useState("");
   const [coords, setCoords] = useState(null);
 
   useEffect(() => {
-    // The auth layer already holds the profile, so the name is on the scroll
-    // from the first paint. me() only covers the moment before it arrives —
-    // without this the brief could be cast with no name at all.
+    // The auth layer already holds the profile, so the scroll opens written
+    // with the member's own details — the name they go by, and the birth
+    // details they kept the last time they cast a reading. me() only covers
+    // the moment before the profile arrives. Everything stays editable.
+    const writeScroll = (u) => {
+      if (!u || written.current) return;
+      written.current = true;
+      if (!nameTouched.current) setName(displayName(u));
+      const saved = readBirthDetails(u);
+      if (!saved) return;
+      setBirthDate(saved.date);
+      if (saved.time) setBirthTime(saved.time);
+      setBirthPlace(saved.place);
+      if (saved.coords) setCoords(saved.coords);
+    };
     if (user) {
-      if (!nameTouched.current) setName(displayName(user));
+      writeScroll(user);
       return;
     }
-    base44.auth.me()
-      .then((u) => { if (!nameTouched.current) setName(displayName(u)); })
-      .catch(() => {});
+    base44.auth.me().then(writeScroll).catch(() => {});
   }, [user?.id]);
 
   const dateOk = isValidBirthDate(birthDate);

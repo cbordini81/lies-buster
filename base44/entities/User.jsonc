@@ -58,6 +58,30 @@
       "type": "string",
       "description": "User-uploaded profile image URL"
     },
+    "birth_date": {
+      "type": "string",
+      "description": "The member's date of birth, kept from the last reading they cast so no screen asks for it twice"
+    },
+    "birth_time": {
+      "type": "string",
+      "description": "Time of birth, as entered on a reading scroll"
+    },
+    "birth_place": {
+      "type": "string",
+      "description": "Place of birth, as confirmed on a reading scroll"
+    },
+    "birth_lat": {
+      "type": "number",
+      "description": "Latitude of the birth place, so the place arrives already confirmed"
+    },
+    "birth_lon": {
+      "type": "number",
+      "description": "Longitude of the birth place"
+    },
+    "birth_timezone": {
+      "type": "string",
+      "description": "Time zone of the birth place, used when the chart is cast"
+    },
     "astro_seed": {
       "type": "object",
       "description": "Snapshot of the 111th analysis that seeds the Astro reading",
