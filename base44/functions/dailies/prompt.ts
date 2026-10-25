@@ -14,6 +14,47 @@ type Lang = 'en' | 'it' | 'es';
 const LANGUAGE_NAME: Record<Lang, string> = { en: 'English', it: 'Italian', es: 'Spanish' };
 const LANGUAGE_LABEL: Record<Lang, string> = { en: 'ENGLISH', it: 'ITALIAN', es: 'SPANISH' };
 
+// The brief has to arrive in the member's own language, and the rules below are
+// long and English, which can pull a model back into English however plainly it
+// is told not to. So the language is stated first, in its own words, and again
+// at the end — and the function checks the result and asks again if it slipped.
+const LANGUAGE_DIRECTIVE: Record<Lang, string> = {
+  en: 'WRITE THE WHOLE BRIEF IN ENGLISH.',
+  it: `SCRIVI TUTTO IL BRIEF IN ITALIANO. Ogni parola, dalla prima all'ultima, deve essere italiana: il brief deve leggersi come scritto da una persona italiana, non tradotto.`,
+  es: `ESCRIBE TODO EL INFORME EN ESPAÑOL. Cada palabra, de la primera a la última, debe estar en español: el informe debe leerse como escrito por una persona española, no traducido.`,
+};
+
+// Sent when the model answered in the wrong language: the brief is cast again
+// from scratch rather than translated, so the second one sounds written.
+export const LANGUAGE_RETRY: Record<Lang, string> = {
+  en: 'You answered in another language. Write the whole brief again, in English.',
+  it: `Hai risposto in inglese: quel testo viene scartato. Scrivi di nuovo l'INTERO brief, dall'inizio alla fine, in italiano. Nessuna parola inglese, nessuna frase in inglese, neppure nei titoli o nelle citazioni. Stesse regole di prima, lingua italiana.`,
+  es: `Has respondido en inglés: ese texto se descarta. Escribe de nuevo el INFORME ENTERO, de principio a fin, en español. Ninguna palabra inglesa, ninguna frase en inglés, tampoco en los títulos o las citas. Las mismas reglas que antes, en español.`,
+};
+
+// Words that belong to one language alone, used to notice a brief that came
+// back in English when Italian or Spanish was asked for. Names, borrowed words
+// ("email", "weekend") and proper nouns are deliberately absent.
+const LANGUAGE_MARKERS: Record<Lang, Set<string>> = {
+  en: new Set(['the', 'and', 'your', 'you', 'today', 'before', 'keep', 'ask', 'say', 'then', 'with', 'not', 'but', 'for', 'will', 'have', 'this', 'that', 'them', 'their', 'yourself', 'should', 'while', 'about']),
+  it: new Set(['il', 'lo', 'la', 'gli', 'le', 'di', 'che', 'per', 'non', 'con', 'una', 'uno', 'oggi', 'prima', 'alla', 'nel', 'dei', 'delle', 'tuo', 'tua', 'sono', 'anche', 'senza', 'della', 'sul', 'fra', 'questo', 'questa', 'essere', 'ogni', 'più']),
+  es: new Set(['el', 'los', 'las', 'de', 'que', 'para', 'con', 'una', 'hoy', 'antes', 'tu', 'tus', 'sin', 'pero', 'son', 'del', 'este', 'esta', 'cada', 'debes', 'también', 'mientras', 'sobre', 'nunca', 'toda', 'tus']),
+};
+
+// Only a clear English text is reported, so an Italian brief carrying a borrowed
+// word or two is never thrown away on a guess.
+export function looksWrongLanguage(text: string, lang: Lang): boolean {
+  if (lang === 'en') return false;
+  const words = text.toLowerCase().replace(/[^\p{L}\s]/gu, ' ').split(/\s+/).filter(Boolean);
+  let foreign = 0;
+  let own = 0;
+  for (const w of words) {
+    if (LANGUAGE_MARKERS.en.has(w)) foreign++;
+    if (LANGUAGE_MARKERS[lang].has(w)) own++;
+  }
+  return foreign >= 6 && foreign > own * 2;
+}
+
 export function buildDailyPrompt(params: {
   name: string;
   lang: Lang;
@@ -106,12 +147,14 @@ export function buildDailyPrompt(params: {
   ].filter(Boolean);
 
   return [
+    LANGUAGE_DIRECTIVE[lang],
+    '',
     background,
     '',
     '---',
     '',
     rules.join('\n\n'),
     '',
-    `Write the brief now, in ${LANGUAGE_LABEL[lang]}.`,
+    `Write the brief now, in ${LANGUAGE_LABEL[lang]}. ${LANGUAGE_DIRECTIVE[lang]}`,
   ].join('\n');
 }

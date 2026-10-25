@@ -3,7 +3,7 @@ import { DateTime } from 'npm:luxon@3.5.0';
 import { computeNatal, computeDailyTransits } from '../../shared/dailyTransits.ts';
 import { hasFullAccess } from '../../shared/entitlement.ts';
 import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
-import { buildDailyPrompt } from './prompt.ts';
+import { buildDailyPrompt, LANGUAGE_RETRY, looksWrongLanguage } from './prompt.ts';
 
 // Dailies — the daily practical brief.
 //
@@ -91,20 +91,43 @@ export default async function (req) {
       love: transits.love,
     });
 
-    const llmRes = await base44.asServiceRole.integrations.Core.InvokeLLM({ prompt });
-    const guidance = (typeof llmRes === 'string' ? llmRes : (llmRes as any)?.text || '').trim();
+    const writeBrief = async (extra: string) => {
+      const llmRes = await base44.asServiceRole.integrations.Core.InvokeLLM({
+        prompt: extra ? `${prompt}\n\n${extra}` : prompt,
+      });
+      return (typeof llmRes === 'string' ? llmRes : (llmRes as any)?.text || '').trim();
+    };
+
+    // The brief has to arrive in the member's own language. The prompt says so
+    // first and last, but long English instructions can still pull a model back
+    // into English, so the result is checked — and cast again once — before the
+    // day's reading is written down.
+    let guidance = await writeBrief('');
+    let wrongLanguage = looksWrongLanguage(guidance, lang);
+    if (wrongLanguage) {
+      console.warn('dailies: brief came back in the wrong language, casting again', { lang, length: guidance.length });
+      const second = await writeBrief(LANGUAGE_RETRY[lang]);
+      if (second.length >= 60 && !looksWrongLanguage(second, lang)) {
+        guidance = second;
+        wrongLanguage = false;
+      }
+    }
 
     if (guidance.length < 60) {
       console.error('dailies: model returned an unusable brief', { length: guidance.length });
       return Response.json({ error: 'The brief could not be written just now. Please try again shortly.' }, { status: 500 });
     }
 
-    await base44.entities.DailyReading.create({
-      user_id: user.id,
-      reading_date: readingDate,
-      language: lang,
-      guidance,
-    });
+    // A brief written in the wrong language is still shown, but it is never kept
+    // for the day: the next tap casts the day afresh in the right language.
+    if (!wrongLanguage) {
+      await base44.entities.DailyReading.create({
+        user_id: user.id,
+        reading_date: readingDate,
+        language: lang,
+        guidance,
+      });
+    }
 
     return Response.json({ guidance, date: readingDate, cached: false });
   } catch (error) {
