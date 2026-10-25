@@ -68,11 +68,19 @@ export default async function (req) {
       return Response.json({ guidance: cached.guidance, date: readingDate, cached: true });
     }
 
+    // The name to address the brief to. The scroll sends the name the member
+    // goes by; if it arrives empty — an unloaded profile, a cleared field — the
+    // account's own name is used, so a brief is never cast without one.
+    const memberName =
+      (typeof person.name === 'string' ? person.name : '').trim() ||
+      (user.display_name || '').trim() ||
+      (user.full_name || '').trim();
+
     const natal = await computeNatal(person);
     const transits = computeDailyTransits(natal, DateTime.now().toUTC());
 
     const prompt = buildDailyPrompt({
-      name: person.name || '',
+      name: memberName,
       lang,
       dateLabel: (localNow.isValid ? localNow : DateTime.now()).toFormat('cccc d LLLL yyyy'),
       natal: { sunSign: natal.sunSign, moonSign: natal.moonSign, risingSign: natal.risingSign },
