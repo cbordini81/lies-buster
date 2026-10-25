@@ -122,6 +122,7 @@ export default async function (req) {
       leaning: transits.leaning,
       haste: transits.haste,
       love: transits.love,
+      bodyCare: transits.bodyCare,
       timeKnown: transits.timeKnown,
     });
 

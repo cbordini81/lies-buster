@@ -140,3 +140,48 @@ export const LOVE_PRAXIS: Record<string, { field: string; do: string; watch: str
     soft: "clean, confident pursuit: reach out first, ask for the evening, be open about what you want",
   },
 };
+
+// The sixth house is the body and its upkeep: the meals, the sleep, the water,
+// the vitamins put off since spring, the appointment that keeps sliding down the
+// list. When a hard contact lands on its cusp the day is asking something of the
+// body, and the brief says what in ordinary terms — drawn from which body is
+// making the contact, because that is what decides what is actually worth doing.
+// This is upkeep, never medicine: nothing here diagnoses, doses or treats, and
+// nothing here suggests the member is ill or has been neglecting themselves.
+export const SIXTH_HOUSE_CARE: Record<string, { area: string; do: string; watch: string }> = {
+  Sun: {
+    area: "the body's own fire and how much of it there is to spend today",
+    do: "get daylight on your skin — ten minutes outside at midday, and the vitamin D you have been meaning to take",
+    watch: "spending yourself flat and calling it discipline: a late night now costs more than it usually does",
+  },
+  Moon: {
+    area: "the body's fluids, appetite and sleep",
+    do: "water through the day rather than all at once, a warm proper meal instead of skipping one, and an earlier night than usual",
+    watch: "eating standing up, and taking a flat mood as permission to skip the things that steady you",
+  },
+  Mercury: {
+    area: "the head, the nerves and how much is being asked of both",
+    do: "the B vitamins you keep meaning to take, a proper breakfast, and a break from the screen with your eyes on something far away",
+    watch: "the fourth coffee, and the racing head at midnight that comes of taking the phone to bed",
+  },
+  Venus: {
+    area: "appetite, and where the comfort is coming from today",
+    do: "eat something that is really food rather than what is nearest, and let the treat be the one you actually chose",
+    watch: "the sweet thing reached for when the day goes flat, and the second helping that is standing in for something else",
+  },
+  Mars: {
+    area: "the body's heat: inflammation, strain and the muscles being asked to work",
+    do: "vitamin C and a good deal of water, a proper warm-up before the effort, and a physical place for the day's restlessness to go",
+    watch: "pushing through a twinge, and doing the work in a hurried body instead of a warm one",
+  },
+  Fast: {
+    area: "the pace the body is being asked to hold today",
+    do: "protect at least one meal — sit down to it — and keep water beside you while you are moving fast",
+    watch: "the day eaten on the move: the skipped lunch is what makes the evening feel like too much",
+  },
+};
+
+// The upkeep that belongs to any hard contact to the sixth house, whichever body
+// makes it: the ordinary things genuinely worth doing on a day the body is being
+// asked for something. Plain maintenance, the sort a friend mentions in passing.
+export const SIXTH_HOUSE_UPKEEP = "top up the B, C and D vitamins you have been meaning to take, drink more water than usual, and make sure one of today's meals is a real one";

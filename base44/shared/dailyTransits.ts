@@ -29,7 +29,7 @@ import {
   julianDay, gmst, ascendant, midheaven, planetLongitude, computePlanets,
   placidusHouses, houseOf, rev, angularDiff, signedMotion, positionOf, ZODIAC
 } from './astronomy.ts';
-import { BODY_PRAXIS, ASPECT_TONE, TARGET_FIELD, HOUSE_FIELD, RETROGRADE_NOTE, LOVE_PRAXIS } from './dailyPraxis.ts';
+import { BODY_PRAXIS, ASPECT_TONE, TARGET_FIELD, HOUSE_FIELD, RETROGRADE_NOTE, LOVE_PRAXIS, SIXTH_HOUSE_CARE, SIXTH_HOUSE_UPKEEP } from './dailyPraxis.ts';
 import { isBirthDateInRange, MIN_BIRTH_YEAR, MAX_BIRTH_YEAR } from './birthDate.ts';
 
 // The bodies the daily brief watches: the luminaries, the personal planets, and
@@ -63,6 +63,13 @@ const BODY_WEIGHT: Record<string, number> = { Sun: 1.2, Moon: 1.15, Mercury: 1.1
 const ASPECT_WEIGHT: Record<string, number> = { conjunction: 1.15, square: 1.1, opposition: 1.0, trine: 0.85, sextile: 0.75 };
 
 const HARD = new Set(['square', 'opposition']);
+
+// A hard contact to a house cusp — the day pressing on that room of life. On a
+// cusp a conjunction is hard too: it sets the room alight. The orb is tighter
+// than for a planet, because a cusp is a point on the ecliptic rather than a
+// body with mass: it either carries today's contact or it does not.
+const CUSP_HARD = new Set(['conjunction', 'square', 'opposition']);
+const CUSP_ORB = 3;
 
 // The four angles are the one part of the chart that cannot be read without a
 // birth time. They are left out entirely when none was given.
@@ -151,7 +158,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
       ? signedMotion(planetLongitude(body, JD + 5), planetLongitude(body, JD - 5)) < 0
       : false;
     const house = houseOf(pos.longitude, natal.houses);
-    sky.push({ body, sign: pos.sign, degree: pos.degree, house, retrograde });
+    sky.push({ body, sign: pos.sign, degree: pos.degree, house, retrograde, longitude: pos.longitude });
 
     for (const target of TARGETS) {
       if (!timeKnown && ANGLE_TARGETS.has(target)) continue;
@@ -239,6 +246,39 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     };
   })();
 
+  // The sixth house — the body, the daily routine and the upkeep. A hard contact
+  // to its cusp is the day's note about the body, and it is the one note the
+  // brief turns into real upkeep (the vitamins, the water, the meal, the earlier
+  // night) rather than advice about work. The houses only exist when a real birth
+  // time set them, so nothing is read from the sixth house without one, and the
+  // tightest one and a half contacts are the only ones that reach the brief: the
+  // note has to be true of the day it is written on, not merely nearby.
+  const sixthCusp = timeKnown ? natal.houses?.[6] : null;
+  const bodyHits: { body: string; aspect: string; orb: number }[] = [];
+  if (typeof sixthCusp === 'number') {
+    for (const s of sky) {
+      const diff = angularDiff(s.longitude, sixthCusp);
+      for (const aspect of ASPECTS) {
+        if (!CUSP_HARD.has(aspect.name)) continue;
+        const orb = Math.abs(diff - aspect.angle);
+        if (orb <= CUSP_ORB) {
+          bodyHits.push({ body: s.body, aspect: aspect.name, orb: Math.round(orb * 100) / 100 });
+          break;
+        }
+      }
+    }
+    bodyHits.sort((a, b) => a.orb - b.orb);
+    bodyHits.length = Math.min(bodyHits.length, 2);
+  }
+
+  const bodyCare = {
+    active: bodyHits.length > 0,
+    notes: bodyHits.map((h) => {
+      const care = SIXTH_HOUSE_CARE[h.body];
+      return `The body and its upkeep — ${ASPECT_TONE[h.aspect]} Do: ${care.do}. Also worth doing today: ${SIXTH_HOUSE_UPKEEP}. Watch: ${care.watch}.`;
+    }),
+  };
+
   return {
     date: when.toISODate(),
     sky,
@@ -248,6 +288,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     haste,
     leaning,
     love,
+    bodyCare,
     timeKnown,
     hardCount,
     softCount,
