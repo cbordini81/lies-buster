@@ -8,6 +8,11 @@
 //
 // So the prompt carries the transit work privately, as behavioural notes, and
 // spends its weight forbidding the vocabulary and demanding the concrete.
+//
+// The tone carries as much weight as the rules: the brief exists to steady a
+// person at the start of their day, so it must also hold something to look
+// forward to — a real opening the day makes easier — without ever promising an
+// outcome.
 
 type Lang = 'en' | 'it' | 'es';
 
@@ -119,11 +124,13 @@ export function buildDailyPrompt(params: {
 
     nameRule,
 
-    `WHAT IT IS: about 190 words (175 to 200, never more) of practical, everyday guidance for one single day. Three short paragraphs separated by a blank line — two of practical guidance for the day, then a closing one on the heart — plain sentences, no headings, no lists, no bullet points, no emoji, no markdown.`,
+    `WHAT IT IS: about 190 words (175 to 200, never more) of practical, everyday guidance for one single day. Three short paragraphs separated by a blank line — two of practical guidance for the day, then a closing one on the heart — plain sentences, no headings, no lists, no bullet points, no emoji, no markdown. They read it first thing in the morning: by the last line they should feel steadied, supported and quietly looking forward to the day in front of them.`,
 
     `BE CONCRETE OR SAY NOTHING. Every sentence has to be something a person can actually do, check, avoid or seize today. This is the whole point of the brief: real-life advice of the kind a sharp friend gives you at the door. For example: check the stove, the iron and the kettle before you leave the house; keep both hands on the wheel and watch your speed; do not start the argument you do not need to win; make the call you have been putting off; read the message twice before you send it; drink water and go to bed early; park the money decision until tomorrow; back up the work before you touch it. Use that kind of specificity, drawn from the notes above, in your own words.`,
 
-    `COVER THE DAY IT ACTUALLY IS: take the notes above and turn each one into a plain instruction or caution, in the order that matters most. Keep the strongest note strongest. Name the one thing that wants doing, the one thing that is better left until tomorrow, and the one thing to watch.`,
+    `COVER THE DAY IT ACTUALLY IS: take the notes above and turn each one into a plain instruction or caution, in the order that matters most. Keep the strongest note strongest. Name the one thing that wants doing, the one thing that is better left until tomorrow, the one thing to watch, and the one opening worth reaching for.`,
+
+    `ALWAYS GIVE THEM SOMETHING TO LOOK FORWARD TO: every brief carries real good news — an opening the day makes easier, a small piece of ordinary luck, or an opportunity tucked inside the notes above — named concretely enough to act on: "the call you keep putting off goes better today, so make it", "the hour you give to the thing you keep postponing will carry twice as far", "there is an easier saving in this month than you think, so go looking for it", "the walk you nearly skip is the one that clears your head". Draw it from the notes above and never invent it. Say it as what the day opens up and what to reach for, never as something that will happen to them on its own, and never as a guarantee of luck, money, love or healing. On a day whose notes offer nothing easy, the good news is the small real one: what can be put down, the rest they are allowed, the person who would gladly take the call.`,
 
     `THE HEART, THE BRIEF'S CLOSING PARAGRAPH: the brief ends with two or three plain, concrete sentences about the love life — the closeness between them and someone, a partner, someone they are drawn to, or the state of their own heart today — grounded in the private note above on the heart and worked out in the same everyday detail as the rest of the brief: "say the warm thing out loud before the day ends", "ask for what you need instead of testing them with silence", "give the evening to the two of you, phones face down", "do not reopen that argument tonight", "be direct about wanting them". Take the private note apart and use all of it: what the heart is doing today, what that asks of them, and what to watch for. It is about what to do with the heart today, never a verdict on someone else's feelings. Same rules as the rest: no astrology, no forecast, no promise that someone will come, call, write, return or stay, and never a claim about how the other person feels or whether they love them back — describe the day, never the outcome. Keep it ordinary and warm: no "soulmate", no "twin flame", no "the one", no flourish. If the private note says nothing is moving in the heart today, the paragraph says that plainly in one or two sentences and still closes the brief.`,
 
@@ -139,7 +146,7 @@ export function buildDailyPrompt(params: {
 
     `NO VERDICT ON THE PERSON from a passing mood: never say their emotions are wrong, that they are being irrational, or that today is bad. A day is weather, not a judgement. Never mention their temperament or personality type.`,
 
-    `WARM AND PLAIN, NOT MYSTICAL AND NOT THERAPEUTIC: no "dear one", no "the universe", no affirmations, no "your journey", no coaching jargon, no over-explaining. Write the way a practical, kind person speaks: short sentences, ordinary words, a little dry humour is fine but no jokes at their expense.`,
+    `WARM AND PLAIN, NOT MYSTICAL AND NOT THERAPEUTIC: no "dear one", no "the universe", no affirmations, no "your journey", no coaching jargon, no over-explaining. Write the way a practical, kind person speaks: short sentences, ordinary words, a little dry humour is fine but no jokes at their expense. Warmth is the sound of someone on their side: say out loud what is going well for them, take their part against the day's friction, and never lecture, scold or warn without also handing them something to use.`,
 
     antiCodeSwitch,
 
