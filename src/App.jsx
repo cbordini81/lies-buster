@@ -39,6 +39,7 @@ const HOME_PATHS = new Set([
   "/twinflames",
   "/fullmoon",
   "/soul",
+  "/dailies",
 ]);
 
 const AuthenticatedApp = () => {
@@ -105,6 +106,7 @@ const AuthenticatedApp = () => {
       <Route path="/astro" element={<Home />} />
       <Route path="/twinflames" element={<Home />} />
       <Route path="/fullmoon" element={<Home />} />
+      <Route path="/dailies" element={<Home />} />
       <Route path="/soul" element={<Home />} />
       <Route path="/" element={<Home />} />
       <Route path="*" element={<PageNotFound />} />

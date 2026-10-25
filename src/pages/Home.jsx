@@ -38,6 +38,7 @@ const TwinFlamesPreview = React.lazy(() => import("@/components/TwinFlamesPrevie
 const SoulPreview = React.lazy(() => import("@/components/SoulPreview"));
 const InspirationFeed = React.lazy(() => import("@/components/InspirationFeed"));
 const CommunityInspiration = React.lazy(() => import("@/components/CommunityInspiration"));
+const Dailies = React.lazy(() => import("@/components/Dailies"));
 // Only pulled in when a milestone reward actually appears — keeps confetti and
 // the reward animation off the first screen. (The animation library itself is
 // still on the first screen: the fire-flame badge in the bottom bar uses it.)
@@ -68,7 +69,8 @@ const TAB_PATHS = {
   astro: "/astro",
   twinflames: "/twinflames",
   fullmoon: "/fullmoon",
-  soul: "/soul"
+  soul: "/soul",
+  dailies: "/dailies"
 };
 
 const tabFromPath = (pathname) => {
@@ -518,6 +520,12 @@ export default function Home() {
         <div>
           <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} analysisTotalCount={analysisTotalCount} />
           <FullMoonTransit analysisTotalCount={analysisTotalCount} allFeaturesUnlocked={allFeatures} />
+          <FeatureBottomBar setTab={setTab} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisTotalCount={analysisTotalCount} />
+        </div> :
+        tab === "dailies" ?
+        <div>
+          <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} analysisTotalCount={analysisTotalCount} />
+          <Dailies analysisTotalCount={analysisTotalCount} allFeaturesUnlocked={allFeatures} />
           <FeatureBottomBar setTab={setTab} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisTotalCount={analysisTotalCount} />
         </div> :
         tab === "twinflames" ?

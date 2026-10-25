@@ -12,7 +12,7 @@ const TABS = [
 ];
 
 // Every astrology and tarot screen lives behind the Features tab, so it stays lit.
-const TRENDS_TABS = ["trends", "astro", "twinflames", "fullmoon", "soul", "tarot"];
+const TRENDS_TABS = ["trends", "astro", "twinflames", "fullmoon", "soul", "tarot", "dailies"];
 
 export default function MobileTabBar({ tab, onSelect, onPlay }) {
   const { t } = useLanguage();

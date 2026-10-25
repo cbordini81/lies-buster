@@ -17,6 +17,7 @@ const es = {
   "tab.astro": "Astro",
   "tab.twinflames": "Llamas Gemelas",
   "tab.fullmoon": "Luna llena",
+  "tab.dailies": "El Día",
   "tab.support": "Soporte",
 
   // Analyze tab
@@ -313,6 +314,21 @@ const es = {
   "soul.preview.sealedUntil": "Sellado hasta 400",
 
   // Full Moon intro
+  "dailies.heading": "El Día",
+  "dailies.today": "Hoy",
+  "dailies.intro.description": "El día que tienes delante, leído en tu propia carta y dicho en palabras sencillas: dónde poner el peso, dónde bajar el ritmo y qué conviene dejar para mañana. Unas ciento cincuenta palabras de vida corriente, sin planetas, sin aspectos y sin jerga.",
+  "dailies.generate": "Leer el parte de hoy",
+  "dailies.reading": "Leyendo el día…",
+  "dailies.needValidDate": "Se necesita una fecha de nacimiento para leer el día.",
+  "dailies.failed": "No se pudo leer el día ahora mismo. Inténtalo de nuevo.",
+  "dailies.lockedTitle": "La Luz del Día",
+  "dailies.lockedBody1": "El parte diario nace de tu propia carta, así que se abre junto con tu ",
+  "dailies.lockedBodyStrong1": "lectura Astro",
+  "dailies.lockedBody2": ", después de recorrer el antiguo camino de los ",
+  "dailies.lockedBodyStrong2": "veinte veredictos",
+  "dailies.lockedBody3": " — el punto en el que la app empieza a hablar de tu cielo.",
+  "dailies.lockedProgress1": "Hasta ahora has recorrido ",
+  "dailies.lockedProgress2": " de los veinte pasos.",
   "fullmoon.intro.title": "Tránsito de Luna Llena",
   "fullmoon.intro.description": "Descubre cómo la luna llena de cada mes ilumina tu carta natal — en qué casa cae, qué aspectos forma y dónde su energía te pide soltar, reflexionar o actuar. Una brújula mensual para tus mareas emocionales.",
 

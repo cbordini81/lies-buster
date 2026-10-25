@@ -9,6 +9,72 @@ const LABELS = {
 };
 
 const FEATURES = {
+  dailies: {
+    accent: "#c4813a",
+    en: {
+      title: "Dailies",
+      tagline: "The day, said plainly — what to do with it, not what it means.",
+      intro:
+        "Every morning the sky has moved a little further on, and it brushes against the chart of your first breath in a way that is entirely its own. Dailies reads that brush and hands the day back to you in ordinary language: where to put your weight, where to slow down, and which small mishap is worth heading off before it happens. No planets, no aspects, no jargon — the brief arrives already translated into daily life.",
+      points: [
+        {
+          label: "Each day",
+          text: "A fresh brief every day, about a hundred and fifty words, cast from your own birth details and turned over at your own midnight.",
+        },
+        {
+          label: "Plain speech",
+          text: "The astrology stays behind the curtain. You read about the pan left on the heat, the message worth re-reading, the walk that settles a restless mood — never about a body or a degree.",
+        },
+        {
+          label: "Yours alone",
+          text: "The brief is read from your day and your chart, kept for you, and can be shared as a card if you want to pass its line to someone who needs it.",
+        },
+      ],
+      closing: "The sky only ever describes the weather. What you carry into it is still your choosing.",
+    },
+    it: {
+      title: "Il Giorno",
+      tagline: "La giornata, detta semplice: cosa farne, non cosa significhi.",
+      intro:
+        "Ogni mattina il cielo si è spostato di un poco, e sfiora il tema del tuo primo respiro in un modo che è soltanto suo. Il Giorno legge quel contatto e ti riconsegna la giornata in parole comuni: dove mettere il peso, dove rallentare e quale piccolo contrattempo conviene prevenire. Nessun pianeta, nessun aspetto, nessun gergo — il testo arriva già tradotto in vita quotidiana.",
+      points: [
+        {
+          label: "Ogni giorno",
+          text: "Un testo nuovo ogni giorno, circa centocinquanta parole, calcolato dai tuoi dati di nascita e rinnovato alla tua mezzanotte.",
+        },
+        {
+          label: "Parole comuni",
+          text: "L'astrologia resta dietro il sipario. Leggi della pentola lasciata sul fuoco, del messaggio da rileggere, della camminata che calma l'irrequietezza — mai di un corpo celeste o di un grado.",
+        },
+        {
+          label: "Solo per te",
+          text: "Il testo nasce dalla tua giornata e dalla tua carta, resta tuo, e si può condividere come immagine se vuoi passarne una riga a chi ne ha bisogno.",
+        },
+      ],
+      closing: "Il cielo descrive solo il tempo che fa. Con cosa affrontarlo resta una tua scelta.",
+    },
+    es: {
+      title: "El Día",
+      tagline: "El día, dicho sin rodeos: qué hacer con él, no qué significa.",
+      intro:
+        "Cada mañana el cielo se ha movido un poco más, y roza la carta de tu primer aliento de una manera que es solo suya. El Día lee ese roce y te devuelve la jornada en palabras corrientes: dónde poner el peso, dónde bajar el ritmo y qué pequeño contratiempo conviene evitar antes de que ocurra. Sin planetas, sin aspectos, sin jerga: el parte llega ya traducido a la vida común.",
+      points: [
+        {
+          label: "Cada día",
+          text: "Un parte nuevo cada día, unas ciento cincuenta palabras, calculado con tus datos de nacimiento y renovado a tu medianoche.",
+        },
+        {
+          label: "Lenguaje llano",
+          text: "La astrología se queda detrás del telón. Lees sobre la olla que quedó al fuego, el mensaje que conviene releer, el paseo que calma la inquietud; nunca sobre un astro ni un grado.",
+        },
+        {
+          label: "Solo tuyo",
+          text: "El parte nace de tu día y de tu carta, se guarda para ti y puede compartirse como tarjeta si quieres pasarle una línea a quien la necesite.",
+        },
+      ],
+      closing: "El cielo solo describe el tiempo que hace. Con qué lo enfrentas sigue siendo tu decisión.",
+    },
+  },
   astro: {
     accent: "#c5a059",
     en: {

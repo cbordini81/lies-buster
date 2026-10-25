@@ -17,6 +17,7 @@ const it = {
   "tab.astro": "Astro",
   "tab.twinflames": "Fiamme Gemelle",
   "tab.fullmoon": "Luna piena",
+  "tab.dailies": "Il Giorno",
   "tab.support": "Supporto",
 
   // Analyze tab
@@ -313,6 +314,21 @@ const it = {
   "soul.preview.sealedUntil": "Sigillato fino a 400",
 
   // Full Moon intro
+  "dailies.heading": "Il Giorno",
+  "dailies.today": "Oggi",
+  "dailies.intro.description": "La giornata che hai davanti, letta dalla tua carta e detta con parole semplici: dove mettere il peso, dove rallentare, cosa conviene rimandare a domani. Circa centocinquanta parole di vita quotidiana — nessun pianeta, nessun aspetto, nessun gergo.",
+  "dailies.generate": "Leggi il testo di oggi",
+  "dailies.reading": "Sto leggendo la giornata…",
+  "dailies.needValidDate": "Serve una data di nascita per leggere la giornata.",
+  "dailies.failed": "Non è stato possibile leggere la giornata. Riprova.",
+  "dailies.lockedTitle": "La Luce del Giorno",
+  "dailies.lockedBody1": "Il testo del giorno nasce dalla tua carta, quindi si apre insieme alla tua ",
+  "dailies.lockedBodyStrong1": "lettura Astro",
+  "dailies.lockedBody2": ", dopo aver percorso l'antica strada dei ",
+  "dailies.lockedBodyStrong2": "venti verdetti",
+  "dailies.lockedBody3": " — il punto in cui l'app comincia a parlare del tuo cielo.",
+  "dailies.lockedProgress1": "Finora hai percorso ",
+  "dailies.lockedProgress2": " dei venti passi.",
   "fullmoon.intro.title": "Transito di Luna Piena",
   "fullmoon.intro.description": "Scopri come la luna piena di ogni mese illumina il tuo tema di nascita — in quale casa cade, quali aspetti forma e dove la sua energia ti chiede di lasciare andare, riflettere o agire. Una bussola mensile per le tue maree emotive.",
 

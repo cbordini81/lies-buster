@@ -1,0 +1,92 @@
+import React, { useState } from "react";
+import { base44 } from "@/api/base44Client";
+import DailiesScroll from "@/components/dailies/DailiesScroll";
+import DailyGuidanceCard from "@/components/dailies/DailyGuidanceCard";
+import DailiesLocked from "@/components/dailies/DailiesLocked";
+import MysticWheel from "@/components/MysticWheel";
+import ReadingShare from "@/components/ReadingShare";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
+
+const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
+const LOCALES = { en: "en-AU", it: "it-IT", es: "es-ES" };
+
+// Dailies — the day's brief, read from the member's own sky.
+//
+// The chart is returned from the birth details on the scroll, then today's
+// passage of the Sun, the Moon, Mercury, Venus, Mars and asteroid 27719 Fast is
+// compared against it. What comes back is about a hundred and fifty words of
+// real-life guidance with the astrology left behind the curtain: what to do,
+// what to watch, what is better left until tomorrow.
+//
+// The reading is held server-side for the day, so reopening Dailies on the same
+// day — in the same language — shows the same brief and costs nothing.
+
+export default function Dailies({ analysisTotalCount, allFeaturesUnlocked }) {
+  const { lang, t } = useLanguage();
+  const [guidance, setGuidance] = useState("");
+  const [readingDate, setReadingDate] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  // Dailies opens together with the Astro reading, at the same milestone, and
+  // opens for anyone the owner has granted all features to.
+  const locked = !allFeaturesUnlocked && (analysisTotalCount ?? 0) < 20;
+
+  const dateLabel = readingDate
+    ? new Date(`${readingDate}T12:00:00`).toLocaleDateString(LOCALES[lang] || LOCALES.en, {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+      })
+    : "";
+
+  const read = async (person) => {
+    setLoading(true);
+    setError("");
+    setGuidance("");
+    setReadingDate("");
+    try {
+      const res = await base44.functions.invoke("dailies", {
+        person,
+        lang,
+        // The member's own day: the brief turns over at their midnight, not UTC's.
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      });
+      const data = res?.data || {};
+      if (data.error) {
+        setError(data.error);
+      } else {
+        setGuidance(data.guidance || "");
+        setReadingDate(data.date || "");
+      }
+    } catch (e) {
+      setError(e?.message || t("dailies.failed"));
+    }
+    setLoading(false);
+  };
+
+  if (locked) return <DailiesLocked analysisTotalCount={analysisTotalCount} />;
+
+  return (
+    <div className="max-w-3xl mx-auto">
+      <DailiesScroll onCast={read} loading={loading} />
+
+      {error && (
+        <p className="mt-4 text-center text-sm" style={{ fontFamily: SERIF, color: "#a04040" }}>
+          {error}
+        </p>
+      )}
+
+      {loading && <MysticWheel />}
+
+      {!loading && guidance && (
+        <>
+          <DailyGuidanceCard guidance={guidance} dateLabel={dateLabel} />
+          <div className="mt-4">
+            <ReadingShare title={`${t("dailies.heading")} — ${dateLabel}`} text={guidance} theme="astro" />
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

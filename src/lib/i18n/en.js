@@ -17,6 +17,7 @@ const en = {
   "tab.astro": "Astro",
   "tab.twinflames": "Twin Flames",
   "tab.fullmoon": "Full moon",
+  "tab.dailies": "Dailies",
   "tab.support": "Support",
 
   // Analyze tab
@@ -313,6 +314,21 @@ const en = {
   "soul.preview.sealedUntil": "Sealed until 400",
 
   // Full Moon intro
+  "dailies.heading": "Dailies",
+  "dailies.today": "Today",
+  "dailies.intro.description": "The day ahead, read from your own chart and said plainly: what to put your weight behind, where to slow down, and what is better left until tomorrow. About a hundred and fifty words of ordinary life — no planets, no aspects, no jargon.",
+  "dailies.generate": "Read today's brief",
+  "dailies.reading": "Reading the day…",
+  "dailies.needValidDate": "A date of birth is needed to read the day.",
+  "dailies.failed": "The day could not be read just now. Please try again.",
+  "dailies.lockedTitle": "The Day's Own Light",
+  "dailies.lockedBody1": "The daily brief is read from your own chart, so it opens together with your ",
+  "dailies.lockedBodyStrong1": "Astro reading",
+  "dailies.lockedBody2": ", once you have walked the ancient road of ",
+  "dailies.lockedBodyStrong2": "twenty reckonings",
+  "dailies.lockedBody3": " — the point where the app begins to speak about your sky.",
+  "dailies.lockedProgress1": "So far you have walked ",
+  "dailies.lockedProgress2": " of the twenty steps.",
   "fullmoon.intro.title": "Full Moon Transit",
   "fullmoon.intro.description": "See how each month's full moon lights up your birth chart — which house it touches, what it aspects, and where its energy asks you to release, reflect, or act. A monthly compass for your emotional tides.",
 
