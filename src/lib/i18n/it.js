@@ -151,6 +151,18 @@ const it = {
   "astro.needFields": "Nome, data e luogo sono obbligatori.",
   "astro.needBoth": "Nome, data e luogo di entrambi sono obbligatori.",
   "astro.datePlaceholder": "Giorno · Mese · Anno",
+  "astro.placePlaceholder": "es. Faenza, Italia",
+  "astro.timeUnknown": "Ora sconosciuta",
+
+  // City atlas
+  "city.open": "Scegli dall'atlante mondiale",
+  "city.close": "Chiudi l'atlante delle città",
+  "city.search": "Cerca qualsiasi città sulla Terra…",
+  "city.empty": "Nessun luogo trovato. Prova con un'altra grafia.",
+  "city.fromAtlas": "Dall'atlante",
+  "city.worldwide": "Da tutto il mondo",
+  "city.searching": "· ricerca in corso…",
+  "city.noExtra": "· nessun altro risultato",
 
   // Twin Flames
   "twinflames.heading": "Fiamme Gemelle",

@@ -3,6 +3,7 @@ import localize from "@/lib/i18n/localize";
 import { WORLD_CITIES } from "@/lib/worldCities";
 import { base44 } from "@/api/base44Client";
 import { MapPin, Search, Loader2, Globe } from "lucide-react";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2b211a";
@@ -44,6 +45,7 @@ function Row({ c, isSelected, isLast, onSelect }) {
 }
 
 export default function CityScroll({ selectedPlace, onSelect }) {
+  const { t } = useLanguage();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [liveResults, setLiveResults] = useState([]);
@@ -114,7 +116,7 @@ export default function CityScroll({ selectedPlace, onSelect }) {
         style={{ fontFamily: SERIF, color: MUTE }}
       >
         <MapPin className="w-3 h-3" style={{ color: GOLD }} />
-        <span>{open ? "Close city atlas" : "Choose from the world atlas"}</span>
+        <span>{open ? t("city.close") : t("city.open")}</span>
       </button>
 
       {open && (
@@ -131,7 +133,7 @@ export default function CityScroll({ selectedPlace, onSelect }) {
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search any town on Earth…"
+              placeholder={t("city.search")}
               className="flex-1 bg-transparent border-0 outline-none text-[13px] placeholder:text-[#b8a78a]"
               style={{ fontFamily: SERIF, color: INK }}
               autoFocus
@@ -143,7 +145,7 @@ export default function CityScroll({ selectedPlace, onSelect }) {
           <div className="overflow-y-auto" style={{ maxHeight: "260px", scrollbarWidth: "thin" }}>
             {!hasOffline && !hasLive && !liveLoading && (
               <p className="px-3 py-4 text-center text-[12px] italic" style={{ fontFamily: SERIF, color: MUTE }}>
-                No places found. Try a different spelling.
+                {t("city.empty")}
               </p>
             )}
 
@@ -152,7 +154,7 @@ export default function CityScroll({ selectedPlace, onSelect }) {
               <>
                 {!showLive && (
                   <p className="px-3 pt-2 pb-1 text-[9px] uppercase tracking-wider" style={{ color: MUTE }}>
-                    From the atlas
+                    {t("city.fromAtlas")}
                   </p>
                 )}
                 {offline.slice(0, 60).map((c, i) => {
@@ -179,7 +181,7 @@ export default function CityScroll({ selectedPlace, onSelect }) {
                 >
                   <Globe className="w-3 h-3" style={{ color: GOLD }} />
                   <span className="text-[9px] uppercase tracking-wider" style={{ color: MUTE }}>
-                    From the whole world {liveLoading ? "· searching…" : hasLive ? "" : "· no extra matches"}
+                    {t("city.worldwide")} {liveLoading ? t("city.searching") : hasLive ? "" : t("city.noExtra")}
                   </span>
                 </div>
                 {liveResults.map((c, i) => {

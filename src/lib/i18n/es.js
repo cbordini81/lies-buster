@@ -151,6 +151,20 @@ const es = {
   "astro.needFields": "Nombre, fecha y lugar son obligatorios.",
   "astro.needBoth": "Los nombres, fechas y lugares de ambos son obligatorios.",
   "astro.datePlaceholder": "Día · Mes · Año",
+  "astro.placePlaceholder": "ej. Madrid, España",
+  "astro.timeUnknown": "Hora desconocida",
+  "astro.validDate": "Introduce una fecha de nacimiento válida.",
+  "astro.confirmPlace": "Elige este lugar en el atlas mundial de arriba para confirmar su ubicación.",
+
+  // City atlas
+  "city.open": "Elige del atlas mundial",
+  "city.close": "Cerrar el atlas de ciudades",
+  "city.search": "Busca cualquier ciudad del mundo…",
+  "city.empty": "No se encontró ningún lugar. Prueba con otra grafía.",
+  "city.fromAtlas": "Del atlas",
+  "city.worldwide": "De todo el mundo",
+  "city.searching": "· buscando…",
+  "city.noExtra": "· sin más resultados",
 
   // Twin Flames
   "twinflames.heading": "Llamas Gemelas",

@@ -151,6 +151,18 @@ const en = {
   "astro.needFields": "Name, date and place are required.",
   "astro.needBoth": "Both people's names, dates and places are required.",
   "astro.datePlaceholder": "Day · Month · Year",
+  "astro.placePlaceholder": "e.g. London, United Kingdom",
+  "astro.timeUnknown": "Time unknown",
+
+  // City atlas
+  "city.open": "Choose from the world atlas",
+  "city.close": "Close city atlas",
+  "city.search": "Search any town on Earth…",
+  "city.empty": "No places found. Try a different spelling.",
+  "city.fromAtlas": "From the atlas",
+  "city.worldwide": "From the whole world",
+  "city.searching": "· searching…",
+  "city.noExtra": "· no extra matches",
 
   // Twin Flames
   "twinflames.heading": "Twin Flames",
