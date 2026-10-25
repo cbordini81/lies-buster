@@ -3,7 +3,7 @@ import { DateTime } from 'npm:luxon@3.5.0';
 import { computeNatal, computeDailyTransits } from '../../shared/dailyTransits.ts';
 import { hasFullAccess } from '../../shared/entitlement.ts';
 import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
-import { buildDailyPrompt, LANGUAGE_RETRY, looksWrongLanguage } from './prompt.ts';
+import { buildDailyPrompt, LANGUAGE_RETRY, BANNED_RETRY, looksWrongLanguage, bannedWordsIn } from './prompt.ts';
 
 // Dailies — the daily practical brief.
 //
@@ -16,7 +16,10 @@ import { buildDailyPrompt, LANGUAGE_RETRY, looksWrongLanguage } from './prompt.t
 //  - Rate limited: 20 requests/hour per IP (shared limiter).
 //  - Auth required: anonymous callers get nothing, never the paid LLM call.
 //  - Full access required: an active subscription or the one-time trial. Expired
-//    members are refused before any chart work or credit is spent.
+//    members are refused before any chart work or credit is spent, and the
+//    refusal carries a code so the screen answers in the member's own language.
+//  - Vocabulary checked: the finished brief is read back for the words it must
+//    never use, and cast once more when one slipped in.
 //  - No milestone: Dailies is always open for an entitled member, like Tarot, so
 //    it never waits on a count of reckonings.
 //
@@ -31,17 +34,17 @@ export default async function (req) {
 
     const clientIP = getClientIP(req);
     if (!rateLimitOk(clientIP)) {
-      return Response.json({ error: 'Too many requests. Please try again later.' }, { status: 429 });
+      return Response.json({ errorCode: 'rate_limited', error: 'Too many requests. Please try again later.' }, { status: 429 });
     }
 
     let user = null;
     try { user = await base44.auth.me(); } catch {}
     if (!user?.id) {
-      return Response.json({ error: 'Sign in to receive your daily brief.' }, { status: 401 });
+      return Response.json({ errorCode: 'sign_in_required', error: 'Sign in to receive your daily brief.' }, { status: 401 });
     }
 
     if (!(await hasFullAccess(base44, user))) {
-      return Response.json({ error: 'Subscription required' }, { status: 403 });
+      return Response.json({ errorCode: 'subscription_required', error: 'Subscription required' }, { status: 403 });
     }
 
     const body = await req.json().catch(() => ({}));
@@ -70,7 +73,22 @@ export default async function (req) {
       (user.display_name || '').trim() ||
       (user.full_name || '').trim();
 
-    const natal = await computeNatal(person);
+    // A date outside the range, or a place that cannot be found, is the
+    // member's detail to correct — so it comes back as a code the screen can
+    // say in their own language rather than the raw English of the chart work.
+    let natal;
+    try {
+      natal = await computeNatal(person);
+    } catch (err) {
+      const message = String((err as any)?.message || '');
+      const errorCode = message.includes('Could not find place')
+        ? 'place_not_found'
+        : message.includes('Date of birth must be between')
+          ? 'bad_date'
+          : 'birth_details_missing';
+      return Response.json({ errorCode, error: message }, { status: 400 });
+    }
+
     const transits = computeDailyTransits(natal, localNow);
 
     const prompt = buildDailyPrompt({
@@ -83,6 +101,7 @@ export default async function (req) {
       leaning: transits.leaning,
       haste: transits.haste,
       love: transits.love,
+      timeKnown: transits.timeKnown,
     });
 
     const writeBrief = async (extra: string) => {
@@ -100,6 +119,19 @@ export default async function (req) {
       console.warn('dailies: brief came back in the wrong language, casting again', { lang, length: guidance.length });
       const second = await writeBrief(LANGUAGE_RETRY[lang]);
       if (second.length >= 60 && !looksWrongLanguage(second, lang)) guidance = second;
+    }
+
+    // The brief promises never to use the vocabulary of the thing it was read
+    // from, and the instruction alone does not hold: "energy" is the word a
+    // model reaches for on its own. The finished text is read back, and the
+    // brief is cast once more when one of the forbidden words slipped in.
+    const banned = bannedWordsIn(guidance, lang);
+    if (banned.length) {
+      console.warn('dailies: brief used forbidden vocabulary, casting again', { lang, banned });
+      const second = await writeBrief(BANNED_RETRY[lang](banned));
+      if (second.length >= 60 && !looksWrongLanguage(second, lang) && bannedWordsIn(second, lang).length === 0) {
+        guidance = second;
+      }
     }
 
     if (guidance.length < 60) {

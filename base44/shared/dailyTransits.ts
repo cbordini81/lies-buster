@@ -64,6 +64,10 @@ const ASPECT_WEIGHT: Record<string, number> = { conjunction: 1.15, square: 1.1, 
 
 const HARD = new Set(['square', 'opposition']);
 
+// The four angles are the one part of the chart that cannot be read without a
+// birth time. They are left out entirely when none was given.
+const ANGLE_TARGETS = new Set(['Ascendant', 'Descendant', 'Midheaven', 'IC']);
+
 function signOf(longitude: number) {
   return ZODIAC[Math.floor(rev(longitude) / 30) % 12];
 }
@@ -136,6 +140,11 @@ export function computeDailyTransits(natal: any, when: DateTime) {
   const sky: any[] = [];
   const contacts: any[] = [];
 
+  // Whether the chart was cast from a real birth time. Without one, the rising
+  // sign and the houses come from a noon cast, so nothing is read from them and
+  // nothing that depends on them reaches the writer.
+  const timeKnown = !!natal.timeProvided;
+
   for (const body of TRANSIT_BODIES) {
     const pos = positionOf(body, JD);
     const retrograde = CAN_RETROGRADE.has(body)
@@ -145,6 +154,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     sky.push({ body, sign: pos.sign, degree: pos.degree, house, retrograde });
 
     for (const target of TARGETS) {
+      if (!timeKnown && ANGLE_TARGETS.has(target)) continue;
       const natalPos = natal.planets[target] || natal.angles[target];
       if (!natalPos) continue;
       const diff = angularDiff(pos.longitude, natalPos.longitude);
@@ -176,7 +186,8 @@ export function computeDailyTransits(natal: any, when: DateTime) {
       `Do: ${praxis.do}.`,
       `Watch: ${praxis.watch}.`,
       hard ? `Because this contact is tense: ${praxis.hard}.` : soft ? `Because this contact is easy: ${praxis.soft}.` : '',
-      `Where it plays out: ${HOUSE_FIELD[c.house]}.`,
+      TARGET_FIELD[c.target] ? `What it lands on: ${TARGET_FIELD[c.target]}.` : '',
+      timeKnown ? `Where it plays out: ${HOUSE_FIELD[c.house]}.` : '',
       c.orb <= 0.75 ? 'This one is exact — it is the loudest thing in the day.' : '',
     ].filter(Boolean).join(' ');
   });
@@ -219,7 +230,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
         `${praxis.field}.`,
         `${hard ? praxis.hard : soft ? praxis.soft : praxis.do}.`,
         `What to watch: ${praxis.watch}.`,
-        `Where it plays out: ${HOUSE_FIELD[loveHit.house]}.`,
+        timeKnown ? `Where it plays out: ${HOUSE_FIELD[loveHit.house]}.` : '',
         loveHit.retrograde ? `${RETROGRADE_NOTE[loveHit.body]}.` : '',
       ].filter(Boolean).join(' '),
     };
@@ -234,6 +245,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     haste,
     leaning,
     love,
+    timeKnown,
     hardCount,
     softCount,
     moonHouse: sky.find((s) => s.body === 'Moon')?.house || 1,

@@ -60,6 +60,94 @@ export function looksWrongLanguage(text: string, lang: Lang): boolean {
   return foreign >= 6 && foreign > own * 2;
 }
 
+// The brief promises never to use the vocabulary of the thing it was read from,
+// and the instruction alone does not hold: a model reaches for "energy" on its
+// own when it wants to sound encouraging without saying anything. So the
+// finished text is read back, and the brief is cast once more when one of these
+// words slipped in — the same way a brief in the wrong language is.
+//
+// Deliberately absent: the plain words "sign" and "signo", "segno", and Italian
+// "natale", which are ordinary language far more often than they are astrology,
+// and would cost a rewrite for nothing.
+const BANNED: Record<Lang, RegExp[]> = {
+  en: [
+    /\benerg(y|ies|etic|etically)\b/i,
+    /\bvibes?\b/i,
+    /\bvibrations?\b/i,
+    /\baura\b/i,
+    /\buniverse\b/i,
+    /\bcosmos\b|\bcosmic\b/i,
+    /\bcelestial\b/i,
+    /\bplanets?\b/i,
+    /\bstars?\b/i,
+    /\bzodiac(al)?\b/i,
+    /\bhoroscopes?\b/i,
+    /\bastrolog(y|ical)\b/i,
+    /\btransits?\b/i,
+    /\bretrograde\b/i,
+    /\bnatal\b/i,
+  ],
+  it: [
+    /\benergi(a|e|co|ca|ci|che)\b/i,
+    /\bvibrazion(e|i)\b/i,
+    /\baura\b/i,
+    /\buniverso\b/i,
+    /\bcosmo\b|\bcosmic[oa]\b/i,
+    /\bcelest[ei]\b/i,
+    /\bpianet(a|i)\b/i,
+    /\bstell(a|e)\b/i,
+    /\bzodiaco\b/i,
+    /\boroscopo\b/i,
+    /\bastrologi(a|co|ca|ci|che)\b/i,
+    /\btransit[oi]\b/i,
+    /\bretrograd[oa]\b/i,
+    /\btema natale\b/i,
+  ],
+  es: [
+    /\benerg[ií]as?\b/i,
+    /\benerg[eé]tic[oa]s?\b/i,
+    /\bvibraci[oó]n(es)?\b/i,
+    /\baura\b/i,
+    /\buniverso\b/i,
+    /\bcosmos\b|\bc[oó]smic[oa]s?\b/i,
+    /\bceleste(s)?\b/i,
+    /\bplanetas?\b/i,
+    /\bestrellas?\b/i,
+    /\bzodiaco\b/i,
+    /\bhor[oó]scopo\b/i,
+    /\bastrolog[ií]a\b|\bastrol[oó]gic[oa]s?\b/i,
+    /\btr[aá]nsitos?\b/i,
+    /\bretr[oó]grad[oa]\b/i,
+    /\bcarta natal\b|\bnatal\b/i,
+  ],
+};
+
+// Every forbidden word the brief actually used, in the order it was written.
+export function bannedWordsIn(text: string, lang: Lang): string[] {
+  const found = new Set<string>();
+  for (const re of BANNED[lang]) {
+    const scan = new RegExp(re.source, 'gi');
+    let m: RegExpExecArray | null;
+    while ((m = scan.exec(text))) {
+      found.add(m[0].toLowerCase());
+      if (m.index === scan.lastIndex) scan.lastIndex++;
+    }
+  }
+  return [...found].slice(0, 6);
+}
+
+// Sent when the finished brief used a forbidden word: the brief is written
+// again from the start rather than patched, so the second one still reads as
+// something a person wrote.
+export const BANNED_RETRY: Record<Lang, (words: string[]) => string> = {
+  en: (w) =>
+    `The brief used the word(s) ${w.join(', ')}, which are forbidden. Write the whole brief again, from the first line to the last, in English, keeping every rule above and using none of those words or anything like them. Say the same thing with ordinary, everyday words.`,
+  it: (w) =>
+    `Il brief ha usato la parola/le parole ${w.join(', ')}, che sono vietate. Scrivi di nuovo l'INTERO brief, dalla prima all'ultima riga, in italiano, rispettando tutte le regole e senza usare nessuna di quelle parole né altre simili. Di' la stessa cosa con parole comuni e quotidiane.`,
+  es: (w) =>
+    `El informe ha usado la palabra/las palabras ${w.join(', ')}, que están prohibidas. Escribe de nuevo el INFORME ENTERO, de la primera a la última línea, en español, respetando todas las reglas y sin usar ninguna de esas palabras ni otras parecidas. Di lo mismo con palabras corrientes y cotidianas.`,
+};
+
 export function buildDailyPrompt(params: {
   name: string;
   lang: Lang;
@@ -72,8 +160,11 @@ export function buildDailyPrompt(params: {
   // One line about the heart, worked out in advance from the Moon, Venus and
   // Mars. It arrives as behaviour, never as astrology, and never names a body.
   love: { tone: string; note: string };
+  // False when no birth time was given: the rising sign and the houses are then
+  // unknown, and the notes carry nothing that depends on them.
+  timeKnown: boolean;
 }): string {
-  const { name, lang, dateLabel, natal, signals, retrogrades, leaning, haste, love } = params;
+  const { name, lang, dateLabel, natal, signals, retrogrades, leaning, haste, love, timeKnown } = params;
   // A name reaches the brief only when the member actually typed one. The
   // placeholder words this used to fall back on ("friend", "amico", "amigo")
   // were read as a name by the model, which then filled in one of its own —
@@ -83,7 +174,10 @@ export function buildDailyPrompt(params: {
 
   // Private background: never referred to, only used to aim the advice.
   const background = [
-    `Their temperament (private background — NEVER name or hint at this in the text): sun ${natal.sunSign}, moon ${natal.moonSign}, rising ${natal.risingSign}.`,
+    `Their temperament (private background — NEVER name or hint at this in the text): sun ${natal.sunSign}, moon ${natal.moonSign}${timeKnown ? `, rising ${natal.risingSign}` : ''}.`,
+    timeKnown
+      ? ''
+      : `Their birth time was not given, so their rising sign and the rooms of life the day passes through are unknown. Take nothing from them, assume nothing about how they begin things, and never say where a matter plays out as if it had been read from their own sky.`,
     `Today is ${dateLabel}.`,
     `What today is doing to them, written as behaviour rather than astrology:`,
     ...signals.map((s, i) => `  ${i + 1}. ${s}`),

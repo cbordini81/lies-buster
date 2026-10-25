@@ -3,6 +3,14 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 const THEMES = {
   astro: { bg: "linear-gradient(160deg, #1e1b4b 0%, #4c1d95 55%, #831843 100%)", accent: "#c5a059", glyph: "✦" },
+  // Dailies wears its own Candy Confetti colours rather than the Astro night
+  // sky, and speaks in its own words: the brief never talks about stars.
+  candy: {
+    bg: "linear-gradient(160deg, #7b1d4a 0%, #a9295a 55%, #ff7aa2 100%)",
+    accent: "#ffd0e0",
+    glyph: "✦",
+    tagline: { en: "Today, in plain words", it: "Oggi, in parole semplici", es: "Hoy, en palabras claras" },
+  },
   fullmoon: { bg: "linear-gradient(160deg, #1a2233 0%, #2e3a52 55%, #5a6a8a 100%)", accent: "#d8d4e4", glyph: "☾" },
   twinflames: { bg: "linear-gradient(160deg, #2a1a3a 0%, #5a2a6b 55%, #831843 100%)", accent: "#c5a059", glyph: "❦" },
   soul: { bg: "linear-gradient(160deg, #2a2236 0%, #5a4a7a 55%, #9a93b0 100%)", accent: "#d8d4e4", glyph: "☯" },
@@ -25,7 +33,9 @@ const ReadingShareCard = forwardRef(function ReadingShareCard({ title, text, the
         <p style={{ fontSize: 26, opacity: 0.85, margin: 0, lineHeight: 1.55, whiteSpace: "pre-wrap" }}>{(text || "").slice(0, 900)}</p>
       </div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", borderTop: "1px solid rgba(255,255,255,0.18)", paddingTop: 28 }}>
-        <span style={{ fontSize: 24, fontWeight: 600 }}>{lang === "it" ? "Le tue stelle, decifrate" : "Your stars, decoded"}</span>
+        <span style={{ fontSize: 24, fontWeight: 600 }}>
+          {palette.tagline ? palette.tagline[lang] || palette.tagline.en : lang === "it" ? "Le tue stelle, decifrate" : "Your stars, decoded"}
+        </span>
         <span style={{ fontSize: 22, opacity: 0.7 }}>Lies Buster</span>
       </div>
     </div>

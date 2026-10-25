@@ -19,7 +19,7 @@ const FEATURES = {
       points: [
         {
           label: "Each day",
-          text: "A fresh brief every day, about a hundred and fifty words, cast from your own birth details and turned over at your own midnight.",
+          text: "A fresh brief every day, about a hundred and ninety words, cast from your own birth details and turned over at your own midnight.",
         },
         {
           label: "Plain speech",
@@ -27,7 +27,7 @@ const FEATURES = {
         },
         {
           label: "Yours alone",
-          text: "The brief is read from your day and your chart, kept for you, and can be shared as a card if you want to pass its line to someone who needs it.",
+          text: "Written for you alone from your day and your chart, and shareable as a card whenever you want to pass its line to someone who needs it. Nothing is held between casts: each brief is read fresh from the day itself, so yesterday's can never come back in its place.",
         },
       ],
       closing: "The sky only ever describes the weather. What you carry into it is still your choosing.",
@@ -40,7 +40,7 @@ const FEATURES = {
       points: [
         {
           label: "Ogni giorno",
-          text: "Un testo nuovo ogni giorno, circa centocinquanta parole, calcolato dai tuoi dati di nascita e rinnovato alla tua mezzanotte.",
+          text: "Un testo nuovo ogni giorno, circa centonovanta parole, calcolato dai tuoi dati di nascita e rinnovato alla tua mezzanotte.",
         },
         {
           label: "Parole comuni",
@@ -48,7 +48,7 @@ const FEATURES = {
         },
         {
           label: "Solo per te",
-          text: "Il testo nasce dalla tua giornata e dalla tua carta, resta tuo, e si può condividere come immagine se vuoi passarne una riga a chi ne ha bisogno.",
+          text: "Scritto solo per te dalla tua giornata e dalla tua carta, e condivisibile come immagine quando vuoi passarne una riga a chi ne ha bisogno. Tra una lettura e l'altra non resta nulla: ogni testo nasce fresco dalla giornata stessa, quindi quello di ieri non può tornare al posto di oggi.",
         },
       ],
       closing: "Il cielo descrive solo il tempo che fa. Con cosa affrontarlo resta una tua scelta.",
@@ -61,7 +61,7 @@ const FEATURES = {
       points: [
         {
           label: "Cada día",
-          text: "Un parte nuevo cada día, unas ciento cincuenta palabras, calculado con tus datos de nacimiento y renovado a tu medianoche.",
+          text: "Un parte nuevo cada día, unas ciento noventa palabras, calculado con tus datos de nacimiento y renovado a tu medianoche.",
         },
         {
           label: "Lenguaje llano",
@@ -69,7 +69,7 @@ const FEATURES = {
         },
         {
           label: "Solo tuyo",
-          text: "El parte nace de tu día y de tu carta, se guarda para ti y puede compartirse como tarjeta si quieres pasarle una línea a quien la necesite.",
+          text: "Escrito solo para ti desde tu día y tu carta, y compartible como tarjeta cuando quieras pasarle una línea a quien la necesite. Entre lectura y lectura no se guarda nada: cada parte nace fresco del día mismo, así que el de ayer no puede volver en su lugar.",
         },
       ],
       closing: "El cielo solo describe el tiempo que hace. Con qué lo enfrentas sigue siendo tu decisión.",
