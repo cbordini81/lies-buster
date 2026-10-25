@@ -10,17 +10,19 @@ import { buildDailyPrompt, LANGUAGE_RETRY, looksWrongLanguage } from './prompt.t
 // Reads the member's natal chart, watches today's passage of the Sun, the Moon,
 // Mercury, Venus, Mars and asteroid 27719 Fast over that chart (including which
 // of them are doubling back), translates the picture into practical notes, and
-// writes about 150 words of real-life guidance with no astrology in it.
+// writes about 190 words of real-life guidance with no astrology in it.
 //
 // Protections:
 //  - Rate limited: 20 requests/hour per IP (shared limiter).
 //  - Auth required: anonymous callers get nothing, never the paid LLM call.
 //  - Full access required: an active subscription or the one-time trial. Expired
 //    members are refused before any chart work or credit is spent.
-//  - One reading per member per day per language: the day's brief is cached, so
-//    re-opening the screen costs nothing and cannot be made to re-run the model.
 //  - No milestone: Dailies is always open for an entitled member, like Tarot, so
 //    it never waits on a count of reckonings.
+//
+// Every cast is read from today's sky as it stands, and nothing is held between
+// taps: the brief on the screen is always the day it is, and no brief can carry
+// over into another day or reach a member it was not written for.
 const rateLimitOk = createRateLimiter(20);
 
 export default async function (req) {
@@ -60,24 +62,6 @@ export default async function (req) {
     const localNow = zoned?.isValid ? zoned : DateTime.now().toUTC();
     const readingDate = localNow.toISODate() as string;
 
-    // One brief per member per day: the day's reading, if it has already been
-    // cast, comes back from the record without touching the model again.
-    // The held brief is an economy, never a dependency: if the day's record
-    // cannot be read, the brief is simply cast again.
-    let cached: any = null;
-    try {
-      const cachedRes = await base44.entities.DailyReading.filter(
-        { user_id: user.id, reading_date: readingDate, language: lang },
-        { limit: 1, sort: '-created_date' },
-      );
-      cached = cachedRes?.items?.[0] || null;
-    } catch (e) {
-      console.warn('dailies: could not read the held brief, casting one instead', { message: (e as Error)?.message });
-    }
-    if (cached?.guidance) {
-      return Response.json({ guidance: cached.guidance, date: readingDate, cached: true });
-    }
-
     // The name to address the brief to. The scroll sends the name the member
     // goes by; if it arrives empty — an unloaded profile, a cleared field — the
     // account's own name is used, so a brief is never cast without one.
@@ -110,17 +94,12 @@ export default async function (req) {
 
     // The brief has to arrive in the member's own language. The prompt says so
     // first and last, but long English instructions can still pull a model back
-    // into English, so the result is checked — and cast again once — before the
-    // day's reading is written down.
+    // into English, so the result is checked, and cast again once when it slipped.
     let guidance = await writeBrief('');
-    let wrongLanguage = looksWrongLanguage(guidance, lang);
-    if (wrongLanguage) {
+    if (looksWrongLanguage(guidance, lang)) {
       console.warn('dailies: brief came back in the wrong language, casting again', { lang, length: guidance.length });
       const second = await writeBrief(LANGUAGE_RETRY[lang]);
-      if (second.length >= 60 && !looksWrongLanguage(second, lang)) {
-        guidance = second;
-        wrongLanguage = false;
-      }
+      if (second.length >= 60 && !looksWrongLanguage(second, lang)) guidance = second;
     }
 
     if (guidance.length < 60) {
@@ -128,24 +107,7 @@ export default async function (req) {
       return Response.json({ error: 'The brief could not be written just now. Please try again shortly.' }, { status: 500 });
     }
 
-    // A brief written in the wrong language is still shown, but it is never kept
-    // for the day: the next tap casts the day afresh in the right language.
-    if (!wrongLanguage) {
-      // Held for the day when it can be. A failed write costs a re-cast, never
-      // the brief the member is waiting for.
-      try {
-        await base44.entities.DailyReading.create({
-          user_id: user.id,
-          reading_date: readingDate,
-          language: lang,
-          guidance,
-        });
-      } catch (e) {
-        console.warn('dailies: could not hold the brief for the day', { message: (e as Error)?.message });
-      }
-    }
-
-    return Response.json({ guidance, date: readingDate, cached: false });
+    return Response.json({ guidance, date: readingDate });
   } catch (error) {
     console.error('dailies error:', error.message);
     return Response.json({ error: error.message }, { status: 500 });
