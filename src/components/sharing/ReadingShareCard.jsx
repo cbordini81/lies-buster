@@ -18,11 +18,23 @@ const THEMES = {
 
 const LOGO = "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/781f757b7_davinci__image1__i_want_actual_binary_code_to_show_through3.png";
 
+// The card carries every word: a reading runs well past a headline, and a shared
+// picture whose last paragraph is missing is worse than a taller picture. So the
+// card starts square and grows downwards, and a long brief steps the body down a
+// size or two so it keeps its proportions while still holding all of the text.
+function bodyType(length) {
+  if (length <= 900) return { fontSize: 26, lineHeight: 1.55 };
+  if (length <= 1500) return { fontSize: 23, lineHeight: 1.5 };
+  if (length <= 2400) return { fontSize: 20, lineHeight: 1.46 };
+  return { fontSize: 17, lineHeight: 1.42 };
+}
+
 const ReadingShareCard = forwardRef(function ReadingShareCard({ title, text, theme }, ref) {
   const { lang } = useLanguage();
   const palette = THEMES[theme] || THEMES.astro;
+  const body = bodyType((text || "").length);
   return (
-    <div ref={ref} style={{ width: 1080, height: 1080, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 80, boxSizing: "border-box", background: palette.bg, fontFamily: "Georgia, 'Times New Roman', serif", color: "#ffffff" }}>
+    <div ref={ref} style={{ width: 1080, minHeight: 1080, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 80, boxSizing: "border-box", background: palette.bg, fontFamily: "Georgia, 'Times New Roman', serif", color: "#ffffff" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
         <img src={LOGO} alt="Lies Buster" crossOrigin="anonymous" style={{ width: 72, height: 72, borderRadius: 18, objectFit: "cover", background: "rgba(255,255,255,0.08)" }} />
         <span style={{ fontSize: 34, fontWeight: 700, letterSpacing: -0.5 }}>Lies Buster</span>
@@ -30,7 +42,7 @@ const ReadingShareCard = forwardRef(function ReadingShareCard({ title, text, the
       <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center" }}>
         <p style={{ fontSize: 26, opacity: 0.7, margin: 0, letterSpacing: 2, textTransform: "uppercase", color: palette.accent }}>{palette.glyph}</p>
         <h1 style={{ fontSize: 56, fontWeight: 800, margin: "12px 0 28px", lineHeight: 1.1, color: palette.accent }}>{title}</h1>
-        <p style={{ fontSize: 26, opacity: 0.85, margin: 0, lineHeight: 1.55, whiteSpace: "pre-wrap" }}>{(text || "").slice(0, 900)}</p>
+        <p style={{ fontSize: body.fontSize, opacity: 0.85, margin: 0, lineHeight: body.lineHeight, whiteSpace: "pre-wrap" }}>{text}</p>
       </div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", borderTop: "1px solid rgba(255,255,255,0.18)", paddingTop: 28 }}>
         <span style={{ fontSize: 24, fontWeight: 600 }}>

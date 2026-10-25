@@ -32,7 +32,10 @@ export default function ShareCardDialog({ platform, onClose, image, error, build
         {!image && !error && <div role="status" className="flex items-center justify-center gap-2 py-12 text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" />{it ? "Preparo l'immagine…" : "Preparing image…"}</div>}
         {error && !image && <div className="space-y-2"><p role="alert" className="text-sm text-destructive">{it ? "Impossibile preparare l'immagine" : "Couldn't prepare the image"}: {error}</p><Button type="button" variant="outline" onClick={retry}>{it ? "Riprova" : "Try again"}</Button></div>}
         {image && <>
-          <Image src={image.url} alt={it ? "L'immagine del risultato da condividere" : "The actual result image to share"} className="aspect-square w-full rounded-md border border-border" fittingType="fit" />
+          {/* The preview keeps the picture's own proportions: a card that grew
+              taller to hold a whole reading is shown whole, never stretched into
+              a square or cropped. */}
+          <Image src={image.url} alt={it ? "L'immagine del risultato da condividere" : "The actual result image to share"} className="mx-auto block max-h-[60vh] w-full rounded-md border border-border object-contain" fittingType="fit" />
           {/* The picture on the screen is itself a way through: every phone lets
               it be pressed and held and saved, even where a download is refused.
               Shown only when the share menu cannot take it, so the reader is
