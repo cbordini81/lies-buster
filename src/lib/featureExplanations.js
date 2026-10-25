@@ -15,7 +15,7 @@ const FEATURES = {
       title: "Dailies",
       tagline: "Your day and what it holds.",
       intro:
-        "Every morning the sky has moved a little further on, and it brushes against the chart of your first breath in a way that is entirely its own. Dailies reads that brush and hands the day back to you in ordinary language: where to put your weight, where to slow down, and which small mishap is worth heading off before it happens. No planets, no aspects, no jargon — the brief arrives already translated into daily life.",
+        "Every morning the sky has moved a little further on, and it brushes against the chart of your first breath in a way that is entirely its own. Dailies reads that brush and hands the day back to you in ordinary language: where to put your weight, where to slow down, and which small mishap is worth heading off before it happens.",
       points: [
         {
           label: "Each day",
@@ -36,7 +36,7 @@ const FEATURES = {
       title: "Il Giorno",
       tagline: "La tua giornata e ciò che porta con sé.",
       intro:
-        "Ogni mattina il cielo si è spostato di un poco, e sfiora il tema del tuo primo respiro in un modo che è soltanto suo. Il Giorno legge quel contatto e ti riconsegna la giornata in parole comuni: dove mettere il peso, dove rallentare e quale piccolo contrattempo conviene prevenire. Nessun pianeta, nessun aspetto, nessun gergo — il testo arriva già tradotto in vita quotidiana.",
+        "Ogni mattina il cielo si è spostato di un poco, e sfiora il tema del tuo primo respiro in un modo che è soltanto suo. Il Giorno legge quel contatto e ti riconsegna la giornata in parole comuni: dove mettere il peso, dove rallentare e quale piccolo contrattempo conviene prevenire.",
       points: [
         {
           label: "Ogni giorno",
@@ -57,7 +57,7 @@ const FEATURES = {
       title: "El Día",
       tagline: "Tu día y lo que trae consigo.",
       intro:
-        "Cada mañana el cielo se ha movido un poco más, y roza la carta de tu primer aliento de una manera que es solo suya. El Día lee ese roce y te devuelve la jornada en palabras corrientes: dónde poner el peso, dónde bajar el ritmo y qué pequeño contratiempo conviene evitar antes de que ocurra. Sin planetas, sin aspectos, sin jerga: el parte llega ya traducido a la vida común.",
+        "Cada mañana el cielo se ha movido un poco más, y roza la carta de tu primer aliento de una manera que es solo suya. El Día lee ese roce y te devuelve la jornada en palabras corrientes: dónde poner el peso, dónde bajar el ritmo y qué pequeño contratiempo conviene evitar antes de que ocurra.",
       points: [
         {
           label: "Cada día",
