@@ -67,7 +67,7 @@ export default function AstroSubNav({ tab, setTab, astroUnlocked, twinFlamesUnlo
       </div>
       {/* Full explanation of whatever feature is open — shown by itself the
           first time, and on demand afterwards. */}
-      <FeatureExplainer feature={tab} />
+      <FeatureExplainer feature={tab} theme={tab === "dailies" ? "candy" : "parchment"} />
     </div>
   );
 }
