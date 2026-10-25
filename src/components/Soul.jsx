@@ -10,6 +10,7 @@ import SoulComparison from "@/components/SoulComparison";
 import SoulAscendant from "@/components/SoulAscendant";
 import SoulAspects from "@/components/SoulAspects";
 import CityScroll from "@/components/CityScroll";
+import { readBirthDetails, saveBirthDetails } from "@/lib/birthDetails";
 import { isValidBirthDate, MIN_BIRTH_DATE, MAX_BIRTH_DATE } from "@/lib/birthDate";
 import PlaceInput from "@/components/PlaceInput";
 import { printSoulReading } from "@/lib/soulPrint";
@@ -115,12 +116,14 @@ const inputStyle = {
 };
 
 export default function Soul() {
-  const { lang } = useLanguage();
-  const [name, setName] = useState("Alex");
-  const [birthDate, setBirthDate] = useState("1990-05-15");
-  const [birthTime, setBirthTime] = useState("14:30");
-  const [birthPlace, setBirthPlace] = useState("Brisbane, Australia");
-  const [coords, setCoords] = useState({ lat: -27.4698, lon: 153.0251, timezone: "Australia/Brisbane" });
+  const { lang, t } = useLanguage();
+  // The member's own details come from their profile, and nothing is written
+  // here by default: the two charts are never cast from figures nobody entered.
+  const [name, setName] = useState("");
+  const [birthDate, setBirthDate] = useState("");
+  const [birthTime, setBirthTime] = useState("12:00");
+  const [birthPlace, setBirthPlace] = useState("");
+  const [coords, setCoords] = useState(null);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -141,7 +144,18 @@ export default function Soul() {
     base44
       .auth
       .me()
-      .then((u) => setName(displayName(u) || "Alex"))
+      .then((u) => {
+        setName(displayName(u));
+        // Their birth details are kept on the profile, so the scroll opens
+        // already written with them — and stays editable.
+        const saved = readBirthDetails(u);
+        if (saved) {
+          setBirthDate(saved.date);
+          if (saved.time) setBirthTime(saved.time);
+          setBirthPlace(saved.place);
+          if (saved.coords) setCoords(saved.coords);
+        }
+      })
       .catch(() => {});
   }, []);
 
@@ -152,6 +166,16 @@ export default function Soul() {
     setLoading(true);
     setError("");
     setData(null);
+    // The member's details belong to their profile rather than to this screen.
+    // Still editable, and a save that fails never costs the reading.
+    saveBirthDetails({
+      date: birthDate,
+      time: birthTime,
+      place: birthPlace,
+      lat: coords?.lat,
+      lon: coords?.lon,
+      timezone: coords?.timezone,
+    }).catch(() => {});
     try {
       const payload = {
         you: {
@@ -225,7 +249,7 @@ export default function Soul() {
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Alex"
+                placeholder={t("analyze.whoPlaceholder")}
                 className={inputClass}
                 style={inputStyle}
               />

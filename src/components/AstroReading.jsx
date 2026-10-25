@@ -10,6 +10,7 @@ import NatalChartSummary from "@/components/NatalChartSummary";
 import { printSynastryReading } from "@/lib/synastryPrint";
 import { printNatalReading } from "@/lib/natalPrint";
 import MysticalSummary from "@/components/MysticalSummary";
+import { readBirthDetails, saveBirthDetails } from "@/lib/birthDetails";
 import { isValidBirthDate, MIN_BIRTH_DATE, MAX_BIRTH_DATE } from "@/lib/birthDate";
 import CityScroll from "@/components/CityScroll";
 import PlaceInput from "@/components/PlaceInput";
@@ -80,15 +81,17 @@ const inputStyle = {
 export default function AstroReading() {
   const { lang, t } = useLanguage();
   const [mode, setMode] = useState("synastry");
-  const [name, setName] = useState("Alex");
-  const [birthDate, setBirthDate] = useState("1990-05-15");
-  const [birthTime, setBirthTime] = useState("14:30");
-  const [birthPlace, setBirthPlace] = useState("Brisbane, Australia");
+  // The member's own details come from their profile, and nothing is written
+  // here by default: a chart is never cast from figures nobody entered.
+  const [name, setName] = useState("");
+  const [birthDate, setBirthDate] = useState("");
+  const [birthTime, setBirthTime] = useState("12:00");
+  const [birthPlace, setBirthPlace] = useState("");
   const [theirName, setTheirName] = useState("Jordan");
   const [theirBirthDate, setTheirBirthDate] = useState("1988-11-22");
   const [theirBirthTime, setTheirBirthTime] = useState("09:15");
   const [theirBirthPlace, setTheirBirthPlace] = useState("Sydney, Australia");
-  const [youCoords, setYouCoords] = useState({ lat: -27.4698, lon: 153.0251, timezone: "Australia/Brisbane" });
+  const [youCoords, setYouCoords] = useState(null);
   const [theirCoords, setTheirCoords] = useState({ lat: -33.8688, lon: 151.2093, timezone: "Australia/Sydney" });
   const [seed, setSeed] = useState(null);
   const [reading, setReading] = useState("");
@@ -102,6 +105,15 @@ export default function AstroReading() {
       .me()
       .then((u) => {
         setName(displayName(u));
+        // Their birth details are kept on the profile, so the scroll opens
+        // already written with them — and stays editable.
+        const saved = readBirthDetails(u);
+        if (saved) {
+          setBirthDate(saved.date);
+          if (saved.time) setBirthTime(saved.time);
+          setBirthPlace(saved.place);
+          if (saved.coords) setYouCoords(saved.coords);
+        }
         if (u.astro_seed) setSeed(u.astro_seed);
         setUserDataLoaded(true);
       })
@@ -120,6 +132,16 @@ export default function AstroReading() {
     setLoading(true);
     setReading("");
     setChartData(null);
+    // The member's details belong to their profile rather than to this screen.
+    // Still editable, and a save that fails never costs the reading.
+    saveBirthDetails({
+      date: birthDate,
+      time: birthTime,
+      place: birthPlace,
+      lat: youCoords?.lat,
+      lon: youCoords?.lon,
+      timezone: youCoords?.timezone,
+    }).catch(() => {});
     try {
       let chartData = null;
       try {
@@ -244,7 +266,7 @@ export default function AstroReading() {
                 <input
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. Alex"
+                  placeholder={t("analyze.whoPlaceholder")}
                   className={inputClass}
                   style={inputStyle}
                 />
