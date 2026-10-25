@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { canSendToShareSheet, shareImageCard } from "@/lib/buildShareImage";
 import { shareCardToFacebook } from "@/lib/facebookShare";
+import { detectInAppBrowser, openInRealBrowser } from "@/lib/inAppBrowser";
 
 // Two roads, chosen by what the device can actually do, never by a guess.
 //
@@ -23,6 +24,9 @@ export default function ShareCardActions({ image, platform, caption }) {
   const framed = typeof window !== "undefined" && window.self !== window.top;
   const facebookCard = platform === "Facebook" && !sheet;
   const appUrl = platform ? `https://www.${platform.toLowerCase()}.com/` : null;
+  // Inside another app's own browser the phone's share menu is out of reach, and
+  // so is a download: the road back is to reopen the page in the real browser.
+  const inApp = detectInAppBrowser();
   const title = caption ? caption.split("\n")[0].trim().slice(0, 140) : "";
 
   const saveImage = async () => {
@@ -102,6 +106,26 @@ export default function ShareCardActions({ image, platform, caption }) {
         </>
       ) : (
         <>
+          {inApp && (
+            <div className="rounded-md border border-border bg-muted/40 p-2.5 text-xs text-muted-foreground">
+              <p>
+                {it
+                  ? `Sei nel browser di ${inApp.name}: lì il menu di condivisione del telefono non è disponibile.`
+                  : `You're inside ${inApp.name}'s own browser, where your phone's share menu isn't available.`}
+              </p>
+              {inApp.android ? (
+                <Button type="button" size="sm" variant="outline" className="mt-2 w-full" onClick={() => openInRealBrowser()}>
+                  {it ? "Apri in Chrome, poi condividi lì" : "Open in Chrome, then share there"}
+                </Button>
+              ) : (
+                <p className="mt-1">
+                  {it
+                    ? "Tocca ⋯ (o aA) in alto e scegli Apri in Safari: lì il primo pulsante consegna l'immagine a Instagram, già allegata."
+                    : "Tap ⋯ (or aA) at the top and choose Open in Safari: the first button there hands the picture to Instagram, already attached."}
+                </p>
+              )}
+            </div>
+          )}
           <Button type="button" className="w-full" onClick={saveImage} disabled={busy}>
             {busy ? <Loader2 className="animate-spin" /> : <Download />}
             {it ? "1 · Salva l'immagine" : "1 · Save the image"}
