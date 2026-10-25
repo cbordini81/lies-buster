@@ -160,11 +160,15 @@ export function buildDailyPrompt(params: {
   // One line about the heart, worked out in advance from the Moon, Venus and
   // Mars. It arrives as behaviour, never as astrology, and never names a body.
   love: { tone: string; note: string };
+  // The day's note about the body and its upkeep, worked out from hard contacts
+  // to the sixth house of the chart. Inactive when nothing is pressing on it, and
+  // the brief then says nothing at all about the body.
+  bodyCare: { active: boolean; notes: string[] };
   // False when no birth time was given: the rising sign and the houses are then
   // unknown, and the notes carry nothing that depends on them.
   timeKnown: boolean;
 }): string {
-  const { name, lang, dateLabel, natal, signals, retrogrades, leaning, haste, love, timeKnown } = params;
+  const { name, lang, dateLabel, natal, signals, retrogrades, leaning, haste, love, bodyCare, timeKnown } = params;
   // A name reaches the brief only when the member actually typed one. The
   // placeholder words this used to fall back on ("friend", "amico", "amigo")
   // were read as a name by the model, which then filled in one of its own —
@@ -185,6 +189,9 @@ export function buildDailyPrompt(params: {
       ? `Something is being walked twice today: ${retrogrades.map((r) => `  (${r})`).join(' ')}`
       : '',
     `The heart today leans ${love.tone} (private background — never name or hint at where it comes from): ${love.note}`,
+    bodyCare.active
+      ? `The body today (private background — never name or hint at where this comes from): ${bodyCare.notes.join(' ')}`
+      : '',
     `The day overall leans: ${leaning}.`,
     haste
       ? `Today carries speed and heat together, so the practical safety reminders matter more than usual: the stove and other appliances left on, driving (speed, distance, the phone), hot water and kettles, sharp tools, stairs, and anything finished in a hurry.`
@@ -232,6 +239,10 @@ export function buildDailyPrompt(params: {
 
     `THE HEART, THE BRIEF'S CLOSING PARAGRAPH: the brief ends with two or three plain, concrete sentences about the love life — the closeness between them and someone, a partner, someone they are drawn to, or the state of their own heart today — grounded in the private note above on the heart and worked out in the same everyday detail as the rest of the brief: "say the warm thing out loud before the day ends", "ask for what you need instead of testing them with silence", "give the evening to the two of you, phones face down", "do not reopen that argument tonight", "be direct about wanting them". Take the private note apart and use all of it: what the heart is doing today, what that asks of them, and what to watch for. It is about what to do with the heart today, never a verdict on someone else's feelings. Same rules as the rest: no astrology, no forecast, no promise that someone will come, call, write, return or stay, and never a claim about how the other person feels or whether they love them back — describe the day, never the outcome. Keep it ordinary and warm: no "soulmate", no "twin flame", no "the one", no flourish. If the private note says nothing is moving in the heart today, the paragraph says that plainly in one or two sentences and still closes the brief.`,
 
+    bodyCare.active
+      ? `THE BODY TODAY — ONE PLAIN LINE OF UPKEEP: the private note above says this day is asking something of the body and its upkeep, so the brief carries one ordinary, practical sentence about it, set inside the practical paragraph after the day's openings and among the other practical advice. Make it the everyday sort of thing a friend mentions without fuss: top up the B, C and D vitamins you have been meaning to take, drink more water than usual, sit down to a real meal instead of skipping one, ten minutes of daylight on your skin, the break from the screen, warm up properly before the effort, or the appointment you have been putting off since spring — taken from the note above, so it fits the day. Name the vitamins the way the note names them — B, C and D, written out in the member's own language — rather than saying "vitamins" in general: the letters are what make it theirs to act on. Keep it warm and matter-of-fact: upkeep on their side, never a warning, never alarming, never a list. One sentence, two at the very most. It is never a diagnosis, a dose, a treatment or a supplement being sold, and never a suggestion that anything is wrong with them or that they have been neglecting themselves — ordinary maintenance, said kindly.`
+      : `NOTHING IS PRESSING ON THE BODY TODAY: say nothing about the body, health, rest or vitamins — no water, no sleep, no "look after yourself" line. The day's advice stays on its openings, the routine and the heart.`,
+
     haste
       ? `TODAY CARRIES HEAT AND SPEED: give one short, calm practical caution (the house, the road, hot things, anything done in a rush) and one way to put the restlessness somewhere physical. Say it once, reassuringly, then move on to what the day opens. Never stack warnings and never make the day sound dangerous.`
       : `If any note points to friction, give a concrete way to absorb it (slow down, wait an hour before replying, put the effort into something physical).`,
@@ -241,7 +252,7 @@ export function buildDailyPrompt(params: {
       ? `SOMETHING IS BEING WALKED TWICE TODAY: say plainly that a step will repeat, that something already said or written may come back around, and that they should re-check the detail and leave room for one delay. Frame it as normal and survivable.`
       : '',
 
-    `NEVER PREDICT EVENTS. No "you will meet", "you will receive", "someone will call". The brief says what the day favours, what it warns about, and what is better postponed — never what is fated. No promises of luck, money, love or healing. No medical, legal or financial instruction.`,
+    `NEVER PREDICT EVENTS. No "you will meet", "you will receive", "someone will call". The brief says what the day favours, what it warns about, and what is better postponed — never what is fated. No promises of luck, money, love or healing. No medical, legal or financial instruction beyond the ordinary everyday upkeep allowed above: no diagnosis, no dose, no treatment, no supplement to buy, and never the least hint that something is wrong with them.`,
 
     `NO VERDICT ON THE PERSON from a passing mood: never say their emotions are wrong, that they are being irrational, or that today is bad. A day is weather, not a judgement. Never mention their temperament or personality type.`,
 

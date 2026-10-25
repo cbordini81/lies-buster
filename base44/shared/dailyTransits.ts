@@ -275,7 +275,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     active: bodyHits.length > 0,
     notes: bodyHits.map((h) => {
       const care = SIXTH_HOUSE_CARE[h.body];
-      return `The body and its upkeep — ${ASPECT_TONE[h.aspect]} Do: ${care.do}. Also worth doing today: ${SIXTH_HOUSE_UPKEEP}. Watch: ${care.watch}.`;
+      return `The body and its upkeep — ${ASPECT_TONE[h.aspect]}. Do: ${care.do}. Also worth doing today: ${SIXTH_HOUSE_UPKEEP}. Watch: ${care.watch}.`;
     }),
   };
 

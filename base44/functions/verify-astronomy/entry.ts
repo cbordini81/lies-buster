@@ -21,6 +21,7 @@ import {
   julianDay, gmst, ascendant, midheaven, planetLongitude, placidusHouses, houseOf,
   rev, angularDiff, signedMotion
 } from '../../shared/astronomy.ts';
+import { computeNatal, computeDailyTransits } from '../../shared/dailyTransits.ts';
 
 const RAD = Math.PI / 180;
 const DEG = 180 / Math.PI;
@@ -275,6 +276,44 @@ export default async function (req: any) {
     }
     console.log('moon check ' + JSON.stringify(out));
     report.moon = out;
+    return Response.json(report);
+  }
+
+  if (mode === 'sixthHouse') {
+    // TEMPORARY: what the day's sky is doing to a chart's sixth house — the body
+    // and its upkeep — so the daily brief's body note can be checked directly
+    // rather than guessed from the text it produced. Each person in the payload
+    // is cast, and today's contacts to the sixth cusp are listed with their orbs.
+    const persons: any[] = body?.persons || (body?.person ? [body.person] : []);
+    const dates: string[] = body?.dates || [DateTime.now().toISODate() as string];
+    const out: any[] = [];
+    for (const person of persons) {
+      const natal = await computeNatal(person);
+      const cusp = natal.houses[6];
+      const rows = dates.map((date) => {
+        const when = DateTime.fromISO(`${date}T12:00`, { zone: person.timezone || 'utc' });
+        const t = computeDailyTransits(natal, when);
+        const hits: string[] = [];
+        for (const s of t.sky) {
+          for (const pair of [['conjunction', 0], ['square', 90], ['opposition', 180]] as [string, number][]) {
+            const orb = Math.abs(Math.abs(rev(s.longitude - cusp + 180) - 180) - pair[1]);
+            if (orb <= 3) hits.push(`${s.body} ${pair[0]} ${Math.round(orb * 100) / 100}`);
+          }
+        }
+        return { date, timeKnown: t.timeKnown, cusp, hits, bodyCare: t.bodyCare };
+      });
+      out.push({
+        person,
+        sixthCusp: Math.round(cusp * 100) / 100,
+        rows,
+      });
+    }
+    console.log('sixthHouse ' + JSON.stringify(out.map((o) => ({
+      person: `${o.person.date} ${o.person.time || ''}`,
+      cusp: o.sixthCusp,
+      hits: o.rows.flatMap((r: any) => r.hits),
+    }))));
+    report.sixthHouse = out;
     return Response.json(report);
   }
 
