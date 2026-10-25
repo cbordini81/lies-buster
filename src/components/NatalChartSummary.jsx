@@ -85,12 +85,12 @@ export default function NatalChartSummary({ chartData }) {
                 {lang === "it" ? `Il tuo Segno Ascendente: ${you.risingSign}` : `Your Rising Sign: ${you.risingSign}`}
               </h4>
             </div>
-            <p className="text-[12px] mb-2 italic leading-relaxed" style={{ fontFamily: SERIF, color: MUTE }}>
+            <p className="text-[13px] sm:text-[12px] mb-2 italic leading-relaxed" style={{ fontFamily: SERIF, color: MUTE }}>
               {lang === "it"
                 ? "L'Ascendente è la lente attraverso cui incontri il mondo — il filtro su tutto il tuo tema, la prima impressione che dai e il tuo approccio a ogni situazione nuova."
                 : "The Ascendant is the lens through which you meet the world — the filter on your entire chart, the first impression you give, and your approach to every new situation."}
             </p>
-            <p className="text-[12.5px] leading-relaxed" style={{ fontFamily: SERIF, color: INK }}>
+            <p className="text-[13.5px] sm:text-[12.5px] leading-relaxed" style={{ fontFamily: SERIF, color: INK }}>
               {risingText}
             </p>
           </div>
@@ -102,7 +102,7 @@ export default function NatalChartSummary({ chartData }) {
         <p className="text-[11px] font-semibold mb-1.5 uppercase" style={{ fontFamily: SERIF, color: MUTE, letterSpacing: "0.08em" }}>
           The Planets
         </p>
-        <p className="text-[13px] leading-relaxed" style={{ fontFamily: SERIF, color: INK }}>
+        <p className="text-[14px] sm:text-[13px] leading-relaxed" style={{ fontFamily: SERIF, color: INK }}>
           {Object.entries(planets).map(([n, p], i) => (
             <span key={n}>
               {i > 0 && " · "}
@@ -117,7 +117,7 @@ export default function NatalChartSummary({ chartData }) {
         <p className="text-[11px] font-semibold mb-1.5 uppercase" style={{ fontFamily: SERIF, color: MUTE, letterSpacing: "0.08em" }}>
           The Twelve Houses
         </p>
-        <p className="text-[12px] leading-relaxed" style={{ fontFamily: SERIF, color: INK }}>
+        <p className="text-[13px] sm:text-[12px] leading-relaxed" style={{ fontFamily: SERIF, color: INK }}>
           {Array.from({ length: 12 }, (_, i) => {
             const h = i + 1;
             const lon = houses[h];
@@ -156,13 +156,13 @@ export default function NatalChartSummary({ chartData }) {
                     className="rounded-lg p-3"
                     style={{ background: "rgba(255,255,255,0.4)", border: `1px solid ${GOLD}40` }}
                   >
-                    <div className="flex items-baseline gap-2 text-[14px] mb-1" style={{ fontFamily: SERIF, color: INK }}>
+                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[14px] mb-1" style={{ fontFamily: SERIF, color: INK }}>
                       <span className="font-semibold">{p.planet}</span>
                       <span style={{ color: MUTE }}>in {p.sign} {p.degree}°</span>
                       <span style={{ color: MUTE }}>·</span>
                       <span className="font-semibold">{lang === "it" ? `Casa ${p.house}` : lang === "es" ? `Casa ${p.house}` : `${p.house}${ordinal(p.house)} House`}</span>
                     </div>
-                    <p className="text-[12.5px] leading-relaxed italic" style={{ fontFamily: SERIF, color: MUTE }}>
+                    <p className="text-[13.5px] sm:text-[12.5px] leading-relaxed italic" style={{ fontFamily: SERIF, color: MUTE }}>
                       {meaning}
                     </p>
                   </div>
@@ -187,7 +187,7 @@ export default function NatalChartSummary({ chartData }) {
                   className="rounded-lg p-3"
                   style={{ background: "rgba(255,255,255,0.4)", border: `1px solid ${GOLD}40` }}
                 >
-                  <div className="flex items-baseline gap-2 text-[14px] mb-1" style={{ fontFamily: SERIF, color: INK }}>
+                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[14px] mb-1" style={{ fontFamily: SERIF, color: INK }}>
                     <span className="font-semibold">{a.planetA}</span>
                     <span style={{ color: MUTE }}>
                       {type ? `${type.glyph} ${type.label}` : a.aspect}
@@ -195,7 +195,7 @@ export default function NatalChartSummary({ chartData }) {
                     <span className="font-semibold">{a.planetB}</span>
                     <span className="text-[11px] italic" style={{ color: MUTE }}>(orb {a.orb}°)</span>
                   </div>
-                  <p className="text-[12.5px] leading-relaxed italic" style={{ fontFamily: SERIF, color: MUTE }}>
+                  <p className="text-[13.5px] sm:text-[12.5px] leading-relaxed italic" style={{ fontFamily: SERIF, color: MUTE }}>
                     {explainNatalAspect(a, lang)}
                   </p>
                 </div>
@@ -220,7 +220,7 @@ export default function NatalChartSummary({ chartData }) {
                   className="rounded-lg p-3"
                   style={{ background: "rgba(255,255,255,0.4)", border: `1px solid ${GOLD}40` }}
                 >
-                  <div className="flex items-baseline gap-2 text-[14px] mb-1" style={{ fontFamily: SERIF, color: INK }}>
+                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[14px] mb-1" style={{ fontFamily: SERIF, color: INK }}>
                     <span className="font-semibold">{a.planetA}</span>
                     <span style={{ color: MUTE }}>
                       {type ? `${type.glyph} ${type.label}` : a.aspect}
@@ -228,7 +228,7 @@ export default function NatalChartSummary({ chartData }) {
                     <span className="font-semibold">{a.planetB}</span>
                     <span className="text-[11px] italic" style={{ color: MUTE }}>(orb {a.orb}°)</span>
                   </div>
-                  <p className="text-[12.5px] leading-relaxed italic" style={{ fontFamily: SERIF, color: MUTE }}>
+                  <p className="text-[13.5px] sm:text-[12.5px] leading-relaxed italic" style={{ fontFamily: SERIF, color: MUTE }}>
                     {explainNatalAspect(a, lang)}
                   </p>
                 </div>

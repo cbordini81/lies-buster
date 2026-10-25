@@ -28,11 +28,11 @@ function Section({ title, lines, directional, youName, themName }) {
               {item.label}
             </p>
             {directional && item.planetA && (
-              <p className="text-[10px] italic mb-0.5" style={{ fontFamily: SERIF, color: MUTE }}>
+              <p className="text-[11px] sm:text-[10px] italic mb-0.5" style={{ fontFamily: SERIF, color: MUTE }}>
                 ({youName}'s {item.planetA} → {themName}'s {item.planetB})
               </p>
             )}
-            <p className="text-[13px] italic leading-relaxed" style={{ fontFamily: SERIF, color: MUTE }}>
+            <p className="text-[14px] sm:text-[13px] italic leading-relaxed" style={{ fontFamily: SERIF, color: MUTE }}>
               {item.interpretation}
             </p>
           </div>

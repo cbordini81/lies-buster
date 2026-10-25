@@ -66,10 +66,10 @@ const GROUPS = [
 function GlossaryEntry({ name, meaning }) {
   return localize(
     <div className="flex flex-col gap-0.5">
-      <span className="font-semibold text-[13px]" style={{ fontFamily: SERIF, color: INK }}>
+      <span className="font-semibold text-[14px] sm:text-[13px]" style={{ fontFamily: SERIF, color: INK }}>
         {name}
       </span>
-      <span className="text-[12px] leading-relaxed italic" style={{ fontFamily: SERIF, color: MUTE }}>
+      <span className="text-[13px] sm:text-[12px] leading-relaxed italic" style={{ fontFamily: SERIF, color: MUTE }}>
         {meaning}
       </span>
     </div>
@@ -79,7 +79,7 @@ function GlossaryEntry({ name, meaning }) {
 export default function AstroGlossary() {
   return localize(
     <div
-      className="p-5 rounded-2xl mt-6"
+      className="p-4 sm:p-5 rounded-[20px] sm:rounded-2xl mt-6"
       style={{
         background: `linear-gradient(180deg, ${PARCHMENT} 0%, ${PARCHMENT_SHADOW} 100%)`,
         boxShadow: "0 4px 24px rgba(80,60,30,0.1), inset 0 0 60px rgba(180,150,100,0.12)",
@@ -88,7 +88,7 @@ export default function AstroGlossary() {
       <h4 className="text-sm font-semibold mb-1 text-center" style={{ fontFamily: SERIF, color: INK }}>
         Celestial Identity
       </h4>
-      <p className="text-[11px] italic mb-4 text-center" style={{ fontFamily: SERIF, color: MUTE }}>
+      <p className="text-[12px] sm:text-[11px] italic mb-4 text-center" style={{ fontFamily: SERIF, color: MUTE }}>
         The meaning of every planet, point, asteroid, and angle in your chart
       </p>
 
@@ -106,7 +106,7 @@ export default function AstroGlossary() {
               >
                 {group.title}
               </p>
-              <div className="grid sm:grid-cols-2 gap-x-6 gap-y-2.5">
+              <div className="grid sm:grid-cols-2 gap-x-6 gap-y-3.5 sm:gap-y-2.5">
                 {entries.map((e) => (
                   <GlossaryEntry key={e.name} name={e.name} meaning={e.meaning} />
                 ))}

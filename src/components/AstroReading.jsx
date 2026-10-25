@@ -42,9 +42,9 @@ const ordinal = (n) => {
 
 function FieldRow({ letter, label, children }) {
   return localize(
-    <div className="flex items-start gap-3">
+    <div className="flex items-start gap-2.5 sm:gap-3">
       <div
-        className="w-8 h-8 rounded shrink-0 flex items-center justify-center text-sm font-bold mt-0.5"
+        className="w-7 h-7 sm:w-8 sm:h-8 rounded shrink-0 flex items-center justify-center text-[13px] sm:text-sm font-bold mt-0.5"
         style={{
           fontFamily: SERIF,
           background: `linear-gradient(135deg, ${GOLD}, #a8843e)`,
@@ -57,7 +57,7 @@ function FieldRow({ letter, label, children }) {
       </div>
       <div className="flex-1 min-w-0">
         <label
-          className="block text-[11px] font-medium mb-1 tracking-wide"
+          className="block text-[12px] sm:text-[11px] font-medium mb-1 tracking-wide"
           style={{ fontFamily: SERIF, color: MUTE }}
         >
           {label}
@@ -68,8 +68,10 @@ function FieldRow({ letter, label, children }) {
   );
 }
 
+// Roomier on a phone — a comfortable tap target that keeps the scroll's
+// underlined, hand-written look.
 const inputClass =
-  "w-full px-0 py-1.5 bg-transparent border-0 border-b focus:outline-none text-base placeholder:text-[#b8a78a] transition-colors";
+  "w-full px-0 py-2.5 sm:py-1.5 bg-transparent border-0 border-b focus:outline-none text-base placeholder:text-[#b8a78a] transition-colors";
 const inputStyle = {
   fontFamily: SERIF,
   color: INK,
@@ -190,28 +192,31 @@ export default function AstroReading() {
           style={{ background: `linear-gradient(180deg, #c9b896, ${PARCHMENT})` }}
         />
 
-        <div className="px-4 sm:px-10 py-6 sm:py-8">
-          {/* Title */}
-          <div className="flex items-center justify-center gap-2.5 mb-2">
-            <Star className="w-5 h-5" style={{ color: GOLD }} />
-            <h2
-              className="text-2xl font-semibold tracking-tight text-center"
-              style={{ fontFamily: SERIF, color: INK }}
-            >
-              The Astrologer&apos;s Reckoning
-            </h2>
-            <Star className="w-5 h-5" style={{ color: GOLD }} />
-            <div className="ml-1"><AmbientMusic track="astro" tone="dark" /></div>
+        <div className="px-3.5 py-5 sm:px-10 sm:py-8">
+          {/* Title — the words centred and unbroken on a phone, with the music
+              toggle holding the corner to itself. */}
+          <div className="relative mb-2">
+            <div className="flex items-center justify-center gap-2.5 px-12 sm:px-0">
+              <Star className="hidden sm:block w-5 h-5" style={{ color: GOLD }} />
+              <h2
+                className="text-[20px] sm:text-2xl font-semibold tracking-tight text-center"
+                style={{ fontFamily: SERIF, color: INK }}
+              >
+                The Astrologer&apos;s Reckoning
+              </h2>
+              <Star className="hidden sm:block w-5 h-5" style={{ color: GOLD }} />
+            </div>
+            <div className="absolute top-0 right-0"><AmbientMusic track="astro" tone="dark" /></div>
           </div>
           <p
-            className="text-sm text-center italic mb-6 max-w-xl mx-auto leading-relaxed"
+            className="text-[13.5px] sm:text-sm text-center italic mb-5 sm:mb-6 max-w-xl mx-auto leading-relaxed"
             style={{ fontFamily: SERIF, color: MUTE }}
           >
             A gift for those who have walked the ancient road of twenty reckonings. The stars shall mirror what thy own discernment hath already uncovered.
           </p>
 
           {/* Mode toggle */}
-          <div className="flex flex-col sm:flex-row justify-center gap-2 mb-8">
+          <div className="flex flex-col sm:flex-row justify-center gap-2 mb-6 sm:mb-8">
             {[
               { key: "synastry", label: "Two Souls — Synastry" },
               { key: "natal", label: "My Own Natal Chart" },
@@ -219,7 +224,7 @@ export default function AstroReading() {
               <button
                 key={opt.key}
                 onClick={() => { setMode(opt.key); setReading(""); setChartData(null); }}
-                className="px-4 py-2.5 sm:py-2 rounded-full text-xs font-medium tracking-wide transition-all w-full sm:w-auto"
+                className="px-4 py-3 sm:py-2 rounded-full text-[13px] sm:text-xs font-medium tracking-wide transition-all w-full sm:w-auto"
                 style={{
                   fontFamily: SERIF,
                   background: mode === opt.key ? `linear-gradient(135deg, ${GOLD}, #a8843e)` : "transparent",
@@ -234,7 +239,7 @@ export default function AstroReading() {
           </div>
 
           {/* Two columns (synastry) or single column (natal) */}
-          <div className={`relative grid gap-0 ${isNatal ? "sm:grid-cols-1 max-w-md mx-auto" : "sm:grid-cols-2"}`}>
+          <div className={`relative grid gap-8 sm:gap-0 ${isNatal ? "sm:grid-cols-1 max-w-md mx-auto" : "sm:grid-cols-2"}`}>
             {/* Gold divider */}
             {!isNatal && (
               <>
@@ -281,17 +286,17 @@ export default function AstroReading() {
                   className={inputClass}
                   style={inputStyle}
                 />
-                <p className="text-[10px] mt-1" style={{ fontFamily: SERIF, color: MUTE }}>
+                <p className="text-[11px] sm:text-[10px] mt-1" style={{ fontFamily: SERIF, color: MUTE }}>
                   Day · Month · Year
                 </p>
                 {birthDate && !isValidBirthDate(birthDate) && (
-                  <p className="text-[10px] italic mt-1" style={{ fontFamily: SERIF, color: "#a04040" }}>
+                  <p className="text-[11px] sm:text-[10px] italic mt-1" style={{ fontFamily: SERIF, color: "#a04040" }}>
                     Please enter a valid date of birth.
                   </p>
                 )}
               </FieldRow>
               <FieldRow letter="T" label="Time of birth">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <input
                     type="time"
                     value={birthTime}
@@ -299,7 +304,7 @@ export default function AstroReading() {
                     className={inputClass}
                     style={inputStyle}
                   />
-                  <button type="button" onClick={() => setBirthTime("12:00")} className="shrink-0 text-[11px] italic px-2.5 py-1 rounded transition-opacity hover:opacity-70" style={{ fontFamily: SERIF, color: MUTE, border: "1px solid #c9b896", background: "rgba(255,255,255,0.4)" }}>
+                  <button type="button" onClick={() => setBirthTime("12:00")} className="shrink-0 min-h-[44px] px-3 py-2 text-[12px] italic rounded transition-opacity hover:opacity-70 sm:min-h-0 sm:px-2.5 sm:py-1 sm:text-[11px]" style={{ fontFamily: SERIF, color: MUTE, border: "1px solid #c9b896", background: "rgba(255,255,255,0.4)" }}>
                     {lang === "it" ? "Ora ignota" : "Time unknown"}
                   </button>
                 </div>
@@ -322,7 +327,7 @@ export default function AstroReading() {
                 }}
               />
               {birthPlace && !youCoords && (
-                <p className="text-[10px] italic mt-1" style={{ fontFamily: SERIF, color: "#a04040" }}>
+                <p className="text-[11px] sm:text-[10px] italic mt-1" style={{ fontFamily: SERIF, color: "#a04040" }}>
                   Choose this place from the world atlas above to confirm its location.
                 </p>
               )}
@@ -330,7 +335,7 @@ export default function AstroReading() {
 
             {/* Right column — Their Stars (synastry only) */}
             {!isNatal && (
-              <div className="pl-0 sm:pl-8 sm:mt-0 mt-8 space-y-5">
+              <div className="pl-0 sm:pl-8 space-y-5">
                 <h3
                   className="text-center text-base font-semibold pb-2 border-b"
                   style={{ fontFamily: SERIF, color: INK, borderColor: GOLD }}
@@ -356,17 +361,17 @@ export default function AstroReading() {
                     className={inputClass}
                     style={inputStyle}
                   />
-                  <p className="text-[10px] mt-1" style={{ fontFamily: SERIF, color: MUTE }}>
+                  <p className="text-[11px] sm:text-[10px] mt-1" style={{ fontFamily: SERIF, color: MUTE }}>
                     Day · Month · Year
                   </p>
                   {theirBirthDate && !isValidBirthDate(theirBirthDate) && (
-                    <p className="text-[10px] italic mt-1" style={{ fontFamily: SERIF, color: "#a04040" }}>
+                    <p className="text-[11px] sm:text-[10px] italic mt-1" style={{ fontFamily: SERIF, color: "#a04040" }}>
                       Please enter a valid date of birth.
                     </p>
                   )}
                 </FieldRow>
                 <FieldRow letter="T" label="Time of birth">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <input
                       type="time"
                       value={theirBirthTime}
@@ -374,7 +379,7 @@ export default function AstroReading() {
                       className={inputClass}
                       style={inputStyle}
                     />
-                    <button type="button" onClick={() => setTheirBirthTime("12:00")} className="shrink-0 text-[11px] italic px-2.5 py-1 rounded transition-opacity hover:opacity-70" style={{ fontFamily: SERIF, color: MUTE, border: "1px solid #c9b896", background: "rgba(255,255,255,0.4)" }}>
+                    <button type="button" onClick={() => setTheirBirthTime("12:00")} className="shrink-0 min-h-[44px] px-3 py-2 text-[12px] italic rounded transition-opacity hover:opacity-70 sm:min-h-0 sm:px-2.5 sm:py-1 sm:text-[11px]" style={{ fontFamily: SERIF, color: MUTE, border: "1px solid #c9b896", background: "rgba(255,255,255,0.4)" }}>
                       {lang === "it" ? "Ora ignota" : "Time unknown"}
                     </button>
                   </div>
@@ -397,7 +402,7 @@ export default function AstroReading() {
                   }}
                 />
                 {theirBirthPlace && !theirCoords && (
-                  <p className="text-[10px] italic mt-1" style={{ fontFamily: SERIF, color: "#a04040" }}>
+                  <p className="text-[11px] sm:text-[10px] italic mt-1" style={{ fontFamily: SERIF, color: "#a04040" }}>
                     Choose this place from the world atlas above to confirm its location.
                   </p>
                 )}
@@ -410,7 +415,7 @@ export default function AstroReading() {
             <button
               onClick={generate}
               disabled={!canSubmit || loading}
-              className="group flex items-center gap-2 px-8 py-3 rounded-full transition-all disabled:opacity-40 disabled:cursor-not-allowed hover:scale-105 active:scale-95"
+              className="group flex w-full sm:w-auto min-h-[52px] sm:min-h-0 items-center justify-center gap-2 px-8 py-3 rounded-full transition-all disabled:opacity-40 disabled:cursor-not-allowed hover:scale-105 active:scale-95"
               style={{
                 fontFamily: SERIF,
                 background: `radial-gradient(circle at 35% 30%, #8a4a35, ${SEAL})`,
@@ -420,13 +425,13 @@ export default function AstroReading() {
               }}
             >
               <Sparkles className="w-4 h-4" />
-              <span className="text-sm font-semibold tracking-wide">
+              <span className="text-[15px] sm:text-sm font-semibold tracking-wide">
                 {loading ? "The stars are aligning…" : isNatal ? "Reveal my chart" : "Reveal our reckoning"}
               </span>
             </button>
           </div>
           {!canSubmit && (
-            <p className="text-center text-xs mt-3" style={{ fontFamily: SERIF, color: MUTE }}>
+            <p className="text-center text-[13px] sm:text-xs mt-3" style={{ fontFamily: SERIF, color: MUTE }}>
               {!isValidBirthDate(birthDate)
                 ? "A valid date of birth is required to cast the reading."
                 : isNatal
@@ -460,7 +465,7 @@ export default function AstroReading() {
           <div className="absolute top-3 right-4 text-2xl select-none" style={{ color: GOLD, opacity: 0.5 }}>✦</div>
           <div className="absolute top-3 left-4 text-2xl select-none" style={{ color: GOLD, opacity: 0.5 }}>✦</div>
           <p
-            className="text-[15px] leading-relaxed whitespace-pre-line italic px-2"
+            className="text-[16px] sm:text-[15px] leading-[1.78] whitespace-pre-line italic px-0.5 sm:px-2"
             style={{ fontFamily: SERIF, color: INK }}
           >
             {reading}
@@ -521,39 +526,20 @@ export default function AstroReading() {
         <AstroChartSummary chartData={chartData} />
       )}
 
-      {/* Print button (synastry only) */}
-      {!loading && reading && !isNatal && (
+      {/* Print button — the whole reading, laid out for paper */}
+      {!loading && reading && (
         <div className="flex justify-center mt-5">
           <button
-            onClick={() => printSynastryReading({
-              name, birthDate, birthTime, birthPlace,
-              theirName, theirBirthDate, theirBirthTime, theirBirthPlace,
-              reading, chartData,
-            })}
-            className="flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium transition-all hover:scale-105 active:scale-95"
-            style={{
-              fontFamily: SERIF,
-              background: "linear-gradient(135deg, #c5a059, #a8843e)",
-              color: "#fff",
-              boxShadow: "0 2px 6px rgba(80,60,30,0.2)",
-              border: "1px solid #8b6f2e",
-            }}
-          >
-            <Printer className="w-4 h-4" />
-            <span>{t("astro.printReading")}</span>
-          </button>
-        </div>
-      )}
-
-      {/* Print button (natal only) */}
-      {!loading && reading && isNatal && (
-        <div className="flex justify-center mt-5">
-          <button
-            onClick={() => printNatalReading({
-              name, birthDate, birthTime, birthPlace,
-              reading, chartData, lang,
-            })}
-            className="flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium transition-all hover:scale-105 active:scale-95"
+            onClick={() =>
+              isNatal
+                ? printNatalReading({ name, birthDate, birthTime, birthPlace, reading, chartData, lang })
+                : printSynastryReading({
+                    name, birthDate, birthTime, birthPlace,
+                    theirName, theirBirthDate, theirBirthTime, theirBirthPlace,
+                    reading, chartData,
+                  })
+            }
+            className="flex w-full sm:w-auto min-h-[48px] sm:min-h-0 items-center justify-center gap-2 px-6 py-3 sm:py-2.5 rounded-full text-[15px] sm:text-sm font-medium transition-all hover:scale-105 active:scale-95"
             style={{
               fontFamily: SERIF,
               background: "linear-gradient(135deg, #c5a059, #a8843e)",

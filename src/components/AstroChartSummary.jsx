@@ -76,7 +76,7 @@ export default function AstroChartSummary({ chartData }) {
           <p className="text-[11px] font-semibold mb-1.5 uppercase" style={{ fontFamily: SERIF, color: MUTE, letterSpacing: "0.08em" }}>
             Celestial Aspects
           </p>
-          <p className="text-[13px] leading-relaxed" style={{ fontFamily: SERIF, color: INK }}>
+          <p className="text-[14px] sm:text-[13px] leading-relaxed" style={{ fontFamily: SERIF, color: INK }}>
             {topAspects.map((a, i) => (
               <span key={i}>
                 {i > 0 && " · "}
@@ -93,7 +93,7 @@ export default function AstroChartSummary({ chartData }) {
           <p className="text-[11px] font-semibold mb-1 uppercase" style={{ fontFamily: SERIF, color: MUTE, letterSpacing: "0.08em" }}>
             {you.name} → {them.name}'s houses
           </p>
-          <p className="text-[12px] leading-relaxed" style={{ fontFamily: SERIF, color: INK }}>
+          <p className="text-[13px] sm:text-[12px] leading-relaxed" style={{ fontFamily: SERIF, color: INK }}>
             {overlaysYouToThem.map((o, i) => (
               <span key={i}>
                 {i > 0 && " · "}
@@ -106,7 +106,7 @@ export default function AstroChartSummary({ chartData }) {
           <p className="text-[11px] font-semibold mb-1 uppercase" style={{ fontFamily: SERIF, color: MUTE, letterSpacing: "0.08em" }}>
             {them.name} → {you.name}'s houses
           </p>
-          <p className="text-[12px] leading-relaxed" style={{ fontFamily: SERIF, color: INK }}>
+          <p className="text-[13px] sm:text-[12px] leading-relaxed" style={{ fontFamily: SERIF, color: INK }}>
             {overlaysThemToYou.map((o, i) => (
               <span key={i}>
                 {i > 0 && " · "}
