@@ -16,7 +16,9 @@ export default function ShareCardDialog({ platform, onClose, image, error, build
   // Whether the phone's own menu can take this picture: when it can, one button
   // finishes the job; when it cannot, the panel walks the reader through saving
   // and attaching it by hand.
-  const manual = Boolean(image) && !canSendToShareSheet(image.file);
+  // Facebook has its own road that needs no menu (the card as a link's preview
+  // image), so the by-hand steps are only ever Instagram's.
+  const manual = Boolean(image) && !canSendToShareSheet(image.file) && platform !== "Facebook";
   return (
     <Dialog open={Boolean(platform)} onOpenChange={(open) => { if (!open) onClose(); }}>
       <DialogContent className="w-[calc(100%-2rem)] max-w-sm max-h-[90dvh] overflow-y-auto rounded-lg p-4">

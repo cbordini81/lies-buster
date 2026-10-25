@@ -3,15 +3,17 @@ import { Download, ExternalLink, Loader2, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { canSendToShareSheet, shareImageCard } from "@/lib/buildShareImage";
+import { shareCardToFacebook } from "@/lib/facebookShare";
 
-// Instagram and Facebook have no web page that accepts a picture, so a button
-// that merely "opens" them can never carry the image. The phone's own share menu
-// is the one place both apps do accept a picture — but it is refused inside a
-// frame without the web-share permission (the builder preview) and in most
-// in-app webviews. So where the menu can really take the picture it is one tap
-// and it travels attached; where it cannot, the panel sets out the numbered
-// steps that do finish the post — save, open the app, attach and paste — rather
-// than offering a button that only looks like it shares.
+// Two roads, chosen by what the device can actually do, never by a guess.
+//
+// The phone's own share menu hands the picture to Instagram or Facebook with it
+// already attached — but it is refused inside a frame without the web-share
+// permission (the builder preview) and in most in-app browsers, Android WebView
+// among them. Where the menu can take the picture, one button finishes the job.
+// Where it cannot, Facebook still gets the card itself, as the preview image of
+// a link, and Instagram gets the three steps that do finish the post: save,
+// open the app, attach and paste. No button here does nothing.
 export default function ShareCardActions({ image, platform, caption }) {
   const { lang } = useLanguage();
   const it = lang === "it";
@@ -19,7 +21,9 @@ export default function ShareCardActions({ image, platform, caption }) {
   const [status, setStatus] = useState("");
   const sheet = canSendToShareSheet(image.file);
   const framed = typeof window !== "undefined" && window.self !== window.top;
+  const facebookCard = platform === "Facebook" && !sheet;
   const appUrl = platform ? `https://www.${platform.toLowerCase()}.com/` : null;
+  const title = caption ? caption.split("\n")[0].trim().slice(0, 140) : "";
 
   const saveImage = async () => {
     setBusy(true);
@@ -64,7 +68,21 @@ export default function ShareCardActions({ image, platform, caption }) {
       setStatus(it ? "Immagine inviata all'app che hai scelto. Completa il post lì." : "Image sent to the app you chose. Finish your post there.");
     } catch (error) {
       if (error?.name === "AbortError") setStatus(it ? "Condivisione annullata." : "Sharing cancelled.");
+      else if (platform === "Facebook") await sendToFacebook();
       else await saveImage();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const sendToFacebook = async () => {
+    setBusy(true);
+    setStatus("");
+    try {
+      await shareCardToFacebook(image.file, title);
+      setStatus(it ? "Facebook si sta aprendo con la tua card: il post mostra l'immagine." : "Facebook is opening with your card: the post shows the picture.");
+    } catch {
+      await saveImage();
     } finally {
       setBusy(false);
     }
@@ -72,9 +90,9 @@ export default function ShareCardActions({ image, platform, caption }) {
 
   return (
     <div className="space-y-2.5">
-      {sheet ? (
+      {sheet || facebookCard ? (
         <>
-          <Button type="button" className="w-full" onClick={handOver} disabled={busy}>
+          <Button type="button" className="w-full" onClick={sheet ? handOver : sendToFacebook} disabled={busy}>
             {busy ? <Loader2 className="animate-spin" /> : <Share2 />}
             {it ? `Condividi su ${platform}` : `Share to ${platform}`}
           </Button>
@@ -104,7 +122,7 @@ export default function ShareCardActions({ image, platform, caption }) {
         </>
       )}
 
-      {framed && (
+      {framed && !facebookCard && (
         <p className="text-xs text-muted-foreground">
           {it
             ? "L'anteprima non può aprire il menu di condivisione del telefono. Sul telefono, nell'app pubblicata, il primo pulsante apre quel menu con l'immagine già allegata."

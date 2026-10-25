@@ -3,6 +3,7 @@ import { Instagram, Facebook, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { canSendToShareSheet, shareImageCard } from "@/lib/buildShareImage";
+import { shareCardToFacebook } from "@/lib/facebookShare";
 import ReadingShareCard from "@/components/sharing/ReadingShareCard";
 import ShareCardDialog from "@/components/sharing/ShareCardDialog";
 import useShareCard from "@/components/sharing/useShareCard";
@@ -21,15 +22,24 @@ export default function ReadingShare({ title, text, theme = "astro" }) {
 
   const share = async (target) => {
     // One tap, straight to the phone's own share menu, with the picture already
-    // attached — the only route Instagram and Facebook accept an image by. Where
-    // that menu cannot take it, the panel opens instead and spells out the steps
-    // that do finish the post.
+    // attached — the only route Instagram and Facebook accept an image by.
     if (image && canSendToShareSheet(image.file)) {
       try {
         await shareImageCard(image.file);
         return;
       } catch (err) {
         if (err?.name === "AbortError") return;
+      }
+    }
+    // No menu to open here: Facebook still gets the card itself, as the picture
+    // of a link, in the same single tap. Instagram has no such road, so it falls
+    // through to the panel holding the steps that finish the post by hand.
+    if (image && target === "Facebook") {
+      try {
+        await shareCardToFacebook(image.file, title);
+        return;
+      } catch {
+        // Falls through to the panel, which offers saving the image instead.
       }
     }
     setPlatform(target);
