@@ -25,7 +25,12 @@ export function buildDailyPrompt(params: {
   haste: boolean;
 }): string {
   const { name, lang, dateLabel, natal, signals, retrogrades, leaning, haste } = params;
-  const reader = name.trim() || (lang === 'it' ? 'amico' : lang === 'es' ? 'amigo' : 'friend');
+  // A name reaches the brief only when the member actually typed one. The
+  // placeholder words this used to fall back on ("friend", "amico", "amigo")
+  // were read as a name by the model, which then filled in one of its own —
+  // the brief opened "Alex," for a member who is called something else.
+  const givenName = name.trim();
+  const address = givenName || (lang === 'it' ? 'chi legge' : lang === 'es' ? 'quien lee' : 'the reader');
 
   // Private background: never referred to, only used to aim the advice.
   const background = [
@@ -42,11 +47,19 @@ export function buildDailyPrompt(params: {
       : '',
   ].filter(Boolean).join('\n');
 
-  const nameRule = lang === 'it'
-    ? `Rivolgiti a ${reader} in seconda persona, e usa il suo nome una volta sola, all'inizio.`
-    : lang === 'es'
-      ? `Dirígete a ${reader} en segunda persona y usa su nombre una sola vez, al principio.`
-      : `Address ${reader} in the second person and use their name once, at the start.`;
+  // Without a name there is nothing to use, so the rule forbids one outright —
+  // never a stand-in, never an invented one.
+  const nameRule = !givenName
+    ? lang === 'it'
+      ? `NESSUN NOME: chi legge non ha indicato un nome. Non inventarne uno, non usare "amico", "caro" o simili, e non aprire il testo con un nome qualsiasi. Rivolgiti a chi legge in seconda persona e comincia direttamente dal consiglio.`
+      : lang === 'es'
+        ? `SIN NOMBRE: quien lee no ha indicado ningún nombre. No inventes uno, no uses "amigo", "querido" ni similares, y no abras el texto con un nombre cualquiera. Dirígete a quien lee en segunda persona y empieza directamente por el consejo.`
+        : `NO NAME: the reader has not given a name. Do not invent one, do not use "friend", "dear" or anything of the sort, and never open the text with a made-up name. Address the reader in the second person and begin with the advice itself.`
+    : lang === 'it'
+      ? `Rivolgiti a ${givenName} in seconda persona, e usa il suo nome una volta sola, all'inizio.`
+      : lang === 'es'
+        ? `Dirígete a ${givenName} en segunda persona y usa su nombre una sola vez, al principio.`
+        : `Address ${givenName} in the second person and use their name once, at the start.`;
 
   const antiCodeSwitch = lang === 'it'
     ? `CRITICO: scrivi ESCLUSIVAMENTE in italiano. Nessuna parola inglese o spagnola, nessun riempitivo straniero come "well", "you know", "que". Non cambiare lingua a metà frase.`
@@ -55,7 +68,7 @@ export function buildDailyPrompt(params: {
       : `CRITICAL: write EXCLUSIVELY in English. No Italian or Spanish words, no foreign filler like "que", "bene", "you know". Do not code-switch mid-sentence.`;
 
   const rules = [
-    `You write the daily brief for ${reader}, a member of the Lies Buster app. It is read first thing in the morning, on a phone, in under a minute.`,
+    `You write the daily brief for ${address}, a member of the Lies Buster app. It is read first thing in the morning, on a phone, in under a minute.`,
 
     `HARD RULE — the one that matters most: the text must contain NO astrology and no explanation of where the advice comes from. Never use, in any form, the words planet, sun, moon, star, sign, zodiac, horoscope, transit, retrograde, aspect, conjunction, square, trine, sextile, opposition, house, chart, natal, birth chart, cosmos, cosmic, universe, celestial, orbit, energy, vibration, Mercury, Venus, Mars, Fast, or any translation or nickname of them. Do not say "the stars suggest", "today's energy", "the sky", "your chart", "the cosmos", or "what is written". Do not explain why. Just say what the day asks of them. If a reader could tell an astrology tool produced it, the text has failed.`,
 

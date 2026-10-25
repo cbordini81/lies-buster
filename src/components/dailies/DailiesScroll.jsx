@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Sun, Sparkles } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { displayName } from "@/lib/userName";
+import { useAuth } from "@/lib/AuthContext";
 import PlaceInput from "@/components/PlaceInput";
 import CityScroll from "@/components/CityScroll";
 import AmbientMusic from "@/components/AmbientMusic";
@@ -50,15 +51,27 @@ function FieldRow({ letter, label, children }) {
 
 export default function DailiesScroll({ onCast, loading }) {
   const { t } = useLanguage();
+  const { user } = useAuth();
   const [name, setName] = useState("");
+  // A name the member has typed is theirs to keep — the profile never overwrites it.
+  const nameTouched = useRef(false);
   const [birthDate, setBirthDate] = useState("");
   const [birthTime, setBirthTime] = useState("12:00");
   const [birthPlace, setBirthPlace] = useState("");
   const [coords, setCoords] = useState(null);
 
   useEffect(() => {
-    base44.auth.me().then((u) => setName(displayName(u))).catch(() => {});
-  }, []);
+    // The auth layer already holds the profile, so the name is on the scroll
+    // from the first paint. me() only covers the moment before it arrives —
+    // without this the brief could be cast with no name at all.
+    if (user) {
+      if (!nameTouched.current) setName(displayName(user));
+      return;
+    }
+    base44.auth.me()
+      .then((u) => { if (!nameTouched.current) setName(displayName(u)); })
+      .catch(() => {});
+  }, [user?.id]);
 
   const dateOk = isValidBirthDate(birthDate);
   const canSubmit = dateOk && !!coords;
@@ -110,7 +123,7 @@ export default function DailiesScroll({ onCast, loading }) {
             <FieldRow letter="N" label={t("astro.yourName")}>
               <input
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => { nameTouched.current = true; setName(e.target.value); }}
                 placeholder={t("analyze.whoPlaceholder")}
                 className={inputClass}
                 style={inputStyle}
