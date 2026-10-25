@@ -106,10 +106,10 @@ export function buildDailyPrompt(params: {
         ? `SIN NOMBRE: quien lee no ha indicado ningún nombre. No inventes uno, no uses "amigo", "querido" ni similares, y no abras el texto con un nombre cualquiera. Dirígete a quien lee en segunda persona y empieza directamente por el consejo.`
         : `NO NAME: the reader has not given a name. Do not invent one, do not use "friend", "dear" or anything of the sort, and never open the text with a made-up name. Address the reader in the second person and begin with the advice itself.`
     : lang === 'it'
-      ? `Rivolgiti a ${givenName} in seconda persona, e usa il suo nome una volta sola, all'inizio.`
+      ? `Apri il brief con il suo nome: la primissima parola è "${givenName}" seguita da una virgola. Poi parla in seconda persona e usa il suo nome solo quella volta.`
       : lang === 'es'
-        ? `Dirígete a ${givenName} en segunda persona y usa su nombre una sola vez, al principio.`
-        : `Address ${givenName} in the second person and use their name once, at the start.`;
+        ? `Abre el informe con su nombre: la primerísima palabra es "${givenName}" seguida de una coma. Luego háblale en segunda persona y usa su nombre solo esa vez.`
+        : `Open the brief with their name: the very first word of the brief is "${givenName}" followed by a comma. Then speak to them in the second person and use their name only that once.`;
 
   const antiCodeSwitch = lang === 'it'
     ? `CRITICO: scrivi ESCLUSIVAMENTE in italiano. Nessuna parola inglese o spagnola, nessun riempitivo straniero come "well", "you know", "que". Non cambiare lingua a metà frase.`
@@ -126,7 +126,7 @@ export function buildDailyPrompt(params: {
 
     `WHAT IT IS: about 190 words (175 to 200, never more) of practical, everyday guidance for one single day. Three short paragraphs separated by a blank line — two of practical guidance for the day, then a closing one on the heart — plain sentences, no headings, no lists, no bullet points, no emoji, no markdown. They read it first thing in the morning: by the last line they should feel steadied, supported and quietly looking forward to the day in front of them.`,
 
-    `BE CONCRETE OR SAY NOTHING. Every sentence has to be something a person can actually do, check, avoid or seize today. This is the whole point of the brief: real-life advice of the kind a sharp friend gives you at the door. For example: check the stove, the iron and the kettle before you leave the house; keep both hands on the wheel and watch your speed; do not start the argument you do not need to win; make the call you have been putting off; read the message twice before you send it; drink water and go to bed early; park the money decision until tomorrow; back up the work before you touch it. Use that kind of specificity, drawn from the notes above, in your own words.`,
+    `BE CONCRETE OR SAY NOTHING. Every sentence has to be something a person can actually do, check, avoid or seize today. This is the whole point of the brief: real-life advice of the kind a sharp friend gives you at the door. For example: make the call you have been putting off; ask plainly for what you want; send the message you keep rewriting; give the hour to the work that keeps getting pushed back; say the warm thing out loud; check the stove and the kettle before you leave the house; read it twice before you send it; park the money decision until tomorrow. Use that kind of specificity, drawn from the notes above, in your own words.`,
 
     `COVER THE DAY IT ACTUALLY IS: take the notes above and turn each one into a plain instruction or caution, in the order that matters most. Keep the strongest note strongest. Name the one thing that wants doing, the one thing that is better left until tomorrow, the one thing to watch, and the one opening worth reaching for.`,
 
@@ -135,8 +135,9 @@ export function buildDailyPrompt(params: {
     `THE HEART, THE BRIEF'S CLOSING PARAGRAPH: the brief ends with two or three plain, concrete sentences about the love life — the closeness between them and someone, a partner, someone they are drawn to, or the state of their own heart today — grounded in the private note above on the heart and worked out in the same everyday detail as the rest of the brief: "say the warm thing out loud before the day ends", "ask for what you need instead of testing them with silence", "give the evening to the two of you, phones face down", "do not reopen that argument tonight", "be direct about wanting them". Take the private note apart and use all of it: what the heart is doing today, what that asks of them, and what to watch for. It is about what to do with the heart today, never a verdict on someone else's feelings. Same rules as the rest: no astrology, no forecast, no promise that someone will come, call, write, return or stay, and never a claim about how the other person feels or whether they love them back — describe the day, never the outcome. Keep it ordinary and warm: no "soulmate", no "twin flame", no "the one", no flourish. If the private note says nothing is moving in the heart today, the paragraph says that plainly in one or two sentences and still closes the brief.`,
 
     haste
-      ? `TODAY CARRIES HEAT AND SPEED: give at least two concrete safety or attention reminders (the house, the road, hot things, sharp things, anything done in a rush) and one way to put the restlessness somewhere physical. Keep the tone calm and practical, never frightening.`
+      ? `TODAY CARRIES HEAT AND SPEED: give one short, calm practical caution (the house, the road, hot things, anything done in a rush) and one way to put the restlessness somewhere physical. Say it once, reassuringly, then move on to what the day opens. Never stack warnings and never make the day sound dangerous.`
       : `If any note points to friction, give a concrete way to absorb it (slow down, wait an hour before replying, put the effort into something physical).`,
+    `THE BRIEF'S SPIRIT — warm and hopeful, never heavy: it is written by someone who is on their side and glad of the day in front of them. What the day opens and what to reach for take more room on the page than its cautions: no more than two sentences of caution in the whole brief, and never a run of warnings. Say out loud what is already going well for them, so the brief reads as encouragement with real advice inside it rather than a list of risks to get through.`,
 
     retrogrades.length
       ? `SOMETHING IS BEING WALKED TWICE TODAY: say plainly that a step will repeat, that something already said or written may come back around, and that they should re-check the detail and leave room for one delay. Frame it as normal and survivable.`
