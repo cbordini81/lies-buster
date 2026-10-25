@@ -80,6 +80,7 @@ export default async function (req) {
       retrogrades: transits.retrogrades,
       leaning: transits.leaning,
       haste: transits.haste,
+      love: transits.love,
     });
 
     const llmRes = await base44.asServiceRole.integrations.Core.InvokeLLM({ prompt });

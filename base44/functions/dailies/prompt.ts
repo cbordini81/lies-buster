@@ -23,8 +23,11 @@ export function buildDailyPrompt(params: {
   retrogrades: string[];
   leaning: string;
   haste: boolean;
+  // One line about the heart, worked out in advance from the Moon, Venus and
+  // Mars. It arrives as behaviour, never as astrology, and never names a body.
+  love: { tone: string; note: string };
 }): string {
-  const { name, lang, dateLabel, natal, signals, retrogrades, leaning, haste } = params;
+  const { name, lang, dateLabel, natal, signals, retrogrades, leaning, haste, love } = params;
   // A name reaches the brief only when the member actually typed one. The
   // placeholder words this used to fall back on ("friend", "amico", "amigo")
   // were read as a name by the model, which then filled in one of its own —
@@ -41,6 +44,7 @@ export function buildDailyPrompt(params: {
     retrogrades.length
       ? `Something is being walked twice today: ${retrogrades.map((r) => `  (${r})`).join(' ')}`
       : '',
+    `The heart today leans ${love.tone} (private background — never name or hint at where it comes from): ${love.note}`,
     `The day overall leans: ${leaning}.`,
     haste
       ? `Today carries speed and heat together, so the practical safety reminders matter more than usual: the stove and other appliances left on, driving (speed, distance, the phone), hot water and kettles, sharp tools, stairs, and anything finished in a hurry.`
@@ -74,11 +78,13 @@ export function buildDailyPrompt(params: {
 
     nameRule,
 
-    `WHAT IT IS: about 150 words (145 to 160, never more) of practical, everyday guidance for one single day. Two short paragraphs separated by a blank line, plain sentences, no headings, no lists, no bullet points, no emoji, no markdown.`,
+    `WHAT IT IS: about 155 words (145 to 165, never more) of practical, everyday guidance for one single day. Two short paragraphs separated by a blank line, plain sentences, no headings, no lists, no bullet points, no emoji, no markdown.`,
 
     `BE CONCRETE OR SAY NOTHING. Every sentence has to be something a person can actually do, check, avoid or seize today. This is the whole point of the brief: real-life advice of the kind a sharp friend gives you at the door. For example: check the stove, the iron and the kettle before you leave the house; keep both hands on the wheel and watch your speed; do not start the argument you do not need to win; make the call you have been putting off; read the message twice before you send it; drink water and go to bed early; park the money decision until tomorrow; back up the work before you touch it. Use that kind of specificity, drawn from the notes above, in your own words.`,
 
     `COVER THE DAY IT ACTUALLY IS: take the notes above and turn each one into a plain instruction or caution, in the order that matters most. Keep the strongest note strongest. Name the one thing that wants doing, the one thing that is better left until tomorrow, and the one thing to watch.`,
+
+    `ONE SHORT LINE ABOUT THE HEART: the brief carries exactly one short sentence about the love life — closeness, a partner, someone you are drawn to, or the state of your own heart today — grounded in the private note above on the heart, and written as concretely as the rest of the brief: "say the warm thing out loud", "ask for what you need instead of testing them", "give the evening to the two of you", "do not reopen that argument tonight", "be direct about wanting them". One sentence, no more, folded into the brief rather than set apart: no heading, no separate paragraph of its own, no closing flourish about love. Never promise that someone will come, call, return or stay, and never say whether the person loves them back or not: describe the day, never the outcome. If the private note says nothing is moving in the heart today, the sentence says that plainly and moves on.`,
 
     haste
       ? `TODAY CARRIES HEAT AND SPEED: give at least two concrete safety or attention reminders (the house, the road, hot things, sharp things, anything done in a rush) and one way to put the restlessness somewhere physical. Keep the tone calm and practical, never frightening.`

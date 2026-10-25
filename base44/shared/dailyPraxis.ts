@@ -111,3 +111,32 @@ export const RETROGRADE_NOTE: Record<string, string> = {
   Mars: "the drive turns inward and the engine sputters: do not force progress, do not corner anyone, and give the frustration somewhere physical to go",
   Fast: "the pace drops and doubles back, so one step will have to be done twice: leave room for it and do not berate yourself for it",
 };
+
+// The love life, read from the three bodies that carry it and from nothing else:
+// the Moon (how close you can let someone stand today), Venus (warmth, affection
+// and what the two of you are worth to each other) and Mars (desire, pursuit, and
+// the heat that can turn into a quarrel). A day that finds none of the three on
+// the heart says so plainly rather than inventing a romance, or its absence.
+export const LOVE_PRAXIS: Record<string, { field: string; do: string; watch: string; hard: string; soft: string }> = {
+  Moon: {
+    field: "closeness — how near you can let someone stand today, and what you need from them",
+    do: "say the affectionate thing, make the plan, and give the evening or the hour to the person you love",
+    watch: "a mood read as a verdict: a small thing landing as rejection, or testing someone instead of asking them",
+    hard: "feelings sit close to the skin in love — ask plainly for what you need, and decide nothing about the relationship while the mood is loud",
+    soft: "tender and sociable: the company of the people you love restores you today, so take it",
+  },
+  Venus: {
+    field: "warmth and worth — affection, generosity, pleasure, and what you and someone else are worth to each other",
+    do: "give the warmth out loud, plan something beautiful for two, and ask for the affection you actually want",
+    watch: "smoothing a feeling over with a purchase, or agreeing to something in love that you will resent by the weekend",
+    hard: "love is asking to be spoken about plainly rather than quietly endured — say the unspoken thing, kindly and without an accusation",
+    soft: "an easy day for the heart: give, receive, celebrate, and make the closeness look and feel right",
+  },
+  Mars: {
+    field: "desire and pursuit — wanting someone, making the first move, and the heat that can turn into a quarrel",
+    do: "be direct about wanting: make the move, plan the evening, and put the charge into the body rather than into words",
+    watch: "desire and temper sharing one flame: the argument that starts as passion, and the message sent at midnight",
+    hard: "heat and love are in the same room today — take the physical route, do not reopen the argument, and do not chase a reply",
+    soft: "clean, confident pursuit: reach out first, ask for the evening, be open about what you want",
+  },
+};

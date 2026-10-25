@@ -29,7 +29,7 @@ import {
   julianDay, gmst, ascendant, midheaven, planetLongitude, computePlanets,
   placidusHouses, houseOf, rev, angularDiff, signedMotion, positionOf, ZODIAC
 } from './astronomy.ts';
-import { BODY_PRAXIS, ASPECT_TONE, TARGET_FIELD, HOUSE_FIELD, RETROGRADE_NOTE } from './dailyPraxis.ts';
+import { BODY_PRAXIS, ASPECT_TONE, TARGET_FIELD, HOUSE_FIELD, RETROGRADE_NOTE, LOVE_PRAXIS } from './dailyPraxis.ts';
 import { isBirthDateInRange, MIN_BIRTH_YEAR, MAX_BIRTH_YEAR } from './birthDate.ts';
 
 // The bodies the daily brief watches: the luminaries, the personal planets, and
@@ -194,6 +194,37 @@ export function computeDailyTransits(natal: any, when: DateTime) {
       ? 'consolidate — the day is for cleaning up, keeping promises and fixing what is already in front of you, not for launching'
       : 'experiment — small bets and small steps, nothing irreversible';
 
+  // The love life is read from the Moon, Venus and Mars alone, and only where one
+  // of them touches a point that carries the heart (the natal Venus, Mars, Moon
+  // or Descendant) or passes through the houses of pleasure, partnership and
+  // intimacy. The day's single sentence about love is grounded in this note.
+  const LOVE_POINTS = new Set(['Venus', 'Mars', 'Moon', 'Descendant']);
+  const loveHit = contacts.find(
+    (c) => ['Moon', 'Venus', 'Mars'].includes(c.body)
+      && (LOVE_POINTS.has(c.target) || [5, 7, 8].includes(c.house)),
+  );
+  const love = (() => {
+    if (!loveHit) {
+      return {
+        tone: 'quiet',
+        note: "Nothing today is pressing on the love life: no heat, no friction and no demand. If there is something to say to someone, say it for its own sake rather than waiting for the day to ask for it.",
+      };
+    }
+    const hard = HARD.has(loveHit.aspect);
+    const soft = loveHit.aspect === 'trine' || loveHit.aspect === 'sextile';
+    const praxis = LOVE_PRAXIS[loveHit.body];
+    return {
+      tone: hard ? 'tense' : soft ? 'warm' : 'close',
+      note: [
+        `${praxis.field}.`,
+        `${hard ? praxis.hard : soft ? praxis.soft : praxis.do}.`,
+        `What to watch: ${praxis.watch}.`,
+        `Where it plays out: ${HOUSE_FIELD[loveHit.house]}.`,
+        loveHit.retrograde ? `${RETROGRADE_NOTE[loveHit.body]}.` : '',
+      ].filter(Boolean).join(' '),
+    };
+  })();
+
   return {
     date: when.toISODate(),
     sky,
@@ -202,6 +233,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     retrogrades,
     haste,
     leaning,
+    love,
     hardCount,
     softCount,
     moonHouse: sky.find((s) => s.body === 'Moon')?.house || 1,
