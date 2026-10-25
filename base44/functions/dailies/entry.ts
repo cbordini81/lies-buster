@@ -3,7 +3,7 @@ import { DateTime } from 'npm:luxon@3.5.0';
 import { computeNatal, computeDailyTransits } from '../../shared/dailyTransits.ts';
 import { hasFullAccess } from '../../shared/entitlement.ts';
 import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
-import { buildDailyPrompt, LANGUAGE_RETRY, BANNED_RETRY, looksWrongLanguage, bannedWordsIn } from './prompt.ts';
+import { buildDailyPrompt, LANGUAGE_RETRY, BANNED_RETRY, LENGTH_RETRY, MAX_WORDS, countWords, looksWrongLanguage, bannedWordsIn } from './prompt.ts';
 
 // Dailies — the daily practical brief.
 //
@@ -159,6 +159,34 @@ export default async function (req) {
         guidance = second;
       }
     }
+
+    // The brief promises to be read in under a minute: about 190 words. Every
+    // note it has to carry — the day's good news, what to watch, the heart, the
+    // body, the words, the reading of the situation — sits inside that same
+    // budget, and a model that adds the notes up instead of fitting them in will
+    // run long. So the finished brief is measured, and while it has grown past
+    // what a phone screen should ask of a person in the morning it is cast again
+    // — at most twice, and only for a result that is genuinely shorter, cleaner
+    // and in the right language, so the shortest good brief is the one that is
+    // filed and the member never waits for a worse one.
+    for (let attempt = 0; attempt < 2 && countWords(guidance) > MAX_WORDS; attempt++) {
+      const long = countWords(guidance);
+      console.warn('dailies: brief ran long, casting a shorter one', { lang, words: long, attempt: attempt + 1 });
+      const shorter = await writeBrief(LENGTH_RETRY[lang](long));
+      if (
+        shorter.length >= 60 &&
+        countWords(shorter) < long &&
+        !looksWrongLanguage(shorter, lang) &&
+        bannedWordsIn(shorter, lang).length === 0
+      ) {
+        guidance = shorter;
+      }
+    }
+
+    // How long the brief came out, logged for every brief that is written: the
+    // length is part of the promise, and a run of long briefs should be visible
+    // rather than guessed at from the text.
+    console.log('dailies: brief written', { lang, words: countWords(guidance), date: readingDate, timeKnown: transits.timeKnown });
 
     if (guidance.length < 60) {
       console.error('dailies: model returned an unusable brief', { length: guidance.length });
