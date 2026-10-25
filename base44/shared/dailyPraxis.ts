@@ -185,3 +185,16 @@ export const SIXTH_HOUSE_CARE: Record<string, { area: string; do: string; watch:
 // makes it: the ordinary things genuinely worth doing on a day the body is being
 // asked for something. Plain maintenance, the sort a friend mentions in passing.
 export const SIXTH_HOUSE_UPKEEP = "top up the B, C and D vitamins you have been meaning to take, drink more water than usual, and make sure one of today's meals is a real one";
+
+// The points a person keeps their belief in themselves in. A hard contact to one
+// of them is the day pressing on the member's trust in their own worth and their
+// own judgement — the one thing a brief like this must never leave them short of.
+// So the brief says plainly, once, that they can believe in themselves, and earns
+// it with what the day is actually giving them rather than with praise.
+export const SELF_BELIEF_FIELD: Record<string, string> = {
+  Sun: "their own worth, and the right to be sure of what they are and what they are doing",
+  Moon: "their steadiness, and the trust they keep in themselves on a day that feels low",
+  Ascendant: "how they meet the day, walk in and hold their own ground",
+  Mars: "their nerve to act, and their right to want what they want",
+  Saturn: "their own authority: their experience, and the right to take charge of their own life",
+};

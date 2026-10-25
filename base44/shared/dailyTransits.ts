@@ -29,7 +29,7 @@ import {
   julianDay, gmst, ascendant, midheaven, planetLongitude, computePlanets,
   placidusHouses, houseOf, rev, angularDiff, signedMotion, positionOf, ZODIAC
 } from './astronomy.ts';
-import { BODY_PRAXIS, ASPECT_TONE, TARGET_FIELD, HOUSE_FIELD, RETROGRADE_NOTE, LOVE_PRAXIS, SIXTH_HOUSE_CARE, SIXTH_HOUSE_UPKEEP } from './dailyPraxis.ts';
+import { BODY_PRAXIS, ASPECT_TONE, TARGET_FIELD, HOUSE_FIELD, RETROGRADE_NOTE, LOVE_PRAXIS, SIXTH_HOUSE_CARE, SIXTH_HOUSE_UPKEEP, SELF_BELIEF_FIELD } from './dailyPraxis.ts';
 import { isBirthDateInRange, MIN_BIRTH_YEAR, MAX_BIRTH_YEAR } from './birthDate.ts';
 
 // The bodies the daily brief watches: the luminaries, the personal planets, and
@@ -63,6 +63,12 @@ const BODY_WEIGHT: Record<string, number> = { Sun: 1.2, Moon: 1.15, Mercury: 1.1
 const ASPECT_WEIGHT: Record<string, number> = { conjunction: 1.15, square: 1.1, opposition: 1.0, trine: 0.85, sextile: 0.75 };
 
 const HARD = new Set(['square', 'opposition']);
+
+// The chart points a person's belief in themselves is held in: the Sun and Moon
+// (who they are and what steadies them), Mars and Saturn (their nerve and their
+// authority), and the Ascendant (how they meet the day). A hard contact to one of
+// them is the day pressing on that belief, and the brief is asked to answer it.
+const SELF_BELIEF_POINTS = new Set(['Sun', 'Moon', 'Ascendant', 'Mars', 'Saturn']);
 
 // A hard contact to a house cusp — the day pressing on that room of life. On a
 // cusp a conjunction is hard too: it sets the room alight. The orb is tighter
@@ -246,6 +252,21 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     };
   })();
 
+  // Belief in themselves. A hard contact to the Sun, Moon, Ascendant, Mars or
+  // Saturn lands on the member's own footing — their worth, their steadiness,
+  // their nerve, their authority, or the way they walk into the day — so the
+  // brief is told to steady them and say plainly that they can believe in
+  // themselves. The angles need a real birth time, so a chart without one can
+  // never trigger this from the Ascendant.
+  const beliefHits = contacts.filter((c) => SELF_BELIEF_POINTS.has(c.target) && HARD.has(c.aspect));
+  const selfBelief = {
+    active: beliefHits.length > 0,
+    points: [...new Set(beliefHits.map((c) => c.target))],
+    note: beliefHits.length
+      ? `${beliefHits.slice(0, 2).map((c) => `Something is landing hard on ${SELF_BELIEF_FIELD[c.target]} (${c.aspect}, within ${c.orb}°).`).join(' ')} A day like this is when a person quietly stops trusting their own read of things, so the brief has to steady them: say plainly, once, that they can believe in themselves, and ground it in what the day is actually giving them.`
+      : '',
+  };
+
   // The sixth house — the body, the daily routine and the upkeep. A hard contact
   // to its cusp is the day's note about the body, and it is the one note the
   // brief turns into real upkeep (the vitamins, the water, the meal, the earlier
@@ -289,6 +310,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     leaning,
     love,
     bodyCare,
+    selfBelief,
     timeKnown,
     hardCount,
     softCount,

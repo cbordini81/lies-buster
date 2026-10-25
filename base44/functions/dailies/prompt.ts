@@ -164,11 +164,15 @@ export function buildDailyPrompt(params: {
   // to the sixth house of the chart. Inactive when nothing is pressing on it, and
   // the brief then says nothing at all about the body.
   bodyCare: { active: boolean; notes: string[] };
+  // The day's note about believing in themselves, worked out from hard contacts
+  // to the points that carry self-worth and self-trust. Inactive when nothing
+  // lands on them, and the brief then makes no claim about it either way.
+  selfBelief: { active: boolean; note: string };
   // False when no birth time was given: the rising sign and the houses are then
   // unknown, and the notes carry nothing that depends on them.
   timeKnown: boolean;
 }): string {
-  const { name, lang, dateLabel, natal, signals, retrogrades, leaning, haste, love, bodyCare, timeKnown } = params;
+  const { name, lang, dateLabel, natal, signals, retrogrades, leaning, haste, love, bodyCare, selfBelief, timeKnown } = params;
   // A name reaches the brief only when the member actually typed one. The
   // placeholder words this used to fall back on ("friend", "amico", "amigo")
   // were read as a name by the model, which then filled in one of its own —
@@ -191,6 +195,9 @@ export function buildDailyPrompt(params: {
     `The heart today leans ${love.tone} (private background — never name or hint at where it comes from): ${love.note}`,
     bodyCare.active
       ? `The body today (private background — never name or hint at where this comes from): ${bodyCare.notes.join(' ')}`
+      : '',
+    selfBelief.active
+      ? `Their belief in themselves today (private background — never name or hint at where this comes from): ${selfBelief.note}`
       : '',
     `The day overall leans: ${leaning}.`,
     haste
@@ -242,6 +249,10 @@ export function buildDailyPrompt(params: {
     bodyCare.active
       ? `THE BODY TODAY — ONE PLAIN LINE OF UPKEEP: the private note above says this day is asking something of the body and its upkeep, so the brief carries one ordinary, practical sentence about it, set inside the practical paragraph after the day's openings and among the other practical advice. Make it the everyday sort of thing a friend mentions without fuss: top up the B, C and D vitamins you have been meaning to take, drink more water than usual, sit down to a real meal instead of skipping one, ten minutes of daylight on your skin, the break from the screen, warm up properly before the effort, or the appointment you have been putting off since spring — taken from the note above, so it fits the day. Name the vitamins the way the note names them — B, C and D, written out in the member's own language — rather than saying "vitamins" in general: the letters are what make it theirs to act on. Keep it warm and matter-of-fact: upkeep on their side, never a warning, never alarming, never a list. One sentence, two at the very most. It is never a diagnosis, a dose, a treatment or a supplement being sold, and never a suggestion that anything is wrong with them or that they have been neglecting themselves — ordinary maintenance, said kindly.`
       : `NOTHING IS PRESSING ON THE BODY TODAY: say nothing about the body, health, rest or vitamins — no water, no sleep, no "look after yourself" line. The day's advice stays on its openings, the routine and the heart.`,
+
+    selfBelief.active
+      ? `BELIEVING IN THEMSELVES — ONE REAL SENTENCE: the private note above says something is landing hard on their trust in their own worth and their own judgement today, so the brief says plainly, once, that they can believe in themselves, and says why it matters today in everyday terms: a decision is waiting on it, a step they take will read as theirs, the doubt is what costs them the hour. Earn it with what the day is actually giving them, in their own situation: "the call you make today is the right one, so do not wait for anyone to confirm it", "you already know the answer you keep asking other people for", "your read of this is sound, so back it and stop rehearsing the doubt", "the hesitation costs you the window, not the decision - take the step". Make it concrete and about today, said the way a friend who is on their side says it, and never explained or justified. Never a bare affirmation ("you are enough", "just believe in yourself"), never a promise of how it turns out, never a claim about what anyone else thinks of them, and never a remark about their confidence, their childhood or their personality. One sentence, two at the very most, set inside the practical paragraph where the advice it belongs to already sits. Say it once: a brief that keeps repeating it loses it.`
+      : `NOTHING IS PRESSING ON THEIR SELF-BELIEF TODAY: the brief does not need a line about believing in themselves — no affirmation, no encouragement about their worth. The day's advice stays on its openings, the routine and the heart.`,
 
     haste
       ? `TODAY CARRIES HEAT AND SPEED: give one short, calm practical caution (the house, the road, hot things, anything done in a rush) and one way to put the restlessness somewhere physical. Say it once, reassuringly, then move on to what the day opens. Never stack warnings and never make the day sound dangerous.`

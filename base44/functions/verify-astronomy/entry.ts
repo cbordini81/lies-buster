@@ -317,6 +317,42 @@ export default async function (req: any) {
     return Response.json(report);
   }
 
+  if (mode === 'selfBelief') {
+    // TEMPORARY: which of a set of charts has a live HARD contact to a point that
+    // carries self-belief (the natal Sun, Moon, Ascendant, Mars or Saturn) at a
+    // given instant, so the brief's believing-in-themselves line can be checked
+    // against a chart that actually triggers it. Pass exact instants
+    // ("2026-10-25T18:45", in the person's own zone) or a date, read at local noon.
+    const persons: any[] = body?.persons || (body?.person ? [body.person] : []);
+    const dates: string[] = body?.dates || [DateTime.now().toISODate() as string];
+    const out: any[] = [];
+    for (const person of persons) {
+      const natal = await computeNatal(person);
+      const rows = dates.map((date) => {
+        const when = date.includes('T')
+          ? DateTime.fromISO(date, { zone: person.timezone || 'utc' })
+          : DateTime.fromISO(`${date}T12:00`, { zone: person.timezone || 'utc' });
+        const t = computeDailyTransits(natal, when);
+        const hits = t.contacts.filter(
+          (c: any) => t.selfBelief.points.includes(c.target) && ['square', 'opposition'].includes(c.aspect),
+        );
+        return {
+          when: when.toISO(),
+          active: t.selfBelief.active,
+          hits: hits.map((c: any) => `${c.body} ${c.aspect} ${c.target} ${c.orb}`),
+          note: t.selfBelief.note,
+        };
+      });
+      out.push({ person, rows });
+    }
+    console.log('selfBelief ' + JSON.stringify(out.map((o) => ({
+      p: `${o.person.date} ${o.person.time || ''}`,
+      hits: o.rows.flatMap((r: any) => r.hits),
+    }))));
+    report.selfBelief = out;
+    return Response.json(report);
+  }
+
   // --- compare --------------------------------------------------------------
   report.clock = {
     julianDay: [

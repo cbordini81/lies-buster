@@ -123,6 +123,7 @@ export default async function (req) {
       haste: transits.haste,
       love: transits.love,
       bodyCare: transits.bodyCare,
+      selfBelief: transits.selfBelief,
       timeKnown: transits.timeKnown,
     });
 
