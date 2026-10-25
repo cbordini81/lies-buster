@@ -87,13 +87,17 @@ export default function DailiesScroll({ onCast, loading }) {
       <div className="h-3 rounded-t-2xl" style={{ background: `linear-gradient(180deg, #c9b896, ${PARCHMENT})` }} />
 
       <div className="px-4 sm:px-10 py-6 sm:py-8">
-        <div className="flex items-center justify-center gap-2.5 mb-2">
-          <Sun className="w-5 h-5" style={{ color: GOLD }} />
-          <h2 className="text-2xl font-semibold tracking-tight text-center" style={{ fontFamily: SERIF, color: INK }}>
-            {t("dailies.heading")}
-          </h2>
-          <Sun className="w-5 h-5" style={{ color: GOLD }} />
-          <div className="ml-1">
+        {/* The title stays centred on a phone, with the music toggle holding the
+            right corner to itself, and takes its two suns back on wider screens. */}
+        <div className="relative mb-2">
+          <div className="flex items-center justify-center gap-2.5 px-12 sm:px-0">
+            <Sun className="w-5 h-5 hidden sm:block" style={{ color: GOLD }} />
+            <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-center" style={{ fontFamily: SERIF, color: INK }}>
+              {t("dailies.heading")}
+            </h2>
+            <Sun className="w-5 h-5 hidden sm:block" style={{ color: GOLD }} />
+          </div>
+          <div className="absolute top-0 right-0">
             <AmbientMusic track="astro" tone="dark" />
           </div>
         </div>
@@ -178,11 +182,16 @@ export default function DailiesScroll({ onCast, loading }) {
           </div>
         </div>
 
-        <div className="flex justify-center mt-8">
+        <div
+          className="w-full h-px mt-7 mb-6"
+          style={{ background: "linear-gradient(90deg, transparent, rgba(197,160,89,0.55), transparent)" }}
+        />
+        {/* A full-width seal on a phone: the one thing to tap, impossible to miss. */}
+        <div className="flex justify-center">
           <button
             onClick={cast}
             disabled={!canSubmit || loading}
-            className="flex items-center gap-2 px-8 py-3 rounded-full transition-all disabled:opacity-40 disabled:cursor-not-allowed hover:scale-105 active:scale-95"
+            className="flex w-full sm:w-auto items-center justify-center gap-2 px-8 py-3.5 sm:py-3 rounded-full transition-all disabled:opacity-40 disabled:cursor-not-allowed hover:scale-105 active:scale-95"
             style={{
               fontFamily: SERIF,
               background: `radial-gradient(circle at 35% 30%, #8a4a35, ${SEAL})`,

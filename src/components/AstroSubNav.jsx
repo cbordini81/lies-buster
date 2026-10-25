@@ -9,8 +9,10 @@ export default function AstroSubNav({ tab, setTab, astroUnlocked, twinFlamesUnlo
   const { t } = useLanguage();
 
   const Hint = ({ remaining }) => (
+    // On a phone the lock alone carries the message — the count needs the room
+    // the label itself wants, and the locked screen spells the milestone out.
     <span
-      className="ml-1 text-[10px] font-normal italic opacity-80"
+      className="ml-1 text-[10px] font-normal italic opacity-80 hidden sm:inline"
       style={{ fontFamily: "Georgia, serif" }}
     >
       {t("features.toUnlock", { n: remaining })}
@@ -24,17 +26,20 @@ export default function AstroSubNav({ tab, setTab, astroUnlocked, twinFlamesUnlo
 
   return localize(
     <div className="flex flex-wrap items-start justify-between gap-x-3">
-      <div className="flex w-full sm:inline-flex sm:w-auto flex-wrap sm:flex-nowrap gap-1.5 mb-6 bg-amber-50/60 p-1.5 rounded-xl border border-amber-200/60">
+      {/* On a phone the four features sit as a comfortable 2x2 board — two full
+          pills per row, each a proper touch target — and return to a single
+          inline row from the tablet breakpoint up. */}
+      <div className="grid grid-cols-2 gap-1.5 w-full sm:inline-flex sm:w-auto sm:flex-nowrap mb-6 bg-amber-50/60 p-1.5 rounded-xl border border-amber-200/60">
         <button
           onClick={() => setTab("tarot")}
-          className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 sm:py-1.5 rounded-lg text-sm font-medium transition border active:scale-95 ${
+          className={`w-full sm:w-auto flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 sm:py-1.5 rounded-lg text-sm font-medium transition border active:scale-95 ${
             tab === "tarot" ? "bg-indigo-50 text-indigo-900 shadow-sm border-indigo-300" : "text-indigo-700 hover:text-indigo-900 border-indigo-200/60 hover:bg-indigo-50/50"
           }`}>
           <Sparkles className="w-4 h-4 fill-indigo-400 text-indigo-500 shrink-0" /> <span className="truncate">{t("tab.tarot")}</span>
         </button>
         <button
           onClick={goAstro}
-          className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 sm:py-1.5 rounded-lg text-sm font-medium transition border active:scale-95 ${
+          className={`w-full sm:w-auto flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 sm:py-1.5 rounded-lg text-sm font-medium transition border active:scale-95 ${
             tab === "astro" ? "bg-amber-50 text-amber-900 shadow-sm border-amber-300" : "text-amber-700 hover:text-amber-900 border-amber-200/60 hover:bg-amber-50/50"
           }`}>
           <Star className="w-4 h-4 fill-amber-400 text-amber-500 shrink-0" /> <span className="truncate">{t("tab.astro")}</span>
@@ -45,7 +50,7 @@ export default function AstroSubNav({ tab, setTab, astroUnlocked, twinFlamesUnlo
         </button>
         <button
           onClick={goFullMoon}
-          className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 sm:py-1.5 rounded-lg text-sm font-medium transition border active:scale-95 ${
+          className={`w-full sm:w-auto flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 sm:py-1.5 rounded-lg text-sm font-medium transition border active:scale-95 ${
             tab === "fullmoon" ? "bg-slate-100 text-slate-700 shadow-sm border-slate-300" : "text-slate-500 hover:text-slate-700 border-slate-200/60 hover:bg-slate-50/50"
           }`}>
           <FullMoonIcon className="w-4 h-4 shrink-0" />
@@ -53,7 +58,7 @@ export default function AstroSubNav({ tab, setTab, astroUnlocked, twinFlamesUnlo
         </button>
         <button
           onClick={() => setTab("dailies")}
-          className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 sm:py-1.5 rounded-lg text-sm font-medium transition border active:scale-95 ${
+          className={`w-full sm:w-auto flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 sm:py-1.5 rounded-lg text-sm font-medium transition border active:scale-95 ${
             tab === "dailies" ? "bg-orange-50 text-orange-900 shadow-sm border-orange-300" : "text-orange-700 hover:text-orange-900 border-orange-200/60 hover:bg-orange-50/50"
           }`}>
           <Sun className="w-4 h-4 shrink-0" /> <span className="truncate">{t("tab.dailies")}</span>

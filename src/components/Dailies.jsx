@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import DailiesScroll from "@/components/dailies/DailiesScroll";
 import DailyGuidanceCard from "@/components/dailies/DailyGuidanceCard";
@@ -27,6 +27,13 @@ export default function Dailies({ analysisTotalCount, allFeaturesUnlocked }) {
   const [readingDate, setReadingDate] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const briefRef = useRef(null);
+
+  // The brief opens below the scroll, so on a phone bring it up under the
+  // reader's eyes rather than leaving them on the form they just filled in.
+  useEffect(() => {
+    if (guidance) briefRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [guidance]);
 
   // Dailies opens together with the Astro reading, at the same milestone, and
   // opens for anyone the owner has granted all features to.
@@ -80,12 +87,12 @@ export default function Dailies({ analysisTotalCount, allFeaturesUnlocked }) {
       {loading && <MysticWheel />}
 
       {!loading && guidance && (
-        <>
+        <div ref={briefRef} className="scroll-mt-24">
           <DailyGuidanceCard guidance={guidance} dateLabel={dateLabel} />
           <div className="mt-4">
             <ReadingShare title={`${t("dailies.heading")} — ${dateLabel}`} text={guidance} theme="astro" />
           </div>
-        </>
+        </div>
       )}
     </div>
   );
