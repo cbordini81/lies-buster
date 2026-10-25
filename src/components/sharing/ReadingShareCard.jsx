@@ -22,6 +22,13 @@ const LOGO = "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/78
 // picture whose last paragraph is missing is worse than a taller picture. So the
 // card starts square and grows downwards, and a long brief steps the body down a
 // size or two so it keeps its proportions while still holding all of the text.
+//
+// The text block below grows from its own content and is never allowed to
+// shrink (basis auto, shrink 0), which is the one thing that makes the promise
+// above true in every engine: the card's box can only ever be taller than its
+// words, never shorter, so no line can be pushed outside the card or outside
+// the picture taken of it. The footer is held at the bottom by that growth
+// rather than by space-between, which measures the same on short briefs.
 function bodyType(length) {
   if (length <= 900) return { fontSize: 26, lineHeight: 1.55 };
   if (length <= 1500) return { fontSize: 23, lineHeight: 1.5 };
@@ -34,12 +41,12 @@ const ReadingShareCard = forwardRef(function ReadingShareCard({ title, text, the
   const palette = THEMES[theme] || THEMES.astro;
   const body = bodyType((text || "").length);
   return (
-    <div ref={ref} style={{ width: 1080, minHeight: 1080, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 80, boxSizing: "border-box", background: palette.bg, fontFamily: "Georgia, 'Times New Roman', serif", color: "#ffffff" }}>
+    <div ref={ref} style={{ width: 1080, minHeight: 1080, display: "flex", flexDirection: "column", padding: 80, boxSizing: "border-box", background: palette.bg, fontFamily: "Georgia, 'Times New Roman', serif", color: "#ffffff" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
         <img src={LOGO} alt="Lies Buster" crossOrigin="anonymous" style={{ width: 72, height: 72, borderRadius: 18, objectFit: "cover", background: "rgba(255,255,255,0.08)" }} />
         <span style={{ fontSize: 34, fontWeight: 700, letterSpacing: -0.5 }}>Lies Buster</span>
       </div>
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center" }}>
+      <div style={{ flex: "1 0 auto", display: "flex", flexDirection: "column", justifyContent: "center", paddingTop: 40, paddingBottom: 40 }}>
         <p style={{ fontSize: 26, opacity: 0.7, margin: 0, letterSpacing: 2, textTransform: "uppercase", color: palette.accent }}>{palette.glyph}</p>
         <h1 style={{ fontSize: 56, fontWeight: 800, margin: "12px 0 28px", lineHeight: 1.1, color: palette.accent }}>{title}</h1>
         <p style={{ fontSize: body.fontSize, opacity: 0.85, margin: 0, lineHeight: body.lineHeight, whiteSpace: "pre-wrap" }}>{text}</p>

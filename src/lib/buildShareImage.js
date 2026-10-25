@@ -6,6 +6,22 @@ async function waitForImages(node) {
   })));
 }
 
+// Where the rendered card actually ends. A card can grow well past the square it
+// starts from — a whole reading, not a headline — so the height to capture is
+// MEASURED from the layout rather than taken from the card's own box: the box,
+// the content that scrolls through it and the deepest visible descendant are all
+// weighed, and the tallest wins. The last line of a brief therefore always falls
+// inside the picture, never past its bottom edge.
+function renderedHeight(node) {
+  const box = node.getBoundingClientRect();
+  let bottom = box.bottom;
+  node.querySelectorAll("*").forEach((child) => {
+    const rect = child.getBoundingClientRect();
+    if (rect.height > 0 && rect.bottom > bottom) bottom = rect.bottom;
+  });
+  return Math.ceil(Math.max(box.height, node.scrollHeight, bottom - box.top));
+}
+
 export async function buildShareImage(node, filename = "lies-buster-share.png") {
   if (!node) throw new Error("The share card is not ready.");
   // Loaded on the first share, not when the results screen opens.
@@ -13,15 +29,22 @@ export async function buildShareImage(node, filename = "lies-buster-share.png") 
   await document.fonts?.ready;
   await waitForImages(node);
   const width = node.offsetWidth || 1080;
-  const height = node.scrollHeight || node.offsetHeight || 1080;
+  const height = renderedHeight(node) || node.offsetHeight || 1080;
   const canvas = await html2canvas(node, {
     scale: 1, backgroundColor: null, useCORS: true, logging: false,
     width, height, windowWidth: width, windowHeight: height,
-    scrollX: 0, scrollY: 0,
+    x: 0, y: 0, scrollX: 0, scrollY: 0,
     onclone: (document, card) => {
-      // Capture outside the offscreen wrapper and any animated/clipping ancestors.
+      // Capture outside the offscreen wrapper and any animated/clipping ancestor,
+      // at the top left of the capture window. The card is then pinned to exactly
+      // the measured box, so its background covers all of it and its last line
+      // sits inside the canvas instead of past the edge.
       document.body.appendChild(card);
-      Object.assign(card.style, { position: "fixed", left: "0", top: "0", margin: "0", transform: "none", visibility: "visible", opacity: "1" });
+      Object.assign(card.style, {
+        position: "absolute", left: "0", top: "0", margin: "0",
+        width: `${width}px`, height: `${height}px`, minHeight: "0",
+        overflow: "visible", transform: "none", visibility: "visible", opacity: "1",
+      });
     },
   });
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
