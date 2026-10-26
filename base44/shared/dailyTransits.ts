@@ -36,6 +36,7 @@ import { BODY_PRAXIS, ASPECT_TONE, TARGET_FIELD, HOUSE_FIELD, RETROGRADE_NOTE, L
 // in duty. Both tables are shared with nothing else, and neither is ever named
 // in the reading.
 import { MOON_TO_NATAL, MOON_VOICE, type MoonAspect } from './moonPraxis.ts';
+import { momentParts, heartParts, partsLine, heartLine } from './momentParts.ts';
 import { FAST_TO_NATAL, FAST_VOICE } from './fastPraxis.ts';
 import { isBirthDateInRange, MIN_BIRTH_YEAR, MAX_BIRTH_YEAR } from './birthDate.ts';
 
@@ -424,15 +425,19 @@ export function computeDailyTransits(natal: any, when: DateTime) {
       moon || fast || BODY_PRAXIS[c.body];
     const hard = HARD.has(c.aspect);
     const soft = c.aspect === 'trine' || c.aspect === 'sextile';
-    // The moment, taken by rank so it is stable for this chart and this day but
-    // differs from the next member's, whose day touches different points.
-    const sceneBank = BODY_SCENES[c.body];
+    // The moment, in PARTS rather than in a sentence. It used to be one finished
+    // sentence out of a pool of nine for this body, and the writer lifted it whole:
+    // the same nine lines therefore reached every member whose day touched that
+    // body, and the same form arrived on the same kitchen table in readings written
+    // for different people. The parts are drawn per contact out of the tens of
+    // thousands of combinations in momentParts, so two members reading on one
+    // morning are handed different people, objects and rooms to write about even
+    // when the sky is doing the same thing to both of them.
+    const parts = momentParts(seed, Math.round(c.orb * 100) + i * 13);
     // Where this contact lands in their own chart: the room the natal point
     // occupies for them. Without it the note described a transit in the abstract,
     // and the writer had nothing chart-specific to put in the example.
     const room = natalRoom(c.target);
-    const sceneList = sceneBank ? (soft ? sceneBank.soft : sceneBank.hard) : [];
-    const scene = sceneList.length ? pick(sceneList, seed + Math.round(c.orb * 100), i) : '';
     // The hour this one lands, and the row it adds to the day's timeline.
     const moment = timing(c);
     if (moment) {
@@ -478,10 +483,10 @@ export function computeDailyTransits(natal: any, when: DateTime) {
       hard ? `Because this contact is tense: ${praxis.hard}.` : soft ? `Because this contact is easy: ${praxis.soft}.` : '',
       TARGET_FIELD[c.target] ? `What it lands on: ${TARGET_FIELD[c.target]}.` : '',
       room ? `What that point is doing in THEIR own chart, which is what makes this note theirs rather than anybody's: the natal ${c.target} was cast in ${room.sign}, and it lives in ${room.house ? HOUSE_FIELD[room.house] : 'a room only a birth time would name'}, so today's ${praxis.field} reaches them there. That room is theirs alone and the example belongs inside it.` : '',
-      room && room.house && HOUSE_SCENES[room.house] ? `The room of their own life it lands in: ${HOUSE_SCENES[room.house]}.` : '',
-      scene ? `The moment it looks like: ${scene}.` : '',
+      room && room.house && HOUSE_SCENES[room.house] ? `The room of their own life it lands in — this room is theirs, name it in your own words and never use this line: ${HOUSE_SCENES[room.house]}.` : '',
+      partsLine(parts),
       timeKnown ? `Where it plays out: ${HOUSE_FIELD[c.house]}.` : '',
-      timeKnown && HOUSE_SCENES[c.house] ? `The room it happens in: ${HOUSE_SCENES[c.house]}.` : '',
+      timeKnown && HOUSE_SCENES[c.house] ? `The room it happens in, named in your own words, never this line: ${HOUSE_SCENES[c.house]}.` : '',
       c.orb <= 0.75 ? 'This one is exact — it is the loudest thing in the day.' : '',
       moment ? `When it peaks, on their own clock: ${moment.label} — place this advice in that hour and say the hour on the page.` : '',
     ].filter(Boolean).join(' ');
@@ -543,7 +548,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
           moonPassage
             ? `The heart's reading today is the ROOM the day's feeling is passing through in THEIR OWN chart, and that room is where the paragraph is written: the room of ${moonPassage.room}${moonPassage.scene ? ' — ' + moonPassage.scene : ''}. This member's chart puts the day's feeling in that room and nobody else's does, so the example belongs there and nowhere general.`
             : '',
-          `The paragraph OPENS inside one concrete moment in that room — a person, an object, an hour — before anything at all is said about the heart: ${pick(LOVE_QUIET_SCENES, seed + 7)}.`,
+          heartLine(heartParts(seed + 900)),
           `Quietly true today, private shorthand and never to be said on the page in these words: ${pick(LOVE_QUIET_NOTES, seed + 7)}`,
           quietRoom ? `And where their affection lives in their own chart: the natal ${quietPoint} was cast in ${quietRoom.sign}${quietWhere}.${quietScene} The moment may come from either room; the one the day is passing through comes first.` : '',
           `Never state the condition of their heart anywhere in this paragraph — not how steady it is, not how clear, not how calm or unbothered, and not what it does or does not ask of them. That sentence fits every member on every day, which is exactly why it names nothing about this one. Show the heart by what happens in the room, and stop.`,
@@ -557,8 +562,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     // morning with the same love contact are still shown different scenes.
     // The hour the heart is actually moving, read from the same sky.
     const loveMoment = timing(loveHit);
-    const loveLines = LOVE_SCENES[loveHit.body];
-    const loveScene = loveLines ? (hard ? pick(loveLines.hard, seed + Math.round(loveHit.orb * 100)) : pick(loveLines.soft, seed + Math.round(loveHit.orb * 100))) : '';
+    const heartDraw = heartParts(seed, Math.round(loveHit.orb * 100));
     // The room the heart actually occupies for this member, so the closing
     // paragraph is written inside their own life rather than in "the love life".
     const heartPoint = LOVE_POINTS.has(loveHit.target) ? loveHit.target : 'Venus';
@@ -575,7 +579,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
         // describing what the love life is doing is a note the paragraph opens by
         // restating, and two readings for two charts then start their last
         // paragraph the same way whatever the day is actually doing.
-        loveScene ? `The paragraph OPENS inside this moment — name the room, the object or the hour in the first six words, before anything is said about the heart: ${loveScene}.` : '',
+        heartLine(heartDraw),
         `Private background, never said on the page: ${praxis.field}.`,
         `${hard ? praxis.hard : soft ? praxis.soft : praxis.do}. Say that inside the moment above rather than as a statement about the heart.`,
         heartRoom,
@@ -682,7 +686,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
             ? `Because the Moon is carrying it, the day's opening is about ${MOON_TO_NATAL[brightLead.target].field}: ${ASPECT_TONE[brightLead.aspect]}. It arrives as a mood rather than a plan — felt rather than decided, real, and passing. The move that takes it: ${pick(BRIGHT_IDEA[brightLead.target].moves, seed + Math.round(brightLead.orb * 100), 1)}. Write the opening in your own words as today's one opportunity, and say what the day is opening rather than what it guarantees.`
             : '',
           brightLead.body === 'Fast' ? `Because speed is carrying it: ${FAST_VOICE.arrives}. ${FAST_VOICE.move}.` : '',
-          BODY_SCENES[brightLead.body] ? `The moment it looks like, and the one to write on the page: ${pick(BODY_SCENES[brightLead.body].soft, seed + Math.round(brightLead.orb * 100), 2)}.` : '',
+          partsLine(momentParts(seed + 700, Math.round(brightLead.orb * 100))),
           brightMoment ? `The hour the day's opening peaks, on their own clock: ${brightMoment.label} — put the first move in that hour and name the hour on the page.` : '',
           `The move that takes it: ${pick(BRIGHT_IDEA[brightLead.target].moves, seed + Math.round(brightLead.orb * 100), 1)}. Say that move in your own words, with a different object in it — the note's own sentence is private shorthand and must not appear on the page.`,
           brightHits.length > 1
@@ -743,9 +747,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
             const room = natalRoom(c.target);
             const hard = HARD.has(c.aspect);
             const soft = c.aspect === 'trine' || c.aspect === 'sextile';
-            const bank = BODY_SCENES[c.body];
-            const sceneList = bank ? (soft ? bank.soft : bank.hard) : [];
-            const scene = sceneList.length ? pick(sceneList, seed + Math.round(c.orb * 100)) : '';
+            const parts = momentParts(seed + 400, Math.round(c.orb * 100));
             return [
               `${praxis.field} — ${ASPECT_TONE[c.aspect]}. This is not today's weather but the season they are in (${c.body} on the natal ${c.target}, within ${c.orb}°): it has been true for weeks and will be for weeks more.`,
               `Do: ${praxis.do}.`,
@@ -753,7 +755,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
               hard ? `Because this contact is tense: ${praxis.hard}.` : soft ? `Because this contact is easy: ${praxis.soft}.` : '',
               TARGET_FIELD[c.target] ? `What it lands on: ${TARGET_FIELD[c.target]}.` : '',
               room ? `In their own chart the natal ${c.target} sits in ${room.sign}, ${room.house ? HOUSE_FIELD[room.house] : 'in a room only a birth time would name'} — that is the room this season is being lived in.` : '',
-              scene ? `The moment it looks like: ${scene}.` : '',
+              partsLine(parts),
               timeKnown ? `Where it plays out: ${HOUSE_FIELD[c.house]}.` : '',
               c.retrograde && RETROGRADE_NOTE[c.body] ? `${RETROGRADE_NOTE[c.body]}.` : '',
             ].filter(Boolean).join(' ');
