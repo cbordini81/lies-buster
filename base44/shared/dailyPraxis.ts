@@ -184,7 +184,11 @@ export const SIXTH_HOUSE_CARE: Record<string, { area: string; do: string; watch:
 // The upkeep that belongs to any hard contact to the sixth house, whichever body
 // makes it: the ordinary things genuinely worth doing on a day the body is being
 // asked for something. Plain maintenance, the sort a friend mentions in passing.
-export const SIXTH_HOUSE_UPKEEP = "top up the B, C and D vitamins you have been meaning to take, drink more water than usual, and make sure one of today's meals is a real one";
+export const SIXTH_HOUSE_UPKEEPS = [
+  "top up the B, C and D vitamins you have been meaning to take, drink more water than usual, and make sure one of today's meals is a real one",
+  "eat sitting down rather than standing up, keep water within reach all day, and get to bed half an hour earlier than usual",
+  "take the B, C and D vitamins you keep postponing, put something green on the plate, and take the ten minutes outside you have been promising yourself since the weekend",
+];
 
 // The points a person keeps their belief in themselves in. A hard contact to one
 // of them is the day pressing on the member's trust in their own worth and their
@@ -198,6 +202,15 @@ export const SELF_BELIEF_FIELD: Record<string, string> = {
   Mars: "their nerve to act, and their right to want what they want",
   Saturn: "their own authority: their experience, and the right to take charge of their own life",
 };
+
+// How the brief is asked to steady them, worded three ways: the day's own point
+// stays the same, but two members pressed on the same point are never handed the
+// same sentence to write from.
+export const SELF_BELIEF_MOVES = [
+  "so the brief has to steady them: say plainly, once, that they can believe in themselves, and ground it in the decision or the step the day is actually putting in front of them",
+  "so the brief takes their side about the thing they are doubting: their own read of it is sound, and the hesitation is what is costing them the hour rather than the decision",
+  "so the brief says the plain sentence — that they can believe in themselves — inside the moment the day is giving them, and leaves it at that",
+];
 
 // Where today's friction in words and devices lands. A hard contact to one of
 // these points puts the member's communication and their tools to the test — the
@@ -248,18 +261,42 @@ export const NEPTUNE_CLEAR_MOVE =
 // opening: it is the day handing the member something that moves the whole
 // board. The brief says so plainly, as the day's good news, and gives them the
 // move that takes it before the day is out.
-export const BRIGHT_IDEA: Record<string, { field: string; move: string }> = {
+export const BRIGHT_IDEA: Record<string, { fields: string[]; moves: string[] }> = {
   Sun: {
-    field: "their own path and the light they are seen in: who they are being asked to be, and the version of themselves they have kept putting off becoming",
-    move: "write the idea down the moment it arrives — the note on the phone, the voice memo in the car — and act on the smallest piece of it before the day ends: the call, the first page, the one enquiry sent tonight",
+    fields: [
+      "their own path and the light they are seen in: who they are being asked to be, and the version of themselves they have kept putting off becoming",
+      "their own ground: the thing they know about themselves that the room has not been told yet, and the moment to say it plainly",
+      "how they are met when they walk in: the credit they have been leaving on the table, and the ask they have been shrinking while writing it",
+    ],
+    moves: [
+      "write the idea down the moment it arrives — the note on the phone, the voice memo in the car — and act on the smallest piece of it before the day ends: the call, the first page, the one enquiry sent tonight",
+      "say the idea out loud to the one person who can act on it — the colleague in the next room, the friend who knows the field, the client already waiting on an answer — and do it before the day is out rather than after it has cooled",
+      "start the thing in its smallest possible form tonight: the first paragraph, the single page, the message asking whether it is possible at all — and leave the rest for tomorrow",
+    ],
   },
   Jupiter: {
-    field: "growth, and the invitation that opens more than it costs: the chance to learn, travel or pitch something bigger, or to say a whole-hearted yes to someone who is offering more than they realise",
-    move: "say yes to the invitation while it is still live, ask for the larger version of what is on offer, and put the idea in front of the one person who can act on it rather than keeping it warm in a drawer",
+    fields: [
+      "growth, and the invitation that opens more than it costs: the chance to learn, travel or pitch something bigger, or to say a whole-hearted yes to someone who is offering more than they realise",
+      "the door that is open wider than they expected: the yes that was going to take months, the favour they had written off, the room they assumed they were not in",
+      "more rather than better: the version of the plan, the trip or the ask that is a size bigger than the one they had settled on",
+    ],
+    moves: [
+      "say yes to the invitation while it is still live, ask for the larger version of what is on offer, and put the idea in front of the one person who can act on it rather than keeping it warm in a drawer",
+      "take the invitation at face value and answer today: the date, the trip, the course, the meeting — book it or say yes out loud, and let the details be sorted afterwards",
+      "ask for more than you were going to: the bigger room, the longer booking, the better rate, the second day — and ask in the same conversation rather than in a polite email next week",
+    ],
   },
   Neptune: {
-    field: "their imagination: the picture, the design, the story, or the kind thing they have been circling for months and have not yet made real",
-    move: "get the idea out of their head and into something they can look at today — the sketch, the draft, the paragraph, the voice note — and show it to one person rather than perfecting it alone",
+    fields: [
+      "their imagination: the picture, the design, the story, or the kind thing they have been circling for months and have not yet made real",
+      "the thing they can see perfectly in their head and have never once shown anybody",
+      "the quiet, good idea they keep dismissing as too soft to matter, and the person it would genuinely help",
+    ],
+    moves: [
+      "get the idea out of their head and into something they can look at today — the sketch, the draft, the paragraph, the voice note — and show it to one person rather than perfecting it alone",
+      "make the picture real in the smallest visible way today: the drawing, the sample, the mock-up, the two lines of the story — and put it where somebody else will see it",
+      "do the kind thing they have been circling: the message, the offer, the visit, the small gift — made concrete today rather than meant",
+    ],
   },
 };
 
@@ -268,24 +305,42 @@ export const BRIGHT_IDEA: Record<string, { field: string; move: string }> = {
 // moonPraxis.ts, where it changes with the natal point it lands on and the aspect
 // it meets it with, and Fast's is in fastPraxis.ts. This table covers the rest,
 // so the brief never inflates a warm passing opening into a game changer.
-export const OPENING_VOICE: Record<string, { arrives: string }> = {
+export const OPENING_VOICE: Record<string, { arrivals: string[] }> = {
   Sun: {
-    arrives: "it arrives as confidence: the day puts them in the light, so what they say carries further than they expect and the right person is more likely to listen",
+    arrivals: [
+      "it arrives as confidence: the day puts them in the light, so what they say carries further than they expect and the right person is more likely to listen",
+      "it arrives as being seen: the room is more willing than usual to take them at their word, so the thing they have kept quiet about is worth saying out loud",
+    ],
   },
   Moon: {
-    arrives: "it arrives as a mood rather than a plan — a felt sense that the moment is right, real but passing, which is why it has to be acted on while it is still felt",
+    arrivals: [
+      "it arrives as a mood rather than a plan — a felt sense that the moment is right, real but passing, which is why it has to be acted on while it is still felt",
+      "it arrives as a wave of good feeling about someone or something — warm, quick, and easy to talk themselves out of, so it is worth acting on inside the hour rather than the week",
+    ],
   },
   Mercury: {
-    arrives: "it arrives in words: the sentence that suddenly lands, the message that almost writes itself, the question that finally gets a straight answer",
+    arrivals: [
+      "it arrives in words: the sentence that suddenly lands, the message that almost writes itself, the question that finally gets a straight answer",
+      "it arrives in a conversation: the call that clears the backlog, the reply that comes back warmer than expected, the detail confirmed at last",
+    ],
   },
   Venus: {
-    arrives: "it arrives as warmth between people: an easier yes, a kinder exchange, something worth having offered without being asked for",
+    arrivals: [
+      "it arrives as warmth between people: an easier yes, a kinder exchange, something worth having offered without being asked for",
+      "it arrives as a softening in the room: the apology that goes better than it should, the invitation accepted, the price agreed without a fight",
+    ],
   },
   Mars: {
-    arrives: "it arrives as nerve: the moment they can simply do the thing instead of planning it, with the energy to carry it through",
+    arrivals: [
+      "it arrives as nerve: the moment they can simply do the thing instead of planning it, with the energy to carry it through",
+      "it arrives as plain readiness: the body willing before the mind has finished arguing, which is the moment to begin rather than to prepare",
+    ],
   },
   Fast: {
-    arrives: "it arrives quickly and does not stay — a genuine opening on the table now and gone by tomorrow if it is left there",
+    arrivals: [
+      "it arrives quickly and does not stay — a genuine opening on the table now and gone by tomorrow if it is left there",
+      "it arrives in a small window: an answer comes back faster than expected, and the step after it has to be taken straight away",
+    ],
   },
 };
 
@@ -397,17 +452,41 @@ export const HOUSE_SCENES: Record<number, string> = {
 // The heart's moments. The love paragraph is a third of the brief and the place a
 // writer's stock phrasing shows first, so it is given the same treatment: the
 // moment it belongs to, named, rather than the maxim it comes wrapped in.
-export const LOVE_SCENES: Record<string, { hard: string; soft: string }> = {
+export const LOVE_SCENES: Record<string, { hard: string[]; soft: string[] }> = {
   Moon: {
-    hard: "the small silence read as a rejection, and the evening spent testing instead of asking",
-    soft: "the sofa, the two of them, the film nobody is watching",
+    hard: [
+      "the small silence read as a rejection, and the evening spent testing instead of asking",
+      "the tired evening where a short answer sounds like a verdict, and the hour it takes to see it as tiredness rather than distance",
+      "the message left unanswered for an hour, and the story built on top of it before anyone has said a word",
+    ],
+    soft: [
+      "the sofa, the two of them, the film nobody is watching",
+      "the kitchen at the end of the day, both of them talking over the cooking",
+      "the call that runs long because neither of them wants to hang up first",
+    ],
   },
   Venus: {
-    hard: "the unspoken thing sitting between them at dinner, getting heavier with every polite question",
-    soft: "the message sent first for once, and the reply that comes back warm",
+    hard: [
+      "the unspoken thing sitting between them at dinner, getting heavier with every polite question",
+      "the evening where the affection is offered and never named, and both of them wait for the other to say it",
+      "the money-and-love conversation put off for the third week running and dressed up as tiredness",
+    ],
+    soft: [
+      "the message sent first for once, and the reply that comes back warm",
+      "the evening planned without checking who owes whom, and the ease it brings",
+      "the small generous thing done without being asked, and the thank-you that follows",
+    ],
   },
   Mars: {
-    hard: "the argument that arrives out of nowhere at ten at night, when what they wanted was something else entirely",
-    soft: "the invitation made plainly, and the yes that follows without a game",
+    hard: [
+      "the argument that arrives out of nowhere at ten at night, when what they wanted was something else entirely",
+      "the reply sent while still cross, and the hour afterwards spent wishing it had waited",
+      "the chase after an answer that would have come on its own by morning",
+    ],
+    soft: [
+      "the invitation made plainly, and the yes that follows without a game",
+      "the evening proposed in one sentence rather than three hints, and the good night that comes of it",
+      "the honest sentence about wanting someone, said early and simply",
+    ],
   },
 };
