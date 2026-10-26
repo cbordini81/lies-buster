@@ -103,7 +103,7 @@ export const TARGET_FIELD: Record<string, string> = {
 
 // Where the passage lands: the setting the day's business takes place in.
 export const HOUSE_FIELD: Record<number, string> = {
-  1: "yourself: the body, energy, appearance and the way you are met",
+  1: "yourself: the body, how they look and the way they are met",
   2: "money, possessions, income and self-worth",
   3: "words, siblings, neighbours, short journeys and everyday learning",
   4: "home, family, the private base and what you come back to",
@@ -239,8 +239,8 @@ export const SELF_BELIEF_MOVES = [
   "so the brief steadies them on the decision the day is putting in front of them rather than on how they feel about themselves: name that decision, say plainly that they can go ahead with it, and let the sentence stay the size of the one thing it is about",
   "so the brief stands with them about the hour the doubt is costing them: name what waiting is actually spending today — the reply that goes unmade, the slot that fills up, the ask that gets harder the longer it is left — and leave it there, with nothing said about their worth or their nerve in general",
   "so the brief puts the plain sentence inside the smallest step of it: name what they would do in the next ten minutes if the doubt were not there, tell them plainly that they can do it, and stop",
-  "so the brief says the plain sentence about the thing they have already decided and are still calling a question: name it as it is, and let them hear that they can go ahead without collecting another opinion first",
-  "so the brief stands with them about what the doubt is costing today: name the message left unsent, the place not asked for, the hour spent rehearsing — and tell them plainly that their own judgement of it is worth more than the second opinion they were about to ask for",
+  "so the brief says the plain sentence about the thing they have already decided and are still calling a question: name it as it is, and let them hear that they can go ahead with it today, and leave it at that",
+  "so the brief stands with them about what the doubt is costing today: name the message left unsent, the place not asked for, the hour spent rehearsing — and say the plain encouraging thing inside that one moment, in your own words, and never as a general line about them",
   "so the brief puts it inside something ordinary they are already doing today: name the step that is theirs whatever else the day does, tell them plainly that they can take it, and leave it there",
 ];
 
@@ -423,7 +423,7 @@ export const OPENING_VOICE: Record<string, { arrivals: string[] }> = {
   },
   Mars: {
     arrivals: [
-      "it arrives as nerve: the moment they can simply do the thing instead of planning it, with the energy to carry it through",
+      "it arrives as nerve: the moment they can simply do the thing instead of planning it, with the strength in them to carry it through",
       "it arrives as plain readiness: the body willing before the mind has finished arguing, which is the moment to begin rather than to prepare",
       "it arrives as the plain ability to begin without the usual argument with themselves first",
       "it arrives as the momentum of one thing already moving, which is worth riding rather than redirecting",
@@ -434,7 +434,7 @@ export const OPENING_VOICE: Record<string, { arrivals: string[] }> = {
       "it arrives quickly and does not stay — a genuine opening on the table now and gone by tomorrow if it is left there",
       "it arrives in a short stretch of the day: an answer comes back faster than expected, and the step after it has to be taken straight away",
       "it arrives as an answer that comes back within the hour and has to be acted on while it is warm",
-      "it arrives in a brief window of the day that will not come round again",
+      "it arrives in a short stretch of the day that will not come round again",
     ],
   },
 };
@@ -691,9 +691,10 @@ export const CLOSING_MOVES = [
 ];
 
 // The lines this brief family drifts into on its own. They are not wrong; they
-// are true of anybody, which is the whole problem. Each chart is given a
-// different three to avoid, so the phrases cannot show up in two members'
-// mornings — and never in the same one twice.
+// are true of anybody, which is the whole problem. The whole list is enforced in
+// code when a finished brief is read back — and the three drawn for a chart are
+// NOT printed to the writer, because a line shown to it is a line taught to it:
+// the briefs that kept returning with these sentences were being handed them here.
 //
 // Deliberately absent: the "window" metaphor, and the lines the praxis notes
 // themselves used to carry. Naming a phrase in the instructions teaches it as

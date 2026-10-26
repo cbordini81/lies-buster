@@ -298,12 +298,12 @@ export function heartStateIn(text: string, lang: Lang): string[] {
 // from the start, with the same substance and the same notes, so the heart is
 // carried by what actually happens between the two people.
 export const HEART_STATE_RETRY: Record<Lang, (lines: string[]) => string> = {
-  en: (w) =>
-    `The brief reported on the condition of their heart — ${w.map((x) => `"${x}"`).join(', ')}. A sentence about how the heart is doing is true of every member on every day, which is exactly why it says nothing about this one and why it is banned outright: no sentence anywhere in the brief may say how their heart is, how steady or clear or calm it is, or what it does or does not ask of them. Write the WHOLE brief again, in English, from the first line to the last, keeping every rule and every note, and show the heart through what actually happens instead: the room, the hour, the person, the thing they say or do there. The closing paragraph still carries the heart — it carries it as a moment, not as a report.`,
-  it: (w) =>
-    `Il brief ha parlato della condizione del suo cuore — ${w.map((x) => `"${x}"`).join(', ')}. Una frase su come sta il cuore è vera per ogni membro in ogni giorno: è esattamente per questo che non dice nulla di questa persona, ed è vietata del tutto. Nessuna frase, in nessuna parte del brief, può dire come sta il suo cuore, quanto è sereno, chiaro o tranquillo, né cosa chiede o non chiede. Scrivi di nuovo l'INTERO brief, in italiano, dalla prima all'ultima riga, rispettando tutte le regole e tutte le note, e mostra il cuore con quello che succede davvero: la stanza, l'ora, la persona, la cosa che dicono o fanno lì. Il paragrafo finale porta ancora il cuore — lo porta come un momento, non come un referto.`,
-  es: (w) =>
-    `El informe habló de la condición de su corazón — ${w.map((x) => `"${x}"`).join(', ')}. Una frase sobre cómo está el corazón es cierta para cualquier persona cualquier día: por eso mismo no dice nada de esta, y está prohibida del todo. Ninguna frase, en ninguna parte del informe, puede decir cómo está su corazón, ni lo tranquilo, claro o sereno que está, ni qué pide o no pide. Escribe de nuevo el INFORME ENTERO, en español, de la primera a la última línea, respetando todas las reglas y todas las notas, y muestra el corazón con lo que pasa de verdad: la habitación, la hora, la persona, lo que dicen o hacen allí. El párrafo final sigue llevando el corazón — lo lleva como un momento, no como un informe.`,
+  en: () =>
+    `The brief reported on the condition of their heart — a sentence saying how their heart is doing, how steady, clear, calm or ready it is, or what it does or does not ask of them. A sentence of that kind is true of every member on every day, which is exactly why it says nothing about this one, and it is banned outright: nowhere in the brief may any sentence say how their heart is, how it feels, or what it does or does not ask of them. Write the WHOLE brief again, in English, from the first line to the last, keeping every rule and every note, and show the heart through what actually happens instead: the room, the hour, the person, the thing they say or do there. The closing paragraph still carries the heart — it carries it as a moment, not as a report.`,
+  it: () =>
+    `Il brief ha parlato della condizione del suo cuore — una frase su come sta il cuore, su quanto è sereno, chiaro, tranquillo o pronto, o su cosa chiede o non chiede. Una frase così è vera per ogni membro in ogni giorno: è esattamente per questo che non dice nulla di questa persona, ed è vietata del tutto. Nessuna frase, in nessuna parte del brief, può dire come sta il suo cuore, come si sente, né cosa chiede o non chiede. Scrivi di nuovo l'INTERO brief, in italiano, dalla prima all'ultima riga, rispettando tutte le regole e tutte le note, e mostra il cuore con quello che succede davvero: la stanza, l'ora, la persona, la cosa che dicono o fanno lì. Il paragrafo finale porta ancora il cuore — lo porta come un momento, non come un referto.`,
+  es: () =>
+    `El informe habló de la condición de su corazón — una frase sobre cómo está su corazón, lo tranquilo, claro, sereno o dispuesto que está, o qué pide o no pide. Una frase así es cierta para cualquier persona cualquier día: por eso mismo no dice nada de esta, y está prohibida del todo. Ninguna frase, en ninguna parte del informe, puede decir cómo está su corazón, cómo se siente, ni qué pide o no pide. Escribe de nuevo el INFORME ENTERO, en español, de la primera a la última línea, respetando todas las reglas y todas las notas, y muestra el corazón con lo que pasa de verdad: la habitación, la hora, la persona, lo que dicen o hacen allí. El párrafo final sigue llevando el corazón — lo lleva como un momento, no como un informe.`,
 };
 
 // The last sentence of the brief, which is where a maxim comes back in. The
@@ -370,7 +370,7 @@ const STOCK: Record<Lang, string[]> = {
     'revisit rather than restart', 'repair rather than replace', 'refine your terms',
     'rather than starting over', 'rather than starting fresh', 'rather than start over', 'starting over', 'starting fresh',
     'quietly enduring', 'quietly endure', 'quiet endurance', 'spoken about plainly rather than quietly',
-    'trust your own judgment', 'trust your own read', 'trust your instincts',
+    'trust your own judgment', 'trust your own read', 'trust your instincts', 'trust your gut', 'trust your gut instinct',
     'leave the big decisions for tomorrow', 'keep the peace', 'resent by thursday', 'resent by the weekend',
     'keep your rhythm steady', 'a small, genuine opportunity', 'the smallest possible form', 'clear the air',
     'keep the evening simple', 'let the day unfold', 'let the day take its course',
@@ -381,7 +381,7 @@ const STOCK: Record<Lang, string[]> = {
     'rivisitare invece di ricominciare', 'riparare invece di sostituire',
     'invece di ricominciare da capo', 'ricominciare da capo',
     'sopportare in silenzio', 'sopportarlo in silenzio', 'sopportazione silenziosa',
-    'fidati del tuo giudizio', 'fidati del tuo istinto',
+    'fidati del tuo giudizio', 'fidati del tuo istinto', 'fidati del tuo intuito', 'fidati del tuo fiuto',
     'lasciare le grandi decisioni a domani', 'mantenere la pace', 'il tuo ritmo stabile', 'ritmo costante', 'sdrammatizzare',
     'il suo ritmo naturale', 'il corso degli eventi', 'mantieni la serata semplice',
   ],
@@ -391,7 +391,7 @@ const STOCK: Record<Lang, string[]> = {
     'revisar en lugar de reiniciar', 'reparar en lugar de reemplazar',
     'en lugar de empezar de cero', 'empezar de cero', 'empezar de nuevo',
     'aguantar en silencio', 'soportarlo en silencio', 'resistencia silenciosa',
-    'confía en tu propio juicio', 'confía en tu instinto',
+    'confía en tu propio juicio', 'confía en tu instinto', 'confía en tu intuición',
     'dejar las grandes decisiones para mañana', 'mantener la paz', 'tu ritmo constante', 'ritmo estable', 'quitar hierro',
     'deja que el día siga su ritmo', 'sin forzar el ritmo', 'mantén la noche sencilla',
   ],
@@ -529,12 +529,12 @@ export const ALL_STOCK_LINES = [
 // the start, with the offending lines named, so the second one is this member's
 // own morning rather than the app's house style.
 export const STOCK_RETRY: Record<Lang, (lines: string[]) => string> = {
-  en: (w) =>
-    `The brief fell into ${w.map((x) => `"${x}"`).join(', ')}, which are the wording every member's brief drifts into on its own — they are why two readings come out looking like one, and they are banned outright in this one. In particular the word "window" is forbidden in every phrasing: no window open, closing, quick, small or narrowing, and no other word standing in for it. Write the WHOLE brief again, in English, from the first line to the last, keeping every rule above and saying the same things in other words: no sentence, clause, image or opening move may repeat those lines or come near them.`,
-  it: (w) =>
-    `Il brief è scivolato in ${w.map((x) => `"${x}"`).join(', ')}, le formule in cui il brief di ogni membro scivola da solo — è per questo che due letture sembrano una sola, e qui sono vietate del tutto. In particolare la parola "finestra" è vietata in ogni forma: nessuna finestra aperta, che si chiude, rapida o stretta, e nessun'altra parola che la sostituisca. Scrivi di nuovo l'INTERO brief, in italiano, dalla prima all'ultima riga, rispettando tutte le regole e dicendo le stesse cose con altre parole: nessuna frase, nessuna immagine e nessuna apertura può ripetere quelle formule né avvicinarsi.`,
-  es: (w) =>
-    `El informe ha caído en ${w.map((x) => `"${x}"`).join(', ')}, las fórmulas en las que cae solo el informe de cada miembro — por eso dos lecturas parecen una sola, y aquí están prohibidas del todo. En particular la palabra "ventana" está prohibida en toda forma: ninguna ventana abierta, que se cierra, rápida o estrecha, y ninguna otra palabra que la sustituya. Escribe de nuevo el INFORME ENTERO, en español, de la primera a la última línea, respetando todas las reglas y diciendo lo mismo con otras palabras: ninguna frase, ninguna imagen y ninguna apertura puede repetir esas fórmulas ni acercarse a ellas.`,
+  en: () =>
+    `The brief fell into the app's house style: one or more of the lines that would sit just as comfortably in anybody else's morning — the reassurance, the picture standing in for the chance, the invitation to become somebody new, the line telling them to trust their own judgement, the announcement that the day has opened something. Those lines are why two readings come out looking like one, and they are banned outright in this one, in every phrasing and in any words that come near them. Write the WHOLE brief again, in English, from the first line to the last, keeping every rule above and saying the same things in other words: no sentence, clause, image or opening move may repeat those lines or approach them.`,
+  it: () =>
+    `Il brief è scivolato nello stile di casa dell'app: una o più delle frasi che starebbero altrettanto bene nella mattina di chiunque — la rassicurazione, l'immagine che sostituisce l'occasione, l'invito a diventare una persona nuova, la frase che dice di fidarsi del proprio giudizio, l'annuncio che la giornata ha aperto qualcosa. Sono le frasi per cui due letture sembrano una sola, e qui sono vietate del tutto, in ogni forma e in qualsiasi parola che vi si avvicini. Scrivi di nuovo l'INTERO brief, in italiano, dalla prima all'ultima riga, rispettando tutte le regole e dicendo le stesse cose con altre parole: nessuna frase, nessuna immagine e nessuna apertura può ripetere quelle formule né avvicinarsi.`,
+  es: () =>
+    `El informe ha caído en el estilo de la casa: una o más de las frases que encajarían igual de bien en la mañana de cualquiera — la tranquilización, la imagen que sustituye a la ocasión, la invitación a convertirse en alguien nuevo, la frase que dice que confíen en su propio juicio, el anuncio de que el día ha abierto algo. Son las frases por las que dos lecturas parecen una sola, y aquí están prohibidas del todo, en toda forma y en cualquier palabra que se acerque. Escribe de nuevo el INFORME ENTERO, en español, de la primera a la última línea, respetando todas las reglas y diciendo lo mismo con otras palabras: ninguna frase, ninguna imagen y ninguna apertura puede repetir esas fórmulas ni acercarse a ellas.`,
 };
 
 // Sent when the finished brief turned out to share a real run of words with
@@ -684,7 +684,7 @@ export function buildDailyPrompt(params: {
       ? ''
       : `Their birth time was not given, so their rising sign and the rooms of life the day passes through are unknown. Take nothing from them, assume nothing about how they begin things, and never say where a matter plays out as if it had been read from their own sky.`,
     `Today is ${dateLabel}.`,
-    `What today is doing to them, written as behaviour rather than astrology:`,
+    `What today is doing to them, written as behaviour rather than anything named:`,
     ...signals.map((s, i) => `  ${i + 1}. ${s}`),
     retrogrades.length
       ? `Something is being walked twice today: ${retrogrades.map((r) => `  (${r})`).join(' ')}`
@@ -693,9 +693,9 @@ export function buildDailyPrompt(params: {
       ? `The day's movements, in the hours they actually arrive on the member's own clock — this is the order the day happens in, and the brief follows it:\n${arc.map((a) => `  • ${a.label} — ${a.tone}: ${a.subject}`).join('\n')}`
       : '',
     passages.length
-      ? `THE ROOMS OF THEIR OWN LIFE THE DAY IS MOVING THROUGH RIGHT NOW. These are read from their own birth chart — the houses come from their birth time, so these rooms are theirs and nobody else's, and the same morning lands in different rooms for a different chart:\n${passages.map((p) => `  • ${p.body} is passing through the room of ${p.room}${p.scene ? ' — ' + p.scene + ' (this room is theirs alone; name it in your own words, never this line)' : ''}${p.retrograde ? ' (and is walking it twice this time)' : ''}`).join('\n')}`
+      ? `THE ROOMS OF THEIR OWN LIFE THE DAY IS MOVING THROUGH RIGHT NOW. These are read from their own birth details — the rooms come from their birth time, so these rooms are theirs and nobody else's, and the same morning lands in different rooms for a different chart:\n${passages.map((p) => `  • ${p.body} is passing through the room of ${p.room}${p.scene ? ' — ' + p.scene + ' (this room is theirs alone; name it in your own words, never this line)' : ''}${p.retrograde ? ' (and is walking it twice this time)' : ''}`).join('\n')}`
       : '',
-    `What the heart is doing today (private background — never name or hint at where this comes from): ${love.note}`,
+    `What the day is asking of their closeness with someone (private background — never name or hint at where this comes from, and never report on their heart or on how it is doing): ${love.note}`,
     bodyCare.active
       ? `The body today (private background — never name or hint at where this comes from): ${bodyCare.notes.join(' ')}`
       : '',
@@ -703,7 +703,7 @@ export function buildDailyPrompt(params: {
       ? `Their belief in themselves today (private background — never name or hint at where this comes from): ${selfBelief.note}`
       : '',
     comms.active
-      ? `Communication and technology today (private background — never name or hint at where this comes from): ${comms.note}`
+      ? `Words, messages and devices today (private background — never name or hint at where this comes from): ${comms.note}`
       : '',
     clarity.active
       ? `Reading the situation clearly today (private background — never name or hint at where this comes from): ${clarity.note}`
@@ -788,9 +788,13 @@ export function buildDailyPrompt(params: {
       ? `HOW THIS BRIEF OPENS — this member's own opening move, and the reason two briefs written from the same morning stop sounding like one: ${voice.opening}`
       : '',
     voice.closing ? `HOW THIS BRIEF CLOSES — this member's own closing move: ${voice.closing}` : '',
-    voice.avoid.length
-      ? `LINES THIS BRIEF MUST NOT USE — these are what these briefs drift into on their own, so they belong to somebody else's morning and not to this one: ${voice.avoid.map((p) => `"${p}"`).join(', ')}. Say the same thing in your own words, or leave it out.`
-      : '',
+    // The chart's own three phrases are deliberately NOT printed here, for the
+    // reason the family's pool is not printed either: naming a line in the
+    // instructions teaches it as surely as it forbids it, and the briefs that kept
+    // coming back with the same sentence were being handed it at this point. The
+    // wording is enforced in code instead, when the finished brief is read back
+    // against the whole list — which is the only place a line has to appear for it
+    // to be caught.
 
     `EVERY MOMENT SAID PROPERLY: the brief is not long, so every moment in it has to earn its words — choose the ones the notes insist on, and write each one out in detail rather than crowding every note in as a bare clause. One moment said properly is worth three pieces of advice.`,
 
@@ -813,8 +817,8 @@ export function buildDailyPrompt(params: {
       : `NOTHING IS PRESSING ON THEIR SELF-BELIEF TODAY: the brief does not need a line about believing in themselves — no affirmation, no encouragement about their worth. The day's advice stays on its openings, the routine and the heart.`,
 
     comms.active
-      ? `WORDS AND DEVICES — ONE PRACTICAL MOVE, WITH A REAL EXAMPLE: the private note above says today's friction is landing in communication and technology, so the brief carries one concrete way through it, named as the everyday moment it belongs to. Take the move from the note above — it carries the specific snag and the specific way round it — and write it in your own words rather than the note's, so the page never carries an illustration printed here. and make it ordinary and calm: a thing anyone would do, not a warning that something will break. One short sentence at most, folded into a sentence that is already there rather than given one of its own, set inside the practical paragraph. Never a general remark about "communication" or "technology" — the value is entirely in the specific snag and the specific way round it.`
-      : `NOTHING IS PRESSING ON THEIR WORDS OR THEIR DEVICES TODAY: give no technical snag and no communication obstacle — no call dropping, no message misfiring, no app, update or file trouble. Writing the message they have been putting off is still an opening worth naming; a device failing them is not.`,
+      ? `WORDS AND DEVICES — ONE PRACTICAL MOVE, WITH A REAL EXAMPLE: the private note above says today's friction is landing in words, messages and devices, so the brief carries one concrete way through it, named as the everyday moment it belongs to. Take the move from the note above — it carries the specific snag and the specific way round it — and write it in your own words rather than the note's, so the page never carries an illustration printed here. and make it ordinary and calm: a thing anyone would do, not a warning that something will break. One short sentence at most, folded into a sentence that is already there rather than given one of its own, set inside the practical paragraph. Never a general remark about messages or devices — the value is entirely in the specific snag and the specific way round it.`
+      : `NOTHING IS PRESSING ON THEIR WORDS OR THEIR DEVICES TODAY: give no technical snag and no obstacle with messages or calls — no call dropping, no message misfiring, no app, update or file trouble. Writing the message they have been putting off is still an opening worth naming; a device failing them is not.`,
 
     clarity.active
       ? `THE FOG — ONE GENTLE INVITATION TO SEE IT CLEARLY: the private note above says something is blurring the facts today, so the brief carries one gentle, warm sentence inviting them to look at the situation and the dynamics in front of them clearly before they act on them — what is actually happening rather than what they hope is happening, and what the other person is actually doing rather than what was said — and it hands them one plain way to check, taken from the note above so it fits the day, in your own words rather than the note's. Never a warning that anyone is lying to them, never a lecture about being careful, never "be careful who you trust", and never a word about deception, illusion, confusion or manipulation, and never the least hint that a partner, a friend or a colleague is untrustworthy — a friend steadying them before they decide, not a caution about people. One short sentence at most, folded into a sentence that is already there rather than given one of its own, set inside the practical paragraph.`
@@ -837,7 +841,7 @@ export function buildDailyPrompt(params: {
 
     `NO VERDICT ON THE PERSON from a passing mood: never say their emotions are wrong, that they are being irrational, or that today is bad. A day is weather, not a judgement. Never mention their temperament or personality type.`,
 
-    `WARM AND PLAIN, NOT MYSTICAL AND NOT THERAPEUTIC: no "dear one", no "the universe", no affirmations, no "your journey", no coaching jargon, no over-explaining. Write the way a practical, kind person speaks: short sentences, ordinary words, a little dry humour is fine but no jokes at their expense. Warmth is the sound of someone on their side: say out loud what is going well for them, take their part against the day's friction, and never lecture, scold or warn without also handing them something to use. Warmth is not an adjective — "a beautiful day", "something lovely is coming", "you are doing great" are not warmth — it is the real moment you name and the side you take inside it. The first sentence and the last are the two they will remember, so neither may be a caution, a chore or a remark about the day in general: the brief opens on what the day is giving them and closes on something they are glad of, in their own day and their own words.`,
+    `WARM AND PLAIN, NOT MYSTICAL AND NOT THERAPEUTIC: no "dear one", no "the universe", no affirmations, no coaching jargon, no over-explaining. Write the way a practical, kind person speaks: short sentences, ordinary words, a little dry humour is fine but no jokes at their expense. Warmth is the sound of someone on their side: say out loud what is going well for them, take their part against the day's friction, and never lecture, scold or warn without also handing them something to use. Warmth is not an adjective — "a beautiful day", "something lovely is coming", "you are doing great" are not warmth — it is the real moment you name and the side you take inside it. The first sentence and the last are the two they will remember, so neither may be a caution, a chore or a remark about the day in general: the brief opens on what the day is giving them and closes on something they are glad of, in their own day and their own words.`,
 
     `THE REGISTER — WARM, UPLIFTING, PRACTICAL, DOWN TO EARTH, PROFESSIONAL: this should read like a good, experienced columnist who is on their side — confident, unshowy, everyday words, short sentences, concrete nouns, one idea to a sentence, and no jargon of any kind: no business or corporate vocabulary, no coaching vocabulary, no therapy vocabulary, no hype, no exclamation marks, no rhetorical questions, and nothing abstract about what the day is doing to them. Say what they will actually do, with what, with whom, and when. Professional here means plain, credible and specific, never formal and never impressive. Uplifting means the day is workable and they are equal to it: every caution is answered in the same breath by what to do instead, and by the last line they should feel steadier and quietly glad of the day in front of them, never that something magical is coming.`,
 
