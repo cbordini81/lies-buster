@@ -3,7 +3,7 @@ import { DateTime } from 'npm:luxon@3.5.0';
 import { computeNatal, computeDailyTransits } from '../../shared/dailyTransits.ts';
 import { hasFullAccess } from '../../shared/entitlement.ts';
 import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
-import { buildDailyPrompt, LANGUAGE_RETRY, BANNED_RETRY, STOCK_RETRY, LENGTH_RETRY, MAX_WORDS, countWords, looksWrongLanguage, bannedWordsIn, stockLinesIn, ALL_STOCK_LINES } from './prompt.ts';
+import { buildDailyPrompt, LANGUAGE_RETRY, BANNED_RETRY, STOCK_RETRY, LENGTH_RETRY, LENGTH_CUT, MAX_WORDS, countWords, looksWrongLanguage, bannedWordsIn, stockLinesIn, ALL_STOCK_LINES } from './prompt.ts';
 
 // Dailies — the daily practical brief.
 //
@@ -36,7 +36,7 @@ const rateLimitOk = createRateLimiter(20);
 // filed under an older wording, so a correction reaches the members who already
 // read that day's brief instead of them reading yesterday's version of it until
 // their midnight turns the page.
-const BRIEF_VINTAGE = 'v6';
+const BRIEF_VINTAGE = 'v7';
 
 export default async function (req) {
   try {
@@ -267,6 +267,34 @@ export default async function (req) {
         stockLinesIn(shorter, lang, voiceAvoid).length <= stockLinesIn(guidance, lang, voiceAvoid).length
       ) {
         guidance = shorter;
+      }
+    }
+
+    // The last word on length — and the one that actually holds. The rewrites
+    // above ask for a shorter brief to be written from scratch, and a writer that
+    // has added its notes up rather than fitting them in can ignore all three of
+    // them and hand back the same long text every time, which leaves the member
+    // reading a page that takes two minutes instead of one. So when the brief is
+    // still over the ceiling after those rewrites, it is not written again — it is
+    // handed back to be cut. Editing the text in front of it is a different task
+    // from writing a new one, and it is the one a long draft actually answers.
+    // Nothing is cut but padding, no note may be dropped, and the cut draft is
+    // kept only when it is genuinely shorter, in the member's own language, clean
+    // of the forbidden vocabulary and no worse on the family's lines. It is asked
+    // for twice at most: a single cut that overshoots the ceiling leaves the member
+    // with the long read anyway, so the second is what lands it.
+    for (let attempt = 0; attempt < 2 && countWords(guidance) > MAX_WORDS; attempt++) {
+      const long = countWords(guidance);
+      console.warn('dailies: brief still long after the rewrites, cutting it down', { lang, words: long, attempt: attempt + 1 });
+      const cut = await writeBrief(LENGTH_CUT[lang](guidance, long));
+      if (
+        cut.length >= 60 &&
+        countWords(cut) < long &&
+        !looksWrongLanguage(cut, lang) &&
+        bannedWordsIn(cut, lang).length === 0 &&
+        stockLinesIn(cut, lang, voiceAvoid).length <= stockLinesIn(guidance, lang, voiceAvoid).length
+      ) {
+        guidance = cut;
       }
     }
 

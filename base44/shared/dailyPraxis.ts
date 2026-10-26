@@ -121,7 +121,7 @@ export const HOUSE_FIELD: Record<number, string> = {
 // asks for in daily life.
 export const RETROGRADE_NOTE: Record<string, string> = {
   Mercury: "words already spoken are coming back around: re-read, re-check, re-confirm, and expect one delay that costs nothing if you plan for it",
-  Venus: "an old affection or an old price comes back around: look at it again rather than beginning it again, and settle nothing about money or love today that you would not settle tomorrow",
+  Venus: "an old affection or an old price comes back around: give it a careful second look today, and settle nothing about money or love that you would not settle tomorrow",
   Mars: "the drive turns inward and the engine sputters: do not force progress, do not corner anyone, and give the frustration somewhere physical to go",
   Fast: "the pace drops and doubles back, so one step will have to be done twice: leave room for it and do not berate yourself for it",
   // Saturn is doubling back over the chart for months at a time: this is the one
@@ -145,7 +145,7 @@ export const LOVE_PRAXIS: Record<string, { field: string; do: string; watch: str
   Venus: {
     field: "warmth and worth — affection, generosity, pleasure, and what you and someone else are worth to each other",
     do: "give the warmth out loud, plan something beautiful for two, and ask for the affection you actually want",
-    watch: "smoothing a feeling over with a purchase, or agreeing to something in love that you will resent by the weekend",
+    watch: "smoothing a feeling over with a purchase, or agreeing to something in love that will sit badly with you by next week",
     hard: "the thing between you wants saying out loud, kindly and without an accusation, rather than carried politely for another week",
     soft: "an easy day for the heart: give, receive, celebrate, and make the closeness look and feel right",
   },
@@ -224,9 +224,16 @@ export const SELF_BELIEF_FIELD: Record<string, string> = {
 // stays the same, but two members pressed on the same point are never handed the
 // same sentence to write from.
 export const SELF_BELIEF_MOVES = [
-  "so the brief has to steady them: say plainly, once, that they can believe in themselves, and ground it in the decision or the step the day is actually putting in front of them",
-  "so the brief takes their side about the thing they are doubting: their own read of it is sound, and the hesitation is what is costing them the hour rather than the decision",
-  "so the brief says the plain sentence — that they can believe in themselves — inside the moment the day is giving them, and leaves it at that",
+  // Every move anchors the sentence in the day's own moment rather than in a
+  // reassurance about them. None of the three hands the writer a line about
+  // believing in themselves in general, and that is deliberate: that line arrives
+  // worded the same in every member's brief — whoever they are, whatever the day
+  // is doing — and it is the first thing a member notices when they read two
+  // mornings side by side. What the brief is asked for is the plain sentence
+  // ("you can go ahead with this") said about one real decision, step or hour.
+  "so the brief steadies them on the decision the day is putting in front of them rather than on how they feel about themselves: name that decision, say plainly that they can go ahead with it, and let the sentence stay the size of the one thing it is about",
+  "so the brief stands with them about the hour the doubt is costing them: name what waiting is actually spending today — the reply that goes unmade, the slot that fills up, the ask that gets harder the longer it is left — and leave it there, with nothing said about their worth or their nerve in general",
+  "so the brief puts the plain sentence inside the smallest step of it: name what they would do in the next ten minutes if the doubt were not there, tell them plainly that they can do it, and stop",
 ];
 
 // Where today's friction in words and devices lands. A hard contact to one of
@@ -237,7 +244,7 @@ export const SELF_BELIEF_MOVES = [
 export const COMMS_TECH_PRAXIS: Record<string, { field: string; move: string }> = {
   Uranus: {
     field: "the part of them that will not be managed: the interruption nobody asked for, and the freedom they will not trade",
-    move: "expect the unplanned interruption — the update, the outage, the meeting moved at the last minute — so put the important message out early, keep a copy of what matters off the one device, and have the phone call ready as the fallback when the app will not carry it",
+    move: "expect the unplanned interruption — the update, the outage, the meeting moved at the last minute — so put the important message out early, save what matters somewhere other than the one device, and have the phone call ready as the fallback when the app will not carry it",
   },
   NorthNode: {
     field: "the direction they are growing toward, where their words are still unpractised because the room is new",
@@ -288,7 +295,7 @@ export const BRIGHT_IDEA: Record<string, { fields: string[]; moves: string[] }> 
     moves: [
       "write the idea down the moment it arrives — the note on the phone, the voice memo in the car — and act on the smallest piece of it before the day ends: the call, the first page, the one enquiry sent tonight",
       "say the idea out loud to the one person who can act on it — the colleague in the next room, the friend who knows the field, the client already waiting on an answer — and do it before the day is out rather than after it has cooled",
-      "start the thing in its smallest possible form tonight: the first paragraph, the single page, the message asking whether it is possible at all — and leave the rest for tomorrow",
+      "start the thing in the smallest shape it can take tonight: the first paragraph, the single page, the message asking whether it is possible at all — and leave the rest for tomorrow",
     ],
   },
   Jupiter: {

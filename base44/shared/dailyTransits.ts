@@ -379,7 +379,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     active: beliefHits.length > 0,
     points: [...new Set(beliefHits.map((c) => c.target))],
     note: beliefHits.length
-      ? `${beliefHits.slice(0, 2).map((c) => `Something is landing hard on ${SELF_BELIEF_FIELD[c.target]} (${c.aspect}, within ${c.orb}°).`).join(' ')} A day like this is when a person quietly stops trusting their own read of things, ${pick(SELF_BELIEF_MOVES, seed + Math.round(beliefHits[0].orb * 100), 1)}.`
+      ? `${beliefHits.slice(0, 2).map((c) => `Something is landing hard on ${SELF_BELIEF_FIELD[c.target]} (${c.aspect}, within ${c.orb}°).`).join(' ')} A day like this is when a person quietly holds back from the step they had already decided on, ${pick(SELF_BELIEF_MOVES, seed + Math.round(beliefHits[0].orb * 100), 1)}.`
       : '',
   };
 

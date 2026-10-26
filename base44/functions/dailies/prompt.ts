@@ -164,7 +164,7 @@ const STOCK: Record<Lang, string[]> = {
     'invece di ricominciare da capo', 'ricominciare da capo',
     'sopportare in silenzio', 'sopportarlo in silenzio', 'sopportazione silenziosa',
     'fidati del tuo giudizio', 'fidati del tuo istinto',
-    'lasciare le grandi decisioni a domani', 'mantenere la pace', 'il tuo ritmo stabile', 'sdrammatizzare',
+    'lasciare le grandi decisioni a domani', 'mantenere la pace', 'il tuo ritmo stabile', 'ritmo costante', 'sdrammatizzare',
   ],
   es: [
     'ventana',
@@ -173,18 +173,61 @@ const STOCK: Record<Lang, string[]> = {
     'en lugar de empezar de cero', 'empezar de cero', 'empezar de nuevo',
     'aguantar en silencio', 'soportarlo en silencio', 'resistencia silenciosa',
     'confía en tu propio juicio', 'confía en tu instinto',
-    'dejar las grandes decisiones para mañana', 'mantener la paz', 'tu ritmo constante', 'quitar hierro',
+    'dejar las grandes decisiones para mañana', 'mantener la paz', 'tu ritmo constante', 'ritmo estable', 'quitar hierro',
   ],
 };
 
 // Every stock line the brief actually fell into, plus the three handed to this
 // chart. Read back from the finished text, never guessed at.
+// A line is matched twice: once as the phrase it is written here, and once on its
+// stems — the first letters of the longer words, in the same short window of text.
+// The phrase alone is not enough, because the line members notice is the idea,
+// and the idea arrives inflected: "fidati del tuo giudizio", "puoi fidarti del tuo
+// giudizio" and "fidandoti del tuo giudizio" are one line written three ways, and
+// an exact-phrase check reads them as three different sentences and lets all
+// three through. The stems catch it however it is conjugated or spelled; the
+// exact phrase is still checked first, so an unmistakeable hit is never missed.
+const STEM_LEN = 4;
+const STEM_WINDOW = 6;
+
+function stemsOf(phrase: string): string[] {
+  return String(phrase || '')
+    .toLowerCase()
+    .split(/[^\p{L}]+/u)
+    .filter((w) => w.length > STEM_LEN)
+    .map((w) => w.slice(0, STEM_LEN));
+}
+
+// Every stem found in order, the first occurrence of each at or after the one
+// before, with the first and the last close enough together to be one line rather
+// than two words that happen to sit in the same paragraph.
+function windowHas(tokens: string[], stems: string[]): boolean {
+  let from = 0;
+  let first = -1;
+  let last = -1;
+  for (const stem of stems) {
+    const idx = tokens.findIndex((t, i) => i >= from && t.startsWith(stem));
+    if (idx === -1) return false;
+    if (first === -1) first = idx;
+    last = idx;
+    from = idx + 1;
+  }
+  return last - first <= STEM_WINDOW;
+}
+
 export function stockLinesIn(text: string, lang: Lang, extra: string[] = []): string[] {
   const hay = String(text || '').toLowerCase();
+  const tokens = hay.split(/[^\p{L}]+/u).filter(Boolean);
   const hits = new Set<string>();
   for (const phrase of [...STOCK[lang], ...extra]) {
     const needle = String(phrase || '').toLowerCase().trim();
-    if (needle && hay.includes(needle)) hits.add(needle);
+    if (!needle) continue;
+    if (hay.includes(needle)) {
+      hits.add(needle);
+      continue;
+    }
+    const stems = stemsOf(needle);
+    if (stems.length >= 2 && windowHas(tokens, stems)) hits.add(needle);
   }
   return [...hits].slice(0, 6);
 }
@@ -258,6 +301,21 @@ export const LENGTH_RETRY: Record<Lang, (words: number) => string> = {
     `Il brief che hai scritto è di ${n} parole: è troppo lungo, va letto in meno di un minuto. Scrivi di nuovo l'INTERO brief, in italiano, come esattamente sei frasi e non una di più: due su ciò che il giorno apre, due di consigli pratici e cose a cui fare attenzione, e due che chiudono sul cuore. Ogni frase sotto le 32 parole, ogni paragrafo di due di quelle frasi, e tutto il brief sotto le 195 parole. Togli almeno ${Math.max(30, n - 190)} parole, solo di riempitivo — l'idea detta due volte, il secondo esempio, la frase che decora soltanto, e ogni nota scritta in due frasi che sta in una sola. Tieni prima ciò che il giorno apre, poi ciò a cui fare attenzione, poi il cuore, e mantieni le note su corpo, parole e lettura chiara dove le note le chiedevano, ognuna in una sola frase breve. Taglia il riempitivo, mai il consiglio, e mai una nota richiesta.`,
   es: (n) =>
     `El informe que has escrito tiene ${n} palabras: es demasiado largo, se lee en menos de un minuto. Escribe de nuevo el INFORME ENTERO, en español, como exactamente seis frases y ni una más: dos sobre lo que el día abre, dos de consejo práctico y cosas que vigilar, y dos que cierran sobre el corazón. Cada frase por debajo de las 32 palabras, cada párrafo de dos de esas frases, y todo el informe por debajo de las 195 palabras. Quita al menos ${Math.max(30, n - 190)} palabras, solo de relleno — la idea dicha dos veces, el segundo ejemplo, la frase que solo decora, y cada nota escrita en dos frases que cabe en una. Mantén primero lo que el día abre, luego lo que hay que vigilar, luego el corazón, y conserva las notas sobre el cuerpo, las palabras y la lectura clara donde las notas las pedían, cada una en una sola frase breve. Recorta el relleno, nunca el consejo, y nunca una nota pedida.`,
+};
+
+// Sent when the brief is STILL too long after those rewrites. What is passed
+// back is the brief itself, to be cut rather than written again: a writer asked
+// to compose a shorter brief from the same notes reproduces the long one, while a
+// writer shown a finished draft and told to take the padding out of it cuts real
+// words. The text is quoted back whole, because the instruction is about that
+// text and not about the member's day.
+export const LENGTH_CUT: Record<Lang, (text: string, words: number) => string> = {
+  en: (text, n) =>
+    `Below is the brief you wrote, ${n} words long. It has to be read in under a minute, so cut it to about 190 words and never more than 200.\n\nHere it begins:\n${text}\nHere it ends.\n\nCut it down now. Keep every sentence that carries something the member is owed — what the day opens, what to watch out for, the body, their belief in themselves, the words and devices, the reading of the situation, the season they are in, and the closing on the heart — and take out only padding: the idea said twice, the second example, the sentence that only decorates, the clause that repeats the one before it. Do not add a single thing. Do not rewrite a sentence that is already short. Do not change the order. Keep the opening line as it stands, with the member's own name still the first word, and keep the closing paragraph. Output only the shortened brief, in English, with no note about what you cut and no title.`,
+  it: (text, n) =>
+    `Qui sotto c'è il brief che hai scritto, lungo ${n} parole. Va letto in meno di un minuto, quindi taglialo a circa 190 parole e mai più di 200.\n\nInizia qui:\n${text}\nFinisce qui.\n\nTaglialo adesso. Tieni ogni frase che porta qualcosa dovuto a chi legge — ciò che il giorno apre, ciò a cui fare attenzione, il corpo, la fiducia in sé, le parole e i dispositivi, la lettura chiara della situazione, la stagione che sta vivendo, e la chiusura sul cuore — e togli solo il riempitivo: l'idea detta due volte, il secondo esempio, la frase che decora soltanto, la parte che ripete quella prima. Non aggiungere nulla. Non riscrivere una frase già breve. Non cambiare l'ordine. Tieni la prima riga così com'è, con il nome di chi legge come prima parola, e tieni il paragrafo finale. Restituisci solo il brief accorciato, in italiano, senza commenti su ciò che hai tolto e senza titolo.`,
+  es: (text, n) =>
+    `Aquí abajo está el informe que has escrito, de ${n} palabras. Se lee en menos de un minuto, así que recórtalo a unas 190 palabras y nunca más de 200.\n\nEmpieza aquí:\n${text}\nTermina aquí.\n\nRecórtalo ahora. Mantén cada frase que lleva algo que se le debe a quien lee — lo que el día abre, lo que hay que vigilar, el cuerpo, su confianza en sí mismo, las palabras y los dispositivos, la lectura clara de la situación, la temporada que vive, y el cierre sobre el corazón — y quita solo el relleno: la idea dicha dos veces, el segundo ejemplo, la frase que solo decora, la parte que repite la anterior. No añadas nada. No reescribas una frase que ya es corta. No cambies el orden. Mantén la primera línea tal como está, con el nombre de quien lee como primera palabra, y mantén el párrafo final. Devuelve solo el informe acortado, en español, sin comentarios sobre lo que has quitado y sin título.`,
 };
 
 export function buildDailyPrompt(params: {
