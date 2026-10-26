@@ -153,6 +153,20 @@ function pick<T>(list: T[] | undefined, seed: number, offset = 0): T | undefined
   return list[(seed + offset) % list.length];
 }
 
+// A body's real longitude at a moment: the node from its own mean formula, every
+// other body from its orbital elements.
+function lonAt(body: string, JD: number): number {
+  return body === 'NorthNode' ? northNode(JD) : planetLongitude(body, JD);
+}
+
+// How far a body still has to travel, in degrees, to sit exactly on an aspect to
+// a natal point: positive while the contact is still coming, negative once it has
+// passed. Everything about the hour a contact peaks is read from this.
+function signedOffset(lon: number, targetLon: number, angle: number): number {
+  const off = rev(lon - targetLon) - angle;
+  return ((off % 360) + 540) % 360 - 180;
+}
+
 // Geocoding: place name → lat, lon, IANA timezone (Open-Meteo, free, no key)
 export async function geocode(place: string) {
   const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(place)}&count=1&language=en&format=json`;
@@ -260,7 +274,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
         const tightness = 1 - orb / orbLimit;
         const weight = BODY_WEIGHT[body] * ASPECT_WEIGHT[aspect.name] * (TARGET_WEIGHT[target] || 0.8) * (0.7 + 0.6 * tightness);
 
-        contacts.push({ body, target, aspect: aspect.name, orb: Math.round(orb * 100) / 100, house, retrograde, weight, tightness });
+        contacts.push({ body, target, aspect: aspect.name, orb: Math.round(orb * 100) / 100, house, retrograde, weight, tightness, angle: aspect.angle, targetLon: natalPos.longitude });
         break;
       }
     }
@@ -277,6 +291,37 @@ export function computeDailyTransits(natal: any, when: DateTime) {
   // The day's own notes. The two slow bodies are held back for the standing note
   // further down: a contact that lasts weeks is not what today is doing to them,
   // and letting it in here would have the brief report the season as the weather.
+  // When in the member's own day a movement is exact. A fast contact has one
+  // moment — the Moon crosses a natal point inside a few hours — and naming that
+  // hour is the difference between a brief that is tracking the day and one that
+  // talks about "today" as a single undifferentiated block. It is read from the
+  // body's real motion rather than assumed: how far the aspect still has to
+  // travel, divided by how fast the body is closing it. A body doubling back
+  // reaches it later, and the arithmetic follows that too, because the rate is
+  // measured from the sky rather than from a table of average speeds.
+  const timing = (c: any): { minutes: number; time: string; label: string } | null => {
+    if (SLOW_BODIES.has(c.body) || c.targetLon == null || c.angle == null) return null;
+    const here = signedOffset(lonAt(c.body, JD), c.targetLon, c.angle);
+    const next = signedOffset(lonAt(c.body, JD + 1 / 24), c.targetLon, c.angle);
+    let rate = next - here;
+    if (rate > 180) rate -= 360;
+    if (rate < -180) rate += 360;
+    if (Math.abs(rate) < 1e-5) return null;
+    const hours = -here / rate;
+    if (!isFinite(hours) || Math.abs(hours) > 11.5) return null;
+    const minutes = Math.round(hours * 60);
+    const clock = when.plus({ minutes }).toFormat('HH:mm');
+    return {
+      minutes,
+      time: clock,
+      label: Math.abs(hours) < 0.35 ? 'right about now' : hours > 0 ? `about ${clock}` : `already past, exact around ${clock}`,
+    };
+  };
+
+  // The day's movements kept as rows, so its hours can be handed over in the order
+  // they arrive: what today is doing to them, and when.
+  const arcRows: { minutes: number; time: string; label: string; tone: string; subject: string }[] = [];
+
   const signals = contacts.filter((c) => !SLOW_BODIES.has(c.body)).slice(0, 6).map((c, i) => {
     // The Moon and Fast are read through their point-by-point tables: the same
     // body means something different on the Sun than on Saturn, and the same
@@ -293,6 +338,17 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     const sceneBank = BODY_SCENES[c.body];
     const sceneList = sceneBank ? (soft ? sceneBank.soft : sceneBank.hard) : [];
     const scene = sceneList.length ? pick(sceneList, seed + Math.round(c.orb * 100), i) : '';
+    // The hour this one lands, and the row it adds to the day's timeline.
+    const moment = timing(c);
+    if (moment) {
+      arcRows.push({
+        minutes: moment.minutes,
+        time: moment.time,
+        label: moment.label,
+        tone: hard ? 'friction' : soft ? 'an opening' : 'intensity',
+        subject: [TARGET_FIELD[c.target], timeKnown && HOUSE_FIELD[c.house] ? `in ${HOUSE_FIELD[c.house]}` : ''].filter(Boolean).join(' '),
+      });
+    }
     return [
       `${praxis.field} — ${ASPECT_TONE[c.aspect]}.`,
       `Do: ${moon ? moon.byAspect[c.aspect as MoonAspect] : praxis.do}.`,
@@ -303,6 +359,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
       timeKnown ? `Where it plays out: ${HOUSE_FIELD[c.house]}.` : '',
       timeKnown && HOUSE_SCENES[c.house] ? `The room it happens in: ${HOUSE_SCENES[c.house]}.` : '',
       c.orb <= 0.75 ? 'This one is exact — it is the loudest thing in the day.' : '',
+      moment ? `When it peaks, on their own clock: ${moment.label} — place this advice in that hour and say the hour on the page.` : '',
     ].filter(Boolean).join(' ');
   });
 
@@ -355,6 +412,8 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     const praxis = LOVE_PRAXIS[loveHit.body];
     // The heart's own moment, drawn per chart: two members reading on the same
     // morning with the same love contact are still shown different scenes.
+    // The hour the heart is actually moving, read from the same sky.
+    const loveMoment = timing(loveHit);
     const loveLines = LOVE_SCENES[loveHit.body];
     const loveScene = loveLines ? (hard ? pick(loveLines.hard, seed + Math.round(loveHit.orb * 100)) : pick(loveLines.soft, seed + Math.round(loveHit.orb * 100))) : '';
     return {
@@ -367,6 +426,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
         `${pick(LOVE_MOVES[hard ? 'hard' : soft ? 'soft' : 'close'], seed + Math.round(loveHit.orb * 100), 2) || ''}`,
         timeKnown ? `Where it plays out: ${HOUSE_FIELD[loveHit.house]}.` : '',
         loveHit.retrograde ? `${RETROGRADE_NOTE[loveHit.body]}.` : '',
+        loveMoment ? `The hour the heart moves today, on their own clock: ${loveMoment.label}.` : '',
       ].filter(Boolean).join(' '),
     };
   })();
@@ -428,6 +488,9 @@ export function computeDailyTransits(natal: any, when: DateTime) {
   // of how it turns out: what the day opens, and what to reach for.
   const brightHits = contacts.filter((c) => !SLOW_BODIES.has(c.body) && BRIGHT_POINTS.has(c.target) && BENEFIC_ASPECTS.has(c.aspect));
   const brightLead = brightHits[0];
+  // The hour the day's opening actually peaks, so the brief puts the move there
+  // rather than leaving it somewhere inside "today".
+  const brightMoment = brightLead ? timing(brightLead) : null;
   const bright = {
     active: brightHits.length > 0,
     points: [...new Set(brightHits.map((c) => c.target))],
@@ -457,6 +520,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
             : '',
           brightLead.body === 'Fast' ? `Because speed is carrying it: ${FAST_VOICE.arrives}. ${FAST_VOICE.move}.` : '',
           BODY_SCENES[brightLead.body] ? `The moment it looks like, and the one to write on the page: ${pick(BODY_SCENES[brightLead.body].soft, seed + Math.round(brightLead.orb * 100), 2)}.` : '',
+          brightMoment ? `The hour the day's opening peaks, on their own clock: ${brightMoment.label} — put the first move in that hour and name the hour on the page.` : '',
           `The move that takes it: ${pick(BRIGHT_IDEA[brightLead.target].moves, seed + Math.round(brightLead.orb * 100), 1)}.`,
           brightHits.length > 1
             ? `Also live today, and secondary to it: ${brightHits.slice(1, 3).map((c) => `${c.body} on the natal ${c.target}`).join(', ')}. Mention one of those only if it fits inside the same opening sentence — never as a second piece of good news, and never as a bigger one.`
@@ -549,6 +613,8 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     sky,
     contacts: contacts.map((c) => ({ body: c.body, target: c.target, aspect: c.aspect, orb: c.orb, house: c.house })),
     signals,
+    // The day's movements in the order they arrive, on the member's own clock.
+    arc: arcRows.sort((a, b) => a.minutes - b.minutes).slice(0, 6),
     retrogrades,
     haste,
     leaning,

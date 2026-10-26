@@ -176,6 +176,9 @@ export default async function (req) {
       standing: transits.standing,
       timeKnown: transits.timeKnown,
       voice: transits.voice,
+      // The day's movements in the order they arrive, on the member's own clock:
+      // the brief places its advice in those hours rather than somewhere in "today".
+      arc: transits.arc,
       previousBriefs,
     });
 
