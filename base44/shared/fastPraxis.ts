@@ -153,5 +153,5 @@ export const FAST_VOICE = {
   arrives:
     "it arrives quickly and does not stay — a genuine opening that is on the table now and will be gone by tomorrow if it is left there",
   move:
-    "take it in the next few hours rather than tomorrow: the call made now, the yes given now, the thing sent while the window is still open",
+    "take it in the next few hours rather than tomorrow: the call made now, the yes given now, the thing sent while it is still live",
 };

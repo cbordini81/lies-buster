@@ -136,6 +136,71 @@ export function bannedWordsIn(text: string, lang: Lang): string[] {
   return [...found].slice(0, 6);
 }
 
+// The brief family's own tics: the lines every brief drifts into, which are true
+// of anybody and are exactly what members mean when they say two readings came
+// out the same. The prompt forbids them and hands each chart three more of its
+// own (the voice above), and the instruction alone does not hold — a model asked
+// for warm, practical advice reaches for "while the window is still open" — so the
+// finished brief is read back for them, the same way it is read back for the
+// vocabulary it must never use.
+const STOCK: Record<Lang, string[]> = {
+  en: [
+    // The metaphor this brief family cannot stop using. It is banned as a word,
+    // because every variant of it ("while the window is still open", "quick
+    // window", "this window closes") is the same sentence in a different coat.
+    'window',
+    'smooth over a feeling', 'smooth over feelings',
+    'revisit rather than restart', 'repair rather than replace', 'refine your terms',
+    'rather than starting over', 'rather than starting fresh', 'rather than start over', 'starting over', 'starting fresh',
+    'quietly enduring', 'quietly endure', 'quiet endurance', 'spoken about plainly rather than quietly',
+    'trust your own judgment', 'trust your own read', 'trust your instincts',
+    'leave the big decisions for tomorrow', 'keep the peace', 'resent by thursday', 'resent by the weekend',
+    'keep your rhythm steady', 'a small, genuine opportunity', 'the smallest possible form', 'clear the air',
+  ],
+  it: [
+    'finestra',
+    'appianare un sentimento', 'appianare i sentimenti',
+    'rivisitare invece di ricominciare', 'riparare invece di sostituire',
+    'invece di ricominciare da capo', 'ricominciare da capo',
+    'sopportare in silenzio', 'sopportarlo in silenzio', 'sopportazione silenziosa',
+    'fidati del tuo giudizio', 'fidati del tuo istinto',
+    'lasciare le grandi decisioni a domani', 'mantenere la pace', 'il tuo ritmo stabile', 'sdrammatizzare',
+  ],
+  es: [
+    'ventana',
+    'suavizar un sentimiento', 'suavizar los sentimientos',
+    'revisar en lugar de reiniciar', 'reparar en lugar de reemplazar',
+    'en lugar de empezar de cero', 'empezar de cero', 'empezar de nuevo',
+    'aguantar en silencio', 'soportarlo en silencio', 'resistencia silenciosa',
+    'confía en tu propio juicio', 'confía en tu instinto',
+    'dejar las grandes decisiones para mañana', 'mantener la paz', 'tu ritmo constante', 'quitar hierro',
+  ],
+};
+
+// Every stock line the brief actually fell into, plus the three handed to this
+// chart. Read back from the finished text, never guessed at.
+export function stockLinesIn(text: string, lang: Lang, extra: string[] = []): string[] {
+  const hay = String(text || '').toLowerCase();
+  const hits = new Set<string>();
+  for (const phrase of [...STOCK[lang], ...extra]) {
+    const needle = String(phrase || '').toLowerCase().trim();
+    if (needle && hay.includes(needle)) hits.add(needle);
+  }
+  return [...hits].slice(0, 6);
+}
+
+// Sent when the finished brief fell into those lines: it is written again from
+// the start, with the offending lines named, so the second one is this member's
+// own morning rather than the app's house style.
+export const STOCK_RETRY: Record<Lang, (lines: string[]) => string> = {
+  en: (w) =>
+    `The brief fell into ${w.map((x) => `"${x}"`).join(', ')}, which are the wording every member's brief drifts into on its own — they are why two readings come out looking like one, and they are banned outright in this one. In particular the word "window" is forbidden in every phrasing: no window open, closing, quick, small or narrowing, and no other word standing in for it. Write the WHOLE brief again, in English, from the first line to the last, keeping every rule above and saying the same things in other words: no sentence, clause, image or opening move may repeat those lines or come near them.`,
+  it: (w) =>
+    `Il brief è scivolato in ${w.map((x) => `"${x}"`).join(', ')}, le formule in cui il brief di ogni membro scivola da solo — è per questo che due letture sembrano una sola, e qui sono vietate del tutto. In particolare la parola "finestra" è vietata in ogni forma: nessuna finestra aperta, che si chiude, rapida o stretta, e nessun'altra parola che la sostituisca. Scrivi di nuovo l'INTERO brief, in italiano, dalla prima all'ultima riga, rispettando tutte le regole e dicendo le stesse cose con altre parole: nessuna frase, nessuna immagine e nessuna apertura può ripetere quelle formule né avvicinarsi.`,
+  es: (w) =>
+    `El informe ha caído en ${w.map((x) => `"${x}"`).join(', ')}, las fórmulas en las que cae solo el informe de cada miembro — por eso dos lecturas parecen una sola, y aquí están prohibidas del todo. En particular la palabra "ventana" está prohibida en toda forma: ninguna ventana abierta, que se cierra, rápida o estrecha, y ninguna otra palabra que la sustituya. Escribe de nuevo el INFORME ENTERO, en español, de la primera a la última línea, respetando todas las reglas y diciendo lo mismo con otras palabras: ninguna frase, ninguna imagen y ninguna apertura puede repetir esas fórmulas ni acercarse a ellas.`,
+};
+
 // Sent when the finished brief used a forbidden word: the brief is written
 // again from the start rather than patched, so the second one still reads as
 // something a person wrote.
@@ -218,13 +283,17 @@ export function buildDailyPrompt(params: {
   // False when no birth time was given: the rising sign and the houses are then
   // unknown, and the notes carry nothing that depends on them.
   timeKnown: boolean;
+  // This chart's own opening move, closing move and the stock phrases to keep
+  // out of it, drawn from the chart itself. Two members read on the same morning
+  // are handed different ones, so the two briefs cannot be worded alike.
+  voice?: { opening: string; closing: string; avoid: string[] };
   // What the member was sent on their last day or two. The brief is one a day to
   // the same person, so the surest way for it to sound generic is to say the same
   // thing in the same words two mornings running: this is shown to the writer as
   // what has already been said, so today's is written from today's notes.
   previousBriefs?: string[];
 }): string {
-  const { name, lang, dateLabel, natal, signals, retrogrades, leaning, haste, love, bodyCare, selfBelief, comms, clarity, bright, standing, timeKnown, previousBriefs = [] } = params;
+  const { name, lang, dateLabel, natal, signals, retrogrades, leaning, haste, love, bodyCare, selfBelief, comms, clarity, bright, standing, timeKnown, voice = { opening: '', closing: '', avoid: [] }, previousBriefs = [] } = params;
   // A name reaches the brief only when the member actually typed one. The
   // placeholder words this used to fall back on ("friend", "amico", "amigo")
   // were read as a name by the model, which then filled in one of its own —
@@ -310,7 +379,15 @@ export function buildDailyPrompt(params: {
       ? `WHAT YOU ALREADY SAID — AND MUST NOT SAY AGAIN: ${previousBriefs.map((b, i) => `(${i + 1}) ${b}`).join(' ')} That is what the member was sent on their last day${previousBriefs.length > 1 ? 's' : ''}. They read one of these every morning, and they must never be able to recognise yesterday's in today's: no sentence, phrase, image, scene, opening move, closing move or shape of advice may be reused from it, and nothing may be repeated in the same words. Same person, new day, new notes — write today from the notes above, in scenes and sentences that appear nowhere in what you already sent.`
       : '',
 
-    `NO STOCK PHRASING: never reach for the words these briefs drift into on their own — "the day leans", "the heart leans", "walking over familiar ground", "channel your restlessness", "keep a copy of your important files off your main device", "your read of this situation is sound", "spoken about plainly rather than quietly endured", "step into a new version of" — and never reuse the wording of the notes themselves, which are private shorthand written for you rather than for the page. Where the good-news rule below asks for one particular term, that term is the only exception. A sentence a fortune cookie could have written is a sentence to cut.`,
+    `NO STOCK PHRASING: never reach for the words these briefs drift into on their own — "the day leans", "the heart leans", "channel your restlessness", "your read of this situation is sound" — and never reuse the wording of the notes themselves, which are private shorthand written for you rather than for the page. One word is banned outright, in every phrasing and in the member's own language ("window", "finestra", "ventana"): never use it for a chance, an opportunity or a stretch of time. Say what is available today, say what to do about it, and stop. Where the good-news rule below asks for one particular term, that term is the only exception. A sentence a fortune cookie could have written is a sentence to cut.`,
+
+    voice.opening
+      ? `HOW THIS BRIEF OPENS — this member's own opening move, and the reason two briefs written from the same morning stop sounding like one: ${voice.opening}`
+      : '',
+    voice.closing ? `HOW THIS BRIEF CLOSES — this member's own closing move: ${voice.closing}` : '',
+    voice.avoid.length
+      ? `LINES THIS BRIEF MUST NOT USE — these are what these briefs drift into on their own, so they belong to somebody else's morning and not to this one: ${voice.avoid.map((p) => `"${p}"`).join(', ')}. Say the same thing in your own words, or leave it out.`
+      : '',
 
     `TWO OR THREE MOMENTS, NOT TEN: the brief is short and the moments are what carry it, so choose the ones the notes insist on rather than squeezing every note into a clause. One moment said properly is worth three pieces of advice.`,
 
@@ -319,7 +396,7 @@ export function buildDailyPrompt(params: {
     `NAME THE DAY'S NEW OPENINGS: every brief carries real good news — an opening the day makes easier, a small piece of ordinary luck, or an opportunity tucked inside the notes above — named concretely enough to act on, and named inside the moment the notes give it rather than as a general promise. Draw it from the notes above, never invent it, and never write it as one of the illustrations printed on this page. Say it as what the day opens up and what to reach for, never as something that will happen to them on its own, and never as a guarantee of luck, money, love or healing. Put it first: the opening sentence or two of the brief say what today is giving them — what is easier, quicker, warmer or more open than usual — and only then do the cautions come, so the first thing they read is something to lean on. On a day whose notes offer nothing easy, the good news is the small real one: what can be put down, the rest they are allowed, the person who would gladly take the call.`,
 
     bright.active
-      ? `THE DAY'S GOOD NEWS — LEAD WITH IT, IN THE NOTE'S OWN TERMS: the private note above says what today is handing them, which body is carrying it, and in what words it is to be said, so the brief opens with it and says it plainly, warmly and without hedging, in exactly those terms rather than a grander or vaguer one — if the note gives the words a felt mood is to be said in, those are the words, and a felt opening stays the size of a mood. Where the note calls it an idea that moves the whole board, say exactly that — a brilliant idea is at hand today, the kind that changes the game — and name the move that takes it before the day ends: "send the two-line message that puts the idea in front of the one person who can act on it", "ask for the bigger version while they are still offering", "say yes to the invitation that stretches you", "write the first page tonight rather than next month". Where the note words it otherwise — a passing mood that makes the first step easy, a warm exchange, an invitation, a quick window that closes — say it in those terms, and never inflate it into a game changer, a breakthrough or a turning point. Ground every word in the note above so it is their own day rather than a general pep talk, and make it specific enough that they recognise it. It is the day's good news, so it leads: the first sentence or two of the brief carry it. Where the openings rule above is already asking for the day's opportunity, this IS that opportunity — name it once, in these terms, and never say the same thing twice. What the day opens and what to reach for, never a promise of how it turns out: no guarantee of money, work, luck or love, and no more than two sentences.`
+      ? `THE DAY'S GOOD NEWS — LEAD WITH IT, IN THE NOTE'S OWN TERMS: the private note above says what today is handing them, which body is carrying it, and in what words it is to be said, so the brief opens with it and says it plainly, warmly and without hedging, in exactly those terms rather than a grander or vaguer one — if the note gives the words a felt mood is to be said in, those are the words, and a felt opening stays the size of a mood. Where the note calls it an idea that moves the whole board, say exactly that — a brilliant idea is at hand today, the kind that changes the game — and name the move that takes it before the day ends: "send the two-line message that puts the idea in front of the one person who can act on it", "ask for the bigger version while they are still offering", "say yes to the invitation that stretches you", "write the first page tonight rather than next month". Where the note words it otherwise — a passing mood that makes the first step easy, a warm exchange, an invitation, a short opening that closes by tomorrow — say it in those terms, and never inflate it into a game changer, a breakthrough or a turning point. Ground every word in the note above so it is their own day rather than a general pep talk, and make it specific enough that they recognise it. It is the day's good news, so it leads: the first sentence or two of the brief carry it. Where the openings rule above is already asking for the day's opportunity, this IS that opportunity — name it once, in these terms, and never say the same thing twice. What the day opens and what to reach for, never a promise of how it turns out: no guarantee of money, work, luck or love, and no more than two sentences.`
       : `NO GAME CHANGER TODAY: never call anything a brilliant idea, a game changer, a breakthrough, a turning point or a once-in-a-while chance, and never suggest that something big is about to arrive — the day's openings are the ordinary, real ones the notes give, named plainly.`,
 
     `THE HEART, THE BRIEF'S CLOSING PARAGRAPH: the brief ends with two or three plain, concrete sentences about the love life — the closeness between them and someone, a partner, someone they are drawn to, or the state of their own heart today — grounded in the private note above on the heart, including the moment it names ("The moment it looks like: ..."), and written inside that moment rather than as a maxim. Take the private note apart and use all of it: what the heart is doing today, what that asks of them, and what to watch for. It is about what to do with the heart today, never a verdict on someone else's feelings. Same rules as the rest: no astrology, no forecast, no promise that someone will come, call, write, return or stay, and never a claim about how the other person feels or whether they love them back — describe the day, never the outcome. Keep it ordinary and warm: no "soulmate", no "twin flame", no "the one", no flourish. If the private note says nothing is moving in the heart today, the paragraph says that plainly in one or two sentences and still closes the brief.`,

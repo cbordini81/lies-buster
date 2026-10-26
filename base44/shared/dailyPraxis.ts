@@ -35,8 +35,8 @@ export const BODY_PRAXIS: Record<string, { field: string; do: string; watch: str
   Venus: {
     field: "money, affection, taste, and what you decide you are worth",
     do: "say the warm thing out loud, buy the one thing already on your list, ask for the price you actually want",
-    watch: "spending to smooth over a feeling, and agreeing to something to keep the peace that you will resent by Thursday",
-    hard: "a relationship or a budget is asking to be renegotiated plainly rather than quietly endured",
+    watch: "paying to quiet a mood, and agreeing to something to hold the calm that you will regret by the weekend",
+    hard: "a relationship or a budget is asking to be put into plain words today, kindly and to their face, rather than carried politely for another week",
     soft: "ease in love, money and beauty: a good day to give, to ask, to celebrate, to make things look right",
   },
   Mars: {
@@ -121,7 +121,7 @@ export const HOUSE_FIELD: Record<number, string> = {
 // asks for in daily life.
 export const RETROGRADE_NOTE: Record<string, string> = {
   Mercury: "words already spoken are coming back around: re-read, re-check, re-confirm, and expect one delay that costs nothing if you plan for it",
-  Venus: "an old affection or an old price resurfaces: revisit rather than restart, and do not settle anything about money or love today that you would not settle tomorrow",
+  Venus: "an old affection or an old price comes back around: look at it again rather than beginning it again, and settle nothing about money or love today that you would not settle tomorrow",
   Mars: "the drive turns inward and the engine sputters: do not force progress, do not corner anyone, and give the frustration somewhere physical to go",
   Fast: "the pace drops and doubles back, so one step will have to be done twice: leave room for it and do not berate yourself for it",
   // Saturn is doubling back over the chart for months at a time: this is the one
@@ -146,7 +146,7 @@ export const LOVE_PRAXIS: Record<string, { field: string; do: string; watch: str
     field: "warmth and worth — affection, generosity, pleasure, and what you and someone else are worth to each other",
     do: "give the warmth out loud, plan something beautiful for two, and ask for the affection you actually want",
     watch: "smoothing a feeling over with a purchase, or agreeing to something in love that you will resent by the weekend",
-    hard: "love is asking to be spoken about plainly rather than quietly endured — say the unspoken thing, kindly and without an accusation",
+    hard: "the thing between you wants saying out loud, kindly and without an accusation, rather than carried politely for another week",
     soft: "an easy day for the heart: give, receive, celebrate, and make the closeness look and feel right",
   },
   Mars: {
@@ -356,7 +356,7 @@ export const OPENING_VOICE: Record<string, { arrivals: string[] }> = {
   Fast: {
     arrivals: [
       "it arrives quickly and does not stay — a genuine opening on the table now and gone by tomorrow if it is left there",
-      "it arrives in a small window: an answer comes back faster than expected, and the step after it has to be taken straight away",
+      "it arrives in a short stretch of the day: an answer comes back faster than expected, and the step after it has to be taken straight away",
     ],
   },
 };
@@ -439,13 +439,94 @@ export const BODY_SCENES: Record<string, { hard: string[]; soft: string[] }> = {
   Fast: {
     hard: [
       "the keys, the wallet and the door checked twice on the way back in",      "the last email of the day, sent at the exact moment their attention had gone",
+      "the thing read once and sent before anyone read it twice",
+      "the appointment arrived at with the wrong details in hand",
     ],
     soft: [
       "the errand that takes ten minutes because they stopped deciding and went",
       "the small thing finished in one go, before it can start living on the list",
+      "the message sent in one go rather than drafted three times over",
+      "the small job done on the way past instead of added to the list",
+    ],
+  },
+  // The two slow bodies. Their contact is the season rather than the day, so the
+  // moment they are shown in is a weeks-long one: the form, the promise, the
+  // unfinished thing, or the room where they are still the beginner.
+  Saturn: {
+    hard: [
+      "the form that has been sitting half-finished since the spring, and the afternoon it finally gets done",
+      "the promise made in a tired week that is now costing more than it did when they agreed to it",
+      "the third week of carrying something that was never handed to them in the first place",
+    ],
+    soft: [
+      "the quiet hour put into the thing nobody will congratulate them for, and how solid it looks afterwards",
+      "the small commitment made and actually kept, a month after it was made",
+      "the paperwork finished properly the first time, and the free evening it buys them",
+    ],
+  },
+  NorthNode: {
+    hard: [
+      "the room where everybody else knows the shorthand and they are still asking the obvious question",
+      "the invitation to try something they have never done, and the familiar excuse arriving right on time",
+      "the old conversation they could have word for word in their sleep, offered to them again",
+    ],
+    soft: [
+      "the first time they say 'I'm new to this' out loud instead of pretending",
+      "the small yes to something unfamiliar that costs them an hour and pays back a month",
+      "the question they have been too embarrassed to ask, asked, and answered kindly",
     ],
   },
 };
+
+// Two members reading on the same morning are handed the same sky and often the
+// same notes — two charts born on the same date genuinely are touched the same
+// way — and what they then notice is not the advice but the shape of the brief.
+// Every brief opened by naming the day, warned in the middle and closed on the
+// heart, and every brief drifting into the same handful of lines ("while the
+// window is still open", "smooth over a feeling", "revisit rather than restart"),
+// reads as one brief written for two people.
+//
+// So the shape and the vocabulary are handed out per chart, not per day: this
+// member's brief opens one way, closes another, and is told to avoid a different
+// set of the lines the family drifts into. Same substance where the sky is
+// genuinely the same, and no two mornings worded alike.
+export const OPENING_MOVES = [
+  // Opens are all compatible with the rule that the day's opening leads: they
+  // change how the first sentence is built, never what stands first in it.
+  "Open inside the moment rather than above it: the person, the room or the object in the first six words, and the day's opening arriving inside that scene rather than announced before it.",
+  "Open on the day's opening said as a flat ordinary fact — what is available today, and what to do with it — and put the warmth into the second sentence instead of the first.",
+  "Open by naming what the member already has in their hands today: the draft, the question, the half-made plan, the unanswered message. Say what the day makes easier about that thing.",
+  "Open on the two moves the opening asks for, said as instructions rather than as encouragement: do this, then do that.",
+  "Open with the day's opening and the one thing that will get in its way side by side, so both are on the page in the first breath.",
+  "Open by saying plainly what the day is giving them and what it is not — the one thing that is easier today, named, with no build-up at all.",
+];
+
+export const CLOSING_MOVES = [
+  "Close on the plain sentence they could say out loud to the person in front of them, and stop there: no line about the day after it.",
+  "Close inside the moment itself, leaving the last word to them rather than to the advice.",
+  "Close by handing the heart one small thing to do tonight rather than one way to feel.",
+  "Close warmly but flatly: one ordinary sentence about the two of them, with no flourish and no summary of what went before.",
+  "Close by naming what not to say, or what not to decide yet, so the last line protects them rather than encourages them.",
+  "Close on what the evening can hold at its own size — the hour, the meal, the call — and let the brief end there.",
+];
+
+// The lines this brief family drifts into on its own. They are not wrong; they
+// are true of anybody, which is the whole problem. Each chart is given a
+// different three to avoid, so the phrases cannot show up in two members'
+// mornings — and never in the same one twice.
+//
+// Deliberately absent: the "window" metaphor, and the lines the praxis notes
+// themselves used to carry. Naming a phrase in the instructions teaches it as
+// surely as it forbids it, and the briefs that kept coming back with "while the
+// window is still open" were being taught it here. The word is banned outright in
+// the prompt, and every variant of it is caught in code when the brief is read
+// back — so it is enforced without ever being shown.
+export const STOCK_PHRASES = [
+  ["the day leans", "the heart leans", "walking over familiar ground"],
+  ["channel your restlessness", "your read of this situation is sound", "a new version of yourself"],
+  ["keep a copy of your important files off your main device", "step into a new version of", "the day has other plans"],
+  ["make the most of the day", "leave the big decisions for tomorrow", "keep your rhythm steady"],
+];
 
 // Where in a life it happens. The house a body passes through is the member's own
 // — it comes from their birth time — so the same sky lands in different rooms for
@@ -505,4 +586,27 @@ export const LOVE_SCENES: Record<string, { hard: string[]; soft: string[] }> = {
       "the honest sentence about wanting someone, said early and simply",
     ],
   },
+};
+
+// The heart's advice, worded three ways. Two members can be handed the very same
+// love contact — the same body on the same point of two charts born on the same
+// day — and the day's point stays the same for both; what must not be the same is
+// the sentence the writer is given, because that is the sentence that reaches both
+// briefs in the same words. So the heart's line is drawn per chart.
+export const LOVE_MOVES: Record<string, string[]> = {
+  hard: [
+    "so the brief asks them to say the unspoken thing plainly and kindly, in a sentence they could actually say out loud today",
+    "so the brief has them put the thing between them into words early and without an accusation, rather than after the day has decided it for them",
+    "so the brief asks them to renegotiate the matter out loud instead of holding it politely for another week",
+  ],
+  soft: [
+    "so the brief asks them to give the warmth first and name it while they do, rather than waiting to be met halfway",
+    "so the brief has them say the affectionate thing in plain words today, so the other person is not left to guess at it",
+    "so the brief asks them to make one small real move towards the person they love, in the ordinary hour they actually have",
+  ],
+  close: [
+    "so the brief asks them to say the affectionate thing plainly, for its own sake rather than because the day asked for it",
+    "so the brief has them take one plain step towards the person in front of them, and leave it at that",
+    "so the brief asks them to name what they want from the person they are close to, in one sentence, warmly",
+  ],
 };

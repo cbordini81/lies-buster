@@ -91,11 +91,11 @@ export const MOON_TO_NATAL: Record<string, MoonEntry> = {
       sextile: "A small opening in love or in money: ask for the affection they want, or make the plan they have been leaving deliberately vague",
       trine: "Warmth flows without effort: give it away, celebrate something small, and let the day be pleasant rather than merely efficient",
       square: "Affection and mood are at odds, so a small thing can land as rejection: ask for what they need instead of testing the other person with silence",
-      opposition: "What they are worth and what someone else is offering need weighing side by side: renegotiate the arrangement quietly endured, in plain words",
+      opposition: "What they are worth and what someone else is offering need weighing side by side: put the arrangement into plain words today",
     },
     hard: "a lack will feel like a verdict on how much they are valued: the answer is to ask, not to prove or to buy",
     soft: "ease in love, money and pleasure: the warmth is there to be taken, and the good purchase is the one already on their list",
-    watch: "spending to smooth over a feeling, and agreeing to something to keep the peace that they will resent by Thursday",
+    watch: "paying to quiet a mood, and agreeing to something to hold the calm that they will regret by the weekend",
   },
 
   Mars: {

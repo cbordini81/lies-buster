@@ -29,7 +29,7 @@ import {
   julianDay, gmst, ascendant, midheaven, planetLongitude, computePlanets,
   placidusHouses, houseOf, rev, angularDiff, signedMotion, positionOf, northNode, ZODIAC
 } from './astronomy.ts';
-import { BODY_PRAXIS, ASPECT_TONE, TARGET_FIELD, HOUSE_FIELD, RETROGRADE_NOTE, LOVE_PRAXIS, SIXTH_HOUSE_CARE, SIXTH_HOUSE_UPKEEPS, SELF_BELIEF_FIELD, SELF_BELIEF_MOVES, COMMS_TECH_PRAXIS, NEPTUNE_FOG, NEPTUNE_CLEAR_MOVE, BRIGHT_IDEA, OPENING_VOICE, BODY_SCENES, HOUSE_SCENES, LOVE_SCENES } from './dailyPraxis.ts';
+import { BODY_PRAXIS, ASPECT_TONE, TARGET_FIELD, HOUSE_FIELD, RETROGRADE_NOTE, LOVE_PRAXIS, SIXTH_HOUSE_CARE, SIXTH_HOUSE_UPKEEPS, SELF_BELIEF_FIELD, SELF_BELIEF_MOVES, COMMS_TECH_PRAXIS, NEPTUNE_FOG, NEPTUNE_CLEAR_MOVE, BRIGHT_IDEA, OPENING_VOICE, BODY_SCENES, HOUSE_SCENES, LOVE_SCENES, OPENING_MOVES, CLOSING_MOVES, STOCK_PHRASES, LOVE_MOVES } from './dailyPraxis.ts';
 // The Moon and Fast are read point by point rather than body by body: what the
 // Moon does depends on the natal point it lands on and the shape it meets it
 // with, and Fast's hurry is felt differently in the mind, in love, in drive and
@@ -132,9 +132,9 @@ function chartSeed(natal: any, when: DateTime): number {
   // the bodies actually stand at differ between those two charts, so the
   // fingerprint is taken from those: two genuinely different charts are drawn
   // apart, and two people who share a chart share its reading, as they should.
-  const bodies = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn']
+  const bodies = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Lilith']
     .map((b) => (natal.planets?.[b]?.longitude ?? 0).toFixed(1)).join(',');
-  const angles = ['Ascendant', 'Midheaven']
+  const angles = ['Ascendant', 'Descendant', 'Midheaven', 'IC']
     .map((a) => (natal.angles?.[a]?.longitude ?? 0).toFixed(1)).join(',');
   const s = [bodies, angles, when.toISODate()].join('|');
   let h = 2166136261;
@@ -361,6 +361,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
         `${hard ? praxis.hard : soft ? praxis.soft : praxis.do}.`,
         loveScene ? `The moment it looks like: ${loveScene}.` : '',
         `What to watch: ${praxis.watch}.`,
+        `${pick(LOVE_MOVES[hard ? 'hard' : soft ? 'soft' : 'close'], seed + Math.round(loveHit.orb * 100), 2) || ''}`,
         timeKnown ? `Where it plays out: ${HOUSE_FIELD[loveHit.house]}.` : '',
         loveHit.retrograde ? `${RETROGRADE_NOTE[loveHit.body]}.` : '',
       ].filter(Boolean).join(' '),
@@ -521,6 +522,17 @@ export function computeDailyTransits(natal: any, when: DateTime) {
       : '',
   };
 
+  // This chart's own opening move, closing move and set of stock phrases to
+  // avoid. Two charts touched the same way by the same sky are handed the same
+  // substance — that part is honest and stays — but they are handed different
+  // shapes and a different three lines to keep out, so the two mornings cannot
+  // come out in the same words.
+  const voice = {
+    opening: pick(OPENING_MOVES, seed, 3) || OPENING_MOVES[0],
+    closing: pick(CLOSING_MOVES, seed, 5) || CLOSING_MOVES[0],
+    avoid: pick(STOCK_PHRASES, seed, 7) || [],
+  };
+
   return {
     date: when.toISODate(),
     sky,
@@ -537,6 +549,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     bright,
     standing,
     timeKnown,
+    voice,
     hardCount,
     softCount,
     moonHouse: sky.find((s) => s.body === 'Moon')?.house || 1,

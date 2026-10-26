@@ -3,7 +3,7 @@ import { DateTime } from 'npm:luxon@3.5.0';
 import { computeNatal, computeDailyTransits } from '../../shared/dailyTransits.ts';
 import { hasFullAccess } from '../../shared/entitlement.ts';
 import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
-import { buildDailyPrompt, LANGUAGE_RETRY, BANNED_RETRY, LENGTH_RETRY, MAX_WORDS, countWords, looksWrongLanguage, bannedWordsIn } from './prompt.ts';
+import { buildDailyPrompt, LANGUAGE_RETRY, BANNED_RETRY, STOCK_RETRY, LENGTH_RETRY, MAX_WORDS, countWords, looksWrongLanguage, bannedWordsIn, stockLinesIn } from './prompt.ts';
 
 // Dailies — the daily practical brief.
 //
@@ -36,7 +36,7 @@ const rateLimitOk = createRateLimiter(20);
 // filed under an older wording, so a correction reaches the members who already
 // read that day's brief instead of them reading yesterday's version of it until
 // their midnight turns the page.
-const BRIEF_VINTAGE = 'v2';
+const BRIEF_VINTAGE = 'v6';
 
 export default async function (req) {
   try {
@@ -175,6 +175,7 @@ export default async function (req) {
       bright: transits.bright,
       standing: transits.standing,
       timeKnown: transits.timeKnown,
+      voice: transits.voice,
       previousBriefs,
     });
 
@@ -208,6 +209,34 @@ export default async function (req) {
       }
     }
 
+    // The brief promises to sound like this member's own morning rather than the
+    // app's house style, and that promise is the one members test first: they read
+    // two briefs side by side and see the same sentences. The instruction holds
+    // most of the time and not always, so the finished text is read back for the
+    // lines this brief family falls into — this chart's own three among them — and
+    // cast once more when one slipped in. Only a second draft with none of them
+    // left, in the right language and clean of the forbidden vocabulary, is kept.
+    const voiceAvoid = transits.voice?.avoid || [];
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const stock = stockLinesIn(guidance, lang, voiceAvoid);
+      if (!stock.length) break;
+      console.warn('dailies: brief fell into stock phrasing, casting again', { lang, stock, attempt: attempt + 1 });
+      const second = await writeBrief(STOCK_RETRY[lang](stock));
+      // A draft is kept only when it is genuinely cleaner than the one it
+      // replaces: right language, none of the forbidden vocabulary, and fewer of
+      // the family's lines than the draft it is standing in for. So the brief
+      // moves towards this member's own words and never back towards the house
+      // style, and a rewrite that came back worse is dropped.
+      if (
+        second.length >= 60 &&
+        !looksWrongLanguage(second, lang) &&
+        bannedWordsIn(second, lang).length === 0 &&
+        stockLinesIn(second, lang, voiceAvoid).length < stock.length
+      ) {
+        guidance = second;
+      }
+    }
+
     // The brief promises to be read in under a minute: about 190 words. Every
     // note it has to carry — the day's good news, what to watch, the heart, the
     // body, the words, the reading of the situation — sits inside that same
@@ -221,11 +250,17 @@ export default async function (req) {
       const long = countWords(guidance);
       console.warn('dailies: brief ran long, casting a shorter one', { lang, words: long, attempt: attempt + 1 });
       const shorter = await writeBrief(LENGTH_RETRY[lang](long));
+      // The shorter draft must not come back with more of the family's lines than
+      // the draft it replaces — but it is not rejected for keeping one, because one
+      // of them is how the day's own note is worded ("you can trust your own
+      // judgment"), and holding a shorter brief out on that count would leave the
+      // member reading the long one.
       if (
         shorter.length >= 60 &&
         countWords(shorter) < long &&
         !looksWrongLanguage(shorter, lang) &&
-        bannedWordsIn(shorter, lang).length === 0
+        bannedWordsIn(shorter, lang).length === 0 &&
+        stockLinesIn(shorter, lang, voiceAvoid).length <= stockLinesIn(guidance, lang, voiceAvoid).length
       ) {
         guidance = shorter;
       }
