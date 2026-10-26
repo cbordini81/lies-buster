@@ -488,42 +488,45 @@ export function sharedRuns(a: string, b: string, cap = 4): string[] {
 // taught, so the enforcement is deliberately wider than the warning — and the two
 // lists are kept in one place so the enforcement can never fall behind the pool
 // the chart is drawn from.
-export const ALL_STOCK_LINES = [
-  'the day leans', 'the heart leans', 'walking over familiar ground',
-  'channel your restlessness', 'your read of this situation is sound', 'a new version of yourself',
-  'keep a copy of your important files', 'step into a new version of', 'the day has other plans',
-  'make the most of the day', 'leave the big decision', 'keep your rhythm steady',
-  // The closing paragraph's own drift: a statement about how the heart feels, or
-  // how little it is being asked for. It arrives whenever the love note carried no
-  // scene — which is exactly what a quiet heart used to be handed — and it fits
-  // every member on every day, so it says nothing about this one. Two readings
-  // written for charts ten years apart opened their last paragraph the same way
-  // because of it. Kept here rather than in the prompt, like the rest of this
-  // list: naming a line in the instructions teaches it as surely as it bans it.
-  'how your heart feels', 'your heart feels steady', 'feels steady and clear',
-  'your heart is steady', 'heart feels steady', 'is steady and clear',
-  // The opening-sentence templates, which arrive of their own accord whenever
-  // two members' days carry the same body — the notes give the same substance to
-  // both, and the writer reaches for the same sentence to carry it. They are the
-  // house style in a different coat: two readings written for two charts ten
-  // years apart opened the same way with them, which is the thing a member
-  // notices when they hold the two side by side.
-  'you will find it easy', 'you will likely find it', 'you will find yourself',
-  'today offers a clean opening', 'offers a clean opening', 'a clean opening for',
-  'no pressure to make demands', 'with quiet confidence', 'stand by your own authority',
-  // The same family in the other two languages, since a brief is checked in the
-  // language it was written in and these sentences arrive translated too.
-  'come sta il tuo cuore', 'il tuo cuore è sereno', 'il cuore è sereno e chiaro', 'senza alcuna pressione', 'fidati della tua esperienza',
-  'il tuo cuore è stabile', 'il cuore è tranquillo', 'non chiede nulla di più',
-  'cómo se siente tu corazón', 'tu corazón está tranquilo', 'tranquilo y claro', 'sin ninguna presión', 'confía en tu experiencia',
-  'tu corazón está firme', 'el corazón está tranquilo', 'no pide nada más',
-  // The opening templates in the two other languages. The same sentence arrives
-  // as "ti risulterà facile…" or "es el momento ideal para…", and a member in
-  // Rome or Madrid notices a brief that opens like the last one just as surely as
-  // an English reader does.
-  'ti risulterà facile', 'ti sarà facile', 'è il momento ideale per', 'prenditi un momento per', 'la giornata offre',
-  'te resultará fácil', 'te será fácil', 'es el momento ideal para', 'tómate un momento para', 'la jornada ofrece',
-];
+// Grouped by language, and only the member's own language is ever checked against
+// a brief. The lists used to be one flat array, and the stems of one language then
+// matched ordinary words of another: "momentum ... ideas" in an English brief
+// matched the Italian opening template and came back as a hit, so the writer was
+// sent to rewrite a brief that had done nothing wrong. The whole list is enforced
+// in the member's own language — the per-chart three are still never printed to
+// the writer, for the reason above: a line shown to it is a line taught to it.
+export const ALL_STOCK_LINES: Record<Lang, string[]> = {
+  en: [
+    'the day leans', 'the heart leans', 'walking over familiar ground',
+    'channel your restlessness', 'your read of this situation is sound', 'a new version of yourself',
+    'keep a copy of your important files', 'step into a new version of', 'the day has other plans',
+    'make the most of the day', 'leave the big decision', 'keep your rhythm steady',
+    // The closing paragraph's own drift: a statement about how the heart feels, or
+    // how little it is being asked for. It arrives whenever the love note carried no
+    // scene, and it fits every member on every day — which is why two readings
+    // written for charts ten years apart opened their last paragraph the same way.
+    'how your heart feels', 'your heart feels steady', 'feels steady and clear',
+    'your heart is steady', 'heart feels steady', 'is steady and clear',
+    // The opening-sentence templates, which arrive of their own accord whenever two
+    // members' days carry the same body — the notes give the same substance to both
+    // and the writer reaches for the same sentence to carry it.
+    'you will find it easy', 'you will likely find it', 'you will find yourself',
+    'today offers a clean opening', 'offers a clean opening', 'a clean opening for',
+    'no pressure to make demands', 'with quiet confidence', 'stand by your own authority',
+  ],
+  // The same family in Italian, since a brief is checked in the language it was
+  // written in and these sentences arrive translated too.
+  it: [
+    'come sta il tuo cuore', 'il tuo cuore è sereno', 'il cuore è sereno e chiaro', 'senza alcuna pressione', 'fidati della tua esperienza',
+    'il tuo cuore è stabile', 'il cuore è tranquillo', 'non chiede nulla di più',
+    'ti risulterà facile', 'ti sarà facile', 'è il momento ideale per', 'prenditi un momento per', 'la giornata offre',
+  ],
+  es: [
+    'cómo se siente tu corazón', 'tu corazón está tranquilo', 'tranquilo y claro', 'sin ninguna presión', 'confía en tu experiencia',
+    'tu corazón está firme', 'el corazón está tranquilo', 'no pide nada más',
+    'te resultará fácil', 'te será fácil', 'es el momento ideal para', 'tómate un momento para', 'la jornada ofrece',
+  ],
+};
 
 // Sent when the finished brief fell into those lines: it is written again from
 // the start, with the offending lines named, so the second one is this member's
@@ -829,7 +832,7 @@ export function buildDailyPrompt(params: {
       : `NO STANDING THEME IS IN PLAY: say nothing about a longer season, a phase, a period or a stretch of time, and nothing about a pattern they are in — the brief stays on the day in front of them.`,
 
     haste
-      ? `TODAY CARRIES HEAT AND SPEED: give one short, calm practical caution (the house, the road, hot things, anything done in a rush) and one way to put the restlessness somewhere physical. Say it once, warmly, inside the moment it belongs to — the kettle on the way out of the door, the step ladder, the drive back with the children in the car — and never as a general notice about appliances, tools or the road, which reads as a warning label stuck on the page rather than as someone looking after them. Then move on to what the day opens. Never stack warnings and never make the day sound dangerous.`
+      ? `TODAY CARRIES HEAT AND SPEED: give one short, calm practical caution (the house, the road, hot things, anything done in a rush) and one way to put the extra pace somewhere physical. Say it once, warmly, inside the moment it belongs to — the kettle on the way out of the door, the step ladder, the drive back with the children in the car — and never as a general notice about appliances, tools or the road, which reads as a warning label stuck on the page rather than as someone looking after them. Then move on to what the day opens. Never stack warnings and never make the day sound dangerous.`
       : `If any note points to friction, give a concrete way to absorb it (slow down, wait an hour before replying, put the effort into something physical).`,
     `THE BRIEF'S SPIRIT — warm, hopeful and uplifting, never heavy: it is written by someone who is on their side and glad of the day in front of them. What the day opens and what to reach for take more room on the page than its cautions: no more than two sentences of caution in the whole brief, never a run of warnings, and never a caution as the very first thing they read. Say out loud what is already going well for them, so the brief reads as encouragement with real advice inside it rather than a list of risks to get through. The test it has to pass: they finish it feeling lighter and looked after — glad of the day ahead and of themselves in it — and never managed, watched or warned. Every caution is followed in the same breath by something they can use, so nothing on the page stands as a warning on its own.`,
 

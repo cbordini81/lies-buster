@@ -41,7 +41,7 @@ export const BODY_PRAXIS: Record<string, { field: string; do: string; watch: str
   },
   Mars: {
     field: "drive, courage, temper and heat",
-    do: "put the day's restlessness into your body — walk, train, lift, or march through the tedious task and finish it",
+    do: "put the day's extra pace into your body — walk, train, lift, or march through the tedious task and finish it",
     watch: "haste and friction: the wheel (speed, distance, the phone), the stove, iron, kettle and hot water, sharp tools, stairs, a rushed repair",
     hard: "tempers shorten quickly — do not pick the fight, do not answer the bait, and slow down at every tool and every wheel",
     soft: "clean, confident action: start the hard task, keep the appointment, make the physical effort pay",
@@ -188,7 +188,7 @@ export const SIXTH_HOUSE_CARE: Record<string, { area: string; do: string; watch:
   },
   Mars: {
     area: "the body's heat: inflammation, strain and the muscles being asked to work",
-    do: "vitamin C and a good deal of water, a proper warm-up before the effort, and a physical place for the day's restlessness to go",
+    do: "vitamin C and a good deal of water, a proper warm-up before the effort, and a physical place for the day's extra pace to go",
     watch: "pushing through a twinge, and doing the work in a hurried body instead of a warm one",
   },
   Fast: {

@@ -36,7 +36,7 @@ const rateLimitOk = createRateLimiter(20);
 // filed under an older wording, so a correction reaches the members who already
 // read that day's brief instead of them reading yesterday's version of it until
 // their midnight turns the page.
-const BRIEF_VINTAGE = 'v30';
+const BRIEF_VINTAGE = 'v32';
 
 export default async function (req) {
   try {
@@ -248,7 +248,7 @@ export default async function (req) {
     // which the writer was warned about, plus the whole family list it was not.
     // The warning stays per chart so the writer is not taught every line, while
     // the check covers all of them.
-    const voiceAvoid = [...(transits.voice?.avoid || []), ...ALL_STOCK_LINES];
+    const voiceAvoid = [...(lang === 'en' ? (transits.voice?.avoid || []) : []), ...ALL_STOCK_LINES[lang]];
     for (let attempt = 0; attempt < 2; attempt++) {
       const stock = stockLinesIn(guidance, lang, voiceAvoid);
       if (!stock.length) break;
