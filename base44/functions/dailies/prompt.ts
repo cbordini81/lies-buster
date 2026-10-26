@@ -189,6 +189,22 @@ export function stockLinesIn(text: string, lang: Lang, extra: string[] = []): st
   return [...hits].slice(0, 6);
 }
 
+// The four per-chart groups above flattened, with the needles broadened so a
+// variant is caught too ("leave the big decision" holds whether the member is
+// told to leave it for later or for tomorrow). Every line here is read back from
+// the finished brief, not only the three this chart was handed: the per-chart
+// three are what the writer is warned about, and this whole list is what the
+// brief must not contain. A line named in the prompt is a line the model has been
+// taught, so the enforcement is deliberately wider than the warning — and the two
+// lists are kept in one place so the enforcement can never fall behind the pool
+// the chart is drawn from.
+export const ALL_STOCK_LINES = [
+  'the day leans', 'the heart leans', 'walking over familiar ground',
+  'channel your restlessness', 'your read of this situation is sound', 'a new version of yourself',
+  'keep a copy of your important files', 'step into a new version of', 'the day has other plans',
+  'make the most of the day', 'leave the big decision', 'keep your rhythm steady',
+];
+
 // Sent when the finished brief fell into those lines: it is written again from
 // the start, with the offending lines named, so the second one is this member's
 // own morning rather than the app's house style.

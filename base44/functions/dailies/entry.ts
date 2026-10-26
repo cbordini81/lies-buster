@@ -3,7 +3,7 @@ import { DateTime } from 'npm:luxon@3.5.0';
 import { computeNatal, computeDailyTransits } from '../../shared/dailyTransits.ts';
 import { hasFullAccess } from '../../shared/entitlement.ts';
 import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
-import { buildDailyPrompt, LANGUAGE_RETRY, BANNED_RETRY, STOCK_RETRY, LENGTH_RETRY, MAX_WORDS, countWords, looksWrongLanguage, bannedWordsIn, stockLinesIn } from './prompt.ts';
+import { buildDailyPrompt, LANGUAGE_RETRY, BANNED_RETRY, STOCK_RETRY, LENGTH_RETRY, MAX_WORDS, countWords, looksWrongLanguage, bannedWordsIn, stockLinesIn, ALL_STOCK_LINES } from './prompt.ts';
 
 // Dailies — the daily practical brief.
 //
@@ -216,7 +216,11 @@ export default async function (req) {
     // lines this brief family falls into — this chart's own three among them — and
     // cast once more when one slipped in. Only a second draft with none of them
     // left, in the right language and clean of the forbidden vocabulary, is kept.
-    const voiceAvoid = transits.voice?.avoid || [];
+    // What the finished brief is read back for: this chart's own three lines,
+    // which the writer was warned about, plus the whole family list it was not.
+    // The warning stays per chart so the writer is not taught every line, while
+    // the check covers all of them.
+    const voiceAvoid = [...(transits.voice?.avoid || []), ...ALL_STOCK_LINES];
     for (let attempt = 0; attempt < 2; attempt++) {
       const stock = stockLinesIn(guidance, lang, voiceAvoid);
       if (!stock.length) break;
@@ -263,6 +267,28 @@ export default async function (req) {
         stockLinesIn(shorter, lang, voiceAvoid).length <= stockLinesIn(guidance, lang, voiceAvoid).length
       ) {
         guidance = shorter;
+      }
+    }
+
+    // The last word on the family's lines. Each rewrite above trades one check for
+    // another — a shorter draft can pick up a line the long one had shed, and the
+    // swap leaves the count where it was — so the finished brief is read back once
+    // more, and one final draft is cast when any of those lines is still on the
+    // page. Only a draft clean of every one of them, in the member's own language,
+    // free of the forbidden vocabulary and no longer than the text it replaces is
+    // kept; otherwise the brief already written stands.
+    const stillStock = stockLinesIn(guidance, lang, voiceAvoid);
+    if (stillStock.length) {
+      console.warn('dailies: a family line survived the rewrites, casting a final brief', { lang, stock: stillStock });
+      const final = await writeBrief(STOCK_RETRY[lang](stillStock));
+      if (
+        final.length >= 60 &&
+        !looksWrongLanguage(final, lang) &&
+        bannedWordsIn(final, lang).length === 0 &&
+        stockLinesIn(final, lang, voiceAvoid).length === 0 &&
+        countWords(final) <= Math.max(countWords(guidance), MAX_WORDS)
+      ) {
+        guidance = final;
       }
     }
 
