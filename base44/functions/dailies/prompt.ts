@@ -200,13 +200,17 @@ function stemsOf(phrase: string): string[] {
 
 // Every stem found in order, the first occurrence of each at or after the one
 // before, with the first and the last close enough together to be one line rather
-// than two words that happen to sit in the same paragraph.
+// than two words that happen to sit in the same paragraph. The stem is looked for
+// inside the word and not only at its start, because the same line arrives with
+// its verb dressed differently — "fidati del tuo giudizio", "fidarti del tuo
+// giudizio", "affidati alla tua capacità di giudizio" are one line, and only the
+// first of the three begins with the stem.
 function windowHas(tokens: string[], stems: string[]): boolean {
   let from = 0;
   let first = -1;
   let last = -1;
   for (const stem of stems) {
-    const idx = tokens.findIndex((t, i) => i >= from && t.startsWith(stem));
+    const idx = tokens.findIndex((t, i) => i >= from && t.includes(stem));
     if (idx === -1) return false;
     if (first === -1) first = idx;
     last = idx;
@@ -311,11 +315,11 @@ export const LENGTH_RETRY: Record<Lang, (words: number) => string> = {
 // text and not about the member's day.
 export const LENGTH_CUT: Record<Lang, (text: string, words: number) => string> = {
   en: (text, n) =>
-    `Below is the brief you wrote, ${n} words long. It has to be read in under a minute, so cut it to about 190 words and never more than 200.\n\nHere it begins:\n${text}\nHere it ends.\n\nCut it down now. Keep every sentence that carries something the member is owed — what the day opens, what to watch out for, the body, their belief in themselves, the words and devices, the reading of the situation, the season they are in, and the closing on the heart — and take out only padding: the idea said twice, the second example, the sentence that only decorates, the clause that repeats the one before it. Do not add a single thing. Do not rewrite a sentence that is already short. Do not change the order. Keep the opening line as it stands, with the member's own name still the first word, and keep the closing paragraph. Output only the shortened brief, in English, with no note about what you cut and no title.`,
+    `Below is the brief you wrote, ${n} words long. It has to be read in under a minute, so cut it to about 190 words and never more than 200.\n\nHere it begins:\n${text}\nHere it ends.\n\nCut it down now. Keep every sentence that carries something the member is owed — what the day opens, what to watch out for, the body, their belief in themselves, the words and devices, the reading of the situation, the season they are in, and the closing on the heart — and take out only padding: the idea said twice, the second example, the sentence that only decorates, the clause that repeats the one before it. Do not add a single thing. Do not rewrite a sentence that is already short. Do not change the order. Keep the opening line as it stands, with the member's own name still the first word, and keep the closing paragraph. Aim at six sentences of ordinary length: six sentences land at about 190 words, so a shortened brief longer than six sentences is still too long. Output only the shortened brief, in English, with no note about what you cut and no title.`,
   it: (text, n) =>
-    `Qui sotto c'è il brief che hai scritto, lungo ${n} parole. Va letto in meno di un minuto, quindi taglialo a circa 190 parole e mai più di 200.\n\nInizia qui:\n${text}\nFinisce qui.\n\nTaglialo adesso. Tieni ogni frase che porta qualcosa dovuto a chi legge — ciò che il giorno apre, ciò a cui fare attenzione, il corpo, la fiducia in sé, le parole e i dispositivi, la lettura chiara della situazione, la stagione che sta vivendo, e la chiusura sul cuore — e togli solo il riempitivo: l'idea detta due volte, il secondo esempio, la frase che decora soltanto, la parte che ripete quella prima. Non aggiungere nulla. Non riscrivere una frase già breve. Non cambiare l'ordine. Tieni la prima riga così com'è, con il nome di chi legge come prima parola, e tieni il paragrafo finale. Restituisci solo il brief accorciato, in italiano, senza commenti su ciò che hai tolto e senza titolo.`,
+    `Qui sotto c'è il brief che hai scritto, lungo ${n} parole. Va letto in meno di un minuto, quindi taglialo a circa 190 parole e mai più di 200.\n\nInizia qui:\n${text}\nFinisce qui.\n\nTaglialo adesso. Tieni ogni frase che porta qualcosa dovuto a chi legge — ciò che il giorno apre, ciò a cui fare attenzione, il corpo, la fiducia in sé, le parole e i dispositivi, la lettura chiara della situazione, la stagione che sta vivendo, e la chiusura sul cuore — e togli solo il riempitivo: l'idea detta due volte, il secondo esempio, la frase che decora soltanto, la parte che ripete quella prima. Non aggiungere nulla. Non riscrivere una frase già breve. Non cambiare l'ordine. Tieni la prima riga così com'è, con il nome di chi legge come prima parola, e tieni il paragrafo finale. Punta a sei frasi di lunghezza normale: sei frasi arrivano a circa 190 parole, quindi un brief accorciato più lungo di sei frasi è ancora troppo lungo. Restituisci solo il brief accorciato, in italiano, senza commenti su ciò che hai tolto e senza titolo.`,
   es: (text, n) =>
-    `Aquí abajo está el informe que has escrito, de ${n} palabras. Se lee en menos de un minuto, así que recórtalo a unas 190 palabras y nunca más de 200.\n\nEmpieza aquí:\n${text}\nTermina aquí.\n\nRecórtalo ahora. Mantén cada frase que lleva algo que se le debe a quien lee — lo que el día abre, lo que hay que vigilar, el cuerpo, su confianza en sí mismo, las palabras y los dispositivos, la lectura clara de la situación, la temporada que vive, y el cierre sobre el corazón — y quita solo el relleno: la idea dicha dos veces, el segundo ejemplo, la frase que solo decora, la parte que repite la anterior. No añadas nada. No reescribas una frase que ya es corta. No cambies el orden. Mantén la primera línea tal como está, con el nombre de quien lee como primera palabra, y mantén el párrafo final. Devuelve solo el informe acortado, en español, sin comentarios sobre lo que has quitado y sin título.`,
+    `Aquí abajo está el informe que has escrito, de ${n} palabras. Se lee en menos de un minuto, así que recórtalo a unas 190 palabras y nunca más de 200.\n\nEmpieza aquí:\n${text}\nTermina aquí.\n\nRecórtalo ahora. Mantén cada frase que lleva algo que se le debe a quien lee — lo que el día abre, lo que hay que vigilar, el cuerpo, su confianza en sí mismo, las palabras y los dispositivos, la lectura clara de la situación, la temporada que vive, y el cierre sobre el corazón — y quita solo el relleno: la idea dicha dos veces, el segundo ejemplo, la frase que solo decora, la parte que repite la anterior. No añadas nada. No reescribas una frase que ya es corta. No cambies el orden. Mantén la primera línea tal como está, con el nombre de quien lee como primera palabra, y mantén el párrafo final. Apunta a seis frases de longitud normal: seis frases llegan a unas 190 palabras, así que un informe acortado con más de seis frases sigue siendo demasiado largo. Devuelve solo el informe acortado, en español, sin comentarios sobre lo que has quitado y sin título.`,
 };
 
 export function buildDailyPrompt(params: {
@@ -453,7 +457,14 @@ export function buildDailyPrompt(params: {
       ? `WHAT YOU ALREADY SAID — AND MUST NOT SAY AGAIN: ${previousBriefs.map((b, i) => `(${i + 1}) ${b}`).join(' ')} That is what the member was sent on their last day${previousBriefs.length > 1 ? 's' : ''}. They read one of these every morning, and they must never be able to recognise yesterday's in today's: no sentence, phrase, image, scene, opening move, closing move or shape of advice may be reused from it, and nothing may be repeated in the same words. Same person, new day, new notes — write today from the notes above, in scenes and sentences that appear nowhere in what you already sent.`
       : '',
 
-    `NO STOCK PHRASING: never reach for the words these briefs drift into on their own — "the day leans", "the heart leans", "channel your restlessness", "your read of this situation is sound" — and never reuse the wording of the notes themselves, which are private shorthand written for you rather than for the page. One word is banned outright, in every phrasing and in the member's own language ("window", "finestra", "ventana"): never use it for a chance, an opportunity or a stretch of time. Say what is available today, say what to do about it, and stop. Where the good-news rule below asks for one particular term, that term is the only exception. A sentence a fortune cookie could have written is a sentence to cut.`,
+    // Deliberately no examples and no forbidden words named here. Naming a phrase
+    // is how it gets taught: this rule used to quote the lines the briefs drift
+    // into, and the one word it spelled out in all three languages was the word
+    // that kept arriving — the model reached for it because it had just read it.
+    // The instruction stays, the naming is gone, and the exact lines are caught in
+    // code when the finished brief is read back, which is the only place a line
+    // has to appear for it to be found.
+    `NO STOCK PHRASING: a sentence a fortune cookie could have written is a sentence to cut, and this brief must contain none of them. The app's house style is banned outright, in the member's own language and in every phrasing: the reassurances and the images that fit anybody's morning and nobody's day. Never reach for a metaphor in place of the thing itself: name what is actually on offer today in plain words, and never hand them a picture standing in for the chance, the opening or the stretch of time. Never reuse the wording of the notes themselves either: they are private shorthand written for you rather than for the page. Say what is available today, say what to do about it, and stop. Where the good-news rule below asks for a particular term, that term is the only exception.`,
 
     voice.opening
       ? `HOW THIS BRIEF OPENS — this member's own opening move, and the reason two briefs written from the same morning stop sounding like one: ${voice.opening}`
