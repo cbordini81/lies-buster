@@ -46,7 +46,7 @@ function FieldRow({ letter, label, tone = "orange", children }) {
   );
 }
 
-export default function DailiesScroll({ onCast, loading }) {
+export default function DailiesScroll({ onCast, loading, onDetailsChange }) {
   const { t } = useLanguage();
   const { user } = useAuth();
   const [name, setName] = useState("");
@@ -90,6 +90,12 @@ export default function DailiesScroll({ onCast, loading }) {
     }
     base44.auth.me().then(writeScroll).catch(() => {});
   }, [user?.id]);
+
+  // The details as they stand in the form, reported up as they change: the brief
+  // on the screen belongs to the details it was read from, and is taken down when
+  // the form no longer holds them.
+  const detailsSig = [birthDate, timeUnknown ? "" : birthTime, birthPlace, coords?.lat ?? "", coords?.lon ?? ""].join("|");
+  useEffect(() => { onDetailsChange?.(detailsSig); }, [detailsSig, onDetailsChange]);
 
   const dateOk = isValidBirthDate(birthDate);
   const canSubmit = dateOk && !!coords;

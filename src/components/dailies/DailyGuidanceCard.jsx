@@ -9,7 +9,7 @@ import { CANDY, CANDY_CSS, CANDY_STRIP, CANDY_SURFACE } from "@/components/daili
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 
-export default function DailyGuidanceCard({ guidance, dateLabel }) {
+export default function DailyGuidanceCard({ guidance, dateLabel, chartLabel }) {
   const { t } = useLanguage();
 
   return (
@@ -50,6 +50,15 @@ export default function DailyGuidanceCard({ guidance, dateLabel }) {
           >
             {guidance}
           </p>
+
+          {/* The chart this brief was read from. The reading names no planet, so
+              the card names no chart either: just the details the member gave,
+              so they can see the brief follows the date of birth they entered. */}
+          {chartLabel && (
+            <p className="mt-4 text-center text-[10.5px] italic" style={{ fontFamily: SERIF, color: CANDY.mute }}>
+              {t("dailies.readFor")} {chartLabel}
+            </p>
+          )}
         </div>
       </div>
 

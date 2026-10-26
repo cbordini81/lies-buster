@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import DailiesScroll from "@/components/dailies/DailiesScroll";
@@ -23,6 +23,29 @@ const ERROR_KEYS = {
   place_not_found: "dailies.errPlace",
 };
 
+// The details a brief was read from, written the member's own way: the date of
+// birth, the hour where one was given, and the place. It is shown under the
+// brief, so the chart behind the words is never a mystery and a change in the
+// form is something they can watch arrive in the reading.
+function formatChart(chart, lang) {
+  if (!chart?.date) return "";
+  const when = new Date(`${chart.date}T12:00:00`).toLocaleDateString(LOCALES[lang] || LOCALES.en, {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+  const parts = [when];
+  if (chart.time) parts.push(chart.time);
+  if (chart.place) parts.push(chart.place);
+  return parts.join(" · ");
+}
+
+// What a cast was read from, in one string, so the details in the form can be
+// compared against them at a glance.
+function sigOf(d) {
+  return [d?.date || "", d?.time || "", d?.place || "", d?.lat ?? "", d?.lon ?? ""].join("|");
+}
+
 // Dailies — the day's brief, read from the member's own sky.
 //
 // The chart is returned from the birth details on the scroll, then today's
@@ -41,6 +64,11 @@ export default function Dailies() {
   const navigate = useNavigate();
   const [guidance, setGuidance] = useState("");
   const [readingDate, setReadingDate] = useState("");
+  // The birth details the brief on the screen was read from, and the details the
+  // form holds right now. They are compared below: a brief never outlives the
+  // details it belongs to.
+  const [chartLabel, setChartLabel] = useState("");
+  const [formSig, setFormSig] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   // Whether the brief is open to this member. null means still being checked,
@@ -54,6 +82,12 @@ export default function Dailies() {
   // below can cast the new day's brief without the member filling the scroll in
   // a second time.
   const lastCast = useRef(null);
+  // What the brief on the screen was cast from, so it can be taken down the
+  // moment the form stops matching it, and what the form holds this instant — a
+  // ref, because a cast in flight has to be able to see the details as they are
+  // when it lands rather than as they were when it was asked for.
+  const castSig = useRef("");
+  const formSigRef = useRef("");
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -85,8 +119,21 @@ export default function Dailies() {
   useEffect(() => {
     setGuidance("");
     setReadingDate("");
+    setChartLabel("");
     setError("");
   }, [lang]);
+
+  // The brief on the screen belongs to the details it was read from. The moment
+  // those details change — a corrected date of birth, another hour, a different
+  // place — the brief comes down with them, so nobody can ever read the previous
+  // birth date's brief as though it were the new one's, and every reading on the
+  // screen is one they asked for from the details in front of them.
+  useEffect(() => {
+    if (!castSig.current || !formSig || formSig === castSig.current) return;
+    setGuidance("");
+    setReadingDate("");
+    setChartLabel("");
+  }, [formSig]);
 
   // The brief opens below the scroll, so on a phone bring it up under the
   // reader's eyes rather than leaving them on the form they just filled in.
@@ -102,13 +149,21 @@ export default function Dailies() {
       })
     : "";
 
+  // The details as the form holds them, reported by the scroll as they change.
+  const handleFormDetails = useCallback((sig) => {
+    formSigRef.current = sig;
+    setFormSig(sig);
+  }, []);
+
   const read = async (person) => {
     // Remembered so the rollover below can cast the new day from the same details.
     lastCast.current = person;
+    castSig.current = sigOf(person);
     setLoading(true);
     setError("");
     setGuidance("");
     setReadingDate("");
+    setChartLabel("");
     // The details belong to the member rather than to this screen, so they are
     // kept on the profile and come back on the scroll next time. A save that
     // fails never costs the brief.
@@ -137,9 +192,14 @@ export default function Dailies() {
         if (data.errorCode === "sign_in_required") setRefusedGate("signin");
         else if (data.errorCode === "subscription_required") setRefusedGate("expired");
         else setError(ERROR_KEYS[data.errorCode] ? t(ERROR_KEYS[data.errorCode]) : t("dailies.failed"));
-      } else {
+      } else if (!formSigRef.current || formSigRef.current === castSig.current) {
+        // A cast can outlive the details it was asked for: the member may have
+        // corrected the date of birth while the day was being read. When that has
+        // happened the brief is not put on the screen at all, because it belongs
+        // to a chart the form no longer holds.
         setGuidance(data.guidance || "");
         setReadingDate(data.date || "");
+        setChartLabel(formatChart(data.chart, lang));
       }
     } catch (e) {
       const status = e?.response?.status || e?.status;
@@ -174,7 +234,7 @@ export default function Dailies() {
         <DailiesGate mode={gate} onSignIn={navigateToLogin} onUpgrade={() => navigate("/plans")} />
       ) : (
         <>
-          <DailiesScroll onCast={read} loading={loading} />
+          <DailiesScroll onCast={read} loading={loading} onDetailsChange={handleFormDetails} />
 
           {error && (
             <p className="mt-4 text-center text-sm" style={{ fontFamily: SERIF, color: "#a04040" }}>
@@ -186,7 +246,7 @@ export default function Dailies() {
 
           {!loading && guidance && (
             <div ref={briefRef} className="scroll-mt-24">
-              <DailyGuidanceCard guidance={guidance} dateLabel={dateLabel} />
+              <DailyGuidanceCard guidance={guidance} dateLabel={dateLabel} chartLabel={chartLabel} />
               <div className="mt-4">
                 <ReadingShare title={`${t("dailies.heading")} — ${dateLabel}`} text={guidance} theme="candy" />
               </div>

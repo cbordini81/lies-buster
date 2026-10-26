@@ -232,7 +232,16 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     ].filter(Boolean).join(' ');
   });
 
-  const retrogrades = sky.filter((s) => s.retrograde).map((s) => RETROGRADE_NOTE[s.body]).filter(Boolean);
+  // A body doubling back is only this member's business when it is walking over
+  // their own chart. Read from the sky alone, the same sentence would arrive in
+  // every brief on the same day whatever the birth date behind it — the one piece
+  // of shared weather dressed up as something read for them. So the note is taken
+  // from the contacts: a body is doubling back *for them* only where it actually
+  // touches a point of their chart, and where it touches nothing they are told
+  // nothing about it.
+  const retrogrades = [...new Set(
+    contacts.filter((c) => c.retrograde && RETROGRADE_NOTE[c.body]).map((c) => RETROGRADE_NOTE[c.body]),
+  )];
 
   const hardCount = contacts.filter((c) => HARD.has(c.aspect)).length;
   const softCount = contacts.filter((c) => c.aspect === 'trine' || c.aspect === 'sextile').length;

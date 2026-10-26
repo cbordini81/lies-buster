@@ -330,6 +330,7 @@ const es = {
   // Full Moon intro
   "dailies.heading": "El Día",
   "dailies.today": "Hoy",
+  "dailies.readFor": "Leído para el",
   "dailies.intro.description": "El día de hoy, leído solo para ti y entregado en palabras claras que puedes usar — qué hacer, qué vigilar, qué conviene dejar para mañana",
   "dailies.generate": "Leer el parte de hoy",
   "dailies.reading": "Leyendo el día…",

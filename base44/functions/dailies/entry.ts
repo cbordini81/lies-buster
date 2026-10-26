@@ -77,6 +77,16 @@ export default async function (req) {
       (user.display_name || '').trim() ||
       (user.full_name || '').trim();
 
+    // The details this brief is read from, handed back with it. The screen shows
+    // them under the brief, so the chart behind the words is never a mystery and
+    // a corrected date of birth is something the member watches arrive in the
+    // reading rather than something they have to take on trust.
+    const readFor = {
+      date: person.date,
+      time: person.time || '',
+      place: (typeof person.place === 'string' ? person.place : '').trim(),
+    };
+
     // A date outside the range, or a place that cannot be found, is the
     // member's detail to correct — so it comes back as a code the screen can
     // say in their own language rather than the raw English of the chart work.
@@ -107,7 +117,7 @@ export default async function (req) {
       chart_key: chartKey,
     });
     if (filed?.length) {
-      return Response.json({ guidance: filed[0].guidance, date: readingDate });
+      return Response.json({ guidance: filed[0].guidance, date: readingDate, chart: readFor });
     }
 
     const transits = computeDailyTransits(natal, localNow);
@@ -191,6 +201,11 @@ export default async function (req) {
       words: countWords(guidance),
       date: readingDate,
       timeKnown: transits.timeKnown,
+      // Whether anything is doubling back over their own chart today, and which
+      // points of it the day actually touches: the two things the brief is read
+      // from, logged so a reading that looks general can be traced to its inputs.
+      retrogrades: transits.retrogrades.length,
+      contacts: transits.contacts.length,
       // Which of the extra notes the day asked the brief to carry, alongside the
       // length: together they are what the brief promised to contain.
       notes: [
@@ -223,7 +238,7 @@ export default async function (req) {
       console.warn('dailies: could not file the day\'s brief', { message: (err as any)?.message });
     }
 
-    return Response.json({ guidance, date: readingDate });
+    return Response.json({ guidance, date: readingDate, chart: readFor });
   } catch (error) {
     console.error('dailies error:', error.message);
     return Response.json({ error: error.message }, { status: 500 });
