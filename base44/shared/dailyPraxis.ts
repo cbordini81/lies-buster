@@ -288,3 +288,126 @@ export const OPENING_VOICE: Record<string, { arrives: string }> = {
     arrives: "it arrives quickly and does not stay — a genuine opening on the table now and gone by tomorrow if it is left there",
   },
 };
+
+// The moment a body's day actually looks like, in a life.
+//
+// This is the layer that decides whether the brief sounds read for the member or
+// written for anybody. The praxis tables above say what a body asks of a person
+// in the abstract ("say the warm thing out loud", "put the restlessness into your
+// body") and a writer handed only that produces advice that fits every reader on
+// earth — which is exactly what the member hears as generic. So every note now
+// carries one named moment: a person, an object, a time of day, a room, small
+// enough to recognise in the first second of reading.
+//
+// They are picked per contact, not per body, so two members reading on the same
+// morning — same sky, same bodies, same aspects — are handed different moments,
+// because the moments follow what the contact lands on and which room of their
+// own chart it falls in.
+export const BODY_SCENES: Record<string, { hard: string[]; soft: string[] }> = {
+  Sun: {
+    hard: [
+      "the moment they are about to explain themselves a third time to someone who decided before they started",
+      "the ask they shrink while writing it, until their own name in the line reads like an apology",
+      "the meeting where they nearly let a good idea be credited to whoever speaks next",
+    ],
+    soft: [
+      "the yes that arrives on the first ask because they finally said it plainly, once",
+      "the introduction where they say what they actually do now rather than what they used to",
+      "the credit they take out loud instead of handing it to the room",
+    ],
+  },
+  Moon: {
+    hard: [
+      "the small thing that lands harder than it should, and the hour it takes to see it for what it is",
+      "the reply written twice and never sent, because it is late and the mood is loud",
+      "the evening that arrives with the fridge half empty and everyone tired, including them",
+    ],
+    soft: [
+      "the kitchen where the day finally gets talked about properly, over something warm",
+      "the message from the person who always steadies them, arriving the day they needed it",
+      "the bed made early and the phone left in the other room",
+    ],
+  },
+  Mercury: {
+    hard: [
+      "the reply dashed off in a car park and read back later with a wince",
+      "the number said out loud before it was checked, in a meeting already moving on",
+      "the form half-filled on the kitchen table since Tuesday, one field short of finished",
+    ],
+    soft: [
+      "the ten-minute call that clears three weeks of back-and-forth",
+      "the two-line message that finally gets a straight answer",
+      "the note written before the appointment, so nothing gets lost at the desk",
+    ],
+  },
+  Venus: {
+    hard: [
+      "the price they agree to so the room stays comfortable, and how it feels by the weekend",
+      "the present bought in a hurry that says nothing about who the person actually is",
+      "the old photo, the old number, the reopening they have been circling all week",
+    ],
+    soft: [
+      "the small beautiful thing they finally put in the house, because they live there",
+      "the thank-you said out loud instead of assumed",
+      "the treat they actually chose, eaten slowly, with nobody doing the arithmetic",
+    ],
+  },
+  Mars: {
+    hard: [
+      "the message typed at midnight and sent before sleep could argue with it",
+      "the repair done fast with the wrong tool, while the kettle is still on",
+      "the corner taken at speed on the way to somewhere they are already late for",
+    ],
+    soft: [
+      "the hard task done first, while the house is still quiet",
+      "the walk that burns off the argument before anyone else gets home",
+      "the thing they have been circling for a month, done in one clean hour",
+    ],
+  },
+  Fast: {
+    hard: [
+      "the keys, the wallet and the door checked twice on the way back in",
+      "the last email of the day, sent at the exact moment their attention had gone",
+    ],
+    soft: [
+      "the errand that takes ten minutes because they stopped deciding and went",
+      "the small thing finished in one go, before it can start living on the list",
+    ],
+  },
+};
+
+// Where in a life it happens. The house a body passes through is the member's own
+// — it comes from their birth time — so the same sky lands in different rooms for
+// different people. These are those rooms made concrete.
+export const HOUSE_SCENES: Record<number, string> = {
+  1: "the doorway: the first two minutes of a room, and what their face does in it",
+  2: "the bank app, the invoice at the bottom of the inbox, the price they agreed to out loud",
+  3: "the group chat, the sibling on the phone, the short drive to the shop",
+  4: "the kitchen table, the family call on Sunday, the room they come back to",
+  5: "the evening out, the joke that lands, the thing they make for the pleasure of it",
+  6: "the desk, the inbox, and the small upkeep that keeps everything else running",
+  7: "the two of them, and the thing that has been left unsaid between them",
+  8: "the shared account, the repayment, the conversation that has not been had out loud",
+  9: "the trip being planned, the course, the question of what any of it is for",
+  10: "the meeting, the pitch, the piece of paper that carries their name to strangers",
+  11: "the group of friends, the invitation, the plan that needs other people's calendars",
+  12: "the quiet hour before anyone else is up, and what they do with it",
+};
+
+// The heart's moments. The love paragraph is a third of the brief and the place a
+// writer's stock phrasing shows first, so it is given the same treatment: the
+// moment it belongs to, named, rather than the maxim it comes wrapped in.
+export const LOVE_SCENES: Record<string, { hard: string; soft: string }> = {
+  Moon: {
+    hard: "the small silence read as a rejection, and the evening spent testing instead of asking",
+    soft: "the sofa, the two of them, the film nobody is watching",
+  },
+  Venus: {
+    hard: "the unspoken thing sitting between them at dinner, getting heavier with every polite question",
+    soft: "the message sent first for once, and the reply that comes back warm",
+  },
+  Mars: {
+    hard: "the argument that arrives out of nowhere at ten at night, when what they wanted was something else entirely",
+    soft: "the invitation made plainly, and the yes that follows without a game",
+  },
+};

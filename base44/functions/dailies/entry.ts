@@ -122,6 +122,31 @@ export default async function (req) {
 
     const transits = computeDailyTransits(natal, localNow);
 
+    // What this member was sent on their last day or two. A brief that says the
+    // same thing in the same words two mornings running is the thing members
+    // actually notice, and it is the thing they mean when they say the brief is
+    // generic — so the writer is shown what it already sent and asked to write
+    // today from today's notes instead. Failing to read them costs nothing: the
+    // brief is written without them.
+    let previousBriefs: string[] = [];
+    try {
+      // Days before today, oldest of the two kept: the query excludes today's own
+      // briefs rather than fetching the newest rows and sorting them out here, or
+      // a member who has read a couple of charts in the same day would push
+      // yesterday out of the page and be sent yesterday's wording again.
+      const recent = await base44.asServiceRole.entities.DailyBrief.filter(
+        { user_id: user.id, lang, date: { $lt: readingDate } },
+        { sort: '-date', limit: 2 },
+      );
+      const list = Array.isArray(recent) ? recent : (recent?.items || []);
+      previousBriefs = list
+        .filter((b: any) => b?.guidance)
+        .slice(0, 2)
+        .map((b: any) => String(b.guidance));
+    } catch (err) {
+      console.warn('dailies: could not read the previous briefs', { message: (err as any)?.message });
+    }
+
     const prompt = buildDailyPrompt({
       name: memberName,
       lang,
@@ -138,6 +163,7 @@ export default async function (req) {
       clarity: transits.clarity,
       bright: transits.bright,
       timeKnown: transits.timeKnown,
+      previousBriefs,
     });
 
     const writeBrief = async (extra: string) => {
@@ -206,6 +232,9 @@ export default async function (req) {
       // from, logged so a reading that looks general can be traced to its inputs.
       retrogrades: transits.retrogrades.length,
       contacts: transits.contacts.length,
+      // Whether the brief was written against what the member already received:
+      // zero here means the writer had no previous brief to avoid repeating.
+      previousBriefs: previousBriefs.length,
       // Which of the extra notes the day asked the brief to carry, alongside the
       // length: together they are what the brief promised to contain.
       notes: [

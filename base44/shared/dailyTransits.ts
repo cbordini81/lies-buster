@@ -29,7 +29,7 @@ import {
   julianDay, gmst, ascendant, midheaven, planetLongitude, computePlanets,
   placidusHouses, houseOf, rev, angularDiff, signedMotion, positionOf, ZODIAC
 } from './astronomy.ts';
-import { BODY_PRAXIS, ASPECT_TONE, TARGET_FIELD, HOUSE_FIELD, RETROGRADE_NOTE, LOVE_PRAXIS, SIXTH_HOUSE_CARE, SIXTH_HOUSE_UPKEEP, SELF_BELIEF_FIELD, COMMS_TECH_PRAXIS, NEPTUNE_FOG, NEPTUNE_CLEAR_MOVE, BRIGHT_IDEA, OPENING_VOICE } from './dailyPraxis.ts';
+import { BODY_PRAXIS, ASPECT_TONE, TARGET_FIELD, HOUSE_FIELD, RETROGRADE_NOTE, LOVE_PRAXIS, SIXTH_HOUSE_CARE, SIXTH_HOUSE_UPKEEP, SELF_BELIEF_FIELD, COMMS_TECH_PRAXIS, NEPTUNE_FOG, NEPTUNE_CLEAR_MOVE, BRIGHT_IDEA, OPENING_VOICE, BODY_SCENES, HOUSE_SCENES, LOVE_SCENES } from './dailyPraxis.ts';
 // The Moon and Fast are read point by point rather than body by body: what the
 // Moon does depends on the natal point it lands on and the shape it meets it
 // with, and Fast's hurry is felt differently in the mind, in love, in drive and
@@ -209,8 +209,12 @@ export function computeDailyTransits(natal: any, when: DateTime) {
   contacts.sort((a, b) => b.weight - a.weight);
 
   // Each ranked contact becomes a plain practical note: what it feels like, what
-  // to do, what to watch, where it plays out.
-  const signals = contacts.slice(0, 6).map((c) => {
+  // to do, what to watch, where it plays out — and the moment in a life it
+  // actually looks like. That last part is what keeps the brief from sounding
+  // written for anybody: the abstract praxis line is the same for every member on
+  // the day, while the moment is picked from their own contact, and two charts
+  // touched differently by the same sky are handed different scenes.
+  const signals = contacts.slice(0, 6).map((c, i) => {
     // The Moon and Fast are read through their point-by-point tables: the same
     // body means something different on the Sun than on Saturn, and the same
     // point means something different met by a square than by a trine. Everything
@@ -221,13 +225,20 @@ export function computeDailyTransits(natal: any, when: DateTime) {
       moon || fast || BODY_PRAXIS[c.body];
     const hard = HARD.has(c.aspect);
     const soft = c.aspect === 'trine' || c.aspect === 'sextile';
+    // The moment, taken by rank so it is stable for this chart and this day but
+    // differs from the next member's, whose day touches different points.
+    const sceneBank = BODY_SCENES[c.body];
+    const sceneList = sceneBank ? (soft ? sceneBank.soft : sceneBank.hard) : [];
+    const scene = sceneList.length ? sceneList[i % sceneList.length] : '';
     return [
       `${praxis.field} — ${ASPECT_TONE[c.aspect]}.`,
       `Do: ${moon ? moon.byAspect[c.aspect as MoonAspect] : praxis.do}.`,
       `Watch: ${praxis.watch}.`,
       hard ? `Because this contact is tense: ${praxis.hard}.` : soft ? `Because this contact is easy: ${praxis.soft}.` : '',
       TARGET_FIELD[c.target] ? `What it lands on: ${TARGET_FIELD[c.target]}.` : '',
+      scene ? `The moment it looks like: ${scene}.` : '',
       timeKnown ? `Where it plays out: ${HOUSE_FIELD[c.house]}.` : '',
+      timeKnown && HOUSE_SCENES[c.house] ? `The room it happens in: ${HOUSE_SCENES[c.house]}.` : '',
       c.orb <= 0.75 ? 'This one is exact — it is the loudest thing in the day.' : '',
     ].filter(Boolean).join(' ');
   });
@@ -276,11 +287,13 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     const hard = HARD.has(loveHit.aspect);
     const soft = loveHit.aspect === 'trine' || loveHit.aspect === 'sextile';
     const praxis = LOVE_PRAXIS[loveHit.body];
+    const loveScene = LOVE_SCENES[loveHit.body];
     return {
       tone: hard ? 'tense' : soft ? 'warm' : 'close',
       note: [
         `${praxis.field}.`,
         `${hard ? praxis.hard : soft ? praxis.soft : praxis.do}.`,
+        loveScene ? `The moment it looks like: ${hard ? loveScene.hard : loveScene.soft}.` : '',
         `What to watch: ${praxis.watch}.`,
         timeKnown ? `Where it plays out: ${HOUSE_FIELD[loveHit.house]}.` : '',
         loveHit.retrograde ? `${RETROGRADE_NOTE[loveHit.body]}.` : '',
@@ -365,6 +378,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
             ? `Because the Moon is carrying it, these are the words: "${MOON_TO_NATAL[brightLead.target].byAspect[brightLead.aspect as MoonAspect]}". ${MOON_VOICE.move}.`
             : '',
           brightLead.body === 'Fast' ? `Because speed is carrying it: ${FAST_VOICE.arrives}. ${FAST_VOICE.move}.` : '',
+          BODY_SCENES[brightLead.body] ? `The moment it looks like, and the one to write on the page: ${BODY_SCENES[brightLead.body].soft[0]}.` : '',
           `The move that takes it: ${BRIGHT_IDEA[brightLead.target].move}.`,
           brightHits.length > 1
             ? `Also live today, and secondary to it: ${brightHits.slice(1, 3).map((c) => `${c.body} on the natal ${c.target}`).join(', ')}. Mention one of those only if it fits inside the same opening sentence — never as a second piece of good news, and never as a bigger one.`
