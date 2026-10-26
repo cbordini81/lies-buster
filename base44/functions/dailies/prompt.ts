@@ -29,6 +29,17 @@ const LANGUAGE_DIRECTIVE: Record<Lang, string> = {
   es: `ESCRIBE TODO EL INFORME EN ESPAÑOL. Cada palabra, de la primera a la última, debe estar en español: el informe debe leerse como escrito por una persona española, no traducido.`,
 };
 
+// The register, in the member's own language. The rules below are English and the
+// brief is Italian or Spanish, which is how a brief comes to sound stiff, formal
+// or translated — the register of a written report rather than of a person
+// talking. So the register is handed over in the language itself, in the words a
+// person would actually use, alongside the rule that asks for it.
+const REGISTER_DIRECTIVE: Record<Lang, string> = {
+  en: '',
+  it: `REGISTRO: scrivi come parlerebbe un amico schietto che ha vissuto la stessa giornata — parole di tutti i giorni, frasi brevi, cose e persone concrete, una idea per frase. Niente linguaggio aziendale, niente parole da coaching o da psicologia, niente parole altisonanti, niente punti esclamativi e niente domande retoriche. Caldo e con i piedi per terra, deciso e semplice: professionale vuol dire chiaro e credibile, non formale.`,
+  es: `REGISTRO: escribe como hablaría un amigo franco que ha vivido el mismo día — palabras de todos los días, frases cortas, cosas y personas concretas, una idea por frase. Nada de lenguaje corporativo, nada de palabras de coaching ni de psicología, nada grandilocuente, sin signos de exclamación y sin preguntas retóricas. Cálido y con los pies en la tierra, firme y sencillo: profesional quiere decir claro y creíble, no formal.`,
+};
+
 // Sent when the model answered in the wrong language: the brief is cast again
 // from scratch rather than translated, so the second one sounds written.
 export const LANGUAGE_RETRY: Record<Lang, string> = {
@@ -179,6 +190,15 @@ const TONE: Record<Lang, RegExp[]> = {
     /\bresilienz(a|e)\b/i,
     /\bself-care\b/i,
     /\bempowerment\b/i,
+    /\bottimi[sz]z(a|are|ato|ata)\b/i,
+    /\bottimale\b/i,
+    /\ballineat(o|a|i|e)\b/i,
+    /\ballineamento\b/i,
+    /\bprioritizz(a|are|ato)\b/i,
+    /\bautentic(o|a|i|he|ità)\b/i,
+    /\bmindfulness\b/i,
+    /\bproattiv(o|a|i|e)\b/i,
+    /\bcomunicazion(e|i)\b/i,
   ],
   es: [
     /\bcapacidad(es)?\b/i,
@@ -188,6 +208,14 @@ const TONE: Record<Lang, RegExp[]> = {
     /\bself-care\b/i,
     /\bempoderamiento\b/i,
     /\bempoderar\b/i,
+    /\boptimi[sz]a(r|do|da)\b/i,
+    /\b[oó]ptim(o|a|os|as)\b/i,
+    /\balinea(r|do|da|ci[oó]n)\b/i,
+    /\bprioriza(r|do|da)\b/i,
+    /\baut[eé]ntic(o|a|os|as|idad)\b/i,
+    /\bmindfulness\b/i,
+    /\bproactiv(o|a|os|as)\b/i,
+    /\bcomunicaci[oó]n(es)?\b/i,
   ],
 };
 
@@ -380,6 +408,12 @@ export const ALL_STOCK_LINES = [
   'il tuo cuore è stabile', 'il cuore è tranquillo', 'non chiede nulla di più',
   'cómo se siente tu corazón', 'tu corazón está tranquilo', 'tranquilo y claro', 'sin ninguna presión', 'confía en tu experiencia',
   'tu corazón está firme', 'el corazón está tranquilo', 'no pide nada más',
+  // The opening templates in the two other languages. The same sentence arrives
+  // as "ti risulterà facile…" or "es el momento ideal para…", and a member in
+  // Rome or Madrid notices a brief that opens like the last one just as surely as
+  // an English reader does.
+  'ti risulterà facile', 'ti sarà facile', 'è il momento ideale per', 'prenditi un momento per', 'la giornata offre',
+  'te resultará fácil', 'te será fácil', 'es el momento ideal para', 'tómate un momento para', 'la jornada ofrece',
 ];
 
 // Sent when the finished brief fell into those lines: it is written again from
@@ -686,6 +720,8 @@ export function buildDailyPrompt(params: {
     `THE REGISTER — WARM, UPLIFTING, PRACTICAL, DOWN TO EARTH, PROFESSIONAL: this should read like a good, experienced columnist who is on their side — confident, unshowy, everyday words, short sentences, concrete nouns, one idea to a sentence, and no jargon of any kind: no business or corporate vocabulary, no coaching vocabulary, no therapy vocabulary, no hype, no exclamation marks, no rhetorical questions, and nothing abstract about what the day is doing to them. Say what they will actually do, with what, with whom, and when. Professional here means plain, credible and specific, never formal and never impressive. Uplifting means the day is workable and they are equal to it: every caution is answered in the same breath by what to do instead, and by the last line they should feel steadier and quietly glad of the day in front of them, never that something magical is coming.`,
 
     `NOTHING IS SAID TWICE: the brief is read in a minute, so no piece of advice, no example and no line of ordinary upkeep may appear twice. If the body note has already put water, rest or vitamins on the page, nothing else in the brief mentions them, and no second line of upkeep is added.`,
+
+    REGISTER_DIRECTIVE[lang],
 
     antiCodeSwitch,
 
