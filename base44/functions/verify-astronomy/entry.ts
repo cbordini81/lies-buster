@@ -56,15 +56,70 @@ const block = (t: string) => {
   return s < 0 || e < 0 ? '' : t.slice(s + 5, e);
 };
 
+// Horizons failing on its own account, as opposed to an answer we did not like.
+// Its API has returned this to every request — including the example printed in
+// its own documentation — while its installation is missing a kernel file it
+// needs before it can read anything:
+//   wldini(): missing required file LTKERNL
+//   ERROR in VLRDC: Var not declared: IP_ADDR
+const JPL_BROKEN = /wldini\(\)|VLRDC|missing required file/i;
+
+class HorizonsDown extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'HorizonsDown';
+  }
+}
+
+// The outage, remembered for the rest of the run so one detection is enough: a
+// comparison that walks a dozen bodies would otherwise spend its whole time
+// re-asking a service that is already known to be down. It expires, because a
+// warm function instance outlives the outage and must try JPL again afterwards.
+const JPL_COOLDOWN = 5 * 60 * 1000;
+let jplOutage: { message: string; at: number } | null = null;
+const jplDownMessage = () =>
+  jplOutage && Date.now() - jplOutage.at < JPL_COOLDOWN ? jplOutage.message : null;
+
+// One reader for every Horizons call, so an outage is recognised in one place.
+// The request is retried, since an outage is often brief, and a reply carrying
+// JPL's own error is thrown as an outage rather than parsed — because parsed it
+// yields an empty ephemeris block, and an empty block is exactly what a body
+// with no rows looks like. That confusion is not harmless: every row skipped
+// leaves the comparison with nothing to disagree with, so the run reports the
+// worst error as 0.000 and every sign and motion as agreeing, with not one
+// measurement behind the verdict.
+async function horizonsFetch(params: string, what: string): Promise<string> {
+  const known = jplDownMessage();
+  if (known) throw new HorizonsDown(known);
+
+  let last = '';
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt) await new Promise((r) => setTimeout(r, 300 * attempt));
+    const res = await fetch('https://ssd.jpl.nasa.gov/api/horizons.api?' + params);
+    const text = await res.text();
+    if (res.ok && text.includes('$$SOE')) {
+      jplOutage = null;
+      return text;
+    }
+    last = res.ok ? text.replace(/\s+/g, ' ').trim().slice(0, 200) : `HTTP ${res.status}`;
+    // A well-formed answer with no ephemeris in it is not an outage: the body
+    // exists, the request was understood, there is simply nothing to return.
+    if (res.ok && !JPL_BROKEN.test(text)) return text;
+  }
+
+  jplOutage = { message: `JPL Horizons did not answer for ${what}: ${last}`, at: Date.now() };
+  throw new HorizonsDown(jplOutage.message);
+}
+
 // Geometric geocentric position in the J2000 ecliptic frame, once a day.
 async function horizonsVectors(id: string, start: string, stop: string, step = '1 d') {
-  const url = 'https://ssd.jpl.nasa.gov/api/horizons.api' +
-    `?format=text&COMMAND='${id}'&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE='VECTORS'` +
+  const text = await horizonsFetch(
+    `format=text&COMMAND='${id}'&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE='VECTORS'` +
     `&CENTER='500@399'&VEC_CORR='NONE'&REF_PLANE='ECLIPTIC'&REF_SYSTEM='J2000'&OUT_UNITS='AU-D'` +
-    `&START_TIME='${start}'&STOP_TIME='${stop}'&STEP_SIZE='${step}'&CSV_FORMAT='YES'`;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Horizons ${id} failed: ${res.status}`);
-  const rows = block(await res.text()).split('\n').map((l) => l.trim()).filter((l) => /^\d{7}\./.test(l));
+    `&START_TIME='${start}'&STOP_TIME='${stop}'&STEP_SIZE='${step}'&CSV_FORMAT='YES'`,
+    `${id} vectors`,
+  );
+  const rows = block(text).split('\n').map((l) => l.trim()).filter((l) => /^\d{7}\./.test(l));
   return rows.map((line) => {
     const c = line.split(',');
     return { jd: parseFloat(c[0]), lon: rev(Math.atan2(parseFloat(c[3]), parseFloat(c[2])) * DEG) };
@@ -73,17 +128,75 @@ async function horizonsVectors(id: string, start: string, stop: string, step = '
 
 // Osculating heliocentric elements (J2000 ecliptic) at a set of epochs.
 async function horizonsElements(id: string, start: string, stop: string, step: string) {
-  const url = 'https://ssd.jpl.nasa.gov/api/horizons.api' +
-    `?format=text&COMMAND='${id}'&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE=ELEMENTS'` +
+  const text = await horizonsFetch(
+    `format=text&COMMAND='${id}'&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE=ELEMENTS'` +
     `&CENTER='500@10'&START_TIME='${start}'&STOP_TIME='${stop}'&STEP_SIZE='${step}'` +
-    `&REF_PLANE='ECLIPTIC'&REF_SYSTEM='J2000'&OUT_UNITS='AU-D'&CSV_FORMAT='YES'`;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Horizons elements ${id} failed: ${res.status}`);
-  return block(await res.text()).split('\n').map((l) => l.trim()).filter((l) => /^\d{7}\./.test(l)).map((line) => {
+    `&REF_PLANE='ECLIPTIC'&REF_SYSTEM='J2000'&OUT_UNITS='AU-D'&CSV_FORMAT='YES'`,
+    `${id} elements`,
+  );
+  return block(text).split('\n').map((l) => l.trim()).filter((l) => /^\d{7}\./.test(l)).map((line) => {
     const c = line.split(',').map((x) => parseFloat(x.trim()));
     // EC, QR, IN, OM, W, Tp, N, MA, TA, A, AD, PR
     return { jd: c[0], e: c[2], i: c[4], N: c[5], w: c[6], n: c[8], M: c[9], a: c[11] };
   });
+}
+
+// ---- The reference used when JPL itself is not answering --------------------
+//
+// This audit is built on JPL Horizons because Horizons is the authority outside
+// this app. The API can nevertheless be down, and on 2026-10-26 it was: every
+// request, its own documented example among them, came back with
+// "wldini(): missing required file LTKERNL". No request format repairs that, and
+// the readings this audit exists to verify are live while it lasts, so the audit
+// does not stop — it compares against a second, genuinely independent
+// implementation instead.
+//
+// That implementation is astronomy-engine: VSOP87 for the planets, ELP2000-82B
+// for the Moon — published theories that owe nothing to this app's module and
+// were never fitted to JPL's data, reached over the same Deno npm path the app's
+// own functions use. Nothing derived from this app goes into the reference, or
+// the comparison would only be the module agreeing with itself.
+//
+// Every longitude it produces is labelled 'analytic' in the report, and the run
+// says which reference answered, so a fallback reading is never presented as
+// JPL's.
+const ENGINE_BODY: Record<string, string> = {
+  Sun: 'Sun', Moon: 'Moon', Mercury: 'Mercury', Venus: 'Venus', Mars: 'Mars',
+  Jupiter: 'Jupiter', Saturn: 'Saturn', Uranus: 'Uranus', Neptune: 'Neptune', Pluto: 'Pluto',
+};
+
+let engineModule: Promise<any> | null = null;
+function engine() {
+  if (!engineModule) {
+    engineModule = import('npm:astronomy-engine@2.1.19')
+      .then((m: any) => m?.default ?? m)
+      .catch((err: any) => {
+        engineModule = null;
+        throw new Error(`the built-in reference could not be loaded (${err?.message || err})`);
+      });
+  }
+  return engineModule;
+}
+
+// Geocentric geometric longitude, carried onto the equinox of the day exactly as
+// the Horizons reference above is, so the two are the same measurement of the
+// same thing and a row can be read whichever of them produced it.
+async function analyticLongitude(body: string, jd: number): Promise<number | null> {
+  const name = ENGINE_BODY[body];
+  if (!name) return null; // Chiron and 27719 Fast have no counterpart here
+  const A = await engine();
+  const time = A.MakeTime(new Date((jd - 2440587.5) * 86400000));
+  const ecl = A.Ecliptic(A.GeoVector((A.Body as any)[name], time, false));
+
+  // No precession is added here, and that is the point. The Horizons vector above
+  // is a J2000-frame position and has to be carried onto the equinox of the day;
+  // this library's ecliptic angles are already true of date, nutation included.
+  // Adding precession to them put every body 0.375° ahead of the app's module —
+  // exactly the precession from J2000 to 2026, which was the tell — and once it
+  // is left off the two references measure the same thing, the app agreeing with
+  // this one to about 0.005°: the mean-versus-true difference of the nutation the
+  // app's own theory leaves out.
+  return rev(ecl.elon);
 }
 
 // --- The Moon's longitude series, from the standard arguments ---------------
@@ -185,40 +298,92 @@ async function compareBody(body: string, epochs: string[]) {
   const rows: any[] = [];
   for (const iso of epochs) {
     const day = DateTime.fromISO(iso, { zone: 'utc' });
-    const prev = day.minus({ days: 1 }).toISODate();
-    const next = day.plus({ days: 1 }).toISODate();
-    const v = await horizonsVectors(id, prev, next);
-    if (v.length < 3) { rows.push({ date: iso, error: 'no data' }); continue; }
     const JD = julianDay(day);
     const ours = planetLongitude(body, JD);
-    // The tropical longitude is the J2000-frame position carried onto the equinox
-    // of the day — the same thing astrologers read a chart in.
-    const reference = rev(v[1].lon + precession(JD));
-    const err = rev(ours - reference + 180) - 180;
     const ourMotion = signedMotion(planetLongitude(body, JD + 5), planetLongitude(body, JD - 5));
-    const theirMotion = rev(v[2].lon - v[0].lon + 180) - 180;
+
+    // The reference, JPL first. The tropical longitude is the J2000-frame
+    // position carried onto the equinox of the day — the same thing astrologers
+    // read a chart in — and it is taken from the middle of a three-day run, so
+    // the one reply also carries the direction the body is moving.
+    let reference: number | null = null;
+    let ref: 'jpl' | 'analytic' | null = null;
+    let refMotion: number | null = null;
+    let note = '';
+    try {
+      const v = await horizonsVectors(id, day.minus({ days: 1 }).toISODate(), day.plus({ days: 1 }).toISODate());
+      if (v.length >= 3) {
+        reference = rev(v[1].lon + precession(JD));
+        refMotion = rev(v[2].lon - v[0].lon + 180) - 180;
+        ref = 'jpl';
+      } else {
+        note = 'JPL Horizons answered with no rows for this date';
+      }
+    } catch (err) {
+      if (!(err instanceof HorizonsDown)) throw err;
+      note = (err as Error).message;
+    }
+
+    // JPL down or silent: measure against the independent implementation rather
+    // than leave the body unchecked, and label the row so the swap is visible.
+    if (reference == null) {
+      try {
+        const a = await analyticLongitude(body, JD);
+        if (a != null) {
+          reference = a;
+          ref = 'analytic';
+          const before = await analyticLongitude(body, JD - 0.5);
+          const after = await analyticLongitude(body, JD + 0.5);
+          if (before != null && after != null) refMotion = signedMotion(after, before);
+        } else {
+          note = `${note ? note + ' — ' : ''}${body} has no counterpart in the built-in reference`;
+        }
+      } catch (err) {
+        note = `${note ? note + ' — ' : ''}${(err as any)?.message || err}`;
+      }
+    }
+
+    if (reference == null) {
+      rows.push({ date: iso, ours: Math.round(ours * 1000) / 1000, ref: null, reference: null, error: null, note });
+      continue;
+    }
+
+    const err = rev(ours - reference + 180) - 180;
     rows.push({
       date: iso,
       ours: Math.round(ours * 1000) / 1000,
-      jpl: Math.round(reference * 1000) / 1000,
+      reference: Math.round(reference * 1000) / 1000,
+      ref,
       error: Math.round(err * 1000) / 1000,
+      withinTolerance: Math.abs(err) <= TOLERANCE[body],
       sign: signOf(ours),
-      signJpl: signOf(reference),
-      retrogradeAgrees: (ourMotion < 0) === (theirMotion < 0),
+      signRef: signOf(reference),
+      retrogradeAgrees: refMotion == null ? null : (ourMotion < 0) === (refMotion < 0),
+      note,
     });
   }
+
   const valid = rows.filter((r) => r.error != null);
+  const worst = valid.length
+    ? Math.round(valid.reduce((m, r) => Math.max(m, Math.abs(r.error)), 0) * 1000) / 1000
+    : null;
+  // A body nothing answered for carries no verdict: an empty comparison is
+  // reported as unchecked, never as agreement.
   return {
     body,
     tolerance: TOLERANCE[body],
-    worst: Math.round(valid.reduce((m, r) => Math.max(m, Math.abs(r.error)), 0) * 1000) / 1000,
-    signsAgree: valid.every((r) => r.sign === r.signJpl),
-    retrogradeAgrees: valid.every((r) => r.retrogradeAgrees),
+    reference: [...new Set(valid.map((r) => r.ref))].join('+') || null,
+    checked: valid.length,
+    of: rows.length,
+    worst,
+    passes: valid.length > 0 && worst != null && worst <= TOLERANCE[body],
+    signsAgree: valid.length ? valid.every((r) => r.sign === r.signRef) : null,
+    retrogradeAgrees: valid.length ? valid.every((r) => r.retrogradeAgrees !== false) : null,
     rows,
   };
 }
 
-export default async function (req: any) {
+async function run(req: any) {
   const body = await req.json().catch(() => ({}));
   const mode = body?.mode || 'compare';
   const report: any = { mode };
@@ -546,11 +711,47 @@ export default async function (req: any) {
   }
   report.sky = results;
 
+  // Which authority actually answered this run. JPL Horizons is the reference
+  // this audit exists to compare against, so the report says plainly whether it
+  // answered or whether every body was measured against the built-in fallback
+  // instead: in a one-line summary an outage and an agreement otherwise look
+  // identical.
+  const answered = [...new Set(results.flatMap((r) => r.rows.map((x: any) => x.ref).filter(Boolean)))];
+  report.reference = {
+    primary: 'JPL Horizons',
+    fallback: 'astronomy-engine (VSOP87 planets, ELP2000-82B Moon)',
+    answered,
+    jplAvailable: answered.includes('jpl'),
+    jplError: results
+      .flatMap((r) => r.rows.map((x: any) => x.note))
+      .find((n: any) => typeof n === 'string' && n.includes('JPL Horizons')) || null,
+    bodiesChecked: results.reduce((n, r) => n + r.checked, 0),
+    bodiesUnchecked: results.filter((r) => r.reference === null).map((r) => r.body),
+  };
+
   console.log('compare ' + JSON.stringify({
     clockOk: report.clock.timezones.every((z: any) => z.ok) && report.clock.siderealTime.got === report.clock.siderealTime.expected,
-    sky: results.map((r) => `${r.body} worst ${r.worst} (tol ${r.tolerance})${r.retrogradeAgrees ? '' : ' RETRO!'}${r.signsAgree ? '' : ' SIGN!'}`),
-    rows: results.flatMap((r) => r.rows.filter((x: any) => x.error != null).map((x: any) => `${r.body} ${x.date} ${x.error}`)),
+    reference: report.reference,
+    sky: results.map((r) => `${r.body} ${r.reference || 'UNCHECKED'} worst ${r.worst} (tol ${r.tolerance})${r.retrogradeAgrees === false ? ' RETRO!' : ''}${r.signsAgree === false ? ' SIGN!' : ''}`),
+    rows: results.flatMap((r) => r.rows.filter((x: any) => x.error != null).map((x: any) => `${r.body} ${x.date} ${x.error} ${x.ref}`)),
   }));
 
   return Response.json(report);
+}
+
+export default async function (req: any) {
+  try {
+    return await run(req);
+  } catch (err) {
+    // An outage at JPL is a state of the reference, not a fault of the audit, so
+    // it is answered as itself and with JPL's own words in it. The modes that
+    // read their data out of Horizons — the element tables, the lunar fit, the
+    // fit's check — cannot run while it is down and say so; the comparison mode
+    // does not come through here at all, because it falls back and still runs.
+    if (err instanceof HorizonsDown) {
+      console.error('verify-astronomy: JPL Horizons unavailable — ' + err.message);
+      return Response.json({ error: 'JPL Horizons unavailable', detail: err.message }, { status: 503 });
+    }
+    throw err;
+  }
 }
