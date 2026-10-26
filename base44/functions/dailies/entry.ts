@@ -32,6 +32,12 @@ import { buildDailyPrompt, LANGUAGE_RETRY, BANNED_RETRY, LENGTH_RETRY, MAX_WORDS
 // brief.
 const rateLimitOk = createRateLimiter(20);
 
+// The vintage of the briefs this reader writes. Bumping it retires the briefs
+// filed under an older wording, so a correction reaches the members who already
+// read that day's brief instead of them reading yesterday's version of it until
+// their midnight turns the page.
+const BRIEF_VINTAGE = 'v2';
+
 export default async function (req) {
   try {
     const base44 = createClientFromRequest(req);
@@ -109,7 +115,12 @@ export default async function (req) {
     // the same day reads the brief already written for it, not a second one about
     // the same day. The chart is part of the key, so corrected birth details are
     // never answered with the brief read from the old chart.
-    const chartKey = [person.date, person.time || '', natal.latitude, natal.longitude].join('|');
+    // The key carries the vintage of the reader as well as the chart. A brief is
+    // written once and stands until the member's midnight, so without this a
+    // member who had already read today's brief would keep reading the one
+    // written before a correction was made — and a correction nobody can see is
+    // no correction at all.
+    const chartKey = [person.date, person.time || '', natal.latitude, natal.longitude, BRIEF_VINTAGE].join('|');
     const filed = await base44.asServiceRole.entities.DailyBrief.filter({
       user_id: user.id,
       date: readingDate,

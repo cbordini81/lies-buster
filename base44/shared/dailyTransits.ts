@@ -114,7 +114,18 @@ function signOf(longitude: number) {
 // made out of the member's own birth details, and the same advice never arrives
 // twice in the same words to two different people.
 function chartSeed(natal: any, when: DateTime): number {
-  const s = [natal.latitude, natal.longitude, natal.sunSign, natal.moonSign, natal.risingSign, when.toISODate()].join('|');
+  // The seed is taken from the chart itself rather than from its signs. Two
+  // people born the same day twenty years apart can share a sun sign, a moon sign
+  // and a rising sign, and a seed built from those alone handed them the same
+  // moment in the same words — which is precisely what they noticed. The degrees
+  // the bodies actually stand at differ between those two charts, so the
+  // fingerprint is taken from those: two genuinely different charts are drawn
+  // apart, and two people who share a chart share its reading, as they should.
+  const bodies = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn']
+    .map((b) => (natal.planets?.[b]?.longitude ?? 0).toFixed(1)).join(',');
+  const angles = ['Ascendant', 'Midheaven']
+    .map((a) => (natal.angles?.[a]?.longitude ?? 0).toFixed(1)).join(',');
+  const s = [bodies, angles, when.toISODate()].join('|');
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) {
     h ^= s.charCodeAt(i);
@@ -260,7 +271,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     // differs from the next member's, whose day touches different points.
     const sceneBank = BODY_SCENES[c.body];
     const sceneList = sceneBank ? (soft ? sceneBank.soft : sceneBank.hard) : [];
-    const scene = sceneList.length ? pick(sceneList, seed, i) : '';
+    const scene = sceneList.length ? pick(sceneList, seed + Math.round(c.orb * 100), i) : '';
     return [
       `${praxis.field} — ${ASPECT_TONE[c.aspect]}.`,
       `Do: ${moon ? moon.byAspect[c.aspect as MoonAspect] : praxis.do}.`,
@@ -321,7 +332,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     // The heart's own moment, drawn per chart: two members reading on the same
     // morning with the same love contact are still shown different scenes.
     const loveLines = LOVE_SCENES[loveHit.body];
-    const loveScene = loveLines ? (hard ? pick(loveLines.hard, seed) : pick(loveLines.soft, seed)) : '';
+    const loveScene = loveLines ? (hard ? pick(loveLines.hard, seed + Math.round(loveHit.orb * 100)) : pick(loveLines.soft, seed + Math.round(loveHit.orb * 100))) : '';
     return {
       tone: hard ? 'tense' : soft ? 'warm' : 'close',
       note: [
@@ -346,7 +357,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     active: beliefHits.length > 0,
     points: [...new Set(beliefHits.map((c) => c.target))],
     note: beliefHits.length
-      ? `${beliefHits.slice(0, 2).map((c) => `Something is landing hard on ${SELF_BELIEF_FIELD[c.target]} (${c.aspect}, within ${c.orb}°).`).join(' ')} A day like this is when a person quietly stops trusting their own read of things, ${pick(SELF_BELIEF_MOVES, seed, 1)}.`
+      ? `${beliefHits.slice(0, 2).map((c) => `Something is landing hard on ${SELF_BELIEF_FIELD[c.target]} (${c.aspect}, within ${c.orb}°).`).join(' ')} A day like this is when a person quietly stops trusting their own read of things, ${pick(SELF_BELIEF_MOVES, seed + Math.round(beliefHits[0].orb * 100), 1)}.`
       : '',
   };
 
@@ -404,16 +415,16 @@ export function computeDailyTransits(natal: any, when: DateTime) {
           // leads; anything else in the air is secondary and stays that way, so
           // the good news cannot be worded as two things at once or inflated past
           // what is actually there.
-          `${brightLead.body} is carrying today's one opening: an easy contact to the natal ${brightLead.target} (${brightLead.aspect}, within ${brightLead.orb}°), and what it opens is ${brightLead.body === 'Moon' && MOON_TO_NATAL[brightLead.target] ? MOON_TO_NATAL[brightLead.target].field : pick(BRIGHT_IDEA[brightLead.target].fields, seed)}.`,
-          `The wording follows it exactly: ${pick(OPENING_VOICE[brightLead.body]?.arrivals || OPENING_VOICE.Sun.arrivals, seed)}.`,
+          `${brightLead.body} is carrying today's one opening: an easy contact to the natal ${brightLead.target} (${brightLead.aspect}, within ${brightLead.orb}°), and what it opens is ${brightLead.body === 'Moon' && MOON_TO_NATAL[brightLead.target] ? MOON_TO_NATAL[brightLead.target].field : pick(BRIGHT_IDEA[brightLead.target].fields, seed + Math.round(brightLead.orb * 100))}.`,
+          `The wording follows it exactly: ${pick(OPENING_VOICE[brightLead.body]?.arrivals || OPENING_VOICE.Sun.arrivals, seed + Math.round(brightLead.orb * 100))}.`,
           // The Moon's own wording: the natal point decides what the opening is
           // about, and the aspect decides how it is said.
           brightLead.body === 'Moon' && MOON_TO_NATAL[brightLead.target]
             ? `Because the Moon is carrying it, these are the words: "${MOON_TO_NATAL[brightLead.target].byAspect[brightLead.aspect as MoonAspect]}". ${MOON_VOICE.move}.`
             : '',
           brightLead.body === 'Fast' ? `Because speed is carrying it: ${FAST_VOICE.arrives}. ${FAST_VOICE.move}.` : '',
-          BODY_SCENES[brightLead.body] ? `The moment it looks like, and the one to write on the page: ${pick(BODY_SCENES[brightLead.body].soft, seed, 2)}.` : '',
-          `The move that takes it: ${pick(BRIGHT_IDEA[brightLead.target].moves, seed, 1)}.`,
+          BODY_SCENES[brightLead.body] ? `The moment it looks like, and the one to write on the page: ${pick(BODY_SCENES[brightLead.body].soft, seed + Math.round(brightLead.orb * 100), 2)}.` : '',
+          `The move that takes it: ${pick(BRIGHT_IDEA[brightLead.target].moves, seed + Math.round(brightLead.orb * 100), 1)}.`,
           brightHits.length > 1
             ? `Also live today, and secondary to it: ${brightHits.slice(1, 3).map((c) => `${c.body} on the natal ${c.target}`).join(', ')}. Mention one of those only if it fits inside the same opening sentence — never as a second piece of good news, and never as a bigger one.`
             : '',
@@ -450,7 +461,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     active: bodyHits.length > 0,
     notes: bodyHits.map((h) => {
       const care = SIXTH_HOUSE_CARE[h.body];
-      return `The body and its upkeep — ${ASPECT_TONE[h.aspect]}. Do: ${care.do}. Also worth doing today: ${pick(SIXTH_HOUSE_UPKEEPS, seed, h.body.length)}. Watch: ${care.watch}.`;
+      return `The body and its upkeep — ${ASPECT_TONE[h.aspect]}. Do: ${care.do}. Also worth doing today: ${pick(SIXTH_HOUSE_UPKEEPS, seed + Math.round(h.orb * 100), h.body.length)}. Watch: ${care.watch}.`;
     }),
   };
 
