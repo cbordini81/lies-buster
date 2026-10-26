@@ -648,6 +648,48 @@ async function run(req: any) {
     return Response.json(report);
   }
 
+  if (mode === 'notes') {
+    // TEMPORARY: the private notes that drive a brief, dumped for a chart and an
+    // instant. A brief cannot be read back from here without a signed-in member,
+    // so this is how the substance behind it is checked instead — two charts, one
+    // sky, the notes side by side. It is where a generic reading is born or
+    // prevented: if two charts a decade apart are handed the same rooms and the
+    // same moments here, no amount of instruction downstream will separate them.
+    const persons: any[] = body?.persons || (body?.person ? [body.person] : []);
+    const out: any[] = [];
+    for (const person of persons) {
+      const zone = person.timezone || body?.zone || 'utc';
+      const when = body?.when
+        ? DateTime.fromISO(body.when, { zone })
+        : DateTime.fromISO(`${DateTime.now().setZone(zone).toISODate()}T${body?.at || '09:00'}`, { zone });
+      const natal = await computeNatal(person);
+      const t = computeDailyTransits(natal, when);
+      out.push({
+        person: { date: person.date, time: person.time || '', place: person.place },
+        natal: {
+          sun: natal.sunSign,
+          moon: natal.moonSign,
+          rising: natal.risingSign,
+          natalHouses: Object.fromEntries(
+            Object.entries(natal.planets).map(([k, v]: any) => [k, houseOf(v.longitude, natal.houses)]),
+          ),
+        },
+        love: t.love,
+        standing: t.standing.note,
+        voice: t.voice,
+        signals: t.signals.slice(0, body?.signals || 3),
+        bodyCare: t.bodyCare.notes,
+      });
+    }
+    console.log('notes ' + JSON.stringify(out.map((o) => ({
+      p: `${o.person.date} ${o.person.time}`,
+      natalHouses: o.natal.natalHouses,
+      loveTone: o.love.tone,
+    }))));
+    report.notes = out;
+    return Response.json(report);
+  }
+
   // --- compare --------------------------------------------------------------
   report.clock = {
     julianDay: [

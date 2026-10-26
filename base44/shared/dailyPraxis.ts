@@ -735,11 +735,17 @@ export const LOVE_SCENES: Record<string, { hard: string[]; soft: string[] }> = {
       "the small silence read as a rejection, and the evening spent testing instead of asking",
       "the tired evening where a short answer sounds like a verdict, and the hour it takes to see it as tiredness rather than distance",
       "the message left unanswered for an hour, and the story built on top of it before anyone has said a word",
+      "the question 'are you alright?' answered with 'fine', and the two of them letting it stand",
+      "the evening when one of them is running on four hours of sleep, and the short tone that gets read as something else entirely",
+      "the kitchen at nine at night, one of them washing up in silence because asking for the hug outright felt like too much",
     ],
     soft: [
       "the sofa, the two of them, the film nobody is watching",
       "the kitchen at the end of the day, both of them talking over the cooking",
       "the call that runs long because neither of them wants to hang up first",
+      "the bed made early and the phone left on the other side of the room",
+      "the message that arrives mid-afternoon from the person who always steadies them",
+      "the shared plate and the hour nobody planned anything in",
     ],
   },
   Venus: {
@@ -747,11 +753,17 @@ export const LOVE_SCENES: Record<string, { hard: string[]; soft: string[] }> = {
       "the unspoken thing sitting between them at dinner, getting heavier with every polite question",
       "the evening where the affection is offered and never named, and both of them wait for the other to say it",
       "the money-and-love conversation put off for the third week running and dressed up as tiredness",
+      "the present bought on the way home rather than thought about, and the face it lands on",
+      "the yes given to keep the evening pleasant, and the Sunday hour when it stops being pleasant",
+      "the compliment turned into a joke before it lands, because saying it straight felt like too much",
     ],
     soft: [
       "the message sent first for once, and the reply that comes back warm",
       "the evening planned without checking who owes whom, and the ease it brings",
       "the small generous thing done without being asked, and the thank-you that follows",
+      "the table set properly for the two of them on an ordinary Tuesday",
+      "the thank-you said out loud instead of assumed, in the middle of an ordinary hour",
+      "the price said clearly and paid happily, with nobody doing the arithmetic afterwards",
     ],
   },
   Mars: {
@@ -759,11 +771,17 @@ export const LOVE_SCENES: Record<string, { hard: string[]; soft: string[] }> = {
       "the argument that arrives out of nowhere at ten at night, when what they wanted was something else entirely",
       "the reply sent while still cross, and the hour afterwards spent wishing it had waited",
       "the chase after an answer that would have come on its own by morning",
+      "the door closed a little harder than it needed to be on the way out",
+      "the same disagreement circled for the third evening, each of them waiting for the other to soften first",
+      "the message typed at midnight and still in the drafts by morning, which is where it should stay",
     ],
     soft: [
       "the invitation made plainly, and the yes that follows without a game",
       "the evening proposed in one sentence rather than three hints, and the good night that comes of it",
       "the honest sentence about wanting someone, said early and simply",
+      "the walk taken together after dinner because the weather made it easy",
+      "the first move made without rehearsal: the call, the ask, the hand held out",
+      "the plan for the weekend made then and there rather than drifted towards",
     ],
   },
 };
@@ -799,3 +817,21 @@ export const LOVE_MOVES: Record<string, string[]> = {
     "so the brief has them name one specific thing they appreciate out loud today, rather than something general",
   ],
 };
+
+// The ordinary kindness of a day with no love weather at all. The quiet heart
+// used to be handed one sentence saying that nothing was happening and nothing
+// else, which left the writer with no scene to write and produced a maxim about
+// how the heart feels — the same shape of sentence, nearly the same words, in
+// every quiet reading, including two written for charts ten years apart. These are
+// real moments of affection that need no reason, so the closing paragraph can name
+// one and leave it there.
+export const LOVE_QUIET_SCENES = [
+  "the coffee made for someone else before they asked for it",
+  "the message answered at last for the friend who wrote on Sunday",
+  "the call to the parent who would be glad of twenty minutes of nothing in particular",
+  "the two of them at the table with nothing to sort out, which is worth noticing out loud",
+  "the small errand run for someone else on the way past, unasked",
+  "the thank-you said out loud for the ordinary thing they do every week without being told",
+  "the cup of tea taken to the other room mid-evening, for no reason at all",
+  "the two minutes spent asking the person they live with how the day actually went, and waiting for the answer",
+];

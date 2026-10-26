@@ -29,7 +29,7 @@ import {
   julianDay, gmst, ascendant, midheaven, planetLongitude, computePlanets,
   placidusHouses, houseOf, rev, angularDiff, signedMotion, positionOf, northNode, ZODIAC
 } from './astronomy.ts';
-import { BODY_PRAXIS, ASPECT_TONE, TARGET_FIELD, HOUSE_FIELD, RETROGRADE_NOTE, LOVE_PRAXIS, SIXTH_HOUSE_CARE, SIXTH_HOUSE_UPKEEPS, SELF_BELIEF_FIELD, SELF_BELIEF_MOVES, COMMS_TECH_PRAXIS, NEPTUNE_FOG, NEPTUNE_CLEAR_MOVES, CAUTION_FRAMES, LOVE_QUIET_NOTES, BRIGHT_IDEA, OPENING_VOICE, BODY_SCENES, HOUSE_SCENES, LOVE_SCENES, OPENING_MOVES, CLOSING_MOVES, STOCK_PHRASES, LOVE_MOVES } from './dailyPraxis.ts';
+import { BODY_PRAXIS, ASPECT_TONE, TARGET_FIELD, HOUSE_FIELD, RETROGRADE_NOTE, LOVE_PRAXIS, SIXTH_HOUSE_CARE, SIXTH_HOUSE_UPKEEPS, SELF_BELIEF_FIELD, SELF_BELIEF_MOVES, COMMS_TECH_PRAXIS, NEPTUNE_FOG, NEPTUNE_CLEAR_MOVES, CAUTION_FRAMES, LOVE_QUIET_NOTES, LOVE_QUIET_SCENES, BRIGHT_IDEA, OPENING_VOICE, BODY_SCENES, HOUSE_SCENES, LOVE_SCENES, OPENING_MOVES, CLOSING_MOVES, STOCK_PHRASES, LOVE_MOVES } from './dailyPraxis.ts';
 // The Moon and Fast are read point by point rather than body by body: what the
 // Moon does depends on the natal point it lands on and the shape it meets it
 // with, and Fast's hurry is felt differently in the mind, in love, in drive and
@@ -257,6 +257,22 @@ export function computeDailyTransits(natal: any, when: DateTime) {
   // sentence.
   const seed = chartSeed(natal, when);
 
+  // Where a point of THEIR OWN chart sits: the room of life it lives in for this
+  // member, and the sign it was cast in. This is the half of the reading the
+  // engine has to start from — a transit on its own means nothing, and what it
+  // means is what it does to that point, in the room that point occupies in this
+  // chart. Two members on the same morning are touched by the same sky and live it
+  // in different rooms, because their charts put the same natal Moon in different
+  // houses; until the notes said so, the writer had no way to tell the two apart.
+  const natalRoom = (target: string) => {
+    const p = natal.planets?.[target] || natal.angles?.[target];
+    if (!p || typeof p.longitude !== 'number') return null;
+    return {
+      sign: signOf(p.longitude),
+      house: timeKnown && natal.houses ? houseOf(p.longitude, natal.houses) : null,
+    };
+  };
+
   for (const body of TRANSIT_BODIES) {
     // The node has no orbit of its own to walk: it is the point where the Moon's
     // path crosses the ecliptic, read from its standard mean formula.
@@ -348,10 +364,21 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     // nine at night, and the day's hours never slide as the day goes on.
     if (!clock.hasSame(when, 'day')) return null;
     const hhmm = clock.toFormat('HH:mm');
+    // An hour in the middle of their night is a real hour of the day and never an
+    // hour to act in. This label is what the writer is handed, in the note for the
+    // contact and in the day's timetable both, so a night peak is handed over with
+    // no clock time in it at all: one reading told the member to take the momentum
+    // into their plans "by 03:06", and the hour had come from here. What the day is
+    // carrying is still said; when to do something about it is not.
+    const hour = parseInt(hhmm.slice(0, 2), 10);
+    const night = hour < 6 || hour >= 23;
     return {
+      // The clock time is kept, because the audit measures against it.
       minutes,
       time: hhmm,
-      label: Math.abs(hours) < 0.35 ? 'right about now' : hours > 0 ? `about ${hhmm}` : `already past, exact around ${hhmm}`,
+      label: night
+        ? 'exact in the middle of their night, before they are up'
+        : Math.abs(hours) < 0.35 ? 'right about now' : hours > 0 ? `about ${hhmm}` : `already past, exact around ${hhmm}`,
     };
   };
 
@@ -373,15 +400,30 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     // The moment, taken by rank so it is stable for this chart and this day but
     // differs from the next member's, whose day touches different points.
     const sceneBank = BODY_SCENES[c.body];
+    // Where this contact lands in their own chart: the room the natal point
+    // occupies for them. Without it the note described a transit in the abstract,
+    // and the writer had nothing chart-specific to put in the example.
+    const room = natalRoom(c.target);
     const sceneList = sceneBank ? (soft ? sceneBank.soft : sceneBank.hard) : [];
     const scene = sceneList.length ? pick(sceneList, seed + Math.round(c.orb * 100), i) : '';
     // The hour this one lands, and the row it adds to the day's timeline.
     const moment = timing(c);
     if (moment) {
+      // A movement that is exact in the middle of their night is a real hour of
+      // the day and never an hour to act in. Handed over unmarked it arrives in
+      // the brief as advice to do something at three in the morning, which is
+      // what one reading did — so it is marked, and the writer is told to say what
+      // the day is carrying and never to place an action there.
+      const clockHour = parseInt(moment.time.slice(0, 2), 10);
+      const night = clockHour < 6 || clockHour >= 23;
       arcRows.push({
         minutes: moment.minutes,
+        // The clock time is kept for the audit that measures it, but it is not
+        // what the brief is handed for a night peak: the label below is, and a
+        // label with no hour in it is a movement the writer cannot turn into
+        // advice to act at three in the morning.
         time: moment.time,
-        label: moment.label,
+        label: night ? 'exact in the middle of their night, before they are up' : moment.label,
         // Kept so a reading that ignores the day's hours can be traced back to
         // the movement they came from, and so the audit below can check them.
         body: c.body,
@@ -391,8 +433,15 @@ export function computeDailyTransits(natal: any, when: DateTime) {
         // audit can find the true peak from the sky rather than trust this.
         targetLon: c.targetLon,
         angle: c.angle,
+        // Whether this peak falls in their night: the prompt uses it to decide
+        // whether the day has any hour at all worth placing advice in.
+        night,
         tone: hard ? 'friction' : soft ? 'an opening' : 'intensity',
-        subject: [TARGET_FIELD[c.target], timeKnown && HOUSE_FIELD[c.house] ? `in ${HOUSE_FIELD[c.house]}` : ''].filter(Boolean).join(' '),
+        subject: [
+          TARGET_FIELD[c.target],
+          timeKnown && HOUSE_FIELD[c.house] ? `in ${HOUSE_FIELD[c.house]}` : '',
+          night ? 'this one is exact in the middle of their night, while they are asleep: say what the day is carrying, and never tell them to do anything at that hour' : '',
+        ].filter(Boolean).join(' '),
       });
     }
     return [
@@ -401,6 +450,8 @@ export function computeDailyTransits(natal: any, when: DateTime) {
       `${pick(CAUTION_FRAMES, seed + Math.round(c.orb * 100), i)} ${praxis.watch}.`,
       hard ? `Because this contact is tense: ${praxis.hard}.` : soft ? `Because this contact is easy: ${praxis.soft}.` : '',
       TARGET_FIELD[c.target] ? `What it lands on: ${TARGET_FIELD[c.target]}.` : '',
+      room ? `What that point is doing in THEIR own chart, which is what makes this note theirs rather than anybody's: the natal ${c.target} was cast in ${room.sign}, and it lives in ${room.house ? HOUSE_FIELD[room.house] : 'a room only a birth time would name'}, so today's ${praxis.field} reaches them there. That room is theirs alone and the example belongs inside it.` : '',
+      room && room.house && HOUSE_SCENES[room.house] ? `The room of their own life it lands in: ${HOUSE_SCENES[room.house]}.` : '',
       scene ? `The moment it looks like: ${scene}.` : '',
       timeKnown ? `Where it plays out: ${HOUSE_FIELD[c.house]}.` : '',
       timeKnown && HOUSE_SCENES[c.house] ? `The room it happens in: ${HOUSE_SCENES[c.house]}.` : '',
@@ -445,12 +496,31 @@ export function computeDailyTransits(natal: any, when: DateTime) {
   );
   const love = (() => {
     if (!loveHit) {
+      // Where the heart lives in this member's own chart, and the ordinary moment
+      // the day's kindness belongs to. A note that said only "nothing is pressing
+      // on the love life" and carried no scene could be turned into nothing but a
+      // maxim about how the heart feels — which is what arrived, in almost the
+      // same words, in the closing paragraph of every quiet reading, including two
+      // written for charts ten years apart. So the quiet heart is given this
+      // chart's own room and a real moment to put in it.
+      const quietPoint = natalRoom('Venus') ? 'Venus' : natalRoom('Moon') ? 'Moon' : 'Descendant';
+      const quietRoom = natalRoom(quietPoint);
+      const quietWhere = quietRoom ? (quietRoom.house ? ', in ' + HOUSE_FIELD[quietRoom.house] : '') : '';
+      const quietScene = quietRoom && quietRoom.house && HOUSE_SCENES[quietRoom.house] ? ' That room: ' + HOUSE_SCENES[quietRoom.house] + '.' : '';
       return {
         tone: 'quiet',
-        // The quiet heart is worded per chart and per day too: this sentence used
-        // to be the same for every member whose day held nothing on the heart,
-        // which made the closing paragraph of all those readings identical.
-        note: pick(LOVE_QUIET_NOTES, seed + 7) as string,
+        note: [
+          // The moment leads, and the state of the heart is handed over last and
+          // as private shorthand. It used to lead instead, and the paragraph duly
+          // opened by restating it — "your heart feels steady", "the day offers a
+          // plain, steady hour" — which is a statement about the heart rather than
+          // anything the member can do, and the same statement for everyone whose
+          // day is quiet.
+          `The paragraph OPENS inside this moment — name the room, the object or the person in the first six words, before anything at all is said about the heart: ${pick(LOVE_QUIET_SCENES, seed + 7)}.`,
+          `Quietly true today, private shorthand and never to be said on the page: ${pick(LOVE_QUIET_NOTES, seed + 7)}`,
+          quietRoom ? `Where the heart sits in their own chart: the natal ${quietPoint} was cast in ${quietRoom.sign}${quietWhere}, and the paragraph's moment belongs in that room rather than anywhere it might have been.${quietScene}` : '',
+          `Never open this paragraph, or any sentence in it, with a description of the state of their heart — how steady it is, how clear, how unbothered, or what it does or does not ask of them. Those sentences fit every member on every day and say nothing about this one. Name the ordinary thing they will actually do with the person, in that room, and stop.`,
+        ].filter(Boolean).join(' '),
       };
     }
     const hard = HARD.has(loveHit.aspect);
@@ -462,12 +532,26 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     const loveMoment = timing(loveHit);
     const loveLines = LOVE_SCENES[loveHit.body];
     const loveScene = loveLines ? (hard ? pick(loveLines.hard, seed + Math.round(loveHit.orb * 100)) : pick(loveLines.soft, seed + Math.round(loveHit.orb * 100))) : '';
+    // The room the heart actually occupies for this member, so the closing
+    // paragraph is written inside their own life rather than in "the love life".
+    const heartPoint = LOVE_POINTS.has(loveHit.target) ? loveHit.target : 'Venus';
+    const heartNatal = natalRoom(heartPoint);
+    const heartWhere = heartNatal ? (heartNatal.house ? ', in ' + HOUSE_FIELD[heartNatal.house] : '') : '';
+    const heartScene = heartNatal && heartNatal.house && HOUSE_SCENES[heartNatal.house] ? ' That room: ' + HOUSE_SCENES[heartNatal.house] + '.' : '';
+    const heartRoom = heartNatal
+      ? `Where the heart sits in their own chart: the natal ${heartPoint} was cast in ${heartNatal.sign}${heartWhere}.${heartScene} Write the paragraph's moment in that room, and never open it by saying how their heart feels.`
+      : '';
     return {
       tone: hard ? 'tense' : soft ? 'warm' : 'close',
       note: [
-        `${praxis.field}.`,
-        `${hard ? praxis.hard : soft ? praxis.soft : praxis.do}.`,
-        loveScene ? `The moment it looks like: ${loveScene}.` : '',
+        // The moment leads here too, for the same reason: a note that opens by
+        // describing what the love life is doing is a note the paragraph opens by
+        // restating, and two readings for two charts then start their last
+        // paragraph the same way whatever the day is actually doing.
+        loveScene ? `The paragraph OPENS inside this moment — name the room, the object or the hour in the first six words, before anything is said about the heart: ${loveScene}.` : '',
+        `Private background, never said on the page: ${praxis.field}.`,
+        `${hard ? praxis.hard : soft ? praxis.soft : praxis.do}. Say that inside the moment above rather than as a statement about the heart.`,
+        heartRoom,
         `What to watch: ${praxis.watch}.`,
         `${pick(LOVE_MOVES[hard ? 'hard' : soft ? 'soft' : 'close'], seed + Math.round(loveHit.orb * 100), 2) || ''}`,
         timeKnown ? `Where it plays out: ${HOUSE_FIELD[loveHit.house]}.` : '',
@@ -550,7 +634,13 @@ export function computeDailyTransits(natal: any, when: DateTime) {
           // the good news cannot be worded as two things at once or inflated past
           // what is actually there.
           `${brightLead.body} is carrying today's one opening: an easy contact to the natal ${brightLead.target} (${brightLead.aspect}, within ${brightLead.orb}°), and what it opens is ${brightLead.body === 'Moon' && MOON_TO_NATAL[brightLead.target] ? MOON_TO_NATAL[brightLead.target].field : pick(BRIGHT_IDEA[brightLead.target].fields, seed + Math.round(brightLead.orb * 100))}.`,
-          `The wording follows it exactly: ${pick(OPENING_VOICE[brightLead.body]?.arrivals || OPENING_VOICE.Sun.arrivals, seed + Math.round(brightLead.orb * 100))}.`,
+          // This used to say "the wording follows it exactly" and hand the arrival
+          // over as a sentence — which is what it then became, word for word, in
+          // two readings written for two charts ten years apart, because the same
+          // arrival line is the right reading for everyone whose day carries that
+          // body. It is handed over as the character of the opening now, never as
+          // a sentence to put on the page.
+          `The character the opening arrives with — describe this in your own words, do not put this sentence on the page: ${pick(OPENING_VOICE[brightLead.body]?.arrivals || OPENING_VOICE.Sun.arrivals, seed + Math.round(brightLead.orb * 100))}.`,
           // The Moon's own wording: the natal point decides what the opening is
           // about, and the aspect decides how it is said.
           brightLead.body === 'Moon' && MOON_TO_NATAL[brightLead.target]
@@ -567,7 +657,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
           brightLead.body === 'Fast' ? `Because speed is carrying it: ${FAST_VOICE.arrives}. ${FAST_VOICE.move}.` : '',
           BODY_SCENES[brightLead.body] ? `The moment it looks like, and the one to write on the page: ${pick(BODY_SCENES[brightLead.body].soft, seed + Math.round(brightLead.orb * 100), 2)}.` : '',
           brightMoment ? `The hour the day's opening peaks, on their own clock: ${brightMoment.label} — put the first move in that hour and name the hour on the page.` : '',
-          `The move that takes it: ${pick(BRIGHT_IDEA[brightLead.target].moves, seed + Math.round(brightLead.orb * 100), 1)}.`,
+          `The move that takes it: ${pick(BRIGHT_IDEA[brightLead.target].moves, seed + Math.round(brightLead.orb * 100), 1)}. Say that move in your own words, with a different object in it — the note's own sentence is private shorthand and must not appear on the page.`,
           brightHits.length > 1
             ? `Also live today, and secondary to it: ${brightHits.slice(1, 3).map((c) => `${c.body} on the natal ${c.target}`).join(', ')}. Mention one of those only if it fits inside the same opening sentence — never as a second piece of good news, and never as a bigger one.`
             : '',
@@ -623,6 +713,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
       ? standingHits
           .map((c) => {
             const praxis = BODY_PRAXIS[c.body];
+            const room = natalRoom(c.target);
             const hard = HARD.has(c.aspect);
             const soft = c.aspect === 'trine' || c.aspect === 'sextile';
             const bank = BODY_SCENES[c.body];
@@ -634,6 +725,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
               `${pick(CAUTION_FRAMES, seed + Math.round(c.orb * 100), 4)} ${praxis.watch}.`,
               hard ? `Because this contact is tense: ${praxis.hard}.` : soft ? `Because this contact is easy: ${praxis.soft}.` : '',
               TARGET_FIELD[c.target] ? `What it lands on: ${TARGET_FIELD[c.target]}.` : '',
+              room ? `In their own chart the natal ${c.target} sits in ${room.sign}, ${room.house ? HOUSE_FIELD[room.house] : 'in a room only a birth time would name'} — that is the room this season is being lived in.` : '',
               scene ? `The moment it looks like: ${scene}.` : '',
               timeKnown ? `Where it plays out: ${HOUSE_FIELD[c.house]}.` : '',
               c.retrograde && RETROGRADE_NOTE[c.body] ? `${RETROGRADE_NOTE[c.body]}.` : '',
