@@ -29,7 +29,7 @@ import {
   julianDay, gmst, ascendant, midheaven, planetLongitude, computePlanets,
   placidusHouses, houseOf, rev, angularDiff, signedMotion, positionOf, northNode, ZODIAC
 } from './astronomy.ts';
-import { BODY_PRAXIS, ASPECT_TONE, TARGET_FIELD, HOUSE_FIELD, RETROGRADE_NOTE, LOVE_PRAXIS, SIXTH_HOUSE_CARE, SIXTH_HOUSE_UPKEEPS, SELF_BELIEF_FIELD, SELF_BELIEF_MOVES, COMMS_TECH_PRAXIS, NEPTUNE_FOG, NEPTUNE_CLEAR_MOVE, BRIGHT_IDEA, OPENING_VOICE, BODY_SCENES, HOUSE_SCENES, LOVE_SCENES, OPENING_MOVES, CLOSING_MOVES, STOCK_PHRASES, LOVE_MOVES } from './dailyPraxis.ts';
+import { BODY_PRAXIS, ASPECT_TONE, TARGET_FIELD, HOUSE_FIELD, RETROGRADE_NOTE, LOVE_PRAXIS, SIXTH_HOUSE_CARE, SIXTH_HOUSE_UPKEEPS, SELF_BELIEF_FIELD, SELF_BELIEF_MOVES, COMMS_TECH_PRAXIS, NEPTUNE_FOG, NEPTUNE_CLEAR_MOVES, CAUTION_FRAMES, LOVE_QUIET_NOTES, BRIGHT_IDEA, OPENING_VOICE, BODY_SCENES, HOUSE_SCENES, LOVE_SCENES, OPENING_MOVES, CLOSING_MOVES, STOCK_PHRASES, LOVE_MOVES } from './dailyPraxis.ts';
 // The Moon and Fast are read point by point rather than body by body: what the
 // Moon does depends on the natal point it lands on and the shape it meets it
 // with, and Fast's hurry is felt differently in the mind, in love, in drive and
@@ -296,7 +296,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     return [
       `${praxis.field} — ${ASPECT_TONE[c.aspect]}.`,
       `Do: ${moon ? moon.byAspect[c.aspect as MoonAspect] : praxis.do}.`,
-      `Watch: ${praxis.watch}.`,
+      `${pick(CAUTION_FRAMES, seed + Math.round(c.orb * 100), i)} ${praxis.watch}.`,
       hard ? `Because this contact is tense: ${praxis.hard}.` : soft ? `Because this contact is easy: ${praxis.soft}.` : '',
       TARGET_FIELD[c.target] ? `What it lands on: ${TARGET_FIELD[c.target]}.` : '',
       scene ? `The moment it looks like: ${scene}.` : '',
@@ -344,7 +344,10 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     if (!loveHit) {
       return {
         tone: 'quiet',
-        note: "Nothing today is pressing on the love life: no heat, no friction and no demand. If there is something to say to someone, say it for its own sake rather than waiting for the day to ask for it.",
+        // The quiet heart is worded per chart and per day too: this sentence used
+        // to be the same for every member whose day held nothing on the heart,
+        // which made the closing paragraph of all those readings identical.
+        note: pick(LOVE_QUIET_NOTES, seed + 7) as string,
       };
     }
     const hard = HARD.has(loveHit.aspect);
@@ -394,7 +397,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     active: commsHits.length > 0,
     points: [...new Set(commsHits.map((c) => c.target))],
     note: commsHits.length
-      ? `${commsHits.slice(0, 2).map((c) => `Something is landing hard on ${COMMS_TECH_PRAXIS[c.target].field} (${c.aspect}, within ${c.orb}°).`).join(' ')} Today's snags arrive in words and in devices, and this is how to get through them: ${[...new Set(commsHits.slice(0, 2).map((c) => COMMS_TECH_PRAXIS[c.target].move))].join('. Or: ')}. The brief has to hand them one of those moves, said as an everyday moment they will recognise.`
+      ? `${commsHits.slice(0, 2).map((c) => `Something is landing hard on ${COMMS_TECH_PRAXIS[c.target].field} (${c.aspect}, within ${c.orb}°).`).join(' ')} Today's snags arrive in words and in devices, and this is how to get through them: ${[...new Set(commsHits.slice(0, 2).map((c) => pick(COMMS_TECH_PRAXIS[c.target].moves, seed + Math.round(c.orb * 100))))].join('. Or: ')}. The brief has to hand them one of those moves, said as an everyday moment they will recognise.`
       : '',
   };
 
@@ -408,7 +411,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     active: fogHits.length > 0,
     points: [...new Set(fogHits.map((c) => c.body))],
     note: fogHits.length
-      ? `${fogHits.slice(0, 2).map((c) => `Something is landing hard on their grip on the facts today, and what the fog looks like when it comes from ${c.body.toLowerCase()}: ${NEPTUNE_FOG[c.body]} (${c.aspect}, within ${c.orb}°).`).join(' ')} This is how to read it clearly: ${NEPTUNE_CLEAR_MOVE}. The brief has to invite them into that, gently, as a friend steadying them rather than as a warning that anyone is being less than straight with them.`
+      ? `${fogHits.slice(0, 2).map((c) => `Something is landing hard on their grip on the facts today, and what the fog looks like when it comes from ${c.body.toLowerCase()}: ${NEPTUNE_FOG[c.body]} (${c.aspect}, within ${c.orb}°).`).join(' ')} This is how to read it clearly: ${pick(NEPTUNE_CLEAR_MOVES, seed + Math.round(fogHits[0].orb * 100), 3)}. The brief has to invite them into that, gently, as a friend steadying them rather than as a warning that anyone is being less than straight with them.`
       : '',
   };
 
@@ -442,7 +445,15 @@ export function computeDailyTransits(natal: any, when: DateTime) {
           // The Moon's own wording: the natal point decides what the opening is
           // about, and the aspect decides how it is said.
           brightLead.body === 'Moon' && MOON_TO_NATAL[brightLead.target]
-            ? `Because the Moon is carrying it, these are the words: "${MOON_TO_NATAL[brightLead.target].byAspect[brightLead.aspect as MoonAspect]}". ${MOON_VOICE.move}.`
+            // Deliberately not handed over as a sentence to use. It used to say
+            // "these are the words" and quote the Moon's own line for this point
+            // and aspect — and since the same line is the right reading for every
+            // member whose Moon touches that same point, the writer lifted it
+            // whole and three readings for one morning came out with the same
+            // scene in them. What the note gives now is what the opening is about,
+            // in parts that are drawn per chart and per day; the sentence is the
+            // writer's own, and the read-back below holds it to that.
+            ? `Because the Moon is carrying it, the day's opening is about ${MOON_TO_NATAL[brightLead.target].field}: ${ASPECT_TONE[brightLead.aspect]}. It arrives as a mood rather than a plan — felt rather than decided, real, and passing. The move that takes it: ${pick(BRIGHT_IDEA[brightLead.target].moves, seed + Math.round(brightLead.orb * 100), 1)}. Write the opening in your own words as today's one opportunity, and say what the day is opening rather than what it guarantees.`
             : '',
           brightLead.body === 'Fast' ? `Because speed is carrying it: ${FAST_VOICE.arrives}. ${FAST_VOICE.move}.` : '',
           BODY_SCENES[brightLead.body] ? `The moment it looks like, and the one to write on the page: ${pick(BODY_SCENES[brightLead.body].soft, seed + Math.round(brightLead.orb * 100), 2)}.` : '',
@@ -510,7 +521,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
             return [
               `${praxis.field} — ${ASPECT_TONE[c.aspect]}. This is not today's weather but the season they are in (${c.body} on the natal ${c.target}, within ${c.orb}°): it has been true for weeks and will be for weeks more.`,
               `Do: ${praxis.do}.`,
-              `Watch: ${praxis.watch}.`,
+              `${pick(CAUTION_FRAMES, seed + Math.round(c.orb * 100), 4)} ${praxis.watch}.`,
               hard ? `Because this contact is tense: ${praxis.hard}.` : soft ? `Because this contact is easy: ${praxis.soft}.` : '',
               TARGET_FIELD[c.target] ? `What it lands on: ${TARGET_FIELD[c.target]}.` : '',
               scene ? `The moment it looks like: ${scene}.` : '',

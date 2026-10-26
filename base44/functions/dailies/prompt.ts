@@ -236,6 +236,29 @@ export function stockLinesIn(text: string, lang: Lang, extra: string[] = []): st
   return [...hits].slice(0, 6);
 }
 
+// The runs of words two texts share, and only the long ones. Six words in a row
+// is not a coincidence of two writers landing on the same idea: it is a sentence
+// lifted whole, which is what a member sees when they hold two readings side by
+// side. Kept to a handful so the correction can name them rather than quote two
+// whole readings back at the writer.
+const RUN_MIN = 6;
+
+export function sharedRuns(a: string, b: string, cap = 4): string[] {
+  const tokensOf = (t: string) =>
+    String(t || '').toLowerCase().replace(/[^\p{L}\s]+/gu, ' ').split(/\s+/).filter(Boolean);
+  const A = tokensOf(a);
+  const B = tokensOf(b);
+  if (A.length < RUN_MIN || B.length < RUN_MIN) return [];
+  const theirs = new Set<string>();
+  for (let i = 0; i + RUN_MIN <= B.length; i++) theirs.add(B.slice(i, i + RUN_MIN).join(' '));
+  const hits = new Set<string>();
+  for (let i = 0; i + RUN_MIN <= A.length && hits.size < cap; i++) {
+    const run = A.slice(i, i + RUN_MIN).join(' ');
+    if (theirs.has(run)) hits.add(run);
+  }
+  return [...hits];
+}
+
 // The four per-chart groups above flattened, with the needles broadened so a
 // variant is caught too ("leave the big decision" holds whether the member is
 // told to leave it for later or for tomorrow). Every line here is read back from
@@ -262,6 +285,21 @@ export const STOCK_RETRY: Record<Lang, (lines: string[]) => string> = {
     `Il brief è scivolato in ${w.map((x) => `"${x}"`).join(', ')}, le formule in cui il brief di ogni membro scivola da solo — è per questo che due letture sembrano una sola, e qui sono vietate del tutto. In particolare la parola "finestra" è vietata in ogni forma: nessuna finestra aperta, che si chiude, rapida o stretta, e nessun'altra parola che la sostituisca. Scrivi di nuovo l'INTERO brief, in italiano, dalla prima all'ultima riga, rispettando tutte le regole e dicendo le stesse cose con altre parole: nessuna frase, nessuna immagine e nessuna apertura può ripetere quelle formule né avvicinarsi.`,
   es: (w) =>
     `El informe ha caído en ${w.map((x) => `"${x}"`).join(', ')}, las fórmulas en las que cae solo el informe de cada miembro — por eso dos lecturas parecen una sola, y aquí están prohibidas del todo. En particular la palabra "ventana" está prohibida en toda forma: ninguna ventana abierta, que se cierra, rápida o estrecha, y ninguna otra palabra que la sustituya. Escribe de nuevo el INFORME ENTERO, en español, de la primera a la última línea, respetando todas las reglas y diciendo lo mismo con otras palabras: ninguna frase, ninguna imagen y ninguna apertura puede repetir esas fórmulas ni acercarse a ellas.`,
+};
+
+// Sent when the finished brief turned out to share a real run of words with
+// another reading for the same morning, or with one this member was already sent.
+// The notes are drawn per chart and per day so the substance can honestly be the
+// same for two people under the same sky — but a sentence appearing in two
+// readings is the one thing a member notices, and it is the thing they mean when
+// they say two readings looked alike.
+export const ECHO_RETRY: Record<Lang, (lines: string[]) => string> = {
+  en: (w) =>
+    `The brief repeated ${w.map((x) => `"${x}"`).join(', ')}, and those words stand, word for word, in another reading written for this same morning — or in one this member was already sent. Two readings for one day must not share a sentence, and a member must never be able to recognise yesterday in today. Write the WHOLE brief again, in English, from the first line to the last, keeping every rule above and every one of the day's notes, and say the same things in sentences of your own: not one clause, image, opening move or closing move may appear in another reading or in an earlier one.`,
+  it: (w) =>
+    `Il brief ha ripetuto ${w.map((x) => `"${x}"`).join(', ')}, e quelle parole stanno, identiche, in un'altra lettura scritta per questa stessa mattina — o in una già inviata a chi legge. Due letture per lo stesso giorno non possono condividere una frase, e chi legge non deve poter riconoscere ieri dentro oggi. Scrivi di nuovo l'INTERO brief, in italiano, dalla prima all'ultima riga, rispettando tutte le regole e tutte le note del giorno, e dicendo le stesse cose con frasi tue: nessuna parte, nessuna immagine, nessuna apertura e nessuna chiusura può comparire in un'altra lettura o in una precedente.`,
+  es: (w) =>
+    `El informe ha repetido ${w.map((x) => `"${x}"`).join(', ')}, y esas palabras están, idénticas, en otra lectura escrita para esta misma mañana — o en una que quien lee ya recibió. Dos lecturas para un mismo día no pueden compartir una frase, y quien lee no debe poder reconocer el ayer dentro del hoy. Escribe de nuevo el INFORME ENTERO, en español, de la primera a la última línea, respetando todas las reglas y todas las notas del día, y diciendo lo mismo con frases tuyas: ninguna parte, ninguna imagen, ninguna apertura y ningún cierre puede aparecer en otra lectura ni en una anterior.`,
 };
 
 // Sent when the finished brief used a forbidden word: the brief is written

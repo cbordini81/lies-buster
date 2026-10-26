@@ -205,6 +205,11 @@ export const SIXTH_HOUSE_UPKEEPS = [
   "top up the B, C and D vitamins you have been meaning to take, drink more water than usual, and make sure one of today's meals is a real one",
   "eat sitting down rather than standing up, keep water within reach all day, and get to bed half an hour earlier than usual",
   "take the B, C and D vitamins you keep postponing, put something green on the plate, and take the ten minutes outside you have been promising yourself since the weekend",
+  "eat something warm at a table rather than whatever is nearest, keep water beside you all day, and take the vitamins you keep meaning to take",
+  "get the ten minutes of daylight and the B, C and D vitamins in, and make the evening meal a proper one rather than a series of snacks",
+  "put the water bottle where you will see it, take the vitamins with the first meal rather than the last, and stop eating at the desk",
+  "take the vitamins with breakfast rather than in the evening, keep the water topped up, and give the body twenty minutes of movement rather than none",
+  "eat before the day gets loud rather than after, drink more water than the weather suggests, and get back the half hour of sleep the week has taken",
 ];
 
 // The points a person keeps their belief in themselves in. A hard contact to one
@@ -234,6 +239,9 @@ export const SELF_BELIEF_MOVES = [
   "so the brief steadies them on the decision the day is putting in front of them rather than on how they feel about themselves: name that decision, say plainly that they can go ahead with it, and let the sentence stay the size of the one thing it is about",
   "so the brief stands with them about the hour the doubt is costing them: name what waiting is actually spending today — the reply that goes unmade, the slot that fills up, the ask that gets harder the longer it is left — and leave it there, with nothing said about their worth or their nerve in general",
   "so the brief puts the plain sentence inside the smallest step of it: name what they would do in the next ten minutes if the doubt were not there, tell them plainly that they can do it, and stop",
+  "so the brief says the plain sentence about the thing they have already decided and are still calling a question: name it as it is, and let them hear that they can go ahead without collecting another opinion first",
+  "so the brief stands with them about what the doubt is costing today: name the message left unsent, the place not asked for, the hour spent rehearsing — and tell them plainly that their own judgement of it is worth more than the second opinion they were about to ask for",
+  "so the brief puts it inside something ordinary they are already doing today: name the step that is theirs whatever else the day does, tell them plainly that they can take it, and leave it there",
 ];
 
 // Where today's friction in words and devices lands. A hard contact to one of
@@ -241,22 +249,38 @@ export const SELF_BELIEF_MOVES = [
 // message that reads wrong, the call that drops, the file that will not open — so
 // the brief hands them one concrete way through it, in the everyday terms of a
 // snag they would recognise on the day it happens.
-export const COMMS_TECH_PRAXIS: Record<string, { field: string; move: string }> = {
+export const COMMS_TECH_PRAXIS: Record<string, { field: string; moves: string[] }> = {
   Uranus: {
     field: "the part of them that will not be managed: the interruption nobody asked for, and the freedom they will not trade",
-    move: "expect the unplanned interruption — the update, the outage, the meeting moved at the last minute — so put the important message out early, save what matters somewhere other than the one device, and have the phone call ready as the fallback when the app will not carry it",
+    moves: [
+      "expect the unplanned interruption — the update, the outage, the meeting moved at the last minute — so put the important message out early, save what matters somewhere other than the one device, and have the phone call ready as the fallback when the app will not carry it",
+      "save the important thing somewhere other than the one device, and arrange the fallback in advance: the number to ring when the app will not carry it, the copy that opens on the machine that works",
+      "put the thing that matters out early, before the day's interruptions start, and leave the two-way conversation for when both of them are actually in front of a screen",
+    ],
   },
   NorthNode: {
     field: "the direction they are growing toward, where their words are still unpractised because the room is new",
-    move: "say it plainly to the new person rather than perfectly to the old one: send the short version, ask the question they are embarrassed not to know, and confirm it landed",
+    moves: [
+      "say it plainly to the new person rather than perfectly to the old one: send the short version, ask the question they are embarrassed not to know, and confirm it landed",
+      "ask the question in the room where they are newest, say out loud that they are learning it, and confirm the answer arrived rather than assuming it did",
+      "put the request in writing rather than in a hint, keep it to a few lines, and check that it was received",
+    ],
   },
   SouthNode: {
     field: "the old comfortable habit they are outgrowing, and the familiar conversation they keep having instead of the one the day needs",
-    move: "have the conversation they keep circling: say the difficult thing out loud rather than in writing, and do not re-send the message that has already been answered once",
+    moves: [
+      "have the conversation they keep circling: say the difficult thing out loud rather than in writing, and do not re-send the message that has already been answered once",
+      "have the conversation that keeps being postponed rather than sending the fourth version of the same message",
+      "say the difficult thing out loud, once, early in the day, and resist reopening it afterwards by message",
+    ],
   },
   Midheaven: {
     field: "their work, their reputation and how they are seen in public — the meetings, the pitch and the paper trail",
-    move: "check the name in the recipient line before sending, put the phone in another room for the meeting, and send the summary while the call is still fresh rather than trusting the memory of it",
+    moves: [
+      "check the name in the recipient line before sending, put the phone in another room for the meeting, and send the summary while the call is still fresh rather than trusting the memory of it",
+      "keep the phone out of the room for the meeting, take the note on paper, and send the summary while the call is still fresh",
+      "have the name, the figure and the date checked before anything goes out under their name",
+    ],
   },
 };
 
@@ -274,11 +298,46 @@ export const NEPTUNE_FOG: Record<string, string> = {
   Fast: "speed on top of fog: the thing answered, sent or signed in a hurry before anyone read it properly",
 };
 
-// The one plain way to check, whatever the fog looks like: what is actually in
-// front of them rather than what they hope is there, and the detail confirmed
-// out loud rather than assumed.
-export const NEPTUNE_CLEAR_MOVE =
-  "before they act on it, name what is actually in front of them rather than what they hope is there: ask the plain question out loud and wait for the answer, look at what the person or the situation is actually doing rather than at what was said, and get the one detail nobody has confirmed checked before the decision is made";
+// The plain ways to check, whatever the fog looks like: what is actually in front
+// of them rather than what they hope is there, and the detail confirmed out loud
+// rather than assumed. Five of them, drawn per chart and per day, because the one
+// wording this used to carry arrived word for word in every reading written on a
+// foggy day, and two briefs that share a sentence read as one brief.
+export const NEPTUNE_CLEAR_MOVES = [
+  "before they act on it, name what is actually in front of them rather than what they hope is there: ask the plain question out loud and wait for the answer, look at what the person or the situation is actually doing rather than at what was said, and get the one detail nobody has confirmed checked before the decision is made",
+  "have them separate what they know from what they have been told: the facts they could write down, the part they are assuming, and the one question that would settle it — and ask that question before anything is agreed",
+  "have them look at the behaviour rather than the words: what the person has actually done this month, what the paperwork actually says, and whether the kind thing was ever followed by anything",
+  "have them check the one detail everybody has been polite about: the date, the figure, the name on the agreement — read out loud rather than remembered",
+  "have them put the decision off until they have seen the thing itself rather than the description of it: the actual account, the actual room, the actual reply",
+];
+
+// How the day's caution is introduced in the notes. Left to itself the note said
+// "Watch: ...", and because that label is the same in every note on every day,
+// every reading in every language opened its warning sentence with the same two
+// words — which is the first thing a member notices when two mornings are read
+// side by side. The frame is drawn per chart and per day, and no longer reads as a
+// label to be lifted.
+export const CAUTION_FRAMES = [
+  "One thing to step around today:",
+  "The day's snag, worth getting ahead of:",
+  "What can trip them up:",
+  "Where today gets sticky:",
+  "The one thing to do differently:",
+  "The friction to expect:",
+  "The catch in the day:",
+  "What is worth handling early:",
+];
+
+// The quiet heart, worded five ways. A day with nothing pressing on the love life
+// used to hand every member the same sentence about it, which meant the closing
+// paragraph of every such reading was identical.
+export const LOVE_QUIET_NOTES = [
+  "Nothing today is pressing on the love life: no heat, no friction and no demand. If there is something to say to someone, say it for its own sake rather than waiting for the day to ask for it.",
+  "The heart has no weather of its own today. Whoever is close to them is close to them on the ordinary terms of any other day, and the friendly thing done for no reason is the day's one move.",
+  "Nothing is being asked of the love life today — no decision, no repair, no declaration. A plain hour with someone they like is the whole of what the day offers there.",
+  "The day has nothing to say about love, which is its own kind of quiet: nobody is drifting, nothing needs settling, and the small kindness they feel like offering is worth offering anyway.",
+  "Love is neither favoured nor tested today. The person who matters is where they were yesterday, and the only thing worth doing there is the ordinary thing they would have done regardless.",
+];
 
 // The day a genuinely good idea arrives. An easy contact — a conjunction, a
 // sextile or a trine — to natal Sun, Jupiter or Neptune is not another small
@@ -334,36 +393,48 @@ export const OPENING_VOICE: Record<string, { arrivals: string[] }> = {
     arrivals: [
       "it arrives as confidence: the day puts them in the light, so what they say carries further than they expect and the right person is more likely to listen",
       "it arrives as being seen: the room is more willing than usual to take them at their word, so the thing they have kept quiet about is worth saying out loud",
+      "it arrives as a straight invitation to be counted: the room is asking, and the answer they give today is the one that stands",
+      "it arrives as permission: the thing they have been treating as presumptuous is, today, simply the next step",
     ],
   },
   Moon: {
     arrivals: [
       "it arrives as a mood rather than a plan — a felt sense that the moment is right, real but passing, which is why it has to be acted on while it is still felt",
       "it arrives as a wave of good feeling about someone or something — warm, quick, and easy to talk themselves out of, so it is worth acting on inside the hour rather than the week",
+      "it arrives as a passing warmth that will not survive being reasoned with, so the hour it is felt in is the hour to use",
+      "it arrives as an unearned good mood about one specific thing, and it is real enough to act on today",
     ],
   },
   Mercury: {
     arrivals: [
       "it arrives in words: the sentence that suddenly lands, the message that almost writes itself, the question that finally gets a straight answer",
       "it arrives in a conversation: the call that clears the backlog, the reply that comes back warmer than expected, the detail confirmed at last",
+      "it arrives in a sentence that comes out right the first time, without the three rehearsals it usually takes",
+      "it arrives in someone else's answer: the reply that lands sooner and warmer than they were braced for",
     ],
   },
   Venus: {
     arrivals: [
       "it arrives as warmth between people: an easier yes, a kinder exchange, something worth having offered without being asked for",
       "it arrives as a softening in the room: the apology that goes better than it should, the invitation accepted, the price agreed without a fight",
+      "it arrives as an easier yes than they had prepared themselves for",
+      "it arrives as an ordinary kindness offered before anyone asked for it",
     ],
   },
   Mars: {
     arrivals: [
       "it arrives as nerve: the moment they can simply do the thing instead of planning it, with the energy to carry it through",
       "it arrives as plain readiness: the body willing before the mind has finished arguing, which is the moment to begin rather than to prepare",
+      "it arrives as the plain ability to begin without the usual argument with themselves first",
+      "it arrives as the momentum of one thing already moving, which is worth riding rather than redirecting",
     ],
   },
   Fast: {
     arrivals: [
       "it arrives quickly and does not stay — a genuine opening on the table now and gone by tomorrow if it is left there",
       "it arrives in a short stretch of the day: an answer comes back faster than expected, and the step after it has to be taken straight away",
+      "it arrives as an answer that comes back within the hour and has to be acted on while it is warm",
+      "it arrives in a brief window of the day that will not come round again",
     ],
   },
 };
@@ -388,11 +459,23 @@ export const BODY_SCENES: Record<string, { hard: string[]; soft: string[] }> = {
       "the moment they are about to explain themselves a third time to someone who decided before they started",
       "the ask they shrink while writing it, until their own name in the line reads like an apology",
       "the meeting where they nearly let a good idea be credited to whoever speaks next",
+      "the sentence they rehearse in the car and then leave out of the meeting entirely",
+      "the apology they add to the top of a message that had nothing to apologise for",
+      "the decision they hand to someone else rather than be the one who chose",
+      "the doorway where they wait to be welcomed in before saying why they came",
+      "the hour they spend making themselves smaller than the room they are standing in",
+      "the no they do not say, and the afternoon it costs them afterwards",
     ],
     soft: [
       "the yes that arrives on the first ask because they finally said it plainly, once",
       "the introduction where they say what they actually do now rather than what they used to",
       "the credit they take out loud instead of handing it to the room",
+      "the room where they say their own name first rather than waiting to be asked",
+      "the work they sign rather than quietly hand over to whoever is nearer the front",
+      "the doorway they walk in at their own pace instead of at the room's",
+      "the price they say out loud without softening it on the way",
+      "the invitation they answer for themselves rather than passing to someone bolder",
+      "the first line of the proposal, written before anyone asked to see it",
     ],
   },
   Moon: {
@@ -400,11 +483,23 @@ export const BODY_SCENES: Record<string, { hard: string[]; soft: string[] }> = {
       "the small thing that lands harder than it should, and the hour it takes to see it for what it is",
       "the reply written twice and never sent, because it is late and the mood is loud",
       "the evening that arrives with the fridge half empty and everyone tired, including them",
+      "the hour when everything feels like too much and the only real problem is that nobody has eaten",
+      "the message they read three times looking for a second meaning that is not there",
+      "the night they take the day's mood to bed and lie awake running it again",
+      "the afternoon they decide something permanent about a feeling that will have moved by dinner",
+      "the tired answer given to a question that deserved a proper one",
+      "the silence they fill with a purchase, and the parcel arriving on Tuesday",
     ],
     soft: [
       "the kitchen where the day finally gets talked about properly, over something warm",
       "the message from the person who always steadies them, arriving the day they needed it",
       "the bed made early and the phone left in the other room",
+      "the slow morning where they finally eat something sitting down",
+      "the friend who rings without being asked on the day it was needed",
+      "the early night taken on purpose rather than collapsed into",
+      "the table set for the two of them and nothing else planned",
+      "the hour spent doing nothing useful in the room they like best",
+      "the washing up done with the radio on and nobody talking",
     ],
   },
   Mercury: {
@@ -412,11 +507,23 @@ export const BODY_SCENES: Record<string, { hard: string[]; soft: string[] }> = {
       "the reply dashed off in a car park and read back later with a wince",
       "the number said out loud before it was checked, in a meeting already moving on",
       "the form half-filled on the kitchen table since Tuesday, one field short of finished",
+      "the appointment made for the wrong week and only noticed at the door",
+      "the question they answer too quickly because someone was waiting for it",
+      "the paragraph rewritten four times for a reply that needed one line",
+      "the short message read in the harshest available tone before the facts arrive",
+      "the message forwarded to the wrong person, and the minute after it is sent",
+      "the third version of the same email, each one further from what they meant",
     ],
     soft: [
       "the ten-minute call that clears three weeks of back-and-forth",
       "the two-line message that finally gets a straight answer",
       "the note written before the appointment, so nothing gets lost at the desk",
+      "the small call made in two minutes after a week of avoiding it",
+      "the confirmation sent in one line that ends the whole back-and-forth",
+      "the question asked plainly and answered just as plainly",
+      "the list written on paper rather than carried in the head",
+      "the explanation given once, properly, instead of three times vaguely",
+      "the arrangement confirmed out loud while both of them are still in the room",
     ],
   },
   Venus: {
@@ -424,11 +531,23 @@ export const BODY_SCENES: Record<string, { hard: string[]; soft: string[] }> = {
       "the price they agree to so the room stays comfortable, and how it feels by the weekend",
       "the present bought in a hurry that says nothing about who the person actually is",
       "the old photo, the old number, the reopening they have been circling all week",
+      "the evening they agree to that they already know they will want to leave early",
+      "the compliment softened into a joke as it leaves their mouth",
+      "the round they pay for rather than say what the money is actually about",
+      "the yes given to keep the peace, and the three weeks it costs them afterwards",
+      "the thing they say they do not mind, said in the tone that shows they do",
+      "the discount they accept for something they were proud of",
     ],
     soft: [
       "the small beautiful thing they finally put in the house, because they live there",
       "the thank-you said out loud instead of assumed",
       "the treat they actually chose, eaten slowly, with nobody doing the arithmetic",
+      "the gift chosen because it is theirs rather than because it was on offer",
+      "the price said out loud without a discount attached to it",
+      "the hour given to something that is only for pleasure and nobody's benefit",
+      "the affection offered first, in the ordinary middle of the day",
+      "the thing they keep because it is good, not because it was expensive",
+      "the evening made lovely on purpose, and the small bill that follows it",
     ],
   },
   Mars: {
@@ -436,11 +555,23 @@ export const BODY_SCENES: Record<string, { hard: string[]; soft: string[] }> = {
       "the message typed at midnight and sent before sleep could argue with it",
       "the repair done fast with the wrong tool, while the kettle is still on",
       "the corner taken at speed on the way to somewhere they are already late for",
+      "the task forced through at the end of the day when the body had already stopped",
+      "the cupboard door, the wet floor, the thing walked into in a hurry",
+      "the question asked twice, sharper the second time, because the answer was slow",
+      "the frustration aimed at whoever happened to be standing nearest",
+      "the stair taken two at a time with an armful of things",
+      "the sentence that ends a conversation they did not want to have anyway",
     ],
     soft: [
       "the hard task done first, while the house is still quiet",
       "the walk that burns off the argument before anyone else gets home",
       "the thing they have been circling for a month, done in one clean hour",
+      "the first twenty minutes of the morning given to the job they have been avoiding for weeks",
+      "the errand run on foot because the weather made the walk the point of it",
+      "the disagreement settled in the gym rather than at the kitchen table",
+      "the heavy thing carried in one trip because they were ready for it",
+      "the physical job done early, before the day had a chance to ask twice",
+      "the effort spent on the thing that will still be standing next month",
     ],
   },
   Fast: {
@@ -448,12 +579,22 @@ export const BODY_SCENES: Record<string, { hard: string[]; soft: string[] }> = {
       "the keys, the wallet and the door checked twice on the way back in",      "the last email of the day, sent at the exact moment their attention had gone",
       "the thing read once and sent before anyone read it twice",
       "the appointment arrived at with the wrong details in hand",
+      "the answer given before the question had finished, in a meeting already moving on",
+      "the bag, the badge, the charger left behind at the desk",
+      "the shortcut that adds twenty minutes to the journey",
+      "the decision made in the doorway while looking for the keys",
+      "the two minutes spent hunting for the thing they were holding",
     ],
     soft: [
       "the errand that takes ten minutes because they stopped deciding and went",
       "the small thing finished in one go, before it can start living on the list",
       "the message sent in one go rather than drafted three times over",
       "the small job done on the way past instead of added to the list",
+      "the queue that moves because they were ready before it formed",
+      "the reply that comes back in minutes because the ask was short and clear",
+      "the quick favour done now rather than promised for Thursday",
+      "the thing carried out to the car in one trip",
+      "the form completed while the page was still open",
     ],
   },
   // The two slow bodies. Their contact is the season rather than the day, so the
@@ -464,11 +605,23 @@ export const BODY_SCENES: Record<string, { hard: string[]; soft: string[] }> = {
       "the form that has been sitting half-finished since the spring, and the afternoon it finally gets done",
       "the promise made in a tired week that is now costing more than it did when they agreed to it",
       "the third week of carrying something that was never handed to them in the first place",
+      "the renewal that takes the money on Friday whether or not it was meant",
+      "the favour done so long ago that nobody, including them, remembers asking for it",
+      "the evening given to paperwork instead of to the people waiting in the next room",
+      "the deadline they agreed to before they knew what the year would look like",
+      "the thing they keep meaning to sort out, now in its second year on the list",
+      "the responsibility they picked up in one tired moment and have not put down since",
     ],
     soft: [
       "the quiet hour put into the thing nobody will congratulate them for, and how solid it looks afterwards",
       "the small commitment made and actually kept, a month after it was made",
       "the paperwork finished properly the first time, and the free evening it buys them",
+      "the month-old promise kept without anyone noticing it was kept",
+      "the account settled properly, once, and the quiet that follows",
+      "the small thing done weekly rather than perfectly",
+      "the limit held kindly and held anyway",
+      "the boring task begun before it was urgent and finished before it was late",
+      "the decision taken slowly and then not revisited",
     ],
   },
   NorthNode: {
@@ -476,11 +629,23 @@ export const BODY_SCENES: Record<string, { hard: string[]; soft: string[] }> = {
       "the room where everybody else knows the shorthand and they are still asking the obvious question",
       "the invitation to try something they have never done, and the familiar excuse arriving right on time",
       "the old conversation they could have word for word in their sleep, offered to them again",
+      "the new system they are using the long way round because they have not asked how it works",
+      "the question they nod along to and look up afterwards, alone",
+      "the role they keep playing in the group because it is the one they are known for",
+      "the beginner's mistake that arrives as proof they should not be there at all",
+      "the familiar seat taken again, out of habit rather than preference",
+      "the introduction they get through without saying what they are actually learning",
     ],
     soft: [
       "the first time they say 'I'm new to this' out loud instead of pretending",
       "the small yes to something unfamiliar that costs them an hour and pays back a month",
       "the question they have been too embarrassed to ask, asked, and answered kindly",
+      "the first attempt made in front of someone rather than practised alone",
+      "the introduction where they say they are learning this rather than that they know it",
+      "the class, the group, the room where everyone is a beginner alongside them",
+      "the new route home taken because the old one had stopped being interesting",
+      "the email to the person they assumed was out of reach, answered the same day",
+      "the thing tried once, badly, and enjoyed anyway",
     ],
   },
 };
@@ -506,6 +671,10 @@ export const OPENING_MOVES = [
   "Open on the two moves the opening asks for, said as instructions rather than as encouragement: do this, then do that.",
   "Open with the day's opening and the one thing that will get in its way side by side, so both are on the page in the first breath.",
   "Open by saying plainly what the day is giving them and what it is not — the one thing that is easier today, named, with no build-up at all.",
+  "Open on the smallest piece of the opening and let the rest arrive later: one action, in the first sentence, plainly.",
+  "Open by naming the part of the day the opening belongs to — the morning, the phone call, the lunch hour — and put the move inside it.",
+  "Open on what they would regret more if the day went by unused: one concrete thing, said as a fact rather than as a forecast.",
+  "Open by handing them the move first and the reason second: do this, because the day makes it easy.",
 ];
 
 export const CLOSING_MOVES = [
@@ -515,6 +684,10 @@ export const CLOSING_MOVES = [
   "Close warmly but flatly: one ordinary sentence about the two of them, with no flourish and no summary of what went before.",
   "Close by naming what not to say, or what not to decide yet, so the last line protects them rather than encourages them.",
   "Close on what the evening can hold at its own size — the hour, the meal, the call — and let the brief end there.",
+  "Close by leaving the heart with one plain sentence they could say tonight, and stop before explaining why it matters.",
+  "Close on the smallest thing that would make the evening feel like their own, and let the brief end there.",
+  "Close on what is already good between them rather than on what to do about it.",
+  "Close on the one thing not to spend the evening deciding.",
 ];
 
 // The lines this brief family drifts into on its own. They are not wrong; they
@@ -605,15 +778,24 @@ export const LOVE_MOVES: Record<string, string[]> = {
     "so the brief asks them to say the unspoken thing plainly and kindly, in a sentence they could actually say out loud today",
     "so the brief has them put the thing between them into words early and without an accusation, rather than after the day has decided it for them",
     "so the brief asks them to renegotiate the matter out loud instead of holding it politely for another week",
+    "so the brief has them say the plain sentence about what they want from the other person, today, without building a test around it",
+    "so the brief asks them to put the thing that has been circling into one honest sentence, said to the other person's face rather than into a message",
+    "so the brief has them choose the quieter version of the same conversation: fewer words, said earlier in the day rather than at the end of it",
   ],
   soft: [
     "so the brief asks them to give the warmth first and name it while they do, rather than waiting to be met halfway",
     "so the brief has them say the affectionate thing in plain words today, so the other person is not left to guess at it",
     "so the brief asks them to make one small real move towards the person they love, in the ordinary hour they actually have",
+    "so the brief has them say the warm thing and let it be heard rather than assumed, in the hour the two of them are already spending together",
+    "so the brief asks them to make one small plan for the two of them and keep it, rather than waiting for a better week",
+    "so the brief has them give the affection first and name it as they do, so the other person is not left to work it out afterwards",
   ],
   close: [
     "so the brief asks them to say the affectionate thing plainly, for its own sake rather than because the day asked for it",
     "so the brief has them take one plain step towards the person in front of them, and leave it at that",
     "so the brief asks them to name what they want from the person they are close to, in one sentence, warmly",
+    "so the brief has them say the affectionate thing plainly and then leave it alone, without checking how it landed",
+    "so the brief asks them to give the person in front of them the ordinary hour rather than a speech",
+    "so the brief has them name one specific thing they appreciate out loud today, rather than something general",
   ],
 };

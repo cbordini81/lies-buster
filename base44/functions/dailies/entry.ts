@@ -3,7 +3,7 @@ import { DateTime } from 'npm:luxon@3.5.0';
 import { computeNatal, computeDailyTransits } from '../../shared/dailyTransits.ts';
 import { hasFullAccess } from '../../shared/entitlement.ts';
 import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
-import { buildDailyPrompt, LANGUAGE_RETRY, BANNED_RETRY, STOCK_RETRY, LENGTH_RETRY, LENGTH_CUT, MAX_WORDS, countWords, looksWrongLanguage, bannedWordsIn, stockLinesIn, ALL_STOCK_LINES } from './prompt.ts';
+import { buildDailyPrompt, LANGUAGE_RETRY, BANNED_RETRY, STOCK_RETRY, ECHO_RETRY, LENGTH_RETRY, LENGTH_CUT, MAX_WORDS, countWords, looksWrongLanguage, bannedWordsIn, stockLinesIn, sharedRuns, ALL_STOCK_LINES } from './prompt.ts';
 
 // Dailies — the daily practical brief.
 //
@@ -36,7 +36,7 @@ const rateLimitOk = createRateLimiter(20);
 // filed under an older wording, so a correction reaches the members who already
 // read that day's brief instead of them reading yesterday's version of it until
 // their midnight turns the page.
-const BRIEF_VINTAGE = 'v8';
+const BRIEF_VINTAGE = 'v9';
 
 export default async function (req) {
   try {
@@ -317,6 +317,63 @@ export default async function (req) {
         countWords(final) <= Math.max(countWords(guidance), MAX_WORDS)
       ) {
         guidance = final;
+      }
+    }
+
+    // The last thing a member notices, and the one no rule above can catch: two
+    // readings for the same morning that share a sentence. The notes and the
+    // moments are drawn per chart and per day, so this is the final read-back —
+    // the finished brief is held against the readings already filed for this same
+    // day and language by other members, and against this member's own recent
+    // mornings, and written once more when it turns out to repeat a real run of
+    // words from any of them. A same-chart brief from an earlier vintage is left
+    // out on purpose: that is not another reading, it is this one, older.
+    // Failing to read them costs the member nothing — the brief stands as written.
+    let others: string[] = [];
+    try {
+      const day = await base44.asServiceRole.entities.DailyBrief.filter(
+        { date: readingDate, lang },
+        { sort: '-created_date', limit: 12 },
+      );
+      const list = Array.isArray(day) ? day : ((day as any)?.items || []);
+      const mine = chartKey.split('|').slice(0, -1).join('|');
+      others = list
+        .filter((b: any) => b?.guidance && String(b.chart_key || '').split('|').slice(0, -1).join('|') !== mine)
+        .map((b: any) => String(b.guidance))
+        .slice(0, 8);
+    } catch (err) {
+      console.warn('dailies: could not read the morning\'s other briefs', { message: (err as any)?.message });
+    }
+
+    const echoesIn = (text: string) => {
+      const found = new Set<string>();
+      for (const other of [...previousBriefs, ...others]) {
+        for (const run of sharedRuns(text, other)) found.add(run);
+      }
+      return [...found].slice(0, 4);
+    };
+
+    // Asked for twice at most: a draft that comes back with the same sentence in
+    // it is not worth keeping, and one clean draft is what the member is owed. A
+    // draft is kept only when it genuinely carries fewer of those runs than the
+    // text it stands in for, so the brief can only ever move away from the other
+    // readings, never towards them.
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const echoes = echoesIn(guidance);
+      if (!echoes.length) break;
+      console.warn('dailies: brief repeated another reading for this morning, casting again', { lang, echoes, attempt: attempt + 1 });
+      const own = await writeBrief(ECHO_RETRY[lang](echoes));
+      if (
+        own.length >= 60 &&
+        !looksWrongLanguage(own, lang) &&
+        bannedWordsIn(own, lang).length === 0 &&
+        stockLinesIn(own, lang, voiceAvoid).length <= stockLinesIn(guidance, lang, voiceAvoid).length &&
+        countWords(own) <= Math.max(countWords(guidance), MAX_WORDS) &&
+        echoesIn(own).length < echoes.length
+      ) {
+        guidance = own;
+      } else {
+        break;
       }
     }
 
