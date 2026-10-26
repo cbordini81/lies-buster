@@ -37,6 +37,7 @@ import { BODY_PRAXIS, ASPECT_TONE, TARGET_FIELD, HOUSE_FIELD, RETROGRADE_NOTE, L
 // in the reading.
 import { MOON_TO_NATAL, MOON_VOICE, type MoonAspect } from './moonPraxis.ts';
 import { momentParts, heartParts, partsLine, heartLine } from './momentParts.ts';
+import { adviceFor } from './adviceForge.ts';
 import { FAST_TO_NATAL, FAST_VOICE } from './fastPraxis.ts';
 import { isBirthDateInRange, MIN_BIRTH_YEAR, MAX_BIRTH_YEAR } from './birthDate.ts';
 
@@ -478,9 +479,14 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     }
     return [
       `${praxis.field} — ${ASPECT_TONE[c.aspect]}.`,
-      `Do: ${moon ? moon.byAspect[c.aspect as MoonAspect] : praxis.do}.`,
-      `${pick(CAUTION_FRAMES, seed + Math.round(c.orb * 100), i)} ${praxis.watch}.`,
-      hard ? `Because this contact is tense: ${praxis.hard}.` : soft ? `Because this contact is easy: ${praxis.soft}.` : '',
+      `Private shorthand for the writer — the advice this note carries, never to appear on the page in these words, and to be said in your own sentence with an object from the parts below in it: ${moon ? moon.byAspect[c.aspect as MoonAspect] : praxis.do}. ${pick(CAUTION_FRAMES, seed + Math.round(c.orb * 100), i)} ${praxis.watch}${hard ? ` ${praxis.hard}` : soft ? ` ${praxis.soft}` : ''}.`,
+      // The advice itself, put together from this contact's own facts: the shape
+      // the day arrives in, the room of THEIR chart the point sits in, and the
+      // element of the sign it was cast in. This is what makes the advice this
+      // member's rather than the body's — the sentence the note used to carry was
+      // shared by everyone whose day touched that body, and the two readings met
+      // there.
+      adviceFor({ aspect: c.aspect, house: room?.house, sign: room?.sign, seed: seed + Math.round(c.orb * 100) + i * 31 }),
       TARGET_FIELD[c.target] ? `What it lands on: ${TARGET_FIELD[c.target]}.` : '',
       room ? `What that point is doing in THEIR own chart, which is what makes this note theirs rather than anybody's: the natal ${c.target} was cast in ${room.sign}, and it lives in ${room.house ? HOUSE_FIELD[room.house] : 'a room only a birth time would name'}, so today's ${praxis.field} reaches them there. That room is theirs alone and the example belongs inside it.` : '',
       room && room.house && HOUSE_SCENES[room.house] ? `The room of their own life it lands in — this room is theirs, name it in your own words and never use this line: ${HOUSE_SCENES[room.house]}.` : '',
@@ -584,7 +590,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
         `${hard ? praxis.hard : soft ? praxis.soft : praxis.do}. Say that inside the moment above rather than as a statement about the heart.`,
         heartRoom,
         `What to watch: ${praxis.watch}.`,
-        `${pick(LOVE_MOVES[hard ? 'hard' : soft ? 'soft' : 'close'], seed + Math.round(loveHit.orb * 100), 2) || ''}`,
+        `Private shorthand for the heart's advice — never on the page in these words: ${pick(LOVE_MOVES[hard ? 'hard' : soft ? 'soft' : 'close'], seed + Math.round(loveHit.orb * 100), 2) || ''}`,
         timeKnown ? `Where it plays out: ${HOUSE_FIELD[loveHit.house]}.` : '',
         loveHit.retrograde ? `${RETROGRADE_NOTE[loveHit.body]}.` : '',
         loveMoment ? `The hour the heart moves today, on their own clock: ${loveMoment.label}.` : '',
@@ -750,7 +756,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
             const parts = momentParts(seed + 400, Math.round(c.orb * 100));
             return [
               `${praxis.field} — ${ASPECT_TONE[c.aspect]}. This is not today's weather but the season they are in (${c.body} on the natal ${c.target}, within ${c.orb}°): it has been true for weeks and will be for weeks more.`,
-              `Do: ${praxis.do}.`,
+              `Private shorthand for the advice — never on the page in these words: ${praxis.do}.`,
               `${pick(CAUTION_FRAMES, seed + Math.round(c.orb * 100), 4)} ${praxis.watch}.`,
               hard ? `Because this contact is tense: ${praxis.hard}.` : soft ? `Because this contact is easy: ${praxis.soft}.` : '',
               TARGET_FIELD[c.target] ? `What it lands on: ${TARGET_FIELD[c.target]}.` : '',

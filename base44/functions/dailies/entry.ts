@@ -36,7 +36,7 @@ const rateLimitOk = createRateLimiter(20);
 // filed under an older wording, so a correction reaches the members who already
 // read that day's brief instead of them reading yesterday's version of it until
 // their midnight turns the page.
-const BRIEF_VINTAGE = 'v25';
+const BRIEF_VINTAGE = 'v27';
 
 export default async function (req) {
   try {
@@ -448,6 +448,55 @@ export default async function (req) {
         stockLinesIn(own, lang, voiceAvoid).length <= stockLinesIn(guidance, lang, voiceAvoid).length &&
         countWords(own) <= Math.max(countWords(guidance), MAX_WORDS) &&
         echoesIn(own).length < echoes.length
+      ) {
+        guidance = own;
+      } else {
+        break;
+      }
+    }
+
+    // THE LAST READ-BACK — EVERY CHECK AT ONCE. Each rewrite above trades one
+    // check for another: a draft cast to avoid repeating another reading can bring
+    // back the sentence about the heart, and a draft cast to shorten the brief can
+    // bring back a line from the family's pool. One reading went out that way, with
+    // the heart reported on the page after that very check had already been run and
+    // passed — and that is the sentence members quote back. So the finished brief is
+    // read back once more against every check together, and cast again while any of
+    // them is still on the page: the rewrite is handed every problem at once rather
+    // than one at a time, and a draft is kept when it carries strictly fewer of them
+    // than the text it replaces, in the member's own language, no longer than what
+    // it stands in for, and no more repetitive of another reading than that text was.
+    const problemsIn = (text: string) =>
+      bannedWordsIn(text, lang).length
+      + toneWordsIn(text, lang).length
+      + stockLinesIn(text, lang, voiceAvoid).length
+      + heartStateIn(text, lang).length
+      + closingMaximIn(text, lang).length;
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const banned = bannedWordsIn(guidance, lang);
+      const tone = toneWordsIn(guidance, lang);
+      const stock = stockLinesIn(guidance, lang, voiceAvoid);
+      const heart = heartStateIn(guidance, lang);
+      const maxim = closingMaximIn(guidance, lang);
+      if (!banned.length && !tone.length && !stock.length && !heart.length && !maxim.length) break;
+      console.warn('dailies: the finished brief still carries something it must not — casting once more with every check at once', {
+        lang, banned, tone, stock, heart, maxim, words: countWords(guidance), attempt: attempt + 1,
+      });
+      const instruction = [
+        banned.length ? BANNED_RETRY[lang](banned) : '',
+        tone.length ? TONE_RETRY[lang](tone) : '',
+        heart.length ? HEART_STATE_RETRY[lang](heart) : '',
+        maxim.length ? CLOSING_MAXIM_RETRY[lang](maxim) : '',
+        stock.length ? STOCK_RETRY[lang](stock) : '',
+      ].filter(Boolean).join('\n\n');
+      const own = await writeBrief(instruction);
+      if (
+        own.length >= 60 &&
+        !looksWrongLanguage(own, lang) &&
+        problemsIn(own) < problemsIn(guidance) &&
+        echoesIn(own).length <= echoesIn(guidance).length &&
+        countWords(own) <= Math.max(countWords(guidance), MAX_WORDS)
       ) {
         guidance = own;
       } else {
