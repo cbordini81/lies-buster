@@ -136,6 +136,86 @@ export function bannedWordsIn(text: string, lang: Lang): string[] {
   return [...found].slice(0, 6);
 }
 
+// The register the brief is written in: warm, plain, down to earth, a person
+// talking to a person. The rules ask for it and drafts still come back in a
+// managerial register — "your capacity to start tasks without waiting for
+// external validation is high today" is a true reading written in the language
+// of a performance review, and there is nothing warm or practical in it. That is
+// the same failure as a stock line and it is caught the same way: the finished
+// brief is read back for these words, and cast again when one of them is on the
+// page. They are deliberately NOT named in the instructions above, for the reason
+// the stock lines are not: a word a brief is taught to avoid is a word it has
+// just read.
+const TONE: Record<Lang, RegExp[]> = {
+  en: [
+    /\bcapacit(y|ies)\b/i,
+    /\bcommunicat(e|es|ed|ing|ion|ions)\b/i,
+    /\bvalidat(e|es|ed|ing|ion|ions)\b/i,
+    /\boptimi[sz](e|es|ed|ing)\b/i,
+    /\boptimal\b/i,
+    /\bleverag(e|es|ed|ing)\b/i,
+    /\bmindset(s)?\b/i,
+    /\balign(ed|ment|ments)?\b/i,
+    /\bbandwidth\b/i,
+    /\bprioriti[sz](e|es|ed|ing|ation)\b/i,
+    /\bself-care\b/i,
+    /\bresilien(ce|t)\b/i,
+    /\bempower(s|ed|ing|ment)?\b/i,
+    /\bauthentic(ity)?\b/i,
+    /\bjourney\b/i,
+    /\babundance\b/i,
+    /\bmanifest(s|ed|ing)?\b/i,
+    /\bnavigat(e|es|ed|ing)\b/i,
+    /\bunpack(s|ed|ing)?\b/i,
+    /\blean(ing)? into\b/i,
+    /\bhold(ing)? space\b/i,
+    /\btune in\b/i,
+    /\bshow up for yourself\b/i,
+  ],
+  it: [
+    /\bcapacit(à|a)\b/i,
+    /\bvalidazion(e|i)\b/i,
+    /\bmindset\b/i,
+    /\bresilienz(a|e)\b/i,
+    /\bself-care\b/i,
+    /\bempowerment\b/i,
+  ],
+  es: [
+    /\bcapacidad(es)?\b/i,
+    /\bvalidaci[oó]n(es)?\b/i,
+    /\bmindset\b/i,
+    /\bresilienci(a|as)\b/i,
+    /\bself-care\b/i,
+    /\bempoderamiento\b/i,
+    /\bempoderar\b/i,
+  ],
+};
+
+// Every clinical or corporate word the brief actually used, in the order written.
+export function toneWordsIn(text: string, lang: Lang): string[] {
+  const found = new Set<string>();
+  for (const re of TONE[lang]) {
+    const scan = new RegExp(re.source, 'gi');
+    let m: RegExpExecArray | null;
+    while ((m = scan.exec(text))) {
+      found.add(m[0].toLowerCase());
+      if (m.index === scan.lastIndex) scan.lastIndex++;
+    }
+  }
+  return [...found].slice(0, 6);
+}
+
+// Sent when the brief fell into that register: written again from the start,
+// with the same moments and the same advice, in ordinary spoken words.
+export const TONE_RETRY: Record<Lang, (words: string[]) => string> = {
+  en: (w) =>
+    `The brief used the word(s) ${w.join(', ')}, which belong to the language of performance reviews, coaching and corporate writing, not to a warm, practical morning brief. Write the WHOLE brief again, in English, from the first line to the last, keeping every rule above, every moment and every piece of advice it carried, and say all of it the way a straight-talking friend with real experience would say it out loud: ordinary everyday words, short plain sentences, concrete things and people. Nothing formal, nothing impressive, nothing abstract.`,
+  it: (w) =>
+    `Il brief ha usato la parola/le parole ${w.join(', ')}, che appartengono al linguaggio delle valutazioni, del coaching e delle aziende, non a un brief caldo e pratico del mattino. Scrivi di nuovo l'INTERO brief, in italiano, dalla prima all'ultima riga, rispettando tutte le regole e mantenendo ogni momento e ogni consiglio, e dì tutto come lo direbbe ad alta voce un amico schietto con esperienza vera: parole comuni, frasi brevi e piane, cose e persone concrete. Niente di formale, niente di aziendale, niente di astratto.`,
+  es: (w) =>
+    `El informe ha usado la palabra/las palabras ${w.join(', ')}, que pertenecen al lenguaje de las evaluaciones, el coaching y las empresas, no a un informe cálido y práctico de la mañana. Escribe de nuevo el INFORME ENTERO, en español, de la primera a la última línea, respetando todas las reglas y manteniendo cada momento y cada consejo, y di todo como lo diría en voz alta un amigo franco con experiencia real: palabras corrientes, frases cortas y llanas, cosas y personas concretas. Nada formal, nada corporativo, nada abstracto.`,
+};
+
 // The brief family's own tics: the lines every brief drifts into, which are true
 // of anybody and are exactly what members mean when they say two readings came
 // out the same. The prompt forbids them and hands each chart three more of its
@@ -285,6 +365,14 @@ export const ALL_STOCK_LINES = [
   // list: naming a line in the instructions teaches it as surely as it bans it.
   'how your heart feels', 'your heart feels steady', 'feels steady and clear',
   'your heart is steady', 'heart feels steady', 'is steady and clear',
+  // The opening-sentence templates, which arrive of their own accord whenever
+  // two members' days carry the same body — the notes give the same substance to
+  // both, and the writer reaches for the same sentence to carry it. They are the
+  // house style in a different coat: two readings written for two charts ten
+  // years apart opened the same way with them, which is the thing a member
+  // notices when they hold the two side by side.
+  'you will find it easy', 'you will likely find it', 'you will find yourself',
+  'today offers a clean opening', 'offers a clean opening', 'a clean opening for',
   'no pressure to make demands', 'with quiet confidence', 'stand by your own authority',
   // The same family in the other two languages, since a brief is checked in the
   // language it was written in and these sentences arrive translated too.
@@ -594,6 +682,10 @@ export function buildDailyPrompt(params: {
     `NO VERDICT ON THE PERSON from a passing mood: never say their emotions are wrong, that they are being irrational, or that today is bad. A day is weather, not a judgement. Never mention their temperament or personality type.`,
 
     `WARM AND PLAIN, NOT MYSTICAL AND NOT THERAPEUTIC: no "dear one", no "the universe", no affirmations, no "your journey", no coaching jargon, no over-explaining. Write the way a practical, kind person speaks: short sentences, ordinary words, a little dry humour is fine but no jokes at their expense. Warmth is the sound of someone on their side: say out loud what is going well for them, take their part against the day's friction, and never lecture, scold or warn without also handing them something to use. Warmth is not an adjective — "a beautiful day", "something lovely is coming", "you are doing great" are not warmth — it is the real moment you name and the side you take inside it. The first sentence and the last are the two they will remember, so neither may be a caution, a chore or a remark about the day in general: the brief opens on what the day is giving them and closes on something they are glad of, in their own day and their own words.`,
+
+    `THE REGISTER — WARM, UPLIFTING, PRACTICAL, DOWN TO EARTH, PROFESSIONAL: this should read like a good, experienced columnist who is on their side — confident, unshowy, everyday words, short sentences, concrete nouns, one idea to a sentence, and no jargon of any kind: no business or corporate vocabulary, no coaching vocabulary, no therapy vocabulary, no hype, no exclamation marks, no rhetorical questions, and nothing abstract about what the day is doing to them. Say what they will actually do, with what, with whom, and when. Professional here means plain, credible and specific, never formal and never impressive. Uplifting means the day is workable and they are equal to it: every caution is answered in the same breath by what to do instead, and by the last line they should feel steadier and quietly glad of the day in front of them, never that something magical is coming.`,
+
+    `NOTHING IS SAID TWICE: the brief is read in a minute, so no piece of advice, no example and no line of ordinary upkeep may appear twice. If the body note has already put water, rest or vitamins on the page, nothing else in the brief mentions them, and no second line of upkeep is added.`,
 
     antiCodeSwitch,
 

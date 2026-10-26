@@ -3,7 +3,7 @@ import { DateTime } from 'npm:luxon@3.5.0';
 import { computeNatal, computeDailyTransits } from '../../shared/dailyTransits.ts';
 import { hasFullAccess } from '../../shared/entitlement.ts';
 import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
-import { buildDailyPrompt, LANGUAGE_RETRY, BANNED_RETRY, STOCK_RETRY, ECHO_RETRY, LENGTH_RETRY, LENGTH_CUT, MAX_WORDS, countWords, looksWrongLanguage, bannedWordsIn, stockLinesIn, sharedRuns, ALL_STOCK_LINES } from './prompt.ts';
+import { buildDailyPrompt, LANGUAGE_RETRY, BANNED_RETRY, TONE_RETRY, STOCK_RETRY, ECHO_RETRY, LENGTH_RETRY, LENGTH_CUT, MAX_WORDS, countWords, looksWrongLanguage, bannedWordsIn, toneWordsIn, stockLinesIn, sharedRuns, ALL_STOCK_LINES } from './prompt.ts';
 
 // Dailies — the daily practical brief.
 //
@@ -36,7 +36,7 @@ const rateLimitOk = createRateLimiter(20);
 // filed under an older wording, so a correction reaches the members who already
 // read that day's brief instead of them reading yesterday's version of it until
 // their midnight turns the page.
-const BRIEF_VINTAGE = 'v18';
+const BRIEF_VINTAGE = 'v20';
 
 export default async function (req) {
   try {
@@ -208,6 +208,27 @@ export default async function (req) {
       console.warn('dailies: brief used forbidden vocabulary, casting again', { lang, banned });
       const second = await writeBrief(BANNED_RETRY[lang](banned));
       if (second.length >= 60 && !looksWrongLanguage(second, lang) && bannedWordsIn(second, lang).length === 0) {
+        guidance = second;
+      }
+    }
+
+    // The register it is written in: warm, plain, practical, down to earth, the
+    // way a straight-talking friend with real experience puts it. The rules ask
+    // for that and a draft still comes back now and then in the language of a
+    // performance review, where nothing warm or usable survives. So the finished
+    // brief is read back for those words and cast once more when one is on the
+    // page — kept only if the second draft is clean of them, clean of the
+    // forbidden vocabulary, in the member's own language and still a real brief.
+    const clinical = toneWordsIn(guidance, lang);
+    if (clinical.length) {
+      console.warn('dailies: brief came back in a clinical register, casting again', { lang, clinical });
+      const second = await writeBrief(TONE_RETRY[lang](clinical));
+      if (
+        second.length >= 60 &&
+        !looksWrongLanguage(second, lang) &&
+        bannedWordsIn(second, lang).length === 0 &&
+        toneWordsIn(second, lang).length === 0
+      ) {
         guidance = second;
       }
     }
