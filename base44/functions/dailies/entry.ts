@@ -36,7 +36,7 @@ const rateLimitOk = createRateLimiter(20);
 // filed under an older wording, so a correction reaches the members who already
 // read that day's brief instead of them reading yesterday's version of it until
 // their midnight turns the page.
-const BRIEF_VINTAGE = 'v10';
+const BRIEF_VINTAGE = 'v11';
 
 export default async function (req) {
   try {
@@ -253,7 +253,7 @@ export default async function (req) {
     // — at most twice, and only for a result that is genuinely shorter, cleaner
     // and in the right language, so the shortest good brief is the one that is
     // filed and the member never waits for a worse one.
-    for (let attempt = 0; attempt < 3 && countWords(guidance) > MAX_WORDS; attempt++) {
+    for (let attempt = 0; attempt < 1 && countWords(guidance) > MAX_WORDS; attempt++) {
       const long = countWords(guidance);
       console.warn('dailies: brief ran long, casting a shorter one', { lang, words: long, attempt: attempt + 1 });
       const shorter = await writeBrief(LENGTH_RETRY[lang](long));
@@ -406,6 +406,9 @@ export default async function (req) {
         transits.bright.active && 'goodIdea',
         transits.standing.active && 'season',
       ].filter(Boolean),
+      // The hours the brief was handed, in the order the day arrives: a reading
+      // that drifts away from the day's own movements can be traced to them here.
+      hours: transits.arc.map((a) => `${a.time} ${a.tone} ${a.body} ${a.aspect} natal ${a.target}`),
     });
 
     if (guidance.length < 60) {

@@ -369,6 +369,75 @@ export default async function (req: any) {
     return Response.json(report);
   }
 
+  if (mode === 'peaks') {
+    // TEMPORARY: the day's hourly timetable, checked against the sky rather than
+    // against itself. The timetable tells the brief when each movement is exact;
+    // this walks the member's day a minute at a time, finds the instant the
+    // aspect is genuinely tightest, and reports the difference for every
+    // movement. A reading that tells someone "around four" has to be right about
+    // four, and the only way to know is to measure the sky rather than re-read
+    // the arithmetic that produced it.
+    const persons: any[] = body?.persons || (body?.person ? [body.person] : []);
+    const out: any[] = [];
+    for (const person of persons) {
+      const natal = await computeNatal(person);
+      const zone = person.timezone || body?.zone || 'utc';
+      const dates: string[] = body?.dates || [DateTime.now().setZone(zone).toISODate() as string];
+      for (const date of dates) {
+        const when = body?.when
+          ? DateTime.fromISO(body.when, { zone })
+          : DateTime.fromISO(`${date}T${body?.at || '09:00'}`, { zone });
+        const t = computeDailyTransits(natal, when);
+        // The truth, arrived at independently of the timetable: a coarse walk of
+        // the whole day in five-minute steps, then a minute-by-minute refinement
+        // around the tightest one found.
+        const truthOf = (row: any) => {
+          const orbAt = (minutes: number) => {
+            const lon = planetLongitude(row.body, julianDay(when.plus({ minutes })));
+            const off = (((rev(lon - row.targetLon) - row.angle) % 360) + 540) % 360 - 180;
+            return Math.abs(off);
+          };
+          let best = { minutes: 0, orb: Infinity };
+          for (let m = -720; m <= 720; m += 5) {
+            const orb = orbAt(m);
+            if (orb < best.orb) best = { minutes: m, orb };
+          }
+          for (let m = best.minutes - 5; m <= best.minutes + 5; m++) {
+            const orb = orbAt(m);
+            if (orb < best.orb) best = { minutes: m, orb };
+          }
+          return best;
+        };
+        const rows = (t.arc || []).map((row: any) => {
+          const best = truthOf(row);
+          return {
+            movement: `${row.body} ${row.aspect} natal ${row.target}`,
+            claimed: `${row.time} (${row.label})`,
+            truly: `${when.plus({ minutes: best.minutes }).toFormat('HH:mm')}`,
+            deltaMinutes: row.minutes - best.minutes,
+            orbAtTruePeak: Math.round(best.orb * 1000) / 1000,
+          };
+        });
+        const worst = rows.reduce((m: number, r: any) => Math.max(m, Math.abs(r.deltaMinutes)), 0);
+        out.push({
+          person: { date: person.date, time: person.time || '', place: person.place },
+          when: when.toISO(),
+          movements: (t.arc || []).length,
+          contacts: t.contacts.length,
+          worstDeltaMinutes: worst,
+          pass: worst <= 15,
+          rows,
+        });
+      }
+    }
+    console.log('peaks ' + JSON.stringify(out.map((o) => ({
+      p: `${o.person.date} ${o.person.time}`, when: o.when, movements: o.movements,
+      worstDeltaMinutes: o.worstDeltaMinutes, pass: o.pass,
+    }))));
+    report.peaks = out;
+    return Response.json(report);
+  }
+
   if (mode === 'positions') {
     // TEMPORARY: every longitude the daily brief reads, body by body, with the
     // contacts each one makes to the chart and the orb it makes them at — so a

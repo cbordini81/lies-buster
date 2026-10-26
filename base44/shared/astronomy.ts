@@ -308,11 +308,16 @@ export function computePlanets(JD) {
 }
 
 // Julian Day from a Luxon UTC DateTime
+// Julian Day from a date. A date that carries a time zone is converted to UTC
+// first: reading its local fields computes the sky at the wrong instant for
+// anyone whose clock is not on UTC, which for a member in Brisbane is ten hours
+// of sky — several degrees of Moon, and every contact read in the wrong hour.
 export function julianDay(dt) {
-  const year = dt.year;
-  const month = dt.month;
-  const day = dt.day;
-  const h = dt.hour + dt.minute / 60 + dt.second / 3600;
+  const utc = typeof dt?.toUTC === 'function' ? dt.toUTC() : dt;
+  const year = utc.year;
+  const month = utc.month;
+  const day = utc.day;
+  const h = utc.hour + utc.minute / 60 + utc.second / 3600;
   let Y = year, M = month;
   if (M <= 2) { Y -= 1; M += 12; }
   const A = Math.floor(Y / 100);

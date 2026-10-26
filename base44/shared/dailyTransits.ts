@@ -308,13 +308,19 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     if (rate < -180) rate += 360;
     if (Math.abs(rate) < 1e-5) return null;
     const hours = -here / rate;
-    if (!isFinite(hours) || Math.abs(hours) > 11.5) return null;
+    if (!isFinite(hours) || Math.abs(hours) > 24) return null;
     const minutes = Math.round(hours * 60);
-    const clock = when.plus({ minutes }).toFormat('HH:mm');
+    const clock = when.plus({ minutes });
+    // The timetable hangs on the member's own calendar day and not on the minute
+    // they happen to open the app: a movement is today's when it peaks inside
+    // their own day, so the brief reads the same at nine in the morning and at
+    // nine at night, and the day's hours never slide as the day goes on.
+    if (!clock.hasSame(when, 'day')) return null;
+    const hhmm = clock.toFormat('HH:mm');
     return {
       minutes,
-      time: clock,
-      label: Math.abs(hours) < 0.35 ? 'right about now' : hours > 0 ? `about ${clock}` : `already past, exact around ${clock}`,
+      time: hhmm,
+      label: Math.abs(hours) < 0.35 ? 'right about now' : hours > 0 ? `about ${hhmm}` : `already past, exact around ${hhmm}`,
     };
   };
 
@@ -345,6 +351,15 @@ export function computeDailyTransits(natal: any, when: DateTime) {
         minutes: moment.minutes,
         time: moment.time,
         label: moment.label,
+        // Kept so a reading that ignores the day's hours can be traced back to
+        // the movement they came from, and so the audit below can check them.
+        body: c.body,
+        target: c.target,
+        aspect: c.aspect,
+        // The natal point it meets and the exact angle it meets it at, so the
+        // audit can find the true peak from the sky rather than trust this.
+        targetLon: c.targetLon,
+        angle: c.angle,
         tone: hard ? 'friction' : soft ? 'an opening' : 'intensity',
         subject: [TARGET_FIELD[c.target], timeKnown && HOUSE_FIELD[c.house] ? `in ${HOUSE_FIELD[c.house]}` : ''].filter(Boolean).join(' '),
       });
