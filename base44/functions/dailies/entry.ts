@@ -173,6 +173,7 @@ export default async function (req) {
       comms: transits.comms,
       clarity: transits.clarity,
       bright: transits.bright,
+      standing: transits.standing,
       timeKnown: transits.timeKnown,
       previousBriefs,
     });
@@ -254,6 +255,7 @@ export default async function (req) {
         transits.comms.active && 'wordsDevices',
         transits.clarity.active && 'clarity',
         transits.bright.active && 'goodIdea',
+        transits.standing.active && 'season',
       ].filter(Boolean),
     });
 

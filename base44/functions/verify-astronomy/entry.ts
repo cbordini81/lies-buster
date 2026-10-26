@@ -59,7 +59,7 @@ const block = (t: string) => {
 // Geometric geocentric position in the J2000 ecliptic frame, once a day.
 async function horizonsVectors(id: string, start: string, stop: string, step = '1 d') {
   const url = 'https://ssd.jpl.nasa.gov/api/horizons.api' +
-    `?format=text&COMMAND='${id}'&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE=VECTORS'` +
+    `?format=text&COMMAND='${id}'&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE='VECTORS'` +
     `&CENTER='500@399'&VEC_CORR='NONE'&REF_PLANE='ECLIPTIC'&REF_SYSTEM='J2000'&OUT_UNITS='AU-D'` +
     `&START_TIME='${start}'&STOP_TIME='${stop}'&STEP_SIZE='${step}'&CSV_FORMAT='YES'`;
   const res = await fetch(url);
@@ -366,6 +366,45 @@ export default async function (req: any) {
       bright: o.rows.flatMap((r: any) => r.brightHits),
     }))));
     report.selfBelief = out;
+    return Response.json(report);
+  }
+
+  if (mode === 'positions') {
+    // TEMPORARY: every longitude the daily brief reads, body by body, with the
+    // contacts each one makes to the chart and the orb it makes them at — so a
+    // reading can be checked against its own arithmetic instead of trusted. Pass a
+    // person and an instant ("2026-10-26T21:00" in their own zone, or a date read
+    // at local noon).
+    const person = body?.person;
+    const zone = person?.timezone || body?.zone || 'utc';
+    const when = body?.when
+      ? DateTime.fromISO(body.when, { zone })
+      : DateTime.fromISO(`${DateTime.now().setZone(zone).toISODate()}T12:00`, { zone });
+    const natal = await computeNatal(person);
+    const t = computeDailyTransits(natal, when);
+    report.when = when.toISO();
+    report.natal = {
+      sun: natal.sunSign,
+      moon: natal.moonSign,
+      rising: natal.risingSign,
+      planetLongitudes: Object.fromEntries(
+        Object.entries(natal.planets).map(([k, v]: any) => [k, Math.round(v.longitude * 100) / 100]),
+      ),
+      angleLongitudes: Object.fromEntries(
+        Object.entries(natal.angles).map(([k, v]: any) => [k, Math.round(v.longitude * 100) / 100]),
+      ),
+    };
+    report.sky = t.sky.map((s: any) => ({
+      body: s.body,
+      lon: Math.round(s.longitude * 100) / 100,
+      sign: s.sign,
+      degree: s.degree,
+      retrograde: s.retrograde,
+      house: s.house,
+    }));
+    report.contacts = t.contacts.map((c: any) => `${c.body} ${c.aspect} natal ${c.target} — orb ${c.orb}°, house ${c.house}`);
+    report.standing = { active: t.standing.active, points: t.standing.points };
+    console.log('positions ' + JSON.stringify({ when: report.when, sky: report.sky }));
     return Response.json(report);
   }
 

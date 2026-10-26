@@ -46,6 +46,20 @@ export const BODY_PRAXIS: Record<string, { field: string; do: string; watch: str
     hard: "tempers shorten quickly — do not pick the fight, do not answer the bait, and slow down at every tool and every wheel",
     soft: "clean, confident action: start the hard task, keep the appointment, make the physical effort pay",
   },
+  Saturn: {
+    field: "duty, limits, and the things that have to hold for years rather than for a day",
+    do: "do the responsible thing first and properly — the form, the payment, the appointment, the promise you would rather postpone — and let the rest of the day follow it",
+    watch: "carrying what is not actually yours to carry, and calling the weight of it discipline",
+    hard: "the load has been heavier than it looks for weeks: name the one thing that genuinely has to be done today, do that, and put the rest down without guilt",
+    soft: "quiet solidity: what is built now holds, so make the commitment, keep it, and let it be unglamorous",
+  },
+  NorthNode: {
+    field: "the direction they are growing in, where they are still a beginner, and the old comfortable habit they are outgrowing",
+    do: "take the new step once — the room where they know the least, the question they are embarrassed not to know the answer to, the thing they have never done before",
+    watch: "the familiar retreat: the usual conversation, the usual place, the old role that asks nothing of them",
+    hard: "the pull back into the old habit is strong and it is not evidence that leaving it was wrong: keep the step small and take it anyway",
+    soft: "the new room opens more easily than they expect: say yes to it while the yes is still cheap",
+  },
   Fast: {
     field: "speed itself: how quickly you move through the day and whether the hurry is serving you",
     do: "use the acceleration on purpose — one task done at a run, deliberately, then stop",
@@ -110,6 +124,9 @@ export const RETROGRADE_NOTE: Record<string, string> = {
   Venus: "an old affection or an old price resurfaces: revisit rather than restart, and do not settle anything about money or love today that you would not settle tomorrow",
   Mars: "the drive turns inward and the engine sputters: do not force progress, do not corner anyone, and give the frustration somewhere physical to go",
   Fast: "the pace drops and doubles back, so one step will have to be done twice: leave room for it and do not berate yourself for it",
+  // Saturn is doubling back over the chart for months at a time: this is the one
+  // passage where the revisiting is the whole point rather than a delay.
+  Saturn: "a duty or a structure is being reworked rather than replaced: revisit the commitment, redo the paperwork properly, renegotiate the terms you agreed to when you were tired, and do not tear down what only needs repairing",
 };
 
 // The love life, read from the three bodies that carry it and from nothing else:
@@ -421,8 +438,7 @@ export const BODY_SCENES: Record<string, { hard: string[]; soft: string[] }> = {
   },
   Fast: {
     hard: [
-      "the keys, the wallet and the door checked twice on the way back in",
-      "the last email of the day, sent at the exact moment their attention had gone",
+      "the keys, the wallet and the door checked twice on the way back in",      "the last email of the day, sent at the exact moment their attention had gone",
     ],
     soft: [
       "the errand that takes ten minutes because they stopped deciding and went",

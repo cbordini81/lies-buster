@@ -211,6 +211,10 @@ export function buildDailyPrompt(params: {
   // Jupiter or Neptune. Inactive when nothing easy lands on them, and the brief
   // then makes no claim about a game changer.
   bright: { active: boolean; note: string };
+  // The season they are in, worked out from the two slow bodies: a contact that
+  // stands for weeks rather than hours. Inactive when neither is touching the
+  // chart, and the brief then says nothing about a longer arc.
+  standing: { active: boolean; note: string };
   // False when no birth time was given: the rising sign and the houses are then
   // unknown, and the notes carry nothing that depends on them.
   timeKnown: boolean;
@@ -220,7 +224,7 @@ export function buildDailyPrompt(params: {
   // what has already been said, so today's is written from today's notes.
   previousBriefs?: string[];
 }): string {
-  const { name, lang, dateLabel, natal, signals, retrogrades, leaning, haste, love, bodyCare, selfBelief, comms, clarity, bright, timeKnown, previousBriefs = [] } = params;
+  const { name, lang, dateLabel, natal, signals, retrogrades, leaning, haste, love, bodyCare, selfBelief, comms, clarity, bright, standing, timeKnown, previousBriefs = [] } = params;
   // A name reaches the brief only when the member actually typed one. The
   // placeholder words this used to fall back on ("friend", "amico", "amigo")
   // were read as a name by the model, which then filled in one of its own —
@@ -252,6 +256,9 @@ export function buildDailyPrompt(params: {
       : '',
     clarity.active
       ? `Reading the situation clearly today (private background — never name or hint at where this comes from): ${clarity.note}`
+      : '',
+    standing.active
+      ? `The season they are in — a longer arc, weeks long, not today's weather (private background — never name or hint at where this comes from, and never report it as something happening today): ${standing.note}`
       : '',
     bright.active
       ? `The day's good news — the opening it is making, and the terms it is to be said in (private background — never name or hint at where this comes from): ${bright.note}`
@@ -333,6 +340,10 @@ export function buildDailyPrompt(params: {
       ? `THE FOG — ONE GENTLE INVITATION TO SEE IT CLEARLY: the private note above says something is blurring the facts today, so the brief carries one gentle, warm sentence inviting them to look at the situation and the dynamics in front of them clearly before they act on them — what is actually happening rather than what they hope is happening, and what the other person is actually doing rather than what was said — and it hands them one plain way to check, taken from the note above so it fits the day, in your own words rather than the note's. Never a warning that anyone is lying to them, never a lecture about being careful, never "be careful who you trust", and never a word about deception, illusion, confusion or manipulation, and never the least hint that a partner, a friend or a colleague is untrustworthy — a friend steadying them before they decide, not a caution about people. One short sentence at most, folded into a sentence that is already there rather than given one of its own, set inside the practical paragraph.`
       : `NOTHING IS CLOUDING THE FACTS TODAY: give no line about seeing clearly, checking the facts, mixed signals, confusion or what is really going on, no reminder to read the situation carefully, and no hint that anyone is being less than straight with them. The brief stays on the day's openings, the routine, the heart, and the body and words where the notes call for them.`,
 
+    standing.active
+      ? `THE SEASON THEY ARE IN — A LONGER ARC, NOT THE DAY'S NEWS: the private note above is not today's weather. It has been true for weeks and will be for weeks more: it is the stretch of life they are living through. The brief carries at most one short clause about it, folded into a sentence that is already there rather than given one of its own, said as the standing theme of this season rather than as something happening today — never in the opening, never as the day's good news, and never as a warning about today. If it belongs to duty or to the direction they are growing in, say it that way: what the season is asking of them, in the everyday terms of the moment the note gives.`
+      : `NO STANDING THEME IS IN PLAY: say nothing about a longer season, a phase, a period or a stretch of time, and nothing about a pattern they are in — the brief stays on the day in front of them.`,
+
     haste
       ? `TODAY CARRIES HEAT AND SPEED: give one short, calm practical caution (the house, the road, hot things, anything done in a rush) and one way to put the restlessness somewhere physical. Say it once, reassuringly, then move on to what the day opens. Never stack warnings and never make the day sound dangerous.`
       : `If any note points to friction, give a concrete way to absorb it (slow down, wait an hour before replying, put the effort into something physical).`,
@@ -357,7 +368,7 @@ export function buildDailyPrompt(params: {
   // belief, the words and devices, the seeing clearly, the good idea — they must
   // not each take a sentence of their own: the brief is still one short read, so
   // they are carried as short clauses inside the sentences already being written.
-  const optionalNotes = [bodyCare.active, selfBelief.active, comms.active, clarity.active, bright.active].filter(Boolean).length;
+  const optionalNotes = [bodyCare.active, selfBelief.active, comms.active, clarity.active, bright.active, standing.active].filter(Boolean).length;
   if (optionalNotes >= 3) {
     rules.push(
       `SEVERAL EXTRA NOTES ARE LIVE TODAY (${optionalNotes} of them): every one of them still has to reach the brief, but none of them gets a sentence of its own — each one goes inside a sentence you are already writing, as a short clause. If each one takes its own sentence the brief runs long and stops being the short read it promises. Before you finish, read the brief back once and check that every one of those notes is in it.`,

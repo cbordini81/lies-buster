@@ -27,7 +27,7 @@
 import { DateTime } from 'npm:luxon@3.5.0';
 import {
   julianDay, gmst, ascendant, midheaven, planetLongitude, computePlanets,
-  placidusHouses, houseOf, rev, angularDiff, signedMotion, positionOf, ZODIAC
+  placidusHouses, houseOf, rev, angularDiff, signedMotion, positionOf, northNode, ZODIAC
 } from './astronomy.ts';
 import { BODY_PRAXIS, ASPECT_TONE, TARGET_FIELD, HOUSE_FIELD, RETROGRADE_NOTE, LOVE_PRAXIS, SIXTH_HOUSE_CARE, SIXTH_HOUSE_UPKEEPS, SELF_BELIEF_FIELD, SELF_BELIEF_MOVES, COMMS_TECH_PRAXIS, NEPTUNE_FOG, NEPTUNE_CLEAR_MOVE, BRIGHT_IDEA, OPENING_VOICE, BODY_SCENES, HOUSE_SCENES, LOVE_SCENES } from './dailyPraxis.ts';
 // The Moon and Fast are read point by point rather than body by body: what the
@@ -39,12 +39,23 @@ import { MOON_TO_NATAL, MOON_VOICE, type MoonAspect } from './moonPraxis.ts';
 import { FAST_TO_NATAL, FAST_VOICE } from './fastPraxis.ts';
 import { isBirthDateInRange, MIN_BIRTH_YEAR, MAX_BIRTH_YEAR } from './birthDate.ts';
 
-// The bodies the daily brief watches: the luminaries, the personal planets, and
-// asteroid 27719 Fast — the body of speed and hurry.
-export const TRANSIT_BODIES = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Fast'];
+// The bodies the daily brief watches: the luminaries, the personal planets,
+// asteroid 27719 Fast — the body of speed and hurry — and the two slow ones, Saturn
+// for duty and the nodal axis for direction. Each stands at its own real longitude:
+// the node from its standard mean formula, everything else from its orbital
+// elements, so every contact below is a true angular measurement against the chart.
+export const TRANSIT_BODIES = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Saturn', 'NorthNode', 'Fast'];
 
-// Only these can ever appear retrograde; the Sun and Moon never do.
-const CAN_RETROGRADE = new Set(['Mercury', 'Venus', 'Mars', 'Fast']);
+// The two that move too slowly to be today's news. A contact from either stands for
+// weeks rather than hours, so it never leads the day: it is kept out of the
+// day-sized notes entirely and carried separately as the season they are in.
+const SLOW_BODIES = new Set(['Saturn', 'NorthNode']);
+
+// Only these can ever appear retrograde. The Sun and the Moon never do, and
+// neither does the node: the mean node regresses every day of its life, which is
+// its nature rather than a turning, so reading it as retrograde would be a mistake
+// of the arithmetic rather than a fact about the sky.
+const CAN_RETROGRADE = new Set(['Mercury', 'Venus', 'Mars', 'Saturn', 'Fast']);
 
 // Fast-transit orbs. Wide enough to catch the day's live contacts, tight enough
 // that a Moon contact still means "today" rather than "this week".
@@ -66,7 +77,7 @@ const TARGETS = [
   'NorthNode', 'SouthNode', 'Lilith', 'Chiron', 'Ascendant', 'Descendant', 'Midheaven', 'IC',
 ];
 
-const BODY_WEIGHT: Record<string, number> = { Sun: 1.2, Moon: 1.15, Mercury: 1.1, Venus: 1.0, Mars: 1.3, Fast: 1.15 };
+const BODY_WEIGHT: Record<string, number> = { Sun: 1.2, Moon: 1.15, Mercury: 1.1, Venus: 1.0, Mars: 1.3, Fast: 1.15, Saturn: 0.95, NorthNode: 0.85 };
 const ASPECT_WEIGHT: Record<string, number> = { conjunction: 1.15, square: 1.1, opposition: 1.0, trine: 0.85, sextile: 0.75 };
 
 const HARD = new Set(['square', 'opposition']);
@@ -221,7 +232,14 @@ export function computeDailyTransits(natal: any, when: DateTime) {
   const seed = chartSeed(natal, when);
 
   for (const body of TRANSIT_BODIES) {
-    const pos = positionOf(body, JD);
+    // The node has no orbit of its own to walk: it is the point where the Moon's
+    // path crosses the ecliptic, read from its standard mean formula.
+    const pos = body === 'NorthNode'
+      ? (() => {
+          const lon = northNode(JD);
+          return { longitude: Math.round(lon * 100) / 100, sign: signOf(lon), degree: Math.round((lon % 30) * 100) / 100 };
+        })()
+      : positionOf(body, JD);
     const retrograde = CAN_RETROGRADE.has(body)
       ? signedMotion(planetLongitude(body, JD + 5), planetLongitude(body, JD - 5)) < 0
       : false;
@@ -256,7 +274,10 @@ export function computeDailyTransits(natal: any, when: DateTime) {
   // written for anybody: the abstract praxis line is the same for every member on
   // the day, while the moment is picked from their own contact, and two charts
   // touched differently by the same sky are handed different scenes.
-  const signals = contacts.slice(0, 6).map((c, i) => {
+  // The day's own notes. The two slow bodies are held back for the standing note
+  // further down: a contact that lasts weeks is not what today is doing to them,
+  // and letting it in here would have the brief report the season as the weather.
+  const signals = contacts.filter((c) => !SLOW_BODIES.has(c.body)).slice(0, 6).map((c, i) => {
     // The Moon and Fast are read through their point-by-point tables: the same
     // body means something different on the Sun than on Saturn, and the same
     // point means something different met by a square than by a trine. Everything
@@ -352,7 +373,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
   // brief is told to steady them and say plainly that they can believe in
   // themselves. The angles need a real birth time, so a chart without one can
   // never trigger this from the Ascendant.
-  const beliefHits = contacts.filter((c) => SELF_BELIEF_POINTS.has(c.target) && HARD.has(c.aspect));
+  const beliefHits = contacts.filter((c) => !SLOW_BODIES.has(c.body) && SELF_BELIEF_POINTS.has(c.target) && HARD.has(c.aspect));
   const selfBelief = {
     active: beliefHits.length > 0,
     points: [...new Set(beliefHits.map((c) => c.target))],
@@ -367,7 +388,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
   // The brief then hands them one concrete way through it, in a moment they would
   // recognise. The Midheaven is an angle, so a chart without a birth time can
   // never trigger this from it.
-  const commsHits = contacts.filter((c) => COMMS_POINTS.has(c.target) && HARD.has(c.aspect));
+  const commsHits = contacts.filter((c) => !SLOW_BODIES.has(c.body) && COMMS_POINTS.has(c.target) && HARD.has(c.aspect));
   const comms = {
     active: commsHits.length > 0,
     points: [...new Set(commsHits.map((c) => c.target))],
@@ -381,7 +402,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
   // the decision taken on a hope. The brief does not warn them that anyone is
   // lying to them — it gently has them look at the situation and the dynamics in
   // front of them, and check the one thing nobody has said out loud.
-  const fogHits = contacts.filter((c) => c.target === 'Neptune' && HARD.has(c.aspect));
+  const fogHits = contacts.filter((c) => !SLOW_BODIES.has(c.body) && c.target === 'Neptune' && HARD.has(c.aspect));
   const clarity = {
     active: fogHits.length > 0,
     points: [...new Set(fogHits.map((c) => c.body))],
@@ -401,7 +422,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
   // trine is not worded like the square. Only an opening the notes call an idea
   // that moves the whole board is ever called that. Never dressed as a promise
   // of how it turns out: what the day opens, and what to reach for.
-  const brightHits = contacts.filter((c) => BRIGHT_POINTS.has(c.target) && BENEFIC_ASPECTS.has(c.aspect));
+  const brightHits = contacts.filter((c) => !SLOW_BODIES.has(c.body) && BRIGHT_POINTS.has(c.target) && BENEFIC_ASPECTS.has(c.aspect));
   const brightLead = brightHits[0];
   const bright = {
     active: brightHits.length > 0,
@@ -443,6 +464,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
   const bodyHits: { body: string; aspect: string; orb: number }[] = [];
   if (typeof sixthCusp === 'number') {
     for (const s of sky) {
+      if (SLOW_BODIES.has(s.body)) continue;
       const diff = angularDiff(s.longitude, sixthCusp);
       for (const aspect of ASPECTS) {
         if (!CUSP_HARD.has(aspect.name)) continue;
@@ -465,6 +487,40 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     }),
   };
 
+  // The season they are in. Saturn and the node cross a chart slowly: a contact
+  // from either stands for weeks, so it is not the day's weather and is never
+  // reported as such. It is carried separately, as the longer arc the day falls
+  // inside — because a member living through one should be able to recognise it on
+  // the page, and because the two bodies that speak of duty and of direction are
+  // exactly the two the day-sized notes above would otherwise leave out.
+  const standingHits = contacts.filter((c) => SLOW_BODIES.has(c.body)).slice(0, 2);
+  const standing = {
+    active: standingHits.length > 0,
+    points: [...new Set(standingHits.map((c) => `${c.body} on the natal ${c.target}`))],
+    note: standingHits.length
+      ? standingHits
+          .map((c) => {
+            const praxis = BODY_PRAXIS[c.body];
+            const hard = HARD.has(c.aspect);
+            const soft = c.aspect === 'trine' || c.aspect === 'sextile';
+            const bank = BODY_SCENES[c.body];
+            const sceneList = bank ? (soft ? bank.soft : bank.hard) : [];
+            const scene = sceneList.length ? pick(sceneList, seed + Math.round(c.orb * 100)) : '';
+            return [
+              `${praxis.field} — ${ASPECT_TONE[c.aspect]}. This is not today's weather but the season they are in (${c.body} on the natal ${c.target}, within ${c.orb}°): it has been true for weeks and will be for weeks more.`,
+              `Do: ${praxis.do}.`,
+              `Watch: ${praxis.watch}.`,
+              hard ? `Because this contact is tense: ${praxis.hard}.` : soft ? `Because this contact is easy: ${praxis.soft}.` : '',
+              TARGET_FIELD[c.target] ? `What it lands on: ${TARGET_FIELD[c.target]}.` : '',
+              scene ? `The moment it looks like: ${scene}.` : '',
+              timeKnown ? `Where it plays out: ${HOUSE_FIELD[c.house]}.` : '',
+              c.retrograde && RETROGRADE_NOTE[c.body] ? `${RETROGRADE_NOTE[c.body]}.` : '',
+            ].filter(Boolean).join(' ');
+          })
+          .join(' ')
+      : '',
+  };
+
   return {
     date: when.toISODate(),
     sky,
@@ -479,6 +535,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     comms,
     clarity,
     bright,
+    standing,
     timeKnown,
     hardCount,
     softCount,
