@@ -557,10 +557,16 @@ async function run(req: any) {
         // the whole day in five-minute steps, then a minute-by-minute refinement
         // around the tightest one found.
         const truthOf = (row: any) => {
+          // The distance to the aspect, taken as the plain angular separation.
+          // An aspect sits in two places on the circle — a trine is 120° ahead of
+          // the natal point and equally 120° behind it — and measuring against only
+          // one of them sent the walk off to the crossing half a cycle away and came
+          // back with a peak twelve hours out on a contact the day was making in the
+          // hour. The separation has no side to it, which is the honest measurement
+          // of how exactly a contact is being made and of when it is exact.
           const orbAt = (minutes: number) => {
             const lon = planetLongitude(row.body, julianDay(when.plus({ minutes })));
-            const off = (((rev(lon - row.targetLon) - row.angle) % 360) + 540) % 360 - 180;
-            return Math.abs(off);
+            return Math.abs(angularDiff(lon, row.targetLon) - row.angle);
           };
           let best = { minutes: 0, orb: Infinity };
           for (let m = -720; m <= 720; m += 5) {

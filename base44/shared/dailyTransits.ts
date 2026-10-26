@@ -162,9 +162,21 @@ function lonAt(body: string, JD: number): number {
 // How far a body still has to travel, in degrees, to sit exactly on an aspect to
 // a natal point: positive while the contact is still coming, negative once it has
 // passed. Everything about the hour a contact peaks is read from this.
+//
+// An aspect sits in two places on the circle. A trine is the point 120° ahead of
+// the natal point and equally the point 240° ahead of it — the same trine seen
+// from either side — and the contact that is live is whichever of the two the body
+// reaches next. Measuring only the first of them read the Moon, on many days, as
+// more than a hundred degrees away from a contact it was making inside the hour:
+// the movement was then thrown out as far too distant to time, and a day with
+// twenty-four contacts on the chart came back with an empty timetable, so the
+// brief had no hours to name. Both places are measured now and the nearer one is
+// the truth, which is the one the body is actually walking into.
 function signedOffset(lon: number, targetLon: number, angle: number): number {
-  const off = rev(lon - targetLon) - angle;
-  return ((off % 360) + 540) % 360 - 180;
+  const ahead = rev(lon - targetLon);
+  const here = ((ahead - angle + 540) % 360) - 180;
+  const other = ((ahead - (360 - angle) + 540) % 360) - 180;
+  return Math.abs(here) <= Math.abs(other) ? here : other;
 }
 
 // Geocoding: place name → lat, lon, IANA timezone (Open-Meteo, free, no key)
@@ -301,13 +313,32 @@ export function computeDailyTransits(natal: any, when: DateTime) {
   // measured from the sky rather than from a table of average speeds.
   const timing = (c: any): { minutes: number; time: string; label: string } | null => {
     if (SLOW_BODIES.has(c.body) || c.targetLon == null || c.angle == null) return null;
-    const here = signedOffset(lonAt(c.body, JD), c.targetLon, c.angle);
-    const next = signedOffset(lonAt(c.body, JD + 1 / 24), c.targetLon, c.angle);
-    let rate = next - here;
-    if (rate > 180) rate -= 360;
-    if (rate < -180) rate += 360;
-    if (Math.abs(rate) < 1e-5) return null;
-    const hours = -here / rate;
+    // The hour is found by walking onto the peak rather than by extrapolating once
+    // from the minute the member happens to be reading. The Moon crosses thirteen
+    // degrees of the chart a day and its speed shifts by a good part of a degree
+    // within that day, so a rate measured now and carried twelve hours forward puts
+    // the hour minutes out — and the hours are the one thing in the brief a member
+    // can check against their own day in a second. Each pass re-measures the body's
+    // real speed where the peak is currently believed to be; three of them land the
+    // hour on the minute, which is what the audit that walks the sky minute by
+    // minute then finds it at.
+    const offsetAt = (jd: number) => signedOffset(lonAt(c.body, jd), c.targetLon, c.angle);
+    let at = JD;
+    for (let pass = 0; pass < 3; pass++) {
+      const here = offsetAt(at);
+      const next = offsetAt(at + 1 / 24);
+      let rate = next - here;
+      if (rate > 180) rate -= 360;
+      if (rate < -180) rate += 360;
+      // A body sitting still beside its own aspect — one at a station — does not
+      // reach it today, so there is no hour to name and nothing is claimed: an
+      // unnamed hour is worth more than an invented one.
+      if (Math.abs(rate) < 1e-5) return null;
+      const step = -here / rate;
+      if (!isFinite(step) || Math.abs(step) > 48) return null;
+      at += step / 24;
+    }
+    const hours = (at - JD) * 24;
     if (!isFinite(hours) || Math.abs(hours) > 24) return null;
     const minutes = Math.round(hours * 60);
     const clock = when.plus({ minutes });

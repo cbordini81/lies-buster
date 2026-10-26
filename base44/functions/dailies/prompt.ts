@@ -156,6 +156,7 @@ const STOCK: Record<Lang, string[]> = {
     'trust your own judgment', 'trust your own read', 'trust your instincts',
     'leave the big decisions for tomorrow', 'keep the peace', 'resent by thursday', 'resent by the weekend',
     'keep your rhythm steady', 'a small, genuine opportunity', 'the smallest possible form', 'clear the air',
+    'keep the evening simple', 'let the day unfold', 'let the day take its course',
   ],
   it: [
     'finestra',
@@ -165,6 +166,7 @@ const STOCK: Record<Lang, string[]> = {
     'sopportare in silenzio', 'sopportarlo in silenzio', 'sopportazione silenziosa',
     'fidati del tuo giudizio', 'fidati del tuo istinto',
     'lasciare le grandi decisioni a domani', 'mantenere la pace', 'il tuo ritmo stabile', 'ritmo costante', 'sdrammatizzare',
+    'il suo ritmo naturale', 'il corso degli eventi', 'mantieni la serata semplice',
   ],
   es: [
     'ventana',
@@ -174,6 +176,7 @@ const STOCK: Record<Lang, string[]> = {
     'aguantar en silencio', 'soportarlo en silencio', 'resistencia silenciosa',
     'confía en tu propio juicio', 'confía en tu instinto',
     'dejar las grandes decisiones para mañana', 'mantener la paz', 'tu ritmo constante', 'ritmo estable', 'quitar hierro',
+    'deja que el día siga su ritmo', 'sin forzar el ritmo', 'mantén la noche sencilla',
   ],
 };
 
@@ -555,9 +558,9 @@ export function buildDailyPrompt(params: {
       : `NO STANDING THEME IS IN PLAY: say nothing about a longer season, a phase, a period or a stretch of time, and nothing about a pattern they are in — the brief stays on the day in front of them.`,
 
     haste
-      ? `TODAY CARRIES HEAT AND SPEED: give one short, calm practical caution (the house, the road, hot things, anything done in a rush) and one way to put the restlessness somewhere physical. Say it once, reassuringly, then move on to what the day opens. Never stack warnings and never make the day sound dangerous.`
+      ? `TODAY CARRIES HEAT AND SPEED: give one short, calm practical caution (the house, the road, hot things, anything done in a rush) and one way to put the restlessness somewhere physical. Say it once, warmly, inside the moment it belongs to — the kettle on the way out of the door, the step ladder, the drive back with the children in the car — and never as a general notice about appliances, tools or the road, which reads as a warning label stuck on the page rather than as someone looking after them. Then move on to what the day opens. Never stack warnings and never make the day sound dangerous.`
       : `If any note points to friction, give a concrete way to absorb it (slow down, wait an hour before replying, put the effort into something physical).`,
-    `THE BRIEF'S SPIRIT — warm and hopeful, never heavy: it is written by someone who is on their side and glad of the day in front of them. What the day opens and what to reach for take more room on the page than its cautions: no more than two sentences of caution in the whole brief, and never a run of warnings. Say out loud what is already going well for them, so the brief reads as encouragement with real advice inside it rather than a list of risks to get through.`,
+    `THE BRIEF'S SPIRIT — warm, hopeful and uplifting, never heavy: it is written by someone who is on their side and glad of the day in front of them. What the day opens and what to reach for take more room on the page than its cautions: no more than two sentences of caution in the whole brief, never a run of warnings, and never a caution as the very first thing they read. Say out loud what is already going well for them, so the brief reads as encouragement with real advice inside it rather than a list of risks to get through. The test it has to pass: they finish it feeling lighter and looked after — glad of the day ahead and of themselves in it — and never managed, watched or warned. Every caution is followed in the same breath by something they can use, so nothing on the page stands as a warning on its own.`,
 
     retrogrades.length
       ? `SOMETHING IS BEING WALKED TWICE TODAY: say plainly that a step will repeat, that something already said or written may come back around, and that they should re-check the detail and leave room for one delay. Frame it as normal and survivable.`
@@ -567,7 +570,7 @@ export function buildDailyPrompt(params: {
 
     `NO VERDICT ON THE PERSON from a passing mood: never say their emotions are wrong, that they are being irrational, or that today is bad. A day is weather, not a judgement. Never mention their temperament or personality type.`,
 
-    `WARM AND PLAIN, NOT MYSTICAL AND NOT THERAPEUTIC: no "dear one", no "the universe", no affirmations, no "your journey", no coaching jargon, no over-explaining. Write the way a practical, kind person speaks: short sentences, ordinary words, a little dry humour is fine but no jokes at their expense. Warmth is the sound of someone on their side: say out loud what is going well for them, take their part against the day's friction, and never lecture, scold or warn without also handing them something to use. Warmth is not an adjective — "a beautiful day", "something lovely is coming", "you are doing great" are not warmth — it is the real moment you name and the side you take inside it.`,
+    `WARM AND PLAIN, NOT MYSTICAL AND NOT THERAPEUTIC: no "dear one", no "the universe", no affirmations, no "your journey", no coaching jargon, no over-explaining. Write the way a practical, kind person speaks: short sentences, ordinary words, a little dry humour is fine but no jokes at their expense. Warmth is the sound of someone on their side: say out loud what is going well for them, take their part against the day's friction, and never lecture, scold or warn without also handing them something to use. Warmth is not an adjective — "a beautiful day", "something lovely is coming", "you are doing great" are not warmth — it is the real moment you name and the side you take inside it. The first sentence and the last are the two they will remember, so neither may be a caution, a chore or a remark about the day in general: the brief opens on what the day is giving them and closes on something they are glad of, in their own day and their own words.`,
 
     antiCodeSwitch,
 
