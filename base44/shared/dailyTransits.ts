@@ -310,6 +310,33 @@ export function computeDailyTransits(natal: any, when: DateTime) {
 
   contacts.sort((a, b) => b.weight - a.weight);
 
+  // THE DAY'S OWN ROOMS — the half of a transit reading that a list of aspects
+  // cannot give. A contact is one kind of fact about the day; the room of the
+  // member's own chart that each body is passing through now is the other, and it
+  // is the more personal of the two, because the houses come from their own birth
+  // time: the same Moon stands in the fourth room of one chart and the tenth of
+  // another on the very same morning. Until this layer existed, the notes said
+  // what the sky was doing and never where in that member's life it was arriving,
+  // so a day with few tight contacts had almost nothing chart-specific to say —
+  // which is how two charts thirty years apart were handed the same quiet weather,
+  // and how the closing paragraph of both became the same sentence about a steady
+  // heart. Every passage below is a real room of their life with a real scene
+  // inside it, so the brief has concrete material on every day, contact or not.
+  const passages = sky
+    .filter((s) => !SLOW_BODIES.has(s.body) && timeKnown && HOUSE_FIELD[s.house])
+    .map((s) => ({
+      body: s.body,
+      house: s.house,
+      room: HOUSE_FIELD[s.house] as string,
+      scene: HOUSE_SCENES[s.house] || '',
+      retrograde: !!s.retrograde,
+    }));
+
+  // The Moon's own room today. It is the day's feeling and it turns over every
+  // couple of days, so it is the one statement in the reading that is true of this
+  // member and nobody else on the same morning.
+  const moonPassage = passages.find((p) => p.body === 'Moon') || null;
+
   // Each ranked contact becomes a plain practical note: what it feels like, what
   // to do, what to watch, where it plays out — and the moment in a life it
   // actually looks like. That last part is what keeps the brief from sounding
@@ -496,13 +523,16 @@ export function computeDailyTransits(natal: any, when: DateTime) {
   );
   const love = (() => {
     if (!loveHit) {
-      // Where the heart lives in this member's own chart, and the ordinary moment
-      // the day's kindness belongs to. A note that said only "nothing is pressing
-      // on the love life" and carried no scene could be turned into nothing but a
-      // maxim about how the heart feels — which is what arrived, in almost the
-      // same words, in the closing paragraph of every quiet reading, including two
-      // written for charts ten years apart. So the quiet heart is given this
-      // chart's own room and a real moment to put in it.
+      // A quiet heart is not a day with no reading — it is a day whose reading
+      // comes from where the feeling actually is in this member's chart instead of
+      // from an aspect. The Moon crosses one room of their own chart every couple
+      // of days, and that room is the day's emotional weather: the houses come
+      // from their birth time, so it is a different room for a chart thirty years
+      // apart, which is precisely what the old note could not do. It said only that
+      // nothing was pressing on the love life, carried no room the day was actually
+      // passing through, and the closing paragraph of every quiet reading — two
+      // charts thirty years apart among them — came out as the same sentence about
+      // a steady heart.
       const quietPoint = natalRoom('Venus') ? 'Venus' : natalRoom('Moon') ? 'Moon' : 'Descendant';
       const quietRoom = natalRoom(quietPoint);
       const quietWhere = quietRoom ? (quietRoom.house ? ', in ' + HOUSE_FIELD[quietRoom.house] : '') : '';
@@ -510,16 +540,13 @@ export function computeDailyTransits(natal: any, when: DateTime) {
       return {
         tone: 'quiet',
         note: [
-          // The moment leads, and the state of the heart is handed over last and
-          // as private shorthand. It used to lead instead, and the paragraph duly
-          // opened by restating it — "your heart feels steady", "the day offers a
-          // plain, steady hour" — which is a statement about the heart rather than
-          // anything the member can do, and the same statement for everyone whose
-          // day is quiet.
-          `The paragraph OPENS inside this moment — name the room, the object or the person in the first six words, before anything at all is said about the heart: ${pick(LOVE_QUIET_SCENES, seed + 7)}.`,
-          `Quietly true today, private shorthand and never to be said on the page: ${pick(LOVE_QUIET_NOTES, seed + 7)}`,
-          quietRoom ? `Where the heart sits in their own chart: the natal ${quietPoint} was cast in ${quietRoom.sign}${quietWhere}, and the paragraph's moment belongs in that room rather than anywhere it might have been.${quietScene}` : '',
-          `Never open this paragraph, or any sentence in it, with a description of the state of their heart — how steady it is, how clear, how unbothered, or what it does or does not ask of them. Those sentences fit every member on every day and say nothing about this one. Name the ordinary thing they will actually do with the person, in that room, and stop.`,
+          moonPassage
+            ? `The heart's reading today is the ROOM the day's feeling is passing through in THEIR OWN chart, and that room is where the paragraph is written: the room of ${moonPassage.room}${moonPassage.scene ? ' — ' + moonPassage.scene : ''}. This member's chart puts the day's feeling in that room and nobody else's does, so the example belongs there and nowhere general.`
+            : '',
+          `The paragraph OPENS inside one concrete moment in that room — a person, an object, an hour — before anything at all is said about the heart: ${pick(LOVE_QUIET_SCENES, seed + 7)}.`,
+          `Quietly true today, private shorthand and never to be said on the page in these words: ${pick(LOVE_QUIET_NOTES, seed + 7)}`,
+          quietRoom ? `And where their affection lives in their own chart: the natal ${quietPoint} was cast in ${quietRoom.sign}${quietWhere}.${quietScene} The moment may come from either room; the one the day is passing through comes first.` : '',
+          `Never state the condition of their heart anywhere in this paragraph — not how steady it is, not how clear, not how calm or unbothered, and not what it does or does not ask of them. That sentence fits every member on every day, which is exactly why it names nothing about this one. Show the heart by what happens in the room, and stop.`,
         ].filter(Boolean).join(' '),
       };
     }
@@ -764,6 +791,10 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     bright,
     standing,
     timeKnown,
+    // The rooms of this member's own chart the day is moving through now: the
+    // floor under the examples, and the part of the reading that belongs to this
+    // chart alone.
+    passages,
     voice,
     hardCount,
     softCount,

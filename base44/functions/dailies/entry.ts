@@ -3,7 +3,7 @@ import { DateTime } from 'npm:luxon@3.5.0';
 import { computeNatal, computeDailyTransits } from '../../shared/dailyTransits.ts';
 import { hasFullAccess } from '../../shared/entitlement.ts';
 import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
-import { buildDailyPrompt, LANGUAGE_RETRY, BANNED_RETRY, TONE_RETRY, STOCK_RETRY, ECHO_RETRY, LENGTH_RETRY, LENGTH_CUT, MAX_WORDS, countWords, looksWrongLanguage, bannedWordsIn, toneWordsIn, stockLinesIn, sharedRuns, ALL_STOCK_LINES } from './prompt.ts';
+import { buildDailyPrompt, LANGUAGE_RETRY, BANNED_RETRY, TONE_RETRY, STOCK_RETRY, ECHO_RETRY, LENGTH_RETRY, LENGTH_CUT, MAX_WORDS, countWords, looksWrongLanguage, bannedWordsIn, toneWordsIn, stockLinesIn, sharedRuns, heartStateIn, HEART_STATE_RETRY, closingMaximIn, CLOSING_MAXIM_RETRY, ALL_STOCK_LINES } from './prompt.ts';
 
 // Dailies — the daily practical brief.
 //
@@ -36,7 +36,7 @@ const rateLimitOk = createRateLimiter(20);
 // filed under an older wording, so a correction reaches the members who already
 // read that day's brief instead of them reading yesterday's version of it until
 // their midnight turns the page.
-const BRIEF_VINTAGE = 'v21';
+const BRIEF_VINTAGE = 'v24';
 
 export default async function (req) {
   try {
@@ -179,6 +179,10 @@ export default async function (req) {
       // The day's movements in the order they arrive, on the member's own clock:
       // the brief places its advice in those hours rather than somewhere in "today".
       arc: transits.arc,
+      // The rooms of this member's own chart the day is passing through: what the
+      // examples are anchored to, so the reading is this person's day and not a
+      // description of the sky.
+      passages: transits.passages,
       previousBriefs,
     });
 
@@ -329,6 +333,56 @@ export default async function (req) {
     // page. Only a draft clean of every one of them, in the member's own language,
     // free of the forbidden vocabulary and no longer than the text it replaces is
     // kept; otherwise the brief already written stands.
+    // The condition of their heart. No other check catches this one, because every
+    // paraphrase is different words and the same emptiness: "your heart feels
+    // steady and clear", "there is nothing to settle in the heart today". It is the
+    // sentence members quote back and the reason two readings written for charts
+    // thirty years apart felt like one — so it is caught by its SHAPE rather than
+    // by a list of wordings, and the brief is cast again whenever the heart has
+    // been reported on instead of shown.
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const stated = heartStateIn(guidance, lang);
+      if (!stated.length) break;
+      console.warn('dailies: brief reported on the heart instead of showing it, casting again', { lang, stated, attempt: attempt + 1 });
+      const own = await writeBrief(HEART_STATE_RETRY[lang](stated));
+      if (
+        own.length >= 60 &&
+        !looksWrongLanguage(own, lang) &&
+        bannedWordsIn(own, lang).length === 0 &&
+        heartStateIn(own, lang).length === 0 &&
+        countWords(own) <= Math.max(countWords(guidance), MAX_WORDS)
+      ) {
+        guidance = own;
+      } else {
+        break;
+      }
+    }
+
+    // The last sentence, and the other place the maxim comes back in. The closing
+    // paragraph may carry the heart, but the brief is supposed to end on something
+    // the member will actually do — the message, the hour, the room — and a writer
+    // left to itself ends on the abstract version of the same reading instead: "the
+    // foundation your balance rests on", "the best way to care for what exists
+    // between you is honesty in the small everyday details". That is the padding a
+    // member hears as generic, and it fits every chart on every day. Only the final
+    // sentence is read, and only through this short list, so an abstract word used
+    // where it belongs earlier in the brief costs nothing.
+    const maxim = closingMaximIn(guidance, lang);
+    if (maxim.length) {
+      console.warn('dailies: brief ended on a general reflection, casting again', { lang, maxim });
+      const own = await writeBrief(CLOSING_MAXIM_RETRY[lang](maxim));
+      if (
+        own.length >= 60 &&
+        !looksWrongLanguage(own, lang) &&
+        bannedWordsIn(own, lang).length === 0 &&
+        heartStateIn(own, lang).length === 0 &&
+        closingMaximIn(own, lang).length === 0 &&
+        countWords(own) <= Math.max(countWords(guidance), MAX_WORDS)
+      ) {
+        guidance = own;
+      }
+    }
+
     const stillStock = stockLinesIn(guidance, lang, voiceAvoid);
     if (stillStock.length) {
       console.warn('dailies: a family line survived the rewrites, casting a final brief', { lang, stock: stillStock });
@@ -417,6 +471,12 @@ export default async function (req) {
       // Whether the brief was written against what the member already received:
       // zero here means the writer had no previous brief to avoid repeating.
       previousBriefs: previousBriefs.length,
+      // The rooms of the member's own chart the day was handed over in, and
+      // whether the finished brief still reported on the heart rather than showing
+      // it: it should always be empty.
+      rooms: transits.passages.map((p) => `${p.body} ${p.room}`),
+      heartState: heartStateIn(guidance, lang),
+      closingMaxim: closingMaximIn(guidance, lang),
       // Which of the extra notes the day asked the brief to carry, alongside the
       // length: together they are what the brief promised to contain.
       notes: [

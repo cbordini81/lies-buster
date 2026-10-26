@@ -244,6 +244,115 @@ export const TONE_RETRY: Record<Lang, (words: string[]) => string> = {
     `El informe ha usado la palabra/las palabras ${w.join(', ')}, que pertenecen al lenguaje de las evaluaciones, el coaching y las empresas, no a un informe cálido y práctico de la mañana. Escribe de nuevo el INFORME ENTERO, en español, de la primera a la última línea, respetando todas las reglas y manteniendo cada momento y cada consejo, y di todo como lo diría en voz alta un amigo franco con experiencia real: palabras corrientes, frases cortas y llanas, cosas y personas concretas. Nada formal, nada corporativo, nada abstracto.`,
 };
 
+// A sentence about the CONDITION of their heart — "your heart feels steady and
+// clear", "there is nothing to settle in the heart today". This is the one failure
+// no other check catches, because every paraphrase of it is different words and
+// the same emptiness: it fits every member on every day and says nothing about the
+// one reading it is in. It is the line members quote back, and it closed readings
+// written for two charts thirty years apart — which is the whole complaint in one
+// sentence. So it is caught by its SHAPE rather than by a list of wordings: the
+// heart may be shown by what happens in the room, never reported on.
+//
+// Deliberately narrow: it fires on the heart being described, not on the heart
+// being mentioned. "Take the tea to the other room" is the reading we want and
+// passes; "your heart feels steady" is the failure and does not.
+const HEART_STATE: Record<Lang, RegExp[]> = {
+  en: [
+    /\b(your|their|the) heart (is|feels|seems|stays|remains)\b/i,
+    /\bhow (your|their|the) heart (feels|is|does)\b/i,
+    /\bnothing (is|was) (being )?(asked|demanded|required|expected) of (your|their|the) heart\b/i,
+    /\bthe (state|condition|weather) of (your|their|the) heart\b/i,
+    /\b(your|their|the) heart (has|carries|holds) (no|nothing)\b/i,
+  ],
+  it: [
+    /\bil (tuo|suo|loro) cuore (è|sembra|resta|si sente)\b/i,
+    /\bcome (sta|si sente) il (tuo|suo|loro) cuore\b/i,
+    /\bniente (è|viene|ti viene) chiesto al (tuo|suo|loro) cuore\b/i,
+    /\blo (stato|condizione) del (tuo|suo|loro) cuore\b/i,
+    /\bil (tuo|suo|loro) cuore non (chiede|pretende)\b/i,
+  ],
+  es: [
+    /\b(tu|su) corazón (está|se siente|parece|sigue)\b/i,
+    /\bc[oó]mo (está|se siente) (tu|su) corazón\b/i,
+    /\bnada (se te|te|se le) (pide|exige) a (tu|su) corazón\b/i,
+    /\bel (estado|condici[oó]n) de (tu|su) corazón\b/i,
+    /\b(tu|su) corazón no (pide|necesita)\b/i,
+  ],
+};
+
+// Every sentence of that shape the brief actually wrote, in the order written.
+export function heartStateIn(text: string, lang: Lang): string[] {
+  const found = new Set<string>();
+  for (const re of HEART_STATE[lang]) {
+    const scan = new RegExp(re.source, 'gi');
+    let m: RegExpExecArray | null;
+    while ((m = scan.exec(text))) {
+      found.add(m[0].toLowerCase());
+      if (m.index === scan.lastIndex) scan.lastIndex++;
+    }
+  }
+  return [...found].slice(0, 4);
+}
+
+// Sent when the brief reported on the heart instead of showing it. Written again
+// from the start, with the same substance and the same notes, so the heart is
+// carried by what actually happens between the two people.
+export const HEART_STATE_RETRY: Record<Lang, (lines: string[]) => string> = {
+  en: (w) =>
+    `The brief reported on the condition of their heart — ${w.map((x) => `"${x}"`).join(', ')}. A sentence about how the heart is doing is true of every member on every day, which is exactly why it says nothing about this one and why it is banned outright: no sentence anywhere in the brief may say how their heart is, how steady or clear or calm it is, or what it does or does not ask of them. Write the WHOLE brief again, in English, from the first line to the last, keeping every rule and every note, and show the heart through what actually happens instead: the room, the hour, the person, the thing they say or do there. The closing paragraph still carries the heart — it carries it as a moment, not as a report.`,
+  it: (w) =>
+    `Il brief ha parlato della condizione del suo cuore — ${w.map((x) => `"${x}"`).join(', ')}. Una frase su come sta il cuore è vera per ogni membro in ogni giorno: è esattamente per questo che non dice nulla di questa persona, ed è vietata del tutto. Nessuna frase, in nessuna parte del brief, può dire come sta il suo cuore, quanto è sereno, chiaro o tranquillo, né cosa chiede o non chiede. Scrivi di nuovo l'INTERO brief, in italiano, dalla prima all'ultima riga, rispettando tutte le regole e tutte le note, e mostra il cuore con quello che succede davvero: la stanza, l'ora, la persona, la cosa che dicono o fanno lì. Il paragrafo finale porta ancora il cuore — lo porta come un momento, non come un referto.`,
+  es: (w) =>
+    `El informe habló de la condición de su corazón — ${w.map((x) => `"${x}"`).join(', ')}. Una frase sobre cómo está el corazón es cierta para cualquier persona cualquier día: por eso mismo no dice nada de esta, y está prohibida del todo. Ninguna frase, en ninguna parte del informe, puede decir cómo está su corazón, ni lo tranquilo, claro o sereno que está, ni qué pide o no pide. Escribe de nuevo el INFORME ENTERO, en español, de la primera a la última línea, respetando todas las reglas y todas las notas, y muestra el corazón con lo que pasa de verdad: la habitación, la hora, la persona, lo que dicen o hacen allí. El párrafo final sigue llevando el corazón — lo lleva como un momento, no como un informe.`,
+};
+
+// The last sentence of the brief, which is where a maxim comes back in. The
+// closing paragraph is allowed to carry the heart, and a writer left to itself
+// ends it on the abstract version of the day instead of the concrete one: "the
+// foundation your balance rests on", "the best way to care for what exists between
+// you is honesty in the small everyday details", "the way you handle your own
+// everyday life". Every one of those fits every member on every day — the same
+// failure as the heart-state sentence, in its closing coat. Only the LAST sentence
+// is read, so an abstract word used earlier, where it belongs, is not punished.
+const CLOSING_MAXIM: Record<Lang, RegExp[]> = {
+  en: [
+    /\b(equilibrium|wellbeing|well-being|inner balance|sense of balance|grounded|reminder that|true to yourself|foundation (for|of|on which)|the way you (care|manage|handle|live|show up)|a chance to grow|personal growth|what really matters)\b/i,
+  ],
+  it: [
+    /\b(equilibrio|benessere|serenità|quotidianità|consapevolezza|armonia|autenticità|fondamento|base su cui|il modo in cui (gestisci|gestirai|gestisce|vivi|vivrai|affronti|affronterai|curi|curerai)|crescita personale|ciò che conta davvero)\b/i,
+  ],
+  es: [
+    /\b(equilibrio|bienestar|serenidad|cotidianidad|consciencia|conciencia|armonía|autenticidad|base sobre la que|cimiento|la forma en que (gestionas|gestionarás|gestiona|vives|vivirás|manejas|manejarás|cuidas|cuidarás)|crecimiento personal|lo que de verdad importa)\b/i,
+  ],
+};
+
+// The closing maxim the brief actually ended on, if it ended on one.
+export function closingMaximIn(text: string, lang: Lang): string[] {
+  const parts = String(text || '').trim().split(/[.!?]+\s+/);
+  const last = parts[parts.length - 1] || '';
+  const found = new Set<string>();
+  for (const re of CLOSING_MAXIM[lang]) {
+    const scan = new RegExp(re.source, 'gi');
+    let m: RegExpExecArray | null;
+    while ((m = scan.exec(last))) {
+      found.add(m[0].toLowerCase());
+      if (m.index === scan.lastIndex) scan.lastIndex++;
+    }
+  }
+  return [...found].slice(0, 3);
+}
+
+// Sent when the brief ended on that: written again from the start, so the last
+// line is something the member will actually do tonight.
+export const CLOSING_MAXIM_RETRY: Record<Lang, (words: string[]) => string> = {
+  en: (w) =>
+    `The brief's last sentence is a general reflection — ${w.map((x) => `"${x}"`).join(', ')} — and it is true of every member on every day, which is exactly why it says nothing about this one. The final line has to be something they will actually do: the message, the hour, the room, the small thing they say or finish tonight. Write the WHOLE brief again, in English, from the first line to the last, keeping every rule and every note, and end on that concrete thing — no summary of the day, no line about balance, rhythm, growth or the way they handle things, and no explaining why any of it matters.`,
+  it: (w) =>
+    `L'ultima frase del brief è una riflessione generale — ${w.map((x) => `"${x}"`).join(', ')} — e va bene per ogni membro in ogni giorno: è esattamente per questo che non dice nulla di questa persona. L'ultima riga deve essere qualcosa che farà davvero: il messaggio, l'ora, la stanza, la piccola cosa che dice o finisce stasera. Scrivi di nuovo l'INTERO brief, in italiano, dalla prima all'ultima riga, rispettando tutte le regole e tutte le note, e chiudi su quella cosa concreta: nessun riassunto della giornata, nessuna frase su equilibrio, ritmo, crescita o sul modo in cui affronta le cose, e nessuna spiegazione del perché conta.`,
+  es: (w) =>
+    `La última frase del informe es una reflexión general — ${w.map((x) => `"${x}"`).join(', ')} — y le sirve a cualquier persona cualquier día: por eso mismo no dice nada de esta. La última línea tiene que ser algo que hará de verdad: el mensaje, la hora, la habitación, la cosa pequeña que dice o termina esta noche. Escribe de nuevo el INFORME ENTERO, en español, de la primera a la última línea, respetando todas las reglas y todas las notas, y cierra en esa cosa concreta: ningún resumen del día, ninguna frase sobre equilibrio, ritmo, crecimiento o la forma en que maneja las cosas, y ninguna explicación de por qué importa.`,
+};
+
 // The brief family's own tics: the lines every brief drifts into, which are true
 // of anybody and are exactly what members mean when they say two readings came
 // out the same. The prompt forbids them and hands each chart three more of its
@@ -552,9 +661,15 @@ export function buildDailyPrompt(params: {
   // each one touches, and the hour it is exact. This is what makes the brief the
   // day's own reading rather than advice floating somewhere inside "today".
   arc?: { time: string; label: string; tone: string; subject: string; night?: boolean }[];
+  // The rooms of this member's own chart that the day is passing through right
+  // now — their own houses, read from their birth time, so the same sky lands in
+  // a different room of each person's life. This is what every example on the page
+  // is anchored to, and where the rest of the examples come from on a day that
+  // touches only one or two points of the chart.
+  passages?: { body: string; house: number; room: string; scene: string; retrograde: boolean }[];
   previousBriefs?: string[];
 }): string {
-  const { name, lang, dateLabel, natal, signals, retrogrades, arc = [], leaning, haste, love, bodyCare, selfBelief, comms, clarity, bright, standing, timeKnown, voice = { opening: '', closing: '', avoid: [] }, previousBriefs = [] } = params;
+  const { name, lang, dateLabel, natal, signals, retrogrades, arc = [], leaning, haste, love, bodyCare, selfBelief, comms, clarity, bright, standing, timeKnown,   voice = { opening: '', closing: '', avoid: [] }, passages = [], previousBriefs = [] } = params;
   // A name reaches the brief only when the member actually typed one. The
   // placeholder words this used to fall back on ("friend", "amico", "amigo")
   // were read as a name by the model, which then filled in one of its own —
@@ -576,6 +691,9 @@ export function buildDailyPrompt(params: {
       : '',
     arc.length
       ? `The day's movements, in the hours they actually arrive on the member's own clock — this is the order the day happens in, and the brief follows it:\n${arc.map((a) => `  • ${a.label} — ${a.tone}: ${a.subject}`).join('\n')}`
+      : '',
+    passages.length
+      ? `THE ROOMS OF THEIR OWN LIFE THE DAY IS MOVING THROUGH RIGHT NOW. These are read from their own birth chart — the houses come from their birth time, so these rooms are theirs and nobody else's, and the same morning lands in different rooms for a different chart:\n${passages.map((p) => `  • ${p.body} is passing through the room of ${p.room}${p.scene ? ' — ' + p.scene : ''}${p.retrograde ? ' (and is walking it twice this time)' : ''}`).join('\n')}`
       : '',
     `What the heart is doing today (private background — never name or hint at where this comes from): ${love.note}`,
     bodyCare.active
@@ -647,6 +765,10 @@ export function buildDailyPrompt(params: {
 
     `REAL LIFE, IN DETAIL — THE EXAMPLES ARE WHAT THE BRIEF IS, AND THERE ARE FIVE OR SIX OF THEM: every sentence that gives advice carries a real moment from their day, written out in detail rather than gestured at: who it is (their partner, their mother, the colleague on the next desk, the friend who always rings at the wrong moment), what the thing is (the renewal that takes the money on Friday, the form half-filled since Tuesday, the kettle left on, the voice note they keep drafting and not sending), where it happens (the kitchen table, the car park, the doorway on the way out, the room the meeting is in), when it happens (the hour the timeline gives, never an unnamed "today"), and the exact thing to do or say in it, in words they could use themselves. The notes carry that moment for every movement — "The moment it looks like", "The room it happens in", the hour it peaks — so use them, and take each one further than the note does by naming what the thing is actually doing there. A maxim is not an example: "say the warm thing out loud" says nothing, while the voice note they have drafted three times since Sunday and not sent does; "be careful with money" says nothing, while the renewal that takes the money on Friday whether they meant it to or not is the brief. A sentence that would be as true of any other person, on any other day, in any other life is the padding this brief must not contain — when a member calls a brief like this generic, this is exactly what they mean. Every one of those moments belongs in the room their own chart puts that part of their life in: the notes name those rooms, they are read from the member's own birth chart, and two members born a decade apart do not share them.`,
 
+    passages.length
+      ? `THE ROOMS THEIR OWN CHART PUTS THE DAY IN — THIS IS WHERE THE EXAMPLES COME FROM, AND WHAT MAKES THE READING THEIRS: the room of life each body is passing through today is read from THEIR birth chart, so it is the one statement in the brief that belongs to this member and to nobody reading alongside them — the same Moon stands in the fourth room of one chart and the tenth of another on the same morning, and the brief must never read as if the day were the same for both. Every example on the page belongs inside one of these rooms, or inside a room a note above names, and never in a generalised "work" or "life" with nothing in it. And when the day touches only one or two points of their chart, THESE are where the other examples come from: every room above carries a real scene, so the brief still carries five or six concrete moments and never fills the space with a maxim instead. The room the day's feeling is passing through is the day's emotional weather and the closing paragraph belongs there unless a note above says otherwise. Where a body is walking its room twice, that is the day asking them to re-check one detail in it, not a reason for alarm.`
+      : '',
+
     `THE MOMENT IS THE ADVICE — LEAVE THE GENERAL LINE OUT: the notes carry both a general line about a part of life — work, money, words, the body, the heart — and the moment that line belongs to. Put the moment on the page with the instruction inside it and leave the general line out. A sentence about a whole area of life with no moment attached is the padding this brief must not contain, and it is what makes two briefs written for two different people sound like the same brief. Never write any of the example sentences printed on this page, here or above: they illustrate a kind of sentence, they are not lines to use.`,
 
     previousBriefs.length
@@ -680,7 +802,7 @@ export function buildDailyPrompt(params: {
       ? `THE DAY'S GOOD NEWS — LEAD WITH IT, IN THE NOTE'S OWN TERMS: the private note above says what today is handing them, which body is carrying it, and in what words it is to be said, so the brief opens with it and says it plainly, warmly and without hedging, in exactly those terms rather than a grander or vaguer one — if the note gives the words a felt mood is to be said in, those are the words, and a felt opening stays the size of a mood. Where the note calls it an idea that moves the whole board, say exactly that — a brilliant idea is at hand today, the kind that changes the game — and name the move that takes it before the day ends: "send the two-line message that puts the idea in front of the one person who can act on it", "ask for the bigger version while they are still offering", "say yes to the invitation that stretches you", "write the first page tonight rather than next month". Where the note words it otherwise — a passing mood that makes the first step easy, a warm exchange, an invitation, a short opening that closes by tomorrow — say it in those terms, and never inflate it into a game changer, a breakthrough or a turning point. Ground every word in the note above so it is their own day rather than a general pep talk, and make it specific enough that they recognise it. It is the day's good news, so it leads: the first sentence or two of the brief carry it. Where the openings rule above is already asking for the day's opportunity, this IS that opportunity — name it once, in these terms, and never say the same thing twice. What the day opens and what to reach for, never a promise of how it turns out: no guarantee of money, work, luck or love, and no more than two sentences.`
       : `NO GAME CHANGER TODAY: never call anything a brilliant idea, a game changer, a breakthrough, a turning point or a once-in-a-while chance, and never suggest that something big is about to arrive — the day's openings are the ordinary, real ones the notes give, named plainly.`,
 
-    `THE HEART, THE BRIEF'S CLOSING PARAGRAPH: the brief ends with two or three plain, concrete sentences about the love life — the closeness between them and someone, a partner, someone they are drawn to, or the state of their own heart today — grounded in the private note above on the heart, including the moment it names ("The moment it looks like: ..."), and written inside that moment rather than as a maxim. Take the private note apart and use all of it: what the heart is doing today, what that asks of them, and what to watch for. It is about what to do with the heart today, never a verdict on someone else's feelings. Same rules as the rest: no astrology, no forecast, no promise that someone will come, call, write, return or stay, and never a claim about how the other person feels or whether they love them back — describe the day, never the outcome. Keep it ordinary and warm: no "soulmate", no "twin flame", no "the one", no flourish. NEVER open this paragraph, or any sentence in it, with a statement about how their heart feels: not how steady it is, not how clear, not how little it is being asked for, and not how much confidence they can carry through the day. Those sentences are true of every member on every day, which is exactly why they say nothing about this one, and they are banned outright. When the private note says nothing is moving in the heart today, the paragraph names the ordinary moment the note gives — the coffee made before anyone asked for it, the message owed to a friend since Sunday, the call to the person who is glad of it — inside the room their own chart puts the heart in, says plainly that nothing needs settling, and closes on that one concrete thing; it never reports on the state of their heart instead. The brief's last sentence names something concrete — the message, the hour, the room, the small thing they will actually do tonight — and never ends on a general reflection about the day, its rhythm, or letting things unfold: that kind of closing sentence is the padding that makes a reading sound written for anybody.`,
+    `THE HEART, THE BRIEF'S CLOSING PARAGRAPH: the brief ends with two or three plain, concrete sentences about the love life — the closeness between them and someone, a partner, someone they are drawn to, or the state of their own heart today — grounded in the private note above on the heart, including the moment it names ("The moment it looks like: ..."), and written inside that moment rather than as a maxim. Take the private note apart and use all of it: what the heart is doing today, what that asks of them, and what to watch for. It is about what to do with the heart today, never a verdict on someone else's feelings. Same rules as the rest: no astrology, no forecast, no promise that someone will come, call, write, return or stay, and never a claim about how the other person feels or whether they love them back — describe the day, never the outcome. Keep it ordinary and warm: no "soulmate", no "twin flame", no "the one", no flourish. NEVER open this paragraph, or any sentence in it, with a statement about how their heart feels: not how steady it is, not how clear, not how little it is being asked for, and not how much confidence they can carry through the day. Those sentences are true of every member on every day, which is exactly why they say nothing about this one, and they are banned outright. When the private note says nothing is pressing on the heart today, the paragraph is written inside the ROOM the day's feeling is passing through in their own chart — the note names that room and the scene that belongs in it — and it names the ordinary moment the note gives — the coffee made before anyone asked for it, the message owed to a friend since Sunday, the call to the person who is glad of it — and closes on that one concrete thing. It never reports on the state of their heart, and not only here: NOWHERE in the brief may a sentence say how their heart is — not how steady, not how clear, not how calm or unbothered, and not what it does or does not ask of them. Those sentences fit every member on every day, which is exactly why they name nothing about this one. Show the heart by what happens in the room, never announce it. The brief's last sentence names something concrete — the message, the hour, the room, the small thing they will actually do tonight — and never ends on a general reflection about the day, its rhythm, or letting things unfold: that kind of closing sentence is the padding that makes a reading sound written for anybody.`,
 
     bodyCare.active
       ? `THE BODY TODAY — ONE PLAIN LINE OF UPKEEP: the private note above says this day is asking something of the body and its upkeep, so the brief carries one ordinary, practical sentence about it, set inside the practical paragraph after the day's openings and among the other practical advice. Make it the everyday sort of thing a friend mentions without fuss, taken from the note above, which says what is actually worth doing for this body on this day — that is what goes on the page, in your own words rather than the note's and never as an illustration printed here. Name the vitamins the way the note names them — B, C and D, written out in the member's own language — rather than saying "vitamins" in general: the letters are what make it theirs to act on. Keep it warm and matter-of-fact: upkeep on their side, never a warning, never alarming, never a list. One short sentence at most, folded into a sentence that is already there rather than given one of its own. It is never a diagnosis, a dose, a treatment or a supplement being sold, and never a suggestion that anything is wrong with them or that they have been neglecting themselves — ordinary maintenance, said kindly.`
