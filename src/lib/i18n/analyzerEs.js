@@ -705,6 +705,12 @@ export const PARAM_META_ES = {
       ? `Propuesta "${hit.phrase}" — mantener la version modificada y continuar desde ahi.`
       : "Ninguna propuesta de seguir con la version modificada detectada.",
   },
+  83: {
+    name: "Peso de los favores pasados usado como palanca ('siempre he estado para ti')",
+    detail: (hit) => hit.triggered
+      ? `Palanca sobre los favores pasados "${hit.phrase}" — la lealtad pasada se presenta como respuesta al reclamo presente, asi el episodio se pesa contra una historia de buen comportamiento en lugar de atenderse.`
+      : "Ningun uso de los favores pasados como palanca detectado.",
+  },
 };
 
 // Spanish summary opinions + prefixes (mirror the English/Italian ones)

@@ -3,6 +3,7 @@ import localize from "@/lib/i18n/localize";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ShieldCheck, ShieldAlert, Gauge, Download } from "lucide-react";
+import DetectedMarkers from "@/components/analysis/DetectedMarkers";
 import { downloadAnalysisPDF } from "@/lib/exportAnalysis";
 import { getVerdict, getMarkerBand } from "@/lib/deceptionAnalyzer";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -79,6 +80,8 @@ export default function AnalysisResults({ result, text, subjectName }) {
           </div>
         </div>
       </Card>
+
+      <DetectedMarkers parameters={parameters} />
 
       <ExpertOpinion opinion={expert.opinion} loading={expert.loading} failed={expert.failed} />
 

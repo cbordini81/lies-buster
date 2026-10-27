@@ -61,6 +61,8 @@ const en = {
   "results.deceivingPotential": "Deceiving potential",
   "results.mindFrameNote": "— analysis of their current mind frame",
   "results.downloadReport": "Download report",
+  "markers.title": "Markers detected",
+  "markers.subtitle": "The exact wording each marker matched.",
 
   // Why verdict
   "why.title": "Why this verdict?",

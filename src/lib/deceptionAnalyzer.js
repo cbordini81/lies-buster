@@ -198,6 +198,14 @@ const MINIMIZATION_40 = [
   "nothing to tell",
   "not much to tell",
   "nothing much to tell",
+  // Framing the incident as a single small exception rather than answering it
+  // ("one bad morning", "one missed plan").
+  "one bad morning", "one bad day", "one bad night", "one rough morning",
+  "one off morning", "a single bad morning", "a single bad day",
+  "one missed plan", "one missed morning", "one missed evening",
+  "just one missed", "just one bad",
+  "una mattina storta", "una sola mattina", "un solo piano saltato", "una volta sola",
+  "una sola manana", "un solo plan fallido", "una vez sola",
   // Reassurance that a bond is merely platonic — dismissing the concern
   // outright ("she/he is just a friend").
   "just a friend", "just my friend", "only a friend",
@@ -363,6 +371,18 @@ const BLAME_REVERSAL_65 = [
   "youre turning this into", "you are turning this into",
   "youre the one making", "you are the one making",
   "youre the one turning", "you are the one turning",
+  // Turning the complaint into the other person's failing — naming what they
+  // are supposedly doing to the incident instead of answering it ("you're
+  // focusing on one bad morning and ignoring everything else").
+  "youre focusing on", "you are focusing on", "focusing on one",
+  "youre ignoring", "you are ignoring", "ignoring everything else",
+  "ignoring everything", "turning this into a judgment", "turning it into a judgment",
+  "making this into a judgment", "making it into a judgment",
+  "judgment about our friendship", "judgement about our friendship",
+  "ti stai concentrando su", "stai ignorando tutto il resto", "ignorando tutto il resto",
+  "stai ignorando", "giudizio sulla nostra amicizia",
+  "te estas enfocando en", "estas ignorando todo lo demas", "ignorando todo lo demas",
+  "estas ignorando", "juicio sobre nuestra amistad",
   "sei tu quello", "sei tu quella", "tu sempre", "tu non mai", "forse dovresti",
   "guardati", "hai cominciato tu", "tu mi hai fatto", "la colpa e tua",
   "sei lunica persona", "sei l unica persona", "sei lunico a", "sei l unico a",
@@ -750,6 +770,35 @@ const KEEP_ALTERED_82 = [
   "usemos los datos actualizados", "dejemos los datos actualizados",
   "mantengamos la version actualizada", "digamos que el informe fue actualizado",
   "digamos que se actualizo", "dejemos la version asi", "mantengamos el cambio",
+];
+
+// 83 — Past favors used as leverage. A record of past loyalty is raised to answer
+// the present complaint, so the incident is weighed against a history of good
+// behaviour instead of being addressed ("I've shown up for you many times, and I
+// thought that counted for something").
+const PAST_FAVORS_83 = [
+  "ive shown up for you", "i have shown up for you", "shown up for you many times",
+  "ive always shown up", "i have always shown up", "ive shown up for you every time",
+  "that counted for something", "counted for something", "i thought that counted",
+  "ive been there for you", "i have been there for you", "ive always been there for you",
+  "everything ive done for you", "after everything ive done for you",
+  "everything i have done for you", "i do everything for you", "i do so much for you",
+  "think about everything ive done", "remember everything ive done",
+  "how many times have i been there", "how many times have i shown up",
+  "i thought you knew me better", "you know me better than that",
+  "ive done nothing but", "ive only ever been",
+  // Italian
+  "sono sempre stato presente", "sono sempre stata presente",
+  "ci sono sempre stato per te", "ci sono sempre stata per te",
+  "quante volte ci sono stato", "quante volte ci sono stata",
+  "tutto quello che ho fatto per te", "dopo tutto quello che ho fatto",
+  "pensavo che contasse qualcosa", "contasse qualcosa",
+  "mi sono sempre fatto in quattro", "mi sono sempre fatta in quattro",
+  // Spanish
+  "siempre he estado para ti", "siempre estuve para ti",
+  "siempre he estado ahi", "cuantas veces he estado",
+  "todo lo que he hecho por ti", "despues de todo lo que he hecho",
+  "pense que eso contaba", "eso cuenta para algo", "siempre he dado la cara",
 ];
 
 // ─── Text utilities ──────────────────────────────────────────────
@@ -1702,6 +1751,16 @@ export function analyzeText(rawText, lang = "en") {
         : "No proposal to proceed on the altered version detected."));
   }
 
+  // 83 — Past favors used as leverage.
+  {
+    const hits = collectMatches(PAST_FAVORS_83, squashed);
+    params.push(mk(83, { triggered: hits.length > 0, phrase: hits[0] || "", count: hits.length, matches: hits },
+      "Past favors used as leverage ('I've shown up for you many times')",
+      hits.length
+        ? `Favors ledger "${hits[0]}" — past loyalty raised to answer the present complaint, so the incident is weighed against a history of good behaviour instead of being addressed.`
+        : "No past favors used as leverage detected."));
+  }
+
   // ─── Scoring (language-agnostic) ─────────────────────────────
   const triggeredCount = params.filter((p) => p.triggered).length;
   const weightedCount = params.reduce((sum, p) => sum + (p.count || 0) * (SEVERITY[p.number] || 1), 0);
@@ -1829,6 +1888,7 @@ const TRIGGER_TERMS = [
   ...VAGUE_TIMELINE_76, ...VAGUE_CLOSURE_76, ...RESIST_CHECKIN_77,
   ...ALT_EXPLANATION_78,
   ...COVERT_CHANGE_79, ...WITHHELD_80, ...BURY_RECORD_81, ...KEEP_ALTERED_82,
+  ...PAST_FAVORS_83,
 ];
 
 function buildNormMap(raw) {

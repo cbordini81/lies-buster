@@ -703,6 +703,12 @@ export const PARAM_META_IT = {
       ? `Proposta "${hit.phrase}" — tenere la versione modificata e proseguire da li.`
       : "Nessuna proposta di procedere con la versione modificata rilevata.",
   },
+  83: {
+    name: "Peso dei favori passati usato come leva ('ci sono sempre stato per te')",
+    detail: (hit) => hit.triggered
+      ? `Leva sui favori passati "${hit.phrase}" — la lealta passata viene portata a risposta del reclamo presente, cosi l episodio viene pesato contro una storia di buon comportamento invece di essere affrontato.`
+      : "Nessun uso dei favori passati come leva rilevato.",
+  },
 };
 
 // Italian summary opinions + prefixes (mirror the English ones in analyzeText)

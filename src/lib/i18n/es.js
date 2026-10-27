@@ -61,6 +61,8 @@ const es = {
   "results.deceivingPotential": "Potencial de engaño",
   "results.mindFrameNote": "— análisis de su estado mental actual",
   "results.downloadReport": "Descargar informe",
+  "markers.title": "Marcadores detectados",
+  "markers.subtitle": "Las palabras exactas que cada marcador detectó.",
 
   // Why verdict
   "why.title": "¿Por qué este veredicto?",
