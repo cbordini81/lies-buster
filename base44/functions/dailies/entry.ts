@@ -377,7 +377,12 @@ export default async function (req) {
       // that can be served at all, while the rule-breaks it carries instead are the
       // words the pass after this one exists to correct — and that pass now runs on
       // a brief the right length rather than on one nothing can rescue.
-      const shorterAndLegal = overlong && shorter && !after.wrongLanguage;
+      // …but never at that price: a rewrite that brings back the vocabulary the app
+      // promises never to use, or a sentence reporting on the heart, is refused
+      // however short it is. Those two are hard faults; a brief that runs long is
+      // the lesser one, and the only one the member can live with.
+      const shorterAndLegal =
+        overlong && shorter && !after.wrongLanguage && hardProblems(after) <= hardProblems(found);
       const improved =
         shorterAndLegal ||
         problemCount(after) < problemCount(found) ||
