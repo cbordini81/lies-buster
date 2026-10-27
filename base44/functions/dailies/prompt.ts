@@ -56,10 +56,17 @@ const MONEY_WORDS: Record<Lang, string> = {
 // the bill in your inbox" said nothing about their earning, which is exactly the line
 // one member was sent. So are the words that only gesture at work: a task, a project,
 // an errand, a piece of paperwork, a request left half-finished.
+//
+// Every paid thing the rule below hands the writer is in these lists, so a sentence
+// written from the rule's own words can never be read back as missing. Two of them
+// were not, and both cost a real brief a needless rewrite: "fattura" was never
+// matched at all, and "il sollecito di pagamento" — a phrase the Italian rule gives
+// the writer — was not in the list, so the brief that carried "quel preventivo o
+// quel sollecito di pagamento" was read back as carrying no money.
 const MONEY_NOUNS: Record<Lang, RegExp> = {
-  en: /\b(invoices?|quotes?|estimates?|rates?|fees?|retainers?|clients?|commissions?|timesheets?|hourly|per hour|day rate|billable|paycheck|paid (work|job|piece|hours)|work you are paid for|earnings?|income|wages?|salary)\b/i,
-  it: /\b(fattur[ae]|preventiv[oi]|tariff[ae]|parcell[ae]|compens[oi]|onorari[oi]|client[ei]|provvigion[ei]|ore fatturabili|lavoro pagato|guadagn[oi]|stipendi[oi])\b/i,
-  es: /\b(facturas?|presupuestos?|tarifas?|honorarios|clientes?|comisiones?|horas facturables|trabajo pagado|ganancias?|sueldos?|ingresos?|n[oó]mina)\b/i,
+  en: /\b(invoices?|quotes?|estimates?|rates?|fees?|retainers?|clients?|commissions?|timesheets?|follow[- ]?ups?|extra hours|piece of work|billable|hourly|per hour|day rate|paycheck|paid (work|job|piece|hours)|earnings?|income|wages?|salary)\b/i,
+  it: /\b(fattur[ae]|preventiv[oi]|tariff[ae]|parcell[ae]|compens[oi]|onorari[oi]|client[ei]|provvigion[ei]|sollecit[oi]|ore fatturabili|ore in pi[ùu]|lavoro pagato|guadagn[oi]|stipendi[oi])\b/i,
+  es: /\b(facturas?|presupuestos?|tarifas?|honorarios|clientes?|comisiones?|horas facturables|horas extra|recordatorio de pago|trabajo pagado|ganancias?|sueldos?|ingresos?|n[oó]mina)\b/i,
 };
 
 // A paid thing offered as one of two things is not the note either, whichever side of it

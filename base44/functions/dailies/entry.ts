@@ -431,7 +431,14 @@ export default async function (req) {
           money: { draft: found.money, rewrite: after.money },
           wrongLanguage: after.wrongLanguage,
         });
-        break;
+        // The draft stands, and the second pass still runs on it. A rewrite that came
+        // back worse — carrying the forbidden vocabulary, spending the day's money note,
+        // or longer than the draft it stands in for — must not cost the member the pass
+        // that is still available: the promise is two passes at most, and a draft of 257
+        // words carrying three lines of the house style is exactly what the remaining
+        // pass exists to repair. When the second pass is no better either, the draft
+        // logged here is the one that stands.
+        continue;
       }
     }
 
