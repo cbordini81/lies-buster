@@ -3,7 +3,6 @@ import localize from "@/lib/i18n/localize";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ShieldCheck, ShieldAlert, Gauge, Download } from "lucide-react";
-import DetectedMarkers from "@/components/analysis/DetectedMarkers";
 import { downloadAnalysisPDF } from "@/lib/exportAnalysis";
 import { getVerdict, getMarkerBand } from "@/lib/deceptionAnalyzer";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -15,7 +14,7 @@ import ExpertOpinion from "@/components/ExpertOpinion";
 import useExpertOpinion from "@/hooks/useExpertOpinion";
 
 export default function AnalysisResults({ result, text, subjectName }) {
-  const { parameters, truth_score, deceit_score, summary, confidence, triggeredCount, total } = result;
+  const { truth_score, deceit_score, summary, confidence, triggeredCount, total } = result;
   const { lang, t } = useLanguage();
   const { truthful, label: verdictLabel } = getVerdict(deceit_score, truth_score, lang);
   const markerBand = getMarkerBand(result.weightedCount ?? result.weighted_count ?? triggeredCount ?? 0, lang);
@@ -80,8 +79,6 @@ export default function AnalysisResults({ result, text, subjectName }) {
           </div>
         </div>
       </Card>
-
-      <DetectedMarkers parameters={parameters} />
 
       <ExpertOpinion opinion={expert.opinion} loading={expert.loading} failed={expert.failed} />
 
