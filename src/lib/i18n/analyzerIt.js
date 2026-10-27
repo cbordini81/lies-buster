@@ -160,6 +160,43 @@ export const IT_ABSOLUTE_DENIAL_75 = [
   "non ho mai mentito a te", "non ti ho mai mentito a te",
 ];
 
+// 85 — Trasformare una questione pratica (un problema di orari, un ritardo,
+// un piano saltato) in un giudizio su chi è la persona.
+export const IT_CHARACTER_CLAIM_85 = [
+  "trasformare un problema di orari in un giudizio sul mio carattere",
+  "trasformi un problema di orari in un giudizio sul mio carattere",
+  "trasforma un problema di orari in un giudizio sul mio carattere",
+  "trasformi un problema di orari in un giudizio",
+  "trasforma un problema di orari in un giudizio",
+  "trasformare un problema di orari in un accusa",
+  "trasformi un problema di orari in un accusa",
+  "trasformi un problema pratico in un giudizio",
+  "trasformare una cosa pratica in un giudizio",
+  "trasformi una cosa pratica in un giudizio",
+  "un problema di orari in un giudizio sul mio carattere",
+  "un problema di orari diventa un giudizio",
+  "un problema pratico in un giudizio su di me",
+  "in un giudizio sul mio carattere",
+  "in un giudizio su chi sono",
+  "in un accusa sul mio carattere",
+  "in una sentenza sul mio carattere",
+  "in una questione di carattere",
+  "rendere questo un giudizio sul mio carattere",
+  "fai di questo un giudizio sul mio carattere",
+  "stai giudicando il mio carattere",
+  "giudicare il mio carattere",
+  "mettere in dubbio il mio carattere",
+  "metti in dubbio il mio carattere",
+  "attacco al mio carattere",
+  "attacchi al mio carattere",
+  "che tipo di persona sono",
+  "che razza di persona sono",
+  "mi stai facendo passare per una persona",
+  "mi fai passare per una persona",
+  "un problema di puntualita in un giudizio",
+  "un ritardo in un giudizio sul mio carattere",
+];
+
 export const IT_EVASIVE_OPENINGS = [
   "beh", "ecco", "senti", "guarda", "allora", "vabbe", "diciamo che",
   "mettiamola cosi", "vedi un po",
@@ -714,6 +751,12 @@ export const PARAM_META_IT = {
       detail: (hit) => hit.triggered
       ? `Formulazione sul bias precedente "${hit.phrase}" — il fastidio presente viene spiegato come strascico di un irritazione precedente invece di essere affrontato.`
       : "Nessuna deflessione sul bias precedente rilevata.",
+      },
+      85: {
+      name: "Questione pratica trasformata in un giudizio sul carattere ('trasformare un problema di orari in un'accusa sul mio carattere')",
+      detail: (hit) => hit.triggered
+      ? `Incorniciatura sul carattere "${hit.phrase}" — una questione pratica viene trasformata in un giudizio su chi sei, così la domanda resta senza risposta.`
+      : "Nessuna questione pratica trasformata in un giudizio sul carattere rilevata.",
       },
       };
 

@@ -163,6 +163,44 @@ export const ES_ABSOLUTE_DENIAL_75 = [
   "nunca te he mentido sobre nada",
 ];
 
+// 85 — Convertir un asunto práctico (un problema de horarios, un retraso, un
+// plan fallido) en un juicio sobre quién es la persona.
+export const ES_CHARACTER_CLAIM_85 = [
+  "convertir un problema de horarios en un juicio sobre mi caracter",
+  "conviertes un problema de horarios en un juicio sobre mi caracter",
+  "convierte un problema de horarios en un juicio sobre mi caracter",
+  "conviertes un problema de horarios en un juicio",
+  "convierte un problema de horarios en un juicio",
+  "conviertes un problema de horarios en una acusacion",
+  "convertir un problema de horarios en una acusacion",
+  "conviertes un problema practico en un juicio",
+  "convertir algo practico en un juicio",
+  "conviertes algo practico en un juicio",
+  "un problema de horarios en un juicio sobre mi caracter",
+  "un problema de horarios se vuelve un juicio",
+  "un problema practico en un juicio sobre mi",
+  "en un juicio sobre mi caracter",
+  "en un juicio sobre quien soy",
+  "en una sentencia sobre mi caracter",
+  "en un juicio sobre mi persona",
+  "en una acusacion sobre mi caracter",
+  "en una cuestion de caracter",
+  "convertir esto en un juicio sobre mi caracter",
+  "conviertes esto en un juicio sobre mi caracter",
+  "estas juzgando mi caracter",
+  "juzgar mi caracter",
+  "poner en duda mi caracter",
+  "pones en duda mi caracter",
+  "ataque a mi caracter",
+  "ataques a mi caracter",
+  "que clase de persona soy",
+  "que tipo de persona soy",
+  "me estas haciendo pasar por una mala persona",
+  "me haces pasar por una mala persona",
+  "un problema de puntualidad en un juicio",
+  "un retraso en un juicio sobre mi caracter",
+];
+
 export const ES_EVASIVE_OPENINGS = [
   "bueno", "mira", "oye", "bueno entonces", "entonces mira", "veras",
   "o sea que", "ahora mira", "a ver",
@@ -716,6 +754,12 @@ export const PARAM_META_ES = {
       detail: (hit) => hit.triggered
       ? `Formulacion sobre el sesgo previo "${hit.phrase}" — la molestia presente se explica como arrastre de una irritacion anterior en lugar de atenderse.`
       : "Ninguna deflexion al sesgo previo detectada.",
+      },
+      85: {
+      name: "Asunto practico convertido en un juicio sobre el caracter ('convertir un problema de horarios en una acusacion sobre mi caracter')",
+      detail: (hit) => hit.triggered
+      ? `Encuadre sobre el caracter "${hit.phrase}" — un asunto practico se convierte en un juicio sobre quien eres, asi que la pregunta queda sin responder.`
+      : "Ningun asunto practico convertido en un juicio sobre el caracter detectado.",
       },
       };
 

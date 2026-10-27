@@ -11,7 +11,7 @@ import {
   IT_INDIGNATION_36, IT_GUILT_37, IT_REASSURANCE_38, IT_VICTIM_39,
   IT_MINIMIZATION_40, IT_EVASIVE_OPENINGS, IT_QUESTION_STARTERS,
   IT_CONTRADICTION_PAIRS, IT_COMMON_WORDS, IT_INVALIDATING_55,
-  IT_CREDIBILITY_ATTACK_74, IT_ABSOLUTE_DENIAL_75,
+  IT_CREDIBILITY_ATTACK_74, IT_ABSOLUTE_DENIAL_75, IT_CHARACTER_CLAIM_85,
   PARAM_META_IT, IT_OPINIONS, IT_PREFIXES, IT_MARKER_BANDS, IT_VERDICTS,
 } from "@/lib/i18n/analyzerIt";
 import {
@@ -21,7 +21,7 @@ import {
   ES_INDIGNATION_36, ES_GUILT_37, ES_REASSURANCE_38, ES_VICTIM_39,
   ES_MINIMIZATION_40, ES_EVASIVE_OPENINGS, ES_QUESTION_STARTERS,
   ES_CONTRADICTION_PAIRS, ES_COMMON_WORDS, ES_INVALIDATING_55,
-  ES_CREDIBILITY_ATTACK_74, ES_ABSOLUTE_DENIAL_75,
+  ES_CREDIBILITY_ATTACK_74, ES_ABSOLUTE_DENIAL_75, ES_CHARACTER_CLAIM_85,
   PARAM_META_ES, ES_OPINIONS, ES_PREFIXES, ES_MARKER_BANDS, ES_VERDICTS,
 } from "@/lib/i18n/analyzerEs";
 
@@ -571,6 +571,66 @@ const ABSOLUTE_DENIAL_75 = [
   "never lied to you about a single thing",
   ...IT_ABSOLUTE_DENIAL_75,
   ...ES_ABSOLUTE_DENIAL_75,
+];
+
+// 85 — Character-claim framing. A practical matter — a scheduling slip, a late
+// arrival, a missed plan — is recast as a verdict on who the person is, so the
+// practical question that was asked is never answered ("it's fair to turn a
+// scheduling problem into a claim about my character").
+const CHARACTER_CLAIM_85 = [
+  "turn a scheduling problem into a claim about my character",
+  "turning a scheduling problem into a claim about my character",
+  "turns a scheduling problem into a claim about my character",
+  "turn a scheduling problem into",
+  "turns a scheduling problem into",
+  "turned a scheduling problem into",
+  "turn a scheduling mistake into",
+  "turn a scheduling issue into",
+  "turn a practical problem into",
+  "turn a practical issue into",
+  "turns a practical problem into",
+  "turns a practical issue into",
+  "turn a timing problem into",
+  "turn a late arrival into",
+  "turn a missed plan into",
+  "turn a missed morning into",
+  "turn one bad morning into",
+  "a scheduling problem into a claim about",
+  "turn this into a claim about my character",
+  "turning this into a claim about my character",
+  "turns this into a claim about my character",
+  "turn this into a judgment about my character",
+  "turning this into a judgment about my character",
+  "into a claim about my character",
+  "into a judgment about my character",
+  "into a judgement about my character",
+  "into a statement about my character",
+  "into a verdict about my character",
+  "into a question about my character",
+  "into a claim about who i am",
+  "into a judgment about who i am",
+  "into a judgement about who i am",
+  "into a verdict on who i am",
+  "into what kind of person i am",
+  "into what sort of person i am",
+  "make this about my character",
+  "making this about my character",
+  "makes this about my character",
+  "making it about my character",
+  "turn this into a character",
+  "turning this into a character",
+  "judging my character",
+  "youre judging my character",
+  "questioning my character",
+  "attack on my character",
+  "character assassination",
+  "a judgment on my character",
+  "a judgement on my character",
+  "a verdict on my character",
+  "makes me out to be a bad person",
+  "making me out to be a bad person",
+  ...IT_CHARACTER_CLAIM_85,
+  ...ES_CHARACTER_CLAIM_85,
 ];
 
 // 76 — Vague timeline summary / gaps left unexplained ("That's basically what
@@ -1864,6 +1924,17 @@ export function analyzeText(rawText, lang = "en") {
         : "No prior-bias deflection detected."));
   }
 
+  // 85 — Character-claim framing (a practical issue recast as a verdict on
+  // someone's character, so the practical question is never answered).
+  {
+    const hits = collectMatches(CHARACTER_CLAIM_85, squashed);
+    params.push(mk(85, { triggered: hits.length > 0, phrase: hits[0] || "", count: hits.length, matches: hits },
+      'Character-claim framing (turning a practical issue into a claim about someone\'s character)',
+      hits.length
+        ? `Character-claim framing "${hits[0]}" — a practical matter is being recast as a verdict on who you are, so the question itself goes unanswered.`
+        : "No character-claim framing detected."));
+  }
+
   // ─── Scoring (language-agnostic) ─────────────────────────────
   const triggeredCount = params.filter((p) => p.triggered).length;
   const weightedCount = params.reduce((sum, p) => sum + (p.count || 0) * (SEVERITY[p.number] || 1), 0);
@@ -1992,6 +2063,7 @@ const TRIGGER_TERMS = [
   ...ALT_EXPLANATION_78,
   ...COVERT_CHANGE_79, ...WITHHELD_80, ...BURY_RECORD_81, ...KEEP_ALTERED_82,
   ...PAST_FAVORS_83,
+  ...CHARACTER_CLAIM_85,
 ];
 
 function buildNormMap(raw) {

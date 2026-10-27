@@ -60,7 +60,7 @@ export const THEMES: Record<string, Theme> = {
     },
   },
   dismissiveGaslighting: {
-    nums: [47, 48, 49, 50, 10, 13, 65, 70, 74, 77, 84],
+    nums: [47, 48, 49, 50, 10, 13, 65, 70, 74, 77, 84, 85],
     signal: {
       en: "the language is dismissing, minimizing, or invalidating — the kind of wording that can make you doubt your own reading",
       it: "il linguaggio sta sminuendo o invalidando — il tipo di wording che può farti dubitare della tua stessa lettura",
