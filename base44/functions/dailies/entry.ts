@@ -360,6 +360,12 @@ export default async function (req) {
       //    cleaner — and the overlong draft stood in its place, with the second
       //    pass never reached. The length is part of the promise the brief makes,
       //    so returning to it is an improvement in its own right.
+      // The faults the app cannot ship at any length: the vocabulary that gives away
+      // where the reading came from, and a sentence reporting on the heart. Every
+      // other fault — a clinical word, a line from the house style, a closing
+      // reflection, a repeated phrase — is a style fault, and the ceiling may be
+      // traded against those; never against these two.
+      const hardProblems = (p: any) => p.banned.length + p.heart.length;
       const noWorseOnRules = problemCount(after) <= problemCount(found);
       const fewerEchoes = after.echoes.length < found.echoes.length;
       const overlong = found.words > MAX_WORDS;
