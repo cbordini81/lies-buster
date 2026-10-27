@@ -790,12 +790,45 @@ function isPastTense(word) {
   return false;
 }
 
-function isProperName(token, isFirstInSentence) {
+// Weekday and month names are never somebody's name. "Saturday", "in March",
+// "on Monday" are plain calendar references — the day something happened, not a
+// third party dropped into the message — so they must not count as an early
+// proper name. Only a dated phrase built around one ("last Saturday", "next
+// March") is read the way it was before.
+const CALENDAR_WORDS = new Set([
+  // English — weekdays and months, in full and abbreviated
+  "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
+  "mon", "tue", "tues", "wed", "thu", "thur", "thurs", "fri", "sat", "sun",
+  "january", "february", "march", "april", "june", "july", "august",
+  "september", "october", "november", "december",
+  // Italian
+  "lunedi", "martedi", "mercoledi", "giovedi", "venerdi", "sabato", "domenica",
+  "gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio",
+  "agosto", "settembre", "ottobre", "novembre", "dicembre",
+  // Spanish
+  "lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo",
+  "enero", "febrero", "abril", "mayo", "junio", "julio", "agosto",
+  "septiembre", "setiembre", "octubre", "noviembre", "diciembre",
+]);
+
+// The words that turn a calendar name into a dated phrase, so "next Saturday"
+// and "last March" keep being read as they were before.
+const DATED_QUALIFIERS = new Set([
+  "next", "last", "this", "coming", "past", "previous", "following", "upcoming",
+  "every", "each", "another", "same",
+  "prossimo", "prossima", "scorso", "scorsa", "questo", "questa", "ogni",
+  "proximo", "proxima", "pasado", "pasada", "este", "esta", "cada", "otro", "otra",
+]);
+
+function isProperName(token, isFirstInSentence, prevToken = "") {
   if (!token) return false;
   if (token.length < 2) return false;
   if (token[0] !== token[0].toUpperCase()) return false;
   if (token.toLowerCase() === "i") return false;
   if (isFirstInSentence) return false;
+  if (CALENDAR_WORDS.has(normalize(token))) {
+    return DATED_QUALIFIERS.has(normalize(String(prevToken || "")));
+  }
   if (COMMON_WORDS.has(token.toLowerCase())) return false;
   if (token === token.toUpperCase() && token.length > 1) return false;
   return /^[A-Za-zÀ-ÿ]+$/.test(token);
@@ -937,7 +970,7 @@ export function analyzeText(rawText, lang = "en") {
     for (let i = 0; i < Math.min(60, tokens.length); i++) {
       const prev = i > 0 ? tokens[i - 1] : "";
       const prevEndsSentence = i === 0 || /[.!?]$/.test(prev);
-      if (isProperName(tokens[i], prevEndsSentence)) { name = tokens[i]; break; }
+      if (isProperName(tokens[i], prevEndsSentence, prev)) { name = tokens[i]; break; }
     }
     params.push(mk(9, { triggered: !!name, name: name || "" },
       "Third-party name dropped in first 60 words",
