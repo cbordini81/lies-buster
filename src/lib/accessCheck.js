@@ -23,7 +23,9 @@ export async function getAccessStatus({ force = false } = {}) {
         return _cache;
       })
       .catch(() => {
-        _cache = { access: "expired", premium: false, trial_end_date: null };
+        // A failed read is not the same as an ended trial: it is reported as
+        // unknown so nothing treats an answered-badly request as a paywall.
+        _cache = { access: "unknown", premium: false, trial_end_date: null };
         return _cache;
       });
   }

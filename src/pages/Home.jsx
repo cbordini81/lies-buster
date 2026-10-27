@@ -46,6 +46,7 @@ const MilestoneRewardPopup = React.lazy(() => import("@/components/MilestoneRewa
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { useAuth } from "@/lib/AuthContext";
 import { getAccessStatus, allFeaturesUnlocked } from "@/lib/accessCheck";
+import AnalyzeGate from "@/components/AnalyzeGate";
 import { usePrefetchCommunities } from "@/components/community/useCommunities";
 
 
@@ -108,6 +109,8 @@ export default function Home() {
   const [soulUnlocked, setSoulUnlocked] = useState(false);
   // Owner-granted override that opens every feature without the analyses.
   const [allFeatures, setAllFeatures] = useState(false);
+  // The member's own access status (trial running, subscribed, or expired).
+  const [accessStatus, setAccessStatus] = useState(null);
   const [analysisCycleCount, setAnalysisCycleCount] = useState(0);
   const [analysisTotalCount, setAnalysisTotalCount] = useState(0);
   const [analysisCountLoading, setAnalysisCountLoading] = useState(true);
@@ -134,6 +137,9 @@ export default function Home() {
       // ignore audio errors
     }};const runAnalysis = async () => {
     if (!isAuthenticated) { navigateToLogin(); return; }
+    // The free 7-day trial is what opens the analysis itself. Once it has
+    // ended, a new analysis is exactly what the plans screen is for.
+    if (accessStatus?.access === "expired") { setTab("plans"); return; }
     if (!text.trim()) return;
     const guard = validateAnalysisInput(text);
     if (!guard.ok) {
@@ -243,7 +249,10 @@ export default function Home() {
     setAnalysisCycleCount(user.analysis_cycle_count || 0);
     // First use of the app — starts the one-time 7-day trial through the
     // get-access function, so every gated feature opens for trial users.
-    getAccessStatus().then((status) => setAllFeatures(allFeaturesUnlocked(status)));
+    getAccessStatus().then((status) => {
+      setAllFeatures(allFeaturesUnlocked(status));
+      setAccessStatus(status);
+    });
   }, [user?.id]);
 
   useEffect(() => {
@@ -251,7 +260,10 @@ export default function Home() {
     // back to the app, the access status is re-read once.
     const onVisible = () => {
       if (document.visibilityState !== "visible") return;
-      getAccessStatus({ force: true }).then((status) => setAllFeatures(allFeaturesUnlocked(status)));
+      getAccessStatus({ force: true }).then((status) => {
+        setAllFeatures(allFeaturesUnlocked(status));
+        setAccessStatus(status);
+      });
     };
     document.addEventListener("visibilitychange", onVisible);
     return () => document.removeEventListener("visibilitychange", onVisible);
@@ -326,6 +338,9 @@ export default function Home() {
 
   const selectedAnalyses = selectedIds.map((id) => analyses.find((a) => a.id === id)).filter(Boolean);
   const canCompare = selectedAnalyses.length === 2;
+  // Only an answer that has actually arrived closes the analysis: a failed or
+  // pending read must never lock out a member who is paying or inside a trial.
+  const analysisLocked = accessStatus?.access === "expired";
 
   return localize(
     <div className="min-h-screen bg-neutral-950">
@@ -382,6 +397,10 @@ export default function Home() {
 
         <React.Suspense fallback={<div className="flex items-center justify-center py-20"><div className="w-7 h-7 border-4 border-neutral-700 border-t-amber-400 rounded-full animate-spin" /></div>}>
         {tab === "analyze" ?
+        accessStatus === null ?
+        <div className="flex items-center justify-center py-20"><div className="w-7 h-7 border-4 border-neutral-700 border-t-amber-400 rounded-full animate-spin" /></div> :
+        analysisLocked ?
+        <AnalyzeGate onSeePlans={() => setTab("plans")} /> :
         <div className="rounded-2xl p-5 sm:p-6 bg-neutral-900 border border-neutral-800 shadow-xl shadow-black/20">
           <div className="mb-7">
             <h2 className="text-3xl font-semibold tracking-tight text-white leading-tight">{t("analyze.heading")}</h2>
