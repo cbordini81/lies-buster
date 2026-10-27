@@ -72,10 +72,11 @@ export default async function (req) {
     // the app's own first-use 7-day trial — so neither one consumes the other.
     // Repeat buyers get the no-trial plan and are charged from week one,
     // exactly as on the Stripe path.
+    const entRes = await base44.asServiceRole.entities.Entitlement.filter({ user_id: user.id }, { limit: 1 });
+    const ent = entRes?.items?.[0];
+
     let shouldMarkPlanTrialUsed = false;
     if (planSlug === "weekly") {
-      const entRes = await base44.asServiceRole.entities.Entitlement.filter({ user_id: user.id }, { limit: 1 });
-      const ent = entRes?.items?.[0];
       if (ent?.plan_trial_used) {
         planId = PAYPAL_NO_TRIAL_PLAN_IDS[planSlug] || planId;
       } else {
@@ -86,6 +87,40 @@ export default async function (req) {
     const appId = secrets.get("BASE44_APP_ID");
     const accessToken = await getAccessToken();
     if (!accessToken) return Response.json({ error: "PayPal authentication failed" }, { status: 502 });
+
+    // A member may already hold a PayPal subscription from an earlier visit.
+    // Creating a second one would move the single recorded subscription id onto
+    // the new checkout and leave the old one billing with nothing in the app
+    // pointing at it — impossible to cancel from here and a double charge for
+    // them. So the subscription already on the record is asked first, before
+    // anything new is created:
+    //   ACTIVE           → stop: they are already subscribed.
+    //   APPROVAL_PENDING → same plan: hand back that subscription's own approval
+    //                      link, so a repeated click continues the same checkout
+    //                      instead of starting a second one (and the free first
+    //                      week is not spent on an abandoned duplicate).
+    //   anything else    → expired, cancelled or unknown: nothing to keep, so a
+    //                      fresh checkout is created as normal.
+    const existingSubId = ent?.paypal_subscription_id;
+    if (existingSubId) {
+      const existingRes = await fetch(
+        `https://api-m.paypal.com/v1/billing/subscriptions/${existingSubId}`,
+        { headers: { Authorization: "Bearer " + accessToken } }
+      );
+      if (existingRes.ok) {
+        const existing = await existingRes.json().catch(() => null);
+        if (existing?.status === "ACTIVE") {
+          console.log("PayPal checkout refused: member already has an active subscription");
+          return Response.json({ error: "Already subscribed", error_code: "already_subscribed" }, { status: 409 });
+        }
+        if (existing?.status === "APPROVAL_PENDING" && existing?.plan_id === planId) {
+          const pendingLink = existing?.links?.find((l) => l.rel === "approve");
+          if (pendingLink) {
+            return Response.json({ url: pendingLink.href });
+          }
+        }
+      }
+    }
 
     const subRes = await fetch("https://api-m.paypal.com/v1/billing/subscriptions", {
       method: "POST",
