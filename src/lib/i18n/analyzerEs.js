@@ -60,7 +60,7 @@ export const ES_PHRASES_11 = [
   "adios", "olvídalo", "olvídalo", "no me contactes nunca mas", "basta",
   "te arrepentiras", "no entiendes", "estoy herido", "me heriste",
   "no puedo creerlo", "que es esto", "en serio", "dijiste", "pensaba",
-  "no lo puedo creer", "ja", "que", "me hiciste dano", "esto duele",
+  "no lo puedo creer", "me hiciste dano", "esto duele",
 ];
 
 export const ES_WORDS_15 = [

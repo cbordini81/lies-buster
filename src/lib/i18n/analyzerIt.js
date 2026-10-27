@@ -194,6 +194,13 @@ export const IT_COMMON_WORDS = new Set([
   "vedere", "dire", "fare", "venire", "guardare", "prendere", "dare",
   "trovare", "buono", "cattivo", "bene", "male", "ancora", "gia", "perche",
   "ciao", "salve", "grazie", "prego", "caro",
+  // Words that commonly OPEN an Italian sentence. The name detector cannot
+  // see the full stop before them, so without this list "Non parliamone più"
+  // reads as a third party being named.
+  "non", "forse", "magari", "sempre", "niente", "nulla", "poi", "adesso",
+  "oggi", "ieri", "domani", "pero", "quindi", "dopo", "prima", "invece",
+  "comunque", "ecco", "basta", "sinceramente", "onestamente", "guarda",
+  "senti", "ascolta", "scusa", "scusami", "vabbe", "ok",
 ]);
 
 export const IT_INVALIDATING_55 = [

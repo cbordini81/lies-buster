@@ -898,8 +898,10 @@ function isPastTense(word) {
   if (/ed$/.test(w) && w.length > 3) return true;
   // Italian imperfetto
   if (/(avo|evo|ivo|avo|evi|eva|ivamo|evate|ivano|avamo|avate)$/.test(w) && w.length > 4) return true;
-  // Spanish preterite
-  if (/(e|aste|o|amos|asteis|aron|i|iste|io|imos|isteis|ieron)$/.test(w) && w.length > 4) return true;
+  // Spanish preterite — only the unmistakable multi-letter endings. A bare
+  // "o", "e" or "i" used to count, which made ordinary Italian words ending
+  // in "o" ("marco", "quando", "capisco") read as past-tense verbs.
+  if (/(aste|amos|asteis|aron|iste|imos|isteis|ieron)$/.test(w) && w.length > 4) return true;
   return false;
 }
 
