@@ -29,7 +29,7 @@ import {
   julianDay, gmst, ascendant, midheaven, planetLongitude, computePlanets,
   placidusHouses, houseOf, rev, angularDiff, signedMotion, positionOf, northNode, ZODIAC
 } from './astronomy.ts';
-import { BODY_PRAXIS, ASPECT_TONE, TARGET_FIELD, HOUSE_FIELD, RETROGRADE_NOTE, LOVE_PRAXIS, SIXTH_HOUSE_CARE, SIXTH_HOUSE_UPKEEPS, SELF_BELIEF_FIELD, SELF_BELIEF_MOVES, COMMS_TECH_PRAXIS, NEPTUNE_FOG, NEPTUNE_CLEAR_MOVES, CAUTION_FRAMES, LOVE_QUIET_NOTES, LOVE_QUIET_SCENES, BRIGHT_IDEA, OPENING_VOICE, BODY_SCENES, HOUSE_SCENES, LOVE_SCENES, OPENING_MOVES, CLOSING_MOVES, STOCK_PHRASES, LOVE_MOVES } from './dailyPraxis.ts';
+import { BODY_PRAXIS, ASPECT_TONE, TARGET_FIELD, HOUSE_FIELD, RETROGRADE_NOTE, LOVE_PRAXIS, SIXTH_HOUSE_CARE, SIXTH_HOUSE_UPKEEPS, SELF_BELIEF_FIELD, SELF_BELIEF_MOVES, COMMS_TECH_PRAXIS, NEPTUNE_FOG, NEPTUNE_CLEAR_MOVES, CAUTION_FRAMES, MONEY_PRAXIS, MONEY_SCENES, LOVE_QUIET_NOTES, LOVE_QUIET_SCENES, BRIGHT_IDEA, OPENING_VOICE, BODY_SCENES, HOUSE_SCENES, LOVE_SCENES, OPENING_MOVES, CLOSING_MOVES, STOCK_PHRASES, LOVE_MOVES } from './dailyPraxis.ts';
 // The Moon and Fast are read point by point rather than body by body: what the
 // Moon does depends on the natal point it lands on and the shape it meets it
 // with, and Fast's hurry is felt differently in the mind, in love, in drive and
@@ -736,6 +736,112 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     }),
   };
 
+  // ── THE MONEY NOTE — the day's work and income, read from real aspects only ──
+  //
+  // Two targets, and no others: the natal Venus (where a person's price, their
+  // earning and what they are worth to the people who pay them are held) and, when
+  // a real birth time set the houses, the cusp of the natal second house — the
+  // room their income actually arrives in.
+  //
+  // Both are measured as true angular separations between the transiting body's
+  // own longitude and the longitude of that point, with the same five aspects and
+  // the same orbs as every other contact in this file. A body merely standing in
+  // the second house is NOT a contact and earns no money note: with no aspect
+  // there is no separation to measure, and the note is not written at all.
+  //
+  // All eight tracked bodies are scanned. Saturn and the node are kept and marked:
+  // a contact from either to one of these two targets stands for weeks rather than
+  // hours, so it is handed over as the season the member is in rather than as
+  // today's news, and it carries no hour.
+  //
+  // Venus is read from the chart itself, so it works for every member. The second
+  // house exists only when a birth time set it, so a chart without one is read
+  // from Venus alone and makes no claim about the cusp — the same rule the sixth
+  // house and the angles already follow.
+  const secondCusp = timeKnown ? natal.houses?.[2] : null;
+  const moneyTargets: { key: string; label: string; lon: number | null; cappedOrb: boolean }[] = [
+    {
+      key: 'Venus',
+      label: 'the natal Venus of their own chart — where their price, their earning and what they are worth to the people who pay them are held',
+      lon: typeof natal.planets?.Venus?.longitude === 'number' ? natal.planets.Venus.longitude : null,
+      cappedOrb: false,
+    },
+    {
+      key: 'SecondCusp',
+      label: `the cusp of the second house of their own chart — the room their income actually arrives in (${HOUSE_FIELD[2]}), set by their own birth time`,
+      lon: typeof secondCusp === 'number' ? secondCusp : null,
+      cappedOrb: true,
+    },
+  ];
+
+  const moneyHits: any[] = [];
+  for (const s of sky) {
+    for (const t of moneyTargets) {
+      if (t.lon == null) continue;
+      const diff = angularDiff(s.longitude, t.lon);
+      for (const aspect of ASPECTS) {
+        // A cusp is a point on the ecliptic rather than a body with mass, so it
+        // holds the tighter of its own orb and the aspect's.
+        const orbLimit = t.cappedOrb ? Math.min(aspect.orb, CUSP_ORB) : aspect.orb;
+        const orb = Math.abs(diff - aspect.angle);
+        if (orb > orbLimit) continue;
+        moneyHits.push({
+          body: s.body,
+          target: t.key,
+          targetLabel: t.label,
+          aspect: aspect.name,
+          // The exact angle and the target's longitude are kept, so the hour below
+          // and the live audit are both read from the same real measurement.
+          angle: aspect.angle,
+          targetLon: t.lon,
+          orb: Math.round(orb * 100) / 100,
+          house: s.house,
+          retrograde: !!s.retrograde,
+          slow: SLOW_BODIES.has(s.body),
+        });
+        break;
+      }
+    }
+  }
+  // The tightest contact leads. At most two reach the writer, so a day that is
+  // busy on both targets cannot turn the money note into a list.
+  moneyHits.sort((a, b) => a.orb - b.orb);
+  moneyHits.length = Math.min(moneyHits.length, 2);
+
+  const moneyLead = moneyHits[0] || null;
+  const moneyMoment = moneyLead && !moneyLead.slow ? timing(moneyLead) : null;
+  const money = {
+    active: moneyHits.length > 0,
+    // Every measured contact, kept for the log and for the live audit: the exact
+    // body, target, aspect and orb the money sentence was read from.
+    contacts: moneyHits.map((h) => ({ body: h.body, target: h.target, aspect: h.aspect, orb: h.orb })),
+    points: moneyHits.map((h) => `${h.body} ${h.aspect} natal ${h.target}`),
+    note: moneyLead
+      ? [
+          `Work and income today — ${ASPECT_TONE[moneyLead.aspect]}`,
+          `What today is asking about their earning, private shorthand and never to be said on the page in these words: ${MONEY_PRAXIS[moneyLead.body].do}`,
+          `${pick(CAUTION_FRAMES, seed + Math.round(moneyLead.orb * 100), 6)} ${MONEY_PRAXIS[moneyLead.body].watch}`,
+          HARD.has(moneyLead.aspect)
+            ? `${MONEY_PRAXIS[moneyLead.body].hard}.`
+            : moneyLead.aspect === 'trine' || moneyLead.aspect === 'sextile'
+              ? `${MONEY_PRAXIS[moneyLead.body].soft}.`
+              : '',
+          `What it is measured against: ${moneyLead.targetLabel}. This is a real aspect standing on that point today — say the work-and-income side of it plainly, and never the measurement itself. Ordinary earning only: the invoice, the rate, the quote, the follow-up, the hours worked. Nothing about investment, credit, borrowing or any other financial decision, and no promise of what will be earned.`,
+          `The everyday shape the money moment takes, named in your own words and never this line: ${pick(MONEY_SCENES, seed + Math.round(moneyLead.orb * 100), 2)}`,
+          moneyLead.slow
+            ? `This one is the season they are in rather than today's weather: it has been true for weeks and will be for weeks more, so say it as the standing theme of this stretch of their working life and never as something happening today — and never with an hour.`
+            : moneyMoment
+              ? `When it peaks, on their own clock: ${moneyMoment.label} — put the money sentence in that hour and name the hour on the page.`
+              : '',
+          moneyLead.retrograde && RETROGRADE_NOTE[moneyLead.body] ? `${RETROGRADE_NOTE[moneyLead.body]}.` : '',
+          `If the same movement is already in the notes above, say the work-and-income side of it inside that sentence rather than giving it one of its own.`,
+          moneyHits.length > 1
+            ? `Also live today, secondary to that one: ${moneyHits[1].body} on ${moneyHits[1].target === 'Venus' ? 'the natal Venus' : 'the second-house cusp'} (${moneyHits[1].aspect}). Mention it only if it fits inside the same sentence, never as a second piece of news.`
+            : '',
+        ].filter(Boolean).join(' ')
+      : '',
+  };
+
   // The season they are in. Saturn and the node cross a chart slowly: a contact
   // from either stands for weeks, so it is not the day's weather and is never
   // reported as such. It is carried separately, as the longer arc the day falls
@@ -798,6 +904,9 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     clarity,
     bright,
     standing,
+    // The day's work and income, read from real aspects to the natal Venus and to
+    // the cusp of the natal second house. Inactive when nothing is measured.
+    money,
     timeKnown,
     // The rooms of this member's own chart the day is moving through now: the
     // floor under the examples, and the part of the reading that belongs to this

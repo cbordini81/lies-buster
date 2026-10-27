@@ -836,3 +836,99 @@ export const LOVE_QUIET_SCENES = [
   "the cup of tea taken to the other room mid-evening, for no reason at all",
   "the two minutes spent asking the person they live with how the day actually went, and waiting for the answer",
 ];
+
+// ── WORK AND INCOME ──────────────────────────────────────────────────────────
+//
+// The money note is read from real aspects and nothing else. Two targets: the
+// natal Venus (where a person's price, their earning and what they are worth to
+// the people who pay them are held) and the cusp of the natal second house (the
+// room their income actually arrives in). A body merely passing through the
+// second house is not a contact and earns no money note at all: no measured
+// aspect, no sentence.
+//
+// What that note says is work and income only, in the everyday terms of a day
+// that has money in it: the invoice, the rate, the quote, the follow-up, the
+// extra hours, the paid thing finished. It is deliberately NOT about wealth,
+// investment, credit, borrowing or anything a person could act on as a financial
+// decision, and it never predicts what will be earned — no figure, no promise, no
+// forecast. Whatever the day is asking, it is asking about the ordinary work of
+// earning it, said the way a friend with a wage and a deadline would say it.
+//
+// These lines are private shorthand for the writer. None of them reaches the page
+// in these words, and none of them is ever named to the member as coming from
+// anything at all.
+export const MONEY_PRAXIS: Record<string, { field: string; do: string; watch: string; hard: string; soft: string }> = {
+  Sun: {
+    field: "how visible their work is, and whether the credit for it reaches the person who pays",
+    do: "put their name on the work they have already done and say plainly what it is for, in daylight rather than in a hint",
+    watch: "letting a good piece of work be credited to whoever speaks next",
+    hard: "the ask is worth making today, said once and calmly, in figures rather than in feelings",
+    soft: "a good day to put a finished piece of work in front of the person who can pay for it",
+  },
+  Moon: {
+    field: "what they need to feel secure about money, and the mood that decides what they spend",
+    do: "read the actual figures before deciding anything — the balance and the week ahead — and then do the one small paid thing that has been waiting",
+    watch: "spending to settle a feeling, and reading a low mood as evidence about what their work is worth",
+    hard: "money looks worse today than it actually is: go by the figures rather than the feeling, and decide nothing about work or income while the mood is loud",
+    soft: "an easier day than most for the money side of things: the invoice, the ask and the arrangement go down more kindly than expected",
+  },
+  Mercury: {
+    field: "the words the money is carried in — the quote, the invoice, the follow-up, the figures on the page",
+    do: "send the quote, the invoice or the follow-up today, and put the number in writing rather than saying it once out loud",
+    watch: "a figure sent before it was checked, and a short reply about money read in the harshest available tone",
+    hard: "read the figures back before they go out, and confirm the amount in writing rather than in a phone call nobody can check",
+    soft: "the paperwork moves: the invoice, the quote and the ask all land better in writing today than they usually do",
+  },
+  Venus: {
+    field: "what they are worth to the people who pay them, and whether they say the price out loud",
+    do: "say the rate they actually want rather than the one they were braced to accept, and put a value on the work already done",
+    watch: "agreeing to a lower price to keep the room comfortable, and paying for something to quiet a mood",
+    hard: "the money conversation wants having today, plainly and without an apology: the number, said once, kindly",
+    soft: "an easier day than most for the price, the invoice and the ask — say it while the room is warm rather than next week",
+  },
+  Mars: {
+    field: "the push behind the earning: the extra hours, the chasing of what is owed, and the nerve to ask for it",
+    do: "put the day's extra pace into the work that actually pays, and chase the one payment or yes that has gone quiet",
+    watch: "heat in a money conversation: the demand that arrives sharper than it was meant, and the message about money sent while cross",
+    hard: "do not chase the money in temper: make the one clean request in writing today and leave it there",
+    soft: "clean, confident earning: the hard task, the pitch and the ask all better done in one go than negotiated at length",
+  },
+  Saturn: {
+    field: "what the work has to hold for years rather than for a day: the rate they will live on, the commitment, the structure under the income",
+    do: "do the responsible money thing properly, once: the form, the renewal, the agreement, the figure written down",
+    watch: "carrying a commitment that no longer pays, and calling the weight of it discipline",
+    hard: "the arrangement has been heavier than it looks for weeks: name the one figure or commitment that genuinely has to be settled, and put the rest down for now",
+    soft: "quiet solidity: the rate agreed now holds — make the agreement, keep it, and let it be unglamorous",
+  },
+  NorthNode: {
+    field: "where the earning is still new to them: the work they are learning, the room where they are the beginner, the rate they have not yet dared to say",
+    do: "take the new paid step once — the enquiry, the pitch in the room where they are newest, the rate they have never asked for before",
+    watch: "retreating to the work that is familiar and pays less because it is familiar",
+    hard: "the pull back to the old, comfortable way of earning is strong today and it is not evidence about the new one: keep the step small and take it anyway",
+    soft: "the new work opens more easily than they expect: send the enquiry while the yes is still cheap",
+  },
+  Fast: {
+    field: "the speed of the earning: the job finished at a run, the invoice out before the day ends",
+    do: "finish the one paid thing that is nearly done, and get the paperwork out of the door today",
+    watch: "rushing an invoice, a figure or a quote and having to do it twice — the detail that comes back tomorrow",
+    hard: "read every number twice before it goes out: the day rewards slowing down on anything with a figure in it",
+    soft: "quick, light and productive: the small job, the form completed, the short piece of paid work finished in one go",
+  },
+};
+
+// The everyday shape a money moment takes. Drawn per chart and per day rather
+// than per body, because the work of earning looks much the same whichever body
+// is standing on the money of the chart — what varies is whose day it is. Named
+// concretely enough to recognise in the first second of reading, and never handed
+// over as a sentence to put on the page.
+export const MONEY_SCENES = [
+  "the invoice that is finished and still sitting unsent",
+  "the rate they keep rounding down when they say it out loud",
+  "the message from the person who asked what it would cost, still unanswered",
+  "the extra hours already worked and not yet written down anywhere",
+  "the payment that is a fortnight late, and the one sentence that has to chase it",
+  "the small piece of work finished properly, and the moment to say it is done rather than to keep polishing it",
+  "the figure they check twice before it goes out with their name on it",
+  "the enquiry they were going to answer tomorrow morning",
+  "the work they would happily do for nothing, being asked to be paid for at last",
+];

@@ -671,8 +671,12 @@ export function buildDailyPrompt(params: {
   // touches only one or two points of the chart.
   passages?: { body: string; house: number; room: string; scene: string; retrograde: boolean }[];
   previousBriefs?: string[];
+  // The day's work and income, read from real aspects to the natal Venus and to
+  // the cusp of the natal second house. Inactive when nothing is measured, and the
+  // brief then says nothing at all about money.
+  money?: { active: boolean; note: string };
 }): string {
-  const { name, lang, dateLabel, natal, signals, retrogrades, arc = [], leaning, haste, love, bodyCare, selfBelief, comms, clarity, bright, standing, timeKnown,   voice = { opening: '', closing: '', avoid: [] }, passages = [], previousBriefs = [] } = params;
+  const { name, lang, dateLabel, natal, signals, retrogrades, arc = [], leaning, haste, love, bodyCare, selfBelief, comms, clarity, bright, standing, timeKnown, money = { active: false, note: '' },   voice = { opening: '', closing: '', avoid: [] }, passages = [], previousBriefs = [] } = params;
   // A name reaches the brief only when the member actually typed one. The
   // placeholder words this used to fall back on ("friend", "amico", "amigo")
   // were read as a name by the model, which then filled in one of its own —
@@ -716,6 +720,9 @@ export function buildDailyPrompt(params: {
       : '',
     bright.active
       ? `The day's good news — the opening it is making, and the terms it is to be said in (private background — never name or hint at where this comes from): ${bright.note}`
+      : '',
+    money.active
+      ? `The day's work and income (private background — never name or hint at where this comes from, and never report a measurement): ${money.note}`
       : '',
     `The shape of the day overall: ${leaning}.`,
     haste
@@ -831,6 +838,10 @@ export function buildDailyPrompt(params: {
       ? `THE SEASON THEY ARE IN — A LONGER ARC, NOT THE DAY'S NEWS: the private note above is not today's weather. It has been true for weeks and will be for weeks more: it is the stretch of life they are living through. The brief carries at most one short clause about it, folded into a sentence that is already there rather than given one of its own, said as the standing theme of this season rather than as something happening today — never in the opening, never as the day's good news, and never as a warning about today. If it belongs to duty or to the direction they are growing in, say it that way: what the season is asking of them, in the everyday terms of the moment the note gives.`
       : `NO STANDING THEME IS IN PLAY: say nothing about a longer season, a phase, a period or a stretch of time, and nothing about a pattern they are in — the brief stays on the day in front of them.`,
 
+    money.active
+      ? `WORK AND INCOME — ONE SHORT SENTENCE, FOLDED IN: the private note above says something real is standing on their earning today, so the brief carries one plain sentence about work and money, set inside the practical paragraph among the advice already there. It says what the day is asking about the money they earn and the work that brings it in, in the everyday terms of the moment the note gives — the quote, the rate, the invoice, the follow-up, the extra hours, the paid thing finished — and it is written in your own words rather than the note's. Ordinary earning only: never a prediction about money and never a promise of it ("you will earn", "money is coming", a raise, a windfall, a figure), and never anything a person would have to act on as a financial decision — no investment, credit, borrowing, lending, savings product or purchase to make, and no hint that they are bad with money or that something is wrong with their finances. Nothing about their worth as a person. One short sentence at most, folded into a sentence that is already there rather than given one of its own — and where the same movement already appears in the notes above, the work-and-income side of it is said inside that sentence, because the brief never says money twice.`
+      : `NOTHING IS STANDING ON THEIR EARNING TODAY: the brief says nothing about money, income, wages, rates, prices, bills, invoices or what they are worth in the working world — not even in passing, and not as a general line about being careful with money.`,
+
     haste
       ? `TODAY CARRIES HEAT AND SPEED: give one short, calm practical caution (the house, the road, hot things, anything done in a rush) and one way to put the extra pace somewhere physical. Say it once, warmly, inside the moment it belongs to — the kettle on the way out of the door, the step ladder, the drive back with the children in the car — and never as a general notice about appliances, tools or the road, which reads as a warning label stuck on the page rather than as someone looking after them. Then move on to what the day opens. Never stack warnings and never make the day sound dangerous.`
       : `If any note points to friction, give a concrete way to absorb it (slow down, wait an hour before replying, put the effort into something physical).`,
@@ -861,7 +872,7 @@ export function buildDailyPrompt(params: {
   // belief, the words and devices, the seeing clearly, the good idea — they must
   // not each take a sentence of their own: the brief is still one short read, so
   // they are carried as short clauses inside the sentences already being written.
-  const optionalNotes = [bodyCare.active, selfBelief.active, comms.active, clarity.active, bright.active, standing.active].filter(Boolean).length;
+  const optionalNotes = [bodyCare.active, selfBelief.active, comms.active, clarity.active, bright.active, standing.active, money.active].filter(Boolean).length;
   if (optionalNotes >= 3) {
     rules.push(
       `SEVERAL EXTRA NOTES ARE LIVE TODAY (${optionalNotes} of them): every one of them still has to reach the brief, but none of them gets a sentence of its own — each one goes inside a sentence you are already writing, as a short clause. If each one takes its own sentence the brief runs long and stops being the short read it promises. Before you finish, read the brief back once and check that every one of those notes is in it.`,

@@ -39,7 +39,7 @@ const rateLimitOk = createRateLimiter(20);
 // filed under an older wording, so a correction reaches the members who already
 // read that day's brief instead of them reading yesterday's version of it until
 // their midnight turns the page.
-const BRIEF_VINTAGE = 'v32';
+const BRIEF_VINTAGE = 'v33';
 
 export default async function (req) {
   try {
@@ -177,6 +177,10 @@ export default async function (req) {
       clarity: transits.clarity,
       bright: transits.bright,
       standing: transits.standing,
+      // The day's work and income: the real aspects measured to the natal Venus
+      // and to the cusp of the natal second house. Inactive when nothing is
+      // measured against either, and the brief then says nothing about money.
+      money: transits.money,
       timeKnown: transits.timeKnown,
       voice: transits.voice,
       // The day's movements in the order they arrive, on the member's own clock:
@@ -308,10 +312,13 @@ export default async function (req) {
     let rewrites = 0;
 
     // Two passes at most, and the second only when the first left something on the
-    // page. A rewrite is kept only when it carries strictly fewer rule-breaks than
-    // the draft it stands in for — or when the draft it replaces was in the wrong
-    // language and this one is in the right one — while repeating no more of
-    // another reading than that draft did and running no longer than it. So the
+    // page. A rewrite is kept when it genuinely improves on the draft in front of
+    // it and worsens nothing: strictly fewer rule-breaks, or strictly fewer words
+    // shared with another reading for this same morning, or — when the draft was
+    // in the wrong language — the right language at no extra cost, or — when the
+    // draft ran past the ceiling — genuinely shorter at no extra cost. It may
+    // repeat more of another reading than the draft did only in that last case,
+    // where the draft had already broken the promise the member can count. So the
     // brief can only ever move towards this member's own morning, and a rewrite
     // that came back worse is dropped in favour of the text already in hand.
     for (let attempt = 0; attempt < 2 && !isClean(found); attempt++) {
@@ -329,9 +336,60 @@ export default async function (req) {
       });
       const own = await writeBrief(combinedRetry(guidance, found));
       const after = problemsOf(own);
+      // What counts as better. Four ways of being a genuine improvement, and each
+      // one requires that nothing else got worse with it:
+      //
+      //  - strictly fewer rule-breaks than the draft it stands in for;
+      //  - strictly fewer words shared with another reading for this same morning.
+      //    This one was missing from the combined pass, and its absence was doing
+      //    real damage: the earlier design had a check of its own whose whole
+      //    condition was "fewer shared runs than before", and once the corrections
+      //    were diagnosed together that criterion was left out, so a rewrite whose
+      //    only fault was a repeated phrase — the one thing a member notices when
+      //    they hold two readings side by side — could never be accepted, and the
+      //    echo stayed on the page while a rewrite that had already removed it was
+      //    thrown away;
+      //  - the same rule-breaks, when the draft it replaces was in the wrong
+      //    language, because a draft in the wrong language is not a draft at all;
+      //  - the same rule-breaks and genuinely shorter, when the draft ran past the
+      //    ceiling. Length is not counted among the rule-breaks, so a rewrite that
+      //    brought an overlong draft back to the length the brief promises, and
+      //    nothing else with it, used to be rejected for not being strictly
+      //    cleaner — and the overlong draft stood in its place, with the second
+      //    pass never reached. The length is part of the promise the brief makes,
+      //    so returning to it is an improvement in its own right.
+      const noWorseOnRules = problemCount(after) <= problemCount(found);
+      const fewerEchoes = after.echoes.length < found.echoes.length;
+      const overlong = found.words > MAX_WORDS;
+      const shorter = after.words < found.words;
       const improved =
         problemCount(after) < problemCount(found) ||
-        (found.wrongLanguage && problemCount(after) <= problemCount(found));
+        (fewerEchoes && noWorseOnRules) ||
+        (found.wrongLanguage && noWorseOnRules) ||
+        (overlong && shorter && noWorseOnRules);
+      if (
+        own.length >= 60 &&
+        !after.wrongLanguage &&
+        improved &&
+        // The echoes and the length may rise only in the one case where the draft
+        // had already broken the promise the member can count: an overlong draft
+        // is brought back inside the ceiling, and a repeated phrase is carried
+        // into the next pass — which is exactly what the second pass is for —
+        // rather than the long draft being kept whole.
+        (after.echoes.length <= found.echoes.length || (overlong && shorter && noWorseOnRules)) &&
+        after.words <= Math.max(found.words, MAX_WORDS)
+      ) {
+
+        (found.wrongLanguage && problemCount(after) <= problemCount(found)) ||
+        // A draft that ran past the ceiling is replaced by one that is genuinely
+        // shorter and no worse on the rules. Length alone is not a rule-break, so
+        // a rewrite that fixed the length but carried the same one word back was
+        // rejected for not being strictly cleaner — and the overlong draft stood
+        // in its place, with the second pass never reached. The length is part of
+        // the promise the brief makes, so bringing it back inside the ceiling is
+        // an improvement in its own right, and the pass after this one still has
+        // the remaining rule-break to correct.
+        (found.words > MAX_WORDS && after.words < found.words && problemCount(after) <= problemCount(found));
       if (
         own.length >= 60 &&
         !after.wrongLanguage &&
@@ -343,6 +401,16 @@ export default async function (req) {
         found = after;
         rewrites++;
       } else {
+        // The rewrite was not kept, and the draft already in hand stands. The two
+        // are logged side by side, so a brief that reached the member long, or
+        // carrying a word it should never have used, can be traced to the rewrite
+        // that was dropped instead of guessed at.
+        console.warn('dailies: the rewrite was dropped, the draft stands', {
+          words: { draft: found.words, rewrite: after.words },
+          problems: { draft: problemCount(found), rewrite: problemCount(after) },
+          echoes: { draft: found.echoes.length, rewrite: after.echoes.length },
+          wrongLanguage: after.wrongLanguage,
+        });
         break;
       }
     }
@@ -384,6 +452,11 @@ export default async function (req) {
         transits.bright.active && 'goodIdea',
         transits.standing.active && 'season',
       ].filter(Boolean),
+      // The real aspects the money sentence was read from — the body, the target
+      // and the measured orb — so a work-and-income line on the page can be traced
+      // to the exact separation behind it. Empty here means the brief carried no
+      // money at all.
+      money: transits.money.contacts.map((c) => `${c.body} ${c.aspect} ${c.target} ${c.orb}°`),
       // The hours the brief was handed, in the order the day arrives: a reading
       // that drifts away from the day's own movements can be traced to them here.
       hours: transits.arc.map((a) => `${a.time} ${a.tone} ${a.body} ${a.aspect} natal ${a.target}`),

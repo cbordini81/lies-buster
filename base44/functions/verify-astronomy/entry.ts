@@ -19,7 +19,7 @@
 import { DateTime } from 'npm:luxon@3.5.0';
 import {
   julianDay, gmst, ascendant, midheaven, planetLongitude, placidusHouses, houseOf,
-  rev, angularDiff, signedMotion
+  rev, angularDiff, signedMotion, northNode
 } from '../../shared/astronomy.ts';
 import { computeNatal, computeDailyTransits } from '../../shared/dailyTransits.ts';
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
@@ -490,6 +490,112 @@ async function run(req: any) {
       hits: o.rows.flatMap((r: any) => r.hits),
     }))));
     report.sixthHouse = out;
+    return Response.json(report);
+  }
+
+  if (mode === 'money') {
+    // TEMPORARY: the day's work-and-income note, measured against the sky rather
+    // than trusted from the note it produced. Every tracked body is scanned here
+    // independently — its own longitude recomputed from the ephemeris and its own
+    // angular separation to the natal Venus and to the cusp of the natal second
+    // house measured with a plain difference — and every row is listed whether it
+    // qualified or not, so an excluded contact sits visibly beside the ones that
+    // were used and a near miss at the edge of an orb is impossible to hide.
+    // The scan is then set against what the engine's own money note reported: a
+    // money sentence on the page must be traceable to a real aspect, and a real
+    // aspect must not be missing from it.
+    // Pass a chart with a birth time and a second one without: the cusp is only
+    // read where a birth time set the houses, and a chart without one must come
+    // back with no cusp rows at all.
+    const ASPECTS: [string, number][] = [['conjunction', 0], ['opposition', 180], ['square', 90], ['trine', 120], ['sextile', 60]];
+    const ASPECT_ORB: Record<string, number> = { conjunction: 3, opposition: 3, square: 2.5, trine: 2.5, sextile: 2 };
+    const CUSP_ORB = 3;
+    const persons: any[] = body?.persons || (body?.person ? [body.person] : []);
+    const out: any[] = [];
+    for (const person of persons) {
+      const natal = await computeNatal(person);
+      const zone = person.timezone || body?.zone || natal.timezone || 'utc';
+      const when = body?.when
+        ? DateTime.fromISO(body.when, { zone })
+        : DateTime.fromISO(`${DateTime.now().setZone(zone).toISODate()}T${body?.at || '12:00'}`, { zone });
+      const t = computeDailyTransits(natal, when);
+      const JD = julianDay(when);
+      const targets: { key: string; lon: number | null }[] = [
+        { key: 'Venus', lon: typeof natal.planets?.Venus?.longitude === 'number' ? natal.planets.Venus.longitude : null },
+        { key: 'SecondCusp', lon: t.timeKnown && typeof natal.houses?.[2] === 'number' ? natal.houses[2] : null },
+      ];
+      const rows: any[] = [];
+      for (const s of t.sky) {
+        // The body's own longitude, taken from the ephemeris again here rather than
+        // from the row the engine handed over: a wrong longitude reaching the money
+        // scan is exactly the kind of fault this has to catch.
+        const own = s.body === 'NorthNode' ? northNode(JD) : planetLongitude(s.body, JD);
+        for (const target of targets) {
+          if (target.lon == null) {
+            rows.push({ body: s.body, target: target.key, skip: 'no such point on this chart — no birth time set the houses' });
+            continue;
+          }
+          const separation = angularDiff(own, target.lon);
+          let nearest = { aspect: '', orb: Infinity };
+          for (const [name, angle] of ASPECTS) {
+            const orb = Math.abs(separation - angle);
+            if (orb < nearest.orb) nearest = { aspect: name, orb };
+          }
+          // A cusp is a point on the ecliptic rather than a body with mass, so it
+          // holds the tighter of its own orb and the aspect's — the same rule the
+          // engine applies.
+          const limit = target.key === 'SecondCusp' ? Math.min(ASPECT_ORB[nearest.aspect], CUSP_ORB) : ASPECT_ORB[nearest.aspect];
+          rows.push({
+            body: s.body,
+            target: target.key,
+            longitude: Math.round(own * 100) / 100,
+            targetLongitude: Math.round(target.lon * 100) / 100,
+            separation: Math.round(separation * 100) / 100,
+            nearest: nearest.aspect,
+            orb: Math.round(nearest.orb * 100) / 100,
+            orbLimit: limit,
+            qualifies: nearest.orb <= limit,
+          });
+        }
+      }
+      // The independent scan, reduced to the same rule the engine uses: only the
+      // qualifying contacts, tightest first, at most two.
+      const independent = rows
+        .filter((r: any) => r.qualifies)
+        .sort((a: any, b: any) => a.orb - b.orb)
+        .slice(0, 2)
+        .map((r: any) => `${r.body} ${r.nearest} ${r.target} ${r.orb}°`);
+      const reported = t.money.contacts.map((c: any) => `${c.body} ${c.aspect} ${c.target} ${c.orb}°`);
+      out.push({
+        person: { date: person.date, time: person.time || '', place: person.place },
+        when: when.toISO(),
+        timeKnown: t.timeKnown,
+        natalVenus: targets[0].lon == null ? null : Math.round(targets[0].lon * 100) / 100,
+        secondCusp: targets[1].lon == null ? null : Math.round(targets[1].lon * 100) / 100,
+        scanned: rows.filter((r: any) => !r.skip).length,
+        rows,
+        independent,
+        engine: reported,
+        agreement: independent.length === reported.length && independent.every((x: string) => reported.includes(x)),
+        active: t.money.active,
+        note: t.money.note,
+      });
+    }
+    console.log('money ' + JSON.stringify(out.map((o) => ({
+      p: `${o.person.date} ${o.person.time}`,
+      timeKnown: o.timeKnown,
+      venus: o.natalVenus,
+      cusp: o.secondCusp,
+      agreeing: o.agreement,
+      engine: o.engine,
+      independent: o.independent,
+      // Everything that came close but was left out, so a contact dropped by the
+      // orb rule is visible rather than silent.
+      excluded: o.rows
+        .filter((r: any) => r.qualifies === false && typeof r.orb === 'number' && r.orb <= 6)
+        .map((r: any) => `${r.body} ${r.nearest} ${r.target} ${r.orb}`),
+    }))));
+    report.money = out;
     return Response.json(report);
   }
 
