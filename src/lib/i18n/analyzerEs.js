@@ -102,7 +102,7 @@ export const ES_HEDGES_27 = [
 export const ES_FORMAL_30 = [
   "ademas", "por otra parte", "sin embargo", "no obstante",
   "por lo tanto", "en adelante", "en adicion", "dicho esto",
-  "por consiguiente", "entonces", "de ello se deduce", "asi pues",
+  "por consiguiente", "de ello se deduce", "asi pues",
 ];
 
 export const ES_DEFLECTION_31 = [

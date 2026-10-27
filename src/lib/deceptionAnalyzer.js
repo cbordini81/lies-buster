@@ -408,9 +408,9 @@ const REASSURANCE_66 = [
   "dont worry", "everything is fine", "everything was fine", "its all good", "nothing happened", "nothing went on",
   "dont worry about it", "its fine", "nothing to worry about", "anything to worry about", "all good", "no worries",
   "non preoccuparti", "tutto bene", "non e successo niente", "non ti preoccupare",
-  "tranquillo", "tranquilla", "nessun problema",
+  "nessun problema",
   "no te preocupes", "todo esta bien", "no paso nada", "no te preocupes por eso",
-  "tranquilo", "tranquila", "sin problema",
+  "sin problema",
 ];
 
 const NARRATIVE_EDITS_67 = [
@@ -660,7 +660,7 @@ const ALT_EXPLANATION_78 = [
   "magari sei stato", "magari sei stata", "forse hai speso", "magari hai speso",
   "forse ti sei dimenticato", "forse te lo sei dimenticato", "forse non ricordi",
   "non te lo ricordi", "qualcuno deve averlo", "qualcuno potrebbe averlo",
-  "qualcuno lo ha preso", "qualcuno lo ha spostato", "o forse", "o magari",
+  "qualcuno lo ha preso", "qualcuno lo ha spostato",
   "probabilmente ti sei dimenticato", "forse e stato qualcuno",
   // Spanish
   "quizas alguien", "tal vez alguien", "a lo mejor alguien", "quizas fuiste",
@@ -668,7 +668,7 @@ const ALT_EXPLANATION_78 = [
   "quizas te olvidaste", "tal vez te olvidaste", "quizas se te olvido",
   "tal vez se te olvido", "quizas no recuerdas", "tal vez no recuerdas",
   "alguien debio", "alguien podria haberlo", "alguien lo tomo", "alguien lo movio",
-  "o quizas", "o tal vez", "probablemente te olvidaste",
+  "probablemente te olvidaste",
 ];
 
 // 79 — Admitted covert change to a shared record ("I changed the figures after
@@ -935,6 +935,13 @@ const DATED_QUALIFIERS = new Set([
   "proximo", "proxima", "pasado", "pasada", "este", "esta", "cada", "otro", "otra",
 ]);
 
+// True when the token opens a sentence: nothing precedes it but whitespace or
+// quotes, or the last real character before it closes a sentence.
+function isSentenceStart(raw, idx) {
+  const before = raw.slice(0, idx).replace(/["'“”‘’([\s]+$/, "").trimEnd();
+  return before === "" || /[.!?…:;\n\-–—]$/.test(before);
+}
+
 function isProperName(token, isFirstInSentence, prevToken = "") {
   if (!token) return false;
   if (token.length < 2) return false;
@@ -974,7 +981,17 @@ export function analyzeText(rawText, lang = "en") {
   const raw = rawText || "";
   const squashed = normalize(raw);
   const words = squashed ? squashed.split(" ") : [];
-  const tokens = raw.match(/[A-Za-zÀ-ÿ''-]+/g) || [];
+  // Tokens carry no punctuation, so their position in the raw text is kept
+  // alongside them — that is the only way to tell a sentence-opener
+  // ("Non", "Pero", "Quizás") from a third party's name.
+  const tokenRe = /[A-Za-zÀ-ÿ''-]+/g;
+  const tokens = [];
+  const tokenStarts = [];
+  let tokenMatch;
+  while ((tokenMatch = tokenRe.exec(raw)) !== null) {
+    tokens.push(tokenMatch[0]);
+    tokenStarts.push(tokenMatch.index);
+  }
 
   const first = (n) => words.slice(0, n);
   const firstJoined = (n) => first(n).join(" ");
@@ -1026,7 +1043,13 @@ export function analyzeText(rawText, lang = "en") {
 
   // 3
   {
-    const hits = first(12).filter(isPastTense);
+    // Spanish preterite keeps an accent on its final vowel ("llegué", "habló",
+    // "comí"), and normalisation drops it. The raw token is checked too, or an
+    // ordinary "llegué tarde" reads as having no past tense at all.
+    const accentedPast = es
+      ? tokens.slice(0, 12).filter((w) => /[éóí]$/i.test(w) && normalize(w).length > 3 && !["cafe", "bebe"].includes(normalize(w)))
+      : [];
+    const hits = first(12).filter(isPastTense).concat(accentedPast);
     params.push(mk(3, { triggered: hits.length > 0, word: hits[0] || "" },
       "Past-tense verb in first 12 words",
       hits.length ? `Past-tense verb "${hits[0]}" found early.` : "No past-tense verb in the first 12 words."));
@@ -1084,8 +1107,7 @@ export function analyzeText(rawText, lang = "en") {
     let name = null;
     for (let i = 0; i < Math.min(60, tokens.length); i++) {
       const prev = i > 0 ? tokens[i - 1] : "";
-      const prevEndsSentence = i === 0 || /[.!?]$/.test(prev);
-      if (isProperName(tokens[i], prevEndsSentence, prev)) { name = tokens[i]; break; }
+      if (isProperName(tokens[i], isSentenceStart(raw, tokenStarts[i]), prev)) { name = tokens[i]; break; }
     }
     params.push(mk(9, { triggered: !!name, name: name || "" },
       "Third-party name dropped in first 60 words",
