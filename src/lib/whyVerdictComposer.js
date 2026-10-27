@@ -46,6 +46,8 @@ const SIGNALS_DEEP = {
     aggression: "That tone isn't really talking — it's overwhelming, and there's a difference worth noticing. Hostility can be a way to shut the door before the questions come through it, so notice how you feel after reading it: if you feel smaller, or quieter, or like you'd rather not ask the thing you wanted to ask, that's information worth holding onto.",
     inconsistency: "That message doesn't line up with itself, and the place where it doesn't is the place to look. When words contradict each other, something's being smoothed over, and the smoothing is usually right where the truth is leaking through. It's worth asking plainly: what would make someone say two things that don't fit together?",
     overExplanation: "That's more detail than the moment calls for, and the volume is the thing to notice. People who remember what happened tend to give you what you asked for; people who are constructing a story tend to give you everything. The truth doesn't usually need that much scaffolding around it.",
+    concealment: "That's not a housekeeping detail — the record was changed after you'd already seen it, kept quiet, and then you were asked to leave it alone and work from the version they prefer. Those three moves lean the same way, and the direction is what matters: the change itself could have been an ordinary correction, but the silence around it was a decision. If the edit had been reasonable, saying it out loud would have cost nothing. You're allowed to ask what it said before, and to want that answer in writing.",
+    favorsLedger: "That's a ledger being opened in the middle of your question, and it's worth naming. Everything they've done for you gets laid against the thing you actually asked about, and your question quietly turns into a debt. Past kindness doesn't answer a present question, and a friendship isn't a running account — both things can be true at once: you can value what they've done and still be owed an answer about this. When the ledger opens, the fair response is simple: I'm not questioning your history, I'm asking about what happened.",
     dismissiveGaslighting: "That wording isn't disagreeing with you — it's trying to make you doubt your own reading of things, and those are two very different things. When someone needs you to question yourself, it's worth asking whose perspective that serves, because it usually isn't yours. You're allowed to trust what you saw and what you felt.",
   },
   it: {
@@ -55,6 +57,8 @@ const SIGNALS_DEEP = {
     aggression: "Quel tono non sta davvero parlando — sta sopraffacendo, e c'è una differenza che vale la pena notare. L'ostilità può essere un modo per chiudere la porta prima che le domande entrino, quindi nota come ti senti dopo averlo letto: se ti senti più piccolo, o più silenzioso, o come se preferissi non fare la domanda che volevi fare, quella è un'informazione da tenere stretta.",
     inconsistency: "Quel messaggio non torna con se stesso, e il punto dove non torna è il punto da guardare. Quando le parole si contraddicono, qualcosa viene lisciato, e il lisciamento di solito è proprio dove la verità sta filtrando. Vale la pena chiederselo chiaramente: cosa farebbe dire a qualcuno due cose che non vanno insieme?",
     overExplanation: "Sono più dettagli di quanti il momento ne richieda, e il volume è la cosa da notare. Chi ricorda cosa è successo tende a darti quello che hai chiesto; chi sta costruendo una storia tende a darti tutto. La verità non ha di solito bisogno di così tanto impalcatura intorno.",
+    concealment: "Non è un dettaglio di ordinaria amministrazione — il documento è stato cambiato dopo che lo avevi già visto, taciuto, e poi ti è stato chiesto di lasciar stare e lavorare dalla versione che preferiscono. Sono tre mosse che pendono nella stessa direzione, e la direzione è ciò che conta: il cambio in sé poteva essere una correzione normale, ma il silenzio attorno era una decisione. Se la modifica fosse stata ragionevole, dirlo non sarebbe costato niente. Hai il diritto di chiedere cosa diceva prima, e di volere quella risposta per iscritto.",
+    favorsLedger: "È un registro aperto in mezzo alla tua domanda, e vale la pena nominarlo. Tutto quello che hanno fatto per te viene messo contro la cosa che hai davvero chiesto, e la tua domanda diventa piano piano un debito. La gentilezza passata non risponde a una domanda presente, e un'amicizia non è un conto corrente — possono essere vere entrambe le cose: puoi tenere in conto ciò che hanno fatto e avere comunque diritto a una risposta su questo. Quando si apre il registro, la risposta giusta è semplice: non sto mettendo in dubbio la tua storia, ti sto chiedendo cosa è successo.",
     dismissiveGaslighting: "Quel wording non sta dissentendo da te — sta cercando di farti dubitare della tua stessa lettura delle cose, e sono due cose molto diverse. Quando qualcuno ha bisogno che tu metta in dubbio te stesso, vale la pena chiedersi a chi serva quella prospettiva, perché di solito non è la tua. Hai il diritto di fidarti di quello che hai visto e di quello che hai sentito.",
   },
   es: {
@@ -64,6 +68,8 @@ const SIGNALS_DEEP = {
     aggression: "Ese tono no está realmente hablando — está abrumando, y hay una diferencia que vale la pena notar. La hostilidad puede ser una forma de cerrar la puerta antes de que las preguntas entren, así que nota cómo te sientes al leerlo: si te sientes más pequeño, o más callado, o como si prefirieras no hacer la pregunta que querías hacer, eso es información que vale la pena guardar.",
     inconsistency: "Ese mensaje no cuadra consigo mismo, y el lugar donde no cuadra es el lugar a mirar. Cuando las palabras se contradicen, algo se está suavizando, y el suavizado suele estar justo donde la verdad se filtra. Vale la pena preguntarlo claramente: ¿qué haría que alguien dijera dos cosas que no encajan?",
     overExplanation: "Son más detalles de los que el momento requiere, y el volumen es lo que hay que notar. Quien recuerda lo que pasó tiende a darte lo que pediste; quien está construyendo una historia tiende a darte todo. La verdad no suele necesitar tanto andamiaje alrededor.",
+    concealment: "No es un detalle de mantenimiento — el documento se cambió después de que ya lo habías visto, se calló, y luego te pidieron que lo dejaras así y trabajaras desde la versión que ellos prefieren. Son tres movimientos que inclinan en la misma dirección, y la dirección es lo que importa: el cambio en sí podía ser una corrección normal, pero el silencio alrededor fue una decisión. Si el cambio era razonable, decirlo no habría costado nada. Tienes derecho a preguntar qué decía antes, y a querer esa respuesta por escrito.",
+    favorsLedger: "Es un registro abierto en medio de tu pregunta, y vale la pena nombrarlo. Todo lo que han hecho por ti se pone contra la cosa que realmente preguntaste, y tu pregunta se convierte calladamente en una deuda. La amabilidad pasada no responde una pregunta presente, y una amistad no es una cuenta corriente — las dos cosas pueden ser ciertas a la vez: puedes valorar lo que han hecho y aun así merecer una respuesta sobre esto. Cuando se abre el registro, la respuesta justa es simple: no estoy cuestionando tu historia, te estoy preguntando qué pasó.",
     dismissiveGaslighting: "Ese wording no está disintiendo de ti — está intentando que dudes de tu propia lectura de las cosas, y son dos cosas muy distintas. Cuando alguien necesita que te cuestiones, vale la pena preguntar para quién es esa perspectiva, porque normalmente no es la tuya. Tienes derecho a confiar en lo que viste y en lo que sentiste.",
   },
 };
@@ -76,6 +82,8 @@ const REASON_WHY = {
     aggression: "that tone overwhelms rather than communicates, and if it leaves you feeling smaller, that's information worth holding onto.",
     inconsistency: "that wording contradicts itself, and the contradiction is where to look — something's being smoothed over.",
     overExplanation: "that's more detail than the moment needs, and the volume is the tell — people who remember give you what you asked for, people who build give you everything.",
+    concealment: "that's a change made after you'd seen it, kept quiet, and then asked to be left alone — the silence was the decision.",
+    favorsLedger: "that's a ledger of past favors set against your question, which turns it into a debt instead of an answer.",
     dismissiveGaslighting: "that's not disagreement, that's an attempt to make you doubt your own reading — and you're allowed to trust what you saw and felt.",
   },
   it: {
@@ -85,6 +93,8 @@ const REASON_WHY = {
     aggression: "quel tono sopraffà invece di comunicare, e se ti lascia sentire più piccolo, quella è un'informazione da tenere stretta.",
     inconsistency: "quel wording si contraddice, e la contraddizione è dove guardare — qualcosa viene lisciato.",
     overExplanation: "sono più dettagli di quanti il momento ne richieda, e il volume è il segnale — chi ricorda ti dà quello che hai chiesto, chi costruisce ti dà tutto.",
+    concealment: "è un cambio fatto dopo che lo avevi visto, taciuto, e poi chiesto di lasciar stare — il silenzio era la decisione.",
+    favorsLedger: "è un registro di favori passati messo contro la tua domanda, che la trasforma in un debito invece che in una risposta.",
     dismissiveGaslighting: "non è dissenso, è un tentativo di farti dubitare della tua lettura — e hai il diritto di fidarti di quello che hai visto e sentito.",
   },
   es: {
@@ -94,6 +104,8 @@ const REASON_WHY = {
     aggression: "ese tono abruma en lugar de comunicar, y si te deja sintiéndote más pequeño, eso es información que vale la pena guardar.",
     inconsistency: "ese wording se contradice, y la contradicción es donde mirar — algo se está suavizando.",
     overExplanation: "son más detalles de los que el momento requiere, y el volumen es la señal — quien recuerda te da lo que pediste, quien construye te lo da todo.",
+    concealment: "es un cambio hecho después de que lo viste, callado, y luego te pidieron dejarlo — el silencio fue la decisión.",
+    favorsLedger: "es un registro de favores pasados puesto contra tu pregunta, que la convierte en deuda en vez de respuesta.",
     dismissiveGaslighting: "no es desacuerdo, es un intento de hacerte dudar de tu propia lectura — y tienes derecho a confiar en lo que viste y sentiste.",
   },
 };
@@ -157,6 +169,8 @@ const BODY_FALLBACK = {
     aggression: "This marker points to a hostile or aggressive tone.",
     inconsistency: "This marker points to the message contradicting itself.",
     overExplanation: "This marker points to more explanation than the moment calls for.",
+    concealment: "This marker points to something changed after you had seen it, kept quiet, and then left standing.",
+    favorsLedger: "This marker points to past favors being raised to answer the question in front of you.",
     dismissiveGaslighting: "This marker points to wording that dismisses or invalidates your read of things.",
   },
   it: {
@@ -166,6 +180,8 @@ const BODY_FALLBACK = {
     aggression: "Questo indicatore punta a un tono ostile o aggressivo.",
     inconsistency: "Questo indicatore punta al messaggio che si contraddice.",
     overExplanation: "Questo indicatore punta a più spiegazione di quanta il momento ne richieda.",
+    concealment: "Questo indicatore punta a qualcosa cambiato dopo che lo avevi visto, taciuto e poi lasciato com'era.",
+    favorsLedger: "Questo indicatore punta a favori passati tirati in mezzo per rispondere alla domanda davanti a te.",
     dismissiveGaslighting: "Questo indicatore punta a un wording che sminuisce o invalida la tua lettura delle cose.",
   },
   es: {
@@ -175,6 +191,8 @@ const BODY_FALLBACK = {
     aggression: "Este indicador apunta a un tono hostil o agresivo.",
     inconsistency: "Este indicador apunta al mensaje contradiciéndose a sí mismo.",
     overExplanation: "Este indicador apunta a más explicación de la que el momento requiere.",
+    concealment: "Este indicador apunta a algo cambiado después de que lo viste, callado y luego dejado así.",
+    favorsLedger: "Este indicador apunta a favores pasados puestos sobre la mesa para responder la pregunta que tienes delante.",
     dismissiveGaslighting: "Este indicador apunta a un wording que minimiza o invalida tu lectura de las cosas.",
   },
 };

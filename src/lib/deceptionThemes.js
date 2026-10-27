@@ -59,6 +59,22 @@ export const THEMES = {
       es: "el lenguaje minimiza o invalida — el tipo de wording que puede hacerte dudar de su propia lectura",
     },
   },
+  concealment: {
+    nums: [79, 80, 81, 82],
+    signal: {
+      en: "a change was made to a shared record behind your back and then kept quiet, with a request to leave it alone and carry on from the altered version",
+      it: "una modifica è stata fatta a un documento condiviso alle tue spalle e poi taciuta, con la richiesta di lasciarla stare e proseguire dalla versione modificata",
+      es: "se hizo un cambio en un documento compartido a tus espaldas y luego se calló, con la petición de dejarlo así y seguir con la versión modificada",
+    },
+  },
+  favorsLedger: {
+    nums: [83],
+    signal: {
+      en: "a history of past loyalty is being weighed against the present question, which turns a request for an answer into a debt owed",
+      it: "una storia di lealtà passata viene messa sulla bilancia contro la domanda presente, il che trasforma una richiesta di risposta in un debito",
+      es: "una historia de lealtad pasada se pone en la balanza contra la pregunta presente, lo que convierte una petición de respuesta en una deuda",
+    },
+  },
 };
 
 const NUM_TO_THEME = {};

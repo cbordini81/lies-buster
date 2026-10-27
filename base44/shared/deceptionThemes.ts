@@ -75,6 +75,14 @@ export const THEMES: Record<string, Theme> = {
       es: "se hizo un cambio en un documento compartido a tus espaldas y luego se calló, con la petición de dejarlo así y seguir con la versión modificada",
     },
   },
+  favorsLedger: {
+    nums: [83],
+    signal: {
+      en: "a history of past loyalty is being weighed against the present question, which turns a request for an answer into a debt owed",
+      it: "una storia di lealtà passata viene messa sulla bilancia contro la domanda presente, il che trasforma una richiesta di risposta in un debito",
+      es: "una historia de lealtad pasada se pone en la balanza contra la pregunta presente, lo que convierte una petición de respuesta en una deuda",
+    },
+  },
 };
 
 // Map a parameter number to its theme key, or null if unclassified.
