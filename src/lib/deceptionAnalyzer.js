@@ -801,6 +801,70 @@ const PAST_FAVORS_83 = [
   "pense que eso contaba", "eso cuenta para algo", "siempre he dado la cara",
 ];
 
+// 84 — Prior-bias deflection. The present concern is put down to the other
+// person's earlier irritation or mood ("you were already annoyed with me last
+// week, so maybe this feels bigger because of that"), so the incident itself is
+// never answered. Distinct from blame reversal (65): nothing about the
+// questioner's actions is attacked — their current upset is simply explained
+// away as a carryover.
+const PRIOR_BIAS_84 = [
+  // Naming an earlier irritation as the cause of the present upset
+  "you were already annoyed with me", "you were already upset with me",
+  "you were already angry with me", "you were already mad at me",
+  "you were already cross with me", "you were already annoyed",
+  "you were already upset", "you were already angry", "you were already mad",
+  "you were annoyed with me last week", "you were upset with me last week",
+  "you were angry with me last week", "you were annoyed with me before",
+  "you were already annoyed with me last week", "you were already upset with me last week",
+  "you were already annoyed with me before", "you were already upset with me before",
+  "you were already annoyed with me yesterday",
+  "youve been annoyed with me", "youve been upset with me", "youve been off with me",
+  "youve been in a mood", "youve been carrying this",
+  "youre still annoyed with me", "youre still upset with me", "youre still angry with me",
+  "youre still mad at me", "still annoyed with me over",
+  // Attributing the size of the reaction to that earlier mood
+  "so maybe this feels bigger", "maybe this feels bigger", "perhaps this feels bigger",
+  "maybe this feels bigger because of that", "this feels bigger because of that",
+  "maybe this seems bigger", "maybe it feels bigger because",
+  "maybe this is bigger because of that", "this is bigger because of that",
+  "because of last week", "because of what happened last week",
+  "feels bigger because of that", "feels bigger because of last week",
+  "leftover from last week", "left over from last week",
+  "carrying it over from", "carrying this over from",
+  "its not really about", "its not about the", "this isnt really about",
+  "i dont think this is really about", "i dont think this is about",
+  "maybe this isnt about", "this isnt about the",
+  // Italian
+  "eri gia arrabbiato con me", "eri gia arrabbiata con me", "eri gia irritato",
+  "eri gia irritata", "eri gia seccato", "eri gia seccata", "eri gia arrabbiato",
+  "eri gia arrabbiata", "eri gia arrabbiato per", "eri gia su con me",
+  "sei ancora arrabbiato con me", "sei ancora arrabbiata con me",
+  "sei ancora seccato con me", "sei ancora seccata con me",
+  "sei ancora in collera", "sei ancora su con me",
+  "forse ti sembra piu grande", "forse sembra piu grande",
+  "forse lo senti piu grande", "sembra piu grande per questo",
+  "forse e piu grande per questo", "per via della settimana scorsa",
+  "per colpa della settimana scorsa", "viene dalla settimana scorsa",
+  "lo porti dalla settimana scorsa", "lo stai portando dalla settimana scorsa",
+  "non e davvero su questo", "non e davvero per questo",
+  "forse non e davvero su questo", "non credo che il punto sia",
+  // Spanish
+  "ya estabas molesto conmigo", "ya estabas molesta conmigo",
+  "ya estabas enojado conmigo", "ya estabas enojada conmigo",
+  "ya estabas enfadado conmigo", "ya estabas enfadada conmigo",
+  "ya estabas molesto", "ya estabas molesta", "ya estabas enojado", "ya estabas enojada",
+  "ya estabas enojado conmigo la semana pasada", "ya estabas molesta conmigo la semana pasada",
+  "sigues molesto conmigo", "sigues molesta conmigo", "sigues enojado conmigo",
+  "sigues enojada conmigo", "sigues enfadado conmigo", "sigues enfadada conmigo",
+  "quizas esto se siente mas grande", "tal vez se siente mas grande",
+  "quizas lo sientes mas grande", "quizas esto parece mas grande",
+  "tal vez esto parece mas grande", "se siente mas grande por eso",
+  "por lo de la semana pasada", "viene de la semana pasada",
+  "lo vienes arrastrando de la semana pasada", "arrastras esto de la semana pasada",
+  "no es realmente sobre esto", "quizas no es realmente sobre",
+  "no creo que el punto sea",
+];
+
 // ─── Text utilities ──────────────────────────────────────────────
 
 // Phones and word processors paste typographic apostrophes (’ ‘ ‛ ′) instead of
@@ -1759,6 +1823,19 @@ export function analyzeText(rawText, lang = "en") {
       hits.length
         ? `Favors ledger "${hits[0]}" — past loyalty raised to answer the present complaint, so the incident is weighed against a history of good behaviour instead of being addressed.`
         : "No past favors used as leverage detected."));
+  }
+
+  // 84 — Prior-bias deflection (the concern is put down to the other person's
+  // earlier irritation, so the incident itself is never answered).
+  {
+    const hits = collectMatches(PRIOR_BIAS_84, squashed);
+    // Two overlapping wordings of the same framing still count as one signal,
+    // so a single sentence is capped at two instances.
+    params.push(mk(84, { triggered: hits.length > 0, phrase: hits[0] || "", count: Math.min(2, hits.length), matches: hits },
+      'Prior-bias deflection ("you were already annoyed with me last week, so maybe this feels bigger")',
+      hits.length
+        ? `Prior-bias framing "${hits[0]}" — the present concern is explained as a carryover from earlier irritation instead of being answered.`
+        : "No prior-bias deflection detected."));
   }
 
   // ─── Scoring (language-agnostic) ─────────────────────────────

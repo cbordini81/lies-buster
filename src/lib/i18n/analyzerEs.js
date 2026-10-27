@@ -710,8 +710,14 @@ export const PARAM_META_ES = {
     detail: (hit) => hit.triggered
       ? `Palanca sobre los favores pasados "${hit.phrase}" — la lealtad pasada se presenta como respuesta al reclamo presente, asi el episodio se pesa contra una historia de buen comportamiento en lugar de atenderse.`
       : "Ningun uso de los favores pasados como palanca detectado.",
-  },
-};
+      },
+      84: {
+      name: "Deflexion al sesgo previo ('ya estabas molesto conmigo la semana pasada, quizas por eso se siente mas grande')",
+      detail: (hit) => hit.triggered
+      ? `Formulacion sobre el sesgo previo "${hit.phrase}" — la molestia presente se explica como arrastre de una irritacion anterior en lugar de atenderse.`
+      : "Ninguna deflexion al sesgo previo detectada.",
+      },
+      };
 
 // Spanish summary opinions + prefixes (mirror the English/Italian ones)
 export const ES_OPINIONS = [

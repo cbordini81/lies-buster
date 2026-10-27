@@ -708,8 +708,14 @@ export const PARAM_META_IT = {
     detail: (hit) => hit.triggered
       ? `Leva sui favori passati "${hit.phrase}" — la lealta passata viene portata a risposta del reclamo presente, cosi l episodio viene pesato contro una storia di buon comportamento invece di essere affrontato.`
       : "Nessun uso dei favori passati come leva rilevato.",
-  },
-};
+      },
+      84: {
+      name: "Deflessione sul bias precedente ('eri gia arrabbiato con me la settimana scorsa, forse per questo ti sembra piu grande')",
+      detail: (hit) => hit.triggered
+      ? `Formulazione sul bias precedente "${hit.phrase}" — il fastidio presente viene spiegato come strascico di un irritazione precedente invece di essere affrontato.`
+      : "Nessuna deflessione sul bias precedente rilevata.",
+      },
+      };
 
 // Italian summary opinions + prefixes (mirror the English ones in analyzeText)
 export const IT_OPINIONS = [
