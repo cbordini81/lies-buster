@@ -39,7 +39,7 @@ const rateLimitOk = createRateLimiter(20);
 // filed under an older wording, so a correction reaches the members who already
 // read that day's brief instead of them reading yesterday's version of it until
 // their midnight turns the page.
-const BRIEF_VINTAGE = 'v37';
+const BRIEF_VINTAGE = 'v38';
 
 export default async function (req) {
   try {

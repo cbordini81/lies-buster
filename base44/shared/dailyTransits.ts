@@ -950,7 +950,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
               ? `When it peaks, on their own clock: ${loveMoment.label} — put the closing moment in that hour and name the hour on the page.`
               : '',
           loveLead.retrograde && RETROGRADE_NOTE[loveLead.body] ? `${RETROGRADE_NOTE[loveLead.body]}.` : '',
-          `Said forward, as what is open today: never a promise that somebody will come, call, write, return or stay, never a claim about what another person feels, and never a sentence about how their heart is doing.`,
+          `Said forward, as what is open today: never a promise that somebody will come, call, write, return or stay, never a claim about what another person feels, and never a sentence about how their heart is doing. Name the concrete moment — the person, the room, the hour — rather than announcing that the warmth is available or that they are capable of it.`,
         ].filter(Boolean).join(' ')
       : '',
   };
