@@ -39,7 +39,7 @@ const rateLimitOk = createRateLimiter(20);
 // filed under an older wording, so a correction reaches the members who already
 // read that day's brief instead of them reading yesterday's version of it until
 // their midnight turns the page.
-const BRIEF_VINTAGE = 'v34';
+const BRIEF_VINTAGE = 'v36';
 
 export default async function (req) {
   try {
@@ -316,8 +316,10 @@ export default async function (req) {
     // it and worsens nothing: strictly fewer rule-breaks, or strictly fewer words
     // shared with another reading for this same morning, or — when the draft was
     // in the wrong language — the right language at no extra cost, or — when the
-    // draft ran past the ceiling — genuinely shorter at no extra cost. It may
-    // repeat more of another reading than the draft did only in that last case,
+    // draft ran past the ceiling — genuinely shorter, and then the length alone
+    // decides, because a brief well past its promised length cannot be served and
+    // the pass after this one is still there for the words it carries instead. It
+    // may repeat more of another reading than the draft did only in that last case,
     // where the draft had already broken the promise the member can count. So the
     // brief can only ever move towards this member's own morning, and a rewrite
     // that came back worse is dropped in favour of the text already in hand.
@@ -362,7 +364,16 @@ export default async function (req) {
       const fewerEchoes = after.echoes.length < found.echoes.length;
       const overlong = found.words > MAX_WORDS;
       const shorter = after.words < found.words;
+      // The ceiling is the one promise the member can measure for themselves, so
+      // when the draft has broken it, the length decides: a shorter rewrite in the
+      // right language is kept even when it carries more rule-breaks than the draft
+      // did. A brief that has run a hundred words past its length is not a brief
+      // that can be served at all, while the rule-breaks it carries instead are the
+      // words the pass after this one exists to correct — and that pass now runs on
+      // a brief the right length rather than on one nothing can rescue.
+      const shorterAndLegal = overlong && shorter && !after.wrongLanguage;
       const improved =
+        shorterAndLegal ||
         problemCount(after) < problemCount(found) ||
         (fewerEchoes && noWorseOnRules) ||
         (found.wrongLanguage && noWorseOnRules) ||
@@ -376,7 +387,7 @@ export default async function (req) {
         // is brought back inside the ceiling, and a repeated phrase is carried
         // into the next pass — which is exactly what the second pass is for —
         // rather than the long draft being kept whole.
-        (after.echoes.length <= found.echoes.length || (overlong && shorter && noWorseOnRules)) &&
+        (after.echoes.length <= found.echoes.length || (overlong && shorter)) &&
         after.words <= Math.max(found.words, MAX_WORDS)
       ) {
         guidance = own;
