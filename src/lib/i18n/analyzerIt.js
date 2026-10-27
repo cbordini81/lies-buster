@@ -161,7 +161,7 @@ export const IT_ABSOLUTE_DENIAL_75 = [
 ];
 
 // 85 — Trasformare una questione pratica (un problema di orari, un ritardo,
-// un piano saltato) in un giudizio su chi è la persona.
+// un piano saltato) in un giudizio su chi e la persona.
 export const IT_CHARACTER_CLAIM_85 = [
   "trasformare un problema di orari in un giudizio sul mio carattere",
   "trasformi un problema di orari in un giudizio sul mio carattere",
@@ -755,7 +755,7 @@ export const PARAM_META_IT = {
       85: {
       name: "Questione pratica trasformata in un giudizio sul carattere ('trasformare un problema di orari in un'accusa sul mio carattere')",
       detail: (hit) => hit.triggered
-      ? `Incorniciatura sul carattere "${hit.phrase}" — una questione pratica viene trasformata in un giudizio su chi sei, così la domanda resta senza risposta.`
+      ? `Inquadramento sul carattere "${hit.phrase}" — una questione pratica viene trasformata in un giudizio su chi sei, cosi la domanda resta senza risposta.`
       : "Nessuna questione pratica trasformata in un giudizio sul carattere rilevata.",
       },
       };
