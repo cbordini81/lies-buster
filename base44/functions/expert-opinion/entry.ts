@@ -133,7 +133,25 @@ function tidyWording(s: string): string {
     .replace(/\b(can|don|didn|doesn|won|isn|aren|wasn|weren|haven|hasn|couldn|wouldn|shouldn|hadn)t\b/g, "$1't")
     .replace(/\blet s\b/g, "let's")
     .replace(/\bi m\b/g, "I'm")
-    .replace(/\bim\b/g, "I'm");
+    .replace(/\bim\b/g, "I'm")
+    // Contractions that lost their apostrophe in the analyser's dictionary
+    // ("ive shown up for you"). Only words whose bare form has no other
+    // meaning are restored, so a quote never gains an apostrophe it never had.
+    .replace(/\bive\b/g, "I've")
+    .replace(/\byoure\b/g, "you're")
+    .replace(/\byouve\b/g, "you've")
+    .replace(/\bweve\b/g, "we've")
+    .replace(/\btheyre\b/g, "they're")
+    .replace(/\bthats\b/g, "that's")
+    .replace(/\bwhats\b/g, "what's")
+    .replace(/\bdont\b/g, "don't")
+    .replace(/\bdidnt\b/g, "didn't")
+    .replace(/\bdoesnt\b/g, "doesn't")
+    .replace(/\bcant\b/g, "can't")
+    .replace(/\bwont\b/g, "won't")
+    .replace(/\bwasnt\b/g, "wasn't")
+    .replace(/\bisnt\b/g, "isn't")
+    .replace(/\bwouldnt\b/g, "wouldn't");
 }
 
 export default async function(req) {
