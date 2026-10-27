@@ -22,6 +22,13 @@ import {
   rev, angularDiff, signedMotion
 } from '../../shared/astronomy.ts';
 import { computeNatal, computeDailyTransits } from '../../shared/dailyTransits.ts';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
+
+// This endpoint is a diagnostic: one call fans out dozens of outbound Horizons
+// requests and minutes of numerical fitting. It is admin-only and rate limited,
+// so an anonymous caller can never spend that work under the app's name.
+const rateLimitOk = createRateLimiter(30);
 
 const RAD = Math.PI / 180;
 const DEG = 180 / Math.PI;
@@ -101,7 +108,11 @@ async function horizonsFetch(params: string, what: string): Promise<string> {
       jplOutage = null;
       return text;
     }
-    last = res.ok ? text.replace(/\s+/g, ' ').trim().slice(0, 200) : `HTTP ${res.status}`;
+    // What went wrong, described rather than quoted: the upstream body is never
+    // carried back to a caller.
+    last = !res.ok
+      ? `HTTP ${res.status}`
+      : (JPL_BROKEN.test(text) ? 'JPL reported an internal error' : 'the reply carried no ephemeris');
     // A well-formed answer with no ephemeris in it is not an outage: the body
     // exists, the request was understood, there is simply nothing to return.
     if (res.ok && !JPL_BROKEN.test(text)) return text;
@@ -789,16 +800,33 @@ async function run(req: any) {
 
 export default async function (req: any) {
   try {
+    // Auth and the rate limit come first, before the body is even parsed: an
+    // anonymous caller must never reach the outbound requests or the fitting.
+    const base44 = createClientFromRequest(req);
+
+    if (!rateLimitOk(getClientIP(req))) {
+      return Response.json({ error: 'Too many requests. Please try again later.' }, { status: 429 });
+    }
+
+    const user = await base44.auth.me().catch((e: any) => (e?.status === 401 ? null : Promise.reject(e)));
+    if (!user) {
+      return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+    if (user.role !== 'admin') {
+      return Response.json({ error: 'Forbidden' }, { status: 403 });
+    }
+
     return await run(req);
   } catch (err) {
     // An outage at JPL is a state of the reference, not a fault of the audit, so
-    // it is answered as itself and with JPL's own words in it. The modes that
-    // read their data out of Horizons — the element tables, the lunar fit, the
-    // fit's check — cannot run while it is down and say so; the comparison mode
-    // does not come through here at all, because it falls back and still runs.
+    // it is answered as itself. The modes that read their data out of Horizons —
+    // the element tables, the lunar fit, the fit's check — cannot run while it is
+    // down and say so; the comparison mode does not come through here at all,
+    // because it falls back and still runs. The upstream words are logged, never
+    // returned: a caller gets the state, not the service's own error text.
     if (err instanceof HorizonsDown) {
       console.error('verify-astronomy: JPL Horizons unavailable — ' + err.message);
-      return Response.json({ error: 'JPL Horizons unavailable', detail: err.message }, { status: 503 });
+      return Response.json({ error: 'JPL Horizons unavailable' }, { status: 503 });
     }
     throw err;
   }
