@@ -3,7 +3,7 @@ import { DateTime } from 'npm:luxon@3.5.0';
 import { computeNatal, computeDailyTransits } from '../../shared/dailyTransits.ts';
 import { hasFullAccess } from '../../shared/entitlement.ts';
 import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
-import { buildDailyPrompt, LANGUAGE_RETRY, BANNED_RETRY, TONE_RETRY, STOCK_RETRY, ECHO_RETRY, LENGTH_RETRY, LENGTH_CUT, MAX_WORDS, countWords, looksWrongLanguage, bannedWordsIn, toneWordsIn, stockLinesIn, sharedRuns, heartStateIn, HEART_STATE_RETRY, closingMaximIn, CLOSING_MAXIM_RETRY, ALL_STOCK_LINES } from './prompt.ts';
+import { buildDailyPrompt, LANGUAGE_RETRY, BANNED_RETRY, TONE_RETRY, STOCK_RETRY, ECHO_RETRY, LENGTH_RETRY, LENGTH_CUT, MAX_WORDS, countWords, looksWrongLanguage, bannedWordsIn, toneWordsIn, stockLinesIn, sharedRuns, heartStateIn, HEART_STATE_RETRY, closingMaximIn, CLOSING_MAXIM_RETRY, moneyNoteMissing, MONEY_RETRY, ALL_STOCK_LINES } from './prompt.ts';
 
 // Dailies — the daily practical brief.
 //
@@ -39,7 +39,7 @@ const rateLimitOk = createRateLimiter(20);
 // filed under an older wording, so a correction reaches the members who already
 // read that day's brief instead of them reading yesterday's version of it until
 // their midnight turns the page.
-const BRIEF_VINTAGE = 'v36';
+const BRIEF_VINTAGE = 'v37';
 
 export default async function (req) {
   try {
@@ -261,6 +261,11 @@ export default async function (req) {
       stock: stockLinesIn(text, lang, voiceAvoid),
       heart: heartStateIn(text, lang),
       maxim: closingMaximIn(text, lang),
+      // The day's work-and-income note, when the sky asked for one: whether a sentence
+      // of this brief actually names what they are paid and what to do about it. Read
+      // back from the page rather than taken on trust, because a note that was handed
+      // to the writer and never written is invisible to everyone but the member.
+      money: transits.money.active && moneyNoteMissing(text, lang),
       echoes: echoesIn(text),
       words: countWords(text),
     });
@@ -270,7 +275,7 @@ export default async function (req) {
     // counted here — each is a condition in its own right below, because a rewrite
     // may hold one of them where it was without being the worse draft for it.
     const problemCount = (p: any) =>
-      p.banned.length + p.tone.length + p.stock.length + p.heart.length + p.maxim.length;
+      p.banned.length + p.tone.length + p.stock.length + p.heart.length + p.maxim.length + (p.money ? 1 : 0);
 
     // A draft with nothing left to correct: right language, no forbidden word, no
     // clinical word, none of the family's lines, no sentence reporting on the
@@ -299,6 +304,7 @@ export default async function (req) {
         p.tone.length ? TONE_RETRY[lang](p.tone) : '',
         p.heart.length ? HEART_STATE_RETRY[lang](p.heart) : '',
         p.maxim.length ? CLOSING_MAXIM_RETRY[lang](p.maxim) : '',
+        p.money ? MONEY_RETRY[lang] : '',
         p.echoes.length ? ECHO_RETRY[lang](p.echoes) : '',
         p.stock.length ? STOCK_RETRY[lang](p.stock) : '',
       ].filter(Boolean);
@@ -332,6 +338,10 @@ export default async function (req) {
         stock: found.stock,
         heart: found.heart,
         maxim: found.maxim,
+        // Whether the day's money sentence was on the page, so a brief that carried the
+        // real aspect and not the sentence can be traced to the pass that was asked for
+        // it — and to the rewrite that was dropped instead of guessed at.
+        money: found.money,
         echoes: found.echoes,
         words: found.words,
         attempt: attempt + 1,
@@ -361,11 +371,12 @@ export default async function (req) {
       //    pass never reached. The length is part of the promise the brief makes,
       //    so returning to it is an improvement in its own right.
       // The faults the app cannot ship at any length: the vocabulary that gives away
-      // where the reading came from, and a sentence reporting on the heart. Every
-      // other fault — a clinical word, a line from the house style, a closing
-      // reflection, a repeated phrase — is a style fault, and the ceiling may be
-      // traded against those; never against these two.
-      const hardProblems = (p: any) => p.banned.length + p.heart.length;
+      // where the reading came from, a sentence reporting on the heart, and — when the
+      // sky asked for it — a missing work-and-income note. Every other fault — a
+      // clinical word, a line from the house style, a closing reflection, a repeated
+      // phrase — is a style fault, and the ceiling may be traded against those; never
+      // against these.
+      const hardProblems = (p: any) => p.banned.length + p.heart.length + (p.money ? 1 : 0);
       const noWorseOnRules = problemCount(after) <= problemCount(found);
       const fewerEchoes = after.echoes.length < found.echoes.length;
       const overlong = found.words > MAX_WORDS;
@@ -377,12 +388,10 @@ export default async function (req) {
       // that can be served at all, while the rule-breaks it carries instead are the
       // words the pass after this one exists to correct — and that pass now runs on
       // a brief the right length rather than on one nothing can rescue.
-      // …but never at that price: a rewrite that brings back the vocabulary the app
-      // promises never to use, or a sentence reporting on the heart, is refused
-      // however short it is. Those two are hard faults; a brief that runs long is
-      // the lesser one, and the only one the member can live with.
-      const shorterAndLegal =
-        overlong && shorter && !after.wrongLanguage && hardProblems(after) <= hardProblems(found);
+      // The hard faults are gated for every route into the brief, below, and not only
+      // for this one: no improvement is ever bought by bringing the vocabulary back,
+      // reporting on the heart, or dropping the day's money note.
+      const shorterAndLegal = overlong && shorter && !after.wrongLanguage;
       const improved =
         shorterAndLegal ||
         problemCount(after) < problemCount(found) ||
@@ -392,6 +401,12 @@ export default async function (req) {
       if (
         own.length >= 60 &&
         !after.wrongLanguage &&
+        // However much better it is on everything else, a rewrite that brings a hard
+        // fault with it is never taken: the forbidden vocabulary, a sentence reporting
+        // on the heart, and the day's money note are the three the member cannot be
+        // asked to do without. Every other fault is style, and style is where the
+        // ceiling, the echoes and the register are traded against each other.
+        hardProblems(after) <= hardProblems(found) &&
         improved &&
         // The echoes and the length may rise only in the one case where the draft
         // had already broken the promise the member can count: an overlong draft
@@ -413,6 +428,7 @@ export default async function (req) {
           words: { draft: found.words, rewrite: after.words },
           problems: { draft: problemCount(found), rewrite: problemCount(after) },
           echoes: { draft: found.echoes.length, rewrite: after.echoes.length },
+          money: { draft: found.money, rewrite: after.money },
           wrongLanguage: after.wrongLanguage,
         });
         break;
@@ -461,6 +477,11 @@ export default async function (req) {
       // to the exact separation behind it. Empty here means the brief carried no
       // money at all.
       money: transits.money.contacts.map((c) => `${c.body} ${c.aspect} ${c.target} ${c.orb}°`),
+      // Whether that money sentence reached the page: the note is written from real
+      // aspects, and this is where a brief that carried the aspect but not the sentence
+      // is visible rather than guessed at. "no contact today" means the day asked for
+      // no money note at all and the brief was right to say nothing about it.
+      moneyNote: transits.money.active ? (moneyNoteMissing(guidance, lang) ? 'missing' : 'on the page') : 'no contact today',
       // The hours the brief was handed, in the order the day arrives: a reading
       // that drifts away from the day's own movements can be traced to them here.
       hours: transits.arc.map((a) => `${a.time} ${a.tone} ${a.body} ${a.aspect} natal ${a.target}`),

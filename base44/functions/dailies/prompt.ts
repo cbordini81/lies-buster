@@ -50,6 +50,69 @@ const MONEY_WORDS: Record<Lang, string> = {
   es: 'la factura, el presupuesto, la tarifa, la tarifa por hora, los honorarios, las horas extra, el recordatorio de pago, el cliente, el trabajo que alguien te paga',
 };
 
+// What the money note looks like when it is actually on the page: a paid thing, in
+// the member's own words. A bill they OWE is deliberately absent — the note is about
+// what they are paid, not what they pay out, and a brief whose only money was "settle
+// the bill in your inbox" said nothing about their earning, which is exactly the line
+// one member was sent. So are the words that only gesture at work: a task, a project,
+// an errand, a piece of paperwork, a request left half-finished.
+const MONEY_NOUNS: Record<Lang, RegExp> = {
+  en: /\b(invoices?|quotes?|estimates?|rates?|fees?|retainers?|clients?|commissions?|timesheets?|hourly|per hour|day rate|billable|paycheck|paid (work|job|piece|hours)|work you are paid for|earnings?|income|wages?|salary)\b/i,
+  it: /\b(fattur[ae]|preventiv[oi]|tariff[ae]|parcell[ae]|compens[oi]|onorari[oi]|client[ei]|provvigion[ei]|ore fatturabili|lavoro pagato|guadagn[oi]|stipendi[oi])\b/i,
+  es: /\b(facturas?|presupuestos?|tarifas?|honorarios|clientes?|comisiones?|horas facturables|trabajo pagado|ganancias?|sueldos?|ingresos?|n[oó]mina)\b/i,
+};
+
+// A paid thing offered as one of two things is not the note either, whichever side of it
+// the other thing sits on — "an invoice or a task", "a project or your rate of pay", "la
+// fattura o una pratica". The member is left unable to tell what they are being asked to
+// do with what they are paid, which is how a brief carrying the word "invoice" still
+// carried no money at all. The connective is looked for on both sides of the paid thing,
+// and only when no second paid thing sits there: "the invoice you have been meaning to
+// send" counts, and so does "la fattura o il preventivo".
+const MONEY_HEDGE: Record<Lang, RegExp> = {
+  en: /\b(or|nor)\b/i,
+  it: /\b(o|oppure|né)\b/i,
+  es: /\b(o|u|ni)\b/i,
+};
+
+function hedgeAt(window: string, lang: Lang, where: 'start' | 'end'): boolean {
+  const word = MONEY_HEDGE[lang].source;
+  return where === 'start'
+    ? new RegExp(`^[\\s,]*${word}`, 'i').test(window)
+    : new RegExp(`${word}[\\s,]*$`, 'i').test(window);
+}
+
+// Whether the brief carries the money note at all. Read back from the finished text,
+// never assumed from the fact that the note was handed to the writer: the note is
+// written from real aspects and the sentence written from it is the thing the member
+// actually reads, and the two came apart on the owner's own chart — the aspect was on
+// the page as "an invoice or task ... re-confirm the details", with no money in it.
+export function moneyNoteMissing(text: string, lang: Lang): boolean {
+  const scan = new RegExp(MONEY_NOUNS[lang].source, 'gi');
+  const noun = new RegExp(MONEY_NOUNS[lang].source, 'i');
+  let m: RegExpExecArray | null;
+  while ((m = scan.exec(text))) {
+    const before = text.slice(Math.max(0, m.index - 40), m.index);
+    const after = text.slice(m.index + m[0].length, m.index + m[0].length + 48);
+    const hedged =
+      (hedgeAt(after, lang, 'start') && !noun.test(after)) ||
+      (hedgeAt(before, lang, 'end') && !noun.test(before));
+    if (!hedged) return false;
+    if (m.index === scan.lastIndex) scan.lastIndex++;
+  }
+  return true;
+}
+
+// Sent when the finished brief did not carry the note, or carried a paid thing hedged
+// away into something else. The brief is written again from the start with every other
+// note and rule kept, so the money sentence arrives inside a brief rather than bolted
+// onto the end of one.
+export const MONEY_RETRY: Record<Lang, string> = {
+  en: `The brief did not carry the day's work-and-income note. Today something real is standing on what they earn, and one sentence of the brief has to say it: inside the practical paragraph, naming the paid thing itself — ${MONEY_WORDS.en} — together with the exact move to make about it, in the everyday terms of the moment the note above gives. What is on the page instead is not that sentence: a bill they owe and have to settle, an errand, a piece of paperwork, a task to re-check or a project of theirs, and a paid thing named and then hedged away ("an invoice or a task") leaves them unable to tell what to do with the money. Write the WHOLE brief again, in English, from the first line to the last, keeping every rule above and every other note it carried, and put that one money sentence inside it — ordinary earning only, no prediction and no promise of what will be earned.`,
+  it: `Il brief non ha portato la nota del giorno sul lavoro e il guadagno. Oggi qualcosa di reale insiste su ciò che guadagna, e una frase del brief deve dirlo: dentro il paragrafo pratico, nominando la cosa pagata stessa — ${MONEY_WORDS.it} — con la mossa esatta da fare, nei termini quotidiani del momento che la nota qui sopra dà. Quello che c'è sulla pagina non è quella frase: una bolletta da pagare, una commissione, una pratica burocratica, un compito da ricontrollare o un suo progetto; e una cosa pagata nominata e poi annacquata ("una fattura o una pratica") lascia chi legge senza sapere cosa fare con i soldi. Scrivi di nuovo l'INTERO brief, in italiano, dalla prima all'ultima riga, rispettando tutte le regole e tutte le altre note che portava, e mettici dentro quella frase sul guadagno — solo lavoro ordinario, nessuna previsione e nessuna promessa su quanto guadagnerà.`,
+  es: `El informe no ha llevado la nota del día sobre el trabajo y lo que gana. Hoy algo real está pesando sobre lo que gana, y una frase del informe tiene que decirlo: dentro del párrafo práctico, nombrando la cosa que le pagan — ${MONEY_WORDS.es} — con la maniobra exacta que hay que hacer, en los términos corrientes del momento que da la nota de arriba. Lo que hay en la página no es esa frase: una factura que debe pagar, un recado, un trámite, una tarea que revisar o un proyecto suyo; y una cosa pagada nombrada y luego diluida ("una factura o un trámite") deja a quien lee sin saber qué hacer con el dinero. Escribe de nuevo el INFORME ENTERO, en español, de la primera a la última línea, respetando todas las reglas y las demás notas que llevaba, e incluye dentro esa frase sobre lo que gana — solo trabajo corriente, ninguna predicción y ninguna promesa de cuánto ganará.`,
+};
+
 // Sent when the model answered in the wrong language: the brief is cast again
 // from scratch rather than translated, so the second one sounds written.
 export const LANGUAGE_RETRY: Record<Lang, string> = {
