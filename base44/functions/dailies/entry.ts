@@ -18,8 +18,11 @@ import { buildDailyPrompt, LANGUAGE_RETRY, BANNED_RETRY, TONE_RETRY, STOCK_RETRY
 //  - Full access required: an active subscription or the one-time trial. Expired
 //    members are refused before any chart work or credit is spent, and the
 //    refusal carries a code so the screen answers in the member's own language.
-//  - Vocabulary checked: the finished brief is read back for the words it must
-//    never use, and cast once more when one slipped in.
+//  - Checked, then corrected in one rewrite: the finished brief is read back for
+//    the words it must never use, a clinical register, a line from the family's
+//    stock pool, a sentence reporting on the heart, a general reflection for a
+//    closing, its length, and any sentence it shares with another reading — and
+//    cast again carrying every one of those corrections together, twice at most.
 //  - No milestone: Dailies is always open for an entitled member, like Tarot, so
 //    it never waits on a count of reckonings.
 //
@@ -193,220 +196,34 @@ export default async function (req) {
       return (typeof llmRes === 'string' ? llmRes : (llmRes as any)?.text || '').trim();
     };
 
-    // The brief has to arrive in the member's own language. The prompt says so
-    // first and last, but long English instructions can still pull a model back
-    // into English, so the result is checked, and cast again once when it slipped.
-    let guidance = await writeBrief('');
-    if (looksWrongLanguage(guidance, lang)) {
-      console.warn('dailies: brief came back in the wrong language, casting again', { lang, length: guidance.length });
-      const second = await writeBrief(LANGUAGE_RETRY[lang]);
-      if (second.length >= 60 && !looksWrongLanguage(second, lang)) guidance = second;
-    }
-
-    // The brief promises never to use the vocabulary of the thing it was read
-    // from, and the instruction alone does not hold: "energy" is the word a
-    // model reaches for on its own. The finished text is read back, and the
-    // brief is cast once more when one of the forbidden words slipped in.
-    const banned = bannedWordsIn(guidance, lang);
-    if (banned.length) {
-      console.warn('dailies: brief used forbidden vocabulary, casting again', { lang, banned });
-      const second = await writeBrief(BANNED_RETRY[lang](banned));
-      if (second.length >= 60 && !looksWrongLanguage(second, lang) && bannedWordsIn(second, lang).length === 0) {
-        guidance = second;
-      }
-    }
-
-    // The register it is written in: warm, plain, practical, down to earth, the
-    // way a straight-talking friend with real experience puts it. The rules ask
-    // for that and a draft still comes back now and then in the language of a
-    // performance review, where nothing warm or usable survives. So the finished
-    // brief is read back for those words and cast once more when one is on the
-    // page — kept only if the second draft is clean of them, clean of the
-    // forbidden vocabulary, in the member's own language and still a real brief.
-    const clinical = toneWordsIn(guidance, lang);
-    if (clinical.length) {
-      console.warn('dailies: brief came back in a clinical register, casting again', { lang, clinical });
-      const second = await writeBrief(TONE_RETRY[lang](clinical));
-      if (
-        second.length >= 60 &&
-        !looksWrongLanguage(second, lang) &&
-        bannedWordsIn(second, lang).length === 0 &&
-        toneWordsIn(second, lang).length === 0
-      ) {
-        guidance = second;
-      }
-    }
-
-    // The brief promises to sound like this member's own morning rather than the
-    // app's house style, and that promise is the one members test first: they read
-    // two briefs side by side and see the same sentences. The instruction holds
-    // most of the time and not always, so the finished text is read back for the
-    // lines this brief family falls into — this chart's own three among them — and
-    // cast once more when one slipped in. Only a second draft with none of them
-    // left, in the right language and clean of the forbidden vocabulary, is kept.
-    // What the finished brief is read back for: this chart's own three lines,
-    // which the writer was warned about, plus the whole family list it was not.
-    // The warning stays per chart so the writer is not taught every line, while
-    // the check covers all of them.
+    // ---- THE BRIEF, AND EVERY CORRECTION TO IT, IN ONE REWRITE ----------------
+    //
+    // The brief is cast once, then read back against every rule at the same
+    // moment, and when anything at all is wrong with it, cast again carrying ALL
+    // of those corrections in a single request: the wrong language, a forbidden
+    // word, a clinical register, a line from the family's stock pool, a sentence
+    // reporting on the heart, a general reflection for a closing, a brief that ran
+    // past the ceiling, and a sentence shared with another reading for this same
+    // morning.
+    //
+    // This used to be one rewrite per problem, each waiting for the one before it
+    // to land: up to ten further calls for a single morning's brief, minutes of
+    // waiting for the member, and a fresh chance with every pass of trading one
+    // problem for another. Diagnosed together, they are handed over together, and
+    // one rewrite carries the brief the whole way.
+    //
+    // The second pass stays, and runs only when the first left something on the
+    // page: one rewrite is not always enough, because a draft cast to avoid
+    // repeating another reading can bring the sentence about the heart back, and
+    // one cast to shorten can bring back a line from the family's pool. Nothing is
+    // filed that a rewrite did not genuinely improve on.
     const voiceAvoid = [...(lang === 'en' ? (transits.voice?.avoid || []) : []), ...ALL_STOCK_LINES[lang]];
-    for (let attempt = 0; attempt < 2; attempt++) {
-      const stock = stockLinesIn(guidance, lang, voiceAvoid);
-      if (!stock.length) break;
-      console.warn('dailies: brief fell into stock phrasing, casting again', { lang, stock, attempt: attempt + 1 });
-      const second = await writeBrief(STOCK_RETRY[lang](stock));
-      // A draft is kept only when it is genuinely cleaner than the one it
-      // replaces: right language, none of the forbidden vocabulary, and fewer of
-      // the family's lines than the draft it is standing in for. So the brief
-      // moves towards this member's own words and never back towards the house
-      // style, and a rewrite that came back worse is dropped.
-      if (
-        second.length >= 60 &&
-        !looksWrongLanguage(second, lang) &&
-        bannedWordsIn(second, lang).length === 0 &&
-        stockLinesIn(second, lang, voiceAvoid).length < stock.length
-      ) {
-        guidance = second;
-      }
-    }
 
-    // The brief promises to be read in under a minute: about 190 words. Every
-    // note it has to carry — the day's good news, what to watch, the heart, the
-    // body, the words, the reading of the situation — sits inside that same
-    // budget, and a model that adds the notes up instead of fitting them in will
-    // run long. So the finished brief is measured, and while it has grown past
-    // what a phone screen should ask of a person in the morning it is cast again
-    // — at most twice, and only for a result that is genuinely shorter, cleaner
-    // and in the right language, so the shortest good brief is the one that is
-    // filed and the member never waits for a worse one.
-    for (let attempt = 0; attempt < 1 && countWords(guidance) > MAX_WORDS; attempt++) {
-      const long = countWords(guidance);
-      console.warn('dailies: brief ran long, casting a shorter one', { lang, words: long, attempt: attempt + 1 });
-      const shorter = await writeBrief(LENGTH_RETRY[lang](long));
-      // The shorter draft must not come back with more of the family's lines than
-      // the draft it replaces — but it is not rejected for keeping one, because one
-      // of them is how the day's own note is worded ("you can trust your own
-      // judgment"), and holding a shorter brief out on that count would leave the
-      // member reading the long one.
-      if (
-        shorter.length >= 60 &&
-        countWords(shorter) < long &&
-        !looksWrongLanguage(shorter, lang) &&
-        bannedWordsIn(shorter, lang).length === 0 &&
-        stockLinesIn(shorter, lang, voiceAvoid).length <= stockLinesIn(guidance, lang, voiceAvoid).length
-      ) {
-        guidance = shorter;
-      }
-    }
-
-    // The last word on length — and the one that actually holds. The rewrites
-    // above ask for a shorter brief to be written from scratch, and a writer that
-    // has added its notes up rather than fitting them in can ignore all three of
-    // them and hand back the same long text every time, which leaves the member
-    // reading a page that takes two minutes instead of one. So when the brief is
-    // still over the ceiling after those rewrites, it is not written again — it is
-    // handed back to be cut. Editing the text in front of it is a different task
-    // from writing a new one, and it is the one a long draft actually answers.
-    // Nothing is cut but padding, no note may be dropped, and the cut draft is
-    // kept only when it is genuinely shorter, in the member's own language, clean
-    // of the forbidden vocabulary and no worse on the family's lines. It is asked
-    // for twice at most: a single cut that overshoots the ceiling leaves the member
-    // with the long read anyway, so the second is what lands it.
-    for (let attempt = 0; attempt < 2 && countWords(guidance) > MAX_WORDS; attempt++) {
-      const long = countWords(guidance);
-      console.warn('dailies: brief still long after the rewrites, cutting it down', { lang, words: long, attempt: attempt + 1 });
-      const cut = await writeBrief(LENGTH_CUT[lang](guidance, long));
-      if (
-        cut.length >= 60 &&
-        countWords(cut) < long &&
-        !looksWrongLanguage(cut, lang) &&
-        bannedWordsIn(cut, lang).length === 0 &&
-        stockLinesIn(cut, lang, voiceAvoid).length <= stockLinesIn(guidance, lang, voiceAvoid).length
-      ) {
-        guidance = cut;
-      }
-    }
-
-    // The last word on the family's lines. Each rewrite above trades one check for
-    // another — a shorter draft can pick up a line the long one had shed, and the
-    // swap leaves the count where it was — so the finished brief is read back once
-    // more, and one final draft is cast when any of those lines is still on the
-    // page. Only a draft clean of every one of them, in the member's own language,
-    // free of the forbidden vocabulary and no longer than the text it replaces is
-    // kept; otherwise the brief already written stands.
-    // The condition of their heart. No other check catches this one, because every
-    // paraphrase is different words and the same emptiness: "your heart feels
-    // steady and clear", "there is nothing to settle in the heart today". It is the
-    // sentence members quote back and the reason two readings written for charts
-    // thirty years apart felt like one — so it is caught by its SHAPE rather than
-    // by a list of wordings, and the brief is cast again whenever the heart has
-    // been reported on instead of shown.
-    for (let attempt = 0; attempt < 2; attempt++) {
-      const stated = heartStateIn(guidance, lang);
-      if (!stated.length) break;
-      console.warn('dailies: brief reported on the heart instead of showing it, casting again', { lang, stated, attempt: attempt + 1 });
-      const own = await writeBrief(HEART_STATE_RETRY[lang](stated));
-      if (
-        own.length >= 60 &&
-        !looksWrongLanguage(own, lang) &&
-        bannedWordsIn(own, lang).length === 0 &&
-        heartStateIn(own, lang).length === 0 &&
-        countWords(own) <= Math.max(countWords(guidance), MAX_WORDS)
-      ) {
-        guidance = own;
-      } else {
-        break;
-      }
-    }
-
-    // The last sentence, and the other place the maxim comes back in. The closing
-    // paragraph may carry the heart, but the brief is supposed to end on something
-    // the member will actually do — the message, the hour, the room — and a writer
-    // left to itself ends on the abstract version of the same reading instead: "the
-    // foundation your balance rests on", "the best way to care for what exists
-    // between you is honesty in the small everyday details". That is the padding a
-    // member hears as generic, and it fits every chart on every day. Only the final
-    // sentence is read, and only through this short list, so an abstract word used
-    // where it belongs earlier in the brief costs nothing.
-    const maxim = closingMaximIn(guidance, lang);
-    if (maxim.length) {
-      console.warn('dailies: brief ended on a general reflection, casting again', { lang, maxim });
-      const own = await writeBrief(CLOSING_MAXIM_RETRY[lang](maxim));
-      if (
-        own.length >= 60 &&
-        !looksWrongLanguage(own, lang) &&
-        bannedWordsIn(own, lang).length === 0 &&
-        heartStateIn(own, lang).length === 0 &&
-        closingMaximIn(own, lang).length === 0 &&
-        countWords(own) <= Math.max(countWords(guidance), MAX_WORDS)
-      ) {
-        guidance = own;
-      }
-    }
-
-    const stillStock = stockLinesIn(guidance, lang, voiceAvoid);
-    if (stillStock.length) {
-      console.warn('dailies: a family line survived the rewrites, casting a final brief', { lang, stock: stillStock });
-      const final = await writeBrief(STOCK_RETRY[lang](stillStock));
-      if (
-        final.length >= 60 &&
-        !looksWrongLanguage(final, lang) &&
-        bannedWordsIn(final, lang).length === 0 &&
-        stockLinesIn(final, lang, voiceAvoid).length === 0 &&
-        countWords(final) <= Math.max(countWords(guidance), MAX_WORDS)
-      ) {
-        guidance = final;
-      }
-    }
-
-    // The last thing a member notices, and the one no rule above can catch: two
-    // readings for the same morning that share a sentence. The notes and the
-    // moments are drawn per chart and per day, so this is the final read-back —
-    // the finished brief is held against the readings already filed for this same
-    // day and language by other members, and against this member's own recent
-    // mornings, and written once more when it turns out to repeat a real run of
-    // words from any of them. A same-chart brief from an earlier vintage is left
-    // out on purpose: that is not another reading, it is this one, older.
-    // Failing to read them costs the member nothing — the brief stands as written.
+    // The readings this one is held against besides the rules: the briefs already
+    // filed for this same morning and language by other members, and this member's
+    // own recent mornings. A same-chart brief from an earlier vintage is left out
+    // on purpose — that is not another reading, it is this one, older. Failing to
+    // read them costs the member nothing: the brief stands as written.
     let others: string[] = [];
     try {
       const day = await base44.asServiceRole.entities.DailyBrief.filter(
@@ -424,81 +241,107 @@ export default async function (req) {
     }
 
     const echoesIn = (text: string) => {
-      const found = new Set<string>();
+      const hits = new Set<string>();
       for (const other of [...previousBriefs, ...others]) {
-        for (const run of sharedRuns(text, other)) found.add(run);
+        for (const run of sharedRuns(text, other)) hits.add(run);
       }
-      return [...found].slice(0, 4);
+      return [...hits].slice(0, 4);
     };
 
-    // Asked for twice at most: a draft that comes back with the same sentence in
-    // it is not worth keeping, and one clean draft is what the member is owed. A
-    // draft is kept only when it genuinely carries fewer of those runs than the
-    // text it stands in for, so the brief can only ever move away from the other
-    // readings, never towards them.
-    for (let attempt = 0; attempt < 2; attempt++) {
-      const echoes = echoesIn(guidance);
-      if (!echoes.length) break;
-      console.warn('dailies: brief repeated another reading for this morning, casting again', { lang, echoes, attempt: attempt + 1 });
-      const own = await writeBrief(ECHO_RETRY[lang](echoes));
-      if (
-        own.length >= 60 &&
-        !looksWrongLanguage(own, lang) &&
-        bannedWordsIn(own, lang).length === 0 &&
-        stockLinesIn(own, lang, voiceAvoid).length <= stockLinesIn(guidance, lang, voiceAvoid).length &&
-        countWords(own) <= Math.max(countWords(guidance), MAX_WORDS) &&
-        echoesIn(own).length < echoes.length
-      ) {
-        guidance = own;
-      } else {
-        break;
-      }
-    }
+    // Everything the finished brief is read back for, read back in one pass — so a
+    // brief with four problems is diagnosed in the same moment as one with none.
+    const problemsOf = (text: string) => ({
+      wrongLanguage: looksWrongLanguage(text, lang),
+      banned: bannedWordsIn(text, lang),
+      tone: toneWordsIn(text, lang),
+      stock: stockLinesIn(text, lang, voiceAvoid),
+      heart: heartStateIn(text, lang),
+      maxim: closingMaximIn(text, lang),
+      echoes: echoesIn(text),
+      words: countWords(text),
+    });
 
-    // THE LAST READ-BACK — EVERY CHECK AT ONCE. Each rewrite above trades one
-    // check for another: a draft cast to avoid repeating another reading can bring
-    // back the sentence about the heart, and a draft cast to shorten the brief can
-    // bring back a line from the family's pool. One reading went out that way, with
-    // the heart reported on the page after that very check had already been run and
-    // passed — and that is the sentence members quote back. So the finished brief is
-    // read back once more against every check together, and cast again while any of
-    // them is still on the page: the rewrite is handed every problem at once rather
-    // than one at a time, and a draft is kept when it carries strictly fewer of them
-    // than the text it replaces, in the member's own language, no longer than what
-    // it stands in for, and no more repetitive of another reading than that text was.
-    const problemsIn = (text: string) =>
-      bannedWordsIn(text, lang).length
-      + toneWordsIn(text, lang).length
-      + stockLinesIn(text, lang, voiceAvoid).length
-      + heartStateIn(text, lang).length
-      + closingMaximIn(text, lang).length;
+    // The rule-breaks counted: what a rewrite has to bring down to be worth
+    // keeping over the draft it replaces. The echoes and the length are not
+    // counted here — each is a condition in its own right below, because a rewrite
+    // may hold one of them where it was without being the worse draft for it.
+    const problemCount = (p: any) =>
+      p.banned.length + p.tone.length + p.stock.length + p.heart.length + p.maxim.length;
 
-    for (let attempt = 0; attempt < 2; attempt++) {
-      const banned = bannedWordsIn(guidance, lang);
-      const tone = toneWordsIn(guidance, lang);
-      const stock = stockLinesIn(guidance, lang, voiceAvoid);
-      const heart = heartStateIn(guidance, lang);
-      const maxim = closingMaximIn(guidance, lang);
-      if (!banned.length && !tone.length && !stock.length && !heart.length && !maxim.length) break;
-      console.warn('dailies: the finished brief still carries something it must not — casting once more with every check at once', {
-        lang, banned, tone, stock, heart, maxim, words: countWords(guidance), attempt: attempt + 1,
+    // A draft with nothing left to correct: right language, no forbidden word, no
+    // clinical word, none of the family's lines, no sentence reporting on the
+    // heart, no general reflection for a closing, no run of words shared with
+    // another reading, and inside the ceiling.
+    const isClean = (p: any) =>
+      !p.wrongLanguage && problemCount(p) === 0 && !p.echoes.length && p.words <= MAX_WORDS;
+
+    // Every correction that applies, in one request. The language leads, because
+    // every check below it is read in the member's own language.
+    //
+    // Length is the one correction that comes in two forms, and they are not
+    // interchangeable. Every other correction here asks for the whole brief to be
+    // written again, and mixed with them the length has to be asked for in that
+    // same voice — a brief running long is a rewrite at the right length, not a
+    // note about length stapled to someone else's rewrite. The cut is the other
+    // form, and it is the one that actually lands, but only when it is the whole
+    // of the task: on its own it hands the draft back to be trimmed, while
+    // alongside the corrections above it would contradict them, telling the writer
+    // to cut the sentences it has just been told to write again. So the cut is
+    // used when length is the only thing wrong, and never mixed in.
+    const combinedRetry = (text: string, p: any) => {
+      const fixes = [
+        p.wrongLanguage ? LANGUAGE_RETRY[lang] : '',
+        p.banned.length ? BANNED_RETRY[lang](p.banned) : '',
+        p.tone.length ? TONE_RETRY[lang](p.tone) : '',
+        p.heart.length ? HEART_STATE_RETRY[lang](p.heart) : '',
+        p.maxim.length ? CLOSING_MAXIM_RETRY[lang](p.maxim) : '',
+        p.echoes.length ? ECHO_RETRY[lang](p.echoes) : '',
+        p.stock.length ? STOCK_RETRY[lang](p.stock) : '',
+      ].filter(Boolean);
+      if (p.words <= MAX_WORDS) return fixes.join('\n\n');
+      if (!fixes.length) return LENGTH_CUT[lang](text, p.words);
+      return [...fixes, LENGTH_RETRY[lang](p.words)].join('\n\n');
+    };
+
+    let guidance = await writeBrief('');
+    let found = problemsOf(guidance);
+    let rewrites = 0;
+
+    // Two passes at most, and the second only when the first left something on the
+    // page. A rewrite is kept only when it carries strictly fewer rule-breaks than
+    // the draft it stands in for — or when the draft it replaces was in the wrong
+    // language and this one is in the right one — while repeating no more of
+    // another reading than that draft did and running no longer than it. So the
+    // brief can only ever move towards this member's own morning, and a rewrite
+    // that came back worse is dropped in favour of the text already in hand.
+    for (let attempt = 0; attempt < 2 && !isClean(found); attempt++) {
+      console.warn('dailies: casting the brief again with every correction at once', {
+        lang,
+        wrongLanguage: found.wrongLanguage,
+        banned: found.banned,
+        tone: found.tone,
+        stock: found.stock,
+        heart: found.heart,
+        maxim: found.maxim,
+        echoes: found.echoes,
+        words: found.words,
+        attempt: attempt + 1,
       });
-      const instruction = [
-        banned.length ? BANNED_RETRY[lang](banned) : '',
-        tone.length ? TONE_RETRY[lang](tone) : '',
-        heart.length ? HEART_STATE_RETRY[lang](heart) : '',
-        maxim.length ? CLOSING_MAXIM_RETRY[lang](maxim) : '',
-        stock.length ? STOCK_RETRY[lang](stock) : '',
-      ].filter(Boolean).join('\n\n');
-      const own = await writeBrief(instruction);
+      const own = await writeBrief(combinedRetry(guidance, found));
+      const after = problemsOf(own);
+      const improved =
+        problemCount(after) < problemCount(found) ||
+        (found.wrongLanguage && problemCount(after) <= problemCount(found));
       if (
         own.length >= 60 &&
-        !looksWrongLanguage(own, lang) &&
-        problemsIn(own) < problemsIn(guidance) &&
-        echoesIn(own).length <= echoesIn(guidance).length &&
-        countWords(own) <= Math.max(countWords(guidance), MAX_WORDS)
+        !after.wrongLanguage &&
+        improved &&
+        after.echoes.length <= found.echoes.length &&
+        after.words <= Math.max(found.words, MAX_WORDS)
       ) {
         guidance = own;
+        found = after;
+        rewrites++;
       } else {
         break;
       }
@@ -511,6 +354,11 @@ export default async function (req) {
       lang,
       words: countWords(guidance),
       date: readingDate,
+      // How many times the brief was cast again, and how many rule-breaks the
+      // filed brief still carried: a run of two-rewrite briefs, or of briefs that
+      // nothing could clean up, is visible here rather than guessed at.
+      rewrites,
+      problems: problemCount(found),
       timeKnown: transits.timeKnown,
       // Whether anything is doubling back over their own chart today, and which
       // points of it the day actually touches: the two things the brief is read
