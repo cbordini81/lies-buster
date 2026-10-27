@@ -3,7 +3,7 @@ import { DateTime } from 'npm:luxon@3.5.0';
 import { computeNatal, computeDailyTransits } from '../../shared/dailyTransits.ts';
 import { hasFullAccess } from '../../shared/entitlement.ts';
 import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
-import { buildDailyPrompt, LANGUAGE_RETRY, BANNED_RETRY, TONE_RETRY, STOCK_RETRY, ECHO_RETRY, LENGTH_RETRY, LENGTH_CUT, MAX_WORDS, countWords, looksWrongLanguage, bannedWordsIn, toneWordsIn, stockLinesIn, sharedRuns, heartStateIn, HEART_STATE_RETRY, closingMaximIn, CLOSING_MAXIM_RETRY, moneyNoteMissing, MONEY_RETRY, ALL_STOCK_LINES } from './prompt.ts';
+import { buildDailyPrompt, LANGUAGE_RETRY, BANNED_RETRY, TONE_RETRY, STOCK_RETRY, ECHO_RETRY, LENGTH_RETRY, LENGTH_CUT, MAX_WORDS, countWords, looksWrongLanguage, bannedWordsIn, toneWordsIn, stockLinesIn, sharedRuns, heartStateIn, HEART_STATE_RETRY, closingMaximIn, CLOSING_MAXIM_RETRY, moneyNoteMissing, MONEY_RETRY, careerCloseMissing, CAREER_CLOSE_RETRY, ALL_STOCK_LINES } from './prompt.ts';
 
 // Dailies — the daily practical brief.
 //
@@ -181,6 +181,8 @@ export default async function (req) {
       // and to the cusp of the natal second house. Inactive when nothing is
       // measured against either, and the brief then says nothing about money.
       money: transits.money,
+      loveOutlook: transits.loveOutlook,
+      careerOutlook: transits.careerOutlook,
       timeKnown: transits.timeKnown,
       voice: transits.voice,
       // The day's movements in the order they arrive, on the member's own clock:
@@ -266,6 +268,10 @@ export default async function (req) {
       // back from the page rather than taken on trust, because a note that was handed
       // to the writer and never written is invisible to everyone but the member.
       money: transits.money.active && moneyNoteMissing(text, lang),
+      // The day's second closing message, when the sky opens something in the work
+      // or the money ahead: whether the brief's last paragraph actually carries it.
+      // Read back from the page rather than taken on trust, for the same reason.
+      career: transits.careerOutlook.active && careerCloseMissing(text, lang),
       echoes: echoesIn(text),
       words: countWords(text),
     });
@@ -275,7 +281,7 @@ export default async function (req) {
     // counted here — each is a condition in its own right below, because a rewrite
     // may hold one of them where it was without being the worse draft for it.
     const problemCount = (p: any) =>
-      p.banned.length + p.tone.length + p.stock.length + p.heart.length + p.maxim.length + (p.money ? 1 : 0);
+      p.banned.length + p.tone.length + p.stock.length + p.heart.length + p.maxim.length + (p.money ? 1 : 0) + (p.career ? 1 : 0);
 
     // A draft with nothing left to correct: right language, no forbidden word, no
     // clinical word, none of the family's lines, no sentence reporting on the
@@ -305,6 +311,7 @@ export default async function (req) {
         p.heart.length ? HEART_STATE_RETRY[lang](p.heart) : '',
         p.maxim.length ? CLOSING_MAXIM_RETRY[lang](p.maxim) : '',
         p.money ? MONEY_RETRY[lang] : '',
+        p.career ? CAREER_CLOSE_RETRY[lang] : '',
         p.echoes.length ? ECHO_RETRY[lang](p.echoes) : '',
         p.stock.length ? STOCK_RETRY[lang](p.stock) : '',
       ].filter(Boolean);
@@ -342,6 +349,7 @@ export default async function (req) {
         // real aspect and not the sentence can be traced to the pass that was asked for
         // it — and to the rewrite that was dropped instead of guessed at.
         money: found.money,
+        career: found.career,
         echoes: found.echoes,
         words: found.words,
         attempt: attempt + 1,
@@ -376,7 +384,7 @@ export default async function (req) {
       // clinical word, a line from the house style, a closing reflection, a repeated
       // phrase — is a style fault, and the ceiling may be traded against those; never
       // against these.
-      const hardProblems = (p: any) => p.banned.length + p.heart.length + (p.money ? 1 : 0);
+      const hardProblems = (p: any) => p.banned.length + p.heart.length + (p.money ? 1 : 0) + (p.career ? 1 : 0);
       const noWorseOnRules = problemCount(after) <= problemCount(found);
       const fewerEchoes = after.echoes.length < found.echoes.length;
       const overlong = found.words > MAX_WORDS;
@@ -489,6 +497,12 @@ export default async function (req) {
       // is visible rather than guessed at. "no contact today" means the day asked for
       // no money note at all and the brief was right to say nothing about it.
       moneyNote: transits.money.active ? (moneyNoteMissing(guidance, lang) ? 'missing' : 'on the page') : 'no contact today',
+      // Whether the brief's second closing message reached the page, and the real
+      // easy aspects the two closings were read from. "no opening today" means the
+      // sky opened nothing of the kind and the brief was right to say nothing of it.
+      careerClose: transits.careerOutlook.active ? (careerCloseMissing(guidance, lang) ? 'missing' : 'on the page') : 'no opening today',
+      loveOutlook: transits.loveOutlook.contacts.map((c) => `${c.body} ${c.aspect} natal ${c.target} ${c.orb}°`),
+      careerOutlook: transits.careerOutlook.contacts.map((c) => `${c.body} ${c.aspect} natal ${c.target} ${c.orb}°`),
       // The hours the brief was handed, in the order the day arrives: a reading
       // that drifts away from the day's own movements can be traced to them here.
       hours: transits.arc.map((a) => `${a.time} ${a.tone} ${a.body} ${a.aspect} natal ${a.target}`),

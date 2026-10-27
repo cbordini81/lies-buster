@@ -599,6 +599,123 @@ async function run(req: any) {
     return Response.json(report);
   }
 
+  if (mode === 'outlook') {
+    // TEMPORARY: the brief's two closing messages — what today is opening for love,
+    // and what it is opening in the work and the money ahead — measured against the
+    // sky rather than trusted from the notes they produced. Each tracked body's own
+    // longitude is recomputed from the ephemeris here and its separation from each
+    // closing's own targets measured with a plain difference, and every row is
+    // listed whether it qualified or not: a near miss at the edge of an orb, and a
+    // hard aspect on the same point that was correctly refused, both sit visibly
+    // beside the rows that were used.
+    //
+    // Only EASY aspects qualify — a conjunction, a sextile or a trine. A square or
+    // an opposition on the same point is the day pressing there, which is the day's
+    // caution and not its good news, and an optimistic closing may never be read
+    // out of one. Love is measured on the natal Venus, Moon, Mars and Descendant,
+    // and only from the Moon, Venus and Mars; money and career on the natal Venus
+    // and Jupiter and on the cusps of the second and tenth houses, which exist only
+    // where a birth time set them.
+    const ASPECTS: [string, number][] = [['conjunction', 0], ['opposition', 180], ['square', 90], ['trine', 120], ['sextile', 60]];
+    const ASPECT_ORB: Record<string, number> = { conjunction: 3, opposition: 3, square: 2.5, trine: 2.5, sextile: 2 };
+    const EASY = new Set(['conjunction', 'sextile', 'trine']);
+    const CUSP_ORB = 3;
+    const persons: any[] = body?.persons || (body?.person ? [body.person] : []);
+    const out: any[] = [];
+    for (const person of persons) {
+      const natal = await computeNatal(person);
+      const zone = person.timezone || body?.zone || natal.timezone || 'utc';
+      const when = body?.when
+        ? DateTime.fromISO(body.when, { zone })
+        : DateTime.fromISO(`${DateTime.now().setZone(zone).toISODate()}T${body?.at || '12:00'}`, { zone });
+      const t = computeDailyTransits(natal, when);
+      const JD = julianDay(when);
+      const timeKnown = !!natal.timeProvided;
+      const lon = (key: string) => {
+        const p = natal.planets?.[key] || natal.angles?.[key];
+        return typeof p?.longitude === 'number' ? p.longitude : null;
+      };
+      const targets: Record<string, { key: string; lon: number | null; bodies: string[]; capped?: boolean }[]> = {
+        love: [
+          { key: 'Venus', lon: lon('Venus'), bodies: ['Moon', 'Venus', 'Mars'] },
+          { key: 'Moon', lon: lon('Moon'), bodies: ['Moon', 'Venus', 'Mars'] },
+          { key: 'Mars', lon: lon('Mars'), bodies: ['Moon', 'Venus', 'Mars'] },
+          { key: 'Descendant', lon: lon('Descendant'), bodies: ['Moon', 'Venus', 'Mars'] },
+        ],
+        career: [
+          { key: 'Venus', lon: lon('Venus'), bodies: [] },
+          { key: 'Jupiter', lon: lon('Jupiter'), bodies: [] },
+          { key: 'SecondCusp', lon: timeKnown && typeof natal.houses?.[2] === 'number' ? natal.houses[2] : null, bodies: [], capped: true },
+          { key: 'TenthCusp', lon: timeKnown && typeof natal.houses?.[10] === 'number' ? natal.houses[10] : null, bodies: [], capped: true },
+        ],
+      };
+      const scan = (which: 'love' | 'career') => {
+        const rows: any[] = [];
+        for (const s of t.sky) {
+          const own = s.body === 'NorthNode' ? northNode(JD) : planetLongitude(s.body, JD);
+          for (const target of targets[which]) {
+            if (target.bodies.length && !target.bodies.includes(s.body)) continue;
+            if (target.lon == null) {
+              rows.push({ body: s.body, target: target.key, skip: 'no such point on this chart — no birth time set the houses' });
+              continue;
+            }
+            const separation = angularDiff(own, target.lon);
+            let nearest = { aspect: '', orb: Infinity };
+            for (const [name, angle] of ASPECTS) {
+              const orb = Math.abs(separation - angle);
+              if (orb < nearest.orb) nearest = { aspect: name, orb };
+            }
+            const limit = target.capped ? Math.min(ASPECT_ORB[nearest.aspect], CUSP_ORB) : ASPECT_ORB[nearest.aspect];
+            rows.push({
+              body: s.body,
+              target: target.key,
+              separation: Math.round(separation * 100) / 100,
+              nearest: nearest.aspect,
+              orb: Math.round(nearest.orb * 100) / 100,
+              orbLimit: limit,
+              easy: EASY.has(nearest.aspect),
+              qualifies: EASY.has(nearest.aspect) && nearest.orb <= limit,
+            });
+          }
+        }
+        const independent = rows
+          .filter((r: any) => r.qualifies)
+          .sort((a: any, b: any) => a.orb - b.orb)
+          .slice(0, 2)
+          .map((r: any) => `${r.body} ${r.nearest} ${r.target} ${r.orb}°`);
+        return { rows, independent };
+      };
+      const love = scan('love');
+      const career = scan('career');
+      const engineLove = t.loveOutlook.contacts.map((c: any) => `${c.body} ${c.aspect} ${c.target} ${c.orb}°`);
+      const engineCareer = t.careerOutlook.contacts.map((c: any) => `${c.body} ${c.aspect} ${c.target} ${c.orb}°`);
+      out.push({
+        person: { date: person.date, time: person.time || '', place: person.place },
+        when: when.toISO(),
+        timeKnown,
+        love: { rows: love.rows, independent: love.independent, engine: engineLove, agreement: love.independent.length === engineLove.length && love.independent.every((x: string) => engineLove.includes(x)), active: t.loveOutlook.active, note: t.loveOutlook.note },
+        career: { rows: career.rows, independent: career.independent, engine: engineCareer, agreement: career.independent.length === engineCareer.length && career.independent.every((x: string) => engineCareer.includes(x)), active: t.careerOutlook.active, note: t.careerOutlook.note },
+      });
+    }
+    console.log('outlook ' + JSON.stringify(out.map((o) => ({
+      p: `${o.person.date} ${o.person.time}`,
+      timeKnown: o.timeKnown,
+      loveAgreeing: o.love.agreement,
+      loveEngine: o.love.engine,
+      loveIndependent: o.love.independent,
+      careerAgreeing: o.career.agreement,
+      careerEngine: o.career.engine,
+      careerIndependent: o.career.independent,
+      // Everything that came close and was refused, so a hard aspect on the same
+      // point is visible as the caution it is rather than silent.
+      refused: [...o.love.rows, ...o.career.rows]
+        .filter((r: any) => r.qualifies === false && typeof r.orb === 'number' && r.orb <= 6)
+        .map((r: any) => `${r.body} ${r.nearest} ${r.target} ${r.orb}`),
+    }))));
+    report.outlook = out;
+    return Response.json(report);
+  }
+
   if (mode === 'selfBelief') {
     // TEMPORARY: which of a set of charts has a live HARD contact to a point that
     // carries self-belief (the natal Sun, Moon, Ascendant, Mars or Saturn) at a

@@ -842,6 +842,142 @@ export function computeDailyTransits(natal: any, when: DateTime) {
       : '',
   };
 
+  // ── THE TWO OPTIMISTIC CLOSINGS ───────────────────────────────────────────
+  //
+  // The brief closes on the heart, and — only when the sky genuinely carries it —
+  // on a second, shorter message about the work and the money ahead. Both are read
+  // from real aspects and from nothing else: an EASY aspect (a conjunction, a
+  // sextile or a trine) standing on the point that holds the thing. A hard aspect
+  // never produces one. A square or an opposition on that same point is the day
+  // pressing there, which is the day's caution rather than its promise, and a happy
+  // closing invented out of one would be the reading lying to the member about
+  // their own sky — the one thing this brief may never do.
+  //
+  // Love is measured on the points that carry closeness — the natal Venus, Moon,
+  // Mars and Descendant — and only from the three bodies that carry it: the Moon,
+  // Venus and Mars. Money and career are measured on what they are worth to the
+  // people who pay them and on the rooms where more is offered: the natal Venus and
+  // Jupiter, the cusp of the second house (income, possessions, self-worth) and the
+  // cusp of the tenth (career, reputation and how they are seen at work). The two
+  // cusps exist only where a real birth time set them, so a chart without one is
+  // read from Venus and Jupiter alone and makes no claim about a room it does not
+  // have.
+  //
+  // A slow body on either point (Saturn, the node) is the season rather than the
+  // day: it is handed over as the runway ahead and never as something happening
+  // today, and it carries no hour — the same rule the money note and the season
+  // note already follow.
+  const pointLon = (key: string): number | null => {
+    const p = natal.planets?.[key] || natal.angles?.[key];
+    return typeof p?.longitude === 'number' ? p.longitude : null;
+  };
+
+  const easyOn = (
+    targets: { key: string; label: string; lon: number | null; cappedOrb?: boolean }[],
+    bodies: string[],
+  ): any[] => {
+    const hits: any[] = [];
+    for (const s of sky) {
+      if (bodies.length && !bodies.includes(s.body)) continue;
+      for (const t of targets) {
+        if (t.lon == null) continue;
+        const diff = angularDiff(s.longitude, t.lon);
+        for (const aspect of ASPECTS) {
+          if (!BENEFIC_ASPECTS.has(aspect.name)) continue;
+          const orbLimit = t.cappedOrb ? Math.min(aspect.orb, CUSP_ORB) : aspect.orb;
+          const orb = Math.abs(diff - aspect.angle);
+          if (orb > orbLimit) continue;
+          hits.push({
+            body: s.body,
+            target: t.key,
+            targetLabel: t.label,
+            aspect: aspect.name,
+            // The exact angle and the target's longitude are kept, so the hour the
+            // note hands over and the live audit are both read from the same real
+            // measurement.
+            angle: aspect.angle,
+            targetLon: t.lon,
+            orb: Math.round(orb * 100) / 100,
+            house: s.house,
+            retrograde: !!s.retrograde,
+            slow: SLOW_BODIES.has(s.body),
+          });
+          break;
+        }
+      }
+    }
+    hits.sort((a, b) => a.orb - b.orb);
+    return hits;
+  };
+
+  const loveHits = easyOn(
+    [
+      { key: 'Venus', label: 'the natal Venus of their own chart — where their warmth, their affection and what they and somebody else are worth to each other are held', lon: pointLon('Venus') },
+      { key: 'Moon', label: 'the natal Moon — what they actually need in order to let somebody stand close', lon: pointLon('Moon') },
+      { key: 'Mars', label: 'the natal Mars — the wanting and the pursuit in them', lon: pointLon('Mars') },
+      { key: 'Descendant', label: 'the Descendant of their own chart — the other person in a partnership, and the way they meet someone who matters', lon: pointLon('Descendant') },
+    ],
+    ['Moon', 'Venus', 'Mars'],
+  );
+
+  const careerHits = easyOn(
+    [
+      { key: 'Venus', label: 'the natal Venus — where their price and what they are worth to the people who pay them are held', lon: pointLon('Venus') },
+      { key: 'Jupiter', label: 'the natal Jupiter — the room of their own chart where more is offered than has been asked for', lon: pointLon('Jupiter') },
+      { key: 'SecondCusp', label: `the cusp of the second house — the room their income actually arrives in (${HOUSE_FIELD[2]}), set by their own birth time`, lon: timeKnown && typeof natal.houses?.[2] === 'number' ? natal.houses[2] : null, cappedOrb: true },
+      { key: 'TenthCusp', label: `the cusp of the tenth house — the room of career, reputation and public standing (${HOUSE_FIELD[10]}), set by their own birth time`, lon: timeKnown && typeof natal.houses?.[10] === 'number' ? natal.houses[10] : null, cappedOrb: true },
+    ],
+    [],
+  );
+
+  const loveLead = loveHits[0] || null;
+  const loveMoment = loveLead && !loveLead.slow ? timing(loveLead) : null;
+  const loveOutlook = {
+    active: !!loveLead,
+    // Every measured contact, kept for the log and for the live audit: the exact
+    // body, target, aspect and orb the closing was read from.
+    contacts: loveHits.slice(0, 2).map((h) => ({ body: h.body, target: h.target, aspect: h.aspect, orb: h.orb })),
+    points: loveHits.slice(0, 2).map((h) => `${h.body} ${h.aspect} natal ${h.target}`),
+    note: loveLead
+      ? [
+          `Today's own good news about love, and what the closing paragraph is asked to carry: ${LOVE_PRAXIS[loveLead.body].field}.`,
+          `Private shorthand, never on the page in these words: ${LOVE_PRAXIS[loveLead.body].soft}`,
+          `What it is measured against: ${loveLead.targetLabel}. A real easy aspect stands on that point today, so the warmth is genuinely available and is not to be invented or inflated.`,
+          `The everyday shape it takes, named in your own words and never this line: ${pick(LOVE_QUIET_SCENES, seed + Math.round(loveLead.orb * 100) + 41, 1) || ''}`,
+          loveLead.slow
+            ? `This one is the season they are in rather than today's weather: it has been true for weeks and will be for weeks more, so the closing reads it as the runway the heart is on and never as something happening today — and never with an hour.`
+            : loveMoment
+              ? `When it peaks, on their own clock: ${loveMoment.label} — put the closing moment in that hour and name the hour on the page.`
+              : '',
+          loveLead.retrograde && RETROGRADE_NOTE[loveLead.body] ? `${RETROGRADE_NOTE[loveLead.body]}.` : '',
+          `Said forward, as what is open today: never a promise that somebody will come, call, write, return or stay, never a claim about what another person feels, and never a sentence about how their heart is doing.`,
+        ].filter(Boolean).join(' ')
+      : '',
+  };
+
+  const careerLead = careerHits[0] || null;
+  const careerMoment = careerLead && !careerLead.slow ? timing(careerLead) : null;
+  const careerOutlook = {
+    active: !!careerLead,
+    contacts: careerHits.slice(0, 2).map((h) => ({ body: h.body, target: h.target, aspect: h.aspect, orb: h.orb })),
+    points: careerHits.slice(0, 2).map((h) => `${h.body} ${h.aspect} natal ${h.target}`),
+    note: careerLead
+      ? [
+          `The work and the money ahead — the brief's second closing message, and its own good news: ${MONEY_PRAXIS[careerLead.body].field}.`,
+          `Private shorthand, never on the page in these words: ${MONEY_PRAXIS[careerLead.body].soft}`,
+          `What it is measured against: ${careerLead.targetLabel}. A real easy aspect stands on that point today, so what is opening ahead is genuinely there and is not to be invented or inflated.`,
+          `The everyday shape it takes, named in your own words and never this line: ${pick(MONEY_SCENES, seed + Math.round(careerLead.orb * 100) + 23, 1) || ''}`,
+          careerLead.slow
+            ? `This one is the season they are in rather than today's weather: it has been true for weeks and will be for weeks more, so the message reads it as the runway their working life is on and never as something happening today — and never with an hour.`
+            : careerMoment
+              ? `When it peaks, on their own clock: ${careerMoment.label} — the second closing message belongs in that hour, and the hour is named on the page.`
+              : '',
+          careerLead.retrograde && RETROGRADE_NOTE[careerLead.body] ? `${RETROGRADE_NOTE[careerLead.body]}.` : '',
+          `Ordinary work and ordinary earning only: no sum, no figure, no raise, no windfall, no promise of what will be earned, and nothing a person would have to act on as a financial decision — no investment, credit, borrowing or lending.`,
+        ].filter(Boolean).join(' ')
+      : '',
+  };
+
   // The season they are in. Saturn and the node cross a chart slowly: a contact
   // from either stands for weeks, so it is not the day's weather and is never
   // reported as such. It is carried separately, as the longer arc the day falls
@@ -907,6 +1043,11 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     // The day's work and income, read from real aspects to the natal Venus and to
     // the cusp of the natal second house. Inactive when nothing is measured.
     money,
+    // The day's own opening for love and its own opening for the work and the money
+    // ahead, each read from an easy aspect alone. Inactive unless the sky really
+    // carries it, and the brief then says nothing of the kind at all.
+    loveOutlook,
+    careerOutlook,
     timeKnown,
     // The rooms of this member's own chart the day is moving through now: the
     // floor under the examples, and the part of the reading that belongs to this
