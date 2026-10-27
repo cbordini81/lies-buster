@@ -1830,8 +1830,10 @@ export function analyzeText(rawText, lang = "en") {
   {
     const hits = collectMatches(PRIOR_BIAS_84, squashed);
     // Two overlapping wordings of the same framing still count as one signal,
-    // so a single sentence is capped at two instances.
-    params.push(mk(84, { triggered: hits.length > 0, phrase: hits[0] || "", count: Math.min(2, hits.length), matches: hits },
+    // so a single sentence is capped at two instances, and only the two longest
+    // wordings travel with the result so the opinion never gets near-duplicate
+    // quotes of the same sentence.
+    params.push(mk(84, { triggered: hits.length > 0, phrase: hits[0] || "", count: Math.min(2, hits.length), matches: hits.slice(0, 2) },
       'Prior-bias deflection ("you were already annoyed with me last week, so maybe this feels bigger")',
       hits.length
         ? `Prior-bias framing "${hits[0]}" — the present concern is explained as a carryover from earlier irritation instead of being answered.`

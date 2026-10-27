@@ -10,6 +10,7 @@ interface Marker {
   name: string;
   triggered: boolean;
   detail: string;
+  count?: number;
 }
 
 interface ComposerInput {
@@ -124,8 +125,12 @@ export function composeOpinion(input: ComposerInput): string {
   const idx = openingIdx(deceitScore);
   const opening = OPENINGS[l][idx].replace(/{name}/g, name);
 
-  // Marker discussion — weave through the top 3-4 triggered markers
-  const top = triggered.slice(0, 4);
+  // Marker discussion — weave through the top 3-4 triggered markers. Heavier
+  // signals (a marker that matched more than once) come first, so a strong
+  // single behaviour is never crowded out by a string of light ones.
+  const top = [...triggered]
+    .sort((a, b) => (b.count || 0) - (a.count || 0))
+    .slice(0, 4);
   const leads = MARKER_LEADS[l];
   const markerParts = top.map((m, i) => {
     const lead = leads[i % leads.length];
