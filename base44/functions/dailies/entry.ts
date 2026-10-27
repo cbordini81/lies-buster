@@ -39,7 +39,7 @@ const rateLimitOk = createRateLimiter(20);
 // filed under an older wording, so a correction reaches the members who already
 // read that day's brief instead of them reading yesterday's version of it until
 // their midnight turns the page.
-const BRIEF_VINTAGE = 'v33';
+const BRIEF_VINTAGE = 'v34';
 
 export default async function (req) {
   try {
@@ -377,24 +377,6 @@ export default async function (req) {
         // into the next pass — which is exactly what the second pass is for —
         // rather than the long draft being kept whole.
         (after.echoes.length <= found.echoes.length || (overlong && shorter && noWorseOnRules)) &&
-        after.words <= Math.max(found.words, MAX_WORDS)
-      ) {
-
-        (found.wrongLanguage && problemCount(after) <= problemCount(found)) ||
-        // A draft that ran past the ceiling is replaced by one that is genuinely
-        // shorter and no worse on the rules. Length alone is not a rule-break, so
-        // a rewrite that fixed the length but carried the same one word back was
-        // rejected for not being strictly cleaner — and the overlong draft stood
-        // in its place, with the second pass never reached. The length is part of
-        // the promise the brief makes, so bringing it back inside the ceiling is
-        // an improvement in its own right, and the pass after this one still has
-        // the remaining rule-break to correct.
-        (found.words > MAX_WORDS && after.words < found.words && problemCount(after) <= problemCount(found));
-      if (
-        own.length >= 60 &&
-        !after.wrongLanguage &&
-        improved &&
-        after.echoes.length <= found.echoes.length &&
         after.words <= Math.max(found.words, MAX_WORDS)
       ) {
         guidance = own;
