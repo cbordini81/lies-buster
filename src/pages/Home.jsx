@@ -19,6 +19,7 @@ import LanguageSelector from "@/components/LanguageSelector";
 import FirstVisitIntro from "@/components/FirstVisitIntro";
 import CommunityAmbience from "@/components/CommunityAmbience";
 import MobileTabBar from "@/components/MobileTabBar";
+import PullToRefresh from "@/components/PullToRefresh";
 
 // Lazy-load feature tab components so they only load when their tab is opened
 const AnalysisResults = React.lazy(() => import("@/components/AnalysisResults"));
@@ -231,6 +232,23 @@ export default function Home() {
     setLoadingHistory(false);
   };
 
+  // Pull-to-refresh on the analyze screen: re-reads the member's access and the
+  // analysis count from the server, so a trial that ended or a milestone newly
+  // reached shows up without reopening the app.
+  const refreshAnalyze = async () => {
+    const [status, total] = await Promise.all([
+      getAccessStatus({ force: true }),
+      base44.entities.Analysis.count({}),
+    ]);
+    const unlocked = allFeaturesUnlocked(status);
+    setAllFeatures(unlocked);
+    setAccessStatus(status);
+    setAnalysisTotalCount(total);
+    setAstroUnlocked(unlocked || total >= 20);
+    setTwinFlamesUnlocked(unlocked || total >= 250);
+    setSoulUnlocked(unlocked || total >= 400);
+  };
+
   const toggleSelect = (id) => {
     setSelectedIds((prev) => {
       if (prev.includes(id)) return prev.filter((x) => x !== id);
@@ -413,6 +431,7 @@ export default function Home() {
         <div className="flex items-center justify-center py-20"><div className="w-7 h-7 border-4 border-neutral-700 border-t-amber-400 rounded-full animate-spin" /></div> :
         analysisLocked ?
         <AnalyzeGate onSeePlans={() => setTab("plans")} /> :
+        <PullToRefresh onRefresh={refreshAnalyze}>
         <div className="rounded-2xl p-5 sm:p-6 bg-neutral-900 border border-neutral-800 shadow-xl shadow-black/20">
           <div className="mb-7">
             <h2 className="text-3xl font-semibold tracking-tight text-white leading-tight">{t("analyze.heading")}</h2>
@@ -494,7 +513,8 @@ export default function Home() {
                 <Check className="w-3.5 h-3.5" /> {t("analyze.savedFlash")}
               </p>
           }
-        </div> :
+        </div>
+        </PullToRefresh> :
         tab === "history" ?
         <>
             <div className="flex items-end justify-between mb-5 gap-4">

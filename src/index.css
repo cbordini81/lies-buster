@@ -104,6 +104,9 @@
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     overscroll-behavior-y: none;
+    /* The screen transitions translate a whole page sideways; this keeps the
+       movement from ever producing a sideways scrollbar. */
+    overflow-x: hidden;
   }
 
   /* Native-app feel: a tap on a control must never raise a text selection.
