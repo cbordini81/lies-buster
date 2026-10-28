@@ -97,13 +97,16 @@ export default function Home() {
     // forgets where it had been left, so it opens at its root next time.
     if (next === tab) {
       tabStacks.delete(next);
-      if (location.pathname !== TAB_PATHS[next]) navigate(TAB_PATHS[next]);
+      if (location.pathname !== TAB_PATHS[next]) navigate(TAB_PATHS[next], { replace: true });
       return;
     }
     // Every other tab keeps its own stack: the screen it was last left on is
     // where it opens again, so a thread stays open inside Community while the
     // member looks at their history and comes back.
-    navigate(tabStacks.get(next) || TAB_PATHS[next]);
+    // The switch replaces the current entry instead of adding one: tabs are
+    // sibling screens, so the back gesture must never walk back through the
+    // tabs visited beforehand, only through the stack inside the tab in view.
+    navigate(tabStacks.get(next) || TAB_PATHS[next], { replace: true });
   };
 
   // The bottom bar keeps the astrology screens under Features. Choosing that
@@ -118,7 +121,7 @@ export default function Home() {
     }
     FEATURE_TABS.forEach((key) => tabStacks.delete(key));
     tabStacks.delete(next);
-    if (location.pathname !== TAB_PATHS[next]) navigate(TAB_PATHS[next]);
+    if (location.pathname !== TAB_PATHS[next]) navigate(TAB_PATHS[next], { replace: true });
   };
   // Every tab keeps its own place in the page, so coming back to one resumes
   // where the member left it instead of at the top.

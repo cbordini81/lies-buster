@@ -3,8 +3,9 @@ import { Search, Orbit, MessagesSquare } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 // The three app tabs, as a fixed bar at the foot of the screen on phones.
-// Tabs are still routes: a tap pushes a history entry, so the back gesture
-// walks back through the app instead of closing it.
+// Tabs are still routes, but a tap replaces the current entry rather than
+// adding one: switching tabs must not pile up history, so the back gesture
+// only ever walks the stack inside the tab in view.
 const TABS = [
   { key: "analyze", Icon: Search, labelKey: "tab.analyze", color: "text-red-500" },
   { key: "trends", Icon: Orbit, labelKey: "tab.trends", color: "text-amber-300" },
