@@ -434,7 +434,7 @@ export default function Home() {
         </div>
       </header>
 
-      <main className={`mx-auto px-4 sm:px-5 py-6 sm:py-8 transition-all ${tab === "analyze" ? "max-w-3xl" : "max-w-5xl"}`}>
+      <main className={`mx-auto px-4 sm:px-5 py-6 sm:py-8 transition-all no-scrollbar ${tab === "analyze" ? "max-w-3xl" : "max-w-5xl"}`}>
         {/* Tabs */}
         {/* Phones use the fixed bottom bar below; from the tablet breakpoint up
             this is the tab control. */}

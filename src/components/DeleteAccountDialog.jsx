@@ -24,10 +24,14 @@ export default function DeleteAccountDialog({ open, onOpenChange }) {
   const [deleting, setDeleting] = useState(false);
   const [deleted, setDeleted] = useState(false);
   const [error, setError] = useState("");
+  // Two confirmations: the first explains what goes, the second asks again
+  // before anything is actually removed.
+  const [step, setStep] = useState(1);
 
   const handleOpenChange = (next) => {
     if (deleting) return;
     setError("");
+    setStep(1);
     onOpenChange(next);
   };
 
@@ -99,19 +103,38 @@ export default function DeleteAccountDialog({ open, onOpenChange }) {
               <div className="w-11 h-11 rounded-full bg-rose-50 flex items-center justify-center mb-1">
                 <Trash2 className="w-5 h-5 text-rose-600" />
               </div>
-              <AlertDialogTitle>{t("profile.deleteAccountTitle")}</AlertDialogTitle>
-              <AlertDialogDescription>{t("profile.deleteAccountBody")}</AlertDialogDescription>
+              <AlertDialogTitle>
+                {step === 1 ? t("profile.deleteAccountTitle") : t("profile.deleteAccountFinalTitle")}
+              </AlertDialogTitle>
+              <AlertDialogDescription>
+                {step === 1 ? t("profile.deleteAccountBody") : t("profile.deleteAccountFinalBody")}
+              </AlertDialogDescription>
             </AlertDialogHeader>
 
             {error && <p className="text-sm text-rose-600">{error}</p>}
 
             <AlertDialogFooter>
-              <AlertDialogCancel disabled={deleting} className="rounded-full h-11">
+              <AlertDialogCancel
+                disabled={deleting}
+                className="rounded-full h-11"
+                onClick={(event) => {
+                  // Backing out of the second confirmation returns to the first
+                  // instead of throwing the whole dialog away.
+                  if (step === 2) {
+                    event.preventDefault();
+                    setStep(1);
+                  }
+                }}
+              >
                 {t("profile.deleteAccountCancel")}
               </AlertDialogCancel>
               <AlertDialogAction
                 onClick={(event) => {
                   event.preventDefault();
+                  if (step === 1) {
+                    setStep(2);
+                    return;
+                  }
                   confirm();
                 }}
                 disabled={deleting}
@@ -122,8 +145,10 @@ export default function DeleteAccountDialog({ open, onOpenChange }) {
                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                     {t("profile.deleteAccountDeleting")}
                   </>
-                ) : (
+                ) : step === 1 ? (
                   t("profile.deleteAccountConfirm")
+                ) : (
+                  t("profile.deleteAccountFinalConfirm")
                 )}
               </AlertDialogAction>
             </AlertDialogFooter>
