@@ -5,7 +5,7 @@
 const it = {
   // Header / shell
   "app.tagline": "Analisi neurolinguistica e comportamentale dell'inganno basata su competenza professionale reale.",
-  "app.footer": "Lies Buster fornisce un'analisi neurolinguistica e comportamentale a scopo puramente informativo, e non deve essere usata come prova in decisioni legali, mediche o lavorative.",
+  "app.footer": "Lies Buster fornisce un'analisi neurolinguistica e comportamentale a scopo puramente informativo. Non sostituisce prove indipendenti e non deve essere l'unica base per decisioni legali, mediche o lavorative. Sei l'unico responsabile delle decisioni o azioni che prendi sulla base dei risultati dell'app.",
 
   // Tabs
   "tab.analyze": "Analizza",
