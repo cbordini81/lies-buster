@@ -2,7 +2,9 @@ import React, { useEffect, useRef, useState } from "react";
 import { animate, motion, useMotionValue, useMotionValueEvent, useTransform } from "framer-motion";
 import { ArrowDown, Loader2 } from "lucide-react";
 
-const THRESHOLD = 56;
+// A short pull is enough: the strip follows the finger at nine tenths of its
+// travel, so roughly fifty pixels of movement arms the refresh.
+const THRESHOLD = 44;
 const MAX_PULL = 96;
 // A short spring, so the strip settles the way a native list does.
 const SETTLE = { type: "spring", stiffness: 320, damping: 32, mass: 0.7 };
@@ -69,7 +71,8 @@ export default function PullToRefresh({ onRefresh, children }) {
   useEffect(() => {
     let startY = null;
     let mouseStart = null;
-    const atTop = () => scrollPosition() <= 0;
+    // A bounced or fractional offset is still the top of the page.
+    const atTop = () => scrollPosition() <= 2;
 
     // The strip settles back, or refreshes, whichever the pull earned.
     const finish = async () => {
@@ -113,10 +116,9 @@ export default function PullToRefresh({ onRefresh, children }) {
       // Holding the gesture is what stops the WebView scrolling and bouncing
       // underneath the strip while the member pulls.
       if (event.cancelable) event.preventDefault();
-      // Rubber band: the further it travels, the less it follows the finger.
-      // The strip follows a little more closely than half the finger travel so
-      // an ordinary short pull still reaches the threshold.
-      pull.set(Math.min(distance * 0.75, MAX_PULL));
+      // The strip follows nine tenths of the finger travel, so an ordinary
+      // short pull reaches the threshold instead of needing a long swipe.
+      pull.set(Math.min(distance * 0.9, MAX_PULL));
     };
 
     const end = async () => {
@@ -154,7 +156,7 @@ export default function PullToRefresh({ onRefresh, children }) {
       }
       // Dragging would otherwise paint a text selection across the page.
       document.body.classList.add("select-none");
-      pull.set(Math.min(distance * 0.75, MAX_PULL));
+      pull.set(Math.min(distance * 0.9, MAX_PULL));
     };
 
     const mouseUp = async () => {

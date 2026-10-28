@@ -93,8 +93,10 @@ export default function Home() {
   const setTab = (next) => {
     if (!TAB_PATHS[next]) return;
     // Tapping the tab you are already on returns to that tab's main screen —
-    // from inside a community thread, for instance, back to the list.
+    // from inside a community thread, for instance, back to the list — and
+    // forgets where it had been left, so it opens at its root next time.
     if (next === tab) {
+      tabStacks.delete(next);
       if (location.pathname !== TAB_PATHS[next]) navigate(TAB_PATHS[next]);
       return;
     }
@@ -102,6 +104,21 @@ export default function Home() {
     // where it opens again, so a thread stays open inside Community while the
     // member looks at their history and comes back.
     navigate(tabStacks.get(next) || TAB_PATHS[next]);
+  };
+
+  // The bottom bar keeps the astrology screens under Features. Choosing that
+  // group while one of its screens is already open returns to the group's own
+  // root, and forgets the screens reached inside it however deep they went.
+  const FEATURE_TABS = ["trends", "astro", "twinflames", "fullmoon", "soul", "tarot", "dailies"];
+  const selectBottomTab = (next) => {
+    const sameGroup = next === "trends" ? FEATURE_TABS.includes(tab) : tab === next;
+    if (!sameGroup) {
+      setTab(next);
+      return;
+    }
+    FEATURE_TABS.forEach((key) => tabStacks.delete(key));
+    tabStacks.delete(next);
+    if (location.pathname !== TAB_PATHS[next]) navigate(TAB_PATHS[next]);
   };
   // Every tab keeps its own place in the page, so coming back to one resumes
   // where the member left it instead of at the top.
@@ -657,7 +674,7 @@ export default function Home() {
         </React.Suspense>
       </main>
 
-      <MobileTabBar tab={tab} onSelect={setTab} onPlay={playClick} />
+      <MobileTabBar tab={tab} onSelect={selectBottomTab} onPlay={playClick} />
 
       {/* On phones the tab bar is fixed to the foot of the screen, so the
           footer keeps its last line clear of it. */}

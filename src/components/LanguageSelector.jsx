@@ -12,7 +12,7 @@ const OPTIONS = [
 // single 44px globe that opens the same three choices — so the header keeps its
 // room while every option stays comfortably tappable.
 export default function LanguageSelector() {
-  const { lang, setLang } = useLanguage();
+  const { lang, setLang, t } = useLanguage();
   const [open, setOpen] = useState(false);
   const boxRef = useRef(null);
 
@@ -41,19 +41,32 @@ export default function LanguageSelector() {
           <Globe className="w-5 h-5" />
         </button>
         {open && (
-          <div className="absolute right-0 mt-2 w-32 rounded-2xl bg-white border border-slate-200 shadow-xl overflow-hidden z-30">
-            {OPTIONS.map((opt) => (
+          <>
+            {/* On a phone the choices rise from the bottom of the screen as a
+                sheet, the way a native picker does, instead of a small panel
+                floating beside the button. */}
+            <div className="fixed inset-0 z-40 bg-black/40" onClick={() => setOpen(false)} />
+            <div className="fixed inset-x-0 bottom-0 z-50 rounded-t-2xl bg-white border-t border-slate-200 shadow-2xl overflow-hidden pb-safe animate-in slide-in-from-bottom-4 duration-200">
+              <div className="mx-auto mt-2.5 mb-1.5 h-1 w-10 rounded-full bg-slate-300" />
+              {OPTIONS.map((opt) => (
+                <button
+                  key={opt.code}
+                  onClick={() => choose(opt.code)}
+                  className={`w-full h-12 px-4 text-left text-base transition ${
+                    lang === opt.code ? "bg-slate-100 text-slate-900 font-semibold" : "text-slate-700 hover:bg-slate-50"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
               <button
-                key={opt.code}
-                onClick={() => choose(opt.code)}
-                className={`w-full h-11 px-4 text-left text-sm transition ${
-                  lang === opt.code ? "bg-slate-100 text-slate-900 font-semibold" : "text-slate-600 hover:bg-slate-50"
-                }`}
+                onClick={() => setOpen(false)}
+                className="w-full h-12 mt-1 text-base font-medium text-slate-500 border-t border-slate-100"
               >
-                {opt.label}
+                {t("profile.cancel")}
               </button>
-            ))}
-          </div>
+            </div>
+          </>
         )}
       </div>
 

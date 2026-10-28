@@ -154,3 +154,67 @@
     height: 0;
   }
 }
+
+/* On a phone a Select opens as a sheet that rises from the bottom of the
+   screen instead of a popover floating by its trigger — the native picker
+   feel an iOS wrapper expects. The element Radix positions carries the
+   transform that pins the list under the trigger, so that wrapper is the one
+   released from its anchor; the list itself then rests on the bottom edge.
+   Wider screens never match this block and keep the floating popover as-is. */
+@media (max-width: 767px) {
+  [data-radix-popper-content-wrapper]:has(> .select-sheet) {
+    position: fixed !important;
+    top: auto !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    transform: none !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    z-index: 60 !important;
+  }
+
+  .select-sheet {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-height: none !important;
+    border-radius: 1.25rem 1.25rem 0 0 !important;
+    border-bottom-width: 0 !important;
+    padding-bottom: calc(0.35rem + env(safe-area-inset-bottom));
+    animation: select-sheet-up 0.24s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  /* The grabber every iOS sheet has, so it reads as one at a glance. */
+  .select-sheet::before {
+    content: "";
+    display: block;
+    width: 2.5rem;
+    height: 0.28rem;
+    margin: 0.5rem auto 0.15rem;
+    border-radius: 999px;
+    background-color: hsl(var(--muted-foreground) / 0.35);
+  }
+
+  .select-sheet [role="listbox"] {
+    height: auto !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    max-height: 55vh;
+  }
+
+  .select-sheet [role="option"] {
+    padding-top: 0.8rem !important;
+    padding-bottom: 0.8rem !important;
+    font-size: 0.95rem;
+  }
+}
+
+@keyframes select-sheet-up {
+  from {
+    translate: 0 100%;
+  }
+  to {
+    translate: 0 0;
+  }
+}
