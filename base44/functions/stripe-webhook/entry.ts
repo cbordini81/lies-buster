@@ -98,6 +98,15 @@ export default async function (req) {
           console.log('Skipping Base44 test checkout event');
           return Response.json({ received: true });
         }
+        // A completed checkout is not necessarily a paid one: slow methods
+        // (bank debits) report "unpaid" here and confirm afterwards through
+        // async_payment_succeeded. Access is granted only on a paid session,
+        // or on a free one (a trial or a fully discounted price).
+        const paymentStatus = session.payment_status;
+        if (paymentStatus !== 'paid' && paymentStatus !== 'no_payment_required') {
+          console.log(`Checkout ${session.id} is not paid yet (${paymentStatus}) — waiting for confirmation`);
+          return Response.json({ received: true });
+        }
         customerEmail = session.customer_email || session.customer_details?.email;
         customerUserId = session.metadata?.base44_user_id || null;
         premiumValue = true;

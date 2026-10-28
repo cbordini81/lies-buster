@@ -1,6 +1,9 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
 import { hasFullAccess } from '../../shared/entitlement.ts';
 import { requireUser } from '../../shared/auth.ts';
+import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
+
+const postLimitOk = createRateLimiter(60);
 
 // Creates community content (threads, replies, communities, direct messages)
 // with the author/sender display name resolved server-side from the
@@ -54,6 +57,12 @@ export default async function(req) {
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
     if (!(await hasFullAccess(base44, user))) {
       return Response.json({ error: 'Subscription required' }, { status: 403 });
+    }
+
+    // Posting raises notifications for other members, so it gets a ceiling:
+    // generous for a person typing in a conversation, closed to a script.
+    if (!postLimitOk(getClientIP(req))) {
+      return Response.json({ error: 'Too many posts. Please slow down.' }, { status: 429 });
     }
 
     const name = (user.display_name?.trim() || user.full_name || user.email || 'Member');

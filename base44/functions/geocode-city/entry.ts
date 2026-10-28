@@ -1,5 +1,11 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
 import { requireUser } from '../../shared/auth.ts';
+import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
+
+// OpenStreetMap's usage policy is per-application, so one runaway account can
+// get the whole app throttled. This is generous for typing (lookups are
+// debounced on the client) and still caps a script.
+const lookupLimitOk = createRateLimiter(150);
 
 // Live geocoding for the birth-place atlas: any town on Earth → coordinates
 // + IANA timezone. Uses OpenStreetMap Nominatim (geocoding, no key) and the
@@ -25,6 +31,10 @@ export default async function(req) {
     const base44 = createClientFromRequest(req);
     const user = await requireUser(base44);
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+
+    if (!lookupLimitOk(getClientIP(req))) {
+      return Response.json({ error: 'Too many lookups. Please try again later.' }, { status: 429 });
+    }
 
     const body = await req.json().catch(() => ({}));
     const query = (body.query || "").trim();
