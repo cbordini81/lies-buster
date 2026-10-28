@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
-import { Eye, AlertCircle, LogIn, X } from "lucide-react";
+import { Eye, AlertCircle, LogIn } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { useAuth } from "@/lib/AuthContext";
 

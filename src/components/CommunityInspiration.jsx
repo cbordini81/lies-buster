@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback } from "react";
+import React, { useState, useCallback } from "react";
 import localize from "@/lib/i18n/localize";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { Quote, Sparkles } from "lucide-react";

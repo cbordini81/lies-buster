@@ -1,7 +1,6 @@
 import React from "react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import localize from "@/lib/i18n/localize";
-import { Loader2 } from "lucide-react";
 import { planetName, zodiacName } from "@/lib/soulI18n";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
