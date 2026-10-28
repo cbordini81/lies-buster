@@ -20,6 +20,7 @@ import FirstVisitIntro from "@/components/FirstVisitIntro";
 import CommunityAmbience from "@/components/CommunityAmbience";
 import MobileTabBar from "@/components/MobileTabBar";
 import PullToRefresh from "@/components/PullToRefresh";
+import useTabScrollMemory from "@/hooks/useTabScrollMemory";
 
 // Lazy-load feature tab components so they only load when their tab is opened
 const AnalysisResults = React.lazy(() => import("@/components/AnalysisResults"));
@@ -91,6 +92,9 @@ export default function Home() {
     if (next === tab && location.pathname === TAB_PATHS[next]) return;
     navigate(TAB_PATHS[next]);
   };
+  // Every tab keeps its own place in the page, so coming back to one resumes
+  // where the member left it instead of at the top.
+  useTabScrollMemory(tab);
   const [text, setText] = useState("");
   const [subjectName, setSubjectName] = useState("");
   const [result, setResult] = useState(null);

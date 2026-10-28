@@ -4,18 +4,20 @@ import FeatureBottomBar from "@/components/FeatureBottomBar";
 import TrendsStats from "@/components/trends/TrendsStats";
 import TrendsCharts from "@/components/trends/TrendsCharts";
 import useTrendsSummary from "@/components/trends/useTrendsSummary";
+import PullToRefresh from "@/components/PullToRefresh";
 import { useTranslation, useLanguage } from "@/lib/i18n/LanguageContext";
 
 export default function TrendsDashboard({ onNavigate, astroUnlocked, twinFlamesUnlocked, soulUnlocked, analysisCycleCount, analysisTotalCount, analysisCountLoading = false }) {
   const { t } = useTranslation();
   const { lang } = useLanguage();
-  const { data: summary, isPending } = useTrendsSummary(analysisTotalCount, analysisCountLoading);
+  const { data: summary, isPending, refetch } = useTrendsSummary(analysisTotalCount, analysisCountLoading);
   const dateLabel = (date) => new Date(date).toLocaleDateString(lang === "it" ? "it-IT" : lang === "es" ? "es-ES" : "en-AU", { day: "numeric", month: "short" });
   const dateRange = summary?.min_created_date && summary?.max_created_date
     ? `(${dateLabel(summary.min_created_date)} – ${dateLabel(summary.max_created_date)}).`
     : "";
 
   return (
+    <PullToRefresh onRefresh={() => refetch()}>
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-bold tracking-tight text-amber-300">{t("trends.heading")}</h2>
@@ -47,5 +49,6 @@ export default function TrendsDashboard({ onNavigate, astroUnlocked, twinFlamesU
         />
       )}
     </div>
+    </PullToRefresh>
   );
 }

@@ -5,6 +5,7 @@ import DailiesScroll from "@/components/dailies/DailiesScroll";
 import DailiesGate from "@/components/dailies/DailiesGate";
 import DailyGuidanceCard from "@/components/dailies/DailyGuidanceCard";
 import MysticWheel from "@/components/MysticWheel";
+import PullToRefresh from "@/components/PullToRefresh";
 import ReadingShare from "@/components/ReadingShare";
 import { saveBirthDetails } from "@/lib/birthDetails";
 import { getAccessStatus, hasAccess } from "@/lib/accessCheck";
@@ -88,6 +89,9 @@ export default function Dailies() {
   // when it lands rather than as they were when it was asked for.
   const castSig = useRef("");
   const formSigRef = useRef("");
+  // Set when the brief is recast by a pull-to-refresh, which brings it back in
+  // place rather than jumping the reader down to it.
+  const suppressScroll = useRef(false);
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -138,7 +142,12 @@ export default function Dailies() {
   // The brief opens below the scroll, so on a phone bring it up under the
   // reader's eyes rather than leaving them on the form they just filled in.
   useEffect(() => {
-    if (guidance) briefRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (!guidance) return;
+    if (suppressScroll.current) {
+      suppressScroll.current = false;
+      return;
+    }
+    briefRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [guidance]);
 
   const dateLabel = readingDate
@@ -210,6 +219,21 @@ export default function Dailies() {
     setLoading(false);
   };
 
+  // Pulling the reading down re-reads access and casts the day again from the
+  // same details, so a lock that just opened, or a brief that failed to arrive,
+  // is answered in place without leaving the screen.
+  const refresh = async () => {
+    const status = await getAccessStatus({ force: true }).catch(() => null);
+    if (status) {
+      const open = hasAccess(status);
+      setEntitled(open);
+      if (open) setRefusedGate(null);
+    }
+    if (!lastCast.current) return;
+    suppressScroll.current = true;
+    await read(lastCast.current);
+  };
+
   // The brief belongs to the member's own calendar day: their midnight is what
   // turns it over, never the hour the app happened to be opened at. If midnight
   // rings while the app is open, yesterday's brief is cast again for the new day
@@ -229,31 +253,33 @@ export default function Dailies() {
     (!isAuthenticated ? "signin" : entitled === null ? "checking" : entitled ? null : "expired");
 
   return (
-    <div className="max-w-3xl mx-auto">
-      {gate ? (
-        <DailiesGate mode={gate} onSignIn={navigateToLogin} onUpgrade={() => navigate("/plans")} />
-      ) : (
-        <>
-          <DailiesScroll onCast={read} loading={loading} onDetailsChange={handleFormDetails} />
+    <PullToRefresh onRefresh={refresh}>
+      <div className="max-w-3xl mx-auto">
+        {gate ? (
+          <DailiesGate mode={gate} onSignIn={navigateToLogin} onUpgrade={() => navigate("/plans")} />
+        ) : (
+          <>
+            <DailiesScroll onCast={read} loading={loading} onDetailsChange={handleFormDetails} />
 
-          {error && (
-            <p className="mt-4 text-center text-sm" style={{ fontFamily: SERIF, color: "#a04040" }}>
-              {error}
-            </p>
-          )}
+            {error && (
+              <p className="mt-4 text-center text-sm" style={{ fontFamily: SERIF, color: "#a04040" }}>
+                {error}
+              </p>
+            )}
 
-          {loading && <MysticWheel />}
+            {loading && <MysticWheel />}
 
-          {!loading && guidance && (
-            <div ref={briefRef} className="scroll-mt-24">
-              <DailyGuidanceCard guidance={guidance} dateLabel={dateLabel} chartLabel={chartLabel} />
-              <div className="mt-4">
-                <ReadingShare title={`${t("dailies.heading")} — ${dateLabel}`} text={guidance} theme="candy" />
+            {!loading && guidance && (
+              <div ref={briefRef} className="scroll-mt-24">
+                <DailyGuidanceCard guidance={guidance} dateLabel={dateLabel} chartLabel={chartLabel} />
+                <div className="mt-4">
+                  <ReadingShare title={`${t("dailies.heading")} — ${dateLabel}`} text={guidance} theme="candy" />
+                </div>
               </div>
-            </div>
-          )}
-        </>
-      )}
-    </div>
+            )}
+          </>
+        )}
+      </div>
+    </PullToRefresh>
   );
 }
