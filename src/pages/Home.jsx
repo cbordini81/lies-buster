@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useLocation, useNavigate } from "react-router-dom";
 import localize from "@/lib/i18n/localize";
 import { Button } from "@/components/ui/button";
@@ -76,6 +77,10 @@ const TAB_PATHS = {
   dailies: "/dailies"
 };
 
+// Where each tab was last left. The map lives outside the component so a tab's
+// stack survives everything Home itself re-renders through.
+const tabStacks = new Map();
+
 const tabFromPath = (pathname) => {
   const slug = String(pathname || "").split("/").filter(Boolean)[0] || "";
   return TAB_PATHS[slug] ? slug : "analyze";
@@ -89,12 +94,27 @@ export default function Home() {
     if (!TAB_PATHS[next]) return;
     // Tapping the tab you are already on returns to that tab's main screen —
     // from inside a community thread, for instance, back to the list.
-    if (next === tab && location.pathname === TAB_PATHS[next]) return;
-    navigate(TAB_PATHS[next]);
+    if (next === tab) {
+      if (location.pathname !== TAB_PATHS[next]) navigate(TAB_PATHS[next]);
+      return;
+    }
+    // Every other tab keeps its own stack: the screen it was last left on is
+    // where it opens again, so a thread stays open inside Community while the
+    // member looks at their history and comes back.
+    navigate(tabStacks.get(next) || TAB_PATHS[next]);
   };
   // Every tab keeps its own place in the page, so coming back to one resumes
   // where the member left it instead of at the top.
   useTabScrollMemory(tab);
+
+  // Each tab's stack is the deepest screen reached inside it, remembered as the
+  // member moves so a tab switch never resets it.
+  useEffect(() => {
+    // "/" is the same screen as /analyze, so it is stored under its tab path and
+    // a tab switch always lands on a real tab route.
+    const screen = location.pathname === "/" ? TAB_PATHS[tab] : location.pathname + location.search;
+    tabStacks.set(tab, screen);
+  }, [tab, location.pathname, location.search]);
   const [text, setText] = useState("");
   const [subjectName, setSubjectName] = useState("");
   const [result, setResult] = useState(null);
@@ -129,6 +149,10 @@ export default function Home() {
   const { lang, t } = useLanguage();
   const { user, refreshUser, isAuthenticated, navigateToLogin } = useAuth();
   const prefetchCommunities = usePrefetchCommunities();
+  const queryClient = useQueryClient();
+
+  // Pulling the community feed down re-reads the communities it lists.
+  const refreshCommunity = () => queryClient.refetchQueries({ queryKey: ["communities", "recent"] });
 
   const playClick = () => {
     try {
@@ -520,6 +544,7 @@ export default function Home() {
         </div>
         </PullToRefresh> :
         tab === "history" ?
+        <PullToRefresh onRefresh={loadHistory}>
         <>
             <div className="flex items-end justify-between mb-5 gap-4">
               <div>
@@ -548,7 +573,8 @@ export default function Home() {
             onToggleSelect={toggleSelect}
             onDelete={deleteAnalysis}
             onRefresh={loadHistory} />
-          </> :
+          </>
+        </PullToRefresh> :
         tab === "trends" ?
         <TrendsDashboard onNavigate={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} analysisTotalCount={analysisTotalCount} analysisCountLoading={analysisCountLoading} /> :
         tab === "tarot" ?
@@ -563,11 +589,13 @@ export default function Home() {
           <FeatureBottomBar setTab={setTab} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisTotalCount={analysisTotalCount} />
         </div> :
         tab === "community" ?
+        <PullToRefresh onRefresh={refreshCommunity}>
         <div className="rounded-2xl p-5 sm:p-6 bg-neutral-900 border border-neutral-800">
           <CommunityAmbience />
           <CommunityInspiration />
           <CommunityHub intent={communityIntent} onIntentHandled={() => setCommunityIntent(null)} />
-        </div> :
+        </div>
+        </PullToRefresh> :
         tab === "contact" ?
         <Contact /> :
         tab === "astro" ?

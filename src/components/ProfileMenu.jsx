@@ -207,6 +207,18 @@ export default function ProfileMenu({ onNavigate }) {
             <input ref={fileRef} type="file" accept="image/*" onChange={handleUpload} className="hidden" />
           </div>
 
+          {/* Deleting the account is a promise to the member and a requirement
+              of the app stores: it sits at the top of the menu, where it is
+              seen, rather than buried under the badges below. */}
+          <div className="p-2 border-b border-slate-100">
+            <button
+              onClick={() => { setDeleteOpen(true); setOpen(false); }}
+              className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-rose-600 hover:bg-rose-50 transition"
+            >
+              <Trash2 className="w-4 h-4" /> {t("profile.deleteAccount")}
+            </button>
+          </div>
+
           {/* Navigation */}
           {onNavigate && (
             <div className="p-2 border-b border-slate-100">
@@ -284,12 +296,6 @@ export default function ProfileMenu({ onNavigate }) {
               className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-rose-600 hover:bg-rose-50 transition"
             >
               <LogOut className="w-4 h-4" /> {t("profile.signOut")}
-            </button>
-            <button
-              onClick={() => { setDeleteOpen(true); setOpen(false); }}
-              className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-rose-600 hover:bg-rose-50 transition"
-            >
-              <Trash2 className="w-4 h-4" /> {t("profile.deleteAccount")}
             </button>
           </div>
         </div>
