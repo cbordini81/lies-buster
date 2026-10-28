@@ -9,15 +9,20 @@ import {
   AlertDialogCancel,
   AlertDialogAction,
 } from "@/components/ui/alert-dialog";
-import { Loader2, Trash2 } from "lucide-react";
+import { Check, Loader2, Trash2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 
 // The confirmation is deliberately plain about what goes: the account and
 // everything saved under it. Nothing is deleted until the member confirms.
+//
+// Deleting is followed by a plain confirmation on screen and then sign-out:
+// the session belongs to an account that no longer exists, so leaving it in
+// place would strand the member in a broken app.
 export default function DeleteAccountDialog({ open, onOpenChange }) {
   const { t } = useTranslation();
   const [deleting, setDeleting] = useState(false);
+  const [deleted, setDeleted] = useState(false);
   const [error, setError] = useState("");
 
   const handleOpenChange = (next) => {
@@ -26,14 +31,27 @@ export default function DeleteAccountDialog({ open, onOpenChange }) {
     onOpenChange(next);
   };
 
+  const removeAccount = async () => {
+    // The platform's own deletion call when the SDK offers it, and the app's
+    // server-side deletion otherwise — both resolve the member from the
+    // session, so the account removed is always the signed-in one.
+    if (typeof base44.auth.deleteMe === "function") {
+      await base44.auth.deleteMe();
+      return;
+    }
+    const res = await base44.functions.invoke("delete-account", {});
+    if (res?.data?.error) throw new Error(res.data.error);
+  };
+
   const confirm = async () => {
     setDeleting(true);
     setError("");
     try {
-      const res = await base44.functions.invoke("delete-account", {});
-      if (res?.data?.error) throw new Error(res.data.error);
-      // The session belongs to an account that no longer exists.
-      await base44.auth.logout("/");
+      await removeAccount();
+      setDeleted(true);
+      setDeleting(false);
+      // Let the confirmation be read before the session ends.
+      window.setTimeout(() => base44.auth.logout("/"), 1800);
     } catch (e) {
       setError(t("profile.deleteAccountError"));
       setDeleting(false);
@@ -43,38 +61,58 @@ export default function DeleteAccountDialog({ open, onOpenChange }) {
   return (
     <AlertDialog open={open} onOpenChange={handleOpenChange}>
       <AlertDialogContent className="rounded-2xl max-w-md">
-        <AlertDialogHeader>
-          <div className="w-11 h-11 rounded-full bg-rose-50 flex items-center justify-center mb-1">
-            <Trash2 className="w-5 h-5 text-rose-600" />
-          </div>
-          <AlertDialogTitle>{t("profile.deleteAccountTitle")}</AlertDialogTitle>
-          <AlertDialogDescription>{t("profile.deleteAccountBody")}</AlertDialogDescription>
-        </AlertDialogHeader>
+        {deleted ? (
+          <>
+            <AlertDialogHeader>
+              <div className="w-11 h-11 rounded-full bg-emerald-50 flex items-center justify-center mb-1">
+                <Check className="w-5 h-5 text-emerald-600" />
+              </div>
+              <AlertDialogTitle>{t("profile.deleteAccountDone")}</AlertDialogTitle>
+              <AlertDialogDescription>{t("profile.deleteAccountSigningOut")}</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Loader2 className="w-4 h-4 animate-spin" />
+                {t("profile.deleteAccountSigningOut")}
+              </div>
+            </AlertDialogFooter>
+          </>
+        ) : (
+          <>
+            <AlertDialogHeader>
+              <div className="w-11 h-11 rounded-full bg-rose-50 flex items-center justify-center mb-1">
+                <Trash2 className="w-5 h-5 text-rose-600" />
+              </div>
+              <AlertDialogTitle>{t("profile.deleteAccountTitle")}</AlertDialogTitle>
+              <AlertDialogDescription>{t("profile.deleteAccountBody")}</AlertDialogDescription>
+            </AlertDialogHeader>
 
-        {error && <p className="text-sm text-rose-600">{error}</p>}
+            {error && <p className="text-sm text-rose-600">{error}</p>}
 
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={deleting} className="rounded-full h-11">
-            {t("profile.deleteAccountCancel")}
-          </AlertDialogCancel>
-          <AlertDialogAction
-            onClick={(event) => {
-              event.preventDefault();
-              confirm();
-            }}
-            disabled={deleting}
-            className="rounded-full h-11 bg-rose-600 hover:bg-rose-500 text-white"
-          >
-            {deleting ? (
-              <>
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                {t("profile.deleteAccountDeleting")}
-              </>
-            ) : (
-              t("profile.deleteAccountConfirm")
-            )}
-          </AlertDialogAction>
-        </AlertDialogFooter>
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={deleting} className="rounded-full h-11">
+                {t("profile.deleteAccountCancel")}
+              </AlertDialogCancel>
+              <AlertDialogAction
+                onClick={(event) => {
+                  event.preventDefault();
+                  confirm();
+                }}
+                disabled={deleting}
+                className="rounded-full h-11 bg-rose-600 hover:bg-rose-500 text-white"
+              >
+                {deleting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    {t("profile.deleteAccountDeleting")}
+                  </>
+                ) : (
+                  t("profile.deleteAccountConfirm")
+                )}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </>
+        )}
       </AlertDialogContent>
     </AlertDialog>
   );

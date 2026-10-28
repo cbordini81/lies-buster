@@ -14,10 +14,23 @@ export default function useTabScrollMemory(tab) {
     positions.set(lastTab.current, window.scrollY);
     lastTab.current = tab;
     const target = positions.get(tab) || 0;
-    // After the router has reset the scroll and the new tab has painted.
-    const raf = requestAnimationFrame(() =>
-      window.scrollTo({ top: target, left: 0, behavior: "instant" })
-    );
-    return () => cancelAnimationFrame(raf);
+
+    // A tab that has not painted its content yet is shorter than the position
+    // it should return to, so a single attempt lands back at the top. Retry
+    // briefly until the page is tall enough to hold the stored position.
+    let frame = 0;
+    let attempt = 0;
+    const restore = () => {
+      if (target > 0 && window.scrollY < target - 2 && attempt < 8) {
+        window.scrollTo({ top: target, left: 0, behavior: "instant" });
+        attempt += 1;
+        frame = requestAnimationFrame(() => setTimeout(restore, 60));
+        return;
+      }
+      window.scrollTo({ top: target, left: 0, behavior: "instant" });
+    };
+    frame = requestAnimationFrame(restore);
+
+    return () => cancelAnimationFrame(frame);
   }, [tab]);
 }

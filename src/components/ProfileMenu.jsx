@@ -211,6 +211,9 @@ export default function ProfileMenu({ onNavigate }) {
               of the app stores: it sits at the top of the menu, where it is
               seen, rather than buried under the badges below. */}
           <div className="p-2 border-b border-slate-100">
+            <p className="px-3 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+              {t("profile.accountSection")}
+            </p>
             <button
               onClick={() => { setDeleteOpen(true); setOpen(false); }}
               className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-rose-600 hover:bg-rose-50 transition"

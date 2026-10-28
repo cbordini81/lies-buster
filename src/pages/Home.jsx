@@ -152,7 +152,10 @@ export default function Home() {
   const queryClient = useQueryClient();
 
   // Pulling the community feed down re-reads the communities it lists.
-  const refreshCommunity = () => queryClient.refetchQueries({ queryKey: ["communities", "recent"] });
+  // Pulling a screen down re-reads what it shows: every live query behind it.
+  // Screens with their own loader (analyze, history, community) pass that
+  // loader instead, so a pull always refreshes the list the member is reading.
+  const refreshTab = () => queryClient.refetchQueries({ type: "active" });
 
   const playClick = () => {
     try {
@@ -544,7 +547,6 @@ export default function Home() {
         </div>
         </PullToRefresh> :
         tab === "history" ?
-        <PullToRefresh onRefresh={loadHistory}>
         <>
             <div className="flex items-end justify-between mb-5 gap-4">
               <div>
@@ -574,10 +576,11 @@ export default function Home() {
             onDelete={deleteAnalysis}
             onRefresh={loadHistory} />
           </>
-        </PullToRefresh> :
+        :
         tab === "trends" ?
         <TrendsDashboard onNavigate={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} analysisTotalCount={analysisTotalCount} analysisCountLoading={analysisCountLoading} /> :
         tab === "tarot" ?
+        <PullToRefresh onRefresh={refreshTab}>
         <div>
           <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} analysisTotalCount={analysisTotalCount} />
           <div className="max-w-3xl mx-auto">
@@ -587,29 +590,34 @@ export default function Home() {
             </p>
           </div>
           <FeatureBottomBar setTab={setTab} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisTotalCount={analysisTotalCount} />
-        </div> :
+        </div>
+        </PullToRefresh> :
         tab === "community" ?
-        <PullToRefresh onRefresh={refreshCommunity}>
         <div className="rounded-2xl p-5 sm:p-6 bg-neutral-900 border border-neutral-800">
           <CommunityAmbience />
           <CommunityInspiration />
           <CommunityHub intent={communityIntent} onIntentHandled={() => setCommunityIntent(null)} />
-        </div>
-        </PullToRefresh> :
+        </div> :
         tab === "contact" ?
-        <Contact /> :
+        <PullToRefresh onRefresh={refreshTab}>
+          <Contact />
+        </PullToRefresh> :
         tab === "astro" ?
+        <PullToRefresh onRefresh={refreshTab}>
         <div>
           <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} analysisTotalCount={analysisTotalCount} />
           {astroUnlocked ? <AstroReading /> : <AstroPreview analysisTotalCount={analysisTotalCount} />}
           <FeatureBottomBar setTab={setTab} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisTotalCount={analysisTotalCount} />
-        </div> :
+        </div>
+        </PullToRefresh> :
         tab === "fullmoon" ?
+        <PullToRefresh onRefresh={refreshTab}>
         <div>
           <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} analysisTotalCount={analysisTotalCount} />
           <FullMoonTransit analysisTotalCount={analysisTotalCount} allFeaturesUnlocked={allFeatures} />
           <FeatureBottomBar setTab={setTab} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisTotalCount={analysisTotalCount} />
-        </div> :
+        </div>
+        </PullToRefresh> :
         tab === "dailies" ?
         <div>
           <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} analysisTotalCount={analysisTotalCount} />
@@ -617,19 +625,25 @@ export default function Home() {
           <FeatureBottomBar setTab={setTab} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisTotalCount={analysisTotalCount} />
         </div> :
         tab === "twinflames" ?
+        <PullToRefresh onRefresh={refreshTab}>
         <div>
           <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} analysisTotalCount={analysisTotalCount} />
           {twinFlamesUnlocked ? <TwinFlames /> : <TwinFlamesPreview analysisTotalCount={analysisTotalCount} />}
           <FeatureBottomBar setTab={setTab} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisTotalCount={analysisTotalCount} />
-        </div> :
+        </div>
+        </PullToRefresh> :
         tab === "soul" ?
+        <PullToRefresh onRefresh={refreshTab}>
         <div>
           <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} analysisTotalCount={analysisTotalCount} />
           {soulUnlocked ? <Soul /> : <SoulPreview analysisTotalCount={analysisTotalCount} />}
           <FeatureBottomBar setTab={setTab} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisTotalCount={analysisTotalCount} />
-        </div> :
+        </div>
+        </PullToRefresh> :
 
-        <PricingPlans />
+        <PullToRefresh onRefresh={refreshTab}>
+          <PricingPlans />
+        </PullToRefresh>
         }
         </React.Suspense>
       </main>
