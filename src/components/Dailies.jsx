@@ -7,7 +7,7 @@ import DailyGuidanceCard from "@/components/dailies/DailyGuidanceCard";
 import MysticWheel from "@/components/MysticWheel";
 import PullToRefresh from "@/components/PullToRefresh";
 import ReadingShare from "@/components/ReadingShare";
-import { saveBirthDetails } from "@/lib/birthDetails";
+import useSaveBirthDetails from "@/hooks/useSaveBirthDetails";
 import { getAccessStatus, hasAccess } from "@/lib/accessCheck";
 import { useAuth } from "@/lib/AuthContext";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -61,7 +61,7 @@ function sigOf(d) {
 
 export default function Dailies() {
   const { lang, t } = useLanguage();
-  const { user, isAuthenticated, navigateToLogin, refreshUser } = useAuth();
+  const { user, isAuthenticated, navigateToLogin } = useAuth();
   const navigate = useNavigate();
   const [guidance, setGuidance] = useState("");
   const [readingDate, setReadingDate] = useState("");
@@ -164,6 +164,8 @@ export default function Dailies() {
     setFormSig(sig);
   }, []);
 
+  const saveBirth = useSaveBirthDetails();
+
   const read = async (person) => {
     // Remembered so the rollover below can cast the new day from the same details.
     lastCast.current = person;
@@ -176,17 +178,16 @@ export default function Dailies() {
     // The details belong to the member rather than to this screen, so they are
     // kept on the profile and come back on the scroll next time. A save that
     // fails never costs the brief.
-    saveBirthDetails({
+    // Saved optimistically: the profile carries the new details at once, so
+    // the scroll and the next cast read them without a re-fetch.
+    saveBirth.mutate({
       date: person.date,
       time: person.time,
       place: person.place,
       lat: person.lat,
       lon: person.lon,
       timezone: person.timezone,
-    })
-      // The profile is re-read so this session's copy carries them too.
-      .then(() => refreshUser?.())
-      .catch(() => {});
+    });
     try {
       const res = await base44.functions.invoke("dailies", {
         person,

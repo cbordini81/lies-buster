@@ -24,15 +24,20 @@ export function readBirthDetails(user) {
   };
 }
 
-/** Keeps the details on the member's own profile. */
-export async function saveBirthDetails({ date, time, place, lat, lon, timezone }) {
-  if (!date) return;
-  await base44.auth.updateMe({
+/** The profile fields the details are kept in. */
+export function birthDetailFields({ date, time, place, lat, lon, timezone }) {
+  return {
     birth_date: date,
     birth_time: time || "",
     birth_place: place || "",
     birth_lat: num(lat),
     birth_lon: num(lon),
     birth_timezone: timezone || "",
-  });
+  };
+}
+
+/** Keeps the details on the member's own profile. */
+export async function saveBirthDetails(details) {
+  if (!details?.date) return;
+  await base44.auth.updateMe(birthDetailFields(details));
 }

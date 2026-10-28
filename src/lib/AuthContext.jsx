@@ -131,10 +131,17 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  // Merge a partial change into the member on screen straight away, before the
+  // server answers. Callers roll it back with the same call if the write fails.
+  const patchUser = (partial) => {
+    setUser((current) => (current ? { ...current, ...partial } : current));
+  };
+
   return (
     <AuthContext.Provider value={{ 
       user,
       refreshUser,
+      patchUser,
       isAuthenticated, 
       isLoadingAuth,
       isLoadingPublicSettings,

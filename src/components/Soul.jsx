@@ -10,7 +10,8 @@ import SoulComparison from "@/components/SoulComparison";
 import SoulAscendant from "@/components/SoulAscendant";
 import SoulAspects from "@/components/SoulAspects";
 import CityScroll from "@/components/CityScroll";
-import { readBirthDetails, saveBirthDetails } from "@/lib/birthDetails";
+import { readBirthDetails } from "@/lib/birthDetails";
+import useSaveBirthDetails from "@/hooks/useSaveBirthDetails";
 import { isValidBirthDate, MIN_BIRTH_DATE, MAX_BIRTH_DATE } from "@/lib/birthDate";
 import PlaceInput from "@/components/PlaceInput";
 import { printSoulReading } from "@/lib/soulPrint";
@@ -161,6 +162,8 @@ export default function Soul() {
 
   const canSubmit = isValidBirthDate(birthDate) && coords;
 
+  const saveBirth = useSaveBirthDetails();
+
   const generate = async () => {
     if (!canSubmit) return;
     setLoading(true);
@@ -168,14 +171,14 @@ export default function Soul() {
     setData(null);
     // The member's details belong to their profile rather than to this screen.
     // Still editable, and a save that fails never costs the reading.
-    saveBirthDetails({
+    saveBirth.mutate({
       date: birthDate,
       time: birthTime,
       place: birthPlace,
       lat: coords?.lat,
       lon: coords?.lon,
       timezone: coords?.timezone,
-    }).catch(() => {});
+    });
     try {
       const payload = {
         you: {

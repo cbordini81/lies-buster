@@ -3,7 +3,8 @@ import localize from "@/lib/i18n/localize";
 import { Moon, Sparkles, Calendar, Home as HomeIcon, Printer } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { displayName } from "@/lib/userName";
-import { readBirthDetails, saveBirthDetails } from "@/lib/birthDetails";
+import { readBirthDetails } from "@/lib/birthDetails";
+import useSaveBirthDetails from "@/hooks/useSaveBirthDetails";
 import FullMoonWheel from "@/components/FullMoonWheel";
 import FullMoonGlossary from "@/components/FullMoonGlossary";
 import PlaceInput from "@/components/PlaceInput";
@@ -125,6 +126,8 @@ export default function FullMoonTransit({ analysisTotalCount, allFeaturesUnlocke
 
   const canSubmit = isValidBirthDate(birthDate) && coords;
 
+  const saveBirth = useSaveBirthDetails();
+
   const generate = async () => {
     if (!canSubmit) return;
     setLoading(true);
@@ -133,14 +136,14 @@ export default function FullMoonTransit({ analysisTotalCount, allFeaturesUnlocke
     setSelectedIdx(0);
     // The member's details belong to their profile rather than to this screen.
     // Still editable, and a save that fails never costs the reading.
-    saveBirthDetails({
+    saveBirth.mutate({
       date: birthDate,
       time: birthTime,
       place: birthPlace,
       lat: coords?.lat,
       lon: coords?.lon,
       timezone: coords?.timezone,
-    }).catch(() => {});
+    });
     try {
       const res = await base44.functions.invoke("full-moon-transit", {
         person: {

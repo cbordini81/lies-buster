@@ -10,7 +10,8 @@ import NatalChartSummary from "@/components/NatalChartSummary";
 import { printSynastryReading } from "@/lib/synastryPrint";
 import { printNatalReading } from "@/lib/natalPrint";
 import MysticalSummary from "@/components/MysticalSummary";
-import { readBirthDetails, saveBirthDetails } from "@/lib/birthDetails";
+import { readBirthDetails } from "@/lib/birthDetails";
+import useSaveBirthDetails from "@/hooks/useSaveBirthDetails";
 import { isValidBirthDate, MIN_BIRTH_DATE, MAX_BIRTH_DATE } from "@/lib/birthDate";
 import CityScroll from "@/components/CityScroll";
 import PlaceInput from "@/components/PlaceInput";
@@ -129,6 +130,8 @@ export default function AstroReading() {
     ? (isValidBirthDate(birthDate) && youCoords)
     : (isValidBirthDate(birthDate) && isValidBirthDate(theirBirthDate) && youCoords && theirCoords);
 
+  const saveBirth = useSaveBirthDetails();
+
   const generate = async () => {
     if (!canSubmit) return;
     setLoading(true);
@@ -136,14 +139,14 @@ export default function AstroReading() {
     setChartData(null);
     // The member's details belong to their profile rather than to this screen.
     // Still editable, and a save that fails never costs the reading.
-    saveBirthDetails({
+    saveBirth.mutate({
       date: birthDate,
       time: birthTime,
       place: birthPlace,
       lat: youCoords?.lat,
       lon: youCoords?.lon,
       timezone: youCoords?.timezone,
-    }).catch(() => {});
+    });
     try {
       let chartData = null;
       try {

@@ -3,7 +3,8 @@ import localize from "@/lib/i18n/localize";
 import { Sparkles, HelpCircle, Printer } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { displayName } from "@/lib/userName";
-import { readBirthDetails, saveBirthDetails } from "@/lib/birthDetails";
+import { readBirthDetails } from "@/lib/birthDetails";
+import useSaveBirthDetails from "@/hooks/useSaveBirthDetails";
 import CityScroll from "@/components/CityScroll";
 import PlaceInput from "@/components/PlaceInput";
 import FireFlame from "@/components/FireFlame";
@@ -96,6 +97,8 @@ export default function TwinFlames() {
 
   const canSubmit = isValidBirthDate(birthDate) && isValidBirthDate(theirBirthDate) && youCoords && theirCoords;
 
+  const saveBirth = useSaveBirthDetails();
+
   const generate = async () => {
     if (!canSubmit) return;
     setLoading(true);
@@ -104,14 +107,14 @@ export default function TwinFlames() {
     setGenError("");
     // The member's details belong to their profile rather than to this screen.
     // Still editable, and a save that fails never costs the reading.
-    saveBirthDetails({
+    saveBirth.mutate({
       date: birthDate,
       time: birthTime,
       place: birthPlace,
       lat: youCoords?.lat,
       lon: youCoords?.lon,
       timezone: youCoords?.timezone,
-    }).catch(() => {});
+    });
     try {
       let chartData = null;
       let chartError = null;
