@@ -33,14 +33,21 @@ export default function DeleteAccountDialog({ open, onOpenChange }) {
 
   const removeAccount = async () => {
     // The platform's own deletion call when the SDK offers it, and the app's
-    // server-side deletion otherwise — both resolve the member from the
-    // session, so the account removed is always the signed-in one.
+    // server-side deletion otherwise. Both resolve the member from the session,
+    // so the account removed is always the signed-in one — and if the platform
+    // call is missing or refuses, the server call still runs instead of the
+    // member simply seeing an error.
     if (typeof base44.auth.deleteMe === "function") {
-      await base44.auth.deleteMe();
-      return;
+      try {
+        await base44.auth.deleteMe();
+        return;
+      } catch (e) {
+        // fall through to the app's own deletion
+      }
     }
     const res = await base44.functions.invoke("delete-account", {});
     if (res?.data?.error) throw new Error(res.data.error);
+    if (res?.data?.deleted !== true) throw new Error("The account was not deleted");
   };
 
   const confirm = async () => {
@@ -51,7 +58,16 @@ export default function DeleteAccountDialog({ open, onOpenChange }) {
       setDeleted(true);
       setDeleting(false);
       // Let the confirmation be read before the session ends.
-      window.setTimeout(() => base44.auth.logout("/"), 1800);
+      // The session belonged to an account that no longer exists, so it ends on
+      // the sign-in screen rather than dropping back into the app.
+      window.setTimeout(async () => {
+        try {
+          await base44.auth.logout("/login");
+        } catch (e) {
+          // The session is already gone with the account; go to sign-in anyway.
+          window.location.href = "/login";
+        }
+      }, 1800);
     } catch (e) {
       setError(t("profile.deleteAccountError"));
       setDeleting(false);

@@ -2,26 +2,54 @@ import React, { useEffect, useRef, useState } from "react";
 import { animate, motion, useMotionValue, useMotionValueEvent, useTransform } from "framer-motion";
 import { ArrowDown, Loader2 } from "lucide-react";
 
-const THRESHOLD = 64;
+const THRESHOLD = 56;
+const MAX_PULL = 96;
 // A short spring, so the strip settles the way a native list does.
 const SETTLE = { type: "spring", stiffness: 320, damping: 32, mass: 0.7 };
 
-// Pull the content down from the top of the page to refresh it.
+// Screens nest pull-to-refresh areas (a list inside a tab inside a page), so
+// every mounted area registers itself here and only the innermost one on
+// screen answers a swipe. Without that, one pull fired several refreshes at
+// once and each area fought the others for the same movement.
+const mounted = [];
+
+const innermost = () => {
+  let chosen = null;
+  let deepest = -1;
+  mounted.forEach((candidate) => {
+    let depth = 0;
+    mounted.forEach((other) => {
+      if (other !== candidate && other.el?.contains(candidate.el)) depth += 1;
+    });
+    if (depth >= deepest) {
+      deepest = depth;
+      chosen = candidate;
+    }
+  });
+  return chosen;
+};
+
+const scrollPosition = () =>
+  window.scrollY ||
+  document.scrollingElement?.scrollTop ||
+  document.documentElement.scrollTop ||
+  0;
+
+// Pull the content down from the top of the screen to refresh it.
 //
-// The touch listeners are attached natively with passive:false rather than
-// through React props. Inside the iOS WebView the browser's own rubber-band
-// scroll claims the drag first, so a React (passive) handler never gets to
-// move the strip and the pull silently did nothing. Owning the gesture here
-// with preventDefault is what makes it work on a phone; the whole component
-// stays inert with a mouse or trackpad.
+// The touch listeners sit on the document rather than on this component's own
+// box. On a phone the swipe often starts over the fixed top bar or on a short
+// list, and a listener bound to the content alone never saw those gestures —
+// which is why pulling appeared to do nothing. The whole component stays inert
+// with a mouse or trackpad: it only ever reacts to touch.
 export default function PullToRefresh({ onRefresh, children }) {
   const pull = useMotionValue(0);
   const [refreshing, setRefreshing] = useState(false);
   const [ready, setReady] = useState(false);
   const hostRef = useRef(null);
-  const startY = useRef(null);
+  const self = useRef({});
   const busy = useRef(false);
-  // Kept in a ref so re-renders never re-attach the native listeners.
+  // Kept in a ref so re-renders never re-attach the listeners.
   const refreshRef = useRef(onRefresh);
   refreshRef.current = onRefresh;
 
@@ -30,37 +58,48 @@ export default function PullToRefresh({ onRefresh, children }) {
   useMotionValueEvent(pull, "change", (value) => setReady(value >= THRESHOLD));
 
   useEffect(() => {
-    const node = hostRef.current;
-    if (!node) return;
+    self.current.el = hostRef.current;
+    mounted.push(self.current);
+    return () => {
+      const index = mounted.indexOf(self.current);
+      if (index >= 0) mounted.splice(index, 1);
+    };
+  }, []);
 
-    const atTop = () => (window.scrollY || document.documentElement.scrollTop || 0) <= 0;
+  useEffect(() => {
+    let startY = null;
+    const atTop = () => scrollPosition() <= 0;
 
     const start = (event) => {
-      if (busy.current || event.touches.length !== 1 || !atTop()) {
-        startY.current = null;
+      if (busy.current || event.touches.length !== 1 || !atTop() || innermost() !== self.current) {
+        startY = null;
         return;
       }
-      startY.current = event.touches[0].clientY;
+      startY = event.touches[0].clientY;
     };
 
     const move = (event) => {
-      if (startY.current === null || busy.current) return;
-      const distance = event.touches[0].clientY - startY.current;
+      if (startY === null || busy.current) return;
+      if (innermost() !== self.current) {
+        startY = null;
+        return;
+      }
+      const distance = event.touches[0].clientY - startY;
       if (distance <= 0 || !atTop()) {
-        startY.current = null;
+        startY = null;
         pull.set(0);
         return;
       }
-      // Holding the gesture is what stops the WebView scrolling/refreshing
+      // Holding the gesture is what stops the WebView scrolling and bouncing
       // underneath the strip while the member pulls.
       if (event.cancelable) event.preventDefault();
       // Rubber band: the further it travels, the less it follows the finger.
-      pull.set(Math.min(distance * 0.45, 90));
+      pull.set(Math.min(distance * 0.5, MAX_PULL));
     };
 
     const end = async () => {
-      if (startY.current === null) return;
-      startY.current = null;
+      if (startY === null) return;
+      startY = null;
       if (pull.get() < THRESHOLD) {
         animate(pull, 0, SETTLE);
         return;
@@ -78,15 +117,15 @@ export default function PullToRefresh({ onRefresh, children }) {
       busy.current = false;
     };
 
-    node.addEventListener("touchstart", start, { passive: true });
-    node.addEventListener("touchmove", move, { passive: false });
-    node.addEventListener("touchend", end);
-    node.addEventListener("touchcancel", end);
+    document.addEventListener("touchstart", start, { passive: true });
+    document.addEventListener("touchmove", move, { passive: false });
+    document.addEventListener("touchend", end);
+    document.addEventListener("touchcancel", end);
     return () => {
-      node.removeEventListener("touchstart", start);
-      node.removeEventListener("touchmove", move);
-      node.removeEventListener("touchend", end);
-      node.removeEventListener("touchcancel", end);
+      document.removeEventListener("touchstart", start);
+      document.removeEventListener("touchmove", move);
+      document.removeEventListener("touchend", end);
+      document.removeEventListener("touchcancel", end);
     };
   }, [pull]);
 

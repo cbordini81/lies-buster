@@ -46,7 +46,14 @@ export default async function (req) {
     await purge('messages_sent', store.DirectMessage, { created_by_id: userId }, removed);
     await purge('messages_received', store.DirectMessage, { recipient_id: userId }, removed);
 
-    await base44.asServiceRole.entities.User.delete(userId);
+    try {
+      await base44.asServiceRole.entities.User.delete(userId);
+    } catch (deleteError) {
+      // One route to the record may be refused; the other usually is not, and
+      // the read-back below is what decides the truth either way.
+      console.error('delete-account: delete call failed, trying deleteMany:', deleteError.message);
+      await base44.asServiceRole.entities.User.deleteMany({ id: userId });
+    }
 
     let accountGone = true;
     try {

@@ -155,7 +155,13 @@ export default function Home() {
   // Pulling a screen down re-reads what it shows: every live query behind it.
   // Screens with their own loader (analyze, history, community) pass that
   // loader instead, so a pull always refreshes the list the member is reading.
-  const refreshTab = () => queryClient.refetchQueries({ type: "active" });
+  const refreshTab = async () => {
+    // A pull re-reads the whole screen: every live query is invalidated, and
+    // the lists kept in local state are loaded again.
+    await queryClient.invalidateQueries();
+    if (tab === "history") await loadHistory();
+    if (tab === "analyze") await refreshAnalyze();
+  };
 
   const playClick = () => {
     try {
@@ -568,13 +574,14 @@ export default function Home() {
               </div>
             }
 
-            <AnalysisHistory
-            analyses={analyses}
-            loading={loadingHistory}
-            selectedIds={selectedIds}
-            onToggleSelect={toggleSelect}
-            onDelete={deleteAnalysis}
-            onRefresh={loadHistory} />
+            <PullToRefresh onRefresh={refreshTab}>
+              <AnalysisHistory
+                analyses={analyses}
+                loading={loadingHistory}
+                selectedIds={selectedIds}
+                onToggleSelect={toggleSelect}
+                onDelete={deleteAnalysis} />
+            </PullToRefresh>
           </>
         :
         tab === "trends" ?
@@ -593,11 +600,13 @@ export default function Home() {
         </div>
         </PullToRefresh> :
         tab === "community" ?
-        <div className="rounded-2xl p-5 sm:p-6 bg-neutral-900 border border-neutral-800">
-          <CommunityAmbience />
-          <CommunityInspiration />
-          <CommunityHub intent={communityIntent} onIntentHandled={() => setCommunityIntent(null)} />
-        </div> :
+        <PullToRefresh onRefresh={refreshTab}>
+          <div className="rounded-2xl p-5 sm:p-6 bg-neutral-900 border border-neutral-800">
+            <CommunityAmbience />
+            <CommunityInspiration />
+            <CommunityHub intent={communityIntent} onIntentHandled={() => setCommunityIntent(null)} />
+          </div>
+        </PullToRefresh> :
         tab === "contact" ?
         <PullToRefresh onRefresh={refreshTab}>
           <Contact />

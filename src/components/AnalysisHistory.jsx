@@ -4,9 +4,8 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Trash2, Check } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import PullToRefresh from "@/components/PullToRefresh";
 
-export default function AnalysisHistory({ analyses, loading, selectedIds, onToggleSelect, onDelete, onRefresh }) {
+export default function AnalysisHistory({ analyses, loading, selectedIds, onToggleSelect, onDelete }) {
   const { lang, t } = useLanguage();
   if (loading) {
     return localize(
@@ -26,7 +25,6 @@ export default function AnalysisHistory({ analyses, loading, selectedIds, onTogg
   }
 
   return localize(
-    <PullToRefresh onRefresh={onRefresh}>
     <div className="space-y-2.5">
       {analyses.map((a) => {
         const selected = selectedIds.includes(a.id);
@@ -66,6 +64,5 @@ export default function AnalysisHistory({ analyses, loading, selectedIds, onTogg
         );
       })}
     </div>
-    </PullToRefresh>
   );
 }
