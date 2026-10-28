@@ -483,11 +483,14 @@ export default function Home() {
         }
 
         <React.Suspense fallback={<div className="flex items-center justify-center py-20"><div className="w-7 h-7 border-4 border-neutral-700 border-t-amber-400 rounded-full animate-spin" /></div>}>
-        {tab === "analyze" ?
-        accessStatus === null ?
+        {accessStatus === null ?
         <div className="flex items-center justify-center py-20"><div className="w-7 h-7 border-4 border-neutral-700 border-t-amber-400 rounded-full animate-spin" /></div> :
-        analysisLocked ?
+        // An ended trial closes every screen, not only the analysis: the same
+        // note stands in place of each tab so nothing is left running for free.
+        // Plans (where the subscription is taken) and Support stay reachable.
+        analysisLocked && tab !== "plans" && tab !== "contact" ?
         <AnalyzeGate onSeePlans={() => setTab("plans")} /> :
+        tab === "analyze" ?
         <PullToRefresh onRefresh={refreshAnalyze}>
         <div className="rounded-2xl p-5 sm:p-6 bg-neutral-900 border border-neutral-800 shadow-xl shadow-black/20">
           <div className="mb-7">
