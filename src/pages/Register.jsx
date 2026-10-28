@@ -165,6 +165,9 @@ export default function Register() {
           <AppleIcon className="w-5 h-5 mr-2" />
           Continue with Apple
         </Button>
+        <p className="text-[11px] leading-relaxed text-muted-foreground text-center px-1">
+          Apple may ask you to confirm on your iPhone. That step signs you in with your Apple ID.
+        </p>
       </div>
 
       <div className="relative mb-6">
