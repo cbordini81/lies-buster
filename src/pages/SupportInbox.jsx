@@ -65,7 +65,7 @@ export default function SupportInbox() {
 
   if (selected) {
     return (
-      <div className="min-h-screen bg-white">
+      <div className="min-h-screen bg-white pt-safe pb-safe">
         <div className="max-w-2xl mx-auto h-screen flex flex-col">
           <SupportConversation
             message={selected}
@@ -79,7 +79,7 @@ export default function SupportInbox() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-slate-50 pt-safe pb-safe">
       <div className="max-w-2xl mx-auto px-4 py-6">
         <div className="flex items-center gap-3 mb-6">
           <a href="/" className="p-1.5 -ml-1 rounded-lg hover:bg-slate-200 transition" title="Back to app">
