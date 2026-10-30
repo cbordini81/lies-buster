@@ -9,6 +9,7 @@ import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import ScrollToTop from './components/ScrollToTop';
+import GoogleAnalytics from '@/components/GoogleAnalytics';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import SignInGate from '@/components/SignInGate';
 import { Navigate } from 'react-router-dom';
@@ -133,6 +134,7 @@ function App() {
       <LanguageProvider>
         <QueryClientProvider client={queryClientInstance}>
           <Router>
+            <GoogleAnalytics />
             <ScrollToTop />
             <AuthenticatedApp />
           </Router>
