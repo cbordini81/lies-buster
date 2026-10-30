@@ -22,6 +22,9 @@ const Register = lazy(() => import('@/pages/Register'));
 const ForgotPassword = lazy(() => import('@/pages/ForgotPassword'));
 const ResetPassword = lazy(() => import('@/pages/ResetPassword'));
 const SupportInbox = lazy(() => import('@/pages/SupportInbox'));
+const Privacy = lazy(() => import('@/pages/Privacy'));
+const Terms = lazy(() => import('@/pages/Terms'));
+const Support = lazy(() => import('@/pages/Support'));
 
 // Every tab path renders the same app screen, so they share one transition key:
 // switching tabs must never remount it, or the analysis in progress and the
@@ -84,6 +87,11 @@ const AuthenticatedApp = () => {
       <Route path="/register" element={<Register />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
+      {/* Public legal and support pages: the stores require these to be open
+          before anyone signs in, so they sit outside the protected block. */}
+      <Route path="/privacy" element={<Privacy />} />
+      <Route path="/terms" element={<Terms />} />
+      <Route path="/support" element={<Support />} />
       {/* Everything below belongs to a signed-in member. An anonymous visitor
           asking for any of it is sent to sign in first, and lands back on the
           page they asked for afterwards — the app has no anonymous surface. */}

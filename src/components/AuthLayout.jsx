@@ -1,5 +1,6 @@
 import React from "react";
 import localize from "@/lib/i18n/localize";
+import LegalLinks from "@/components/LegalLinks";
 
 export default function AuthLayout({ icon: Icon, title, subtitle, footer, children }) {
   return localize(
@@ -18,6 +19,7 @@ export default function AuthLayout({ icon: Icon, title, subtitle, footer, childr
         {footer && (
           <p className="text-center text-sm text-muted-foreground mt-6">{footer}</p>
         )}
+        <LegalLinks className="mt-5" />
       </div>
     </div>
   );

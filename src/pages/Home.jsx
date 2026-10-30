@@ -20,6 +20,7 @@ import LanguageSelector from "@/components/LanguageSelector";
 import FirstVisitIntro from "@/components/FirstVisitIntro";
 import CommunityAmbience from "@/components/CommunityAmbience";
 import MobileTabBar from "@/components/MobileTabBar";
+import LegalLinks from "@/components/LegalLinks";
 import PullToRefresh from "@/components/PullToRefresh";
 import useTabScrollMemory from "@/hooks/useTabScrollMemory";
 
@@ -690,6 +691,7 @@ export default function Home() {
         </p>
         {/* The name of this build, so this exact version can be recognised at a
             glance on any tab while older versions are previewed. */}
+        <LegalLinks className="mt-4" />
         <span className="inline-block mt-3 px-2.5 py-1 rounded-full border border-neutral-800 bg-neutral-900/60 text-[10px] font-medium tracking-[0.18em] text-neutral-500 select-none">
           Buster26/10
         </span>
