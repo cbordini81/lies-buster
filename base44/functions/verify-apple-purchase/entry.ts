@@ -63,11 +63,41 @@ export default async function (req) {
       return Response.json({ active: false, error: 'That subscription has expired' }, { status: 400 });
     }
 
+    // Apple stamps a refunded or revoked purchase with a revocation date. The
+    // receipt's own signature still verifies and its expiry can still be in the
+    // future, so without this check a refunded transaction could be posted again
+    // to reopen a membership that was already taken back.
+    if (Number(transaction.revocationDate || 0) > 0) {
+      return Response.json({ active: false, error: 'That purchase was refunded' }, { status: 400 });
+    }
+
+    const originalId = String(transaction.originalTransactionId || transaction.transactionId || '');
+
+    // One purchase belongs to one member. The original transaction id is what
+    // identifies it, so when another account already claimed it this receipt is
+    // a shared or copied one and opens nothing.
+    if (originalId) {
+      const claimed = await base44.asServiceRole.entities.Entitlement.filter(
+        { apple_original_transaction_id: originalId },
+        { limit: 2 }
+      );
+      const claimedByOther = (claimed?.items || []).some(
+        (row) => row.user_id && row.user_id !== user.id
+      );
+      if (claimedByOther) {
+        console.error('App Store transaction already claimed by another account');
+        return Response.json(
+          { active: false, error: 'This purchase is already linked to another account' },
+          { status: 400 }
+        );
+      }
+    }
+
     // The store's original transaction id and expiry are recorded with the
     // membership: Apple's later renewal and cancellation notices name that id,
     // and the expiry stops access even if a notice never arrives.
     await grantAccess(base44, user.id, {
-      apple_original_transaction_id: String(transaction.originalTransactionId || transaction.transactionId || ''),
+      apple_original_transaction_id: originalId,
       apple_expires_date: new Date(expiresAt).toISOString(),
     });
 
