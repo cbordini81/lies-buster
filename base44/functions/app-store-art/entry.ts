@@ -1,0 +1,60 @@
+// Cinematic artwork for the App Store screenshot cards. Each preset is a fixed
+// prompt written here — the caller only chooses which preset and which shape, so
+// nothing arbitrary is ever forwarded to the image model.
+import OpenAI from 'npm:openai@6.45.0';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.57';
+
+const STYLE =
+  'Cinematic editorial product photography, deep oxblood maroon and near-black palette, intense crimson red accents with warm amber highlights, volumetric haze, dust particles, dramatic high-contrast film lighting, shallow depth of field, photorealistic, sharp micro detail, moody, premium, no text, no logos, no watermarks, no user interface chrome.';
+
+const PRESETS: Record<string, string> = {
+  scan:
+    'A hand in shadow holding a dark smartphone in close-up; on its screen a private message conversation with three message bubbles, and a fine intense red laser scan line sweeping across the words, leaving a glowing crimson analysis grid and small crosshair markers over the text. Blurred soft glowing glyphs instead of readable words.',
+  gauge:
+    'An enormous polished analogue dial gauge filling the frame, a slender red needle spiking hard into the crimson danger zone, tick marks glowing amber, curved glass with reflections, an arc of red light around the rim, wisps of smoke drifting across the face.',
+  compare:
+    'Two smartphones standing upright side by side on a dark polished surface, one screen lit in cool amber, the other burning deep red, a taut filament of red light arcing between them, mirrored reflections below, dust motes in the beams.',
+  lock:
+    'A dark smartphone suspended inside a floating translucent obsidian cube, a single molten red seam running through the glass, warm amber keyhole glow, light shafts cutting the haze, the phone perfectly sealed and untouched.',
+  threads:
+    'Extreme macro of a handwritten note on dark paper, glowing crimson threads strung between single words like a constellation map, tiny knots of light at each connection, fibres of the paper catching amber rim light.',
+  days:
+    'A dark smartphone standing on a maroon surface, seven glowing amber day markers arcing above it like a countdown ring, the nearest marker burning brightest, red sparks and embers drifting upward, long dramatic shadows.',
+};
+
+export default async function (req: Request) {
+  try {
+    const base44 = createClientFromRequest(req);
+    const user = await base44.auth.me();
+    if (!user || user.role !== 'admin') {
+      return Response.json({ error: 'Forbidden' }, { status: 403 });
+    }
+
+    const body = await req.json().catch(() => ({}));
+    const id = String(body?.id || '');
+    const prompt = PRESETS[id];
+    if (!prompt) {
+      return Response.json({ error: 'Unknown preset', available: Object.keys(PRESETS) }, { status: 400 });
+    }
+    const aspect = body?.aspect === '3:4' ? '3:4' : '9:16';
+
+    const { baseURL, token, headers } = base44.asServiceRole.aiGateway.connection();
+    const client = new OpenAI({ baseURL, apiKey: token, defaultHeaders: headers, maxRetries: 0 });
+
+    const { data } = await client.images.generate({
+      model: 'automatic',
+      prompt: `${prompt} ${STYLE}`,
+      n: 1,
+      response_format: 'url',
+      aspect_ratio: aspect,
+      resolution: '2K',
+    });
+
+    const url = data?.[0]?.url;
+    if (!url) return Response.json({ error: 'No image returned' }, { status: 502 });
+    return Response.json({ id, aspect, url });
+  } catch (error) {
+    console.error('app-store-art failed', error);
+    return Response.json({ error: (error as Error).message }, { status: 500 });
+  }
+}
