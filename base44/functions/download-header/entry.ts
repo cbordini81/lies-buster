@@ -3,8 +3,8 @@
 // PNG, 3840x1646, no alpha — the product page header format App Store Connect
 // accepts. The source is a fixed public asset: no caller input, so nothing can
 // be redirected elsewhere.
-const SOURCE = 'https://media.base44.com/images/public/6aafd5c24c489833c29eef62/344c52b46_app-header.jpg';
-const FILENAME = 'app-header.jpg';
+const SOURCE = 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/98358722c_app-header.png';
+const FILENAME = 'app-header.png';
 
 export default async function(req) {
   try {
@@ -16,7 +16,7 @@ export default async function(req) {
     return new Response(bytes, {
       status: 200,
       headers: {
-        'Content-Type': 'image/jpeg',
+        'Content-Type': 'image/png',
         'Content-Disposition': `attachment; filename="${FILENAME}"`,
         'Content-Length': String(bytes.byteLength),
         'Cache-Control': 'public, max-age=3600',
