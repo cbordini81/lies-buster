@@ -196,6 +196,19 @@ const ASSETS: Record<string, { url: string; filename: string }> = {
     url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/b1a332b81_lies-buster-d61-6.png',
     filename: 'dial-6-1179x2556.png',
   },
+  // Phone-drama cards — 1179 x 2556
+  'd61-7': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/15586b28b_lies-buster-d61-7.png',
+    filename: 'drama-1-1179x2556.png',
+  },
+  'd61-8': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/0865255e4_lies-buster-d61-8.png',
+    filename: 'drama-2-1179x2556.png',
+  },
+  'd61-9': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/80bf3e2c6_lies-buster-d61-9.png',
+    filename: 'drama-3-1179x2556.png',
+  },
   // Dial cards — portrait 1206 x 2622
   'd63-1': {
     url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/00486c9ee_lies-buster-d63-1.png',
@@ -220,6 +233,19 @@ const ASSETS: Record<string, { url: string; filename: string }> = {
   'd63-6': {
     url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/b69b8d350_lies-buster-d63-6.png',
     filename: 'dial-6-1206x2622.png',
+  },
+  // Phone-drama cards — 1206 x 2622
+  'd63-7': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/65aeb66b0_lies-buster-d63-7.png',
+    filename: 'drama-1-1206x2622.png',
+  },
+  'd63-8': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/9423dc9b3_lies-buster-d63-8.png',
+    filename: 'drama-2-1206x2622.png',
+  },
+  'd63-9': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/1ff7a5b0d_lies-buster-d63-9.png',
+    filename: 'drama-3-1206x2622.png',
   },
   // Dial cards — landscape 2556 x 1179
   'dland-1': {
