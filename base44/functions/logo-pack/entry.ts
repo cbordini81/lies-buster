@@ -6,7 +6,7 @@
 // assets are served, so the endpoint can never be pointed at another file.
 const FILES: Record<string, { url: string; name: string }> = {
   banner: {
-    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/b056f25d0_lies-buster-banner-5244x2950.png',
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/d3bcdb236_lies-buster-banner-5244x2950.png',
     name: 'lies-buster-banner-5244x2950.png',
   },
   '5244x2950': {

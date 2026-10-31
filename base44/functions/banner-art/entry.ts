@@ -4,11 +4,13 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.57';
 import OpenAI from 'npm:openai@6.45.0';
 
-const PROMPT = `Cinematic wide key art for a deception-analysis mobile app. A dark smartphone floats at a slight three-quarter angle in the RIGHT third of the frame, its screen glowing with soft blurred chat bubbles (no readable words), one thin crimson laser plane sweeping across the glass and leaving faint amber scan lines with small crosshair ticks. Deep oxblood maroon and near-black palette, intense crimson accents, warm amber rim light, volumetric haze, drifting dust motes, fine film grain, dramatic high-contrast studio lighting, shallow depth of field, photorealistic forensic noir mood, premium editorial product photography.
+const PROMPT = `Sleek, seductive wide product photograph for a premium app. A glossy jet-black smartphone stands at an elegant three-quarter angle in the RIGHT half of the frame on a dark polished stone surface, its screen showing softly blurred, out-of-focus chat bubbles (no readable words). Hovering directly over the phone, as if floating just above the glass, a beautifully machined analogue dial gauge: polished champagne-gold and brushed gunmetal bezel, crisp white tick marks and fine numerals, curved sapphire glass with a clean specular reflection, and one slender crimson needle resting just past the centre of the scale. A single warm crimson glow spills from the dial onto the phone's edge.
 
-Composition: the LEFT half is almost entirely dark empty shadow and haze only, no objects, generous negative space reserved for a title. The phone and its crimson glow stay in the right third with breathing room from the edges.
+Mood: luxurious, glossy, clever, quietly confident, expensive editorial advertising. Warm champagne gold and soft amber highlights over deep espresso black, one precise crimson accent, immaculate studio lighting, mirror-clean reflections, crisp micro detail, shallow depth of field, sophisticated and inviting. Absolutely not horror, not sinister, no blood tones, no smoke, no fear.
 
-Absolutely no text, no letters, no numbers, no logos, no watermarks, no interface labels, no icons.`;
+Composition: the LEFT half is dark, calm empty space with a soft warm gradient, no objects, reserved for a title. Phone and gauge sit in the right half with generous breathing room from the edges.
+
+Absolutely no text, no letters, no numbers on the dial face, no logos, no watermarks, no interface labels, no icons.`;
 
 export default async function (req: Request) {
   try {
