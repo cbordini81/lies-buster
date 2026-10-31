@@ -121,6 +121,56 @@ const ASSETS: Record<string, { url: string; filename: string }> = {
     url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/537357081_lies-buster-ipad11-6.png',
     filename: 'ipad11-6-lies-buster-1668x2388.png',
   },
+  // Foldable — inner (unfolded) display, 2007 x 2853
+  'foldin-1': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/1e547d24f_lies-buster-foldin-1.png',
+    filename: 'fold-inner-1-2007x2853.png',
+  },
+  'foldin-2': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/b34f5a92e_lies-buster-foldin-2.png',
+    filename: 'fold-inner-2-2007x2853.png',
+  },
+  'foldin-3': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/6674d467b_lies-buster-foldin-3.png',
+    filename: 'fold-inner-3-2007x2853.png',
+  },
+  'foldin-4': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/7ac3f2369_lies-buster-foldin-4.png',
+    filename: 'fold-inner-4-2007x2853.png',
+  },
+  'foldin-5': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/a2201f9bc_lies-buster-foldin-5.png',
+    filename: 'fold-inner-5-2007x2853.png',
+  },
+  'foldin-6': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/eeb191078_lies-buster-foldin-6.png',
+    filename: 'fold-inner-6-2007x2853.png',
+  },
+  // Foldable — outer (cover) display, 1398 x 2034
+  'foldout-1': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/403641b6a_lies-buster-foldout-1.png',
+    filename: 'fold-outer-1-1398x2034.png',
+  },
+  'foldout-2': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/4858b1089_lies-buster-foldout-2.png',
+    filename: 'fold-outer-2-1398x2034.png',
+  },
+  'foldout-3': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/4806ed13d_lies-buster-foldout-3.png',
+    filename: 'fold-outer-3-1398x2034.png',
+  },
+  'foldout-4': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/4d27b7c31_lies-buster-foldout-4.png',
+    filename: 'fold-outer-4-1398x2034.png',
+  },
+  'foldout-5': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/1e337137d_lies-buster-foldout-5.png',
+    filename: 'fold-outer-5-1398x2034.png',
+  },
+  'foldout-6': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/146024282_lies-buster-foldout-6.png',
+    filename: 'fold-outer-6-1398x2034.png',
+  },
 };
 
 export default async function (req: Request) {
