@@ -65,6 +65,42 @@ const PRESETS: Record<
     logoWidth: 0.56,
     logoCenterY: 0.165,
   },
+  // iPhone with Face ID (medium display) — 6.1" and 5.8" slots, the ones the
+  // older 1242 x 2688 file belongs beside. Both accept these two sizes.
+  iphone61: {
+    width: 1170,
+    height: 2532,
+    filename: 'lies-buster-iphone-61-1170x2532.png',
+    source: BASE + '701ba46d7_generated_435d5a73.png',
+    logoWidth: 0.56,
+    logoCenterY: 0.165,
+  },
+  iphone58: {
+    width: 1125,
+    height: 2436,
+    filename: 'lies-buster-iphone-58-1125x2436.png',
+    source: BASE + '701ba46d7_generated_435d5a73.png',
+    logoWidth: 0.56,
+    logoCenterY: 0.165,
+  },
+  // iPhone with Face ID (large display) — 6.5" slot. 1242 x 2688 only ever
+  // belonged here; App Store Connect rejects it in a medium slot.
+  iphone65: {
+    width: 1242,
+    height: 2688,
+    filename: 'lies-buster-iphone-65-1242x2688.png',
+    source: BASE + '701ba46d7_generated_435d5a73.png',
+    logoWidth: 0.56,
+    logoCenterY: 0.165,
+  },
+  iphone65Alt: {
+    width: 1284,
+    height: 2778,
+    filename: 'lies-buster-iphone-65-1284x2778.png',
+    source: BASE + '701ba46d7_generated_435d5a73.png',
+    logoWidth: 0.56,
+    logoCenterY: 0.165,
+  },
   // iPhone Duo, outer (cover) display, portrait. Its shape is close to the
   // 13-inch iPad poster, so that artwork carries over with a slight side crop.
   duoOuter: {

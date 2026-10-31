@@ -32,6 +32,26 @@ const FILES = [
     url: `${STORE_SCREENSHOT}?f=duoOuter`,
   },
   {
+    label: "App Store — iPhone 6.1\" / Face ID medium (1170 × 2532)",
+    name: "lies-buster-iphone-61-1170x2532.png",
+    url: `${STORE_SCREENSHOT}?f=iphone61`,
+  },
+  {
+    label: "App Store — iPhone 5.8\" / Face ID medium (1125 × 2436)",
+    name: "lies-buster-iphone-58-1125x2436.png",
+    url: `${STORE_SCREENSHOT}?f=iphone58`,
+  },
+  {
+    label: "App Store — iPhone 6.5\" / Face ID large (1242 × 2688)",
+    name: "lies-buster-iphone-65-1242x2688.png",
+    url: `${STORE_SCREENSHOT}?f=iphone65`,
+  },
+  {
+    label: "App Store — iPhone 6.5\" / Face ID large (1284 × 2778)",
+    name: "lies-buster-iphone-65-1284x2778.png",
+    url: `${STORE_SCREENSHOT}?f=iphone65Alt`,
+  },
+  {
     label: "App Store — Apple Watch Ultra (422 × 514)",
     name: "lies-buster-watch-ultra-422x514.png",
     url: `${STORE_SCREENSHOT}?f=watchUltra`,
