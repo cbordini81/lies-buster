@@ -130,6 +130,26 @@ export default async function (req) {
         }
         break;
       }
+      case 'customer.subscription.updated': {
+        const subscription = event.data.object;
+        // Stripe reports every billing-state change here. A card that keeps
+        // failing moves the subscription through past_due (still retrying) to
+        // unpaid, cancelled, paused or incomplete_expired (billing has stopped).
+        // Only those terminal states revoke access — a member inside Stripe's
+        // retry window keeps it, and an "incomplete" checkout that was never
+        // completed must never strip access from an account's other
+        // subscription.
+        const billingStopped = ['unpaid', 'canceled', 'incomplete_expired', 'paused'];
+        if (!billingStopped.includes(subscription.status)) {
+          console.log(`Subscription ${subscription.id} status ${subscription.status} — access unchanged`);
+          return Response.json({ received: true });
+        }
+        customerEmail = await getCustomerEmail(subscription.customer);
+        customerUserId = subscription.metadata?.base44_user_id || null;
+        premiumValue = false;
+        console.log(`Subscription ${subscription.id} is ${subscription.status} — revoking access`);
+        break;
+      }
       case 'customer.subscription.deleted': {
         const subscription = event.data.object;
         customerEmail = await getCustomerEmail(subscription.customer);

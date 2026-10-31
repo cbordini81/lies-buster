@@ -575,6 +575,12 @@ const en = {
   "paywall.feature6": "Astro, Twin Flames & Full Moon tools",
   "paywall.continue": "Continue to website",
   "paywall.opensInBrowser": "Opens in your browser. Cancel anytime.",
+  "nativeEnded.heading": "Your trial has ended",
+  "nativeEnded.body": "Lies Buster Premium cannot be bought inside the app. If you already have a membership from the website, sign in with that same account and restore your access here.",
+  "nativeEnded.restore": "Restore access",
+  "nativeEnded.restoring": "Checking…",
+  "nativeEnded.none": "No active membership was found on this account yet.",
+  "nativeEnded.signOut": "Sign out",
 
   // Membership dialog (plans window)
   "subDialog.eyebrow": "Premium membership",

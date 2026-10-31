@@ -567,6 +567,12 @@ const it = {
   "paywall.feature6": "Strumenti Astro, Fiamme Gemelle e Luna Piena",
   "paywall.continue": "Continua al sito web",
   "paywall.opensInBrowser": "Si apre nel tuo browser. Cancella in qualsiasi momento.",
+  "nativeEnded.heading": "La tua prova è terminata",
+  "nativeEnded.body": "Lies Buster Premium non si può acquistare dentro l'app. Se hai già un abbonamento acquistato sul sito, accedi con lo stesso account e ripristina qui il tuo accesso.",
+  "nativeEnded.restore": "Ripristina l'accesso",
+  "nativeEnded.restoring": "Verifica…",
+  "nativeEnded.none": "Su questo account non risulta ancora un abbonamento attivo.",
+  "nativeEnded.signOut": "Esci",
 
   // Membership dialog (plans window)
   "subDialog.eyebrow": "Abbonamento Premium",

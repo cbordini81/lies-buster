@@ -8,6 +8,7 @@ import { detectCurrency, getPrice, CURRENCY_LABELS, CURRENCIES, PAYPAL_PLAN_IDS 
 import { isNativeMobileApp } from "@/lib/nativeApp";
 import { getAccessStatus } from "@/lib/accessCheck";
 import PlansPaywall from "@/components/PlansPaywall";
+import NativeTrialEnded from "@/components/NativeTrialEnded";
 import TrialStatusNote from "@/components/TrialStatusNote";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 import { useAuth } from "@/lib/AuthContext";
@@ -60,13 +61,18 @@ export default function PricingPlans() {
   // signed-out visitor (no status yet) still sees the trial offer.
   const [planTrialAvailable, setPlanTrialAvailable] = useState(undefined);
   const trialAvailable = planTrialAvailable !== false;
+  // The member's own access state, used only by the store build to decide
+  // whether to offer the restore action.
+  const [accessKind, setAccessKind] = useState(null);
 
   useEffect(() => {
     let active = true;
     getAccessStatus().then((status) => {
-      if (active && typeof status?.plan_trial_available === "boolean") {
+      if (!active) return;
+      if (typeof status?.plan_trial_available === "boolean") {
         setPlanTrialAvailable(status.plan_trial_available);
       }
+      setAccessKind(status?.access || null);
     }).catch(() => {});
     return () => { active = false; };
   }, []);
@@ -78,6 +84,9 @@ export default function PricingPlans() {
       <div>
         <TrialStatusNote />
         <PlansPaywall />
+        {/* An ended trial inside the store build has nothing to buy here, so it
+            offers to pull down a membership bought on the website instead. */}
+        {accessKind === "expired" && <NativeTrialEnded compact />}
       </div>);
   }
 

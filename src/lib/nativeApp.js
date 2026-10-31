@@ -2,16 +2,44 @@
 // (Base44 ships the published app inside a secure webview on iOS/Android).
 // Used to gate payment flows: Apple/Google require digital subscriptions
 // to happen on the web, not inside the native app.
+//
+// Erring towards "native" is the safe direction: a wrong "not native" answer
+// shows checkout buttons inside the App Store build (a rejection), while a
+// wrong "native" answer only hides the buy buttons from a real browser.
+const FORCED_KEY = "lb_native_app";
+
 export function isNativeMobileApp() {
   if (typeof window === "undefined" || !navigator) return false;
+
+  // Native shells expose a bridge object.
+  if (window.Capacitor || window.cordova || window.ReactNativeWebView) return true;
+
+  // A build compiled for the stores can declare itself, whatever its webview
+  // user agent looks like.
+  if (import.meta.env?.VITE_NATIVE_APP === "true") return true;
+
+  // The wrapper can also mark itself explicitly (`?native=1`), which sticks for
+  // the session so a later route change keeps the store rules in force.
+  try {
+    const flag = new URLSearchParams(window.location.search).get("native");
+    if (flag === "1") localStorage.setItem(FORCED_KEY, "1");
+    else if (flag === "0") localStorage.removeItem(FORCED_KEY);
+    if (localStorage.getItem(FORCED_KEY) === "1") return true;
+  } catch (e) {
+    // Private mode / blocked storage — fall through to the user agent.
+  }
+
   const ua = navigator.userAgent || "";
-  // Capacitor / Cordova native shells expose a global
-  if (window.Capacitor || window.cordova) return true;
-  // iOS WKWebView: iOS device + AppleWebKit, but no "Safari" token
-  // (Mobile Safari, Chrome iOS and Firefox iOS all include "Safari").
-  const isIOS = /iPhone|iPad|iPod/.test(ua);
-  if (isIOS && /AppleWebKit/.test(ua) && !/Safari/.test(ua)) return true;
+  const isIOS =
+    /iPhone|iPad|iPod/.test(ua) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+  // Every iOS browser carries its own token (Safari, CriOS, FxiOS, EdgiOS,
+  // OPiOS). An iOS webview with none of them is an app's embedded webview.
+  if (isIOS && !/Safari|CriOS|FxiOS|EdgiOS|OPiOS/.test(ua)) return true;
+
   // Android WebView marker
   if (/Android/.test(ua) && /wv\)/.test(ua)) return true;
+
   return false;
 }

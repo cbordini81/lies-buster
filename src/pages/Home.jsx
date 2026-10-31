@@ -51,6 +51,8 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { useAuth } from "@/lib/AuthContext";
 import { getAccessStatus, allFeaturesUnlocked } from "@/lib/accessCheck";
 import AnalyzeGate from "@/components/AnalyzeGate";
+import NativeTrialEnded from "@/components/NativeTrialEnded";
+import { isNativeMobileApp } from "@/lib/nativeApp";
 import { usePrefetchCommunities } from "@/components/community/useCommunities";
 
 
@@ -171,6 +173,8 @@ export default function Home() {
   const { user, refreshUser, isAuthenticated, navigateToLogin } = useAuth();
   const prefetchCommunities = usePrefetchCommunities();
   const queryClient = useQueryClient();
+  // Running inside the iOS / Android build: no checkout exists there.
+  const native = isNativeMobileApp();
 
   // Pulling the community feed down re-reads the communities it lists.
   // Pulling a screen down re-reads what it shows: every live query behind it.
@@ -490,6 +494,11 @@ export default function Home() {
         // note stands in place of each tab so nothing is left running for free.
         // Plans (where the subscription is taken) and Support stay reachable.
         analysisLocked && tab !== "plans" && tab !== "contact" ?
+        // Inside the store build there is nothing to buy, so the ended trial
+        // offers the only allowed action: pull down a membership bought on the
+        // website. On the web the usual route to the plans screen still stands.
+        native ?
+        <NativeTrialEnded onRestored={(status) => { setAccessStatus(status); setAllFeatures(allFeaturesUnlocked(status)); }} /> :
         <AnalyzeGate onSeePlans={() => setTab("plans")} /> :
         tab === "analyze" ?
         <PullToRefresh onRefresh={refreshAnalyze}>
