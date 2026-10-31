@@ -5,7 +5,22 @@ import { Download, Loader2, Check } from "lucide-react";
 // The artwork lives in public storage. A storage link opens in the browser
 // instead of saving, so each row fetches the bytes and hands the browser a
 // blob download with a real filename — a file, not a page.
+//
+// The two store screenshots are rendered on demand at the exact pixel size
+// App Store Connect requires for each display slot.
+const STORE_SCREENSHOT = "https://realistic-verify-truth-pulse.base44.app/functions/store-screenshot";
+
 const FILES = [
+  {
+    label: "App Store — 13-inch iPad",
+    name: "lies-buster-ipad13-2064x2752.png",
+    url: `${STORE_SCREENSHOT}?f=ipad13`,
+  },
+  {
+    label: "App Store — iPhone (Dynamic Island)",
+    name: "lies-buster-iphone69-1320x2868.png",
+    url: `${STORE_SCREENSHOT}?f=iphone69`,
+  },
   {
     label: "5244 × 2950 — banner",
     name: "lies-buster-banner-5244x2950.png",
