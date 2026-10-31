@@ -8,16 +8,18 @@ import { Download, Loader2, Check } from "lucide-react";
 //
 // The first two are the exact pixel sizes App Store Connect demands for the
 // two display slots it refuses to publish without.
+const STORE_SCREENSHOT = "https://realistic-verify-truth-pulse.base44.app/functions/store-screenshot";
+
 const FILES = [
   {
     label: "App Store — 13-inch iPad (2064 × 2752)",
     name: "lies-buster-ipad13-2064x2752.png",
-    url: "/store-ipad13-2064x2752.png",
+    url: `${STORE_SCREENSHOT}?f=ipad13`,
   },
   {
     label: "App Store — iPhone Dynamic Island (1320 × 2868)",
     name: "lies-buster-iphone69-1320x2868.png",
-    url: "/store-iphone69-1320x2868.png",
+    url: `${STORE_SCREENSHOT}?f=iphone69`,
   },
   {
     label: "5244 × 2950 — banner",
