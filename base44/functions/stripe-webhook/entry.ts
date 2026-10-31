@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { secrets } from 'base44:runtime';
-import { revokeAccess, grantAccess, resolvePayingUser } from '../../shared/entitlement.ts';
+import { revokeAccess, grantAccess, resolvePayingUser, markPlanTrialUsed } from '../../shared/entitlement.ts';
 
 // Verifies the Stripe-Signature header using HMAC-SHA256 (Web Crypto).
 // Returns the timestamp if valid, null otherwise.
@@ -47,23 +47,24 @@ async function getCustomerEmail(customerId) {
   return customer.email || null;
 }
 
-// Applies the paid/unpaid state to the paying member. Returns false when no
-// account matched, so the caller can answer 5xx and let Stripe retry — a
-// payment that granted nothing must never be acknowledged as delivered.
+// Applies the paid/unpaid state to the paying member, and returns that member so
+// the caller can record anything else about the purchase. Returns null when no
+// account matched, so the caller can answer 5xx and let Stripe retry — a payment
+// that granted nothing must never be acknowledged as delivered.
 async function updateUserPremium(base44, { userId, email }, premiumValue) {
   const user = await resolvePayingUser(base44, { userId, email });
   if (!user) {
     console.error(`No app user matched the payment (user id: ${userId || '-'}, email: ${email || '-'})`);
-    return false;
+    return null;
   }
   if (premiumValue === false) {
     await revokeAccess(base44, user.id);
     console.log(`Access revoked for user ${user.id}`);
-    return true;
+    return user;
   }
   await grantAccess(base44, user.id);
   console.log(`Access granted for user ${user.id}`);
-  return true;
+  return user;
 }
 
 export default async function (req) {
@@ -88,6 +89,9 @@ export default async function (req) {
     let customerEmail = null;
     let customerUserId = null;
     let premiumValue = null;
+    // True when this purchase carried the one-time free first week, which is
+    // recorded as spent only after the payment is confirmed.
+    let planTrialApplied = false;
 
     switch (event.type) {
       case 'checkout.session.completed':
@@ -109,6 +113,7 @@ export default async function (req) {
         }
         customerEmail = session.customer_email || session.customer_details?.email;
         customerUserId = session.metadata?.base44_user_id || null;
+        planTrialApplied = session.metadata?.plan_trial_applied === '1';
         premiumValue = true;
         break;
       }
@@ -169,6 +174,12 @@ export default async function (req) {
         // Never acknowledge an access change we could not apply: a 5xx makes
         // Stripe retry the event instead of stranding a paying member.
         return Response.json({ error: 'Access could not be applied' }, { status: 500 });
+      }
+      // The free first week is spent here, on a purchase Stripe has confirmed —
+      // never when the checkout page was merely opened and then abandoned.
+      if (planTrialApplied && premiumValue === true) {
+        await markPlanTrialUsed(base44, applied.id);
+        console.log(`Free first week recorded as used for ${applied.id}`);
       }
     }
 

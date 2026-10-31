@@ -87,6 +87,18 @@ export async function grantAccess(base44, userId, extra = {}) {
   );
 }
 
+// Records that the member has spent the one-time free first week on the weekly
+// plan. It is written only once the provider confirms the subscription actually
+// started, so a checkout someone opened and abandoned never costs them the week
+// they were promised.
+export async function markPlanTrialUsed(base44, userId) {
+  if (!userId) return;
+  await base44.asServiceRole.entities.Entitlement.upsert(
+    [{ user_id: userId, plan_trial_used: true }],
+    { key: 'user_id' }
+  );
+}
+
 // Finds an app user id by email address. The runtime refuses filter() on the
 // User entity ("Not available for the User entity"), which is why the payment
 // webhooks could not resolve a payer at all — so the lookup lists users and

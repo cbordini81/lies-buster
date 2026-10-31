@@ -2,6 +2,7 @@ import { secrets } from "base44:runtime";
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.52";
 import { getClientIP, createRateLimiter } from "../../shared/rateLimit.ts";
 import { requireUser } from "../../shared/auth.ts";
+import { PAYPAL_PLAN_IDS, PAYPAL_NO_TRIAL_PLAN_IDS } from "../../shared/paypalPlans.ts";
 
 // Bound PayPal subscription creation per IP per hour.
 const checkoutLimiter = createRateLimiter(10);
@@ -25,22 +26,15 @@ async function getAccessToken() {
   return token.access_token;
 }
 
-// Server-side source of truth for plan → PayPal billing plan ID. Mirrors
-// src/lib/pricing.js so the client can never substitute an arbitrary plan ID.
-const PAYPAL_PLAN_IDS = {
-  weekly: "P-7HJ36372AA0039025NK7G7YQ",
-  monthly: "P-22W272307P302004VNK7G7YQ",
-  yearly: "P-92906676MB695900YNK7G7YY"
-};
-
-// The weekly billing plan above carries a one-week trial cycle ($0 for the
+// Plan ids come from shared/paypalPlans.ts — the one place this checkout and the
+// PayPal webhook both read them from, so the two can never disagree. The IDs
+// mirror src/lib/pricing.js, and the client can never substitute its own.
+//
+// The weekly plan in PAYPAL_PLAN_IDS carries a one-week trial cycle ($0 for the
 // first week, then $5.99 weekly) — the free first week offered on the weekly
-// plan — so it may only be used once per user. Repeat buyers use this
-// identical plan stripped of the trial cycle, so they are charged from week
-// one — the same one-free-week rule the Stripe path enforces.
-const PAYPAL_NO_TRIAL_PLAN_IDS = {
-  weekly: "P-51582422RT2856459NLLTT5I"
-};
+// plan — so it may only be used once per user. Repeat buyers use the identical
+// plan stripped of the trial cycle, so they are charged from week one, the same
+// one-free-week rule the Stripe path enforces.
 
 export default async function (req) {
   try {
@@ -75,13 +69,8 @@ export default async function (req) {
     const entRes = await base44.asServiceRole.entities.Entitlement.filter({ user_id: user.id }, { limit: 1 });
     const ent = entRes?.items?.[0];
 
-    let shouldMarkPlanTrialUsed = false;
-    if (planSlug === "weekly") {
-      if (ent?.plan_trial_used) {
-        planId = PAYPAL_NO_TRIAL_PLAN_IDS[planSlug] || planId;
-      } else {
-        shouldMarkPlanTrialUsed = true;
-      }
+    if (planSlug === "weekly" && ent?.plan_trial_used) {
+      planId = PAYPAL_NO_TRIAL_PLAN_IDS[planSlug] || planId;
     }
 
     const appId = secrets.get("BASE44_APP_ID");
@@ -155,11 +144,11 @@ export default async function (req) {
     // not match their app account email, so email matching alone can silently
     // fail to unlock a subscription that was actually paid for. A failure here
     // must not block the checkout link — the email fallback still applies.
-    // The subscription exists now, so the free week (if it was offered) is
-    // safely consumed — the same ordering the Stripe path uses.
+    // The free week is NOT recorded as spent here: this subscription is only
+    // pending approval, and the webhook records the week once PayPal reports it
+    // activated, so an abandoned checkout costs the member nothing.
     try {
       const record: Record<string, unknown> = { user_id: user.id, paypal_subscription_id: sub.id };
-      if (shouldMarkPlanTrialUsed) record.plan_trial_used = true;
       await base44.asServiceRole.entities.Entitlement.upsert([record], { key: "user_id" });
     } catch (e) {
       console.error("Could not record PayPal subscription for user:", e.message);

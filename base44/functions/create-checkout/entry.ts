@@ -72,19 +72,14 @@ export default async function(req) {
     // plan_trial_used, deliberately separate from trial_used (the app's own
     // first-use 7-day trial): using one must never consume the other, and the
     // browser cannot write either flag. No phone number is collected.
-    // Check eligibility first, but only mark it consumed AFTER the checkout
-    // session is created — if Stripe's API fails, the user must not
-    // permanently lose their free week.
+    // Eligibility is read here, but the free week is only recorded as spent by
+    // the webhook, once Stripe confirms the subscription actually started. An
+    // abandoned checkout must never cost a member the week they were promised.
     let effectiveTrialDays = trialDays;
-    let shouldMarkPlanTrialUsed = false;
     if (trialDays > 0) {
       const entRes = await base44.asServiceRole.entities.Entitlement.filter({ user_id: user.id }, { limit: 1 });
       const ent = entRes?.items?.[0];
-      if (ent?.plan_trial_used) {
-        effectiveTrialDays = 0;
-      } else {
-        shouldMarkPlanTrialUsed = true;
-      }
+      if (ent?.plan_trial_used) effectiveTrialDays = 0;
     }
 
     const params = new URLSearchParams();
@@ -120,6 +115,9 @@ export default async function(req) {
     params.append("phone_number_collection[enabled]", "false");
     if (effectiveTrialDays > 0) {
       params.append("subscription_data[trial_period_days]", String(effectiveTrialDays));
+      // Marks the session that granted the free week, so the webhook knows to
+      // record it as spent once the payment is confirmed.
+      params.append("metadata[plan_trial_applied]", "1");
     }
 
     let promoInvalid = false;
@@ -171,14 +169,6 @@ export default async function(req) {
     if (!res.ok) {
       console.error("Stripe checkout error:", session);
       return Response.json({ error: session.error?.message || "Checkout failed" }, { status: 500 });
-    }
-
-    // Checkout session created successfully — now safely mark the free week as used.
-    if (shouldMarkPlanTrialUsed) {
-      await base44.asServiceRole.entities.Entitlement.upsert(
-        [{ user_id: user.id, plan_trial_used: true }],
-        { key: "user_id" }
-      );
     }
 
     return Response.json({ url: session.url, promo_invalid: promoInvalid });
