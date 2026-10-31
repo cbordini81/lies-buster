@@ -49,7 +49,7 @@ const Dailies = React.lazy(() => import("@/components/Dailies"));
 const MilestoneRewardPopup = React.lazy(() => import("@/components/MilestoneRewardPopup"));
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { useAuth } from "@/lib/AuthContext";
-import { getAccessStatus, allFeaturesUnlocked } from "@/lib/accessCheck";
+import { getAccessStatus, allFeaturesUnlocked, hasAccess } from "@/lib/accessCheck";
 import AnalyzeGate from "@/components/AnalyzeGate";
 import NativeTrialEnded from "@/components/NativeTrialEnded";
 import { isNativeMobileApp } from "@/lib/nativeApp";
@@ -421,19 +421,20 @@ export default function Home() {
       setShowSuccess(true);
       navigate("/analyze", { replace: true });
       // PayPal sends the buyer back the moment they approve, which can be a
-      // second or two before its activation event reaches us. Re-read access a
-      // few times so a paying member is never left on a locked screen.
+      // second or two before its activation event reaches us. Keep re-reading
+      // until access is actually open, so a paying member is never left on a
+      // locked screen. A read that fails answers "unknown" — that is not a
+      // grant, so it keeps retrying rather than settling.
       let tries = 0;
-      const poll = setInterval(async () => {
+      const checkAccess = async () => {
         tries += 1;
-        const status = await getAccessStatus({ force: true }).catch(() => null);
-        if (status) {
-          setAccessStatus(status);
-          setAllFeatures(allFeaturesUnlocked(status));
-          if (status.access !== "expired") { clearInterval(poll); return; }
-        }
-        if (tries >= 5) clearInterval(poll);
-      }, 3000);
+        const status = await getAccessStatus({ force: true });
+        setAccessStatus(status);
+        setAllFeatures(allFeaturesUnlocked(status));
+        if (hasAccess(status) || tries >= 6) clearInterval(poll);
+      };
+      const poll = setInterval(checkAccess, 3000);
+      checkAccess();
       return () => clearInterval(poll);
     }
     const tabParam = params.get("tab");
