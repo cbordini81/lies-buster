@@ -4,27 +4,27 @@
 // opening it. Only the presets below can be requested — no caller-supplied URL.
 const ASSETS: Record<string, { url: string; filename: string }> = {
   'ipad-1': {
-    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/14a017a58_lies-buster-ipad-2064x2752-1.png',
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/e7c716d6b_lies-buster-ipad-logo-4.png',
     filename: 'ipad-1-lies-buster-2064x2752.png',
   },
   'ipad-2': {
-    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/d61423b19_lies-buster-ipad-2064x2752-2.png',
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/ee151dcbe_lies-buster-ipad-logo-5.png',
     filename: 'ipad-2-lies-buster-2064x2752.png',
   },
   'ipad-3': {
-    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/f8d0ba8d1_lies-buster-ipad-2064x2752-3.png',
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/73717d027_lies-buster-ipad-logo-6.png',
     filename: 'ipad-3-lies-buster-2064x2752.png',
   },
   'ipad-4': {
-    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/7846bd3ed_lies-buster-ipad-2064x2752-4.png',
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/be33f2636_lies-buster-ipad-logo-7.png',
     filename: 'ipad-4-lies-buster-2064x2752.png',
   },
   'ipad-5': {
-    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/41ee7ece6_lies-buster-ipad-2064x2752-5.png',
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/821955503_lies-buster-ipad-logo-8.png',
     filename: 'ipad-5-lies-buster-2064x2752.png',
   },
   'ipad-6': {
-    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/f8c702ba3_lies-buster-ipad-2064x2752-6.png',
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/643e7c6d2_lies-buster-ipad-logo-9.png',
     filename: 'ipad-6-lies-buster-2064x2752.png',
   },
   header: {
@@ -44,27 +44,27 @@ const ASSETS: Record<string, { url: string; filename: string }> = {
     filename: '4-lies-buster-screenshot-3-1179x2556.png',
   },
   'shot-4': {
-    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/cd7d86f77_lies-buster-1179x2556-4.png',
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/6be97fed8_lies-buster-phone-logo-4.png',
     filename: '5-lies-buster-screenshot-4-1179x2556.png',
   },
   'shot-5': {
-    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/bfb7c7073_lies-buster-1179x2556-5.png',
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/1f3e562ca_lies-buster-phone-logo-5.png',
     filename: '6-lies-buster-screenshot-5-1179x2556.png',
   },
   'shot-6': {
-    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/ced7ed5f2_lies-buster-1179x2556-6.png',
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/3db9e3a5a_lies-buster-phone-logo-6.png',
     filename: '7-lies-buster-screenshot-6-1179x2556.png',
   },
   'shot-7': {
-    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/8b2a6084c_lies-buster-1179x2556-7.png',
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/94f6965cb_lies-buster-phone-logo-7.png',
     filename: '8-lies-buster-screenshot-7-1179x2556.png',
   },
   'shot-8': {
-    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/32a6a7be8_lies-buster-1179x2556-8.png',
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/2e2b38b24_lies-buster-phone-logo-8.png',
     filename: '9-lies-buster-screenshot-8-1179x2556.png',
   },
   'shot-9': {
-    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/bed1ad5da_lies-buster-1179x2556-9.png',
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/dc3c804f7_lies-buster-phone-logo-9.png',
     filename: '10-lies-buster-screenshot-9-1179x2556.png',
   },
   search: {
