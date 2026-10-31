@@ -61,8 +61,28 @@ async function lookUpTransaction(transactionId: string): Promise<any> {
 
   // A key that cannot be read means the setup is incomplete, not that the
   // purchase is bad: say so plainly instead of failing like a payment error.
-  const key = await importPKCS8(normalizePrivateKey(privateKey), 'ES256').catch(() => null);
-  if (!key) return 'bad-key';
+  const normalized = normalizePrivateKey(privateKey);
+  const key = await importPKCS8(normalized, 'ES256').catch(() => null);
+  if (!key) {
+    // Shape only — never the value itself — so a misconfigured key can be
+    // diagnosed from the logs without exposing the secret.
+    console.error('Apple setup shape:', {
+      issuerLength: issuerId.length,
+      issuerUuid: /^[0-9a-f-]{36}$/i.test(issuerId.trim()),
+      keyIdLength: keyId.trim().length,
+      bundleLength: bundleId.trim().length,
+      bundleHasDot: bundleId.includes('.'),
+    });
+    console.error('Apple private key shape:', {
+      rawLength: privateKey.length,
+      normalizedLength: normalized.length,
+      hasBegin: privateKey.includes('BEGIN'),
+      hadEscapedNewlines: privateKey.includes('\\n'),
+      bodyLength: normalized.replace(/-----[A-Z ]+-----/g, '').replace(/\s+/g, '').length,
+      bodyCharset: /^[A-Za-z0-9+/=]+$/.test(normalized.replace(/-----[A-Z ]+-----/g, '').replace(/\s+/g, '')),
+    });
+    return 'bad-key';
+  }
   const token = await new SignJWT({ bid: bundleId })
     .setProtectedHeader({ alg: 'ES256', kid: keyId, typ: 'JWT' })
     .setIssuer(issuerId)
