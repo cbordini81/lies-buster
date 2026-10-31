@@ -3,15 +3,21 @@ import OpenAI from 'npm:openai@6.45.0';
 
 // One-off generator for the App Store promo header. Admin only: it spends
 // integration credits and its output is a static asset, not app data.
+const LOGO = 'https://media.base44.com/images/public/6aafd5c24c489833c29eef62/1be59fbf7_davinci__image1__i_want_actual_binary_code_to_show_through2.png';
+
 const PROMPT = `App Store promotional header banner key art for a mobile app called "Lies Buster", an app that analyses text messages and emails to spot deception.
 
-Composition: ultra-wide 21:9 cinematic banner. Keep every important element inside the central band, because the store crops the far edges. On the left of centre, a dark smartphone floating at a slight three-quarter angle, its screen showing two or three soft abstract chat bubbles (blurred, no readable interface text). A thin crimson scanning plane sweeps across the screen with faint glowing amber analysis readout lines and small tick marks, like a lie detector reading a message. To the right of the phone, large typography: the wordmark "LIES BUSTER" in heavy condensed white capital letters with a thin crimson rule beneath it, and below that, in smaller light grey spaced-out capitals, the tagline "READ BETWEEN THE LINES."
+Layout: ultra-wide 21:9 cinematic banner. Keep every important element inside the central band, because the store crops the far edges.
 
-Background: near-black charcoal with a deep crimson radial glow behind the phone and warm amber rim light along the phone edge, a very faint binary code texture in the shadows, soft volumetric haze, subtle film grain.
+LEFT THIRD — the brand lockup. Use the emblem from the reference image supplied: reproduce it exactly, keeping its shapes, colours and internal detail unchanged, and remove the square background around it so the emblem floats on the dark scene, with a soft warm amber rim glow behind it. Directly beneath the emblem, the wordmark "LIES BUSTER" in heavy condensed white capital letters with a thin crimson rule, and below that, in smaller light grey spaced-out capitals, the tagline "READ BETWEEN THE LINES."
+
+RIGHT OF CENTRE — a dark smartphone floating at a slight three-quarter angle towards the viewer, its screen showing two or three soft abstract chat bubbles (blurred, no readable interface text). A thin crimson scanning plane sweeps across the screen with faint glowing amber analysis readout lines and small tick marks, like a lie detector reading a message. Crimson light spills from the screen onto the phone edge.
+
+Background: near-black charcoal with a deep crimson radial glow behind the phone, warm amber rim light, a very faint binary code texture in the shadows, soft volumetric haze, subtle film grain.
 
 Style: premium app marketing key art, dramatic studio lighting, high contrast, crisp sharp focus, clean and uncluttered with generous dark negative space, photographic realism with a sci-fi forensic mood.
 
-Text rules: the ONLY words rendered are "LIES BUSTER" and "READ BETWEEN THE LINES." Both spelled exactly. No other lettering, no gibberish characters, no logos, no watermarks, no UI labels.`;
+Text rules: the ONLY words rendered are "LIES BUSTER" and "READ BETWEEN THE LINES." Both spelled exactly. No other lettering, no gibberish characters, no extra logos, no watermarks, no UI labels.`;
 
 export default async function(req) {
   try {
@@ -31,6 +37,7 @@ export default async function(req) {
       aspect_ratio: '21:9',
       resolution: '4K',
       output_format: 'png',
+      reference_image_urls: [LOGO],
     });
 
     const url = data?.[0]?.url;
