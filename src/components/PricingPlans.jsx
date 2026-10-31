@@ -6,6 +6,7 @@ import { Check, Sparkles, TrendingUp, Calendar } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { detectCurrency, getPrice, CURRENCY_LABELS, CURRENCIES, PAYPAL_PLAN_IDS } from "@/lib/pricing";
 import { isNativeMobileApp } from "@/lib/nativeApp";
+import { storePurchaseAvailable } from "@/lib/iap";
 import { getAccessStatus } from "@/lib/accessCheck";
 import PlansPaywall from "@/components/PlansPaywall";
 import NativeTrialEnded from "@/components/NativeTrialEnded";
@@ -86,7 +87,7 @@ export default function PricingPlans() {
         <PlansPaywall />
         {/* An ended trial inside the store build has nothing to buy here, so it
             offers to pull down a membership bought on the website instead. */}
-        {accessKind === "expired" && <NativeTrialEnded compact />}
+        {accessKind === "expired" && !storePurchaseAvailable() && <NativeTrialEnded compact />}
       </div>);
   }
 

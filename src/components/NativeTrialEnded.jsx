@@ -5,17 +5,19 @@ import { Button } from "@/components/ui/button";
 import { base44 } from "@/api/base44Client";
 import { getAccessStatus, hasAccess, resetAccessCache } from "@/lib/accessCheck";
 import { restoreStorePurchases, storePurchaseAvailable } from "@/lib/iap";
+import StorePlans from "@/components/store/StorePlans";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 
 /**
  * Shown inside the native iOS / Android build once a member's trial has ended.
- * There is no purchase path in the app (Apple and Google do not allow selling
- * these subscriptions outside their own systems, and the app has no in-app
- * purchase), so this offers the one allowed action instead: sign in with the
- * account that already holds a membership and pull that access down.
+ * Subscriptions may only be sold through Apple's own in-app purchase, so this
+ * screen offers exactly the two allowed actions: buy a plan through the store
+ * (its local prices, its own sheet), or pull down a membership this Apple
+ * account already holds. The store is only consulted when the wrapper can run
+ * a purchase; otherwise the restore action stands alone.
  *
- * `onRestored` receives the fresh access status when a membership is found; if
- * it is omitted the page simply reloads into the unlocked app.
+ * `onRestored` receives the fresh access status once a membership is found or
+ * bought; if it is omitted the page simply reloads into the unlocked app.
  */
 export default function NativeTrialEnded({ onRestored, compact = false }) {
   const { t } = useTranslation();
@@ -40,6 +42,15 @@ export default function NativeTrialEnded({ onRestored, compact = false }) {
     }
     setChecking(false);
     setNotFound(true);
+  };
+
+  // Runs after a store purchase has been verified by the server: the access
+  // status is re-read so the app unlocks without a reload.
+  const refresh = async () => {
+    resetAccessCache();
+    const status = await getAccessStatus({ force: true });
+    if (onRestored) onRestored(status);
+    else window.location.reload();
   };
 
   const button = (
@@ -77,8 +88,21 @@ export default function NativeTrialEnded({ onRestored, compact = false }) {
       <p className="mt-2 text-neutral-400 text-[15px] leading-relaxed max-w-md mx-auto">
         {t("nativeEnded.body")}
       </p>
-      <div className="mt-6">{button}</div>
-      {message}
+      {/* Inside the store build the ended trial is where a plan is bought: the
+          store supplies its own prices, its own payment sheet and the restore
+          action, so no restore button is duplicated beside it. The block sits
+          on its own light surface because the store's controls are drawn for
+          light backgrounds. */}
+      {storePurchaseAvailable() ? (
+        <div className="mt-6 rounded-2xl bg-white p-4 sm:p-5 text-left">
+          <StorePlans onPurchased={refresh} />
+        </div>
+      ) : (
+        <>
+          <div className="mt-6">{button}</div>
+          {message}
+        </>
+      )}
       <button
         onClick={() => base44.auth.logout()}
         className="mt-5 text-xs text-neutral-500 hover:text-amber-300 underline underline-offset-2"
