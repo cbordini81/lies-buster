@@ -71,17 +71,14 @@ export default function PricingPlans() {
     return () => { active = false; };
   }, []);
 
+  // Inside the native build there is no checkout at all: the plans tab reports
+  // the member's trial and what Premium includes, and nothing more.
   if (native) {
     return localize(
       <div>
-        <div className="mb-7 text-center">
-          <h2 className="text-3xl font-semibold tracking-tight text-slate-900">{t("plans.choosePlan")}</h2>
-          <p className="mt-2 text-slate-500 text-[15px]">{t("plans.unlockUnlimited")}</p>
-        </div>
         <TrialStatusNote />
         <PlansPaywall />
       </div>);
-
   }
 
   const handlePayPalSubscribe = async (plan) => {

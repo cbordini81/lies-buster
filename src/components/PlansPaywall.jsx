@@ -1,8 +1,7 @@
 import React from "react";
 import localize from "@/lib/i18n/localize";
 import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { ExternalLink, Lock, Check } from "lucide-react";
+import { Lock, Check } from "lucide-react";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 
 const FEATURE_KEYS = [
@@ -14,12 +13,14 @@ const FEATURE_KEYS = [
   "paywall.feature6",
 ];
 
+/**
+ * Shown in place of the plan cards inside the native iOS / Android build.
+ * Apple and Google do not allow digital subscriptions to be sold outside their
+ * own payment system, so this screen only describes what Premium includes: no
+ * button, no price, no link out to the web checkout.
+ */
 export default function PlansPaywall() {
   const { t } = useTranslation();
-  // Inside the native webview, window.location.origin is the published web
-  // origin — opening it in the system browser loads the same site where
-  // Stripe checkout is allowed to run.
-  const webUrl = `${window.location.origin}/?tab=plans`;
 
   return localize(
     <Card className="p-8 rounded-2xl shadow-sm border-slate-200/80 text-center max-w-md mx-auto">
@@ -30,19 +31,13 @@ export default function PlansPaywall() {
       <p className="mt-2 text-slate-500 text-[15px] leading-relaxed">
         {t("paywall.body")}
       </p>
-      <ul className="text-left mt-5 space-y-2 mb-6">
+      <ul className="text-left mt-5 space-y-2">
         {FEATURE_KEYS.map((fk) => (
           <li key={fk} className="flex items-start gap-2 text-sm text-slate-600">
             <Check className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" /> {t(fk)}
           </li>
         ))}
       </ul>
-      <Button asChild className="w-full rounded-full bg-slate-900 hover:bg-slate-800 text-white">
-        <a href={webUrl} target="_blank" rel="noopener noreferrer">
-          <ExternalLink className="w-4 h-4 mr-2" /> {t("paywall.continue")}
-        </a>
-      </Button>
-      <p className="text-xs text-slate-400 mt-3">{t("paywall.opensInBrowser")}</p>
     </Card>
   );
 }

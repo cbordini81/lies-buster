@@ -557,8 +557,8 @@ const en = {
   "fullmoon.needValidDate": "A valid date of birth is required to trace the lunar path.",
 
   // Plans paywall (native)
-  "paywall.heading": "Subscribe on our website",
-  "paywall.body": "Apple and Google require digital subscriptions to be completed through our website. Tap below to open it in your browser, choose a plan, and your Premium access will unlock here automatically.",
+  "paywall.heading": "Lies Buster Premium",
+  "paywall.body": "Premium unlocks every analysis, the full parameter breakdown, saved history and all of the readings. Your access belongs to your account, so signing in on any device brings it with you.",
 
   // Access gate (trial expired / subscription required)
   "gate.subscribeToContinue": "Subscribe to continue",

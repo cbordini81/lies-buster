@@ -544,8 +544,8 @@ const es = {
   "twinflames.revealKarmic": "Revelar nuestro vínculo kármico",
 
   // Paywall and plans — additional
-  "paywall.heading": "Suscríbete en nuestra web",
-  "paywall.body": "Apple y Google exigen que las suscripciones digitales se completen a través de nuestra web. Toca abajo para abrirla en tu navegador, elige un plan y tu acceso Premium se desbloqueará aquí automáticamente.",
+  "paywall.heading": "Lies Buster Premium",
+  "paywall.body": "Premium desbloquea todos los análisis, el desglose completo de parámetros, el historial guardado y todas las lecturas. Tu acceso pertenece a tu cuenta, así que al iniciar sesión en cualquier dispositivo lo tienes contigo.",
   "paywall.continue": "Continuar en la web",
   "paywall.opensInBrowser": "Se abre en tu navegador. Cancela cuando quieras.",
   "plans.choosePlan": "Elige tu plan",

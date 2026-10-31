@@ -557,8 +557,8 @@ const it = {
   "fullmoon.needValidDate": "È necessaria una data di nascita valida per tracciare il sentiero lunare.",
 
   // Plans paywall (native)
-  "paywall.heading": "Abbonati sul nostro sito web",
-  "paywall.body": "Apple e Google richiedono che gli abbonamenti digitali siano completati tramite il nostro sito web. Tocca sotto per aprirlo nel tuo browser, scegli un piano e il tuo accesso Premium si sbloccherà qui automaticamente.",
+  "paywall.heading": "Lies Buster Premium",
+  "paywall.body": "Premium sblocca tutte le analisi, l'analisi completa dei parametri, la cronologia salvata e tutte le letture. Il tuo accesso è legato al tuo account, quindi accedendo da qualsiasi dispositivo lo ritrovi.",
   "paywall.feature1": "Analisi illimitate di inganno e comportamento",
   "paywall.feature2": "Analisi completa di 600+ parametri",
   "paywall.feature3": "Salva e confronta la cronologia",
