@@ -171,6 +171,74 @@ const ASSETS: Record<string, { url: string; filename: string }> = {
     url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/146024282_lies-buster-foldout-6.png',
     filename: 'fold-outer-6-1398x2034.png',
   },
+  // Dial cards — iPhone 6.1" / 6.3", portrait 1179 x 2556
+  'd61-1': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/c325ef997_lies-buster-d61-1.png',
+    filename: 'dial-1-1179x2556.png',
+  },
+  'd61-2': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/ab1409948_lies-buster-d61-2.png',
+    filename: 'dial-2-1179x2556.png',
+  },
+  'd61-3': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/6917be98a_lies-buster-d61-3.png',
+    filename: 'dial-3-1179x2556.png',
+  },
+  'd61-4': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/31b9885b3_lies-buster-d61-4.png',
+    filename: 'dial-4-1179x2556.png',
+  },
+  'd61-5': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/bcb805faa_lies-buster-d61-5.png',
+    filename: 'dial-5-1179x2556.png',
+  },
+  'd61-6': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/b1a332b81_lies-buster-d61-6.png',
+    filename: 'dial-6-1179x2556.png',
+  },
+  // Dial cards — portrait 1206 x 2622
+  'd63-1': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/00486c9ee_lies-buster-d63-1.png',
+    filename: 'dial-1-1206x2622.png',
+  },
+  'd63-2': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/e25c38ea9_lies-buster-d63-2.png',
+    filename: 'dial-2-1206x2622.png',
+  },
+  'd63-3': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/3e8f20bed_lies-buster-d63-3.png',
+    filename: 'dial-3-1206x2622.png',
+  },
+  'd63-4': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/9680f4577_lies-buster-d63-4.png',
+    filename: 'dial-4-1206x2622.png',
+  },
+  'd63-5': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/aa5885683_lies-buster-d63-5.png',
+    filename: 'dial-5-1206x2622.png',
+  },
+  'd63-6': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/b69b8d350_lies-buster-d63-6.png',
+    filename: 'dial-6-1206x2622.png',
+  },
+  // Dial cards — landscape 2556 x 1179
+  'dland-1': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/6b0f318b0_lies-buster-dland-1.png',
+    filename: 'dial-land-1-2556x1179.png',
+  },
+  'dland-2': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/a15f2fee7_lies-buster-dland-2.png',
+    filename: 'dial-land-2-2556x1179.png',
+  },
+  // Dial cards — landscape 2622 x 1206
+  'dlandb-1': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/cbae0105d_lies-buster-dlandb-1.png',
+    filename: 'dial-land-1-2622x1206.png',
+  },
+  'dlandb-2': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/811ed4d5e_lies-buster-dlandb-2.png',
+    filename: 'dial-land-2-2622x1206.png',
+  },
 };
 
 export default async function (req: Request) {
