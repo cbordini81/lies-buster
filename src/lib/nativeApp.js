@@ -14,6 +14,11 @@ export function isNativeMobileApp() {
   // Native shells expose a bridge object.
   if (window.Capacitor || window.cordova || window.ReactNativeWebView) return true;
 
+  // The store build's own purchase bridge is the surest signal there is: no
+  // browser has it, and a build that can run a real App Store purchase must
+  // follow the store rules whatever its user agent claims.
+  if (window.LiesBusterStore) return true;
+
   // A build compiled for the stores can declare itself, whatever its webview
   // user agent looks like.
   if (import.meta.env?.VITE_NATIVE_APP === "true") return true;
