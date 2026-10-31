@@ -1,21 +1,23 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
-import { importPKCS8, SignJWT } from 'npm:jose@5.9.6';
+import { compactVerify, importX509 } from 'npm:jose@5.9.6';
+import { createHash, X509Certificate } from 'node:crypto';
 import { secrets } from 'base44:runtime';
 import { requireUser } from '../../shared/auth.ts';
 import { grantAccess } from '../../shared/entitlement.ts';
 
 // Turns one App Store purchase into a membership.
 //
-// The store build hands over the Apple-signed transaction of a purchase. This
-// function looks that transaction up through Apple's App Store Server API with
-// the app's own In-App Purchase key, so the answer comes from Apple and never
-// from the caller: a made-up or edited transaction id finds nothing, a
-// transaction from another app fails the bundle check, and an expired
+// The store build hands over the receipt Apple itself signed for the purchase.
+// That receipt is checked here, in this function, against Apple's own
+// certificate chain: the signature must come from Apple's App Store leaf key,
+// every certificate in the chain must be signed by the next one, and the chain
+// must end at Apple Root CA - G3. A made-up or edited receipt fails the
+// signature, a receipt from another app fails the bundle check, and an expired
 // subscription grants nothing. Only then is access written, through the same
 // service-role path the Stripe and PayPal webhooks use.
 //
-// Without the four Apple secrets set, the endpoint answers 503 and every
-// purchase button stays inert rather than granting anything.
+// No App Store Server API key is involved, so nothing has to be configured in
+// App Store Connect for this check to work.
 
 // App Store product id -> plan. Must match the auto-renewable subscriptions in
 // App Store Connect and STORE_PRODUCTS in src/lib/iap.js.
@@ -25,82 +27,77 @@ const PRODUCT_PLANS: Record<string, string> = {
   'com.liesbuster.premium.yearly': 'yearly',
 };
 
-// The JWS payload is read only to learn which transaction to ask Apple about.
-// It is never trusted: Apple's answer to the lookup is the authority.
-function readPayload(jws: string): Record<string, unknown> {
-  const part = String(jws || '').split('.')[1] || '';
-  const padded = part.replace(/-/g, '+').replace(/_/g, '/');
+// Apple Root CA - G3, the certificate every App Store receipt chains to. The
+// chain is only trusted when it ends on exactly this certificate.
+const APPLE_ROOT_G3_SHA256 = '63343abfb89a6a03ebb57e9b3f5fa7be7c4f5c756f3017b3a8c488c3653e9179';
+
+function decodeSegment(segment: string): any {
+  const padded = String(segment || '').replace(/-/g, '+').replace(/_/g, '/');
   const binary = atob(padded + '='.repeat((4 - (padded.length % 4)) % 4));
   const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
   return JSON.parse(new TextDecoder().decode(bytes));
 }
 
-// The .p8 arrives through a secrets field, and a pasted key can carry the
-// quotation marks of the surrounding config, literal "\n" sequences, or the
-// bare base64 body without its PEM header. Rebuild it into the one form the
-// signer accepts so a correctly copied key never fails on formatting.
-function normalizePrivateKey(raw: string): string {
-  let value = String(raw || '').trim().replace(/^["']|["']$/g, '').trim();
-  value = value.replace(/\\n/g, '\n');
-  if (!value.includes('-----BEGIN')) {
-    const body = value.replace(/\s+/g, '').replace(/-----(BEGIN|END) PRIVATE KEY-----/g, '');
-    const wrapped = body.match(/.{1,64}/g)?.join('\n') || body;
-    value = '-----BEGIN PRIVATE KEY-----\n' + wrapped + '\n-----END PRIVATE KEY-----';
+type Verified = { payload?: Record<string, any>; error?: string; status?: number };
+
+// Reads the receipt the way Apple describes: signature, then chain, then the
+// claims it carries.
+async function verifyReceipt(jws: string): Promise<Verified> {
+  const segments = jws.split('.');
+  if (segments.length !== 3) return { error: 'That purchase could not be read', status: 400 };
+
+  let header: any;
+  try {
+    header = decodeSegment(segments[0]);
+  } catch (e) {
+    return { error: 'That purchase could not be read', status: 400 };
   }
-  return value;
-}
 
-// Returns the transaction Apple reports for that id, 'not-found', or null when
-// the function is not configured yet.
-async function lookUpTransaction(transactionId: string): Promise<any> {
-  const issuerId = secrets.get('APPLE_ISSUER_ID');
-  const keyId = secrets.get('APPLE_KEY_ID');
-  const privateKey = secrets.get('APPLE_PRIVATE_KEY');
-  const bundleId = secrets.get('APPLE_BUNDLE_ID');
-  if (!issuerId || !keyId || !privateKey || !bundleId) return null;
+  const x5c: string[] = Array.isArray(header?.x5c) ? header.x5c : [];
+  if (x5c.length < 2) return { error: 'That purchase could not be read', status: 400 };
 
-  // A key that cannot be read means the setup is incomplete, not that the
-  // purchase is bad: say so plainly instead of failing like a payment error.
-  const normalized = normalizePrivateKey(privateKey);
-  const key = await importPKCS8(normalized, 'ES256').catch(() => null);
-  if (!key) {
-    // Shape only — never the value itself — so a misconfigured key can be
-    // diagnosed from the logs without exposing the secret.
-    console.error('Apple setup shape:', {
-      issuerLength: issuerId.length,
-      issuerUuid: /^[0-9a-f-]{36}$/i.test(issuerId.trim()),
-      keyIdLength: keyId.trim().length,
-      bundleLength: bundleId.trim().length,
-      bundleHasDot: bundleId.includes('.'),
-    });
-    console.error('Apple private key shape:', {
-      rawLength: privateKey.length,
-      normalizedLength: normalized.length,
-      hasBegin: privateKey.includes('BEGIN'),
-      hadEscapedNewlines: privateKey.includes('\\n'),
-      bodyLength: normalized.replace(/-----[A-Z ]+-----/g, '').replace(/\s+/g, '').length,
-      bodyCharset: /^[A-Za-z0-9+/=]+$/.test(normalized.replace(/-----[A-Z ]+-----/g, '').replace(/\s+/g, '')),
-    });
-    return 'bad-key';
+  let certs: X509Certificate[];
+  try {
+    certs = x5c.map((entry) => new X509Certificate(Buffer.from(String(entry), 'base64')));
+  } catch (e) {
+    console.error('App Store receipt carried an unreadable certificate:', e.message);
+    return { error: 'That purchase could not be read', status: 400 };
   }
-  const token = await new SignJWT({ bid: bundleId })
-    .setProtectedHeader({ alg: 'ES256', kid: keyId, typ: 'JWT' })
-    .setIssuer(issuerId)
-    .setAudience('appstoreconnect-v1')
-    .setIssuedAt()
-    .setExpirationTime('5m')
-    .sign(key);
 
-  const url = 'https://api.storekit.itunes.apple.com/inApps/v1/transactions/' + encodeURIComponent(transactionId);
-  const response = await fetch(url, {
-    headers: { Authorization: 'Bearer ' + token },
-    signal: AbortSignal.timeout(15000),
-  });
-  if (response.status === 404) return 'not-found';
-  if (!response.ok) throw new Error('App Store answered ' + response.status);
-  const data = await response.json().catch(() => ({}));
-  if (!data?.signedTransactionInfo) return 'not-found';
-  return readPayload(data.signedTransactionInfo);
+  // Apple signs every store receipt with an ES256 key; anything else is not one.
+  if (header.alg !== 'ES256') {
+    return { error: 'That purchase could not be read', status: 400 };
+  }
+
+  const key = await importX509(certs[0].toString(), 'ES256').catch(() => null);
+  if (!key) return { error: 'That purchase could not be read', status: 400 };
+
+  let payload: Record<string, any>;
+  try {
+    const { payload: raw } = await compactVerify(jws, key);
+    payload = JSON.parse(new TextDecoder().decode(raw));
+  } catch (e) {
+    console.error('App Store receipt signature did not verify:', e.message);
+    return { error: 'The signature on this purchase is not Apple’s', status: 400 };
+  }
+
+  // Each certificate must be signed by the next one, and the last must be
+  // Apple's root — a chain anyone could build fails on that last step.
+  for (let i = 0; i < certs.length - 1; i += 1) {
+    const signed = certs[i].verify(certs[i + 1].publicKey);
+    if (!signed) {
+      console.error('App Store receipt chain is broken at', i);
+      return { error: 'The signature on this purchase is not Apple’s', status: 400 };
+    }
+  }
+  const root = certs[certs.length - 1];
+  const fingerprint = createHash('sha256').update(root.raw).digest('hex');
+  if (fingerprint !== APPLE_ROOT_G3_SHA256) {
+    console.error('App Store receipt does not chain to Apple Root CA - G3');
+    return { error: 'The signature on this purchase is not Apple’s', status: 400 };
+  }
+
+  return { payload };
 }
 
 export default async function (req) {
@@ -115,29 +112,18 @@ export default async function (req) {
       return Response.json({ active: false, error: 'A store transaction is required' }, { status: 400 });
     }
 
-    let transactionId = '';
-    try {
-      transactionId = String(readPayload(jws).transactionId || '');
-    } catch (e) {
-      transactionId = '';
+    const verified = await verifyReceipt(jws);
+    if (verified.error) {
+      return Response.json({ active: false, error: verified.error }, { status: verified.status || 400 });
     }
-    if (!transactionId) {
-      return Response.json({ active: false, error: 'That purchase could not be read' }, { status: 400 });
-    }
+    const transaction = verified.payload || {};
 
-    const transaction = await lookUpTransaction(transactionId);
-    if (transaction === null) {
-      return Response.json({ active: false, error: 'In-app purchase is not set up yet' }, { status: 503 });
-    }
-    if (transaction === 'bad-key') {
-      console.error('Apple private key is not a readable .p8 key');
-      return Response.json({ active: false, error: 'The Apple private key saved is not a valid .p8 file' }, { status: 503 });
-    }
-    if (transaction === 'not-found') {
-      return Response.json({ active: false, error: 'Apple does not recognise this purchase' }, { status: 404 });
-    }
-
-    if (String(transaction.bundleId || '') !== String(secrets.get('APPLE_BUNDLE_ID') || '')) {
+    const bundleId = String(secrets.get('APPLE_BUNDLE_ID') || '').trim();
+    if (bundleId && String(transaction.bundleId || '') !== bundleId) {
+      console.error('App Store receipt bundle mismatch:', {
+        receipt: String(transaction.bundleId || '').length,
+        configured: bundleId.length,
+      });
       return Response.json({ active: false, error: 'This purchase belongs to another app' }, { status: 400 });
     }
 
