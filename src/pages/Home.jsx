@@ -420,7 +420,21 @@ export default function Home() {
     if (params.get("success") === "true") {
       setShowSuccess(true);
       navigate("/analyze", { replace: true });
-      return;
+      // PayPal sends the buyer back the moment they approve, which can be a
+      // second or two before its activation event reaches us. Re-read access a
+      // few times so a paying member is never left on a locked screen.
+      let tries = 0;
+      const poll = setInterval(async () => {
+        tries += 1;
+        const status = await getAccessStatus({ force: true }).catch(() => null);
+        if (status) {
+          setAccessStatus(status);
+          setAllFeatures(allFeaturesUnlocked(status));
+          if (status.access !== "expired") { clearInterval(poll); return; }
+        }
+        if (tries >= 5) clearInterval(poll);
+      }, 3000);
+      return () => clearInterval(poll);
     }
     const tabParam = params.get("tab");
     if (tabParam && TAB_PATHS[tabParam] && tabParam !== tab) {
