@@ -12,12 +12,32 @@ const STORE_SCREENSHOT = "https://realistic-verify-truth-pulse.base44.app/functi
 
 const FILES = [
   {
+    label: "App Store — iPhone Dynamic Island, medium (1206 × 2622)",
+    name: "lies-buster-iphone-medium-1206x2622.png",
+    url: `${STORE_SCREENSHOT}?f=iphoneMedium`,
+  },
+  {
+    label: "App Store — iPhone Dynamic Island, medium (1179 × 2556)",
+    name: "lies-buster-iphone-medium-1179x2556.png",
+    url: `${STORE_SCREENSHOT}?f=iphoneMediumAlt`,
+  },
+  {
+    label: "App Store — iPhone Duo, inner display (2007 × 2853)",
+    name: "lies-buster-duo-inner-2007x2853.png",
+    url: `${STORE_SCREENSHOT}?f=duoInner`,
+  },
+  {
+    label: "App Store — iPhone Duo, outer display (1398 × 2034)",
+    name: "lies-buster-duo-outer-1398x2034.png",
+    url: `${STORE_SCREENSHOT}?f=duoOuter`,
+  },
+  {
     label: "App Store — 13-inch iPad (2064 × 2752)",
     name: "lies-buster-ipad13-2064x2752.png",
     url: `${STORE_SCREENSHOT}?f=ipad13`,
   },
   {
-    label: "App Store — iPhone Dynamic Island (1320 × 2868)",
+    label: "App Store — iPhone Dynamic Island, large (1320 × 2868)",
     name: "lies-buster-iphone69-1320x2868.png",
     url: `${STORE_SCREENSHOT}?f=iphone69`,
   },

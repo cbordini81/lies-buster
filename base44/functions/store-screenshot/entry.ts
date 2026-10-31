@@ -34,7 +34,8 @@ const PRESETS: Record<
     logoWidth: 0.42,
     logoCenterY: 0.2,
   },
-  // iPhone with Dynamic Island, 6.9-inch (16 Pro Max), portrait — tall poster
+  // iPhone with Dynamic Island, large display (16/17/18 Pro Max), portrait.
+  // Accepted, but optional — App Store Connect only requires the medium one.
   iphone69: {
     width: 1320,
     height: 2868,
@@ -42,6 +43,46 @@ const PRESETS: Record<
     source: BASE + '701ba46d7_generated_435d5a73.png',
     logoWidth: 0.56,
     logoCenterY: 0.165,
+  },
+  // iPhone with Dynamic Island, medium display — the one size App Store
+  // Connect actually requires to submit an iPhone app (16/17/18 Pro, iPhone 15
+  // Pro and up). Same 0.46 portrait shape as the tall poster above, so the art
+  // needs no reframing at all.
+  iphoneMedium: {
+    width: 1206,
+    height: 2622,
+    filename: 'lies-buster-iphone-medium-1206x2622.png',
+    source: BASE + '701ba46d7_generated_435d5a73.png',
+    logoWidth: 0.56,
+    logoCenterY: 0.165,
+  },
+  // The other portrait size the medium slot still accepts.
+  iphoneMediumAlt: {
+    width: 1179,
+    height: 2556,
+    filename: 'lies-buster-iphone-medium-1179x2556.png',
+    source: BASE + '701ba46d7_generated_435d5a73.png',
+    logoWidth: 0.56,
+    logoCenterY: 0.165,
+  },
+  // iPhone Duo, outer (cover) display, portrait. Its shape is close to the
+  // 13-inch iPad poster, so that artwork carries over with a slight side crop.
+  duoOuter: {
+    width: 1398,
+    height: 2034,
+    filename: 'lies-buster-duo-outer-1398x2034.png',
+    source: BASE + '1f7cb1a1c_generated_a05c62d6.png',
+    logoWidth: 0.42,
+    logoCenterY: 0.2,
+  },
+  // iPhone Duo, inner (folding) display, portrait.
+  duoInner: {
+    width: 2007,
+    height: 2853,
+    filename: 'lies-buster-duo-inner-2007x2853.png',
+    source: BASE + '1f7cb1a1c_generated_a05c62d6.png',
+    logoWidth: 0.42,
+    logoCenterY: 0.2,
   },
 };
 
