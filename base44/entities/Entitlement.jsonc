@@ -30,6 +30,15 @@
       "type": "string",
       "description": "The PayPal subscription created at checkout, recorded so the webhook can grant premium from the subscription id rather than the payer email"
     },
+    "apple_original_transaction_id": {
+      "type": "string",
+      "description": "The App Store original transaction id for this member's in-app subscription. Written by the purchase check, and used to trace Apple's renewal and cancellation notices back to the member"
+    },
+    "apple_expires_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the App Store subscription Apple last reported runs out. Access is refused past this date even if no cancellation notice ever arrived. Empty for web (Stripe/PayPal) memberships"
+    },
     "all_features": {
       "type": "boolean",
       "default": false,

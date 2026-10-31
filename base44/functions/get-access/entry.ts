@@ -79,7 +79,11 @@ export default async function (req) {
 
     const trialActive =
       !!ent.trial_end_date && new Date(ent.trial_end_date).getTime() > Date.now();
-    const subActive = !!ent.premium_unlocked;
+    // An App Store membership lasts only as long as the subscription Apple last
+    // reported — the same rule the backend gates apply, so the screen and the
+    // features never disagree once a subscription has lapsed.
+    const appleEnd = ent.apple_expires_date ? new Date(ent.apple_expires_date).getTime() : 0;
+    const subActive = !!ent.premium_unlocked && (!appleEnd || appleEnd > Date.now());
     const access = subActive ? 'subscription' : trialActive ? 'trial' : 'expired';
 
     return Response.json({

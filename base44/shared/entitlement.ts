@@ -28,7 +28,13 @@ export async function hasFullAccess(base44, user) {
   );
   const ent = res?.items?.[0];
   if (!ent) return false;
-  if (ent.premium_unlocked) return true;
+  if (ent.premium_unlocked) {
+    // An App Store membership is only as long as the subscription Apple last
+    // reported: past that date it has lapsed, whether or not the cancellation
+    // notice reached us. Web memberships carry no such date and are unaffected.
+    const appleEnd = ent.apple_expires_date ? new Date(ent.apple_expires_date).getTime() : 0;
+    if (!appleEnd || appleEnd > Date.now()) return true;
+  }
   if (ent.trial_end_date && new Date(ent.trial_end_date).getTime() > Date.now()) {
     return true;
   }
@@ -71,10 +77,12 @@ export async function revokeAccess(base44, userId, { clearPaypalSubscriptionId =
 // Grants full access everywhere it is read: the mirrored flag on the User record
 // and the authoritative, admin-only Entitlement record. Used by the payment
 // webhooks on a completed checkout, a renewal, or a reactivation.
-export async function grantAccess(base44, userId) {
+// `extra` carries provider details written alongside the grant (the App Store
+// transaction id and expiry) so one upsert keeps the record whole.
+export async function grantAccess(base44, userId, extra = {}) {
   await base44.asServiceRole.entities.User.update(userId, { premium_unlocked: true });
   await base44.asServiceRole.entities.Entitlement.upsert(
-    [{ user_id: userId, premium_unlocked: true }],
+    [{ user_id: userId, premium_unlocked: true, ...extra }],
     { key: 'user_id' }
   );
 }
