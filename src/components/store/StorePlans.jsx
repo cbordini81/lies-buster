@@ -1,0 +1,117 @@
+import React, { useEffect, useState } from "react";
+import localize from "@/lib/i18n/localize";
+import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
+import { useTranslation } from "@/lib/i18n/LanguageContext";
+import {
+  loadStorePrices,
+  purchasePlan,
+  restoreStorePurchases,
+} from "@/lib/iap";
+
+const PLANS = [
+  { id: "weekly", nameKey: "plans.name.weekly", periodKey: "plans.perWeek" },
+  { id: "monthly", nameKey: "plans.name.monthly", periodKey: "plans.perMonth" },
+  { id: "yearly", nameKey: "plans.name.yearly", periodKey: "plans.perYear" },
+];
+
+/**
+ * The App Store purchase block: the store's own local prices, one button per
+ * plan, Restore Purchases, and the renewal line with the legal links Apple
+ * expects on a subscription screen. A purchase only opens the membership once
+ * the server has checked it with Apple.
+ */
+export default function StorePlans({ onPurchased }) {
+  const { t } = useTranslation();
+  const [prices, setPrices] = useState({});
+  const [busy, setBusy] = useState(null);
+  const [message, setMessage] = useState("");
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    loadStorePrices().then(setPrices).catch(() => {});
+  }, []);
+
+  const finish = () => (onPurchased ? onPurchased() : window.location.reload());
+
+  const buy = async (plan) => {
+    setBusy(plan);
+    setFailed(false);
+    setMessage("");
+    try {
+      await purchasePlan(plan);
+      setMessage(t("store.verified"));
+      setTimeout(finish, 1200);
+    } catch (e) {
+      setFailed(true);
+      setMessage(t("store.failed"));
+    }
+    setBusy(null);
+  };
+
+  const restore = async () => {
+    setBusy("restore");
+    setFailed(false);
+    setMessage("");
+    try {
+      const { active } = await restoreStorePurchases();
+      if (active) {
+        setMessage(t("store.verified"));
+        setTimeout(finish, 1200);
+      } else {
+        setFailed(true);
+        setMessage(t("store.none"));
+      }
+    } catch (e) {
+      setFailed(true);
+      setMessage(t("store.failed"));
+    }
+    setBusy(null);
+  };
+
+  return localize(
+    <div className="mt-6">
+      <div className="space-y-2">
+        {PLANS.map((plan) => (
+          <button
+            key={plan.id}
+            onClick={() => buy(plan.id)}
+            disabled={!!busy}
+            className="w-full flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-4 py-3 text-left transition hover:border-slate-400 disabled:opacity-60"
+          >
+            <span>
+              <span className="block text-sm font-semibold text-slate-900">{t(plan.nameKey)}</span>
+              <span className="block text-xs text-slate-500">
+                {prices[plan.id] ? prices[plan.id] + t(plan.periodKey) : t(plan.periodKey)}
+              </span>
+            </span>
+            <span className="shrink-0 text-sm font-medium text-slate-900">
+              {busy === plan.id ? t("store.working") : t("store.subscribe")}
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={restore}
+        disabled={!!busy}
+        className="mt-3 text-slate-600"
+      >
+        {busy === "restore" ? t("store.restoring") : t("store.restore")}
+      </Button>
+
+      {message && (
+        <p className={"mt-2 text-xs " + (failed ? "text-rose-500" : "text-emerald-600")}>{message}</p>
+      )}
+
+      <p className="mt-4 text-[11px] text-slate-500 leading-relaxed">{t("store.renewal")}</p>
+      <p className="mt-2 text-[11px] text-slate-500">
+        <Link to="/terms" className="underline underline-offset-2">{t("store.terms")}</Link>
+        {" · "}
+        <Link to="/privacy" className="underline underline-offset-2">{t("store.privacy")}</Link>
+      </p>
+    </div>
+  );
+}

@@ -3,6 +3,8 @@ import localize from "@/lib/i18n/localize";
 import { Card } from "@/components/ui/card";
 import { Lock, Check } from "lucide-react";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
+import StorePlans from "@/components/store/StorePlans";
+import { storePurchaseAvailable } from "@/lib/iap";
 
 const FEATURE_KEYS = [
   "paywall.feature1",
@@ -14,13 +16,15 @@ const FEATURE_KEYS = [
 ];
 
 /**
- * Shown in place of the plan cards inside the native iOS / Android build.
- * Apple and Google do not allow digital subscriptions to be sold outside their
- * own payment system, so this screen only describes what Premium includes: no
- * button, no price, no link out to the web checkout.
+ * The plans screen inside the native App Store / Play Store build. Premium is
+ * sold through the store's own in-app purchase, so there is no web checkout, no
+ * outside link and no price taken from the website: the store supplies its own
+ * local prices through StorePlans, which also carries Restore Purchases, the
+ * renewal line and the legal links.
  */
-export default function PlansPaywall() {
+export default function PlansPaywall({ onPurchased }) {
   const { t } = useTranslation();
+  const buyable = storePurchaseAvailable();
 
   return localize(
     <Card className="p-8 rounded-2xl shadow-sm border-slate-200/80 text-center max-w-md mx-auto">
@@ -28,16 +32,15 @@ export default function PlansPaywall() {
         <Lock className="w-6 h-6 text-slate-500" />
       </div>
       <h3 className="text-2xl font-semibold text-slate-900">{t("paywall.heading")}</h3>
-      <p className="mt-2 text-slate-500 text-[15px] leading-relaxed">
-        {t("paywall.body")}
-      </p>
+      <p className="mt-2 text-slate-500 text-[15px] leading-relaxed">{t("paywall.body")}</p>
       <ul className="text-left mt-5 space-y-2">
-        {FEATURE_KEYS.map((fk) => (
-          <li key={fk} className="flex items-start gap-2 text-sm text-slate-600">
-            <Check className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" /> {t(fk)}
+        {FEATURE_KEYS.map((key) => (
+          <li key={key} className="flex items-start gap-2 text-sm text-slate-600">
+            <Check className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" /> {t(key)}
           </li>
         ))}
       </ul>
+      {buyable && <StorePlans onPurchased={onPurchased} />}
     </Card>
   );
 }

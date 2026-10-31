@@ -568,11 +568,23 @@ const it = {
   "paywall.continue": "Continua al sito web",
   "paywall.opensInBrowser": "Si apre nel tuo browser. Cancella in qualsiasi momento.",
   "nativeEnded.heading": "La tua prova è terminata",
-  "nativeEnded.body": "Lies Buster Premium non si può acquistare dentro l'app. Se hai già un abbonamento acquistato sul sito, accedi con lo stesso account e ripristina qui il tuo accesso.",
+  "nativeEnded.body": "La tua prova è terminata. Scegli un piano in questa schermata, oppure ripristina un abbonamento che hai già.",
   "nativeEnded.restore": "Ripristina l'accesso",
   "nativeEnded.restoring": "Verifica…",
   "nativeEnded.none": "Su questo account non risulta ancora un abbonamento attivo.",
   "nativeEnded.signOut": "Esci",
+
+  // Acquisti in-app (versione App Store)
+  "store.subscribe": "Abbonati",
+  "store.working": "Un momento…",
+  "store.verified": "Il tuo abbonamento è attivo.",
+  "store.failed": "Non è stato possibile completare l'acquisto. Riprova.",
+  "store.restore": "Ripristina acquisti",
+  "store.restoring": "Ripristino…",
+  "store.none": "Nessun acquisto precedente trovato su questo account Apple.",
+  "store.renewal": "Il pagamento viene addebitato sul tuo account App Store alla conferma. L'abbonamento si rinnova automaticamente per lo stesso periodo salvo disdetta almeno 24 ore prima della scadenza, e puoi gestirlo o disdirlo nelle impostazioni del tuo account App Store.",
+  "store.terms": "Termini d'uso",
+  "store.privacy": "Informativa sulla privacy",
 
   // Membership dialog (plans window)
   "subDialog.eyebrow": "Abbonamento Premium",

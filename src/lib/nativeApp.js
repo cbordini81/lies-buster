@@ -34,6 +34,13 @@ export function isNativeMobileApp() {
     /iPhone|iPad|iPod/.test(ua) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
+  // Social and mail apps open links in an embedded browser of their own, and
+  // those carry no Safari token either. Without this list their visitors were
+  // taken for the store build and never saw the checkout at all.
+  if (isIOS && /FBAN|FBAV|FB_IAB|Instagram|Line\/|Snapchat|Twitter|Pinterest|LinkedInApp|MicroMessenger|GSA\/|musical_ly|BytedanceWebview|Trill|TikTok/i.test(ua)) {
+    return false;
+  }
+
   // Every iOS browser carries its own token (Safari, CriOS, FxiOS, EdgiOS,
   // OPiOS). An iOS webview with none of them is an app's embedded webview.
   if (isIOS && !/Safari|CriOS|FxiOS|EdgiOS|OPiOS/.test(ua)) return true;

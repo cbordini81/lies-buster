@@ -576,11 +576,23 @@ const en = {
   "paywall.continue": "Continue to website",
   "paywall.opensInBrowser": "Opens in your browser. Cancel anytime.",
   "nativeEnded.heading": "Your trial has ended",
-  "nativeEnded.body": "Lies Buster Premium cannot be bought inside the app. If you already have a membership from the website, sign in with that same account and restore your access here.",
+  "nativeEnded.body": "Your trial has ended. Choose a plan on this screen, or restore a membership you already have.",
   "nativeEnded.restore": "Restore access",
   "nativeEnded.restoring": "Checking…",
   "nativeEnded.none": "No active membership was found on this account yet.",
   "nativeEnded.signOut": "Sign out",
+
+  // In-app purchase (App Store build)
+  "store.subscribe": "Subscribe",
+  "store.working": "One moment…",
+  "store.verified": "Your membership is active.",
+  "store.failed": "The purchase could not be completed. Please try again.",
+  "store.restore": "Restore purchases",
+  "store.restoring": "Restoring…",
+  "store.none": "No previous purchase was found on this Apple account.",
+  "store.renewal": "Payment is charged to your App Store account at confirmation. The subscription renews automatically for the same period unless cancelled at least 24 hours before it ends, and can be managed or cancelled in your App Store account settings.",
+  "store.terms": "Terms of Use",
+  "store.privacy": "Privacy Policy",
 
   // Membership dialog (plans window)
   "subDialog.eyebrow": "Premium membership",

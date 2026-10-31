@@ -3,7 +3,8 @@ import localize from "@/lib/i18n/localize";
 import { Lock, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { base44 } from "@/api/base44Client";
-import { getAccessStatus, hasAccess } from "@/lib/accessCheck";
+import { getAccessStatus, hasAccess, resetAccessCache } from "@/lib/accessCheck";
+import { restoreStorePurchases, storePurchaseAvailable } from "@/lib/iap";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 
 /**
@@ -24,6 +25,13 @@ export default function NativeTrialEnded({ onRestored, compact = false }) {
   const restore = async () => {
     setChecking(true);
     setNotFound(false);
+    // A membership bought through the App Store belongs to the Apple account,
+    // so the store's own transactions are replayed first; the server checks
+    // each one with Apple before granting anything here.
+    if (storePurchaseAvailable()) {
+      await restoreStorePurchases().catch(() => ({ active: false }));
+      resetAccessCache();
+    }
     const status = await getAccessStatus({ force: true });
     if (hasAccess(status)) {
       if (onRestored) onRestored(status);
