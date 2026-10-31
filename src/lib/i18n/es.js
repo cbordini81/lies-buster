@@ -546,6 +546,12 @@ const es = {
   // Paywall and plans — additional
   "paywall.heading": "Lies Buster Premium",
   "paywall.body": "Premium desbloquea todos los análisis, el desglose completo de parámetros, el historial guardado y todas las lecturas. Tu acceso pertenece a tu cuenta, así que al iniciar sesión en cualquier dispositivo lo tienes contigo.",
+  "paywall.feature1": "Análisis ilimitados de engaño y comportamiento",
+  "paywall.feature2": "Desglose completo de más de 600 parámetros",
+  "paywall.feature3": "Guarda y compara tu historial",
+  "paywall.feature4": "Lecturas de Tarot interactivas ilimitadas",
+  "paywall.feature5": "Acceso completo al tablón de la comunidad",
+  "paywall.feature6": "Herramientas Astro, Llamas Gemelas y Luna llena",
   "paywall.continue": "Continuar en la web",
   "paywall.opensInBrowser": "Se abre en tu navegador. Cancela cuando quieras.",
   "nativeEnded.heading": "Tu prueba ha terminado",
