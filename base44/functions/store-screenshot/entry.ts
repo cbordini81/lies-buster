@@ -10,19 +10,19 @@ const BASE =
   'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/';
 
 const PRESETS: Record<string, { width: number; height: number; filename: string; source: string }> = {
-  // 13-inch iPad (iPad Pro 13"), portrait
+  // 13-inch iPad (iPad Pro 13"), portrait — dramatic poster, 3:4
   ipad13: {
     width: 2064,
     height: 2752,
     filename: 'lies-buster-ipad13-2064x2752.png',
-    source: BASE + 'e02358956_lies-buster-ipad-art-4.png',
+    source: BASE + 'a55e61d9a_generated_99e6bac7.png',
   },
-  // iPhone with Dynamic Island, 6.9-inch (16 Pro Max), portrait
+  // iPhone with Dynamic Island, 6.9-inch (16 Pro Max), portrait — tall poster
   iphone69: {
     width: 1320,
     height: 2868,
     filename: 'lies-buster-iphone69-1320x2868.png',
-    source: BASE + '00486c9ee_lies-buster-d63-1.png',
+    source: BASE + '09aed8e7d_generated_903d49bc.png',
   },
 };
 
@@ -99,11 +99,20 @@ export default async function (req: Request) {
       height: decoded.height,
       data: toRgba(decoded),
     };
-    const data =
+    const rgba =
       source.width === preset.width && source.height === preset.height
         ? source.data
         : toExactSize(source, preset.width, preset.height);
-    const png = encodePng({ width: preset.width, height: preset.height, data, channels: 4 });
+
+    // App Store screenshots carry no transparency, and dropping it keeps the
+    // file comfortably inside Apple's size limit.
+    const rgb = new Uint8Array((preset.width * preset.height) * 3);
+    for (let i = 0, j = 0; i < rgba.length; i += 4, j += 3) {
+      rgb[j] = rgba[i];
+      rgb[j + 1] = rgba[i + 1];
+      rgb[j + 2] = rgba[i + 2];
+    }
+    const png = encodePng({ width: preset.width, height: preset.height, data: rgb, channels: 3 });
 
     return new Response(png, {
       status: 200,
