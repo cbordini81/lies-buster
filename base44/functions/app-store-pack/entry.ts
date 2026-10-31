@@ -71,6 +71,56 @@ const ASSETS: Record<string, { url: string; filename: string }> = {
     url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/a8ef8094c_lies-buster-search-results-3840x2160.png',
     filename: '11-lies-buster-search-results-3840x2160.png',
   },
+  // iPhone 6.5" display — same cards, second phone slot
+  'duo-1': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/caa6216f1_lies-buster-duo-1.png',
+    filename: '12-lies-buster-iphone65-1-1242x2688.png',
+  },
+  'duo-2': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/a20ff9892_lies-buster-duo-2.png',
+    filename: '13-lies-buster-iphone65-2-1242x2688.png',
+  },
+  'duo-3': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/6d2e53e24_lies-buster-duo-3.png',
+    filename: '14-lies-buster-iphone65-3-1242x2688.png',
+  },
+  'duo-4': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/967e66db6_lies-buster-duo-4.png',
+    filename: '15-lies-buster-iphone65-4-1242x2688.png',
+  },
+  'duo-5': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/d6d046c22_lies-buster-duo-5.png',
+    filename: '16-lies-buster-iphone65-5-1242x2688.png',
+  },
+  'duo-6': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/99d48d706_lies-buster-duo-6.png',
+    filename: '17-lies-buster-iphone65-6-1242x2688.png',
+  },
+  // iPad 11-inch
+  'ipad11-1': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/1e77e2629_lies-buster-ipad11-1.png',
+    filename: 'ipad11-1-lies-buster-1668x2388.png',
+  },
+  'ipad11-2': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/c200b44b1_lies-buster-ipad11-2.png',
+    filename: 'ipad11-2-lies-buster-1668x2388.png',
+  },
+  'ipad11-3': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/3e9f0f683_lies-buster-ipad11-3.png',
+    filename: 'ipad11-3-lies-buster-1668x2388.png',
+  },
+  'ipad11-4': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/9dbaaee3c_lies-buster-ipad11-4.png',
+    filename: 'ipad11-4-lies-buster-1668x2388.png',
+  },
+  'ipad11-5': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/1da66c6b5_lies-buster-ipad11-5.png',
+    filename: 'ipad11-5-lies-buster-1668x2388.png',
+  },
+  'ipad11-6': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/537357081_lies-buster-ipad11-6.png',
+    filename: 'ipad11-6-lies-buster-1668x2388.png',
+  },
 };
 
 export default async function (req: Request) {
