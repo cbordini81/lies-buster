@@ -19,7 +19,8 @@ export default async function(req) {
         'Content-Type': 'image/png',
         'Content-Disposition': `attachment; filename="${FILENAME}"`,
         'Content-Length': String(bytes.byteLength),
-        'Cache-Control': 'public, max-age=3600',
+        'Cache-Control': 'no-store, no-cache, must-revalidate',
+        'Pragma': 'no-cache',
       },
     });
   } catch (error) {
