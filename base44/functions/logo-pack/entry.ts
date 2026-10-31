@@ -5,6 +5,10 @@
 // returns each one as a real download with its own filename. Only these fixed
 // assets are served, so the endpoint can never be pointed at another file.
 const FILES: Record<string, { url: string; name: string }> = {
+  banner: {
+    url: 'https://media.base44.com/images/public/6aafd5c24c489833c29eef62/ec4cb993e_lies-buster-banner-5244x2950.png',
+    name: 'lies-buster-banner-5244x2950.png',
+  },
   '5244x2950': {
     url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/525d5d719_lies-buster-5244x2950.png',
     name: 'lies-buster-5244x2950.png',

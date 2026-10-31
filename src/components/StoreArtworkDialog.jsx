@@ -7,7 +7,12 @@ import { Download, Loader2, Check } from "lucide-react";
 // blob download with a real filename — a file, not a page.
 const FILES = [
   {
-    label: "5244 × 2950",
+    label: "5244 × 2950 — banner",
+    name: "lies-buster-banner-5244x2950.png",
+    url: "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/ec4cb993e_lies-buster-banner-5244x2950.png",
+  },
+  {
+    label: "5244 × 2950 — logo only",
     name: "lies-buster-5244x2950.png",
     url: "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/525d5d719_lies-buster-5244x2950.png",
   },
