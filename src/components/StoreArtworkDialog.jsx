@@ -1,0 +1,82 @@
+import React, { useState } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Download, Loader2, Check } from "lucide-react";
+
+// The artwork lives in public storage. A storage link opens in the browser
+// instead of saving, so each row fetches the bytes and hands the browser a
+// blob download with a real filename — a file, not a page.
+const FILES = [
+  {
+    label: "5244 × 2950",
+    name: "lies-buster-5244x2950.png",
+    url: "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/525d5d719_lies-buster-5244x2950.png",
+  },
+  {
+    label: "3840 × 2560",
+    name: "lies-buster-3840x2560.png",
+    url: "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/ebb9c3552_lies-buster-3840x2560.png",
+  },
+  {
+    label: "1920 × 1280",
+    name: "lies-buster-1920x1280.png",
+    url: "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/a345a5e10_lies-buster-1920x1280.png",
+  },
+];
+
+export default function StoreArtworkDialog({ open, onOpenChange }) {
+  const [busy, setBusy] = useState("");
+  const [done, setDone] = useState("");
+
+  const save = async (file) => {
+    setBusy(file.name);
+    setDone("");
+    try {
+      const res = await fetch(file.url);
+      const blob = await res.blob();
+      const href = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = href;
+      a.download = file.name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(href), 15000);
+      setDone(file.name);
+    } finally {
+      setBusy("");
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-sm">
+        <DialogHeader>
+          <DialogTitle>Store artwork</DialogTitle>
+          <DialogDescription>Tap a size and the PNG saves to your device.</DialogDescription>
+        </DialogHeader>
+        <div className="mt-2 space-y-2">
+          {FILES.map((file) => (
+            <button
+              key={file.name}
+              onClick={() => save(file)}
+              disabled={!!busy}
+              className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition text-left disabled:opacity-60"
+            >
+              <span>
+                <span className="block text-sm font-semibold text-slate-900">{file.label}</span>
+                <span className="block text-xs text-slate-500">{file.name}</span>
+              </span>
+              {busy === file.name ? (
+                <Loader2 className="w-4 h-4 animate-spin text-slate-500" />
+              ) : done === file.name ? (
+                <Check className="w-4 h-4 text-emerald-600" />
+              ) : (
+                <Download className="w-4 h-4 text-slate-500" />
+              )}
+            </button>
+          ))}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

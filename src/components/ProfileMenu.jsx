@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import localize from "@/lib/i18n/localize";
 import { base44 } from "@/api/base44Client";
-import { Image as ImageIcon, LogOut, Loader2, Camera, Pencil, Check, History, CreditCard, Heart, Inbox, Settings, KeyRound, Trash2 } from "lucide-react";
+import { Image as ImageIcon, LogOut, Loader2, Camera, Pencil, Check, History, CreditCard, Heart, Inbox, Settings, KeyRound, Trash2, Download } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/lib/AuthContext";
@@ -10,6 +10,7 @@ import MembershipDialog from "@/components/MembershipDialog";
 import TrialStatusNote from "@/components/TrialStatusNote";
 import AdminAccessGrant from "@/components/AdminAccessGrant";
 import DeleteAccountDialog from "@/components/DeleteAccountDialog";
+import StoreArtworkDialog from "@/components/StoreArtworkDialog";
 import { StarEmblem } from "@/components/ElevationBadges";
 import Medallion from "@/components/Medallion";
 import UserBadge from "@/components/UserBadge";
@@ -29,6 +30,7 @@ export default function ProfileMenu({ onNavigate }) {
   const [subDialogOpen, setSubDialogOpen] = useState(false);
   const [grantOpen, setGrantOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [artworkOpen, setArtworkOpen] = useState(false);
   const fileRef = useRef(null);
   const menuRef = useRef(null);
 
@@ -265,6 +267,14 @@ export default function ProfileMenu({ onNavigate }) {
                   <KeyRound className="w-4 h-4" /> {t("admin.grants")}
                 </button>
               )}
+              {user?.role === "admin" && (
+                <button
+                  onClick={() => { setArtworkOpen(true); setOpen(false); }}
+                  className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition"
+                >
+                  <Download className="w-4 h-4" /> Store artwork
+                </button>
+              )}
             </div>
           )}
 
@@ -312,6 +322,8 @@ export default function ProfileMenu({ onNavigate }) {
       <AdminAccessGrant open={grantOpen} onOpenChange={setGrantOpen} />
 
       <DeleteAccountDialog open={deleteOpen} onOpenChange={setDeleteOpen} />
+
+      <StoreArtworkDialog open={artworkOpen} onOpenChange={setArtworkOpen} />
     </div>
   );
 }
