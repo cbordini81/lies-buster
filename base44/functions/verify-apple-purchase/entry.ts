@@ -35,6 +35,21 @@ function readPayload(jws: string): Record<string, unknown> {
   return JSON.parse(new TextDecoder().decode(bytes));
 }
 
+// The .p8 arrives through a secrets field, and a pasted key can carry the
+// quotation marks of the surrounding config, literal "\n" sequences, or the
+// bare base64 body without its PEM header. Rebuild it into the one form the
+// signer accepts so a correctly copied key never fails on formatting.
+function normalizePrivateKey(raw: string): string {
+  let value = String(raw || '').trim().replace(/^["']|["']$/g, '').trim();
+  value = value.replace(/\\n/g, '\n');
+  if (!value.includes('-----BEGIN')) {
+    const body = value.replace(/\s+/g, '').replace(/-----(BEGIN|END) PRIVATE KEY-----/g, '');
+    const wrapped = body.match(/.{1,64}/g)?.join('\n') || body;
+    value = '-----BEGIN PRIVATE KEY-----\n' + wrapped + '\n-----END PRIVATE KEY-----';
+  }
+  return value;
+}
+
 // Returns the transaction Apple reports for that id, 'not-found', or null when
 // the function is not configured yet.
 async function lookUpTransaction(transactionId: string): Promise<any> {
@@ -44,7 +59,10 @@ async function lookUpTransaction(transactionId: string): Promise<any> {
   const bundleId = secrets.get('APPLE_BUNDLE_ID');
   if (!issuerId || !keyId || !privateKey || !bundleId) return null;
 
-  const key = await importPKCS8(privateKey.replace(/\\n/g, '\n'), 'ES256');
+  // A key that cannot be read means the setup is incomplete, not that the
+  // purchase is bad: say so plainly instead of failing like a payment error.
+  const key = await importPKCS8(normalizePrivateKey(privateKey), 'ES256').catch(() => null);
+  if (!key) return 'bad-key';
   const token = await new SignJWT({ bid: bundleId })
     .setProtectedHeader({ alg: 'ES256', kid: keyId, typ: 'JWT' })
     .setIssuer(issuerId)
@@ -90,6 +108,10 @@ export default async function (req) {
     const transaction = await lookUpTransaction(transactionId);
     if (transaction === null) {
       return Response.json({ active: false, error: 'In-app purchase is not set up yet' }, { status: 503 });
+    }
+    if (transaction === 'bad-key') {
+      console.error('Apple private key is not a readable .p8 key');
+      return Response.json({ active: false, error: 'The Apple private key saved is not a valid .p8 file' }, { status: 503 });
     }
     if (transaction === 'not-found') {
       return Response.json({ active: false, error: 'Apple does not recognise this purchase' }, { status: 404 });
