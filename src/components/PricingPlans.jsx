@@ -243,7 +243,7 @@ export default function PricingPlans() {
                   onClick={() => handlePayPalSubscribe(plan)}
                   disabled={loadingId === plan.id || loadingId === `paypal-${plan.id}`}
                   variant="outline"
-                  className="w-full rounded-full border-[#0070ba] text-[#0070ba] hover:bg-[#0070ba]/5">
+                  className="w-full rounded-full mt-2 border-[#0070ba] text-[#0070ba] hover:bg-[#0070ba]/5">
 
                     {loadingId === `paypal-${plan.id}` ? "…" : t("plans.paypal")}
                   </Button>
@@ -259,7 +259,7 @@ export default function PricingPlans() {
         })}
       </div>
 
-      <div className="flex items-center justify-center gap-2 mt-6">
+      <div className="flex flex-wrap items-center justify-center gap-2 mt-6 px-2">
         <span className="text-xs text-slate-400">{t("plans.currency")}:</span>
         {CURRENCIES.map((c) =>
         <button
