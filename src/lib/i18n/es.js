@@ -506,6 +506,8 @@ const es = {
   "subDialog.title": "Planes de membresía",
   "subDialog.features": "Lo que desbloquea la membresía",
   "subDialog.cancelMembership": "Cancelar mi suscripción",
+  "subDialog.appleManage": "Tu suscripción se factura a través de Apple. Puedes gestionarla o cancelarla en los ajustes de suscripciones del App Store.",
+  "subDialog.appleOpen": "Abrir ajustes del App Store",
   "subDialog.cancelConfirmBody": "¿Seguro? Tu acceso premium termina de inmediato y puedes suscribirte de nuevo aquí abajo cuando quieras.",
   "subDialog.cancelConfirm": "Sí, cancelar mi suscripción",
   "subDialog.cancelKeep": "Mantener mi suscripción",

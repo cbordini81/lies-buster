@@ -591,6 +591,8 @@ const it = {
   "subDialog.title": "Piani di abbonamento",
   "subDialog.features": "Cosa sblocca l'abbonamento",
   "subDialog.cancelMembership": "Annulla il mio abbonamento",
+  "subDialog.appleManage": "Il tuo abbonamento viene addebitato da Apple. Puoi gestirlo o annullarlo dalle impostazioni degli abbonamenti dell'App Store.",
+  "subDialog.appleOpen": "Apri le impostazioni dell'App Store",
   "subDialog.cancelConfirmBody": "Sei sicuro? Il tuo accesso premium termina subito e puoi riabbonarti qui sotto quando vuoi.",
   "subDialog.cancelConfirm": "Sì, annulla il mio abbonamento",
   "subDialog.cancelKeep": "Mantieni il mio abbonamento",

@@ -599,6 +599,8 @@ const en = {
   "subDialog.title": "Membership plans",
   "subDialog.features": "What membership unlocks",
   "subDialog.cancelMembership": "Cancel my membership",
+  "subDialog.appleManage": "Your membership is billed by Apple. You can manage or cancel it in your App Store subscription settings.",
+  "subDialog.appleOpen": "Open App Store settings",
   "subDialog.cancelConfirmBody": "Are you sure? Your premium access ends right away, and you can subscribe again anytime below.",
   "subDialog.cancelConfirm": "Yes, cancel my membership",
   "subDialog.cancelKeep": "Keep my membership",

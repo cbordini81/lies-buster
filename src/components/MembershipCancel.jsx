@@ -3,6 +3,7 @@ import localize from "@/lib/i18n/localize";
 import { base44 } from "@/api/base44Client";
 import { resetAccessCache } from "@/lib/accessCheck";
 import { resetPremiumCache } from "@/lib/premiumCheck";
+import { isNativeMobileApp } from "@/lib/nativeApp";
 import { Loader2 } from "lucide-react";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 
@@ -19,6 +20,12 @@ export default function MembershipCancel() {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    // The store build's membership is Apple's to read, so the providers below
+    // are never asked about it.
+    if (isNativeMobileApp()) {
+      setLoaded(true);
+      return;
+    }
     let alive = true;
     base44.functions
       .invoke("cancel-subscription", {})
@@ -57,6 +64,26 @@ export default function MembershipCancel() {
     }
     setBusy(false);
   };
+
+  // An App Store membership is billed by Apple and only Apple can stop it: this
+  // app can neither read nor cancel it. Offering a cancel button here would take
+  // away access while Apple carried on charging, so the member is sent to the
+  // App Store's own subscription settings instead.
+  if (isNativeMobileApp()) {
+    return localize(
+      <div className="mx-auto mt-8 max-w-md rounded-2xl border border-slate-200 bg-slate-50/70 px-5 py-4 text-center">
+        <p className="text-xs leading-relaxed text-slate-600">{t("subDialog.appleManage")}</p>
+        <a
+          href="https://apps.apple.com/account/subscriptions"
+          target="_blank"
+          rel="noreferrer"
+          className="mt-3 inline-block rounded-full border border-slate-300 px-4 py-2 text-xs font-medium text-slate-700 transition hover:bg-white"
+        >
+          {t("subDialog.appleOpen")}
+        </a>
+      </div>
+    );
+  }
 
   if (!loaded || (!hasMembership && !canceled)) return null;
 
