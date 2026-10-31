@@ -3,6 +3,30 @@
 // with the exact filename Apple should see, so a click saves the PNG instead of
 // opening it. Only the presets below can be requested — no caller-supplied URL.
 const ASSETS: Record<string, { url: string; filename: string }> = {
+  'ipad-1': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/14a017a58_lies-buster-ipad-2064x2752-1.png',
+    filename: 'ipad-1-lies-buster-2064x2752.png',
+  },
+  'ipad-2': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/d61423b19_lies-buster-ipad-2064x2752-2.png',
+    filename: 'ipad-2-lies-buster-2064x2752.png',
+  },
+  'ipad-3': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/f8d0ba8d1_lies-buster-ipad-2064x2752-3.png',
+    filename: 'ipad-3-lies-buster-2064x2752.png',
+  },
+  'ipad-4': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/7846bd3ed_lies-buster-ipad-2064x2752-4.png',
+    filename: 'ipad-4-lies-buster-2064x2752.png',
+  },
+  'ipad-5': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/41ee7ece6_lies-buster-ipad-2064x2752-5.png',
+    filename: 'ipad-5-lies-buster-2064x2752.png',
+  },
+  'ipad-6': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/f8c702ba3_lies-buster-ipad-2064x2752-6.png',
+    filename: 'ipad-6-lies-buster-2064x2752.png',
+  },
   header: {
     url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/1e01c5a94_lies-buster-header.png',
     filename: '1-lies-buster-header-3840x1646.png',
