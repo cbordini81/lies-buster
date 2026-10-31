@@ -9,7 +9,7 @@ const FILES = [
   {
     label: "5244 × 2950 — banner",
     name: "lies-buster-banner-5244x2950.png",
-    url: "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/ec4cb993e_lies-buster-banner-5244x2950.png",
+    url: "https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/b056f25d0_lies-buster-banner-5244x2950.png",
   },
   {
     label: "5244 × 2950 — logo only",
