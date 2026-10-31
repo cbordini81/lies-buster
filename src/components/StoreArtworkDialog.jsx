@@ -32,6 +32,21 @@ const FILES = [
     url: `${STORE_SCREENSHOT}?f=duoOuter`,
   },
   {
+    label: "App Store — Apple Watch Ultra (422 × 514)",
+    name: "lies-buster-watch-ultra-422x514.png",
+    url: `${STORE_SCREENSHOT}?f=watchUltra`,
+  },
+  {
+    label: "App Store — Apple Watch 46mm (416 × 496)",
+    name: "lies-buster-watch-46mm-416x496.png",
+    url: `${STORE_SCREENSHOT}?f=watch46`,
+  },
+  {
+    label: "App Store — Apple Watch 45mm (396 × 484)",
+    name: "lies-buster-watch-45mm-396x484.png",
+    url: `${STORE_SCREENSHOT}?f=watch45`,
+  },
+  {
     label: "App Store — 13-inch iPad (2064 × 2752)",
     name: "lies-buster-ipad13-2064x2752.png",
     url: `${STORE_SCREENSHOT}?f=ipad13`,

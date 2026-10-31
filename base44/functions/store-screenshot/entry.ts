@@ -84,6 +84,33 @@ const PRESETS: Record<
     logoWidth: 0.42,
     logoCenterY: 0.2,
   },
+  // Apple Watch, Ultra 4/3 — the newest accepted watch size.
+  watchUltra: {
+    width: 422,
+    height: 514,
+    filename: 'lies-buster-watch-ultra-422x514.png',
+    source: BASE + '1f7cb1a1c_generated_a05c62d6.png',
+    logoWidth: 0.38,
+    logoCenterY: 0.22,
+  },
+  // Apple Watch Series 10/11/12.
+  watch46: {
+    width: 416,
+    height: 496,
+    filename: 'lies-buster-watch-46mm-416x496.png',
+    source: BASE + '1f7cb1a1c_generated_a05c62d6.png',
+    logoWidth: 0.38,
+    logoCenterY: 0.22,
+  },
+  // Apple Watch Series 7/8/9.
+  watch45: {
+    width: 396,
+    height: 484,
+    filename: 'lies-buster-watch-45mm-396x484.png',
+    source: BASE + '1f7cb1a1c_generated_a05c62d6.png',
+    logoWidth: 0.38,
+    logoCenterY: 0.22,
+  },
 };
 
 // Reads any decoded PNG as straight RGBA, whatever channel count it arrived in.
