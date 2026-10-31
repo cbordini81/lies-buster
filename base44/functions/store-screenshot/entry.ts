@@ -9,20 +9,39 @@ import { decode as decodePng, encode as encodePng } from 'npm:fast-png@6.2.0';
 const BASE =
   'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/';
 
-const PRESETS: Record<string, { width: number; height: number; filename: string; source: string }> = {
+// The brand mark itself. It is always laid over the poster art, never left out
+// and never redrawn by an image model.
+const LOGO =
+  'https://media.base44.com/images/public/6aafd5c24c489833c29eef62/efa7fb120_logo.png';
+
+const PRESETS: Record<
+  string,
+  {
+    width: number;
+    height: number;
+    filename: string;
+    source: string;
+    logoWidth: number;
+    logoCenterY: number;
+  }
+> = {
   // 13-inch iPad (iPad Pro 13"), portrait — dramatic poster, 3:4
   ipad13: {
     width: 2064,
     height: 2752,
     filename: 'lies-buster-ipad13-2064x2752.png',
-    source: BASE + 'a55e61d9a_generated_99e6bac7.png',
+    source: BASE + '1f7cb1a1c_generated_a05c62d6.png',
+    logoWidth: 0.42,
+    logoCenterY: 0.2,
   },
   // iPhone with Dynamic Island, 6.9-inch (16 Pro Max), portrait — tall poster
   iphone69: {
     width: 1320,
     height: 2868,
     filename: 'lies-buster-iphone69-1320x2868.png',
-    source: BASE + '09aed8e7d_generated_903d49bc.png',
+    source: BASE + '701ba46d7_generated_435d5a73.png',
+    logoWidth: 0.56,
+    logoCenterY: 0.165,
   },
 };
 
@@ -79,6 +98,52 @@ function toExactSize(src: { width: number; height: number; data: Uint8Array }, w
   return out;
 }
 
+// Lays the brand mark over the finished canvas. The mark arrives as a square
+// tile carrying its own dark surround, so it is feathered into a soft circle:
+// the artwork melts into the poster instead of sitting on it as a pasted square.
+function overlayLogo(
+  canvas: Uint8Array,
+  canvasWidth: number,
+  canvasHeight: number,
+  logo: { width: number; height: number; data: Uint8Array },
+  size: number,
+  centerY: number
+) {
+  const mark =
+    logo.width === size && logo.height === size
+      ? logo.data
+      : toExactSize(logo, size, size);
+  const x0 = Math.round((canvasWidth - size) / 2);
+  const y0 = Math.round(centerY - size / 2);
+  const radius = size / 2;
+  const solid = 0.7; // fully opaque to here, then fades out to the edge
+
+  for (let y = 0; y < size; y++) {
+    const ty = y0 + y;
+    if (ty < 0 || ty >= canvasHeight) continue;
+    const cy = y + 0.5 - radius;
+    for (let x = 0; x < size; x++) {
+      const tx = x0 + x;
+      if (tx < 0 || tx >= canvasWidth) continue;
+      const cx = x + 0.5 - radius;
+      const distance = Math.sqrt(cx * cx + cy * cy) / radius;
+      if (distance >= 1) continue;
+
+      let alpha = 1;
+      if (distance > solid) {
+        const t = (distance - solid) / (1 - solid);
+        alpha = 1 - t * t * (3 - 2 * t);
+      }
+
+      const from = (size * y + x) << 2;
+      const to = (canvasWidth * ty + tx) << 2;
+      for (let ch = 0; ch < 3; ch++) {
+        canvas[to + ch] = Math.round(canvas[to + ch] * (1 - alpha) + mark[from + ch] * alpha);
+      }
+    }
+  }
+}
+
 export default async function (req: Request) {
   try {
     const name = new URL(req.url).searchParams.get('f') || '';
@@ -104,15 +169,38 @@ export default async function (req: Request) {
         ? source.data
         : toExactSize(source, preset.width, preset.height);
 
+    // The brand mark goes on every poster, always from the real file.
+    const markUpstream = await fetch(LOGO, { signal: AbortSignal.timeout(30000) });
+    if (!markUpstream.ok) return Response.json({ error: 'Brand mark unavailable' }, { status: 502 });
+    const markDecoded = decodePng(new Uint8Array(await markUpstream.arrayBuffer()));
+    overlayLogo(
+      rgba,
+      preset.width,
+      preset.height,
+      { width: markDecoded.width, height: markDecoded.height, data: toRgba(markDecoded) },
+      Math.round(preset.width * preset.logoWidth),
+      Math.round(preset.height * preset.logoCenterY)
+    );
+
     // App Store screenshots carry no transparency, and dropping it keeps the
     // file comfortably inside Apple's size limit.
+    // A single level of noise is added while the transparency is dropped: dark
+    // cinematic gradients otherwise show visible step banding once Apple
+    // re-compresses them.
     const rgb = new Uint8Array((preset.width * preset.height) * 3);
     for (let i = 0, j = 0; i < rgba.length; i += 4, j += 3) {
-      rgb[j] = rgba[i];
-      rgb[j + 1] = rgba[i + 1];
-      rgb[j + 2] = rgba[i + 2];
+      const dither = rgba[i] < 48 && Math.random() < 0.5 ? 1 : 0;
+      rgb[j] = Math.min(255, rgba[i] + dither);
+      rgb[j + 1] = Math.min(255, rgba[i + 1] + dither);
+      rgb[j + 2] = Math.min(255, rgba[i + 2] + dither);
     }
-    const png = encodePng({ width: preset.width, height: preset.height, data: rgb, channels: 3 });
+    const png = encodePng({
+      width: preset.width,
+      height: preset.height,
+      data: rgb,
+      channels: 3,
+      level: 9,
+    });
 
     return new Response(png, {
       status: 200,
