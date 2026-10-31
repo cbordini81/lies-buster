@@ -20,8 +20,8 @@ const ASSETS: Record<string, { url: string; filename: string }> = {
     filename: '4-lies-buster-screenshot-3-1179x2556.png',
   },
   search: {
-    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/549808a5f_lies-buster-search-results.png',
-    filename: '5-lies-buster-search-results-3840x2560.png',
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/a8ef8094c_lies-buster-search-results-3840x2160.png',
+    filename: '5-lies-buster-search-results-3840x2160.png',
   },
 };
 
