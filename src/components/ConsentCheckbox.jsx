@@ -1,12 +1,15 @@
 import React from "react";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
 
 /**
  * The sign-up acceptance the stores and privacy law both expect: a member
  * consciously agrees to the Terms of Use and the Privacy Policy before an
- * account is created. The policy pages open in a new tab so a half-filled
- * sign-up form is never lost.
+ * account is created.
+ *
+ * The policy links open in this same tab, on purpose. The app also ships inside
+ * the iOS wrapper, where a new-tab link can silently do nothing — and a member
+ * who cannot reach the policy has not really agreed to it. Tapping a policy
+ * link also must not tick the box, so only the box itself records the choice.
  */
 export default function ConsentCheckbox({ checked, onCheckedChange, id = "consent" }) {
   return (
@@ -15,17 +18,13 @@ export default function ConsentCheckbox({ checked, onCheckedChange, id = "consen
         id={id}
         checked={checked}
         onCheckedChange={onCheckedChange}
+        aria-label="I agree to the Terms of Use and Privacy Policy"
         className="mt-0.5 shrink-0"
       />
-      <Label
-        htmlFor={id}
-        className="text-xs font-normal leading-relaxed text-muted-foreground cursor-pointer"
-      >
+      <div className="text-xs leading-relaxed text-muted-foreground">
         I have read and agree to the{" "}
         <a
           href="/terms"
-          target="_blank"
-          rel="noopener noreferrer"
           className="text-primary hover:underline underline-offset-2"
         >
           Terms of Use
@@ -33,14 +32,12 @@ export default function ConsentCheckbox({ checked, onCheckedChange, id = "consen
         and the{" "}
         <a
           href="/privacy"
-          target="_blank"
-          rel="noopener noreferrer"
           className="text-primary hover:underline underline-offset-2"
         >
           Privacy Policy
         </a>
         , including how my information is collected and used.
-      </Label>
+      </div>
     </div>
   );
 }
