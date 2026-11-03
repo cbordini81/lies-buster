@@ -1,3 +1,5 @@
+import { stampLedger } from './trialLedger.ts';
+
 // Authoritative access check — shared by all gated backend functions.
 //
 // Reads the Entitlement entity — whose writes are admin-only (set by the
@@ -97,6 +99,14 @@ export async function markPlanTrialUsed(base44, userId) {
     [{ user_id: userId, plan_trial_used: true }],
     { key: 'user_id' }
   );
+  // Stamp the address too: the Entitlement row is deleted with the account, and
+  // the free week must stay spent even after that.
+  try {
+    const user = await base44.asServiceRole.entities.User.get(userId);
+    await stampLedger(base44, user?.email, { plan_trial_used: true });
+  } catch (e) {
+    console.error('plan trial ledger stamp failed:', e.message);
+  }
 }
 
 // Finds an app user id by email address. The runtime refuses filter() on the

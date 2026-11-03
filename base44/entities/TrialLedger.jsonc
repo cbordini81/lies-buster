@@ -1,0 +1,53 @@
+{
+  "name": "TrialLedger",
+  "type": "object",
+  "properties": {
+    "email": {
+      "type": "string",
+      "description": "The address, lowercased, the free trial belongs to. This outlives the account, so deleting an account and signing up again with the same address cannot earn another trial"
+    },
+    "trial_used": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the one-time 7-day first-use trial on this address has been spent"
+    },
+    "trial_start_date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "trial_end_date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "plan_trial_used": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the one-time free first week on the weekly plan has been spent on this address"
+    }
+  },
+  "required": [
+    "email"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

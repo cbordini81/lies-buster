@@ -1,6 +1,7 @@
 import { secrets } from "base44:runtime";
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.52";
 import { getClientIP, createRateLimiter } from "../../shared/rateLimit.ts";
+import { findLedger } from "../../shared/trialLedger.ts";
 
 // Bound checkout-session creation per IP per hour so a public caller cannot
 // spam Stripe API calls with the app's credentials.
@@ -81,7 +82,13 @@ export default async function(req) {
     if (trialDays > 0) {
       const entRes = await base44.asServiceRole.entities.Entitlement.filter({ user_id: user.id }, { limit: 1 });
       const ent = entRes?.items?.[0];
+      // The address ledger covers a member who deleted their account and signed
+      // up again: their Entitlement is gone, but the free week stays spent.
       if (ent?.plan_trial_used) effectiveTrialDays = 0;
+      else {
+        const ledger = await findLedger(base44, user.email);
+        if (ledger?.plan_trial_used || ledger?.ledgerUnavailable) effectiveTrialDays = 0;
+      }
     }
 
     const params = new URLSearchParams();

@@ -3,6 +3,7 @@ import { createClientFromRequest } from "npm:@base44/sdk@0.8.52";
 import { getClientIP, createRateLimiter } from "../../shared/rateLimit.ts";
 import { requireUser } from "../../shared/auth.ts";
 import { PAYPAL_PLAN_IDS, PAYPAL_NO_TRIAL_PLAN_IDS } from "../../shared/paypalPlans.ts";
+import { findLedger } from "../../shared/trialLedger.ts";
 
 // Bound PayPal subscription creation per IP per hour.
 const checkoutLimiter = createRateLimiter(10);
@@ -69,7 +70,11 @@ export default async function (req) {
     const entRes = await base44.asServiceRole.entities.Entitlement.filter({ user_id: user.id }, { limit: 1 });
     const ent = entRes?.items?.[0];
 
-    if (planSlug === "weekly" && ent?.plan_trial_used) {
+    // The address ledger covers a member who deleted their account and signed up
+    // again: their Entitlement is gone, but the free week stays spent.
+    const trialLedger = await findLedger(base44, user.email);
+
+    if (planSlug === "weekly" && (ent?.plan_trial_used || trialLedger?.plan_trial_used || trialLedger?.ledgerUnavailable)) {
       planId = PAYPAL_NO_TRIAL_PLAN_IDS[planSlug] || planId;
     }
 
