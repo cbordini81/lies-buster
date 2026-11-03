@@ -9,7 +9,7 @@ import { Download, Loader2, Check } from "lucide-react";
 // The two endpoints serve fixed, exact-size presets only: the App Store group
 // renders the pixel sizes App Store Connect demands per display slot, and the
 // Google Play group renders the sizes Play Console refuses a listing without.
-const STORE_SCREENSHOT = "https://realistic-verify-truth-pulse.base44.app/functions/store-screenshot";
+const STORE_SCREENSHOT = "https://realistic-verify-truth-pulse.base44.app/functions/app-store-screenshot";
 const PLAY_ART = "https://realistic-verify-truth-pulse.base44.app/functions/play-store-art";
 
 const PACK_ART = "https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/";
