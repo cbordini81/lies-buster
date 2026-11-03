@@ -25,6 +25,10 @@
     },
     "replied_date": {
       "type": "string"
+    },
+    "email_message_id": {
+      "type": "string",
+      "description": "The Gmail message id a mailbox-imported message came from, so the same email is never filed twice"
     }
   },
   "required": [
