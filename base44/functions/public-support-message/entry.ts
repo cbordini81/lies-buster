@@ -41,11 +41,6 @@ export default async function (req: Request): Promise<Response> {
       return Response.json({ error: parsed.error }, { status: 400 });
     }
 
-    // One address cannot fill the inbox by itself: the IP cap stops a script on
-    // one machine, this stops the same sender spread across many addresses. A
-    // counter held in memory only lives as long as one running instance, so the
-    // ceiling is read from the inbox itself — an address that already sent three
-    // messages in the past hour gets no fourth, whichever machine answers.
     // A support message is a few sentences. A wall of links is not a person.
     const links = parsed.message.match(/https?:\/\/|www\./gi) || [];
     if (links.length > 2) {
@@ -55,7 +50,8 @@ export default async function (req: Request): Promise<Response> {
     // Two ceilings read from the inbox itself, so they hold whichever machine
     // answers: how much this one address has sent in the last day, and how much
     // the whole inbox has taken. The per-machine caps above cannot see a flood
-    // spread across many addresses and many machines; this can.
+    // spread across many addresses and many machines; this can. An address that
+    // already sent three messages today gets no fourth.
     const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
     const [fromAddress, recentInbox] = await Promise.all([
       base44.asServiceRole.entities.SupportMessage.filter(
