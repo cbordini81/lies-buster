@@ -14,6 +14,7 @@ const TABLES = [
   "Notification",
   "Entitlement",
   "SupportMessage",
+  "DailyBrief",
   "User",
 ];
 
