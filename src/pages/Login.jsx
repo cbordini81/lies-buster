@@ -146,6 +146,22 @@ export default function Login() {
           )}
         </Button>
       </form>
+
+      {/* Signing in here with Google or Apple makes the account too, so this
+          screen carries the same acceptance and the same two links the sign-up
+          screen does. A new member must never reach the app with no record that
+          the Terms and Privacy Policy were accepted. */}
+      <p className="mt-5 text-[11px] leading-relaxed text-muted-foreground text-center px-1">
+        By continuing, you agree to our{" "}
+        <Link to="/terms" className="text-primary hover:underline underline-offset-2">
+          Terms of Use
+        </Link>{" "}
+        and{" "}
+        <Link to="/privacy" className="text-primary hover:underline underline-offset-2">
+          Privacy Policy
+        </Link>
+        .
+      </p>
     </AuthLayout>
   );
 }
