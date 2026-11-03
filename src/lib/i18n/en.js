@@ -477,7 +477,7 @@ const en = {
   "trial.status.noCharge": "Nothing is charged when it ends, and you can subscribe any time to keep going.",
   "trial.status.expiredTitle": "Your free trial has ended",
   "trial.status.expiredOn": "Ended on {date}, with no payment taken.",
-  "trial.status.expiredBody": "Subscribe to keep running analyses and using every feature. Your saved history stays available to view.",
+  "trial.status.expiredBody": "Choose one of the subscriptions to keep using the app's features. Until then the app stays open to browse, and the community is still there for you.",
   "trial.status.seePlans": "See plans",
   "plans.badge.50off": "50% off",
   "plans.feature.unlimited": "Unlimited analyses",

@@ -485,7 +485,7 @@ const es = {
   "trial.status.noCharge": "Al terminar no se cobra nada y puedes suscribirte cuando quieras para continuar.",
   "trial.status.expiredTitle": "Tu prueba gratuita ha terminado",
   "trial.status.expiredOn": "Terminó el {date}, sin ningún cobro.",
-  "trial.status.expiredBody": "Suscríbete para seguir haciendo análisis y usar todas las funciones. Tu historial guardado sigue disponible.",
+  "trial.status.expiredBody": "Elige una de las suscripciones para seguir usando las funciones de la app. Hasta entonces la app sigue abierta para consultarla y la comunidad sigue ahí para ti.",
   "trial.status.seePlans": "Ver planes",
   "plans.badge.50off": "50% de descuento",
   "plans.feature.unlimitedFeatures": "Uso ilimitado de las funciones de nueva generación",

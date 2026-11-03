@@ -498,10 +498,11 @@ export default function Home() {
         <React.Suspense fallback={<div className="flex items-center justify-center py-20"><div className="w-7 h-7 border-4 border-neutral-700 border-t-amber-400 rounded-full animate-spin" /></div>}>
         {accessStatus === null ?
         <div className="flex items-center justify-center py-20"><div className="w-7 h-7 border-4 border-neutral-700 border-t-amber-400 rounded-full animate-spin" /></div> :
-        // An ended trial closes every screen, not only the analysis: the same
+        // An ended trial closes every feature, not only the analysis: the same
         // note stands in place of each tab so nothing is left running for free.
-        // Plans (where the subscription is taken) and Support stay reachable.
-        analysisLocked && tab !== "plans" && tab !== "contact" ?
+        // Plans (where the subscription is taken), Support and the Community
+        // stay open, so the app itself is still there to look at.
+        analysisLocked && tab !== "plans" && tab !== "contact" && tab !== "community" ?
         // Inside the store build there is nothing to buy, so the ended trial
         // offers the only allowed action: pull down a membership bought on the
         // website. On the web the usual route to the plans screen still stands.

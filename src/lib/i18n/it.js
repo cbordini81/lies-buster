@@ -477,7 +477,7 @@ const it = {
   "trial.status.noCharge": "Alla scadenza non viene addebitato nulla e puoi abbonarti quando vuoi per continuare.",
   "trial.status.expiredTitle": "La tua prova gratuita è terminata",
   "trial.status.expiredOn": "Terminata il {date}, senza alcun addebito.",
-  "trial.status.expiredBody": "Abbonati per continuare a fare analisi e usare tutte le funzioni. La cronologia salvata resta disponibile.",
+  "trial.status.expiredBody": "Scegli uno degli abbonamenti per continuare a usare le funzioni dell'app. Fino ad allora l'app resta aperta da consultare e la community è sempre lì per te.",
   "trial.status.seePlans": "Vedi i piani",
   "plans.badge.50off": "50% di sconto",
   "plans.feature.unlimited": "Analisi illimitate",
