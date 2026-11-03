@@ -20,7 +20,7 @@ export default async function(req: Request): Promise<Response> {
       return Response.json({ error: 'Too many messages. Please try again later.' }, { status: 429 });
     }
 
-    const body = await req.json();
+    const body = await req.json().catch(() => ({}));
 
     if (isHoneypotFilled(body)) {
       return Response.json({ ok: true });
