@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { composeExpertOpinion } from "@/lib/expertOpinionComposer";
+import { getAccessStatus, hasAccess } from "@/lib/accessCheck";
 import { displayName } from "@/lib/userName";
 import { useAuth } from "@/lib/AuthContext";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -13,6 +14,9 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 // single analysis could therefore spend three of the ten hourly requests and
 // silently fall back to the shorter local composer. The results screen now owns
 // the one call and passes the same text to both.
+//
+// The opinion belongs to paying members and running trials only: a member past
+// their trial gets no opinion at all, not even the local composer's text.
 export default function useExpertOpinion(result, subjectName) {
   const { lang } = useLanguage();
   const { user } = useAuth();
@@ -26,39 +30,49 @@ export default function useExpertOpinion(result, subjectName) {
 
   useEffect(() => {
     let cancelled = false;
-    const fallback = composeExpertOpinion({
-      parameters: result?.parameters || [],
-      truthScore: result?.truth_score ?? 0,
-      deceitScore: result?.deceit_score ?? 0,
-      subjectName: subjectName || "",
-      userName,
-      lang,
-    });
-
+    setOpinion(null);
     setLoading(true);
     setFailed(false);
-    // The local composer fills in while the model is thinking, so the share
-    // image always carries an expert section (the on-screen card shows its
-    // skeleton instead of this text).
-    setOpinion(fallback);
 
-    base44.functions
-      .invoke("expert-opinion", { result, subjectName, lang })
-      .then((res) => {
-        if (cancelled) return;
-        const opinionText = res?.data?.opinion || res?.opinion;
-        // LLM returned null (clean result, no markers) — use the local composer.
-        setOpinion(opinionText || fallback);
-      })
-      .catch((e) => {
-        if (cancelled) return;
-        console.error("expert-opinion LLM call failed:", e);
-        setFailed(true);
-        setOpinion(fallback);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
+    getAccessStatus().then((status) => {
+      if (cancelled) return;
+      if (!hasAccess(status)) {
+        setLoading(false);
+        return;
+      }
+
+      const fallback = composeExpertOpinion({
+        parameters: result?.parameters || [],
+        truthScore: result?.truth_score ?? 0,
+        deceitScore: result?.deceit_score ?? 0,
+        subjectName: subjectName || "",
+        userName,
+        lang,
       });
+
+      // The local composer fills in while the model is thinking, so the share
+      // image always carries an expert section (the on-screen card shows its
+      // skeleton instead of this text).
+      setOpinion(fallback);
+
+      base44.functions
+        .invoke("expert-opinion", { result, subjectName, lang })
+        .then((res) => {
+          if (cancelled) return;
+          const opinionText = res?.data?.opinion || res?.opinion;
+          // LLM returned null (clean result, no markers) — use the local composer.
+          setOpinion(opinionText || fallback);
+        })
+        .catch((e) => {
+          if (cancelled) return;
+          console.error("expert-opinion LLM call failed:", e);
+          setFailed(true);
+          setOpinion(fallback);
+        })
+        .finally(() => {
+          if (!cancelled) setLoading(false);
+        });
+    });
 
     return () => {
       cancelled = true;

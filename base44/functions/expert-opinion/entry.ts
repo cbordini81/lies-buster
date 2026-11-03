@@ -2,7 +2,6 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { hasFullAccess } from '../../shared/entitlement.ts';
 import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
 import { THEMES, topThemes, type Lang } from '../../shared/deceptionThemes.ts';
-import { composeOpinion } from './composer.ts';
 
 // Expert Opinion endpoint — LLM-backed (McConaughey voice), secured.
 //
@@ -13,10 +12,10 @@ import { composeOpinion } from './composer.ts';
 //
 // Protections:
 //  - Rate limited: 10 requests/hour per IP (shared limiter).
-//  - Auth required: anonymous callers get the deterministic local fallback,
-//    never the paid LLM call.
-//  - Premium required: only authenticated, subscribed users trigger the LLM.
-//    Free users get the same local fallback — no integration credits burned.
+//  - Auth required: anonymous callers are refused outright.
+//  - Access required: only subscribed members and running trials reach the LLM.
+//    Anyone else — expired trial, no subscription — is refused with a 403 and
+//    served no opinion at all: no model call and no local substitute.
 //  - Input caps: text 3000 chars, subjectName 200, userName 100.
 //  - The prompt never includes raw marker names, indicator labels, or
 //    per-marker scores, but it does carry the message text and the wordings
@@ -203,22 +202,13 @@ export default async function(req) {
     const userName = (user.display_name?.trim() || user.full_name || user.email?.split("@")[0] || "").slice(0, 100);
 
     // Access gate — paying subscribers AND active 7-day trial users trigger
-    // the paid LLM call. A signed-in member past their trial and without a
-    // subscription gets the local fallback instead.
-    const hasAccess = await hasFullAccess(base44, user);
-
-    if (!hasAccess) {
-      // Local fallback — no integration credit cost.
-      const opinion = composeOpinion({
-        parameters,
-        truthScore,
-        deceitScore,
-        text,
-        subjectName,
-        userName,
-        lang,
-      });
-      return Response.json({ opinion: opinion || null });
+    // the paid LLM call. A member past their trial with no subscription gets
+    // nothing here: no model call, and no locally composed substitute either.
+    if (!(await hasFullAccess(base44, user))) {
+      return Response.json(
+        { errorCode: 'subscription_required', error: 'Subscription required' },
+        { status: 403 }
+      );
     }
 
     // Premium user — invoke the LLM with a secured, sanitized prompt.

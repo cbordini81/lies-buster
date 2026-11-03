@@ -90,7 +90,8 @@ Implementation: `base44/functions/expert-opinion/entry.ts` (prompt + gating),
 - Rate limit: **10 requests/hour per IP**, applied before any work.
 - Input caps: text **3000** chars, subjectName **200**, userName **100**.
 - Premium subscribers **and** active 7-day trial users → LLM opinion.
-- Anonymous / expired users → deterministic local composer, no integration credits burned.
+- Anonymous users → 401. Expired trial / no subscription → **403 `subscription_required`**, no opinion served at all
+  (no local composer fallback, no integration credits burned).
 - Clean result (no triggered markers and deceit score 0) → `opinion: null`, no call.
 - Response shape: `{ opinion }`. Note the SDK wraps backend responses in `data`, so the
   frontend must read `res.data.opinion` — not `res.opinion`.
