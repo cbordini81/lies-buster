@@ -65,7 +65,9 @@ export default async function(req) {
     const trialDays = TRIAL_DAYS[planSlug] || 0;
 
     const key = secrets.get("STRIPE_SECRET_KEY");
-    const appId = secrets.get("BASE44_APP_ID");
+    // The app id is what ties a Stripe session back to Base44's transaction
+    // tracking, so read it from either place the platform exposes it.
+    const appId = secrets.get("BASE44_APP_ID") || Deno.env.get("BASE44_APP_ID") || "";
 
     // The weekly plan opens with a free first week (7 days), one per signed-in
     // user. Eligibility lives on the admin-only Entitlement entity as
