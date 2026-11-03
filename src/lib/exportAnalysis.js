@@ -55,16 +55,19 @@ export async function downloadAnalysisPDF(originalText, result, subjectName, lan
   y += 22;
 
   // --- Expert Opinion ---
-  ensureSpace(30);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(14);
-  doc.setTextColor(180, 120, 20);
-  doc.text(t("expert.label"), margin, y);
-  y += 18;
-
+  // A refused or failed call leaves the section out entirely; the report never
+  // fills it with locally written text.
   const opinion = await fetchExpertOpinion(result, subjectName, lang);
-  writeWrapped(opinion, 10, [60, 60, 60], 13);
-  y += 16;
+  if (opinion) {
+    ensureSpace(30);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(14);
+    doc.setTextColor(180, 120, 20);
+    doc.text(t("expert.label"), margin, y);
+    y += 18;
+    writeWrapped(opinion, 10, [60, 60, 60], 13);
+    y += 16;
+  }
 
   // --- Why this verdict ---
   ensureSpace(30);

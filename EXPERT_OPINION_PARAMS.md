@@ -91,7 +91,15 @@ Implementation: `base44/functions/expert-opinion/entry.ts` (prompt + gating),
 - Input caps: text **3000** chars, subjectName **200**, userName **100**.
 - Premium subscribers **and** active 7-day trial users → LLM opinion.
 - Anonymous users → 401. Expired trial / no subscription → **403 `subscription_required`**, no opinion served at all
-  (no local composer fallback, no integration credits burned).
+  (no integration credits burned).
+- **No prewritten substitute exists anywhere.** The local deterministic composer (client
+  `expertOpinionComposer.js` and this function's `composer.ts`) has been **deleted**. The
+  opinion card, the share card and the downloaded PDF show the model's text or nothing:
+  a refused or failed call never fills the gap with canned text.
+- The analysis itself is computed on the device, so `runAnalysis` re-reads `get-access`
+  from the server (`force: true`) before every analysis and runs only when the answer is
+  an active trial or subscription. A cached grant, a trial that expired while the screen
+  stayed open, and a failed read ("unknown") all fail closed.
 - Clean result (no triggered markers and deceit score 0) → `opinion: null`, no call.
 - Response shape: `{ opinion }`. Note the SDK wraps backend responses in `data`, so the
   frontend must read `res.data.opinion` — not `res.opinion`.

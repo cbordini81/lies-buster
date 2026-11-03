@@ -18,15 +18,19 @@ function ExpertOpinionImpl({ opinion, loading, failed }) {
 
   const failedText =
     lang === "it"
-      ? "Opinione completa non disponibile al momento — mostra un'analisi abbreviata."
+      ? "Opinione non disponibile al momento. Riprova tra poco."
       : lang === "es"
-      ? "Opinión completa no disponible ahora — mostrando un análisis abreviado."
-      : "Full opinion unavailable right now — showing a brief analysis.";
+      ? "Opinión no disponible en este momento. Inténtalo de nuevo en un momento."
+      : "Opinion unavailable right now. Please try again in a moment.";
 
   const paragraphs = (opinion || "")
     .split(/\n{2,}/)
     .map((p) => p.replace(/\s+/g, " ").trim())
     .filter(Boolean);
+
+  // The opinion is the model's or absent: with nothing to show and nothing on
+  // the way, the card never appears.
+  if (!loading && paragraphs.length === 0) return null;
 
   return (
     <Card className="p-4 sm:p-5 rounded-2xl border-amber-200/70 bg-amber-50/40 shadow-sm">

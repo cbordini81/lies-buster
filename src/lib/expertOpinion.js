@@ -1,22 +1,11 @@
-// Expert Opinion runs on the LLM backend (McConaughey voice).
+// Expert Opinion runs on the LLM backend (McConaughey voice) and only for a
+// member with an active plan. There is no locally written substitute: the
+// backend refuses everyone else, and a failed call leaves the section out
+// instead of filling it with prewritten text.
 // "Why this verdict" runs on the local deterministic composer (no LLM).
 
 import { base44 } from "@/api/base44Client";
-import { composeExpertOpinion } from "./expertOpinionComposer";
 import { composeWhyVerdict } from "./whyVerdictComposer";
-
-// Local fallback used as the initial state in the share card and as a
-// graceful degradation if the LLM call fails.
-export function buildFallbackOpinion(parameters, subjectName, lang) {
-  return composeExpertOpinion({
-    parameters: parameters || [],
-    truthScore: 0,
-    deceitScore: 0,
-    subjectName: subjectName || "",
-    userName: "",
-    lang,
-  });
-}
 
 export async function fetchExpertOpinion(result, subjectName, lang) {
   try {
@@ -25,27 +14,10 @@ export async function fetchExpertOpinion(result, subjectName, lang) {
       subjectName,
       lang,
     });
-    const opinionText = res?.data?.opinion || res?.opinion;
-    if (opinionText) return opinionText;
-    // LLM returned null (e.g. no triggered markers) — fall back to local.
-    return composeExpertOpinion({
-      parameters: result?.parameters || [],
-      truthScore: result?.truth_score ?? 0,
-      deceitScore: result?.deceit_score ?? 0,
-      subjectName: subjectName || "",
-      userName: "",
-      lang,
-    });
+    return res?.data?.opinion || res?.opinion || "";
   } catch (e) {
     console.error("expert-opinion LLM call failed:", e);
-    return composeExpertOpinion({
-      parameters: result?.parameters || [],
-      truthScore: result?.truth_score ?? 0,
-      deceitScore: result?.deceit_score ?? 0,
-      subjectName: subjectName || "",
-      userName: "",
-      lang,
-    });
+    return "";
   }
 }
 

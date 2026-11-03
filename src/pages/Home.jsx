@@ -200,21 +200,14 @@ export default function Home() {
       // ignore audio errors
     }};const runAnalysis = async () => {
     if (!isAuthenticated) { navigateToLogin(); return; }
-    // The free 7-day trial is what opens the analysis itself. Once it has
-    // ended, a new analysis is exactly what the plans screen is for. A trial
-    // that ran out while the app stayed open is re-read from the server rather
-    // than trusted from the cached status, so the lock cannot be outlived by
-    // simply leaving the screen open past midnight.
-    let access = accessStatus;
-    if (
-      access?.access === "trial" &&
-      access.trial_end_date &&
-      new Date(access.trial_end_date).getTime() <= Date.now()
-    ) {
-      access = await getAccessStatus({ force: true });
-      setAccessStatus(access);
-    }
-    if (access?.access === "expired") { setTab("plans"); return; }
+    // The analysis is computed on the device, so the server's answer — not a
+    // flag held in the browser — is what opens it. Every analysis asks afresh:
+    // a cached grant, a trial that ran out while the screen stayed open, and a
+    // read that came back "unknown" all fail closed, so the lock can never be
+    // outlived by leaving the screen open or by a badly answered request.
+    const access = await getAccessStatus({ force: true });
+    setAccessStatus(access);
+    if (!hasAccess(access)) { setTab("plans"); return; }
     if (!text.trim()) return;
     const guard = validateAnalysisInput(text);
     if (!guard.ok) {
