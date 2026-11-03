@@ -157,12 +157,15 @@ const GROUPS = [
 export default function StoreArtworkDialog({ open, onOpenChange }) {
   const [busy, setBusy] = useState("");
   const [done, setDone] = useState("");
+  const [error, setError] = useState("");
 
   const save = async (file) => {
     setBusy(file.name);
     setDone("");
+    setError("");
     try {
       const res = await fetch(file.url);
+      if (!res.ok) throw new Error("unavailable");
       const blob = await res.blob();
       const href = URL.createObjectURL(blob);
       const a = document.createElement("a");

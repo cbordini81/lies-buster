@@ -204,6 +204,10 @@ export default async function (req: Request) {
         'Content-Disposition': `attachment; filename="${preset.filename}"`,
         'Content-Length': String(png.byteLength),
         'Cache-Control': 'no-store, no-cache, must-revalidate',
+        // The in-app dialog saves these with fetch(), and in the builder preview
+        // the page origin is not this one — without this the browser blocks the
+        // read. Public artwork, no credentials, so any origin may ask.
+        'Access-Control-Allow-Origin': '*',
       },
     });
   } catch (error) {
