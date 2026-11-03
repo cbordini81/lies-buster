@@ -25,8 +25,13 @@ const PRESETS: Record<string, string> = {
 export default async function (req: Request) {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
-    if (!user || user.role !== 'admin') {
+    // Any failure to identify the caller means "not an admin": this generator
+    // spends integration credits, so it fails closed rather than leaking the
+    // auth error to a stranger.
+    let user = null;
+    try { user = await base44.auth.me(); } catch { user = null; }
+    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    if (user.role !== 'admin') {
       return Response.json({ error: 'Forbidden' }, { status: 403 });
     }
 
