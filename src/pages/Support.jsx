@@ -2,14 +2,13 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Mail, LifeBuoy, CreditCard, ShieldCheck } from "lucide-react";
 import LegalLinks from "@/components/LegalLinks";
-
-const SUPPORT_EMAIL = "support@liesbuster.com";
+import PublicSupportForm from "@/components/PublicSupportForm";
 
 const TOPICS = [
   {
     icon: Mail,
-    title: "Email us",
-    body: "Write to " + SUPPORT_EMAIL + " and include the email address on your account so we can find it. We usually reply within two business days.",
+    title: "Message us",
+    body: "Use the form on this page and tell us the email address to reply to. We usually reply within two business days.",
   },
   {
     icon: CreditCard,
@@ -44,12 +43,9 @@ export default function Support() {
           </div>
         </div>
 
-        <a
-          href={"mailto:" + SUPPORT_EMAIL}
-          className="mt-8 flex items-center justify-center gap-2 w-full rounded-xl bg-white text-neutral-900 font-semibold px-5 py-3.5 hover:bg-neutral-200 transition"
-        >
-          <Mail className="w-4 h-4" aria-hidden="true" /> {SUPPORT_EMAIL}
-        </a>
+        <div className="mt-8">
+          <PublicSupportForm />
+        </div>
 
         <div className="mt-6 space-y-4">
           {TOPICS.map((topic) => (

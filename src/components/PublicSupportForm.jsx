@@ -1,0 +1,147 @@
+import React, { useState } from "react";
+import { base44 } from "@/api/base44Client";
+import { Loader2, Send, Check, AlertCircle } from "lucide-react";
+
+// Public support form: no sign-in, and every message lands straight in the
+// Support Inbox the admin reads inside the app.
+export default function PublicSupportForm() {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [honeypot, setHoneypot] = useState("");
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState("");
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!name.trim() || !email.trim() || !message.trim()) {
+      setError("Please fill in your name, email and message.");
+      return;
+    }
+    setSending(true);
+    setError("");
+    try {
+      const res = await base44.functions.invoke("public-support-message", {
+        name: name.trim(),
+        email: email.trim(),
+        message: message.trim(),
+        website: honeypot,
+      });
+      if (res?.data?.error) throw new Error(res.data.error);
+      setSent(true);
+    } catch (err) {
+      setError(err?.response?.data?.error || err?.message || "Could not send. Please try again.");
+    }
+    setSending(false);
+  };
+
+  const field =
+    "w-full rounded-xl bg-neutral-900 border border-neutral-800 text-white placeholder-neutral-600 px-4 py-3 text-sm focus:outline-none focus:border-neutral-600";
+
+  if (sent) {
+    return (
+      <div className="rounded-2xl bg-neutral-900 border border-neutral-800 p-8 text-center">
+        <div className="w-12 h-12 rounded-full bg-emerald-500/15 flex items-center justify-center mx-auto mb-3">
+          <Check className="w-6 h-6 text-emerald-400" aria-hidden="true" />
+        </div>
+        <h2 className="text-lg font-semibold text-white">Message received</h2>
+        <p className="mt-1 text-sm text-neutral-400">
+          It's in our support inbox. We'll reply to {email}.
+        </p>
+        <button
+          type="button"
+          onClick={() => {
+            setSent(false);
+            setName("");
+            setEmail("");
+            setMessage("");
+          }}
+          className="mt-5 text-sm font-medium text-neutral-300 underline underline-offset-4 hover:text-white"
+        >
+          Send another message
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <form
+      onSubmit={submit}
+      className="rounded-2xl bg-neutral-900 border border-neutral-800 p-5 sm:p-6 space-y-4"
+    >
+      <div>
+        <h2 className="text-base font-semibold text-white">Send us a message</h2>
+        <p className="mt-1 text-sm text-neutral-400">
+          Goes straight to our support inbox. We reply by email.
+        </p>
+      </div>
+
+      <div>
+        <label htmlFor="support-name" className="block text-xs font-medium text-neutral-400 mb-1.5">
+          Your name
+        </label>
+        <input
+          id="support-name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          className={field}
+          autoComplete="name"
+        />
+      </div>
+
+      <div>
+        <label htmlFor="support-email" className="block text-xs font-medium text-neutral-400 mb-1.5">
+          Your email
+        </label>
+        <input
+          id="support-email"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className={field}
+          autoComplete="email"
+          placeholder="you@example.com"
+        />
+      </div>
+
+      <div>
+        <label htmlFor="support-message" className="block text-xs font-medium text-neutral-400 mb-1.5">
+          Message
+        </label>
+        <textarea
+          id="support-message"
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          rows={5}
+          className={field + " resize-y min-h-[120px]"}
+        />
+      </div>
+
+      {/* Honeypot, hidden from people */}
+      <div aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: "1px", height: "1px", overflow: "hidden" }}>
+        <label>Website</label>
+        <input tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
+      </div>
+
+      {error && (
+        <div className="flex items-start gap-2 text-sm text-rose-300 bg-rose-950/40 border border-rose-900 rounded-lg px-3 py-2">
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" /> {error}
+        </div>
+      )}
+
+      <button
+        type="submit"
+        disabled={sending}
+        className="flex items-center justify-center gap-2 w-full rounded-xl bg-white text-neutral-900 font-semibold px-5 py-3.5 hover:bg-neutral-200 transition disabled:opacity-60"
+      >
+        {sending ? (
+          <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+        ) : (
+          <Send className="w-4 h-4" aria-hidden="true" />
+        )}
+        {sending ? "Sending…" : "Send message"}
+      </button>
+    </form>
+  );
+}
