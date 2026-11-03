@@ -1,11 +1,13 @@
 // Exact-size App Store screenshots, served as a file download.
 //
-// App Store Connect accepts only the exact pixel size of each display slot.
-// Each preset below is one of the two slots it refuses to publish without,
-// rendered from the app's own promotional card. Only these presets are
-// servable — no caller-supplied URL, size or filename.
+// App Store Connect accepts only the exact pixel size of each display slot, so
+// every preset below is one of those slots, rendered from the app's own
+// promotional card and encoded by the shared filtered PNG encoder — that
+// filtering is what keeps the largest slots under Apple's 8 MB file ceiling.
+// Only these presets are servable: no caller-supplied URL, size or filename.
 import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
-import { decodePngToRgba, toExactSize, overlayLogo, encodeFlatPng } from '../../shared/pngCanvas.ts';
+import { decodePngToRgba, toExactSize, overlayLogo } from '../../shared/pngCanvas.ts';
+import { encodeFlatPng } from '../../shared/pngEncode.ts';
 
 // Every call decodes, rescales and re-encodes a full-size image, so the URL is
 // capped: a person saving their store screenshots needs a dozen, a script
@@ -193,7 +195,7 @@ export default async function (req: Request) {
 
     // Store screenshots carry no transparency, and dropping it keeps the file
     // comfortably inside both stores' size limits.
-    const png = encodeFlatPng(rgba, preset.width, preset.height);
+    const png = await encodeFlatPng(rgba, preset.width, preset.height);
 
     return new Response(png, {
       status: 200,

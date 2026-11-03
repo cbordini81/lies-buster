@@ -1,8 +1,9 @@
 // PNG canvas helpers shared by the store artwork endpoints (App Store and
-// Google Play). Both render a fixed public poster to an exact pixel size, drop
-// the alpha channel and lay the real brand mark over the result, so the pixel
-// work lives here once instead of in each function.
-import { decode as decodePng, encode as encodePng } from 'npm:fast-png@6.2.0';
+// Google Play). Both render a fixed public poster to an exact pixel size and lay
+// the real brand mark over the result, so the pixel work lives here once instead
+// of in each function. Encoding happens in pngEncode.ts, which does its own row
+// filtering to keep the largest slots inside the stores' file-size limits.
+import { decode as decodePng } from 'npm:fast-png@6.2.0';
 
 export type RgbaImage = { width: number; height: number; data: Uint8Array };
 
@@ -109,19 +110,4 @@ export function overlayLogo(
       }
     }
   }
-}
-
-// Store images carry no transparency, and dropping it keeps the file well inside
-// both stores' size limits. A single level of noise is added while the alpha is
-// dropped: dark cinematic gradients otherwise show visible step banding once the
-// store re-compresses them.
-export function encodeFlatPng(rgba: Uint8Array, width: number, height: number): Uint8Array {
-  const rgb = new Uint8Array(width * height * 3);
-  for (let i = 0, j = 0; i < rgba.length; i += 4, j += 3) {
-    const dither = rgba[i] < 48 && Math.random() < 0.5 ? 1 : 0;
-    rgb[j] = Math.min(255, rgba[i] + dither);
-    rgb[j + 1] = Math.min(255, rgba[i + 1] + dither);
-    rgb[j + 2] = Math.min(255, rgba[i + 2] + dither);
-  }
-  return encodePng({ width, height, data: rgb, channels: 3, level: 9 });
 }

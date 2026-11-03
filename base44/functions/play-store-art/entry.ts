@@ -5,7 +5,8 @@
 // below is rendered from the app's own promotional art at the exact size Play
 // accepts; only these presets are servable — no caller-supplied URL or size.
 import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
-import { decodePngToRgba, toExactSize, overlayLogo, encodeFlatPng } from '../../shared/pngCanvas.ts';
+import { decodePngToRgba, toExactSize, overlayLogo } from '../../shared/pngCanvas.ts';
+import { encodeFlatPng } from '../../shared/pngEncode.ts';
 
 // Each call decodes, rescales and re-encodes a full-size image, so the URL is
 // capped: a person saving their listing art needs a dozen, a script hammering it
@@ -139,7 +140,7 @@ export default async function (req: Request) {
       );
     }
 
-    const png = encodeFlatPng(rgba, preset.width, preset.height);
+    const png = await encodeFlatPng(rgba, preset.width, preset.height);
 
     return new Response(png, {
       status: 200,
