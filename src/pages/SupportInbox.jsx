@@ -3,7 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
 import SupportConversation from "@/components/support/SupportConversation";
 import AdminDataBackup from "@/components/AdminDataBackup";
-import { Loader2, Inbox, MailOpen, MailCheck, Archive, ArrowLeft } from "lucide-react";
+import { Loader2, Inbox, MailOpen, MailCheck, Archive, ArrowLeft, RefreshCw } from "lucide-react";
 
 const STATUS_TABS = [
   { key: "new", label: "New", icon: MailOpen },
@@ -17,6 +17,7 @@ export default function SupportInbox() {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("new");
   const [selected, setSelected] = useState(null);
+  const [checkingMail, setCheckingMail] = useState(false);
 
   const loadMessages = useCallback(async () => {
     setLoading(true);
@@ -39,6 +40,18 @@ export default function SupportInbox() {
   const handleReplied = (id, replyBody) => {
     setMessages((prev) => prev.filter((m) => m.id !== id));
     setSelected(null);
+  };
+
+  // Pulls anything new out of support@liesbuster.com into this inbox.
+  const handleCheckMail = async () => {
+    setCheckingMail(true);
+    try {
+      await base44.functions.invoke("support-mail-import", { recent: true });
+      await loadMessages();
+    } catch (e) {
+      // ignore
+    }
+    setCheckingMail(false);
   };
 
   const handleArchive = async () => {
@@ -87,6 +100,19 @@ export default function SupportInbox() {
           </a>
           <Inbox className="w-6 h-6 text-slate-700" />
           <h1 className="text-xl font-bold text-slate-900">Support Inbox</h1>
+          <button
+            onClick={handleCheckMail}
+            disabled={checkingMail}
+            className="ml-auto flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100 disabled:opacity-60 transition"
+            title="Check support@liesbuster.com for new mail"
+          >
+            {checkingMail ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <RefreshCw className="w-4 h-4" />
+            )}
+            Check mail
+          </button>
         </div>
 
         <AdminDataBackup />
