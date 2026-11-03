@@ -5,6 +5,12 @@
 // rendered from the app's own promotional card. Only these presets are
 // servable — no caller-supplied URL, size or filename.
 import { decode as decodePng, encode as encodePng } from 'npm:fast-png@6.2.0';
+import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
+
+// Every call decodes, rescales and re-encodes a full-size image, so the URL is
+// capped: a person saving their store screenshots needs a dozen, a script
+// hammering it would otherwise use the app's processing time for free.
+const downloadLimitOk = createRateLimiter(60);
 
 const BASE =
   'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/';
@@ -250,6 +256,10 @@ function overlayLogo(
 
 export default async function (req: Request) {
   try {
+    if (!downloadLimitOk(getClientIP(req))) {
+      return Response.json({ error: 'Too many downloads. Please try again later.' }, { status: 429 });
+    }
+
     const name = new URL(req.url).searchParams.get('f') || '';
     const preset = PRESETS[name];
     if (!preset) {

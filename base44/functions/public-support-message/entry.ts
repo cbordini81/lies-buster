@@ -12,6 +12,7 @@ const rateLimitOk = createRateLimiter(5);
 // this only ever bites during a flood.
 const siteRateLimitOk = createRateLimiter(100);
 
+
 export default async function (req: Request): Promise<Response> {
   try {
     const base44 = createClientFromRequest(req);
@@ -35,10 +36,26 @@ export default async function (req: Request): Promise<Response> {
       return Response.json({ error: parsed.error }, { status: 400 });
     }
 
+    // One address cannot fill the inbox by itself: the IP cap stops a script on
+    // one machine, this stops the same sender spread across many addresses. A
+    // counter held in memory only lives as long as one running instance, so the
+    // ceiling is read from the inbox itself — an address that already sent three
+    // messages in the past hour gets no fourth, whichever machine answers.
+    const hourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    const alreadySent = await base44.asServiceRole.entities.SupportMessage.filter(
+      { email: parsed.email, created_date: { $gte: hourAgo } },
+      { limit: 3 }
+    );
+    if ((alreadySent?.items?.length || 0) >= 3) {
+      return Response.json({ error: 'Too many messages from this address. Please try again later.' }, { status: 429 });
+    }
+
     await base44.asServiceRole.entities.SupportMessage.create({
       name: parsed.name,
       email: parsed.email,
-      message: parsed.message,
+      // Anonymous senders get a shorter ceiling than a signed-in member, so a
+      // stranger cannot drop a wall of text into the inbox.
+      message: parsed.message.slice(0, 2000),
       status: 'new',
     });
 
