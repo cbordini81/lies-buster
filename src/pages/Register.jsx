@@ -80,6 +80,16 @@ export default function Register() {
     }
   };
 
+  // Signing up with Google or Apple leaves the app for a moment, so the tick is
+  // remembered here and written to the new account the moment they come back.
+  const rememberPendingConsent = () => {
+    try {
+      sessionStorage.setItem("lb_consent_pending", "1");
+    } catch (e) {
+      // Storage can be unavailable; the acceptance is still required above.
+    }
+  };
+
   // Social sign-up creates the same account, so it asks for the same
   // acceptance before it starts.
   const handleGoogle = () => {
@@ -87,6 +97,7 @@ export default function Register() {
       setError("Please accept the Terms of Use and Privacy Policy to continue.");
       return;
     }
+    rememberPendingConsent();
     base44.auth.loginWithProvider("google", safeReturnTo());
   };
 
@@ -95,6 +106,7 @@ export default function Register() {
       setError("Please accept the Terms of Use and Privacy Policy to continue.");
       return;
     }
+    rememberPendingConsent();
     base44.auth.loginWithProvider("apple", safeReturnTo());
   };
 
@@ -171,6 +183,11 @@ export default function Register() {
     >
       <div className="space-y-3 mb-6">
         <ConsentCheckbox checked={consent} onCheckedChange={setConsent} />
+        {error && (
+          <div className="p-3 rounded-lg bg-destructive/10 text-destructive text-sm">
+            {error}
+          </div>
+        )}
         <Button
           variant="outline"
           className="w-full h-12 text-sm font-medium"
@@ -200,12 +217,6 @@ export default function Register() {
           <span className="bg-card px-3 text-muted-foreground">or</span>
         </div>
       </div>
-
-      {error && (
-        <div className="mb-4 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">
-          {error}
-        </div>
-      )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-2">

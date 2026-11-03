@@ -11,6 +11,7 @@ import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import ScrollToTop from './components/ScrollToTop';
 import GoogleAnalytics from '@/components/GoogleAnalytics';
 import ProtectedRoute from '@/components/ProtectedRoute';
+import ConsentReturnRecorder from '@/components/ConsentReturnRecorder';
 import SignInGate from '@/components/SignInGate';
 import { Navigate } from 'react-router-dom';
 import { LanguageProvider } from '@/lib/i18n/LanguageContext';
@@ -82,6 +83,9 @@ const AuthenticatedApp = () => {
         <div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin"></div>
       </div>
     }>
+    {/* Records the Terms and Privacy acceptance for Google and Apple sign-ups,
+        which return to the app from the provider. */}
+    <ConsentReturnRecorder />
     <RouteTransition transitionKey={transitionKey}>
     <Routes location={location}>
       <Route path="/login" element={<Login />} />
