@@ -39,6 +39,9 @@ export default async function (req) {
     // Everything the member owns, in their own right.
     await purge('analysis', store.Analysis, { created_by_id: userId }, removed);
     await purge('tarot', store.TarotReading, { created_by_id: userId }, removed);
+    // Daily briefs are written by the server on the member's behalf, so their
+    // owner is the member's user_id field, not the record's creator.
+    await purge('dailies', store.DailyBrief, { user_id: userId }, removed);
     await purge('notifications', store.Notification, { user_id: userId }, removed);
     await purge('entitlement', store.Entitlement, { user_id: userId }, removed);
     await purge('threads', store.Thread, { created_by_id: userId }, removed);
