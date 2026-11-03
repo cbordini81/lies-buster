@@ -9,7 +9,7 @@ import { useTranslation } from "@/lib/i18n/LanguageContext";
  * without a subscription. The saved history stays readable; only running a new
  * analysis is closed.
  */
-export default function AnalyzeGate({ onSeePlans }) {
+export default function AnalyzeGate({ onSeePlans, onSupport }) {
   const { t } = useTranslation();
 
   return localize(
@@ -29,6 +29,15 @@ export default function AnalyzeGate({ onSeePlans }) {
       >
         {t("trial.status.seePlans")} <ArrowRight className="w-4 h-4 ml-2" />
       </Button>
+      {/* Support never closes: an ended trial keeps its route to a human. */}
+      {onSupport && (
+        <button
+          onClick={onSupport}
+          className="block mx-auto mt-4 text-xs text-neutral-500 hover:text-amber-300 underline underline-offset-2"
+        >
+          {t("trial.status.support")}
+        </button>
+      )}
     </div>
   );
 }

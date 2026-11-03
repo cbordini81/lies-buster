@@ -479,6 +479,7 @@ const en = {
   "trial.status.expiredOn": "Ended on {date}, with no payment taken.",
   "trial.status.expiredBody": "Choose one of the subscriptions to keep using the app's features. Until then the app stays open to browse, and the community is still there for you.",
   "trial.status.seePlans": "See plans",
+  "trial.status.support": "Still need help? Contact support",
   "plans.badge.50off": "50% off",
   "plans.feature.unlimited": "Unlimited analyses",
   "plans.feature.breakdown": "Full 600+ parameters breakdown",

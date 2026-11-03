@@ -508,7 +508,7 @@ export default function Home() {
         // website. On the web the usual route to the plans screen still stands.
         native ?
         <NativeTrialEnded onRestored={(status) => { setAccessStatus(status); setAllFeatures(allFeaturesUnlocked(status)); }} /> :
-        <AnalyzeGate onSeePlans={() => setTab("plans")} /> :
+        <AnalyzeGate onSeePlans={() => setTab("plans")} onSupport={() => setTab("contact")} /> :
         tab === "analyze" ?
         <PullToRefresh onRefresh={refreshAnalyze}>
         <div className="rounded-2xl p-5 sm:p-6 bg-neutral-900 border border-neutral-800 shadow-xl shadow-black/20">

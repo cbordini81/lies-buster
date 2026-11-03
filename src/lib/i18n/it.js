@@ -479,6 +479,7 @@ const it = {
   "trial.status.expiredOn": "Terminata il {date}, senza alcun addebito.",
   "trial.status.expiredBody": "Scegli uno degli abbonamenti per continuare a usare le funzioni dell'app. Fino ad allora l'app resta aperta da consultare e la community è sempre lì per te.",
   "trial.status.seePlans": "Vedi i piani",
+  "trial.status.support": "Serve ancora aiuto? Contatta l'assistenza",
   "plans.badge.50off": "50% di sconto",
   "plans.feature.unlimited": "Analisi illimitate",
   "plans.feature.breakdown": "Analisi completa di 600+ parametri",
