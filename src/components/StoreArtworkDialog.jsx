@@ -176,6 +176,8 @@ export default function StoreArtworkDialog({ open, onOpenChange }) {
       a.remove();
       setTimeout(() => URL.revokeObjectURL(href), 15000);
       setDone(file.name);
+    } catch {
+      setError("That file could not be downloaded. Please try again.");
     } finally {
       setBusy("");
     }
@@ -188,6 +190,7 @@ export default function StoreArtworkDialog({ open, onOpenChange }) {
           <DialogTitle>Store artwork</DialogTitle>
           <DialogDescription>Tap a size and the PNG saves to your device.</DialogDescription>
         </DialogHeader>
+        {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
         <div className="mt-2 max-h-[65vh] overflow-y-auto no-scrollbar space-y-5">
           {GROUPS.map((group) => (
             <div key={group.title} className="space-y-2">
