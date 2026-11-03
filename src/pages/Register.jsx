@@ -12,6 +12,7 @@ import GoogleIcon from "@/components/GoogleIcon";
 import AppleIcon from "@/components/AppleIcon";
 import { toast } from "@/components/ui/use-toast";
 import { safeReturnTo } from "@/lib/authReturnTo";
+import ConsentCheckbox from "@/components/ConsentCheckbox";
 
 export default function Register() {
   const [email, setEmail] = useState("");
@@ -21,10 +22,15 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
   const [showOtp, setShowOtp] = useState(false);
   const [otpCode, setOtpCode] = useState("");
+  const [consent, setConsent] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    if (!consent) {
+      setError("Please accept the Terms of Use and Privacy Policy to continue.");
+      return;
+    }
     if (password !== confirmPassword) {
       setError("Passwords do not match");
       return;
@@ -47,6 +53,11 @@ export default function Register() {
       const result = await base44.auth.verifyOtp({ email, otpCode });
       if (result?.access_token) {
         base44.auth.setToken(result.access_token);
+        // Keep the record that this member accepted the Terms and the Privacy
+        // Policy. Signing in must never be blocked by a failed note.
+        await base44.auth
+          .updateMe({ terms_accepted_at: new Date().toISOString() })
+          .catch(() => {});
       }
       window.location.href = safeReturnTo();
     } catch (err) {
@@ -69,11 +80,21 @@ export default function Register() {
     }
   };
 
+  // Social sign-up creates the same account, so it asks for the same
+  // acceptance before it starts.
   const handleGoogle = () => {
+    if (!consent) {
+      setError("Please accept the Terms of Use and Privacy Policy to continue.");
+      return;
+    }
     base44.auth.loginWithProvider("google", safeReturnTo());
   };
 
   const handleApple = () => {
+    if (!consent) {
+      setError("Please accept the Terms of Use and Privacy Policy to continue.");
+      return;
+    }
     base44.auth.loginWithProvider("apple", safeReturnTo());
   };
 
@@ -149,6 +170,7 @@ export default function Register() {
       }
     >
       <div className="space-y-3 mb-6">
+        <ConsentCheckbox checked={consent} onCheckedChange={setConsent} />
         <Button
           variant="outline"
           className="w-full h-12 text-sm font-medium"

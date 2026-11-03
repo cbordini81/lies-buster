@@ -12,6 +12,10 @@
       "type": "string",
       "description": "The user's chosen display name; full_name is a built-in that cannot be edited, so the editable name lives here"
     },
+    "terms_accepted_at": {
+      "type": "string",
+      "description": "When the member accepted the Terms of Use and Privacy Policy at sign-up, kept as the record of that acceptance"
+    },
     "analysis_cycle_count": {
       "type": "number",
       "description": "Analyses in the current cycle; resets to 0 at 111"
