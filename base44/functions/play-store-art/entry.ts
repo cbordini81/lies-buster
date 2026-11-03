@@ -6,7 +6,7 @@
 // accepts; only these presets are servable — no caller-supplied URL or size.
 import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
 import { decodePngToRgba, toExactSize, overlayLogo } from '../../shared/pngCanvas.ts';
-import { encodeFlatPng } from '../../shared/pngEncode.ts';
+import { encodeFlatPng, encodeRgbaPng } from '../../shared/pngEncode.ts';
 
 // Each call decodes, rescales and re-encodes a full-size image, so the URL is
 // capped: a person saving their listing art needs a dozen, a script hammering it
@@ -22,6 +22,8 @@ const LOGO =
   'https://media.base44.com/images/public/6aafd5c24c489833c29eef62/efa7fb120_logo.png';
 
 type Preset = {
+  // Written as a 32-bit PNG. Only Play's icon slot asks for that.
+  rgba?: boolean;
   width: number;
   height: number;
   filename: string;
@@ -40,6 +42,7 @@ const PRESETS: Record<string, Preset> = {
     source: LOGO,
     logoWidth: 0,
     logoCenterY: 0,
+    rgba: true,
   },
   // Play's feature graphic slot: 1024 x 500, shown at the top of the listing.
   // The wide cinematic banner already carries the mark.
@@ -140,7 +143,11 @@ export default async function (req: Request) {
       );
     }
 
-    const png = await encodeFlatPng(rgba, preset.width, preset.height);
+    // Play's icon slot is the one file it asks for as a 32-bit PNG; the icon's
+    // alpha is opaque, so nothing is see-through.
+    const png = preset.rgba
+      ? await encodeRgbaPng(rgba, preset.width, preset.height)
+      : await encodeFlatPng(rgba, preset.width, preset.height);
 
     return new Response(png, {
       status: 200,

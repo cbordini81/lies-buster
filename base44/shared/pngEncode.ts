@@ -3,9 +3,13 @@
 // The npm encoder this replaced wrote unfiltered scanlines, which is fine for
 // flat art and wasteful for the cinematic posters the stores want: the largest
 // slots came out at 9.1 MB, past the 8 MB ceiling App Store Connect enforces.
-// Filtering each row is what brings those down to about 5.7 MB, so the encoder
-// lives here and does its own filtering. It writes 8-bit RGB only: store images
-// carry no transparency, and dropping the alpha keeps them well inside limits.
+// Filtering each row is what brings those down to about 5.9 MB, so the encoder
+// lives here and does its own filtering.
+//
+// Two colour types come out of it: 8-bit RGB (type 2) for store screenshots,
+// which carry no transparency, and 8-bit RGBA (type 6) for the one slot that
+// asks for a 32-bit PNG — Play's app icon. Its alpha is fully opaque, so the
+// image is still a flat, transparent-free file.
 
 // Fixed 4x4 pattern that nudges the darkest tones by one level, so dark
 // gradients do not band once a store re-compresses them. A fixed pattern rather
@@ -44,17 +48,21 @@ async function deflate(bytes) {
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
-export async function encodeFlatPng(rgba, width, height) {
-  const stride = width * 3;
+// channels is the bytes per pixel the file is written with: 3 for RGB, 4 for
+// RGBA. The source is always RGBA, so alpha is simply dropped or flattened.
+async function encode(rgba, width, height, channels) {
+  const bpp = channels;
+  const stride = width * bpp;
   const raw = new Uint8Array(stride * height);
   for (let y = 0, j = 0; y < height; y++) {
     const row = (y & 3) << 2;
-    for (let x = 0; x < width; x++, j += 3) {
+    for (let x = 0; x < width; x++, j += bpp) {
       const i = (y * width + x) << 2;
       const dither = rgba[i] < 48 && BAYER4[row + (x & 3)] < 8 ? 1 : 0;
       raw[j] = Math.min(255, rgba[i] + dither);
       raw[j + 1] = Math.min(255, rgba[i + 1] + dither);
       raw[j + 2] = Math.min(255, rgba[i + 2] + dither);
+      if (bpp === 4) raw[j + 3] = 255;
     }
   }
 
@@ -75,9 +83,9 @@ export async function encodeFlatPng(rgba, width, height) {
 
     for (let i = 0; i < stride; i++) {
       const x = raw[rowStart + i];
-      const a = i >= 3 ? raw[rowStart + i - 3] : 0;
+      const a = i >= bpp ? raw[rowStart + i - bpp] : 0;
       const b = prev[i];
-      const c = i >= 3 ? prev[i - 3] : 0;
+      const c = i >= bpp ? prev[i - bpp] : 0;
       candidates[0][i] = x;
       candidates[1][i] = (x - a) & 255;
       candidates[2][i] = (x - b) & 255;
@@ -92,7 +100,7 @@ export async function encodeFlatPng(rgba, width, height) {
     }
 
     // Cost is measured on every 4th byte rather than all of them: it picks the
-    // same filter in practice and keeps a 5.7-megapixel slot to a few seconds.
+    // same filter in practice and keeps a 5.9-megapixel slot to a few seconds.
     let best = 0;
     let bestCost = Infinity;
     for (let f = 0; f < 5; f++) {
@@ -117,7 +125,7 @@ export async function encodeFlatPng(rgba, width, height) {
   view.setUint32(0, width);
   view.setUint32(4, height);
   ihdr[8] = 8; // bit depth
-  ihdr[9] = 2; // colour type: truecolour, no alpha
+  ihdr[9] = bpp === 4 ? 6 : 2; // colour type: truecolour with / without alpha
 
   const parts = [
     new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
@@ -132,4 +140,14 @@ export async function encodeFlatPng(rgba, width, height) {
     offset += part.length;
   }
   return out;
+}
+
+// 24-bit truecolour: every store screenshot and feature graphic.
+export async function encodeFlatPng(rgba, width, height) {
+  return encode(rgba, width, height, 3);
+}
+
+// 32-bit truecolour with an opaque alpha channel: Play's app icon slot.
+export async function encodeRgbaPng(rgba, width, height) {
+  return encode(rgba, width, height, 4);
 }
