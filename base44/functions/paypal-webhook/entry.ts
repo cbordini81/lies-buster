@@ -80,12 +80,17 @@ export default async function (req) {
   try {
     const base44 = createClientFromRequest(req);
     const payload = await req.text();
+    // Anyone can POST here: a payload that is not JSON is a plain "no", refused
+    // before PayPal is called at all, so a stranger cannot raise a parser error
+    // or spend the app's PayPal token requests.
+    let event = null;
+    try { event = JSON.parse(payload); } catch { event = null; }
+    if (!event) return Response.json({ error: "Invalid signature" }, { status: 400 });
+
     const accessToken = await getAccessToken();
     if (!accessToken) {
       return Response.json({ error: "PayPal auth failed" }, { status: 502 });
     }
-
-    const event = JSON.parse(payload);
     const verified = await verifyWebhook(accessToken, req, event);
     if (!verified) {
       console.error("PayPal webhook signature verification failed");
