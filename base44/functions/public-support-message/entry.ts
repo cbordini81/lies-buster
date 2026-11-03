@@ -25,7 +25,9 @@ export default async function (req: Request): Promise<Response> {
       return Response.json({ error: 'Too many messages. Please try again later.' }, { status: 429 });
     }
 
-    const body = await req.json();
+    // Anyone can post here, so an empty or malformed body must be a plain "no
+    // message sent" reply, never an error that reveals the parser.
+    const body = await req.json().catch(() => ({}));
 
     if (isHoneypotFilled(body)) {
       return Response.json({ ok: true });
