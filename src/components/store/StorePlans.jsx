@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 import {
+  introOfferEligible,
   loadStorePrices,
   purchasePlan,
   restoreStorePurchases,
@@ -21,16 +22,25 @@ const PLANS = [
  * expects on a subscription screen. A purchase only opens the membership once
  * the server has checked it with Apple.
  */
-export default function StorePlans({ onPurchased }) {
+export default function StorePlans({ onPurchased, planTrialAvailable }) {
   const { t } = useTranslation();
   const [prices, setPrices] = useState({});
   const [busy, setBusy] = useState(null);
   const [message, setMessage] = useState("");
   const [failed, setFailed] = useState(false);
+  // Apple's own answer on whether this Apple account still has the free first
+  // week available. null until asked, and null when the store cannot say — in
+  // that case the app's own record of the free week decides.
+  const [appleEligible, setAppleEligible] = useState(null);
 
   useEffect(() => {
     loadStorePrices().then(setPrices).catch(() => {});
+    introOfferEligible("weekly").then(setAppleEligible).catch(() => {});
   }, []);
+
+  // Never promise the free week Apple would not give: the store's answer wins,
+  // and only an explicit "no" from either side hides the offer.
+  const showTrial = appleEligible === null ? planTrialAvailable !== false : appleEligible === true;
 
   const finish = () => (onPurchased ? onPurchased() : window.location.reload());
 
@@ -84,6 +94,18 @@ export default function StorePlans({ onPurchased }) {
               <span className="block text-xs text-slate-500">
                 {prices[plan.id] ? prices[plan.id] + t(plan.periodKey) : t(plan.periodKey)}
               </span>
+              {plan.id === "weekly" && showTrial && (
+                <>
+                  <span className="block text-xs font-medium text-emerald-600">
+                    {t("plans.trial.weekly")}
+                  </span>
+                  {prices.weekly && (
+                    <span className="block text-[11px] text-slate-500">
+                      {t("plans.trial.billingStart", { price: prices.weekly })}
+                    </span>
+                  )}
+                </>
+              )}
             </span>
             <span className="shrink-0 text-sm font-medium text-slate-900">
               {busy === plan.id ? t("store.working") : t("store.subscribe")}

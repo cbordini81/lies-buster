@@ -84,7 +84,7 @@ export default function PricingPlans() {
     return localize(
       <div>
         <TrialStatusNote />
-        <PlansPaywall />
+        <PlansPaywall planTrialAvailable={planTrialAvailable} />
         {/* An ended trial inside the store build has nothing to buy here, so it
             offers to pull down a membership bought on the website instead. */}
         {accessKind === "expired" && !storePurchaseAvailable() && <NativeTrialEnded compact />}

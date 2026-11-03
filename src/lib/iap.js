@@ -47,6 +47,25 @@ export async function loadStorePrices() {
   return prices;
 }
 
+// Whether this Apple account can still take the weekly plan's free first week.
+// Apple answers this itself, per Apple ID and per subscription group, so only
+// the device can know it: the wrapper exposes `introOfferEligible(productId)`.
+// Returns true / false when the store answers, or null when it cannot — the
+// caller then falls back to the app's own record of the free week being spent.
+export async function introOfferEligible(plan) {
+  const shell = store();
+  const productId = STORE_PRODUCTS[plan];
+  if (!shell || !productId || typeof shell.introOfferEligible !== "function") return null;
+  try {
+    const answer = await shell.introOfferEligible(productId);
+    if (typeof answer === "boolean") return answer;
+    if (typeof answer?.eligible === "boolean") return answer.eligible;
+  } catch (e) {
+    // A store that cannot answer leaves the decision to the app's own record.
+  }
+  return null;
+}
+
 // Sends one signed transaction to the server, which checks it with Apple and
 // writes the membership. Returns the server's answer ({ active, access, ... }).
 async function verify(transaction) {
