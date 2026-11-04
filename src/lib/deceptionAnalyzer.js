@@ -1041,6 +1041,15 @@ function containsWord(squashedText, phrase) {
   return new RegExp(`(?:^| )${escaped}(?: |$)`).test(squashedText);
 }
 
+// How many times a marker appears as a whole word / whole phrase, so "wait" is
+// never counted inside "waiting".
+function countWord(squashedText, phrase) {
+  const p = normalize(phrase);
+  if (!p) return 0;
+  const escaped = p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return (squashedText.match(new RegExp(`(?:^| )${escaped}(?= |$)`, "g")) || []).length;
+}
+
 // ─── Analysis ────────────────────────────────────────────────────
 
 // Markers the owner has called out as loud signals in their own right, with how
@@ -1749,8 +1758,8 @@ export function analyzeText(rawText, lang = "en") {
 
   // 67 — Unexplained narrative edits (self-corrections: actually, wait, I mean)
   {
-    const matchedN67 = NARRATIVE_EDITS_67.filter((w) => squashed.includes(normalize(w)));
-    const count = matchedN67.reduce((acc, w) => acc + (squashed.split(normalize(w)).length - 1), 0);
+    const matchedN67 = NARRATIVE_EDITS_67.filter((w) => containsWord(squashed, w));
+    const count = matchedN67.reduce((acc, w) => acc + countWord(squashed, w), 0);
     params.push(mk(67, { triggered: count > 1, count, matches: matchedN67 },
       "Unexplained narrative edits (actually, wait, I mean…)",
       count > 1 ? `${count} self-corrections — the story is being edited in real time.` : "No unexplained narrative edits detected."));
@@ -1758,8 +1767,8 @@ export function analyzeText(rawText, lang = "en") {
 
   // 68 — Over-accommodation (repeated agreement to end scrutiny)
   {
-    const matchedA68 = ACCOMMODATION_68.filter((w) => squashed.includes(normalize(w)));
-    const count = matchedA68.reduce((acc, w) => acc + (squashed.split(normalize(w)).length - 1), 0);
+    const matchedA68 = ACCOMMODATION_68.filter((w) => containsWord(squashed, w));
+    const count = matchedA68.reduce((acc, w) => acc + countWord(squashed, w), 0);
     params.push(mk(68, { triggered: count > 1, count, matches: matchedA68 },
       "Over-accommodation (repeated agreement to end scrutiny)",
       count > 1 ? `${count} agreement phrases — agreeing broadly rather than clarifying.` : "No over-accommodation detected."));
