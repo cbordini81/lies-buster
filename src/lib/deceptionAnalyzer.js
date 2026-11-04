@@ -609,19 +609,17 @@ const ABSOLUTE_DENIAL_75 = [
   "i never lie",
   "i never lied",
   "never lied to you about a single thing",
-  // Blanket denials of the act itself, worded so the specific question is never
-  // answered — including refusing responsibility outright.
-  "i never agreed", "i did not agree", "i didnt agree",
-  "i did not authorize", "i didnt authorize", "never authorized",
+  // Refusing accountability outright — that is the deception, not the denial.
+  // A plain statement about the event itself ("I never agreed", "I didn't
+  // authorize it", "I didn't cause this") is a factual claim, so it is kept out
+  // of this list entirely: only declining to be answerable for the act at all
+  // belongs here.
   "not going to accept responsibility", "i wont accept responsibility",
   "not accepting responsibility", "wont take responsibility", "not taking responsibility",
   "im not admitting fault", "am not admitting fault", "i wont admit fault",
-  "i did not cause this", "i didnt cause this",
-  "non ho mai accettato", "non ho mai autorizzato", "non l ho autorizzato",
   "non mi assumo la responsabilita", "non accetto la responsabilita",
-  "non ammetto colpe", "nunca acepte", "nunca lo autorice", "no lo autorice",
-  "no voy a asumir la responsabilidad", "no asumo la responsabilidad",
-  "no voy a admitir culpa", "no admito culpa",
+  "non ammetto colpe", "no voy a asumir la responsabilidad",
+  "no asumo la responsabilidad", "no voy a admitir culpa", "no admito culpa",
   ...IT_ABSOLUTE_DENIAL_75,
   ...ES_ABSOLUTE_DENIAL_75,
 ];
