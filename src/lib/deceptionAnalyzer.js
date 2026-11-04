@@ -1140,9 +1140,10 @@ const SEVERITY = { 78: 1, 86: 2 };
 const COUNT_CAP = {
   2: 1, 8: 1, 17: 1, 31: 2, 58: 1, 86: 2,
   // 28 counts any sentence mentioning "you", which on a message that addresses
-  // someone directly is almost every sentence — held to two so volume alone
-  // cannot carry it to the cap.
-  28: 2, 64: 2, 72: 2, 73: 2,
+  // someone directly is almost every sentence — held to one so volume alone
+  // cannot carry it. 3 (a past-tense verb in the opening line) likewise weighs
+  // a single hit.
+  3: 1, 28: 1, 64: 2, 72: 2, 73: 2,
   // 82 and 83 read as one signal each: two instances already cover a message
   // that keeps pushing the altered version, or keeps leaning on past favours.
   82: 2, 83: 2,
