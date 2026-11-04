@@ -1966,6 +1966,43 @@ export function analyzeText(rawText, lang = "en") {
         : "No character-claim framing detected."));
   }
 
+  // 86 — Circular repetition. The message keeps returning to ground it has
+  // already covered: the apology is made again, the same request is put a
+  // second way, and a subject is raised across several sentences without the
+  // account moving forward. Repetition of the wording itself is not required —
+  // the point being restated is what counts.
+  {
+    const apologyRe = /\b(sorry|apologise|apologize|apologies|mi dispiace|scusa|scusi|lo siento|perdon|perdoname)\b/g;
+    const appealRe = /\b(let me know|please say|please tell|say honestly|tell me if|just tell me|fammi sapere|dimmi|dime|avisame)\b/g;
+
+    const apologyWords = squashed.match(apologyRe) || [];
+    const appealHits = [...new Set(squashed.match(appealRe) || [])];
+
+    // A subject carried across three or more separate sentences: the account
+    // comes back to it instead of moving on. Day and month names are left out,
+    // since naming the proposed new day more than once is ordinary.
+    const perWord = new Map();
+    for (const s of splitSentences(raw)) {
+      const seen = new Set(
+        normalize(s).split(" ").filter((w) => w.length >= 5 && !COMMON_WORDS.has(w) && !CALENDAR_WORDS.has(w))
+      );
+      for (const w of seen) perWord.set(w, (perWord.get(w) || 0) + 1);
+    }
+    const carried = [...perWord.entries()].filter(([, n]) => n >= 3).map(([w, n]) => `${w} in ${n} sentences`).slice(0, 2);
+
+    const signals = [];
+    if (apologyWords.length >= 2) signals.push(`apology repeated ${apologyWords.length} times`);
+    if (appealHits.length >= 2) signals.push(`the same request put twice ("${appealHits.slice(0, 2).join('" / "')}")`);
+    signals.push(...carried);
+
+    const count = Math.min(3, signals.length);
+    params.push(mk(86, { triggered: count >= 2, phrase: signals[0] || "", count, matches: signals },
+      "Circular repetition (apology restated, same request put again, a point returned to)",
+      count >= 2
+        ? `The message circles back on itself: ${signals.join("; ")}. Ground already covered is covered again instead of the account moving forward.`
+        : "No circular repetition detected."));
+  }
+
   // ─── Scoring (language-agnostic) ─────────────────────────────
   const triggeredCount = params.filter((p) => p.triggered).length;
   const weightedCount = params.reduce((sum, p) => sum + (p.count || 0) * (SEVERITY[p.number] || 1), 0);

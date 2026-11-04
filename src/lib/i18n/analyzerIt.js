@@ -758,6 +758,12 @@ export const PARAM_META_IT = {
       ? `Inquadramento sul carattere "${hit.phrase}" — una questione pratica viene trasformata in un giudizio su chi sei, cosi la domanda resta senza risposta.`
       : "Nessuna questione pratica trasformata in un giudizio sul carattere rilevata.",
       },
+      86: {
+      name: "Ripetizione circolare (scuse ripetute, stessa richiesta riformulata, punto su cui si torna)",
+      detail: (hit) => hit.triggered
+      ? `Il messaggio torna su se stesso: ${(hit.matches || []).join("; ")}. Si ripassa un terreno gia coperto invece di far avanzare il racconto.`
+      : "Nessuna ripetizione circolare rilevata.",
+      },
       };
 
 // Italian summary opinions + prefixes (mirror the English ones in analyzeText)

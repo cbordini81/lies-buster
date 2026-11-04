@@ -761,6 +761,12 @@ export const PARAM_META_ES = {
       ? `Encuadre sobre el caracter "${hit.phrase}" — un asunto practico se convierte en un juicio sobre quien eres, asi que la pregunta queda sin responder.`
       : "Ningun asunto practico convertido en un juicio sobre el caracter detectado.",
       },
+      86: {
+      name: "Repeticion circular (disculpa repetida, la misma peticion dicha otra vez, un punto al que se vuelve)",
+      detail: (hit) => hit.triggered
+      ? `El mensaje vuelve sobre si mismo: ${(hit.matches || []).join("; ")}. Se repasa terreno ya cubierto en lugar de hacer avanzar el relato.`
+      : "Ninguna repeticion circular detectada.",
+      },
       };
 
 // Spanish summary opinions + prefixes (mirror the English/Italian ones)
