@@ -1066,7 +1066,7 @@ function countWord(squashedText, phrase) {
 // Markers the owner has called out as loud signals in their own right, with how
 // heavily each one weighs. Every other marker counts once per instance, exactly
 // as before. Tune a value here to make a marker louder or quieter.
-const SEVERITY = { 78: 3 };
+const SEVERITY = { 78: 3, 86: 2 };
 
 export function analyzeText(rawText, lang = "en") {
   const raw = rawText || "";
@@ -1992,6 +1992,9 @@ export function analyzeText(rawText, lang = "en") {
 
     const signals = [];
     if (apologyWords.length >= 2) signals.push(`apology repeated ${apologyWords.length} times`);
+    // The more often it is said, the louder it reads: a fourth or fifth
+    // apology is no longer one apology, it is a habit of the message.
+    if (apologyWords.length >= 4) signals.push("apology stacked four times or more");
     if (appealHits.length >= 2) signals.push(`the same request put twice ("${appealHits.slice(0, 2).join('" / "')}")`);
     signals.push(...carried);
 
