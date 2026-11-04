@@ -952,9 +952,20 @@ function splitSentences(text) {
     .filter(Boolean);
 }
 
+// Words that merely end in "-ed" without being past-tense verbs. "need" was
+// being read as past tense, so an ordinary "may need to move" counted as early
+// past-tense narration.
+const NOT_PAST_ED = new Set([
+  "need", "feed", "seed", "weed", "speed", "breed", "bleed", "shed", "shred",
+  "sped", "sled", "bed", "wed", "red", "stead", "creed", "greed", "deed", "reed",
+  "proceed", "exceed", "succeed", "indeed", "embed", "hundred", "sacred", "naked",
+  "wicked", "rugged", "ragged", "beloved", "kindred",
+]);
+
 function isPastTense(word) {
   const w = word.toLowerCase();
   if (PAST_TENSE_IRREGULAR.has(w)) return true;
+  if (NOT_PAST_ED.has(w)) return false;
   if (/ed$/.test(w) && w.length > 3) return true;
   // Italian imperfetto
   if (/(avo|evo|ivo|avo|evi|eva|ivamo|evate|ivano|avamo|avate)$/.test(w) && w.length > 4) return true;
