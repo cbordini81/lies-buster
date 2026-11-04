@@ -1137,7 +1137,13 @@ const SEVERITY = { 78: 1, 86: 2 };
 // How many instances a single marker may contribute. Everything else allows up
 // to three; these are held lower because one occurrence is enough signal, and
 // three of them let a handful of wordings swamp the score.
-const COUNT_CAP = { 2: 1, 8: 1, 17: 1, 31: 2, 58: 1, 86: 2 };
+const COUNT_CAP = {
+  2: 1, 8: 1, 17: 1, 31: 2, 58: 1, 86: 2,
+  // 28 counts any sentence mentioning "you", which on a message that addresses
+  // someone directly is almost every sentence — held to two so volume alone
+  // cannot carry it to the cap.
+  28: 2, 64: 2, 72: 2, 73: 2,
+};
 
 export function analyzeText(rawText, lang = "en") {
   const raw = rawText || "";
