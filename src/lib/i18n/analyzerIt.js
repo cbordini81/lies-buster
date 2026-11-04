@@ -101,8 +101,8 @@ export const IT_FORMAL_30 = [
 ];
 
 export const IT_DEFLECTION_31 = [
-  "non e questo il punto", "il vero problema e", "non c entra",
-  "non e il punto", "concentriamoci su", "ma il vero", "ma la cosa e",
+  "non è questo il punto", "il vero problema e", "non c entra",
+  "non è il punto", "concentriamoci su", "ma il vero", "ma la cosa e",
   "lascia stare", "non importa",
 ];
 
@@ -129,24 +129,24 @@ export const IT_VICTIM_39 = [
 ];
 
 export const IT_MINIMIZATION_40 = [
-  "non e un grosso problema", "non e niente di che", "non e la fine del mondo",
+  "non è un grosso problema", "non è niente di che", "non è la fine del mondo",
   "stai esagerando", "non era niente", "stai facendo un dramma", "stai esagerando",
   "fai un dramma per niente", "tempesta in un bicchier dacqua",
-  "non era cosi grave", "non e cosi grave", "non sara mica un grosso problema",
+  "non era così grave", "non è così grave", "non sara mica un grosso problema",
   "peggio di quanto era", "molto peggio di quanto era", "peggio di quanto fosse",
   "fai sembrare peggio", "fai sembrare molto peggio", "stai ingigantendo",
   "fai un dramma di niente", "stai esagerando le cose",
   "tutti gli altri", "tutti vedrebbero", "chiunque altro vedrebbe",
 ];
 
-// 74 — Attacco alla credibilita / carattere di chi fa la domanda
+// 74 — Attacco alla credibilità / carattere di chi fa la domanda
 // (incornicia il sospetto come un difetto personale).
 export const IT_CREDIBILITY_ATTACK_74 = [
-  "sei cosi sospettoso", "sei troppo sospettoso", "sei sempre sospettoso",
+  "sei così sospettoso", "sei troppo sospettoso", "sei sempre sospettoso",
   "sei paranoico", "sei paranoica", "stai being paranoico", "ti stai inventando tutto",
   "te lo stai immaginando", "te lo inventi", "nella tua testa", "te la stai immaginando",
   "sei insicuro", "sei insicura", "stai proiettando", "proietti",
-  "chiediti perche sei cosi", "chiediti perche", "stai pensando troppo",
+  "chiediti perché sei così", "chiediti perché", "stai pensando troppo",
   "pensi troppo", "stai vedendo cose che non ci sono", "ti fai dei film",
   "hai problemi di fiducia", "magari sei solo tu",
 ];
@@ -199,7 +199,7 @@ export const IT_CHARACTER_CLAIM_85 = [
 
 export const IT_EVASIVE_OPENINGS = [
   "beh", "ecco", "senti", "guarda", "allora", "vabbe", "diciamo che",
-  "mettiamola cosi", "vedi un po",
+  "mettiamola così", "vedi un po",
 ];
 
 export const IT_QUESTION_STARTERS = new Set([
@@ -254,7 +254,7 @@ export const PARAM_META_IT = {
     name: '"Io" nelle prime 6 parole',
     detail: (hit) => hit.triggered
       ? 'La parola "io" compare nelle prime 6 parole.'
-      : 'La parola "io" non e nelle prime 6 parole.',
+      : 'La parola "io" non è nelle prime 6 parole.',
   },
   3: {
     name: "Verbo al passato nelle prime 12 parole",
@@ -275,7 +275,7 @@ export const PARAM_META_IT = {
       : "Nessun nomignolo seguito da una virgola.",
   },
   6: {
-    name: "Piu di uno spazio doppio tra i paragrafi",
+    name: "Più di uno spazio doppio tra i paragrafi",
     detail: (hit) => hit.triggered
       ? "Spaziatura eccessiva rilevata tra righe/paragrafi."
       : "Spaziatura normale tra i paragrafi.",
@@ -290,7 +290,7 @@ export const PARAM_META_IT = {
     name: '"tu" nelle prime 3 parole',
     detail: (hit) => hit.triggered
       ? 'Il messaggio si apre rivolgendosi a "te".'
-      : '"tu" non e nelle prime 3 parole.',
+      : '"tu" non è nelle prime 3 parole.',
   },
   9: {
     name: "Nome di terzi nelle prime 60 parole",
@@ -331,7 +331,7 @@ export const PARAM_META_IT = {
   15: {
     name: "Parola emotiva seguita da puntini di sospensione (…)",
     detail: (hit) => hit.triggered
-      ? `"${hit.word}…" — una parola emotiva seguita da tre o piu puntini.`
+      ? `"${hit.word}…" — una parola emotiva seguita da tre o più puntini.`
       : "Nessuna parola segnalata seguita da puntini di sospensione.",
   },
   16: {
@@ -347,10 +347,10 @@ export const PARAM_META_IT = {
       : "Nessun segmento anormalmente breve tra i punti.",
   },
   18: {
-    name: '"!!!" usato piu di una volta',
+    name: '"!!!" usato più di una volta',
     detail: (hit) => hit.triggered
       ? `"!!!" compare ${hit.count} volte.`
-      : '"!!!" non e usato piu di una volta.',
+      : '"!!!" non è usato più di una volta.',
   },
   19: {
     name: '"se" e "mi scuso" nella stessa frase',
@@ -379,14 +379,14 @@ export const PARAM_META_IT = {
   23: {
     name: 'Sequenza "ho un cuore gentile"',
     detail: (hit) => hit.triggered
-      ? 'La sequenza esatta "ho un cuore gentile" e presente.'
+      ? 'La sequenza esatta "ho un cuore gentile" è presente.'
       : 'Quella sequenza non compare.',
   },
   24: {
     name: '"dai su" seguito da un nomignolo affettuoso',
     detail: (hit) => hit.triggered
-      ? `"dai su" e seguito dal nomignolo affettuoso "${hit.word}".`
-      : '"dai su" non e seguito da un nomignolo affettuoso.',
+      ? `"dai su" è seguito dal nomignolo affettuoso "${hit.word}".`
+      : '"dai su" non è seguito da un nomignolo affettuoso.',
   },
   25: {
     name: "Errori grammaticali involontari / lapsus freudiani",
@@ -395,10 +395,10 @@ export const PARAM_META_IT = {
       : "Nessun lapsus freudiano o errore involontario evidente rilevato.",
   },
   26: {
-    name: "Uso eccessivo di qualificatori di sincerita (sinceramente, letteralmente, praticamente…)",
+    name: "Uso eccessivo di qualificatori di sincerità (sinceramente, letteralmente, praticamente…)",
     detail: (hit) => hit.triggered
-      ? `${hit.count} qualificatori di sincerita — affermare troppo l onesta.`
-      : "Nessun uso eccessivo di qualificatori di sincerita.",
+      ? `${hit.count} qualificatori di sincerità — affermare troppo l'onestà.`
+      : "Nessun uso eccessivo di qualificatori di sincerità.",
   },
   27: {
     name: "Linguaggio evasivo / di distanziamento (penso, forse, tipo…)",
@@ -413,7 +413,7 @@ export const PARAM_META_IT = {
       : "Nessun riferimento eccessivo a se stessi in terza persona.",
   },
   29: {
-    name: "Forma passiva (evitare l agency personale)",
+    name: "Forma passiva (evitare la responsabilità personale)",
     detail: (hit) => hit.triggered
       ? `${hit.count} costruzioni passive rilevate.`
       : "Nessuna costruzione passiva ripetuta.",
@@ -425,7 +425,7 @@ export const PARAM_META_IT = {
       : "Nessuna frase formale improvvisa.",
   },
   31: {
-    name: "Cambio d argomento improvviso / deviazione",
+    name: "Cambio d'argomento improvviso / deviazione",
     detail: (hit) => hit.triggered
       ? `Frase di deviazione "${hit.phrase}" rilevata.`
       : "Nessuna frase di deviazione rilevata.",
@@ -433,19 +433,19 @@ export const PARAM_META_IT = {
   32: {
     name: "Rispondere a una domanda con una domanda",
     detail: (hit) => hit.triggered
-      ? '"??" consecutivi o domande impilate — rigirarla contro l accusatore.'
+      ? '"??" consecutivi o domande impilate — rigirarla contro chi ti accusa.'
       : "Nessuno schema domanda-contro-domanda.",
   },
   33: {
     name: "Spiegazione eccessiva / dettagli superflui",
     detail: (hit) => hit.triggered
-      ? `Verboso — frase piu lunga ${hit.longest} parole, totale ${hit.total} parole.`
+      ? `Verboso — frase più lunga ${hit.longest} parole, totale ${hit.total} parole.`
       : "Nessuna spiegazione eccessiva.",
   },
   34: {
     name: "Apertura ritardata o evasiva (Beh…, Senti…, Guarda…)",
     detail: (hit) => hit.triggered
-      ? `Si apre con l evasivo "${hit.word}".`
+      ? `Si apre con l'evasivo "${hit.word}".`
       : "Nessuna apertura evasiva rilevata.",
   },
   35: {
@@ -479,7 +479,7 @@ export const PARAM_META_IT = {
       : "Nessun posizionamento come vittima rilevato.",
   },
   40: {
-    name: "Minimizzazione (non e un grosso problema, stai esagerando…)",
+    name: "Minimizzazione (non è un grosso problema, stai esagerando…)",
     detail: (hit) => hit.triggered
       ? `Frase minimizzante "${hit.phrase}" rilevata.`
       : "Nessuna minimizzazione rilevata.",
@@ -557,19 +557,19 @@ export const PARAM_META_IT = {
         return `"non mi sento al sicuro" compare nelle prime 25 parole e si ripete ${hit.occurrences} volte in totale.`;
       if (hit.early) return '"non mi sento al sicuro" compare nelle prime 25 parole.';
       if (hit.occurrences > 1) return `"non mi sento al sicuro" si ripete ${hit.occurrences} volte in totale.`;
-      return '"non mi sento al sicuro" non e usato presto o ripetutamente.';
+      return '"non mi sento al sicuro" non è usato presto o ripetutamente.';
     },
   },
   53: {
     name: '"stai cercando di controllarmi" ovunque',
     detail: (hit) => hit.triggered
-      ? 'La frase "stai cercando di controllarmi" compare — una tattica di deviazione che trasforma l accountability in controllo.'
+      ? 'La frase "stai cercando di controllarmi" compare — una tattica di deviazione che trasforma la responsabilità in controllo.'
       : 'Nessun "stai cercando di controllarmi" nel messaggio.',
   },
   54: {
     name: '"smettila di controllarmi" ovunque',
     detail: (hit) => hit.triggered
-      ? 'La frase "smettila di controllarmi" compare — una deviazione difensiva che sposta la colpa sull accusatore.'
+      ? 'La frase "smettila di controllarmi" compare — una deviazione difensiva che sposta la colpa su chi ti accusa.'
       : 'Nessun "smettila di controllarmi" nel messaggio.',
   },
   55: {
@@ -597,10 +597,10 @@ export const PARAM_META_IT = {
       : "Nessun distacco spontaneo rilevato.",
   },
   59: {
-    name: "Evitamento della responsabilita ('e andata cosi', 'le cose capitano')",
+    name: "Evitamento della responsabilità ('è andata così', 'le cose capitano')",
     detail: (hit) => hit.triggered
-      ? `Frase che evita la responsabilita "${hit.phrase}" — le scelte presentate come cose che capitano.`
-      : "Nessun linguaggio di evitamento della responsabilita rilevato.",
+      ? `Frase che evita la responsabilità "${hit.phrase}" — le scelte presentate come cose che capitano.`
+      : "Nessun linguaggio di evitamento della responsabilità rilevato.",
   },
   60: {
     name: "Ambiguita strategica (parole vaghe di tempo/luogo)",
@@ -627,7 +627,7 @@ export const PARAM_META_IT = {
       : "Nessun eco della domanda rilevato.",
   },
   64: {
-    name: "Controllo della conversazione (mettere limiti a cosa si puo chiedere)",
+    name: "Controllo della conversazione (mettere limiti a cosa si può chiedere)",
     detail: (hit) => hit.triggered
       ? `Frase di controllo "${hit.phrase}" — cerca di fissare i termini della conversazione.`
       : "Nessun linguaggio di controllo della conversazione rilevato.",
@@ -659,7 +659,7 @@ export const PARAM_META_IT = {
   69: {
     name: "Asimmetria della memoria (ricordo netto per i dettagli favorevoli, vago per il punto chiave)",
     detail: (hit) => hit.triggered
-      ? "Dichiara memoria chiara per alcuni dettagli ma memoria povera per il punto chiave — il ricordo e selettivo."
+      ? "Dichiara memoria chiara per alcuni dettagli ma memoria povera per il punto chiave — il ricordo è selettivo."
       : "Nessuna asimmetria della memoria rilevata.",
   },
   70: {
@@ -669,13 +669,13 @@ export const PARAM_META_IT = {
       : "Nessun test dei limiti tramite umorismo rilevato.",
   },
   71: {
-    name: "Inversione preventiva della incredulita ('hai gia deciso di non credermi')",
+    name: "Inversione preventiva dell'incredulità ('hai già deciso di non credermi')",
     detail: (hit) => hit.triggered
       ? `Frase di inversione "${hit.phrase}" — sposta l'attenzione sul presunto pregiudizio di chi fa la domanda.`
-      : "Nessuna inversione preventiva della incredulita rilevata.",
+      : "Nessuna inversione preventiva dell'incredulità rilevata.",
   },
   72: {
-    name: "Deflessione da domanda ripetuta ('te l ho gia detto', 'perche continui a chiedere')",
+    name: "Deflessione da domanda ripetuta ('te l'ho già detto', 'perché continui a chiedere')",
     detail: (hit) => hit.triggered
       ? `Frase di deflessione "${hit.phrase}" — resiste alla domanda invece di risolverla.`
       : "Nessuna deflessione da domanda ripetuta rilevata.",
@@ -683,49 +683,49 @@ export const PARAM_META_IT = {
   73: {
     name: "Inutilita della risposta / esaurimento difensivo ('qualunque cosa dica non basta', 'stanco di spiegarmi')",
     detail: (hit) => hit.triggered
-      ? `Frase di inutilita/esaurimento "${hit.phrase}" — presenta ulteriori risposte come inutili per chiudere il dibattito.`
-      : "Nessun linguaggio di inutilita della risposta o esaurimento difensivo rilevato.",
+      ? `Frase di inutilità/esaurimento "${hit.phrase}" — presenta ulteriori risposte come inutili per chiudere il dibattito.`
+      : "Nessun linguaggio di inutilità della risposta o esaurimento difensivo rilevato.",
   },
   74: {
-    name: "Attacco alla credibilita di chi domanda ('sei cosi sospettoso', 'sei paranoico')",
+    name: "Attacco alla credibilità di chi domanda ('sei così sospettoso', 'sei paranoico')",
     detail: (hit) => hit.triggered
       ? `Frase di attacco al carattere "${hit.phrase}" — presenta il sospetto di chi domanda come un difetto personale per screditare le domande.`
-      : "Nessun attacco alla credibilita di chi domanda rilevato.",
+      : "Nessun attacco alla credibilità di chi domanda rilevato.",
   },
   75: {
     name: 'Negazione assoluta ("non ti ho mai mentito su nulla")',
     detail: (hit) => hit.triggered
-      ? `Negazione categorica "${hit.phrase}" — affermare un onesta totale su tutto e per sempre, un pattern che spesso accompagna la difensivita piuttosto che una vera trasparenza.`
+      ? `Negazione categorica "${hit.phrase}" — affermare un'onestà totale su tutto e per sempre, un pattern che spesso accompagna la difensività piuttosto che una vera trasparenza.`
       : "Nessun linguaggio di negazione categorica rilevato.",
   },
   76: {
-    name: "Riassunto vago della cronologia / dettagli lasciati in sospeso ('e piu o meno quello che e successo')",
+    name: "Riassunto vago della cronologia / dettagli lasciati in sospeso ('è più o meno quello che è successo')",
     detail: (hit) => hit.triggered
       ? `Formulazione vaga sulla cronologia "${hit.phrase}" — una sequenza generica chiusa con un riassunto invece che con i dettagli richiesti.`
       : "Nessun riassunto vago della cronologia rilevato.",
   },
   77: {
-    name: "Rifiuto della responsabilita su un check-in richiesto ('non pensavo di dover riferire ogni tappa')",
+    name: "Rifiuto della responsabilità su un aggiornamento richiesto ('non pensavo di dover riferire ogni tappa')",
     detail: (hit) => hit.triggered
       ? `Frase che riframa la richiesta "${hit.phrase}" — tratta la richiesta di aggiornamento come una pretesa irragionevole invece di rispondere.`
-      : "Nessun rifiuto della responsabilita su un check-in richiesto rilevato.",
+      : "Nessun rifiuto della responsabilità su un aggiornamento richiesto rilevato.",
   },
   78: {
-    name: "Spiegazioni alternative che spostano la responsabilita ('forse hai speso tu', 'o forse qualcuno l ha spostato')",
+    name: "Spiegazioni alternative che spostano la responsabilità ('forse hai speso tu', 'o forse qualcuno l'ha spostato')",
     detail: (hit) => hit.triggered
-      ? `Spiegazioni alternative "${hit.phrase}" — indica un altro colpevole o un altra versione delle tue azioni invece dei dettagli richiesti.`
-      : "Nessuna spiegazione alternativa che sposta la responsabilita rilevata.",
+      ? `Spiegazioni alternative "${hit.phrase}" — indica un altro colpevole o un'altra versione delle tue azioni invece dei dettagli richiesti.`
+      : "Nessuna spiegazione alternativa che sposta la responsabilità rilevata.",
   },
   79: {
     name: "Ammissione di una modifica nascosta a un documento condiviso",
     detail: (hit) => hit.triggered
-      ? `Modifica ammessa "${hit.phrase}" — il documento e stato cambiato dopo che l avevi gia visto, senza dirlo.`
+      ? `Modifica ammessa "${hit.phrase}" — il documento è stato cambiato dopo che l'avevi già visto, senza dirlo.`
       : "Nessuna ammissione di modifica nascosta rilevata.",
   },
   80: {
-    name: 'Omissione ammessa ("non te l ho detto")',
+    name: 'Omissione ammessa ("non ti ho detto niente")',
     detail: (hit) => hit.triggered
-      ? `Omissione ammessa "${hit.phrase}" — la modifica e stata taciuta invece di essere dichiarata.`
+      ? `Omissione ammessa "${hit.phrase}" — la modifica è stata taciuta invece di essere dichiarata.`
       : "Nessuna omissione ammessa rilevata.",
   },
   81: {
@@ -743,25 +743,25 @@ export const PARAM_META_IT = {
   83: {
     name: "Peso dei favori passati usato come leva ('ci sono sempre stato per te')",
     detail: (hit) => hit.triggered
-      ? `Leva sui favori passati "${hit.phrase}" — la lealta passata viene portata a risposta del reclamo presente, cosi l episodio viene pesato contro una storia di buon comportamento invece di essere affrontato.`
+      ? `Leva sui favori passati "${hit.phrase}" — la lealtà passata viene portata a risposta del reclamo presente, così l'episodio viene pesato contro una storia di buon comportamento invece di essere affrontato.`
       : "Nessun uso dei favori passati come leva rilevato.",
       },
       84: {
-      name: "Deflessione sul bias precedente ('eri gia arrabbiato con me la settimana scorsa, forse per questo ti sembra piu grande')",
+      name: "Deflessione sul bias precedente ('eri già arrabbiato con me la settimana scorsa, forse per questo ti sembra più grande')",
       detail: (hit) => hit.triggered
-      ? `Formulazione sul bias precedente "${hit.phrase}" — il fastidio presente viene spiegato come strascico di un irritazione precedente invece di essere affrontato.`
+      ? `Formulazione sul bias precedente "${hit.phrase}" — il fastidio presente viene spiegato come strascico di un'irritazione precedente invece di essere affrontato.`
       : "Nessuna deflessione sul bias precedente rilevata.",
       },
       85: {
       name: "Questione pratica trasformata in un giudizio sul carattere ('trasformare un problema di orari in un'accusa sul mio carattere')",
       detail: (hit) => hit.triggered
-      ? `Inquadramento sul carattere "${hit.phrase}" — una questione pratica viene trasformata in un giudizio su chi sei, cosi la domanda resta senza risposta.`
+      ? `Inquadramento sul carattere "${hit.phrase}" — una questione pratica viene trasformata in un giudizio su chi sei, così la domanda resta senza risposta.`
       : "Nessuna questione pratica trasformata in un giudizio sul carattere rilevata.",
       },
       86: {
       name: "Ripetizione circolare (scuse ripetute, stessa richiesta riformulata, punto su cui si torna)",
       detail: (hit) => hit.triggered
-      ? `Il messaggio torna su se stesso: ${(hit.matches || []).join("; ")}. Si ripassa un terreno gia coperto invece di far avanzare il racconto.`
+      ? `Il messaggio torna su se stesso: ${(hit.matches || []).join("; ")}. Si ripassa un terreno già coperto invece di far avanzare il racconto.`
       : "Nessuna ripetizione circolare rilevata.",
       },
       };
@@ -770,11 +770,11 @@ export const PARAM_META_IT = {
 export const IT_OPINIONS = [
   "Niente qui fa sorgere una bandiera rossa — il linguaggio si legge diretto e coerente.",
   "Solo alcuni marcatori sono emersi — questo pende verso il sincero, ma resta attento.",
-  "Un gruppo moderato di marcatori e comparso — vale la pena prestare piu attenzione.",
-  "Una concentrazione notevole di marcatori e emersa — e il caso di usare cautela.",
-  "Una densita preoccupante di marcatori e stata rilevata — prendi questo messaggio sul serio.",
-  "Un volume condannante di marcatori si e attivato — l inganno sembra probabile.",
-  "Un numero schiacciante di marcatori si e attivato — questo segnala fortemente l inganno.",
+  "Un gruppo moderato di marcatori è comparso — vale la pena prestare più attenzione.",
+  "Una concentrazione notevole di marcatori è emersa — è il caso di usare cautela.",
+  "Una densità preoccupante di marcatori è stata rilevata — prendi questo messaggio sul serio.",
+  "Un volume condannante di marcatori si è attivato — l'inganno sembra probabile.",
+  "Un numero schiacciante di marcatori si è attivato — questo segnala fortemente l'inganno.",
 ];
 
 export const IT_PREFIXES = [
