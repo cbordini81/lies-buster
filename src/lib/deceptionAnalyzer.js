@@ -1134,6 +1134,11 @@ function countWord(squashedText, phrase) {
 // as before. Tune a value here to make a marker louder or quieter.
 const SEVERITY = { 78: 1, 86: 2 };
 
+// How many instances a single marker may contribute. Everything else allows up
+// to three; these are held lower because one occurrence is enough signal, and
+// three of them let a handful of wordings swamp the score.
+const COUNT_CAP = { 2: 1, 8: 1, 17: 1, 31: 2, 58: 1, 86: 2 };
+
 export function analyzeText(rawText, lang = "en") {
   const raw = rawText || "";
   const squashed = normalize(raw);
@@ -1176,7 +1181,7 @@ export function analyzeText(rawText, lang = "en") {
       number: num,
       name: it ? PARAM_META_IT[num].name : es ? PARAM_META_ES[num].name : enName,
       triggered: hit.triggered,
-      count: hit.triggered ? Math.min(3, hit.count != null ? hit.count : 1) : 0,
+      count: hit.triggered ? Math.min(COUNT_CAP[num] || 3, hit.count != null ? hit.count : 1) : 0,
       matches: hit.triggered ? matches.slice(0, 6) : [],
       detail: it ? PARAM_META_IT[num].detail(hit) : es ? PARAM_META_ES[num].detail(hit) : enDetail,
     };
