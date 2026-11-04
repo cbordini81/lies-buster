@@ -1030,6 +1030,17 @@ function collectMatches(list, squashedText) {
   return kept;
 }
 
+// Whole-word / whole-phrase match inside the squashed text. A short marker like
+// "ish" has to be its own word — matched as a bare substring it was found inside
+// "finish", flagging vague timing on a sentence that has none. Multi-word phrases
+// still match across the spaces between their words.
+function containsWord(squashedText, phrase) {
+  const p = normalize(phrase);
+  if (!p) return false;
+  const escaped = p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?:^| )${escaped}(?: |$)`).test(squashedText);
+}
+
 // ─── Analysis ────────────────────────────────────────────────────
 
 // Markers the owner has called out as loud signals in their own right, with how
@@ -1671,7 +1682,7 @@ export function analyzeText(rawText, lang = "en") {
 
   // 60 — Strategic ambiguity (vague time/place words)
   {
-    const hits = AMBIGUITY_60.filter((p) => squashed.includes(normalize(p)));
+    const hits = AMBIGUITY_60.filter((p) => containsWord(squashed, p));
     params.push(mk(60, { triggered: hits.length >= 2, words: hits.slice(0, 3).join(", "), count: hits.length, matches: hits },
       "Strategic ambiguity (vague time/place words: around, somewhere…)",
       hits.length >= 2 ? `Vague references detected: "${hits.slice(0, 3).join('", "')}" — specifics kept deliberately loose.` : "No repeated strategic ambiguity."));
@@ -2096,6 +2107,14 @@ export function getTriggerSpans(rawText) {
     let from = 0;
     let idx;
     while ((idx = norm.indexOf(t, from)) !== -1) {
+      // Only a whole word counts, so "ish" is never highlighted out of the end
+      // of "finish".
+      const before = idx === 0 ? " " : norm[idx - 1];
+      const after = idx + t.length >= norm.length ? " " : norm[idx + t.length];
+      if (before !== " " || after !== " ") {
+        from = idx + 1;
+        continue;
+      }
       const startOrig = map[idx];
       const endOrig = idx + t.length - 1 < map.length ? map[idx + t.length - 1] + 1 : raw.length;
       spans.push({ start: startOrig, end: Math.max(startOrig + 1, endOrig) });
