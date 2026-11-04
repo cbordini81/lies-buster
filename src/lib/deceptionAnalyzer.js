@@ -1143,6 +1143,9 @@ const COUNT_CAP = {
   // someone directly is almost every sentence — held to two so volume alone
   // cannot carry it to the cap.
   28: 2, 64: 2, 72: 2, 73: 2,
+  // 82 and 83 read as one signal each: two instances already cover a message
+  // that keeps pushing the altered version, or keeps leaning on past favours.
+  82: 2, 83: 2,
 };
 
 export function analyzeText(rawText, lang = "en") {
