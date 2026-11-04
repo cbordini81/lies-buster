@@ -768,12 +768,12 @@ export const PARAM_META_IT = {
 
 // Italian summary opinions + prefixes (mirror the English ones in analyzeText)
 export const IT_OPINIONS = [
-  "Niente qui fa sorgere una bandiera rossa — il linguaggio si legge diretto e coerente.",
+  "Qui non c'è niente che suoni un campanello d'allarme — il linguaggio scorre diretto e coerente.",
   "Solo alcuni marcatori sono emersi — questo pende verso il sincero, ma resta attento.",
   "Un gruppo moderato di marcatori è comparso — vale la pena prestare più attenzione.",
   "Una concentrazione notevole di marcatori è emersa — è il caso di usare cautela.",
   "Una densità preoccupante di marcatori è stata rilevata — prendi questo messaggio sul serio.",
-  "Un volume condannante di marcatori si è attivato — l'inganno sembra probabile.",
+  "Un volume incriminante di marcatori si è attivato — l'inganno sembra probabile.",
   "Un numero schiacciante di marcatori si è attivato — questo segnala fortemente l'inganno.",
 ];
 
@@ -789,7 +789,7 @@ export const IT_MARKER_BANDS = [
   "lieve presenza di marcatori ingannevoli",
   "presenza di marcatori ingannevoli",
   "presenza sostanziale di marcatori ingannevoli",
-  "presenza condannante di marcatori ingannevoli",
+  "presenza incriminante di marcatori ingannevoli",
   "presenza schiacciante di marcatori ingannevoli",
 ];
 
