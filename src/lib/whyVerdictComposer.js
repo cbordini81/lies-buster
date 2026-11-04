@@ -259,7 +259,11 @@ export function composeWhyVerdict({ text, parameters, verdict, deceitScore, trut
   const explanation = `${opening} ${markerText} ${overall} ${closing}`;
 
   const keyReasons = [];
-  for (const m of triggered.slice(0, 5)) {
+  // Every triggered marker is considered, not just the first few: the ones
+  // whose detail quotes the message often sit further down the list, and
+  // stopping early left the reasons empty on messages that triggered later
+  // markers (an Italian reader pasting an English message, for one).
+  for (const m of triggered) {
     if (keyReasons.length >= 3) break;
     const quotes = extractQuotes(m.detail || "");
     if (quotes.length === 0) continue;
