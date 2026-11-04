@@ -360,6 +360,16 @@ const CONTROL_64 = [
   "non trasformare questo in un accusa", "stai trasformando questo in un accusa",
   "non farne un accusa",
   "convertir esto en una acusacion", "conviertas esto en una acusacion",
+  // Closing the exchange outright, or managing who else hears about it.
+  "wont discuss it further", "wont discuss this further", "wont discuss it any further",
+  "wont discuss this anymore", "i wont discuss", "not going to discuss this further",
+  "nothing else to add", "nothing more to add", "theres nothing else to add",
+  "stop telling other people", "stop telling people", "stop telling others",
+  "non ne parlo oltre", "non ne voglio parlare oltre", "non ho altro da aggiungere",
+  "non ho nient altro da aggiungere", "smettila di dirlo agli altri",
+  "smettila di raccontarlo in giro", "no tengo nada mas que anadir",
+  "no voy a hablar mas de esto", "no pienso hablar mas de esto",
+  "deja de decirlo a los demas", "deja de contarlo por ahi",
 ];
 
 const BLAME_REVERSAL_65 = [
@@ -468,6 +478,15 @@ const REPEAT_DEFLECTION_72 = [
   "ive explained this", "you keep twisting", "you keep trying",
   "continui a rigirare", "continui a girare",
   "sigues retorciendo", "sigues intentando",
+  // Demanding the other person produce the proof before the subject can go on
+  // ("until you can show me exactly what I agreed to").
+  "until you can show me", "until you show me", "until you can prove",
+  "until you prove", "show me exactly what", "show me exactly when",
+  "proving otherwise", "have a message proving", "if you have proof",
+  "finche non mi mostri", "finche non mi dimostri", "mostrami esattamente",
+  "se hai una prova", "se hai un messaggio che lo prova",
+  "hasta que me muestres", "hasta que me demuestres", "muestrame exactamente",
+  "si tienes una prueba", "si tienes un mensaje que lo pruebe",
   "that should answer the main question",
   "that should answer the question",
   "instead of trusting what ive already said",
@@ -514,6 +533,16 @@ const ANSWER_FUTILITY_73 = [
   "cansada de tener que explicar", "cansada de explicarme",
   "no he hecho nada malo", "no he hecho nada mal", "lo que sea que diga",
   "cualquier cosa que diga", "nada de lo que diga", "nada es suficiente",
+  // Weariness at being asked at all, and outside pressures used to close the
+  // subject down ("I'm tired of being accused", "I have enough going on").
+  "tired of being accused", "tired of being blamed", "tired of being questioned",
+  "tired of being doubted", "tired of being suspected", "sick of being accused",
+  "sick of being blamed", "enough going on", "i have enough going on",
+  "taking attention away from", "stanco di essere accusato", "stanca di essere accusata",
+  "stufo di essere accusato", "ho gia abbastanza", "ho gia abbastanza cose",
+  "cansado de que me acusen", "cansada de que me acusen", "harta de que me acusen",
+  "cansado de ser acusado", "cansada de ser acusada", "ya tengo suficiente",
+  "ya tengo bastante",
 ];
 
 // 74 — Credibility / character attack on the questioner (framing the
@@ -547,6 +576,17 @@ const CREDIBILITY_ATTACK_74 = [
   "you made this up", "youre making it up", "you are making it up", "you made it up",
   "fabricating", "youre fabricating", "you are fabricating", "inventing this",
   "youre inventing", "you are inventing", "made up in your head", "you made it all up",
+  // Putting the questioner's own understanding at fault instead of answering
+  // ("you may have misunderstood our conversation").
+  "you may have misunderstood", "you might have misunderstood",
+  "you must have misunderstood", "youve misunderstood", "maybe you misunderstood",
+  "perhaps you misunderstood", "you misunderstood", "youre misunderstanding",
+  "you misread", "youre reading it wrong", "you read it wrong",
+  "ti sei confuso", "forse ti sei confuso", "mi hai frainteso", "hai frainteso",
+  "forse mi hai frainteso", "hai capito male", "forse hai capito male",
+  "hai letto male", "te has confundido", "quizas te confundiste", "me has entendido mal",
+  "has entendido mal", "quizas me entendiste mal", "me malinterpretaste",
+  "malinterpretaste", "quizas malinterpretaste", "leiste mal",
   "ti stai inventando", "stai inventando", "te lo stai inventando", "inventando tutto",
   "ti inventi", "falsificando", "te lo sei inventato",
   "te lo estas inventando", "te estas inventando", "inventando", "lo estas inventando",
@@ -569,6 +609,19 @@ const ABSOLUTE_DENIAL_75 = [
   "i never lie",
   "i never lied",
   "never lied to you about a single thing",
+  // Blanket denials of the act itself, worded so the specific question is never
+  // answered — including refusing responsibility outright.
+  "i never agreed", "i did not agree", "i didnt agree",
+  "i did not authorize", "i didnt authorize", "never authorized",
+  "not going to accept responsibility", "i wont accept responsibility",
+  "not accepting responsibility", "wont take responsibility", "not taking responsibility",
+  "im not admitting fault", "am not admitting fault", "i wont admit fault",
+  "i did not cause this", "i didnt cause this",
+  "non ho mai accettato", "non ho mai autorizzato", "non l ho autorizzato",
+  "non mi assumo la responsabilita", "non accetto la responsabilita",
+  "non ammetto colpe", "nunca acepte", "nunca lo autorice", "no lo autorice",
+  "no voy a asumir la responsabilidad", "no asumo la responsabilidad",
+  "no voy a admitir culpa", "no admito culpa",
   ...IT_ABSOLUTE_DENIAL_75,
   ...ES_ABSOLUTE_DENIAL_75,
 ];
@@ -707,6 +760,21 @@ const ALT_EXPLANATION_78 = [
   "must have been somebody", "could have been someone", "could have been somebody",
   "someone moved it", "someone took it", "someone must have taken",
   "or maybe someone", "or maybe somebody", "or perhaps someone",
+  // Blaming a system, provider or institution rather than accounting for the
+  // gap ("the provider's system is probably the real problem").
+  "is probably the real problem", "probably the real problem", "is probably the problem",
+  "is likely the real problem", "the real problem is", "the real problem here",
+  "the system is probably", "its probably the system", "must be an issue with",
+  "must be a problem with", "probably an issue with", "probably a problem with",
+  "probably a glitch", "likely a glitch", "the providers system", "the companys system",
+  "the banks system", "must be on their end", "something on their end",
+  "an issue on their end", "probably their fault", "e probabilmente il vero problema",
+  "il vero problema e", "probabilmente e il sistema", "il sistema probabilmente",
+  "sara un problema del sistema", "il problema e del sistema", "e colpa del sistema",
+  "dev essere un problema loro", "probablemente el verdadero problema",
+  "el verdadero problema es", "probablemente es el sistema", "el sistema probablemente",
+  "sera un problema del sistema", "el problema es del sistema", "es culpa del sistema",
+  "debe ser un problema suyo",
   // An alternative version of the questioner's own actions
   "maybe you spent", "maybe you forgot", "maybe you lost", "maybe you took",
   "maybe you moved", "maybe you misplaced", "maybe you dropped",
