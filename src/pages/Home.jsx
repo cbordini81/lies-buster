@@ -54,6 +54,7 @@ import AnalyzeGate from "@/components/AnalyzeGate";
 import NativeTrialEnded from "@/components/NativeTrialEnded";
 import { isNativeMobileApp } from "@/lib/nativeApp";
 import { usePrefetchCommunities } from "@/components/community/useCommunities";
+import { playClickSound } from "@/lib/clickSound";
 
 
 const SAMPLE_EN = "Listen, I don't even know where to start. You don't know what it's like. I have a kind heart, I really do. I was at home the whole time, I swear. Mom is sick again, and honestly the money situation is just... I can't even. You said you'd understand but you don't. Forget it. Never contact me again. I'm hurt. You hurt me. I can't believe it. Are you serious?? I thought you were different. Come on now babe, just trust me. I have a kind heart...";
@@ -188,17 +189,8 @@ export default function Home() {
     if (tab === "analyze") await refreshAnalyze();
   };
 
-  const playClick = () => {
-    try {
-      const audio = new Audio("https://assets.mixkit.co/active_storage/sfx/1364/1364-preview.mp3");
-      audio.volume = 0.5;
-      audio.play().catch(() => {});
-    } catch (e) {
-
-
-
-      // ignore audio errors
-    }};const runAnalysis = async () => {
+  const playClick = playClickSound;
+  const runAnalysis = async () => {
     if (!isAuthenticated) { navigateToLogin(); return; }
     // The analysis is computed on the device, so the server's answer — not a
     // flag held in the browser — is what opens it. Every analysis asks afresh:

@@ -3,6 +3,7 @@ import { useTranslation } from "@/lib/i18n/LanguageContext";
 import { Eye, AlertCircle, LogIn } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { useAuth } from "@/lib/AuthContext";
+import { playClickSound } from "@/lib/clickSound";
 
 const LOGO_URL = "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/1be59fbf7_davinci__image1__i_want_actual_binary_code_to_show_through2.png";
 
@@ -76,7 +77,7 @@ export default function FirstVisitIntro({ forceOpen = false, onClose }) {
           </p>
         </div>
         <button
-          onClick={dismiss}
+          onClick={() => { playClickSound(); dismiss(); }}
           className="mt-6 w-full px-5 py-3 rounded-full bg-amber-500/15 text-amber-200 text-sm font-medium hover:bg-amber-500/25 transition"
         >
           {t("intro.dismiss")}
