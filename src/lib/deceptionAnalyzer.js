@@ -1134,7 +1134,7 @@ function countWord(squashedText, phrase) {
 // Markers the owner has called out as loud signals in their own right, with how
 // heavily each one weighs. Every other marker counts once per instance, exactly
 // as before. Tune a value here to make a marker louder or quieter.
-const SEVERITY = { 78: 3, 86: 2 };
+const SEVERITY = { 78: 1, 86: 2 };
 
 export function analyzeText(rawText, lang = "en") {
   const raw = rawText || "";
