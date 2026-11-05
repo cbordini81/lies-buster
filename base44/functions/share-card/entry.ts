@@ -10,15 +10,23 @@
 // the post carries the card itself, on any device.
 //
 // Public on purpose: Facebook's crawler fetches it with no session, and anyone
-// who opens the post lands here. Nothing but the card, its caption and the
-// app's own address is ever echoed back.
+// who opens the post lands here. Because the page answers on the app's own
+// address, nothing on it is taken from the link: the picture must come from this
+// app's own storage folder, and the caption is fixed here. A stranger can
+// therefore never make this address show wording or artwork of their choosing.
 
 const APP_FALLBACK = "https://liesbuster.com";
 const LOGO = "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/efa7fb120_logo.png";
 const DESCRIPTION = "Every message read for what it really says — 25 parameters, one honest verdict.";
-// Only the app's own storage may be named as the preview image, so this page can
-// never be used to lend a Facebook post someone else's artwork.
-const ALLOWED_HOSTS = ["base44.com", "wixstatic.com", "liesbuster.com"];
+// The caption is server-defined, never read from the query string: a page
+// served on the app's own address must not carry wording a stranger chose.
+const CAPTION = "Lies Buster — the honest read on any message";
+// This app's own storage, and only inside this app's own folder. Uploaded cards
+// land under the app id (base44.app/.../apps/<id>/files/..., or the older
+// media.base44.com/images/public/<id>/ shape), so requiring the id in the path
+// rules out another app's files and every third-party CDN.
+const APP_ID = "6aafd5c24c489833c29eef62";
+const OWN_HOSTS = ["base44.app", "media.base44.com"];
 
 function escapeHtml(value) {
   return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -27,14 +35,16 @@ function escapeHtml(value) {
 function allowedImage(value) {
   try {
     const parsed = new URL(value);
-    return parsed.protocol === "https:" && ALLOWED_HOSTS.some((host) => parsed.hostname === host || parsed.hostname.endsWith("." + host));
+    if (parsed.protocol !== "https:") return false;
+    if (!OWN_HOSTS.includes(parsed.hostname)) return false;
+    return parsed.pathname.split("/").includes(APP_ID);
   } catch {
     return false;
   }
 }
 
-function pageUrl(origin, image, title) {
-  return origin + "/functions/share-card?image=" + encodeURIComponent(image) + "&title=" + encodeURIComponent(title.slice(0, 140));
+function pageUrl(origin, image) {
+  return origin + "/functions/share-card?image=" + encodeURIComponent(image);
 }
 
 export default async function (req) {
@@ -42,36 +52,34 @@ export default async function (req) {
     const origin = (req.headers.get("X-Base44-App-Url") || APP_FALLBACK).replace(/\/+$/, "");
     const requestUrl = new URL(req.url);
     let image = (requestUrl.searchParams.get("image") || "").trim();
-    let title = (requestUrl.searchParams.get("title") || "").trim();
 
     // Called by the app: hand back the address of the page, ready for Facebook.
     if (req.method !== "GET") {
       const body = await req.json().catch(() => ({}));
       image = String(body.image || "").trim();
-      title = String(body.title || "").trim();
       if (!allowedImage(image)) return Response.json({ error: "A card image is required." }, { status: 400 });
-      return Response.json({ url: pageUrl(origin, image, title) });
+      return Response.json({ url: pageUrl(origin, image) });
     }
 
     // Called by Facebook's crawler, or by whoever opens the post.
     if (!allowedImage(image)) return new Response("Not found", { status: 404 });
 
-    const safeTitle = escapeHtml(title.slice(0, 140) || "Lies Buster");
+    const safeCaption = escapeHtml(CAPTION);
     const safeImage = escapeHtml(image);
     const safeOrigin = escapeHtml(origin);
-    const canonical = escapeHtml(pageUrl(origin, image, title));
+    const canonical = escapeHtml(pageUrl(origin, image));
 
     const page = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
       + '<meta name="viewport" content="width=device-width, initial-scale=1">'
-      + '<title>' + safeTitle + '</title>'
+      + '<title>' + safeCaption + '</title>'
       + '<meta property="og:type" content="article">'
       + '<meta property="og:site_name" content="Lies Buster">'
-      + '<meta property="og:title" content="' + safeTitle + '">'
+      + '<meta property="og:title" content="' + safeCaption + '">'
       + '<meta property="og:description" content="' + DESCRIPTION + '">'
       + '<meta property="og:image" content="' + safeImage + '">'
       + '<meta property="og:url" content="' + canonical + '">'
       + '<meta name="twitter:card" content="summary_large_image">'
-      + '<meta name="twitter:title" content="' + safeTitle + '">'
+      + '<meta name="twitter:title" content="' + safeCaption + '">'
       + '<meta name="twitter:description" content="' + DESCRIPTION + '">'
       + '<meta name="twitter:image" content="' + safeImage + '">'
       + '<style>body{margin:0;background:#fff;color:#0a0a0a;font-family:Arial,Helvetica,sans-serif;'
@@ -83,8 +91,8 @@ export default async function (req) {
       + 'a.cta{display:inline-block;background:#0a0a0a;color:#fff;text-decoration:none;font-weight:700;'
       + 'padding:14px 26px;border-radius:6px}</style></head><body><main>'
       + '<img class="logo" src="' + LOGO + '" alt="Lies Buster">'
-      + '<img class="card" src="' + safeImage + '" alt="' + safeTitle + '">'
-      + '<h1>' + safeTitle + '</h1><p>' + DESCRIPTION + '</p>'
+      + '<img class="card" src="' + safeImage + '" alt="Lies Buster share card">'
+      + '<h1>' + safeCaption + '</h1><p>' + DESCRIPTION + '</p>'
       + '<a class="cta" href="' + safeOrigin + '">Open Lies Buster</a>'
       + '</main></body></html>';
 

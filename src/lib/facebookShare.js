@@ -19,7 +19,9 @@ export async function shareCardToFacebook(file, title = "") {
     // Stored publicly, so Facebook's crawler can fetch it: anyone with the link
     // can open the card, which is the point of posting it.
     const { file_url } = await base44.integrations.Core.UploadPublicFile({ file });
-    const { data } = await base44.functions.invoke("share-card", { image: file_url, title: title.slice(0, 140) });
+    // Only the picture is named: the page's caption is fixed server-side, so a
+    // shared link can never carry wording chosen for the app's own address.
+    const { data } = await base44.functions.invoke("share-card", { image: file_url });
     if (!data?.url) throw new Error("The card page could not be prepared.");
     const target = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(data.url)}`;
     if (tab) tab.location.replace(target);
