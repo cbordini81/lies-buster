@@ -2,6 +2,7 @@ import React from "react";
 import { Image } from "@/components/ui/image";
 import { Sheet, Section, LogTable, Callout, Bullets, TickList } from "@/components/trademark/PackPieces";
 import { BRAND } from "@/components/trademark/packContent";
+import LogoDownload from "@/components/trademark/LogoDownload";
 import { US_BASIS, US_FEES, US_CLASSES, US_HANDOVER, US_TIMELINE, US_DOCKET } from "@/components/trademark/usContent";
 
 // The United States brief. It is written as a handover pack rather than a
@@ -75,7 +76,7 @@ export default function UsSheet() {
       <Section n="5" title="What to hand over">
         <div className="flex items-start gap-4">
           <div className="border border-neutral-300 p-2 bg-neutral-900 w-36 h-36 flex items-center justify-center shrink-0">
-            <Image src={BRAND.logoUrl} alt="Lies Buster logo" className="max-w-full max-h-full" fittingType="fit" />
+            <Image src={BRAND.logoUrl} alt="Lies Buster logo" className="w-full h-full" fittingType="fit" />
           </div>
           <div className="space-y-1.5 text-[11px]">
             <p>
@@ -88,6 +89,7 @@ export default function UsSheet() {
               any colour later. The binary detail in the crack is the fragile part: if it does not read cleanly,
               hand over a simplified single-colour version instead.
             </p>
+            <LogoDownload className="mt-1" />
           </div>
         </div>
         <TickList items={US_HANDOVER} />

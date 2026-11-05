@@ -4,6 +4,7 @@ import { Download, ArrowLeft, ExternalLink } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { Sheet, Section, Field, LogTable, Callout, Bullets, TickList } from "@/components/trademark/PackPieces";
 import UsSheet from "@/components/trademark/UsSheet";
+import LogoDownload from "@/components/trademark/LogoDownload";
 import {
   PREPARED_ON, BRAND, LINKS, SEARCHES, OWNER_FIELDS, MARKS, CLASSES,
   FEES, STEPS, TIMELINE, FILING_CHECKLIST, EVIDENCE_HINTS,
@@ -41,6 +42,7 @@ export default function TradeMarkPack() {
             <ArrowLeft className="w-3.5 h-3.5" /> Back to the app
           </Link>
           <div className="sm:ml-auto flex items-center gap-2">
+            <LogoDownload />
             <button
               onClick={() => window.print()}
               className="inline-flex items-center gap-2 rounded-full bg-neutral-900 px-4 py-2 text-xs font-semibold text-white hover:bg-neutral-800 active:scale-95 transition"
@@ -234,7 +236,7 @@ export default function TradeMarkPack() {
           <Section n="3" title="The logo artwork on file">
             <div className="flex items-start gap-4">
               <div className="border border-neutral-300 p-2 bg-neutral-900 w-44 h-44 flex items-center justify-center shrink-0">
-                <Image src={BRAND.logoUrl} alt="Lies Buster logo" className="max-w-full max-h-full" fittingType="fit" />
+                <Image src={BRAND.logoUrl} alt="Lies Buster logo" className="w-full h-full" fittingType="fit" />
               </div>
               <div className="space-y-1.5 text-[11px]">
                 <p>
@@ -248,6 +250,7 @@ export default function TradeMarkPack() {
                   detail inside the crack — if that does not read cleanly at small size, file a simplified
                   single-colour version of the mask, which also covers more ground.
                 </p>
+                <LogoDownload className="mt-1" />
               </div>
             </div>
           </Section>
