@@ -463,7 +463,7 @@ export default function Home() {
             <Image src="https://media.base44.com/images/public/6aafd5c24c489833c29eef62/1be59fbf7_davinci__image1__i_want_actual_binary_code_to_show_through2.png" alt="Lies Buster logo" className="w-full h-full" fittingType="fill" />
           </div>
           <div>
-            <h1 className="text-base sm:text-lg font-semibold tracking-tight text-red-500 leading-none">Lies Buster</h1>
+            <h1 className="text-base sm:text-lg font-semibold tracking-tight text-red-500 leading-none">Lies Buster™</h1>
             <p className="text-xs text-slate-400 mt-0.5 hidden sm:block">{t("app.tagline")}</p>
           </div>
           <div className="ml-auto flex items-center gap-2">
@@ -719,7 +719,7 @@ export default function Home() {
             glance on any tab while older versions are previewed. */}
         <LegalLinks className="mt-4" />
         <p className="mt-3 text-[11px] text-neutral-600">
-          © 2026 Lies Buster. All rights reserved.
+          © 2026 Lies Buster™. All rights reserved.
         </p>
         <span className="inline-block mt-3 px-2.5 py-1 rounded-full border border-neutral-800 bg-neutral-900/60 text-[10px] font-medium tracking-[0.18em] text-neutral-500 select-none">
           Buster26/10

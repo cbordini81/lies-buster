@@ -29,6 +29,8 @@ const Terms = lazy(() => import('@/pages/Terms'));
 const Support = lazy(() => import('@/pages/Support'));
 // The trade mark filing pack is a printable document, so it loads on its own.
 const TradeMarkPack = lazy(() => import('@/pages/TradeMarkPack'));
+// The takedown pack: complaint texts, the letter, and the proof-of-use log.
+const IPEnforcementPack = lazy(() => import('@/pages/IPEnforcementPack'));
 
 // Every tab path renders the same app screen, so they share one transition key:
 // switching tabs must never remount it, or the analysis in progress and the
@@ -105,6 +107,7 @@ const AuthenticatedApp = () => {
       <Route element={<ProtectedRoute unauthenticatedElement={<SignInGate />} />}>
         <Route path="/support-inbox" element={<SupportInbox />} />
         <Route path="/trade-mark-pack" element={<TradeMarkPack />} />
+        <Route path="/ip-pack" element={<IPEnforcementPack />} />
         {/* One route per tab: switching tabs pushes a real history entry, so the
             WebView back gesture walks back through the app instead of closing it. */}
         <Route path="/analyze" element={<Home />} />
