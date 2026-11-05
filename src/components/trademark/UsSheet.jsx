@@ -12,6 +12,8 @@ import { US_BASIS, US_FEES, US_CLASSES, US_HANDOVER, US_TIMELINE, US_DOCKET } fr
 export default function UsSheet() {
   return (
     <Sheet
+      id="sheet-9"
+      kicker="Lies Buster · Trade mark filing pack · United States"
       page="9 / 10"
       title="Filing in the United States"
       subtitle="A US-licensed attorney is legally required for an applicant based in Australia — so this sheet is the brief you hand over, not a portal walkthrough."

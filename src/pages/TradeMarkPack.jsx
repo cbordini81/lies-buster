@@ -10,6 +10,21 @@ import {
   FEES, STEPS, TIMELINE, FILING_CHECKLIST, EVIDENCE_HINTS,
 } from "@/components/trademark/packContent";
 
+// Screen-only jump list. The pack is ten A4 sheets tall on screen, which made
+// the later sheets hard to find, so each one is a tap away from the top.
+const SHEET_INDEX = [
+  { id: "sheet-1", label: "1 Cover" },
+  { id: "sheet-2", label: "2 Owner" },
+  { id: "sheet-3", label: "3 Searches" },
+  { id: "sheet-4", label: "4 Marks" },
+  { id: "sheet-5", label: "5 Classes" },
+  { id: "sheet-6", label: "6 Fees" },
+  { id: "sheet-7", label: "7 Filing" },
+  { id: "sheet-8", label: "8 After filing" },
+  { id: "sheet-9", label: "9 United States" },
+  { id: "sheet-10", label: "10 Evidence" },
+];
+
 // A trade mark filing pack for IP Australia, laid out to be printed or saved as
 // a PDF and worked through with pen in hand. IP Australia takes no document
 // upload — the application is typed into its portal — so this pack carries the
@@ -51,13 +66,29 @@ export default function TradeMarkPack() {
             </button>
           </div>
         </div>
-        <p className="print:hidden mb-6 text-[11px] text-neutral-600 leading-relaxed">
+        <p className="print:hidden mb-4 text-[11px] text-neutral-600 leading-relaxed">
           In the print dialog choose <span className="font-semibold">Save as PDF</span> to keep a copy, or print it and
           work through it by hand. Ten A4 pages.
         </p>
 
+        <nav className="print:hidden mb-6 flex flex-wrap gap-1.5 text-[10.5px]">
+          {SHEET_INDEX.map((s) => (
+            <a
+              key={s.id}
+              href={`#${s.id}`}
+              className={`rounded-full border px-2.5 py-1 font-semibold transition ${
+                s.id === "sheet-9"
+                  ? "border-neutral-900 bg-neutral-900 text-white hover:bg-neutral-800"
+                  : "border-neutral-400 bg-white text-neutral-800 hover:bg-neutral-100"
+              }`}
+            >
+              {s.label}
+            </a>
+          ))}
+        </nav>
+
         {/* 1 — Cover */}
-        <Sheet page="1 / 10" title="Trade mark filing pack" subtitle={`${BRAND.trading} — filing the word mark and the logo with IP Australia`}>
+        <Sheet id="sheet-1" page="1 / 10" title="Trade mark filing pack" subtitle={`${BRAND.trading} — filing the word mark and the logo with IP Australia`}>
           <div className="grid grid-cols-2 gap-x-8 gap-y-3 border border-neutral-300 p-4 text-[11.5px]">
             <div>
               <p className="text-[9px] font-semibold uppercase tracking-wider text-neutral-500">Applicant</p>
@@ -121,7 +152,7 @@ export default function TradeMarkPack() {
 
         {/* 2 — Ownership */}
         <Sheet
-          page="2 / 10"
+          id="sheet-2" page="2 / 10"
           title="Who owns the trade mark"
           subtitle="Get this right before anything else — an ownership error is the one mistake IP Australia describes as very hard to fix."
         >
@@ -161,7 +192,7 @@ export default function TradeMarkPack() {
 
         {/* 3 — Searches */}
         <Sheet
-          page="3 / 10"
+          id="sheet-3" page="3 / 10"
           title="Search before you file"
           subtitle="A registered mark that is confusingly similar will block the application — better found now than after paying."
         >
@@ -205,7 +236,7 @@ export default function TradeMarkPack() {
 
         {/* 4 — The marks */}
         <Sheet
-          page="4 / 10"
+          id="sheet-4" page="4 / 10"
           title="The two marks"
           subtitle="One application per mark. File the word mark first — it is the one that protects the name itself."
         >
@@ -263,7 +294,7 @@ export default function TradeMarkPack() {
 
         {/* 5 — Classes */}
         <Sheet
-          page="5 / 10"
+          id="sheet-5" page="5 / 10"
           title="Classes and goods and services"
           subtitle="This is what you are actually protected for. A name with no classes protects nothing."
         >
@@ -301,7 +332,7 @@ export default function TradeMarkPack() {
 
         {/* 6 — Fees */}
         <Sheet
-          page="6 / 10"
+          id="sheet-6" page="6 / 10"
           title="What it costs"
           subtitle={`IP Australia's published fees as at ${PREPARED_ON}. Prices are in Australian dollars, per application.`}
         >
@@ -351,7 +382,7 @@ export default function TradeMarkPack() {
         </Sheet>
 
         {/* 7 — Walkthrough */}
-        <Sheet page="7 / 10" title="Filing it, step by step" subtitle="About fifteen minutes per application. The form saves as you go.">
+        <Sheet id="sheet-7" page="7 / 10" title="Filing it, step by step" subtitle="About fifteen minutes per application. The form saves as you go.">
           <Section n="1" title="In the portal">
             <div className="space-y-2.5">
               {STEPS.map((s) => (
@@ -376,7 +407,7 @@ export default function TradeMarkPack() {
         </Sheet>
 
         {/* 8 — After filing */}
-        <Sheet page="8 / 10" title="After you file" subtitle="Nothing further is required from you until the examination report arrives — but the dates matter.">
+        <Sheet id="sheet-8" page="8 / 10" title="After you file" subtitle="Nothing further is required from you until the examination report arrives — but the dates matter.">
           <Section n="1" title="Dates">
             <LogTable head={["When", "What happens"]} rows={TIMELINE.map((t) => [t.when, t.what])} />
           </Section>
@@ -415,7 +446,7 @@ export default function TradeMarkPack() {
         <UsSheet />
 
         {/* 10 — Evidence */}
-        <Sheet page="10 / 10" title="Proof of use, and keeping it alive" subtitle="A registration can be challenged for non-use. A dated trail is what answers that.">
+        <Sheet id="sheet-10" page="10 / 10" title="Proof of use, and keeping it alive" subtitle="A registration can be challenged for non-use. A dated trail is what answers that.">
           <Section n="1" title="Keep dated proof from now on">
             <Bullets items={EVIDENCE_HINTS} />
           </Section>

@@ -4,13 +4,13 @@ import React from "react";
 // light-on-white whatever the app theme is doing: the pack is meant to be
 // printed or saved as a PDF, and a dark screen would waste ink and read badly
 // on paper.
-export function Sheet({ page, title, subtitle, children }) {
+export function Sheet({ id, kicker, page, title, subtitle, children }) {
   return (
-    <section className="tm-sheet bg-white text-neutral-900 border border-neutral-300 shadow-sm rounded-sm px-6 py-7 sm:px-10 sm:py-10 mb-8">
+    <section id={id} className="tm-sheet bg-white text-neutral-900 border border-neutral-300 shadow-sm rounded-sm px-6 py-7 sm:px-10 sm:py-10 mb-8 scroll-mt-4">
       <header className="flex items-start justify-between gap-4 border-b border-neutral-300 pb-3 mb-6">
         <div>
           <p className="text-[9px] font-semibold tracking-[0.22em] uppercase text-neutral-500">
-            Lies Buster · Trade mark filing pack · Australia
+            {kicker || "Lies Buster · Trade mark filing pack · Australia"}
           </p>
           <h2 className="mt-1.5 text-lg font-semibold tracking-tight leading-tight">{title}</h2>
           {subtitle && <p className="text-[11px] text-neutral-600 mt-1 leading-snug max-w-lg">{subtitle}</p>}
