@@ -9,7 +9,7 @@ export const BRAND = {
   wordMark: "LIES BUSTER",
   trading: "Lies Buster",
   domain: "liesbuster.com",
-  logoUrl: "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/efa7fb120_logo.png",
+  logoUrl: "https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/3d48282dd_lies-buster-logo-1920.png",
 };
 
 export const LINKS = [

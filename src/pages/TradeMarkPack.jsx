@@ -231,7 +231,7 @@ export default function TradeMarkPack() {
 
           <Section n="3" title="The logo artwork on file">
             <div className="flex items-start gap-4">
-              <div className="border border-neutral-300 p-3 bg-neutral-50 w-32 h-32 flex items-center justify-center shrink-0">
+              <div className="border border-neutral-300 p-2 bg-neutral-900 w-44 h-44 flex items-center justify-center shrink-0">
                 <Image src={BRAND.logoUrl} alt="Lies Buster logo" className="max-w-full max-h-full" fittingType="fit" />
               </div>
               <div className="space-y-1.5 text-[11px]">
@@ -241,8 +241,10 @@ export default function TradeMarkPack() {
                 </p>
                 <p className="text-neutral-600 break-all">{BRAND.logoUrl}</p>
                 <p>
-                  If the artwork has a coloured background, ask for a version on plain white, or a single-colour
-                  version. A clean solid mark is the easiest to file and the hardest to argue against.
+                  This is the 1920-pixel original (1.4 MB), large enough to file as it stands. The black background
+                  is part of the mark, so it can stay. What an examiner will look at hardest is the fine binary
+                  detail inside the crack — if that does not read cleanly at small size, file a simplified
+                  single-colour version of the mask, which also covers more ground.
                 </p>
               </div>
             </div>
