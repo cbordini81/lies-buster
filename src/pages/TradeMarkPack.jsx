@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Download, ArrowLeft, ExternalLink } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { Sheet, Section, Field, LogTable, Callout, Bullets, TickList } from "@/components/trademark/PackPieces";
+import UsSheet from "@/components/trademark/UsSheet";
 import {
   PREPARED_ON, BRAND, LINKS, SEARCHES, OWNER_FIELDS, MARKS, CLASSES,
   FEES, STEPS, TIMELINE, FILING_CHECKLIST, EVIDENCE_HINTS,
@@ -50,11 +51,11 @@ export default function TradeMarkPack() {
         </div>
         <p className="print:hidden mb-6 text-[11px] text-neutral-600 leading-relaxed">
           In the print dialog choose <span className="font-semibold">Save as PDF</span> to keep a copy, or print it and
-          work through it by hand. Nine A4 pages.
+          work through it by hand. Ten A4 pages.
         </p>
 
         {/* 1 — Cover */}
-        <Sheet page="1 / 9" title="Trade mark filing pack" subtitle={`${BRAND.trading} — filing the word mark and the logo with IP Australia`}>
+        <Sheet page="1 / 10" title="Trade mark filing pack" subtitle={`${BRAND.trading} — filing the word mark and the logo with IP Australia`}>
           <div className="grid grid-cols-2 gap-x-8 gap-y-3 border border-neutral-300 p-4 text-[11.5px]">
             <div>
               <p className="text-[9px] font-semibold uppercase tracking-wider text-neutral-500">Applicant</p>
@@ -95,7 +96,8 @@ export default function TradeMarkPack() {
               <p>6 · Fees, and what you will actually pay</p>
               <p>7 · The filing walkthrough, step by step</p>
               <p>8 · After you file: deadlines and docket</p>
-              <p>9 · Evidence of use, and keeping the right alive</p>
+              <p>9 · Filing in the United States</p>
+              <p>10 · Evidence of use, and keeping the right alive</p>
             </div>
           </Section>
 
@@ -117,7 +119,7 @@ export default function TradeMarkPack() {
 
         {/* 2 — Ownership */}
         <Sheet
-          page="2 / 9"
+          page="2 / 10"
           title="Who owns the trade mark"
           subtitle="Get this right before anything else — an ownership error is the one mistake IP Australia describes as very hard to fix."
         >
@@ -157,7 +159,7 @@ export default function TradeMarkPack() {
 
         {/* 3 — Searches */}
         <Sheet
-          page="3 / 9"
+          page="3 / 10"
           title="Search before you file"
           subtitle="A registered mark that is confusingly similar will block the application — better found now than after paying."
         >
@@ -201,7 +203,7 @@ export default function TradeMarkPack() {
 
         {/* 4 — The marks */}
         <Sheet
-          page="4 / 9"
+          page="4 / 10"
           title="The two marks"
           subtitle="One application per mark. File the word mark first — it is the one that protects the name itself."
         >
@@ -258,7 +260,7 @@ export default function TradeMarkPack() {
 
         {/* 5 — Classes */}
         <Sheet
-          page="5 / 9"
+          page="5 / 10"
           title="Classes and goods and services"
           subtitle="This is what you are actually protected for. A name with no classes protects nothing."
         >
@@ -296,7 +298,7 @@ export default function TradeMarkPack() {
 
         {/* 6 — Fees */}
         <Sheet
-          page="6 / 9"
+          page="6 / 10"
           title="What it costs"
           subtitle={`IP Australia's published fees as at ${PREPARED_ON}. Prices are in Australian dollars, per application.`}
         >
@@ -346,7 +348,7 @@ export default function TradeMarkPack() {
         </Sheet>
 
         {/* 7 — Walkthrough */}
-        <Sheet page="7 / 9" title="Filing it, step by step" subtitle="About fifteen minutes per application. The form saves as you go.">
+        <Sheet page="7 / 10" title="Filing it, step by step" subtitle="About fifteen minutes per application. The form saves as you go.">
           <Section n="1" title="In the portal">
             <div className="space-y-2.5">
               {STEPS.map((s) => (
@@ -371,7 +373,7 @@ export default function TradeMarkPack() {
         </Sheet>
 
         {/* 8 — After filing */}
-        <Sheet page="8 / 9" title="After you file" subtitle="Nothing further is required from you until the examination report arrives — but the dates matter.">
+        <Sheet page="8 / 10" title="After you file" subtitle="Nothing further is required from you until the examination report arrives — but the dates matter.">
           <Section n="1" title="Dates">
             <LogTable head={["When", "What happens"]} rows={TIMELINE.map((t) => [t.when, t.what])} />
           </Section>
@@ -407,8 +409,10 @@ export default function TradeMarkPack() {
           </Section>
         </Sheet>
 
-        {/* 9 — Evidence */}
-        <Sheet page="9 / 9" title="Proof of use, and keeping it alive" subtitle="A registration can be challenged for non-use. A dated trail is what answers that.">
+        <UsSheet />
+
+        {/* 10 — Evidence */}
+        <Sheet page="10 / 10" title="Proof of use, and keeping it alive" subtitle="A registration can be challenged for non-use. A dated trail is what answers that.">
           <Section n="1" title="Keep dated proof from now on">
             <Bullets items={EVIDENCE_HINTS} />
           </Section>
@@ -420,12 +424,12 @@ export default function TradeMarkPack() {
           <Section n="3" title="Beyond Australia, when you are ready">
             <p>
               Your Australian filing date gives you six months to file the same mark in other countries and claim that
-              earlier date. The United States is the one worth doing: it needs a specimen of use — your App Store or
-              Google Play listing is exactly that — and a US-licensed attorney if you are filing from Australia.
+              earlier date. The United States has its own sheet — 9 — and is the one worth doing: a clone there cannot
+              undercut you with an earlier date of its own.
             </p>
             <p>
-              Filing the US application inside the six-month window means a clone there cannot undercut you with an
-              earlier date of its own.
+              The European Union is the next market worth a filing once US revenue justifies it, and it needs no local
+              attorney — an EU trade mark can be filed directly with the EUIPO from Australia.
             </p>
           </Section>
 
