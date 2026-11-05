@@ -702,6 +702,9 @@ export default function Home() {
         {/* The name of this build, so this exact version can be recognised at a
             glance on any tab while older versions are previewed. */}
         <LegalLinks className="mt-4" />
+        <p className="mt-3 text-[11px] text-neutral-600">
+          © 2026 Lies Buster. All rights reserved.
+        </p>
         <span className="inline-block mt-3 px-2.5 py-1 rounded-full border border-neutral-800 bg-neutral-900/60 text-[10px] font-medium tracking-[0.18em] text-neutral-500 select-none">
           Buster26/10
         </span>

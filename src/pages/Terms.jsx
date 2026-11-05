@@ -49,9 +49,12 @@ const SECTIONS = [
     ],
   },
   {
-    heading: "7. Our content",
+    heading: "7. Our intellectual property",
     paragraphs: [
-      "The app, its design, text, illustrations and the readings generated for you are for your personal use. Readings are generated for you and are not to be resold or published as your own.",
+      "The app and everything in it — its software, its analysis engine, its marker lists, weights and scoring, its design, text, illustrations, and the readings generated for you — are owned by Lies Buster and protected by copyright and other laws. They are licensed to you for your personal use only.",
+      "\"Lies Buster\" and the Lies Buster logo are our trade marks. Nothing in these terms gives you any right to use them.",
+      "You must not copy, extract, scrape, reproduce, decompile, reverse-engineer or attempt to derive the analysis engine, its marker lists, its weights or its scoring; you must not use the app, its output or its analysis to train, build, benchmark or improve another product; and you must not resell, republish or redistribute the app or your readings as your own.",
+      "We may take legal action, or ask a hosting provider, app store or platform to remove material, where these rights are infringed.",
     ],
   },
   {
