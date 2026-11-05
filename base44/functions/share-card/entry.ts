@@ -26,7 +26,10 @@ const CAPTION = "Lies Buster — the honest read on any message";
 // media.base44.com/images/public/<id>/ shape), so requiring the id in the path
 // rules out another app's files and every third-party CDN.
 const APP_ID = "6aafd5c24c489833c29eef62";
-const OWN_HOSTS = ["base44.app", "media.base44.com"];
+// The platform's own storage hosts only. The app id in the path below is what
+// actually pins the picture to this app; this list just keeps the picture off
+// every other site.
+const OWN_HOSTS = ["base44.app", "base44.com"];
 
 function escapeHtml(value) {
   return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
