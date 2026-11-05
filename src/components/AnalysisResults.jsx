@@ -4,7 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ShieldCheck, ShieldAlert, Gauge, Download } from "lucide-react";
 import { downloadAnalysisPDF } from "@/lib/exportAnalysis";
-import { getVerdict, getMarkerBand } from "@/lib/deceptionAnalyzer";
+import { getVerdict, getMarkerBand } from "@/lib/verdictDisplay";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import AnalysisShareButtons from "@/components/sharing/AnalysisShareButtons";
 import DeceitGauge from "@/components/DeceitGauge";

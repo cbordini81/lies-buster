@@ -1,6 +1,10 @@
 // Italian word/phrase catalogs for deception detection.
-// Merged with the English lists in deceptionAnalyzer.js so the
-// analyzer detects markers in either language.
+// Merged with the English lists in the engine so the analyzer detects markers
+// in either language.
+//
+// SERVER ONLY. This module is imported by backend functions and is never part
+// of the client bundle: the marker lists, weights and scoring must not be
+// downloadable from the published site.
 //
 // Italian parameter names + detail builders live in PARAM_META_IT,
 // keyed by parameter number. Each detail builder receives the same

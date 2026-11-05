@@ -9,7 +9,6 @@ import { ShieldCheck, RotateCcw, History, Search, GitCompare, Check, Orbit, Mess
 import { Image } from "@/components/ui/image";
 import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
-import { analyzeText } from "@/lib/deceptionAnalyzer";
 import { validateAnalysisInput } from "@/lib/analysisGuard";
 import BunnyCompanion from "@/components/BunnyCompanion";
 import ProfileMenu from "@/components/ProfileMenu";
@@ -145,6 +144,9 @@ export default function Home() {
   // The text the current result belongs to — kept separate from the editable
   // box so editing the next message cannot re-file an opinion for this one.
   const [analyzedText, setAnalyzedText] = useState("");
+  // The engine answers over the network, so the Analyze button reports the wait
+  // instead of appearing to do nothing.
+  const [analyzing, setAnalyzing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [savedFlash, setSavedFlash] = useState(false);
@@ -192,8 +194,8 @@ export default function Home() {
   const playClick = playClickSound;
   const runAnalysis = async () => {
     if (!isAuthenticated) { navigateToLogin(); return; }
-    // The analysis is computed on the device, so the server's answer — not a
-    // flag held in the browser — is what opens it. Every analysis asks afresh:
+    // The analysis is run by the server, so the server's answer — not a flag
+    // held in the browser — is what opens it. Every analysis asks afresh:
     // a cached grant, a trial that ran out while the screen stayed open, and a
     // read that came back "unknown" all fail closed, so the lock can never be
     // outlived by leaving the screen open or by a badly answered request.
@@ -207,7 +209,20 @@ export default function Home() {
       return;
     }
     playClick();
-    const res = analyzeText(text, lang);
+    setAnalyzing(true);
+    let res;
+    try {
+      const response = await base44.functions.invoke("deceptionAnalyze", { text, lang });
+      res = response.data;
+    } catch (e) {
+      setAnalyzing(false);
+      toast({
+        title: lang === "it" ? "Analisi non disponibile" : lang === "es" ? "Análisis no disponible" : "Analysis unavailable",
+        description: lang === "it" ? "Riprova tra poco." : lang === "es" ? "Vuelve a intentarlo en un momento." : "Please try again in a moment.",
+      });
+      return;
+    }
+    setAnalyzing(false);
     setResult(res);
     setAnalyzedText(text.trim());
     setSaved(false);
@@ -542,8 +557,9 @@ export default function Home() {
                       <RotateCcw className="w-4 h-4 mr-1.5" /> {t("analyze.clear")}
                     </Button>
                 }
-                  <Button onClick={runAnalysis} disabled={!text.trim()} className="flex-1 sm:flex-initial h-11 sm:h-9 bg-red-600 hover:bg-red-500 text-white rounded-full shadow-lg shadow-red-900/30 px-4 sm:px-6 active:scale-95">
-                    <ShieldCheck className="w-4 h-4 mr-2" /> {t("analyze.analyzeBtn")}
+                  <Button onClick={runAnalysis} disabled={!text.trim() || analyzing} className="flex-1 sm:flex-initial h-11 sm:h-9 bg-red-600 hover:bg-red-500 text-white rounded-full shadow-lg shadow-red-900/30 px-4 sm:px-6 active:scale-95">
+                    <ShieldCheck className={`w-4 h-4 mr-2${analyzing ? " animate-pulse" : ""}`} />
+                    {analyzing ? (lang === "it" ? "Analisi…" : lang === "es" ? "Analizando…" : "Analyzing…") : t("analyze.analyzeBtn")}
                   </Button>
                 </div>
               </div>

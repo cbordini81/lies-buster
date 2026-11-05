@@ -1,8 +1,13 @@
-// Deception analyzer — evaluates text against 55 linguistic/behavioral parameters.
+// Deception analyzer — evaluates text against the marker parameters.
 // Each parameter returns { number, name, triggered, detail }.
 // Pure deterministic checks (word positions, phrases, punctuation patterns).
-// Supports English (en) and Italian (it): detection runs on both languages
-// simultaneously; display (names, details, summary, verdict) follows `lang`.
+// Supports English (en), Italian (it) and Spanish (es): detection runs on all
+// three languages simultaneously; display (names, details, summary) follows
+// `lang`.
+//
+// SERVER ONLY. Imported by the deceptionAnalyze backend function. Never part of
+// the client bundle — the marker lists, the severity weights and the scoring are
+// the asset and must not be downloadable from the published site.
 
 import {
   IT_CURSE_WORDS, IT_NEGATIVE_WORDS, IT_PAST_TENSE_IRREGULAR, IT_PET_NAMES,
@@ -12,8 +17,8 @@ import {
   IT_MINIMIZATION_40, IT_EVASIVE_OPENINGS, IT_QUESTION_STARTERS,
   IT_CONTRADICTION_PAIRS, IT_COMMON_WORDS, IT_INVALIDATING_55,
   IT_CREDIBILITY_ATTACK_74, IT_ABSOLUTE_DENIAL_75, IT_CHARACTER_CLAIM_85,
-  PARAM_META_IT, IT_OPINIONS, IT_PREFIXES, IT_MARKER_BANDS, IT_VERDICTS,
-} from "@/lib/i18n/analyzerIt";
+  PARAM_META_IT, IT_OPINIONS, IT_PREFIXES,
+} from "./it.js";
 import {
   ES_CURSE_WORDS, ES_NEGATIVE_WORDS, ES_PAST_TENSE_IRREGULAR, ES_PET_NAMES,
   ES_TOPIC_WORDS_7, ES_WORDS_14, ES_PHRASES_11, ES_WORDS_15, ES_WORDS_16,
@@ -22,10 +27,10 @@ import {
   ES_MINIMIZATION_40, ES_EVASIVE_OPENINGS, ES_QUESTION_STARTERS,
   ES_CONTRADICTION_PAIRS, ES_COMMON_WORDS, ES_INVALIDATING_55,
   ES_CREDIBILITY_ATTACK_74, ES_ABSOLUTE_DENIAL_75, ES_CHARACTER_CLAIM_85,
-  PARAM_META_ES, ES_OPINIONS, ES_PREFIXES, ES_MARKER_BANDS, ES_VERDICTS,
-} from "@/lib/i18n/analyzerEs";
+  PARAM_META_ES, ES_OPINIONS, ES_PREFIXES,
+} from "./es.js";
 
-// ─── Merged word lists (English + Italian) ────────────────────────
+// ─── Merged word lists (English + Italian + Spanish) ─────────────
 
 const CURSE_WORDS = [
   "fuck", "shit", "damn", "bitch", "bastard", "crap", "ass", "hell", "dick",
@@ -2094,8 +2099,6 @@ export function analyzeText(rawText, lang = "en") {
   const truth_score = 100 - Math.round((deceit_score / 90) * 100);
   const confidence = Math.round(10 + (deceit_score / 90) * 90);
 
-  const markerBand = getMarkerBand(weightedCount, lang);
-
   const opinions = it ? IT_OPINIONS : es ? ES_OPINIONS : [
     "Nothing here raises a red flag — the language reads as straightforward and consistent.",
     "Only a few markers surfaced — this leans truthful but stay observant.",
@@ -2126,152 +2129,4 @@ export function analyzeText(rawText, lang = "en") {
   const summary = `${prefixes[prefixIdx]} ${opinions[opinionIdx]}`;
 
   return { parameters: params, triggeredCount, weightedCount, total: params.length, truth_score, deceit_score, summary, confidence };
-}
-
-// Returns a plain-word description of how many deceptive markers fired.
-export function getMarkerBand(triggeredCount, lang = "en") {
-  const n = triggeredCount || 0;
-  let phrase;
-  if (lang === "it") {
-    const bands = IT_MARKER_BANDS;
-    if (n <= 3) phrase = bands[0];
-    else if (n <= 9) phrase = bands[1];
-    else if (n <= 16) phrase = bands[2];
-    else if (n <= 17) phrase = bands[3];
-    else if (n <= 40) phrase = bands[4];
-    else phrase = bands[5];
-  } else if (lang === "es") {
-    const bands = ES_MARKER_BANDS;
-    if (n <= 3) phrase = bands[0];
-    else if (n <= 9) phrase = bands[1];
-    else if (n <= 16) phrase = bands[2];
-    else if (n <= 17) phrase = bands[3];
-    else if (n <= 40) phrase = bands[4];
-    else phrase = bands[5];
-  } else {
-    if (n <= 3) phrase = "absence of definitive deceptive markers";
-    else if (n <= 9) phrase = "slight presence of deceptive markers";
-    else if (n <= 16) phrase = "presence of deceptive markers";
-    else if (n <= 17) phrase = "substantial presence of deceptive markers";
-    else if (n <= 40) phrase = "condemning presence of deceptive markers";
-    else phrase = "overwhelming presence of deceptive markers";
-  }
-  return phrase.charAt(0).toUpperCase() + phrase.slice(1);
-}
-
-// Returns { truthful: boolean, label: string } based on the deceit score.
-export function getVerdict(deceit_score, truth_score, lang = "en") {
-  const v = it_verdict(deceit_score, truth_score);
-  if (lang === "it") {
-    if (deceit_score <= 5) return { truthful: true, label: IT_VERDICTS.truthful };
-    if (deceit_score >= 75) return { truthful: false, label: IT_VERDICTS.deceitful };
-    const truthful = truth_score >= 50;
-    return { truthful, label: truthful ? IT_VERDICTS.likelyTruthful : IT_VERDICTS.likelyDeceitful };
-  }
-  if (lang === "es") {
-    if (deceit_score <= 5) return { truthful: true, label: ES_VERDICTS.truthful };
-    if (deceit_score >= 75) return { truthful: false, label: ES_VERDICTS.deceitful };
-    const truthful = truth_score >= 50;
-    return { truthful, label: truthful ? ES_VERDICTS.likelyTruthful : ES_VERDICTS.likelyDeceitful };
-  }
-  if (deceit_score <= 5) return { truthful: true, label: "Truthful" };
-  if (deceit_score >= 75) return { truthful: false, label: "Deceitful" };
-  const truthful = truth_score >= 50;
-  return { truthful, label: truthful ? "Likely Truthful" : "Likely Deceitful" };
-}
-
-function it_verdict(deceit_score, truth_score) {
-  return { truthful: truth_score >= 50 };
-}
-
-// ─── Trigger highlighting ────────────────────────────────────────
-
-const TRIGGER_TERMS = [
-  ...CURSE_WORDS, ...PET_NAMES, ...[...TOPIC_WORDS_7], ...WORDS_14, ...PHRASES_11,
-  ...WORDS_15, ...WORDS_16, ...ENDERING_24, ...QUALIFIERS_26, ...HEDGES_27,
-  ...FORMAL_30, ...DEFLECTION_31, ...INDIGNATION_36, ...GUILT_37, ...REASSURANCE_38,
-  ...VICTIM_39, ...MINIMIZATION_40, ...EVASIVE_OPENINGS,
-  "narcissist", "narcisista", "coward", "vigliacco", "vigliacca",
-  "i have a kind heart", "ho un cuore gentile", "ho un cuore buono",
-  "hope youre good", "spero che tu stia bene",
-  "you dont know", "non sai",
-  "come on now", "dai su", "andiamo su", "dai ora",
-  "never mind", "forget it", "lascia stare", "non importa",
-  "i love you but", "ti amo ma",
-  "i dont feel safe", "non mi sento al sicuro", "non mi sento sicuro",
-  "youre trying to control me", "stai cercando di controllarmi", "vuoi controllarmi",
-  "stop trying to control me", "smettila di controllarmi", "smetti di controllarmi",
-  "you know nothing", "non sai niente", "non sai nulla",
-  "look im sorry if", "senti mi dispiace se",
-  "dont know what youre talking about", "non so di cosa stai parlando",
-  "i heard that you", "ho sentito che tu",
-  ...INVALIDATING_55,
-  ...SELECTIVE_Q_56, ...TIMELINE_MARKERS_57, ...DISTANCING_58, ...RESPONSIBILITY_59,
-  ...AMBIGUITY_60, ...CERTAINTY_61, ...CONTROL_64, ...BLAME_REVERSAL_65,
-  ...REASSURANCE_66, ...NARRATIVE_EDITS_67, ...ACCOMMODATION_68, ...HUMOR_DISCLAIM_70,
-  ...DISBELIEF_REVERSAL_71, ...REPEAT_DEFLECTION_72, ...ANSWER_FUTILITY_73,
-  ...CREDIBILITY_ATTACK_74, ...ABSOLUTE_DENIAL_75,
-  ...VAGUE_TIMELINE_76, ...VAGUE_CLOSURE_76, ...RESIST_CHECKIN_77,
-  ...ALT_EXPLANATION_78,
-  ...COVERT_CHANGE_79, ...WITHHELD_80, ...BURY_RECORD_81, ...KEEP_ALTERED_82,
-  ...PAST_FAVORS_83,
-  ...CHARACTER_CLAIM_85,
-];
-
-function buildNormMap(raw) {
-  let norm = "";
-  const map = [];
-  for (let i = 0; i < raw.length; i++) {
-    const ch = raw[i];
-    if (APOSTROPHE_RE.test(ch)) continue;
-    let nc;
-    if (/[a-z0-9àáâãäèéêëìíîïòóôõöùúûüç]/i.test(ch)) nc = ch.toLowerCase();
-    else nc = " ";
-    if (nc === " " && norm.endsWith(" ")) continue;
-    norm += nc;
-    map.push(i);
-  }
-  return { norm: norm.trim(), map };
-}
-
-export function getTriggerSpans(rawText) {
-  const raw = rawText || "";
-  const { norm, map } = buildNormMap(raw);
-  if (!norm) return [];
-
-  const spans = [];
-  const seen = new Set();
-  for (let term of TRIGGER_TERMS) {
-    const t = normalize(term);
-    if (!t || seen.has(t)) continue;
-    seen.add(t);
-    let from = 0;
-    let idx;
-    while ((idx = norm.indexOf(t, from)) !== -1) {
-      // Only a whole word counts, so "ish" is never highlighted out of the end
-      // of "finish".
-      const before = idx === 0 ? " " : norm[idx - 1];
-      const after = idx + t.length >= norm.length ? " " : norm[idx + t.length];
-      if (before !== " " || after !== " ") {
-        from = idx + 1;
-        continue;
-      }
-      const startOrig = map[idx];
-      const endOrig = idx + t.length - 1 < map.length ? map[idx + t.length - 1] + 1 : raw.length;
-      spans.push({ start: startOrig, end: Math.max(startOrig + 1, endOrig) });
-      from = idx + t.length;
-    }
-  }
-
-  spans.sort((a, b) => a.start - b.start || a.end - b.end);
-  const merged = [];
-  for (const s of spans) {
-    const last = merged[merged.length - 1];
-    if (last && s.start <= last.end) {
-      last.end = Math.max(last.end, s.end);
-    } else {
-      merged.push({ ...s });
-    }
-  }
-  return merged;
 }

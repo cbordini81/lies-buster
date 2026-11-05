@@ -1,4 +1,4 @@
-import { getVerdict } from "@/lib/deceptionAnalyzer";
+import { getVerdict } from "@/lib/verdictDisplay";
 import { fetchExpertOpinion, fetchWhyVerdict } from "@/lib/expertOpinion";
 import { translate } from "@/lib/i18n/translations";
 

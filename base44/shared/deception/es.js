@@ -1,6 +1,10 @@
 // Spanish word/phrase catalogs for deception detection.
-// Merged with the English + Italian lists in deceptionAnalyzer.js so the
-// analyzer detects markers in any of the three languages.
+// Merged with the English + Italian lists in the engine so the analyzer detects
+// markers in any of the three languages.
+//
+// SERVER ONLY. This module is imported by backend functions and is never part
+// of the client bundle: the marker lists, weights and scoring must not be
+// downloadable from the published site.
 //
 // Spanish parameter names + detail builders live in PARAM_META_ES,
 // keyed by parameter number. Each detail builder receives the same
