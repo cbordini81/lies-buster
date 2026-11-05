@@ -584,6 +584,7 @@ const es = {
   "plans.planUnavailable": "Este plan no está disponible ahora mismo. Inténtalo de nuevo.",
   "plans.invalidPromo": "Código promocional no válido",
   "plans.checkoutError": "No se pudo abrir el pago. Inténtalo de nuevo.",
+  "plans.alreadySubscribed": "Ya tienes una suscripción activa.",
   "plans.codeApplied": "El código \"{code}\" se aplicará al pagar →",
   "plans.allPrices": "Todos los precios se muestran en {currency}. Pago seguro con Stripe.",
   "plans.autoRenew": "Las suscripciones se renuevan automáticamente salvo cancelación. Gestiona o cancela tu suscripción cuando quieras desde los ajustes de tu cuenta o a través de Stripe. Los precios y la disponibilidad pueden cambiar. Lies Buster se ofrece solo con fines informativos y no constituye asesoramiento legal, médico ni profesional.",

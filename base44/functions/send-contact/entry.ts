@@ -31,6 +31,24 @@ export default async function(req: Request): Promise<Response> {
       return Response.json({ error: parsed.error }, { status: 400 });
     }
 
+    // The per-machine cap above is only a memory counter, so the inbox itself is
+    // asked how much this member has sent today. It is counted by their account,
+    // not the email they typed, so changing the form's address cannot reset it.
+    // Read with service-role because the inbox is admin-only to read.
+    const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const recent = await base44.asServiceRole.entities.SupportMessage.filter(
+      { created_by_id: user.id, created_date: { $gte: dayAgo } },
+      { limit: 10 }
+    );
+    const fromThisMember = recent?.items || [];
+    if (fromThisMember.length >= 3) {
+      return Response.json({ error: 'Too many messages. Please try again tomorrow.' }, { status: 429 });
+    }
+    // A double click or an impatient resend is one message, filed once.
+    if (fromThisMember.some((row) => String(row.message || '').trim() === parsed.message)) {
+      return Response.json({ ok: true });
+    }
+
     // Save to the in-app support inbox instead of emailing a personal address
     await base44.entities.SupportMessage.create({
       name: parsed.name,

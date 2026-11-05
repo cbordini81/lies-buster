@@ -125,6 +125,10 @@ export default function PricingPlans() {
         base44.auth.redirectToLogin(window.location.pathname);
         return;
       }
+      if (status === 409) {
+        setPromoError(t("plans.alreadySubscribed"));
+        return;
+      }
       setPromoError(t("plans.paypalError"));
     } finally {
       setLoadingId(null);
@@ -166,6 +170,10 @@ export default function PricingPlans() {
       const status = e?.status || e?.response?.status;
       if (status === 401) {
         base44.auth.redirectToLogin(window.location.pathname);
+        return;
+      }
+      if (status === 409) {
+        setPromoError(t("plans.alreadySubscribed"));
         return;
       }
       setPromoError(t("plans.checkoutError"));

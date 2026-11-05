@@ -501,6 +501,7 @@ const it = {
   "plans.planUnavailable": "Questo piano è temporaneamente non disponibile. Riprova.",
   "plans.invalidPromo": "Codice promozionale non valido",
   "plans.checkoutError": "Impossibile aprire il checkout. Riprova.",
+  "plans.alreadySubscribed": "Hai già un abbonamento attivo.",
   "plans.paypal": "PayPal",
   "plans.paypalTrial": "Prima settimana gratis con PayPal, poi {price} a settimana.",
   "plans.codeApplied": "Il codice \"{code}\" verrà applicato al checkout →",

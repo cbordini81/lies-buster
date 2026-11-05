@@ -51,6 +51,17 @@ export default async function(req) {
       return Response.json({ error: "Too many checkout attempts. Please try again later." }, { status: 429 });
     }
 
+    // A member who is already paying must never be sold a second subscription:
+    // Stripe would bill both, and the app would only ever see one of them. Only
+    // a live membership blocks — a lapsed App Store one is free to buy again.
+    const accessRes = await base44.asServiceRole.entities.Entitlement.filter({ user_id: user.id }, { limit: 1 });
+    const accessEnt = accessRes?.items?.[0];
+    const appleExpiry = accessEnt?.apple_expires_date ? new Date(accessEnt.apple_expires_date).getTime() : 0;
+    if (accessEnt?.premium_unlocked && (!appleExpiry || appleExpiry > Date.now())) {
+      console.log("Stripe checkout refused: member already has an active subscription");
+      return Response.json({ error: "Already subscribed", error_code: "already_subscribed" }, { status: 409 });
+    }
+
     const body = await req.json();
     const { plan, currency, promotion_code } = body;
     // Use the authenticated user's email so the webhook can match the

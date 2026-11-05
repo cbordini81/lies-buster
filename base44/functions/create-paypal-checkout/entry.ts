@@ -54,6 +54,17 @@ export default async function (req) {
       return Response.json({ error: "Too many checkout attempts. Please try again later." }, { status: 429 });
     }
 
+    // The same guard as the Stripe path: a member whose membership is already
+    // live — through PayPal, Stripe or the App Store — must not be sold a second
+    // subscription. Only a live one blocks; a lapsed App Store one may buy again.
+    const entRes = await base44.asServiceRole.entities.Entitlement.filter({ user_id: user.id }, { limit: 1 });
+    const ent = entRes?.items?.[0];
+    const appleExpiry = ent?.apple_expires_date ? new Date(ent.apple_expires_date).getTime() : 0;
+    if (ent?.premium_unlocked && (!appleExpiry || appleExpiry > Date.now())) {
+      console.log("PayPal checkout refused: member already has an active subscription");
+      return Response.json({ error: "Already subscribed", error_code: "already_subscribed" }, { status: 409 });
+    }
+
     const body = await req.json();
     const { plan } = body;
     const planSlug = String(plan || "").toLowerCase();
@@ -67,9 +78,6 @@ export default async function (req) {
     // the app's own first-use 7-day trial — so neither one consumes the other.
     // Repeat buyers get the no-trial plan and are charged from week one,
     // exactly as on the Stripe path.
-    const entRes = await base44.asServiceRole.entities.Entitlement.filter({ user_id: user.id }, { limit: 1 });
-    const ent = entRes?.items?.[0];
-
     // The address ledger covers a member who deleted their account and signed up
     // again: their Entitlement is gone, but the free week stays spent.
     const trialLedger = await findLedger(base44, user.email);

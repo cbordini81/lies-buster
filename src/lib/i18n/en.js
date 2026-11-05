@@ -501,6 +501,7 @@ const en = {
   "plans.planUnavailable": "This plan is temporarily unavailable. Please try again.",
   "plans.invalidPromo": "Invalid promo code",
   "plans.checkoutError": "Unable to open checkout. Please try again.",
+  "plans.alreadySubscribed": "You already have an active membership.",
   "plans.paypal": "PayPal",
   "plans.paypalTrial": "First week free with PayPal, then {price} per week.",
   "plans.codeApplied": "Code \"{code}\" will be applied at checkout →",
