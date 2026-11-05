@@ -13,7 +13,12 @@ const KINDS = [
   { value: "other", label: "Other" },
 ];
 
-const today = () => new Date().toISOString().slice(0, 10);
+// The member's own calendar date, not UTC — near midnight in Brisbane the UTC
+// date is already tomorrow, and the log is about real local days.
+const today = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
 
 // A dated trail of the name in use. A registration can be challenged for
 // non-use years later, and the answer is a list with dates on it — so the
