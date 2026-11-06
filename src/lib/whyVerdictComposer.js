@@ -102,6 +102,7 @@ const SIGNALS_DEEP = {
     concealment: "That's not a housekeeping detail — the record was changed after you'd already seen it, kept quiet, and then you were asked to leave it alone and work from the version they prefer. Those three moves lean the same way, and the direction is what matters: the change itself could have been an ordinary correction, but the silence around it was a decision. If the edit had been reasonable, saying it out loud would have cost nothing. You're allowed to ask what it said before, and to want that answer in writing.",
     favorsLedger: "That's a ledger being opened in the middle of your question, and it's worth naming. Everything they've done for you gets laid against the thing you actually asked about, and your question quietly turns into a debt. Past kindness doesn't answer a present question, and a friendship isn't a running account — both things can be true at once: you can value what they've done and still be owed an answer about this. When the ledger opens, the fair response is simple: I'm not questioning your history, I'm asking about what happened.",
     dismissiveGaslighting: "That wording isn't disagreeing with you — it's trying to make you doubt your own reading of things, and those are two very different things. When someone needs you to question yourself, it's worth asking whose perspective that serves, because it usually isn't yours. You're allowed to trust what you saw and what you felt.",
+    covertManipulation: "None of that is loud, and that's what makes it worth looking at. A wrong gets admitted without ever being named, so there's guilt in the room and nothing you could actually answer. Your own feelings get described back to you as though they were already settled, which ends a conversation while looking like it's opening one. And a goodbye arrives wrapped in forever, so the ending keeps a way back. Each of those moves the talk away from what happened and toward how you're supposed to feel — and that, more than any one phrase, is the thing to notice.",
   },
   it: {
     emotionalManipulation: "Quella formulazione non ti sta dicendo cosa è successo — sta orientando come ti senti al riguardo, e sono due cose diverse. Chi si limita a raccontare i fatti non ha bisogno di toccare le tue emozioni per farlo, quindi vale la pena fermarsi e chiedersi: cosa cambierebbe per loro se ti sentissi calmo invece che turbato? Questo dice qualcosa su a cosa servono quelle parole.",
@@ -113,9 +114,10 @@ const SIGNALS_DEEP = {
     concealment: "Non è un dettaglio di ordinaria amministrazione — il documento è stato cambiato dopo che lo avevi già visto, taciuto, e poi ti è stato chiesto di lasciar stare e lavorare dalla versione che preferiscono. Sono tre mosse che pendono nella stessa direzione, e la direzione è ciò che conta: il cambio in sé poteva essere una correzione normale, ma il silenzio attorno era una decisione. Se la modifica fosse stata ragionevole, dirlo non sarebbe costato niente. Hai il diritto di chiedere cosa diceva prima, e di volere quella risposta per iscritto.",
     favorsLedger: "È un registro aperto in mezzo alla tua domanda, e vale la pena nominarlo. Tutto quello che hanno fatto per te viene messo contro la cosa che hai davvero chiesto, e la tua domanda diventa piano piano un debito. La gentilezza passata non risponde a una domanda presente, e un'amicizia non è un conto corrente — possono essere vere entrambe le cose: puoi tenere in conto ciò che hanno fatto e avere comunque diritto a una risposta su questo. Quando si apre il registro, la risposta giusta è semplice: non sto mettendo in dubbio la tua storia, ti sto chiedendo cosa è successo.",
     dismissiveGaslighting: "Quella formulazione non sta dissentendo da te — sta cercando di farti dubitare della tua stessa lettura delle cose, e sono due cose molto diverse. Quando qualcuno ha bisogno che tu metta in dubbio te stesso, vale la pena chiedersi a chi serva quella prospettiva, perché di solito non è la tua. Hai il diritto di fidarti di quello che hai visto e di quello che hai sentito.",
+    covertManipulation: "Niente di tutto questo è rumoroso, ed è proprio per questo che vale la pena guardarlo. Si ammette un torto senza mai nominarlo, così nella stanza resta il senso di colpa e non c'è nulla a cui tu possa davvero rispondere. I tuoi sentimenti ti vengono raccontati come se fossero già decisi, il che chiude una conversazione mentre sembra aprirla. E un addio arriva avvolto nel per sempre, così la fine si tiene una via di ritorno. Ognuna di queste mosse sposta il discorso da ciò che è successo a come dovresti sentirti — ed è questo, più di qualsiasi singola frase, la cosa da notare.",
   },
   es: {
-    emotionalManipulation: "Ese wording no te está diciendo qué pasó — está dirigiendo cómo te sientes al respecto, y son dos cosas distintas. Quien simplemente relata los hechos no necesita tocar tus emociones para hacerlo, así que vale la pena detenerse y preguntarse: ¿qué cambiaría para ellos si te sintieras tranquilo en vez de alterado? Eso te dice algo sobre para qué son esas palabras.",
+    emotionalManipulation: "Esa formulación no te está diciendo qué pasó — está dirigiendo cómo te sientes al respecto, y son dos cosas distintas. Quien simplemente relata los hechos no necesita tocar tus emociones para hacerlo, así que vale la pena detenerse y preguntarse: ¿qué cambiaría para ellos si te sintieras tranquilo en vez de alterado? Eso te dice algo sobre para qué son esas palabras.",
     defensiveness: "Ese lenguaje reacciona antes de que haya algo contra lo que reaccionar, y eso ya es una señal. Cuando las defensas de alguien suben tan rápido, es legítimo preguntarse qué están protegiendo — quien no tiene nada que ocultar rara vez trabaja tanto para ocultarlo. Puede que ni siquiera se den cuenta, pero tú sí.",
     overAssertion: "Cuando alguien trabaja tanto para decirte que es honesto, lo que destaca es el esfuerzo. La sinceridad que necesita ser vendida suele tener un motivo para necesitarlo, y la verdad simple tiende a simplemente estar ahí sin ayuda. No tienes que convencer a alguien de que dices la verdad si la dices.",
     aggression: "Ese tono no está realmente hablando — está abrumando, y hay una diferencia que vale la pena notar. La hostilidad puede ser una forma de cerrar la puerta antes de que las preguntas entren, así que nota cómo te sientes al leerlo: si te sientes más pequeño, o más callado, o como si prefirieras no hacer la pregunta que querías hacer, eso es información que vale la pena guardar.",
@@ -123,7 +125,8 @@ const SIGNALS_DEEP = {
     overExplanation: "Son más detalles de los que el momento requiere, y el volumen es lo que hay que notar. Quien recuerda lo que pasó tiende a darte lo que pediste; quien está construyendo una historia tiende a darte todo. La verdad no suele necesitar tanto andamiaje alrededor.",
     concealment: "No es un detalle de mantenimiento — el documento se cambió después de que ya lo habías visto, se calló, y luego te pidieron que lo dejaras así y trabajaras desde la versión que ellos prefieren. Son tres movimientos que inclinan en la misma dirección, y la dirección es lo que importa: el cambio en sí podía ser una corrección normal, pero el silencio alrededor fue una decisión. Si el cambio era razonable, decirlo no habría costado nada. Tienes derecho a preguntar qué decía antes, y a querer esa respuesta por escrito.",
     favorsLedger: "Es un registro abierto en medio de tu pregunta, y vale la pena nombrarlo. Todo lo que han hecho por ti se pone contra la cosa que realmente preguntaste, y tu pregunta se convierte calladamente en una deuda. La amabilidad pasada no responde una pregunta presente, y una amistad no es una cuenta corriente — las dos cosas pueden ser ciertas a la vez: puedes valorar lo que han hecho y aun así merecer una respuesta sobre esto. Cuando se abre el registro, la respuesta justa es simple: no estoy cuestionando tu historia, te estoy preguntando qué pasó.",
-    dismissiveGaslighting: "Ese wording no está disintiendo de ti — está intentando que dudes de tu propia lectura de las cosas, y son dos cosas muy distintas. Cuando alguien necesita que te cuestiones, vale la pena preguntar para quién es esa perspectiva, porque normalmente no es la tuya. Tienes derecho a confiar en lo que viste y en lo que sentiste.",
+    dismissiveGaslighting: "Esa formulación no está disintiendo de ti — está intentando que dudes de tu propia lectura de las cosas, y son dos cosas muy distintas. Cuando alguien necesita que te cuestiones, vale la pena preguntar para quién es esa perspectiva, porque normalmente no es la tuya. Tienes derecho a confiar en lo que viste y en lo que sentiste.",
+    covertManipulation: "Nada de eso es ruidoso, y por eso mismo vale la pena mirarlo. Se admite un daño sin nombrarlo nunca, así que en la conversación queda la culpa y no hay nada que tú puedas responder de verdad. Tus sentimientos se te describen como si ya estuvieran decididos, lo que cierra una conversación mientras parece abrirla. Y una despedida llega envuelta en un para siempre, así que el final se guarda una puerta de vuelta. Cada uno de esos movimientos aleja la charla de lo que pasó y la lleva a cómo se supone que debes sentirte — y eso, más que cualquier frase suelta, es lo que hay que notar.",
   },
 };
 
@@ -138,6 +141,7 @@ const REASON_WHY = {
     concealment: "that's a change made after you'd seen it, kept quiet, and then asked to be left alone — the silence was the decision.",
     favorsLedger: "that's a ledger of past favors set against your question, which turns it into a debt instead of an answer.",
     dismissiveGaslighting: "that's not disagreement, that's an attempt to make you doubt your own reading — and you're allowed to trust what you saw and felt.",
+    covertManipulation: "that's a wrong admitted without ever being named, your own feelings described back to you, and a farewell that keeps a way back — quiet moves that steer the talk away from what happened.",
   },
   it: {
     emotionalManipulation: "quella formulazione sta orientando i tuoi sentimenti, non dichiarando i fatti — e vale la pena chiedersi cosa cambierebbe per loro se ti sentissi calmo.",
@@ -149,17 +153,19 @@ const REASON_WHY = {
     concealment: "è una modifica fatta dopo che lo avevi visto, taciuta, e poi ti è stato chiesto di lasciar stare — il silenzio era la decisione.",
     favorsLedger: "è un registro di favori passati messo contro la tua domanda, che la trasforma in un debito invece che in una risposta.",
     dismissiveGaslighting: "non è dissenso, è un tentativo di farti dubitare della tua lettura — e hai il diritto di fidarti di quello che hai visto e sentito.",
+    covertManipulation: "è un torto ammesso senza mai essere nominato, i tuoi sentimenti raccontati a te, e un addio che si tiene una via di ritorno — mosse silenziose che portano il discorso lontano da ciò che è successo.",
   },
   es: {
-    emotionalManipulation: "ese wording dirige tus sentimientos, no declara los hechos — y vale la pena preguntarse qué cambiaría para ellos si te sintieras tranquilo.",
+    emotionalManipulation: "esa formulación dirige tus sentimientos, no declara los hechos — y vale la pena preguntarse qué cambiaría para ellos si te sintieras tranquilo.",
     defensiveness: "eso es deflexión — están respondiendo una pregunta que no hiciste, y cuando las defensas suben tan rápido, es legítimo preguntarse qué están protegiendo.",
     overAssertion: "es sinceridad que trabaja demasiado para venderse, y el esfuerzo es lo que destaca — la verdad simple no necesita un discurso.",
     aggression: "ese tono abruma en lugar de comunicar, y si te deja sintiéndote más pequeño, eso es información que vale la pena guardar.",
-    inconsistency: "ese wording se contradice, y la contradicción es donde mirar — algo se está suavizando.",
+    inconsistency: "esa formulación se contradice, y la contradicción es donde mirar — algo se está suavizando.",
     overExplanation: "son más detalles de los que el momento requiere, y el volumen es la señal — quien recuerda te da lo que pediste, quien construye te lo da todo.",
     concealment: "es un cambio hecho después de que lo viste, callado, y luego te pidieron dejarlo — el silencio fue la decisión.",
     favorsLedger: "es un registro de favores pasados puesto contra tu pregunta, que la convierte en deuda en vez de respuesta.",
     dismissiveGaslighting: "no es desacuerdo, es un intento de hacerte dudar de tu propia lectura — y tienes derecho a confiar en lo que viste y sentiste.",
+    covertManipulation: "es un daño admitido sin nombrarlo nunca, tus sentimientos descritos de vuelta hacia ti, y una despedida que se guarda una puerta de vuelta — movimientos silenciosos que alejan la conversación de lo que pasó.",
   },
 };
 
@@ -225,6 +231,7 @@ const BODY_FALLBACK = {
     concealment: "This marker points to something changed after you had seen it, kept quiet, and then left standing.",
     favorsLedger: "This marker points to past favors being raised to answer the question in front of you.",
     dismissiveGaslighting: "This marker points to wording that dismisses or invalidates your read of things.",
+    covertManipulation: "This marker points to guilt admitted without a named act, your feelings written for you, or a farewell that keeps a hook.",
   },
   it: {
     emotionalManipulation: "Questo indicatore segnala una formulazione che orienta come ti senti invece di dire cosa è successo.",
@@ -236,9 +243,10 @@ const BODY_FALLBACK = {
     concealment: "Questo indicatore segnala qualcosa che è cambiato dopo che lo avevi visto, taciuto e poi lasciato com'era.",
     favorsLedger: "Questo indicatore segnala favori passati tirati in mezzo per rispondere alla domanda che hai davanti.",
     dismissiveGaslighting: "Questo indicatore segnala una formulazione che sminuisce o svaluta la tua lettura delle cose.",
+    covertManipulation: "Questo indicatore segnala una colpa ammessa senza un fatto nominato, i tuoi sentimenti scritti al posto tuo, o un addio che tiene un gancio.",
   },
   es: {
-    emotionalManipulation: "Este indicador apunta a un wording que maneja cómo te sientes en lugar de declarar lo que pasó.",
+    emotionalManipulation: "Este indicador apunta a una formulación que maneja cómo te sientes en lugar de declarar lo que pasó.",
     defensiveness: "Este indicador apunta a un lenguaje que se desvía antes de que haya algo de lo que defenderse.",
     overAssertion: "Este indicador apunta a una sinceridad demasiado reivindicada.",
     aggression: "Este indicador apunta a un tono hostil o agresivo.",
@@ -246,7 +254,8 @@ const BODY_FALLBACK = {
     overExplanation: "Este indicador apunta a más explicación de la que el momento requiere.",
     concealment: "Este indicador apunta a algo cambiado después de que lo viste, callado y luego dejado así.",
     favorsLedger: "Este indicador apunta a favores pasados puestos sobre la mesa para responder la pregunta que tienes delante.",
-    dismissiveGaslighting: "Este indicador apunta a un wording que minimiza o invalida tu lectura de las cosas.",
+    dismissiveGaslighting: "Este indicador apunta a una formulación que minimiza o invalida tu lectura de las cosas.",
+    covertManipulation: "Este indicador apunta a una culpa admitida sin un hecho nombrado, tus sentimientos escritos por ti, o una despedida que deja un gancho.",
   },
 };
 

@@ -12,13 +12,23 @@ export interface Theme {
 
 export const THEMES: Record<string, Theme> = {
   emotionalManipulation: {
-    // 87, 89 and 96 are the covert-manipulation trio: guilt with nothing named,
-    // feelings scripted on the other person's behalf, and a goodbye that keeps a hook.
-    nums: [5, 24, 37, 39, 40, 36, 66, 87, 89, 96],
+    nums: [5, 24, 37, 39, 40, 36, 66],
     signal: {
       en: "the wording is working to steer how you feel rather than simply state what happened",
-      it: "il wording sta lavorando per pilotare come ti senti piuttosto che dichiarare semplicemente ciò che è successo",
-      es: "el wording busca dirigir cómo te sientes en lugar de simplemente decir lo que pasó",
+      it: "la formulazione sta lavorando per pilotare come ti senti piuttosto che dichiarare semplicemente ciò che è successo",
+      es: "la formulación busca dirigir cómo te sientes en lugar de simplemente decir lo que pasó",
+    },
+  },
+  covertManipulation: {
+    // 87, 89 and 96 are the covert trio: guilt with nothing named, feelings
+    // scripted on the other person's behalf, and a goodbye that keeps a hook.
+    // Kept apart from emotionalManipulation so both the opinion and the verdict
+    // explanation say what these three actually do.
+    nums: [87, 89, 96],
+    signal: {
+      en: "wrongdoing is admitted without ever naming what was done, your feelings are described back to you as settled, and a farewell keeps a way back — quiet moves that steer the talk away from the facts",
+      it: "si ammette un torto senza mai nominare cosa è stato fatto, i tuoi sentimenti ti vengono raccontati come già decisi, e un addio si tiene una via di ritorno — mosse silenziose che portano il discorso lontano dai fatti",
+      es: "se admite un daño sin nombrar nunca lo que se hizo, tus sentimientos se te describen como ya decididos, y una despedida se guarda una puerta de vuelta — movimientos silenciosos que alejan la conversación de los hechos",
     },
   },
   defensiveness: {
@@ -66,7 +76,7 @@ export const THEMES: Record<string, Theme> = {
     signal: {
       en: "the language is dismissing, minimizing, or invalidating — the kind of wording that can make you doubt your own reading",
       it: "il linguaggio sta sminuendo o invalidando — il tipo di wording che può farti dubitare della tua stessa lettura",
-      es: "el lenguaje minimiza o invalida — el tipo de wording que puede hacerte dudar de tu propia lectura",
+      es: "el lenguaje minimiza o invalida — el tipo de lenguaje que puede hacerte dudar de tu propia lectura",
     },
   },
   concealment: {

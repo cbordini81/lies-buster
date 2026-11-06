@@ -114,3 +114,17 @@ Implementation: `base44/functions/expert-opinion/entry.ts` (prompt + gating),
   version of the questioner's actions), never one exact sentence, and it carries extra
   severity in the score (`SEVERITY` in `src/lib/deceptionAnalyzer.js`): one alternative
   counts as two instances, a cluster reaches the per-marker cap.
+- **87 — Unnamed offense.** Wrongdoing admitted in the abstract ("what I did to you", "I
+  messed up") with no act ever named, in a message of at least 40 words and with no named
+  act anywhere. Severity 2.
+- **89 — The other person's feelings scripted.** Predictions of what the reader feels,
+  decided or will do ("you'll never speak to me again", "I know you've let me go"), firing
+  at two or more. Severity 2.
+- **96 — A closed farewell that keeps a hook.** Closure language ("take care", "goodbye")
+  in the message together with permanent-attachment language in the sign-off ("forever",
+  "always"). Severity 2.
+- **Theme:** 87, 89 and 96 sit in their own `covertManipulation` theme — separate from
+  `emotionalManipulation` — so the opinion prompt and the "Why this verdict" composer both
+  describe what these three actually do. Theme signals and composer text exist in EN, IT
+  and ES (`base44/shared/deceptionThemes.ts`, `src/lib/deceptionThemes.js`,
+  `src/lib/whyVerdictComposer.js`).
