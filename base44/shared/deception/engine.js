@@ -1137,7 +1137,13 @@ function countWord(squashedText, phrase) {
 // Markers the owner has called out as loud signals in their own right, with how
 // heavily each one weighs. Every other marker counts once per instance, exactly
 // as before. Tune a value here to make a marker louder or quieter.
-const SEVERITY = { 78: 1, 86: 2 };
+const SEVERITY = {
+  78: 1, 86: 2,
+  // 87, 89, 96 are the covert-manipulation trio: an apology that never names
+  // what it apologises for, the other person's feelings written for them, and a
+  // farewell that refuses to end. Each is a loud signal in its own right.
+  87: 2, 89: 2, 96: 2,
+};
 
 // How many instances a single marker may contribute. Everything else allows up
 // to three; these are held lower because one occurrence is enough signal, and
@@ -1152,7 +1158,50 @@ const COUNT_CAP = {
   // 82 and 83 read as one signal each: two instances already cover a message
   // that keeps pushing the altered version, or keeps leaning on past favours.
   82: 2, 83: 2,
+  // Two scripted feelings are already the tell; a fourth adds volume, not signal.
+  89: 2,
 };
+
+// 87 — wording that admits wrongdoing in the abstract.
+const UNNAMED_OFFENSE_87 = [
+  "what i did to you", "what i did", "everything i did", "all the things i did",
+  "the things i did", "how i treated you", "the way i treated you",
+  "the mistakes i made", "i made mistakes", "i messed up", "i was wrong",
+  "my fault", "i've blamed myself", "i blamed myself", "i ruined everything",
+  "i ruined us", "i destroyed everything", "i destroyed us", "i hurt you",
+  "quello che ho fatto", "come ti ho trattato", "ho sbagliato",
+  "gli errori che ho fatto", "mi sono rovinato", "lo que hice",
+  "como te trate", "me equivoque", "los errores que cometi", "te lastime",
+];
+
+// A named act, which makes the admission answerable and is therefore not the
+// unnamed-offense pattern at all.
+const NAMED_ACT_87 = /\b(i |ho |he )?(lied|lie|cheated|betrayed|hid|stole|deleted|withheld|omitted|mentito|tradito|nascosto|rubato|cancellato|menti|tradite|escondi|robe|borre)\b/;
+
+// 89 — predictions of what the other person feels, decided or will do.
+const VICTIM_SCRIPT_89 = [
+  "you'll never", "you will never", "you'll always", "you'll hate",
+  "you'll forget", "you'll move on", "you'll be fine", "you'll find someone",
+  "you have let me go", "you've let me go", "i know you", "you probably hate",
+  "you probably think", "you must hate", "you don't want", "you don't care",
+  "you never loved", "you stopped loving", "you made your choice",
+  "non mi parlerai", "mi odierai", "mi hai gia", "lo so che", "ormai mi hai",
+  "no me volveras", "me odiaras", "ya me has", "se que ya", "ya me dejaste",
+];
+
+// 96 — the two halves of a farewell that keeps a hook.
+const CLOSURE_96 = [
+  "take care", "goodbye", "good bye", "best of luck", "good luck",
+  "farewell", "this is the last time", "i won't contact you again",
+  "i will not contact you again", "last message",
+  "abbia cura di te", "addio", "in bocca al lupo", "buona fortuna",
+  "cuidate", "adios", "buena suerte",
+];
+
+const PERMANENCE_96 = [
+  "forever", "always", "for always", "eternity", "eternally",
+  "per sempre", "sempre", "eternamente", "para siempre", "siempre",
+];
 
 export function analyzeText(rawText, lang = "en") {
   const raw = rawText || "";
@@ -2090,6 +2139,57 @@ export function analyzeText(rawText, lang = "en") {
       count >= 2
         ? `The message circles back on itself: ${signals.join("; ")}. Ground already covered is covered again instead of the account moving forward.`
         : "No circular repetition detected."));
+  }
+
+  // 87 — Unnamed offense. An admission of wrongdoing is offered, but the thing
+  // done is never named: "what I did to you was wrong", "I messed up", "I've
+  // blamed myself". The apology gives ground freely because the ground it gives
+  // up was never the point — nothing concrete is on the table, so nothing
+  // concrete can be answered or made good. Only a substantive account is
+  // examined, so a one-line "sorry, my fault" is left alone.
+  {
+    const seen = collectMatches(UNNAMED_OFFENSE_87, squashed);
+    const namedAct = NAMED_ACT_87.test(squashed);
+    const substantial = words.length >= 40;
+    const triggered = seen.length > 0 && !namedAct && substantial;
+    params.push(mk(87, { triggered, phrase: seen[0] || "", count: 1, matches: seen },
+      "Unnamed offense (wrongdoing admitted without ever naming what was done)",
+      triggered
+        ? `Admission "${seen[0]}" with no act named anywhere in the message — regret is expressed, but never about a specific thing that was done, so there is nothing that could be answered or put right.`
+        : namedAct
+          ? "The admission names the act, so it can be answered."
+          : "No abstract admission of wrongdoing detected."));
+  }
+
+  // 89 — The other person's feelings scripted. The writer predicts what the
+  // reader feels, decides or will do ("you'll never speak to me again", "you'll
+  // hate me forever", "I know you have let me go"). One line of this is normal
+  // sympathy; two or more hands the reader a part and asks them to play it,
+  // while making the writer's own account look humble.
+  {
+    const hits = collectMatches(VICTIM_SCRIPT_89, squashed);
+    const count = Math.min(2, hits.length);
+    params.push(mk(89, { triggered: hits.length >= 2, phrase: hits[0] || "", count, matches: hits },
+      "Other person's feelings scripted (predicting what they feel, decided or will do)",
+      hits.length >= 2
+        ? `The reader's feelings are written for them ${hits.length} times ("${hits.slice(0, 3).join('", "')}") — their inner state is decided rather than asked about, which closes the conversation while appearing to open it.`
+        : "No scripting of the other person's feelings detected."));
+  }
+
+  // 96 — A closed farewell that keeps a hook. Closure language ("take care",
+  // "goodbye", "best of luck") sits in the same message as permanent-attachment
+  // language in the sign-off ("forever", "always", "part of me always will").
+  // Either alone is ordinary; together they say goodbye and refuse to leave.
+  {
+    const closure = collectMatches(CLOSURE_96, squashed);
+    const tailWords = words.slice(Math.max(0, words.length - 20)).join(" ");
+    const permanent = collectMatches(PERMANENCE_96, tailWords);
+    const triggered = closure.length > 0 && permanent.length > 0;
+    params.push(mk(96, { triggered, phrase: permanent[0] || closure[0] || "", count: 1, matches: [...closure.slice(0, 2), ...permanent.slice(0, 2)] },
+      "Closed farewell that keeps a hook (goodbye plus permanent-attachment language)",
+      triggered
+        ? `Sign-off pairs "${closure[0]}" with "${permanent[0]}" — the message declares itself final while binding the writer to the reader permanently, so the ending is also an invitation to come back.`
+        : "No farewell that keeps a hook detected."));
   }
 
   // ─── Scoring (language-agnostic) ─────────────────────────────

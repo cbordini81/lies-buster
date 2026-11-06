@@ -771,6 +771,24 @@ export const PARAM_META_ES = {
       ? `El mensaje vuelve sobre si mismo: ${(hit.matches || []).join("; ")}. Se repasa terreno ya cubierto en lugar de hacer avanzar el relato.`
       : "Ninguna repeticion circular detectada.",
       },
+      87: {
+      name: "Culpa sin nombrar (se admite un agravio sin decir nunca que se hizo)",
+      detail: (hit) => hit.triggered
+      ? `Admision "${hit.phrase}" sin ningun acto nombrado en el mensaje — hay pesar, pero nunca sobre algo concreto, asi que no hay nada que responder ni reparar.`
+      : "Ninguna admision abstracta de culpa detectada.",
+      },
+      89: {
+      name: "Sentimientos del otro escritos por el (se predice lo que siente, decidio o hara)",
+      detail: (hit) => hit.triggered
+      ? `Los sentimientos de quien lee se deciden por el ${(hit.matches || []).length} veces — su estado interior se establece en lugar de preguntarse, asi la conversacion se cierra aunque parezca abierta.`
+      : "Ninguna escritura de los sentimientos del otro detectada.",
+      },
+      96: {
+      name: "Despedida cerrada que deja un gancho (adios mas lenguaje de vinculo permanente)",
+      detail: (hit) => hit.triggered
+      ? `La despedida une "${hit.phrase}" a un vinculo permanente — el mensaje se declara definitivo mientras ata a quien escribe con quien lee para siempre, asi el final es tambien una invitacion a volver.`
+      : "Ninguna despedida que deja un gancho detectada.",
+      },
       };
 
 // Spanish summary opinions + prefixes (mirror the English/Italian ones)

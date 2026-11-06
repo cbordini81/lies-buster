@@ -768,6 +768,24 @@ export const PARAM_META_IT = {
       ? `Il messaggio torna su se stesso: ${(hit.matches || []).join("; ")}. Si ripassa un terreno già coperto invece di far avanzare il racconto.`
       : "Nessuna ripetizione circolare rilevata.",
       },
+      87: {
+      name: "Colpa non nominata (si ammette un torto senza mai dire cosa è stato fatto)",
+      detail: (hit) => hit.triggered
+      ? `Ammissione "${hit.phrase}" senza alcun atto nominato nel messaggio — il dispiacere c'è, ma non riguarda mai qualcosa di preciso, quindi non c'è nulla da cui rispondere o da rimediare.`
+      : "Nessuna ammissione astratta di colpa rilevata.",
+      },
+      89: {
+      name: "Sentimenti dell'altro scritti al posto suo (si prevede cosa prova, ha deciso o farà)",
+      detail: (hit) => hit.triggered
+      ? `I sentimenti di chi legge vengono decisi per lui ${(hit.matches || []).length} volte — il suo stato interiore viene stabilito invece che chiesto, così la conversazione si chiude pur sembrando aperta.`
+      : "Nessuna scrittura dei sentimenti dell'altro rilevata.",
+      },
+      96: {
+      name: "Congedo chiuso che lascia un aggancio (addio più linguaggio di legame permanente)",
+      detail: (hit) => hit.triggered
+      ? `Il congedo unisce "${hit.phrase}" a un legame permanente — il messaggio si dichiara definitivo mentre lega chi scrive a chi legge per sempre, così la fine è anche un invito a tornare.`
+      : "Nessun congedo che lascia un aggancio rilevato.",
+      },
       };
 
 // Italian summary opinions + prefixes (mirror the English ones in analyzeText)
