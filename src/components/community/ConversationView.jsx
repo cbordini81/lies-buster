@@ -5,6 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ArrowLeft, Send, Loader2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import SafetyActions from "@/components/community/SafetyActions";
 
 export default function ConversationView({ partner, myId, myName, onBack }) {
   const { t } = useLanguage();
@@ -79,6 +80,10 @@ export default function ConversationView({ partner, myId, myName, onBack }) {
     setSending(false);
   };
 
+  // The other person's latest message, kept as the excerpt on a report.
+  const lastReceived =
+    messages.filter((m) => m.created_by_id === partner.id).slice(-1)[0]?.body || "";
+
   const fmtTime = (d) =>
     d
       ? new Date(d).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })
@@ -95,6 +100,17 @@ export default function ConversationView({ partner, myId, myName, onBack }) {
             {(partner.name || "M").charAt(0).toUpperCase()}
           </div>
           <h3 className="text-sm font-semibold text-foreground">{partner.name}</h3>
+          <div className="ml-auto">
+            <SafetyActions
+              contentType="message"
+              contentId={partner.id}
+              excerpt={lastReceived}
+              authorId={partner.id}
+              authorName={partner.name}
+              onBlocked={onBack}
+              iconOnly
+            />
+          </div>
         </div>
         <div ref={scrollRef} className="px-4 py-4 space-y-3 max-h-[400px] overflow-y-auto bg-muted/40">
           {loading ? (

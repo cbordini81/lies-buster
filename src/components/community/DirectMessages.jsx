@@ -4,6 +4,7 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { displayName } from "@/lib/userName";
 import ConversationList from "./ConversationList";
 import ConversationView from "./ConversationView";
+import useBlockedMembers from "@/hooks/useBlockedMembers";
 
 export default function DirectMessages({ user, initialRecipientId, initialRecipientName, onBack, onOpenConversation }) {
   const { t } = useLanguage();
@@ -11,6 +12,8 @@ export default function DirectMessages({ user, initialRecipientId, initialRecipi
   const [loading, setLoading] = useState(true);
   const myId = user?.id;
   const myName = displayName(user) || user?.email || t("community.member");
+  // A blocked member's conversation is gone from this list.
+  const { isBlocked } = useBlockedMembers();
 
   // The open conversation is the one named in the URL. Its name arrives with
   // the tap, and a cold open reads it back from the loaded conversations.
@@ -32,7 +35,7 @@ export default function DirectMessages({ user, initialRecipientId, initialRecipi
       for (const m of items || []) {
         const isSender = m.created_by_id === myId;
         const partnerId = isSender ? m.recipient_id : m.created_by_id;
-        if (!partnerId) continue;
+        if (!partnerId || isBlocked(partnerId)) continue;
         const partnerName = isSender ? m.recipient_name : m.sender_name;
         if (!map[partnerId]) {
           map[partnerId] = { id: partnerId, name: partnerName || t("community.member"), lastMessage: "", lastDate: m.created_date, unread: 0 };
@@ -48,7 +51,7 @@ export default function DirectMessages({ user, initialRecipientId, initialRecipi
       // ignore
     }
     setLoading(false);
-  }, [myId]);
+  }, [myId, isBlocked]);
 
   useEffect(() => {
     loadConversations();

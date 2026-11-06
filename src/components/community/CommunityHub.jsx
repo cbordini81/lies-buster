@@ -5,6 +5,7 @@ import { UserCircle, Mail, Loader2 } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { useAuth } from "@/lib/AuthContext";
 import CommunityList from "./CommunityList";
+import BlockedMembers from "./BlockedMembers";
 
 // Lazy-load sub-views so they don't bloat the initial Community chunk
 const CommunityDetail = React.lazy(() => import("./CommunityDetail"));
@@ -100,6 +101,7 @@ export default function CommunityHub({ intent, onIntentHandled }) {
         </div>
       )}
       {view === "list" && <CommunityList authorName={authorName} isAdmin={isAdmin} currentUserId={currentUserId} onOpen={openCommunity} />}
+      {view === "list" && <BlockedMembers />}
       {view === "profile" && (
         <Suspense fallback={<ViewLoader />}>
           <UserProfile user={user} onBack={backToList} />

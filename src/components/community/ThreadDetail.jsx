@@ -7,6 +7,7 @@ import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import UserBadge from "@/components/UserBadge";
+import SafetyActions from "@/components/community/SafetyActions";
 
 export default function ThreadDetail({ threadId, authorName, currentUserId, isAdmin, userMilestones = [], onBack, onMessageUser }) {
   const { t } = useLanguage();
@@ -43,16 +44,28 @@ export default function ThreadDetail({ threadId, authorName, currentUserId, isAd
                 )}
                 {t("community.by")} {thread.author_name || t("community.anonymous")} · {new Date(thread.created_date).toLocaleString()}
               </span>
-              {thread.created_by_id && thread.created_by_id !== currentUserId && onMessageUser && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => onMessageUser(thread.created_by_id, thread.author_name || t("community.member"))}
-                  className="h-11 sm:h-7 rounded-full text-violet-600 border-violet-200 hover:bg-violet-50"
-                >
-                  <Mail className="w-3 h-3 mr-1" /> {t("community.message")}
-                </Button>
-              )}
+              <div className="flex items-center gap-1">
+                {thread.created_by_id && thread.created_by_id !== currentUserId && onMessageUser && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => onMessageUser(thread.created_by_id, thread.author_name || t("community.member"))}
+                    className="h-11 sm:h-7 rounded-full text-violet-600 border-violet-200 hover:bg-violet-50"
+                  >
+                    <Mail className="w-3 h-3 mr-1" /> {t("community.message")}
+                  </Button>
+                )}
+                {thread.created_by_id && thread.created_by_id !== currentUserId && (
+                  <SafetyActions
+                    contentType="thread"
+                    contentId={thread.id}
+                    excerpt={thread.body}
+                    authorId={thread.created_by_id}
+                    authorName={thread.author_name}
+                    onBlocked={onBack}
+                  />
+                )}
+              </div>
             </div>
           </Card>
 

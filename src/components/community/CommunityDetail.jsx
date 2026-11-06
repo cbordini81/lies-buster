@@ -10,6 +10,8 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 import UserBadge from "@/components/UserBadge";
 import PullToRefresh from "@/components/PullToRefresh";
+import SafetyActions from "@/components/community/SafetyActions";
+import useBlockedMembers from "@/hooks/useBlockedMembers";
 
 export default function CommunityDetail({ communityId, authorName, currentUserId, isAdmin, userMilestones = [], onBack, onOpenThread, onMessageUser }) {
   const { t } = useLanguage();
@@ -18,6 +20,8 @@ export default function CommunityDetail({ communityId, authorName, currentUserId
   const [loading, setLoading] = useState(true);
   const [showComposer, setShowComposer] = useState(false);
   const { toast } = useToast();
+  // A blocked member's threads stay out of the list.
+  const { isBlocked } = useBlockedMembers();
 
   // silent = a pull-to-refresh, which keeps the threads on screen instead of
   // swapping them for the spinner.
@@ -84,7 +88,7 @@ export default function CommunityDetail({ communityId, authorName, currentUserId
           <PullToRefresh onRefresh={() => load(true)}>
           {threads.length > 0 && (
             <div className="space-y-3">
-              {threads.map((threadItem) => (
+              {threads.filter((threadItem) => !isBlocked(threadItem.created_by_id)).map((threadItem) => (
                 <Card key={threadItem.id} className="p-4 rounded-2xl border-border shadow-sm hover:border-violet-300 transition">
                   <button onClick={() => onOpenThread(threadItem.id)} className="text-left w-full">
                     <h3 className="font-semibold text-violet-600" style={{ color: "#7c3aed" }}>{threadItem.title}</h3>
@@ -106,6 +110,17 @@ export default function CommunityDetail({ communityId, authorName, currentUserId
                         >
                           <Mail className="w-3.5 h-3.5" />
                         </button>
+                      )}
+                      {threadItem.created_by_id && threadItem.created_by_id !== currentUserId && (
+                        <SafetyActions
+                          contentType="thread"
+                          contentId={threadItem.id}
+                          excerpt={threadItem.body}
+                          authorId={threadItem.created_by_id}
+                          authorName={threadItem.author_name}
+                          onBlocked={() => load(true)}
+                          iconOnly
+                        />
                       )}
                       {(threadItem.created_by_id === currentUserId || isAdmin) && (
                         <button onClick={() => deleteThread(threadItem.id)} className="w-11 h-11 -my-4 -mr-2 flex items-center justify-center text-muted-foreground hover:text-rose-500">
