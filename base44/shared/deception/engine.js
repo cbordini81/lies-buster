@@ -270,7 +270,7 @@ const COMMON_WORDS = new Set([
 ]);
 
 const INVALIDATING_55 = [
-  "crazy", "delusional", "lies", "lie", "lying", "deceive", "deception",
+  "crazy", "delusional", "lies", "lie", "lying", "lied", "deceive", "deception",
   "gaslighting", "gas lighting", "gaslight", "cruel",
   ...IT_INVALIDATING_55,
   ...ES_INVALIDATING_55,
@@ -1464,10 +1464,31 @@ export function analyzeText(rawText, lang = "en") {
 
   // 5
   {
+    // A pet name only counts when it is used as an address — "Baby, come here",
+    // "thanks, love". The same words double as ordinary verbs, and "you loved,
+    // love, her" is a comma-spliced verb, not someone being called "love". So a
+    // match that follows a subject pronoun, or that is followed by an object
+    // pronoun, is the verb and is left alone.
+    const ADDRESS_SUBJECTS = new Set(["i", "you", "we", "they", "he", "she", "to"]);
+    const ADDRESS_OBJECTS = new Set(["her", "him", "them", "me", "us", "it"]);
+    const wordBefore = (idx) =>
+      normalize(raw.slice(0, idx).trim().split(/[\s,.;:!?"'()]+/).filter(Boolean).pop() || "");
+    const wordAfter = (idx) =>
+      normalize(raw.slice(idx).trim().split(/[\s,.;:!?"'()]+/).filter(Boolean)[0] || "");
     let hit = null;
     for (const p of PET_NAMES) {
-      const re = new RegExp("\\b" + p.replace(/ /g, "\\s+") + "\\b\\s*,", "i");
-      if (re.test(raw)) { hit = p; break; }
+      const re = new RegExp("\\b" + p.replace(/ /g, "\\s+") + "\\b\\s*,", "gi");
+      let m;
+      while ((m = re.exec(raw)) !== null) {
+        const tail = wordAfter(m.index + m[0].length);
+        if (ADDRESS_OBJECTS.has(tail)) continue;
+        // "love, love, love that song" is the verb repeated, not three addresses.
+        if (normalize(p) === tail) continue;
+        if (ADDRESS_SUBJECTS.has(wordBefore(m.index))) continue;
+        hit = p;
+        break;
+      }
+      if (hit) break;
     }
     params.push(mk(5, { triggered: !!hit, word: hit || "" },
       "Pet name followed by a comma",
@@ -1912,7 +1933,10 @@ export function analyzeText(rawText, lang = "en") {
 
   // 46
   {
-    const ellipsisFrags = (raw.match(/[A-Za-zÀ-ÿ][^.!?\n]{0,40}(\.{2,}|…)/g) || []);
+    // A trailing-off fragment is marked by an ellipsis. Two dots is a stray
+    // keystroke or a pause ("here we are.."), not the abandoned thought this
+    // marker is looking for, so it takes the three-dot form (or the character).
+    const ellipsisFrags = (raw.match(/[A-Za-zÀ-ÿ][^.!?\n]{0,40}(\.{3,}|…)/g) || []);
     const shortFrags = ellipsisFrags.filter((f) => (f.match(/[A-Za-zÀ-ÿ]+/g) || []).length < 5);
     const neverMind = squashed.includes("never mind") || squashed.includes("forget it") || squashed.includes("lascia stare") || squashed.includes("non importa");
     const triggered = shortFrags.length > 0 || neverMind;
@@ -1994,7 +2018,22 @@ export function analyzeText(rawText, lang = "en") {
 
   // 55
   {
-    const hits = first(35).filter((w) => INVALIDATING_55.includes(w));
+    const block = first(35);
+    // Those words describe the person they are aimed at. "I went crazy", "it's
+    // driving me crazy", "I'm going crazy" are the writer describing their own
+    // state, not invalidating anyone, so a hit whose own clause points back at
+    // the writer is left out. A second-person word in between means it is aimed
+    // at the other person after all ("I think you're crazy").
+    const SELF_WORDS = new Set(["i", "im", "me", "my", "myself", "io", "mi", "sono", "mio", "mia", "yo", "estoy"]);
+    const OTHER_WORDS = new Set(["you", "youre", "your", "yours", "u", "tu", "tus", "tuyo", "tienes"]);
+    const selfDirected = (i) => {
+      for (let k = i - 1; k >= Math.max(0, i - 3); k--) {
+        if (OTHER_WORDS.has(block[k])) return false;
+        if (SELF_WORDS.has(block[k])) return true;
+      }
+      return false;
+    };
+    const hits = block.filter((w, i) => INVALIDATING_55.includes(w) && !selfDirected(i));
     const unique = [...new Set(hits)].join(", ");
     params.push(mk(55, { triggered: hits.length > 0, words: unique, count: hits.length },
       "Invalidating/accusatory words in first 35 words (crazy, delusional, lies…)",

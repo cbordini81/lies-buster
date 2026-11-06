@@ -239,7 +239,8 @@ export const IT_COMMON_WORDS = new Set([
 
 export const IT_INVALIDATING_55 = [
   "pazzo", "pazza", "delirante", "bugie", "bugia", "bugiardo",
-  "bugiarda", "mentire", "ingannare", "inganno", "manipolazione",
+  "bugiarda", "bugiardi", "bugiarde", "mentire", "mentito", "menti",
+  "mentisti", "ingannare", "inganno", "manipolazione",
   "gaslighting", "crudele",
 ];
 

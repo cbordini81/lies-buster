@@ -242,7 +242,8 @@ export const ES_COMMON_WORDS = new Set([
 
 export const ES_INVALIDATING_55 = [
   "loco", "loca", "delirante", "mentiras", "mentira", "mentiroso",
-  "mentirosa", "mentir", "engañar", "engano", "manipulacion",
+  "mentirosa", "mentir", "mentiste", "menti", "mintio", "mintieron",
+  "mentido", "engañar", "engano", "manipulacion",
   "gaslighting", "cruel",
 ];
 
