@@ -71,7 +71,10 @@ const PET_NAMES = [
 const TOPIC_WORDS_7 = new Set([
   "parents", "parent", "mother", "mom", "mum", "mommy", "mamma", "father", "dad",
   "daddy", "illness", "ill", "sick", "disease", "cancer", "health", "job", "work",
-  "career", "money", "cash", "broke", "energy", "tired", "depression", "depressed",
+  // "broke" is deliberately absent: it is the past tense of "break" far more
+  // often than it is the money adjective. It is matched in its money sense
+  // only, in marker 7 below.
+  "career", "money", "cash", "energy", "tired", "depression", "depressed",
   "anxious", "anxiety", "counselling", "counseling", "therapy", "therapist", "luck",
   "unlucky", "suffering", "suffer", "secret", "secrets", "hidden",
   ...IT_TOPIC_WORDS_7,
@@ -1483,7 +1486,33 @@ export function analyzeText(rawText, lang = "en") {
 
   // 7
   {
-    const hits = first(80).filter((w) => TOPIC_WORDS_7.has(w));
+    const block = first(80);
+    const hits = block.filter((w) => TOPIC_WORDS_7.has(w));
+    // "broke" carries two unrelated meanings and only one of them is a heavy
+    // topic. As the past tense of "break" it states an action the writer took
+    // — "I broke a wall", "I broke your chair" — which is a truthful account of
+    // what happened, not a money problem. The money sense is the adjective, and
+    // it always arrives with a copula or an intensifier: "I'm broke", "we were
+    // broke", "so broke", "broke as a joke". Bare "I broke …" never counts.
+    const MONEY_BROKE_BEFORE = new Set([
+      "im", "am", "is", "are", "was", "were", "been", "youre", "hes", "shes",
+      "theyre", "so", "too", "totally", "completely", "flat", "dead", "pretty",
+      "always", "still", "now",
+    ]);
+    const moneyBroke = block.some((w, i) => {
+      if (w !== "broke") return false;
+      const before = block[i - 1];
+      if (before === "as") return false;
+      if (block[i + 1] === "as") return true;
+      // A bare copula ("was broke") also describes a broken object — "the chair
+      // was broke". It is only the money sense when a person is the subject:
+      // "I was broke", "we were broke".
+      if (before === "am" || before === "is" || before === "are" || before === "was" || before === "were" || before === "been") {
+        return ["i", "we", "you", "they", "he", "she"].includes(block[i - 2]);
+      }
+      return MONEY_BROKE_BEFORE.has(before);
+    });
+    if (moneyBroke) hits.push("broke");
     const unique = [...new Set(hits)].slice(0, 4).join(", ");
     params.push(mk(7, { triggered: hits.length > 0, words: unique },
       "Heavy topics in first 80 words (parents, illness, money, depression…)",
