@@ -63,8 +63,19 @@ export const THEMES = {
       es: "hay más explicación de la que la situación requiere, lo que puede ser señal de construcción en lugar de recuerdo",
     },
   },
+  blameReversal: {
+    // 65 is the complaint turned around and handed back: the question becomes a
+    // charge against the person who asked it. Kept out of dismissiveGaslighting,
+    // whose wording is about making you doubt your own reading — a different move.
+    nums: [65],
+    signal: {
+      en: "the complaint is turned around and handed back, so the question you asked becomes an accusation you have to answer instead",
+      it: "la lamentela viene girata e restituita, così la domanda che hai fatto diventa un'accusa a cui devi rispondere tu",
+      es: "la queja se da la vuelta y se te devuelve, así que la pregunta que hiciste se convierte en una acusación que tú tienes que responder",
+    },
+  },
   dismissiveGaslighting: {
-    nums: [47, 48, 49, 50, 10, 13, 65, 70, 74, 77, 84, 85],
+    nums: [47, 48, 49, 50, 10, 13, 70, 74, 77, 84, 85],
     signal: {
       en: "the language is dismissing, minimizing, or invalidating — the kind of wording that can make you doubt your own reading",
       it: "il linguaggio sta sminuendo o invalidando — il tipo di wording che può farti dubitare della tua stessa lettura",
