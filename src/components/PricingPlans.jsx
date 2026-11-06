@@ -85,8 +85,8 @@ export default function PricingPlans() {
       <div>
         <TrialStatusNote />
         <PlansPaywall planTrialAvailable={planTrialAvailable} />
-        {/* An ended trial inside the store build has nothing to buy here, so it
-            offers to pull down a membership bought on the website instead. */}
+        {/* When the wrapper cannot run a store purchase, an ended trial offers
+            the restore action and nothing else — never an outside checkout. */}
         {accessKind === "expired" && !storePurchaseAvailable() && <NativeTrialEnded compact />}
       </div>);
   }
