@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocation, useNavigate } from "react-router-dom";
 import localize from "@/lib/i18n/localize";
@@ -144,6 +144,14 @@ export default function Home() {
   // The text the current result belongs to — kept separate from the editable
   // box so editing the next message cannot re-file an opinion for this one.
   const [analyzedText, setAnalyzedText] = useState("");
+  // On a phone the result lands below a tall form, so a member who has just
+  // tapped Analyze is brought straight to the score instead of being left
+  // looking at the form they already filled in.
+  const resultsRef = useRef(null);
+  useEffect(() => {
+    if (!result || typeof window === "undefined" || window.innerWidth >= 768) return;
+    resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [result]);
   // The engine answers over the network, so the Analyze button reports the wait
   // instead of appearing to do nothing.
   const [analyzing, setAnalyzing] = useState(false);
@@ -565,7 +573,9 @@ export default function Home() {
               </div>
             </Card>
 
-            {result && <AnalysisResults result={result} text={analyzedText} subjectName={subjectName} />}
+            <div ref={resultsRef}>
+              {result && <AnalysisResults result={result} text={analyzedText} subjectName={subjectName} />}
+            </div>
 
             {result && (
               <div className="mt-4 flex justify-center">
