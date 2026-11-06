@@ -21,6 +21,9 @@ import { THEMES, topThemes, type Lang } from '../../shared/deceptionThemes.ts';
 //    per-marker scores, but it does carry the message text and the wordings
 //    that stood out, so the opinion can quote the real evidence and explain
 //    why it matters.
+//  - What clusters of markers mean comes from ../../shared/deceptionThemes.ts,
+//    which carries EN/IT/ES signal wording for every theme, including the
+//    covert trio (markers 87, 89, 96) in its own covertManipulation theme.
 const rateLimitOk = createRateLimiter(10);
 
 function deceitBand(score: number): "low" | "moderate" | "high" {
