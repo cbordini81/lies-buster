@@ -1175,16 +1175,20 @@ function editDistance(a, b, cap) {
   return d1[b.length];
 }
 
-// Every word the markers look for, bucketed by length so a correction only
-// compares against words of a similar size. Built once and reused.
+// Every word the markers look for, gathered per language and bucketed by length
+// so a correction only ever compares against words of a similar size. Built on
+// first use, which is also why the lists are collected here rather than at
+// module level: several of them are declared further down the file.
 let VOCAB = null;
 function markerVocabulary() {
   if (VOCAB) return VOCAB;
-  const sources = [
+  // English, including the Italian and Spanish phrases written into the shared
+  // lists — those are matched by the same marker, so they belong with it.
+  const enLists = [
     CURSE_WORDS, NEGATIVE_WORDS, PAST_TENSE_IRREGULAR, PET_NAMES, TOPIC_WORDS_7,
     WORDS_14, PHRASES_11, WORDS_15, WORDS_16, ENDERING_24, QUALIFIERS_26, HEDGES_27,
     FORMAL_30, DEFLECTION_31, INDIGNATION_36, GUILT_37, REASSURANCE_38, VICTIM_39,
-    MINIMIZATION_40, CONTRADICTION_PAIRS.flat(), EVASIVE_OPENINGS, INVALIDATING_55,
+    MINIMIZATION_40, CONTRADICTION_PAIRS, EVASIVE_OPENINGS, INVALIDATING_55,
     SELECTIVE_Q_56, TIMELINE_MARKERS_57, DISTANCING_58, RESPONSIBILITY_59, AMBIGUITY_60,
     CERTAINTY_61, CONTROL_64, BLAME_REVERSAL_65, REASSURANCE_66, NARRATIVE_EDITS_67,
     ACCOMMODATION_68, HUMOR_DISCLAIM_70, DISBELIEF_REVERSAL_71, REPEAT_DEFLECTION_72,
@@ -1193,26 +1197,85 @@ function markerVocabulary() {
     KEEP_ALTERED_82, PAST_FAVORS_83, PRIOR_BIAS_84, CHARACTER_CLAIM_85,
     UNNAMED_OFFENSE_87, VICTIM_SCRIPT_89, CLOSURE_96, PERMANENCE_96,
   ];
-  const byLen = new Map();
-  for (const list of sources) {
-    for (const entry of list) {
-      for (const word of String(entry).split(" ")) {
-        const w = normalize(word);
-        if (!w || w.length < MIN_REPAIR_LEN || w.includes(" ")) continue;
-        if (!byLen.has(w.length)) byLen.set(w.length, new Set());
-        byLen.get(w.length).add(w);
-      }
-    }
+  const itLists = [
+    IT_CURSE_WORDS, IT_NEGATIVE_WORDS, IT_PAST_TENSE_IRREGULAR, IT_PET_NAMES,
+    IT_TOPIC_WORDS_7, IT_WORDS_14, IT_PHRASES_11, IT_WORDS_15, IT_WORDS_16,
+    IT_ENDERING_24, IT_QUALIFIERS_26, IT_HEDGES_27, IT_FORMAL_30, IT_DEFLECTION_31,
+    IT_INDIGNATION_36, IT_GUILT_37, IT_REASSURANCE_38, IT_VICTIM_39,
+    IT_MINIMIZATION_40, IT_EVASIVE_OPENINGS, IT_QUESTION_STARTERS,
+    IT_CONTRADICTION_PAIRS, IT_COMMON_WORDS, IT_INVALIDATING_55,
+    IT_CREDIBILITY_ATTACK_74, IT_ABSOLUTE_DENIAL_75, IT_CHARACTER_CLAIM_85,
+  ];
+  const esLists = [
+    ES_CURSE_WORDS, ES_NEGATIVE_WORDS, ES_PAST_TENSE_IRREGULAR, ES_PET_NAMES,
+    ES_TOPIC_WORDS_7, ES_WORDS_14, ES_PHRASES_11, ES_WORDS_15, ES_WORDS_16,
+    ES_ENDERING_24, ES_QUALIFIERS_26, ES_HEDGES_27, ES_FORMAL_30, ES_DEFLECTION_31,
+    ES_INDIGNATION_36, ES_GUILT_37, ES_REASSURANCE_38, ES_VICTIM_39,
+    ES_MINIMIZATION_40, ES_EVASIVE_OPENINGS, ES_QUESTION_STARTERS,
+    ES_CONTRADICTION_PAIRS, ES_COMMON_WORDS, ES_INVALIDATING_55,
+    ES_CREDIBILITY_ATTACK_74, ES_ABSOLUTE_DENIAL_75, ES_CHARACTER_CLAIM_85,
+  ];
+  const it = wordsOf(itLists);
+  const es = wordsOf(esLists);
+  // Each word belongs to exactly one language: the Italian and Spanish lists
+  // claim their own first, and everything else counts as English.
+  const en = new Set();
+  for (const word of wordsOf(enLists)) {
+    if (!it.has(word) && !es.has(word)) en.add(word);
   }
-  VOCAB = byLen;
+  VOCAB = { en: bucketByLength(en), it: bucketByLength(it), es: bucketByLength(es) };
   return VOCAB;
 }
 
-function repairTypos(text) {
-  if (!text) return text;
+function wordsOf(lists) {
+  const out = new Set();
+  for (const list of lists) {
+    for (const entry of list) {
+      for (const part of (Array.isArray(entry) ? entry : [entry])) {
+        for (const word of String(part).split(" ")) {
+          const w = normalize(word);
+          if (w && w.length >= MIN_REPAIR_LEN) out.add(w);
+        }
+      }
+    }
+  }
+  return out;
+}
+
+function bucketByLength(words) {
+  const byLen = new Map();
+  for (const word of words) {
+    if (!byLen.has(word.length)) byLen.set(word.length, new Set());
+    byLen.get(word.length).add(word);
+  }
+  return byLen;
+}
+
+// The language the message is written in, judged by how many of its words are
+// already known marker words in each language. The language the member reads the
+// app in settles a tie.
+function messageLanguage(tokens, fallback) {
   const vocab = markerVocabulary();
-  return text
-    .split(" ")
+  const score = { en: 0, it: 0, es: 0 };
+  for (const token of tokens) {
+    for (const language of ["it", "es", "en"]) {
+      const known = vocab[language].get(token.length);
+      if (known && known.has(token)) { score[language] += 1; break; }
+    }
+  }
+  let best = fallback;
+  let bestScore = 0;
+  for (const language of ["en", "it", "es"]) {
+    if (score[language] > bestScore) { best = language; bestScore = score[language]; }
+  }
+  return best;
+}
+
+function repairTypos(text, lang = "en") {
+  if (!text) return text;
+  const tokens = text.split(" ");
+  const vocab = markerVocabulary()[messageLanguage(tokens, lang)];
+  return tokens
     .map((token) => {
       if (token.length < MIN_REPAIR_TOKEN_LEN) return token;
       // An ordinary word is left exactly as written; only an unrecognised
@@ -1312,7 +1375,7 @@ export function analyzeText(rawText, lang = "en") {
   // Misspellings of the marked wordings are repaired before matching, so a
   // sloppy message is read for what it says rather than scored as if the
   // marker were absent.
-  const squashed = repairTypos(normalize(raw));
+  const squashed = repairTypos(normalize(raw), lang);
   const words = squashed ? squashed.split(" ") : [];
   // Tokens carry no punctuation, so their position in the raw text is kept
   // alongside them — that is the only way to tell a sentence-opener
