@@ -91,7 +91,20 @@ export default function PricingPlans() {
       </div>);
   }
 
+  // Apple's sheet is the only way Premium may be sold inside the store build, so
+  // no other gateway is ever allowed to open from it. The screen below already
+  // renders the store paywall instead of these cards, but the answer is read
+  // again at the moment of the tap: if the wrapper announced itself after this
+  // screen mounted, the card is still on screen, and this is the last chance to
+  // refuse. Reloading re-renders the app as the store paywall.
+  const refuseOnNative = () => {
+    if (!isNativeMobileApp()) return false;
+    window.location.reload();
+    return true;
+  };
+
   const handlePayPalSubscribe = async (plan) => {
+    if (refuseOnNative()) return;
     if (!isAuthenticated) { base44.auth.redirectToLogin(window.location.pathname); return; }
     const paypalPlanId = PAYPAL_PLAN_IDS[plan.id];
     if (!paypalPlanId) {
@@ -136,6 +149,7 @@ export default function PricingPlans() {
   };
 
   const runCheckout = async (plan) => {
+    if (refuseOnNative()) return;
     const price = getPrice(plan.id, currency);
     if (!price?.priceId) {
       alert(t("plans.planUnavailable"));
