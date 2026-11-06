@@ -1,0 +1,83 @@
+# Store builds with real in-app purchase
+
+Base44's own mobile build wraps the published app but ships **no** in-app
+purchase, so a subscription cannot be bought inside it. These shells replace it:
+they load the same live app and add the App Store / Play Store bridge the app is
+already waiting for (`window.LiesBusterStore`, see `src/lib/iap.js`).
+
+Nothing here changes the web app. The live site keeps Stripe and PayPal; the
+shells pass `?native=1`, which the app reads as "this is the store build" and
+switches to the store paywall for good.
+
+## What must be true before you submit
+
+1. **Product ids** — identical in three places: `src/lib/iap.js`,
+   `base44/functions/verify-apple-purchase/entry.ts` and
+   `base44/functions/verify-google-purchase/entry.ts`. They are:
+   `com.liesbuster.premium.weekly`, `...monthly`, `...yearly`.
+2. **App Store Connect** — one auto-renewable subscription group containing
+   those three ids, each with prices. A free first week as an introductory
+   offer on the weekly plan is optional; the app reads eligibility from Apple.
+3. **Play Console** — one subscription per id, each with a base plan and its
+   prices.
+4. **Secrets** — the App Store check needs no key of its own, only
+   `APPLE_BUNDLE_ID` matching the iOS bundle id. The Play check needs
+   `GOOGLE_PLAY_PACKAGE_NAME` and `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` (a service
+   account with Play Console access). Both are currently **not set**.
+5. **Apple Server Notifications V2** — point it at
+   `https://realistic-verify-truth-pulse.base44.app/functions/apple-server-notifications`
+   so renewals, cancellations and refunds reach the app between launches.
+
+## iOS (`native/ios`)
+
+Create a new iOS App project in Xcode, bundle id matching `APPLE_BUNDLE_ID`,
+minimum iOS 15, then add these files to the target:
+
+- `AppDelegate.swift`
+- `WebViewController.swift`
+- `StoreBridge.swift`
+- `../bridge.js` (added as a **bundle resource**, not compiled)
+
+No storyboard, no `Info.plist` scene manifest needed. StoreKit 2 needs the
+"Paid Applications" agreement active in App Store Connect before products load.
+
+## Android (`native/android`)
+
+Create a new Android project, `applicationId` matching
+`GOOGLE_PLAY_PACKAGE_NAME`, and add:
+
+- `MainActivity.kt`
+- `StoreBridge.kt`
+- `bridge.js` copied into `app/src/main/assets/`
+
+`build.gradle` needs the Billing library and AppCompat:
+
+```
+implementation("com.android.billingclient:billing-ktx:7.1.1")
+implementation("androidx.appcompat:appcompat:1.7.0")
+```
+
+`AndroidManifest.xml`: `MainActivity` as the launcher activity, and the
+`com.android.vending.BILLING` permission.
+
+## Testing before review
+
+- iOS: create a Sandbox Apple ID in App Store Connect, sign into it under
+  Settings → App Store on a real device, buy each plan, then delete the app and
+  use **Restore** to confirm the membership returns.
+- Android: add your Google account as a licence tester in Play Console, install
+  from the internal testing track, buy, then reinstall and restore.
+
+Both shells answer the same four calls (`products`, `purchase`, `restore`,
+`introOfferEligible`) and return a transaction the server checks with the store
+that sold it. A tampered build cannot unlock anything, because the server never
+trusts the app's word.
+
+## Review notes
+
+- Inside the app there is no web checkout, no outside link and no mention of
+  buying elsewhere: after the trial the only actions are store purchase,
+  restore, and sign out.
+- Provide a demo account in App Review notes if the app needs one to be useful.
+- These shells must be compiled and tested in Xcode and Android Studio; they are
+  a starting point, not a signed binary.
