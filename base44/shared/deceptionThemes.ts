@@ -12,7 +12,9 @@ export interface Theme {
 
 export const THEMES: Record<string, Theme> = {
   emotionalManipulation: {
-    nums: [5, 24, 37, 39, 40, 36, 66],
+    // 87, 89 and 96 are the covert-manipulation trio: guilt with nothing named,
+    // feelings scripted on the other person's behalf, and a goodbye that keeps a hook.
+    nums: [5, 24, 37, 39, 40, 36, 66, 87, 89, 96],
     signal: {
       en: "the wording is working to steer how you feel rather than simply state what happened",
       it: "il wording sta lavorando per pilotare come ti senti piuttosto che dichiarare semplicemente ciò che è successo",
