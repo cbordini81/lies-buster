@@ -1186,7 +1186,7 @@ const VICTIM_SCRIPT_89 = [
   "you probably think", "you must hate", "you don't want", "you don't care",
   "you never loved", "you stopped loving", "you made your choice",
   "non mi parlerai", "mi odierai", "mi hai gia", "lo so che", "ormai mi hai",
-  "no me volveras", "me odiaras", "ya me has", "se que ya", "ya me dejaste",
+  "no me volveras", "me odiaras", "ya me has", "se que ya", "ya me dejaste", "me has dejado",
 ];
 
 // 96 — the two halves of a farewell that keeps a hook.
@@ -1194,7 +1194,7 @@ const CLOSURE_96 = [
   "take care", "goodbye", "good bye", "best of luck", "good luck",
   "farewell", "this is the last time", "i won't contact you again",
   "i will not contact you again", "last message",
-  "abbia cura di te", "addio", "in bocca al lupo", "buona fortuna",
+  "abbia cura di te", "abbi cura di te", "stammi bene", "addio", "in bocca al lupo", "buona fortuna",
   "cuidate", "adios", "buena suerte",
 ];
 
