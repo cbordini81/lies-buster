@@ -410,6 +410,12 @@ const BLAME_REVERSAL_65 = [
   "eres la unica persona", "eres el unico que", "eres la unica que",
   "lo estas convirtiendo en un problema", "lo estas haciendo un problema",
   "make me feel guilty", "make me feel bad",
+  // Naming the writer as the one being blamed, in the same breath as the
+  // complaint ("you still chose her and blame me").
+  "you blame me", "and blame me", "still blame me", "you still blame me",
+  "and you blame me", "you blame me for",
+  "dai la colpa a me", "mi dai la colpa", "e dai la colpa a me", "dai sempre la colpa a me",
+  "me culpas", "y me culpas", "me echas la culpa", "siempre me culpas",
   "creating problems", "youre the problem", "you are the problem",
   "you keep changing the story", "you keep changing your story", "changing the story",
   "changing your story", "your story keeps changing", "the story keeps changing",
@@ -918,6 +924,22 @@ const PAST_FAVORS_83 = [
   "everything ive done for you", "after everything ive done for you",
   "everything i have done for you", "i do everything for you", "i do so much for you",
   "think about everything ive done", "remember everything ive done",
+  // A sacrifice put on the ledger — what was given up is raised as the price
+  // already paid, so the present question becomes a debt ("I threw away a
+  // marriage, a future for you").
+  "i threw away a marriage", "i threw away my marriage", "threw away a marriage",
+  "threw away my marriage", "i threw away everything", "threw away everything",
+  "i threw away a future", "threw away a future", "i threw away my future",
+  "i gave up everything for you", "gave up everything for you",
+  "i gave up my marriage", "gave up my marriage", "i gave up a future",
+  "i sacrificed everything", "sacrificed everything", "i sacrificed so much",
+  "i gave you my whole life", "i gave up my life for",
+  "ho buttato via un matrimonio", "ho buttato via il matrimonio",
+  "ho buttato via tutto", "ho buttato via tutto per te",
+  "ho rinunciato a tutto per te", "ho rinunciato a tutto", "ho sacrificato tutto",
+  "tire un matrimonio", "tire mi matrimonio", "tire todo por ti",
+  "lo tire todo por ti", "renuncie a todo por ti", "renuncie a todo",
+  "sacrifique todo", "sacrifique tanto",
   "how many times have i been there", "how many times have i shown up",
   "i thought you knew me better", "you know me better than that",
   "ive done nothing but", "ive only ever been",
@@ -2309,7 +2331,7 @@ export function analyzeText(rawText, lang = "en") {
     params.push(mk(83, { triggered: hits.length > 0, phrase: hits[0] || "", count: hits.length, matches: hits },
       "Past favors used as leverage ('I've shown up for you many times')",
       hits.length
-        ? `Favors ledger "${hits[0]}" — past loyalty raised to answer the present complaint, so the incident is weighed against a history of good behaviour instead of being addressed.`
+        ? `Favors ledger "${hits[0]}" — what was given up is raised to answer the present complaint, so the incident is weighed against a history of loyalty or sacrifice instead of being addressed.`
         : "No past favors used as leverage detected."));
   }
 

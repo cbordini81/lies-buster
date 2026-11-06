@@ -2,6 +2,7 @@
 // scoring live only in base44/shared/deception and are bundled into this
 // function — never into the browser. The app sends text, this answers with the
 // finished result.
+// engine build: blame-naming (65) + sacrifice ledger (83)
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { analyzeText } from "../../shared/deception/engine.js";
 
