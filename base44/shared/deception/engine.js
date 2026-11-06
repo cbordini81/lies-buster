@@ -1132,6 +1132,110 @@ function countWord(squashedText, phrase) {
   return (squashedText.match(new RegExp(`(?:^| )${escaped}(?= |$)`, "g")) || []).length;
 }
 
+// ─── Typo tolerance ──────────────────────────────────────────────
+
+// The markers are matched as exact wordings, so a message that misspells one of
+// them used to lose that marker completely — a careless texter scored as more
+// honest than a careful one, which is backwards. A token that is not itself a
+// marker word and sits one small slip away from a long one is read as that
+// word, so "honistly", "allready", "enywhere" and "overracting" are matched.
+// Three guards keep this from inventing markers: a word is only corrected when
+// it is itself long enough to be unmistakable (eight letters or more — at seven
+// "feather" is one slip from "father"), the word it is corrected to is never
+// shorter than six letters, and a token is only replaced when exactly one
+// candidate is within reach, so nothing is guessed between two possible words.
+const MIN_REPAIR_LEN = 6;
+const MIN_REPAIR_TOKEN_LEN = 8;
+
+// Levenshtein distance with a swapped pair counted as the single slip it
+// usually is ("swaer" / "swear"), stopping as soon as the cap is exceeded.
+function editDistance(a, b, cap) {
+  if (Math.abs(a.length - b.length) > cap) return cap + 1;
+  let d0 = new Array(b.length + 1).fill(0);
+  let d1 = Array.from({ length: b.length + 1 }, (_, j) => j);
+  let d2 = new Array(b.length + 1).fill(0);
+  for (let i = 1; i <= a.length; i++) {
+    d2[0] = i;
+    let rowMin = i;
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let v = Math.min(d1[j] + 1, d2[j - 1] + 1, d1[j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        v = Math.min(v, d0[j - 2] + 1);
+      }
+      d2[j] = v;
+      if (v < rowMin) rowMin = v;
+    }
+    if (rowMin > cap) return cap + 1;
+    const spare = d0;
+    d0 = d1;
+    d1 = d2;
+    d2 = spare;
+  }
+  return d1[b.length];
+}
+
+// Every word the markers look for, bucketed by length so a correction only
+// compares against words of a similar size. Built once and reused.
+let VOCAB = null;
+function markerVocabulary() {
+  if (VOCAB) return VOCAB;
+  const sources = [
+    CURSE_WORDS, NEGATIVE_WORDS, PAST_TENSE_IRREGULAR, PET_NAMES, TOPIC_WORDS_7,
+    WORDS_14, PHRASES_11, WORDS_15, WORDS_16, ENDERING_24, QUALIFIERS_26, HEDGES_27,
+    FORMAL_30, DEFLECTION_31, INDIGNATION_36, GUILT_37, REASSURANCE_38, VICTIM_39,
+    MINIMIZATION_40, CONTRADICTION_PAIRS.flat(), EVASIVE_OPENINGS, INVALIDATING_55,
+    SELECTIVE_Q_56, TIMELINE_MARKERS_57, DISTANCING_58, RESPONSIBILITY_59, AMBIGUITY_60,
+    CERTAINTY_61, CONTROL_64, BLAME_REVERSAL_65, REASSURANCE_66, NARRATIVE_EDITS_67,
+    ACCOMMODATION_68, HUMOR_DISCLAIM_70, DISBELIEF_REVERSAL_71, REPEAT_DEFLECTION_72,
+    ANSWER_FUTILITY_73, CREDIBILITY_ATTACK_74, ABSOLUTE_DENIAL_75, VAGUE_TIMELINE_76,
+    RESIST_CHECKIN_77, ALT_EXPLANATION_78, COVERT_CHANGE_79, WITHHELD_80, BURY_RECORD_81,
+    KEEP_ALTERED_82, PAST_FAVORS_83, PRIOR_BIAS_84, CHARACTER_CLAIM_85,
+    UNNAMED_OFFENSE_87, VICTIM_SCRIPT_89, CLOSURE_96, PERMANENCE_96,
+  ];
+  const byLen = new Map();
+  for (const list of sources) {
+    for (const entry of list) {
+      for (const word of String(entry).split(" ")) {
+        const w = normalize(word);
+        if (!w || w.length < MIN_REPAIR_LEN || w.includes(" ")) continue;
+        if (!byLen.has(w.length)) byLen.set(w.length, new Set());
+        byLen.get(w.length).add(w);
+      }
+    }
+  }
+  VOCAB = byLen;
+  return VOCAB;
+}
+
+function repairTypos(text) {
+  if (!text) return text;
+  const vocab = markerVocabulary();
+  return text
+    .split(" ")
+    .map((token) => {
+      if (token.length < MIN_REPAIR_TOKEN_LEN) return token;
+      // An ordinary word is left exactly as written; only an unrecognised
+      // token is considered for correction.
+      if (COMMON_WORDS.has(token)) return token;
+      // One slip on a six-to-nine-letter word, two once the word is long
+      // enough to carry it — and even then the first letter must agree.
+      const cap = token.length >= 10 ? 2 : 1;
+      const candidates = [];
+      for (let len = token.length - cap; len <= token.length + cap; len++) {
+        const bucket = vocab.get(len);
+        if (!bucket) continue;
+        for (const word of bucket) {
+          if (word === token) return token;
+          if (cap === 2 && word[0] !== token[0]) continue;
+          if (editDistance(token, word, cap) <= cap) candidates.push(word);
+        }
+      }
+      return candidates.length === 1 ? candidates[0] : token;
+    })
+    .join(" ");
+}
+
 // ─── Analysis ────────────────────────────────────────────────────
 
 // Markers the owner has called out as loud signals in their own right, with how
@@ -1205,7 +1309,10 @@ const PERMANENCE_96 = [
 
 export function analyzeText(rawText, lang = "en") {
   const raw = rawText || "";
-  const squashed = normalize(raw);
+  // Misspellings of the marked wordings are repaired before matching, so a
+  // sloppy message is read for what it says rather than scored as if the
+  // marker were absent.
+  const squashed = repairTypos(normalize(raw));
   const words = squashed ? squashed.split(" ") : [];
   // Tokens carry no punctuation, so their position in the raw text is kept
   // alongside them — that is the only way to tell a sentence-opener
