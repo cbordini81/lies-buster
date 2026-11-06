@@ -4,6 +4,7 @@ import { base44 } from "@/api/base44Client";
 import { resetAccessCache } from "@/lib/accessCheck";
 import { resetPremiumCache } from "@/lib/premiumCheck";
 import { isNativeMobileApp } from "@/lib/nativeApp";
+import { storePlatform } from "@/lib/iap";
 import { Loader2 } from "lucide-react";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 
@@ -72,14 +73,20 @@ export default function MembershipCancel() {
   if (isNativeMobileApp()) {
     return localize(
       <div className="mx-auto mt-8 max-w-md rounded-2xl border border-slate-200 bg-slate-50/70 px-5 py-4 text-center">
-        <p className="text-xs leading-relaxed text-slate-600">{t("subDialog.appleManage")}</p>
+        <p className="text-xs leading-relaxed text-slate-600">
+          {t(storePlatform() === "android" ? "subDialog.googleManage" : "subDialog.appleManage")}
+        </p>
         <a
-          href="https://apps.apple.com/account/subscriptions"
+          href={
+            storePlatform() === "android"
+              ? "https://play.google.com/store/account/subscriptions"
+              : "https://apps.apple.com/account/subscriptions"
+          }
           target="_blank"
           rel="noreferrer"
           className="mt-3 inline-block rounded-full border border-slate-300 px-4 py-2 text-xs font-medium text-slate-700 transition hover:bg-white"
         >
-          {t("subDialog.appleOpen")}
+          {t(storePlatform() === "android" ? "subDialog.googleOpen" : "subDialog.appleOpen")}
         </a>
       </div>
     );

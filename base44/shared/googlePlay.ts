@@ -1,0 +1,168 @@
+import { secrets } from 'base44:runtime';
+
+// Google Play — the Play side of in-app purchase.
+//
+// Apple hands the app a receipt it signed itself, so the purchase check can
+// verify it without asking anyone. Play works the other way round: the Android
+// build only holds an opaque purchase token, and Google is the only authority
+// on whether that token is real, paid for and still running. So the token is
+// exchanged here for Google's own record of the subscription, using a service
+// account that has been given read access to this app in Play Console.
+//
+// Nothing in this file decides access. It reads Google's answer and hands it
+// back; the purchase check makes the decision and writes the membership.
+
+const TOKEN_URL = 'https://oauth2.googleapis.com/token';
+const API_BASE = 'https://androidpublisher.googleapis.com/androidpublisher/v3/applications';
+const SCOPE = 'https://www.googleapis.com/auth/androidpublisher';
+
+// Both secrets have to be set before a Play purchase can be checked at all.
+export function playConfigured() {
+  const account = String(secrets.get('GOOGLE_PLAY_SERVICE_ACCOUNT_JSON') || '').trim();
+  const pkg = String(secrets.get('GOOGLE_PLAY_PACKAGE_NAME') || '').trim();
+  return !!account && !!pkg;
+}
+
+function packageName() {
+  return String(secrets.get('GOOGLE_PLAY_PACKAGE_NAME') || '').trim();
+}
+
+function base64Url(input) {
+  const bytes = typeof input === 'string' ? new TextEncoder().encode(input) : input;
+  let binary = '';
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function pemToBytes(pem) {
+  const body = String(pem).replace(/-----[^-]+-----/g, '').replace(/\s+/g, '');
+  const binary = atob(body);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+// Google's access tokens last an hour and this runtime may reuse a warm worker,
+// so the token is kept between calls until it is nearly spent.
+let tokenCache = { value: '', expiresAt: 0 };
+
+async function accessToken() {
+  if (tokenCache.value && tokenCache.expiresAt > Date.now() + 60000) {
+    return { token: tokenCache.value };
+  }
+
+  const raw = String(secrets.get('GOOGLE_PLAY_SERVICE_ACCOUNT_JSON') || '').trim();
+  if (!raw) return { error: 'Google Play is not configured' };
+
+  let account: Record<string, unknown>;
+  try {
+    account = JSON.parse(raw);
+  } catch (e) {
+    console.error('Play service account is not valid JSON');
+    return { error: 'Google Play service account is unreadable' };
+  }
+
+  const email = String((account as any)?.client_email || '');
+  const privateKey = String((account as any)?.private_key || '');
+  if (!email || !privateKey) {
+    console.error('Play service account is missing client_email or private_key');
+    return { error: 'Google Play service account is incomplete' };
+  }
+
+  try {
+    const issuedAt = Math.floor(Date.now() / 1000);
+    const header = base64Url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
+    const claims = base64Url(
+      JSON.stringify({ iss: email, scope: SCOPE, aud: TOKEN_URL, iat: issuedAt, exp: issuedAt + 3600 })
+    );
+    const unsigned = `${header}.${claims}`;
+    const key = await crypto.subtle.importKey(
+      'pkcs8',
+      pemToBytes(privateKey),
+      { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+      false,
+      ['sign']
+    );
+    const signature = await crypto.subtle.sign(
+      'RSASSA-PKCS1-v1_5',
+      key,
+      new TextEncoder().encode(unsigned)
+    );
+    const assertion = `${unsigned}.${base64Url(new Uint8Array(signature))}`;
+
+    const response = await fetch(TOKEN_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+        assertion,
+      }).toString(),
+      signal: AbortSignal.timeout(15000),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !(data as any)?.access_token) {
+      console.error('Play token request failed:', response.status, (data as any)?.error || '');
+      return { error: 'Google Play sign-in failed' };
+    }
+    const seconds = Number((data as any).expires_in || 3600);
+    tokenCache = {
+      value: String((data as any).access_token),
+      expiresAt: Date.now() + seconds * 1000,
+    };
+    return { token: tokenCache.value };
+  } catch (e) {
+    console.error('Play token error:', e.message);
+    return { error: 'Google Play sign-in failed' };
+  }
+}
+
+// Google's record of one subscription: its state, the plans on it, when each
+// line's paid period ends, and whether it has been acknowledged yet.
+export async function getSubscription(purchaseToken) {
+  const access = await accessToken();
+  if (access.error) return { error: access.error };
+
+  const url = `${API_BASE}/${encodeURIComponent(packageName())}/purchases/subscriptionsv2/tokens/${encodeURIComponent(purchaseToken)}`;
+  try {
+    const response = await fetch(url, {
+      headers: { Authorization: `Bearer ${access.token}` },
+      signal: AbortSignal.timeout(15000),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      console.error('Play subscription lookup failed:', response.status, (data as any)?.error?.message || '');
+      return { error: (data as any)?.error?.message || 'Google Play refused the purchase' };
+    }
+    return { subscription: data };
+  } catch (e) {
+    console.error('Play subscription lookup error:', e.message);
+    return { error: 'Google Play could not be reached' };
+  }
+}
+
+// Play refunds any subscription left unacknowledged for three days, so the
+// purchase check acknowledges it once the membership is safely written.
+export async function acknowledgeSubscription(productId, purchaseToken) {
+  const access = await accessToken();
+  if (access.error) return { error: access.error };
+
+  const url = `${API_BASE}/${encodeURIComponent(packageName())}/purchases/subscriptions/${encodeURIComponent(productId)}/tokens/${encodeURIComponent(purchaseToken)}:acknowledge`;
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${access.token}`,
+        'Content-Type': 'application/json',
+      },
+      body: '{}',
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      return { error: (data as any)?.error?.message || `acknowledge failed (${response.status})` };
+    }
+    return { ok: true };
+  } catch (e) {
+    return { error: e.message };
+  }
+}

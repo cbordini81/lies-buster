@@ -39,6 +39,15 @@
       "format": "date-time",
       "description": "When the App Store subscription Apple last reported runs out. Access is refused past this date even if no cancellation notice ever arrived. Empty for web (Stripe/PayPal) memberships"
     },
+    "google_purchase_token": {
+      "type": "string",
+      "description": "The Google Play purchase token for this member's Play subscription, written by the Play purchase check. Also used to stop one purchase being claimed by two accounts"
+    },
+    "google_expires_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the Play subscription Google last reported runs out. Access is refused past this date even if no cancellation or refund notice ever arrived. Empty for web and App Store memberships"
+    },
     "all_features": {
       "type": "boolean",
       "default": false,

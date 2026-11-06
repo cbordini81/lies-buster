@@ -8,6 +8,7 @@ import {
   loadStorePrices,
   purchasePlan,
   restoreStorePurchases,
+  storePlatform,
 } from "@/lib/iap";
 
 const PLANS = [
@@ -24,6 +25,9 @@ const PLANS = [
  */
 export default function StorePlans({ onPurchased, planTrialAvailable }) {
   const { t } = useTranslation();
+  // Only for the wording: Apple and Google name themselves differently, and a
+  // Play build must never send the member to their App Store settings.
+  const android = storePlatform() === "android";
   const [prices, setPrices] = useState({});
   const [busy, setBusy] = useState(null);
   const [message, setMessage] = useState("");
@@ -70,7 +74,7 @@ export default function StorePlans({ onPurchased, planTrialAvailable }) {
         setTimeout(finish, 1200);
       } else {
         setFailed(true);
-        setMessage(t("store.none"));
+        setMessage(t(android ? "store.none.google" : "store.none"));
       }
     } catch (e) {
       setFailed(true);
@@ -128,7 +132,9 @@ export default function StorePlans({ onPurchased, planTrialAvailable }) {
         <p className={"mt-2 text-xs " + (failed ? "text-rose-500" : "text-emerald-600")}>{message}</p>
       )}
 
-      <p className="mt-4 text-[11px] text-slate-500 leading-relaxed">{t("store.renewal")}</p>
+      <p className="mt-4 text-[11px] text-slate-500 leading-relaxed">
+        {t(android ? "store.renewal.google" : "store.renewal")}
+      </p>
       <p className="mt-2 text-[11px] text-slate-500">
         <Link to="/terms" className="underline underline-offset-2">{t("store.terms")}</Link>
         {" · "}

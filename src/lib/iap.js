@@ -1,20 +1,24 @@
 // In-app purchase for the App Store / Play Store build.
 //
-// Apple requires digital subscriptions to be sold through its own in-app
-// purchase, so inside the store build Premium is bought here instead of on the
-// website. The native wrapper exposes `window.LiesBusterStore`; what it returns
-// is an Apple-signed transaction, and only our backend function can verify it.
-// Nothing in this file can open access on its own — the verified answer from
-// "verify-apple-purchase" is the only thing that grants a membership.
+// Both stores require digital subscriptions to be sold through their own in-app
+// purchase, so inside a store build Premium is bought here instead of on the
+// website. The native wrapper exposes `window.LiesBusterStore`, and what it
+// returns differs by store: Apple hands back a transaction it signed itself,
+// Google hands back an opaque purchase token that only Google can vouch for.
+// Both go to a backend function that checks them with the store that sold them.
+// Nothing in this file can open access on its own.
 //
-// Wrapper contract (all three methods return promises):
+// Wrapper contract (all methods return promises):
+//   platform                        -> "ios" | "android"  (optional)
 //   products()            -> [{ id, displayPrice }]
-//   purchase(productId)   -> { jws }   (StoreKit 2 Transaction.jwsRepresentation)
-//   restore()             -> [{ jws }] (the account's finished transactions)
+//   purchase(productId)   -> { jws }           on iOS     (StoreKit 2)
+//                         -> { purchaseToken } on Android (Play Billing)
+//   restore()             -> [{ jws }] or [{ purchaseToken }] — the account's purchases
 import { base44 } from "@/api/base44Client";
 
-// plan id -> App Store product identifier. These must exist in App Store
-// Connect as auto-renewable subscriptions in the same subscription group.
+// plan id -> store product identifier. The same three identifiers are used by
+// both stores: auto-renewable subscriptions in one App Store Connect group, and
+// subscriptions with a base plan in Play Console.
 export const STORE_PRODUCTS = {
   weekly: "com.liesbuster.premium.weekly",
   monthly: "com.liesbuster.premium.monthly",
@@ -29,6 +33,18 @@ function store() {
 // True only when the wrapper can actually run a purchase.
 export function storePurchaseAvailable() {
   return !!store();
+}
+
+// Which store this build sells through. Used only for the wording on screen —
+// what a purchase is checked against depends on the shape the wrapper returns,
+// so a build that never declares itself still sells correctly.
+export function storePlatform() {
+  const declared = String(
+    (typeof window !== "undefined" && window.LiesBusterStore?.platform) || ""
+  ).toLowerCase();
+  if (declared === "ios" || declared === "android") return declared;
+  if (typeof navigator !== "undefined" && /Android/i.test(navigator.userAgent || "")) return "android";
+  return "ios";
 }
 
 // The store's own localised prices, keyed by plan. Empty when it cannot answer.
@@ -66,12 +82,22 @@ export async function introOfferEligible(plan) {
   return null;
 }
 
-// Sends one signed transaction to the server, which checks it with Apple and
-// writes the membership. Returns the server's answer ({ active, access, ... }).
+// Reads what the wrapper handed back, whichever store it came from: a signed
+// transaction from Apple, or a purchase token from Google.
+function purchasePayload(transaction) {
+  if (typeof transaction === "string") return { jws: transaction };
+  if (transaction?.jws) return { jws: transaction.jws };
+  const purchaseToken = transaction?.purchaseToken || transaction?.token;
+  if (purchaseToken) return { purchaseToken };
+  throw new Error("The store returned no transaction");
+}
+
+// Sends one purchase to the server, which checks it with the store that sold it
+// and writes the membership. Returns the server's answer ({ active, access, ... }).
 async function verify(transaction) {
-  const jws = typeof transaction === "string" ? transaction : transaction?.jws;
-  if (!jws) throw new Error("The store returned no transaction");
-  const response = await base44.functions.invoke("verify-apple-purchase", { jws });
+  const payload = purchasePayload(transaction);
+  const fn = payload.jws ? "verify-apple-purchase" : "verify-google-purchase";
+  const response = await base44.functions.invoke(fn, payload);
   const data = response?.data || {};
   if (!data.active) throw new Error(data.error || "The purchase could not be verified");
   return data;
@@ -85,9 +111,9 @@ export async function purchasePlan(plan) {
   return verify(await shell.purchase(productId));
 }
 
-// Apple requires a Restore Purchases action wherever a subscription is sold.
-// Every replayed transaction goes through the same server check, so a
-// membership bought on another device lands on this account too.
+// Both stores require a restore action wherever a subscription is sold. Every
+// replayed purchase goes through the same server check, so a membership bought
+// on another device lands on this account too.
 export async function restoreStorePurchases() {
   const shell = store();
   if (!shell || typeof shell.restore !== "function") return { active: false };
