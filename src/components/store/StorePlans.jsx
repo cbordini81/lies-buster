@@ -91,7 +91,7 @@ export default function StorePlans({ onPurchased, planTrialAvailable }) {
             key={plan.id}
             onClick={() => buy(plan.id)}
             disabled={!!busy}
-            className="w-full flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-4 py-3 text-left transition hover:border-slate-400 disabled:opacity-60"
+            className="w-full flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-4 py-2.5 text-left transition hover:border-slate-400 disabled:opacity-60"
           >
             <span>
               <span className="block text-sm font-semibold text-slate-900">{t(plan.nameKey)}</span>

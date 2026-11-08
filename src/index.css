@@ -98,12 +98,20 @@
     @apply border-border outline-ring/50;
   }
 
+  /* The page scrolls on the root element, which is what the phone's web view
+     expects. Setting overflow-x on the body instead turned the body into the
+     scroll container, and inside the store build's web view the page then
+     refused to scroll at all. */
+  html {
+    overflow-x: hidden;
+    overscroll-behavior-y: none;
+  }
+
   body {
     @apply bg-background text-foreground font-body;
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
-    overscroll-behavior-y: none;
     /* The screen transitions translate a whole page sideways; this keeps the
        movement from ever producing a sideways scrollbar. */
     overflow-x: hidden;

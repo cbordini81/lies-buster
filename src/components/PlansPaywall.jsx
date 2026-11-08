@@ -27,15 +27,15 @@ export default function PlansPaywall({ onPurchased, planTrialAvailable }) {
   const buyable = storePurchaseAvailable();
 
   return localize(
-    <Card className="p-8 rounded-2xl shadow-sm border-slate-200/80 text-center max-w-md mx-auto">
-      <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-4">
-        <Lock className="w-6 h-6 text-slate-500" />
+    <Card className="p-5 sm:p-7 rounded-2xl shadow-sm border-slate-200/80 text-center max-w-md mx-auto">
+      <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-3">
+        <Lock className="w-5 h-5 text-slate-500" />
       </div>
-      <h3 className="text-2xl font-semibold text-slate-900">{t("paywall.heading")}</h3>
-      <p className="mt-2 text-slate-500 text-[15px] leading-relaxed">{t("paywall.body")}</p>
-      <ul className="text-left mt-5 space-y-2">
+      <h3 className="text-xl font-semibold text-slate-900">{t("paywall.heading")}</h3>
+      <p className="mt-1.5 text-slate-500 text-sm leading-relaxed">{t("paywall.body")}</p>
+      <ul className="text-left mt-4 space-y-1.5">
         {FEATURE_KEYS.map((key) => (
-          <li key={key} className="flex items-start gap-2 text-sm text-slate-600">
+          <li key={key} className="flex items-start gap-2 text-[13px] text-slate-600">
             <Check className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" /> {t(key)}
           </li>
         ))}

@@ -31,10 +31,14 @@ const innermost = () => {
   return chosen;
 };
 
+// The page can scroll on the root element or, on some phone web views, on the
+// body — reading every one of them means "at the top" is always answered
+// correctly, so the pull never takes over a gesture that is really a scroll.
 const scrollPosition = () =>
   window.scrollY ||
   document.scrollingElement?.scrollTop ||
   document.documentElement.scrollTop ||
+  document.body.scrollTop ||
   0;
 
 // Pull the content down from the top of the screen to refresh it.
