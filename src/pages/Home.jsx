@@ -52,6 +52,7 @@ import { getAccessStatus, allFeaturesUnlocked, hasAccess } from "@/lib/accessChe
 import AnalyzeGate from "@/components/AnalyzeGate";
 import NativeTrialEnded from "@/components/NativeTrialEnded";
 import { isNativeMobileApp } from "@/lib/nativeApp";
+import { onPromoIntent, readPromoPlan } from "@/lib/promoPurchase";
 import { usePrefetchCommunities } from "@/components/community/useCommunities";
 import { playClickSound } from "@/lib/clickSound";
 
@@ -138,6 +139,14 @@ export default function Home() {
     const screen = location.pathname === "/" ? TAB_PATHS[tab] : location.pathname + location.search;
     tabStacks.set(tab, screen);
   }, [tab, location.pathname, location.search]);
+
+  // A subscription tapped on the App Store's product page opens the app on that
+  // plan: Plans is opened, and the store paywall there buys it.
+  useEffect(() => {
+    const openPlans = (plan) => { if (plan) setTab("plans"); };
+    openPlans(readPromoPlan());
+    return onPromoIntent(openPlans);
+  }, []);
   const [text, setText] = useState("");
   const [subjectName, setSubjectName] = useState("");
   const [result, setResult] = useState(null);

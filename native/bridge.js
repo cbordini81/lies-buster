@@ -10,6 +10,16 @@
 // run, so the app finds the bridge the first time it asks whether a purchase can
 // be made. Copy it verbatim: it is the only shared piece between the two builds.
 (function () {
+  // A promoted purchase tapped in the store names the product it stands for.
+  // It is remembered first, then announced, so the app takes it up whether it is
+  // already running or still on the sign-in screen. Kept above the guard below:
+  // the page must always find it.
+  window.__lbPromoIntent = function (productId) {
+    if (!productId) return;
+    try { window.sessionStorage.setItem("lb_promo_plan", productId); } catch (e) {}
+    try { window.dispatchEvent(new CustomEvent("lb-promo-intent", { detail: productId })); } catch (e) {}
+  };
+
   if (window.LiesBusterStore) return;
 
   var pending = {};

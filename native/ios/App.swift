@@ -60,15 +60,28 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UISceneDelegate {
 // page loads. The address carries ?native=1 on purpose — that is the app telling
 // itself, before any user-agent guessing, that it is the store build, so no web
 // checkout can be reached from inside the app.
-final class WebViewController: UIViewController, WKScriptMessageHandler {
+final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavigationDelegate {
 
     private var webView: WKWebView!
+    // A promotion tapped in the App Store can arrive before the page exists, so
+    // it waits here until the page reports that it has loaded.
+    private var pendingPromo: String?
 
     // The public address of the app. Change it here if the domain changes.
     private let liveURL = URL(string: "https://liesbuster.com/?native=1")!
 
     private let bridgeScript = """
     (function () {
+      // A promoted purchase tapped in the App Store names the product it stands
+      // for. It is remembered first, then announced, so the app takes it up
+      // whether it is already running or still on the sign-in screen. Kept above
+      // the guard below: the page must always find it.
+      window.__lbPromoIntent = function (productId) {
+        if (!productId) return;
+        try { window.sessionStorage.setItem("lb_promo_plan", productId); } catch (e) {}
+        try { window.dispatchEvent(new CustomEvent("lb-promo-intent", { detail: productId })); } catch (e) {}
+      };
+
       if (window.LiesBusterStore) return;
 
       var pending = {};
@@ -133,7 +146,16 @@ final class WebViewController: UIViewController, WKScriptMessageHandler {
         webView = WKWebView(frame: view.bounds, configuration: configuration)
         webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         webView.allowsBackForwardNavigationGestures = true
+        webView.navigationDelegate = self
         view.addSubview(webView)
+
+        // A promoted purchase tapped in the App Store is handed to the page, which
+        // opens Plans on that subscription and starts the purchase there.
+        if #available(iOS 15.0, *) {
+            StoreBridge.shared.onPromoIntent = { [weak self] productId in
+                self?.openPromo(productId)
+            }
+        }
 
         webView.load(URLRequest(url: liveURL))
     }
@@ -166,6 +188,29 @@ final class WebViewController: UIViewController, WKScriptMessageHandler {
             .flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
         webView.evaluateJavaScript("window.__lbStoreReply(\(id), \(ok ? "true" : "false"), \(json))")
     }
+
+    // A promoted purchase names a store product, not a plan: the page holds the
+    // product-to-plan table, so it is handed the product and opens Plans itself.
+    private func openPromo(_ productId: String) {
+        pendingPromo = productId
+        deliverPendingPromo()
+    }
+
+    private func deliverPendingPromo() {
+        guard let productId = pendingPromo else { return }
+        pendingPromo = nil
+        let quoted = "\"" + productId
+            .replacingOccurrences(of: "\\", with: "\\\\")
+            .replacingOccurrences(of: "\"", with: "\\\"") + "\""
+        webView.evaluateJavaScript("window.__lbPromoIntent && window.__lbPromoIntent(\(quoted))") { [weak self] _, error in
+            // No page yet — kept until the page finishes loading.
+            if error != nil { self?.pendingPromo = productId }
+        }
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        deliverPendingPromo()
+    }
 }
 
 // The App Store half of the bridge. Each purchase returns the transaction exactly
@@ -185,6 +230,9 @@ final class StoreBridge {
     ]
 
     private var updatesTask: Task<Void, Never>?
+    private var promoTask: Task<Void, Never>?
+    // Set by the screen: receives the product id a promoted purchase names.
+    var onPromoIntent: ((String) -> Void)?
 
     // Renewals and purchases made on another device arrive here. Finishing them
     // is what stops StoreKit re-delivering the same transaction on every launch.
@@ -193,6 +241,19 @@ final class StoreBridge {
             for await result in Transaction.updates {
                 if case .verified(let transaction) = result {
                     await transaction.finish()
+                }
+            }
+        }
+
+        // A subscription tapped on the App Store's product page opens the app here
+        // instead of starting a purchase on its own. The plan is handed to the
+        // page, which opens Plans and buys it through the normal path.
+        if #available(iOS 16.4, *) {
+            promoTask = Task {
+                for await intent in PurchaseIntent.intents {
+                    let productId = intent.productId
+                    await MainActor.run { self.onPromoIntent?(productId) }
+                    await intent.finish()
                 }
             }
         }

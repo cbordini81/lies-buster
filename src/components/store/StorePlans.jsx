@@ -10,6 +10,7 @@ import {
   restoreStorePurchases,
   storePlatform,
 } from "@/lib/iap";
+import { clearPromoPlan, onPromoIntent, readPromoPlan } from "@/lib/promoPurchase";
 
 const PLANS = [
   { id: "weekly", nameKey: "plans.name.weekly", periodKey: "plans.perWeek" },
@@ -62,6 +63,19 @@ export default function StorePlans({ onPurchased, planTrialAvailable }) {
     }
     setBusy(null);
   };
+
+  // A subscription tapped on the App Store's product page names its plan before
+  // this screen opens, so it is bought straight away: the member already chose
+  // it there. A tap that arrives while this screen is open does the same.
+  useEffect(() => {
+    const start = (plan) => {
+      clearPromoPlan();
+      buy(plan);
+    };
+    const pending = readPromoPlan();
+    if (pending) start(pending);
+    return onPromoIntent(start);
+  }, []);
 
   const restore = async () => {
     setBusy("restore");
