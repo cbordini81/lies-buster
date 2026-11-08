@@ -1,0 +1,281 @@
+import UIKit
+import WebKit
+import StoreKit
+
+// The iOS shell for Lies Buster: a full-screen WKWebView showing the live app,
+// plus the App Store bridge the web app already waits for (window.LiesBusterStore,
+// see src/lib/iap.js).
+//
+// Deliberately ONE file. It is copied into the Xcode project by hand, so there is
+// no bundle resource to add and no file to forget. The JavaScript it injects is
+// the iOS copy of native/bridge.js — keep the two in step if either changes.
+//
+// Nothing here can grant a membership on its own: every purchase is a JWS that
+// the server checks with Apple before anything is unlocked.
+final class AppDelegate: UIResponder, UIApplicationDelegate {
+
+    var window: UIWindow?
+
+    func application(_ application: UIApplication,
+                     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        if #available(iOS 15.0, *) {
+            // Starts listening for renewals and purchases made elsewhere.
+            StoreBridge.shared.start()
+        }
+
+        // A project made from the SwiftUI template generates a scene manifest.
+        // When one is present the system calls scene(_:willConnectTo:) instead,
+        // and the window is made there.
+        if Bundle.main.object(forInfoDictionaryKey: "UIApplicationSceneManifest") == nil {
+            window = UIWindow(frame: UIScreen.main.bounds)
+            window?.rootViewController = WebViewController()
+            window?.makeKeyAndVisible()
+        }
+        return true
+    }
+
+    func application(_ application: UIApplication,
+                     configurationForConnecting connectingSceneSession: UISceneSession,
+                     options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
+    }
+
+    func scene(_ scene: UIScene,
+               willConnectTo session: UISceneSession,
+               options connectionOptions: UIScene.ConnectionOptions) {
+        guard let windowScene = scene as? UIWindowScene else { return }
+        window = UIWindow(windowScene: windowScene)
+        window?.rootViewController = WebViewController()
+        window?.makeKeyAndVisible()
+    }
+}
+
+// The screen itself: the live app, plus the bridge script injected before the
+// page loads. The address carries ?native=1 on purpose — that is the app telling
+// itself, before any user-agent guessing, that it is the store build, so no web
+// checkout can be reached from inside the app.
+final class WebViewController: UIViewController, WKScriptMessageHandler {
+
+    private var webView: WKWebView!
+
+    // The public address of the app. Change it here if the domain changes.
+    private let liveURL = URL(string: "https://liesbuster.com/?native=1")!
+
+    private let bridgeScript = """
+    (function () {
+      if (window.LiesBusterStore) return;
+
+      var pending = {};
+      var seq = 0;
+
+      function send(message) {
+        if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.lbStore) {
+          window.webkit.messageHandlers.lbStore.postMessage(message);
+          return;
+        }
+        throw new Error("The store is unavailable");
+      }
+
+      function call(method, args) {
+        return new Promise(function (resolve, reject) {
+          var id = ++seq;
+          pending[id] = { resolve: resolve, reject: reject };
+          try {
+            send(JSON.stringify({ id: id, method: method, args: args || [] }));
+          } catch (e) {
+            delete pending[id];
+            reject(e);
+          }
+        });
+      }
+
+      window.__lbStoreReply = function (id, ok, payload) {
+        var entry = pending[id];
+        if (!entry) return;
+        delete pending[id];
+        var data = payload;
+        if (typeof data === "string") {
+          try { data = JSON.parse(data); } catch (e) { data = null; }
+        }
+        if (ok) entry.resolve(data);
+        else entry.reject(new Error((data && data.message) || "The store refused the request"));
+      };
+
+      window.LiesBusterStore = {
+        platform: "ios",
+        products: function () { return call("products"); },
+        purchase: function (productId) { return call("purchase", [productId]); },
+        restore: function () { return call("restore"); },
+        introOfferEligible: function (productId) { return call("introOfferEligible", [productId]); }
+      };
+    })();
+    """
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+
+        let configuration = WKWebViewConfiguration()
+        configuration.allowsInlineMediaPlayback = true
+        configuration.mediaTypesRequiringUserActionForPlayback = []
+
+        let controller = configuration.userContentController
+        controller.add(self, name: "lbStore")
+        controller.addUserScript(
+            WKUserScript(source: bridgeScript, injectionTime: .atDocumentStart, forMainFrameOnly: false)
+        )
+
+        webView = WKWebView(frame: view.bounds, configuration: configuration)
+        webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        webView.allowsBackForwardNavigationGestures = true
+        view.addSubview(webView)
+
+        webView.load(URLRequest(url: liveURL))
+    }
+
+    // One call from the page: resolve it with the store and answer in place.
+    func userContentController(_ userContentController: WKUserContentController,
+                               didReceive message: WKScriptMessage) {
+        guard message.name == "lbStore",
+              let body = message.body as? String,
+              let data = body.data(using: .utf8),
+              let request = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            return
+        }
+
+        let id = request["id"] as? Int ?? 0
+        let method = request["method"] as? String ?? ""
+        let args = request["args"] as? [Any] ?? []
+
+        if #available(iOS 15.0, *) {
+            StoreBridge.shared.handle(method: method, args: args) { [weak self] ok, payload in
+                DispatchQueue.main.async { self?.reply(id: id, ok: ok, payload: payload) }
+            }
+        } else {
+            reply(id: id, ok: false, payload: ["message": "This device needs iOS 15 or later"])
+        }
+    }
+
+    private func reply(id: Int, ok: Bool, payload: Any) {
+        let json = (try? JSONSerialization.data(withJSONObject: payload))
+            .flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
+        webView.evaluateJavaScript("window.__lbStoreReply(\(id), \(ok ? "true" : "false"), \(json))")
+    }
+}
+
+// The App Store half of the bridge. Each purchase returns the transaction exactly
+// as Apple signed it (a JWS); the server checks Apple's signature chain
+// (base44/shared/appleReceipt.ts) before anything is unlocked.
+@available(iOS 15.0, *)
+final class StoreBridge {
+
+    static let shared = StoreBridge()
+
+    // Must match STORE_PRODUCTS in src/lib/iap.js and the auto-renewable
+    // subscriptions in App Store Connect, in one subscription group.
+    private let productIds = [
+        "com.liesbuster.premium.weekly",
+        "com.liesbuster.premium.monthly",
+        "com.liesbuster.premium.yearly"
+    ]
+
+    private var updatesTask: Task<Void, Never>?
+
+    // Renewals and purchases made on another device arrive here. Finishing them
+    // is what stops StoreKit re-delivering the same transaction on every launch.
+    func start() {
+        updatesTask = Task {
+            for await result in Transaction.updates {
+                if case .verified(let transaction) = result {
+                    await transaction.finish()
+                }
+            }
+        }
+    }
+
+    func handle(method: String, args: [Any], done: @escaping (Bool, Any) -> Void) {
+        switch method {
+        case "products":
+            Task { await loadProducts(done) }
+        case "purchase":
+            guard let productId = args.first as? String else {
+                done(false, ["message": "No plan was named"])
+                return
+            }
+            Task { await purchase(productId, done) }
+        case "restore":
+            Task { await restore(done) }
+        case "introOfferEligible":
+            guard let productId = args.first as? String else {
+                done(true, NSNull())
+                return
+            }
+            Task { await introOfferEligible(productId, done) }
+        default:
+            done(false, ["message": "Unknown store method"])
+        }
+    }
+
+    private func loadProducts(_ done: @escaping (Bool, Any) -> Void) async {
+        do {
+            let products = try await Product.products(for: productIds)
+            let list: [[String: Any]] = products.map { ["id": $0.id, "displayPrice": $0.displayPrice] }
+            done(true, list)
+        } catch {
+            done(false, ["message": error.localizedDescription])
+        }
+    }
+
+    private func purchase(_ productId: String, _ done: @escaping (Bool, Any) -> Void) async {
+        do {
+            guard let product = try await Product.products(for: [productId]).first else {
+                done(false, ["message": "That plan is not available in the store"])
+                return
+            }
+            let result = try await product.purchase()
+            switch result {
+            case .success(let verification):
+                switch verification {
+                case .verified(let transaction):
+                    await transaction.finish()
+                    done(true, ["jws": verification.jwsRepresentation])
+                case .unverified:
+                    done(false, ["message": "The store could not verify that purchase"])
+                }
+            case .userCancelled:
+                done(false, ["message": "Purchase cancelled"])
+            case .pending:
+                done(false, ["message": "The purchase is pending approval"])
+            @unknown default:
+                done(false, ["message": "The store could not complete that purchase"])
+            }
+        } catch {
+            done(false, ["message": error.localizedDescription])
+        }
+    }
+
+    // Everything this Apple account is currently entitled to. Each one is sent to
+    // the server, which checks it with Apple before granting anything.
+    private func restore(_ done: @escaping (Bool, Any) -> Void) async {
+        try? await AppStore.sync()
+        var transactions: [[String: Any]] = []
+        for await result in Transaction.currentEntitlements {
+            if case .verified(let transaction) = result, transaction.revocationDate == nil {
+                transactions.append(["jws": result.jwsRepresentation])
+            }
+        }
+        done(true, transactions)
+    }
+
+    private func introOfferEligible(_ productId: String, _ done: @escaping (Bool, Any) -> Void) async {
+        do {
+            guard let product = try await Product.products(for: [productId]).first,
+                  let subscription = product.subscription else {
+                done(true, NSNull())
+                return
+            }
+            done(true, subscription.isEligibleForIntroOffer)
+        } catch {
+            done(true, NSNull())
+        }
+    }
+}
