@@ -279,7 +279,7 @@ final class StoreBridge {
                 done(true, NSNull())
                 return
             }
-            done(true, subscription.isEligibleForIntroOffer)
+            done(true, await subscription.isEligibleForIntroOffer)
         } catch {
             done(true, NSNull())
         }
