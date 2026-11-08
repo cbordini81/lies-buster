@@ -12,7 +12,12 @@ import StoreKit
 //
 // Nothing here can grant a membership on its own: every purchase is a JWS that
 // the server checks with Apple before anything is unlocked.
-final class AppDelegate: UIResponder, UIApplicationDelegate {
+
+// @main makes this the app's entry point, so the project needs no other file.
+// It is also the scene delegate, so the window is made whether or not the
+// project's Info.plist declares a scene manifest.
+@main
+final class AppDelegate: UIResponder, UIApplicationDelegate, UISceneDelegate {
 
     var window: UIWindow?
 
@@ -23,9 +28,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
             StoreBridge.shared.start()
         }
 
-        // A project made from the SwiftUI template generates a scene manifest.
-        // When one is present the system calls scene(_:willConnectTo:) instead,
-        // and the window is made there.
+        // When no scene manifest is present the window is made here instead.
         if Bundle.main.object(forInfoDictionaryKey: "UIApplicationSceneManifest") == nil {
             window = UIWindow(frame: UIScreen.main.bounds)
             window?.rootViewController = WebViewController()
@@ -37,7 +40,10 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     func application(_ application: UIApplication,
                      configurationForConnecting connectingSceneSession: UISceneSession,
                      options: UIScene.ConnectionOptions) -> UISceneConfiguration {
-        UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
+        let configuration = UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
+        // Name this class as the scene delegate, so the scene methods below run.
+        configuration.delegateClass = AppDelegate.self
+        return configuration
     }
 
     func scene(_ scene: UIScene,
