@@ -70,6 +70,12 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     // The public address of the app. Change it here if the domain changes.
     private let liveURL = URL(string: "https://liesbuster.com/?native=1")!
 
+    // The platform address behind that domain, serving the same published app.
+    // Used only if the custom domain cannot be reached, so the store build can
+    // never open onto a blank white screen during review.
+    private let fallbackURL = URL(string: "https://realistic-verify-truth-pulse.base44.app/?native=1")!
+    private var loadedFallback = false
+
     private let bridgeScript = """
     (function () {
       // A promoted purchase tapped in the App Store names the product it stands
@@ -206,6 +212,17 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             // No page yet — kept until the page finishes loading.
             if error != nil { self?.pendingPromo = productId }
         }
+    }
+
+    // If the custom domain refuses the connection, the platform address is
+    // loaded instead: the build shows the current app either way.
+    func webView(_ webView: WKWebView,
+                 didFailProvisionalNavigation navigation: WKNavigation!,
+                 withError error: Error) {
+        let cancelled = (error as NSError).code == NSURLErrorCancelled
+        guard !cancelled, !loadedFallback else { return }
+        loadedFallback = true
+        webView.load(URLRequest(url: fallbackURL))
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
