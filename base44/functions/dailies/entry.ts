@@ -98,25 +98,6 @@ export default async function (req) {
       place: (typeof person.place === 'string' ? person.place : '').trim(),
     };
 
-    // One brief a day, until they subscribe. The day's one is served to them for
-    // the rest of that day in the language they asked in; asking again in another
-    // language on the same day is where a subscription is what opens a second
-    // reading, because for this member one day holds one brief.
-    if (!fullAccess) {
-      const filedToday = await base44.asServiceRole.entities.DailyBrief.filter(
-        { user_id: user.id, date: readingDate },
-        { sort: '-created_date', limit: 5 },
-      );
-      const list = Array.isArray(filedToday) ? filedToday : ((filedToday as any)?.items || []);
-      const sameLanguage = list.find((b: any) => b?.lang === lang && b?.guidance);
-      if (sameLanguage) {
-        return Response.json({ guidance: sameLanguage.guidance, date: readingDate, chart: readFor });
-      }
-      if (list.length) {
-        return Response.json({ errorCode: 'subscription_required', error: 'Subscription required' }, { status: 403 });
-      }
-    }
-
     // A date outside the range, or a place that cannot be found, is the
     // member's detail to correct — so it comes back as a code the screen can
     // say in their own language rather than the raw English of the chart work.
@@ -153,6 +134,24 @@ export default async function (req) {
     });
     if (filed?.length) {
       return Response.json({ guidance: filed[0].guidance, date: readingDate, chart: readFor });
+    }
+
+    // One brief a day, until they subscribe. The one written for this member's
+    // own day is theirs for the rest of it, but asking for another — in the other
+    // language, or after correcting the details — is where a subscription is what
+    // opens a second reading, because for this member one day holds one brief.
+    if (!fullAccess) {
+      const filedToday = await base44.asServiceRole.entities.DailyBrief.filter({
+        user_id: user.id,
+        date: readingDate,
+      });
+      const list = Array.isArray(filedToday) ? filedToday : ((filedToday as any)?.items || []);
+      if (list.length) {
+        return Response.json(
+          { errorCode: 'subscription_required', error: 'Subscription required' },
+          { status: 403 },
+        );
+      }
     }
 
     const transits = computeDailyTransits(natal, localNow);
