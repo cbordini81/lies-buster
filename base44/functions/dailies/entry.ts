@@ -15,8 +15,10 @@ import { buildDailyPrompt, LANGUAGE_RETRY, BANNED_RETRY, TONE_RETRY, STOCK_RETRY
 // Protections:
 //  - Rate limited: 20 requests/hour per IP (shared limiter).
 //  - Auth required: anonymous callers get nothing, never the paid LLM call.
-//  - Full access required: an active subscription or the one-time trial. Expired
-//    members are refused before any chart work or credit is spent, and the
+//  - One brief a day without a subscription: an active subscription or the
+//    one-time trial opens the brief as it always has, while a member with neither
+//    still reads one a day — the one they asked for first that day — and a second
+//    in another language is refused before any chart work or credit is spent. The
 //    refusal carries a code so the screen answers in the member's own language.
 //  - Checked, then corrected in one rewrite: the finished brief is read back for
 //    the words it must never use, a clinical register, a line from the family's
@@ -56,9 +58,9 @@ export default async function (req) {
       return Response.json({ errorCode: 'sign_in_required', error: 'Sign in to receive your daily brief.' }, { status: 401 });
     }
 
-    if (!(await hasFullAccess(base44, user))) {
-      return Response.json({ errorCode: 'subscription_required', error: 'Subscription required' }, { status: 403 });
-    }
+    // Subscribed, or inside the one-time free week. A member with neither still
+    // reads one brief a day — see below — so access is read, not enforced, here.
+    const fullAccess = await hasFullAccess(base44, user);
 
     const body = await req.json().catch(() => ({}));
     const person = body?.person;
@@ -95,6 +97,25 @@ export default async function (req) {
       time: person.time || '',
       place: (typeof person.place === 'string' ? person.place : '').trim(),
     };
+
+    // One brief a day, until they subscribe. The day's one is served to them for
+    // the rest of that day in the language they asked in; asking again in another
+    // language on the same day is where a subscription is what opens a second
+    // reading, because for this member one day holds one brief.
+    if (!fullAccess) {
+      const filedToday = await base44.asServiceRole.entities.DailyBrief.filter(
+        { user_id: user.id, date: readingDate },
+        { sort: '-created_date', limit: 5 },
+      );
+      const list = Array.isArray(filedToday) ? filedToday : ((filedToday as any)?.items || []);
+      const sameLanguage = list.find((b: any) => b?.lang === lang && b?.guidance);
+      if (sameLanguage) {
+        return Response.json({ guidance: sameLanguage.guidance, date: readingDate, chart: readFor });
+      }
+      if (list.length) {
+        return Response.json({ errorCode: 'subscription_required', error: 'Subscription required' }, { status: 403 });
+      }
+    }
 
     // A date outside the range, or a place that cannot be found, is the
     // member's detail to correct — so it comes back as a code the screen can

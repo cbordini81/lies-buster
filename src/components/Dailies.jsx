@@ -72,8 +72,9 @@ export default function Dailies() {
   const [formSig, setFormSig] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  // Whether the brief is open to this member. null means still being checked,
-  // so the form is never handed to someone who cannot cast it.
+  // Whether the access reading has arrived. null means still being checked: the
+  // brief itself is one a day for a member who is not subscribed, so access is
+  // what the server decides when the day is cast, not what this screen guesses.
   const [entitled, setEntitled] = useState(null);
   // Set when the function itself refuses a cast, so the screen matches what the
   // server just said instead of what it assumed.
@@ -249,9 +250,12 @@ export default function Dailies() {
     return () => clearInterval(id);
   }, [guidance, readingDate]);
 
+  // An account is the only thing asked for up front: a member who has not
+  // subscribed still reads one brief a day, and it is the server that says when
+  // that one has been read.
   const gate =
     refusedGate ||
-    (!isAuthenticated ? "signin" : entitled === null ? "checking" : entitled ? null : "expired");
+    (!isAuthenticated ? "signin" : entitled === null ? "checking" : null);
 
   return (
     <PullToRefresh onRefresh={refresh}>
