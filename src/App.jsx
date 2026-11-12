@@ -74,9 +74,11 @@ const AuthenticatedApp = () => {
     if (authError.type === 'user_not_registered') {
       return <UserNotRegisteredError />;
     } else if (authError.type === 'auth_required') {
-      // Redirect to login automatically
-      navigateToLogin();
-      return null;
+      // A lapsed or rejected session is still "not signed in", so the visitor
+      // meets the same first screen as everyone else and reaches the login form
+      // from there. Redirecting straight to login skipped the opening page for
+      // anyone who had ever signed on this device.
+      return <SignInGate />;
     }
   }
 
