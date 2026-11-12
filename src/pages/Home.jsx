@@ -188,6 +188,10 @@ export default function Home() {
   // to open, so the bell lands the member straight on the reply.
   const [communityIntent, setCommunityIntent] = useState(null);
   const [showFeed, setShowFeed] = useState(false);
+  // A visitor's three free analyses for today: how many are left, and whether
+  // they have run out. Subscribing is what lifts the cap.
+  const [guestLeft, setGuestLeft] = useState(null);
+  const [guestLimited, setGuestLimited] = useState(false);
   const [forceIntro, setForceIntro] = useState(false);
   const { toast } = useToast();
   const { lang, t } = useLanguage();
@@ -254,8 +258,15 @@ export default function Home() {
     try {
       const response = await base44.functions.invoke("deceptionAnalyze", { text, lang });
       res = response.data;
+      if (guest && typeof res?.guest_remaining === "number") setGuestLeft(res.guest_remaining);
     } catch (e) {
       setAnalyzing(false);
+      // 429 is the visitor's three free analyses for today being spent.
+      if ((e?.response?.status || e?.status) === 429) {
+        setGuestLimited(true);
+        setGuestLeft(0);
+        return;
+      }
       toast({
         title: lang === "it" ? "Analisi non disponibile" : lang === "es" ? "Análisis no disponible" : "Analysis unavailable",
         description: lang === "it" ? "Riprova tra poco." : lang === "es" ? "Vuelve a intentarlo en un momento." : "Please try again in a moment.",
@@ -630,13 +641,44 @@ export default function Home() {
                       <RotateCcw className="w-4 h-4 mr-1.5" /> {t("analyze.clear")}
                     </Button>
                 }
-                  <Button onClick={runAnalysis} disabled={!text.trim() || analyzing} className="flex-1 sm:flex-initial h-11 sm:h-9 bg-red-600 hover:bg-red-500 text-white rounded-full shadow-lg shadow-red-900/30 px-4 sm:px-6 active:scale-95">
+                  <Button onClick={runAnalysis} disabled={!text.trim() || analyzing || (guest && guestLimited)} className="flex-1 sm:flex-initial h-11 sm:h-9 bg-red-600 hover:bg-red-500 text-white rounded-full shadow-lg shadow-red-900/30 px-4 sm:px-6 active:scale-95">
                     <ShieldCheck className={`w-4 h-4 mr-2${analyzing ? " animate-pulse" : ""}`} />
                     {analyzing ? (lang === "it" ? "Analisi…" : lang === "es" ? "Analizando…" : "Analyzing…") : t("analyze.analyzeBtn")}
                   </Button>
                 </div>
               </div>
             </Card>
+
+            {guest && guestLeft !== null && !guestLimited &&
+            <p className="mt-3 text-xs text-neutral-500 text-center">
+                {lang === "it" ? `${guestLeft} di 3 analisi gratuite rimaste oggi`
+                  : lang === "es" ? `${guestLeft} de 3 análisis gratuitos restantes hoy`
+                    : `${guestLeft} of 3 free analyses left today`}
+              </p>
+            }
+
+            {guest && guestLimited &&
+            <div className="mt-4 rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4">
+                <p className="text-sm font-medium text-amber-200">
+                  {lang === "it" ? "Hai usato le tue 3 analisi gratuite di oggi."
+                    : lang === "es" ? "Has usado tus 3 análisis gratuitos de hoy."
+                      : "You've used your 3 free analyses for today."}
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-neutral-400">
+                  {lang === "it" ? "Gli abbonati hanno analisi illimitate. Accedi e abbonati per continuare."
+                    : lang === "es" ? "Con la suscripción los análisis son ilimitados. Entra y suscríbete para seguir."
+                      : "Subscribers get unlimited analyses. Sign in and subscribe to keep going."}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Button onClick={() => { playClick(); navigate("/login"); }} className="h-9 px-4 rounded-full bg-amber-400 text-black hover:bg-amber-300 font-semibold">
+                    {lang === "it" ? "Accedi" : lang === "es" ? "Entrar" : "Sign in"}
+                  </Button>
+                  <Button variant="outline" onClick={() => { playClick(); setTab("plans"); }} className="h-9 px-4 rounded-full border-neutral-700 text-neutral-300 hover:text-white">
+                    {lang === "it" ? "Vedi i piani" : lang === "es" ? "Ver planes" : "See plans"}
+                  </Button>
+                </div>
+              </div>
+            }
 
             <div ref={resultsRef}>
               {result && <AnalysisResults result={result} text={analyzedText} subjectName={subjectName} />}

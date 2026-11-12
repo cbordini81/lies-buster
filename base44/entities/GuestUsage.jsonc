@@ -1,0 +1,39 @@
+{
+  "name": "GuestUsage",
+  "type": "object",
+  "properties": {
+    "key": {
+      "type": "string",
+      "description": "A hashed fingerprint of the visiting connection, so one visitor's three free daily analyses are counted together without keeping their address"
+    },
+    "lang": {
+      "type": "string",
+      "description": "The language the free analysis was run in"
+    }
+  },
+  "required": [
+    "key"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
