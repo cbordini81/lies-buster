@@ -87,6 +87,11 @@ const TAB_PATHS = {
 // stack survives everything Home itself re-renders through.
 const tabStacks = new Map();
 
+// TEMPORARY: lifts the "three free analyses" card to the top of the Analyze
+// screen so it can be seen in the preview without scrolling. Set to false to
+// return it to its real place.
+const LIMIT_CARD_PREVIEW = true;
+
 const tabFromPath = (pathname) => {
   const slug = String(pathname || "").split("/").filter(Boolean)[0] || "";
   return TAB_PATHS[slug] ? slug : "analyze";
@@ -609,6 +614,12 @@ export default function Home() {
             <p className="mt-2 text-neutral-400 text-[15px] leading-relaxed">{t("analyze.subheading")}</p>
           </div>
 
+            {LIMIT_CARD_PREVIEW &&
+            <GuestLimitNote
+              onSignIn={() => { playClick(); navigate("/login"); }}
+              onSeePlans={() => { playClick(); setTab("plans"); }} />
+            }
+
             <div className="flex justify-end mb-3">
               <button
                 onClick={() => setForceIntro(true)}
@@ -650,7 +661,7 @@ export default function Home() {
               </div>
             </Card>
 
-            {guest && guestLeft !== null && !guestLimited &&
+            {guest && guestLeft > 0 && !guestLimited &&
             <p className="mt-3 text-xs text-neutral-500 text-center">
                 {lang === "it" ? `${guestLeft} di 3 analisi gratuite rimaste oggi`
                   : lang === "es" ? `${guestLeft} de 3 análisis gratuitos restantes hoy`
@@ -658,7 +669,7 @@ export default function Home() {
               </p>
             }
 
-            {guest && guestLimited &&
+            {!LIMIT_CARD_PREVIEW && guest && (guestLimited || guestLeft === 0) &&
             <GuestLimitNote
               onSignIn={() => { playClick(); navigate("/login"); }}
               onSeePlans={() => { playClick(); setTab("plans"); }} />
