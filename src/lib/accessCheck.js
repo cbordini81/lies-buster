@@ -24,9 +24,11 @@ export async function getAccessStatus({ force = false } = {}) {
       })
       .catch(() => {
         // A failed read is not the same as an ended trial: it is reported as
-        // unknown so nothing treats an answered-badly request as a paywall.
-        _cache = { access: "unknown", premium: false, trial_end_date: null };
-        return _cache;
+        // unknown so nothing treats an answered-badly request as a paywall —
+        // and it is deliberately NOT cached, so the next call asks the server
+        // again instead of answering "unknown" for the rest of the session.
+        _promise = null;
+        return { access: "unknown", premium: false, trial_end_date: null };
       });
   }
   return _promise;

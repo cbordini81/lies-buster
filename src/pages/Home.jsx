@@ -218,7 +218,21 @@ export default function Home() {
     // outlived by leaving the screen open or by a badly answered request.
     const access = await getAccessStatus({ force: true });
     setAccessStatus(access);
-    if (!hasAccess(access)) { setTab("plans"); return; }
+    // Only an answer that says the free week has actually ended sends the
+    // member to the subscribe screen. A read that failed answers "unknown",
+    // and that is not the same thing: opening the payment screen because one
+    // request went unanswered is what made it appear days before day eight.
+    if (!hasAccess(access)) {
+      if (access?.access === "expired") { setTab("plans"); return; }
+      toast({
+        title: lang === "it" ? "Analisi non disponibile" : lang === "es" ? "Análisis no disponible" : "Analysis unavailable",
+        description:
+          lang === "it" ? "Non siamo riusciti a controllare il tuo accesso. Riprova tra un momento."
+            : lang === "es" ? "No pudimos comprobar tu acceso. Vuelve a intentarlo en un momento."
+              : "We couldn't check your access just now. Please try again in a moment.",
+      });
+      return;
+    }
     if (!text.trim()) return;
     const guard = validateAnalysisInput(text);
     if (!guard.ok) {
@@ -486,7 +500,7 @@ export default function Home() {
           <div className="ml-auto flex items-center gap-2">
             <NotificationBell onOpen={(item) => { setCommunityIntent(item); setTab("community"); }} />
             <LanguageSelector />
-            <ProfileMenu onNavigate={setTab} />
+            <ProfileMenu onNavigate={setTab} onShowIntro={() => setForceIntro(true)} />
           </div>
         </div>
       </header>

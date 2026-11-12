@@ -30,8 +30,15 @@ export default function FirstVisitIntro({ forceOpen = false, onClose }) {
     if (decided.current || isLoadingAuth) return;
     decided.current = true;
     try {
-      const readBeforeSigningIn = !!localStorage.getItem(STORAGE_KEY);
-      if (!readBeforeSigningIn && !localStorage.getItem(seenKey(user?.id))) setVisible(true);
+      // A member's own flag alone decides it once they are signed in. The
+      // device-wide flag covers the card in front of the sign-in gate, and it
+      // must not speak for the member: anyone who tapped through it there was
+      // then never shown "How it works" inside the app at all, which is why the
+      // introduction was so hard to find on a first visit.
+      const seen = user?.id
+        ? localStorage.getItem(seenKey(user.id))
+        : localStorage.getItem(STORAGE_KEY);
+      if (!seen) setVisible(true);
     } catch (e) {
       setVisible(true);
     }
