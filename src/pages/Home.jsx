@@ -590,7 +590,7 @@ export default function Home() {
 
         {/* TEMPORARY: the limit card shown on top of the Analyze screen so it can
             be seen in the preview. Removed with LIMIT_CARD_PREVIEW. */}
-        {LIMIT_CARD_PREVIEW && tab === "analyze" &&
+        {LIMIT_CARD_PREVIEW &&
         <div className="max-w-3xl mx-auto mb-5">
           <GuestLimitNote
             onSignIn={() => { playClick(); navigate("/login"); }}
