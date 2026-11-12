@@ -12,7 +12,9 @@ const IS_PREVIEW = import.meta.env.DEV || window.location.hostname.startsWith("p
 
 // The "already seen" flag belongs to the member, not the device: someone who
 // joins on a browser where the intro was already dismissed must still meet it
-// on their own first visit.
+// on their own first visit. The device-wide key is the exception: it is written
+// when the card is read on the sign-in gate, before there is any member, so
+// whoever signs in next has already read it and must not meet it again.
 const seenKey = (userId) => (userId ? `${STORAGE_KEY}_${userId}` : STORAGE_KEY);
 
 export default function FirstVisitIntro({ forceOpen = false, onClose }) {
@@ -28,7 +30,8 @@ export default function FirstVisitIntro({ forceOpen = false, onClose }) {
     if (decided.current || isLoadingAuth) return;
     decided.current = true;
     try {
-      if (!localStorage.getItem(seenKey(user?.id))) setVisible(true);
+      const readBeforeSigningIn = !!localStorage.getItem(STORAGE_KEY);
+      if (!readBeforeSigningIn && !localStorage.getItem(seenKey(user?.id))) setVisible(true);
     } catch (e) {
       setVisible(true);
     }
