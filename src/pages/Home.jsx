@@ -18,6 +18,7 @@ import FeatureBottomBar from "@/components/FeatureBottomBar";
 import LanguageSelector from "@/components/LanguageSelector";
 import FirstVisitIntro from "@/components/FirstVisitIntro";
 import GuestInvite from "@/components/GuestInvite";
+import GuestLimitNote from "@/components/GuestLimitNote";
 import CommunityAmbience from "@/components/CommunityAmbience";
 import MobileTabBar from "@/components/MobileTabBar";
 import LegalLinks from "@/components/LegalLinks";
@@ -658,26 +659,9 @@ export default function Home() {
             }
 
             {guest && guestLimited &&
-            <div className="mt-4 rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4">
-                <p className="text-sm font-medium text-amber-200">
-                  {lang === "it" ? "Hai usato le tue 3 analisi gratuite di oggi."
-                    : lang === "es" ? "Has usado tus 3 análisis gratuitos de hoy."
-                      : "You've used your 3 free analyses for today."}
-                </p>
-                <p className="mt-1 text-xs leading-relaxed text-neutral-400">
-                  {lang === "it" ? "Gli abbonati hanno analisi illimitate. Accedi e abbonati per continuare."
-                    : lang === "es" ? "Con la suscripción los análisis son ilimitados. Entra y suscríbete para seguir."
-                      : "Subscribers get unlimited analyses. Sign in and subscribe to keep going."}
-                </p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <Button onClick={() => { playClick(); navigate("/login"); }} className="h-9 px-4 rounded-full bg-amber-400 text-black hover:bg-amber-300 font-semibold">
-                    {lang === "it" ? "Accedi" : lang === "es" ? "Entrar" : "Sign in"}
-                  </Button>
-                  <Button variant="outline" onClick={() => { playClick(); setTab("plans"); }} className="h-9 px-4 rounded-full border-neutral-700 text-neutral-300 hover:text-white">
-                    {lang === "it" ? "Vedi i piani" : lang === "es" ? "Ver planes" : "See plans"}
-                  </Button>
-                </div>
-              </div>
+            <GuestLimitNote
+              onSignIn={() => { playClick(); navigate("/login"); }}
+              onSeePlans={() => { playClick(); setTab("plans"); }} />
             }
 
             <div ref={resultsRef}>
