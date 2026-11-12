@@ -87,6 +87,10 @@ const TAB_PATHS = {
 // stack survives everything Home itself re-renders through.
 const tabStacks = new Map();
 
+// TEMPORARY: forces the "three free analyses" card on so it can be reviewed in
+// the preview. Set back to false once the card has been looked over.
+const LIMIT_CARD_PREVIEW = true;
+
 const tabFromPath = (pathname) => {
   const slug = String(pathname || "").split("/").filter(Boolean)[0] || "";
   return TAB_PATHS[slug] ? slug : "analyze";
@@ -658,10 +662,10 @@ export default function Home() {
               </p>
             }
 
-            {guest && guestLimited &&
+            {(guest && guestLimited) || LIMIT_CARD_PREVIEW ?
             <GuestLimitNote
               onSignIn={() => { playClick(); navigate("/login"); }}
-              onSeePlans={() => { playClick(); setTab("plans"); }} />
+              onSeePlans={() => { playClick(); setTab("plans"); }} /> : null
             }
 
             <div ref={resultsRef}>
