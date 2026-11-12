@@ -136,7 +136,13 @@ export default function TarotReading() {
       // A refused gate is a subscription state, not a system fault — say so
       // instead of showing the raw "Request failed with status code 403".
       const status = e?.response?.status || e?.status;
-      setError(status === 403 ? t("gate.subscribeToContinue") : e?.message || t("tarot.error"));
+      // A visitor has no account yet. That is a door, not a fault, so it is
+      // said in their own words instead of the raw "status code 401".
+      if (status === 401) {
+        setError(lang === "it" ? "Crea un account per la tua prima lettura." : lang === "es" ? "Crea una cuenta para tu primera tirada." : "Create an account for your first reading.");
+      } else {
+        setError(status === 403 ? t("gate.subscribeToContinue") : e?.message || t("tarot.error"));
+      }
     }
     setLoading(false);
   };

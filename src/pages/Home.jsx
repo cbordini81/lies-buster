@@ -17,6 +17,7 @@ import AstroSubNav from "@/components/AstroSubNav";
 import FeatureBottomBar from "@/components/FeatureBottomBar";
 import LanguageSelector from "@/components/LanguageSelector";
 import FirstVisitIntro from "@/components/FirstVisitIntro";
+import GuestInvite from "@/components/GuestInvite";
 import CommunityAmbience from "@/components/CommunityAmbience";
 import MobileTabBar from "@/components/MobileTabBar";
 import LegalLinks from "@/components/LegalLinks";
@@ -195,6 +196,10 @@ export default function Home() {
   const queryClient = useQueryClient();
   // Running inside the iOS / Android build: no checkout exists there.
   const native = isNativeMobileApp();
+  // A visitor with no account. The whole app is theirs to use: the only things
+  // that need an account are their own records — saved history, the community —
+  // so the ask appears there and nowhere earlier.
+  const guest = !isAuthenticated;
 
   // Pulling the community feed down re-reads the communities it lists.
   // Pulling a screen down re-reads what it shows: every live query behind it.
@@ -210,28 +215,32 @@ export default function Home() {
 
   const playClick = playClickSound;
   const runAnalysis = async () => {
-    if (!isAuthenticated) { navigateToLogin(); return; }
     // The analysis is run by the server, so the server's answer — not a flag
     // held in the browser — is what opens it. Every analysis asks afresh:
     // a cached grant, a trial that ran out while the screen stayed open, and a
     // read that came back "unknown" all fail closed, so the lock can never be
     // outlived by leaving the screen open or by a badly answered request.
-    const access = await getAccessStatus({ force: true });
-    setAccessStatus(access);
-    // Only an answer that says the free week has actually ended sends the
-    // member to the subscribe screen. A read that failed answers "unknown",
-    // and that is not the same thing: opening the payment screen because one
-    // request went unanswered is what made it appear days before day eight.
-    if (!hasAccess(access)) {
-      if (access?.access === "expired") { setTab("plans"); return; }
-      toast({
-        title: lang === "it" ? "Analisi non disponibile" : lang === "es" ? "Análisis no disponible" : "Analysis unavailable",
-        description:
-          lang === "it" ? "Non siamo riusciti a controllare il tuo accesso. Riprova tra un momento."
-            : lang === "es" ? "No pudimos comprobar tu acceso. Vuelve a intentarlo en un momento."
-              : "We couldn't check your access just now. Please try again in a moment.",
-      });
-      return;
+    // A visitor has no trial or subscription to read, so nothing is checked and
+    // nothing is asked of them: the analyser is the app's opening screen, and
+    // the server caps how often a guest may use it.
+    if (!guest) {
+      const access = await getAccessStatus({ force: true });
+      setAccessStatus(access);
+      // Only an answer that says the free week has actually ended sends the
+      // member to the subscribe screen. A read that failed answers "unknown",
+      // and that is not the same thing: opening the payment screen because one
+      // request went unanswered is what made it appear days before day eight.
+      if (!hasAccess(access)) {
+        if (access?.access === "expired") { setTab("plans"); return; }
+        toast({
+          title: lang === "it" ? "Analisi non disponibile" : lang === "es" ? "Análisis no disponible" : "Analysis unavailable",
+          description:
+            lang === "it" ? "Non siamo riusciti a controllare il tuo accesso. Riprova tra un momento."
+              : lang === "es" ? "No pudimos comprobar tu acceso. Vuelve a intentarlo en un momento."
+                : "We couldn't check your access just now. Please try again in a moment.",
+        });
+        return;
+      }
     }
     if (!text.trim()) return;
     const guard = validateAnalysisInput(text);
@@ -258,6 +267,10 @@ export default function Home() {
     setAnalyzedText(text.trim());
     setSaved(false);
     setShowFeed(false);
+    // A visitor's result stays on their screen and is never stored — there is
+    // no account to store it in. Keeping it is the moment an account is asked
+    // for, and only then.
+    if (guest) return;
     try {
       await base44.entities.Analysis.create({
         text: text.trim(),
@@ -329,6 +342,8 @@ export default function Home() {
   // analysis count from the server, so a trial that ended or a milestone newly
   // reached shows up without reopening the app.
   const refreshAnalyze = async () => {
+    // A visitor has nothing to re-read: no trial and no records of their own.
+    if (guest) return;
     const [status, total] = await Promise.all([
       getAccessStatus({ force: true }),
       base44.entities.Analysis.count({}),
@@ -379,10 +394,18 @@ export default function Home() {
   }, [user?.id]);
 
   useEffect(() => {
+    // A visitor is never locked out, so there is no trial to read: without this
+    // the screen would wait forever on an access answer nobody can give.
+    if (!guest) return;
+    setAccessStatus({ access: "guest" });
+    setAnalysisCountLoading(false);
+  }, [guest]);
+
+  useEffect(() => {
     // A granted override is recognised without a reload: when the member comes
     // back to the app, the access status is re-read once.
     const onVisible = () => {
-      if (document.visibilityState !== "visible") return;
+      if (document.visibilityState !== "visible" || guest) return;
       getAccessStatus({ force: true }).then((status) => {
         setAllFeatures(allFeaturesUnlocked(status));
         setAccessStatus(status);
@@ -396,13 +419,15 @@ export default function Home() {
     // Derive Astro (20), Twin Flames (250) and Soul (400) unlock state directly
     // from the user's actual analysis count, so access never depends on a flag.
     // An owner-granted override opens all three regardless of the count.
+    // A visitor has no records of their own to count.
+    if (guest) return;
     base44.entities.Analysis.count({}).then((total) => {
       setAnalysisTotalCount(total);
       setAstroUnlocked(allFeatures || total >= 20);
       setTwinFlamesUnlocked(allFeatures || total >= 250);
       setSoulUnlocked(allFeatures || total >= 400);
     }).catch(() => {}).finally(() => setAnalysisCountLoading(false));
-  }, [allFeatures]);
+  }, [allFeatures, guest]);
 
   useEffect(() => {
     // The Community tab used to wait for its code and its list only after the
@@ -498,9 +523,22 @@ export default function Home() {
             <p className="text-xs text-slate-400 mt-0.5 hidden sm:block">{t("app.tagline")}</p>
           </div>
           <div className="ml-auto flex items-center gap-2">
-            <NotificationBell onOpen={(item) => { setCommunityIntent(item); setTab("community"); }} />
             <LanguageSelector />
-            <ProfileMenu onNavigate={setTab} onShowIntro={() => setForceIntro(true)} />
+            {/* A visitor gets one thing in the corner: the way in, whenever they
+                want it — not a profile menu for an account they don't have. */}
+            {guest ? (
+              <Button
+                onClick={() => { playClick(); navigate("/login"); }}
+                className="h-9 px-4 rounded-full bg-amber-400 text-black hover:bg-amber-300 font-semibold"
+              >
+                {lang === "it" ? "Accedi" : lang === "es" ? "Entrar" : "Sign in"}
+              </Button>
+            ) : (
+              <>
+                <NotificationBell onOpen={(item) => { setCommunityIntent(item); setTab("community"); }} />
+                <ProfileMenu onNavigate={setTab} onShowIntro={() => setForceIntro(true)} />
+              </>
+            )}
           </div>
         </div>
       </header>
@@ -547,6 +585,10 @@ export default function Home() {
         native ?
         <NativeTrialEnded onRestored={(status) => { setAccessStatus(status); setAllFeatures(allFeaturesUnlocked(status)); }} /> :
         <AnalyzeGate onSeePlans={() => setTab("plans")} onSupport={() => setTab("contact")} /> :
+        // Their own records are the only screens that ask: a visitor is invited
+        // to create an account exactly where those records would be.
+        guest && (tab === "history" || tab === "community") ?
+        <GuestInvite kind={tab} /> :
         tab === "analyze" ?
         <PullToRefresh onRefresh={refreshAnalyze}>
         <div className="rounded-2xl p-5 sm:p-6 bg-neutral-900 border border-neutral-800 shadow-xl shadow-black/20">
@@ -623,7 +665,9 @@ export default function Home() {
               disabled={saving || saved}
               className="rounded-full border-neutral-700 text-neutral-300 hover:text-white">
                   {saved ? <Check className="w-4 h-4 mr-1.5 text-emerald-600" /> : <History className="w-4 h-4 mr-1.5" />}
-                  {saving ? t("analyze.saving") : saved ? t("analyze.savedToHistory") : t("analyze.saveToHistory")}
+                  {guest
+                    ? (lang === "it" ? "Accedi per salvare" : lang === "es" ? "Inicia sesión para guardar" : "Sign in to save")
+                    : saving ? t("analyze.saving") : saved ? t("analyze.savedToHistory") : t("analyze.saveToHistory")}
                   </Button>
               </div>
           }

@@ -19,6 +19,13 @@ import AmbientMusic from "@/components/AmbientMusic";
 import ReadingShare from "@/components/ReadingShare";
 import MysticWheel from "@/components/MysticWheel";
 
+// A visitor has no account yet, which is a door rather than a fault — said in
+// their own words instead of the raw "Unauthorized" the server answers with.
+const refusalText = (error, lang) =>
+  error === "Unauthorized"
+    ? (lang === "it" ? "Crea un account per vedere il tuo percorso lunare." : lang === "es" ? "Crea una cuenta para ver tu camino lunar." : "Create an account to see your lunar path.")
+    : error;
+
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2b211a";
 const MUTE = "#6b5a45";
@@ -153,12 +160,15 @@ export default function FullMoonTransit({ analysisTotalCount, allFeaturesUnlocke
         lang,
       });
       if (res.data?.error) {
-        setError(res.data.error);
+        setError(refusalText(res.data.error, lang));
       } else {
         setData(res.data);
       }
     } catch (e) {
-      setError(e?.message || "The lunar path could not be traced right now.");
+      const status = e?.response?.status || e?.status;
+      setError(status === 401
+        ? refusalText("Unauthorized", lang)
+        : e?.message || "The lunar path could not be traced right now.");
     }
     setLoading(false);
   };

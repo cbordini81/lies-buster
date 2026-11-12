@@ -5,9 +5,15 @@
 // engine build: blame-naming (65) + sacrifice ledger (83)
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { analyzeText } from "../../shared/deception/engine.js";
+import { createRateLimiter, getClientIP } from "../../shared/rateLimit.ts";
 
 const LANGS = new Set(["en", "it", "es"]);
 const MAX_CHARS = 20000;
+
+// A visitor with no account uses the analyser too — it is the app's opening
+// screen, and nothing is asked of them until they want to keep a result — so
+// the anonymous path is capped per hour instead of being refused outright.
+const allowGuest = createRateLimiter(40);
 
 export default async function (req: Request): Promise<Response> {
   try {
@@ -15,7 +21,12 @@ export default async function (req: Request): Promise<Response> {
     const user = await base44.auth
       .me()
       .catch((e) => (e.status === 401 ? null : Promise.reject(e)));
-    if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
+    if (!user && !allowGuest(getClientIP(req))) {
+      return Response.json(
+        { error: "Too many analyses from this connection. Please try again later." },
+        { status: 429 }
+      );
+    }
 
     const body = await req.json().catch(() => ({}));
     const text = typeof body.text === "string" ? body.text : "";

@@ -103,32 +103,34 @@ const AuthenticatedApp = () => {
       <Route path="/privacy" element={<Privacy />} />
       <Route path="/terms" element={<Terms />} />
       <Route path="/support" element={<Support />} />
-      {/* Everything below belongs to a signed-in member. An anonymous visitor
-          asking for any of it is sent to sign in first, and lands back on the
-          page they asked for afterwards — the app has no anonymous surface. */}
+      {/* The app itself is open to anyone: a visitor walks in and uses it before
+          being asked for anything. The screens below are the owner's own tools,
+          which is what still needs a signed-in member. */}
       <Route element={<ProtectedRoute unauthenticatedElement={<SignInGate />} />}>
         <Route path="/support-inbox" element={<SupportInbox />} />
         <Route path="/trade-mark-pack" element={<TradeMarkPack />} />
         <Route path="/ip-pack" element={<IPEnforcementPack />} />
-        {/* One route per tab: switching tabs pushes a real history entry, so the
-            WebView back gesture walks back through the app instead of closing it. */}
-        <Route path="/analyze" element={<Home />} />
-        <Route path="/history" element={<Home />} />
-        <Route path="/plans" element={<Home />} />
-        <Route path="/trends" element={<Home />} />
-        <Route path="/tarot" element={<Home />} />
-        <Route path="/community" element={<Home />} />
-        {/* Community sub-views are real path segments, so the back gesture walks
-            list → community → thread instead of leaving the app. */}
-        <Route path="/community/*" element={<Home />} />
-        <Route path="/contact" element={<Home />} />
-        <Route path="/astro" element={<Home />} />
-        <Route path="/twinflames" element={<Home />} />
-        <Route path="/fullmoon" element={<Home />} />
-        <Route path="/dailies" element={<Home />} />
-        <Route path="/soul" element={<Home />} />
-        <Route path="/" element={<Home />} />
       </Route>
+      {/* One route per tab: switching tabs pushes a real history entry, so the
+          WebView back gesture walks back through the app instead of closing it.
+          The member's records — history, community — ask for an account inside
+          the app, at the moment they are used, instead of at the door. */}
+      <Route path="/analyze" element={<Home />} />
+      <Route path="/history" element={<Home />} />
+      <Route path="/plans" element={<Home />} />
+      <Route path="/trends" element={<Home />} />
+      <Route path="/tarot" element={<Home />} />
+      <Route path="/community" element={<Home />} />
+      {/* Community sub-views are real path segments, so the back gesture walks
+          list → community → thread instead of leaving the app. */}
+      <Route path="/community/*" element={<Home />} />
+      <Route path="/contact" element={<Home />} />
+      <Route path="/astro" element={<Home />} />
+      <Route path="/twinflames" element={<Home />} />
+      <Route path="/fullmoon" element={<Home />} />
+      <Route path="/dailies" element={<Home />} />
+      <Route path="/soul" element={<Home />} />
+      <Route path="/" element={<Home />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
     </RouteTransition>
