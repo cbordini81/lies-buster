@@ -588,6 +588,16 @@ export default function Home() {
           </div>
         }
 
+        {/* TEMPORARY: the limit card shown on top of the Analyze screen so it can
+            be seen in the preview. Removed with LIMIT_CARD_PREVIEW. */}
+        {LIMIT_CARD_PREVIEW && tab === "analyze" &&
+        <div className="max-w-3xl mx-auto mb-5">
+          <GuestLimitNote
+            onSignIn={() => { playClick(); navigate("/login"); }}
+            onSeePlans={() => { playClick(); setTab("plans"); }} />
+        </div>
+        }
+
         <React.Suspense fallback={<div className="flex items-center justify-center py-20"><div className="w-7 h-7 border-4 border-neutral-700 border-t-amber-400 rounded-full animate-spin" /></div>}>
         {accessStatus === null ?
         <div className="flex items-center justify-center py-20"><div className="w-7 h-7 border-4 border-neutral-700 border-t-amber-400 rounded-full animate-spin" /></div> :
@@ -613,12 +623,6 @@ export default function Home() {
             <h2 className="text-3xl font-semibold tracking-tight text-white leading-tight">{t("analyze.heading")}</h2>
             <p className="mt-2 text-neutral-400 text-[15px] leading-relaxed">{t("analyze.subheading")}</p>
           </div>
-
-            {LIMIT_CARD_PREVIEW &&
-            <GuestLimitNote
-              onSignIn={() => { playClick(); navigate("/login"); }}
-              onSeePlans={() => { playClick(); setTab("plans"); }} />
-            }
 
             <div className="flex justify-end mb-3">
               <button
