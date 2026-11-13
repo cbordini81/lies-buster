@@ -66,19 +66,23 @@ export default function CommunityDetail({ communityId, authorName, currentUserId
         </div>
       ) : (
         <>
-          <div className="flex items-start justify-between gap-3 mb-5">
-            <div className="flex items-start gap-3 min-w-0">
-              <span className="text-3xl">{community.emoji || "💬"}</span>
-              <div className="min-w-0">
-                <h2 className="text-2xl font-semibold tracking-tight" style={{ color: "#7c3aed" }}>{community.name}</h2>
+          {/* The title and the button share the top row, and the description
+              runs the full width beneath them. Kept in the button's row, the
+              description was squeezed into a column a couple of words wide on
+              a phone. */}
+          <div className="mb-5">
+            <div className="flex items-start gap-3">
+              <span className="text-2xl sm:text-3xl shrink-0">{community.emoji || "💬"}</span>
+              <div className="min-w-0 flex-1">
+                <h2 className="text-xl sm:text-2xl font-semibold tracking-tight break-words" style={{ color: "#7c3aed" }}>{community.name}</h2>
                 <p className="text-xs text-violet-500 mt-0.5">{community.category || t("community.general")}</p>
-                {community.description && <p className="text-sm text-white mt-1.5 leading-relaxed whitespace-pre-wrap break-words">{community.description}</p>}
-                <p className="text-[11px] text-muted-foreground/80 mt-2">{t("community.by")} {community.author_name || t("community.anonymous")}</p>
               </div>
+              <Button type="button" onClick={() => { setShowComposer(true); document.getElementById("community-thread-title")?.focus(); }} className="bg-violet-600 hover:bg-violet-700 text-white rounded-full shrink-0 h-9 px-3 text-xs sm:h-9 sm:px-4 sm:text-sm">
+                <Plus className="w-4 h-4 mr-1" /> {t("community.createThread")}
+              </Button>
             </div>
-            <Button type="button" onClick={() => { setShowComposer(true); document.getElementById("community-thread-title")?.focus(); }} className="bg-violet-600 hover:bg-violet-700 text-white rounded-full shrink-0">
-              <Plus className="w-4 h-4 mr-1.5" /> {t("community.createThread")}
-            </Button>
+            {community.description && <p className="mt-3 text-[15px] sm:text-sm text-white leading-relaxed whitespace-pre-wrap break-words">{community.description}</p>}
+            <p className="text-[11px] text-muted-foreground/80 mt-2">{t("community.by")} {community.author_name || t("community.anonymous")}</p>
           </div>
 
           {showComposer && <CommunityThreadComposer key={communityId} communityId={communityId} authorName={authorName} onPosted={onOpenThread} onCancel={() => setShowComposer(false)} />}
@@ -94,8 +98,8 @@ export default function CommunityDetail({ communityId, authorName, currentUserId
                     <h3 className="font-semibold text-white">{threadItem.title}</h3>
                     <p className="text-sm text-white mt-1 line-clamp-2 leading-snug">{threadItem.body}</p>
                   </button>
-                  <div className="flex items-center justify-between mt-3 pt-3 border-t border-neutral-800">
-                    <span className="text-[11px] text-slate-400 flex items-center gap-1">
+                  <div className="flex items-center justify-between gap-2 flex-wrap mt-3 pt-3 border-t border-neutral-800">
+                    <span className="text-[11px] text-slate-400 flex items-center gap-1 min-w-0">
                       {threadItem.created_by_id === currentUserId && userMilestones.length > 0 && (
                         <UserBadge reached={userMilestones} size={15} />
                       )}
