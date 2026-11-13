@@ -89,13 +89,13 @@ export default function CommunityDetail({ communityId, authorName, currentUserId
           {threads.length > 0 && (
             <div className="space-y-3">
               {threads.filter((threadItem) => !isBlocked(threadItem.created_by_id)).map((threadItem) => (
-                <Card key={threadItem.id} className="p-4 rounded-2xl border-border shadow-sm hover:border-violet-300 transition">
+                <Card key={threadItem.id} className="p-4 rounded-2xl bg-neutral-900 border-neutral-800 shadow-sm hover:border-violet-500 transition">
                   <button onClick={() => onOpenThread(threadItem.id)} className="text-left w-full">
-                    <h3 className="font-semibold text-violet-600" style={{ color: "#7c3aed" }}>{threadItem.title}</h3>
-                    <p className="text-sm text-muted-foreground mt-1 line-clamp-2 leading-snug">{threadItem.body}</p>
+                    <h3 className="font-semibold text-white">{threadItem.title}</h3>
+                    <p className="text-sm text-white mt-1 line-clamp-2 leading-snug">{threadItem.body}</p>
                   </button>
-                  <div className="flex items-center justify-between mt-3 pt-3 border-t border-border">
-                    <span className="text-[11px] text-muted-foreground/80 flex items-center gap-1">
+                  <div className="flex items-center justify-between mt-3 pt-3 border-t border-neutral-800">
+                    <span className="text-[11px] text-slate-400 flex items-center gap-1">
                       {threadItem.created_by_id === currentUserId && userMilestones.length > 0 && (
                         <UserBadge reached={userMilestones} size={15} />
                       )}

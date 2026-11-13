@@ -91,10 +91,10 @@ export default function UserProfile({ user, onBack }) {
         ) : (
           <div className="space-y-2.5">
             {threads.map((threadItem) => (
-              <Card key={threadItem.id} className="p-4 rounded-xl border-border shadow-sm">
-                <p className="text-sm font-semibold leading-snug" style={{ color: "#7c3aed" }}>{threadItem.title}</p>
-                <p className="text-sm text-muted-foreground mt-1 line-clamp-2 leading-relaxed">{threadItem.body}</p>
-                <p className="text-xs text-muted-foreground/80 mt-2">{fmtDate(threadItem.created_date)}</p>
+              <Card key={threadItem.id} className="p-4 rounded-xl bg-neutral-900 border-neutral-800 shadow-sm">
+                <p className="text-sm font-semibold leading-snug text-white">{threadItem.title}</p>
+                <p className="text-sm text-white mt-1 line-clamp-2 leading-relaxed">{threadItem.body}</p>
+                <p className="text-xs text-slate-400 mt-2">{fmtDate(threadItem.created_date)}</p>
               </Card>
             ))}
           </div>
@@ -112,9 +112,9 @@ export default function UserProfile({ user, onBack }) {
         ) : (
           <div className="space-y-2.5">
             {replies.map((r) => (
-              <Card key={r.id} className="p-4 rounded-xl border-border shadow-sm">
-                <p className="text-sm text-foreground leading-relaxed line-clamp-3">{r.body}</p>
-                <p className="text-xs text-muted-foreground/80 mt-2">{fmtDate(r.created_date)}</p>
+              <Card key={r.id} className="p-4 rounded-xl bg-neutral-900 border-neutral-800 shadow-sm">
+                <p className="text-sm text-white leading-relaxed line-clamp-3">{r.body}</p>
+                <p className="text-xs text-slate-400 mt-2">{fmtDate(r.created_date)}</p>
               </Card>
             ))}
           </div>

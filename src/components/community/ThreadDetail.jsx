@@ -34,10 +34,10 @@ export default function ThreadDetail({ threadId, authorName, currentUserId, isAd
         </div>
       ) : (
         <>
-          <Card className="p-5 rounded-2xl border-border shadow-sm mb-5">
-            <h2 className="text-xl font-semibold tracking-tight text-violet-600" style={{ color: "#7c3aed" }}>{thread.title}</h2>
-            <p className="text-[15px] text-foreground mt-3 leading-relaxed whitespace-pre-wrap">{thread.body}</p>
-            <div className="text-[11px] text-muted-foreground/80 mt-4 pt-3 border-t border-border flex items-center justify-between gap-2">
+          <Card className="p-5 rounded-2xl bg-neutral-900 border-neutral-800 shadow-sm mb-5">
+            <h2 className="text-xl font-semibold tracking-tight text-white">{thread.title}</h2>
+            <p className="text-[15px] text-white mt-3 leading-relaxed whitespace-pre-wrap">{thread.body}</p>
+            <div className="text-[11px] text-slate-400 mt-4 pt-3 border-t border-neutral-800 flex items-center justify-between gap-2">
               <span className="flex items-center gap-1">
                 {thread.created_by_id === currentUserId && userMilestones.length > 0 && (
                   <UserBadge reached={userMilestones} size={15} />
