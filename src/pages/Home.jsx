@@ -87,11 +87,6 @@ const TAB_PATHS = {
 // stack survives everything Home itself re-renders through.
 const tabStacks = new Map();
 
-// TEMPORARY: lifts the "three free analyses" card to the top of the Analyze
-// screen so it can be seen in the preview without scrolling. Set to false to
-// return it to its real place.
-const LIMIT_CARD_PREVIEW = true;
-
 const tabFromPath = (pathname) => {
   const slug = String(pathname || "").split("/").filter(Boolean)[0] || "";
   return TAB_PATHS[slug] ? slug : "analyze";
@@ -588,16 +583,6 @@ export default function Home() {
           </div>
         }
 
-        {/* TEMPORARY: the limit card shown on top of the Analyze screen so it can
-            be seen in the preview. Removed with LIMIT_CARD_PREVIEW. */}
-        {LIMIT_CARD_PREVIEW &&
-        <div className="max-w-3xl mx-auto mb-5">
-          <GuestLimitNote
-            onSignIn={() => { playClick(); navigate("/login"); }}
-            onSeePlans={() => { playClick(); setTab("plans"); }} />
-        </div>
-        }
-
         <React.Suspense fallback={<div className="flex items-center justify-center py-20"><div className="w-7 h-7 border-4 border-neutral-700 border-t-amber-400 rounded-full animate-spin" /></div>}>
         {accessStatus === null ?
         <div className="flex items-center justify-center py-20"><div className="w-7 h-7 border-4 border-neutral-700 border-t-amber-400 rounded-full animate-spin" /></div> :
@@ -673,7 +658,7 @@ export default function Home() {
               </p>
             }
 
-            {!LIMIT_CARD_PREVIEW && guest && (guestLimited || guestLeft === 0) &&
+            {guest && (guestLimited || guestLeft === 0) &&
             <GuestLimitNote
               onSignIn={() => { playClick(); navigate("/login"); }}
               onSeePlans={() => { playClick(); setTab("plans"); }} />
