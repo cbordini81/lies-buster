@@ -33,6 +33,29 @@ const PRESETS: Record<string, string> = {
     'Extreme macro of a page of blurred glowing handwritten lines on dark charcoal paper seen at a raking angle; in the narrow gaps between the lines, thin threads of crimson light pick out hidden marks and small words that only appear between the text, warm amber rim light on the paper fibres, dust motes drifting, the hidden marks the only sharp thing in frame.',
   brand:
     'The Lies Buster logo held centred as a single hero object against a deep oxblood near-black field, warm amber rim light along its edges, a soft crimson glow blooming behind it, volumetric haze and slow dust drifting through the light, a faint reflection beneath it on polished dark stone, wide negative space all around.',
+
+  // The ten dramatic frames. Each one names where the subject sits so the
+  // headline always lands on empty darkness instead of on top of the subject.
+  needle:
+    'A colossal machined brass and gunmetal analogue dial occupying the right two thirds of the frame, a domed glass face, a slender crimson needle slammed deep past the final tick into the red, sparks spitting off the needle tip, thin smoke curling across the glass, tick marks glowing amber, the left third dropped into pure black negative space, obsessively detailed brushed metal, dramatic low-key rim light, 85mm macro, photorealistic.',
+  reveal:
+    'A single black smartphone standing upright in darkness on wet obsidian, its screen blazing; a hard blade of crimson light slices out of the glass itself and cuts through thick drifting smoke, and in that blade faint glowing letterforms hang suspended in the air behind the phone, revealing what the screen hides, embers rising, the phone right of centre, the left side pure black, cinematic.',
+  xray:
+    'A black-gloved hand holding a black smartphone at chest height in a dark room, the screen washed by a crimson X-ray scan: beneath the soft blurred message bubbles a ghostly skeleton of glowing letterforms shines through the glass like bone through skin, hard scanlines, floating dust, tight crimson rim light, the phone left of centre, the right side pure black, photorealistic macro, cinematic.',
+  mask:
+    'A white porcelain theatrical mask hanging in black space, fracturing apart along thin cracks as molten crimson light bursts through the breaks, shards frozen mid-air with tiny glowing glyphs burning inside each fragment, ash and smoke drifting, hard raking side light, the mask in the lower centre, the upper third pure black, hyper detailed, cinematic.',
+  trace:
+    'A vintage polygraph machine on a dark table, its paper tape unspooling toward the lens carrying a violent jagged crimson ink trace, polished steel needles and brass dials, red ink spatter, dust hanging in one hard shaft of light, the machine filling the lower half, the upper half pure black emptiness, macro photorealistic, cinematic.',
+  altar:
+    'An enormous circular gauge mounted like an altarpiece in a dark cathedral hall, a lone silhouette standing before it for scale, the crimson needle climbing, god rays and incense smoke crossing the nave, wet stone floor carrying a red reflection, the gauge filling the upper frame, the lower third dark, cinematic wide shot, photorealistic.',
+  duality:
+    'Two black smartphones face to face on a mirror of black water, one screen lit warm amber, the other burning crimson, a taut filament of crimson lightning arcing between the two screens, doubled reflections below, embers lifting through the dark, the phones in the lower centre, the top third pure black, cinematic macro.',
+  iris:
+    'Extreme macro of a human eye reflected in the black glass of a phone, a crimson iris threaded with fine amber filaments, the phone edge cutting one bright diagonal across the frame, tiny blurred message glyphs caught in the pupil, wet specular highlights, the eye filling the right half, the left half deep shadow, hyper detailed, cinematic.',
+  monolith:
+    'A rough slab of cracked black volcanic stone standing in a dark void, molten crimson light bleeding out of the fractures, ash and embers drifting past, glossy wet stone catching a single hard beam, centred composition with polished black space above and below, macro photorealistic, cinematic, extremely detailed.',
+  storm:
+    'A black smartphone standing alone on dark ground inside a storm of torn paper notes and crimson laser planes slicing through falling rain, the papers frozen mid-air and lit from behind, the phone screen glowing softly, beams cutting the haze, the phone in the lower centre, the upper half pure black, dramatic cinematic, photorealistic.',
 };
 
 export default async function (req: Request) {
@@ -49,10 +72,16 @@ export default async function (req: Request) {
     }
 
     const body = await req.json().catch(() => ({}));
-    const id = String(body?.id || '');
-    const prompt = PRESETS[id];
-    if (!prompt) {
-      return Response.json({ error: 'Unknown preset', available: Object.keys(PRESETS) }, { status: 400 });
+    // One preset or a batch of them: a card set is always built together, and
+    // doing it in a single call keeps ten renders off the critical path.
+    const batch = Array.isArray(body?.ids) && body.ids.length > 0;
+    const ids: string[] = batch ? body.ids.map((v: unknown) => String(v)) : [String(body?.id || '')];
+    const unknown = ids.filter((i) => !PRESETS[i]);
+    if (unknown.length) {
+      return Response.json({ error: 'Unknown preset', requested: unknown, available: Object.keys(PRESETS) }, { status: 400 });
+    }
+    if (ids.length > 6) {
+      return Response.json({ error: 'At most six presets per call' }, { status: 400 });
     }
     // 16:9 is the shape of a Mac App Preview frame; the phone cards stay 9:16.
     const ASPECTS = ['3:4', '9:16', '16:9'];
@@ -61,20 +90,32 @@ export default async function (req: Request) {
     const { baseURL, token, headers } = base44.asServiceRole.aiGateway.connection();
     const client = new OpenAI({ baseURL, apiKey: token, defaultHeaders: headers, maxRetries: 0 });
 
-    const withLogo = id === 'brand';
-    const { data } = await client.images.generate({
-      model: 'automatic',
-      prompt: `${prompt} ${withLogo ? STYLE_WITH_LOGO : STYLE}`,
-      n: 1,
-      response_format: 'url',
-      aspect_ratio: aspect,
-      resolution: '2K',
-      ...(withLogo ? { reference_image_urls: [LOGO_URL] } : {}),
-    });
+    const render = async (id: string) => {
+      const withLogo = id === 'brand';
+      const { data } = await client.images.generate({
+        model: 'automatic',
+        prompt: `${PRESETS[id]} ${withLogo ? STYLE_WITH_LOGO : STYLE}`,
+        n: 1,
+        response_format: 'url',
+        aspect_ratio: aspect,
+        resolution: '2K',
+        ...(withLogo ? { reference_image_urls: [LOGO_URL] } : {}),
+      });
+      const url = data?.[0]?.url;
+      if (!url) throw new Error(`No image returned for ${id}`);
+      return { id, aspect, url };
+    };
 
-    const url = data?.[0]?.url;
-    if (!url) return Response.json({ error: 'No image returned' }, { status: 502 });
-    return Response.json({ id, aspect, url });
+    if (!batch) {
+      const one = await render(ids[0]);
+      return Response.json(one);
+    }
+
+    const settled = await Promise.allSettled(ids.map(render));
+    const images = settled.map((s, i) => (s.status === 'fulfilled'
+      ? s.value
+      : { id: ids[i], error: (s.reason as Error)?.message || 'failed' }));
+    return Response.json({ images });
   } catch (error) {
     console.error('app-store-art failed', error);
     return Response.json({ error: (error as Error).message }, { status: 500 });
