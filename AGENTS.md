@@ -41,3 +41,54 @@ npx skills add base44/skills
 - Prefer the existing Base44 CLI workflow over adding new npm scripts for Base44-specific tasks.
 - Reuse the existing SDK client and Vite plugin patterns before adding new Base44 integration paths.
 - Run the relevant checks from `package.json` before finishing code changes.
+
+## App Store preview videos — proven workflow
+
+Hard-won in this repo. Follow it instead of re-deriving it.
+
+### Apple's constraints (verified against App Store Connect)
+
+- Duration 15–30 s. A preview shorter than 15 s is rejected.
+- Accepted Mac frame size: **1920×1080**. iPhone 6.9" uses 886×1920. Landscape ≠ phone size.
+- H.264 (High profile, level 4.0), `yuv420p`, **progressive**, constant frame rate (24 fps), with an
+  audio track or none — Apple accepts both.
+- Max **3 previews per preview slot**; poster frame is set with `previewFrameTimeCode`.
+- App Preview / Preview assets can only be created while the version is editable
+  (`PREPARE_FOR_SUBMISSION`). On a version already `WAITING_FOR_REVIEW` / `READY_FOR_REVIEW`,
+  creating a preview set or preview fails at Apple's side — no amount of retrying helps.
+- macOS version 1.0 = `0f2ec852-af31-4386-b4d2-087ae71d4e1a` (editable). iOS 1.0 is locked.
+- The Mac DESKTOP slot currently holds three files: two `COMPLETE` (keep them) and one Apple marked
+  `FAILED` (`82a2c63a8_lies-buster-freedom-1920x1080 (3).mp4`). That failed file must be deleted
+  before any new preview can be added — never delete a `COMPLETE` one.
+
+### Uploading through the API
+
+Sign an ES256 JWT (`APPLE_KEY_ID`, `APPLE_ISSUER_ID`, key `APPLE_P8_KEY_VALID`) and then:
+`POST /v1/appPreviews` (fileName + fileSize + `appPreviewSet` relationship) → `PUT` every
+`uploadOperations` chunk with its own headers → `PATCH /v1/appPreviews/{id}` with
+`{uploaded: true, sourceFileChecksum: <md5 hex>, previewFrameTimeCode: "00:00:09:00"}` → poll
+`assetDeliveryState` until `COMPLETE` or `FAILED`, and read `assetDeliveryState.errors` for Apple's
+actual reason. Use the API for state checks; the dashboard shows the previews but not the reason.
+
+### Capture → compose → encode → verify
+
+1. `mac-preview-capture` captures the live app at a true 1920×1080
+   (`Emulation.setDeviceMetricsOverride`), returns public frame URLs plus private checkpoints.
+2. Dismiss the first-visit card by setting `localStorage.lb_intro_dismissed = 1` and reloading; the
+   card is plain markup with no dialog role to target.
+3. Type with the native `HTMLTextAreaElement` value setter + an `input` event, so React state updates.
+4. Click the form's own **Analyze** button — never the nav tab of the same name.
+5. Wait for the results by their own text (`linguistic reading` / `Download report`), not a generic word.
+6. Frame the result by scrolling to the **ASSESSMENT** heading (`/^(assessment|valutazione|evaluación)$/`).
+   Matching broad result text leaves the input form filling the frame.
+7. Compose captions only in a bottom band with a black gradient, so no live UI is ever covered.
+   Captions are SVG overlays via `sharp`; DejaVu Sans / Liberation Sans exist in the sandbox.
+8. Encode per beat (`-c:v libx264 -profile:v high -level 4.0 -crf 15 -pix_fmt yuv420p -r 24`), join with
+   `xfade:transition=fade:duration=0.5`, add `fade` in/out, then **verify**: `ffmpeg -i` must print
+   `h264 (High)`, `1920x1080`, `progressive`, the exact duration — and a pixel comparison must show the
+   caption band changed while every row above it is unchanged.
+9. Upload the result with `UploadPublicFile` (stored publicly — anyone with the link can open it) and
+   hand the owner the URL straight away; they want the file, not a status report.
+
+App Store copy must keep the pricing/subscription line: "Login required to save. Subscription unlocks
+all features." Closing line of the freedom campaign: "See the truth. Take your power back."

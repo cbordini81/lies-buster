@@ -133,20 +133,20 @@ export default async function (req: Request) {
     }
     await sleep(2500);
 
-    // Results sit below the form: bring the verdict card into frame.
+    // Results sit below the form: put the assessment card at the top of the frame.
     await page.evaluate(() => {
-      const nodes = Array.from(document.querySelectorAll('p, div'));
-      const node = nodes.find((el) => /linguistic reading|Download report|lettura linguistica|lectura lingüística/i.test((el.textContent || '').trim()));
-      const root = (node && node.closest('.mt-8')) || node;
-      if (root) root.scrollIntoView({ block: 'start' });
-      window.scrollBy(0, -24);
+      const nodes = Array.from(document.querySelectorAll('p'));
+      const heading = nodes.find((el) => /^(assessment|valutazione|evaluación)$/i.test((el.textContent || '').trim()));
+      const anchor = heading || nodes.find((el) => /linguistic reading|Download report/i.test((el.textContent || '').trim()));
+      anchor?.scrollIntoView({ block: 'start' });
+      window.scrollBy(0, -150);
       return true;
     });
     await sleep(2200);
     frames.push(await shot('03-verdict'));
 
     // Scroll to the parameter breakdown so the second result frame differs.
-    await page.evaluate(() => window.scrollBy(0, 780));
+    await page.evaluate(() => window.scrollBy(0, 900));
     await sleep(2000);
     frames.push(await shot('04-detail'));
 
