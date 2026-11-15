@@ -41,7 +41,9 @@ export default async function (req: Request) {
     if (!prompt) {
       return Response.json({ error: 'Unknown preset', available: Object.keys(PRESETS) }, { status: 400 });
     }
-    const aspect = body?.aspect === '3:4' ? '3:4' : '9:16';
+    // 16:9 is the shape of a Mac App Preview frame; the phone cards stay 9:16.
+    const ASPECTS = ['3:4', '9:16', '16:9'];
+    const aspect = ASPECTS.includes(body?.aspect) ? body.aspect : '9:16';
 
     const { baseURL, token, headers } = base44.asServiceRole.aiGateway.connection();
     const client = new OpenAI({ baseURL, apiKey: token, defaultHeaders: headers, maxRetries: 0 });
