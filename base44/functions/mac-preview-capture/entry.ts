@@ -95,20 +95,30 @@ export default async function (req: Request) {
     });
     if (!clicked) throw new Error('No analyse button found');
 
-    // The verdict is an AI call, so wait on the page's own words, not a timer.
+    // The verdict is an AI call. It is only on screen once the results block's
+    // own text is there, so wait for that rather than any generic word.
     for (let i = 0; i < 40; i++) {
-      const ready = await page.evaluate(() => {
-        const text = document.body.innerText || '';
-        return /contained parameters|truth score|deceit|verdict|parameters/i.test(text) && text.length > 1500;
-      });
+      const ready = await page.evaluate(() =>
+        /linguistic reading|Download report|lettura linguistica|lectura lingüística/i.test(document.body.innerText || ''));
       if (ready) break;
       await sleep(3000);
     }
     await sleep(2500);
+
+    // Results sit below the form: bring the verdict card into frame.
+    await page.evaluate(() => {
+      const nodes = Array.from(document.querySelectorAll('p, div'));
+      const node = nodes.find((el) => /linguistic reading|Download report|lettura linguistica|lectura lingüística/i.test((el.textContent || '').trim()));
+      const root = (node && node.closest('.mt-8')) || node;
+      if (root) root.scrollIntoView({ block: 'start' });
+      window.scrollBy(0, -24);
+      return true;
+    });
+    await sleep(2200);
     frames.push(await shot('03-verdict'));
 
     // Scroll to the parameter breakdown so the second result frame differs.
-    await page.evaluate(() => window.scrollBy(0, 820));
+    await page.evaluate(() => window.scrollBy(0, 780));
     await sleep(2000);
     frames.push(await shot('04-detail'));
 
