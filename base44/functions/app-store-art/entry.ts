@@ -56,6 +56,8 @@ const PRESETS: Record<string, string> = {
     'A rough slab of cracked black volcanic stone standing in a dark void, molten crimson light bleeding out of the fractures, ash and embers drifting past, glossy wet stone catching a single hard beam, centred composition with polished black space above and below, macro photorealistic, cinematic, extremely detailed.',
   storm:
     'A black smartphone standing alone on dark ground inside a storm of torn paper notes and crimson laser planes slicing through falling rain, the papers frozen mid-air and lit from behind, the phone screen glowing softly, beams cutting the haze, the phone in the lower centre, the upper half pure black, dramatic cinematic, photorealistic.',
+  turnedaway:
+    'The dark silhouette of a man standing with his back turned, shoulders pulled in, head lowered and half swallowed by shadow, hiding his face from the lens, placed at the right of frame on a dark polished floor, a single hard crimson rim light tracing the edge of his back and shoulder, thick volumetric haze and slowly drifting dust, the whole left half pure black empty negative space, cinematic editorial photography, 85mm lens, photorealistic, extremely detailed, no face visible, no text, no logos.',
 };
 
 export default async function (req: Request) {
