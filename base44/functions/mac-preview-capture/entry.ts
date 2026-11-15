@@ -88,20 +88,48 @@ export default async function (req: Request) {
     frames.push(await shot('02-typed'));
 
     const clicked = await page.evaluate(() => {
-      const els = Array.from(document.querySelectorAll('button')) as HTMLElement[];
-      const target = els.find((el) => /analy[sz]e|reveal|check for|bust/i.test((el.textContent || '').trim()) && el.offsetParent !== null);
-      if (target) target.click();
-      return target ? (target.textContent || '').trim() : null;
+      const all = Array.from(document.querySelectorAll('button'));
+      // The nav has an "Analyze" tab too, so only the card's own button counts.
+      const candidates = all.filter((el) => {
+        const label = (el.textContent || '').trim();
+        if (!/^analy[sz]e$/i.test(label)) return false;
+        if (el.closest('nav, header, [role="tablist"]')) return false;
+        if (el.hasAttribute('aria-selected')) return false;
+        return el.offsetParent !== null;
+      });
+      const target = candidates[candidates.length - 1];
+      if (!target) return null;
+      target.click();
+      return `${target.tagName.toLowerCase()}.${target.className.slice(0, 60)}`;
     });
     if (!clicked) throw new Error('No analyse button found');
 
     // The verdict is an AI call. It is only on screen once the results block's
     // own text is there, so wait for that rather than any generic word.
-    for (let i = 0; i < 40; i++) {
-      const ready = await page.evaluate(() =>
+    let reached = false;
+    for (let i = 0; i < 15; i++) {
+      reached = await page.evaluate(() =>
         /linguistic reading|Download report|lettura linguistica|lectura lingüística/i.test(document.body.innerText || ''));
-      if (ready) break;
-      await sleep(3000);
+      if (reached) break;
+      await sleep(4000);
+    }
+    const diagnosis = reached ? null : await page.evaluate(() => {
+      const alerts = Array.from(document.querySelectorAll('[role="alert"], [role="status"], .text-red-400, .text-red-500'))
+        .map((el) => (el.textContent || '').trim())
+        .filter(Boolean)
+        .slice(0, 4);
+      return {
+        tail: (document.body.innerText || '').slice(-600),
+        alerts,
+        buttonLabel: (Array.from(document.querySelectorAll('button')).map((b) => (b.textContent || '').trim()).filter((t) => /analy/i.test(t)))[0] || null,
+      };
+    });
+    if (!reached) {
+      const framesOut = frames.map((f) => ({ name: f.name, url: f.url }));
+      const priv = await base44.asServiceRole.integrations.Core.UploadPrivateFile({
+        file: new File([(await page.screenshot({ type: 'png' }) as Buffer)], 'stuck.png', { type: 'image/png' }),
+      });
+      return Response.json({ stopped: 'verdict never appeared', diagnosis, frames: framesOut, debug_screenshots: [{ label: 'stuck', file_uri: priv.file_uri }] });
     }
     await sleep(2500);
 
