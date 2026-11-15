@@ -30,10 +30,14 @@ export default async function (req: Request) {
 
     const page: any = stagehand.context.pages()[0];
 
-    // The Mac preview must be a true 1920x1080 frame, so the viewport is set
-    // before the first paint via CDP.
+    // The frame size is chosen by the caller: 2880x1800 for Mac screenshots,
+    // 1920x1080 for a Mac preview video. It is set before the first paint via CDP.
+    const body = await req.json().catch(() => ({}));
+    const width = Number(body?.width) > 0 ? Number(body.width) : 1920;
+    const height = Number(body?.height) > 0 ? Number(body.height) : 1080;
+    const deviceScaleFactor = Number(body?.dsf) > 0 ? Number(body.dsf) : 1;
     await page.mainSession.send('Emulation.setDeviceMetricsOverride', {
-      width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false,
+      width, height, deviceScaleFactor, mobile: false,
     });
 
     await page.goto(APP_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
