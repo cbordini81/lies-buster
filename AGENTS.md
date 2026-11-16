@@ -33,6 +33,13 @@ npx skills add base44/skills
 - The deception analyzer marker parameters (1–75) are frozen the same way: a new marker is
   added only when the owner names the exact wording/behaviour to detect.
 
+## SUPERNOVA — owner's keyword
+
+When the owner writes **SUPERNOVA**, it means: go all in, do the whole job end to end, efficiently,
+and test it all — cross every barrier to get there. No negotiating, no clarifying questions, no
+half-finished work, no asking permission mid-run. Work the root cause, verify the result end to end,
+and report back in one line when it is done. It is a standing instruction, not a one-off mood.
+
 ## Working Notes
 
 - Use `base44 dev` as the default local development command when you need the local Base44 backend. It can run the backend and frontend together.
