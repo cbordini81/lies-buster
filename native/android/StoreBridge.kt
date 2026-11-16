@@ -166,24 +166,48 @@ class StoreBridge(context: Context, private val activity: Activity) {
     private fun launch(productId: String, done: (Boolean, String) -> Unit) {
         client.queryProductDetailsAsync(productParams(listOf(productId))) { result, details ->
             val detail = details.firstOrNull()
-            val offer = offerForPurchase(detail)
-            if (result.responseCode != BillingClient.BillingResponseCode.OK || detail == null || offer == null) {
+            val plain = detail?.subscriptionOfferDetails?.firstOrNull()
+            if (result.responseCode != BillingClient.BillingResponseCode.OK || detail == null || plain == null) {
                 done(false, error("That plan is not available in the store"))
                 return@queryProductDetailsAsync
             }
-            val flow = BillingFlowParams.newBuilder()
-                .setProductDetailsParamsList(
-                    listOf(
-                        BillingFlowParams.ProductDetailsParams.newBuilder()
-                            .setProductDetails(detail)
-                            .setOfferToken(offer.offerToken)
-                            .build()
-                    )
-                )
-                .build()
+            val trial = freeOffer(detail)
             pending = done
-            activity.runOnUiThread { client.launchBillingFlow(activity, flow) }
+            activity.runOnUiThread {
+                // A member who has already used the free week cannot buy that
+                // offer, so the plain plan is opened instead of leaving them
+                // with a button that does nothing.
+                val opened = startFlow(detail, offerForPurchase(detail))
+                if (opened.responseCode != BillingClient.BillingResponseCode.OK &&
+                    trial != null && trial.offerToken != plain.offerToken) {
+                    val retried = startFlow(detail, plain)
+                    if (retried.responseCode != BillingClient.BillingResponseCode.OK) {
+                        pending = null
+                        done(false, error(retried.debugMessage.ifBlank { "The store could not open the purchase" }))
+                    }
+                } else if (opened.responseCode != BillingClient.BillingResponseCode.OK) {
+                    pending = null
+                    done(false, error(opened.debugMessage.ifBlank { "The store could not open the purchase" }))
+                }
+            }
         }
+    }
+
+    private fun startFlow(
+        detail: ProductDetails,
+        offer: ProductDetails.SubscriptionOfferDetails?
+    ): BillingResult {
+        val flow = BillingFlowParams.newBuilder()
+            .setProductDetailsParamsList(
+                listOf(
+                    BillingFlowParams.ProductDetailsParams.newBuilder()
+                        .setProductDetails(detail)
+                        .setOfferToken(offer?.offerToken ?: "")
+                        .build()
+                )
+            )
+            .build()
+        return client.launchBillingFlow(activity, flow)
     }
 
     // Everything this Google account already owns, so a membership bought on
