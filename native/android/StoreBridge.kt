@@ -34,14 +34,21 @@ class StoreBridge(context: Context, private val activity: Activity) {
     private val listener = PurchasesUpdatedListener { result, purchases ->
         val done = pending ?: return@PurchasesUpdatedListener
         pending = null
+        // Backing out of the Play sheet is not a failure.
+        if (result.responseCode == BillingClient.BillingResponseCode.USER_CANCELED) {
+            done(true, JSONObject().put("cancelled", true).toString())
+            return@PurchasesUpdatedListener
+        }
         if (result.responseCode != BillingClient.BillingResponseCode.OK || purchases.isNullOrEmpty()) {
             val message = result.debugMessage.ifBlank { "The store could not complete that purchase" }
             done(false, error(message))
             return@PurchasesUpdatedListener
         }
         val purchase = purchases.first()
+        // A pending payment is not a failed one: it has not been taken yet, so
+        // the member is told to wait rather than asked to pay again.
         if (purchase.purchaseState != Purchase.PurchaseState.PURCHASED) {
-            done(false, error("The purchase is pending approval"))
+            done(true, JSONObject().put("pending", true).toString())
             return@PurchasesUpdatedListener
         }
         done(true, JSONObject().put("purchaseToken", purchase.purchaseToken).toString())

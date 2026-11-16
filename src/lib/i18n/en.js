@@ -600,6 +600,7 @@ const en = {
   "store.working": "One moment…",
   "store.verified": "Your membership is active.",
   "store.failed": "The purchase could not be completed. Please try again.",
+  "store.pending": "The store is still confirming this payment. Your membership opens as soon as it does.",
   "store.restore": "Restore purchases",
   "store.restoring": "Restoring…",
   "store.none": "No previous purchase was found on this Apple account.",

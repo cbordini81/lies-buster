@@ -592,6 +592,7 @@ const it = {
   "store.working": "Un momento…",
   "store.verified": "Il tuo abbonamento è attivo.",
   "store.failed": "Non è stato possibile completare l'acquisto. Riprova.",
+  "store.pending": "Lo store sta ancora confermando questo pagamento. Il tuo abbonamento si apre appena avviene.",
   "store.restore": "Ripristina acquisti",
   "store.restoring": "Ripristino…",
   "store.none": "Nessun acquisto precedente trovato su questo account Apple.",

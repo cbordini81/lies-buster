@@ -582,6 +582,7 @@ const es = {
   "store.working": "Un momento…",
   "store.verified": "Tu suscripción está activa.",
   "store.failed": "No se pudo completar la compra. Inténtalo de nuevo.",
+  "store.pending": "La tienda todavía está confirmando este pago. Tu suscripción se abre en cuanto lo haga.",
   "store.restore": "Restaurar compras",
   "store.restoring": "Restaurando…",
   "store.none": "No se encontró ninguna compra anterior en esta cuenta de Apple.",

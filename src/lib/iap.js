@@ -109,7 +109,12 @@ export async function purchasePlan(plan) {
   if (!shell) throw new Error("In-app purchase is not available in this build");
   const productId = STORE_PRODUCTS[plan];
   if (!productId) throw new Error("Unknown plan");
-  return verify(await shell.purchase(productId));
+  const answer = await shell.purchase(productId);
+  // A cancelled sheet and a payment the store has yet to confirm carry no
+  // transaction to check, and neither is a failure worth an error on screen.
+  if (answer?.cancelled) return { cancelled: true };
+  if (answer?.pending) return { pending: true };
+  return verify(answer);
 }
 
 // Both stores require a restore action wherever a subscription is sold. Every

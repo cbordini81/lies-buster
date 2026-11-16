@@ -190,8 +190,11 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     }
 
     private func reply(id: Int, ok: Bool, payload: Any) {
-        let json = (try? JSONSerialization.data(withJSONObject: payload))
-            .flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
+        // Fragments allowed: the free-week answer is a bare true/false, and a
+        // store that cannot answer sends NSNull. Without this, those replies
+        // were dropped and the app believed no free week existed at all.
+        let json = (try? JSONSerialization.data(withJSONObject: payload, options: [.fragmentsAllowed]))
+            .flatMap { String(data: $0, encoding: .utf8) } ?? "null"
         webView.evaluateJavaScript("window.__lbStoreReply(\(id), \(ok ? "true" : "false"), \(json))")
     }
 
@@ -326,9 +329,10 @@ final class StoreBridge {
                     done(false, ["message": "The store could not verify that purchase"])
                 }
             case .userCancelled:
-                done(false, ["message": "Purchase cancelled"])
+                // Backing out of the App Store sheet is not a failure.
+                done(true, ["cancelled": true])
             case .pending:
-                done(false, ["message": "The purchase is pending approval"])
+                done(true, ["pending": true])
             @unknown default:
                 done(false, ["message": "The store could not complete that purchase"])
             }

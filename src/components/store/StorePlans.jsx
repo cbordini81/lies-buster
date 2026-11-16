@@ -65,7 +65,19 @@ export default function StorePlans({ onPurchased }) {
     setFailed(false);
     setMessage("");
     try {
-      await purchasePlan(plan);
+      const outcome = await purchasePlan(plan);
+      // Closing the store's own sheet changes nothing, so nothing is said.
+      if (outcome?.cancelled) {
+        setBusy(null);
+        return;
+      }
+      // A payment the store has not confirmed yet leaves the member to wait,
+      // not to pay a second time.
+      if (outcome?.pending) {
+        setMessage(t("store.pending"));
+        setBusy(null);
+        return;
+      }
       setMessage(t("store.verified"));
       setTimeout(finish, 1200);
     } catch (e) {
