@@ -1,6 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
-import { secrets } from 'base44:runtime';
-import { getSubscription, readSubscription, playConfigured } from '../../shared/googlePlay.ts';
+import { getSubscription, readSubscription, playConfigured, PLAY_PACKAGE } from '../../shared/googlePlay.ts';
 import { grantAccess, revokeAccess } from '../../shared/entitlement.ts';
 
 // Google Play real-time developer notifications — the Android counterpart of
@@ -47,8 +46,7 @@ export default async function (req) {
 
     // The topic carries notices for every app in the Cloud project; ours is the
     // only one this endpoint acts on.
-    const configuredPackage = String(secrets.get('GOOGLE_PLAY_PACKAGE_NAME') || '').trim();
-    if (configuredPackage && notice.packageName && String(notice.packageName) !== configuredPackage) {
+    if (notice.packageName && String(notice.packageName) !== PLAY_PACKAGE) {
       return Response.json({ ok: true, ignored: 'other package' });
     }
 

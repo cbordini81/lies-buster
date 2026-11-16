@@ -16,15 +16,20 @@ const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const API_BASE = 'https://androidpublisher.googleapis.com/androidpublisher/v3/applications';
 const SCOPE = 'https://www.googleapis.com/auth/androidpublisher';
 
-// Both secrets have to be set before a Play purchase can be checked at all.
+// The app's Play package name. This is a public identifier — the one the Android
+// build itself declares — not a credential, so it is kept here rather than in a
+// secret that would have to be filled in before a purchase could be checked.
+export const PLAY_PACKAGE = 'com.liesbuster.app';
+
+// The service account is the only credential Play needs: with it nothing can be
+// looked up at Google, so a purchase check refuses rather than guessing.
 export function playConfigured() {
   const account = String(secrets.get('GOOGLE_PLAY_SERVICE_ACCOUNT_JSON') || '').trim();
-  const pkg = String(secrets.get('GOOGLE_PLAY_PACKAGE_NAME') || '').trim();
-  return !!account && !!pkg;
+  return !!account;
 }
 
 function packageName() {
-  return String(secrets.get('GOOGLE_PLAY_PACKAGE_NAME') || '').trim();
+  return PLAY_PACKAGE;
 }
 
 // The plans this app sells on Play. The same identifiers are used in Play
