@@ -27,6 +27,47 @@ function packageName() {
   return String(secrets.get('GOOGLE_PLAY_PACKAGE_NAME') || '').trim();
 }
 
+// The plans this app sells on Play. The same identifiers are used in Play
+// Console and in STORE_PRODUCTS in src/lib/iap.js.
+export const PLAY_PRODUCTS: Record<string, string> = {
+  'com.liesbuster.premium.weekly': 'weekly',
+  'com.liesbuster.premium.monthly': 'monthly',
+  'com.liesbuster.premium.yearly': 'yearly',
+};
+
+// States in which the member is still entitled to what they paid for. CANCELED
+// belongs here on purpose: Play reports it the moment auto-renew is switched
+// off, and the subscription keeps running until its paid period ends — the
+// expiry date decides access, not this state.
+const ALLOWED_STATES = new Set([
+  'SUBSCRIPTION_STATE_ACTIVE',
+  'SUBSCRIPTION_STATE_IN_GRACE_PERIOD',
+  'SUBSCRIPTION_STATE_CANCELED',
+]);
+
+// Reads Google's record of a subscription into the facts access depends on:
+// which of our plans it carries, whether it is still allowed to run, and when
+// the paid period ends. Shared by the purchase check and the renewal notices,
+// so the two can never disagree about the same subscription.
+export function readSubscription(subscription: Record<string, unknown>) {
+  const state = String((subscription as any)?.subscriptionState || '');
+  const lines = Array.isArray((subscription as any)?.lineItems)
+    ? (subscription as any).lineItems
+    : [];
+  const ours = lines.filter((item: any) => PLAY_PRODUCTS[String(item?.productId || '')]);
+  const expiresAt = ours.reduce(
+    (latest: number, item: any) => Math.max(latest, Date.parse(String(item?.expiryTime || '')) || 0),
+    0
+  );
+  return {
+    state,
+    allowedState: ALLOWED_STATES.has(state),
+    productId: ours.length ? String(ours[0].productId) : '',
+    plan: ours.length ? PLAY_PRODUCTS[String(ours[0].productId)] : '',
+    expiresAt,
+  };
+}
+
 function base64Url(input) {
   const bytes = typeof input === 'string' ? new TextEncoder().encode(input) : input;
   let binary = '';

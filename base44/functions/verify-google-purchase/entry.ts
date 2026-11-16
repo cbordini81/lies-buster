@@ -5,6 +5,7 @@ import {
   getSubscription,
   acknowledgeSubscription,
   playConfigured,
+  readSubscription,
 } from '../../shared/googlePlay.ts';
 
 // Turns one Play Store purchase into a membership — the Android counterpart of
@@ -16,23 +17,9 @@ import {
 // all fail here. Only then is access written, through the same service-role
 // path the Stripe, PayPal and App Store paths use.
 
-// Play product id -> plan. The same identifiers are used in Play Console and in
-// STORE_PRODUCTS in src/lib/iap.js.
-const PRODUCT_PLANS: Record<string, string> = {
-  'com.liesbuster.premium.weekly': 'weekly',
-  'com.liesbuster.premium.monthly': 'monthly',
-  'com.liesbuster.premium.yearly': 'yearly',
-};
-
-// States in which the member is still entitled to what they paid for. CANCELED
-// belongs here on purpose: Play reports it the moment auto-renew is switched
-// off, and the subscription keeps running until its paid period ends — the
-// expiry date decides access, not this state.
-const ALLOWED_STATES = new Set([
-  'SUBSCRIPTION_STATE_ACTIVE',
-  'SUBSCRIPTION_STATE_IN_GRACE_PERIOD',
-  'SUBSCRIPTION_STATE_CANCELED',
-]);
+// The plans, their states and the paid period's end all come from
+// readSubscription in shared/googlePlay.ts, so the renewal notices that extend a
+// membership read a subscription exactly the way this check does.
 
 export default async function (req) {
   try {
@@ -60,23 +47,17 @@ export default async function (req) {
     }
     const subscription = checked.subscription || {};
 
-    const state = String(subscription.subscriptionState || '');
-    if (!ALLOWED_STATES.has(state)) {
-      return Response.json({ active: false, error: 'That subscription is no longer active' }, { status: 400 });
-    }
-
     // The subscription's line items name the plans on it. Only ours count, and
     // the latest expiry among them is the one that matters.
-    const lines = Array.isArray(subscription.lineItems) ? subscription.lineItems : [];
-    const ours = lines.filter((item) => PRODUCT_PLANS[String(item?.productId || '')]);
-    if (!ours.length) {
+    const read = readSubscription(subscription);
+    if (!read.allowedState) {
+      return Response.json({ active: false, error: 'That subscription is no longer active' }, { status: 400 });
+    }
+    if (!read.plan) {
       return Response.json({ active: false, error: 'This purchase is not one of our plans' }, { status: 400 });
     }
-    const plan = PRODUCT_PLANS[String(ours[0].productId)];
-    const expiresAt = ours.reduce(
-      (latest, item) => Math.max(latest, Date.parse(String(item?.expiryTime || '')) || 0),
-      0
-    );
+    const plan = read.plan;
+    const expiresAt = read.expiresAt;
     if (!expiresAt || expiresAt <= Date.now()) {
       return Response.json({ active: false, error: 'That subscription has expired' }, { status: 400 });
     }
@@ -109,7 +90,7 @@ export default async function (req) {
     // so it is acknowledged here, once the membership is safe. A failure is
     // logged and never takes the membership back.
     if (String(subscription.acknowledgementState || '') !== 'ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED') {
-      const acked = await acknowledgeSubscription(String(ours[0].productId), purchaseToken);
+      const acked = await acknowledgeSubscription(read.productId, purchaseToken);
       if (acked.error) console.error('Play acknowledge failed:', acked.error);
     }
 
