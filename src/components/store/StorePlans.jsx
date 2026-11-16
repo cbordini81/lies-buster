@@ -3,6 +3,8 @@ import localize from "@/lib/i18n/localize";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
+import { base44 } from "@/api/base44Client";
+import { useAuth } from "@/lib/AuthContext";
 import {
   introOfferEligible,
   loadStorePrices,
@@ -26,6 +28,7 @@ const PLANS = [
  */
 export default function StorePlans({ onPurchased }) {
   const { t } = useTranslation();
+  const { isAuthenticated } = useAuth();
   // Only for the wording: Apple and Google name themselves differently, and a
   // Play build must never send the member to their App Store settings.
   const android = storePlatform() === "android";
@@ -47,7 +50,17 @@ export default function StorePlans({ onPurchased }) {
 
   const finish = () => (onPurchased ? onPurchased() : window.location.reload());
 
+  // A store purchase is checked against a signed-in member, so a guest is sent
+  // to sign in first: paying before an account exists takes the money and
+  // leaves nothing to attach the membership to.
+  const needsAccount = () => {
+    if (isAuthenticated) return false;
+    base44.auth.redirectToLogin(window.location.pathname);
+    return true;
+  };
+
   const buy = async (plan) => {
+    if (needsAccount()) return;
     setBusy(plan);
     setFailed(false);
     setMessage("");
@@ -67,6 +80,9 @@ export default function StorePlans({ onPurchased }) {
   // it there. A tap that arrives while this screen is open does the same.
   useEffect(() => {
     const start = (plan) => {
+      // The intent stays stored while a guest signs in, so the purchase they
+      // tapped in the App Store resumes on the way back.
+      if (needsAccount()) return;
       clearPromoPlan();
       buy(plan);
     };
@@ -76,6 +92,7 @@ export default function StorePlans({ onPurchased }) {
   }, []);
 
   const restore = async () => {
+    if (needsAccount()) return;
     setBusy("restore");
     setFailed(false);
     setMessage("");

@@ -78,10 +78,12 @@ export default async function (req) {
       return Response.json({ ok: true, handled: 'revoked', type, subtype });
     }
 
-    await grantAccess(base44, memberId, {
-      apple_original_transaction_id: originalId,
-      apple_expires_date: expiresAt ? new Date(expiresAt).toISOString() : '',
-    });
+    // A notice that carries no expiry must never blank the date an earlier one
+    // recorded: an empty date reads as "no limit" and would hold the membership
+    // open indefinitely.
+    const granted: Record<string, unknown> = { apple_original_transaction_id: originalId };
+    if (expiresAt > 0) granted.apple_expires_date = new Date(expiresAt).toISOString();
+    await grantAccess(base44, memberId, granted);
     return Response.json({ ok: true, handled: 'granted', type, subtype });
   } catch (error) {
     console.error('apple-server-notifications failed:', error.message);

@@ -45,7 +45,18 @@ export default async function (req) {
     const transaction = checked.payload || {};
 
     const bundleId = String(secrets.get('APPLE_BUNDLE_ID') || '').trim();
-    if (bundleId && String(transaction.bundleId || '') !== bundleId) {
+    // Without the configured identifier the receipt cannot be tied to this app,
+    // and another developer may register the very same product ids in their own
+    // app — so an unset secret refuses the purchase instead of skipping the
+    // check.
+    if (!bundleId) {
+      console.error('APPLE_BUNDLE_ID is not set: App Store purchases cannot be tied to this app');
+      return Response.json(
+        { active: false, error: 'App Store purchases are not available yet' },
+        { status: 503 }
+      );
+    }
+    if (String(transaction.bundleId || '') !== bundleId) {
       console.error('App Store receipt bundle mismatch:', {
         receipt: String(transaction.bundleId || '').length,
         configured: bundleId.length,
