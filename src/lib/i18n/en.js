@@ -221,6 +221,7 @@ const en = {
   "plans.currentPlan": "Current plan",
   "plans.perWeek": "/week",
   "plans.perMonth": "/month",
+  "plans.onePayment": " one payment",
   "plans.perYear": "/year",
   "plans.promo": "Promo code",
   "plans.apply": "Apply",
@@ -595,6 +596,7 @@ const en = {
 
   // In-app purchase (App Store build)
   "store.subscribe": "Subscribe",
+  "store.buy": "Buy",
   "store.working": "One moment…",
   "store.verified": "Your membership is active.",
   "store.failed": "The purchase could not be completed. Please try again.",
@@ -602,7 +604,7 @@ const en = {
   "store.restoring": "Restoring…",
   "store.none": "No previous purchase was found on this Apple account.",
   "store.none.google": "No previous purchase was found on this Google account.",
-  "store.renewal.google": "Payment is charged to your Google Play account at confirmation. The subscription renews automatically for the same period unless cancelled at least 24 hours before it ends, and can be managed or cancelled in your Play Store subscriptions.",
+  "store.renewal.google": "The 7-day pass is a single payment and never renews. Monthly and yearly plans are charged to your Google Play account at confirmation and renew automatically for the same period unless cancelled at least 24 hours before it ends; both can be managed or cancelled in your Play Store subscriptions.",
   "store.renewal": "Payment is charged to your App Store account at confirmation. The subscription renews automatically for the same period unless cancelled at least 24 hours before it ends, and can be managed or cancelled in your App Store account settings.",
   "store.terms": "Terms of Use",
   "store.privacy": "Privacy Policy",

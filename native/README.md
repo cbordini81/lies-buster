@@ -19,7 +19,8 @@ switches to the store paywall for good.
    those three ids, each with prices. A free first week as an introductory
    offer on the weekly plan is optional; the app reads eligibility from Apple.
 3. **Play Console** — one subscription per id, each with a base plan and its
-   prices.
+   prices. The weekly product's base plan must be **prepaid**, not
+   auto-renewing: Android sells it as a non-renewing 7-day pass.
 4. **Secrets** — the App Store check needs no key of its own, only
    `APPLE_BUNDLE_ID` matching the iOS bundle id. The Play check needs
    `GOOGLE_PLAY_PACKAGE_NAME` and `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` (a service

@@ -221,6 +221,7 @@ const it = {
   "plans.currentPlan": "Piano attuale",
   "plans.perWeek": "/settimana",
   "plans.perMonth": "/mese",
+  "plans.onePayment": " un unico pagamento",
   "plans.perYear": "/anno",
   "plans.promo": "Codice promozionale",
   "plans.apply": "Applica",
@@ -587,6 +588,7 @@ const it = {
 
   // Acquisti in-app (versione App Store)
   "store.subscribe": "Abbonati",
+  "store.buy": "Acquista",
   "store.working": "Un momento…",
   "store.verified": "Il tuo abbonamento è attivo.",
   "store.failed": "Non è stato possibile completare l'acquisto. Riprova.",
@@ -594,7 +596,7 @@ const it = {
   "store.restoring": "Ripristino…",
   "store.none": "Nessun acquisto precedente trovato su questo account Apple.",
   "store.none.google": "Nessun acquisto precedente trovato su questo account Google.",
-  "store.renewal.google": "Il pagamento viene addebitato sul tuo account Google Play alla conferma. L'abbonamento si rinnova automaticamente per lo stesso periodo salvo disdetta almeno 24 ore prima della scadenza, e puoi gestirlo o disdirlo nelle sottoscrizioni del Play Store.",
+  "store.renewal.google": "Il pass di 7 giorni è un pagamento unico e non si rinnova. I piani mensile e annuale vengono addebitati sul tuo account Google Play alla conferma e si rinnovano automaticamente per lo stesso periodo salvo disdetta almeno 24 ore prima della scadenza; puoi gestirli o disdirli nelle sottoscrizioni del Play Store.",
   "store.renewal": "Il pagamento viene addebitato sul tuo account App Store alla conferma. L'abbonamento si rinnova automaticamente per lo stesso periodo salvo disdetta almeno 24 ore prima della scadenza, e puoi gestirlo o disdirlo nelle impostazioni del tuo account App Store.",
   "store.terms": "Termini d'uso",
   "store.privacy": "Informativa sulla privacy",
