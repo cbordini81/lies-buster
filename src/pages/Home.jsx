@@ -189,7 +189,7 @@ export default function Home() {
   // to open, so the bell lands the member straight on the reply.
   const [communityIntent, setCommunityIntent] = useState(null);
   const [showFeed, setShowFeed] = useState(false);
-  // A visitor's three free analyses for today: how many are left, and whether
+  // A visitor's three free analyses in total: how many are left, and whether
   // they have run out. Subscribing is what lifts the cap.
   const [guestLeft, setGuestLeft] = useState(null);
   const [guestLimited, setGuestLimited] = useState(false);
@@ -262,7 +262,7 @@ export default function Home() {
       if (guest && typeof res?.guest_remaining === "number") setGuestLeft(res.guest_remaining);
     } catch (e) {
       setAnalyzing(false);
-      // 429 is the visitor's three free analyses for today being spent.
+      // 429 is the visitor's three free analyses being spent.
       if ((e?.response?.status || e?.status) === 429) {
         setGuestLimited(true);
         setGuestLeft(0);
