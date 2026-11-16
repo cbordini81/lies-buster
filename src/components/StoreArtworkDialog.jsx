@@ -66,6 +66,11 @@ const GROUPS = [
     hint: "App Store Connect needs only the two medium iPhone sizes; the rest are the other slots it accepts.",
     files: [
       {
+        label: "App Store — Mac screenshot 1 (2880 × 1800)",
+        name: "lies-buster-mac-1-2880x1800.jpg",
+        url: `${PACK_ART}380c97fb1_lies-buster-mac-2880x1800.jpg`,
+      },
+      {
         label: "App Store — screenshot 1, the search card (1206 × 2622)",
         name: "1-lies-buster-card-1206x2622.png",
         url: `${PACK_ART}efae6ff3e_lies-buster-search-card-1206x2622.png`,
