@@ -241,7 +241,7 @@ export default function StoreArtworkDialog({ open, onOpenChange }) {
                   <Image
                     src={file.url}
                     alt=""
-                    className="w-10 h-16 rounded-md shrink-0 bg-slate-100"
+                    className="w-14 h-24 rounded-md shrink-0 bg-slate-100"
                     fittingType="fill"
                   />
                   <span className="flex-1">
