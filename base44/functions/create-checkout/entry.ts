@@ -1,7 +1,6 @@
 import { secrets } from "base44:runtime";
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.52";
 import { getClientIP, createRateLimiter } from "../../shared/rateLimit.ts";
-import { findLedger } from "../../shared/trialLedger.ts";
 
 // Bound checkout-session creation per IP per hour so a public caller cannot
 // spam Stripe API calls with the app's credentials.
@@ -10,11 +9,12 @@ const checkoutLimiter = createRateLimiter(10);
 // Server-side source of truth for plan → Stripe Price ID. Mirrors src/lib/pricing.js
 // so the client can never substitute an arbitrary price ID or trial length.
 const STRIPE_PRICE_MAP = {
-  weekly: {
-    aud: "price_1ULk8ADLjAzi7rf7sQXrbzPJ",
-    usd: "price_1ULk8BDLjAzi7rf7KU9xgXkr",
-    eur: "price_1ULk8BDLjAzi7rf7TXBbzfnI",
-    gbp: "price_1ULk8BDLjAzi7rf7LhSEqEW7"
+  // One-time price: seven days of access, paid once.
+  pass: {
+    aud: "price_1UcHwQDLjAzi7rf7Mk7l5PaC",
+    usd: "price_1UcHwQDLjAzi7rf7Tusu936j",
+    eur: "price_1UcHwQDLjAzi7rf7tqehT9Ed",
+    gbp: "price_1UcHwQDLjAzi7rf7WQHe07g9"
   },
   monthly: {
     aud: "price_1ULk8BDLjAzi7rf7Y2YZTPaK",
@@ -31,8 +31,8 @@ const STRIPE_PRICE_MAP = {
 };
 
 const VALID_CURRENCIES = ["aud", "usd", "eur", "gbp"];
-// Only the weekly plan offers a free trial, and only for 7 days.
-const TRIAL_DAYS = { weekly: 7 };
+// The pass is one payment for seven days; the memberships recur.
+const ONE_TIME_PLANS = new Set(["pass"]);
 
 export default async function(req) {
   try {
@@ -56,8 +56,14 @@ export default async function(req) {
     // a live membership blocks — a lapsed App Store one is free to buy again.
     const accessRes = await base44.asServiceRole.entities.Entitlement.filter({ user_id: user.id }, { limit: 1 });
     const accessEnt = accessRes?.items?.[0];
-    const appleExpiry = accessEnt?.apple_expires_date ? new Date(accessEnt.apple_expires_date).getTime() : 0;
-    if (accessEnt?.premium_unlocked && (!appleExpiry || appleExpiry > Date.now())) {
+    // Every dated purchase counts, so a pass that has run out never blocks a
+    // new purchase and a live one always does.
+    const accessEnd = Math.max(
+      accessEnt?.apple_expires_date ? new Date(accessEnt.apple_expires_date).getTime() : 0,
+      accessEnt?.google_expires_date ? new Date(accessEnt.google_expires_date).getTime() : 0,
+      accessEnt?.pass_expires_date ? new Date(accessEnt.pass_expires_date).getTime() : 0
+    );
+    if (accessEnt?.premium_unlocked && (!accessEnd || accessEnd > Date.now())) {
       console.log("Stripe checkout refused: member already has an active subscription");
       return Response.json({ error: "Already subscribed", error_code: "already_subscribed" }, { status: 409 });
     }
@@ -74,36 +80,17 @@ export default async function(req) {
     if (!priceId) {
       return Response.json({ error: "Invalid plan" }, { status: 400 });
     }
-    const trialDays = TRIAL_DAYS[planSlug] || 0;
+    const oneTime = ONE_TIME_PLANS.has(planSlug);
 
     const key = secrets.get("STRIPE_SECRET_KEY");
     // The app id is what ties a Stripe session back to Base44's transaction
     // tracking, so read it from either place the platform exposes it.
     const appId = secrets.get("BASE44_APP_ID") || Deno.env.get("BASE44_APP_ID") || "";
 
-    // The weekly plan opens with a free first week (7 days), one per signed-in
-    // user. Eligibility lives on the admin-only Entitlement entity as
-    // plan_trial_used, deliberately separate from trial_used (the app's own
-    // first-use 7-day trial): using one must never consume the other, and the
-    // browser cannot write either flag. No phone number is collected.
-    // Eligibility is read here, but the free week is only recorded as spent by
-    // the webhook, once Stripe confirms the subscription actually started. An
-    // abandoned checkout must never cost a member the week they were promised.
-    let effectiveTrialDays = trialDays;
-    if (trialDays > 0) {
-      const entRes = await base44.asServiceRole.entities.Entitlement.filter({ user_id: user.id }, { limit: 1 });
-      const ent = entRes?.items?.[0];
-      // The address ledger covers a member who deleted their account and signed
-      // up again: their Entitlement is gone, but the free week stays spent.
-      if (ent?.plan_trial_used) effectiveTrialDays = 0;
-      else {
-        const ledger = await findLedger(base44, user.email);
-        if (ledger?.plan_trial_used || ledger?.ledgerUnavailable) effectiveTrialDays = 0;
-      }
-    }
-
     const params = new URLSearchParams();
-    params.append("mode", "subscription");
+    // A pass is a single payment. Everything else is a recurring membership, so
+    // only a membership carries subscription details at all.
+    params.append("mode", oneTime ? "payment" : "subscription");
     // Restrict to card-only. Klarna collects a phone number in its own hosted
     // flow, which the phone_number_collection=false setting does not suppress.
     // Link asks the customer for a phone number while enrolling, and it rides
@@ -122,24 +109,20 @@ export default async function(req) {
     params.append("success_url", `${appUrl}/?success=true`);
     params.append("cancel_url", `${appUrl}/`);
     params.append("metadata[base44_app_id]", appId || "");
-    params.append("subscription_data[metadata][base44_app_id]", appId || "");
+    if (!oneTime) params.append("subscription_data[metadata][base44_app_id]", appId || "");
     // The paying app user's id, taken from the authenticated session (never from
     // the client body). The webhook resolves the member from this id, so a
     // completed payment always unlocks the right account — email matching alone
     // silently failed, because the User entity cannot be filtered by email.
     params.append("metadata[base44_user_id]", user.id);
-    params.append("subscription_data[metadata][base44_user_id]", user.id);
+    // The plan is written on the session too, so the webhook can tell a pass
+    // from a membership without re-reading the price.
+    params.append("metadata[plan]", planSlug);
+    if (!oneTime) params.append("subscription_data[metadata][base44_user_id]", user.id);
     if (email) params.append("customer_email", email);
     // Explicitly disable phone-number collection on the Stripe Checkout page,
     // overriding any account-level Dashboard default that would prompt for it.
     params.append("phone_number_collection[enabled]", "false");
-    if (effectiveTrialDays > 0) {
-      params.append("subscription_data[trial_period_days]", String(effectiveTrialDays));
-      // Marks the session that granted the free week, so the webhook knows to
-      // record it as spent once the payment is confirmed.
-      params.append("metadata[plan_trial_applied]", "1");
-    }
-
     let promoInvalid = false;
     let promotionId = null;
     if (promotion_code) {

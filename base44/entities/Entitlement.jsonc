@@ -24,7 +24,12 @@
     "plan_trial_used": {
       "type": "boolean",
       "default": false,
-      "description": "Whether the one-time free first week on the weekly plan has been used. Deliberately separate from trial_used (the app's own first-use 7-day trial) so neither trial consumes the other"
+      "description": "Retired: the free first week on the weekly plan was removed with the plan itself. Kept so older records still read."
+    },
+    "pass_expires_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the 7-day pass this member bought runs out. A pass is a single payment that never renews, so access is refused past this date and nothing is ever charged again"
     },
     "paypal_subscription_id": {
       "type": "string",

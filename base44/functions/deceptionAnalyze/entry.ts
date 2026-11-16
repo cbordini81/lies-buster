@@ -10,11 +10,11 @@ import { getClientIP } from "../../shared/rateLimit.ts";
 const LANGS = new Set(["en", "it", "es"]);
 const MAX_CHARS = 20000;
 
-// A visitor with no account gets three analyses a day; subscribing is what lifts
-// the cap. Each use is kept as its own record, so the count survives a restart
-// and rolls over by itself once a use is a day old.
-const GUEST_DAILY_LIMIT = 3;
-const DAY_MS = 24 * 60 * 60 * 1000;
+// A visitor with no account gets three analyses in total: the free look at what
+// the app does. Signing in starts the app's own 7-day trial, and a membership
+// lifts the cap entirely. Each use is kept as its own record so the count
+// survives a restart — and it never resets. Three means three.
+const GUEST_FREE_LIMIT = 3;
 
 // One visitor's uses are counted together without storing their address.
 async function guestKey(ip: string): Promise<string> {
@@ -28,18 +28,8 @@ async function guestKey(ip: string): Promise<string> {
 
 async function guestUsage(base44, req: Request) {
   const key = await guestKey(getClientIP(req));
-  const since = new Date(Date.now() - DAY_MS).toISOString();
-  const recent = await base44.asServiceRole.entities.GuestUsage.filter({
-    key,
-    created_date: { $gte: since },
-  });
-  // Uses older than a day no longer count, so their records go.
-  await base44.asServiceRole.entities.GuestUsage.deleteMany({
-    key,
-    created_date: { $lt: since },
-  }).catch(() => {});
-  const used = Array.isArray(recent) ? recent.length : 0;
-  return { key, remaining: Math.max(0, GUEST_DAILY_LIMIT - used) };
+  const used = await base44.asServiceRole.entities.GuestUsage.count({ key });
+  return { key, remaining: Math.max(0, GUEST_FREE_LIMIT - used) };
 }
 
 export default async function (req: Request): Promise<Response> {
@@ -57,7 +47,7 @@ export default async function (req: Request): Promise<Response> {
       if (usage.remaining <= 0) {
         return Response.json(
           {
-            error: "You have used your three free analyses for today.",
+            error: "You have used your three free analyses.",
             code: "guest_limit",
           },
           { status: 429 }

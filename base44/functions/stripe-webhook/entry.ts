@@ -1,6 +1,9 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { secrets } from 'base44:runtime';
-import { revokeAccess, grantAccess, resolvePayingUser, markPlanTrialUsed } from '../../shared/entitlement.ts';
+import { revokeAccess, grantAccess, resolvePayingUser } from '../../shared/entitlement.ts';
+
+// The 7-day pass is one payment for seven days of access, then it ends.
+const PASS_DAYS = 7;
 
 // Verifies the Stripe-Signature header using HMAC-SHA256 (Web Crypto).
 // Returns the timestamp if valid, null otherwise.
@@ -51,7 +54,7 @@ async function getCustomerEmail(customerId) {
 // the caller can record anything else about the purchase. Returns null when no
 // account matched, so the caller can answer 5xx and let Stripe retry — a payment
 // that granted nothing must never be acknowledged as delivered.
-async function updateUserPremium(base44, { userId, email }, premiumValue) {
+async function updateUserPremium(base44, { userId, email }, premiumValue, extra = {}) {
   const user = await resolvePayingUser(base44, { userId, email });
   if (!user) {
     console.error(`No app user matched the payment (user id: ${userId || '-'}, email: ${email || '-'})`);
@@ -62,7 +65,7 @@ async function updateUserPremium(base44, { userId, email }, premiumValue) {
     console.log(`Access revoked for user ${user.id}`);
     return user;
   }
-  await grantAccess(base44, user.id);
+  await grantAccess(base44, user.id, extra);
   console.log(`Access granted for user ${user.id}`);
   return user;
 }
@@ -89,9 +92,8 @@ export default async function (req) {
     let customerEmail = null;
     let customerUserId = null;
     let premiumValue = null;
-    // True when this purchase carried the one-time free first week, which is
-    // recorded as spent only after the payment is confirmed.
-    let planTrialApplied = false;
+    // Set only for a one-time pass payment: the moment the seven days end.
+    let passExpiry = null;
 
     switch (event.type) {
       case 'checkout.session.completed':
@@ -113,7 +115,13 @@ export default async function (req) {
         }
         customerEmail = session.customer_email || session.customer_details?.email;
         customerUserId = session.metadata?.base44_user_id || null;
-        planTrialApplied = session.metadata?.plan_trial_applied === '1';
+        // A one-time payment is the 7-day pass: seven days and then it simply
+        // ends. Nothing recurs, so nothing is ever charged again, and the pass
+        // date is what refuses access afterwards.
+        if (session.mode === 'payment') {
+          passExpiry = new Date(Date.now() + PASS_DAYS * 24 * 60 * 60 * 1000).toISOString();
+          console.log(`7-day pass paid on ${session.id}, good until ${passExpiry}`);
+        }
         premiumValue = true;
         break;
       }
@@ -169,17 +177,16 @@ export default async function (req) {
     }
 
     if (premiumValue !== null) {
-      const applied = await updateUserPremium(base44, { userId: customerUserId, email: customerEmail }, premiumValue);
+      const applied = await updateUserPremium(
+        base44,
+        { userId: customerUserId, email: customerEmail },
+        premiumValue,
+        passExpiry ? { pass_expires_date: passExpiry } : {}
+      );
       if (!applied) {
         // Never acknowledge an access change we could not apply: a 5xx makes
         // Stripe retry the event instead of stranding a paying member.
         return Response.json({ error: 'Access could not be applied' }, { status: 500 });
-      }
-      // The free first week is spent here, on a purchase Stripe has confirmed —
-      // never when the checkout page was merely opened and then abandoned.
-      if (planTrialApplied && premiumValue === true) {
-        await markPlanTrialUsed(base44, applied.id);
-        console.log(`Free first week recorded as used for ${applied.id}`);
       }
     }
 

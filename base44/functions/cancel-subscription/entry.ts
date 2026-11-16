@@ -106,12 +106,19 @@ export default async function (req) {
     // recorded PayPal subscription counts as a membership only while PayPal
     // reports it ACTIVE; an abandoned checkout must not look like one.
     if (!body.confirm) {
+      // has_subscription answers the only question the app asks: is something
+      // actually billing? A 7-day pass is a paid membership with nothing to
+      // cancel, so it must not offer a cancel button that would end it early.
       if (paypalSubId && await isPayPalSubscriptionLive(paypalSubId)) {
-        return Response.json({ active: premium, provider: "paypal" });
+        return Response.json({ active: premium, provider: "paypal", has_subscription: true });
       }
       const customerId = await findStripeCustomer(user.email);
       const openIds = customerId ? await findOpenStripeSubscriptions(customerId) : [];
-      return Response.json({ active: premium, provider: openIds.length ? "stripe" : "none" });
+      return Response.json({
+        active: premium,
+        provider: openIds.length ? "stripe" : "none",
+        has_subscription: openIds.length > 0,
+      });
     }
 
     if (!ent) return Response.json({ canceled: true, provider: "none" });

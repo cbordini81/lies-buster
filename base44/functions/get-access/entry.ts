@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { requireUser } from '../../shared/auth.ts';
 import { findLedger, stampLedger } from '../../shared/trialLedger.ts';
+import { paidAccessEnd } from '../../shared/entitlement.ts';
 
 // Returns the caller's current access status. On first app use by a new user,
 // creates the Entitlement record (via service-role, admin-only writes) with a
@@ -9,10 +10,8 @@ import { findLedger, stampLedger } from '../../shared/trialLedger.ts';
 // trial_used is still false. Admins and active subscribers keep full access and
 // are never given a trial.
 //
-// Response: { access: "subscription" | "trial" | "expired", trial_end_date, premium,
-//            plan_trial_available } — the last flag tells the pricing screen
-//            whether the one-time free first week on the weekly plan is still
-//            available (independent of the app's own first-use trial).
+// Response: { access: "subscription" | "trial" | "expired", trial_end_date,
+//            premium, pass_expires_date, all_features }.
 
 const TRIAL_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -23,9 +22,8 @@ export default async function (req) {
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
     if (user.role === 'admin') {
-      // Admins keep full access without a personal trial, but the free-week
-      // flag still belongs to them: report it truthfully so the pricing screen
-      // never promises a free week that checkout would not actually apply.
+      // Admins keep full access without a personal trial. The override is still
+      // read, so a screen that shows what the member can open agrees with them.
       const adminEntRes = await base44.asServiceRole.entities.Entitlement.filter(
         { user_id: user.id },
         { limit: 1 }
@@ -34,7 +32,7 @@ export default async function (req) {
         access: 'subscription',
         premium: true,
         trial_end_date: null,
-        plan_trial_available: !adminEntRes?.items?.[0]?.plan_trial_used,
+        pass_expires_date: adminEntRes?.items?.[0]?.pass_expires_date || null,
         // Owner-granted override, reported as-is so the feature gates on the
         // client open for a member who was granted it.
         all_features: !!adminEntRes?.items?.[0]?.all_features,
@@ -111,21 +109,17 @@ export default async function (req) {
     // A store membership lasts only as long as the subscription the store last
     // reported — the same rule the backend gates apply, so the screen and the
     // features never disagree once a subscription has lapsed.
-    const storeEnd = Math.max(
-      ent.apple_expires_date ? new Date(ent.apple_expires_date).getTime() : 0,
-      ent.google_expires_date ? new Date(ent.google_expires_date).getTime() : 0
-    );
-    const subActive = !!ent.premium_unlocked && (!storeEnd || storeEnd > Date.now());
+    const paidEnd = paidAccessEnd(ent);
+    const subActive = !!ent.premium_unlocked && (!paidEnd || paidEnd > Date.now());
     const access = subActive ? 'subscription' : trialActive ? 'trial' : 'expired';
 
     return Response.json({
       access,
       trial_end_date: ent.trial_end_date || null,
       premium: subActive,
-      // Whether the free first week on the weekly plan is still available, so
-      // the pricing screen shows the trial terms to eligible users and
-      // immediate billing to anyone who has already had it.
-      plan_trial_available: !ent.plan_trial_used && !ledger?.plan_trial_used,
+      // When a 7-day pass runs out, so the app can show the days that remain
+      // instead of implying a membership that will bill again.
+      pass_expires_date: ent.pass_expires_date || null,
       // Owner-granted all-features override — opens the analysis-count
       // features for this member without touching their role or billing.
       all_features: !!ent.all_features,

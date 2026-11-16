@@ -652,9 +652,9 @@ export default function Home() {
 
             {guest && guestLeft > 0 && !guestLimited &&
             <p className="mt-3 text-xs text-neutral-500 text-center">
-                {lang === "it" ? `${guestLeft} di 3 analisi gratuite rimaste oggi`
-                  : lang === "es" ? `${guestLeft} de 3 análisis gratuitos restantes hoy`
-                    : `${guestLeft} of 3 free analyses left today`}
+                {lang === "it" ? `${guestLeft} di 3 analisi gratuite rimaste`
+                  : lang === "es" ? `${guestLeft} de 3 análisis gratuitos restantes`
+                    : `${guestLeft} of 3 free analyses left`}
               </p>
             }
 

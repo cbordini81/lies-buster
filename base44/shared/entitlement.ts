@@ -1,5 +1,3 @@
-import { stampLedger } from './trialLedger.ts';
-
 // Authoritative access check — shared by all gated backend functions.
 //
 // Reads the Entitlement entity — whose writes are admin-only (set by the
@@ -17,6 +15,19 @@ import { stampLedger } from './trialLedger.ts';
 //   3. The user is within their one-time 7-day first-use trial
 //      (trial_end_date is in the future).
 
+// The last moment a paid membership is still good for: the furthest of the
+// store subscription the store last reported and any 7-day pass. 0 means "no
+// dated purchase", which is the case for a web membership that its own webhook
+// ends on cancellation.
+export function paidAccessEnd(ent) {
+  if (!ent) return 0;
+  return Math.max(
+    ent.apple_expires_date ? new Date(ent.apple_expires_date).getTime() : 0,
+    ent.google_expires_date ? new Date(ent.google_expires_date).getTime() : 0,
+    ent.pass_expires_date ? new Date(ent.pass_expires_date).getTime() : 0
+  );
+}
+
 export async function hasFullAccess(base44, user) {
   if (!user?.id) return false;
   if (user.role === 'admin') return true;
@@ -31,14 +42,11 @@ export async function hasFullAccess(base44, user) {
   const ent = res?.items?.[0];
   if (!ent) return false;
   if (ent.premium_unlocked) {
-    // A store membership is only as long as the subscription the store last
-    // reported: past that date it has lapsed, whether or not the cancellation
-    // notice reached us. Web memberships carry no such date and are unaffected.
-    const storeEnd = Math.max(
-      ent.apple_expires_date ? new Date(ent.apple_expires_date).getTime() : 0,
-      ent.google_expires_date ? new Date(ent.google_expires_date).getTime() : 0
-    );
-    if (!storeEnd || storeEnd > Date.now()) return true;
+    // A paid membership lasts only as long as the last thing paid for: the
+    // store subscription it last reported, or a 7-day pass. Past that date it
+    // has lapsed, whether or not a cancellation notice reached us.
+    const paidEnd = paidAccessEnd(ent);
+    if (!paidEnd || paidEnd > Date.now()) return true;
   }
   if (ent.trial_end_date && new Date(ent.trial_end_date).getTime() > Date.now()) {
     return true;
@@ -90,26 +98,6 @@ export async function grantAccess(base44, userId, extra = {}) {
     [{ user_id: userId, premium_unlocked: true, ...extra }],
     { key: 'user_id' }
   );
-}
-
-// Records that the member has spent the one-time free first week on the weekly
-// plan. It is written only once the provider confirms the subscription actually
-// started, so a checkout someone opened and abandoned never costs them the week
-// they were promised.
-export async function markPlanTrialUsed(base44, userId) {
-  if (!userId) return;
-  await base44.asServiceRole.entities.Entitlement.upsert(
-    [{ user_id: userId, plan_trial_used: true }],
-    { key: 'user_id' }
-  );
-  // Stamp the address too: the Entitlement row is deleted with the account, and
-  // the free week must stay spent even after that.
-  try {
-    const user = await base44.asServiceRole.entities.User.get(userId);
-    await stampLedger(base44, user?.email, { plan_trial_used: true });
-  } catch (e) {
-    console.error('plan trial ledger stamp failed:', e.message);
-  }
 }
 
 // Finds an app user id by email address. The runtime refuses filter() on the

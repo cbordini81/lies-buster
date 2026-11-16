@@ -33,9 +33,10 @@ export default function MembershipCancel() {
       .then((res) => {
         if (!alive) return;
         const data = res?.data || {};
-        // Offer cancellation whenever there is something to cancel: an active
-        // membership, or a subscription already recorded with a provider.
-        setHasMembership(Boolean(data.active) || Boolean(data.provider && data.provider !== "none"));
+        // Offer cancellation only when a provider is actually billing. A member
+        // on a 7-day pass has nothing to cancel — it ends by itself — and a
+        // cancel button there would cut the days they paid for short.
+        setHasMembership(Boolean(data.has_subscription));
         setLoaded(true);
       })
       .catch(() => alive && setLoaded(true));

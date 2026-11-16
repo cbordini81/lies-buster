@@ -19,25 +19,32 @@ export const CURRENCY_LABELS = {
 };
 
 // PayPal billing plan IDs (USD only — PayPal is offered to USA users).
+// A 7-day pass is a single payment, not a subscription, so it has no PayPal
+// plan: PayPal is offered on the monthly and yearly memberships only.
 export const PAYPAL_PLAN_IDS = {
-  weekly: "P-7HJ36372AA0039025NK7G7YQ",
   monthly: "P-22W272307P302004VNK7G7YQ",
   yearly: "P-92906676MB695900YNK7G7YY"
 };
 
 // plan id -> currency -> { priceId, amount (smallest unit), display }
+//
+// The pass is a ONE-TIME price: it buys seven days and then simply ends. No
+// card stays on file, nothing renews, so there is nothing to cancel and no
+// weekly charge to resent. Everything else is a recurring membership.
+// Monthly carries no "was" price: no one ever paid a higher monthly rate, and a
+// struck-through number that was never charged is not a discount.
 export const PRICE_MAP = {
-  weekly: {
-    aud: { priceId: "price_1ULk8ADLjAzi7rf7sQXrbzPJ", display: "A$8.99" },
-    usd: { priceId: "price_1ULk8BDLjAzi7rf7KU9xgXkr", display: "$5.99" },
-    eur: { priceId: "price_1ULk8BDLjAzi7rf7TXBbzfnI", display: "€5.99" },
-    gbp: { priceId: "price_1ULk8BDLjAzi7rf7LhSEqEW7", display: "£4.99" }
+  pass: {
+    aud: { priceId: "price_1UcHwQDLjAzi7rf7Mk7l5PaC", display: "A$8.99", oneTime: true },
+    usd: { priceId: "price_1UcHwQDLjAzi7rf7Tusu936j", display: "$5.99", oneTime: true },
+    eur: { priceId: "price_1UcHwQDLjAzi7rf7tqehT9Ed", display: "€5.99", oneTime: true },
+    gbp: { priceId: "price_1UcHwQDLjAzi7rf7WQHe07g9", display: "£4.99", oneTime: true }
   },
   monthly: {
-    aud: { priceId: "price_1ULk8BDLjAzi7rf7Y2YZTPaK", display: "A$19.99", originalDisplay: "A$39.98" },
-    usd: { priceId: "price_1ULk8CDLjAzi7rf7A1mGci44", display: "$12.99", originalDisplay: "$25.96" },
-    eur: { priceId: "price_1ULk8CDLjAzi7rf7tLkNPpYu", display: "€12.99", originalDisplay: "€25.98" },
-    gbp: { priceId: "price_1ULk8CDLjAzi7rf7KTBVNQC0", display: "£10.99", originalDisplay: "£21.98" }
+    aud: { priceId: "price_1ULk8BDLjAzi7rf7Y2YZTPaK", display: "A$19.99" },
+    usd: { priceId: "price_1ULk8CDLjAzi7rf7A1mGci44", display: "$12.99" },
+    eur: { priceId: "price_1ULk8CDLjAzi7rf7tLkNPpYu", display: "€12.99" },
+    gbp: { priceId: "price_1ULk8CDLjAzi7rf7KTBVNQC0", display: "£10.99" }
   },
   yearly: {
     aud: { priceId: "price_1ULk8CDLjAzi7rf7bbTDiVDj", display: "A$139.00" },

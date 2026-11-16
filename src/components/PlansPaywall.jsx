@@ -22,7 +22,7 @@ const FEATURE_KEYS = [
  * local prices through StorePlans, which also carries Restore Purchases, the
  * renewal line and the legal links.
  */
-export default function PlansPaywall({ onPurchased, planTrialAvailable }) {
+export default function PlansPaywall({ onPurchased }) {
   const { t } = useTranslation();
   const buyable = storePurchaseAvailable();
 
@@ -40,7 +40,7 @@ export default function PlansPaywall({ onPurchased, planTrialAvailable }) {
           </li>
         ))}
       </ul>
-      {buyable && <StorePlans onPurchased={onPurchased} planTrialAvailable={planTrialAvailable} />}
+      {buyable && <StorePlans onPurchased={onPurchased} />}
     </Card>
   );
 }

@@ -1,7 +1,6 @@
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.52";
 import { secrets } from "base44:runtime";
-import { revokeAccess, grantAccess, resolvePayingUser, markPlanTrialUsed } from "../../shared/entitlement.ts";
-import { PAYPAL_TRIAL_PLAN_IDS } from "../../shared/paypalPlans.ts";
+import { revokeAccess, grantAccess, resolvePayingUser } from "../../shared/entitlement.ts";
 
 async function getAccessToken() {
   const clientId = secrets.get("PAYPAL_CLIENT_ID");
@@ -102,16 +101,11 @@ export default async function (req) {
     let customerEmail = null;
     let subscriptionId = null;
     let premiumValue = null;
-    // True when the subscription that just started carries the one-time free
-    // first week, which is recorded as spent here — on a real activation, not
-    // when an approval link was merely opened.
-    let planTrialApplied = false;
 
     switch (event.event_type) {
       case "BILLING.SUBSCRIPTION.ACTIVATED":
         subscriptionId = event.resource?.id || null;
         customerEmail = event.resource?.subscriber?.email_address;
-        planTrialApplied = PAYPAL_TRIAL_PLAN_IDS.includes(event.resource?.plan_id);
         premiumValue = true;
         break;
       case "BILLING.SUBSCRIPTION.CANCELLED":
@@ -151,12 +145,6 @@ export default async function (req) {
         // 5xx asks PayPal to redeliver, rather than acknowledging an event that
         // changed nothing.
         return Response.json({ error: "Access could not be applied" }, { status: 500 });
-      }
-      // The free first week is spent only once PayPal confirms the subscription
-      // started, so an abandoned checkout never consumes it.
-      if (planTrialApplied && premiumValue === true) {
-        await markPlanTrialUsed(base44, applied.id);
-        console.log(`Free first week recorded as used for ${applied.id}`);
       }
     }
 

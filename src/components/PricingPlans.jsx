@@ -15,26 +15,31 @@ import { useTranslation } from "@/lib/i18n/LanguageContext";
 import { useAuth } from "@/lib/AuthContext";
 
 
+// The 7-day pass replaced the auto-renewing weekly plan: one payment, one week,
+// then it simply ends. It is the plan for the 2am moment. The monthly and yearly
+// memberships are for people who keep coming back, and they auto-renew.
 const PLANS = [
 {
-  id: "weekly",
-  nameKey: "plans.name.weekly",
-  periodKey: "plans.perWeek",
-  trialKey: "plans.trial.weekly",
-  descKey: "plans.desc.weekly",
+  id: "pass",
+  nameKey: "plans.name.pass",
+  periodKey: "plans.perPass",
+  descKey: "plans.desc.pass",
   icon: Calendar,
-  featureKeys: ["plans.feature.unlimitedFeatures", "plans.feature.unlimited", "plans.feature.breakdown", "plans.feature.history", "plans.feature.tarot", "plans.feature.community", "plans.feature.weekTrial", "plans.feature.cancel"],
-  highlight: false
+  featureKeys: ["plans.feature.unlimitedFeatures", "plans.feature.unlimited", "plans.feature.breakdown", "plans.feature.history", "plans.feature.tarot", "plans.feature.community", "plans.feature.passNoRenewal"],
+  highlight: false,
+  buyKey: "plans.buyPass",
+  paypal: false
 },
 {
   id: "monthly",
   nameKey: "plans.name.monthly",
   periodKey: "plans.perMonth",
-  badgeKey: "plans.badge.50off",
+  badgeKey: "plans.badge.popular",
   descKey: "plans.desc.monthly",
   icon: TrendingUp,
   featureKeys: ["plans.feature.unlimitedFeatures", "plans.feature.unlimited", "plans.feature.breakdown", "plans.feature.history", "plans.feature.tarot", "plans.feature.community", "plans.feature.save50", "plans.feature.cancel"],
-  highlight: true
+  highlight: true,
+  paypal: true
 },
 {
   id: "yearly",
@@ -43,7 +48,8 @@ const PLANS = [
   descKey: "plans.desc.yearly",
   icon: Sparkles,
   featureKeys: ["plans.feature.unlimitedFeatures", "plans.feature.unlimited", "plans.feature.breakdown", "plans.feature.history", "plans.feature.tarot", "plans.feature.community", "plans.feature.save58", "plans.feature.priority", "plans.feature.cancel"],
-  highlight: false
+  highlight: false,
+  paypal: true
 }];
 
 
@@ -57,11 +63,6 @@ export default function PricingPlans() {
   const detected = useMemo(() => detectCurrency(), []);
   const currency = override || detected;
   const native = useMemo(() => isNativeMobileApp(), []);
-  // Whether the one-time free first week on the weekly plan is still available.
-  // Only an explicit false switches the copy to immediate billing, so a
-  // signed-out visitor (no status yet) still sees the trial offer.
-  const [planTrialAvailable, setPlanTrialAvailable] = useState(undefined);
-  const trialAvailable = planTrialAvailable !== false;
   // The member's own access state, used only by the store build to decide
   // whether to offer the restore action.
   const [accessKind, setAccessKind] = useState(null);
@@ -70,9 +71,6 @@ export default function PricingPlans() {
     let active = true;
     getAccessStatus().then((status) => {
       if (!active) return;
-      if (typeof status?.plan_trial_available === "boolean") {
-        setPlanTrialAvailable(status.plan_trial_available);
-      }
       setAccessKind(status?.access || null);
     }).catch(() => {});
     return () => { active = false; };
@@ -84,7 +82,7 @@ export default function PricingPlans() {
     return localize(
       <div>
         <TrialStatusNote />
-        <PlansPaywall planTrialAvailable={planTrialAvailable} />
+        <PlansPaywall />
         {/* When the wrapper cannot run a store purchase, an ended trial offers
             the restore action and nothing else — never an outside checkout. */}
         {accessKind === "expired" && !storePurchaseAvailable() && <NativeTrialEnded compact />}
@@ -230,30 +228,10 @@ export default function PricingPlans() {
                </div>
               <p className="text-xs text-slate-500 mb-4">{t(plan.descKey)}</p>
                <div className="flex items-baseline gap-1.5 mb-1">
-                 {price?.originalDisplay && <span className="text-sm text-slate-400 line-through">{price.originalDisplay}</span>}
                  <span className="text-3xl font-bold text-slate-900">{price?.display || ""}</span>
                 <span className="text-sm text-slate-500">{t(plan.periodKey)}</span>
                </div>
-              {plan.trialKey &&
-               <div className="mb-4">
-                {!trialAvailable ?
-                <p className="text-xs text-slate-500 font-medium">{t("plans.trial.repeat")}</p> :
-
-                <>
-                  <p className="text-xs text-emerald-600 font-medium">{t(plan.trialKey)}</p>
-                  {plan.id === "weekly" &&
-                  <p className="text-xs text-slate-500 mt-1">{t("plans.trial.billingStart", { price: price?.display || "" })}</p>
-                  }
-                  {plan.id === "weekly" &&
-                  <p className="text-xs text-slate-500 mt-1">{t("plans.trial.planSeparate")}</p>
-                  }
-                </>
-                }
-              </div>
-              }
-              {!plan.trialKey &&
               <div className="mb-4" />
-              }
               <ul className="space-y-2 mb-6 flex-1">
                 {plan.featureKeys.map((f, i) =>
                 <li key={i} className="flex items-start gap-2 text-sm text-slate-600">
@@ -267,24 +245,20 @@ export default function PricingPlans() {
                 variant={plan.highlight ? "default" : "outline"}
                 className={`w-full rounded-full ${plan.highlight ? "bg-slate-900 hover:bg-slate-800 text-white" : "border-slate-300 text-slate-900 hover:bg-slate-50"}`}>
                 
-                {loadingId === plan.id ? "…" : t("plans.subscribe")}
+                {loadingId === plan.id ? "…" : t(plan.buyKey || "plans.subscribe")}
               </Button>
-              {currency === "usd" &&
-              <>
-                <Button
-                  onClick={() => handlePayPalSubscribe(plan)}
-                  disabled={loadingId === plan.id || loadingId === `paypal-${plan.id}`}
-                  variant="outline"
-                  className="w-full rounded-full mt-2 border-[#0070ba] text-[#0070ba] hover:bg-[#0070ba]/5">
+              {/* PayPal bills a repeating subscription, so the one-off pass is
+                  not offered there — it would quietly renew a payment sold as
+                  single. Only the memberships carry it. */}
+              {currency === "usd" && plan.paypal &&
+              <Button
+                onClick={() => handlePayPalSubscribe(plan)}
+                disabled={loadingId === plan.id || loadingId === `paypal-${plan.id}`}
+                variant="outline"
+                className="w-full rounded-full mt-2 border-[#0070ba] text-[#0070ba] hover:bg-[#0070ba]/5">
 
-                    {loadingId === `paypal-${plan.id}` ? "…" : t("plans.paypal")}
-                  </Button>
-                {plan.trialKey &&
-                <p className="text-[11px] text-slate-500 text-center mt-2">
-                  {trialAvailable ? t("plans.paypalTrial", { price: price?.display || "" }) : t("plans.trial.repeat")}
-                </p>
-                }
-              </>
+                  {loadingId === `paypal-${plan.id}` ? "…" : t("plans.paypal")}
+                </Button>
               }
             </Card>);
 

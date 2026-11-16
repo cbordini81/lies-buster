@@ -24,7 +24,7 @@ const PLANS = [
  * expects on a subscription screen. A purchase only opens the membership once
  * the server has checked it with Apple.
  */
-export default function StorePlans({ onPurchased, planTrialAvailable }) {
+export default function StorePlans({ onPurchased }) {
   const { t } = useTranslation();
   // Only for the wording: Apple and Google name themselves differently, and a
   // Play build must never send the member to their App Store settings.
@@ -34,8 +34,7 @@ export default function StorePlans({ onPurchased, planTrialAvailable }) {
   const [message, setMessage] = useState("");
   const [failed, setFailed] = useState(false);
   // Apple's own answer on whether this Apple account still has the free first
-  // week available. null until asked, and null when the store cannot say — in
-  // that case the app's own record of the free week decides.
+  // week available. The store is the only authority on its own intro offer.
   const [appleEligible, setAppleEligible] = useState(null);
 
   useEffect(() => {
@@ -43,9 +42,8 @@ export default function StorePlans({ onPurchased, planTrialAvailable }) {
     introOfferEligible("weekly").then(setAppleEligible).catch(() => {});
   }, []);
 
-  // Never promise the free week Apple would not give: the store's answer wins,
-  // and only an explicit "no" from either side hides the offer.
-  const showTrial = appleEligible === null ? planTrialAvailable !== false : appleEligible === true;
+  // Never promise a free week Apple would not give: only an explicit yes shows it.
+  const showTrial = appleEligible === true;
 
   const finish = () => (onPurchased ? onPurchased() : window.location.reload());
 
