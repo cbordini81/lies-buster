@@ -6,6 +6,7 @@ import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClientStateListener
 import com.android.billingclient.api.BillingFlowParams
 import com.android.billingclient.api.BillingResult
+import com.android.billingclient.api.ProductDetails
 import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
@@ -65,16 +66,53 @@ class StoreBridge(context: Context, private val activity: Activity) {
                     else launch(productId, done)
                 }
                 "restore" -> restore(done)
-                // Play cannot answer this without an offer token on the device,
-                // so it stays unknown and the app falls back to its own record
-                // of whether the free first week has been spent.
-                "introOfferEligible" -> done(true, "null")
+                "introOfferEligible" -> {
+                    val productId = args.firstOrNull()
+                    if (productId == null) done(true, "null") else freeWeek(productId, done)
+                }
                 else -> done(false, error("Unknown store method"))
             }
         }
     }
 
     private fun error(message: String) = JSONObject().put("message", message).toString()
+
+    // A free trial in Play is a first pricing phase that costs nothing, so the
+    // free week exists on a plan exactly when one of its offers opens that way.
+    private fun freeOffer(detail: ProductDetails?): ProductDetails.SubscriptionOfferDetails? =
+        detail?.subscriptionOfferDetails?.firstOrNull { offer ->
+            val first = offer.pricingPhases.pricingPhaseList.firstOrNull()
+            first != null && first.priceAmountMicros == 0L && first.billingPeriod.isNotBlank()
+        }
+
+    // The offer a purchase uses: the one carrying the free week when there is
+    // one, so the trial is actually applied instead of quietly skipped.
+    private fun offerForPurchase(detail: ProductDetails?): ProductDetails.SubscriptionOfferDetails? =
+        freeOffer(detail) ?: detail?.subscriptionOfferDetails?.firstOrNull()
+
+    // The plan's recurring price — the last phase, never the first, so a free
+    // week is never shown to the member as "$0.00".
+    private fun recurringPrice(detail: ProductDetails): String? =
+        offerForPurchase(detail)
+            ?.pricingPhases
+            ?.pricingPhaseList
+            ?.lastOrNull()
+            ?.formattedPrice
+
+    // Whether the free week is available on this plan. Play never says whether
+    // this Google account is still eligible for a first-time offer — only the
+    // purchase sheet knows — so the member is told the free week exists, and the
+    // sheet shows the true charge before anything is taken.
+    private fun freeWeek(productId: String, done: (Boolean, String) -> Unit) {
+        client.queryProductDetailsAsync(productParams(listOf(productId))) { result, details ->
+            if (result.responseCode != BillingClient.BillingResponseCode.OK) {
+                done(true, "null")
+                return@queryProductDetailsAsync
+            }
+            val eligible = freeOffer(details.firstOrNull()) != null
+            done(true, JSONObject().put("eligible", eligible).toString())
+        }
+    }
 
     private fun connect(done: (Boolean, String?) -> Unit) {
         if (client.isReady) {
@@ -115,13 +153,11 @@ class StoreBridge(context: Context, private val activity: Activity) {
             }
             val list = JSONArray()
             details.forEach { detail ->
-                val price = detail.subscriptionOfferDetails
-                    ?.firstOrNull()
-                    ?.pricingPhases
-                    ?.pricingPhaseList
-                    ?.firstOrNull()
-                    ?.formattedPrice
-                list.put(JSONObject().put("id", detail.productId).put("displayPrice", price ?: ""))
+                list.put(
+                    JSONObject()
+                        .put("id", detail.productId)
+                        .put("displayPrice", recurringPrice(detail) ?: "")
+                )
             }
             done(true, list.toString())
         }
@@ -130,7 +166,7 @@ class StoreBridge(context: Context, private val activity: Activity) {
     private fun launch(productId: String, done: (Boolean, String) -> Unit) {
         client.queryProductDetailsAsync(productParams(listOf(productId))) { result, details ->
             val detail = details.firstOrNull()
-            val offer = detail?.subscriptionOfferDetails?.firstOrNull()
+            val offer = offerForPurchase(detail)
             if (result.responseCode != BillingClient.BillingResponseCode.OK || detail == null || offer == null) {
                 done(false, error("That plan is not available in the store"))
                 return@queryProductDetailsAsync

@@ -16,12 +16,19 @@ switches to the store paywall for good.
    `base44/functions/verify-google-purchase/entry.ts`. They are:
    `com.liesbuster.premium.weekly`, `...monthly`, `...yearly`.
 2. **App Store Connect** — one auto-renewable subscription group containing
-   those three ids, each with prices. A free first week as an introductory
-   offer on the weekly plan is optional; the app reads eligibility from Apple.
+   those three ids, each with prices. The weekly plan's free first week is an
+   introductory offer; the app reads eligibility from Apple.
 3. **Play Console** — one subscription per id, each with an **auto-renewing**
    base plan and its prices. All three plans renew on the same terms on both
    stores, and the renewal notices endpoint below is what keeps a member's
    access in step with each renewal.
+   **The weekly plan's free week** is the same offer in Google's terms: on the
+   weekly base plan, add a free 7-day trial phase (or a "free trial" offer)
+   that bills the normal weekly price when it ends. The Android shell looks for
+   a first phase that costs nothing, shows "First week free" when it finds one,
+   and buys that offer — so the free week appears on Play only once the phase
+   exists there. Play decides the member's eligibility at the purchase sheet,
+   which always shows the real charge before anything is taken.
 4. **Secrets** — the App Store check needs no key of its own, only
    `APPLE_BUNDLE_ID` matching the iOS bundle id. The Play check needs
    `GOOGLE_PLAY_PACKAGE_NAME` and `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` (a service

@@ -63,11 +63,12 @@ export async function loadStorePrices() {
   return prices;
 }
 
-// Whether this Apple account can still take the weekly plan's free first week.
-// Apple answers this itself, per Apple ID and per subscription group, so only
-// the device can know it: the wrapper exposes `introOfferEligible(productId)`.
-// Returns true / false when the store answers, or null when it cannot — the
-// caller then falls back to the app's own record of the free week being spent.
+// Whether the weekly plan's free first week is available to this member. Only
+// the device can know: Apple answers per Apple ID and per subscription group,
+// and Play answers by saying whether the plan carries a free first phase. The
+// wrapper exposes `introOfferEligible(productId)`. Returns true / false when the
+// store answers, or null when it cannot — the caller then falls back to the
+// app's own record of the free week being spent.
 export async function introOfferEligible(plan) {
   const shell = store();
   const productId = STORE_PRODUCTS[plan];

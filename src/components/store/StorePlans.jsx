@@ -36,17 +36,17 @@ export default function StorePlans({ onPurchased }) {
   const [busy, setBusy] = useState(null);
   const [message, setMessage] = useState("");
   const [failed, setFailed] = useState(false);
-  // Apple's own answer on whether this Apple account still has the free first
-  // week available. The store is the only authority on its own intro offer.
-  const [appleEligible, setAppleEligible] = useState(null);
+  // The store's own answer on whether the free first week is available: Apple
+  // answers per Apple ID, Play answers per plan.
+  const [freeWeekEligible, setFreeWeekEligible] = useState(null);
 
   useEffect(() => {
     loadStorePrices().then(setPrices).catch(() => {});
-    introOfferEligible("weekly").then(setAppleEligible).catch(() => {});
+    introOfferEligible("weekly").then(setFreeWeekEligible).catch(() => {});
   }, []);
 
-  // Never promise a free week Apple would not give: only an explicit yes shows it.
-  const showTrial = appleEligible === true;
+  // Never promise a free week the store would not give: only an explicit yes shows it.
+  const showTrial = freeWeekEligible === true;
 
   const finish = () => (onPurchased ? onPurchased() : window.location.reload());
 
