@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Download, Loader2, Check } from "lucide-react";
+import { Image } from "@/components/ui/image";
 
 // The artwork lives in public storage. A storage link opens in the browser
 // instead of saving, so each row fetches the bytes and hands the browser a
@@ -66,14 +67,14 @@ const GROUPS = [
     hint: "App Store Connect needs only the two medium iPhone sizes; the rest are the other slots it accepts.",
     files: [
       {
-        label: "App Store — iPhone screenshot 1, big readable text (1206 × 2622)",
-        name: "1-lies-buster-phone-1206x2622.jpg",
-        url: `${PACK_ART}f1e768e92_lies-buster-phone-1206x2622.jpg`,
+        label: "App Store — iPhone screenshot 1 — NEW, readable on a phone (1206 × 2622)",
+        name: "lies-buster-screenshot-1-1206x2622-v2.jpg",
+        url: `${PACK_ART}a4a484d01_lies-buster-screenshot-1-1206x2622-v2.jpg`,
       },
       {
-        label: "App Store — iPhone screenshot 1, big readable text (1320 × 2868)",
-        name: "1-lies-buster-phone-1320x2868.jpg",
-        url: `${PACK_ART}a247d0433_lies-buster-phone-1320x2868.jpg`,
+        label: "App Store — iPhone screenshot 1 — NEW, readable on a phone (1320 × 2868)",
+        name: "lies-buster-screenshot-1-1320x2868-v2.jpg",
+        url: `${PACK_ART}432c0335b_lies-buster-screenshot-1-1320x2868-v2.jpg`,
       },
       {
         label: "App Store — Mac screenshot 1 (2880 × 1800)",
@@ -235,7 +236,15 @@ export default function StoreArtworkDialog({ open, onOpenChange }) {
                   disabled={!!busy}
                   className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition text-left disabled:opacity-60"
                 >
-                  <span>
+                  {/* The artwork itself, so it is obvious what each row holds
+                      before anything is downloaded. */}
+                  <Image
+                    src={file.url}
+                    alt=""
+                    className="w-10 h-16 rounded-md shrink-0 bg-slate-100"
+                    fittingType="fill"
+                  />
+                  <span className="flex-1">
                     <span className="block text-sm font-semibold text-slate-900">{file.label}</span>
                     <span className="block text-xs text-slate-500">{file.name}</span>
                   </span>
