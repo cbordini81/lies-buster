@@ -8,8 +8,8 @@ const LOCALES = { en: "en-GB", it: "it-IT", es: "es-ES" };
 
 /**
  * The member's own trial, stated plainly: the exact day it ends, and the fact
- * that it never turns into a charge. The one-time free first week on the weekly
- * plan is a separate offer, described on the plan card itself.
+ * that it never turns into a charge. A 7-day pass that has run out is named the
+ * same way, with its own ending date, since it is the last thing that lapsed.
  *
  * Read only — it never starts, extends or changes a trial; it reports what
  * get-access already decided.
@@ -38,13 +38,16 @@ export default function TrialStatusNote({ variant = "panel", onSeePlans }) {
   if (access !== "trial" && access !== "expired") return null;
 
   const running = access === "trial";
-  const endDate = status.trial_end_date
-    ? new Date(status.trial_end_date).toLocaleDateString(LOCALES[lang] || LOCALES.en, {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      })
-    : null;
+  // A 7-day pass that has run out is the most recent thing that ended, so the
+  // note has to name it — an older free trial's date would misstate both the
+  // day access stopped and whether money was taken.
+  const passEndedAt = status.pass_expires_date ? new Date(status.pass_expires_date) : null;
+  const trialEndedAt = status.trial_end_date ? new Date(status.trial_end_date) : null;
+  const passEnded = !running && !!passEndedAt && (!trialEndedAt || passEndedAt > trialEndedAt);
+  const endDate = (passEnded ? passEndedAt : trialEndedAt)?.toLocaleDateString(
+    LOCALES[lang] || LOCALES.en,
+    { day: "numeric", month: "long", year: "numeric" }
+  ) || null;
   const days = trialDaysLeft(status);
 
   const when = running
@@ -53,10 +56,27 @@ export default function TrialStatusNote({ variant = "panel", onSeePlans }) {
         date: endDate,
         days: days <= 1 ? t("trial.status.dayLeft") : t("trial.status.daysLeft", { n: days }),
       })
-    : endDate && t("trial.status.expiredOn", { date: endDate });
+    : passEnded
+      ? endDate && t("trial.status.passEndedOn", { date: endDate })
+      : endDate && t("trial.status.expiredOn", { date: endDate });
 
-  const title = t(running ? "trial.status.title" : "trial.status.expiredTitle");
-  const body = [when, t(running ? "trial.status.noCharge" : "trial.status.expiredBody")]
+  const title = t(
+    running
+      ? "trial.status.title"
+      : passEnded
+        ? "trial.status.passEndedTitle"
+        : "trial.status.expiredTitle"
+  );
+  const body = [
+    when,
+    t(
+      running
+        ? "trial.status.noCharge"
+        : passEnded
+          ? "trial.status.passEndedBody"
+          : "trial.status.expiredBody"
+    ),
+  ]
     .filter(Boolean)
     .join(" ");
 
