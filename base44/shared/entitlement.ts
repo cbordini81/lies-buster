@@ -69,6 +69,16 @@ export async function isPremiumActive(base44, user) {
 // cancellation. Writes go through service-role because the Entitlement entity
 // is admin-only.
 export async function revokeAccess(base44, userId, { clearPaypalSubscriptionId = false } = {}) {
+  // A 7-day pass is paid for and has nothing to cancel, so a subscription notice
+  // arriving afterwards must never cut its remaining days short — whether it is
+  // a late cancellation for an old membership or an out-of-order retry.
+  const current = await base44.asServiceRole.entities.Entitlement.filter({ user_id: userId }, { limit: 1 });
+  const running = current?.items?.[0]?.pass_expires_date;
+  if (running && new Date(running).getTime() > Date.now()) {
+    console.log(`Access kept for user ${userId}: a pass runs until ${running}`);
+    return;
+  }
+
   const patch: Record<string, unknown> = {
     premium_unlocked: false,
     trial_used: true,
