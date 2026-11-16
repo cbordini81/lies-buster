@@ -28,7 +28,7 @@ const PLANS = [
  */
 export default function StorePlans({ onPurchased }) {
   const { t } = useTranslation();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   // Only for the wording: Apple and Google name themselves differently, and a
   // Play build must never send the member to their App Store settings.
   const android = storePlatform() === "android";
@@ -39,14 +39,29 @@ export default function StorePlans({ onPurchased }) {
   // The store's own answer on whether the free first week is available: Apple
   // answers per Apple ID, Play answers per plan.
   const [freeWeekEligible, setFreeWeekEligible] = useState(null);
+  // The store cannot say per account whether a first-time offer is still open on
+  // Play, so the member's own record answers it: anyone who has bought through a
+  // store before has already had its free week.
+  const [storeTrialSpent, setStoreTrialSpent] = useState(false);
 
   useEffect(() => {
     loadStorePrices().then(setPrices).catch(() => {});
     introOfferEligible("weekly").then(setFreeWeekEligible).catch(() => {});
   }, []);
 
-  // Never promise a free week the store would not give: only an explicit yes shows it.
-  const showTrial = freeWeekEligible === true;
+  useEffect(() => {
+    if (!isAuthenticated || !user?.id) return;
+    base44.entities.Entitlement.filter({ user_id: user.id }, { limit: 1 })
+      .then((page) => {
+        const record = page?.items?.[0];
+        setStoreTrialSpent(!!(record?.google_purchase_token || record?.apple_original_transaction_id));
+      })
+      .catch(() => {});
+  }, [isAuthenticated, user?.id]);
+
+  // Never promise a free week the store would not give: only an explicit yes
+  // from the store, with no earlier store purchase behind it, shows it.
+  const showTrial = freeWeekEligible === true && !storeTrialSpent;
 
   const finish = () => (onPurchased ? onPurchased() : window.location.reload());
 
