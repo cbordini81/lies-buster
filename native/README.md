@@ -28,6 +28,13 @@ switches to the store paywall for good.
 5. **Apple Server Notifications V2** — point it at
    `https://realistic-verify-truth-pulse.base44.app/functions/apple-server-notifications`
    so renewals, cancellations and refunds reach the app between launches.
+6. **Google Play real-time developer notifications** — in Google Cloud Console
+   create a Pub/Sub topic, then in Play Console > Monetise with Play >
+   Monetisation setup paste
+   `https://realistic-verify-truth-pulse.base44.app/functions/google-play-notifications`
+   as the topic's push endpoint. Without it Play renews the subscription and the
+   app never hears about it, so a monthly member drops out at the end of the
+   first paid month while Google keeps charging them.
 
 ## iOS (`native/ios`)
 
