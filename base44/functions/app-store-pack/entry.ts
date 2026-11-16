@@ -265,6 +265,18 @@ const ASSETS: Record<string, { url: string; filename: string }> = {
     url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/811ed4d5e_lies-buster-dlandb-2.png',
     filename: 'dial-land-2-2622x1206.png',
   },
+  // The card that goes first. The App Store search result shows screenshot 1
+  // cropped down to a narrow band across the middle of the phone, so on the
+  // poster screenshots the headline was sliced through and read as a fragment.
+  // This card keeps its whole message inside that band.
+  'card-1206': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/efae6ff3e_lies-buster-search-card-1206x2622.png',
+    filename: '1-lies-buster-card-1206x2622.png',
+  },
+  'card-1320': {
+    url: 'https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/552d13d02_lies-buster-search-card-1320x2868.png',
+    filename: '1-lies-buster-card-1320x2868.png',
+  },
 };
 
 export default async function (req: Request) {
