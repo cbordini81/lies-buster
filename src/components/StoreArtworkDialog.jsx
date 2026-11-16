@@ -64,17 +64,17 @@ const GROUPS = [
   },
   {
     title: "App Store",
-    hint: "App Store Connect needs only the two medium iPhone sizes; the rest are the other slots it accepts.",
+    hint: "The first row is the search card: it is the one that goes in the iPhone screenshot 1 slot and shows in App Store search results.",
     files: [
       {
-        label: "App Store — iPhone screenshot 1 — NEW, readable on a phone (1206 × 2622)",
-        name: "lies-buster-screenshot-1-1206x2622-v2.jpg",
-        url: `${PACK_ART}a4a484d01_lies-buster-screenshot-1-1206x2622-v2.jpg`,
+        label: "App Store — screenshot 1, the search card (1206 × 2622)",
+        name: "1-lies-buster-card-1206x2622.png",
+        url: `${PACK_ART}efae6ff3e_lies-buster-search-card-1206x2622.png`,
       },
       {
-        label: "App Store — iPhone screenshot 1 — NEW, readable on a phone (1320 × 2868)",
-        name: "lies-buster-screenshot-1-1320x2868-v2.jpg",
-        url: `${PACK_ART}432c0335b_lies-buster-screenshot-1-1320x2868-v2.jpg`,
+        label: "App Store — screenshot 1, the search card (1320 × 2868)",
+        name: "1-lies-buster-card-1320x2868.png",
+        url: `${PACK_ART}552d13d02_lies-buster-search-card-1320x2868.png`,
       },
       {
         label: "App Store — Mac screenshot 1 (2880 × 1800)",
@@ -85,16 +85,6 @@ const GROUPS = [
         label: "App Store — iPad landscape (2752 × 2064)",
         name: "lies-buster-ipad-landscape-2752x2064.jpg",
         url: `${PACK_ART}39cb3125c_lies-buster-ipad-2752x2064.jpg`,
-      },
-      {
-        label: "App Store — screenshot 1, the search card (1206 × 2622)",
-        name: "1-lies-buster-card-1206x2622.png",
-        url: `${PACK_ART}efae6ff3e_lies-buster-search-card-1206x2622.png`,
-      },
-      {
-        label: "App Store — screenshot 1, the search card (1320 × 2868)",
-        name: "1-lies-buster-card-1320x2868.png",
-        url: `${PACK_ART}552d13d02_lies-buster-search-card-1320x2868.png`,
       },
       {
         label: "App Store — iPhone Dynamic Island, medium (1206 × 2622)",
