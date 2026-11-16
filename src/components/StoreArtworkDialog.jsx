@@ -71,6 +71,11 @@ const GROUPS = [
         url: `${PACK_ART}380c97fb1_lies-buster-mac-2880x1800.jpg`,
       },
       {
+        label: "App Store — iPad landscape (2752 × 2064)",
+        name: "lies-buster-ipad-landscape-2752x2064.jpg",
+        url: `${PACK_ART}39cb3125c_lies-buster-ipad-2752x2064.jpg`,
+      },
+      {
         label: "App Store — screenshot 1, the search card (1206 × 2622)",
         name: "1-lies-buster-card-1206x2622.png",
         url: `${PACK_ART}efae6ff3e_lies-buster-search-card-1206x2622.png`,
