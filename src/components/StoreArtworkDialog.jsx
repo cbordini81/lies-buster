@@ -67,6 +67,11 @@ const GROUPS = [
     hint: "The first row is the search card: it is the one that goes in the iPhone screenshot 1 slot and shows in App Store search results.",
     files: [
       {
+        label: "App Store — Search Results artwork (5244 × 2950)",
+        name: "lies-buster-search-results-5244x2950-v3.png",
+        url: `${PACK_ART}2eaeabc46_lies-buster-search-results-5244x2950-v3.png`,
+      },
+      {
         label: "App Store — screenshot 1, the search card (1206 × 2622)",
         name: "1-lies-buster-card-1206x2622.png",
         url: `${PACK_ART}efae6ff3e_lies-buster-search-card-1206x2622.png`,
