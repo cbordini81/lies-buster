@@ -596,7 +596,7 @@ const it = {
   "store.restoring": "Ripristino…",
   "store.none": "Nessun acquisto precedente trovato su questo account Apple.",
   "store.none.google": "Nessun acquisto precedente trovato su questo account Google.",
-  "store.renewal.google": "Il pass di 7 giorni è un pagamento unico e non si rinnova. I piani mensile e annuale vengono addebitati sul tuo account Google Play alla conferma e si rinnovano automaticamente per lo stesso periodo salvo disdetta almeno 24 ore prima della scadenza; puoi gestirli o disdirli nelle sottoscrizioni del Play Store.",
+  "store.renewal.google": "Il pagamento viene addebitato sul tuo account Google Play alla conferma. L'abbonamento si rinnova automaticamente per lo stesso periodo allo stesso prezzo salvo disdetta almeno 24 ore prima della scadenza, e puoi gestirlo o disdirlo nelle sottoscrizioni del Play Store.",
   "store.renewal": "Il pagamento viene addebitato sul tuo account App Store alla conferma. L'abbonamento si rinnova automaticamente per lo stesso periodo salvo disdetta almeno 24 ore prima della scadenza, e puoi gestirlo o disdirlo nelle impostazioni del tuo account App Store.",
   "store.terms": "Termini d'uso",
   "store.privacy": "Informativa sulla privacy",

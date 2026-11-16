@@ -586,7 +586,7 @@ const es = {
   "store.restoring": "Restaurando…",
   "store.none": "No se encontró ninguna compra anterior en esta cuenta de Apple.",
   "store.none.google": "No se encontró ninguna compra anterior en esta cuenta de Google.",
-  "store.renewal.google": "El pase de 7 días es un pago único y no se renueva. Los planes mensual y anual se cargan a tu cuenta de Google Play al confirmar y se renuevan automáticamente por el mismo periodo salvo cancelación al menos 24 horas antes de que termine; puedes gestionarlos o cancelarlos en las suscripciones de Play Store.",
+  "store.renewal.google": "El pago se carga a tu cuenta de Google Play al confirmar. La suscripción se renueva automáticamente por el mismo periodo y al mismo precio salvo cancelación al menos 24 horas antes de que termine, y puedes gestionarla o cancelarla en las suscripciones de Play Store.",
   "store.renewal": "El pago se carga a tu cuenta de App Store al confirmar. La suscripción se renueva automáticamente por el mismo periodo salvo cancelación al menos 24 horas antes de que termine, y puedes gestionarla o cancelarla en los ajustes de tu cuenta de App Store.",
   "store.terms": "Términos de uso",
   "store.privacy": "Política de privacidad",

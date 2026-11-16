@@ -48,12 +48,6 @@ export default function StorePlans({ onPurchased }) {
   // Never promise a free week Apple would not give: only an explicit yes shows it.
   const showTrial = appleEligible === true;
 
-  // Android sells the entry plan as a 7-day pass: Play configures the same
-  // product id as a prepaid base plan, which takes one payment and never
-  // renews. Only the wording differs here — the id, purchase and check are
-  // unchanged.
-  const passPlan = (planId) => android && planId === "weekly";
-
   const finish = () => (onPurchased ? onPurchased() : window.location.reload());
 
   // A store purchase is checked against a signed-in member, so a guest is sent
@@ -130,14 +124,10 @@ export default function StorePlans({ onPurchased }) {
           >
             <span>
               <span className="block text-sm font-semibold text-slate-900">
-                {t(passPlan(plan.id) ? "plans.name.pass" : plan.nameKey)}
+                {t(plan.nameKey)}
               </span>
               <span className="block text-xs text-slate-500">
-                {prices[plan.id]
-                  ? prices[plan.id] + t(passPlan(plan.id) ? "plans.onePayment" : plan.periodKey)
-                  : passPlan(plan.id)
-                    ? ""
-                    : t(plan.periodKey)}
+                {prices[plan.id] ? prices[plan.id] + t(plan.periodKey) : t(plan.periodKey)}
               </span>
               {plan.id === "weekly" && showTrial && (
                 <>
@@ -155,7 +145,7 @@ export default function StorePlans({ onPurchased }) {
             <span className="shrink-0 text-sm font-medium text-slate-900">
               {busy === plan.id
                 ? t("store.working")
-                : t(passPlan(plan.id) ? "store.buy" : "store.subscribe")}
+                : t("store.subscribe")}
             </span>
           </button>
         ))}

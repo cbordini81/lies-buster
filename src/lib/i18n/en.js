@@ -604,7 +604,7 @@ const en = {
   "store.restoring": "Restoring…",
   "store.none": "No previous purchase was found on this Apple account.",
   "store.none.google": "No previous purchase was found on this Google account.",
-  "store.renewal.google": "The 7-day pass is a single payment and never renews. Monthly and yearly plans are charged to your Google Play account at confirmation and renew automatically for the same period unless cancelled at least 24 hours before it ends; both can be managed or cancelled in your Play Store subscriptions.",
+  "store.renewal.google": "Payment is charged to your Google Play account at confirmation. The subscription renews automatically for the same period at the same price unless cancelled at least 24 hours before it ends, and can be managed or cancelled in your Play Store subscriptions.",
   "store.renewal": "Payment is charged to your App Store account at confirmation. The subscription renews automatically for the same period unless cancelled at least 24 hours before it ends, and can be managed or cancelled in your App Store account settings.",
   "store.terms": "Terms of Use",
   "store.privacy": "Privacy Policy",
