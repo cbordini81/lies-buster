@@ -354,7 +354,7 @@ export default function TarotReading() {
 
               {reading.guidance &&
           <Card className="p-5 rounded-2xl border-violet-200/70 bg-white shadow-sm">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-violet-500 mb-2">{t("tarot.guidance")}</p>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-violet-600 mb-2">{t("tarot.guidance")}</p>
                   <p className="text-[15px] leading-relaxed text-slate-600">{reading.guidance}</p>
                 </Card>
           }

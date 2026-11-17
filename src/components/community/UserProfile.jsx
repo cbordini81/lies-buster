@@ -137,7 +137,7 @@ export default function UserProfile({ user, onBack }) {
                   <div className="min-w-0">
                     <p className="text-[15px] font-semibold text-foreground leading-snug">{rd.question}</p>
                     <p className="text-xs font-medium text-violet-500 mt-0.5">
-                      {DECKS[rd.deck]?.label || rd.deck} · {SPREADS[rd.spread]?.label || rd.spread}
+                      {DECKS[rd.deck]?.label || rd.deck} · {SPREADS[rd.spread] ? t(`tarot.spread.${rd.spread}`) : rd.spread}
                     </p>
                   </div>
                   <Button
