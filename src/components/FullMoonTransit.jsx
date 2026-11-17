@@ -335,7 +335,7 @@ export default function FullMoonTransit({ analysisTotalCount, allFeaturesUnlocke
                     style={inputStyle}
                   />
                   <button type="button" onClick={() => setBirthTime("12:00")} className="shrink-0 text-[10px] italic px-2 py-0.5 rounded transition-opacity hover:opacity-70" style={{ fontFamily: SERIF, color: MUTE, border: "1px solid #c9b896", background: "rgba(255,255,255,0.4)" }}>
-                    {lang === "it" ? "Ora ignota" : "Time unknown"}
+                    {lang === "it" ? "Ora ignota" : lang === "es" ? "Hora desconocida" : "Time unknown"}
                   </button>
                 </div>
               </FieldRow>
@@ -344,7 +344,7 @@ export default function FullMoonTransit({ analysisTotalCount, allFeaturesUnlocke
                   value={birthPlace}
                   onChange={setBirthPlace}
                   onCoords={setCoords}
-                  placeholder="e.g. Brisbane, Australia"
+                  placeholder={lang === "it" ? "es. Roma, Italia" : lang === "es" ? "p. ej. Madrid, España" : "e.g. Brisbane, Australia"}
                   inputClass={inputClass}
                   inputStyle={inputStyle}
                 />
@@ -469,18 +469,23 @@ export default function FullMoonTransit({ analysisTotalCount, allFeaturesUnlocke
                 }}
               >
                 <h4 className="text-xs font-semibold uppercase tracking-wide mb-2 flex items-center gap-1.5" style={{ fontFamily: SERIF, color: MUTE }}>
-                  <HomeIcon className="w-3.5 h-3.5" /> {lang === "it" ? "Posizione nella Casa" : "House Placement"}
+                  <HomeIcon className="w-3.5 h-3.5" /> {L.housePlacement}
                 </h4>
                 <p className="text-[17px] leading-relaxed mb-2" style={{ fontFamily: SERIF, color: INK }}>
                   {lang === "it" ? (
                     <>Questo plenilunio cade nella tua <strong style={{ color: '#6b3a8a' }}>{ordinal_it(selected.house)} casa</strong>
-                      {cuspSignOf(selected.houses, selected.house) && (
-                        <> — la casa con <strong>{cuspSignOf(selected.houses, selected.house)}</strong> sul cuspide</>
+                      {cuspSign && (
+                        <> — la casa con <strong>{signName(cuspSign, "it")}</strong> {L.onCusp}</>
                       )}, la casa di <strong>{fullMoonHouseMeaning(selected.house, "it").name}</strong>.</>
+                  ) : lang === "es" ? (
+                    <>Este plenilunio cae en tu <strong style={{ color: '#6b3a8a' }}>{ordinal_es(selected.house)} casa</strong>
+                      {cuspSign && (
+                        <> — la casa con <strong>{signName(cuspSign, "es")}</strong> {L.onCusp}</>
+                      )}, la casa de <strong>{fullMoonHouseMeaning(selected.house, "es").name}</strong>.</>
                   ) : (
                     <>This full moon falls in your <strong style={{ color: '#6b3a8a' }}>{ordinal(selected.house)} house</strong>
-                      {cuspSignOf(selected.houses, selected.house) && (
-                        <> — the house with <strong>{cuspSignOf(selected.houses, selected.house)}</strong> on its cusp</>
+                      {cuspSign && (
+                        <> — the house with <strong>{signName(cuspSign, "en")}</strong> {L.onCusp}</>
                       )}, the house of <strong>{fullMoonHouseMeaning(selected.house, "en").name}</strong>.</>
                   )}
                 </p>
@@ -505,16 +510,16 @@ export default function FullMoonTransit({ analysisTotalCount, allFeaturesUnlocke
                   }}
                 >
                   <h4 className="text-xs font-semibold uppercase tracking-wide mb-3 flex items-center gap-1.5" style={{ fontFamily: SERIF, color: MUTE }}>
-                    <Sparkles className="w-3.5 h-3.5" /> {lang === "it" ? "Aspetti che il plenilunio forma ai tuoi pianeti e angoli natali" : "Aspects the full moon forms to your natal planets & angles"}
+                    <Sparkles className="w-3.5 h-3.5" /> {L.aspects}
                   </h4>
                   <div className="space-y-3">
                     {selected.aspects.map((a, i) => (
                       <div key={i} className="rounded-lg p-3" style={{ background: "rgba(255,255,255,0.35)", border: "1px solid rgba(197,160,89,0.25)" }}>
                         <div className="flex items-baseline gap-2 text-[14px] mb-1" style={{ fontFamily: SERIF, color: INK }}>
-                          <span className="text-[#6b3a8a] font-semibold">{lang === "it" ? "Plenilunio" : "Full Moon"}</span>
-                          <span style={{ color: MUTE }}>{a.aspect}</span>
-                          <span className="font-semibold">{a.planet}</span>
-                          <span className="text-[11px] italic" style={{ color: MUTE }}>(orb {a.orb}°)</span>
+                          <span className="text-[#6b3a8a] font-semibold">{L.fullMoon}</span>
+                          <span style={{ color: MUTE }}>{aspectName(a.aspect, lang)}</span>
+                          <span className="font-semibold">{bodyName(a.planet, lang)}</span>
+                          <span className="text-[11px] italic" style={{ color: MUTE }}>({L.orb} {a.orb}°)</span>
                         </div>
                         <p className="text-[13px] leading-relaxed italic" style={{ fontFamily: SERIF, color: MUTE }}>
                           {describeFullMoonAspect(a.aspect, a.planet, lang)}
@@ -571,7 +576,7 @@ export default function FullMoonTransit({ analysisTotalCount, allFeaturesUnlocke
             </button>
           </div>
           <ReadingShare
-            title={`Full Moon in ${selected.moonSign} — ${selected.dateLabel}`}
+            title={`${L.fullMoon} — ${signName(selected.moonSign, lang)} — ${selected.dateLabel}`}
             text={interpretation}
             theme="fullmoon"
           />

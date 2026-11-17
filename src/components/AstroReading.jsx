@@ -30,6 +30,79 @@ const PARCHMENT = "#f0e6d2";
 const PARCHMENT_SHADOW = "#d3bfa0";
 const SEAL = "#6b3a2a";
 
+// The screen's own words, in the reader's language. The reading itself comes
+// from the libraries; these are the headings and hints around it.
+const TEXT = {
+  en: {
+    title: "The Astrologer's Reckoning",
+    subtitle: "A gift for those who have walked the ancient road of twenty reckonings. The stars shall mirror what thy own discernment hath already uncovered.",
+    synastry: "Two Souls — Synastry",
+    natal: "My Own Natal Chart",
+    yourStars: "Thy Stars",
+    theirStars: "Their Stars",
+    yourName: "Thy name",
+    theirName: "Their name",
+    theirNamePlaceholder: "e.g. Jordan",
+    dateOfBirth: "Date of birth",
+    dateHint: "Day · Month · Year",
+    invalidDate: "Please enter a valid date of birth.",
+    timeOfBirth: "Time of birth",
+    timeUnknown: "Time unknown",
+    placeOfBirth: "Place of birth",
+    placePlaceholder: "e.g. Brisbane, Australia",
+    theirPlacePlaceholder: "e.g. Sydney, Australia",
+    confirmPlace: "Choose this place from the world atlas above to confirm its location.",
+    aligning: "The stars are aligning…",
+    revealNatal: "Reveal my chart",
+    revealSynastry: "Reveal our reckoning",
+    needDate: "A valid date of birth is required to cast the reading.",
+    needPlace: "Please choose a birth place from the world atlas to confirm its location.",
+    needBothDates: "Both dates of birth must be valid to cast the reading.",
+    needBothPlaces: "Please choose both birth places from the world atlas to confirm their locations.",
+    failed: "The veil grows thick and the stars are dim — return when the night has cleared, and ask again.",
+    natalWheel: "The Natal Wheel",
+    natalWheelSub: "Thy stars upon the wheel — and the threads between them",
+    synastryWheel: "The Synastry Wheel",
+    synastryWheelSub: "Thy stars within the wheel, their stars without — and the threads between",
+    you: "You",
+    them: "Them",
+  },
+  it: {
+    title: "Il Calcolo dell'Astrologo",
+    subtitle: "Un dono per chi ha percorso l'antica via dei venti responsi. Le stelle rispecchieranno ciò che il tuo discernimento ha già scoperto.",
+    synastry: "Due Anime — Sinastria",
+    natal: "Il Mio Tema Natale",
+    yourStars: "Le Tue Stelle",
+    theirStars: "Le Loro Stelle",
+    yourName: "Il tuo nome",
+    theirName: "Il loro nome",
+    theirNamePlaceholder: "es. Alessandro",
+    dateOfBirth: "Data di nascita",
+    dateHint: "Giorno · Mese · Anno",
+    invalidDate: "Inserisci una data di nascita valida.",
+    timeOfBirth: "Ora di nascita",
+    timeUnknown: "Ora ignota",
+    placeOfBirth: "Luogo di nascita",
+    placePlaceholder: "es. Roma, Italia",
+    theirPlacePlaceholder: "es. Sydney, Australia",
+    confirmPlace: "Scegli questo luogo dall'atlante mondiale qui sopra per confermarne la posizione.",
+    aligning: "Le stelle si allineano…",
+    revealNatal: "Rivela il mio tema",
+    revealSynastry: "Rivela il nostro responso",
+    needDate: "Serve una data di nascita valida per calcolare la lettura.",
+    needPlace: "Scegli un luogo di nascita dall'atlante mondiale per confermarne la posizione.",
+    needBothDates: "Entrambe le date di nascita devono essere valide per calcolare la lettura.",
+    needBothPlaces: "Scegli entrambi i luoghi di nascita dall'atlante mondiale per confermarne la posizione.",
+    failed: "Il velo si infittisce e le stelle si spengono — torna quando la notte si sarà schiarita, e chiedi di nuovo.",
+    natalWheel: "La Ruota Natale",
+    natalWheelSub: "Le tue stelle sulla ruota — e i fili che le uniscono",
+    synastryWheel: "La Ruota della Sinastria",
+    synastryWheelSub: "Le tue stelle dentro la ruota, le loro fuori — e i fili che le uniscono",
+    you: "Tu",
+    them: "Loro",
+  },
+};
+
 const ZODIAC = [
   'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo',
   'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'
@@ -83,6 +156,7 @@ const inputStyle = {
 
 export default function AstroReading() {
   const { lang, t } = useLanguage();
+  const L = TEXT[lang] || TEXT.en;
   const [mode, setMode] = useState("synastry");
   // The member's own details come from their profile, and nothing is written
   // here by default: a chart is never cast from figures nobody entered.
@@ -174,7 +248,7 @@ export default function AstroReading() {
         : "";
       setReading(composed);
     } catch (e) {
-      setReading("The veil grows thick and the stars are dim — return when the night has cleared, and ask again.");
+      setReading(L.failed);
     }
     setLoading(false);
   };
@@ -205,7 +279,7 @@ export default function AstroReading() {
                 className="text-[20px] sm:text-2xl font-semibold tracking-tight text-center"
                 style={{ fontFamily: SERIF, color: INK }}
               >
-                The Astrologer&apos;s Reckoning
+                {L.title}
               </h2>
               <Star className="hidden sm:block w-5 h-5" style={{ color: GOLD }} />
             </div>
@@ -215,14 +289,14 @@ export default function AstroReading() {
             className="text-[13.5px] sm:text-sm text-center italic mb-5 sm:mb-6 max-w-xl mx-auto leading-relaxed"
             style={{ fontFamily: SERIF, color: MUTE }}
           >
-            A gift for those who have walked the ancient road of twenty reckonings. The stars shall mirror what thy own discernment hath already uncovered.
+            {L.subtitle}
           </p>
 
           {/* Mode toggle */}
           <div className="flex flex-col sm:flex-row justify-center gap-2 mb-6 sm:mb-8">
             {[
-              { key: "synastry", label: "Two Souls — Synastry" },
-              { key: "natal", label: "My Own Natal Chart" },
+              { key: "synastry", label: L.synastry },
+              { key: "natal", label: L.natal },
             ].map((opt) => (
               <button
                 key={opt.key}
@@ -268,9 +342,9 @@ export default function AstroReading() {
                 className="text-center text-base font-semibold pb-2 border-b"
                 style={{ fontFamily: SERIF, color: INK, borderColor: GOLD }}
               >
-                Thy Stars
+                {L.yourStars}
               </h3>
-              <FieldRow letter="N" label="Thy name">
+              <FieldRow letter="N" label={L.yourName}>
                 <input
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -279,7 +353,7 @@ export default function AstroReading() {
                   style={inputStyle}
                 />
               </FieldRow>
-              <FieldRow letter="D" label="Date of birth">
+              <FieldRow letter="D" label={L.dateOfBirth}>
                 <input
                   type="date"
                   min={MIN_BIRTH_DATE}
@@ -290,15 +364,15 @@ export default function AstroReading() {
                   style={inputStyle}
                 />
                 <p className="text-[11px] sm:text-[10px] mt-1" style={{ fontFamily: SERIF, color: MUTE }}>
-                  Day · Month · Year
+                  {L.dateHint}
                 </p>
                 {birthDate && !isValidBirthDate(birthDate) && (
                   <p className="text-[11px] sm:text-[10px] italic mt-1" style={{ fontFamily: SERIF, color: "#a04040" }}>
-                    Please enter a valid date of birth.
+                    {L.invalidDate}
                   </p>
                 )}
               </FieldRow>
-              <FieldRow letter="T" label="Time of birth">
+              <FieldRow letter="T" label={L.timeOfBirth}>
                 <div className="flex flex-wrap items-center gap-2">
                   <input
                     type="time"
@@ -308,16 +382,16 @@ export default function AstroReading() {
                     style={inputStyle}
                   />
                   <button type="button" onClick={() => setBirthTime("12:00")} className="shrink-0 min-h-[44px] px-3 py-2 text-[12px] italic rounded transition-opacity hover:opacity-70 sm:min-h-0 sm:px-2.5 sm:py-1 sm:text-[11px]" style={{ fontFamily: SERIF, color: MUTE, border: "1px solid #c9b896", background: "rgba(255,255,255,0.4)" }}>
-                    {lang === "it" ? "Ora ignota" : "Time unknown"}
+                    {L.timeUnknown}
                   </button>
                 </div>
               </FieldRow>
-              <FieldRow letter="P" label="Place of birth">
+              <FieldRow letter="P" label={L.placeOfBirth}>
                 <PlaceInput
                   value={birthPlace}
                   onChange={setBirthPlace}
                   onCoords={setYouCoords}
-                  placeholder="e.g. Brisbane, Australia"
+                  placeholder={L.placePlaceholder}
                   inputClass={inputClass}
                   inputStyle={inputStyle}
                 />
@@ -331,7 +405,7 @@ export default function AstroReading() {
               />
               {birthPlace && !youCoords && (
                 <p className="text-[11px] sm:text-[10px] italic mt-1" style={{ fontFamily: SERIF, color: "#a04040" }}>
-                  Choose this place from the world atlas above to confirm its location.
+                  {L.confirmPlace}
                 </p>
               )}
             </div>
@@ -343,18 +417,18 @@ export default function AstroReading() {
                   className="text-center text-base font-semibold pb-2 border-b"
                   style={{ fontFamily: SERIF, color: INK, borderColor: GOLD }}
                 >
-                  Their Stars
+                  {L.theirStars}
                 </h3>
-                <FieldRow letter="N" label="Their name">
+                <FieldRow letter="N" label={L.theirName}>
                   <input
                     value={theirName}
                     onChange={(e) => setTheirName(e.target.value)}
-                    placeholder="e.g. Jordan"
+                    placeholder={L.theirNamePlaceholder}
                     className={inputClass}
                     style={inputStyle}
                   />
                 </FieldRow>
-                <FieldRow letter="D" label="Date of birth">
+                <FieldRow letter="D" label={L.dateOfBirth}>
                   <input
                     type="date"
                     min={MIN_BIRTH_DATE}
@@ -365,15 +439,15 @@ export default function AstroReading() {
                     style={inputStyle}
                   />
                   <p className="text-[11px] sm:text-[10px] mt-1" style={{ fontFamily: SERIF, color: MUTE }}>
-                    Day · Month · Year
+                    {L.dateHint}
                   </p>
                   {theirBirthDate && !isValidBirthDate(theirBirthDate) && (
                     <p className="text-[11px] sm:text-[10px] italic mt-1" style={{ fontFamily: SERIF, color: "#a04040" }}>
-                      Please enter a valid date of birth.
+                      {L.invalidDate}
                     </p>
                   )}
                 </FieldRow>
-                <FieldRow letter="T" label="Time of birth">
+                <FieldRow letter="T" label={L.timeOfBirth}>
                   <div className="flex flex-wrap items-center gap-2">
                     <input
                       type="time"
@@ -383,16 +457,16 @@ export default function AstroReading() {
                       style={inputStyle}
                     />
                     <button type="button" onClick={() => setTheirBirthTime("12:00")} className="shrink-0 min-h-[44px] px-3 py-2 text-[12px] italic rounded transition-opacity hover:opacity-70 sm:min-h-0 sm:px-2.5 sm:py-1 sm:text-[11px]" style={{ fontFamily: SERIF, color: MUTE, border: "1px solid #c9b896", background: "rgba(255,255,255,0.4)" }}>
-                      {lang === "it" ? "Ora ignota" : "Time unknown"}
+                      {L.timeUnknown}
                     </button>
                   </div>
                 </FieldRow>
-                <FieldRow letter="P" label="Place of birth">
+                <FieldRow letter="P" label={L.placeOfBirth}>
                   <PlaceInput
                     value={theirBirthPlace}
                     onChange={setTheirBirthPlace}
                     onCoords={setTheirCoords}
-                    placeholder="e.g. Sydney, Australia"
+                    placeholder={L.theirPlacePlaceholder}
                     inputClass={inputClass}
                     inputStyle={inputStyle}
                   />
@@ -406,7 +480,7 @@ export default function AstroReading() {
                 />
                 {theirBirthPlace && !theirCoords && (
                   <p className="text-[11px] sm:text-[10px] italic mt-1" style={{ fontFamily: SERIF, color: "#a04040" }}>
-                    Choose this place from the world atlas above to confirm its location.
+                    {L.confirmPlace}
                   </p>
                 )}
               </div>
@@ -429,19 +503,19 @@ export default function AstroReading() {
             >
               <Sparkles className="w-4 h-4" />
               <span className="text-[15px] sm:text-sm font-semibold tracking-wide">
-                {loading ? "The stars are aligning…" : isNatal ? "Reveal my chart" : "Reveal our reckoning"}
+                {loading ? L.aligning : isNatal ? L.revealNatal : L.revealSynastry}
               </span>
             </button>
           </div>
           {!canSubmit && (
             <p className="text-center text-[13px] sm:text-xs mt-3" style={{ fontFamily: SERIF, color: MUTE }}>
               {!isValidBirthDate(birthDate)
-                ? "A valid date of birth is required to cast the reading."
+                ? L.needDate
                 : isNatal
-                  ? "Please choose a birth place from the world atlas to confirm its location."
+                  ? L.needPlace
                   : !isValidBirthDate(theirBirthDate)
-                    ? "Both dates of birth must be valid to cast the reading."
-                    : "Please choose both birth places from the world atlas to confirm their locations."}
+                    ? L.needBothDates
+                    : L.needBothPlaces}
             </p>
           )}
         </div>
@@ -486,10 +560,10 @@ export default function AstroReading() {
           }}
         >
           <h3 className="text-sm font-semibold mb-1 text-center" style={{ fontFamily: SERIF, color: INK }}>
-            The Natal Wheel
+            {L.natalWheel}
           </h3>
           <p className="text-xs italic mb-3 text-center" style={{ fontFamily: SERIF, color: MUTE }}>
-            Thy stars upon the wheel — and the threads between them
+            {L.natalWheelSub}
           </p>
           <NatalWheel natal={chartData.you} aspects={chartData.natalAspects} />
         </div>
@@ -510,10 +584,10 @@ export default function AstroReading() {
           }}
         >
           <h3 className="text-sm font-semibold mb-1 text-center" style={{ fontFamily: SERIF, color: INK }}>
-            The Synastry Wheel
+            {L.synastryWheel}
           </h3>
           <p className="text-xs italic mb-3 text-center" style={{ fontFamily: SERIF, color: MUTE }}>
-            Thy stars within the wheel, their stars without — and the threads between
+            {L.synastryWheelSub}
           </p>
           <SynastryWheel you={chartData.you} them={chartData.them} aspects={chartData.aspects} />
         </div>
@@ -521,7 +595,7 @@ export default function AstroReading() {
 
       {/* Mystical summary of aspects and overlays */}
       {!loading && chartData && !isNatal && (
-        <MysticalSummary chartData={chartData} youName={name || "You"} themName={theirName || "Them"} />
+        <MysticalSummary chartData={chartData} youName={name || L.you} themName={theirName || L.them} />
       )}
 
       {/* Synastry chart foundations */}
