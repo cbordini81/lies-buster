@@ -60,6 +60,8 @@ const TEXT = {
     needBothDates: "Both dates of birth must be valid to cast the reading.",
     needBothPlaces: "Please choose both birth places from the world atlas to confirm their locations.",
     failed: "The veil grows thick and the stars are dim — return when the night has cleared, and ask again.",
+    needAccount: "Create an account to see your chart.",
+    needSub: "A subscription is needed to see your chart.",
     natalWheel: "The Natal Wheel",
     natalWheelSub: "Thy stars upon the wheel — and the threads between them",
     synastryWheel: "The Synastry Wheel",
@@ -94,6 +96,8 @@ const TEXT = {
     needBothDates: "Entrambe le date di nascita devono essere valide per calcolare la lettura.",
     needBothPlaces: "Scegli entrambi i luoghi di nascita dall'atlante mondiale per confermarne la posizione.",
     failed: "Il velo si infittisce e le stelle si spengono — torna quando la notte si sarà schiarita, e chiedi di nuovo.",
+    needAccount: "Crea un account per vedere il tuo tema.",
+    needSub: "Serve un abbonamento per vedere il tuo tema.",
     natalWheel: "La Ruota Natale",
     natalWheelSub: "Le tue stelle sulla ruota — e i fili che le uniscono",
     synastryWheel: "La Ruota della Sinastria",
@@ -128,6 +132,8 @@ const TEXT = {
     needBothDates: "Ambas fechas de nacimiento deben ser válidas para calcular la lectura.",
     needBothPlaces: "Elige ambos lugares de nacimiento del atlas mundial para confirmar su ubicación.",
     failed: "El velo se espesa y las estrellas se apagan — vuelve cuando la noche se haya despejado, y pregunta de nuevo.",
+    needAccount: "Crea una cuenta para ver tu carta.",
+    needSub: "Se necesita una suscripción para ver tu carta.",
     natalWheel: "La Rueda Natal",
     natalWheelSub: "Tus estrellas sobre la rueda — y los hilos que las unen",
     synastryWheel: "La Rueda de la Sinastría",
@@ -209,6 +215,9 @@ export default function AstroReading() {
   const [chartData, setChartData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [userDataLoaded, setUserDataLoaded] = useState(false);
+  // 401/403 from the chart service: a door that was shut, said in the
+  // reader's own language instead of leaving the seal with no answer.
+  const [blocked, setBlocked] = useState(null);
 
   useEffect(() => {
     base44
@@ -245,6 +254,7 @@ export default function AstroReading() {
     setLoading(true);
     setReading("");
     setChartData(null);
+    setBlocked(null);
     // The member's details belong to their profile rather than to this screen.
     // Still editable, and a save that fails never costs the reading.
     saveBirth.mutate({
@@ -274,7 +284,11 @@ export default function AstroReading() {
         const chartRes = await base44.functions.invoke("astro-chart", payload);
         chartData = chartRes.data;
       } catch (e) {
-        // If chart computation fails, proceed without computed data
+        // If chart computation fails, proceed without computed data. A refusal
+        // is not a failure though — it is the app asking for an account or a
+        // subscription, and the reader is told which.
+        const status = e?.response?.status || e?.status;
+        if (status === 401 || status === 403) setBlocked(status);
       }
       setChartData(chartData);
       const composed = chartData
@@ -550,6 +564,11 @@ export default function AstroReading() {
                   : !isValidBirthDate(theirBirthDate)
                     ? L.needBothDates
                     : L.needBothPlaces}
+            </p>
+          )}
+          {blocked && (
+            <p className="text-center text-[13px] sm:text-xs mt-3" style={{ fontFamily: SERIF, color: "#a04040" }}>
+              {blocked === 401 ? L.needAccount : L.needSub}
             </p>
           )}
         </div>

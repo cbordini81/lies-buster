@@ -25,7 +25,9 @@ import MysticWheel from "@/components/MysticWheel";
 const refusalText = (error, lang) =>
   error === "Unauthorized"
     ? (lang === "it" ? "Crea un account per vedere il tuo percorso lunare." : lang === "es" ? "Crea una cuenta para ver tu camino lunar." : "Create an account to see your lunar path.")
-    : error;
+    : error === "Subscription required"
+      ? (lang === "it" ? "Serve un abbonamento per vedere il tuo percorso lunare." : lang === "es" ? "Se necesita una suscripción para ver tu camino lunar." : "A subscription is needed to see your lunar path.")
+      : error;
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2b211a";
@@ -81,6 +83,7 @@ const TEXT = {
     error: "The lunar path could not be traced right now.",
     onCusp: "on its cusp",
     illuminating: (n) => `illuminating your ${ordinal(n)} house`,
+    governs: (desc) => `It governs ${desc}.`,
   },
   it: {
     title: "Il Sentiero Lunare",
@@ -93,6 +96,7 @@ const TEXT = {
     error: "Il sentiero lunare non può essere tracciato in questo momento.",
     onCusp: "sulla cuspide",
     illuminating: (n) => `che illumina la tua ${ordinal_it(n)} casa`,
+    governs: (desc) => `Governa ${desc}.`,
   },
   es: {
     title: "El Sendero Lunar",
@@ -105,6 +109,7 @@ const TEXT = {
     error: "El sendero lunar no se puede trazar en este momento.",
     onCusp: "en la cúspide",
     illuminating: (n) => `que ilumina tu ${ordinal_es(n)} casa`,
+    governs: (desc) => `Rige ${desc}.`,
   },
 };
 
@@ -489,14 +494,12 @@ export default function FullMoonTransit({ analysisTotalCount, allFeaturesUnlocke
                       )}, the house of <strong>{fullMoonHouseMeaning(selected.house, "en").name}</strong>.</>
                   )}
                 </p>
+                {/* The harvest narrative below the card already carries the
+                    full-moon-in-this-house reading and the chapter close; the
+                    card names what the house governs instead of repeating the
+                    same two sentences a few lines further down. */}
                 <p className="text-[14px] leading-relaxed italic" style={{ fontFamily: SERIF, color: MUTE }}>
-                  {lang === "it" ? (
-                    <>{fullMoonHouseMeaning(selected.house, "it").fullMoon} Questo plenilunio culmina ciò che fu seminato al novilunio in questa stessa casa circa sei mesi fa; il prossimo plenilunio in questo stesso segno, tra circa un anno, riaprirà il capitolo, mentre tra circa sei mesi il plenilunio nel segno opposto illuminerà la casa opposta e chiuderà questo asse.</>
-                  ) : lang === "es" ? (
-                    <>{fullMoonHouseMeaning(selected.house, "es").fullMoon} Este plenilunio culmina lo que se sembró en la luna nueva en esta misma casa hace unos seis meses; el próximo plenilunio en este mismo signo, dentro de aproximadamente un año, reabrirá el capítulo, mientras que dentro de unos seis meses el plenilunio en el signo opuesto iluminará la casa opuesta y cerrará este eje.</>
-                  ) : (
-                    <>{fullMoonHouseMeaning(selected.house, "en").fullMoon} This full moon culminates what was seeded at the new moon in this same house roughly six months ago; the next full moon in this same sign, about a year from now, will reopen the chapter, while in roughly six months the full moon in the opposite sign will light the opposite house and close this axis.</>
-                  )}
+                  {L.governs(fullMoonHouseMeaning(selected.house, lang).desc)}
                 </p>
               </div>
 

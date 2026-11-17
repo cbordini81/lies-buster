@@ -4,6 +4,8 @@
 // e nomina ciò che il corpo natale significa e cosa il contatto
 // comporta per l'utente nel corso della lunazione.
 
+import { bodyName } from "@/lib/astroLabels";
+
 const DESCRIPTIONS_IT = {
   Sun: {
     conjunction: "La Luna piena si fonde con il tuo Sole, gonfiando il tuo senso di identità e la tua vitalità al massimo. Questo è un momento per farsi vedere — la tua identità, il tuo scopo e la tua luce emergono tutti insieme, chiedendoti di fare un passo avanti piuttosto che rimpicciolirti. Il Sole è il nucleo di chi sei, la fiamma cosciente che sei venuto a esprimere, e alla forza lunare piena brilla. Nota dove hai nascosto la tua luce; questa lunazione ti chiede di reclaimarla. Osserva un'impennata di energia, il desiderio di essere riconosciuto, o una situazione che ti mette al centro — affrontala con onestà su chi sei diventato.",
@@ -207,5 +209,8 @@ export function describeFullMoonAspectIT(aspect, body) {
   const bodyMap = DESCRIPTIONS_IT[body];
   if (bodyMap && bodyMap[aspect]) return bodyMap[aspect];
   const fb = FALLBACK_IT[aspect];
-  return fb ? fb.replace("{body}", body) : "";
+  // The fallback sentence names the body in the reader's language: the chart
+  // computes in English keys, and "NorthNode" inside an Italian sentence reads
+  // like a bug to the person it was written for.
+  return fb ? fb.replace("{body}", bodyName(body, "it")) : "";
 }

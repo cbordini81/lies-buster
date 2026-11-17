@@ -2,6 +2,8 @@
 // Espejo de fullMoonAspects.it.js — cada entrada describe cómo la Luna llena
 // forma un aspecto con un cuerpo natal y lo que ese tránsito pide.
 
+import { bodyName } from "@/lib/astroLabels";
+
 const DESCRIPTIONS_ES = {
   Sun: {
     conjunction: "La Luna llena se fusiona con tu Sol natal, amplificando tu vitalidad, tu identidad y tu sentido de propósito. Lo que eres brilla con fuerza estos días — la luz que llevas se vuelve visible y pide ser sentida plenamente. Observa lo que emerge y encuéntralo con honestidad.",
@@ -101,5 +103,8 @@ export function describeFullMoonAspectES(aspect, body) {
   const bodyMap = DESCRIPTIONS_ES[body];
   if (bodyMap && bodyMap[aspect]) return bodyMap[aspect];
   const fb = FALLBACK_ES[aspect];
-  return fb ? fb.replace("{body}", body) : "";
+  // The fallback sentence names the body in the reader's language: the chart
+  // computes in English keys, and "ImumCoeli" inside a Spanish sentence reads
+  // like a bug to the person it was written for.
+  return fb ? fb.replace("{body}", bodyName(body, "es")) : "";
 }
