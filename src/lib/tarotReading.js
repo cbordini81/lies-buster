@@ -11,6 +11,7 @@ import { selectMarcelloOverview } from "@/lib/marcelloOverviews";
 import { selectMagicLunaOverview } from "@/lib/magicLunaOverviews";
 import { selectAuntyJennyOverview } from "@/lib/auntyJennyOverviews";
 import { selectOrionOverview } from "@/lib/orionOverviews";
+import { positionLabel } from "@/lib/tarotLabels";
 
 // Look up a card's meaning by name across all libraries.
 // Returns { essence, upright, reversed } in the requested language,
@@ -66,7 +67,9 @@ function composeCardInterpretation(card, voice, lang) {
   const isReversed = card.orientation === "reversed";
   const body = isReversed && meaning.reversed ? meaning.reversed : meaning.upright;
 
-  const lead = voice.cardLead[l](card.position || "", card.orientation, card.name);
+  // The position goes into the lead in the reading's own language: an Italian
+  // reading used to say "nella posizione di the heart of the matter".
+  const lead = voice.cardLead[l](positionLabel(card.position || "", l), card.orientation, card.name);
   const voiceName = voice.name[l];
 
   // Each voice wraps the card meaning in its own phrasing.

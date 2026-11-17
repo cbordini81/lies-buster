@@ -26,8 +26,8 @@ export const VOICES = {
       it: "Niente giri di parole — vediamole una per una e capiamo cosa serve."
     },
     cardLead: {
-      en: (pos) => pos ? `In the position of ${pos.toLowerCase()}, here's the honest read: ` : "Here's the honest read: ",
-      it: (pos) => pos ? `Nella posizione di ${pos.toLowerCase()}, ecco la verità onesta: ` : "Ecco la verità onesta: "
+      en: (pos) => pos ? `In the position of "${pos}", here's the honest read: ` : "Here's the honest read: ",
+      it: (pos) => pos ? `Nella posizione «${pos}», ecco la verità onesta: ` : "Ecco la verità onesta: "
     },
     guidance: {
       en: "Here's my advice, plain and simple: pick the one card in this spread that points to something you can actually do today. Not tomorrow, not someday — today. One real action, taken honestly, beats a week of wishing. The cards show you the terrain; you still have to walk it.",
@@ -51,8 +51,8 @@ export const VOICES = {
       it: "Lascia che scivoli tra i mondi, una carta alla volta, e ti mostri cosa dicono davvero."
     },
     cardLead: {
-      en: (pos) => pos ? `Here, in the realm of ${pos.toLowerCase()} — and oh, this one's delicious — ` : "Oh, this one's delicious — ",
-      it: (pos) => pos ? `Qui, nel regno di ${pos.toLowerCase()} — e oh, questa è deliziosa — ` : "Oh, questa è deliziosa — "
+      en: (pos) => pos ? `Here, in the realm of "${pos}" — and oh, this one's delicious — ` : "Oh, this one's delicious — ",
+      it: (pos) => pos ? `Qui, nel regno di «${pos}» — e oh, questa è deliziosa — ` : "Oh, questa è deliziosa — "
     },
     guidance: {
       en: "Here's the secret the cards won't say out loud: the one you're afraid to look at is the one that wants you most. Don't be shy, darling — turn it face up and let it undress the truth for you. The mystery isn't there to hide something from you; it's there to make you want it. And you do. So take what's yours, and don't apologize for wanting it.",
@@ -99,7 +99,7 @@ export const VOICES = {
         ];
         const pool = orientation === "reversed" ? reversed : upright;
         const phrase = pool[hashStr((name || "") + "|" + (pos || "") + "|" + (orientation || "")) % pool.length];
-        return pos ? `In the place of ${pos.toLowerCase()}, dear ${phrase}` : `And here it is, dear ${phrase}`;
+        return pos ? `In the place of "${pos}", dear ${phrase}` : `And here it is, dear ${phrase}`;
       },
       it: (pos, orientation, name) => {
         const upright = [
@@ -120,7 +120,7 @@ export const VOICES = {
         ];
         const pool = orientation === "reversed" ? reversed : upright;
         const phrase = pool[hashStr((name || "") + "|" + (pos || "") + "|" + (orientation || "")) % pool.length];
-        return pos ? `Nel posto di ${pos.toLowerCase()}, caro ${phrase}` : `Ed eccola qui, caro ${phrase}`;
+        return pos ? `Nel posto di «${pos}», caro ${phrase}` : `Ed eccola qui, caro ${phrase}`;
       }
     },
     guidance: {
@@ -145,8 +145,8 @@ export const VOICES = {
       it: "Apri la vista interiore. Ricevi ogni messaggio mentre arriva, un respiro alla volta."
     },
     cardLead: {
-      en: (pos) => pos ? `In the sacred place of ${pos.toLowerCase()}, the spirits whisper: ` : "The spirits whisper: ",
-      it: (pos) => pos ? `Nel luogo sacro di ${pos.toLowerCase()}, gli spiriti sussurrano: ` : "Gli spiriti sussurrano: "
+      en: (pos) => pos ? `In the sacred place of "${pos}", the spirits whisper: ` : "The spirits whisper: ",
+      it: (pos) => pos ? `Nel luogo sacro di «${pos}», gli spiriti sussurrano: ` : "Gli spiriti sussurrano: "
     },
     guidance: {
       en: "The spirits leave you with this truth: the card that stirred your soul is the one your spirit already knew before you were born. Do not obey it — walk with it, as you would walk with a guide in the dark. The path of the spirit is not a road you travel once; it is a spiral you walk again and again, and each turn brings you deeper, not further. You are not lost. You are exactly where your soul chose to be. Trust the unseen that walks beside you.",

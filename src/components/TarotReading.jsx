@@ -11,6 +11,7 @@ import TarotCardFace from "@/components/tarot/TarotCardFace";
 import { useLanguage, useTranslation } from "@/lib/i18n/LanguageContext";
 import AmbientMusic from "@/components/AmbientMusic";
 import { composeReading, composeFollowUp } from "@/lib/tarotReading";
+import { positionLabel, orientationLabel } from "@/lib/tarotLabels";
 
 const SPREAD_OPTIONS = [
 { key: "one", labelKey: "tarot.spread.one", descKey: "tarot.spread.one.desc", icon: "✦" },
@@ -213,12 +214,15 @@ export default function TarotReading() {
           </h2>
           <AmbientMusic track="tarot" tone="dark" />
         </div>
-        <p className="mt-2 text-slate-500 text-[15px] leading-relaxed">
+        <p className="mt-2 text-slate-500 dark:text-slate-400 text-[15px] leading-relaxed">
           {t("tarot.subheading")}
         </p>
       </div>
 
-      <Card className="p-5 shadow-sm border-slate-200/80 rounded-2xl">
+      {/* The reading is a card laid on the table, so its surfaces stay light in
+          both themes — on a phone set to dark the dark-on-dark text was
+          unreadable. */}
+      <Card className="p-5 shadow-sm border-slate-200/80 rounded-2xl bg-white">
         <Textarea
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
@@ -235,7 +239,7 @@ export default function TarotReading() {
             <button
               key={opt.key}
               onClick={() => setDeck(opt.key)}
-              className={`text-left rounded-xl border overflow-hidden transition ${deck === opt.key ? "border-violet-400 ring-1 ring-violet-200" : "border-slate-200 hover:border-slate-300"}`}>
+              className={`text-left rounded-xl border overflow-hidden transition bg-white ${deck === opt.key ? "border-violet-400 ring-1 ring-violet-200" : "border-slate-200 hover:border-slate-300"}`}>
               
                 <div className="relative h-16 sm:h-24 w-full bg-slate-100">
                   <Image
@@ -248,7 +252,7 @@ export default function TarotReading() {
                 </div>
                 <div className="p-1.5 sm:p-2.5">
                   <span className="text-[11px] sm:text-sm font-semibold text-slate-800 leading-tight block">{opt.label}</span>
-                  <p className="text-[10px] sm:text-xs text-slate-500 mt-0.5 leading-snug hidden sm:block">{opt.description}</p>
+                  <p className="text-[10px] sm:text-xs text-slate-500 mt-0.5 leading-snug hidden sm:block">{t(`tarot.deck.${opt.key}`)}</p>
                 </div>
               </button>
             )}
@@ -292,23 +296,23 @@ export default function TarotReading() {
         </div>
       </Card>
 
-      {error && <p className="mt-4 text-sm text-rose-600">{error}</p>}
+      {error && <p className="mt-4 text-sm text-rose-600 dark:text-rose-400">{error}</p>}
 
       {drawn &&
       <div className="mt-6 space-y-5 animate-in fade-in slide-in-from-bottom-2 duration-500">
           {/* Drawn cards */}
-          <Card className="p-5 rounded-2xl border-slate-200/80 shadow-sm">
+          <Card className="p-5 rounded-2xl border-slate-200/80 shadow-sm bg-white">
             <h4 className="text-sm font-semibold text-slate-700 mb-4">
-              {t("tarot.yourDraw")} — {DECKS[drawn.deck]?.label} · {SPREADS[drawn.spread].label}
+              {t("tarot.yourDraw")} — {DECKS[drawn.deck]?.label} · {t(`tarot.spread.${drawn.spread}`)}
             </h4>
             <div className={`grid gap-3 ${drawn.cards.length <= 3 ? "sm:grid-cols-3" : "sm:grid-cols-2 lg:grid-cols-5"}`}>
               {drawn.cards.map((c, i) =>
             <div key={i} className="rounded-xl border border-violet-100 bg-gradient-to-b from-violet-50/60 to-white p-3 text-center">
-                  <p className="text-[10px] uppercase tracking-wide text-violet-400 font-semibold leading-tight min-h-[28px]">{c.position}</p>
+                  <p className="text-[10px] uppercase tracking-wide text-violet-500 font-semibold leading-tight min-h-[28px]">{positionLabel(c.position, lang)}</p>
                   <TarotCardFace card={c} />
                   <p className="text-sm font-semibold text-slate-800 leading-tight">{c.name}</p>
                   <p className={`text-[11px] mt-0.5 font-medium ${c.orientation === "reversed" ? "text-rose-500" : "text-emerald-600"}`}>
-                    {c.orientation}
+                    {orientationLabel(c.orientation, lang)}
                   </p>
                 </div>
             )}
@@ -331,17 +335,17 @@ export default function TarotReading() {
           {reading &&
         <>
               <Card className="p-5 rounded-2xl border-violet-200/70 bg-violet-50/30 shadow-sm">
-                <p className="text-xs font-semibold uppercase tracking-wide text-violet-500 mb-2">{t("tarot.overview")}</p>
-                <p className="text-[15px] leading-relaxed text-violet-500">{reading.overview}</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-violet-600 mb-2">{t("tarot.overview")}</p>
+                <p className="text-[15px] leading-relaxed text-violet-900">{reading.overview}</p>
               </Card>
 
               <div className="space-y-2.5">
                 {Array.isArray(reading.cards) && reading.cards.map((c, i) =>
-            <Card key={i} className="p-4 rounded-xl border-slate-200/80 shadow-sm">
+            <Card key={i} className="p-4 rounded-xl border-slate-200/80 shadow-sm bg-white">
                     <div className="flex items-baseline gap-2 mb-1.5">
-                      <span className="text-xs font-semibold text-violet-500">{c.position}</span>
+                      <span className="text-xs font-semibold text-violet-600">{positionLabel(c.position, lang)}</span>
                       <span className="text-sm font-semibold text-slate-800">{c.name}</span>
-                      <span className={`text-[11px] font-medium ${c.orientation === "reversed" ? "text-rose-500" : "text-emerald-600"}`}>({c.orientation})</span>
+                      <span className={`text-[11px] font-medium ${c.orientation === "reversed" ? "text-rose-500" : "text-emerald-600"}`}>({orientationLabel(c.orientation, lang)})</span>
                     </div>
                     <p className="text-sm leading-relaxed text-slate-600">{c.interpretation}</p>
                   </Card>
@@ -358,8 +362,8 @@ export default function TarotReading() {
               {/* Follow-up: ask one more question, draw one more card */}
               {!followUpResult && !followUpLoading &&
                 <Card className="p-5 rounded-2xl border-violet-200/70 bg-white shadow-sm">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-violet-500 mb-2">{t("tarot.followUpTitle")}</p>
-                  <p className="text-sm text-violet-500 mb-3 leading-relaxed">{t("tarot.followUpHint")}</p>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-violet-600 mb-2">{t("tarot.followUpTitle")}</p>
+                  <p className="text-sm text-violet-800 mb-3 leading-relaxed">{t("tarot.followUpHint")}</p>
                   <Textarea
                     value={followUpQuestion}
                     onChange={(e) => setFollowUpQuestion(e.target.value)}
@@ -371,7 +375,7 @@ export default function TarotReading() {
                       <Sparkles className="w-4 h-4 mr-2" /> {t("tarot.followUpDraw")}
                     </Button>
                   </div>
-                  {followUpError && <p className="mt-3 text-sm text-rose-600">{followUpError}</p>}
+                  {followUpError && <p className="mt-3 text-sm text-rose-600 dark:text-rose-400">{followUpError}</p>}
                 </Card>
               }
 
@@ -390,16 +394,16 @@ export default function TarotReading() {
 
               {followUpResult &&
                 <Card className="p-5 rounded-2xl border-violet-200/70 bg-violet-50/30 shadow-sm">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-violet-500 mb-3">{t("tarot.followUpCard")}</p>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-violet-600 mb-3">{t("tarot.followUpCard")}</p>
                   <div className="flex flex-col sm:flex-row gap-4">
                     <div className="flex flex-col items-center sm:w-32 shrink-0">
                       <TarotCardFace card={followUpResult.card} />
                       <p className="text-sm font-semibold text-slate-800 leading-tight mt-1 text-center">{followUpResult.card.name}</p>
                       <p className={`text-[11px] mt-0.5 font-medium ${followUpResult.card.orientation === "reversed" ? "text-rose-500" : "text-emerald-600"}`}>
-                        {followUpResult.card.orientation}
+                        {orientationLabel(followUpResult.card.orientation, lang)}
                       </p>
                     </div>
-                    <p className="text-sm leading-relaxed text-violet-500 flex-1">{followUpResult.interpretation}</p>
+                    <p className="text-sm leading-relaxed text-violet-900 flex-1">{followUpResult.interpretation}</p>
                   </div>
                 </Card>
               }
