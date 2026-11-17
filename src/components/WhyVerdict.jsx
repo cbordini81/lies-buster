@@ -61,21 +61,21 @@ function WhyVerdictImpl({ result }) {
   };
 
   return localize(
-    <Card className="p-5 rounded-2xl border-slate-200/80 shadow-sm">
+    <Card className="p-5 rounded-2xl border-neutral-800 bg-neutral-900/60 shadow-sm">
       <div className="flex items-center gap-3">
         <div className="w-9 h-9 rounded-xl bg-amber-100 flex items-center justify-center shrink-0">
           <Lightbulb className="w-5 h-5 text-amber-600" />
         </div>
         <div className="flex-1 min-w-0">
-          <h4 className="text-sm font-semibold text-slate-800">{t("why.title")}</h4>
-          <p className="text-xs text-slate-500">{lang === "it" ? t("why.descriptionIt") : t("why.description")}</p>
+          <h4 className="text-sm font-semibold text-white">{t("why.title")}</h4>
+          <p className="text-xs text-neutral-400">{lang === "it" ? t("why.descriptionIt") : t("why.description")}</p>
         </div>
         <Button
           variant="outline"
           size="sm"
           onClick={handleToggle}
           disabled={loading}
-          className="rounded-full border-slate-200 text-slate-700 hover:text-slate-900 shrink-0"
+          className="rounded-full border-neutral-700 bg-transparent text-neutral-200 hover:bg-neutral-800 hover:text-white shrink-0"
         >
           {loading ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : open ? <ChevronUp className="w-4 h-4 mr-1.5" /> : <ChevronDown className="w-4 h-4 mr-1.5" />}
           {loading ? t("why.analyzing") : open ? t("why.hide") : t("why.explain")}
@@ -83,21 +83,21 @@ function WhyVerdictImpl({ result }) {
       </div>
 
       {locked && (
-        <p className="mt-3 text-sm text-rose-600 flex items-center gap-1.5">
+        <p className="mt-3 text-sm text-rose-400 flex items-center gap-1.5">
           <Lock className="w-3.5 h-3.5" />
           {lang === "it" ? "Questa analisi dettagliata è riservata agli abbonati Premium." : lang === "es" ? "Este análisis detallado es exclusivo para suscriptores Premium." : "This detailed analysis is a Premium feature."}
         </p>
       )}
 
       {open && data && (
-        <div className="mt-4 pt-4 border-t border-slate-100 animate-in fade-in slide-in-from-top-1 duration-300">
-          <p className="text-[15px] leading-relaxed text-slate-700 whitespace-pre-wrap">{composed.explanation}</p>
+        <div className="mt-4 pt-4 border-t border-white/10 animate-in fade-in slide-in-from-top-1 duration-300">
+          <p className="text-[15px] leading-relaxed text-neutral-200 whitespace-pre-wrap">{composed.explanation}</p>
           {Array.isArray(composed.keyReasons) && composed.keyReasons.length > 0 && (
             <>
-              <h5 className="mt-5 mb-2 text-xs font-semibold uppercase tracking-wide text-amber-700">{t("why.keyReasons")}</h5>
+              <h5 className="mt-5 mb-2 text-xs font-semibold uppercase tracking-wide text-amber-300">{t("why.keyReasons")}</h5>
               <ul className="space-y-2.5">
                 {composed.keyReasons.map((r, i) => (
-                  <li key={i} className="flex items-start gap-2.5 text-sm text-slate-600 leading-relaxed">
+                  <li key={i} className="flex items-start gap-2.5 text-sm text-neutral-300 leading-relaxed">
                     <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
                     <span>{r}</span>
                   </li>

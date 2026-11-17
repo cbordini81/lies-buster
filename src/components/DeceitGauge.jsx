@@ -8,7 +8,10 @@ import { useTranslation } from "@/lib/i18n/LanguageContext";
 export default function DeceitGauge({ deceitScore }) {
   const { t } = useTranslation();
   const MAX = 90;
-  const display = Math.min(MAX, Math.round((deceitScore / 100) * MAX));
+  // The analyser's deceit score is already on this dial's own 0–90 scale, so
+  // it maps straight on. Rescaling it by /100 first put the needle and the
+  // printed figure below the percentage shown beside them on the results card.
+  const display = Math.max(0, Math.min(MAX, Math.round(deceitScore || 0)));
 
   const VB = 300;
   const cx = 150;

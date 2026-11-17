@@ -51,7 +51,10 @@ const VERDICTS = {
   },
 };
 
-// Returns a plain-word description of how many deceptive markers fired.
+// Returns a plain-word description of how many deceptive markers fired. The
+// thresholds are the analyser's own severity bands, so the pill under the score
+// never disagrees with the summary written above it: a weight of 18 used to read
+// "condemning" here while the summary still called it "concerning density".
 export function getMarkerBand(triggeredCount, lang = "en") {
   const n = triggeredCount || 0;
   const bands = BANDS[lang] || BANDS.en;
@@ -59,8 +62,8 @@ export function getMarkerBand(triggeredCount, lang = "en") {
   if (n <= 3) phrase = bands[0];
   else if (n <= 9) phrase = bands[1];
   else if (n <= 16) phrase = bands[2];
-  else if (n <= 17) phrase = bands[3];
-  else if (n <= 40) phrase = bands[4];
+  else if (n <= 25) phrase = bands[3];
+  else if (n <= 32) phrase = bands[4];
   else phrase = bands[5];
   return phrase.charAt(0).toUpperCase() + phrase.slice(1);
 }

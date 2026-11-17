@@ -12,10 +12,13 @@ export default function InspirationFeed({ text, result }) {
   const [nonce, setNonce] = useState(0);
   const reqId = useRef(0);
 
-  const pickQuotes = () => {
+  // The seed is passed in, never read from state: setNonce has not applied yet
+  // when Refresh calls this, so reading `nonce` re-picked the same four quotes
+  // and the button looked dead.
+  const pickQuotes = (seed = nonce) => {
     if (!text || text.trim().length < 12) return;
     const id = ++reqId.current;
-    const picked = selectQuotes(text + "::" + nonce, 4);
+    const picked = selectQuotes(text + "::" + seed, 4);
     if (id !== reqId.current) return;
     setQuotes(picked);
   };
@@ -31,8 +34,8 @@ export default function InspirationFeed({ text, result }) {
     <div className="mt-8">
       <div className="flex items-center justify-between mb-3">
         <button
-          onClick={() => { setNonce((n) => n + 1); pickQuotes(); }}
-          className="flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-900 transition"
+          onClick={() => { const next = nonce + 1; setNonce(next); pickQuotes(next); }}
+          className="flex items-center gap-1.5 text-xs text-neutral-400 hover:text-white transition"
         >
           <RefreshCw className="w-3.5 h-3.5" />
           {lang === "it" ? "Rinnova" : lang === "es" ? "Renovar" : "Refresh"}

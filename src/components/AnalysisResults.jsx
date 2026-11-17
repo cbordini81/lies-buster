@@ -19,10 +19,13 @@ export default function AnalysisResults({ result, text, subjectName }) {
   const { truthful, label: verdictLabel } = getVerdict(deceit_score, truth_score, lang);
   const markerBand = getMarkerBand(result.weightedCount ?? result.weighted_count ?? triggeredCount ?? 0, lang);
   const tone = truthful ? (deceit_score <= 5 ? "emerald" : "amber") : "rose";
+  // The results sit on the analyze screen's dark surface, so the tint is a dark
+  // one: a pale wash left the white verdict text and the metric labels sitting
+  // on a mid-tone grey-green, barely readable on a phone.
   const toneStyles = {
-    emerald: { card: "border-emerald-200/70 bg-emerald-50/40", icon: "bg-emerald-500", text: "text-emerald-700", pill: "bg-emerald-50 border-emerald-200 text-emerald-700", dot: "bg-emerald-500" },
-    amber: { card: "border-amber-200/70 bg-amber-50/40", icon: "bg-amber-500", text: "text-amber-700", pill: "bg-amber-50 border-amber-200 text-amber-700", dot: "bg-amber-500" },
-    rose: { card: "border-rose-200/70 bg-rose-50/40", icon: "bg-rose-500", text: "text-rose-700", pill: "bg-rose-50 border-rose-200 text-rose-700", dot: "bg-rose-500" },
+    emerald: { card: "border-emerald-800/60 bg-emerald-950/40", icon: "bg-emerald-500", text: "text-emerald-300", pill: "bg-emerald-500/10 border-emerald-500/30 text-emerald-300", dot: "bg-emerald-400" },
+    amber: { card: "border-amber-800/60 bg-amber-950/40", icon: "bg-amber-500", text: "text-amber-300", pill: "bg-amber-500/10 border-amber-500/30 text-amber-300", dot: "bg-amber-400" },
+    rose: { card: "border-rose-800/60 bg-rose-950/40", icon: "bg-rose-500", text: "text-rose-300", pill: "bg-rose-500/10 border-rose-500/30 text-rose-300", dot: "bg-rose-400" },
   };
   const s = toneStyles[tone];
   const fullResult = useMemo(() => ({ ...result, text }), [result, text]);
@@ -57,27 +60,27 @@ export default function AnalysisResults({ result, text, subjectName }) {
         </div>
 
         {/* Deceit gauge */}
-        <div className="mt-5 flex flex-col sm:flex-row items-center gap-5 pt-4 border-t border-slate-200/60">
+        <div className="mt-5 flex flex-col sm:flex-row items-center gap-5 pt-4 border-t border-white/10">
           <DeceitGauge deceitScore={deceit_score} />
           <div className="flex-1 min-w-0 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-slate-600">{t("results.truthful")}</span>
-              <span className="text-sm font-semibold text-emerald-600">{truth_score}%</span>
+              <span className="text-sm font-medium text-neutral-300">{t("results.truthful")}</span>
+              <span className="text-sm font-semibold text-emerald-400">{truth_score}%</span>
             </div>
-            <div className="h-2 rounded-full bg-emerald-100 overflow-hidden">
+            <div className="h-2 rounded-full bg-emerald-500/20 overflow-hidden">
               <div className="h-full bg-emerald-500 rounded-full transition-all duration-700" style={{ width: `${truth_score}%` }} />
             </div>
             <div className="flex items-center justify-between pt-1">
-              <span className="text-sm font-medium text-slate-600">{t("results.deceitful")}</span>
-              <span className="text-sm font-semibold text-rose-600">{deceit_score}%</span>
+              <span className="text-sm font-medium text-neutral-300">{t("results.deceitful")}</span>
+              <span className="text-sm font-semibold text-rose-400">{deceit_score}%</span>
             </div>
-            <div className="h-2 rounded-full bg-rose-100 overflow-hidden">
+            <div className="h-2 rounded-full bg-rose-500/20 overflow-hidden">
               <div className="h-full bg-rose-500 rounded-full transition-all duration-700" style={{ width: `${deceit_score}%` }} />
             </div>
           </div>
         </div>
 
-        <div className="mt-5 pt-4 border-t border-slate-200/60 space-y-3">
+        <div className="mt-5 pt-4 border-t border-white/10 space-y-3">
           <div className="flex items-center gap-2 text-sm text-white">
             <Gauge className="w-4 h-4" />
             <span>{t("results.deceivingPotential")}: <span className="font-semibold text-white">{confidence}%</span> <span className="italic text-neutral-300">{t("results.mindFrameNote")}</span></span>
@@ -89,9 +92,9 @@ export default function AnalysisResults({ result, text, subjectName }) {
         </div>
       </Card>
 
-      <div className="flex items-start gap-2.5 rounded-xl border border-border/70 bg-muted/40 px-4 py-3">
-        <Info className="w-4 h-4 shrink-0 mt-0.5 text-muted-foreground" />
-        <p className="text-xs leading-relaxed text-muted-foreground">{disclaimer}</p>
+      <div className="flex items-start gap-2.5 rounded-xl border border-white/10 bg-white/5 px-4 py-3">
+        <Info className="w-4 h-4 shrink-0 mt-0.5 text-neutral-400" />
+        <p className="text-xs leading-relaxed text-neutral-400">{disclaimer}</p>
       </div>
 
       <ExpertOpinion opinion={expert.opinion} loading={expert.loading} failed={expert.failed} />
@@ -101,7 +104,7 @@ export default function AnalysisResults({ result, text, subjectName }) {
       <WhyVerdict result={fullResult} />
 
       <div className="flex justify-center pt-2">
-        <Button variant="outline" size="sm" onClick={() => downloadAnalysisPDF(text, result, subjectName, lang)} className="rounded-full border-slate-200 text-slate-600 hover:text-slate-900">
+        <Button variant="outline" size="sm" onClick={() => downloadAnalysisPDF(text, result, subjectName, lang)} className="rounded-full border-neutral-700 bg-transparent text-neutral-300 hover:bg-neutral-800 hover:text-white">
           <Download className="w-4 h-4 mr-1.5" /> {t("results.downloadReport")}
         </Button>
       </div>

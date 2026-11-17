@@ -39,15 +39,19 @@ export default function AnalysisShareButtons({ result, subjectName, expert }) {
   // and the rune-bunny companion appear — which made the overlay feel frozen.
   const { image, error, building, retry } = useShareCard(cardRef, "lies-buster-result.png", shareRequested, buildKey);
   const pending = building && !image;
-  const label = lang === "it" ? "Condividi" : "Share";
+  const label = lang === "it" ? "Condividi" : lang === "es" ? "Compartir" : "Share";
+  const shareOn = lang === "it" ? "Condividi su" : lang === "es" ? "Compartir en" : "Share on";
+  // These two sit on the dark analyze surface: a pale pill with mid-grey type
+  // vanished into it.
+  const shareButtonClass = "rounded-full border-neutral-700 bg-transparent text-neutral-300 hover:bg-neutral-800 hover:text-white h-8 px-3 text-xs gap-1.5";
 
   return (
     <>
       <div className="flex justify-end items-center gap-2 -mt-1 mb-1">
-        <Button type="button" variant="outline" size="sm" onClick={() => { setShareRequested(true); setPlatform("Instagram"); }} aria-label={`${lang === "it" ? "Condividi su" : "Share on"} Instagram`} className="rounded-full border-slate-200 text-slate-600 hover:text-slate-900 h-8 px-3 text-xs gap-1.5">
+        <Button type="button" variant="outline" size="sm" onClick={() => { setShareRequested(true); setPlatform("Instagram"); }} aria-label={`${shareOn} Instagram`} className={shareButtonClass}>
           {pending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Instagram className="w-3.5 h-3.5" />}{label}
         </Button>
-        <Button type="button" variant="outline" size="sm" onClick={() => { setShareRequested(true); setPlatform("Facebook"); }} aria-label={`${lang === "it" ? "Condividi su" : "Share on"} Facebook`} className="rounded-full border-slate-200 text-slate-600 hover:text-slate-900 h-8 px-3 text-xs gap-1.5">
+        <Button type="button" variant="outline" size="sm" onClick={() => { setShareRequested(true); setPlatform("Facebook"); }} aria-label={`${shareOn} Facebook`} className={shareButtonClass}>
           {pending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Facebook className="w-3.5 h-3.5" />}{label}
         </Button>
       </div>

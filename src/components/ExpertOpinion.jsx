@@ -33,7 +33,7 @@ function ExpertOpinionImpl({ opinion, loading, failed }) {
   if (!loading && paragraphs.length === 0) return null;
 
   return (
-    <Card className="p-4 sm:p-5 rounded-2xl border-amber-200/70 bg-amber-50/40 shadow-sm">
+    <Card className="p-4 sm:p-5 rounded-2xl border-amber-800/60 bg-amber-950/40 shadow-sm">
       <div className="flex items-start gap-3">
         <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-amber-500">
           {loading ? (
@@ -50,9 +50,9 @@ function ExpertOpinionImpl({ opinion, loading, failed }) {
           </p>
           {loading ? (
             <div className="mt-3 space-y-2.5">
-              <div className="h-4 bg-amber-100/60 rounded animate-pulse" />
-              <div className="h-4 bg-amber-100/60 rounded animate-pulse w-5/6" />
-              <div className="h-4 bg-amber-100/60 rounded animate-pulse w-4/6" />
+              <div className="h-4 bg-amber-500/20 rounded animate-pulse" />
+              <div className="h-4 bg-amber-500/20 rounded animate-pulse w-5/6" />
+              <div className="h-4 bg-amber-500/20 rounded animate-pulse w-4/6" />
               <p className="text-sm text-amber-200/80 italic pt-1">{loadingText}</p>
             </div>
           ) : (

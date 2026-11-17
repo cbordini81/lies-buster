@@ -6,8 +6,15 @@ const MIN_CHARS = 40;
 const MIN_WORDS = 10;
 
 // A compassionate, non-judgemental nudge — keeps the tone calm and empathic.
-const NUDGE =
-  "Lies Buster's purpose is neurolinguistic and behavioural deceit analysis, based on real-life professional expertise — it reads a real message or email you've received for the patterns that reveal what's truly being said. Paste a genuine passage (a few sentences at least) for a reading. For life's other questions, you're warmly welcome in the Tarot section.";
+// It is read in the member's own language: an Italian or Spanish reading that
+// comes back in English reads as a fault, not a welcome.
+const NUDGE = {
+  en: "Lies Buster's purpose is neurolinguistic and behavioural deceit analysis, based on real-life professional expertise — it reads a real message or email you've received for the patterns that reveal what's truly being said. Paste a genuine passage (a few sentences at least) for a reading. For life's other questions, you're warmly welcome in the Tarot section.",
+  it: "Lo scopo di Lies Buster è l'analisi neurolinguistica e comportamentale dell'inganno, basata su vera esperienza professionale: legge un messaggio o un'email che hai ricevuto e cerca i segnali che rivelano cosa viene detto davvero. Incolla un brano autentico (almeno qualche frase) per avere una lettura. Per le altre domande della vita, ti aspettiamo con affetto nella sezione Tarocchi.",
+  es: "El propósito de Lies Buster es el análisis neurolingüístico y conductual del engaño, basado en experiencia profesional real: lee un mensaje o un correo que hayas recibido y busca las señales que revelan lo que de verdad se está diciendo. Pega un fragmento auténtico (al menos unas frases) para tener una lectura. Para las demás preguntas de la vida, te esperamos con cariño en la sección de Tarot.",
+};
+
+const nudge = (lang) => NUDGE[lang] || NUDGE.en;
 
 const TOY_PHRASES = new Set([
   "test", "testing", "this is a test", "hello", "hi", "hey", "lol", "lmao",
@@ -57,37 +64,37 @@ function uniqueWordRatio(words) {
   return new Set(cleaned).size / cleaned.length;
 }
 
-export function validateAnalysisInput(raw) {
+export function validateAnalysisInput(raw, lang = "en") {
   const text = (raw || "").trim();
-  if (!text) return { ok: false, message: NUDGE };
+  if (!text) return { ok: false, message: nudge(lang) };
 
   const lower = normalize(text).replace(/[.!?]+$/, "").trim();
 
   // Self-referential "ask the tool" questions
-  if (isSelfReferentialQuestion(text)) return { ok: false, message: NUDGE };
+  if (isSelfReferentialQuestion(text)) return { ok: false, message: nudge(lang) };
 
   // Obvious test / toy phrases
-  if (TOY_PHRASES.has(lower)) return { ok: false, message: NUDGE };
+  if (TOY_PHRASES.has(lower)) return { ok: false, message: nudge(lang) };
 
-  if (text.length < MIN_CHARS) return { ok: false, message: NUDGE };
+  if (text.length < MIN_CHARS) return { ok: false, message: nudge(lang) };
 
   const words = text.split(/\s+/).filter(Boolean);
-  if (words.length < MIN_WORDS) return { ok: false, message: NUDGE };
+  if (words.length < MIN_WORDS) return { ok: false, message: nudge(lang) };
 
   // Keyboard mashing or long single-letter runs (e.g. "aaaaaaa", "asdfasdf").
   // Only letters are checked — repeated punctuation like "!!!!!" or "?????" is
   // normal in emotional messages and must not be treated as mashing.
-  if (/([a-zA-Z])\1{4,}/.test(text)) return { ok: false, message: NUDGE };
+  if (/([a-zA-Z])\1{4,}/.test(text)) return { ok: false, message: nudge(lang) };
   if (/^([a-z]{1,3})\1{3,}$/i.test(text.replace(/\s+/g, ""))) {
-    return { ok: false, message: NUDGE };
+    return { ok: false, message: nudge(lang) };
   }
 
   // Too few letters overall — symbols, numbers, or noise rather than language
   const letters = (text.match(/[a-zA-Z]/g) || []).length;
-  if (letters / text.length < 0.45) return { ok: false, message: NUDGE };
+  if (letters / text.length < 0.45) return { ok: false, message: nudge(lang) };
 
   // Pure repetition with almost no vocabulary variety
-  if (uniqueWordRatio(words) < 0.22) return { ok: false, message: NUDGE };
+  if (uniqueWordRatio(words) < 0.22) return { ok: false, message: nudge(lang) };
 
   return { ok: true };
 }

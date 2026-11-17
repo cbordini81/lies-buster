@@ -248,7 +248,7 @@ export default function Home() {
       }
     }
     if (!text.trim()) return;
-    const guard = validateAnalysisInput(text);
+    const guard = validateAnalysisInput(text, lang);
     if (!guard.ok) {
       toast({ title: t("analyze.needRealMessage"), description: guard.message });
       return;
@@ -263,9 +263,22 @@ export default function Home() {
     } catch (e) {
       setAnalyzing(false);
       // 429 is the visitor's three free analyses being spent.
-      if ((e?.response?.status || e?.status) === 429) {
+      const status = e?.response?.status || e?.status;
+      if (status === 429) {
         setGuestLimited(true);
         setGuestLeft(0);
+        return;
+      }
+      // 413 is a message longer than the analyser accepts. "Try again in a
+      // moment" would be a lie: nothing about waiting shortens the text.
+      if (status === 413) {
+        toast({
+          title: lang === "it" ? "Messaggio troppo lungo" : lang === "es" ? "Mensaje demasiado largo" : "Message too long",
+          description:
+            lang === "it" ? "Incolla un brano più corto (massimo 20.000 caratteri)."
+              : lang === "es" ? "Pega un fragmento más corto (máximo 20.000 caracteres)."
+                : "Paste a shorter passage (20,000 characters at most).",
+        });
         return;
       }
       toast({
@@ -311,7 +324,8 @@ export default function Home() {
     setSaving(true);
     try {
       await base44.entities.Analysis.create({
-        text: text.trim(),
+        // The text the reading was run on — not whatever is in the box now.
+        text: analyzedText || text.trim(),
         truth_score: result.truth_score,
         deceit_score: result.deceit_score,
         triggered_count: result.triggeredCount,
@@ -630,6 +644,7 @@ export default function Home() {
               <Textarea
               value={text}
               onChange={(e) => setText(e.target.value)}
+              maxLength={20000}
               placeholder={t("analyze.textPlaceholder")}
               className="min-h-[180px] resize-y border-0 focus-visible:ring-0 text-[15px] leading-relaxed text-neutral-100 placeholder:text-neutral-500" />
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mt-4 pt-4 border-t border-neutral-800">
