@@ -7,6 +7,7 @@
 import { fullMoonSignMeaning } from "@/lib/fullMoonSignMeanings";
 import { fullMoonHouseMeaning } from "@/lib/fullMoonHouses";
 import { describeFullMoonAspect } from "@/lib/fullMoonAspects";
+import { signName } from "@/lib/astroLabels";
 
 const ordinal = (n) => {
   const s = ["th", "st", "nd", "rd"];
@@ -35,6 +36,12 @@ const cuspSignOf = (houses, houseNum) => {
   return ZODIAC_SIGNS[Math.floor(lon / 30) % 12];
 };
 
+// Each sign meaning opens with its own lead ("A full moon in Aries …",
+// "Una Luna piena in Ariete …"). That lead is dropped here so the sentence
+// isn't said twice, and the sign itself is printed in the reader's language.
+const SIGN_LEAD = /^(?:Una Luna piena in|A full moon in|Una Luna llena en)\s+\S+\s+/;
+const afterSignLead = (meaning) => meaning.replace(SIGN_LEAD, "");
+
 // Compose the interpretation for a single full moon object (as returned by
 // the backend): { moonSign, moonDegree, house, houses, aspects, dateLabel }.
 export function composeFullMoonInterpretation(fm, lang) {
@@ -50,7 +57,7 @@ export function composeFullMoonInterpretation(fm, lang) {
   const ord = l === "it" ? ordinal_it(house) : l === "es" ? ordinal_es(house) : ordinal(house);
   const houseNoun = l === "it" || l === "es" ? "casa" : "house";
   const cuspClause = cusp
-    ? (l === "it" ? ` — la casa con ${cusp} sul cuspide` : l === "es" ? ` — la casa con ${cusp} en el cúspide` : ` — the house with ${cusp} on its cusp`)
+    ? (l === "it" ? ` — la casa con ${signName(cusp, "it")} sulla cuspide` : l === "es" ? ` — la casa con ${signName(cusp, "es")} en la cúspide` : ` — the house with ${signName(cusp, "en")} on its cusp`)
     : "";
 
   const lines = [];
@@ -59,10 +66,10 @@ export function composeFullMoonInterpretation(fm, lang) {
   if (signMeaning) {
     lines.push(
       l === "it"
-        ? `Questo plenilunio in ${sign} ${signMeaning.toLowerCase()}`
+        ? `Questo plenilunio in ${signName(sign, "it")} ${afterSignLead(signMeaning)}`
         : l === "es"
-          ? `Este plenilunio en ${sign} ${signMeaning.toLowerCase()}`
-          : `This full moon in ${sign} ${signMeaning.toLowerCase()}`
+          ? `Este plenilunio en ${signName(sign, "es")} ${afterSignLead(signMeaning)}`
+          : `This full moon in ${signName(sign, "en")} ${afterSignLead(signMeaning)}`
     );
   }
 
@@ -86,7 +93,7 @@ export function composeFullMoonInterpretation(fm, lang) {
     const top = aspects.slice(0, 4);
     if (l === "it") {
       lines.push(
-        `In piena piena, la luce lunare forma ${top.length === 1 ? "un aspetto" : "aspetti"} ai tuoi punti natali: ` +
+        `In pieno plenilunio, la luce lunare forma ${top.length === 1 ? "un aspetto" : "aspetti"} ai tuoi punti natali: ` +
         top.map((a) => describeFullMoonAspect(a.aspect, a.planet, "it")).join(" ") +
         ` Osserva ciò che emerge mentre questo capitolo si avvia verso il plenilunio che lo chiuderà.`
       );

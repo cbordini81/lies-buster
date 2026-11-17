@@ -7,6 +7,8 @@
 // practical, and grounded in real-life behaviour rather than vague
 // personality labels.
 
+import { RISING_SIGN_MEANINGS_IT } from "@/lib/risingSignMeanings.it";
+
 export const RISING_SIGN_MEANINGS = {
   Aries: "Your Ascendant in Aries means you meet the world head-on. You enter new situations with initiative, directness, and a quality of forward momentum that others notice immediately — people often describe you as energetic, bold, or quick off the mark. You are unlikely to wait for permission before acting; your instinct is to move first and adjust course as you go, which makes you a natural initiator but can also mean you start more than you finish if your attention moves on before a project is complete. In practical terms, you tend to approach problems by doing something about them rather than deliberating, and you are most yourself when you have a challenge to tackle or a goal to pursue. Your rising sign acts as a filter on your entire chart: even if your Sun is in a more cautious sign, the Aries Ascendant gives you a layer of boldness and speed that surfaces in first impressions and in how you handle the unexpected. The work is to honour that initiatory energy without letting it become impatience — to let your speed serve your goals rather than running ahead of them. A real example: in a crisis, you are often the first person to act, and others look to you for direction; the gift is that you cut through hesitation, and the challenge is remembering that not everyone moves at your pace.",
 
@@ -50,6 +52,7 @@ const RISING_SIGN_MEANINGS_ES = {
 
 export function risingSignMeaning(sign, lang) {
   if (lang === "es") return RISING_SIGN_MEANINGS_ES[sign] || RISING_SIGN_MEANINGS[sign] || null;
+  if (lang === "it") return RISING_SIGN_MEANINGS_IT[sign] || RISING_SIGN_MEANINGS[sign] || null;
   const meaning = RISING_SIGN_MEANINGS[sign];
   if (!meaning) return null;
   return meaning;

@@ -10,6 +10,7 @@
 import { explainNatalAspect, PLANET_MEANINGS } from "@/lib/natalAspectMeanings";
 import { interpretAspect, interpretOverlay } from "@/lib/synastryInterpretations";
 import { risingSignMeaning } from "@/lib/risingSignMeanings";
+import { signName } from "@/lib/astroLabels";
 
 const ASPECT_QUALITY = {
   conjunction: "fuses with",
@@ -72,21 +73,21 @@ function composeNatal(chartData, lang, youName) {
   lines.push(
     l === "es"
       ? `${seeker}, las estrellas estaban alineadas en un patrón singular el momento en que llegaste, y ese patrón es el mapa de un solo alma. ` +
-        `Tu Sol en ${sun?.sign || "los cielos"} es el núcleo radiante de quien eres — la chispa consciente, la vitalidad, la esencia que viniste a expresar. ` +
+        `Tu Sol en ${signName(sun?.sign, "es") || "los cielos"} es el núcleo radiante de quien eres — la chispa consciente, la vitalidad, la esencia que viniste a expresar. ` +
         (rising
-          ? `Tu Ascendente en ${rising} es la lente a través de la cual encuentras el mundo — la primera impresión que das y el enfoque que llevas a cada nuevo capítulo. `
+          ? `Tu Ascendente en ${signName(rising, "es")} es la lente a través de la cual encuentras el mundo — la primera impresión que das y el enfoque que llevas a cada nuevo capítulo. `
           : "") +
         (moon
-          ? `Beneath both, tu Luna en ${moon.sign} lleva tu naturaleza emocional — la marea interior del sentimiento, el instinto, y lo que necesitas para sentirte seguro y nutrido.`
+          ? `Beneath both, tu Luna en ${signName(moon.sign, "es")} lleva tu naturaleza emocional — la marea interior del sentimiento, el instinto, y lo que necesitas para sentirte seguro y nutrido.`
           : "")
       : l === "it"
         ? `${seeker}, le stelle erano allineate in un disegno unico nel momento in cui sei arrivato, e quel disegno è la mappa di un'unica anima. ` +
-          `Il tuo Sole in ${sun?.sign || "cieli"} è il nucleo radiante di chi sei — la scintilla cosciente, la vitalità, l'essenza che sei venuto a esprimere. ` +
+          `Il tuo Sole in ${signName(sun?.sign, "it") || "cieli"} è il nucleo radiante di chi sei — la scintilla cosciente, la vitalità, l'essenza che sei venuto a esprimere. ` +
           (rising
-            ? `Il tuo Ascendente in ${rising} è la lente attraverso cui incontri il mondo — la prima impressione che dai e l'approccio che porti a ogni nuovo capitolo. `
+            ? `Il tuo Ascendente in ${signName(rising, "it")} è la lente attraverso cui incontri il mondo — la prima impressione che dai e l'approccio che porti a ogni nuovo capitolo. `
             : "") +
           (moon
-            ? `Sotto entrambi, la tua Luna in ${moon.sign} porta la tua natura emotiva — la marea interiore del sentimento, l'istinto, e ciò di cui hai bisogno per sentirti al sicuro e nutrito.`
+            ? `Sotto entrambi, la tua Luna in ${signName(moon.sign, "it")} porta la tua natura emotiva — la marea interiore del sentimento, l'istinto, e ciò di cui hai bisogno per sentirti al sicuro e nutrito.`
             : "")
         : `${seeker}, the stars were aligned in a singular pattern the moment you arrived, and that pattern is the map of a single soul. ` +
           `Your Sun in ${sun?.sign || "the heavens"} is the radiant core of who you are — the conscious spark, the vitality, the essence you came here to express. ` +
@@ -178,8 +179,8 @@ function composeNatal(chartData, lang, youName) {
 function composeSynastry(chartData, lang, youName, themName) {
   const { you, them, aspects, overlaysYouToThem, overlaysThemToYou } = chartData;
   const l = lang;
-  const seeker = youName || you?.name || (l === "es" ? "el buscador" : "the seeker");
-  const other = themName || them?.name || (l === "es" ? "el otro" : "the other");
+  const seeker = youName || you?.name || (l === "es" ? "el buscador" : l === "it" ? "il cercatore" : "the seeker");
+  const other = themName || them?.name || (l === "es" ? "el otro" : l === "it" ? "l'altro" : "the other");
 
   const youSun = you?.planets?.Sun;
   const themSun = them?.planets?.Sun;
