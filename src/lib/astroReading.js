@@ -195,32 +195,32 @@ function composeSynastry(chartData, lang, youName, themName) {
   lines.push(
     l === "es"
       ? `${seeker}, dos cartas se encuentran a través de la rueda, y las estrellas recuerdan lo que la mente ha olvidado. ` +
-        `Tu Sol en ${youSun?.sign || "los cielos"} y el Sol de ${other} en ${themSun?.sign || "los cielos"} ` +
+        `Tu Sol en ${signName(youSun?.sign, "es") || "los cielos"} y el Sol de ${other} en ${signName(themSun?.sign, "es") || "los cielos"} ` +
         `son las primeras luces que los viejos astrólogos leían — la esencia que cada alma eligió vestir en esta vida. ` +
         (youRising && themRising
-          ? `Tu Ascendente en ${youRising} encuentra su Ascendente en ${themRising} — las dos lentes a través de las cuales cada uno entra al mundo, y la primera impresión que cada uno deja en el otro. `
+          ? `Tu Ascendente en ${signName(youRising, "es")} encuentra su Ascendente en ${signName(themRising, "es")} — las dos lentes a través de las cuales cada uno entra al mundo, y la primera impresión que cada uno deja en el otro. `
           : "") +
         (youMoon && themMoon
-          ? `Bajo esas luces, tu Luna en ${youMoon.sign} y su Luna en ${themMoon.sign} llevan la memoria emocional de cada orilla que vuestras almas han bañado antes.`
+          ? `Bajo esas luces, tu Luna en ${signName(youMoon.sign, "es")} y su Luna en ${signName(themMoon.sign, "es")} llevan la memoria emocional de cada orilla que vuestras almas han bañado antes.`
           : "")
       : l === "it"
         ? `${seeker}, due carte si incontrano attraverso la ruota, e le stelle ricordano ciò che la mente ha dimenticato. ` +
-          `Il tuo Sole in ${youSun?.sign || "cieli"} e il Sole di ${other} in ${themSun?.sign || "cieli"} ` +
+          `Il tuo Sole in ${signName(youSun?.sign, "it") || "cieli"} e il Sole di ${other} in ${signName(themSun?.sign, "it") || "cieli"} ` +
           `sono le prime luci che i vecchi astrologi leggevano — l'essenza che ogni anima ha scelto di indossare in questa vita. ` +
           (youRising && themRising
-            ? `Il tuo Ascendente in ${youRising} incontra il loro Ascendente in ${themRising} — le due lenti attraverso cui ciascuno entra nel mondo, e la prima impressione che ciascuno lascia sull'altro. `
+            ? `Il tuo Ascendente in ${signName(youRising, "it")} incontra il loro Ascendente in ${signName(themRising, "it")} — le due lenti attraverso cui ciascuno entra nel mondo, e la prima impressione che ciascuno lascia sull'altro. `
             : "") +
           (youMoon && themMoon
-            ? `Sotto quelle luci, la tua Luna in ${youMoon.sign} e la loro Luna in ${themMoon.sign} portano la memoria emotiva di ogni spiaggia che le vostre anime hanno lambito prima.`
+            ? `Sotto quelle luci, la tua Luna in ${signName(youMoon.sign, "it")} e la loro Luna in ${signName(themMoon.sign, "it")} portano la memoria emotiva di ogni spiaggia che le vostre anime hanno lambito prima.`
             : "")
         : `${seeker}, two charts meet across the wheel, and the stars remember what the mind has forgotten. ` +
-          `Your Sun in ${youSun?.sign || "the heavens"} and ${other}'s Sun in ${themSun?.sign || "the heavens"} ` +
+          `Your Sun in ${signName(youSun?.sign, "en") || "the heavens"} and ${other}'s Sun in ${signName(themSun?.sign, "en") || "the heavens"} ` +
           `are the first lights the old astrologers read — the essence each soul chose to wear in this life. ` +
           (youRising && themRising
-            ? `Your Ascendant in ${youRising} meets their Ascendant in ${themRising} — the two lenses through which you each enter the world, and the first impression each leaves upon the other. `
+            ? `Your Ascendant in ${signName(youRising, "en")} meets their Ascendant in ${signName(themRising, "en")} — the two lenses through which you each enter the world, and the first impression each leaves upon the other. `
             : "") +
           (youMoon && themMoon
-            ? `Beneath those lights, your Moon in ${youMoon.sign} and their Moon in ${themMoon.sign} carry the emotional memory of every shore your souls have washed against before.`
+            ? `Beneath those lights, your Moon in ${signName(youMoon.sign, "en")} and their Moon in ${signName(themMoon.sign, "en")} carry the emotional memory of every shore your souls have washed against before.`
             : "")
   );
 

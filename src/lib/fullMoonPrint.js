@@ -1,5 +1,6 @@
 import { fullMoonHouseMeaning } from "@/lib/fullMoonHouses";
 import { describeFullMoonAspect } from "@/lib/fullMoonAspects";
+import { signName, bodyName, aspectName } from "@/lib/astroLabels";
 
 // Lays the selected full moon out for paper: the same cards the reader sees,
 // rebuilt as a print-ready document rather than captured from the live DOM, so
@@ -54,9 +55,9 @@ export function printFullMoonReading({ name, birthDate, birthTime, birthPlace, f
   const cusp = cuspSignOf(fullMoon.houses, house);
   const cuspClause = cusp
     ? L(
-        ` — la casa con ${cusp} sul cuspide`,
-        ` — la casa con ${cusp} en el cúspide`,
-        ` — the house with ${cusp} on its cusp`
+        ` — la casa con ${signName(cusp, "it")} sulla cuspide`,
+        ` — la casa con ${signName(cusp, "es")} en la cúspide`,
+        ` — the house with ${signName(cusp, "en")} on its cusp`
       )
     : "";
   const houseLine = L(
@@ -72,7 +73,7 @@ export function printFullMoonReading({ name, birthDate, birthTime, birthPlace, f
         ${aspects
           .map(
             (a) => `<div class="aspect">
-          <p class="aspect-head">${L("Plenilunio", "Plenilunio", "Full Moon")} <span class="glyph">${escapeHtml(a.aspect)}</span> <strong>${escapeHtml(a.planet)}</strong> <span class="orb">orb ${escapeHtml(a.orb)}°</span></p>
+          <p class="aspect-head">${L("Plenilunio", "Plenilunio", "Full Moon")} <span class="glyph">${escapeHtml(aspectName(a.aspect, l))}</span> <strong>${escapeHtml(bodyName(a.planet, l))}</strong> <span class="orb">${L("orbe", "orbe", "orb")} ${escapeHtml(a.orb)}°</span></p>
           <p class="aspect-text">${escapeHtml(describeFullMoonAspect(a.aspect, a.planet, l))}</p>
         </div>`
           )
@@ -120,7 +121,7 @@ export function printFullMoonReading({ name, birthDate, birthTime, birthPlace, f
     <span>${L("Luogo", "Lugar", "Place")}: ${escapeHtml(birthPlace || "—")}</span>
   </div>
   <div class="moon">
-    <h2>${L("Plenilunio in", "Plenilunio en", "Full Moon in")} ${escapeHtml(fullMoon.moonSign)} ${escapeHtml(fullMoon.moonDegree)}°</h2>
+    <h2>${L("Plenilunio in", "Plenilunio en", "Full Moon in")} ${escapeHtml(signName(fullMoon.moonSign, l))} ${escapeHtml(fullMoon.moonDegree)}°</h2>
     <p class="date">${escapeHtml(fullMoon.dateLabel)}</p>
     <p class="house">${escapeHtml(houseLine)}</p>
   </div>

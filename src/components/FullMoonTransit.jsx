@@ -12,6 +12,7 @@ import CityScroll from "@/components/CityScroll";
 import { describeFullMoonAspect } from "@/lib/fullMoonAspects";
 import { fullMoonHouseMeaning } from "@/lib/fullMoonHouses";
 import { composeFullMoonInterpretation } from "@/lib/fullMoonReading";
+import { signName, bodyName, aspectName } from "@/lib/astroLabels";
 import { printFullMoonReading } from "@/lib/fullMoonPrint";
 import { isValidBirthDate, MIN_BIRTH_DATE, MAX_BIRTH_DATE } from "@/lib/birthDate";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -59,6 +60,52 @@ const ordinal = (n) => {
 const ordinal_it = (n) => {
   const words = ["prima", "seconda", "terza", "quarta", "quinta", "sesta", "settima", "ottava", "nona", "decima", "undicesima", "dodicesima"];
   return words[n - 1] || `${n}ª`;
+};
+
+const ordinal_es = (n) => {
+  const words = ["primera", "segunda", "tercera", "cuarta", "quinta", "sexta", "séptima", "octava", "novena", "décima", "undécima", "duodécima"];
+  return words[n - 1] || `${n}ª`;
+};
+
+// The screen's own words — the readings themselves come from the libraries,
+// but the headings around them are written here in the reader's language.
+const TEXT = {
+  en: {
+    title: "The Lunar Path",
+    selector: "The Next Twelve Full Moons",
+    moonIn: "Full Moon in",
+    housePlacement: "House Placement",
+    aspects: "Aspects the full moon forms to your natal planets & angles",
+    fullMoon: "Full Moon",
+    orb: "orb",
+    error: "The lunar path could not be traced right now.",
+    onCusp: "on its cusp",
+    illuminating: (n) => `illuminating your ${ordinal(n)} house`,
+  },
+  it: {
+    title: "Il Sentiero Lunare",
+    selector: "I Prossimi Dodici Pleniluni",
+    moonIn: "Plenilunio in",
+    housePlacement: "Posizione nella Casa",
+    aspects: "Aspetti che il plenilunio forma ai tuoi pianeti e angoli natali",
+    fullMoon: "Plenilunio",
+    orb: "orbe",
+    error: "Il sentiero lunare non può essere tracciato in questo momento.",
+    onCusp: "sulla cuspide",
+    illuminating: (n) => `che illumina la tua ${ordinal_it(n)} casa`,
+  },
+  es: {
+    title: "El Sendero Lunar",
+    selector: "Las Próximas Doce Lunas Llenas",
+    moonIn: "Plenilunio en",
+    housePlacement: "Posición en la Casa",
+    aspects: "Aspectos que el plenilunio forma a tus planetas y ángulos natales",
+    fullMoon: "Plenilunio",
+    orb: "orbe",
+    error: "El sendero lunar no se puede trazar en este momento.",
+    onCusp: "en la cúspide",
+    illuminating: (n) => `que ilumina tu ${ordinal_es(n)} casa`,
+  },
 };
 
 function FieldRow({ letter, label, children }) {
@@ -168,13 +215,15 @@ export default function FullMoonTransit({ analysisTotalCount, allFeaturesUnlocke
       const status = e?.response?.status || e?.status;
       setError(status === 401
         ? refusalText("Unauthorized", lang)
-        : e?.message || "The lunar path could not be traced right now.");
+        : e?.message || TEXT[lang]?.error || TEXT.en.error);
     }
     setLoading(false);
   };
 
+  const L = TEXT[lang] || TEXT.en;
   const fullMoons = data?.fullMoons || [];
   const selected = fullMoons[selectedIdx];
+  const cuspSign = selected ? cuspSignOf(selected.houses, selected.house) : null;
   const interpretation = selected ? composeFullMoonInterpretation(selected, lang) : "";
 
   // The reading on screen, laid out for paper — the browser's print dialog is
@@ -231,7 +280,7 @@ export default function FullMoonTransit({ analysisTotalCount, allFeaturesUnlocke
               className="text-2xl font-semibold tracking-tight text-center"
               style={{ fontFamily: SERIF, color: INK }}
             >
-              The Lunar Path
+              {L.title}
             </h2>
             <Moon className="w-5 h-5" style={{ color: GOLD }} />
             <div className="ml-1"><AmbientMusic track="fullmoon" tone="dark" /></div>
@@ -370,7 +419,7 @@ export default function FullMoonTransit({ analysisTotalCount, allFeaturesUnlocke
           >
             <h3 className="text-sm font-semibold mb-3 text-center flex items-center justify-center gap-2" style={{ fontFamily: SERIF, color: INK }}>
               <Calendar className="w-4 h-4" style={{ color: GOLD }} />
-              {lang === "it" ? "I Prossimi Dodici Pleniluni" : "The Next Twelve Full Moons"}
+              {L.selector}
             </h3>
             <div className="flex gap-2 overflow-x-auto pb-2">
               {fullMoons.map((fm, i) => (
@@ -384,7 +433,7 @@ export default function FullMoonTransit({ analysisTotalCount, allFeaturesUnlocke
                     {fm.dateLabel}
                   </p>
                   <p className="text-[10px] mt-0.5" style={{ color: "#6b3a8a" }}>
-                    {ZODIAC_GLYPH[fm.moonSign]} {fm.moonSign}
+                    {ZODIAC_GLYPH[fm.moonSign]} {signName(fm.moonSign, lang)}
                   </p>
                 </button>
               ))}
@@ -403,10 +452,10 @@ export default function FullMoonTransit({ analysisTotalCount, allFeaturesUnlocke
                 }}
               >
                 <h3 className="text-sm font-semibold mb-1 text-center" style={{ fontFamily: SERIF, color: INK }}>
-                  {lang === "it" ? "Plenilunio in" : "Full Moon in"} {selected.moonSign} {selected.moonDegree}°
+                  {L.moonIn} {signName(selected.moonSign, lang)} {selected.moonDegree}°
                 </h3>
                 <p className="text-xs italic mb-3 text-center" style={{ fontFamily: SERIF, color: MUTE }}>
-                  {selected.dateLabel} — {lang === "it" ? `che illumina la tua ${ordinal_it(selected.house)} casa` : `illuminating your ${ordinal(selected.house)} house`}
+                  {selected.dateLabel} — {L.illuminating(selected.house)}
                 </p>
                 <FullMoonWheel natal={data.natal} fullMoon={selected} />
               </div>
