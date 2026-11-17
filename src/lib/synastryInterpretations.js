@@ -474,6 +474,10 @@ export function generateMysticalSummary(chartData, lang = "en") {
     label: `${display(a.planetA)} ${a.aspect} ${display(a.planetB)}`,
     planetA: display(a.planetA),
     planetB: display(a.planetB),
+    // The raw names, so a reader's language can name the pair itself.
+    bodyA: a.planetA,
+    bodyB: a.planetB,
+    aspect: a.aspect,
     interpretation: interpretAspect(a, lang),
   }));
 
@@ -481,6 +485,9 @@ export function generateMysticalSummary(chartData, lang = "en") {
     label: `${display(a.planetA)} ${a.aspect} ${display(a.planetB)}`,
     planetA: display(a.planetA),
     planetB: display(a.planetB),
+    bodyA: a.planetA,
+    bodyB: a.planetB,
+    aspect: a.aspect,
     interpretation: interpretAspect(a, lang),
   }));
 
@@ -490,6 +497,8 @@ export function generateMysticalSummary(chartData, lang = "en") {
     ...overlaysYouToThem.filter(o => sensitive.has(o.planet))
   ].map((o) => ({
     label: `${display(o.planet)} in their ${o.house}${ordinal(o.house)}`,
+    planet: o.planet,
+    house: o.house,
     interpretation: interpretOverlay(o, "youToThem", lang),
   }));
 
@@ -498,6 +507,8 @@ export function generateMysticalSummary(chartData, lang = "en") {
     ...overlaysThemToYou.filter(o => sensitive.has(o.planet))
   ].map((o) => ({
     label: `${display(o.planet)} in thy ${o.house}${ordinal(o.house)}`,
+    planet: o.planet,
+    house: o.house,
     interpretation: interpretOverlay(o, "themToYou", lang),
   }));
 

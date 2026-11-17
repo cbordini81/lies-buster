@@ -1,6 +1,8 @@
 import React from "react";
 import localize from "@/lib/i18n/localize";
 import { Star } from "lucide-react";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { signName, bodyName, aspectName } from "@/lib/astroLabels";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2b211a";
@@ -15,7 +17,32 @@ const ordinal = (n) => {
   return s[(v - 20) % 10] || s[v] || s[0];
 };
 
+// The panel's own words. Everything inside it — signs, planets, aspects —
+// is named through the shared astrological labels.
+const TEXT = {
+  en: {
+    foundations: "The Chart Foundations",
+    aspects: "Celestial Aspects",
+    houses: (who, whose) => `${who} → ${whose}'s houses`,
+    house: (n) => `${n}${ordinal(n)}`,
+  },
+  it: {
+    foundations: "I Fondamenti del Tema",
+    aspects: "Aspetti Celesti",
+    houses: (who, whose) => `${who} → case di ${whose}`,
+    house: (n) => `${n}ª casa`,
+  },
+  es: {
+    foundations: "Los Fundamentos de la Carta",
+    aspects: "Aspectos Celestes",
+    houses: (who, whose) => `${who} → casas de ${whose}`,
+    house: (n) => `casa ${n}`,
+  },
+};
+
 export default function AstroChartSummary({ chartData }) {
+  const { lang } = useLanguage();
+  const T = TEXT[lang] || TEXT.en;
   if (!chartData) return null;
 
   const { you, them, aspects, overlaysYouToThem, overlaysThemToYou } = chartData;
@@ -25,7 +52,7 @@ export default function AstroChartSummary({ chartData }) {
     return idx === -1 ? PLANET_ORDER.length : idx;
   };
   const topAspects = [...aspects].sort((a, b) => {
-    const rankA = Math.min(planetRank(a.planetA), planetRank(a.planetB));
+    const rankA = Math.min(planetRank(a.planetA), planetRank(b.planetA));
     const rankB = Math.min(planetRank(b.planetA), planetRank(b.planetB));
     if (rankA !== rankB) return rankA - rankB;
     return a.orb - b.orb;
@@ -45,7 +72,7 @@ export default function AstroChartSummary({ chartData }) {
           className="text-xs font-semibold uppercase"
           style={{ fontFamily: SERIF, color: MUTE, letterSpacing: "0.12em" }}
         >
-          The Chart Foundations
+          {T.foundations}
         </h3>
         <Star className="w-4 h-4" style={{ color: GOLD }} />
       </div>
@@ -57,7 +84,7 @@ export default function AstroChartSummary({ chartData }) {
             {you.name}
           </p>
           <p className="text-base font-semibold" style={{ fontFamily: SERIF, color: INK }}>
-            ☉ {you.sunSign} · ↑ {you.risingSign}
+            ☉ {signName(you.sunSign, lang)} · ↑ {signName(you.risingSign, lang)}
           </p>
         </div>
         <div className="text-center">
@@ -65,7 +92,7 @@ export default function AstroChartSummary({ chartData }) {
             {them.name}
           </p>
           <p className="text-base font-semibold" style={{ fontFamily: SERIF, color: INK }}>
-            ☉ {them.sunSign} · ↑ {them.risingSign}
+            ☉ {signName(them.sunSign, lang)} · ↑ {signName(them.risingSign, lang)}
           </p>
         </div>
       </div>
@@ -74,13 +101,13 @@ export default function AstroChartSummary({ chartData }) {
       {topAspects.length > 0 && (
         <div className="mb-3">
           <p className="text-[11px] font-semibold mb-1.5 uppercase" style={{ fontFamily: SERIF, color: MUTE, letterSpacing: "0.08em" }}>
-            Celestial Aspects
+            {T.aspects}
           </p>
           <p className="text-[14px] sm:text-[13px] leading-relaxed" style={{ fontFamily: SERIF, color: INK }}>
             {topAspects.map((a, i) => (
               <span key={i}>
                 {i > 0 && " · "}
-                {a.planetA} {a.aspect} {a.planetB}
+                {bodyName(a.planetA, lang)} {aspectName(a.aspect, lang)} {bodyName(a.planetB, lang)}
               </span>
             ))}
           </p>
@@ -91,26 +118,26 @@ export default function AstroChartSummary({ chartData }) {
       <div className="grid sm:grid-cols-2 gap-3">
         <div>
           <p className="text-[11px] font-semibold mb-1 uppercase" style={{ fontFamily: SERIF, color: MUTE, letterSpacing: "0.08em" }}>
-            {you.name} → {them.name}'s houses
+            {T.houses(you.name, them.name)}
           </p>
           <p className="text-[13px] sm:text-[12px] leading-relaxed" style={{ fontFamily: SERIF, color: INK }}>
             {overlaysYouToThem.map((o, i) => (
               <span key={i}>
                 {i > 0 && " · "}
-                {o.planet} → {o.house}{ordinal(o.house)}
+                {bodyName(o.planet, lang)} → {T.house(o.house)}
               </span>
             ))}
           </p>
         </div>
         <div>
           <p className="text-[11px] font-semibold mb-1 uppercase" style={{ fontFamily: SERIF, color: MUTE, letterSpacing: "0.08em" }}>
-            {them.name} → {you.name}'s houses
+            {T.houses(them.name, you.name)}
           </p>
           <p className="text-[13px] sm:text-[12px] leading-relaxed" style={{ fontFamily: SERIF, color: INK }}>
             {overlaysThemToYou.map((o, i) => (
               <span key={i}>
                 {i > 0 && " · "}
-                {o.planet} → {o.house}{ordinal(o.house)}
+                {bodyName(o.planet, lang)} → {T.house(o.house)}
               </span>
             ))}
           </p>

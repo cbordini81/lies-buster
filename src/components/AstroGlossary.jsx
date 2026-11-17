@@ -1,5 +1,9 @@
 import React from "react";
 import localize from "@/lib/i18n/localize";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { bodyName } from "@/lib/astroLabels";
+import { ASTRO_GLOSSARY_IT } from "@/lib/i18n/glossary/astroGlossary.it";
+import { ASTRO_GLOSSARY_ES } from "@/lib/i18n/glossary/astroGlossary.es";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2b211a";
@@ -76,7 +80,17 @@ function GlossaryEntry({ name, meaning }) {
   );
 }
 
+const GLOSSARIES = { it: ASTRO_GLOSSARY_IT, es: ASTRO_GLOSSARY_ES };
+
 export default function AstroGlossary() {
+  const { lang } = useLanguage();
+  const G = GLOSSARIES[lang] || null;
+
+  // English keeps its own wording; the other languages read the translated
+  // glossary, falling back to English for anything not yet carried over.
+  const nameFor = (key) => (G ? G.names?.[key] || bodyName(key, lang) : BODIES[key].name);
+  const meaningFor = (key) => G?.meanings?.[key] || BODIES[key].meaning;
+
   return localize(
     <div
       className="p-4 sm:p-5 rounded-[20px] sm:rounded-2xl mt-6"
@@ -86,17 +100,17 @@ export default function AstroGlossary() {
       }}
     >
       <h4 className="text-sm font-semibold mb-1 text-center" style={{ fontFamily: SERIF, color: INK }}>
-        Celestial Identity
+        {G?.header?.title || "Celestial Identity"}
       </h4>
       <p className="text-[12px] sm:text-[11px] italic mb-4 text-center" style={{ fontFamily: SERIF, color: MUTE }}>
-        The meaning of every planet, point, asteroid, and angle in your chart
+        {G?.header?.subtitle || "The meaning of every planet, point, asteroid, and angle in your chart"}
       </p>
 
       <div className="space-y-5">
         {GROUPS.map((group) => {
           const entries = group.keys
             .filter((k) => BODIES[k])
-            .map((k) => ({ name: BODIES[k].name, meaning: BODIES[k].meaning }));
+            .map((k) => ({ key: k, name: nameFor(k), meaning: meaningFor(k) }));
           if (entries.length === 0) return null;
           return localize(
             <div key={group.title}>
@@ -104,11 +118,11 @@ export default function AstroGlossary() {
                 className="text-[11px] font-semibold uppercase tracking-wide mb-2 pb-1 border-b"
                 style={{ fontFamily: SERIF, color: GOLD, borderColor: PARCHMENT_SHADOW }}
               >
-                {group.title}
+                {G?.titles?.[group.title] || group.title}
               </p>
               <div className="grid sm:grid-cols-2 gap-x-6 gap-y-3.5 sm:gap-y-2.5">
                 {entries.map((e) => (
-                  <GlossaryEntry key={e.name} name={e.name} meaning={e.meaning} />
+                  <GlossaryEntry key={e.key} name={e.name} meaning={e.meaning} />
                 ))}
               </div>
             </div>

@@ -4,6 +4,7 @@ import { Star, Sparkles } from "lucide-react";
 import { ASPECT_TYPE_MEANINGS, explainNatalAspect } from "@/lib/natalAspectMeanings";
 import { planetHouseMeaning } from "@/lib/planetHouseMeanings";
 import { risingSignMeaning } from "@/lib/risingSignMeanings";
+import { signName, bodyName, aspectName } from "@/lib/astroLabels";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
@@ -24,8 +25,59 @@ const ZODIAC = [
   "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces",
 ];
 
+// The panel's own words. Signs, planets and aspects are named through the
+// shared astrological labels.
+const TEXT = {
+  en: {
+    foundations: "The Chart Foundations",
+    disclaimer: "Read these as symbolic possibilities within the whole chart, not established facts about your history or future. Vertex and asteroid meanings have less interpretive agreement; opposite angles describe the same axis.",
+    rising: (s) => `Your Rising Sign: ${s}`,
+    ascendantBlurb: "The Ascendant is the lens through which you meet the world — the filter on your entire chart, the first impression you give, and your approach to every new situation.",
+    planets: "The Planets",
+    housesTitle: "The Twelve Houses",
+    planetsInHouses: "Planets in the Houses",
+    innerAspects: "Inner Aspects",
+    angleAspects: "Aspects to the Angles",
+    conIn: "in",
+    house: (n) => `${n}${ordinal(n)} House`,
+    houseShort: (n) => `${n}${ordinal(n)}`,
+    orb: "orb",
+  },
+  it: {
+    foundations: "I Fondamenti del Tema",
+    disclaimer: "Leggi questi significati come possibilità simboliche dentro il tema intero, non come fatti accertati sulla tua storia o sul tuo futuro. Vertice e asteroidi hanno un accordo interpretativo minore; gli angoli opposti descrivono lo stesso asse.",
+    rising: (s) => `Il tuo Segno Ascendente: ${s}`,
+    ascendantBlurb: "L'Ascendente è la lente attraverso cui incontri il mondo — il filtro su tutto il tuo tema, la prima impressione che dai e il tuo approccio a ogni situazione nuova.",
+    planets: "I Pianeti",
+    housesTitle: "Le Dodici Case",
+    planetsInHouses: "Pianeti nelle Case",
+    innerAspects: "Aspetti Interni",
+    angleAspects: "Aspetti agli Angoli",
+    conIn: "in",
+    house: (n) => `Casa ${n}`,
+    houseShort: (n) => `Casa ${n}`,
+    orb: "orbe",
+  },
+  es: {
+    foundations: "Los Fundamentos de la Carta",
+    disclaimer: "Lee estos significados como posibilidades simbólicas dentro de la carta completa, no como hechos establecidos sobre tu historia o tu futuro. El Vértice y los asteroides tienen menos acuerdo interpretativo; los ángulos opuestos describen el mismo eje.",
+    rising: (s) => `Tu Signo Ascendente: ${s}`,
+    ascendantBlurb: "El Ascendente es la lente a través de la cual sales al mundo — el filtro de toda tu carta, la primera impresión que das y tu enfoque ante cada situación nueva.",
+    planets: "Los Planetas",
+    housesTitle: "Las Doce Casas",
+    planetsInHouses: "Planetas en las Casas",
+    innerAspects: "Aspectos Internos",
+    angleAspects: "Aspectos a los Ángulos",
+    conIn: "en",
+    house: (n) => `Casa ${n}`,
+    houseShort: (n) => `Casa ${n}`,
+    orb: "orbe",
+  },
+};
+
 export default function NatalChartSummary({ chartData }) {
   const { lang } = useLanguage();
+  const T = TEXT[lang] || TEXT.en;
   if (!chartData?.you) return null;
 
   const { you, natalAspects, angleAspects, natalHousePlacements } = chartData;
@@ -56,13 +108,13 @@ export default function NatalChartSummary({ chartData }) {
       <div className="flex items-center justify-center gap-2 mb-4">
         <Star className="w-4 h-4" style={{ color: GOLD }} />
         <h3 className="text-xs font-semibold uppercase" style={{ fontFamily: SERIF, color: MUTE, letterSpacing: "0.12em" }}>
-          The Chart Foundations
+          {T.foundations}
         </h3>
         <Star className="w-4 h-4" style={{ color: GOLD }} />
       </div>
 
       <p className="mb-4 text-xs leading-relaxed text-muted-foreground">
-        Read these as symbolic possibilities within the whole chart, not established facts about your history or future. Vertex and asteroid meanings have less interpretive agreement; opposite angles describe the same axis.
+        {T.disclaimer}
       </p>
 
       {/* Sun / Rising */}
@@ -82,13 +134,11 @@ export default function NatalChartSummary({ chartData }) {
             <div className="flex items-center gap-2 mb-2">
               <Star className="w-4 h-4" style={{ color: GOLD }} />
               <h4 className="text-[13px] font-semibold" style={{ fontFamily: SERIF, color: INK }}>
-                {lang === "it" ? `Il tuo Segno Ascendente: ${you.risingSign}` : `Your Rising Sign: ${you.risingSign}`}
+                {T.rising(signName(you.risingSign, lang))}
               </h4>
             </div>
             <p className="text-[13px] sm:text-[12px] mb-2 italic leading-relaxed" style={{ fontFamily: SERIF, color: MUTE }}>
-              {lang === "it"
-                ? "L'Ascendente è la lente attraverso cui incontri il mondo — il filtro su tutto il tuo tema, la prima impressione che dai e il tuo approccio a ogni situazione nuova."
-                : "The Ascendant is the lens through which you meet the world — the filter on your entire chart, the first impression you give, and your approach to every new situation."}
+              {T.ascendantBlurb}
             </p>
             <p className="text-[13.5px] sm:text-[12.5px] leading-relaxed" style={{ fontFamily: SERIF, color: INK }}>
               {risingText}
@@ -100,13 +150,13 @@ export default function NatalChartSummary({ chartData }) {
       {/* Planets */}
       <div className="mb-3">
         <p className="text-[11px] font-semibold mb-1.5 uppercase" style={{ fontFamily: SERIF, color: MUTE, letterSpacing: "0.08em" }}>
-          The Planets
+          {T.planets}
         </p>
         <p className="text-[14px] sm:text-[13px] leading-relaxed" style={{ fontFamily: SERIF, color: INK }}>
           {Object.entries(planets).map(([n, p], i) => (
             <span key={n}>
               {i > 0 && " · "}
-              {n} in {p.sign} {p.degree}°
+              {bodyName(n, lang)} {T.conIn} {signName(p.sign, lang)} {p.degree}°
             </span>
           ))}
         </p>
@@ -115,7 +165,7 @@ export default function NatalChartSummary({ chartData }) {
       {/* Houses */}
       <div className="mb-3">
         <p className="text-[11px] font-semibold mb-1.5 uppercase" style={{ fontFamily: SERIF, color: MUTE, letterSpacing: "0.08em" }}>
-          The Twelve Houses
+          {T.housesTitle}
         </p>
         <p className="text-[13px] sm:text-[12px] leading-relaxed" style={{ fontFamily: SERIF, color: INK }}>
           {Array.from({ length: 12 }, (_, i) => {
@@ -127,7 +177,7 @@ export default function NatalChartSummary({ chartData }) {
             return localize(
               <span key={h}>
                 {i > 0 && " · "}
-                {h}{ordinal(h)}: {sign} {deg}°
+                {T.houseShort(h)}: {signName(sign, lang)} {deg}°
               </span>
             );
           })}
@@ -138,7 +188,7 @@ export default function NatalChartSummary({ chartData }) {
       {Array.isArray(natalHousePlacements) && natalHousePlacements.length > 0 && (
         <div className="mb-4">
           <p className="text-[11px] font-semibold mb-2 uppercase flex items-center gap-1.5" style={{ fontFamily: SERIF, color: MUTE, letterSpacing: "0.08em" }}>
-            <Sparkles className="w-3.5 h-3.5" /> {lang === "it" ? "Pianeti nelle Case" : lang === "es" ? "Planetas en las Casas" : "Planets in the Houses"}
+            <Sparkles className="w-3.5 h-3.5" /> {T.planetsInHouses}
           </p>
           <div className="space-y-2.5">
             {natalHousePlacements
@@ -157,10 +207,10 @@ export default function NatalChartSummary({ chartData }) {
                     style={{ background: "rgba(255,255,255,0.4)", border: `1px solid ${GOLD}40` }}
                   >
                     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[14px] mb-1" style={{ fontFamily: SERIF, color: INK }}>
-                      <span className="font-semibold">{p.planet}</span>
-                      <span style={{ color: MUTE }}>in {p.sign} {p.degree}°</span>
+                      <span className="font-semibold">{bodyName(p.planet, lang)}</span>
+                      <span style={{ color: MUTE }}>{T.conIn} {signName(p.sign, lang)} {p.degree}°</span>
                       <span style={{ color: MUTE }}>·</span>
-                      <span className="font-semibold">{lang === "it" ? `Casa ${p.house}` : lang === "es" ? `Casa ${p.house}` : `${p.house}${ordinal(p.house)} House`}</span>
+                      <span className="font-semibold">{T.house(p.house)}</span>
                     </div>
                     <p className="text-[13.5px] sm:text-[12.5px] leading-relaxed italic" style={{ fontFamily: SERIF, color: MUTE }}>
                       {meaning}
@@ -176,7 +226,7 @@ export default function NatalChartSummary({ chartData }) {
       {topAspects.length > 0 && (
         <div>
           <p className="text-[11px] font-semibold mb-2 uppercase flex items-center gap-1.5" style={{ fontFamily: SERIF, color: MUTE, letterSpacing: "0.08em" }}>
-            <Sparkles className="w-3.5 h-3.5" /> Inner Aspects
+            <Sparkles className="w-3.5 h-3.5" /> {T.innerAspects}
           </p>
           <div className="space-y-2.5">
             {topAspects.map((a, i) => {
@@ -188,12 +238,12 @@ export default function NatalChartSummary({ chartData }) {
                   style={{ background: "rgba(255,255,255,0.4)", border: `1px solid ${GOLD}40` }}
                 >
                   <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[14px] mb-1" style={{ fontFamily: SERIF, color: INK }}>
-                    <span className="font-semibold">{a.planetA}</span>
+                    <span className="font-semibold">{bodyName(a.planetA, lang)}</span>
                     <span style={{ color: MUTE }}>
-                      {type ? `${type.glyph} ${type.label}` : a.aspect}
+                      {type ? `${type.glyph} ${aspectName(a.aspect, lang)}` : a.aspect}
                     </span>
-                    <span className="font-semibold">{a.planetB}</span>
-                    <span className="text-[11px] italic" style={{ color: MUTE }}>(orb {a.orb}°)</span>
+                    <span className="font-semibold">{bodyName(a.planetB, lang)}</span>
+                    <span className="text-[11px] italic" style={{ color: MUTE }}>({T.orb} {a.orb}°)</span>
                   </div>
                   <p className="text-[13.5px] sm:text-[12.5px] leading-relaxed italic" style={{ fontFamily: SERIF, color: MUTE }}>
                     {explainNatalAspect(a, lang)}
@@ -209,7 +259,7 @@ export default function NatalChartSummary({ chartData }) {
       {topAngleAspects.length > 0 && (
         <div className="mt-4">
           <p className="text-[11px] font-semibold mb-2 uppercase flex items-center gap-1.5" style={{ fontFamily: SERIF, color: MUTE, letterSpacing: "0.08em" }}>
-            <Sparkles className="w-3.5 h-3.5" /> Aspects to the Angles
+            <Sparkles className="w-3.5 h-3.5" /> {T.angleAspects}
           </p>
           <div className="space-y-2.5">
             {topAngleAspects.map((a, i) => {
@@ -221,12 +271,12 @@ export default function NatalChartSummary({ chartData }) {
                   style={{ background: "rgba(255,255,255,0.4)", border: `1px solid ${GOLD}40` }}
                 >
                   <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[14px] mb-1" style={{ fontFamily: SERIF, color: INK }}>
-                    <span className="font-semibold">{a.planetA}</span>
+                    <span className="font-semibold">{bodyName(a.planetA, lang)}</span>
                     <span style={{ color: MUTE }}>
-                      {type ? `${type.glyph} ${type.label}` : a.aspect}
+                      {type ? `${type.glyph} ${aspectName(a.aspect, lang)}` : a.aspect}
                     </span>
-                    <span className="font-semibold">{a.planetB}</span>
-                    <span className="text-[11px] italic" style={{ color: MUTE }}>(orb {a.orb}°)</span>
+                    <span className="font-semibold">{bodyName(a.planetB, lang)}</span>
+                    <span className="text-[11px] italic" style={{ color: MUTE }}>({T.orb} {a.orb}°)</span>
                   </div>
                   <p className="text-[13.5px] sm:text-[12.5px] leading-relaxed italic" style={{ fontFamily: SERIF, color: MUTE }}>
                     {explainNatalAspect(a, lang)}
