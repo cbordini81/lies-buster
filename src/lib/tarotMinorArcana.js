@@ -4,6 +4,8 @@
 // which reads pips through number + suit). Each suit and rank carries an
 // essence and upright/reversed meaning in English and Italian.
 
+import { ES_SUIT_THEMES, ES_RANK_THEMES } from "@/lib/i18n/tarot/esMinor";
+
 export const SUIT_THEMES = {
   Wands: {
     en: "passion, will, action, and the fire that moves things forward",
@@ -155,6 +157,20 @@ export function composeMinorMeaning(name, lang) {
   if (!m) return null;
   const rankKey = m[1].trim();
   const suitKey = m[2].trim();
+
+  // Spanish themes live in their own file; English and Italian are inline here.
+  if (lang === "es") {
+    const esRank = ES_RANK_THEMES[rankKey];
+    const esSuit = ES_SUIT_THEMES[suitKey];
+    if (!esRank || !esSuit) return null;
+    const fill = (s) => s.replace(/\{suit\}/g, esSuit);
+    return {
+      essence: esRank.essence,
+      upright: fill(esRank.upright),
+      reversed: fill(esRank.reversed)
+    };
+  }
+
   const rank = RANK_THEMES[rankKey];
   const suit = SUIT_THEMES[suitKey];
   if (!rank || !suit) return null;

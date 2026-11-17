@@ -12,20 +12,73 @@ import { selectMagicLunaOverview } from "@/lib/magicLunaOverviews";
 import { selectAuntyJennyOverview } from "@/lib/auntyJennyOverviews";
 import { selectOrionOverview } from "@/lib/orionOverviews";
 import { positionLabel } from "@/lib/tarotLabels";
+import { ES_MAJOR } from "@/lib/i18n/tarot/esMajor";
+import { ES_ANGEL } from "@/lib/i18n/tarot/esAngel";
+import { ES_VOICES } from "@/lib/i18n/tarot/esVoices";
+
+// Languages a reading can be written in. Anything else reads in English.
+const LANGS = new Set(["it", "es"]);
+const resolveLang = (lang) => (LANGS.has(lang) ? lang : "en");
+
+// Spanish text lives in its own files; English and Italian sit inline in the
+// libraries as { en, it }. This takes the Spanish line when there is one.
+function inLang(texts, l, esText) {
+  if (l === "es" && esText) return esText;
+  return texts[l] || texts.en;
+}
+
+// An essence is written as a sentence of its own. When one is dropped into the
+// middle of another sentence the closing stop would double up, so it is trimmed.
+const withoutStop = (s) => String(s || "").replace(/\s*\.+$/, "");
+
+// The reader's own lines — lead, opening, bridge, guidance, follow-up — follow
+// the same rule, keyed by the voice's English name.
+function voiceField(voice, field, l) {
+  const es = l === "es" ? ES_VOICES[voice.name.en] : null;
+  if (es && es[field] !== undefined) return es[field];
+  return voice[field][l] || voice[field].en;
+}
+
+// Each reader wraps the card meaning in their own phrasing.
+const CARD_WRAPPERS = {
+  // Spanish states the essence after a colon: the essences are capitalised
+  // sentences, and a preposition in front of one reads wrong ("de El reino").
+  riderwaite: {
+    en: (n, e, b) => `${n} speaks of ${e}. ${b}`,
+    it: (n, e, b) => `${n} parla di ${e}. ${b}`,
+    es: (n, e, b) => `${n} habla de esto: ${e}. ${b}`
+  },
+  thoth: {
+    en: (n, e, b) => `${n} — ${e}. ${b}`,
+    it: (n, e, b) => `${n} — ${e}. ${b}`,
+    es: (n, e, b) => `${n} — ${e}. ${b}`
+  },
+  marseille: {
+    en: (n, e, b) => `${n} reminds us of ${e}. ${b}`,
+    it: (n, e, b) => `${n} ci ricorda ${e}. ${b}`,
+    es: (n, e, b) => `${n} nos recuerda esto: ${e}. ${b}`
+  },
+  angel: {
+    en: (n, e, b) => `${n} carries the message of ${e}. ${b}`,
+    it: (n, e, b) => `${n} porta il messaggio di ${e}. ${b}`,
+    es: (n, e, b) => `${n} trae este mensaje: ${e}. ${b}`
+  }
+};
 
 // Look up a card's meaning by name across all libraries.
 // Returns { essence, upright, reversed } in the requested language,
 // or a fallback built from the card's keyword string if not found.
 function lookupCard(card, lang) {
-  const l = lang === "it" ? "it" : "en";
+  const l = resolveLang(lang);
   const name = card.name || "";
 
   // Angel oracle deck (upright only)
   const angel = ANGEL_BY_NAME[name];
   if (angel) {
+    const es = ES_ANGEL[name];
     return {
-      essence: angel.essence[l] || angel.essence.en,
-      upright: angel.upright[l] || angel.upright.en,
+      essence: inLang(angel.essence, l, es && es.essence),
+      upright: inLang(angel.upright, l, es && es.upright),
       reversed: null
     };
   }
@@ -33,10 +86,11 @@ function lookupCard(card, lang) {
   // Major arcana (any deck's name)
   const major = MAJOR_BY_NAME[name.toLowerCase()];
   if (major) {
+    const es = ES_MAJOR[major.key];
     return {
-      essence: major.essence[l] || major.essence.en,
-      upright: major.upright[l] || major.upright.en,
-      reversed: major.reversed[l] || major.reversed.en
+      essence: inLang(major.essence, l, es && es.essence),
+      upright: inLang(major.upright, l, es && es.upright),
+      reversed: inLang(major.reversed, l, es && es.reversed)
     };
   }
 
@@ -61,55 +115,41 @@ function lookupCard(card, lang) {
 
 // Build a per-card interpretation paragraph: voice lead + card meaning,
 // tied to the spread position.
-function composeCardInterpretation(card, voice, lang) {
-  const l = lang === "it" ? "it" : "en";
+function composeCardInterpretation(card, voice, voiceKey, lang) {
+  const l = resolveLang(lang);
   const meaning = lookupCard(card, lang);
   const isReversed = card.orientation === "reversed";
   const body = isReversed && meaning.reversed ? meaning.reversed : meaning.upright;
 
   // The position goes into the lead in the reading's own language: an Italian
   // reading used to say "nella posizione di the heart of the matter".
-  const lead = voice.cardLead[l](positionLabel(card.position || "", l), card.orientation, card.name);
-  const voiceName = voice.name[l];
+  const lead = voiceField(voice, "cardLead", l)(
+    positionLabel(card.position || "", l),
+    card.orientation,
+    card.name
+  );
 
   // Each voice wraps the card meaning in its own phrasing.
-  let wrapper;
-  if (voice === VOICES.riderwaite) {
-    wrapper = l === "it"
-      ? `${lead}${card.name} parla di ${meaning.essence}. ${body}`
-      : `${lead}${card.name} speaks of ${meaning.essence}. ${body}`;
-  } else if (voice === VOICES.thoth) {
-    wrapper = l === "it"
-      ? `${lead}${card.name} — ${meaning.essence}. ${body}`
-      : `${lead}${card.name} — ${meaning.essence}. ${body}`;
-  } else if (voice === VOICES.marseille) {
-    wrapper = l === "it"
-      ? `${lead}${card.name} ci ricorda ${meaning.essence}. ${body}`
-      : `${lead}${card.name} reminds us of ${meaning.essence}. ${body}`;
-  } else {
-    // Orion / angel
-    wrapper = l === "it"
-      ? `${lead}${card.name} porta il messaggio di ${meaning.essence}. ${body}`
-      : `${lead}${card.name} carries the message of ${meaning.essence}. ${body}`;
-  }
-
-  return wrapper;
+  const wrap = CARD_WRAPPERS[voiceKey] || CARD_WRAPPERS.angel;
+  return `${lead}${wrap[l](card.name, withoutStop(meaning.essence), body)}`;
 }
 
 // Compose the overview paragraph: voice opening + a synthesis of the
 // spread's dominant themes, tied to the question.
 function composeOverview(voice, question, cards, spreadType, lang) {
-  const l = lang === "it" ? "it" : "en";
+  const l = resolveLang(lang);
 
   // Marcello, Magic Luna, Aunty Jenny, and Orion each use a warm, topic-aware
   // catalogue of overview variants keyed to the words in the user's question
   // and woven with the drawn cards. No LLM call; fully local and deterministic.
-  if (
+  // Those catalogues exist in English and Italian only, so a Spanish reading
+  // composes its overview below instead of sliding into English prose.
+  const catalogued =
     voice === VOICES.riderwaite ||
     voice === VOICES.thoth ||
     voice === VOICES.marseille ||
-    voice === VOICES.angel
-  ) {
+    voice === VOICES.angel;
+  if (catalogued && l !== "es") {
     const enriched = cards.map((c) => ({
       name: c.name,
       essence: lookupCard(c, lang).essence
@@ -121,13 +161,13 @@ function composeOverview(voice, question, cards, spreadType, lang) {
   }
 
   const gender = inferGender(question);
-  const opening = voice.opening[l](gender);
-  const bridge = voice.overviewBridge[l];
+  const opening = voiceField(voice, "opening", l)(gender);
+  const bridge = voiceField(voice, "overviewBridge", l);
 
   // Gather the essences of the drawn cards for a brief synthesis.
   const essences = cards.map((c) => {
     const m = lookupCard(c, lang);
-    return m.essence;
+    return withoutStop(m.essence);
   }).filter(Boolean);
 
   // Pick the most significant cards: first, last, and any major arcana.
@@ -137,7 +177,16 @@ function composeOverview(voice, question, cards, spreadType, lang) {
   });
 
   let synthesis;
-  if (l === "it") {
+  if (l === "es") {
+    if (cards.length === 1) {
+      synthesis = `La carta que has sacado gira en torno a ${essences[0]}.`;
+    } else if (majorCards.length > 0) {
+      const names = majorCards.map((c) => c.name).join(", ");
+      synthesis = `El corazón de esta lectura es ${names}: los arquetipos mayores que dominan tu tirada. Alrededor de ellos, las demás cartas completan el cuadro: ${essences.slice(0, 3).join("; ")}.`;
+    } else {
+      synthesis = `Las cartas se mueven juntas a través de ${essences.slice(0, 3).join("; ")}.`;
+    }
+  } else if (l === "it") {
     if (cards.length === 1) {
       synthesis = `La carta che hai pescato ruota attorno a ${essences[0]}.`;
     } else if (majorCards.length > 0) {
@@ -162,21 +211,20 @@ function composeOverview(voice, question, cards, spreadType, lang) {
 
 // Compose the closing guidance paragraph in the reader's voice.
 function composeGuidance(voice, lang) {
-  const l = lang === "it" ? "it" : "en";
-  return voice.guidance[l];
+  return voiceField(voice, "guidance", resolveLang(lang));
 }
 
 // Main entry: compose a full reading.
 export function composeReading(question, deckKey, spreadType, cards, lang) {
-  const voice = VOICES[deckKey] || VOICES.riderwaite;
-  const l = lang === "it" ? "it" : "en";
+  const voiceKey = VOICES[deckKey] ? deckKey : "riderwaite";
+  const voice = VOICES[voiceKey];
 
   const overview = composeOverview(voice, question, cards, spreadType, lang);
   const cardInterps = cards.map((c) => ({
     position: c.position || "",
     name: c.name,
     orientation: c.orientation || "upright",
-    interpretation: composeCardInterpretation(c, voice, lang)
+    interpretation: composeCardInterpretation(c, voice, voiceKey, lang)
   }));
   const guidance = composeGuidance(voice, lang);
 
@@ -186,20 +234,23 @@ export function composeReading(question, deckKey, spreadType, cards, lang) {
 // Follow-up entry: compose a single-card answer in context.
 export function composeFollowUp(question, followUpQuestion, card, context, deckKey, lang) {
   const voice = VOICES[deckKey] || VOICES.riderwaite;
-  const l = lang === "it" ? "it" : "en";
+  const l = resolveLang(lang);
   const meaning = lookupCard(card, lang);
   const isReversed = card.orientation === "reversed";
   const body = isReversed && meaning.reversed ? meaning.reversed : meaning.upright;
 
-  const style = voice.followUpStyle[l];
+  const style = voiceField(voice, "followUpStyle", l);
   const gender = inferGender(followUpQuestion || question);
 
   // Tie the card to the follow-up question explicitly.
   let answer;
-  if (l === "it") {
-    answer = `${style} ${card.name} — ${meaning.essence}. ${body} Porta questa saggezza alla tua domanda: "${(followUpQuestion || "").slice(0, 200)}" — la carta risponde non con un sì o un no, ma con la direzione in cui ti invita a guardare.`;
+  const essence = withoutStop(meaning.essence);
+  if (l === "es") {
+    answer = `${style} ${card.name} — ${essence}. ${body} Lleva esta sabiduría a tu pregunta: "${(followUpQuestion || "").slice(0, 200)}" — la carta responde no con un sí o un no, sino con la dirección hacia la que te invita a mirar.`;
+  } else if (l === "it") {
+    answer = `${style} ${card.name} — ${essence}. ${body} Porta questa saggezza alla tua domanda: "${(followUpQuestion || "").slice(0, 200)}" — la carta risponde non con un sì o un no, ma con la direzione in cui ti invita a guardare.`;
   } else {
-    answer = `${style} ${card.name} — ${meaning.essence}. ${body} Bring this wisdom to your question: "${(followUpQuestion || "").slice(0, 200)}" — the card answers not with a yes or a no, but with the direction it invites you to look.`;
+    answer = `${style} ${card.name} — ${essence}. ${body} Bring this wisdom to your question: "${(followUpQuestion || "").slice(0, 200)}" — the card answers not with a yes or a no, but with the direction it invites you to look.`;
   }
 
   return { interpretation: answer };
