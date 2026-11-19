@@ -477,6 +477,7 @@ const en = {
   "plans.feature.passNoRenewal": "7 days of access, no auto-renewal",
   "plans.trial.weekly": "First week free",
   "plans.trial.billingStart": "Then {price} per week, cancel anytime",
+  "plans.trial.then": "Then {price}, cancel anytime",
   "plans.trial.planSeparate": "The plan's own free week, kept separate from your app trial.",
   "plans.trial.repeat": "This plan's free week has already been used, so billing starts today",
 

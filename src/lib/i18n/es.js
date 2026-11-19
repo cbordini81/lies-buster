@@ -485,6 +485,7 @@ const es = {
   "plans.feature.passNoRenewal": "7 días de acceso, sin renovación automática",
   "plans.trial.weekly": "Primera semana gratis",
   "plans.trial.billingStart": "Luego {price} por semana, cancela cuando quieras",
+  "plans.trial.then": "Luego {price}, cancela cuando quieras",
   "plans.trial.planSeparate": "La semana gratis del plan, aparte de la prueba de la app.",
   "plans.trial.repeat": "La semana gratis de este plan ya se ha usado, así que el cobro empieza hoy",
 

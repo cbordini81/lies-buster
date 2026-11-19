@@ -36,9 +36,9 @@ export default function StorePlans({ onPurchased }) {
   const [busy, setBusy] = useState(null);
   const [message, setMessage] = useState("");
   const [failed, setFailed] = useState(false);
-  // The store's own answer on whether the free first week is available: Apple
-  // answers per Apple ID, Play answers per plan.
-  const [freeWeekEligible, setFreeWeekEligible] = useState(null);
+  // The store's own answer on whether the free first week is available, per
+  // plan: Apple answers per Apple ID, Play answers per plan.
+  const [freeWeek, setFreeWeek] = useState({});
   // The store cannot say per account whether a first-time offer is still open on
   // Play, so the member's own record answers it: anyone who has bought through a
   // store before has already had its free week.
@@ -46,7 +46,15 @@ export default function StorePlans({ onPurchased }) {
 
   useEffect(() => {
     loadStorePrices().then(setPrices).catch(() => {});
-    introOfferEligible("weekly").then(setFreeWeekEligible).catch(() => {});
+    Promise.all(PLANS.map((plan) => introOfferEligible(plan.id).catch(() => null)))
+      .then((answers) => {
+        const byPlan = {};
+        PLANS.forEach((plan, index) => {
+          byPlan[plan.id] = answers[index] === true;
+        });
+        setFreeWeek(byPlan);
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -58,10 +66,6 @@ export default function StorePlans({ onPurchased }) {
       })
       .catch(() => {});
   }, [isAuthenticated, user?.id]);
-
-  // Never promise a free week the store would not give: only an explicit yes
-  // from the store, with no earlier store purchase behind it, shows it.
-  const showTrial = freeWeekEligible === true && !storeTrialSpent;
 
   const finish = () => (onPurchased ? onPurchased() : window.location.reload());
 
@@ -156,14 +160,14 @@ export default function StorePlans({ onPurchased }) {
               <span className="block text-xs text-slate-500">
                 {prices[plan.id] ? prices[plan.id] + t(plan.periodKey) : t(plan.periodKey)}
               </span>
-              {plan.id === "weekly" && showTrial && (
+              {freeWeek[plan.id] && !storeTrialSpent && (
                 <>
                   <span className="block text-xs font-medium text-emerald-600">
                     {t("plans.trial.weekly")}
                   </span>
-                  {prices.weekly && (
+                  {prices[plan.id] && (
                     <span className="block text-[11px] text-slate-500">
-                      {t("plans.trial.billingStart", { price: prices.weekly })}
+                      {t("plans.trial.then", { price: prices[plan.id] + t(plan.periodKey) })}
                     </span>
                   )}
                 </>

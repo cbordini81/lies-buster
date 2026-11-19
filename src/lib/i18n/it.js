@@ -477,6 +477,7 @@ const it = {
   "plans.feature.passNoRenewal": "7 giorni di accesso, senza rinnovo automatico",
   "plans.trial.weekly": "Prima settimana gratis",
   "plans.trial.billingStart": "Poi {price} a settimana, cancella quando vuoi",
+  "plans.trial.then": "Poi {price}, cancella quando vuoi",
   "plans.trial.planSeparate": "La settimana gratuita del piano, separata dalla prova dell'app.",
   "plans.trial.repeat": "La settimana gratuita di questo piano è già stata usata, quindi l'addebito inizia oggi",
 
