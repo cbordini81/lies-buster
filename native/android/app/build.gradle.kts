@@ -25,7 +25,8 @@ android {
                 storePassword = System.getenv("LB_STORE_PASSWORD")
                 keyAlias = System.getenv("LB_KEY_ALIAS") ?: "upload"
                 keyPassword = System.getenv("LB_KEY_PASSWORD")
-                storeType = "JKS"
+                // keytool writes PKCS12 by default, so the type must match it.
+                storeType = "PKCS12"
             }
         }
     }

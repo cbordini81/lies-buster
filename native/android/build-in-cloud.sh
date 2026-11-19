@@ -32,10 +32,16 @@ if [ ! -d "$SDK_DIR/cmdline-tools/latest" ]; then
   say "Installing the Android SDK"
   mkdir -p "$SDK_DIR"
   curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/cmdline-tools.zip
-  unzip -oq /tmp/cmdline-tools.zip -d "$SDK_DIR"
-  mkdir -p "$SDK_DIR/cmdline-tools/latest"
-  mv "$SDK_DIR/cmdline-tools/bin" "$SDK_DIR/cmdline-tools/lib" "$SDK_DIR/cmdline-tools/latest/" 2>/dev/null || true
+  # sdkmanager only runs from cmdline-tools/latest, with source.properties beside
+  # bin/ — so the whole unpacked folder is moved there, not just its contents.
+  rm -rf "$SDK_DIR/cmdline-tools-tmp"
+  unzip -oq /tmp/cmdline-tools.zip -d "$SDK_DIR/cmdline-tools-tmp"
+  mkdir -p "$SDK_DIR/cmdline-tools"
+  rm -rf "$SDK_DIR/cmdline-tools/latest"
+  mv "$SDK_DIR/cmdline-tools-tmp/cmdline-tools" "$SDK_DIR/cmdline-tools/latest"
+  rm -rf "$SDK_DIR/cmdline-tools-tmp"
 fi
+export JAVA_HOME="${JAVA_HOME:-$(dirname "$(dirname "$(readlink -f "$(command -v java)")")")}"
 export ANDROID_HOME="$SDK_DIR"
 export ANDROID_SDK_ROOT="$SDK_DIR"
 export PATH="$SDK_DIR/cmdline-tools/latest/bin:$SDK_DIR/platform-tools:$PATH"
@@ -67,7 +73,7 @@ if [ ! -f "$KEYSTORE" ]; then
     -keystore "$KEYSTORE" \
     -alias upload \
     -keyalg RSA -keysize 2048 -validity 10000 \
-    -storepass "$PASSWORD" -keypass "$PASSWORD" \
+    -storepass "$PASSWORD" -keypass "$PASSWORD" -storetype PKCS12 \
     -dname "CN=Lies Buster, O=Lies Buster, L=Brisbane, C=AU" >/dev/null 2>&1
   printf '%s' "$PASSWORD" > "$PASSWORD_FILE"
   chmod 600 "$KEYSTORE" "$PASSWORD_FILE"
@@ -80,6 +86,9 @@ export LB_KEY_PASSWORD="$LB_STORE_PASSWORD"
 
 # ------------------------------------------------------------------- build
 say "Building the release bundle"
+# assets/ is not in the repository (bridge.js lives one level up, shared with
+# the iOS shell), so it is created here before it is copied into.
+mkdir -p "$HERE/app/src/main/assets"
 cp "$HERE/../bridge.js" "$HERE/app/src/main/assets/bridge.js"
 cd "$HERE"
 gradle --no-daemon bundleRelease -q
