@@ -5,12 +5,13 @@ plugins {
 
 android {
     namespace = "com.liesbuster.app"
-    compileSdk = 35
+    // Play refuses a new release below API 36.
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.liesbuster.app"
         minSdk = 24
-        targetSdk = 35
+        targetSdk = 36
         // Play refuses a version code it has already seen, so the build script
         // passes the next one in and keeps the count between builds.
         versionCode = (System.getenv("LB_VERSION_CODE") ?: "1").toInt()
@@ -54,5 +55,6 @@ android {
 
 dependencies {
     implementation("androidx.appcompat:appcompat:1.7.0")
-    implementation("com.android.billingclient:billing-ktx:7.1.1")
+    // Play requires Billing Library 8.0.0 or newer.
+    implementation("com.android.billingclient:billing:8.0.0")
 }

@@ -38,6 +38,11 @@ class MainActivity : AppCompatActivity() {
                 view.evaluateJavascript(bridgeScript, null)
             }
         }
+        // Android 16 draws the app edge to edge, so the page would run under the
+        // clock and the home bar. Letting the view honour those insets keeps the
+        // header and the tab bar inside the visible screen.
+        webView.fitsSystemWindows = true
+
         webView.loadUrl(LIVE_URL)
 
         setContentView(webView)
