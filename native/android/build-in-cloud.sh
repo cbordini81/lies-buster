@@ -61,7 +61,7 @@ export PATH="$SDK_DIR/cmdline-tools/latest/bin:$SDK_DIR/platform-tools:$PATH"
 if [ ! -d "$SDK_DIR/platforms/android-36" ]; then
   say "Accepting SDK licences and installing platform 36"
   yes | sdkmanager --licenses >/dev/null 2>&1 || true
-  sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" >/dev/null
+  sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "build-tools;35.0.0" >/dev/null
 fi
 
 if [ ! -x "$GRADLE_DIR/bin/gradle" ]; then

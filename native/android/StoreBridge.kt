@@ -6,6 +6,7 @@ import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClientStateListener
 import com.android.billingclient.api.BillingFlowParams
 import com.android.billingclient.api.BillingResult
+import com.android.billingclient.api.PendingPurchasesParams
 import com.android.billingclient.api.ProductDetails
 import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.PurchasesUpdatedListener
@@ -56,7 +57,11 @@ class StoreBridge(context: Context, private val activity: Activity) {
 
     private val client: BillingClient = BillingClient.newBuilder(context)
         .setListener(listener)
-        .enablePendingPurchases()
+        // Billing 8 removed the no-argument form. This is the exact equivalent
+        // Google documents, so pending payments still work.
+        .enablePendingPurchases(
+            PendingPurchasesParams.newBuilder().enableOneTimeProducts().build()
+        )
         .build()
 
     fun handle(method: String, args: List<String>, done: (Boolean, String) -> Unit) {
@@ -116,7 +121,7 @@ class StoreBridge(context: Context, private val activity: Activity) {
                 done(true, "null")
                 return@queryProductDetailsAsync
             }
-            val eligible = freeOffer(details.firstOrNull()) != null
+            val eligible = freeOffer(details.productDetailsList.firstOrNull()) != null
             done(true, JSONObject().put("eligible", eligible).toString())
         }
     }
@@ -159,7 +164,7 @@ class StoreBridge(context: Context, private val activity: Activity) {
                 return@queryProductDetailsAsync
             }
             val list = JSONArray()
-            details.forEach { detail ->
+            details.productDetailsList.forEach { detail ->
                 list.put(
                     JSONObject()
                         .put("id", detail.productId)
@@ -172,7 +177,7 @@ class StoreBridge(context: Context, private val activity: Activity) {
 
     private fun launch(productId: String, done: (Boolean, String) -> Unit) {
         client.queryProductDetailsAsync(productParams(listOf(productId))) { result, details ->
-            val detail = details.firstOrNull()
+            val detail = details.productDetailsList.firstOrNull()
             val plain = detail?.subscriptionOfferDetails?.firstOrNull()
             if (result.responseCode != BillingClient.BillingResponseCode.OK || detail == null || plain == null) {
                 done(false, error("That plan is not available in the store"))
