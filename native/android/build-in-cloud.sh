@@ -22,10 +22,22 @@ GRADLE_DIR="$HOME/gradle-$GRADLE_VERSION"
 say() { printf '\n\033[1;33m== %s\033[0m\n' "$1"; }
 
 # ---------------------------------------------------------------- toolchain
-if ! command -v java >/dev/null 2>&1; then
+# The Android plugin needs Java 17 or newer, so an older Java counts as none.
+NEEDS_JAVA=true
+if command -v java >/dev/null 2>&1; then
+  JAVA_MAJOR="$(java -version 2>&1 | awk -F'"' '/version/ {split($2, a, "."); print (a[1] == "1" ? a[2] : a[1])}' | head -1)"
+  if [ -n "${JAVA_MAJOR:-}" ] && [ "$JAVA_MAJOR" -ge 17 ]; then
+    NEEDS_JAVA=false
+  fi
+fi
+
+if [ "$NEEDS_JAVA" = true ]; then
   say "Installing Java 17"
   sudo apt-get update -qq
   sudo apt-get install -y -qq openjdk-17-jdk-headless unzip >/dev/null
+  if [ -d /usr/lib/jvm/java-17-openjdk-amd64 ]; then
+    export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+  fi
 fi
 
 if [ ! -d "$SDK_DIR/cmdline-tools/latest" ]; then
@@ -85,6 +97,26 @@ export LB_KEY_ALIAS="upload"
 export LB_KEY_PASSWORD="$LB_STORE_PASSWORD"
 
 # ------------------------------------------------------------------- build
+# Every upload to Play needs a version code higher than the last one, so the
+# count is kept beside the key and stepped up on each run.
+VERSION_FILE="$KEY_DIR/version.txt"
+LAST_CODE=0
+if [ -f "$VERSION_FILE" ]; then
+  LAST_CODE="$(cat "$VERSION_FILE" 2>/dev/null || echo 0)"
+fi
+case "$LAST_CODE" in
+  ''|*[!0-9]*) LAST_CODE=0 ;;
+esac
+NEXT_CODE=$((LAST_CODE + 1))
+printf '%s' "$NEXT_CODE" > "$VERSION_FILE"
+if [ "$NEXT_CODE" -eq 1 ]; then
+  export LB_VERSION_NAME="1.0"
+else
+  export LB_VERSION_NAME="1.0.$NEXT_CODE"
+fi
+export LB_VERSION_CODE="$NEXT_CODE"
+echo "Version: $LB_VERSION_NAME (code $NEXT_CODE)"
+
 say "Building the release bundle"
 # assets/ is not in the repository (bridge.js lives one level up, shared with
 # the iOS shell), so it is created here before it is copied into.

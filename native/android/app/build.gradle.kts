@@ -11,8 +11,10 @@ android {
         applicationId = "com.liesbuster.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        // Play refuses a version code it has already seen, so the build script
+        // passes the next one in and keeps the count between builds.
+        versionCode = (System.getenv("LB_VERSION_CODE") ?: "1").toInt()
+        versionName = System.getenv("LB_VERSION_NAME") ?: "1.0"
     }
 
     // The upload key is supplied by the build script through environment
