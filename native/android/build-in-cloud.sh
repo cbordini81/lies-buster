@@ -1,0 +1,106 @@
+#!/usr/bin/env bash
+# Builds the signed Android App Bundle (AAB) for Lies Buster in Google Cloud
+# Shell — a Linux machine in the browser, so no Android Studio and nothing
+# installed on the Mac.
+#
+# Run it once to build. Run it again later for a new version; it reuses the
+# upload key it made the first time, which is what keeps Play accepting updates.
+#
+# What it does:
+#   1. installs a JDK, the Android SDK and Gradle (skipped if already there)
+#   2. creates an upload key in ~/liesbuster-keys (once only — keep that folder)
+#   3. compiles app/src/main + bridge.js into a release bundle
+#   4. hands you the .aab through the browser download
+set -euo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+KEY_DIR="$HOME/liesbuster-keys"
+SDK_DIR="$HOME/android-sdk"
+GRADLE_VERSION="8.9"
+GRADLE_DIR="$HOME/gradle-$GRADLE_VERSION"
+
+say() { printf '\n\033[1;33m== %s\033[0m\n' "$1"; }
+
+# ---------------------------------------------------------------- toolchain
+if ! command -v java >/dev/null 2>&1; then
+  say "Installing Java 17"
+  sudo apt-get update -qq
+  sudo apt-get install -y -qq openjdk-17-jdk-headless unzip >/dev/null
+fi
+
+if [ ! -d "$SDK_DIR/cmdline-tools/latest" ]; then
+  say "Installing the Android SDK"
+  mkdir -p "$SDK_DIR"
+  curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/cmdline-tools.zip
+  unzip -oq /tmp/cmdline-tools.zip -d "$SDK_DIR"
+  mkdir -p "$SDK_DIR/cmdline-tools/latest"
+  mv "$SDK_DIR/cmdline-tools/bin" "$SDK_DIR/cmdline-tools/lib" "$SDK_DIR/cmdline-tools/latest/" 2>/dev/null || true
+fi
+export ANDROID_HOME="$SDK_DIR"
+export ANDROID_SDK_ROOT="$SDK_DIR"
+export PATH="$SDK_DIR/cmdline-tools/latest/bin:$SDK_DIR/platform-tools:$PATH"
+
+if [ ! -d "$SDK_DIR/platforms/android-35" ]; then
+  say "Accepting SDK licences and installing platform 35"
+  yes | sdkmanager --licenses >/dev/null 2>&1 || true
+  sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" >/dev/null
+fi
+
+if [ ! -x "$GRADLE_DIR/bin/gradle" ]; then
+  say "Installing Gradle $GRADLE_VERSION"
+  curl -fsSL "https://services.gradle.org/distributions/gradle-$GRADLE_VERSION-bin.zip" -o /tmp/gradle.zip
+  unzip -oq /tmp/gradle.zip -d "$HOME"
+fi
+export PATH="$GRADLE_DIR/bin:$PATH"
+
+# --------------------------------------------------------------- upload key
+# Play ties every future upload to this key. It lives in $HOME, which Cloud
+# Shell keeps between sessions, and the password is printed once below.
+mkdir -p "$KEY_DIR"
+KEYSTORE="$KEY_DIR/upload.jks"
+PASSWORD_FILE="$KEY_DIR/password.txt"
+
+if [ ! -f "$KEYSTORE" ]; then
+  say "Creating the upload key"
+  PASSWORD="$(openssl rand -base64 18 | tr -d '/+=' | cut -c1-20)"
+  keytool -genkeypair \
+    -keystore "$KEYSTORE" \
+    -alias upload \
+    -keyalg RSA -keysize 2048 -validity 10000 \
+    -storepass "$PASSWORD" -keypass "$PASSWORD" \
+    -dname "CN=Lies Buster, O=Lies Buster, L=Brisbane, C=AU" >/dev/null 2>&1
+  printf '%s' "$PASSWORD" > "$PASSWORD_FILE"
+  chmod 600 "$KEYSTORE" "$PASSWORD_FILE"
+fi
+
+export LB_KEYSTORE="$KEYSTORE"
+export LB_STORE_PASSWORD="$(cat "$PASSWORD_FILE")"
+export LB_KEY_ALIAS="upload"
+export LB_KEY_PASSWORD="$LB_STORE_PASSWORD"
+
+# ------------------------------------------------------------------- build
+say "Building the release bundle"
+cp "$HERE/../bridge.js" "$HERE/app/src/main/assets/bridge.js"
+cd "$HERE"
+gradle --no-daemon bundleRelease -q
+
+AAB="$HERE/app/build/outputs/bundle/release/app-release.aab"
+OUT="$HOME/liesbuster-$(date +%Y%m%d-%H%M).aab"
+cp "$AAB" "$OUT"
+
+say "Done"
+echo "Bundle: $OUT"
+echo "Size:   $(du -h "$OUT" | cut -f1)"
+echo "SHA256: $(sha256sum "$OUT" | cut -d' ' -f1)"
+echo
+echo "Upload key (keep this — needed for every future version):"
+echo "  keystore: $KEYSTORE"
+echo "  password: $LB_STORE_PASSWORD"
+echo
+
+if command -v cloudshell >/dev/null 2>&1; then
+  echo "Starting the download to your computer…"
+  cloudshell download "$OUT" || echo "If nothing downloaded, open the Cloud Shell menu (⋮) → Download."
+else
+  echo "Download it with the Cloud Shell menu (⋮) → Download, choosing $OUT"
+fi

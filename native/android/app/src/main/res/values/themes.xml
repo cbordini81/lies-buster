@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The web app paints the whole screen, so the shell itself stays a plain
+         dark surface with no title bar. -->
+    <style name="Theme.LiesBuster" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">#0B0B0F</item>
+        <item name="android:statusBarColor">#0B0B0F</item>
+        <item name="android:navigationBarColor">#0B0B0F</item>
+    </style>
+</resources>
