@@ -1,7 +1,6 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Check, ChevronsUpDown, Copy, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Input } from "@/components/ui/input";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { Label } from "@/components/ui/label";
@@ -119,13 +118,14 @@ const matchesSearch = (code, search) => {
 // A searchable list of dial codes. Typing narrows it, and closing it with one match left picks that one.
 function DialCodePicker({ value, onChange }) {
   const [open, setOpen] = useState(false);
-  const search = useRef("");
+  const [query, setQuery] = useState("");
+  const visible = DIAL_CODES.filter((code) => matchesSearch(code, query));
 
   const handleOpenChange = (next) => {
-    if (!next && search.current) {
-      const matches = DIAL_CODES.filter((code) => matchesSearch(code, search.current));
+    if (!next && query) {
+      const matches = DIAL_CODES.filter((code) => matchesSearch(code, query));
       if (matches.length === 1) onChange(`+${matches[0]}`);
-      search.current = "";
+      setQuery("");
     }
     setOpen(next);
   };
@@ -140,20 +140,32 @@ function DialCodePicker({ value, onChange }) {
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-[140px] p-0" align="start" side="bottom" avoidCollisions={false}>
-        <Command filter={(item, text) => (matchesSearch(item, text) ? 1 : 0)}>
-          <CommandInput placeholder="Search..." className="h-9" onValueChange={(text) => { search.current = text; }} />
-          <CommandList>
-            <CommandEmpty>No match</CommandEmpty>
-            <CommandGroup>
-              {DIAL_CODES.map((code) => (
-                <CommandItem key={code} value={code} onSelect={() => { onChange(`+${code}`); search.current = ""; setOpen(false); }}>
-                  +{code}
-                  <Check className={cn("ml-auto h-3.5 w-3.5", value === `+${code}` ? "opacity-100" : "opacity-0")} aria-hidden="true" />
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          </CommandList>
-        </Command>
+        <div className="p-2 pb-0">
+          <Input
+            autoFocus
+            placeholder="Search..."
+            className="h-9"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </div>
+        <div className="max-h-[220px] overflow-y-auto p-1">
+          {visible.length === 0 ? (
+            <p className="px-2 py-3 text-center text-sm text-muted-foreground">No match</p>
+          ) : (
+            visible.map((code) => (
+              <button
+                key={code}
+                type="button"
+                onClick={() => { onChange(`+${code}`); setQuery(""); setOpen(false); }}
+                className="flex w-full items-center rounded-sm px-2 py-1.5 text-sm hover:bg-accent"
+              >
+                +{code}
+                <Check className={cn("ml-auto h-3.5 w-3.5", value === `+${code}` ? "opacity-100" : "opacity-0")} aria-hidden="true" />
+              </button>
+            ))
+          )}
+        </div>
       </PopoverContent>
     </Popover>
   );

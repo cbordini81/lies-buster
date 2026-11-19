@@ -23,6 +23,8 @@ const Login = lazy(() => import('@/pages/Login'));
 const Register = lazy(() => import('@/pages/Register'));
 const ForgotPassword = lazy(() => import('@/pages/ForgotPassword'));
 const ResetPassword = lazy(() => import('@/pages/ResetPassword'));
+// A Google, Apple or SSO sign-in that needs a second step comes back here.
+const Mfa = lazy(() => import('@/pages/Mfa'));
 const SupportInbox = lazy(() => import('@/pages/SupportInbox'));
 const Privacy = lazy(() => import('@/pages/Privacy'));
 const Terms = lazy(() => import('@/pages/Terms'));
@@ -98,6 +100,7 @@ const AuthenticatedApp = () => {
       <Route path="/register" element={<Register />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
+      <Route path="/mfa" element={<Mfa />} />
       {/* Public legal and support pages: the stores require these to be open
           before anyone signs in, so they sit outside the protected block. */}
       <Route path="/privacy" element={<Privacy />} />

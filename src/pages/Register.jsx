@@ -10,6 +10,7 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp
 import AuthLayout from "@/components/AuthLayout";
 import GoogleIcon from "@/components/GoogleIcon";
 import AppleIcon from "@/components/AppleIcon";
+import { isNativeMobileApp } from "@/lib/nativeApp";
 import { toast } from "@/components/ui/use-toast";
 import { safeReturnTo } from "@/lib/authReturnTo";
 import ConsentCheckbox from "@/components/ConsentCheckbox";
@@ -89,6 +90,10 @@ export default function Register() {
       // Storage can be unavailable; the acceptance is still required above.
     }
   };
+
+  // Google and Apple refuse to serve their sign-in page inside an app's own web
+  // view, so the store builds sign up with email and password instead.
+  const native = isNativeMobileApp();
 
   // Social sign-up creates the same account, so it asks for the same
   // acceptance before it starts.
@@ -188,35 +193,41 @@ export default function Register() {
             {error}
           </div>
         )}
-        <Button
-          variant="outline"
-          className="w-full h-12 text-sm font-medium"
-          onClick={handleGoogle}
-        >
-          <GoogleIcon className="w-5 h-5 mr-2" />
-          Continue with Google
-        </Button>
-        <Button
-          variant="outline"
-          className="w-full h-12 text-sm font-medium"
-          onClick={handleApple}
-        >
-          <AppleIcon className="w-5 h-5 mr-2" />
-          Continue with Apple
-        </Button>
-        <p className="text-[11px] leading-relaxed text-muted-foreground text-center px-1">
-          Apple may ask you to confirm on your iPhone. That step signs you in with your Apple ID.
-        </p>
+        {!native && (
+          <>
+            <Button
+              variant="outline"
+              className="w-full h-12 text-sm font-medium"
+              onClick={handleGoogle}
+            >
+              <GoogleIcon className="w-5 h-5 mr-2" />
+              Continue with Google
+            </Button>
+            <Button
+              variant="outline"
+              className="w-full h-12 text-sm font-medium"
+              onClick={handleApple}
+            >
+              <AppleIcon className="w-5 h-5 mr-2" />
+              Continue with Apple
+            </Button>
+            <p className="text-[11px] leading-relaxed text-muted-foreground text-center px-1">
+              Apple may ask you to confirm on your iPhone. That step signs you in with your Apple ID.
+            </p>
+          </>
+        )}
       </div>
 
-      <div className="relative mb-6">
-        <div className="absolute inset-0 flex items-center">
-          <div className="w-full border-t border-border" />
+      {!native && (
+        <div className="relative mb-6">
+          <div className="absolute inset-0 flex items-center">
+            <div className="w-full border-t border-border" />
+          </div>
+          <div className="relative flex justify-center text-xs uppercase">
+            <span className="bg-card px-3 text-muted-foreground">or</span>
+          </div>
         </div>
-        <div className="relative flex justify-center text-xs uppercase">
-          <span className="bg-card px-3 text-muted-foreground">or</span>
-        </div>
-      </div>
+      )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-2">

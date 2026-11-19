@@ -31,6 +31,8 @@ const SECTIONS = [
       "Subscriptions renew automatically at the end of each period until you cancel. Payment is taken by Stripe, PayPal, or the app store you purchased through, and their terms apply to the transaction.",
       "You can cancel at any time from the app, or in your Apple App Store or Google Play subscription settings if you bought it there. Cancelling stops the next renewal; you keep access until the end of the period you have already paid for. Deleting the app or your account does not cancel a store subscription — cancel it with the store.",
       "Except where the law or the store's policy requires otherwise, payments are not refundable and part-periods are not refunded. We may change prices; changes apply from your next renewal, and we will tell you beforehand.",
+      "Where you buy through the Apple App Store or Google Play, these details are shown on the plan before you confirm, and that is what you are charged: the plan's name, the length of the period, the price, and any free trial. Payment is charged to your App Store or Google Play account at confirmation of purchase. The subscription renews automatically for the same period at the same price unless you cancel at least 24 hours before the current period ends, and the renewal is charged within 24 hours before that period ends. You can manage or cancel it at any time in your App Store or Play Store subscriptions. Deleting the app does not cancel it. Refunds for a store purchase are handled by that store under its own policy.",
+      "If a free trial is offered, it converts into a paid subscription at the end of the trial unless you cancel before it ends. A free trial is available once per account and per store account.",
     ],
   },
   {
@@ -108,7 +110,7 @@ export default function Terms() {
   return (
     <LegalPage
       title="Terms of Use"
-      updated="30 October 2026"
+      updated="19 November 2026"
       intro="These terms cover your use of the Lies Buster app, what the analysis does and does not mean, and how subscriptions work."
       sections={SECTIONS}
     />

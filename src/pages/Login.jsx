@@ -10,6 +10,7 @@ import AuthLayout from "@/components/AuthLayout";
 import GoogleIcon from "@/components/GoogleIcon";
 import AppleIcon from "@/components/AppleIcon";
 import { safeReturnTo } from "@/lib/authReturnTo";
+import { isNativeMobileApp } from "@/lib/nativeApp";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -19,6 +20,10 @@ export default function Login() {
   // Post-login destination (e.g. the MCP OAuth consent page sends users here
   // with returnTo so the grant flow can resume). Same-origin paths only.
   const returnTo = safeReturnTo();
+  // Google and Apple refuse to serve their sign-in page inside an app's own web
+  // view, so in the store builds those buttons would only ever show an error.
+  // The store builds sign in with email and password instead.
+  const native = isNativeMobileApp();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -59,36 +64,40 @@ export default function Login() {
         </>
       }
     >
-      <div className="space-y-3 mb-6">
-        <Button
-          variant="outline"
-          className="w-full h-12 text-sm font-medium"
-          onClick={handleGoogle}
-        >
-          <GoogleIcon className="w-5 h-5 mr-2" />
-          Continue with Google
-        </Button>
-        <Button
-          variant="outline"
-          className="w-full h-12 text-sm font-medium"
-          onClick={handleApple}
-        >
-          <AppleIcon className="w-5 h-5 mr-2" />
-          Continue with Apple
-        </Button>
-        <p className="text-[11px] leading-relaxed text-muted-foreground text-center px-1">
-          Apple may ask you to confirm on your iPhone. That step signs you in with your Apple ID.
-        </p>
-      </div>
+      {!native && (
+        <>
+          <div className="space-y-3 mb-6">
+            <Button
+              variant="outline"
+              className="w-full h-12 text-sm font-medium"
+              onClick={handleGoogle}
+            >
+              <GoogleIcon className="w-5 h-5 mr-2" />
+              Continue with Google
+            </Button>
+            <Button
+              variant="outline"
+              className="w-full h-12 text-sm font-medium"
+              onClick={handleApple}
+            >
+              <AppleIcon className="w-5 h-5 mr-2" />
+              Continue with Apple
+            </Button>
+            <p className="text-[11px] leading-relaxed text-muted-foreground text-center px-1">
+              Apple may ask you to confirm on your iPhone. That step signs you in with your Apple ID.
+            </p>
+          </div>
 
-      <div className="relative mb-6">
-        <div className="absolute inset-0 flex items-center">
-          <div className="w-full border-t border-border" />
-        </div>
-        <div className="relative flex justify-center text-xs uppercase">
-          <span className="bg-card px-3 text-muted-foreground">or</span>
-        </div>
-      </div>
+          <div className="relative mb-6">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-border" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-card px-3 text-muted-foreground">or</span>
+            </div>
+          </div>
+        </>
+      )}
 
       {error && (
         <div className="mb-4 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">

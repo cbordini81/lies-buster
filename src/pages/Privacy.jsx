@@ -66,6 +66,7 @@ const SECTIONS = [
       "We keep your information while your account is open so your history and readings remain available to you.",
       "You can delete your account from inside the app (the account or settings menu). Deleting your account removes your account record together with your saved analyses, readings, community posts and messages, birth details and notification records. This cannot be undone.",
       "We may retain limited records where the law requires it — for example, payment and tax records — and backups may take a short period to expire. Where a message or post has already been shared with other people in the community, copies of it may remain in their view.",
+      "If you cannot open the app, you can still have everything deleted: email support@liesbuster.com from the address on the account and ask us to delete it. We verify the request, delete the account and its content, and reply to confirm, normally within 30 days. Deleting your account does not cancel a subscription bought through the App Store or Google Play — cancel that in your store's subscription settings first, or you will keep being charged by the store.",
     ],
   },
   {
@@ -74,6 +75,7 @@ const SECTIONS = [
       "You may ask us for a copy of the personal information we hold about you, ask us to correct it, ask us to delete it, or ask us to stop using it for a particular purpose. Most of it you can see and change yourself in the app.",
       "To make a request, email support@liesbuster.com. We will respond within a reasonable time. If you are in the EU or UK, you also have the rights those laws give you, including the right to object and to data portability.",
       "If you are not satisfied with our response, you can complain to the Office of the Australian Information Commissioner (oaic.gov.au), or to your local data protection authority.",
+      "We do not sell your personal information, and we do not share it for cross-context behavioural advertising. We will not refuse you service or charge you differently because you exercised any of these rights.",
     ],
   },
   {
@@ -113,7 +115,7 @@ export default function Privacy() {
   return (
     <LegalPage
       title="Privacy Policy"
-      updated="30 October 2026"
+      updated="19 November 2026"
       intro="This policy explains what information Lies Buster collects, why, who it is shared with, and how you can get it deleted. It applies to the app and to liesbuster.com."
       sections={SECTIONS}
     />
