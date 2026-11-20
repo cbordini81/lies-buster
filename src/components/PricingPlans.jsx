@@ -54,7 +54,7 @@ const PLANS = [
 
 
 export default function PricingPlans() {
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
   const { isAuthenticated } = useAuth();
   const [loadingId, setLoadingId] = useState(null);
   const [override, setOverride] = useState(null);
@@ -66,12 +66,17 @@ export default function PricingPlans() {
   // The member's own access state, used only by the store build to decide
   // whether to offer the restore action.
   const [accessKind, setAccessKind] = useState(null);
+  // The day this member's free week ends. A membership started now is not
+  // charged until then, so the card has to say so instead of showing a price
+  // that looks payable today.
+  const [trialEnd, setTrialEnd] = useState(null);
 
   useEffect(() => {
     let active = true;
     getAccessStatus().then((status) => {
       if (!active) return;
       setAccessKind(status?.access || null);
+      setTrialEnd(status?.access === "trial" ? status.trial_end_date || null : null);
     }).catch(() => {});
     return () => { active = false; };
   }, []);
@@ -231,7 +236,20 @@ export default function PricingPlans() {
                  <span className="text-3xl font-bold text-slate-900">{price?.display || ""}</span>
                 <span className="text-sm text-slate-500">{t(plan.periodKey)}</span>
                </div>
-              <div className="mb-4" />
+              <div className="mb-4">
+                {/* The membership plans carry the free week into a real charge:
+                    nothing is taken now, and the first payment lands when the
+                    week ends. */}
+                {plan.id !== "pass" && trialEnd &&
+                <p className="text-[11px] font-medium text-emerald-700 bg-emerald-50 rounded-lg px-2 py-1.5 leading-snug">
+                    {t("plans.trialConverts", {
+                    date: new Date(trialEnd).toLocaleDateString(lang === "it" ? "it-IT" : lang === "es" ? "es-ES" : "en-GB", { day: "numeric", month: "short" }),
+                    price: price?.display || "",
+                    period: t(plan.periodKey)
+                  })}
+                  </p>
+                }
+              </div>
               <ul className="space-y-2 mb-6 flex-1">
                 {plan.featureKeys.map((f, i) =>
                 <li key={i} className="flex items-start gap-2 text-sm text-slate-600">

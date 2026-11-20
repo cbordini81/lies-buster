@@ -235,6 +235,7 @@ const es = {
   "plans.perMonth": "/mes",
   "plans.onePayment": " un solo pago",
   "plans.perYear": "/año",
+  "plans.trialConverts": "Gratis hasta el {date}. Si te suscribes ahora, pagas {price}{period} solo después de esa fecha.",
   "plans.promo": "Código promocional",
   "plans.apply": "Aplicar",
   "plans.currency": "Moneda",

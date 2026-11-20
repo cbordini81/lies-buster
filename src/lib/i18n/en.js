@@ -227,6 +227,7 @@ const en = {
   "plans.perMonth": "/month",
   "plans.onePayment": " one payment",
   "plans.perYear": "/year",
+  "plans.trialConverts": "Free until {date}. Subscribe now and you're charged {price}{period} only after that date.",
   "plans.promo": "Promo code",
   "plans.apply": "Apply",
   "plans.currency": "Currency",

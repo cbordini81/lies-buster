@@ -82,6 +82,23 @@ export default async function(req) {
     }
     const oneTime = ONE_TIME_PLANS.has(planSlug);
 
+    // The free week has to end in a charge, not a wall. A recurring membership
+    // is therefore started as a Stripe trial: the card is collected at checkout,
+    // nothing is billed for those days, and the first charge happens on its own
+    // the moment they run out. Days are granted only for a week this member has
+    // not already had, so nobody collects two free weeks.
+    let trialDays = 0;
+    if (!oneTime) {
+      const trialEnd = accessEnt?.trial_end_date ? new Date(accessEnt.trial_end_date).getTime() : 0;
+      if (trialEnd > Date.now()) {
+        // Already inside their free week: carry exactly the days that remain, so
+        // the week still ends on its original date and the charge lands then.
+        trialDays = Math.min(7, Math.max(1, Math.ceil((trialEnd - Date.now()) / 86400000)));
+      } else if (!accessEnt?.trial_start_date && !accessEnt?.trial_used) {
+        trialDays = 7;
+      }
+    }
+
     const key = secrets.get("STRIPE_SECRET_KEY");
     // The app id is what ties a Stripe session back to Base44's transaction
     // tracking, so read it from either place the platform exposes it.
@@ -110,6 +127,9 @@ export default async function(req) {
     params.append("cancel_url", `${appUrl}/`);
     params.append("metadata[base44_app_id]", appId || "");
     if (!oneTime) params.append("subscription_data[metadata][base44_app_id]", appId || "");
+    // Nothing is taken today; Stripe takes the first payment automatically when
+    // the trial days end, using the card saved at checkout.
+    if (trialDays > 0) params.append("subscription_data[trial_period_days]", String(trialDays));
     // The paying app user's id, taken from the authenticated session (never from
     // the client body). The webhook resolves the member from this id, so a
     // completed payment always unlocks the right account — email matching alone
