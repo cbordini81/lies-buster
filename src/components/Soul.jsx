@@ -19,6 +19,7 @@ import MysticWheel from "@/components/MysticWheel";
 import ReadingShare from "@/components/ReadingShare";
 import { planetName, zodiacName } from "@/lib/soulI18n";
 import { composeComparisonInterpretations, composeAscendantInterpretation } from "@/lib/soulReading";
+import { loadDraconicBooks } from "@/lib/draconicAspectMeanings";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
@@ -142,6 +143,9 @@ export default function Soul() {
   );
 
   useEffect(() => {
+    // Fetched while the chart is being cast, so the aspect readings are there
+    // when the reading appears instead of after it.
+    if (lang === "en") loadDraconicBooks();
     base44
       .auth
       .me()
