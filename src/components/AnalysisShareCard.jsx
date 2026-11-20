@@ -1,6 +1,7 @@
 import React, { forwardRef } from "react";
 import { useTranslation, useLanguage } from "@/lib/i18n/LanguageContext";
 import DeceitGauge from "@/components/DeceitGauge";
+import { getVerdict } from "@/lib/verdictDisplay";
 
 // A portrait shareable card for analysis results. Rendered offscreen and
 // captured to a PNG by html2canvas, then shared via navigator.share (mobile)
@@ -13,7 +14,7 @@ const AnalysisShareCard = forwardRef(function AnalysisShareCard({ result, subjec
   const { t } = useTranslation();
   const { lang } = useLanguage();
 
-  const truthful = result.truth_score >= 50;
+  const { truthful } = getVerdict(result.deceit_score, result.truth_score, lang);
   const verdict = truthful ? t("results.likelyTruthful") : t("results.likelyDeceitful");
   const accent = truthful ? "#10b981" : "#f43f5e";
   const summary = result.summary || "";

@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Trash2, Check } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { getVerdict } from "@/lib/verdictDisplay";
 
 export default function AnalysisHistory({ analyses, loading, selectedIds, onToggleSelect, onDelete }) {
   const { lang, t } = useLanguage();
@@ -28,7 +29,7 @@ export default function AnalysisHistory({ analyses, loading, selectedIds, onTogg
     <div className="space-y-2.5">
       {analyses.map((a) => {
         const selected = selectedIds.includes(a.id);
-        const truthful = a.truth_score >= 50;
+        const { truthful } = getVerdict(a.deceit_score, a.truth_score, lang);
         return localize(
           <Card
             key={a.id}

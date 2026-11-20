@@ -69,10 +69,13 @@ export function getMarkerBand(triggeredCount, lang = "en") {
 }
 
 // Returns { truthful: boolean, label: string } based on the deceit score.
+// Bands: 0–8 truthful · 8–42 likely truthful · 42–74.9 likely deceitful ·
+// 75+ deceitful. The middle two read off the deceit score directly so the
+// label and the printed percentage can never disagree.
 export function getVerdict(deceit_score, truth_score, lang = "en") {
   const v = VERDICTS[lang] || VERDICTS.en;
-  if (deceit_score <= 5) return { truthful: true, label: v.truthful };
+  if (deceit_score <= 8) return { truthful: true, label: v.truthful };
   if (deceit_score >= 75) return { truthful: false, label: v.deceitful };
-  const truthful = truth_score >= 50;
+  const truthful = deceit_score <= 42;
   return { truthful, label: truthful ? v.likelyTruthful : v.likelyDeceitful };
 }

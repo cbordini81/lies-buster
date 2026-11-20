@@ -3,6 +3,7 @@ import localize from "@/lib/i18n/localize";
 import { Card } from "@/components/ui/card";
 import { ShieldCheck, ShieldAlert } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { getVerdict } from "@/lib/verdictDisplay";
 
 function ScoreCard({ item, label }) {
   const { t } = useLanguage();
@@ -14,7 +15,7 @@ function ScoreCard({ item, label }) {
       </Card>
     );
   }
-  const truthful = item.truth_score >= 50;
+  const { truthful } = getVerdict(item.deceit_score, item.truth_score);
   return localize(
     <Card className={`p-5 rounded-2xl border shadow-sm ${truthful ? "border-emerald-800/60 bg-emerald-950/40" : "border-rose-800/60 bg-rose-950/40"}`}>
       <div className="flex items-center gap-3">
