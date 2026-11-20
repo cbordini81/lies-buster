@@ -13,15 +13,23 @@ const normalize = (email: unknown) => String(email || '').trim().toLowerCase();
 export async function findLedger(base44: any, email: unknown) {
   const key = normalize(email);
   if (!key) return null;
-  try {
-    const res = await base44.asServiceRole.entities.TrialLedger.filter({ email: key }, { limit: 1 });
-    return res?.items?.[0] || null;
-  } catch (error) {
-    // Flag the failure instead of returning "no history": callers then treat the
-    // trial as already spent rather than risk handing out a second free week.
-    console.error('trialLedger read failed:', (error as Error).message);
-    return { ledgerUnavailable: true };
+  // The read is tried twice before it is believed to be down. A single blip
+  // used to count as "already spent", which showed a brand-new member the
+  // paywall instead of the free week the app promises them.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await base44.asServiceRole.entities.TrialLedger.filter({ email: key }, { limit: 1 });
+      return res?.items?.[0] || null;
+    } catch (error) {
+      if (attempt === 0) continue;
+      // Still unreachable after the retry: flag the failure instead of
+      // returning "no history", so callers treat the trial as already spent
+      // rather than risk handing out a second free week.
+      console.error('trialLedger read failed:', (error as Error).message);
+      return { ledgerUnavailable: true };
+    }
   }
+  return { ledgerUnavailable: true };
 }
 
 export async function stampLedger(base44: any, email: unknown, patch: Record<string, unknown>) {
