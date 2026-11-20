@@ -5,6 +5,7 @@
 // engine build: blame-naming (65) + sacrifice ledger (83)
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { analyzeText } from "../../shared/deception/engine.js";
+import { scoreAnalysis } from "../../shared/deception/score.js";
 import { getClientIP } from "../../shared/rateLimit.ts";
 
 const LANGS = new Set(["en", "it", "es"]);
@@ -62,7 +63,11 @@ export default async function (req: Request): Promise<Response> {
     if (!text.trim()) return Response.json({ error: "text is required" }, { status: 400 });
     if (text.length > MAX_CHARS) return Response.json({ error: "text is too long" }, { status: 413 });
 
-    const result = analyzeText(text, lang);
+    // The engine finds the markers; the weighted score is applied over its
+    // counts, so a severe marker (a credibility attack, an absolute denial, a
+    // character claim) outweighs a cluster of harmless verbal habits.
+    const analyzed = analyzeText(text, lang);
+    const result = { ...analyzed, ...scoreAnalysis(analyzed.parameters, lang) };
 
     // Only a finished analysis spends one of the visitor's three.
     if (usage) {
