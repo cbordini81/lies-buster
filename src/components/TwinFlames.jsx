@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, lazy, Suspense } from "react";
 import localize from "@/lib/i18n/localize";
 import { Sparkles, HelpCircle, Printer } from "lucide-react";
 import { base44 } from "@/api/base44Client";
@@ -9,17 +9,43 @@ import CityScroll from "@/components/CityScroll";
 import PlaceInput from "@/components/PlaceInput";
 import FireFlame from "@/components/FireFlame";
 import AmbientMusic from "@/components/AmbientMusic";
-import CompositeAspects from "@/components/CompositeAspects";
 import CompositeChartWheel from "@/components/CompositeChartWheel";
-import KarmicAspects from "@/components/KarmicAspects";
 import { isValidBirthDate, MIN_BIRTH_DATE, MAX_BIRTH_DATE } from "@/lib/birthDate";
 import KarmicChartWheel from "@/components/KarmicChartWheel";
-import KarmicGlossary from "@/components/KarmicGlossary";
-import { printTwinFlamesReading } from "@/lib/twinFlamesPrint";
-import { composeTwinFlamesReading } from "@/lib/twinFlamesReading";
 import ReadingShare from "@/components/ReadingShare";
 import MysticWheel from "@/components/MysticWheel";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+
+// The pair books — every karmic and composite aspect reading — are the tab's
+// weight, and nothing on the form needs them. They are fetched as the tab
+// opens, while the two sets of details are being written, so the readings are
+// already there the moment the chart lands.
+const loadKarmicAspects = () => import("@/components/KarmicAspects");
+const loadCompositeAspects = () => import("@/components/CompositeAspects");
+const loadKarmicGlossary = () => import("@/components/KarmicGlossary");
+
+const KarmicAspects = lazy(loadKarmicAspects);
+const CompositeAspects = lazy(loadCompositeAspects);
+const KarmicGlossary = lazy(loadKarmicGlossary);
+
+let twinFlamesLibrary = null;
+function loadTwinFlamesLibrary() {
+  if (!twinFlamesLibrary) {
+    twinFlamesLibrary = Promise.all([
+      import("@/lib/twinFlamesReading"),
+      loadKarmicAspects(),
+      loadCompositeAspects(),
+      loadKarmicGlossary(),
+    ])
+      .then(([reading]) => reading)
+      .catch((error) => {
+        // A failed fetch must not be remembered: the next reveal tries again.
+        twinFlamesLibrary = null;
+        throw error;
+      });
+  }
+  return twinFlamesLibrary;
+}
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2b1a3a";
@@ -80,6 +106,9 @@ export default function TwinFlames() {
   const [genError, setGenError] = useState("");
 
   useEffect(() => {
+    // Fetched while the details are being written, so the readings are ready
+    // when the chart is.
+    loadTwinFlamesLibrary().catch(() => {});
     base44.auth.me().then((u) => {
       setName(displayName(u));
       // The member's own details are kept on their profile, so the scroll opens
@@ -118,20 +147,27 @@ export default function TwinFlames() {
     try {
       let chartData = null;
       let chartError = null;
+      let composeReading = null;
       try {
-        const chartRes = await base44.functions.invoke("twin-flames", {
-          you: {
-            name, date: birthDate, time: birthTime, place: birthPlace,
-            ...(youCoords ? { lat: youCoords.lat, lon: youCoords.lon, timezone: youCoords.timezone } : {}),
-          },
-          them: {
-            name: theirName, date: theirBirthDate, time: theirBirthTime, place: theirBirthPlace,
-            ...(theirCoords ? { lat: theirCoords.lat, lon: theirCoords.lon, timezone: theirCoords.timezone } : {}),
-          },
-          lang,
-          readingMode,
-        });
+        // The chart and the pair books are fetched together, so neither waits
+        // on the other.
+        const [chartRes, library] = await Promise.all([
+          base44.functions.invoke("twin-flames", {
+            you: {
+              name, date: birthDate, time: birthTime, place: birthPlace,
+              ...(youCoords ? { lat: youCoords.lat, lon: youCoords.lon, timezone: youCoords.timezone } : {}),
+            },
+            them: {
+              name: theirName, date: theirBirthDate, time: theirBirthTime, place: theirBirthPlace,
+              ...(theirCoords ? { lat: theirCoords.lat, lon: theirCoords.lon, timezone: theirCoords.timezone } : {}),
+            },
+            lang,
+            readingMode,
+          }),
+          loadTwinFlamesLibrary(),
+        ]);
         chartData = chartRes.data;
+        composeReading = library.composeTwinFlamesReading;
       } catch (e) {
         // A rejected call used to fail silently, leaving the page blank with no
         // explanation of why. Keep the reason and show it under the button.
@@ -152,7 +188,7 @@ export default function TwinFlames() {
             : t("twinflames.error")
         );
       } else {
-        setReading(composeTwinFlamesReading(chartData, readingMode, lang, name, theirName));
+        setReading(composeReading(chartData, readingMode, lang, name, theirName));
       }
     } catch (e) {
       setReading("The veil grows thick and the stars are dim — return when the night has cleared, and ask again.");
@@ -181,7 +217,9 @@ export default function TwinFlames() {
     if (canSubmit) setGenError("");
   }, [canSubmit]);
 
-  const handleDownload = () => {
+  const handleDownload = async () => {
+    // The print pack carries the same books, so it is fetched on the tap.
+    const { printTwinFlamesReading } = await import("@/lib/twinFlamesPrint");
     printTwinFlamesReading({
       name, birthDate, birthTime, birthPlace,
       theirName, theirBirthDate, theirBirthTime, theirBirthPlace,
@@ -480,8 +518,10 @@ export default function TwinFlames() {
             </>
           )}
 
-          <KarmicAspects aspects={chartData.karmicAspects} youName={name || "You"} themName={theirName || "Them"} lang={lang} />
-          <KarmicGlossary />
+          <Suspense fallback={null}>
+            <KarmicAspects aspects={chartData.karmicAspects} youName={name || "You"} themName={theirName || "Them"} lang={lang} />
+            <KarmicGlossary />
+          </Suspense>
         </div>
       )}
 
@@ -547,7 +587,9 @@ export default function TwinFlames() {
             </div>
           )}
 
-          <CompositeAspects aspects={chartData.composite.aspects} lang={lang} />
+          <Suspense fallback={null}>
+            <CompositeAspects aspects={chartData.composite.aspects} lang={lang} />
+          </Suspense>
         </div>
       )}
 
