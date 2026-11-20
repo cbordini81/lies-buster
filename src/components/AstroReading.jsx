@@ -7,8 +7,8 @@ import AstroChartSummary from "@/components/AstroChartSummary";
 import SynastryWheel from "@/components/SynastryWheel";
 import NatalWheel from "@/components/NatalWheel";
 import NatalChartSummary from "@/components/NatalChartSummary";
-import { printSynastryReading } from "@/lib/synastryPrint";
-import { printNatalReading } from "@/lib/natalPrint";
+// The print packs are pulled in on the tap that asks for paper: they carry the
+// house and aspect books, and nothing on screen needs them until then.
 import MysticalSummary from "@/components/MysticalSummary";
 import { readBirthDetails } from "@/lib/birthDetails";
 import useSaveBirthDetails from "@/hooks/useSaveBirthDetails";
@@ -660,15 +660,19 @@ export default function AstroReading() {
       {!loading && reading && (
         <div className="flex justify-center mt-5">
           <button
-            onClick={() =>
-              isNatal
-                ? printNatalReading({ name, birthDate, birthTime, birthPlace, reading, chartData, lang })
-                : printSynastryReading({
-                    name, birthDate, birthTime, birthPlace,
-                    theirName, theirBirthDate, theirBirthTime, theirBirthPlace,
-                    reading, chartData,
-                  })
-            }
+            onClick={async () => {
+              if (isNatal) {
+                const { printNatalReading } = await import("@/lib/natalPrint");
+                printNatalReading({ name, birthDate, birthTime, birthPlace, reading, chartData, lang });
+              } else {
+                const { printSynastryReading } = await import("@/lib/synastryPrint");
+                printSynastryReading({
+                  name, birthDate, birthTime, birthPlace,
+                  theirName, theirBirthDate, theirBirthTime, theirBirthPlace,
+                  reading, chartData,
+                });
+              }
+            }}
             className="flex w-full sm:w-auto min-h-[48px] sm:min-h-0 items-center justify-center gap-2 px-6 py-3 sm:py-2.5 rounded-full text-[15px] sm:text-sm font-medium transition-all hover:scale-105 active:scale-95"
             style={{
               fontFamily: SERIF,

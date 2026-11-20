@@ -70,8 +70,7 @@ const KARMIC_PRIORITY = new Set([
 ]);
 
 import { KARMIC_PAIR_ASPECTS } from "@/lib/karmicPairAspects";
-import { KARMIC_PAIR_ASPECTS_IT } from "@/lib/karmicPairAspects.it";
-import { KARMIC_PAIR_ASPECTS_ES } from "@/lib/karmicPairAspects.es";
+import { getPack } from "@/lib/languagePacks";
 
 // Versioni italiane dell'essenza dei corpi e dei template di aspetto.
 const PLANET_ESSENCE_IT = {
@@ -196,7 +195,9 @@ export function interpretKarmicAspect(aspect, lang) {
   const bName = showName(aspect.planetB);
   const essenceMap = isES ? PLANET_ESSENCE_ES : (isIT ? PLANET_ESSENCE_IT : PLANET_ESSENCE);
   const frameMap = isES ? ASPECT_FRAME_ES : (isIT ? ASPECT_FRAME_IT : ASPECT_FRAME);
-  const pairMap = isES ? KARMIC_PAIR_ASPECTS_ES : (isIT ? KARMIC_PAIR_ASPECTS_IT : KARMIC_PAIR_ASPECTS);
+  // The translated books arrive as their own chunk; until one lands the English
+  // detail stands in rather than the reading losing its depth.
+  const pairMap = (isES || isIT) ? (getPack(lang)?.karmic || KARMIC_PAIR_ASPECTS) : KARMIC_PAIR_ASPECTS;
   const a = essenceMap[aspect.planetA];
   const b = essenceMap[aspect.planetB];
   const frame = frameMap[aspect.aspect];

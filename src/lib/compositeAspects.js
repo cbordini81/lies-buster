@@ -66,8 +66,7 @@ function cap(s) {
 }
 
 import { COMPOSITE_PAIR_ASPECTS } from "@/lib/compositePairAspects";
-import { COMPOSITE_PAIR_ASPECTS_IT } from "@/lib/compositePairAspects.it";
-import { COMPOSITE_PAIR_ASPECTS_ES } from "@/lib/compositePairAspects.es";
+import { getPack } from "@/lib/languagePacks";
 
 // Versioni italiane dell'essenza dei corpi e dei template di aspetto.
 const PLANET_ESSENCE_IT = {
@@ -196,7 +195,7 @@ export function interpretCompositeAspect(aspect, lang) {
   const bName = showName(aspect.planetB);
   const essenceMap = isES ? PLANET_ESSENCE_ES : (isIT ? PLANET_ESSENCE_IT : PLANET_ESSENCE);
   const frameMap = isES ? ASPECT_FRAME_ES : (isIT ? ASPECT_FRAME_IT : ASPECT_FRAME);
-  const pairMap = isES ? COMPOSITE_PAIR_ASPECTS_ES : (isIT ? COMPOSITE_PAIR_ASPECTS_IT : COMPOSITE_PAIR_ASPECTS);
+  const pairMap = (isES || isIT) ? (getPack(lang)?.composite || COMPOSITE_PAIR_ASPECTS) : COMPOSITE_PAIR_ASPECTS;
   const a = essenceMap[aspect.planetA];
   const b = essenceMap[aspect.planetB];
   const frame = frameMap[aspect.aspect];

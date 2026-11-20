@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { translate, registerCatalog, isCatalogLoaded } from "@/lib/i18n/translations";
 import { loadItalian } from "@/lib/italianInterpretations";
+import { loadPacks } from "@/lib/languagePacks";
 
 const STORAGE_KEY = "liesbuster_lang";
 const SUPPORTED = ["en", "it", "es"];
@@ -64,6 +65,11 @@ export function LanguageProvider({ children }) {
   // until the chunk arrives.
   useEffect(() => {
     if (lang === "it") loadItalian();
+    // The translated aspect books, in the chosen language only. They arrive as
+    // their own chunk; until then readings fall back to English.
+    if (lang !== "en") {
+      loadPacks(lang).then(() => setCatalogReady((n) => n + 1)).catch(() => {});
+    }
   }, [lang]);
 
   const t = useCallback((key, vars) => translate(lang, key, vars), [lang]);

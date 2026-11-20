@@ -4,8 +4,7 @@
 // These readings are individually written for the pairs that anchor a Draconic
 // reading; the weaver below composes specific soul-layer text for the rest.
 
-import { explainDraconicAspectIT } from "@/lib/draconicAspectMeanings.it";
-import { explainDraconicAspectES } from "@/lib/draconicAspectMeanings.es";
+import { getPack } from "@/lib/languagePacks";
 import { SUPPLEMENT_PLANETS } from "@/lib/draconicAspects/supplementPlanets";
 import { SUPPLEMENT_ANGLES } from "@/lib/draconicAspects/supplementAngles";
 import { SUPPLEMENT_ASTEROIDS } from "@/lib/draconicAspects/supplementAsteroids";
@@ -198,12 +197,10 @@ const KEY = {
 // when available and a specific weave of the two bodies' draconic essence
 // through the aspect's geometry otherwise.
 export function explainDraconicAspect({ planetA, planetB, aspect, lang } = {}) {
-  if (lang === "it") {
-    return explainDraconicAspectIT({ planetA, planetB, aspect });
-  }
-  if (lang === "es") {
-    return explainDraconicAspectES({ planetA, planetB, aspect });
-  }
+  // The translated reading arrives with its language's chunk; until then the
+  // English text below stands in.
+  const translated = getPack(lang)?.draconic;
+  if (translated) return translated({ planetA, planetB, aspect });
 
   const index = ASPECT_ORDER.indexOf(aspect);
   const key = `${planetA}|${planetB}`;
