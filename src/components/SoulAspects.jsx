@@ -1,8 +1,13 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import localize from "@/lib/i18n/localize";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { planetName } from "@/lib/soulI18n";
-import { explainDraconicAspect, ASPECT_TYPE_MEANINGS } from "@/lib/draconicAspectMeanings";
+import {
+  explainDraconicAspect,
+  ASPECT_TYPE_MEANINGS,
+  draconicBooksReady,
+  loadDraconicBooks,
+} from "@/lib/draconicAspectMeanings";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2a2236";
@@ -45,6 +50,15 @@ const ASPECT_LABEL_ES = {
 
 export default function SoulAspects({ aspects, title, subtitle }) {
   const { lang } = useLanguage();
+  // The pair books arrive after the first paint; this repaints the readings the
+  // moment they do. A translated reading comes with its own language pack, so
+  // only an English chart needs the books.
+  const [booksReady, setBooksReady] = useState(draconicBooksReady());
+  useEffect(() => {
+    if (booksReady || lang !== "en") return;
+    loadDraconicBooks().then(() => setBooksReady(true));
+  }, [booksReady, lang]);
+
   if (!aspects || aspects.length === 0) return null;
 
   const PLANET_ORDER = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'NorthNode', 'Vertex', 'Pallas', 'Juno', 'Amor', 'Destinn', 'Valentine', 'Karma', 'Aura', 'Ascendant', 'Midheaven', 'Descendant', 'IC'];

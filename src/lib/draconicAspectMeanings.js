@@ -5,10 +5,43 @@
 // reading; the weaver below composes specific soul-layer text for the rest.
 
 import { getPack } from "@/lib/languagePacks";
-import { SUPPLEMENT_PLANETS } from "@/lib/draconicAspects/supplementPlanets";
-import { SUPPLEMENT_ANGLES } from "@/lib/draconicAspects/supplementAngles";
-import { SUPPLEMENT_ASTEROIDS } from "@/lib/draconicAspects/supplementAsteroids";
-import EXPANDED_OUTER from "@/lib/draconicAspects/expandedJupiterSaturnNodeUranus";
+
+// The four pair books are the better part of a megabyte of readings, so they are
+// fetched rather than carried into the tab: the chart opens at once and the
+// aspects fill in the moment the books land, while the server is still casting
+// the chart. The readings written in this file answer until then.
+const BOOK_LOADERS = [
+  () => import("@/lib/draconicAspects/supplementPlanets"),
+  () => import("@/lib/draconicAspects/supplementAngles"),
+  () => import("@/lib/draconicAspects/supplementAsteroids"),
+  () => import("@/lib/draconicAspects/expandedJupiterSaturnNodeUranus"),
+];
+
+let books = null;
+let booksLoading = null;
+
+export const draconicBooksReady = () => books !== null;
+
+export function loadDraconicBooks() {
+  if (books) return Promise.resolve(books);
+  if (!booksLoading) {
+    booksLoading = Promise.all(BOOK_LOADERS.map((load) => load()))
+      .then(([planets, angles, asteroids, outer]) => {
+        books = {
+          ...planets.SUPPLEMENT_PLANETS,
+          ...angles.SUPPLEMENT_ANGLES,
+          ...asteroids.SUPPLEMENT_ASTEROIDS,
+          ...outer.default,
+        };
+        return books;
+      })
+      .catch(() => {
+        booksLoading = null;
+        return null;
+      });
+  }
+  return booksLoading;
+}
 
 export const ASPECT_TYPE_MEANINGS = {
   conjunction: { label: "Conjunction", glyph: "☌" },
@@ -60,10 +93,6 @@ export const DRACONIC_GEOMETRY = {
 const ASPECT_ORDER = ["conjunction", "opposition", "trine", "square", "sextile"];
 
 const KEY = {
-  ...SUPPLEMENT_PLANETS,
-  ...SUPPLEMENT_ANGLES,
-  ...SUPPLEMENT_ASTEROIDS,
-  ...EXPANDED_OUTER,
   "Sun|Moon": [
     "In the Draconic chart, the Sun is the soul's eternal spark — the conscious identity you carry from life to life — and the Moon is the soul's memory body, the emotional imprint of everything you have already lived through. When these two are conjunct, your essence came into this life with its light and its memory already fused: you know what you feel and you feel what you know, and the common split between the conscious self and the emotional self that most people spend decades trying to heal is simply not there at the soul level. You likely have an unusual degree of inner coherence — your identity goals and your emotional needs point in the same direction, and you do not experience the exhausting tug-of-war between who you think you should be and who you emotionally are. Across lifetimes, the spark and the longing have never been separate; the soul has been doing this integration work for a long time and it shows. The work in this life is to honor this wholeness and not let the world's expectations — or a partner's, or a family's — create a split that was not there before. A real example: when faced with a decision, you do not feel torn between your head and your heart because they are already speaking the same language; trust that inner coherence and do not let anyone convince you that you should be more conflicted than you are.",
     "In the Draconic chart, the Sun is the soul's eternal spark and the Moon is the soul's memory body. When these two stand in opposition, your essence came into this life carrying a tension between the light you carry — your conscious identity, who you know yourself to be — and the emotional imprint you came in with — the feelings, needs, and patterns your soul remembers from lives already lived. This is the 'full moon' soul: your identity and your emotional nature stand across from each other, each holding what the other lacks, and the pull between them is magnetic and lifelong. You may feel torn between who you want to be and what you emotionally need — for example, your Sun-side says 'I want to build a career, be seen, achieve' while your Moon-side says 'I need safety, home, emotional connection,' and the two do not easily agree. The lesson, carried across lifetimes, is to let each inform the other without one swallowing the other — to build a life that honors both your identity and your emotional needs rather than sacrificing one for the other. The opposition is not a flaw but a curriculum: the soul chose this tension to learn the art of holding both, and the growth comes through meeting across the divide rather than picking a side. A real example: you may be drawn to partners or life paths that embody the side you have been neglecting, and the work is to integrate that missing piece into yourself rather than outsourcing it to someone else.",
@@ -205,7 +234,7 @@ export function explainDraconicAspect({ planetA, planetB, aspect, lang } = {}) {
   const index = ASPECT_ORDER.indexOf(aspect);
   const key = `${planetA}|${planetB}`;
   const reverse = `${planetB}|${planetA}`;
-  const readings = KEY[key] || KEY[reverse];
+  const readings = KEY[key] || KEY[reverse] || (books && (books[key] || books[reverse]));
 
   if (index >= 0 && readings && readings[index]) {
     return readings[index];
