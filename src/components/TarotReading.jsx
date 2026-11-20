@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import localize from "@/lib/i18n/localize";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -10,8 +10,24 @@ import { SPREADS, DECKS, DECK_OPTIONS, drawCards } from "@/lib/tarotDeck";
 import TarotCardFace from "@/components/tarot/TarotCardFace";
 import { useLanguage, useTranslation } from "@/lib/i18n/LanguageContext";
 import AmbientMusic from "@/components/AmbientMusic";
-import { composeReading, composeFollowUp } from "@/lib/tarotReading";
 import { positionLabel, orientationLabel } from "@/lib/tarotLabels";
+
+// The card meanings and the reader voices are the better part of a megabyte,
+// and nothing on this screen needs them until a card is actually drawn. They
+// are fetched as the tab opens — while the question is being written — so the
+// table, the decks and the spreads appear at once and the reading still lands
+// the moment the draw returns.
+let tarotLibrary = null;
+function loadTarotLibrary() {
+  if (!tarotLibrary) {
+    tarotLibrary = import("@/lib/tarotReading").catch((error) => {
+      // A failed fetch must not be remembered: the next draw tries again.
+      tarotLibrary = null;
+      throw error;
+    });
+  }
+  return tarotLibrary;
+}
 
 const SPREAD_OPTIONS = [
 { key: "one", labelKey: "tarot.spread.one", descKey: "tarot.spread.one.desc", icon: "✦" },
@@ -33,6 +49,11 @@ export default function TarotReading() {
   const [followUpLoading, setFollowUpLoading] = useState(false);
   const [followUpResult, setFollowUpResult] = useState(null);
   const [followUpError, setFollowUpError] = useState("");
+
+  // Fetched the moment the tab opens, so it is already there when the draw is made.
+  useEffect(() => {
+    loadTarotLibrary().catch(() => {});
+  }, []);
 
   const playDrawChime = () => {
     try {
@@ -109,14 +130,19 @@ export default function TarotReading() {
     setDrawn({ spread, deck, cards });
 
     try {
-      // Server-side premium gate — verifies subscription before composing.
-      await base44.functions.invoke("tarot-reading", {
-        question: question.trim(),
-        spreadType: spread,
-        deckKey: deck,
-        cards,
-        lang
-      });
+      // The gate and the card library are fetched together: the subscription is
+      // verified while the readings download, so neither waits on the other.
+      const [, { composeReading }] = await Promise.all([
+        // Server-side premium gate — verifies subscription before composing.
+        base44.functions.invoke("tarot-reading", {
+          question: question.trim(),
+          spreadType: spread,
+          deckKey: deck,
+          cards,
+          lang
+        }),
+        loadTarotLibrary(),
+      ]);
       // Compose the reading locally from the pre-written library — no LLM call.
       const data = composeReading(question.trim(), deck, spread, cards, lang);
       setReading(data);
@@ -168,20 +194,24 @@ export default function TarotReading() {
     const extra = drawCards(drawn.deck, 1)[0];
 
     try {
-      // Server-side premium gate for the follow-up as well.
-      await base44.functions.invoke("tarot-reading", {
-        followUp: true,
-        question: question.trim(),
-        followUpQuestion: followUpQuestion.trim(),
-        deckKey: drawn.deck,
-        card: extra,
-        context: {
-          overview: reading?.overview || "",
-          cards: Array.isArray(reading?.cards) ? reading.cards : [],
-          guidance: reading?.guidance || "",
-        },
-        lang,
-      });
+      // The gate and the card library are fetched together, as for a full reading.
+      const [, { composeFollowUp }] = await Promise.all([
+        // Server-side premium gate for the follow-up as well.
+        base44.functions.invoke("tarot-reading", {
+          followUp: true,
+          question: question.trim(),
+          followUpQuestion: followUpQuestion.trim(),
+          deckKey: drawn.deck,
+          card: extra,
+          context: {
+            overview: reading?.overview || "",
+            cards: Array.isArray(reading?.cards) ? reading.cards : [],
+            guidance: reading?.guidance || "",
+          },
+          lang,
+        }),
+        loadTarotLibrary(),
+      ]);
       // Compose the follow-up locally — no LLM call.
       const data = composeFollowUp(
         question.trim(),
