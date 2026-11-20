@@ -43,6 +43,13 @@ const SEVERITY = {
   43: 0.5, // pronoun shifts
   63: 0.5, // question echoing
   66: 0.8, // premature reassurance
+
+  // ── Middle: manipulation dressed as care ────────────────────────────────
+  // Guilt-tripping leans on these two, and at weight 1 a message built almost
+  // entirely from them read as less deceptive than one that was merely
+  // defensive. Counted above a habit, below a denial.
+  38: 2,   // excessive reassurance ("I swear", "I would never")
+  40: 1.5, // minimization ("it's not a big deal", "you're overreacting")
 };
 
 const EN_OPINIONS = [
