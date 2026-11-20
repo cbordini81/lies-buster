@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { getAccessStatus, hasAccess } from "@/lib/accessCheck";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -16,6 +16,12 @@ export default function useExpertOpinion(result, subjectName) {
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
 
+  // The name is read through a ref so typing it after a result is on screen
+  // does not re-run the request: the opinion belongs to the analysis, and one
+  // analysis must cost exactly one model call.
+  const nameRef = useRef(subjectName);
+  nameRef.current = subjectName;
+
   useEffect(() => {
     let cancelled = false;
     setOpinion(null);
@@ -30,7 +36,7 @@ export default function useExpertOpinion(result, subjectName) {
       }
 
       base44.functions
-        .invoke("expert-opinion", { result, subjectName, lang })
+        .invoke("expert-opinion", { result, subjectName: nameRef.current, lang })
         .then((res) => {
           if (cancelled) return;
           setOpinion(res?.data?.opinion || res?.opinion || null);
@@ -48,7 +54,7 @@ export default function useExpertOpinion(result, subjectName) {
     return () => {
       cancelled = true;
     };
-  }, [result, lang, subjectName]);
+  }, [result, lang]);
 
   return { opinion, loading, failed };
 }

@@ -61,7 +61,12 @@ export default function PullToRefresh({ onRefresh, children }) {
 
   const opacity = useTransform(pull, [0, THRESHOLD], [0, 1]);
   const rotate = useTransform(pull, [0, THRESHOLD], [0, 180]);
-  useMotionValueEvent(pull, "change", (value) => setReady(value >= THRESHOLD));
+  // Only a crossing of the threshold re-renders: updating state on every frame
+  // of the pull re-rendered the whole screen underneath it, dozens of times per
+  // gesture.
+  useMotionValueEvent(pull, "change", (value) =>
+    setReady((wasReady) => (value >= THRESHOLD) === wasReady ? wasReady : !wasReady)
+  );
 
   useEffect(() => {
     self.current.el = hostRef.current;

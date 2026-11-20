@@ -598,7 +598,11 @@ export default function Home() {
         }
 
         <React.Suspense fallback={<div className="flex items-center justify-center py-20"><div className="w-7 h-7 border-4 border-neutral-700 border-t-amber-400 rounded-full animate-spin" /></div>}>
-        {accessStatus === null ?
+        {/* The analyser is the app's front door and is open to everyone, so it
+            paints straight away while the access read is still in flight —
+            waiting on that request was a spinner on every launch. The locked
+            screens behind it still wait for the answer. */}
+        {accessStatus === null && tab !== "analyze" ?
         <div className="flex items-center justify-center py-20"><div className="w-7 h-7 border-4 border-neutral-700 border-t-amber-400 rounded-full animate-spin" /></div> :
         // An ended trial closes every feature, not only the analysis: the same
         // note stands in place of each tab so nothing is left running for free.
