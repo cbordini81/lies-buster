@@ -46,6 +46,10 @@ html,body{overflow:hidden;background:#050506}
 
 /* The loud designs: the key art is pushed to the edge of blown-out, a hot core
    is burnt into the middle, and the lettering carries its own light. */
+/* The lockup: no key art, just the mark and the name on a lit field. */
+.wash{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,#4d0d07 0%,#1c0405 42%,#050506 100%)}
+.frame{position:absolute;inset:54px;border:1px solid rgba(212,175,55,.32);border-radius:4px}
+.lockup{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .flare{position:absolute;inset:0;mix-blend-mode:screen;background:radial-gradient(circle at 50% 50%,rgba(255,126,26,.42),rgba(255,40,0,.18) 38%,rgba(0,0,0,0) 62%)}
 .hot .bg{filter:saturate(1.85) contrast(1.28) brightness(1.14)}
 .hot .grade{opacity:1}
@@ -93,6 +97,13 @@ html,body{overflow:hidden;background:#050506}
 .t .kicker{font-size:13px}
 .t .phrase{font-size:86px}
 .t .url{font-size:12px}
+
+/* four-thirds lockup: the mark, the name, the line */
+.t .lockup{gap:28px}
+.t .lockup .logo{width:272px;border-radius:38px;box-shadow:0 0 0 1px rgba(212,175,55,.42),0 0 90px rgba(255,72,24,.5),0 26px 70px rgba(0,0,0,.7)}
+.t .lockup .wordmark{font-size:174px;letter-spacing:.15em;margin-right:-.15em}
+.t .lockup .rule{width:360px;height:3px}
+.t .lockup .kicker{font-size:19px;letter-spacing:.62em;margin-right:-.62em}
 `;
 
 const BRAND = `
@@ -118,6 +129,7 @@ type Poster = {
   bottom: string;
   hot?: boolean;
   shapes?: Shape[];
+  center?: string;
 };
 
 const POSTERS: Poster[] = [
@@ -201,6 +213,20 @@ const POSTERS: Poster[] = [
     hot: true,
     shapes: ['p'],
   },
+  {
+    id: '10-logo-lockup',
+    art: '',
+    pos: 'center',
+    glow: 'radial-gradient(circle at 50% 44%,rgba(255,64,26,.52),rgba(130,0,32,.24) 46%,rgba(0,0,0,0) 72%)',
+    top: '',
+    bottom: '',
+    center: `<img class="logo" src="${LOGO}" alt="">
+      <div class="wordmark">LIES BUSTER</div>
+      <div class="rule"></div>
+      <div class="kicker">Neurolinguistic deceit analysis</div>`,
+    hot: true,
+    shapes: ['t'],
+  },
 ];
 
 const CANVAS: Record<Shape, [number, number]> = {
@@ -225,14 +251,14 @@ const doc = (p: Poster, shape: Shape) => {
 html,body{width:${w}px;height:${h}px}
 </style></head>
 <body class="${shape}${p.hot ? ' hot' : ''}"><div class="poster">
-  <img class="bg" src="${p.art}" style="object-position:${p.pos}" alt="">
+  ${p.art ? `<img class="bg" src="${p.art}" style="object-position:${p.pos}" alt="">` : '<div class="wash"></div>'}
   <div class="glow" style="background:${p.glow}"></div>
   <div class="grade"></div>
   ${p.hot ? '<div class="flare"></div>' : ''}
-  <div class="veil"></div>
   <div class="vignette"></div>
-  <div class="top">${p.top}</div>
-  <div class="bottom">${p.bottom}</div>
+  ${p.center
+    ? `<div class="frame"></div><div class="lockup">${p.center}</div>`
+    : `<div class="veil"></div><div class="top">${p.top}</div><div class="bottom">${p.bottom}</div>`}
 </div></body></html>`;
 };
 
