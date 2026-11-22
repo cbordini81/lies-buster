@@ -15,6 +15,10 @@ const ART = {
   dial: 'https://media.base44.com/images/public/6aafd5c24c489833c29eef62/8f575d8ce_generated_image.png',
   hiding: 'https://media.base44.com/images/public/6aafd5c24c489833c29eef62/2a8a558ad_generated_image.png',
   free: 'https://media.base44.com/images/public/6aafd5c24c489833c29eef62/092767402_generated_image.png',
+  cracked: 'https://media.base44.com/images/public/6aafd5c24c489833c29eef62/ddd83a546_generated_image.png',
+  threads: 'https://media.base44.com/images/public/6aafd5c24c489833c29eef62/abda3fdad_generated_image.png',
+  dialPhone: 'https://media.base44.com/images/public/6aafd5c24c489833c29eef62/77b1c7c06_generated_image.png',
+  bond: 'https://media.base44.com/images/public/6aafd5c24c489833c29eef62/7b446184e_generated_image.png',
 };
 
 const CSS = `
@@ -31,7 +35,7 @@ html,body{overflow:hidden;background:#050506}
 .top,.bottom{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center;text-align:center}
 .top{justify-content:flex-start}
 .bottom{justify-content:flex-end}
-.logo{height:auto;filter:drop-shadow(0 8px 26px rgba(220,38,38,.6))}
+.logo{height:auto;filter:drop-shadow(0 0 34px rgba(255,152,48,.95)) drop-shadow(0 6px 30px rgba(210,30,30,.85)) brightness(1.12) saturate(1.15)}
 .wordmark{font-family:'Bebas Neue',sans-serif;line-height:.9;letter-spacing:.14em;margin-right:-.14em;color:#fff;text-shadow:0 6px 40px rgba(0,0,0,.95)}
 .rule{background:linear-gradient(90deg,rgba(212,175,55,0),#d4af37,rgba(212,175,55,0))}
 .kicker{font-family:'Archivo',sans-serif;font-weight:600;letter-spacing:.5em;margin-right:-.5em;color:#e9c45c;text-transform:uppercase;text-shadow:0 2px 14px rgba(0,0,0,.8)}
@@ -40,44 +44,54 @@ html,body{overflow:hidden;background:#050506}
 .phrase em.gold{color:#f0c34a;text-shadow:0 0 52px rgba(240,195,74,.8),0 8px 44px rgba(0,0,0,.9)}
 .url{font-family:'Archivo',sans-serif;font-weight:600;letter-spacing:.55em;margin-right:-.55em;color:rgba(255,255,255,.55);text-transform:uppercase}
 
+/* The loud designs: the key art is pushed to the edge of blown-out, a hot core
+   is burnt into the middle, and the lettering carries its own light. */
+.flare{position:absolute;inset:0;mix-blend-mode:screen;background:radial-gradient(circle at 50% 50%,rgba(255,126,26,.42),rgba(255,40,0,.18) 38%,rgba(0,0,0,0) 62%)}
+.hot .bg{filter:saturate(1.85) contrast(1.28) brightness(1.14)}
+.hot .grade{opacity:1}
+.hot .veil{background:linear-gradient(180deg,rgba(3,3,4,.9) 0%,rgba(3,3,4,.4) 14%,rgba(3,3,4,0) 31%,rgba(3,3,4,0) 61%,rgba(3,3,4,.48) 80%,rgba(3,3,4,.95) 100%)}
+.hot .phrase{text-shadow:0 0 70px rgba(255,64,20,.6),0 10px 50px rgba(0,0,0,.95)}
+.hot .phrase em{text-shadow:0 0 80px rgba(255,42,18,.95),0 0 26px rgba(255,110,26,.85),0 8px 44px rgba(0,0,0,.9)}
+.hot .wordmark{text-shadow:0 0 46px rgba(255,60,20,.55),0 6px 40px rgba(0,0,0,.95)}
+
 /* landscape design canvas: 1600 x 900 */
-.l .top{top:46px;gap:10px}
-.l .bottom{bottom:44px;gap:10px}
-.l .logo{width:62px}
-.l .wordmark{font-size:78px}
-.l .rule{width:200px;height:2px}
-.l .kicker{font-size:12px}
-.l .phrase{font-size:78px}
+.l .top{top:34px;gap:12px}
+.l .bottom{bottom:40px;gap:12px}
+.l .logo{width:124px}
+.l .wordmark{font-size:96px}
+.l .rule{width:220px;height:2px}
+.l .kicker{font-size:14px}
+.l .phrase{font-size:82px}
 .l .url{font-size:12px}
 
 /* portrait design canvas: 900 x 1600 */
-.p .top{top:62px;gap:12px}
-.p .bottom{bottom:60px;gap:12px}
-.p .logo{width:84px}
-.p .wordmark{font-size:98px}
-.p .rule{width:210px;height:2px}
-.p .kicker{font-size:13px}
-.p .phrase{font-size:88px}
+.p .top{top:48px;gap:14px}
+.p .bottom{bottom:56px;gap:14px}
+.p .logo{width:158px}
+.p .wordmark{font-size:118px}
+.p .rule{width:230px;height:2px}
+.p .kicker{font-size:15px}
+.p .phrase{font-size:90px}
 .p .url{font-size:12px}
 
 /* square design canvas: 1200 x 1200 */
-.s .top{top:58px;gap:11px}
-.s .bottom{bottom:56px;gap:11px}
-.s .logo{width:74px}
-.s .wordmark{font-size:86px}
-.s .rule{width:190px;height:2px}
-.s .kicker{font-size:12px}
-.s .phrase{font-size:78px}
+.s .top{top:44px;gap:12px}
+.s .bottom{bottom:50px;gap:12px}
+.s .logo{width:132px}
+.s .wordmark{font-size:100px}
+.s .rule{width:210px;height:2px}
+.s .kicker{font-size:13px}
+.s .phrase{font-size:80px}
 .s .url{font-size:12px}
 
 /* four-thirds design canvas: 1600 x 1200 */
-.t .top{top:52px;gap:11px}
-.t .bottom{bottom:50px;gap:11px}
-.t .logo{width:66px}
-.t .wordmark{font-size:84px}
-.t .rule{width:200px;height:2px}
-.t .kicker{font-size:12px}
-.t .phrase{font-size:84px}
+.t .top{top:40px;gap:12px}
+.t .bottom{bottom:46px;gap:12px}
+.t .logo{width:126px}
+.t .wordmark{font-size:98px}
+.t .rule{width:215px;height:2px}
+.t .kicker{font-size:13px}
+.t .phrase{font-size:86px}
 .t .url{font-size:12px}
 `;
 
@@ -102,6 +116,8 @@ type Poster = {
   glow: string;
   top: string;
   bottom: string;
+  hot?: boolean;
+  shapes?: Shape[];
 };
 
 const POSTERS: Poster[] = [
@@ -145,6 +161,46 @@ const POSTERS: Poster[] = [
     top: WORD_ONLY,
     bottom: `<div class="phrase"><em class="gold">BREAK FREE</em><br>FROM THE LIES</div>${URL_LINE}`,
   },
+  {
+    id: '6-lies-crack-more-than-glass',
+    art: ART.cracked,
+    pos: 'center 52%',
+    glow: 'radial-gradient(circle at 50% 52%,rgba(255,86,16,.85),rgba(255,0,40,.38) 42%,rgba(0,0,0,0) 70%)',
+    top: BRAND,
+    bottom: `<div class="phrase">LIES CRACK MORE THAN <em>GLASS</em></div>${URL_LINE}`,
+    hot: true,
+    shapes: ['l'],
+  },
+  {
+    id: '7-we-see-the-patterns',
+    art: ART.threads,
+    pos: 'center',
+    glow: 'radial-gradient(circle at 50% 46%,rgba(255,40,60,.8),rgba(255,110,0,.34) 44%,rgba(0,0,0,0) 72%)',
+    top: BRAND,
+    bottom: `<div class="phrase">WE SEE THE <em>PATTERNS</em><br>BETWEEN THE WORDS</div>${URL_LINE}`,
+    hot: true,
+    shapes: ['p'],
+  },
+  {
+    id: '8-dial-and-phone',
+    art: ART.dialPhone,
+    pos: 'center 48%',
+    glow: 'radial-gradient(circle at 50% 48%,rgba(255,60,20,.8),rgba(255,140,20,.3) 44%,rgba(0,0,0,0) 72%)',
+    top: WORD_ONLY,
+    bottom: `<div class="phrase">ONE MESSAGE. ONE <em>VERDICT</em>.</div>${URL_LINE}`,
+    hot: true,
+    shapes: ['l'],
+  },
+  {
+    id: '9-the-thread-never-lies',
+    art: ART.bond,
+    pos: 'center 45%',
+    glow: 'radial-gradient(circle at 50% 47%,rgba(255,46,26,.85),rgba(255,150,40,.32) 44%,rgba(0,0,0,0) 74%)',
+    top: WORD_ONLY,
+    bottom: `<div class="phrase">THE THREAD NEVER <em>LIES</em></div>${URL_LINE}`,
+    hot: true,
+    shapes: ['p'],
+  },
 ];
 
 const CANVAS: Record<Shape, [number, number]> = {
@@ -168,10 +224,11 @@ const doc = (p: Poster, shape: Shape) => {
 <style>${CSS}
 html,body{width:${w}px;height:${h}px}
 </style></head>
-<body class="${shape}"><div class="poster">
+<body class="${shape}${p.hot ? ' hot' : ''}"><div class="poster">
   <img class="bg" src="${p.art}" style="object-position:${p.pos}" alt="">
   <div class="glow" style="background:${p.glow}"></div>
   <div class="grade"></div>
+  ${p.hot ? '<div class="flare"></div>' : ''}
   <div class="veil"></div>
   <div class="vignette"></div>
   <div class="top">${p.top}</div>
@@ -194,6 +251,8 @@ export default async function (req: Request) {
     ? body.shapes.filter((s: string) => s in CANVAS)
     : ['l', 'p', 's', 't'];
   const shapes = requested.length ? requested : (['l', 'p', 's', 't'] as Shape[]);
+  // Or just the named designs: { ids: ['8-dial-and-phone'] }.
+  const ids: string[] | null = Array.isArray(body?.ids) && body.ids.length ? body.ids : null;
 
   const session = await base44.asServiceRole.browser.getSession();
   let stagehand: Stagehand | undefined;
@@ -216,6 +275,8 @@ export default async function (req: Request) {
         width: w, height: h, deviceScaleFactor: DSF, mobile: false,
       });
       for (const p of POSTERS) {
+        if (ids && !ids.includes(p.id)) continue;
+        if (p.shapes && !p.shapes.includes(shape)) continue;
         await page.goto('data:text/html;charset=utf-8,' + encodeURIComponent(doc(p, shape)), { waitUntil: 'load', timeout: 45000 });
         // Fonts and the key art both have to be in before the frame is taken.
         await page.evaluate(async () => {
