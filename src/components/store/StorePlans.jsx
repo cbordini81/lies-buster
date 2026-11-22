@@ -13,6 +13,7 @@ import {
   storePlatform,
 } from "@/lib/iap";
 import { clearPromoPlan, onPromoIntent, readPromoPlan } from "@/lib/promoPurchase";
+import RedeemCode from "@/components/store/RedeemCode";
 
 const PLANS = [
   { id: "weekly", nameKey: "plans.name.weekly", periodKey: "plans.perWeek" },
@@ -195,6 +196,8 @@ export default function StorePlans({ onPurchased }) {
       {message && (
         <p className={"mt-2 text-xs " + (failed ? "text-rose-500" : "text-emerald-600")}>{message}</p>
       )}
+
+      <RedeemCode />
 
       <p className="mt-4 text-[11px] text-slate-500 leading-relaxed">
         {t(android ? "store.renewal.google" : "store.renewal")}

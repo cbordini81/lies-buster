@@ -601,6 +601,8 @@ const it = {
   "store.pending": "Lo store sta ancora confermando questo pagamento. Il tuo abbonamento si apre appena avviene.",
   "store.restore": "Ripristina acquisti",
   "store.restoring": "Ripristino…",
+  "store.redeemIntro": "Hai un codice sconto?",
+  "store.redeem": "Riscattalo qui",
   "store.none": "Nessun acquisto precedente trovato su questo account Apple.",
   "store.none.google": "Nessun acquisto precedente trovato su questo account Google.",
   "store.renewal.google": "Il pagamento viene addebitato sul tuo account Google Play alla conferma. L'abbonamento si rinnova automaticamente per lo stesso periodo allo stesso prezzo salvo disdetta almeno 24 ore prima della scadenza, e puoi gestirlo o disdirlo nelle sottoscrizioni del Play Store.",

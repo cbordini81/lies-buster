@@ -591,6 +591,8 @@ const es = {
   "store.pending": "La tienda todavía está confirmando este pago. Tu suscripción se abre en cuanto lo haga.",
   "store.restore": "Restaurar compras",
   "store.restoring": "Restaurando…",
+  "store.redeemIntro": "¿Tienes un código de descuento?",
+  "store.redeem": "Canjéalo aquí",
   "store.none": "No se encontró ninguna compra anterior en esta cuenta de Apple.",
   "store.none.google": "No se encontró ninguna compra anterior en esta cuenta de Google.",
   "store.renewal.google": "El pago se carga a tu cuenta de Google Play al confirmar. La suscripción se renueva automáticamente por el mismo periodo y al mismo precio salvo cancelación al menos 24 horas antes de que termine, y puedes gestionarla o cancelarla en las suscripciones de Play Store.",

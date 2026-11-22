@@ -609,6 +609,8 @@ const en = {
   "store.pending": "The store is still confirming this payment. Your membership opens as soon as it does.",
   "store.restore": "Restore purchases",
   "store.restoring": "Restoring…",
+  "store.redeemIntro": "Have a discount code?",
+  "store.redeem": "Redeem it here",
   "store.none": "No previous purchase was found on this Apple account.",
   "store.none.google": "No previous purchase was found on this Google account.",
   "store.renewal.google": "Payment is charged to your Google Play account at confirmation. The subscription renews automatically for the same period at the same price unless cancelled at least 24 hours before it ends, and can be managed or cancelled in your Play Store subscriptions.",
