@@ -78,6 +78,17 @@ html,body{overflow:hidden;background:#050506}
 .p .phrase{font-size:90px}
 .p .url{font-size:12px}
 
+/* ten-sixteenths design canvas: 900 x 1440 — the shape the phone key art is
+   painted in, so it drops in with no crop at all */
+.x .top{top:44px;gap:12px}
+.x .bottom{bottom:48px;gap:12px}
+.x .logo{width:150px}
+.x .wordmark{font-size:112px}
+.x .rule{width:224px;height:2px}
+.x .kicker{font-size:14px}
+.x .phrase{font-size:88px}
+.x .url{font-size:12px}
+
 /* square design canvas: 1200 x 1200 */
 .s .top{top:44px;gap:12px}
 .s .bottom{bottom:50px;gap:12px}
@@ -113,6 +124,8 @@ html,body{overflow:hidden;background:#050506}
 .medallion .sheen{position:absolute;inset:0;background:radial-gradient(circle at 50% 16%,rgba(255,226,160,.26),rgba(0,0,0,0) 48%),linear-gradient(180deg,rgba(0,0,0,0) 52%,rgba(0,0,0,.5) 100%)}
 .medallion .ring{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,230,170,.4),inset 0 -46px 90px rgba(0,0,0,.6),inset 0 44px 96px rgba(255,96,32,.2)}
 .p .medallion{top:404px;width:400px;height:400px}
+.x .medallion{top:366px;width:366px;height:366px}
+.x .frame{inset:32px;border-color:rgba(212,175,55,.24)}
 /* The mark sits as a gold-ringed badge, the same treatment as the lockup. */
 .logo-badge{border-radius:20px;box-shadow:0 0 0 1px rgba(212,175,55,.45),0 18px 46px rgba(0,0,0,.65)}
 .p .frame{inset:34px;border-color:rgba(212,175,55,.24)}
@@ -132,7 +145,7 @@ const WORD_ONLY = `
 
 const URL_LINE = `<div class="url">liesbuster.com</div>`;
 
-type Shape = 'l' | 'p' | 's' | 't';
+type Shape = 'l' | 'p' | 'x' | 's' | 't';
 
 type Poster = {
   id: string;
@@ -243,7 +256,7 @@ const POSTERS: Poster[] = [
     overlay: `<div class="medallion"><div class="shot" style="background-image:url(${ART.dial})"></div><div class="sheen"></div><div class="ring"></div></div>`,
     frame: true,
     hot: true,
-    shapes: ['p'],
+    shapes: ['x'],
   },
   {
     id: '10-logo-lockup',
@@ -264,11 +277,12 @@ const POSTERS: Poster[] = [
 const CANVAS: Record<Shape, [number, number]> = {
   l: [1600, 900],
   p: [900, 1600],
+  x: [900, 1440],
   s: [1200, 1200],
   t: [1600, 1200],
 };
 
-const LABEL: Record<Shape, string> = { l: '16x9', p: '9x16', s: 'square', t: '4x3' };
+const LABEL: Record<Shape, string> = { l: '16x9', p: '9x16', x: '10x16', s: 'square', t: '4x3' };
 
 const DSF = 2.4;
 
