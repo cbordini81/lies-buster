@@ -29,6 +29,9 @@ const SupportInbox = lazy(() => import('@/pages/SupportInbox'));
 const Privacy = lazy(() => import('@/pages/Privacy'));
 const Terms = lazy(() => import('@/pages/Terms'));
 const Support = lazy(() => import('@/pages/Support'));
+// The public deletion page the stores require a URL for: it must open without
+// an account and without the app installed.
+const DeleteAccount = lazy(() => import('@/pages/DeleteAccount'));
 // The trade mark filing pack is a printable document, so it loads on its own.
 const TradeMarkPack = lazy(() => import('@/pages/TradeMarkPack'));
 // The takedown pack: complaint texts, the letter, and the proof-of-use log.
@@ -106,6 +109,7 @@ const AuthenticatedApp = () => {
       <Route path="/privacy" element={<Privacy />} />
       <Route path="/terms" element={<Terms />} />
       <Route path="/support" element={<Support />} />
+      <Route path="/delete-account" element={<DeleteAccount />} />
       {/* The app itself is open to anyone: a visitor walks in and uses it before
           being asked for anything. The screens below are the owner's own tools,
           which is what still needs a signed-in member. */}
