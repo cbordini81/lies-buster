@@ -104,6 +104,20 @@ html,body{overflow:hidden;background:#050506}
 .t .lockup .wordmark{font-size:174px;letter-spacing:.15em;margin-right:-.15em}
 .t .lockup .rule{width:360px;height:3px}
 .t .lockup .kicker{font-size:19px;letter-spacing:.62em;margin-right:-.62em}
+
+/* The polygraph dial, set as a brass medallion floating over the scene: three
+   rings of metal, an inner shadow that seats it in the smoke, and a red halo
+   borrowed from the phone's own glow. */
+.medallion{position:absolute;left:50%;transform:translateX(-50%);border-radius:50%;overflow:hidden;box-shadow:0 0 0 1.5px rgba(212,175,55,.6),0 0 0 10px rgba(10,4,3,.62),0 0 0 11px rgba(212,175,55,.26),0 34px 80px rgba(0,0,0,.9),0 0 130px rgba(255,64,20,.42)}
+.medallion .shot{position:absolute;inset:0;background-size:118%;background-position:center;background-repeat:no-repeat;filter:saturate(1.4) contrast(1.14) brightness(1.08)}
+.medallion .sheen{position:absolute;inset:0;background:radial-gradient(circle at 50% 16%,rgba(255,226,160,.26),rgba(0,0,0,0) 48%),linear-gradient(180deg,rgba(0,0,0,0) 52%,rgba(0,0,0,.5) 100%)}
+.medallion .ring{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,230,170,.4),inset 0 -46px 90px rgba(0,0,0,.6),inset 0 44px 96px rgba(255,96,32,.2)}
+.p .medallion{top:404px;width:400px;height:400px}
+/* The mark sits as a gold-ringed badge, the same treatment as the lockup. */
+.logo-badge{border-radius:20px;box-shadow:0 0 0 1px rgba(212,175,55,.45),0 18px 46px rgba(0,0,0,.65)}
+.p .frame{inset:34px;border-color:rgba(212,175,55,.24)}
+/* A whisper of film grain, so the flat gradients read as print, not screen. */
+.grain{position:absolute;inset:0;mix-blend-mode:overlay;opacity:.13;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='180' height='180' filter='url(%23g)'/></svg>");background-size:200px 200px}
 `;
 
 const BRAND = `
@@ -130,6 +144,9 @@ type Poster = {
   hot?: boolean;
   shapes?: Shape[];
   center?: string;
+  // Art that sits in front of the scene: the polygraph dial as a brass medallion.
+  overlay?: string;
+  frame?: boolean;
 };
 
 const POSTERS: Poster[] = [
@@ -214,6 +231,21 @@ const POSTERS: Poster[] = [
     shapes: ['p'],
   },
   {
+    id: '11-dial-and-broken-phone',
+    art: ART.cracked,
+    pos: 'center',
+    glow: 'radial-gradient(circle at 50% 52%,rgba(255,64,18,.62),rgba(255,0,60,.22) 44%,rgba(0,0,0,0) 74%)',
+    top: `<img class="logo logo-badge" src="${LOGO}" alt="">
+      <div class="wordmark">LIES BUSTER</div>
+      <div class="rule"></div>
+      <div class="kicker">Neurolinguistic deceit analysis</div>`,
+    bottom: `<div class="phrase">THE PHONE BREAKS.<br>THE <em>TRUTH</em> DOESN'T.</div><div class="rule"></div>${URL_LINE}`,
+    overlay: `<div class="medallion"><div class="shot" style="background-image:url(${ART.dial})"></div><div class="sheen"></div><div class="ring"></div></div>`,
+    frame: true,
+    hot: true,
+    shapes: ['p'],
+  },
+  {
     id: '10-logo-lockup',
     art: '',
     pos: 'center',
@@ -256,9 +288,10 @@ html,body{width:${w}px;height:${h}px}
   <div class="grade"></div>
   ${p.hot ? '<div class="flare"></div>' : ''}
   <div class="vignette"></div>
+  <div class="grain"></div>
   ${p.center
     ? `<div class="frame"></div><div class="lockup">${p.center}</div>`
-    : `<div class="veil"></div><div class="top">${p.top}</div><div class="bottom">${p.bottom}</div>`}
+    : `<div class="veil"></div>${p.frame ? '<div class="frame"></div>' : ''}${p.overlay || ''}<div class="top">${p.top}</div><div class="bottom">${p.bottom}</div>`}
 </div></body></html>`;
 };
 
@@ -279,6 +312,8 @@ export default async function (req: Request) {
   const shapes = requested.length ? requested : (['l', 'p', 's', 't'] as Shape[]);
   // Or just the named designs: { ids: ['8-dial-and-phone'] }.
   const ids: string[] | null = Array.isArray(body?.ids) && body.ids.length ? body.ids : null;
+  // The caller can raise the pixel density for a hero asset: { dsf: 3.2 }.
+  const dsf = Math.min(4, Math.max(1, Number(body?.dsf) || DSF));
 
   const session = await base44.asServiceRole.browser.getSession();
   let stagehand: Stagehand | undefined;
@@ -298,7 +333,7 @@ export default async function (req: Request) {
     for (const shape of shapes) {
       const [w, h] = CANVAS[shape];
       await page.mainSession.send('Emulation.setDeviceMetricsOverride', {
-        width: w, height: h, deviceScaleFactor: DSF, mobile: false,
+        width: w, height: h, deviceScaleFactor: dsf, mobile: false,
       });
       for (const p of POSTERS) {
         if (ids && !ids.includes(p.id)) continue;
@@ -319,11 +354,11 @@ export default async function (req: Request) {
         });
         await sleep(900);
         const buffer = await page.screenshot({ type: 'png' });
-        const name = `lies-buster-${p.id}-${LABEL[shape]}-${Math.round(w * DSF)}x${Math.round(h * DSF)}.png`;
+        const name = `lies-buster-${p.id}-${LABEL[shape]}-${Math.round(w * dsf)}x${Math.round(h * dsf)}.png`;
         const pub = await base44.asServiceRole.integrations.Core.UploadPublicFile({
           file: new File([buffer], name, { type: 'image/png' }),
         });
-        out.push({ id: p.id, shape: LABEL[shape], width: Math.round(w * DSF), height: Math.round(h * DSF), url: pub.file_url });
+        out.push({ id: p.id, shape: LABEL[shape], width: Math.round(w * dsf), height: Math.round(h * dsf), url: pub.file_url });
       }
     }
 
