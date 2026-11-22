@@ -1,7 +1,9 @@
 // Renders the marketing screens: generated key art, the real logo and the
 // wordmark, set in real display type inside a browser so the lettering is crisp.
-// Each screen is designed on a small canvas and captured at 2.4x, which gives
-// 3840x2160 landscape and 2160x3840 portrait. Admin only: a paid browser session.
+// Every design is captured in four shapes — 16:9, 9:16, 1:1 and 4:3 — at 2.4x,
+// so the set stays consistent across stores. A colour grade lifts the key art
+// (saturation, contrast and a per-design glow) so the backgrounds read vivid.
+// Admin only: a paid browser session.
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.56';
 import { Stagehand } from 'npm:@browserbasehq/stagehand@3.7.3';
 
@@ -19,20 +21,24 @@ const CSS = `
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{overflow:hidden;background:#050506}
 .poster{position:relative;width:100%;height:100%}
-.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,3,4,.96) 0%,rgba(3,3,4,.55) 16%,rgba(3,3,4,0) 34%,rgba(3,3,4,0) 58%,rgba(3,3,4,.6) 79%,rgba(3,3,4,.97) 100%)}
-.vignette{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 38%,rgba(0,0,0,.8) 100%)}
+/* The grade: the key art is pushed brighter, more saturated and punchier so it
+   stops reading as a grey smoke study and starts reading as a poster. */
+.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(1.55) contrast(1.16) brightness(1.08)}
+.glow{position:absolute;inset:0;mix-blend-mode:screen}
+.grade{position:absolute;inset:0;mix-blend-mode:soft-light;opacity:.9;background:linear-gradient(155deg,#ff2d55 0%,#ff7a18 48%,#ffd76a 100%)}
+.veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,3,4,.94) 0%,rgba(3,3,4,.5) 15%,rgba(3,3,4,0) 33%,rgba(3,3,4,0) 58%,rgba(3,3,4,.55) 79%,rgba(3,3,4,.96) 100%)}
+.vignette{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 40%,rgba(0,0,0,.78) 100%)}
 .top,.bottom{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center;text-align:center}
 .top{justify-content:flex-start}
 .bottom{justify-content:flex-end}
-.logo{height:auto;filter:drop-shadow(0 8px 26px rgba(220,38,38,.55))}
+.logo{height:auto;filter:drop-shadow(0 8px 26px rgba(220,38,38,.6))}
 .wordmark{font-family:'Bebas Neue',sans-serif;line-height:.9;letter-spacing:.14em;margin-right:-.14em;color:#fff;text-shadow:0 6px 40px rgba(0,0,0,.95)}
 .rule{background:linear-gradient(90deg,rgba(212,175,55,0),#d4af37,rgba(212,175,55,0))}
-.kicker{font-family:'Archivo',sans-serif;font-weight:600;letter-spacing:.5em;margin-right:-.5em;color:#d4af37;text-transform:uppercase}
+.kicker{font-family:'Archivo',sans-serif;font-weight:600;letter-spacing:.5em;margin-right:-.5em;color:#e9c45c;text-transform:uppercase;text-shadow:0 2px 14px rgba(0,0,0,.8)}
 .phrase{font-family:'Bebas Neue',sans-serif;line-height:.95;letter-spacing:.09em;margin-right:-.09em;color:#fff;text-shadow:0 8px 44px rgba(0,0,0,.95)}
-.phrase em{font-style:normal;color:#e11d1d;text-shadow:0 0 42px rgba(225,29,29,.55),0 8px 44px rgba(0,0,0,.9)}
-.phrase em.gold{color:#d4af37;text-shadow:0 0 42px rgba(212,175,55,.6),0 8px 44px rgba(0,0,0,.9)}
-.url{font-family:'Archivo',sans-serif;font-weight:600;letter-spacing:.55em;margin-right:-.55em;color:rgba(255,255,255,.45);text-transform:uppercase}
+.phrase em{font-style:normal;color:#ff2b1c;text-shadow:0 0 52px rgba(255,43,28,.75),0 8px 44px rgba(0,0,0,.9)}
+.phrase em.gold{color:#f0c34a;text-shadow:0 0 52px rgba(240,195,74,.8),0 8px 44px rgba(0,0,0,.9)}
+.url{font-family:'Archivo',sans-serif;font-weight:600;letter-spacing:.55em;margin-right:-.55em;color:rgba(255,255,255,.55);text-transform:uppercase}
 
 /* landscape design canvas: 1600 x 900 */
 .l .top{top:46px;gap:10px}
@@ -53,6 +59,26 @@ html,body{overflow:hidden;background:#050506}
 .p .kicker{font-size:13px}
 .p .phrase{font-size:88px}
 .p .url{font-size:12px}
+
+/* square design canvas: 1200 x 1200 */
+.s .top{top:58px;gap:11px}
+.s .bottom{bottom:56px;gap:11px}
+.s .logo{width:74px}
+.s .wordmark{font-size:86px}
+.s .rule{width:190px;height:2px}
+.s .kicker{font-size:12px}
+.s .phrase{font-size:78px}
+.s .url{font-size:12px}
+
+/* four-thirds design canvas: 1600 x 1200 */
+.t .top{top:52px;gap:11px}
+.t .bottom{bottom:50px;gap:11px}
+.t .logo{width:66px}
+.t .wordmark{font-size:84px}
+.t .rule{width:200px;height:2px}
+.t .kicker{font-size:12px}
+.t .phrase{font-size:84px}
+.t .url{font-size:12px}
 `;
 
 const BRAND = `
@@ -67,56 +93,73 @@ const WORD_ONLY = `
 
 const URL_LINE = `<div class="url">liesbuster.com</div>`;
 
-type Poster = { id: string; ratio: 'l' | 'p'; art: string; pos: string; top: string; bottom: string };
+type Shape = 'l' | 'p' | 's' | 't';
+
+type Poster = {
+  id: string;
+  art: string;
+  pos: string;
+  glow: string;
+  top: string;
+  bottom: string;
+};
 
 const POSTERS: Poster[] = [
   {
     id: '1-expose-who-is-lying',
-    ratio: 'l',
     art: ART.burst,
     pos: 'center 45%',
+    glow: 'radial-gradient(circle at 50% 47%,rgba(255,72,18,.72),rgba(255,0,92,.3) 40%,rgba(0,0,0,0) 68%)',
     top: BRAND,
     bottom: `<div class="phrase">EXPOSE WHO IS <em>LYING</em> TO YOU</div>${URL_LINE}`,
   },
   {
     id: '2-read-between-the-lines',
-    ratio: 'p',
     art: ART.shatter,
     pos: 'center',
+    glow: 'radial-gradient(circle at 50% 42%,rgba(255,32,64,.66),rgba(255,96,0,.26) 42%,rgba(0,0,0,0) 70%)',
     top: BRAND,
     bottom: `<div class="phrase">READ BETWEEN<br><em>THE LINES</em></div>${URL_LINE}`,
   },
   {
     id: '3-every-lie-leaves-a-trace',
-    ratio: 'l',
     art: ART.dial,
     pos: 'center 50%',
+    glow: 'radial-gradient(circle at 50% 50%,rgba(255,172,40,.66),rgba(255,62,0,.26) 45%,rgba(0,0,0,0) 72%)',
     top: `<div class="phrase">EVERY LIE LEAVES A <em>TRACE</em></div>`,
     bottom: BRAND,
   },
   {
     id: '4-someone-is-hiding-something',
-    ratio: 'p',
     art: ART.hiding,
     pos: 'center 42%',
+    glow: 'radial-gradient(circle at 50% 45%,rgba(236,22,54,.7),rgba(126,0,44,.3) 45%,rgba(0,0,0,0) 72%)',
     top: WORD_ONLY,
     bottom: `<div class="phrase">SOMEONE IS<br><em>HIDING</em> SOMETHING</div>${URL_LINE}`,
   },
   {
     id: '5-break-free-from-the-lies',
-    ratio: 'p',
     art: ART.free,
     pos: 'center',
+    glow: 'radial-gradient(circle at 50% 48%,rgba(255,192,72,.7),rgba(255,92,20,.3) 45%,rgba(0,0,0,0) 74%)',
     top: WORD_ONLY,
     bottom: `<div class="phrase"><em class="gold">BREAK FREE</em><br>FROM THE LIES</div>${URL_LINE}`,
   },
 ];
 
-const CANVAS = { l: [1600, 900], p: [900, 1600] };
-const DSF = 2.4; // 1600 -> 3840 wide, 900 -> 2160 wide
+const CANVAS: Record<Shape, [number, number]> = {
+  l: [1600, 900],
+  p: [900, 1600],
+  s: [1200, 1200],
+  t: [1600, 1200],
+};
 
-const doc = (p: Poster) => {
-  const [w, h] = CANVAS[p.ratio];
+const LABEL: Record<Shape, string> = { l: '16x9', p: '9x16', s: 'square', t: '4x3' };
+
+const DSF = 2.4;
+
+const doc = (p: Poster, shape: Shape) => {
+  const [w, h] = CANVAS[shape];
   return `<!doctype html>
 <html><head><meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -125,8 +168,10 @@ const doc = (p: Poster) => {
 <style>${CSS}
 html,body{width:${w}px;height:${h}px}
 </style></head>
-<body class="${p.ratio}"><div class="poster">
+<body class="${shape}"><div class="poster">
   <img class="bg" src="${p.art}" style="object-position:${p.pos}" alt="">
+  <div class="glow" style="background:${p.glow}"></div>
+  <div class="grade"></div>
   <div class="veil"></div>
   <div class="vignette"></div>
   <div class="top">${p.top}</div>
@@ -142,6 +187,14 @@ export default async function (req: Request) {
   if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
   if (user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
 
+  // A browser session is expensive, so the caller can ask for one group of
+  // shapes at a time: { shapes: ['s','t'] } or { shapes: ['l','p'] }.
+  const body = await req.json().catch(() => ({} as any));
+  const requested: Shape[] = Array.isArray(body?.shapes) && body.shapes.length
+    ? body.shapes.filter((s: string) => s in CANVAS)
+    : ['l', 'p', 's', 't'];
+  const shapes = requested.length ? requested : (['l', 'p', 's', 't'] as Shape[]);
+
   const session = await base44.asServiceRole.browser.getSession();
   let stagehand: Stagehand | undefined;
   try {
@@ -156,32 +209,35 @@ export default async function (req: Request) {
 
     const page: any = stagehand.context.pages()[0];
 
-    const out: { id: string; url: string }[] = [];
-    for (const p of POSTERS) {
-      const [w, h] = CANVAS[p.ratio];
+    const out: { id: string; shape: string; width: number; height: number; url: string }[] = [];
+    for (const shape of shapes) {
+      const [w, h] = CANVAS[shape];
       await page.mainSession.send('Emulation.setDeviceMetricsOverride', {
         width: w, height: h, deviceScaleFactor: DSF, mobile: false,
       });
-      await page.goto('data:text/html;charset=utf-8,' + encodeURIComponent(doc(p)), { waitUntil: 'load', timeout: 45000 });
-      // Fonts and the key art both have to be in before the frame is taken.
-      await page.evaluate(async () => {
-        const fonts = (document as any).fonts;
-        if (fonts?.ready) await fonts.ready;
-        await Promise.all(
-          Array.from(document.images).map((img) =>
-            img.complete && img.naturalWidth > 0
-              ? Promise.resolve(true)
-              : new Promise((res) => { img.onload = () => res(true); img.onerror = () => res(true); })
-          )
-        );
-        return true;
-      });
-      await sleep(1200);
-      const buffer = await page.screenshot({ type: 'png' });
-      const pub = await base44.asServiceRole.integrations.Core.UploadPublicFile({
-        file: new File([buffer], `lies-buster-screen-${p.id}.png`, { type: 'image/png' }),
-      });
-      out.push({ id: p.id, url: pub.file_url });
+      for (const p of POSTERS) {
+        await page.goto('data:text/html;charset=utf-8,' + encodeURIComponent(doc(p, shape)), { waitUntil: 'load', timeout: 45000 });
+        // Fonts and the key art both have to be in before the frame is taken.
+        await page.evaluate(async () => {
+          const fonts = (document as any).fonts;
+          if (fonts?.ready) await fonts.ready;
+          await Promise.all(
+            Array.from(document.images).map((img) =>
+              img.complete && img.naturalWidth > 0
+                ? Promise.resolve(true)
+                : new Promise((res) => { img.onload = () => res(true); img.onerror = () => res(true); })
+            )
+          );
+          return true;
+        });
+        await sleep(900);
+        const buffer = await page.screenshot({ type: 'png' });
+        const name = `lies-buster-${p.id}-${LABEL[shape]}-${Math.round(w * DSF)}x${Math.round(h * DSF)}.png`;
+        const pub = await base44.asServiceRole.integrations.Core.UploadPublicFile({
+          file: new File([buffer], name, { type: 'image/png' }),
+        });
+        out.push({ id: p.id, shape: LABEL[shape], width: Math.round(w * DSF), height: Math.round(h * DSF), url: pub.file_url });
+      }
     }
 
     return Response.json({ screens: out });
