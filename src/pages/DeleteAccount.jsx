@@ -2,6 +2,8 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Mail, Trash2 } from "lucide-react";
 import LegalLinks from "@/components/LegalLinks";
+import DeleteMyData from "@/components/DeleteMyData";
+import { useAuth } from "@/lib/AuthContext";
 
 // The public deletion page the app stores require: a link anyone can open,
 // without installing the app or remembering a password, that explains exactly
@@ -24,6 +26,8 @@ const REMOVED = [
 ];
 
 export default function DeleteAccount() {
+  const { user } = useAuth();
+
   return (
     <div className="min-h-screen bg-neutral-950 pt-safe pb-safe">
       <div className="max-w-2xl mx-auto px-5 py-10">
@@ -85,6 +89,28 @@ export default function DeleteAccount() {
               Request deletion by email
             </a>
           </section>
+
+          {user ? (
+            <DeleteMyData />
+          ) : (
+            <section className="rounded-2xl border border-neutral-800 bg-neutral-900/60 p-5">
+              <div className="flex items-center gap-2">
+                <Trash2 className="w-4 h-4 text-amber-400" aria-hidden="true" />
+                <h2 className="text-base font-semibold text-white">Delete some of your data</h2>
+              </div>
+              <p className="mt-2.5 text-sm leading-relaxed text-neutral-400">
+                You do not have to delete your account to have data removed. Sign in to choose
+                which parts of your saved data go, or email us from the address on your account
+                and tell us what to delete.
+              </p>
+              <Link
+                to="/login"
+                className="mt-4 inline-flex items-center justify-center rounded-full border border-neutral-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800 transition"
+              >
+                Sign in to choose
+              </Link>
+            </section>
+          )}
         </div>
 
         <section className="mt-9">
