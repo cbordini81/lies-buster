@@ -26,6 +26,8 @@ const ResetPassword = lazy(() => import('@/pages/ResetPassword'));
 // A Google, Apple or SSO sign-in that needs a second step comes back here.
 const Mfa = lazy(() => import('@/pages/Mfa'));
 const SupportInbox = lazy(() => import('@/pages/SupportInbox'));
+// The owner's permanent block list: addresses that may never hold an account.
+const BlockedEmails = lazy(() => import('@/pages/BlockedEmails'));
 const Privacy = lazy(() => import('@/pages/Privacy'));
 const Terms = lazy(() => import('@/pages/Terms'));
 const Support = lazy(() => import('@/pages/Support'));
@@ -115,6 +117,7 @@ const AuthenticatedApp = () => {
           which is what still needs a signed-in member. */}
       <Route element={<ProtectedRoute unauthenticatedElement={<SignInGate />} />}>
         <Route path="/support-inbox" element={<SupportInbox />} />
+        <Route path="/blocked-emails" element={<BlockedEmails />} />
         <Route path="/trade-mark-pack" element={<TradeMarkPack />} />
         <Route path="/ip-pack" element={<IPEnforcementPack />} />
       </Route>

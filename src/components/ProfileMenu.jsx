@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import localize from "@/lib/i18n/localize";
 import { base44 } from "@/api/base44Client";
-import { Image as ImageIcon, LogOut, Loader2, Camera, Pencil, Check, History, CreditCard, Heart, Inbox, Settings, KeyRound, Trash2, Download, HelpCircle } from "lucide-react";
+import { Image as ImageIcon, LogOut, Loader2, Camera, Pencil, Check, History, CreditCard, Heart, Inbox, Settings, KeyRound, Trash2, Download, HelpCircle, Ban } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/lib/AuthContext";
@@ -265,6 +265,15 @@ export default function ProfileMenu({ onNavigate, onShowIntro }) {
                       {newSupportCount}
                     </span>
                   )}
+                </a>
+              )}
+              {user?.role === "admin" && (
+                <a
+                  href="/blocked-emails"
+                  onClick={() => setOpen(false)}
+                  className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition"
+                >
+                  <Ban className="w-4 h-4" /> Blocked addresses
                 </a>
               )}
               {user?.role === "admin" && (

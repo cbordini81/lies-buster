@@ -1,0 +1,85 @@
+{
+  "name": "Before Admission",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "before_admission",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "check_email": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "check-blocked-email",
+            "args": {
+              "email": "${ .trigger.data.email }"
+            }
+          },
+          "then": "decide",
+          "x-base44": {
+            "title": "Check the address"
+          }
+        }
+      },
+      {
+        "decide": {
+          "switch": [
+            {
+              "when": "${ .check_email.allow == false }",
+              "then": "refuse",
+              "x-base44": {
+                "title": "Address is blocked"
+              }
+            },
+            {
+              "when": "${ true }",
+              "then": "continue_admission"
+            }
+          ]
+        }
+      },
+      {
+        "refuse": {
+          "call": "calculate_field",
+          "with": {
+            "field": "response",
+            "value": {
+              "allow": false,
+              "reason": "${ .check_email.reason // \"This address cannot be used to create an account.\" }"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Refuse admission"
+          }
+        }
+      },
+      {
+        "continue_admission": {
+          "call": "calculate_field",
+          "with": {
+            "field": "response",
+            "value": {
+              "allow": true
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Continue"
+          }
+        }
+      }
+    ]
+  },
+  "trigger": {
+    "condition": "${ (.trigger.data.email // \"\") != \"\" }",
+    "config": {
+      "trigger_type": "hook",
+      "events": [],
+      "hook_type": "auth_before_admission"
+    }
+  },
+  "description": "Second check at the member's first entry: a blocked address is refused even if the account was created by a Google or Apple sign-in."
+}
