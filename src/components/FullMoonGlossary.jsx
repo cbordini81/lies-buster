@@ -5,12 +5,7 @@ import { bodyName } from "@/lib/astroLabels";
 import { FULL_MOON_GLOSSARY_IT } from "@/lib/i18n/glossary/fullMoonGlossary.it";
 import { FULL_MOON_GLOSSARY_ES } from "@/lib/i18n/glossary/fullMoonGlossary.es";
 
-const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
-const INK = "#2b211a";
-const MUTE = "#6b5a45";
-const GOLD = "#c5a059";
-const PARCHMENT = "#eef0f3";
-const PARCHMENT_SHADOW = "#c4c9d1";
+import { FullMoonCard, SERIF, INK, MUTE, GOLD, EDGE } from "@/components/fullmoon/paper";
 
 // What each body IS and how it shapes our lives — the bodies the full Moon can aspect.
 // The English wording is the source; the Italian and Spanish glossaries carry
@@ -89,20 +84,15 @@ export default function FullMoonGlossary() {
   const meaningFor = (key) => G?.meanings?.[key] || BODIES[key].meaning;
 
   return localize(
-    <div
-      className="p-5 rounded-2xl"
-      style={{
-        background: `linear-gradient(180deg, ${PARCHMENT} 0%, ${PARCHMENT_SHADOW} 100%)`,
-        boxShadow: "0 4px 24px rgba(120,130,145,0.08)",
-        border: `1px solid ${PARCHMENT_SHADOW}`,
-      }}
-    >
-      <h4 className="text-sm font-semibold mb-1 text-center" style={{ fontFamily: SERIF, color: INK }}>
-        {G?.header?.title || "Celestial Identity"}
-      </h4>
-      <p className="text-[11px] italic mb-4 text-center" style={{ fontFamily: SERIF, color: MUTE }}>
-        {G?.header?.subtitle || "The meaning of every planet, point, and asteroid the full Moon may touch in your chart"}
-      </p>
+    <FullMoonCard tint className="px-6 sm:px-7 py-6">
+      <div className="text-center mb-5">
+        <h4 className="text-[14px] font-semibold mb-1.5" style={{ fontFamily: SERIF, color: INK }}>
+          {G?.header?.title || "Celestial Identity"}
+        </h4>
+        <p className="text-[11px] leading-relaxed italic max-w-md mx-auto" style={{ fontFamily: SERIF, color: MUTE }}>
+          {G?.header?.subtitle || "The meaning of every planet, point, and asteroid the full Moon may touch in your chart"}
+        </p>
+      </div>
 
       <div className="space-y-5">
         {GROUPS.map((group) => {
@@ -113,8 +103,8 @@ export default function FullMoonGlossary() {
           return localize(
             <div key={group.title}>
               <p
-                className="text-[11px] font-semibold uppercase tracking-wide mb-2 pb-1 border-b"
-                style={{ fontFamily: SERIF, color: GOLD, borderColor: PARCHMENT_SHADOW }}
+                className="text-[10px] font-semibold uppercase tracking-[0.18em] mb-2.5 pb-1.5 border-b"
+                style={{ fontFamily: SERIF, color: GOLD, borderColor: EDGE }}
               >
                 {G?.titles?.[group.title] || group.title}
               </p>
@@ -127,6 +117,6 @@ export default function FullMoonGlossary() {
           );
         })}
       </div>
-    </div>
+    </FullMoonCard>
   );
 }
