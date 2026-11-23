@@ -74,6 +74,7 @@ export function printFullMoonReading({ name, birthDate, birthTime, birthPlace, f
   // too — otherwise the printed reading would lose it.
   const houseSection = `<div class="section">
         <h2>${L("Posizione nella Casa", "Posición en la Casa", "House Placement")}</h2>
+        <p class="house-text">${escapeHtml(fullMoonHouseMeaning(house, l).essence)}</p>
         <p class="house-text">${escapeHtml(fullMoonHouseMeaning(house, l).fullMoon)}</p>
       </div>`;
 
