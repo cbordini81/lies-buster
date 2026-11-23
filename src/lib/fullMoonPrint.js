@@ -1,4 +1,5 @@
 import { fullMoonHouseMeaning } from "@/lib/fullMoonHouses";
+import { cuspReading } from "@/lib/fullMoonCusp";
 import { describeFullMoonAspect } from "@/lib/fullMoonAspects";
 import { signName, bodyName, aspectName } from "@/lib/astroLabels";
 
@@ -66,6 +67,9 @@ export function printFullMoonReading({ name, birthDate, birthTime, birthPlace, f
     `Illuminating your ${ord} house${cuspClause}, the house of ${fullMoonHouseMeaning(house, "en").name}.`
   );
 
+  // The cusp sentence the on-screen house card shows.
+  const cuspLine = cusp ? ` ${cuspReading(cusp, l)}` : "";
+
   // The house reading sits in the house card on screen, so the print carries it
   // too — otherwise the printed reading would lose it.
   const houseSection = `<div class="section">
@@ -131,7 +135,7 @@ export function printFullMoonReading({ name, birthDate, birthTime, birthPlace, f
   <div class="moon">
     <h2>${L("Plenilunio in", "Plenilunio en", "Full Moon in")} ${escapeHtml(signName(fullMoon.moonSign, l))} ${escapeHtml(fullMoon.moonDegree)}°</h2>
     <p class="date">${escapeHtml(fullMoon.dateLabel)}</p>
-    <p class="house">${escapeHtml(houseLine)}</p>
+    <p class="house">${escapeHtml(houseLine + cuspLine)}</p>
   </div>
   ${houseSection}
   ${aspectsHtml}

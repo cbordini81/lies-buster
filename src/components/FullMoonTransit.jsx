@@ -11,6 +11,7 @@ import PlaceInput from "@/components/PlaceInput";
 import CityScroll from "@/components/CityScroll";
 import { describeFullMoonAspect } from "@/lib/fullMoonAspects";
 import { fullMoonHouseMeaning } from "@/lib/fullMoonHouses";
+import { cuspReading } from "@/lib/fullMoonCusp";
 import { composeFullMoonInterpretation } from "@/lib/fullMoonReading";
 import { signName, bodyName, aspectName } from "@/lib/astroLabels";
 import { printFullMoonReading } from "@/lib/fullMoonPrint";
@@ -494,6 +495,13 @@ export default function FullMoonTransit({ analysisTotalCount, allFeaturesUnlocke
                       )}, the house of <strong>{fullMoonHouseMeaning(selected.house, "en").name}</strong>.</>
                   )}
                 </p>
+                {/* What the sign on this house's cusp adds to the reading: its
+                    ruler, and the temperament the house is approached with. */}
+                {cuspSign && (
+                  <p className="text-[17px] sm:text-[18px] leading-[1.8] italic mb-4" style={{ fontFamily: SERIF, color: MUTE }}>
+                    {cuspReading(cuspSign, lang)}
+                  </p>
+                )}
                 <p className="text-[18px] sm:text-[19px] leading-[1.7] italic mb-5" style={{ fontFamily: SERIF, color: MUTE }}>
                   {L.governs(fullMoonHouseMeaning(selected.house, lang).desc)}
                 </p>
