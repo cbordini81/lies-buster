@@ -4,18 +4,11 @@ import { Eye, AlertCircle, LogIn } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { useAuth } from "@/lib/AuthContext";
 import { playClickSound } from "@/lib/clickSound";
+import { DEVICE_KEY, memberKey } from "@/lib/introMark";
 
 const LOGO_URL = "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/1be59fbf7_davinci__image1__i_want_actual_binary_code_to_show_through2.png";
 
-const STORAGE_KEY = "lb_intro_dismissed";
 const IS_PREVIEW = import.meta.env.DEV || window.location.hostname.startsWith("preview-sandbox--");
-
-// The "already seen" flag belongs to the member, not the device: someone who
-// joins on a browser where the intro was already dismissed must still meet it
-// on their own first visit. The device-wide key is the exception: it is written
-// when the card is read on the sign-in gate, before there is any member, so
-// whoever signs in next has already read it and must not meet it again.
-const seenKey = (userId) => (userId ? `${STORAGE_KEY}_${userId}` : STORAGE_KEY);
 
 export default function FirstVisitIntro({ forceOpen = false, onClose }) {
   const { t } = useTranslation();
@@ -36,8 +29,8 @@ export default function FirstVisitIntro({ forceOpen = false, onClose }) {
       // then never shown "How it works" inside the app at all, which is why the
       // introduction was so hard to find on a first visit.
       const seen = user?.id
-        ? localStorage.getItem(seenKey(user.id))
-        : localStorage.getItem(STORAGE_KEY);
+        ? localStorage.getItem(memberKey(user.id))
+        : localStorage.getItem(DEVICE_KEY);
       if (!seen) setVisible(true);
     } catch (e) {
       setVisible(true);
@@ -50,7 +43,7 @@ export default function FirstVisitIntro({ forceOpen = false, onClose }) {
 
   const dismiss = () => {
     try {
-      localStorage.setItem(seenKey(user?.id), "1");
+      localStorage.setItem(memberKey(user?.id), "1");
     } catch (e) {
       // ignore
     }

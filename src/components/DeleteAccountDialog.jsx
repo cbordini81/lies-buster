@@ -12,6 +12,7 @@ import {
 import { Check, Loader2, Trash2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
+import { forgetDeviceIntro } from "@/lib/introMark";
 
 // The confirmation is deliberately plain about what goes: the account and
 // everything saved under it. Nothing is deleted until the member confirms.
@@ -65,6 +66,9 @@ export default function DeleteAccountDialog({ open, onOpenChange }) {
       // The session belonged to an account that no longer exists, so it ends on
       // the sign-in screen rather than dropping back into the app.
       window.setTimeout(async () => {
+        // The device is a visitor's again, so the "How it works" card is met
+        // once more before the next person signs in.
+        forgetDeviceIntro();
         try {
           await base44.auth.logout("/login");
         } catch (e) {

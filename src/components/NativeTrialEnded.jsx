@@ -7,6 +7,7 @@ import { getAccessStatus, hasAccess, resetAccessCache } from "@/lib/accessCheck"
 import { restoreStorePurchases, storePurchaseAvailable } from "@/lib/iap";
 import StorePlans from "@/components/store/StorePlans";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
+import { forgetDeviceIntro } from "@/lib/introMark";
 
 /**
  * Shown inside the native iOS / Android build once a member's trial has ended.
@@ -104,7 +105,7 @@ export default function NativeTrialEnded({ onRestored, compact = false }) {
         </>
       )}
       <button
-        onClick={() => base44.auth.logout()}
+        onClick={() => { forgetDeviceIntro(); base44.auth.logout(); }}
         className="mt-5 text-xs text-neutral-500 hover:text-amber-300 underline underline-offset-2"
       >
         {t("nativeEnded.signOut")}

@@ -15,6 +15,7 @@ import { StarEmblem } from "@/components/ElevationBadges";
 import Medallion from "@/components/Medallion";
 import UserBadge from "@/components/UserBadge";
 import { displayName } from "@/lib/userName";
+import { forgetDeviceIntro } from "@/lib/introMark";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 
 export default function ProfileMenu({ onNavigate, onShowIntro }) {
@@ -77,6 +78,10 @@ export default function ProfileMenu({ onNavigate, onShowIntro }) {
   };
 
   const handleLogout = async () => {
+    // Signing out hands this device back as a visitor's, so the "How it works"
+    // card is met again on the next visit. The member's own mark stays, so
+    // signing back in does not show it a second time.
+    forgetDeviceIntro();
     await base44.auth.logout();
   };
 

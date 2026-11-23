@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import FirstVisitIntro from "@/components/FirstVisitIntro";
-
 // Same device-wide flag the intro itself writes, so a visitor meets "How it
 // works" once and is never held in front of it again on this device.
-const DEVICE_KEY = "lb_intro_dismissed";
+import { DEVICE_KEY } from "@/lib/introMark";
 
 const alreadySeen = () => {
   try {
