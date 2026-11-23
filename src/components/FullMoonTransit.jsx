@@ -467,16 +467,16 @@ export default function FullMoonTransit({ analysisTotalCount, allFeaturesUnlocke
 
               {/* House placement */}
               <div
-                className="p-5 rounded-2xl"
+                className="p-6 sm:p-7 rounded-2xl"
                 style={{
                   background: `linear-gradient(180deg, ${PARCHMENT} 0%, ${PARCHMENT_SHADOW} 100%)`,
                   boxShadow: "0 4px 24px rgba(120,130,145,0.1)",
                 }}
               >
-                <h4 className="text-xs font-semibold uppercase tracking-wide mb-2 flex items-center gap-1.5" style={{ fontFamily: SERIF, color: MUTE }}>
-                  <HomeIcon className="w-3.5 h-3.5" /> {L.housePlacement}
+                <h4 className="text-[13px] font-semibold uppercase tracking-[0.12em] mb-3 flex items-center gap-2" style={{ fontFamily: SERIF, color: MUTE }}>
+                  <HomeIcon className="w-4 h-4" /> {L.housePlacement}
                 </h4>
-                <p className="text-[17px] leading-relaxed mb-2" style={{ fontFamily: SERIF, color: INK }}>
+                <p className="text-[21px] sm:text-[22px] leading-[1.65] mb-3" style={{ fontFamily: SERIF, color: INK }}>
                   {lang === "it" ? (
                     <>Questo plenilunio cade nella tua <strong style={{ color: '#6b3a8a' }}>{ordinal_it(selected.house)} casa</strong>
                       {cuspSign && (
@@ -498,7 +498,7 @@ export default function FullMoonTransit({ analysisTotalCount, allFeaturesUnlocke
                     full-moon-in-this-house reading and the chapter close; the
                     card names what the house governs instead of repeating the
                     same two sentences a few lines further down. */}
-                <p className="text-[14px] leading-relaxed italic" style={{ fontFamily: SERIF, color: MUTE }}>
+                <p className="text-[16px] sm:text-[17px] leading-[1.7] italic" style={{ fontFamily: SERIF, color: MUTE }}>
                   {L.governs(fullMoonHouseMeaning(selected.house, lang).desc)}
                 </p>
               </div>
