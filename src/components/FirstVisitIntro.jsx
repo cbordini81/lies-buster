@@ -4,7 +4,7 @@ import { Eye, AlertCircle, LogIn } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { useAuth } from "@/lib/AuthContext";
 import { playClickSound } from "@/lib/clickSound";
-import { DEVICE_KEY, memberKey } from "@/lib/introMark";
+import { memberKey } from "@/lib/introMark";
 
 const LOGO_URL = "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/1be59fbf7_davinci__image1__i_want_actual_binary_code_to_show_through2.png";
 
@@ -22,16 +22,15 @@ export default function FirstVisitIntro({ forceOpen = false, onClose }) {
     // member's own.
     if (decided.current || isLoadingAuth) return;
     decided.current = true;
+    // A visitor always meets the card: it is the first thing the site shows,
+    // every time it is opened, and nothing is remembered about them. A member
+    // meets it once, then never again.
+    if (!user?.id) {
+      setVisible(true);
+      return;
+    }
     try {
-      // A member's own flag alone decides it once they are signed in. The
-      // device-wide flag covers the card in front of the sign-in gate, and it
-      // must not speak for the member: anyone who tapped through it there was
-      // then never shown "How it works" inside the app at all, which is why the
-      // introduction was so hard to find on a first visit.
-      const seen = user?.id
-        ? localStorage.getItem(memberKey(user.id))
-        : localStorage.getItem(DEVICE_KEY);
-      if (!seen) setVisible(true);
+      if (!localStorage.getItem(memberKey(user.id))) setVisible(true);
     } catch (e) {
       setVisible(true);
     }
@@ -42,10 +41,13 @@ export default function FirstVisitIntro({ forceOpen = false, onClose }) {
   }, [forceOpen]);
 
   const dismiss = () => {
-    try {
-      localStorage.setItem(memberKey(user?.id), "1");
-    } catch (e) {
-      // ignore
+    // Only a member is marked: a visitor is meant to meet the card again.
+    if (user?.id) {
+      try {
+        localStorage.setItem(memberKey(user.id), "1");
+      } catch (e) {
+        // ignore
+      }
     }
     setVisible(false);
     if (onClose) onClose();
