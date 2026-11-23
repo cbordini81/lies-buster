@@ -1,8 +1,10 @@
 // Shared data for the tornado (elevation) stage: the funnel artwork plus the
 // milestone bands that run down it. Used by both the desktop SVG scene and the
 // phone-sized layout so the two can never drift apart.
+// The source PNG itself: the old pre-built /v1/fit/… transform of this file
+// returns 404, which left the funnel blank in the elevation scene.
 export const TORNADO_IMG =
-  "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/fefac995a_tornado.png/v1/fit/w_1520,h_1520,q_92,usm_0.66_1.00_0.01,enc_webp,quality_auto/fefac995a_tornado.webp";
+  "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/fefac995a_tornado.png";
 
 // `dy` is the offset below the top of the funnel; the unlocked features carry
 // a translation key so the label follows the chosen language.
