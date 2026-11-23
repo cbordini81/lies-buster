@@ -73,9 +73,10 @@ export function composeFullMoonInterpretation(fm, lang) {
     );
   }
 
-  // 2. THE HOUSE — named, then read in full: the arena it governs and the
-  // house's own full-moon meaning (roughly seventy words), so the house
-  // placement never stands as a single line in the reading.
+  // 2. THE HOUSE — named, then read in full: the arena it governs, the
+  // house's own full-moon meaning, and the practical harvest with its
+  // examples. The house placement is the heart of the reading, so it is
+  // written out here in full rather than summarised.
   const chapterClose = l === "it"
     ? `Questo plenilunio culmina ciò che fu seminato al novilunio in questa stessa casa circa sei mesi fa; il prossimo plenilunio in questo stesso segno, tra circa un anno, riaprirà il capitolo, mentre tra circa sei mesi il plenilunio nel segno opposto illuminerà la casa opposta e chiuderà questo asse.`
     : l === "es"
@@ -83,10 +84,10 @@ export function composeFullMoonInterpretation(fm, lang) {
       : `This full moon culminates what was seeded at the new moon in this same house roughly six months ago; the next full moon in this same sign, about a year from now, will reopen the chapter, while in roughly six months the full moon in the opposite sign will light the opposite house and close this axis.`;
   lines.push(
     l === "it"
-      ? `Cade nella tua ${ord} ${houseNoun}${cuspClause}, la casa di ${houseInfo.name}, che governa ${houseInfo.desc}. ${houseInfo.essence} ${chapterClose}`
+      ? `Cade nella tua ${ord} ${houseNoun}${cuspClause}, la casa di ${houseInfo.name}, che governa ${houseInfo.desc}. ${houseInfo.essence} ${houseInfo.fullMoon} ${chapterClose}`
       : l === "es"
-        ? `Cae en tu ${ord} ${houseNoun}${cuspClause}, la casa de ${houseInfo.name}, que rige ${houseInfo.desc}. ${houseInfo.essence} ${chapterClose}`
-        : `It falls in your ${ord} ${houseNoun}${cuspClause}, the house of ${houseInfo.name}, which governs ${houseInfo.desc}. ${houseInfo.essence} ${chapterClose}`
+        ? `Cae en tu ${ord} ${houseNoun}${cuspClause}, la casa de ${houseInfo.name}, que rige ${houseInfo.desc}. ${houseInfo.essence} ${houseInfo.fullMoon} ${chapterClose}`
+        : `It falls in your ${ord} ${houseNoun}${cuspClause}, the house of ${houseInfo.name}, which governs ${houseInfo.desc}. ${houseInfo.essence} ${houseInfo.fullMoon} ${chapterClose}`
   );
 
   // 3. THE ASPECTS — weave the top aspects using the same library as the cards
