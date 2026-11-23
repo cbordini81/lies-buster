@@ -476,7 +476,7 @@ export default function FullMoonTransit({ analysisTotalCount, allFeaturesUnlocke
                 <h4 className="text-[15px] font-semibold uppercase tracking-[0.12em] mb-4 flex items-center gap-2" style={{ fontFamily: SERIF, color: MUTE }}>
                   <HomeIcon className="w-[18px] h-[18px]" /> {L.housePlacement}
                 </h4>
-                <p className="text-[26px] sm:text-[28px] leading-[1.55] mb-4" style={{ fontFamily: SERIF, color: INK }}>
+                <p className="text-[23px] sm:text-[25px] leading-[1.55] mb-4" style={{ fontFamily: SERIF, color: INK }}>
                   {lang === "it" ? (
                     <>Questo plenilunio cade nella tua <strong style={{ color: '#6b3a8a' }}>{ordinal_it(selected.house)} casa</strong>
                       {cuspSign && (
@@ -494,12 +494,15 @@ export default function FullMoonTransit({ analysisTotalCount, allFeaturesUnlocke
                       )}, the house of <strong>{fullMoonHouseMeaning(selected.house, "en").name}</strong>.</>
                   )}
                 </p>
-                {/* The harvest narrative below the card already carries the
-                    full-moon-in-this-house reading and the chapter close; the
-                    card names what the house governs instead of repeating the
-                    same two sentences a few lines further down. */}
-                <p className="text-[19px] sm:text-[20px] leading-[1.75] italic" style={{ fontFamily: SERIF, color: MUTE }}>
+                <p className="text-[18px] sm:text-[19px] leading-[1.7] italic mb-5" style={{ fontFamily: SERIF, color: MUTE }}>
                   {L.governs(fullMoonHouseMeaning(selected.house, lang).desc)}
+                </p>
+                {/* The full reading for this house: what the full moon harvests
+                    here, what it brings to a head, and what it asks to release.
+                    It lives in this card, so the interpretation below carries the
+                    sign, the aspects and the chapter close without repeating it. */}
+                <p className="text-[17px] sm:text-[18px] leading-[1.85] whitespace-pre-line" style={{ fontFamily: SERIF, color: INK }}>
+                  {fullMoonHouseMeaning(selected.house, lang).fullMoon}
                 </p>
               </div>
 

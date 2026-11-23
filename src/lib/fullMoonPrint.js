@@ -66,6 +66,13 @@ export function printFullMoonReading({ name, birthDate, birthTime, birthPlace, f
     `Illuminating your ${ord} house${cuspClause}, the house of ${fullMoonHouseMeaning(house, "en").name}.`
   );
 
+  // The house reading sits in the house card on screen, so the print carries it
+  // too — otherwise the printed reading would lose it.
+  const houseSection = `<div class="section">
+        <h2>${L("Posizione nella Casa", "Posición en la Casa", "House Placement")}</h2>
+        <p class="house-text">${escapeHtml(fullMoonHouseMeaning(house, l).fullMoon)}</p>
+      </div>`;
+
   const aspects = fullMoon.aspects || [];
   const aspectsHtml = aspects.length
     ? `<div class="section">
@@ -104,6 +111,7 @@ export function printFullMoonReading({ name, birthDate, birthTime, birthPlace, f
   .aspect-head .glyph { color: #6b3a8a; font-weight: bold; }
   .aspect-head .orb { font-size: 10px; color: #6b5a45; }
   .aspect-text { font-size: 12px; line-height: 1.7; color: #6b5a45; font-style: italic; margin: 0; }
+  .house-text { font-size: 12.5px; line-height: 1.8; margin: 0; }
   .reading { background: #f7f8fa; border: 1px solid #d6dae1; border-radius: 8px; padding: 20px; font-size: 13.5px; line-height: 1.8; font-style: italic; white-space: pre-line; }
   .footer { text-align: center; font-size: 10px; color: #8a8375; margin-top: 22px; border-top: 1px solid #d6dae1; padding-top: 12px; }
   @media print { body { background: white; padding: 0; } .section, .reading { background: white; border: 1px solid #ccc; } }
@@ -125,6 +133,7 @@ export function printFullMoonReading({ name, birthDate, birthTime, birthPlace, f
     <p class="date">${escapeHtml(fullMoon.dateLabel)}</p>
     <p class="house">${escapeHtml(houseLine)}</p>
   </div>
+  ${houseSection}
   ${aspectsHtml}
   <div class="reading">${escapeHtml(interpretation).replace(/\n/g, "<br>")}</div>
   <div class="footer">Lies Buster &middot; ${L("Solo a scopo di intrattenimento", "Solo con fines de entretenimiento", "For entertainment purposes only")}</div>
