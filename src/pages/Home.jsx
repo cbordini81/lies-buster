@@ -142,11 +142,9 @@ export default function Home() {
   // so a member lands where they were rather than at the front door. Only the
   // bare root restores: a real path — a thread, a notification link — is never
   // overridden.
-  const restoredTab = useRef(false);
   useEffect(() => {
     const saved = localStorage.getItem(LAST_TAB_KEY);
     const atRoot = location.pathname === "/" && !location.search;
-    restoredTab.current = true;
     if (atRoot && saved && TAB_PATHS[saved] && saved !== tab) {
       navigate(TAB_PATHS[saved], { replace: true });
     }
@@ -159,9 +157,9 @@ export default function Home() {
     // a tab switch always lands on a real tab route.
     const screen = location.pathname === "/" ? TAB_PATHS[tab] : location.pathname + location.search;
     tabStacks.set(tab, screen);
-    // Kept once the restore above has read it, so the boot render at the root
-    // never overwrites the remembered tab with "analyze".
-    if (restoredTab.current) localStorage.setItem(LAST_TAB_KEY, tab);
+    // The bare root is only ever the boot address, so it never records a tab —
+    // the remembered one is what sends the app back to where it was left.
+    if (location.pathname !== "/") localStorage.setItem(LAST_TAB_KEY, tab);
   }, [tab, location.pathname, location.search]);
 
   // A subscription tapped on the App Store's product page opens the app on that
