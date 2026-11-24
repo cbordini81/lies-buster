@@ -507,7 +507,7 @@ const es = {
   "plans.badge.50off": "50% de descuento",
   "plans.feature.unlimitedFeatures": "Uso ilimitado de las funciones de nueva generación",
   "plans.feature.unlimited": "Análisis ilimitados",
-  "plans.feature.breakdown": "Desglose completo de 600+ parámetros",
+  "plans.feature.breakdown": "Desglose completo de 89 parámetros",
   "plans.feature.history": "Guarda y compara el historial",
   "plans.feature.tarot": "Lectura interactiva de Tarot ilimitada",
   "plans.feature.community": "Acceso completo al tablón de la comunidad",
