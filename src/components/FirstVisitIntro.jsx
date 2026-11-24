@@ -82,12 +82,18 @@ export default function FirstVisitIntro({ forceOpen = false, onClose }) {
             <span>{t("intro.signIn")}</span>
           </p>
         </div>
+        {/* A visitor gets this as plain page content: a "Got it" button made the
+            first screen read as a prompt to dismiss before anything could be
+            seen, which is what makes a landing page ineligible for advertising.
+            A member can still dismiss it, because for them it is an aside. */}
+        {user?.id &&
         <button
           onClick={() => { playClickSound(); dismiss(); }}
           className="mt-6 w-full px-5 py-3 rounded-full bg-amber-500/15 text-amber-200 text-sm font-medium hover:bg-amber-500/25 transition"
         >
           {t("intro.dismiss")}
         </button>
+        }
       </div>
     </div>
   );
