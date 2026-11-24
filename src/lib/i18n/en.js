@@ -39,7 +39,7 @@ const en = {
 
   // First-visit intro
   "intro.title": "How it works",
-  "intro.whatItDoes": "Paste a text message, an email or a chat and Lies Buster returns a truth score, a deceit score and the language patterns behind them, checked against 89 linguistic and behavioural parameters. It is a pattern-recognition tool for your own use.",
+  "intro.whatItDoes": "Paste a text message, an email or a chat and Lies Buster returns a truth score, a deceit score and the language patterns behind them, built on a professional linguistic and behavioural analysis. It is a pattern-recognition tool for your own use.",
   "intro.whatItDoesnt": "It is not a lie detector: it cannot tell you whether a factual claim is true, and a message can look deceptive and still be honest. Treat a result as one more piece of evidence, and give the person the chance to explain.",
   "intro.signIn": "You can start straight away without an account: three analyses are free. After that, a 7-day pass is US$5.99 / A$8.99 / €5.99 / £4.99 as a single payment that never renews.",
   "intro.dismiss": "Got it",
@@ -498,7 +498,7 @@ const en = {
   "trial.status.support": "Still need help? Contact support",
   "plans.badge.50off": "50% off",
   "plans.feature.unlimited": "Unlimited analyses",
-  "plans.feature.breakdown": "Full 89-parameter breakdown",
+  "plans.feature.breakdown": "Full parameter breakdown",
   "plans.feature.history": "Save & compare history",
   "plans.feature.tarot": "Unlimited interactive Tarot reading",
   "plans.feature.community": "Full access to community board",
@@ -586,7 +586,7 @@ const en = {
   "gate.subscribeBody": "Subscribe to run new analyses and unlock all features. Your saved history remains available to view.",
   "gate.trialBanner": "Free trial — {n} days left",
   "paywall.feature1": "Unlimited deception & behaviour analyses",
-  "paywall.feature2": "Full 89-parameter breakdown",
+  "paywall.feature2": "Full parameter breakdown",
   "paywall.feature3": "Save & compare history",
   "paywall.feature4": "Unlimited interactive Tarot reading",
   "paywall.feature5": "Full access to the community board",

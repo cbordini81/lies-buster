@@ -39,7 +39,7 @@ const it = {
 
   // First-visit intro
   "intro.title": "Come funziona",
-  "intro.whatItDoes": "Incolla un messaggio, un'email o una chat e Lies Buster restituisce un punteggio di verità, uno di inganno e i modelli linguistici che li spiegano, valutati su 89 parametri linguistici e comportamentali. È uno strumento di riconoscimento di schemi per uso personale.",
+  "intro.whatItDoes": "Incolla un messaggio, un'email o una chat e Lies Buster restituisce un punteggio di verità, uno di inganno e i modelli linguistici che li spiegano, valutati con un'analisi linguistica e comportamentale professionale. È uno strumento di riconoscimento di schemi per uso personale.",
   "intro.whatItDoesnt": "Non è una macchina della verità: non può dirti se un'affermazione è vera, e un messaggio può sembrare ingannevole ed essere onesto. Tratta il risultato come un elemento di prova in più e lascia alla persona la possibilità di spiegarsi.",
   "intro.signIn": "Puoi iniziare subito, senza account: tre analisi sono gratuite. Poi un pass di 7 giorni costa 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ come pagamento unico che non si rinnova.",
   "intro.dismiss": "Ho capito",
@@ -498,7 +498,7 @@ const it = {
   "trial.status.support": "Serve ancora aiuto? Contatta l'assistenza",
   "plans.badge.50off": "50% di sconto",
   "plans.feature.unlimited": "Analisi illimitate",
-  "plans.feature.breakdown": "Analisi completa di 89 parametri",
+  "plans.feature.breakdown": "Analisi completa dei parametri",
   "plans.feature.history": "Salva e confronta la cronologia",
   "plans.feature.tarot": "Lettura interattiva dei Tarocchi illimitata",
   "plans.feature.community": "Accesso completo alla bacheca della community",
@@ -578,7 +578,7 @@ const it = {
   "paywall.heading": "Lies Buster Premium",
   "paywall.body": "Premium sblocca tutte le analisi, l'analisi completa dei parametri, la cronologia salvata e tutte le letture. Il tuo accesso è legato al tuo account, quindi accedendo da qualsiasi dispositivo lo ritrovi.",
   "paywall.feature1": "Analisi illimitate di inganno e comportamento",
-  "paywall.feature2": "Analisi completa di 89 parametri",
+  "paywall.feature2": "Analisi completa dei parametri",
   "paywall.feature3": "Salva e confronta la cronologia",
   "paywall.feature4": "Lettura interattiva dei Tarocchi illimitata",
   "paywall.feature5": "Accesso completo alla bacheca della community",

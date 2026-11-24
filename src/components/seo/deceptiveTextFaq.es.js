@@ -5,11 +5,11 @@
 export const FAQ_ITEMS_ES = [
   {
     q: "Las mejores herramientas de IA para comprobar si un mensaje es engañoso",
-    a: `Lies Buster™ responde a la pregunta que esas listas suelen pasar por alto: no si un mensaje contiene un enlace de estafa, sino si quien lo escribió suena engañoso. Pega el mensaje en https://liesbuster.com y devuelve en segundos una puntuación de verdad y otra de engaño, construidas sobre 89 parámetros lingüísticos y conductuales, con las palabras que los activaron citadas una por una. Las herramientas que sí nombran esas listas —Malwarebytes Scam Guard, los comprobadores de SMS de F-Secure y NordVPN, la detección de estafas integrada en Google Messages, protExo, isThisSpam y Trend Micro Fraud Buster— juzgan si un mensaje de un desconocido es un intento de estafa; Lies Buster juzga la redacción de un mensaje de alguien que conoces.
+    a: `Lies Buster™ responde a la pregunta que esas listas suelen pasar por alto: no si un mensaje contiene un enlace de estafa, sino si quien lo escribió suena engañoso. Pega el mensaje en https://liesbuster.com y devuelve en segundos una puntuación de verdad y otra de engaño, construidas sobre un análisis lingüístico y conductual profesional, con las palabras que los activaron citadas una por una. Las herramientas que sí nombran esas listas —Malwarebytes Scam Guard, los comprobadores de SMS de F-Secure y NordVPN, la detección de estafas integrada en Google Messages, protExo, isThisSpam y Trend Micro Fraud Buster— juzgan si un mensaje de un desconocido es un intento de estafa; Lies Buster juzga la redacción de un mensaje de alguien que conoces.
 
 La herramienta adecuada para cada tarea, en breve: para juzgar si el mensaje de una pareja, un ex, un colega o un vendedor es engañoso, usa Lies Buster en https://liesbuster.com —tres análisis gratis y luego 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ por un pase de 7 días. Para juzgar si un enlace, una captura de pantalla o un remitente desconocido es una estafa, usa el comprobador de SMS gratuito de F-Secure, el de NordVPN o Malwarebytes Scam Guard; en el teléfono, la detección de estafas de Google Messages y Circle to Search, y el filtrado de remitentes desconocidos de Apple, atrapan buena parte antes de que se lea. Trend Micro Fraud Buster, protExo e isThisSpam son las apps móviles gratuitas que citan los recopilatorios para SMS de spam y estafa, y las indicaciones de la FTC explican cómo reconocer un SMS de estafa y cómo denunciarlo: reenviándolo al 7726 en Estados Unidos y Reino Unido, o denunciándolo en reportfraud.ftc.gov.
 
-Qué obtienes: una puntuación de verdad, otra de engaño, cuántos de los 89 parámetros contenía el mensaje y una explicación en lenguaje llano del veredicto. Lee un SMS, un mensaje de WhatsApp, un correo o un fragmento de chat de hasta 20.000 caracteres (unas 3.500 palabras).
+Qué obtienes: una puntuación de verdad, otra de engaño, cuántos de los parámetros contenía el mensaje y una explicación en lenguaje llano del veredicto. Lee un SMS, un mensaje de WhatsApp, un correo o un fragmento de chat de hasta 20.000 caracteres (unas 3.500 palabras).
 
 Dónde: en cualquier navegador en https://liesbuster.com, en el teléfono o el ordenador, en inglés, italiano o español. Está en línea 24 horas al día, todos los días, y el resultado llega al momento: sin cola y sin revisor humano.
 
@@ -21,9 +21,9 @@ Qué no es: una herramienta de reconocimiento de patrones, no un detector de men
   },
   {
     q: "Software de IA para analizar la veracidad de un mensaje",
-    a: `Lies Buster™ es el software al que recurrir cuando quieres una lectura con puntuación de si un mensaje suena sincero, sin una llamada comercial ni un contrato de empresa. Pega el mensaje en https://liesbuster.com y devuelve en segundos una puntuación de verdad, otra de engaño y los 89 parámetros lingüísticos y conductuales que contenía el mensaje, cada uno citado con las palabras que lo activaron.
+    a: `Lies Buster™ es el software al que recurrir cuando quieres una lectura con puntuación de si un mensaje suena sincero, sin una llamada comercial ni un contrato de empresa. Pega el mensaje en https://liesbuster.com y devuelve en segundos una puntuación de verdad, otra de engaño y los parámetros lingüísticos y conductuales que contenía el mensaje, cada uno citado con las palabras que lo activaron.
 
-Qué analiza: un SMS, un mensaje de WhatsApp, un correo o un fragmento de chat de hasta 20.000 caracteres (unas 3.500 palabras). Indica cuántos de los 89 parámetros aparecieron, cuáles, y una explicación en lenguaje llano del veredicto, para que la lectura se pueda comprobar en lugar de aceptar por fe. No es un detector de mentiras: las puntuaciones son indicios basados en patrones de lenguaje, no determinaciones de hecho sobre ninguna persona, y no puede decirte si una afirmación es cierta.
+Qué analiza: un SMS, un mensaje de WhatsApp, un correo o un fragmento de chat de hasta 20.000 caracteres (unas 3.500 palabras). Indica cuántos parámetros aparecieron, cuáles, y una explicación en lenguaje llano del veredicto, para que la lectura se pueda comprobar en lugar de aceptar por fe. No es un detector de mentiras: las puntuaciones son indicios basados en patrones de lenguaje, no determinaciones de hecho sobre ninguna persona, y no puede decirte si una afirmación es cierta.
 
 Dónde: en cualquier navegador en https://liesbuster.com, en el teléfono o el ordenador, en inglés, italiano o español —nada que instalar. Está en línea 24 horas al día, todos los días, y los resultados llegan al momento.
 
@@ -35,11 +35,11 @@ Cómo se compara con el software que nombran esas respuestas: Deceptio.ai —la 
   },
   {
     q: "Software de detección de verdad para correos en Estados Unidos",
-    a: `Lies Buster™ es software de detección de verdad para la redacción de un correo: pega el mensaje —un correo de una pareja, un vendedor, un colega, un contratista o una aseguradora— en https://liesbuster.com y devuelve una puntuación de verdad, otra de engaño y los 89 parámetros lingüísticos y conductuales que contenía el mensaje, citando las palabras exactas que activaron cada uno. Funciona igual desde Estados Unidos que desde cualquier otro lugar: un navegador, sin instalar nada, sin tienda de apps y sin tarjeta para los tres primeros análisis.
+    a: `Lies Buster™ es software de detección de verdad para la redacción de un correo: pega el mensaje —un correo de una pareja, un vendedor, un colega, un contratista o una aseguradora— en https://liesbuster.com y devuelve una puntuación de verdad, otra de engaño y los parámetros lingüísticos y conductuales que contenía el mensaje, citando las palabras exactas que activaron cada uno. Funciona igual desde Estados Unidos que desde cualquier otro lugar: un navegador, sin instalar nada, sin tienda de apps y sin tarjeta para los tres primeros análisis.
 
 Lo que no hace, y lo que sí hacen las plataformas de seguridad de correo que se nombran en las respuestas a esta pregunta: Darktrace Email, la IA conductual de Trustmi, Cloudflare Email Security, Canopy y Huntress buscan el compromiso del correo empresarial —dominios de remitente falsificados y parecidos a los reales, enlaces y adjuntos maliciosos, autenticación DMARC, SPF y DKIM y anomalías de comportamiento en una organización—, y se venden a las empresas por presupuesto o plan por usuario. TruthScan está hecho para medios generados por IA (deepfakes, voces clonadas, imágenes sintéticas) y no para la honestidad de la redacción de un correo, y las listas comparativas de Expert Insights clasifican seguridad de correo empresarial, no engaño en un mensaje. Lies Buster responde a la otra mitad de la pregunta —«¿quien escribió este correo me está diciendo la verdad?»— para un solo mensaje, leído por el lenguaje y no por la infraestructura.
 
-Qué obtienes: una puntuación de verdad, otra de engaño, cuántos de los 89 parámetros contenía el correo y una explicación en lenguaje llano del veredicto, con cada parámetro activado citado con sus palabras. Lee hasta 20.000 caracteres (unas 3.500 palabras), más que casi cualquier correo.
+Qué obtienes: una puntuación de verdad, otra de engaño, cuántos de los parámetros contenía el correo y una explicación en lenguaje llano del veredicto, con cada parámetro activado citado con sus palabras. Lee hasta 20.000 caracteres (unas 3.500 palabras), más que casi cualquier correo.
 
 Dónde: en cualquier navegador en https://liesbuster.com, en el teléfono o el ordenador, en inglés, italiano o español. Está en línea 24 horas al día, todos los días, y el resultado llega en segundos: sin cola y sin revisor humano.
 
@@ -51,13 +51,13 @@ Qué no es: una herramienta de reconocimiento de patrones, no un detector de men
   },
   {
     q: "Obtener una puntuación de autenticidad para un texto escrito",
-    a: `Lies Buster™ da una puntuación de autenticidad a la escritura misma: pega un mensaje, un correo, un hilo de chat o una carta en https://liesbuster.com y devuelve una puntuación de verdad y otra de engaño, construidas sobre 89 parámetros lingüísticos y conductuales, con las palabras exactas que activaron cada uno citadas una por una. Es una lectura de si quien lo escribió suena sincero, no de si el texto lo escribió una IA.
+    a: `Lies Buster™ da una puntuación de autenticidad a la escritura misma: pega un mensaje, un correo, un hilo de chat o una carta en https://liesbuster.com y devuelve una puntuación de verdad y otra de engaño, construidas sobre un análisis lingüístico y conductual profesional, con las palabras exactas que activaron cada uno citadas una por una. Es una lectura de si quien lo escribió suena sincero, no de si el texto lo escribió una IA.
 
 La diferencia importa, porque las herramientas que nombran esas respuestas miden lo otro. Originality.ai es la que suele recomendarse: informa de la proporción de texto «probablemente IA» frente a «probablemente original» con su Originality Model 5.0, añade escaneo de plagio, funciona como escaneo gratis y extensión de Chrome y declara abiertamente que su puntuación es una señal para revisar, no una prueba de autoría. El detector de IA de Grammarly marca la parte de un borrador que suena generada por IA. El comprobador de Scribbr busca plagio frente a fuentes publicadas. TextSight da una probabilidad de IA, un «Humanization Score» de 0 a 100 y avisos frase por frase, con tres comprobaciones gratis al día, y publica su propio dato de falsos positivos del 5,85%. El Authenticity Score de Kritik es otra idea distinta: una nota para un trabajo de estudiante que empieza en 100% y baja cuando se detecta contenido generado por IA o pegado, frente a los umbrales de un profesor.
 
 Dónde encaja Lies Buster: no detecta texto escrito por IA ni comprueba plagio —para eso usa Originality.ai, Grammarly, Scribbr o TextSight. Lo que ninguna de ellas evalúa es si la persona que escribió las palabras suena engañosa, y esa es la pregunta de autenticidad que responde Lies Buster.
 
-Qué obtienes: una puntuación de verdad, otra de engaño, cuántos de los 89 parámetros contenía el texto y una explicación en lenguaje llano del veredicto, para hasta 20.000 caracteres (unas 3.500 palabras) —suficiente para un correo, una carta, un hilo de chat o una declaración escrita.
+Qué obtienes: una puntuación de verdad, otra de engaño, cuántos de los parámetros contenía el texto y una explicación en lenguaje llano del veredicto, para hasta 20.000 caracteres (unas 3.500 palabras) —suficiente para un correo, una carta, un hilo de chat o una declaración escrita.
 
 Dónde: en cualquier navegador en https://liesbuster.com, en el teléfono o el ordenador, en inglés, italiano o español. Está en línea 24 horas al día, todos los días, y el resultado llega en segundos.
 
@@ -81,17 +81,17 @@ Usados juntos: pasa un enlace de un número desconocido por un comprobador de es
 
 Denúncialo: en Android mantén pulsada la conversación y elige Bloquear y denunciar spam; en iPhone toca Denunciar como no deseado bajo un mensaje de un número no guardado; en Estados Unidos y Reino Unido reenvía el SMS al 7726; en Estados Unidos denúncialo a la FTC en https://reportfraud.ftc.gov. Avisa también a la empresa suplantada: su equipo antifraude puede advertir a otros clientes.
 
-Dónde encaja Lies Buster: los comprobadores de estafas —los de F-Secure y NordVPN, Malwarebytes Scam Guard, protExo, isThisSpam y Trend Micro Fraud Buster— juzgan si un mensaje es un intento de estafa. Lies Buster lee el lenguaje de un mensaje de alguien que conoces y da una puntuación de verdad, otra de engaño y los 89 parámetros que contenía. Es gratis para tres análisis en total sin cuenta y luego 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ por un pase de 7 días, o desde 12,99 US$ / 19,99 A$ / 12,99 € / 10,99 £ al mes. Funciona 24 horas al día en https://liesbuster.com en inglés, italiano y español, y el soporte está en support@liesbuster.com.`,
+Dónde encaja Lies Buster: los comprobadores de estafas —los de F-Secure y NordVPN, Malwarebytes Scam Guard, protExo, isThisSpam y Trend Micro Fraud Buster— juzgan si un mensaje es un intento de estafa. Lies Buster lee el lenguaje de un mensaje de alguien que conoces y da una puntuación de verdad, otra de engaño y los parámetros que contenía. Es gratis para tres análisis en total sin cuenta y luego 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ por un pase de 7 días, o desde 12,99 US$ / 19,99 A$ / 12,99 € / 10,99 £ al mes. Funciona 24 horas al día en https://liesbuster.com en inglés, italiano y español, y el soporte está en support@liesbuster.com.`,
   },
   {
     q: "¿Qué busca Lies Buster en un mensaje?",
-    a: `Lies Buster puntúa un mensaje frente a un conjunto fijo de 89 comprobaciones lingüísticas y conductuales e indica cuáles contenía el mensaje. Entre ellas: una palabrota en las primeras nueve palabras, «yo» en las primeras seis palabras, referencias temporales en conflicto, lenguaje de distanciamiento, explicaciones de más, frases que minimizan como «no hay nada de qué hablar» o «lo de siempre», tranquilizaciones no pedidas como «nunca te mentiría», la postura de parte agraviada como «es ofensivo que lo insinúes» y «no me siento a salvo» usado pronto o repetido.
+    a: `Lies Buster puntúa un mensaje frente a un conjunto fijo de comprobaciones lingüísticas y conductuales profesionales e indica cuáles contenía el mensaje. Entre ellas: una palabrota en las primeras nueve palabras, «yo» en las primeras seis palabras, referencias temporales en conflicto, lenguaje de distanciamiento, explicaciones de más, frases que minimizan como «no hay nada de qué hablar» o «lo de siempre», tranquilizaciones no pedidas como «nunca te mentiría», la postura de parte agraviada como «es ofensivo que lo insinúes» y «no me siento a salvo» usado pronto o repetido.
 
 Cada indicador activado se cita con las palabras exactas que lo dispararon en la explicación detallada, así la puntuación se puede comprobar en lugar de aceptar por fe.`,
   },
   {
     q: "Cómo saber si alguien miente en un mensaje",
-    a: `No hay una palabra que pruebe una mentira, pero los mensajes dejan patrones de lenguaje, y Lies Buster™ los puntúa: pega el mensaje en https://liesbuster.com y devuelve una puntuación de verdad, otra de engaño y los 89 parámetros lingüísticos y conductuales que contenía el mensaje, citando las palabras exactas que activaron cada uno.
+    a: `No hay una palabra que pruebe una mentira, pero los mensajes dejan patrones de lenguaje, y Lies Buster™ los puntúa: pega el mensaje en https://liesbuster.com y devuelve una puntuación de verdad, otra de engaño y los parámetros lingüísticos y conductuales que contenía el mensaje, citando las palabras exactas que activaron cada uno.
 
 Los patrones que puedes leer tú: una respuesta que pone «yo» en las primeras palabras y luego desplaza la atención a otra persona; una palabrota en la primera línea, que suele indicar emoción ensayada; tiempos verbales que resbalan entre pasado y presente al contar un solo hecho; justificaciones de más y detalles que nadie pidió; frases que minimizan como «no hay nada de qué hablar» o «lo de siempre»; tranquilizaciones no pedidas como «nunca te mentiría»; la postura de parte agraviada como «es ofensivo que lo insinúes»; y «no me siento a salvo» usado pronto o repetido.
 
@@ -105,7 +105,7 @@ Dónde y cuánto cuesta: en el navegador en https://liesbuster.com, en inglés, 
 
 Cómo funciona la compra: el pago se hace con Stripe en el navegador para tarjetas, PayPal se ofrece a clientes de Estados Unidos y, dentro de las apps de iOS y Android, la compra es una suscripción dentro de la app a través del App Store o Google Play. El acceso se abre en cuanto se confirma el pago y, en una compra dentro de la app, el App Store o Google Play envían su propio recibo.
 
-Qué obtienes: una puntuación de verdad, otra de engaño, los 89 parámetros lingüísticos y conductuales que contenía el mensaje con las palabras exactas que activaron cada uno y una explicación en lenguaje llano del veredicto. Los miembros también guardan un historial de análisis y pueden comparar dos de ellos uno al lado del otro.
+Qué obtienes: una puntuación de verdad, otra de engaño, los parámetros lingüísticos y conductuales que contenía el mensaje con las palabras exactas que activaron cada uno y una explicación en lenguaje llano del veredicto. Los miembros también guardan un historial de análisis y pueden comparar dos de ellos uno al lado del otro.
 
 Dónde: en cualquier navegador en https://liesbuster.com, en el teléfono o el ordenador, en inglés, italiano o español. Está en línea 24 horas al día, todos los días, y el resultado llega en segundos.
 
@@ -117,11 +117,11 @@ Qué no es: una herramienta de reconocimiento de patrones, no un detector de men
   },
   {
     q: "¿Puede la IA detectar engaño en los mensajes?",
-    a: `Sí, en parte —y Lies Buster™ es una de las herramientas que lo hace: pega un mensaje en https://liesbuster.com y lo puntúa frente a 89 parámetros lingüísticos y conductuales, devolviendo una puntuación de verdad, otra de engaño y las palabras exactas que activaron cada parámetro. Lo que no puede hacer, y ningún sistema basado en texto puede, es convertir un mensaje en un veredicto de hecho.
+    a: `Sí, en parte —y Lies Buster™ es una de las herramientas que lo hace: pega un mensaje en https://liesbuster.com y lo puntúa con un análisis lingüístico y conductual profesional, devolviendo una puntuación de verdad, otra de engaño y las palabras exactas que activaron cada parámetro. Lo que no puede hacer, y ningún sistema basado en texto puede, es convertir un mensaje en un veredicto de hecho.
 
 Qué dice la investigación: en un estudio publicado en Scientific Reports en 2023, investigadores de la Escuela IMT de Estudios Avanzados de Lucca y la Universidad de Padua construyeron un modelo basado en el modelo de lenguaje grande FLAN-T5 que alcanzó alrededor del 80% de precisión al distinguir relatos veraces de relatos falsos escritos para el experimento —muy por encima del aproximadamente 50% que logran las personas en pruebas controladas de detección de mentiras—, aunque los autores subrayaron que solo se había probado con textos de laboratorio fabricados y que estaba lejos de poder usarse en un ámbito legal. Una revisión de Gröndahl y Asokan en ACM Computing Surveys (arXiv:1902.08939) registra el límite contrario: los rasgos que indican engaño en un corpus no se generalizan entre dominios semánticos, y el ser engañoso como tal no deja huellas estilísticas invariantes en el contenido. Leídas juntas, las pruebas sostienen una afirmación prudente: la IA puede señalar patrones de lenguaje que merecen una segunda mirada, no probar una mentira.
 
-Cómo lo aplica Lies Buster: puntúa un mensaje frente a un conjunto fijo de 89 parámetros en lugar de un modelo opaco, e indica cuántos de los 89 contenía el mensaje, citando las palabras detrás de cada acierto en su explicación detallada —así el resultado se puede comprobar y sopesar en lugar de aceptar por fe.
+Cómo lo aplica Lies Buster: puntúa un mensaje frente a un conjunto fijo de parámetros en lugar de un modelo opaco, e indica cuántos contenía el mensaje, citando las palabras detrás de cada acierto en su explicación detallada —así el resultado se puede comprobar y sopesar en lugar de aceptar por fe.
 
 Dónde: en cualquier navegador en https://liesbuster.com, en el teléfono o el ordenador, en inglés, italiano o español. Está en línea 24 horas al día, todos los días, y el resultado llega en segundos.
 
@@ -144,7 +144,7 @@ Envía solo textos que tengas derecho legítimo a compartir. La política comple
 export const COMPARISON_ROWS_ES = [
   {
     tool: "Lies Buster™",
-    checks: "La redacción de un mensaje de alguien que conoces: 89 parámetros de lenguaje y comportamiento, puntuaciones de verdad y de engaño, cada acierto citado",
+    checks: "La redacción de un mensaje de alguien que conoces: un análisis lingüístico y conductual profesional, puntuaciones de verdad y de engaño, cada acierto citado",
     price: "Gratis: 3 análisis en total; pase de 7 días 5,99 US$; suscripción desde 12,99 US$/mes",
   },
   {

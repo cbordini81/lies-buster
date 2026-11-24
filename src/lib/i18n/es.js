@@ -39,7 +39,7 @@ const es = {
 
   // First-visit intro
   "intro.title": "Cómo funciona",
-  "intro.whatItDoes": "Pega un mensaje, un correo o un chat y Lies Buster devuelve una puntuación de verdad, otra de engaño y los patrones de lenguaje que las explican, evaluados frente a 89 parámetros lingüísticos y conductuales. Es una herramienta de reconocimiento de patrones para uso personal.",
+  "intro.whatItDoes": "Pega un mensaje, un correo o un chat y Lies Buster devuelve una puntuación de verdad, otra de engaño y los patrones de lenguaje que las explican, evaluados con un análisis lingüístico y conductual profesional. Es una herramienta de reconocimiento de patrones para uso personal.",
   "intro.whatItDoesnt": "No es un detector de mentiras: no puede decirte si una afirmación es cierta, y un mensaje puede parecer engañoso y ser honesto. Trata el resultado como una prueba más y dale a la persona la oportunidad de explicarse.",
   "intro.signIn": "Puedes empezar ahora mismo, sin cuenta: tres análisis son gratis. Después, un pase de 7 días cuesta 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ como pago único que no se renueva.",
   "intro.dismiss": "Entendido",
@@ -507,7 +507,7 @@ const es = {
   "plans.badge.50off": "50% de descuento",
   "plans.feature.unlimitedFeatures": "Uso ilimitado de las funciones de nueva generación",
   "plans.feature.unlimited": "Análisis ilimitados",
-  "plans.feature.breakdown": "Desglose completo de 89 parámetros",
+  "plans.feature.breakdown": "Desglose completo de los parámetros",
   "plans.feature.history": "Guarda y compara el historial",
   "plans.feature.tarot": "Lectura interactiva de Tarot ilimitada",
   "plans.feature.community": "Acceso completo al tablón de la comunidad",
