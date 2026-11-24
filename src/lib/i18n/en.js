@@ -40,7 +40,7 @@ const en = {
   // First-visit intro
   "intro.title": "Why Lies Buster is different",
   "intro.whatItDoes": "Paste a text message, an email or a chat. Lies Buster runs a professional linguistic and behavioural analysis built on real, hands-on professional expertise, and hands you a truth score, a deceit score and the exact wording behind every marker it caught.",
-  "intro.expert": "Then comes the part no other tool gives you: an expert opinion. A real professional reads your analysis and tells you, in plain words, what that message was doing and how to answer it.",
+  "intro.expert": "Then comes the part no other tool gives you: an expert opinion, written from real professional linguistic and behavioural expertise, that tells you in plain words what that message was doing and how to answer it.",
   "intro.signIn": "Two analyses are free, no account needed. Then subscribe and your first 7 days are free — after that it renews at US$5.99 / A$8.99 / €5.99 / £4.99 a week, cancel anytime. And you get the readings nobody else has: Tarot, Astro, Twin Flames, the Lunar Path and your daily brief.",
   "intro.dismiss": "Got it",
 

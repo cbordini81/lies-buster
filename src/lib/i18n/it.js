@@ -40,7 +40,7 @@ const it = {
   // First-visit intro
   "intro.title": "Perché Lies Buster è diverso",
   "intro.whatItDoes": "Incolla un messaggio, un'email o una chat. Lies Buster esegue un'analisi linguistica e comportamentale professionale, costruita su esperienza professionale reale e sul campo, e ti consegna un punteggio di verità, uno di inganno e le parole esatte dietro ogni marcatore rilevato.",
-  "intro.expert": "Poi arriva la parte che nessun altro strumento ti dà: l'opinione dell'esperto. Un professionista vero legge la tua analisi e ti dice, in parole semplici, che cosa stava facendo quel messaggio e come rispondere.",
+  "intro.expert": "Poi arriva la parte che nessun altro strumento ti dà: l'opinione dell'esperto, scritta con vera competenza linguistica e comportamentale professionale, che ti dice in parole semplici che cosa stava facendo quel messaggio e come rispondere.",
   "intro.signIn": "Due analisi sono gratuite, senza account. Poi abbonati e i primi 7 giorni sono gratis — dopo si rinnova a 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ a settimana, disdici quando vuoi. E in più le letture che nessun altro ha: Tarocchi, Astro, Fiamme Gemelle, il Sentiero Lunare e Il Giorno.",
   "intro.dismiss": "Ho capito",
 
