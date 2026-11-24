@@ -38,10 +38,10 @@ const it = {
   "analyze.savedFlash": "Salvato in cronologia — vedi nella scheda Cronologia.",
 
   // First-visit intro
-  "intro.title": "Come funziona",
-  "intro.whatItDoes": "Incolla un messaggio, un'email o una chat e Lies Buster restituisce un punteggio di verità, uno di inganno e i modelli linguistici che li spiegano, valutati con un'analisi linguistica e comportamentale professionale. È uno strumento di riconoscimento di schemi per uso personale.",
-  "intro.whatItDoesnt": "Non è una macchina della verità: non può dirti se un'affermazione è vera, e un messaggio può sembrare ingannevole ed essere onesto. Tratta il risultato come un elemento di prova in più e lascia alla persona la possibilità di spiegarsi.",
-  "intro.signIn": "Puoi iniziare subito, senza account: tre analisi sono gratuite. Poi un pass di 7 giorni costa 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ come pagamento unico che non si rinnova.",
+  "intro.title": "Perché Lies Buster è diverso",
+  "intro.whatItDoes": "Incolla un messaggio, un'email o una chat. Lies Buster esegue un'analisi linguistica e comportamentale professionale, costruita su esperienza professionale reale e sul campo, e ti consegna un punteggio di verità, uno di inganno e le parole esatte dietro ogni marcatore rilevato.",
+  "intro.expert": "Poi arriva la parte che nessun altro strumento ti dà: l'opinione dell'esperto. Un professionista vero legge la tua analisi e ti dice, in parole semplici, che cosa stava facendo quel messaggio e come rispondere.",
+  "intro.signIn": "Inizia gratis, senza account: tre analisi offerte. Poi un pass di 7 giorni costa 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £, un unico pagamento che non si rinnova. E in più le letture che nessun altro ha: Tarocchi, Astro, Fiamme Gemelle, il Sentiero Lunare e Il Giorno.",
   "intro.dismiss": "Ho capito",
 
   // History tab

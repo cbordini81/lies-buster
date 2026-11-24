@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
-import { Eye, AlertCircle, LogIn } from "lucide-react";
+import { Eye, Sparkles, LogIn } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { useAuth } from "@/lib/AuthContext";
 import { playClickSound } from "@/lib/clickSound";
@@ -74,8 +74,8 @@ export default function FirstVisitIntro({ forceOpen = false, onClose }) {
             <span>{t("intro.whatItDoes")}</span>
           </p>
           <p className="flex items-start gap-2.5">
-            <AlertCircle className="w-4 h-4 mt-0.5 text-neutral-400 shrink-0" />
-            <span>{t("intro.whatItDoesnt")}</span>
+            <Sparkles className="w-4 h-4 mt-0.5 text-amber-400 shrink-0" />
+            <span>{t("intro.expert")}</span>
           </p>
           <p className="flex items-start gap-2.5">
             <LogIn className="w-4 h-4 mt-0.5 text-neutral-400 shrink-0" />

@@ -38,10 +38,10 @@ const en = {
   "analyze.savedFlash": "Saved to history — view it in the History tab.",
 
   // First-visit intro
-  "intro.title": "How it works",
-  "intro.whatItDoes": "Paste a text message, an email or a chat and Lies Buster returns a truth score, a deceit score and the language patterns behind them, built on a professional linguistic and behavioural analysis. It is a pattern-recognition tool for your own use.",
-  "intro.whatItDoesnt": "It is not a lie detector: it cannot tell you whether a factual claim is true, and a message can look deceptive and still be honest. Treat a result as one more piece of evidence, and give the person the chance to explain.",
-  "intro.signIn": "You can start straight away without an account: three analyses are free. After that, a 7-day pass is US$5.99 / A$8.99 / €5.99 / £4.99 as a single payment that never renews.",
+  "intro.title": "Why Lies Buster is different",
+  "intro.whatItDoes": "Paste a text message, an email or a chat. Lies Buster runs a professional linguistic and behavioural analysis built on real, hands-on professional expertise, and hands you a truth score, a deceit score and the exact wording behind every marker it caught.",
+  "intro.expert": "Then comes the part no other tool gives you: an expert opinion. A real professional reads your analysis and tells you, in plain words, what that message was doing and how to answer it.",
+  "intro.signIn": "Start free, no account needed — three analyses on the house. After that a 7-day pass is US$5.99 / A$8.99 / €5.99 / £4.99, one payment that never renews. And you get the readings nobody else has: Tarot, Astro, Twin Flames, the Lunar Path and your daily brief.",
   "intro.dismiss": "Got it",
 
   // History tab

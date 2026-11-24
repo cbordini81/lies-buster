@@ -38,10 +38,10 @@ const es = {
   "analyze.savedFlash": "Guardado en historial — míralo en la pestaña Historial.",
 
   // First-visit intro
-  "intro.title": "Cómo funciona",
-  "intro.whatItDoes": "Pega un mensaje, un correo o un chat y Lies Buster devuelve una puntuación de verdad, otra de engaño y los patrones de lenguaje que las explican, evaluados con un análisis lingüístico y conductual profesional. Es una herramienta de reconocimiento de patrones para uso personal.",
-  "intro.whatItDoesnt": "No es un detector de mentiras: no puede decirte si una afirmación es cierta, y un mensaje puede parecer engañoso y ser honesto. Trata el resultado como una prueba más y dale a la persona la oportunidad de explicarse.",
-  "intro.signIn": "Puedes empezar ahora mismo, sin cuenta: tres análisis son gratis. Después, un pase de 7 días cuesta 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ como pago único que no se renueva.",
+  "intro.title": "Por qué Lies Buster es diferente",
+  "intro.whatItDoes": "Pega un mensaje, un correo o un chat. Lies Buster ejecuta un análisis lingüístico y conductual profesional, construido sobre experiencia profesional real, y te entrega una puntuación de verdad, otra de engaño y las palabras exactas detrás de cada marcador detectado.",
+  "intro.expert": "Y después llega lo que no te da ninguna otra herramienta: la opinión del experto. Un profesional real lee tu análisis y te dice, en palabras claras, qué estaba haciendo ese mensaje y cómo responder.",
+  "intro.signIn": "Empieza gratis, sin cuenta: tres análisis de regalo. Después, un pase de 7 días cuesta 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £, un solo pago que no se renueva. Y además las lecturas que no tiene nadie más: Tarot, Astro, Llamas Gemelas, el Sendero Lunar y tu parte diario.",
   "intro.dismiss": "Entendido",
 
   // History tab
