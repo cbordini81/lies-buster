@@ -87,6 +87,10 @@ const TAB_PATHS = {
 // stack survives everything Home itself re-renders through.
 const tabStacks = new Map();
 
+// The app boots at its root address and a reload lands there, so the tab last in
+// view is remembered on the device and reopened on the next load.
+const LAST_TAB_KEY = "liesbuster:last-tab";
+
 const tabFromPath = (pathname) => {
   const slug = String(pathname || "").split("/").filter(Boolean)[0] || "";
   return TAB_PATHS[slug] ? slug : "analyze";
@@ -133,6 +137,21 @@ export default function Home() {
   // where the member left it instead of at the top.
   useTabScrollMemory(tab);
 
+  // A reload drops the app back at its root address, which is the Analyze tab.
+  // The tab last in view is remembered on the device and reopened here instead,
+  // so a member lands where they were rather than at the front door. Only the
+  // bare root restores: a real path — a thread, a notification link — is never
+  // overridden.
+  const restoredTab = useRef(false);
+  useEffect(() => {
+    const saved = localStorage.getItem(LAST_TAB_KEY);
+    const atRoot = location.pathname === "/" && !location.search;
+    restoredTab.current = true;
+    if (atRoot && saved && TAB_PATHS[saved] && saved !== tab) {
+      navigate(TAB_PATHS[saved], { replace: true });
+    }
+  }, []);
+
   // Each tab's stack is the deepest screen reached inside it, remembered as the
   // member moves so a tab switch never resets it.
   useEffect(() => {
@@ -140,6 +159,9 @@ export default function Home() {
     // a tab switch always lands on a real tab route.
     const screen = location.pathname === "/" ? TAB_PATHS[tab] : location.pathname + location.search;
     tabStacks.set(tab, screen);
+    // Kept once the restore above has read it, so the boot render at the root
+    // never overwrites the remembered tab with "analyze".
+    if (restoredTab.current) localStorage.setItem(LAST_TAB_KEY, tab);
   }, [tab, location.pathname, location.search]);
 
   // A subscription tapped on the App Store's product page opens the app on that
