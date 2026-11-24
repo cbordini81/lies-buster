@@ -39,10 +39,10 @@ const en = {
 
   // First-visit intro
   "intro.title": "How it works",
-  "intro.whatItDoes": "Lies Buster provides a neurolinguistic analysis of language patterns along with specific cryptology markers designed to flag any potential deceit in any text. It is primarily for intrapersonal use.",
-  "intro.whatItDoesnt": "Every marker is designed by professionals in their field, use it as a valuable instrument to protect your peace. Any Oak was just rain once, explore the 10 years in the making features to allow your growth.",
-  "intro.signIn": "Explore, sign in and enjoy a 7 days FREE trial to find truth, and through our knowledge....direction.",
-  "intro.dismiss": "Yep",
+  "intro.whatItDoes": "Paste a text message, an email or a chat and Lies Buster returns a truth score, a deceit score and the language patterns behind them, checked against 89 linguistic and behavioural parameters. It is a pattern-recognition tool for your own use.",
+  "intro.whatItDoesnt": "It is not a lie detector: it cannot tell you whether a factual claim is true, and a message can look deceptive and still be honest. Treat a result as one more piece of evidence, and give the person the chance to explain.",
+  "intro.signIn": "You can start straight away without an account: three analyses are free. After that, a 7-day pass is US$5.99 / A$8.99 / €5.99 / £4.99 as a single payment that never renews.",
+  "intro.dismiss": "Got it",
 
   // History tab
   "history.heading": "Analysis History",

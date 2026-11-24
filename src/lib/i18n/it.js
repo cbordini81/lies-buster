@@ -39,10 +39,10 @@ const it = {
 
   // First-visit intro
   "intro.title": "Come funziona",
-  "intro.whatItDoes": "Lies Buster fornisce un'analisi neurolinguistica dei modelli linguistici insieme a specifici marcatori crittologici progettati per segnalare potenziale inganno in qualsiasi testo. È destinato principalmente all'uso intrapersonale e non è progettato per analizzare documenti ufficiali.",
-  "intro.whatItDoesnt": "Ogni marcatore è ideato da professionisti del loro campo. Usalo come uno strumento prezioso per proteggere la tua pace.  L'obiettivo è riprenderti la tua luce e il tuo potere, e con l'aiuto delle funzionalità trovare il tuo vero amore e percorso.",
-  "intro.signIn": "Navigare è gratuito. Ti verrà chiesto di accedere solo quando esegui un'analisi o la salvi nella cronologia.",
-  "intro.dismiss": "Sì",
+  "intro.whatItDoes": "Incolla un messaggio, un'email o una chat e Lies Buster restituisce un punteggio di verità, uno di inganno e i modelli linguistici che li spiegano, valutati su 89 parametri linguistici e comportamentali. È uno strumento di riconoscimento di schemi per uso personale.",
+  "intro.whatItDoesnt": "Non è una macchina della verità: non può dirti se un'affermazione è vera, e un messaggio può sembrare ingannevole ed essere onesto. Tratta il risultato come un elemento di prova in più e lascia alla persona la possibilità di spiegarsi.",
+  "intro.signIn": "Puoi iniziare subito, senza account: tre analisi sono gratuite. Poi un pass di 7 giorni costa 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ come pagamento unico che non si rinnova.",
+  "intro.dismiss": "Ho capito",
 
   // History tab
   "history.heading": "Cronologia delle analisi",

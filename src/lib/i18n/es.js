@@ -39,10 +39,10 @@ const es = {
 
   // First-visit intro
   "intro.title": "Cómo funciona",
-  "intro.whatItDoes": "Lies Buster proporciona un análisis neurolingüístico de los patrones del lenguaje junto con marcadores criptológicos específicos diseñados para señalar un posible engaño en cualquier texto. Es principalmente para uso intrapersonal y no está diseñado para analizar documentos oficiales.",
-  "intro.whatItDoesnt": "Cada marcador es diseñado por profesionales de su campo. Úsalo como un instrumento valioso para proteger tu paz.  El objetivo es recuperar tu luz y tu poder, y con la ayuda de las funciones encontrar tu verdadero amor y camino.",
-  "intro.signIn": "Navegar es gratis. Se te pedirá iniciar sesión solo cuando ejecutes un análisis o lo guardes en tu historial.",
-  "intro.dismiss": "Sí",
+  "intro.whatItDoes": "Pega un mensaje, un correo o un chat y Lies Buster devuelve una puntuación de verdad, otra de engaño y los patrones de lenguaje que las explican, evaluados frente a 89 parámetros lingüísticos y conductuales. Es una herramienta de reconocimiento de patrones para uso personal.",
+  "intro.whatItDoesnt": "No es un detector de mentiras: no puede decirte si una afirmación es cierta, y un mensaje puede parecer engañoso y ser honesto. Trata el resultado como una prueba más y dale a la persona la oportunidad de explicarse.",
+  "intro.signIn": "Puedes empezar ahora mismo, sin cuenta: tres análisis son gratis. Después, un pase de 7 días cuesta 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ como pago único que no se renueva.",
+  "intro.dismiss": "Entendido",
 
   // History tab
   "history.heading": "Historial de análisis",
