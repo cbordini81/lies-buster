@@ -2,8 +2,12 @@
 // reserved for genuine messages and emails where clarity truly matters.
 // Returns { ok: boolean, message?: string }.
 
-const MIN_CHARS = 40;
-const MIN_WORDS = 10;
+// A real text message is often short — "I didn't take the money, I swear" is
+// nine words — so the floor only has to be high enough to tell a message apart
+// from a stub. The toy and gibberish checks below do the rest of the work; a
+// higher floor was refusing genuine messages and answering them with a lecture.
+const MIN_CHARS = 25;
+const MIN_WORDS = 6;
 
 // A compassionate, non-judgemental nudge — keeps the tone calm and empathic.
 // It is read in the member's own language: an Italian or Spanish reading that
