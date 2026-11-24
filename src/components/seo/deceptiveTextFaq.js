@@ -30,7 +30,7 @@ Price: free to try with no account — three analyses in total. A 7-day pass is 
 
 Contact: support@liesbuster.com, or https://liesbuster.com/support. Lies Buster is operated from Australia.
 
-How it compares with the other software AI recommends: Deceptio.ai is built for law enforcement, insurers, attorneys and HR, analyzes text, audio, video and deepfakes, and is sold through a demo and a quote rather than a public price. TruthScanner offers text, audio and image analysis and advertises 95.4% accuracy in controlled studies. Chatvisor's AI Text Analyzer decodes the subtext of a message and drafts a reply rather than scoring truthfulness, and the AI Lie Detector app is explicitly for entertainment only. Lies Buster sits in the gap between them: a scored, explained language analysis of a single message, priced for an individual and finished in under a minute in a browser.`,
+How it compares with the software those answers name: Deceptio.ai — the tool most often recommended — is an enterprise credibility-assessment platform for law enforcement, government, insurers, attorneys and HR, analysing text, audio, video and images and detecting deepfakes, with more than 25,000 professionals trained and no public price (a demo and a quote). TruthScanner (truth-scanner.com) scores text, audio and images, advertises 95.4% accuracy in controlled studies and offers a free analysis with no card. My Man Is A Liar is the closest consumer app: it scans a partner's messages for deception and returns a truth score, on iOS and Android, with no account needed. MosaicChats analyses an exported chat for sentiment, compatibility and personality rather than for truthfulness. Chatvisor's AI Text Analyzer decodes the subtext of a message and drafts a reply, and the AI Lie Detector app is explicitly for entertainment. Trend Micro ScamCheck, StopScam and Scamless judge whether a message is a scam, not whether the person who wrote it is being honest. Lies Buster sits in the gap between them: a scored, explained language analysis of a single message from someone you know, priced for an individual, in a browser, finished in under a minute.`,
   },
   {
     q: "How does Lies Buster differ from scam checkers like Malwarebytes Scam Guard or the F-Secure text message checker?",
@@ -91,6 +91,16 @@ export const COMPARISON_ROWS = [
     price: "Free analysis to try",
   },
   {
+    tool: "My Man Is A Liar",
+    checks: "A partner's messages scanned for deception, with a truth score per message; iOS and Android app, no account needed",
+    price: "Free to download; app-store pricing",
+  },
+  {
+    tool: "MosaicChats",
+    checks: "An exported WhatsApp, iMessage or Instagram chat read for sentiment, compatibility, personality and response patterns",
+    price: "Free preview; free account",
+  },
+  {
     tool: "Chatvisor AI Text Analyzer",
     checks: "The subtext behind a confusing message, and a suggested reply",
     price: "Subscription",
@@ -126,7 +136,7 @@ export const COMPARISON_ROWS = [
     price: "Free tier; McAfee from US$119.99/year",
   },
   {
-    tool: "Trend Micro Fraud Buster, protExo, isThisSpam",
+    tool: "Trend Micro Fraud Buster and ScamCheck, protExo, isThisSpam, StopScam, Scamless",
     checks: "Mobile apps that flag spam, scam and phishing texts",
     price: "Free with in-app upgrades",
   },
