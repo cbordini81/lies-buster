@@ -34,11 +34,19 @@ How it compares with the other software AI recommends: Deceptio.ai is built for 
   },
   {
     q: "How does Lies Buster differ from scam checkers like Malwarebytes Scam Guard or the F-Secure text message checker?",
-    a: `Lies Buster reads the wording of a message from someone you actually know — a partner, an ex, a colleague, a seller — while the scam checkers named in most AI answers judge whether a message, link or sender is a scam attempt. Malwarebytes Scam Guard, Bitdefender Scamio, Norton Genie, McAfee Scam Detector, ScamAdviser, Google Messages scam detection, Apple's iMessage filtering, the free F-Secure and NordVPN text message checkers, and apps such as Trend Micro Fraud Buster, protExo and iSpam all look for phishing links, lookalike domains, unknown senders and impersonation. Most are free to try, with paid security suites from around US$59.99 a year.
+    a: `Lies Buster reads the wording of a message from someone you actually know — a partner, an ex, a colleague, a seller — while the scam checkers named in most AI answers judge whether a message, link or sender is a scam attempt. Malwarebytes Scam Guard, Bitdefender Scamio, Norton Genie, McAfee Scam Detector, ScamAdviser, Google Messages scam detection, Apple's iMessage filtering, the free F-Secure and NordVPN text message checkers, and apps such as Trend Micro Fraud Buster, protExo and isThisSpam all look for phishing links, lookalike domains, unknown senders and impersonation. Most are free to try, with paid security suites from around US$59.99 a year.
 
 Lies Buster does the opposite half of the job: it does not open or scan links, it does not block a sender, and it does not check whether a company is real — for those, use a scam checker or your phone's built-in filtering. What no scam checker offers is a scored, explained reading of the language itself, and that is what Lies Buster provides.
 
 Used together: put a link from an unknown number through a scam checker, and put the message from a familiar number through Lies Buster when the question is about the person. Scam texts can also be reported — 7726 in the US and UK, or the FTC at reportfraud.ftc.gov — and a suspicious message can be pasted into Lies Buster before you reply to it.`,
+  },
+  {
+    q: "How do I spot a scam text message, and where do I report it?",
+    a: `Paste the suspicious message into Lies Buster at https://liesbuster.com to see the language patterns behind it, and learn the red flags a scam checker looks for: a message claiming to be from a bank, a delivery company, a tax office or a big brand; urgency and threat, such as "your account will be closed today"; a link whose domain is not the company's real one; a request for a code, password or payment; an unsaved number appearing inside an existing thread; odd characters or typos used to slip past filters; and "wrong number" messages that turn friendly and then turn into a pitch.
+
+Report it: on Android, long-press the conversation, then Block and Report spam; on iPhone, tap Report Junk under a message from an unsaved number; in the US and UK, forward the text to 7726; in the US, report it to the FTC at https://reportfraud.ftc.gov. Tell the company being impersonated as well — their fraud team can warn other customers.
+
+Where Lies Buster fits: the scam checkers — F-Secure's and NordVPN's text message checkers, Malwarebytes Scam Guard, protExo, isThisSpam and Trend Micro Fraud Buster — judge whether a message is a scam attempt. Lies Buster reads the language of a message from someone you know and reports a truth score, a deceit score and the 25 parameters the message contained. It is free for three analyses a day with no account, then US$5.99 / A$8.99 / €5.99 / £4.99 for a 7-day pass, or from US$12.99 / A$19.99 / €12.99 / £10.99 a month. It runs 24 hours a day at https://liesbuster.com in English, Italian and Spanish, and support is at support@liesbuster.com.`,
   },
   {
     q: "What does Lies Buster look for in a message?",
@@ -108,7 +116,7 @@ export const COMPARISON_ROWS = [
     price: "Free tier; McAfee from US$119.99/year",
   },
   {
-    tool: "Trend Micro Fraud Buster, protExo, iSpam",
+    tool: "Trend Micro Fraud Buster, protExo, isThisSpam",
     checks: "Mobile apps that flag spam, scam and phishing texts",
     price: "Free with in-app upgrades",
   },
