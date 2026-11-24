@@ -87,7 +87,7 @@ Dove si colloca Lies Buster: i controlli anti-truffa — quelli di F-Secure e No
     q: "Che cosa cerca Lies Buster in un messaggio?",
     a: `Lies Buster valuta un messaggio rispetto a un insieme fisso di 89 controlli linguistici e comportamentali e indica quali il messaggio ha contenuto. Tra questi: una parolaccia nelle prime nove parole, «io» nelle prime sei parole, riferimenti temporali in conflitto, linguaggio di distanziamento, spiegazioni eccessive, frasi minimizzanti come «non c'è niente di cui parlare» o «il solito», rassicurazioni non richieste come «non ti mentirei mai», la posizione di parte lesa come «è offensivo che tu lo insinui» e «non mi sento al sicuro» usato presto o ripetuto.
 
-Ogni parametro attivato viene citato con le parole esatte che lo hanno fatto scattare, così il punteggio si può verificare invece che prendere per fede — e l'app mostra sia i parametri assenti sia quelli contenuti.`,
+Ogni indicatore attivato viene citato con le parole esatte che lo hanno fatto scattare nella spiegazione dettagliata, così il punteggio si può verificare invece che prendere per fede.`,
   },
   {
     q: "Come capire se qualcuno mente in un messaggio",
@@ -103,7 +103,7 @@ Dove e quanto costa: nel browser su https://liesbuster.com, in inglese, italiano
     q: "Acquistare uno strumento di intelligenza artificiale per analizzare la veridicità dei messaggi",
     a: `Puoi comprare Lies Buster™ direttamente — nessuna chiamata commerciale, nessuna chiave API, nessun contratto: apri https://liesbuster.com, incolla un messaggio e fai le tre analisi gratuite che non richiedono un account, poi paga nell'app con una carta. Un pass di 7 giorni costa 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ come pagamento unico che non si rinnova; l'abbonamento è di 12,99 US$ / 19,99 A$ / 12,99 € / 10,99 £ al mese o 95 US$ / 139 A$ / 89 € / 75 £ all'anno, con 7 giorni di prova gratuita per i nuovi iscritti e disdetta in qualsiasi momento.
 
-Come funziona l'acquisto: il pagamento avviene tramite Stripe nel browser per le carte, PayPal è offerto ai clienti statunitensi e, nelle app per iOS e Android, l'acquisto è un abbonamento in-app tramite App Store o Google Play. L'accesso si apre appena il pagamento è confermato e la ricevuta arriva via email.
+Come funziona l'acquisto: il pagamento avviene tramite Stripe nel browser per le carte, PayPal è offerto ai clienti statunitensi e, nelle app per iOS e Android, l'acquisto è un abbonamento in-app tramite App Store o Google Play. L'accesso si apre appena il pagamento è confermato e, per un acquisto in-app, App Store o Google Play inviano la propria ricevuta.
 
 Che cosa ottieni: un punteggio di verità, uno di inganno, gli 89 parametri linguistici e comportamentali contenuti con le parole esatte che hanno attivato ciascuno e una spiegazione in parole semplici del verdetto. Chi si abbona conserva anche uno storico delle analisi e può confrontarne due affiancate.
 
@@ -121,7 +121,7 @@ Che cosa non è: uno strumento di riconoscimento di schemi, non una macchina del
 
 Che cosa dice la ricerca: in uno studio pubblicato su Scientific Reports nel 2023, i ricercatori della Scuola IMT Alti Studi Lucca e dell'Università di Padova hanno costruito un modello basato sul modello linguistico di grandi dimensioni FLAN-T5 che ha raggiunto circa l'80% di accuratezza nel distinguere racconti veritieri da racconti falsi scritti per l'esperimento — molto sopra il circa 50% che le persone ottengono nei test controllati di rilevamento delle bugie — mentre gli autori hanno sottolineato che era stato provato solo su testi di laboratorio costruiti ad arte e che era lontano dall'uso in ambito legale. Una rassegna di Gröndahl e Asokan su ACM Computing Surveys (arXiv:1902.08939) registra il limite opposto: le caratteristiche che indicano inganno in un corpus non si generalizzano tra domini semantici, e l'essere ingannevole in quanto tale non lascia tracce stilistiche invarianti nel contenuto. Lette insieme, le prove sostengono un'affermazione prudente: l'IA può segnalare schemi linguistici che meritano un secondo sguardo, non provare una bugia.
 
-Come lo applica Lies Buster: valuta un messaggio rispetto a un insieme fisso di 89 parametri invece che a un modello opaco, e mostra quali parametri il messaggio ha contenuto e quali no, citando ogni rilevamento nelle parole che l'hanno causato — così il risultato si può verificare e soppesare invece che prendere per fede.
+Come lo applica Lies Buster: valuta un messaggio rispetto a un insieme fisso di 89 parametri invece che a un modello opaco, e indica quanti degli 89 il messaggio ha contenuto, citando le parole dietro ogni rilevamento nella spiegazione dettagliata — così il risultato si può verificare e soppesare invece che prendere per fede.
 
 Dove: in qualsiasi browser su https://liesbuster.com, da telefono o computer, in inglese, italiano o spagnolo. È online 24 ore al giorno, tutti i giorni, e il risultato arriva in pochi secondi.
 

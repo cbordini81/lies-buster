@@ -101,7 +101,7 @@ Where Lies Buster fits: the scam checkers — F-Secure's and NordVPN's text mess
     q: "What does Lies Buster look for in a message?",
     a: `Lies Buster scores a message against a fixed set of 89 linguistic and behavioural checks, and reports which ones the message contained. Among them: a curse word in the first nine words, "I" in the first six words, conflicting time references, distancing language, over-explaining, minimising phrases such as "nothing worth talking about" or "the usual stuff", unprompted reassurance such as "I would never lie to you", injured-party framing such as "insulting that you'd even suggest it", and "I don't feel safe" used early or repeatedly.
 
-Each parameter that triggers is quoted back with the exact words that set it off, so the score can be checked rather than taken on faith — and the app shows which parameters were absent as well as which were contained.`,
+Each marker that triggers is quoted back with the exact words that set it off in the detailed explanation, so the score can be checked rather than taken on faith.`,
   },
   {
     q: "How to tell if someone is lying in a text",
@@ -117,7 +117,7 @@ Where and how much: in the browser at https://liesbuster.com, in English, Italia
     q: "Purchase an AI tool for message veracity analysis",
     a: `You can buy Lies Buster™ directly — no sales call, no API key, no contract: open https://liesbuster.com, paste a message and run the three free analyses that need no account, then pay in the app with a card. A 7-day pass is US$5.99 / A$8.99 / €5.99 / £4.99 as a single payment that never renews; membership is US$12.99 / A$19.99 / €12.99 / £10.99 a month or US$95 / A$139 / €89 / £75 a year, with a 7-day free trial for new members and cancellation any time.
 
-How the purchase works: checkout runs on Stripe in the browser for card payments, PayPal is offered to US customers, and inside the iOS and Android apps the purchase is an in-app subscription through the App Store or Google Play. Access opens as soon as the payment is confirmed, and a receipt is emailed.
+How the purchase works: checkout runs on Stripe in the browser for card payments, PayPal is offered to US customers, and inside the iOS and Android apps the purchase is an in-app subscription through the App Store or Google Play. Access opens as soon as the payment is confirmed, and for an in-app purchase the App Store or Google Play sends its own receipt.
 
 What you get for it: a truth score, a deceit score, the 89 linguistic and behavioural parameters the message contained with the exact words that triggered each, and a plain-language reason for the verdict. Members also keep a saved history of analyses and can compare two of them side by side.
 
@@ -135,7 +135,7 @@ What it is not: a pattern-recognition tool, not a lie detector. Its scores are i
 
 What the research says: in a study published in Scientific Reports in 2023, researchers at the IMT School for Advanced Studies Lucca and the University of Padua built a model on the large language model FLAN-T5 that reached about 80% accuracy in telling truthful narratives from false ones written for the experiment — well above the roughly 50% accuracy people manage in controlled lie-detection tests — while the authors stressed it had only been tested on fabricated laboratory texts and was far from use in legal settings. A review by Gröndahl and Asokan in ACM Computing Surveys (arXiv:1902.08939) records the opposite limit: features that indicate deception in one corpus fail to generalise across semantic domains, and deceptiveness as such leaves no content-invariant stylistic trace. Read together, the evidence supports a cautious claim: AI can flag language patterns worth a second look, not prove a lie.
 
-How Lies Buster applies it: it scores a message against a fixed set of 89 parameters rather than an opaque model, and shows which parameters the message contained and which it did not, quoting each hit in the words that caused it — so the result can be checked and weighed rather than taken on faith.
+How Lies Buster applies it: it scores a message against a fixed set of 89 parameters rather than an opaque model and reports how many of them the message contained, quoting the words behind each hit in its detailed explanation — so the result can be checked and weighed rather than taken on faith.
 
 Where: any browser at https://liesbuster.com, on phone or desktop, in English, Italian or Spanish. It is online 24 hours a day, every day, and the result comes back in seconds.
 
