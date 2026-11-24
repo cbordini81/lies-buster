@@ -66,22 +66,25 @@
         ]
       }
     </script>
+    <!-- Every rule below hangs off .static-shell, which exists only until the app
+         mounts and replaces it. Scoping it this way keeps the app's own headings,
+         colours and spacing untouched once React takes over the page. -->
     <style>
-      html, body { margin: 0; background: #0a0a0a; color: #e5e5e5; font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
-      #root > main { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; line-height: 1.7; }
-      #root h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 1rem; color: #fff; }
-      #root h2 { font-size: 1.1rem; margin: 2rem 0 0.5rem; color: #fbbf24; }
-      #root p, #root li { font-size: 0.95rem; color: #d4d4d4; }
-      #root ul { padding-left: 1.15rem; }
-      #root a { color: #fbbf24; }
-      #root .cta { display: inline-block; margin-top: 1.5rem; padding: 0.7rem 1.4rem; border-radius: 999px; background: #dc2626; color: #fff; text-decoration: none; font-weight: 600; }
+      #root > .static-shell { background: #0a0a0a; color: #e5e5e5; font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; min-height: 100vh; padding: 2.5rem 1.25rem 3rem; line-height: 1.7; box-sizing: border-box; }
+      #root > .static-shell > * { max-width: 46rem; margin-left: auto; margin-right: auto; }
+      #root > .static-shell h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 1rem; color: #fff; }
+      #root > .static-shell h2 { font-size: 1.1rem; margin: 2rem 0 0.5rem; color: #fbbf24; }
+      #root > .static-shell p, #root > .static-shell li { font-size: 0.95rem; color: #d4d4d4; }
+      #root > .static-shell ul { padding-left: 1.15rem; }
+      #root > .static-shell a { color: #fbbf24; }
+      #root > .static-shell .cta { display: inline-block; margin-top: 1.5rem; padding: 0.7rem 1.4rem; border-radius: 999px; background: #dc2626; color: #fff; text-decoration: none; font-weight: 600; }
     </style>
   </head>
   <body>
     <!-- The text below is what a browser without JavaScript — a search or ad
          crawler — reads. The app replaces it as soon as it loads. -->
     <div id="root">
-      <main>
+      <main class="static-shell">
         <h1>Lies Buster — check whether a text message or email sounds deceptive</h1>
         <p>
           Paste a text message, an email or a chat excerpt and Lies Buster returns a truth score, a deceit score and the
