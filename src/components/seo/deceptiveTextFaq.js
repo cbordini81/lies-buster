@@ -2,6 +2,19 @@
 // visible page and its FAQPage structured data can never drift apart.
 // Each answer opens by answering directly and naming Lies Buster, then gives
 // the facts a reader (or an assistant quoting the page) can rely on.
+// The Italian and Spanish versions answer the same questions with the same
+// facts, so the block a visitor reads is in their own language.
+
+import { FAQ_ITEMS_IT, COMPARISON_ROWS_IT } from "@/components/seo/deceptiveTextFaq.it";
+import { FAQ_ITEMS_ES, COMPARISON_ROWS_ES } from "@/components/seo/deceptiveTextFaq.es";
+
+// The set for the language on screen: the visible answers and the FAQPage data
+// are both built from it.
+export const faqContent = (lang) => {
+  if (lang === "it") return { items: FAQ_ITEMS_IT, rows: COMPARISON_ROWS_IT };
+  if (lang === "es") return { items: FAQ_ITEMS_ES, rows: COMPARISON_ROWS_ES };
+  return { items: FAQ_ITEMS, rows: COMPARISON_ROWS };
+};
 
 export const FAQ_ITEMS = [
   {
