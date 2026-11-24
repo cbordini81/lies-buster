@@ -554,7 +554,6 @@ export default function Home() {
 
   return localize(
     <div className="min-h-screen bg-neutral-950">
-      <FirstVisitIntro forceOpen={forceIntro} onClose={() => setForceIntro(false)} />
       {/* The bar owns the top layer, above every card in the page: the feature
           cards sit at z-10 inside main, which is later in the document, so at an
           equal z-index they painted over the bar and slid across the top of the
@@ -591,6 +590,9 @@ export default function Home() {
       </header>
 
       <main className={`mx-auto px-4 sm:px-5 py-6 sm:py-8 transition-all no-scrollbar ${tab === "analyze" ? "max-w-3xl" : "max-w-5xl"}`}>
+        {/* The welcome card is part of the page, above the tabs: the headline,
+            the box and the questions below are all readable the moment it opens. */}
+        <FirstVisitIntro forceOpen={forceIntro} onClose={() => setForceIntro(false)} />
         {/* Tabs */}
         {/* Phones use the fixed bottom bar below; from the tablet breakpoint up
             this is the tab control. */}

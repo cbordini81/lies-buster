@@ -55,12 +55,13 @@ export default function FirstVisitIntro({ forceOpen = false, onClose }) {
 
   if (!visible) return null;
 
-  // Solid, not translucent: the app behind this card is still loading and its
-  // glowing tab bar animates, which read as the screen flashing through a
-  // see-through backdrop. Nothing behind it should show through at all.
+  // The card sits in the page, never over it. A full-screen cover left the first
+  // screen showing nothing but this card, which made the site read as a gate
+  // that had to be dismissed before anything could be seen — and it hid the
+  // analyser and the questions underneath it.
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-neutral-950">
-      <div className="w-full max-w-lg rounded-2xl border border-amber-500/20 bg-neutral-900 p-6 sm:p-8 shadow-2xl">
+    <div className="mb-6">
+      <div className="w-full rounded-2xl border border-amber-500/20 bg-neutral-900 p-5 sm:p-6 shadow-xl">
         <div className="flex items-center gap-3 mb-5">
           <div className="w-11 h-11 rounded-xl overflow-hidden shrink-0 ring-1 ring-amber-500/20">
             <Image src={LOGO_URL} alt="Lies Buster logo" className="w-full h-full" fittingType="fill" />
