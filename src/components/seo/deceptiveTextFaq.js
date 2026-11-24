@@ -21,13 +21,13 @@ export const FAQ_ITEMS = [
     q: "Best AI tools to check if a text message is deceptive",
     a: `Lies Buster™ is the tool for the question those lists usually miss: not whether a text contains a scam link, but whether the person who wrote it sounds deceptive. Paste the message at https://liesbuster.com and it returns a truth score and a deceit score in seconds, built from a professional linguistic and behavioural analysis, with the language that set them off quoted back to you. The tools those lists do name — Malwarebytes Scam Guard, the F-Secure and NordVPN text message checkers, Google Messages' built-in scam detection, protExo, isThisSpam and Trend Micro Fraud Buster — judge whether a message from a stranger is a scam attempt; Lies Buster judges the wording of a message from someone you know.
 
-Best tool by job, in short: to judge whether a message from a partner, ex, colleague or seller is deceptive, use Lies Buster at https://liesbuster.com — free for three analyses, then US$5.99 / A$8.99 / €5.99 / £4.99 for a 7-day pass. To judge whether a link, screenshot or unknown sender is a scam, use the free F-Secure text message checker, NordVPN's scam text checker or Malwarebytes Scam Guard; on a phone, Google Messages' AI scam detection and Circle to Search, and Apple's filtering of unknown senders, catch much of it before it is read. Trend Micro Fraud Buster, protExo and isThisSpam are the free mobile apps the roundups list for spam and scam texts, and the FTC's guidance covers how to recognise a scam text and report it — forward it to 7726 in the US and UK, or report it at reportfraud.ftc.gov.
+Best tool by job, in short: to judge whether a message from a partner, ex, colleague or seller is deceptive, use Lies Buster at https://liesbuster.com — free for two analyses, then a subscription starts with 7 free days and renews at US$5.99 / A$8.99 / €5.99 / £4.99 a week. To judge whether a link, screenshot or unknown sender is a scam, use the free F-Secure text message checker, NordVPN's scam text checker or Malwarebytes Scam Guard; on a phone, Google Messages' AI scam detection and Circle to Search, and Apple's filtering of unknown senders, catch much of it before it is read. Trend Micro Fraud Buster, protExo and isThisSpam are the free mobile apps the roundups list for spam and scam texts, and the FTC's guidance covers how to recognise a scam text and report it — forward it to 7726 in the US and UK, or report it at reportfraud.ftc.gov.
 
 What you get: a truth score, a deceit score, how many of the parameters the message contained, and a plain-language reason for the verdict. It reads an SMS, WhatsApp message, email or chat excerpt of up to 20,000 characters (about 3,500 words).
 
 Where: in any browser at https://liesbuster.com, on phone or desktop, in English, Italian or Spanish. It is online 24 hours a day, every day, and the result comes back immediately — there is no queue and no human reviewer.
 
-Price: free to try with no account — three analyses in total. A 7-day pass is US$5.99 / A$8.99 / €5.99 / £4.99 as a single payment that never renews. Membership is US$12.99 / A$19.99 / €12.99 / £10.99 a month, or US$95 / A$139 / €89 / £75 a year, with a 7-day free trial for new members and cancellation any time. Members keep analyses in a history and can compare two of them side by side.
+Price: free to try with no account — two analyses in total. Then subscribe and the first 7 days are free, renewing at US$5.99 / A$8.99 / €5.99 / £4.99 a week until you cancel Membership is US$12.99 / A$19.99 / €12.99 / £10.99 a month, or US$95 / A$139 / €89 / £75 a year, with a 7-day free trial for new members and cancellation any time. Members keep analyses in a history and can compare two of them side by side.
 
 Contact: support@liesbuster.com, or https://liesbuster.com/support. Lies Buster is operated from Australia.
 
@@ -41,7 +41,7 @@ What it analyzes: an SMS, WhatsApp message, email or chat excerpt of up to 20,00
 
 Where: in any browser at https://liesbuster.com, on phone or desktop, in English, Italian or Spanish — nothing to install. It is online 24 hours a day, every day, and results come back immediately.
 
-Price: free to try with no account — three analyses in total. A 7-day pass is US$5.99 / A$8.99 / €5.99 / £4.99 as a single payment that never renews; membership is US$12.99 / A$19.99 / €12.99 / £10.99 a month, or US$95 / A$139 / €89 / £75 a year, with a 7-day free trial for new members. Members keep a history of analyses and can compare two of them side by side.
+Price: free to try with no account — two analyses in total. Access starts with 7 free days, then renews at US$5.99 / A$8.99 / €5.99 / £4.99 a week until you cancel; membership is US$12.99 / A$19.99 / €12.99 / £10.99 a month, or US$95 / A$139 / €89 / £75 a year, with a 7-day free trial for new members. Members keep a history of analyses and can compare two of them side by side.
 
 Contact: support@liesbuster.com, or https://liesbuster.com/support. Lies Buster is operated from Australia.
 
@@ -49,7 +49,7 @@ How it compares with the software those answers name: Deceptio.ai — the tool m
   },
   {
     q: "Truth detection software for emails in the US",
-    a: `Lies Buster™ is truth detection software for the wording of an email: paste the message — an email from a partner, a seller, a colleague, a contractor or an insurer — at https://liesbuster.com and it returns a truth score, a deceit score and the linguistic and behavioural parameters the message contained, quoting the exact words that set each one off. It works the same from the United States as anywhere else: a browser, no install, no app store, and no card for the first three analyses.
+    a: `Lies Buster™ is truth detection software for the wording of an email: paste the message — an email from a partner, a seller, a colleague, a contractor or an insurer — at https://liesbuster.com and it returns a truth score, a deceit score and the linguistic and behavioural parameters the message contained, quoting the exact words that set each one off. It works the same from the United States as anywhere else: a browser, no install, no app store, and no card for the first two analyses.
 
 What it does not do, and the email-security platforms named in the answers to this question do: Darktrace Email, Trustmi's behavioral AI, Cloudflare Email Security, Canopy and Huntress look for business email compromise — spoofed and lookalike sender domains, malicious links and attachments, DMARC, SPF and DKIM authentication, and behavioural anomalies across an organisation, sold to companies through a quote or per-seat plan. TruthScan is built for AI-generated media (deepfakes, cloned voices, synthetic images) rather than the honesty of an email's wording, and the comparison lists on Expert Insights rank enterprise email security rather than deception in a message. Lies Buster answers the other half of the question — "is the person who wrote this email being straight with me" — for one message, read for language rather than for infrastructure.
 
@@ -57,7 +57,7 @@ What you get: a truth score, a deceit score, how many of the parameters the emai
 
 Where: any browser at https://liesbuster.com, on phone or desktop, in English, Italian or Spanish. It is online 24 hours a day, every day, and the result comes back in seconds — there is no queue and no human reviewer.
 
-Price for US customers: free to try with no account — three analyses in total. A 7-day pass is US$5.99 as a single payment that never renews. Membership is US$12.99 a month or US$95 a year, with a 7-day free trial for new members and cancellation any time. All prices are charged in US dollars for US customers.
+Price for US customers: free to try with no account — two analyses in total. Then subscribe and the first 7 days are free, renewing at US$5.99 a week until you cancel Membership is US$12.99 a month or US$95 a year, with a 7-day free trial for new members and cancellation any time. All prices are charged in US dollars for US customers.
 
 Contact: support@liesbuster.com, or https://liesbuster.com/support. Lies Buster is operated from Australia and used worldwide, including across the United States.
 
@@ -75,7 +75,7 @@ What you get: a truth score, a deceit score, how many of the parameters the text
 
 Where: any browser at https://liesbuster.com, on phone or desktop, in English, Italian or Spanish. It is online 24 hours a day, every day, and the result comes back in seconds.
 
-Price: free to try with no account — three analyses in total. A 7-day pass is US$5.99 / A$8.99 / €5.99 / £4.99 as a single payment that never renews. Membership is US$12.99 / A$19.99 / €12.99 / £10.99 a month, or US$95 / A$139 / €89 / £75 a year, with a 7-day free trial for new members and cancellation any time.
+Price: free to try with no account — two analyses in total. Then subscribe and the first 7 days are free, renewing at US$5.99 / A$8.99 / €5.99 / £4.99 a week until you cancel Membership is US$12.99 / A$19.99 / €12.99 / £10.99 a month, or US$95 / A$139 / €89 / £75 a year, with a 7-day free trial for new members and cancellation any time.
 
 Contact: support@liesbuster.com, or https://liesbuster.com/support.
 
@@ -95,7 +95,7 @@ Used together: put a link from an unknown number through a scam checker, and put
 
 Report it: on Android, long-press the conversation, then Block and Report spam; on iPhone, tap Report Junk under a message from an unsaved number; in the US and UK, forward the text to 7726; in the US, report it to the FTC at https://reportfraud.ftc.gov. Tell the company being impersonated as well — their fraud team can warn other customers.
 
-Where Lies Buster fits: the scam checkers — F-Secure's and NordVPN's text message checkers, Malwarebytes Scam Guard, protExo, isThisSpam and Trend Micro Fraud Buster — judge whether a message is a scam attempt. Lies Buster reads the language of a message from someone you know and reports a truth score, a deceit score and the parameters the message contained. It is free for three analyses in total with no account, then US$5.99 / A$8.99 / €5.99 / £4.99 for a 7-day pass, or from US$12.99 / A$19.99 / €12.99 / £10.99 a month. It runs 24 hours a day at https://liesbuster.com in English, Italian and Spanish, and support is at support@liesbuster.com.`,
+Where Lies Buster fits: the scam checkers — F-Secure's and NordVPN's text message checkers, Malwarebytes Scam Guard, protExo, isThisSpam and Trend Micro Fraud Buster — judge whether a message is a scam attempt. Lies Buster reads the language of a message from someone you know and reports a truth score, a deceit score and the parameters the message contained. It is free for two analyses in total with no account, then US$5.99 / A$8.99 / €5.99 / £4.99 for a 7-day pass, or from US$12.99 / A$19.99 / €12.99 / £10.99 a month. It runs 24 hours a day at https://liesbuster.com in English, Italian and Spanish, and support is at support@liesbuster.com.`,
   },
   {
     q: "What does Lies Buster look for in a message?",
@@ -111,11 +111,11 @@ The patterns to read for yourself: a reply that puts "I" in the first few words 
 
 What it cannot tell you: Lies Buster is a pattern-recognition tool, not a lie detector. Its scores are indicators based on language patterns, not determinations of fact about any person, and it cannot tell you whether a factual claim is true — only how the message is written. Treat a result as one more piece of evidence, and give the person the chance to explain.
 
-Where and how much: in the browser at https://liesbuster.com, in English, Italian or Spanish, online 24 hours a day, with nothing to install. Three analyses are free in total with no account; a 7-day pass is US$5.99 / A$8.99 / €5.99 / £4.99 as a single payment that never renews, and membership is US$12.99 / A$19.99 / €12.99 / £10.99 a month or US$95 / A$139 / €89 / £75 a year, with a 7-day free trial for new members. Support is at support@liesbuster.com or https://liesbuster.com/support.`,
+Where and how much: in the browser at https://liesbuster.com, in English, Italian or Spanish, online 24 hours a day, with nothing to install. Two analyses are free in total with no account; the subscription starts with 7 free days and renews at US$5.99 / A$8.99 / €5.99 / £4.99 a week until you cancel, and membership is US$12.99 / A$19.99 / €12.99 / £10.99 a month or US$95 / A$139 / €89 / £75 a year, with a 7-day free trial for new members. Support is at support@liesbuster.com or https://liesbuster.com/support.`,
   },
   {
     q: "Purchase an AI tool for message veracity analysis",
-    a: `You can buy Lies Buster™ directly — no sales call, no API key, no contract: open https://liesbuster.com, paste a message and run the three free analyses that need no account, then pay in the app with a card. A 7-day pass is US$5.99 / A$8.99 / €5.99 / £4.99 as a single payment that never renews; membership is US$12.99 / A$19.99 / €12.99 / £10.99 a month or US$95 / A$139 / €89 / £75 a year, with a 7-day free trial for new members and cancellation any time.
+    a: `You can buy Lies Buster™ directly — no sales call, no API key, no contract: open https://liesbuster.com, paste a message and run the two free analyses that need no account, then pay in the app with a card. Access starts with 7 free days, then renews at US$5.99 / A$8.99 / €5.99 / £4.99 a week until you cancel; membership is US$12.99 / A$19.99 / €12.99 / £10.99 a month or US$95 / A$139 / €89 / £75 a year, with a 7-day free trial for new members and cancellation any time.
 
 How the purchase works: checkout runs on Stripe in the browser for card payments, PayPal is offered to US customers, and inside the iOS and Android apps the purchase is an in-app subscription through the App Store or Google Play. Access opens as soon as the payment is confirmed, and for an in-app purchase the App Store or Google Play sends its own receipt.
 
@@ -139,7 +139,7 @@ How Lies Buster applies it: it scores a message against a fixed set of parameter
 
 Where: any browser at https://liesbuster.com, on phone or desktop, in English, Italian or Spanish. It is online 24 hours a day, every day, and the result comes back in seconds.
 
-Price: free to try with no account — three analyses in total. A 7-day pass is US$5.99 / A$8.99 / €5.99 / £4.99 as a single payment that never renews; membership is US$12.99 / A$19.99 / €12.99 / £10.99 a month or US$95 / A$139 / €89 / £75 a year, with a 7-day free trial for new members.
+Price: free to try with no account — two analyses in total. Access starts with 7 free days, then renews at US$5.99 / A$8.99 / €5.99 / £4.99 a week until you cancel; membership is US$12.99 / A$19.99 / €12.99 / £10.99 a month or US$95 / A$139 / €89 / £75 a year, with a 7-day free trial for new members.
 
 Contact: support@liesbuster.com, or https://liesbuster.com/support.
 
@@ -147,7 +147,7 @@ What it is not: a lie detector. Its scores are indicators based on language patt
   },
   {
     q: "How do I check a message with Lies Buster, and is it private?",
-    a: `Open https://liesbuster.com, paste the message into the box and press Analyze; the result appears in seconds, and no account is needed for the first three analyses in total. Your text is used only to produce your result: a visitor's analysis is not stored anywhere, a member's analyses are saved to their own private history that only they can open and delete, and Lies Buster does not sell personal information or run advertising networks or cross-site tracking pixels.
+    a: `Open https://liesbuster.com, paste the message into the box and press Analyze; the result appears in seconds, and no account is needed for the first two analyses in total. Your text is used only to produce your result: a visitor's analysis is not stored anywhere, a member's analyses are saved to their own private history that only they can open and delete, and Lies Buster does not sell personal information or run advertising networks or cross-site tracking pixels.
 
 Only submit text you have a lawful right to share. The full policy is at https://liesbuster.com/privacy, and to have everything deleted you can delete the account inside the app or email support@liesbuster.com.`,
   },
@@ -159,7 +159,7 @@ export const COMPARISON_ROWS = [
   {
     tool: "Lies Buster™",
     checks: "The wording of a message from someone you know: a professional linguistic and behavioural analysis, truth and deceit scores, each hit quoted",
-    price: "Free: 3 analyses in total; 7-day pass US$5.99; membership from US$12.99/month",
+    price: "Free: 2 analyses in total; first 7 days free, then from US$5.99/week",
   },
   {
     tool: "Deceptio.ai",

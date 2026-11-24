@@ -210,7 +210,7 @@ export default function Home() {
   // to open, so the bell lands the member straight on the reply.
   const [communityIntent, setCommunityIntent] = useState(null);
   const [showFeed, setShowFeed] = useState(false);
-  // A visitor's three free analyses in total: how many are left, and whether
+  // A visitor's two free analyses in total: how many are left, and whether
   // they have run out. Subscribing is what lifts the cap.
   const [guestLeft, setGuestLeft] = useState(null);
   const [guestLimited, setGuestLimited] = useState(false);
@@ -283,7 +283,7 @@ export default function Home() {
       if (guest && typeof res?.guest_remaining === "number") setGuestLeft(res.guest_remaining);
     } catch (e) {
       setAnalyzing(false);
-      // 429 is the visitor's three free analyses being spent.
+      // 429 is the visitor's two free analyses being spent.
       const status = e?.response?.status || e?.status;
       if (status === 429) {
         setGuestLimited(true);
@@ -695,9 +695,9 @@ export default function Home() {
 
             {guest && guestLeft > 0 && !guestLimited &&
             <p className="mt-3 text-xs text-neutral-500 text-center">
-                {lang === "it" ? `${guestLeft} di 3 analisi gratuite rimaste`
-                  : lang === "es" ? `${guestLeft} de 3 análisis gratuitos restantes`
-                    : `${guestLeft} of 3 free analyses left`}
+                {lang === "it" ? `${guestLeft} di 2 analisi gratuite rimaste`
+                  : lang === "es" ? `${guestLeft} de 2 análisis gratuitos restantes`
+                    : `${guestLeft} of 2 free analyses left`}
               </p>
             }
 

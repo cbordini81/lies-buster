@@ -15,7 +15,7 @@ const MAX_CHARS = 20000;
 // the app does. Signing in starts the app's own 7-day trial, and a membership
 // lifts the cap entirely. Each use is kept as its own record so the count
 // survives a restart — and it never resets. Three means three.
-const GUEST_FREE_LIMIT = 3;
+const GUEST_FREE_LIMIT = 2;
 
 // One visitor's uses are counted together without storing their address.
 async function guestKey(ip: string): Promise<string> {

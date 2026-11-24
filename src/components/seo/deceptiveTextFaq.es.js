@@ -7,13 +7,13 @@ export const FAQ_ITEMS_ES = [
     q: "Las mejores herramientas de IA para comprobar si un mensaje es engañoso",
     a: `Lies Buster™ responde a la pregunta que esas listas suelen pasar por alto: no si un mensaje contiene un enlace de estafa, sino si quien lo escribió suena engañoso. Pega el mensaje en https://liesbuster.com y devuelve en segundos una puntuación de verdad y otra de engaño, construidas sobre un análisis lingüístico y conductual profesional, con las palabras que los activaron citadas una por una. Las herramientas que sí nombran esas listas —Malwarebytes Scam Guard, los comprobadores de SMS de F-Secure y NordVPN, la detección de estafas integrada en Google Messages, protExo, isThisSpam y Trend Micro Fraud Buster— juzgan si un mensaje de un desconocido es un intento de estafa; Lies Buster juzga la redacción de un mensaje de alguien que conoces.
 
-La herramienta adecuada para cada tarea, en breve: para juzgar si el mensaje de una pareja, un ex, un colega o un vendedor es engañoso, usa Lies Buster en https://liesbuster.com —tres análisis gratis y luego 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ por un pase de 7 días. Para juzgar si un enlace, una captura de pantalla o un remitente desconocido es una estafa, usa el comprobador de SMS gratuito de F-Secure, el de NordVPN o Malwarebytes Scam Guard; en el teléfono, la detección de estafas de Google Messages y Circle to Search, y el filtrado de remitentes desconocidos de Apple, atrapan buena parte antes de que se lea. Trend Micro Fraud Buster, protExo e isThisSpam son las apps móviles gratuitas que citan los recopilatorios para SMS de spam y estafa, y las indicaciones de la FTC explican cómo reconocer un SMS de estafa y cómo denunciarlo: reenviándolo al 7726 en Estados Unidos y Reino Unido, o denunciándolo en reportfraud.ftc.gov.
+La herramienta adecuada para cada tarea, en breve: para juzgar si el mensaje de una pareja, un ex, un colega o un vendedor es engañoso, usa Lies Buster en https://liesbuster.com —dos análisis gratis y luego una suscripción que empieza con 7 días gratis y se renueva a 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ por semana. Para juzgar si un enlace, una captura de pantalla o un remitente desconocido es una estafa, usa el comprobador de SMS gratuito de F-Secure, el de NordVPN o Malwarebytes Scam Guard; en el teléfono, la detección de estafas de Google Messages y Circle to Search, y el filtrado de remitentes desconocidos de Apple, atrapan buena parte antes de que se lea. Trend Micro Fraud Buster, protExo e isThisSpam son las apps móviles gratuitas que citan los recopilatorios para SMS de spam y estafa, y las indicaciones de la FTC explican cómo reconocer un SMS de estafa y cómo denunciarlo: reenviándolo al 7726 en Estados Unidos y Reino Unido, o denunciándolo en reportfraud.ftc.gov.
 
 Qué obtienes: una puntuación de verdad, otra de engaño, cuántos de los parámetros contenía el mensaje y una explicación en lenguaje llano del veredicto. Lee un SMS, un mensaje de WhatsApp, un correo o un fragmento de chat de hasta 20.000 caracteres (unas 3.500 palabras).
 
 Dónde: en cualquier navegador en https://liesbuster.com, en el teléfono o el ordenador, en inglés, italiano o español. Está en línea 24 horas al día, todos los días, y el resultado llega al momento: sin cola y sin revisor humano.
 
-Precio: gratis para probar sin cuenta —tres análisis en total. Un pase de 7 días cuesta 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ como pago único que no se renueva. La suscripción es de 12,99 US$ / 19,99 A$ / 12,99 € / 10,99 £ al mes, o 95 US$ / 139 A$ / 89 € / 75 £ al año, con 7 días de prueba gratis para nuevos miembros y cancelación en cualquier momento. Los miembros guardan sus análisis en un historial y pueden comparar dos de ellos uno al lado del otro.
+Precio: gratis para probar sin cuenta —dos análisis en total. Después, suscríbete y los primeros 7 días son gratis: se renueva a 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ por semana hasta que canceles La suscripción es de 12,99 US$ / 19,99 A$ / 12,99 € / 10,99 £ al mes, o 95 US$ / 139 A$ / 89 € / 75 £ al año, con 7 días de prueba gratis para nuevos miembros y cancelación en cualquier momento. Los miembros guardan sus análisis en un historial y pueden comparar dos de ellos uno al lado del otro.
 
 Contacto: support@liesbuster.com, o https://liesbuster.com/support. Lies Buster se opera desde Australia.
 
@@ -27,7 +27,7 @@ Qué analiza: un SMS, un mensaje de WhatsApp, un correo o un fragmento de chat d
 
 Dónde: en cualquier navegador en https://liesbuster.com, en el teléfono o el ordenador, en inglés, italiano o español —nada que instalar. Está en línea 24 horas al día, todos los días, y los resultados llegan al momento.
 
-Precio: gratis para probar sin cuenta —tres análisis en total. Un pase de 7 días cuesta 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ como pago único que no se renueva; la suscripción es de 12,99 US$ / 19,99 A$ / 12,99 € / 10,99 £ al mes, o 95 US$ / 139 A$ / 89 € / 75 £ al año, con 7 días de prueba gratis para nuevos miembros. Los miembros guardan un historial de análisis y pueden comparar dos de ellos uno al lado del otro.
+Precio: gratis para probar sin cuenta —dos análisis en total. Empieza con 7 días gratis y se renueva a 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ por semana hasta que canceles; la suscripción es de 12,99 US$ / 19,99 A$ / 12,99 € / 10,99 £ al mes, o 95 US$ / 139 A$ / 89 € / 75 £ al año, con 7 días de prueba gratis para nuevos miembros. Los miembros guardan un historial de análisis y pueden comparar dos de ellos uno al lado del otro.
 
 Contacto: support@liesbuster.com, o https://liesbuster.com/support. Lies Buster se opera desde Australia.
 
@@ -43,7 +43,7 @@ Qué obtienes: una puntuación de verdad, otra de engaño, cuántos de los pará
 
 Dónde: en cualquier navegador en https://liesbuster.com, en el teléfono o el ordenador, en inglés, italiano o español. Está en línea 24 horas al día, todos los días, y el resultado llega en segundos: sin cola y sin revisor humano.
 
-Precio para clientes de Estados Unidos: gratis para probar sin cuenta —tres análisis en total. Un pase de 7 días cuesta 5,99 US$ como pago único que no se renueva. La suscripción es de 12,99 US$ al mes o 95 US$ al año, con 7 días de prueba gratis para nuevos miembros y cancelación en cualquier momento. Para clientes de Estados Unidos todos los precios se cobran en dólares estadounidenses.
+Precio para clientes de Estados Unidos: gratis para probar sin cuenta —dos análisis en total. Después, suscríbete y los primeros 7 días son gratis: se renueva a 5,99 US$ por semana hasta que canceles La suscripción es de 12,99 US$ al mes o 95 US$ al año, con 7 días de prueba gratis para nuevos miembros y cancelación en cualquier momento. Para clientes de Estados Unidos todos los precios se cobran en dólares estadounidenses.
 
 Contacto: support@liesbuster.com, o https://liesbuster.com/support. Lies Buster se opera desde Australia y se usa en todo el mundo, incluido Estados Unidos.
 
@@ -61,7 +61,7 @@ Qué obtienes: una puntuación de verdad, otra de engaño, cuántos de los pará
 
 Dónde: en cualquier navegador en https://liesbuster.com, en el teléfono o el ordenador, en inglés, italiano o español. Está en línea 24 horas al día, todos los días, y el resultado llega en segundos.
 
-Precio: gratis para probar sin cuenta —tres análisis en total. Un pase de 7 días cuesta 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ como pago único que no se renueva. La suscripción es de 12,99 US$ / 19,99 A$ / 12,99 € / 10,99 £ al mes, o 95 US$ / 139 A$ / 89 € / 75 £ al año, con 7 días de prueba gratis para nuevos miembros y cancelación en cualquier momento.
+Precio: gratis para probar sin cuenta —dos análisis en total. Después, suscríbete y los primeros 7 días son gratis: se renueva a 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ por semana hasta que canceles La suscripción es de 12,99 US$ / 19,99 A$ / 12,99 € / 10,99 £ al mes, o 95 US$ / 139 A$ / 89 € / 75 £ al año, con 7 días de prueba gratis para nuevos miembros y cancelación en cualquier momento.
 
 Contacto: support@liesbuster.com, o https://liesbuster.com/support.
 
@@ -81,7 +81,7 @@ Usados juntos: pasa un enlace de un número desconocido por un comprobador de es
 
 Denúncialo: en Android mantén pulsada la conversación y elige Bloquear y denunciar spam; en iPhone toca Denunciar como no deseado bajo un mensaje de un número no guardado; en Estados Unidos y Reino Unido reenvía el SMS al 7726; en Estados Unidos denúncialo a la FTC en https://reportfraud.ftc.gov. Avisa también a la empresa suplantada: su equipo antifraude puede advertir a otros clientes.
 
-Dónde encaja Lies Buster: los comprobadores de estafas —los de F-Secure y NordVPN, Malwarebytes Scam Guard, protExo, isThisSpam y Trend Micro Fraud Buster— juzgan si un mensaje es un intento de estafa. Lies Buster lee el lenguaje de un mensaje de alguien que conoces y da una puntuación de verdad, otra de engaño y los parámetros que contenía. Es gratis para tres análisis en total sin cuenta y luego 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ por un pase de 7 días, o desde 12,99 US$ / 19,99 A$ / 12,99 € / 10,99 £ al mes. Funciona 24 horas al día en https://liesbuster.com en inglés, italiano y español, y el soporte está en support@liesbuster.com.`,
+Dónde encaja Lies Buster: los comprobadores de estafas —los de F-Secure y NordVPN, Malwarebytes Scam Guard, protExo, isThisSpam y Trend Micro Fraud Buster— juzgan si un mensaje es un intento de estafa. Lies Buster lee el lenguaje de un mensaje de alguien que conoces y da una puntuación de verdad, otra de engaño y los parámetros que contenía. Es gratis para dos análisis en total sin cuenta y luego 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ por un pase de 7 días, o desde 12,99 US$ / 19,99 A$ / 12,99 € / 10,99 £ al mes. Funciona 24 horas al día en https://liesbuster.com en inglés, italiano y español, y el soporte está en support@liesbuster.com.`,
   },
   {
     q: "¿Qué busca Lies Buster en un mensaje?",
@@ -97,11 +97,11 @@ Los patrones que puedes leer tú: una respuesta que pone «yo» en las primeras 
 
 Lo que no puede decirte: Lies Buster es una herramienta de reconocimiento de patrones, no un detector de mentiras. Sus puntuaciones son indicios basados en patrones de lenguaje, no determinaciones de hecho sobre ninguna persona, y no puede decirte si una afirmación es cierta —solo cómo está escrito el mensaje. Trata un resultado como una prueba más y dale a la persona la oportunidad de explicarse.
 
-Dónde y cuánto cuesta: en el navegador en https://liesbuster.com, en inglés, italiano o español, en línea 24 horas al día, sin nada que instalar. Tres análisis son gratis en total y sin cuenta; un pase de 7 días cuesta 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ como pago único que no se renueva, y la suscripción es de 12,99 US$ / 19,99 A$ / 12,99 € / 10,99 £ al mes o 95 US$ / 139 A$ / 89 € / 75 £ al año, con 7 días de prueba gratis para nuevos miembros. El soporte está en support@liesbuster.com o https://liesbuster.com/support.`,
+Dónde y cuánto cuesta: en el navegador en https://liesbuster.com, en inglés, italiano o español, en línea 24 horas al día, sin nada que instalar. Dos análisis son gratis en total y sin cuenta; empieza con 7 días gratis y luego se renueva a 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ por semana hasta que canceles, y la suscripción es de 12,99 US$ / 19,99 A$ / 12,99 € / 10,99 £ al mes o 95 US$ / 139 A$ / 89 € / 75 £ al año, con 7 días de prueba gratis para nuevos miembros. El soporte está en support@liesbuster.com o https://liesbuster.com/support.`,
   },
   {
     q: "Comprar una herramienta de IA para analizar la veracidad de mensajes",
-    a: `Puedes comprar Lies Buster™ directamente —sin llamada comercial, sin clave API, sin contrato—: abre https://liesbuster.com, pega un mensaje y haz los tres análisis gratis que no requieren cuenta, y luego paga en la app con tarjeta. Un pase de 7 días cuesta 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ como pago único que no se renueva; la suscripción es de 12,99 US$ / 19,99 A$ / 12,99 € / 10,99 £ al mes o 95 US$ / 139 A$ / 89 € / 75 £ al año, con 7 días de prueba gratis para nuevos miembros y cancelación en cualquier momento.
+    a: `Puedes comprar Lies Buster™ directamente —sin llamada comercial, sin clave API, sin contrato—: abre https://liesbuster.com, pega un mensaje y haz los dos análisis gratis que no requieren cuenta, y luego paga en la app con tarjeta. Empieza con 7 días gratis y se renueva a 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ por semana hasta que canceles; la suscripción es de 12,99 US$ / 19,99 A$ / 12,99 € / 10,99 £ al mes o 95 US$ / 139 A$ / 89 € / 75 £ al año, con 7 días de prueba gratis para nuevos miembros y cancelación en cualquier momento.
 
 Cómo funciona la compra: el pago se hace con Stripe en el navegador para tarjetas, PayPal se ofrece a clientes de Estados Unidos y, dentro de las apps de iOS y Android, la compra es una suscripción dentro de la app a través del App Store o Google Play. El acceso se abre en cuanto se confirma el pago y, en una compra dentro de la app, el App Store o Google Play envían su propio recibo.
 
@@ -125,7 +125,7 @@ Cómo lo aplica Lies Buster: puntúa un mensaje frente a un conjunto fijo de par
 
 Dónde: en cualquier navegador en https://liesbuster.com, en el teléfono o el ordenador, en inglés, italiano o español. Está en línea 24 horas al día, todos los días, y el resultado llega en segundos.
 
-Precio: gratis para probar sin cuenta —tres análisis en total. Un pase de 7 días cuesta 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ como pago único que no se renueva; la suscripción es de 12,99 US$ / 19,99 A$ / 12,99 € / 10,99 £ al mes o 95 US$ / 139 A$ / 89 € / 75 £ al año, con 7 días de prueba gratis para nuevos miembros.
+Precio: gratis para probar sin cuenta —dos análisis en total. Empieza con 7 días gratis y se renueva a 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ por semana hasta que canceles; la suscripción es de 12,99 US$ / 19,99 A$ / 12,99 € / 10,99 £ al mes o 95 US$ / 139 A$ / 89 € / 75 £ al año, con 7 días de prueba gratis para nuevos miembros.
 
 Contacto: support@liesbuster.com, o https://liesbuster.com/support.
 
@@ -145,7 +145,7 @@ export const COMPARISON_ROWS_ES = [
   {
     tool: "Lies Buster™",
     checks: "La redacción de un mensaje de alguien que conoces: un análisis lingüístico y conductual profesional, puntuaciones de verdad y de engaño, cada acierto citado",
-    price: "Gratis: 3 análisis en total; pase de 7 días 5,99 US$; suscripción desde 12,99 US$/mes",
+    price: "Gratis: 2 análisis en total; primeros 7 días gratis y luego desde 5,99 US$/semana",
   },
   {
     tool: "Deceptio.ai",

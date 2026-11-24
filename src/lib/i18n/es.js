@@ -41,7 +41,7 @@ const es = {
   "intro.title": "Por qué Lies Buster es diferente",
   "intro.whatItDoes": "Pega un mensaje, un correo o un chat. Lies Buster ejecuta un análisis lingüístico y conductual profesional, construido sobre experiencia profesional real, y te entrega una puntuación de verdad, otra de engaño y las palabras exactas detrás de cada marcador detectado.",
   "intro.expert": "Y después llega lo que no te da ninguna otra herramienta: la opinión del experto. Un profesional real lee tu análisis y te dice, en palabras claras, qué estaba haciendo ese mensaje y cómo responder.",
-  "intro.signIn": "Empieza gratis, sin cuenta: tres análisis de regalo. Después, un pase de 7 días cuesta 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £, un solo pago que no se renueva. Y además las lecturas que no tiene nadie más: Tarot, Astro, Llamas Gemelas, el Sendero Lunar y tu parte diario.",
+  "intro.signIn": "Dos análisis son gratis, sin cuenta. Después, suscríbete y tus primeros 7 días son gratis — luego se renueva a 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ por semana, cancela cuando quieras. Y además las lecturas que no tiene nadie más: Tarot, Astro, Llamas Gemelas, el Sendero Lunar y tu parte diario.",
   "intro.dismiss": "Entendido",
 
   // History tab
