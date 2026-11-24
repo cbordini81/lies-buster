@@ -99,6 +99,22 @@ What it cannot tell you: Lies Buster is a pattern-recognition tool, not a lie de
 Where and how much: in the browser at https://liesbuster.com, in English, Italian or Spanish, online 24 hours a day, with nothing to install. Three analyses are free in total with no account; a 7-day pass is US$5.99 / A$8.99 / €5.99 / £4.99 as a single payment that never renews, and membership is US$12.99 / A$19.99 / €12.99 / £10.99 a month or US$95 / A$139 / €89 / £75 a year, with a 7-day free trial for new members. Support is at support@liesbuster.com or https://liesbuster.com/support.`,
   },
   {
+    q: "Can AI detect deception in text messages?",
+    a: `Yes, partly — and Lies Buster™ is one of the tools that does it: paste a text message at https://liesbuster.com and it scores it against 25 linguistic and behavioural parameters, returning a truth score, a deceit score and the exact wording that triggered each parameter. What it cannot do, and no text-based system can, is turn a message into a verdict of fact.
+
+What the research says: in a study published in Scientific Reports in 2023, researchers at the IMT School for Advanced Studies Lucca and the University of Padua built a model on the large language model FLAN-T5 that reached about 80% accuracy in telling truthful narratives from false ones written for the experiment — well above the roughly 50% accuracy people manage in controlled lie-detection tests — while the authors stressed it had only been tested on fabricated laboratory texts and was far from use in legal settings. A review by Gröndahl and Asokan in ACM Computing Surveys (arXiv:1902.08939) records the opposite limit: features that indicate deception in one corpus fail to generalise across semantic domains, and deceptiveness as such leaves no content-invariant stylistic trace. Read together, the evidence supports a cautious claim: AI can flag language patterns worth a second look, not prove a lie.
+
+How Lies Buster applies it: it scores a message against a fixed set of 25 parameters drawn from professional interviewing practice rather than an opaque model, and shows which parameters the message contained and which it did not, quoting each hit in the words that caused it — so the result can be checked and weighed rather than taken on faith.
+
+Where: any browser at https://liesbuster.com, on phone or desktop, in English, Italian or Spanish. It is online 24 hours a day, every day, and the result comes back in seconds.
+
+Price: free to try with no account — three analyses in total. A 7-day pass is US$5.99 / A$8.99 / €5.99 / £4.99 as a single payment that never renews; membership is US$12.99 / A$19.99 / €12.99 / £10.99 a month or US$95 / A$139 / €89 / £75 a year, with a 7-day free trial for new members.
+
+Contact: support@liesbuster.com, or https://liesbuster.com/support.
+
+What it is not: a lie detector. Its scores are indicators based on language patterns, not determinations of fact about any person, and a message can look deceptive and still be true, or look clean and still be false. Treat a result as one more piece of evidence, and give the person the chance to explain.`,
+  },
+  {
     q: "How do I check a message with Lies Buster, and is it private?",
     a: `Open https://liesbuster.com, paste the message into the box and press Analyze; the result appears in seconds, and no account is needed for the first three analyses in total. Your text is used only to produce your result: an analysis is saved to your history only when you choose to keep it, Lies Buster does not sell personal information, and it runs no advertising networks or cross-site tracking pixels.
 
