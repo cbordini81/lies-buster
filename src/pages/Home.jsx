@@ -23,6 +23,7 @@ import CommunityAmbience from "@/components/CommunityAmbience";
 import MobileTabBar from "@/components/MobileTabBar";
 import LegalLinks from "@/components/LegalLinks";
 import PullToRefresh from "@/components/PullToRefresh";
+import DeceptiveTextFaq from "@/components/seo/DeceptiveTextFaq";
 import useTabScrollMemory from "@/hooks/useTabScrollMemory";
 
 // Lazy-load feature tab components so they only load when their tab is opened
@@ -640,6 +641,7 @@ export default function Home() {
         guest && (tab === "history" || tab === "community") ?
         <GuestInvite kind={tab} /> :
         tab === "analyze" ?
+        <>
         <PullToRefresh onRefresh={refreshAnalyze}>
         <div className="rounded-2xl p-5 sm:p-6 bg-neutral-900 border border-neutral-800 shadow-xl shadow-black/20">
           <div className="mb-7">
@@ -743,7 +745,11 @@ export default function Home() {
               </p>
           }
         </div>
-        </PullToRefresh> :
+        </PullToRefresh>
+        {/* The answer to the question people actually ask a search engine,
+            on the page it belongs to: the analyser. */}
+        <DeceptiveTextFaq />
+        </> :
         tab === "history" ?
         <>
             <div className="flex items-end justify-between mb-5 gap-4">
