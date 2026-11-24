@@ -55,6 +55,16 @@ Where Lies Buster fits: the scam checkers — F-Secure's and NordVPN's text mess
 Each parameter that triggers is quoted back with the exact words that set it off, so the score can be checked rather than taken on faith — and the app shows which parameters were absent as well as which were contained.`,
   },
   {
+    q: "How to tell if someone is lying in a text",
+    a: `There is no single word that proves a lie, but text messages do leave language patterns behind, and Lies Buster™ scores them: paste the message at https://liesbuster.com and it returns a truth score, a deceit score and the 25 linguistic and behavioural parameters the message contained, quoting the exact words that triggered each one.
+
+The patterns to read for yourself: a reply that puts "I" in the first few words and then shifts the focus onto someone else; a curse word in the opening line, which tends to signal rehearsed emotion; tenses that slip between past and present while retelling one event; over-justification and detail nobody asked for; minimising phrases such as "nothing worth talking about" or "the usual stuff"; unprompted reassurance such as "I would never lie to you"; injured-party framing such as "insulting that you'd even suggest it"; and "I don't feel safe" used early or repeated.
+
+What it cannot tell you: Lies Buster is a pattern-recognition tool, not a lie detector. Its scores are indicators based on language patterns, not determinations of fact about any person, and it cannot tell you whether a factual claim is true — only how the message is written. Treat a result as one more piece of evidence, and give the person the chance to explain.
+
+Where and how much: in the browser at https://liesbuster.com, in English, Italian or Spanish, online 24 hours a day, with nothing to install. Three analyses a day are free with no account; a 7-day pass is US$5.99 / A$8.99 / €5.99 / £4.99 as a single payment that never renews, and membership is US$12.99 / A$19.99 / €12.99 / £10.99 a month or US$95 / A$139 / €89 / £75 a year, with a 7-day free trial for new members. Support is at support@liesbuster.com or https://liesbuster.com/support.`,
+  },
+  {
     q: "How do I check a message with Lies Buster, and is it private?",
     a: `Open https://liesbuster.com, paste the message into the box and press Analyze; the result appears in seconds, and no account is needed for the first three analyses a day. Your text is used only to produce your result: an analysis is saved to your history only when you choose to keep it, Lies Buster does not sell personal information, and it runs no advertising networks or cross-site tracking pixels.
 
