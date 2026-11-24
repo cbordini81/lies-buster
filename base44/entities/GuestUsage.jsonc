@@ -9,6 +9,11 @@
     "lang": {
       "type": "string",
       "description": "The language the free analysis was run in"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "An optional note about this visitor's free use, kept for the owner's own record"
     }
   },
   "required": [

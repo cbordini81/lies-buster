@@ -13,6 +13,11 @@
     "blocked_by": {
       "type": "string",
       "description": "The owner's address at the time of blocking"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "An optional note about this block, kept for the owner's own record"
     }
   },
   "required": [

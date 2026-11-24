@@ -9,6 +9,11 @@
     "blocked_user_name": {
       "type": "string",
       "description": "Their name at the time of blocking, so the blocked list can be read without another lookup"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "An optional note about this block, up to 1000 characters"
     }
   },
   "required": [

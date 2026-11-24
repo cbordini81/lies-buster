@@ -23,6 +23,11 @@
       "type": "boolean",
       "default": false,
       "description": "Whether the one-time free first week on the weekly plan has been spent on this address"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "An optional note about this trial record, kept for the owner's own record"
     }
   },
   "required": [

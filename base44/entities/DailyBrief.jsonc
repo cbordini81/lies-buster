@@ -30,6 +30,11 @@
     "guidance": {
       "type": "string",
       "description": "The brief itself, about 190 words of practical guidance for that day"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "An optional note about this brief, kept for the owner's own record"
     }
   },
   "required": [

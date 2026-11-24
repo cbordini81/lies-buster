@@ -35,6 +35,11 @@
     "read": {
       "type": "boolean",
       "default": false
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "An optional note about this notification, up to 1000 characters"
     }
   },
   "required": [

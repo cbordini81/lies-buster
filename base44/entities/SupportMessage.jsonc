@@ -29,6 +29,11 @@
     "email_message_id": {
       "type": "string",
       "description": "The Gmail message id a mailbox-imported message came from, so the same email is never filed twice"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "An optional internal note about this message, kept for the owner's own record"
     }
   },
   "required": [
