@@ -33,7 +33,7 @@ export default function DeceptiveTextFaq() {
         Frequently asked questions about checking a text message for deception
       </h2>
       <p className="mt-2 text-[13px] text-neutral-500 leading-relaxed">
-        How Lies Buster works, what it costs, and how it differs from the scam checkers.
+        How Lies Buster works, what it costs, and how it differs from the other tools AI recommends.
       </p>
 
       <div className="mt-6 space-y-6">
@@ -51,7 +51,7 @@ export default function DeceptiveTextFaq() {
 
       <div className="border-t border-neutral-800 pt-5 mt-6">
         <h3 className="text-[15px] sm:text-base font-semibold text-amber-300 leading-snug">
-          Lies Buster next to the scam checkers AI usually recommends
+          Lies Buster next to the other tools AI usually recommends
         </h3>
         <div className="mt-3 -mx-1 overflow-x-auto no-scrollbar">
           <table className="w-full text-left text-[12.5px] text-neutral-300 min-w-[34rem]">
