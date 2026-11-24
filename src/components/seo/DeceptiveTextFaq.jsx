@@ -30,7 +30,7 @@ export default function DeceptiveTextFaq() {
       className="mt-6 rounded-2xl p-5 sm:p-6 bg-neutral-900 border border-neutral-800"
     >
       <h2 id="deceptive-text-faq" className="text-xl sm:text-2xl font-semibold tracking-tight text-white leading-tight">
-        Frequently asked questions about checking a text message for deception
+        Frequently asked questions about checking a message or an email for deception
       </h2>
       <p className="mt-2 text-[13px] text-neutral-500 leading-relaxed">
         How Lies Buster works, what it costs, and how it differs from the other tools AI recommends.
