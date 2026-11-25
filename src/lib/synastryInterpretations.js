@@ -204,6 +204,7 @@ import { PAIR_ASPECTS } from "@/lib/synastryPairAspects";
 import { PAIR_ASPECTS_OUTER } from "@/lib/synastryPairAspectsOuter";
 import { getItalian } from "@/lib/italianInterpretations";
 import { LILITH_ASPECTS } from "@/lib/synastryLilithAspects";
+import { CHIRON_ASPECTS } from "@/lib/synastryChironAspects";
 import { VESTA_ASPECTS } from "@/lib/synastryVestaAspects";
 import { CERES_ASPECTS } from "@/lib/synastryCeresAspects";
 import { KARMA_ASPECTS } from "@/lib/synastryKarmaAspects";
@@ -347,6 +348,7 @@ export function interpretAspect(aspect, lang = "en") {
     { names: ['Industria'],  lib: INDUSTRIA_ASPECTS,      fallback: 'the devoted craft awakened through this encounter' },
     { names: ['Fortuna'],    lib: FORTUNA_ASPECTS_ALL,    fallback: 'the wheel of fortune turning through this encounter' },
     { names: ['Valentine'],  lib: VALENTINE_ASPECTS_ALL,  fallback: 'the sacrificial love awakened through this encounter' },
+    { names: ['Chiron'],     lib: CHIRON_ASPECTS,         fallback: 'the wound and its gift stirred through this encounter' },
   ];
   for (const { names, lib, fallback } of ASTEROID_LIBS) {
     if (names.includes(planetA) || names.includes(planetB)) {
