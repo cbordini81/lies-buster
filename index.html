@@ -5,6 +5,10 @@
     <link rel="icon" type="image/png" href="https://media.base44.com/images/public/6aafd5c24c489833c29eef62/efa7fb120_logo.png" />
     <link rel="apple-touch-icon" href="https://media.base44.com/images/public/6aafd5c24c489833c29eef62/efa7fb120_logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- Marks the document before anything paints: a browser that runs scripts
+         is about to draw the app, so the crawler copy in #root is hidden at
+         once instead of being seen and then swapped out. -->
+    <script>document.documentElement.classList.add("js");</script>
     <link rel="manifest" href="/manifest.json" />
     <title>Lies Buster — check whether a text message or email sounds deceptive</title>
     <meta name="description" content="Paste a text message, email or chat into Lies Buster and get a truth score and a deceit score built from a professional linguistic and behavioural analysis, with the wording behind each one. Two analyses free, no account needed." />
@@ -71,6 +75,10 @@
          colours and spacing untouched once React takes over the page. -->
     <style>
       #root > .static-shell { background: #0a0a0a; color: #e5e5e5; font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; min-height: 100vh; padding: 2.5rem 1.25rem 3rem; line-height: 1.7; box-sizing: border-box; }
+      /* A browser with scripts gets the app, so this copy is hidden the moment
+         the page loads — it is here for crawlers, never to be seen. The dark
+         ground stays, so the first paint is the app's own colour, not white. */
+      html.js #root > .static-shell > * { display: none; }
       #root > .static-shell > * { max-width: 46rem; margin-left: auto; margin-right: auto; }
       #root > .static-shell h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 1rem; color: #fff; }
       #root > .static-shell h2 { font-size: 1.1rem; margin: 2rem 0 0.5rem; color: #fbbf24; }
