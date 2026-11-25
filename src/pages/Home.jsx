@@ -20,6 +20,8 @@ import FirstVisitIntro from "@/components/FirstVisitIntro";
 import GuestInvite from "@/components/GuestInvite";
 import GuestLimitNote from "@/components/GuestLimitNote";
 import SocialProof from "@/components/SocialProof";
+import AppStoreBadge from "@/components/AppStoreBadge";
+import AppStorePrompt from "@/components/AppStorePrompt";
 import CommunityAmbience from "@/components/CommunityAmbience";
 import MobileTabBar from "@/components/MobileTabBar";
 import LegalLinks from "@/components/LegalLinks";
@@ -650,6 +652,9 @@ export default function Home() {
         <GuestInvite kind={tab} /> :
         tab === "analyze" ?
         <>
+        {/* iPhone and iPad visitors in a browser are invited to the App Store
+            listing; everyone else never sees it. */}
+        <AppStorePrompt />
         <PullToRefresh onRefresh={refreshAnalyze}>
         <div className="rounded-2xl p-4 sm:p-6 bg-neutral-900 border border-neutral-800 shadow-xl shadow-black/20">
           <div className="mb-4 sm:mb-7">
@@ -705,6 +710,12 @@ export default function Home() {
             </Card>
 
             <SocialProof />
+
+            {/* The store listing, right under the proof line: the phone app is
+                the other way to use it, never the only one. */}
+            <div className="mt-4 flex justify-center">
+              <AppStoreBadge />
+            </div>
 
             {guest && guestLeft > 0 && !guestLimited &&
             <p className="mt-3 text-[13px] text-neutral-400 text-center">
