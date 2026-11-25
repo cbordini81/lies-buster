@@ -215,8 +215,8 @@ export default function PricingPlans() {
   return localize(
     <div>
       <div className="mb-7 text-center">
-        <h2 className="text-3xl font-semibold tracking-tight text-slate-900">{t("plans.heading")}</h2>
-        <p className="mt-2 text-slate-500 text-[15px]">{t("plans.subheading")}</p>
+        <h2 className="text-3xl font-semibold tracking-tight text-neutral-100">{t("plans.heading")}</h2>
+        <p className="mt-2 text-neutral-400 text-[15px]">{t("plans.subheading")}</p>
       </div>
 
       <TrialStatusNote />
@@ -228,28 +228,28 @@ export default function PricingPlans() {
           return localize(
             <Card
               key={plan.id}
-              className={`p-6 rounded-2xl shadow-sm flex flex-col relative ${plan.highlight ? "border-slate-900 ring-2 ring-slate-900" : "border-slate-200/80"}`}>
+              className={`p-6 rounded-2xl shadow-sm flex flex-col relative bg-neutral-900 ${plan.highlight ? "border-amber-500/40 ring-2 ring-amber-500/25" : "border-neutral-800"}`}>
               
               {plan.badgeKey &&
-              <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-semibold px-3 py-1 rounded-full whitespace-nowrap">
+              <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-400 text-black text-xs font-semibold px-3 py-1 rounded-full whitespace-nowrap">
                    {t(plan.badgeKey)}
                  </span>
                }
                <div className="flex items-center gap-2 mb-1">
-                 <Icon className="w-5 h-5 text-slate-700" />
-                <h3 className="text-lg font-semibold text-slate-900">{t(plan.nameKey)}</h3>
+                 <Icon className="w-5 h-5 text-neutral-400" />
+                <h3 className="text-lg font-semibold text-neutral-100">{t(plan.nameKey)}</h3>
                </div>
-              <p className="text-xs text-slate-500 mb-4">{t(plan.descKey)}</p>
+              <p className="text-xs text-neutral-400 mb-4">{t(plan.descKey)}</p>
                <div className="flex items-baseline gap-1.5 mb-1">
-                 <span className="text-3xl font-bold text-slate-900">{price?.display || ""}</span>
-                <span className="text-sm text-slate-500">{t(plan.periodKey)}</span>
+                 <span className="text-3xl font-bold text-neutral-100">{price?.display || ""}</span>
+                <span className="text-sm text-neutral-400">{t(plan.periodKey)}</span>
                </div>
               <div className="mb-4">
                 {/* The membership plans carry the free week into a real charge:
                     nothing is taken now, and the first payment lands when the
                     week ends. */}
                 {plan.id !== "pass" && trialEnd &&
-                <p className="text-[11px] font-medium text-emerald-700 bg-emerald-50 rounded-lg px-2 py-1.5 leading-snug">
+                <p className="text-[11px] font-medium text-emerald-300 bg-emerald-500/10 rounded-lg px-2 py-1.5 leading-snug">
                     {t("plans.trialConverts", {
                     date: new Date(trialEnd).toLocaleDateString(lang === "it" ? "it-IT" : lang === "es" ? "es-ES" : "en-GB", { day: "numeric", month: "short" }),
                     price: price?.display || "",
@@ -260,7 +260,7 @@ export default function PricingPlans() {
               </div>
               <ul className="space-y-2 mb-6 flex-1">
                 {plan.featureKeys.map((f, i) =>
-                <li key={i} className="flex items-start gap-2 text-sm text-slate-600">
+                <li key={i} className="flex items-start gap-2 text-sm text-neutral-300">
                     <Check className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" /> {t(f)}
                   </li>
                 )}
@@ -269,7 +269,7 @@ export default function PricingPlans() {
                 onClick={() => handleSubscribe(plan)}
                 disabled={loadingId === plan.id || loadingId === `paypal-${plan.id}`}
                 variant={plan.highlight ? "default" : "outline"}
-                className={`w-full rounded-full ${plan.highlight ? "bg-slate-900 hover:bg-slate-800 text-white" : "border-slate-300 text-slate-900 hover:bg-slate-50"}`}>
+                className={`w-full rounded-full ${plan.highlight ? "bg-amber-400 hover:bg-amber-300 text-black border-amber-400" : "border-neutral-700 text-neutral-200 hover:bg-neutral-800 hover:text-white"}`}>
                 
                 {loadingId === plan.id ? "…" : t(plan.buyKey || "plans.subscribe")}
               </Button>
@@ -297,7 +297,7 @@ export default function PricingPlans() {
         <button
           key={c}
           onClick={() => setOverride(c)}
-          className={`text-xs px-2.5 py-1 rounded-full border transition ${currency === c ? "bg-slate-900 text-white border-slate-900" : "text-slate-500 border-slate-200 hover:bg-slate-50"}`}>
+          className={`text-xs px-2.5 py-1 rounded-full border transition ${currency === c ? "bg-amber-400 text-black border-amber-400" : "text-neutral-400 border-neutral-700 hover:bg-neutral-800"}`}>
           
             {CURRENCY_LABELS[c]}
           </button>
@@ -310,7 +310,7 @@ export default function PricingPlans() {
           value={promoCode}
           onChange={(e) => {setPromoCode(e.target.value.toUpperCase());setPromoError("");}}
           placeholder={t("plans.promo")}
-          className="text-sm px-3 py-1.5 rounded-full border border-slate-200 text-slate-700 text-center w-32 focus:outline-none focus:border-slate-400" />
+          className="text-sm px-3 py-1.5 rounded-full border border-neutral-700 bg-neutral-900 text-neutral-200 placeholder:text-neutral-500 text-center w-32 focus:outline-none focus:border-neutral-500" />
         
       </div>
       {promoCode && !promoError &&

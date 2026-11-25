@@ -156,13 +156,13 @@ export default function StorePlans({ onPurchased }) {
             key={plan.id}
             onClick={() => buy(plan.id)}
             disabled={!!busy}
-            className="w-full flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-4 py-2.5 text-left transition hover:border-slate-400 disabled:opacity-60"
+            className="w-full flex items-center justify-between gap-3 rounded-xl border border-neutral-800 px-4 py-2.5 text-left transition hover:border-neutral-600 disabled:opacity-60"
           >
             <span>
-              <span className="block text-sm font-semibold text-slate-900">
+              <span className="block text-sm font-semibold text-neutral-100">
                 {t(plan.nameKey)}
               </span>
-              <span className="block text-xs text-slate-500">
+              <span className="block text-xs text-neutral-400">
                 {prices[plan.id] ? prices[plan.id] + t(plan.periodKey) : t(plan.periodKey)}
               </span>
               {freeWeek[plan.id] && !storeTrialSpent && (
@@ -171,14 +171,14 @@ export default function StorePlans({ onPurchased }) {
                     {t("plans.trial.weekly")}
                   </span>
                   {prices[plan.id] && (
-                    <span className="block text-[11px] text-slate-500">
+                    <span className="block text-[11px] text-neutral-400">
                       {t("plans.trial.then", { price: prices[plan.id] + t(plan.periodKey) })}
                     </span>
                   )}
                 </>
               )}
             </span>
-            <span className="shrink-0 text-sm font-medium text-slate-900">
+            <span className="shrink-0 text-sm font-medium text-amber-300">
               {busy === plan.id
                 ? t("store.working")
                 : t("store.subscribe")}

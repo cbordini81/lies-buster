@@ -27,7 +27,7 @@ export default function MembershipDialog({ open, onOpenChange }) {
 
   return localize(
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[92dvh] w-[95vw] max-w-4xl overflow-y-auto rounded-3xl border-slate-200 p-0 [&>button]:text-white [&>button]:opacity-80">
+      <DialogContent className="max-h-[92dvh] w-[95vw] max-w-4xl overflow-y-auto rounded-3xl border-neutral-800 bg-neutral-950 p-0 [&>button]:text-white [&>button]:opacity-80">
         <DialogTitle className="sr-only">{t("subDialog.title")}</DialogTitle>
 
         <div className="relative overflow-hidden bg-slate-900 px-6 pb-7 pt-9 text-center">
@@ -52,13 +52,13 @@ export default function MembershipDialog({ open, onOpenChange }) {
           </p>
           <ul className="mx-auto mt-4 grid max-w-2xl gap-2 sm:grid-cols-2">
             {FEATURE_KEYS.map((key) => (
-              <li key={key} className="flex items-start gap-2.5 text-sm text-slate-700">
+              <li key={key} className="flex items-start gap-2.5 text-sm text-neutral-300">
                 <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" /> {t(key)}
               </li>
             ))}
           </ul>
 
-          <div className="mt-8 border-t border-slate-100 pt-7">
+          <div className="mt-8 border-t border-neutral-800 pt-7">
             <PricingPlans />
           </div>
 

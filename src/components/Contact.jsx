@@ -50,36 +50,36 @@ export default function Contact() {
   return localize(
     <div className="max-w-2xl mx-auto">
       <div className="mb-7">
-        <h2 className="text-3xl font-semibold tracking-tight text-slate-900 leading-tight">{t("support.heading")}</h2>
-        <p className="mt-2 text-slate-500 text-[15px] leading-relaxed">
+        <h2 className="text-3xl font-semibold tracking-tight text-neutral-100 leading-tight">{t("support.heading")}</h2>
+        <p className="mt-2 text-neutral-400 text-[15px] leading-relaxed">
           {t("support.subheading")}
         </p>
       </div>
 
-      <Card className="p-6 shadow-sm border-slate-200/80 rounded-2xl">
+      <Card className="p-6 shadow-sm border-neutral-800 bg-neutral-900 rounded-2xl">
         {sent ? (
           <div className="flex flex-col items-center text-center py-10">
             <div className="w-14 h-14 rounded-full bg-emerald-100 flex items-center justify-center mb-4">
               <Check className="w-7 h-7 text-emerald-600" />
             </div>
-            <h3 className="text-xl font-semibold text-slate-900">{t("support.sent")}</h3>
-            <Button variant="outline" size="sm" className="mt-5 rounded-full" onClick={() => setSent(false)}>
+            <h3 className="text-xl font-semibold text-neutral-100">{t("support.sent")}</h3>
+            <Button variant="outline" size="sm" className="mt-5 rounded-full border-neutral-700 text-neutral-200 hover:bg-neutral-800 hover:text-white" onClick={() => setSent(false)}>
               {t("support.send")}
             </Button>
           </div>
         ) : (
           <form onSubmit={submit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">{t("support.name")}</label>
-              <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("support.name")} className="rounded-xl" />
+              <label className="block text-sm font-medium text-neutral-300 mb-1.5">{t("support.name")}</label>
+              <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("support.name")} className="rounded-xl border-neutral-700 bg-neutral-900 text-neutral-100 placeholder:text-neutral-500" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">{t("support.email")}</label>
-              <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t("support.emailPlaceholder")} className="rounded-xl" />
+              <label className="block text-sm font-medium text-neutral-300 mb-1.5">{t("support.email")}</label>
+              <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t("support.emailPlaceholder")} className="rounded-xl border-neutral-700 bg-neutral-900 text-neutral-100 placeholder:text-neutral-500" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">{t("support.message")}</label>
-              <Textarea value={message} onChange={(e) => setMessage(e.target.value)} placeholder={t("support.message")} className="min-h-[140px] resize-y rounded-xl" />
+              <label className="block text-sm font-medium text-neutral-300 mb-1.5">{t("support.message")}</label>
+              <Textarea value={message} onChange={(e) => setMessage(e.target.value)} placeholder={t("support.message")} className="min-h-[140px] resize-y rounded-xl border-neutral-700 bg-neutral-900 text-neutral-100 placeholder:text-neutral-500" />
             </div>
 
             {/* Honeypot: hidden from real users, bots fill it and get silently rejected */}
@@ -89,13 +89,13 @@ export default function Contact() {
             </div>
 
             {error && (
-              <div className="flex items-center gap-2 text-sm text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
+              <div className="flex items-center gap-2 text-sm text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-lg px-3 py-2">
                 <AlertCircle className="w-4 h-4 shrink-0" /> {error}
               </div>
             )}
 
             <div className="flex items-center justify-end pt-1">
-              <Button type="submit" disabled={sending} className="bg-slate-900 hover:bg-slate-800 text-white rounded-full">
+              <Button type="submit" disabled={sending} className="bg-amber-400 hover:bg-amber-300 text-black font-semibold rounded-full">
                 {sending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Send className="w-4 h-4 mr-2" />}
                 {sending ? t("support.sending") : t("support.send")}
               </Button>

@@ -20,12 +20,12 @@ export default function FeatureBottomBar({ setTab, twinFlamesUnlocked, soulUnloc
           onClick={goTwinFlames}
           className={`flex flex-col items-center gap-1.5 p-4 sm:p-5 rounded-2xl border transition active:scale-95 ${
             twinFlamesUnlocked
-              ? "bg-red-50/60 border-red-200/60 hover:bg-red-50"
-              : "bg-slate-50 border-slate-200 opacity-80"
+              ? "bg-red-500/10 border-red-500/25 hover:bg-red-500/15"
+              : "bg-neutral-900 border-neutral-800 opacity-80"
           }`}
         >
           <FireFlame size={26} />
-          <span className="text-sm font-semibold text-red-800">{t("tab.twinflames")}</span>
+          <span className="text-sm font-semibold text-red-300">{t("tab.twinflames")}</span>
           {!twinFlamesUnlocked && (
             <span className="flex items-center gap-1 text-[10px] italic text-red-500/70">
               <Lock className="w-3 h-3" />
@@ -37,8 +37,8 @@ export default function FeatureBottomBar({ setTab, twinFlamesUnlocked, soulUnloc
           onClick={goSoul}
           className={`flex flex-col items-center gap-1.5 p-4 sm:p-5 rounded-2xl border transition active:scale-95 ${
             soulUnlocked
-              ? "bg-violet-50/60 border-violet-200/60 hover:bg-violet-50"
-              : "bg-slate-50 border-slate-200 opacity-80"
+              ? "bg-violet-500/10 border-violet-500/25 hover:bg-violet-500/15"
+              : "bg-neutral-900 border-neutral-800 opacity-80"
           }`}
         >
           <span className="animate-soul-glimmer inline-flex items-center">
