@@ -4,7 +4,7 @@
   "properties": {
     "key": {
       "type": "string",
-      "description": "A hashed fingerprint of the visiting connection, so one visitor's three free daily analyses are counted together without keeping their address"
+      "description": "A hashed fingerprint of the visiting connection, so one visitor's two free analyses in total are counted together without keeping their address"
     },
     "lang": {
       "type": "string",
