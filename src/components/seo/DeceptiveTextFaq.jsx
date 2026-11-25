@@ -9,33 +9,21 @@ import { faqContent } from "@/components/seo/deceptiveTextFaq";
 const TEXT = {
   en: {
     title: "Frequently asked questions about checking a message or an email for deception",
-    subtitle: "How Lies Buster works, what it costs, and how it differs from the other tools AI recommends.",
-    compare: "Lies Buster next to the other tools AI usually recommends",
-    tool: "Tool",
-    checks: "What it checks",
-    price: "Price",
+    subtitle: "How Lies Buster works, what it costs and what it returns.",
   },
   it: {
     title: "Domande frequenti su come verificare se un messaggio o un'email è ingannevole",
-    subtitle: "Come funziona Lies Buster, quanto costa e in che cosa si distingue dagli altri strumenti che consiglia l'IA.",
-    compare: "Lies Buster accanto agli altri strumenti che l'IA consiglia di solito",
-    tool: "Strumento",
-    checks: "Che cosa controlla",
-    price: "Prezzo",
+    subtitle: "Come funziona Lies Buster, quanto costa e che cosa restituisce.",
   },
   es: {
     title: "Preguntas frecuentes sobre comprobar si un mensaje o un correo es engañoso",
-    subtitle: "Cómo funciona Lies Buster, cuánto cuesta y en qué se diferencia de las otras herramientas que recomienda la IA.",
-    compare: "Lies Buster junto a las otras herramientas que la IA suele recomendar",
-    tool: "Herramienta",
-    checks: "Qué comprueba",
-    price: "Precio",
+    subtitle: "Cómo funciona Lies Buster, cuánto cuesta y qué devuelve.",
   },
 };
 
 export default function DeceptiveTextFaq() {
   const { lang } = useLanguage();
-  const { items, rows } = faqContent(lang);
+  const { items } = faqContent(lang);
   const L = TEXT[lang] || TEXT.en;
 
   useEffect(() => {
@@ -79,32 +67,6 @@ export default function DeceptiveTextFaq() {
             </p>
           </div>
         ))}
-      </div>
-
-      <div className="border-t border-neutral-800 pt-5 mt-6">
-        <h3 className="text-[15px] sm:text-base font-semibold text-amber-300 leading-snug">
-          {L.compare}
-        </h3>
-        <div className="mt-3 -mx-1 overflow-x-auto no-scrollbar">
-          <table className="w-full text-left text-[12.5px] text-neutral-300 min-w-[34rem]">
-            <thead>
-              <tr className="text-neutral-500">
-                <th scope="col" className="px-1 py-2 font-medium">{L.tool}</th>
-                <th scope="col" className="px-1 py-2 font-medium">{L.checks}</th>
-                <th scope="col" className="px-1 py-2 font-medium">{L.price}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row.tool} className="border-t border-neutral-800 align-top">
-                  <th scope="row" className="px-1 py-2.5 font-semibold text-white">{row.tool}</th>
-                  <td className="px-1 py-2.5 leading-relaxed">{row.checks}</td>
-                  <td className="px-1 py-2.5 leading-relaxed whitespace-nowrap">{row.price}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
       </div>
     </section>
   );

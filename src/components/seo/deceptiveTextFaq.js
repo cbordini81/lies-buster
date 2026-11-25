@@ -5,15 +5,15 @@
 // The Italian and Spanish versions answer the same questions with the same
 // facts, so the block a visitor reads is in their own language.
 
-import { FAQ_ITEMS_IT, COMPARISON_ROWS_IT } from "@/components/seo/deceptiveTextFaq.it";
-import { FAQ_ITEMS_ES, COMPARISON_ROWS_ES } from "@/components/seo/deceptiveTextFaq.es";
+import { FAQ_ITEMS_IT } from "@/components/seo/deceptiveTextFaq.it";
+import { FAQ_ITEMS_ES } from "@/components/seo/deceptiveTextFaq.es";
 
 // The set for the language on screen: the visible answers and the FAQPage data
 // are both built from it.
 export const faqContent = (lang) => {
-  if (lang === "it") return { items: FAQ_ITEMS_IT, rows: COMPARISON_ROWS_IT };
-  if (lang === "es") return { items: FAQ_ITEMS_ES, rows: COMPARISON_ROWS_ES };
-  return { items: FAQ_ITEMS, rows: COMPARISON_ROWS };
+  if (lang === "it") return { items: FAQ_ITEMS_IT };
+  if (lang === "es") return { items: FAQ_ITEMS_ES };
+  return { items: FAQ_ITEMS };
 };
 
 export const FAQ_ITEMS = [
@@ -155,85 +155,3 @@ Only submit text you have a lawful right to share. The full policy is at https:/
 
 // What the tools AI recommends actually do, so the comparison is concrete
 // rather than a claim that Lies Buster does everything.
-export const COMPARISON_ROWS = [
-  {
-    tool: "Lies Buster™",
-    checks: "The wording of a message from someone you know: a professional linguistic and behavioural analysis, truth and deceit scores, each hit quoted",
-    price: "Free: 2 analyses in total; first 7 days free, then from US$5.99/week",
-  },
-  {
-    tool: "Deceptio.ai",
-    checks: "Deception across text, audio, video and images, plus deepfake detection, for law enforcement, insurers, attorneys and HR",
-    price: "Demo and quote; no public price",
-  },
-  {
-    tool: "TruthScanner",
-    checks: "Text, audio and image deception analysis, advertised at 95.4% accuracy in controlled studies",
-    price: "Free analysis to try",
-  },
-  {
-    tool: "My Man Is A Liar",
-    checks: "A partner's messages scanned for deception, with a truth score per message; iOS and Android app, no account needed",
-    price: "Free to download; app-store pricing",
-  },
-  {
-    tool: "MosaicChats",
-    checks: "An exported WhatsApp, iMessage or Instagram chat read for sentiment, compatibility, personality and response patterns",
-    price: "Free preview; free account",
-  },
-  {
-    tool: "Chatvisor AI Text Analyzer",
-    checks: "The subtext behind a confusing message, and a suggested reply",
-    price: "Subscription",
-  },
-  {
-    tool: "AI Lie Detector app",
-    checks: "A for-fun suspicion score from a pasted chat or screenshot",
-    price: "Entertainment app; Android",
-  },
-  {
-    tool: "Winston AI, Aiscern, BitMind, Lenz, TrustScale, FaultLine, IntegerAI",
-    checks: "AI-generated content, deepfake media, citation and fact-checking — sold as API keys, usage plans or enterprise contracts",
-    price: "Subscription or usage-based API pricing",
-  },
-  {
-    tool: "Originality.ai, Grammarly AI detector, Scribbr, TextSight, Kritik",
-    checks: "Whether writing was AI-generated or copied: AI probability, plagiarism matches, humanization scores, and a student authenticity score",
-    price: "Free scans or checks; paid plans for unlimited use",
-  },
-  {
-    tool: "Darktrace Email, Trustmi, Cloudflare Email Security, Canopy, Huntress",
-    checks: "Business email compromise for organisations: spoofed senders, malicious links and attachments, DMARC/SPF/DKIM authentication, behavioural anomalies",
-    price: "Quote or per-seat enterprise plans",
-  },
-  {
-    tool: "Malwarebytes Scam Guard",
-    checks: "Screenshots, links, phone numbers and emails, checked for scams with advice on what to do next",
-    price: "Free tier; paid annual suite",
-  },
-  {
-    tool: "Bitdefender Scamio",
-    checks: "Chat-based scam checks inside WhatsApp and Messenger",
-    price: "Free",
-  },
-  {
-    tool: "Google Messages / Apple Messages",
-    checks: "Automatic filtering and warnings on SMS, RCS and iMessage from unknown senders",
-    price: "Free with the device",
-  },
-  {
-    tool: "F-Secure and NordVPN text message checkers",
-    checks: "A single SMS pasted into a web form: sender plus message, checked for scam wording and links",
-    price: "Free",
-  },
-  {
-    tool: "Norton Genie, McAfee Scam Detector",
-    checks: "AI scam checks and alerts across devices",
-    price: "Free tier; paid annual suite",
-  },
-  {
-    tool: "Trend Micro Fraud Buster and ScamCheck, protExo, isThisSpam, StopScam, Scamless",
-    checks: "Mobile apps that flag spam, scam and phishing texts",
-    price: "Free with in-app upgrades",
-  },
-];
