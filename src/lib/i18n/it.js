@@ -109,7 +109,7 @@ const it = {
   "toast.soulSealed.body": "Il tema Draconico dello strato più profondo della tua anima — le memorie karmiche, i doni e i nodi che porti da vite precedenti — si sblocca a 400 verdetti.",
 
   // Feature unlock hints (inline, shown on locked feature buttons)
-  "features.toUnlock": "{n} per sbloccare",
+  "features.toUnlock": "{n} analisi in più per sbloccare",
 
   // Success
   "success.subscription": "Abbonamento attivo — grazie per esserti abbonato a Lies Buster Premium!",
@@ -319,29 +319,29 @@ const it = {
 "astro.preview.description": "Le tue letture astrologiche natali e di sinastria — le stelle riflettono ciò che il tuo discernimento ha già scoperto. Vedi la ruota del tuo tema, l'ascendente, i significati dei pianeti nelle case e gli aspetti karmici tra due persone.",
   "preview.title": "Il Calcolo dell'Astrologo",
   "preview.gift": "Un dono per chi ha percorso l'antica strada dei venti verdetti.",
-  "preview.unlocksAt": "Questa lettura si sblocca a 20 analisi",
+  "preview.unlocksAt": "Questa lettura si sblocca a 20 analisi — nessun credito, nessun costo aggiuntivo",
   "preview.walkRoad": "Percorri l'antica strada — completa altri {n} {reckoning} — e le stelle specchieranno ciò che il tuo discernimento ha già svelato.",
   "preview.reckoningSingular": "verdettto",
   "preview.reckoningPlural": "verdetti",
   "preview.yourJourney": "Il tuo percorso",
   "preview.glimpse": "Un assaggio di ciò che attende",
-  "preview.sealedUntil": "Sigillato fino a 20",
+  "preview.sealedUntil": "Sigillato fino a 20 analisi",
 
   // Twin Flames preview
   "twinflames.preview.title": "Fiamme Gemelle",
   "twinflames.preview.description": "La lettura astrologica karmica definitiva del contratto animico tra due fiamme — i vertici, i nodi, gli asteroidi del karma e del destino, gli angoli che legano e molto altro. Una vera mappa del vostro percorso divino congiunto.",
-  "twinflames.preview.unlocksAt": "Questa lettura si sblocca a 250 analisi",
+  "twinflames.preview.unlocksAt": "Questa lettura si sblocca a 250 analisi — nessun credito, nessun costo aggiuntivo",
   "twinflames.preview.walkRoad": "Completa altri {n} {reckoning} e la fiamma si accenderà — il tema karmico tra te e la tua fiamma gemella sarà rivelato.",
   "twinflames.preview.yourJourney": "Il tuo percorso",
-  "twinflames.preview.sealedUntil": "Sigillato fino a 250",
+  "twinflames.preview.sealedUntil": "Sigillato fino a 250 analisi",
 
   // Soul preview
   "soul.preview.title": "Anima",
   "soul.preview.description": "Il tema Draconico dello strato più profondo della tua anima — le memorie karmiche, i doni e i nodi che porti da vite precedenti. Confronta il tuo tema natale con il tema Draconico per vedere cosa la tua anima ha portato in questa vita.",
-  "soul.preview.unlocksAt": "Questa lettura si sblocca a 400 analisi",
+  "soul.preview.unlocksAt": "Questa lettura si sblocca a 400 analisi — nessun credito, nessun costo aggiuntivo",
   "soul.preview.walkRoad": "Completa altri {n} {reckoning} e il cancello d'argento si aprirà — lo strato più profondo della tua anima sarà rivelato.",
   "soul.preview.yourJourney": "Il tuo percorso",
-  "soul.preview.sealedUntil": "Sigillato fino a 400",
+  "soul.preview.sealedUntil": "Sigillato fino a 400 analisi",
 
   // Full Moon intro
   "dailies.heading": "Il Giorno",
@@ -377,7 +377,7 @@ const it = {
   "trends.elevation": "L'elevazione",
   "trends.elevationSub": "Ogni verità che nomini ti solleva più in alto — un respiro diventato brezza, una radice diventata ala.",
   "trends.analysisVolume": "Volume delle analisi",
-  "trends.reach90": "✦ Raggiungi 20 passi di potere per sbloccare la tua lettura astrologica personale gratuita.",
+  "trends.reach90": "✦ Raggiungi 20 analisi per sbloccare la tua lettura astrologica personale gratuita.",
 
   // Astro reading extras
   "astro.printReading": "Stampa lettura",

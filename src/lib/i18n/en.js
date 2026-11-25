@@ -109,7 +109,7 @@ const en = {
   "toast.soulSealed.body": "The Draconic chart of your soul's deeper layer — the karmic memories, gifts and knots you carry from past lives — unlocks at 400 reckonings.",
 
   // Feature unlock hints (inline, shown on locked feature buttons)
-  "features.toUnlock": "{n} to unlock",
+  "features.toUnlock": "{n} more analyses to unlock",
 
   // Success
   "success.subscription": "Subscription active — thanks for subscribing to Lies Buster Premium!",
@@ -319,29 +319,29 @@ const en = {
 "astro.preview.description": "Your personal natal and synastry astrology readings — the stars mirror what your own discernment has already uncovered. See your chart wheel, rising sign, planet-in-house meanings, and the karmic aspects between two people.",
   "preview.title": "The Astrologer's Reckoning",
   "preview.gift": "A gift for those who have walked the ancient road of twenty reckonings.",
-  "preview.unlocksAt": "This reading unlocks at 20 analyses",
+  "preview.unlocksAt": "This reading unlocks at 20 analyses — no credits, nothing extra to pay",
   "preview.walkRoad": "Walk the ancient road — complete {n} more {reckoning} — and the stars will mirror what your own discernment has already uncovered.",
   "preview.reckoningSingular": "reckoning",
   "preview.reckoningPlural": "reckonings",
   "preview.yourJourney": "Your journey",
   "preview.glimpse": "A glimpse of what awaits",
-  "preview.sealedUntil": "Sealed until 20",
+  "preview.sealedUntil": "Sealed until 20 analyses",
 
   // Twin Flames preview
   "twinflames.preview.title": "Twin Flames",
   "twinflames.preview.description": "The ultimate karmic astrology reading of the soul contract between two flames — the vertices, the nodes, the asteroids of karma and destiny, the angles that bind and so much more. A true map of your joint divine path.",
-  "twinflames.preview.unlocksAt": "This reading unlocks at 250 analyses",
+  "twinflames.preview.unlocksAt": "This reading unlocks at 250 analyses — no credits, nothing extra to pay",
   "twinflames.preview.walkRoad": "Complete {n} more {reckoning} and the flame will ignite — the karmic chart of you and your twin will be revealed.",
   "twinflames.preview.yourJourney": "Your journey",
-  "twinflames.preview.sealedUntil": "Sealed until 250",
+  "twinflames.preview.sealedUntil": "Sealed until 250 analyses",
 
   // Soul preview
   "soul.preview.title": "Soul",
   "soul.preview.description": "The Draconic chart of your soul's deeper layer — the karmic memories, gifts and knots you carry from past lives. Compare your natal chart with your Draconic chart to see what your soul brought into this life.",
-  "soul.preview.unlocksAt": "This reading unlocks at 400 analyses",
+  "soul.preview.unlocksAt": "This reading unlocks at 400 analyses — no credits, nothing extra to pay",
   "soul.preview.walkRoad": "Complete {n} more {reckoning} and the silver gate will open — the deeper layer of your soul will be revealed.",
   "soul.preview.yourJourney": "Your journey",
-  "soul.preview.sealedUntil": "Sealed until 400",
+  "soul.preview.sealedUntil": "Sealed until 400 analyses",
 
   // Full Moon intro
   "dailies.heading": "Dailies",
@@ -377,7 +377,7 @@ const en = {
   "trends.elevation": "The elevation",
   "trends.elevationSub": "Each truth you name lifts you higher — a breath become a breeze, a root become a wing.",
   "trends.analysisVolume": "Analysis volume",
-  "trends.reach90": "✦ Reach 20 power steps to unlock your free personal astro reading.",
+  "trends.reach90": "✦ Reach 20 analyses to unlock your free personal astro reading.",
 
   // Astro reading extras
   "astro.printReading": "Print Reading",

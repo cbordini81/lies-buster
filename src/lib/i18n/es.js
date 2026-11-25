@@ -109,7 +109,7 @@ const es = {
   "toast.soulSealed.body": "La carta Dracónica de la capa más profunda de tu alma — las memorias kármicas, los dones y los nudos que llevas de vidas pasadas — se desbloquea a 400 veredictos.",
 
   // Feature unlock hints (inline, shown on locked feature buttons)
-  "features.toUnlock": "{n} para desbloquear",
+  "features.toUnlock": "{n} análisis más para desbloquear",
 
   // Success
   "success.subscription": "Suscripción activa — ¡gracias por suscribirte a Lies Buster Premium!",
@@ -327,29 +327,29 @@ const es = {
 "astro.preview.description": "Tus lecturas astrológicas natales y de sinastria — las estrellas reflejan lo que tu propio discernimiento ya ha descubierto. Ve la rueda de tu carta, el ascendente, los significados de los planetas en las casas y los aspectos kármicos entre dos personas.",
   "preview.title": "El Cómputo del Astrólogo",
   "preview.gift": "Un regalo para quienes han recorrido el antiguo camino de veinte veredictos.",
-  "preview.unlocksAt": "Esta lectura se desbloquea a 20 análisis",
+  "preview.unlocksAt": "Esta lectura se desbloquea a 20 análisis — sin créditos ni coste adicional",
   "preview.walkRoad": "Recorre el antiguo camino — completa {n} {reckoning} más — y las estrellas reflejarán lo que tu propio discernimiento ya ha descubierto.",
   "preview.reckoningSingular": "veredicto",
   "preview.reckoningPlural": "veredictos",
   "preview.yourJourney": "Tu viaje",
   "preview.glimpse": "Un vistazo de lo que espera",
-  "preview.sealedUntil": "Sellado hasta 20",
+  "preview.sealedUntil": "Sellado hasta 20 análisis",
 
   // Twin Flames preview
   "twinflames.preview.title": "Llamas Gemelas",
   "twinflames.preview.description": "La lectura astrológica kármica definitiva del contrato de alma entre dos llamas — los vértices, los nodos, los asteroides del karma y el destino, los ángulos que atan y mucho más. Un verdadero mapa de su camino divino conjunto.",
-  "twinflames.preview.unlocksAt": "Esta lectura se desbloquea a 250 análisis",
+  "twinflames.preview.unlocksAt": "Esta lectura se desbloquea a 250 análisis — sin créditos ni coste adicional",
   "twinflames.preview.walkRoad": "Completa {n} {reckoning} más y la llama se encenderá — la carta kármica entre tú y tu llama gemela será revelada.",
   "twinflames.preview.yourJourney": "Tu viaje",
-  "twinflames.preview.sealedUntil": "Sellado hasta 250",
+  "twinflames.preview.sealedUntil": "Sellado hasta 250 análisis",
 
   // Soul preview
   "soul.preview.title": "Alma",
   "soul.preview.description": "La carta Dracónica de la capa más profunda de tu alma — las memorias kármicas, los dones y los nudos que llevas de vidas pasadas. Compara tu carta natal con tu carta Dracónica para ver lo que tu alma trajo a esta vida.",
-  "soul.preview.unlocksAt": "Esta lectura se desbloquea a 400 análisis",
+  "soul.preview.unlocksAt": "Esta lectura se desbloquea a 400 análisis — sin créditos ni coste adicional",
   "soul.preview.walkRoad": "Completa {n} {reckoning} más y la puerta de plata se abrirá — la capa más profunda de tu alma será revelada.",
   "soul.preview.yourJourney": "Tu viaje",
-  "soul.preview.sealedUntil": "Sellado hasta 400",
+  "soul.preview.sealedUntil": "Sellado hasta 400 análisis",
 
   // Full Moon intro
   "dailies.heading": "El Día",
@@ -385,7 +385,7 @@ const es = {
   "trends.elevation": "La elevación",
   "trends.elevationSub": "Cada verdad que nombras te eleva más alto — un aliento convertido en brisa, una raíz convertida en ala.",
   "trends.analysisVolume": "Volumen de análisis",
-  "trends.reach90": "✦ Alcanza 20 pasos de poder para desbloquear tu lectura astrológica personal gratuita.",
+  "trends.reach90": "✦ Alcanza 20 análisis para desbloquear tu lectura astrológica personal gratuita.",
 
   // Astro reading extras
   "astro.printReading": "Imprimir Lectura",
