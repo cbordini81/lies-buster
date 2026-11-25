@@ -20,6 +20,9 @@ import org.json.JSONObject
 // Play hands the app an opaque purchase token and Google is the only authority
 // on it, so the token goes straight to the server (verify-google-purchase),
 // which asks Google and acknowledges the purchase. Nothing here unlocks access.
+//
+// Like MainActivity, this file must stay inside app/src/main/java so the build
+// actually compiles it into the app.
 class StoreBridge(context: Context, private val activity: Activity) {
 
     // Must match STORE_PRODUCTS in src/lib/iap.js and the subscriptions in

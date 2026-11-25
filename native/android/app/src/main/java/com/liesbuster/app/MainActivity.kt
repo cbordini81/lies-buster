@@ -2,6 +2,7 @@ package com.liesbuster.app
 
 import android.graphics.Bitmap
 import android.os.Bundle
+import android.util.Log
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -14,12 +15,24 @@ import org.json.JSONObject
 // The address carries ?native=1 on purpose: that is the app telling itself, for
 // certain and before any user-agent guessing, that this is the store build, so
 // no web checkout can ever be reached from inside the app.
+//
+// This file must stay inside app/src/main/java: Gradle only compiles sources
+// from the module's source set, and an activity the build never compiled makes
+// the app crash the moment it is launched.
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
     private lateinit var store: StoreBridge
     private val bridgeScript: String by lazy {
-        assets.open("bridge.js").bufferedReader().use { it.readText() }
+        // A bundle built without the asset still has to open: the site runs and
+        // the store buttons report the store as unavailable, instead of the app
+        // dying on its first page load.
+        try {
+            assets.open("bridge.js").bufferedReader().use { it.readText() }
+        } catch (e: Exception) {
+            Log.e(TAG, "bridge.js is missing from the build", e)
+            ""
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -35,7 +48,7 @@ class MainActivity : AppCompatActivity() {
         webView.webViewClient = object : WebViewClient() {
             // Injected as the page starts, before its scripts run.
             override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
-                view.evaluateJavascript(bridgeScript, null)
+                if (bridgeScript.isNotEmpty()) view.evaluateJavascript(bridgeScript, null)
             }
         }
         // Android 16 draws the app edge to edge, so the page would run under the
@@ -76,6 +89,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     companion object {
+        private const val TAG = "LiesBuster"
+
         // The public address of the app. Change it here if the domain changes.
         private const val LIVE_URL = "https://liesbuster.com/?native=1"
     }

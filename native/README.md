@@ -59,21 +59,20 @@ No storyboard, no `Info.plist` scene manifest needed. StoreKit 2 needs the
 
 ## Android (`native/android`)
 
-Create a new Android project, `applicationId` matching
-`GOOGLE_PLAY_PACKAGE_NAME`, and add:
+The Gradle project is complete in this folder, and `build-in-cloud.sh` builds
+and signs the bundle. `applicationId` must match `GOOGLE_PLAY_PACKAGE_NAME`.
 
-- `MainActivity.kt`
-- `StoreBridge.kt`
-- `bridge.js` copied into `app/src/main/assets/`
+**The Kotlin files must stay inside the app module's source set.** Gradle only
+compiles what it finds under `app/src/main/java` (or `kotlin`), and an activity
+it never compiled leaves an app that installs and then closes the instant it is
+launched (`ClassNotFoundException: com.liesbuster.app.MainActivity`):
 
-`build.gradle` needs the Billing library and AppCompat:
+- `app/src/main/java/com/liesbuster/app/MainActivity.kt`
+- `app/src/main/java/com/liesbuster/app/StoreBridge.kt`
+- `bridge.js`, copied into `app/src/main/assets/` by the build script
 
-```
-implementation("com.android.billingclient:billing-ktx:7.1.1")
-implementation("androidx.appcompat:appcompat:1.7.0")
-```
-
-`AndroidManifest.xml`: `MainActivity` as the launcher activity, and the
+`app/build.gradle.kts` carries the Billing library and AppCompat, and
+`AndroidManifest.xml` declares `MainActivity` as the launcher activity with the
 `com.android.vending.BILLING` permission.
 
 ## Testing before review
