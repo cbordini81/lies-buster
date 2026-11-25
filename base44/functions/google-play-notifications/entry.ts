@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
-import { getSubscription, readSubscription, playConfigured, PLAY_PACKAGE } from '../../shared/googlePlay.ts';
+import { getSubscription, readSubscription, playConfigured, findVoidedPurchase, PLAY_PACKAGE } from '../../shared/googlePlay.ts';
 import { grantAccess, revokeAccess } from '../../shared/entitlement.ts';
 
 // Google Play real-time developer notifications — the Android counterpart of
@@ -16,6 +16,8 @@ import { grantAccess, revokeAccess } from '../../shared/entitlement.ts';
 // written from Google's own answer. A forged POST can therefore do no more than
 // re-sync a purchase this app already holds: it can never grant access, and it
 // cannot name a member, because the member is found from the token on file.
+// A refund notice is checked against Google's own voided-purchase log before it
+// takes anything away, so a forged notice cannot cut off a paying member either.
 
 const decodeNotice = (message: Record<string, unknown>) => {
   const data = String((message as any)?.data || '');
@@ -85,12 +87,24 @@ export default async function (req) {
       return Response.json({ ok: true, ignored: 'unknown purchase' });
     }
 
-    // A refund is taken back at once: Google's subscription record can still
-    // read as running for a while after the money has been returned.
+    // A refund is taken back at once — but only once Google's own voided-purchase
+    // log names this token. Anyone can post a notice here, so a forged one must
+    // never cut off a paying member. If Google cannot be asked, access is left
+    // alone and the notice is retried, never acted on blind.
     if (voided) {
-      await revokeAccess(base44, memberId);
-      console.log('Play membership revoked: purchase refunded');
-      return Response.json({ ok: true, handled: 'refunded' });
+      const confirmed = await findVoidedPurchase(purchaseToken);
+      if (confirmed.error) {
+        console.error('Play refund notice could not be checked with Google:', confirmed.error);
+        return Response.json({ ok: false, error: 'Google Play could not be reached' }, { status: 500 });
+      }
+      if (confirmed.voided) {
+        await revokeAccess(base44, memberId);
+        console.log('Play membership revoked: purchase refunded');
+        return Response.json({ ok: true, handled: 'refunded' });
+      }
+      // Not voided at Google: fall through to the subscription itself, so a
+      // forged notice can do no more than re-read what Google already says.
+      console.log('Play refund notice for a purchase Google has not voided — re-reading the subscription');
     }
 
     const checked = await getSubscription(purchaseToken);

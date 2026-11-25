@@ -186,6 +186,50 @@ export async function getSubscription(purchaseToken) {
   }
 }
 
+// Asks Google whether a purchase has really been voided — refunded, charged
+// back or cancelled. A Play notice is not proof on its own: anyone can post to
+// the notice endpoint, so a refund is only acted on when Google's own
+// voided-purchase log carries this token. Returns { voided: true|false }, or
+// { error } when Google could not be asked at all — which is never treated as a
+// void, because a member must not lose their account on a guess.
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export async function findVoidedPurchase(purchaseToken, days = 30) {
+  const access = await accessToken();
+  if (access.error) return { error: access.error };
+
+  const startTime = String(Date.now() - days * DAY_MS);
+  let page = '';
+  // A month of voids is a handful of rows for this app; the page cap only stops
+  // a runaway loop if Google keeps handing back a next page.
+  for (let pageCount = 0; pageCount < 5; pageCount += 1) {
+    const params = new URLSearchParams({ startTime, maxResults: '100' });
+    if (page) params.set('token', page);
+    const url = `${API_BASE}/${encodeURIComponent(packageName())}/purchases/voidedpurchases?${params.toString()}`;
+    try {
+      const response = await fetch(url, {
+        headers: { Authorization: `Bearer ${access.token}` },
+        signal: AbortSignal.timeout(15000),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        console.error('Play voided-purchase lookup failed:', response.status, (data as any)?.error?.message || '');
+        return { error: 'Google Play refused the voided-purchase lookup' };
+      }
+      const rows = Array.isArray((data as any)?.voidedPurchases) ? (data as any).voidedPurchases : [];
+      if (rows.some((row: any) => String(row?.purchaseToken || '') === purchaseToken)) {
+        return { voided: true };
+      }
+      page = String((data as any)?.tokenPagination?.nextPageToken || '');
+      if (!page) break;
+    } catch (e) {
+      console.error('Play voided-purchase lookup error:', e.message);
+      return { error: 'Google Play could not be reached' };
+    }
+  }
+  return { voided: false };
+}
+
 // Play refunds any subscription left unacknowledged for three days, so the
 // purchase check acknowledges it once the membership is safely written.
 export async function acknowledgeSubscription(productId, purchaseToken) {
