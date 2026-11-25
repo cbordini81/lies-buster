@@ -73,8 +73,20 @@ export PATH="$GRADLE_DIR/bin:$PATH"
 
 # --------------------------------------------------------------- upload key
 # Play ties every future upload to this key. It lives in $HOME, which Cloud
-# Shell keeps between sessions, and the password is printed once below.
+# Shell keeps between sessions. The password is never printed: console output
+# can be captured, shared or scrolled past a shoulder, so it is read back from
+# its own file instead, which is the only place it is needed.
 mkdir -p "$KEY_DIR"
+# The key must never be created outside the home directory: that is the folder
+# Cloud Shell keeps between sessions, and it is not part of the repository.
+case "$KEY_DIR" in
+  "$HOME"/*) ;;
+  *)
+    echo "ERROR: the upload key must live inside your Cloud Shell home directory." >&2
+    exit 1
+    ;;
+esac
+chmod 700 "$KEY_DIR"
 KEYSTORE="$KEY_DIR/upload.jks"
 PASSWORD_FILE="$KEY_DIR/password.txt"
 
@@ -89,6 +101,8 @@ if [ ! -f "$KEYSTORE" ]; then
     -dname "CN=Lies Buster, O=Lies Buster, L=Brisbane, C=AU" >/dev/null 2>&1
   printf '%s' "$PASSWORD" > "$PASSWORD_FILE"
   chmod 600 "$KEYSTORE" "$PASSWORD_FILE"
+  echo "Upload key created. Its password is saved in $PASSWORD_FILE, readable only by you."
+  echo "Keep that folder: the password is never shown again, and every future version needs it."
 fi
 
 export LB_KEYSTORE="$KEYSTORE"
@@ -158,7 +172,7 @@ echo "SHA256: $(sha256sum "$OUT" | cut -d' ' -f1)"
 echo
 echo "Upload key (keep this — needed for every future version):"
 echo "  keystore: $KEYSTORE"
-echo "  password: $LB_STORE_PASSWORD"
+echo "  password: saved in $PASSWORD_FILE (readable only by you, never printed)"
 echo
 
 if command -v cloudshell >/dev/null 2>&1; then
