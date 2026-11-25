@@ -47,7 +47,7 @@ export default async function (req) {
       // this service account has not been given access in Play Console — is our
       // fault, not the buyer's. It is reported as "not set up yet" so the app
       // says so plainly, and the same purchase can be retried once it is.
-      if (/has not been used in project|has not been granted access|is disabled/i.test(checked.error)) {
+      if (/has not been used in project|has not been granted access|is disabled|insufficient permissions/i.test(checked.error)) {
         console.error('Play purchase check: Google Play is not ready —', checked.error);
         return Response.json(
           { active: false, error: 'Google Play purchases are not set up yet' },
