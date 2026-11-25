@@ -12,10 +12,10 @@ import { hasFullAccess } from "../../shared/entitlement.ts";
 const LANGS = new Set(["en", "it", "es"]);
 const MAX_CHARS = 20000;
 
-// A visitor with no account gets three analyses in total: the free look at what
+// A visitor with no account gets two analyses in total: the free look at what
 // the app does. Signing in starts the app's own 7-day trial, and a membership
 // lifts the cap entirely. Each use is kept as its own record so the count
-// survives a restart — and it never resets. Three means three.
+// survives a restart — and it never resets. Two means two.
 const GUEST_FREE_LIMIT = 2;
 
 // One visitor's uses are counted together without storing their address.
@@ -52,7 +52,7 @@ export default async function (req: Request): Promise<Response> {
       if (usage.remaining <= 0) {
         return Response.json(
           {
-            error: "You have used your three free analyses.",
+            error: "You have used your two free analyses.",
             code: "guest_limit",
           },
           { status: 429 }
@@ -78,7 +78,7 @@ export default async function (req: Request): Promise<Response> {
     const analyzed = analyzeText(text, lang);
     const result = { ...analyzed, ...scoreAnalysis(analyzed.parameters, lang) };
 
-    // Only a finished analysis spends one of the visitor's three.
+    // Only a finished analysis spends one of the visitor's two.
     if (usage) {
       await base44.asServiceRole.entities.GuestUsage.create({ key: usage.key, lang }).catch(() => {});
       usage.remaining = Math.max(0, usage.remaining - 1);
