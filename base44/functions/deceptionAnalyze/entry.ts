@@ -7,6 +7,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { analyzeText } from "../../shared/deception/engine.js";
 import { scoreAnalysis } from "../../shared/deception/score.js";
 import { getClientIP } from "../../shared/rateLimit.ts";
+import { hasFullAccess } from "../../shared/entitlement.ts";
 
 const LANGS = new Set(["en", "it", "es"]);
 const MAX_CHARS = 20000;
@@ -40,8 +41,11 @@ export default async function (req: Request): Promise<Response> {
       .me()
       .catch((e) => (e.status === 401 ? null : Promise.reject(e)));
 
-    // A visitor is metered; a member is not — their trial or subscription is
-    // what the rest of the app reads.
+    // A visitor is metered, and a member is only unmetered while their trial or
+    // subscription is running — the entitlement is read here, on the server,
+    // because this function is the app's paid feature. The screen already sends
+    // an expired member to the plans page; calling this function directly must
+    // not buy a free analysis around it.
     let usage = null;
     if (!user) {
       usage = await guestUsage(base44, req);
@@ -54,6 +58,11 @@ export default async function (req: Request): Promise<Response> {
           { status: 429 }
         );
       }
+    } else if (!(await hasFullAccess(base44, user))) {
+      return Response.json(
+        { error: "Subscription required", code: "subscription_required" },
+        { status: 403 }
+      );
     }
 
     const body = await req.json().catch(() => ({}));

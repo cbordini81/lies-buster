@@ -292,6 +292,14 @@ export default function Home() {
         setGuestLeft(0);
         return;
       }
+      // 403 is the server refusing the analysis because the trial has ended and
+      // there is no subscription. It answers the same way the screen does, so
+      // the member lands on the plans page instead of an error they cannot act on.
+      if (status === 403) {
+        setAccessStatus({ access: "expired", premium: false, trial_end_date: null });
+        setTab("plans");
+        return;
+      }
       // 413 is a message longer than the analyser accepts. "Try again in a
       // moment" would be a lie: nothing about waiting shortens the text.
       if (status === 413) {
