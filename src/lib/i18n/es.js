@@ -581,6 +581,8 @@ const es = {
   "paywall.opensInBrowser": "Se abre en tu navegador. Cancela cuando quieras.",
   "nativeEnded.heading": "Tu prueba ha terminado",
   "nativeEnded.body": "Tu prueba ha terminado. Elige un plan en esta pantalla o restaura una suscripción que ya tengas.",
+  "nativeEnded.startHeading": "Tu semana gratis empieza aquí",
+  "nativeEnded.startBody": "Elige un plan abajo. La tienda guarda tu método de pago ahora y no cobra nada hasta que acabe la semana gratis, el día 8. Si cancelas antes, no pagas nada.",
   "nativeEnded.restore": "Restaurar acceso",
   "nativeEnded.restoring": "Comprobando…",
   "nativeEnded.none": "Todavía no hay una suscripción activa en esta cuenta.",

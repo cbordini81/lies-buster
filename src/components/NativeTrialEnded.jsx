@@ -19,7 +19,7 @@ import { useTranslation } from "@/lib/i18n/LanguageContext";
  * `onRestored` receives the fresh access status once a membership is found or
  * bought; if it is omitted the page simply reloads into the unlocked app.
  */
-export default function NativeTrialEnded({ onRestored, compact = false }) {
+export default function NativeTrialEnded({ onRestored, compact = false, firstWeek = false }) {
   const { t } = useTranslation();
   const [checking, setChecking] = useState(false);
   const [notFound, setNotFound] = useState(false);
@@ -83,10 +83,10 @@ export default function NativeTrialEnded({ onRestored, compact = false }) {
         <Lock className="w-6 h-6 text-amber-400" />
       </div>
       <h2 className="text-2xl font-semibold tracking-tight text-white">
-        {t("nativeEnded.heading")}
+        {t(firstWeek ? "nativeEnded.startHeading" : "nativeEnded.heading")}
       </h2>
       <p className="mt-2 text-neutral-400 text-[15px] leading-relaxed max-w-md mx-auto">
-        {t("nativeEnded.body")}
+        {t(firstWeek ? "nativeEnded.startBody" : "nativeEnded.body")}
       </p>
       {/* Inside the store build the ended trial is where a plan is bought: the
           store supplies its own prices, its own payment sheet and the restore

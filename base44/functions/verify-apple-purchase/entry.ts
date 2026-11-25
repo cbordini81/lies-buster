@@ -110,6 +110,10 @@ export default async function (req) {
     await grantAccess(base44, user.id, {
       apple_original_transaction_id: originalId,
       apple_expires_date: new Date(expiresAt).toISOString(),
+      // The App Store's own free week is this account's one free week. Marked
+      // here so the website cannot hand out a second one afterwards, which
+      // would make fourteen free days out of a seven-day rule.
+      trial_used: true,
     });
 
     return Response.json({

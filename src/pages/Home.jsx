@@ -668,7 +668,9 @@ export default function Home() {
         // offers the only allowed action: pull down a membership bought on the
         // website. On the web the usual route to the plans screen still stands.
         native ?
-        <NativeTrialEnded onRestored={(status) => { setAccessStatus(status); setAllFeatures(allFeaturesUnlocked(status)); }} /> :
+        // A member who has not started the free week yet meets the start of it,
+        // not the end of one: the store sheet is where the card is saved.
+        <NativeTrialEnded firstWeek={needsCard} onRestored={(status) => { setAccessStatus(status); setAllFeatures(allFeaturesUnlocked(status)); }} /> :
         <AnalyzeGate onSeePlans={() => setTab("plans")} onSupport={() => setTab("contact")} /> :
         // Their own records are the only screens that ask: a visitor is invited
         // to create an account exactly where those records would be.

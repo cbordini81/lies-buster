@@ -599,6 +599,8 @@ const en = {
   "paywall.opensInBrowser": "Opens in your browser. Cancel anytime.",
   "nativeEnded.heading": "Your trial has ended",
   "nativeEnded.body": "Your trial has ended. Choose a plan on this screen, or restore a membership you already have.",
+  "nativeEnded.startHeading": "Your free week starts here",
+  "nativeEnded.startBody": "Choose a plan below. The store takes your payment method now and charges nothing until the free week ends, on day 8. Cancel before then and you pay nothing.",
   "nativeEnded.restore": "Restore access",
   "nativeEnded.restoring": "Checking…",
   "nativeEnded.none": "No active membership was found on this account yet.",

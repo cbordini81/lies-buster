@@ -84,6 +84,9 @@ export default async function (req) {
     await grantAccess(base44, user.id, {
       google_purchase_token: purchaseToken,
       google_expires_date: new Date(expiresAt).toISOString(),
+      // Play's own free week is this account's one free week, marked for the
+      // same reason as the App Store path: no second week on the website.
+      trial_used: true,
     });
 
     // Play refunds a subscription that is left unacknowledged for three days,
