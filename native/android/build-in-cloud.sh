@@ -126,6 +126,28 @@ cd "$HERE"
 gradle --no-daemon bundleRelease -q
 
 AAB="$HERE/app/build/outputs/bundle/release/app-release.aab"
+
+# A bundle whose activity was never compiled still installs, then closes the
+# instant it is launched — exactly the "crashes on launch" a store tester
+# reports. The bundle itself is checked here, so a broken one is never shipped.
+ACTIVITY_FOUND=false
+for DEX in $(unzip -Z1 "$AAB" | grep '^base/dex/.*\.dex$' || true); do
+  if unzip -p "$AAB" "$DEX" | grep -aq "com/liesbuster/app/MainActivity"; then
+    ACTIVITY_FOUND=true
+  fi
+done
+if [ "$ACTIVITY_FOUND" != true ]; then
+  echo "ERROR: the bundle contains no MainActivity." >&2
+  echo "       The Kotlin sources must be under app/src/main/java/com/liesbuster/app/," >&2
+  echo "       because Gradle only compiles what is inside the module's source set." >&2
+  exit 1
+fi
+
+if ! unzip -Z1 "$AAB" | grep -q '^base/assets/bridge.js$'; then
+  echo "ERROR: the bundle has no bridge.js, so nothing could be bought in the app." >&2
+  exit 1
+fi
+
 OUT="$HOME/liesbuster-$(date +%Y%m%d-%H%M).aab"
 cp "$AAB" "$OUT"
 
