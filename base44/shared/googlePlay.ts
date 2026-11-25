@@ -32,6 +32,7 @@ function serviceAccount(): Record<string, any> | null {
   const candidates = [
     String(secrets.get('google-play-billing') || '').trim(),
     String(secrets.get('GOOGLE_PLAY_SERVICE_ACCOUNT_JSON') || '').trim(),
+    String(secrets.get('GOOGLE_PLAY_SERVICE_ACCOUNT') || '').trim(),
   ];
   for (const raw of candidates) {
     if (!raw) continue;
