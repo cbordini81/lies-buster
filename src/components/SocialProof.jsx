@@ -23,6 +23,13 @@ const COPY = {
 
 const LOCALES = { en: "en-AU", it: "it-IT", es: "es-ES" };
 
+// A member's own words, kept exactly as they were written and never translated:
+// a testimonial in the member's voice only means something verbatim.
+const TESTIMONIAL = {
+  text: "Wow, This actually works!!! and the extra features are amazing! I just saved myself a decade of Therapy!",
+  author: "princess88",
+};
+
 export default function SocialProof() {
   const { lang } = useLanguage();
   const [count, setCount] = useState(null);
@@ -57,6 +64,12 @@ export default function SocialProof() {
         </p>
       }
       <p className="text-xs text-neutral-400 leading-relaxed">{copy.credential}</p>
+      <figure className="mt-1 w-full max-w-md rounded-xl border border-neutral-800 bg-neutral-900/60 px-4 py-3 text-left">
+        <blockquote className="text-[13px] leading-relaxed text-neutral-300">
+          &ldquo;{TESTIMONIAL.text}&rdquo;
+        </blockquote>
+        <figcaption className="mt-1.5 text-xs font-medium text-amber-300">— {TESTIMONIAL.author}</figcaption>
+      </figure>
     </div>
   );
 }
