@@ -19,6 +19,7 @@ import LanguageSelector from "@/components/LanguageSelector";
 import FirstVisitIntro from "@/components/FirstVisitIntro";
 import GuestInvite from "@/components/GuestInvite";
 import GuestLimitNote from "@/components/GuestLimitNote";
+import SocialProof from "@/components/SocialProof";
 import CommunityAmbience from "@/components/CommunityAmbience";
 import MobileTabBar from "@/components/MobileTabBar";
 import LegalLinks from "@/components/LegalLinks";
@@ -697,6 +698,8 @@ export default function Home() {
                 </div>
               </div>
             </Card>
+
+            <SocialProof />
 
             {guest && guestLeft > 0 && !guestLimited &&
             <p className="mt-3 text-xs text-neutral-500 text-center">
