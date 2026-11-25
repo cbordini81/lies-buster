@@ -23,9 +23,18 @@ export const PLAY_PACKAGE = 'com.liesbuster.app';
 
 // The service account is the only credential Play needs: with it nothing can be
 // looked up at Google, so a purchase check refuses rather than guessing.
+// A value that is not the key file itself must not count as configured: with a
+// non-empty stub in place the purchase check would report a failed verification
+// instead of saying plainly that Play is not set up yet.
 export function playConfigured() {
-  const account = String(secrets.get('GOOGLE_PLAY_SERVICE_ACCOUNT_JSON') || '').trim();
-  return !!account;
+  const raw = String(secrets.get('GOOGLE_PLAY_SERVICE_ACCOUNT_JSON') || '').trim();
+  if (!raw) return false;
+  try {
+    const account = JSON.parse(raw);
+    return !!(account && account.client_email && account.private_key);
+  } catch (e) {
+    return false;
+  }
 }
 
 function packageName() {
