@@ -36,7 +36,7 @@ export default function LanguageSelector() {
         <button
           onClick={() => setOpen((o) => !o)}
           aria-label="Language"
-          className="w-11 h-11 rounded-full flex items-center justify-center bg-slate-100 text-slate-600 active:scale-95 transition"
+          className="w-11 h-11 rounded-full flex items-center justify-center bg-neutral-800 text-neutral-300 active:scale-95 transition"
         >
           <Globe className="w-5 h-5" />
         </button>
@@ -46,14 +46,14 @@ export default function LanguageSelector() {
                 sheet, the way a native picker does, instead of a small panel
                 floating beside the button. */}
             <div className="fixed inset-0 z-40 bg-black/40" onClick={() => setOpen(false)} />
-            <div className="fixed inset-x-0 bottom-0 z-50 rounded-t-2xl bg-white border-t border-slate-200 shadow-2xl overflow-hidden pb-safe animate-in slide-in-from-bottom-4 duration-200">
-              <div className="mx-auto mt-2.5 mb-1.5 h-1 w-10 rounded-full bg-slate-300" />
+            <div className="fixed inset-x-0 bottom-0 z-50 rounded-t-2xl bg-neutral-900 border-t border-neutral-800 shadow-2xl overflow-hidden pb-safe animate-in slide-in-from-bottom-4 duration-200">
+              <div className="mx-auto mt-2.5 mb-1.5 h-1 w-10 rounded-full bg-neutral-700" />
               {OPTIONS.map((opt) => (
                 <button
                   key={opt.code}
                   onClick={() => choose(opt.code)}
                   className={`w-full h-12 px-4 text-left text-base transition ${
-                    lang === opt.code ? "bg-slate-100 text-slate-900 font-semibold" : "text-slate-700 hover:bg-slate-50"
+                    lang === opt.code ? "bg-neutral-800 text-neutral-100 font-semibold" : "text-neutral-300 hover:bg-neutral-800"
                   }`}
                 >
                   {opt.label}
@@ -61,7 +61,7 @@ export default function LanguageSelector() {
               ))}
               <button
                 onClick={() => setOpen(false)}
-                className="w-full h-12 mt-1 text-base font-medium text-slate-500 border-t border-slate-100"
+                className="w-full h-12 mt-1 text-base font-medium text-neutral-400 border-t border-neutral-800"
               >
                 {t("profile.cancel")}
               </button>
@@ -70,14 +70,14 @@ export default function LanguageSelector() {
         )}
       </div>
 
-      <div className="hidden sm:flex items-center gap-1 rounded-full bg-slate-100 p-0.5 text-xs font-medium">
-        <Globe className="w-3.5 h-3.5 text-slate-400 ml-1.5 mr-0.5" />
+      <div className="hidden sm:flex items-center gap-1 rounded-full bg-neutral-800 p-0.5 text-xs font-medium">
+        <Globe className="w-3.5 h-3.5 text-neutral-400 ml-1.5 mr-0.5" />
         {OPTIONS.map((opt) => (
           <button
             key={opt.code}
             onClick={() => choose(opt.code)}
             className={`min-w-[44px] h-11 rounded-full transition ${
-              lang === opt.code ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"
+              lang === opt.code ? "bg-amber-400 text-black shadow-sm" : "text-neutral-400 hover:text-neutral-100"
             }`}
           >
             {opt.label}

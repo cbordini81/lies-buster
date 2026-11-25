@@ -144,11 +144,11 @@ export default function ProfileMenu({ onNavigate, onShowIntro }) {
       </div>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-64 max-h-[calc(100dvh_-_6rem)] overflow-y-auto overscroll-contain bg-white rounded-2xl shadow-xl border border-slate-200 z-50 animate-in fade-in slide-in-from-top-1 duration-150">
+        <div className="absolute right-0 mt-2 w-64 max-h-[calc(100dvh_-_6rem)] overflow-y-auto overscroll-contain bg-neutral-900 text-neutral-200 rounded-2xl shadow-xl border border-neutral-800 z-50 animate-in fade-in slide-in-from-top-1 duration-150">
           {/* Profile head */}
-          <div className="p-4 flex flex-col items-center text-center border-b border-slate-100 bg-slate-50/50">
+          <div className="p-4 flex flex-col items-center text-center border-b border-neutral-800 bg-neutral-950/60">
             <div className="relative">
-              <div className="w-16 h-16 rounded-full overflow-hidden ring-2 ring-slate-200 shadow-sm">
+              <div className="w-16 h-16 rounded-full overflow-hidden ring-2 ring-neutral-700 shadow-sm">
                 {user?.profile_image_url ? (
                   <Image src={user.profile_image_url} alt="Profile" className="w-full h-full" fittingType="fill" />
                 ) : (
@@ -160,10 +160,10 @@ export default function ProfileMenu({ onNavigate, onShowIntro }) {
               <button
                 onClick={() => fileRef.current?.click()}
                 disabled={uploading}
-                className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-white shadow-md ring-1 ring-slate-200 flex items-center justify-center hover:bg-slate-50 transition disabled:opacity-50 after:absolute after:-inset-2.5 after:content-['']"
+                className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-neutral-800 shadow-md ring-1 ring-neutral-700 flex items-center justify-center hover:bg-neutral-700 transition disabled:opacity-50 after:absolute after:-inset-2.5 after:content-['']"
                 title={t("profile.uploadPhoto")}
               >
-                {uploading ? <Loader2 className="w-3 h-3 animate-spin text-slate-600" /> : <Camera className="w-3 h-3 text-slate-600" />}
+                {uploading ? <Loader2 className="w-3 h-3 animate-spin text-neutral-300" /> : <Camera className="w-3 h-3 text-neutral-300" />}
               </button>
             </div>
             {editingName ? (
@@ -175,19 +175,19 @@ export default function ProfileMenu({ onNavigate, onShowIntro }) {
                   placeholder={t("profile.chooseName")}
                   maxLength={40}
                   autoFocus
-                  className="h-8 text-sm max-w-[140px]"
+                  className="h-8 text-sm max-w-[140px] border-neutral-700 bg-neutral-900 text-neutral-100 placeholder:text-neutral-500"
                 />
                 <button
                   onClick={saveName}
                   disabled={savingName || !nameDraft.trim()}
-                  className="w-7 h-7 rounded-full bg-slate-900 text-white flex items-center justify-center disabled:opacity-50 hover:bg-slate-700 transition"
+                  className="w-7 h-7 rounded-full bg-amber-400 text-black flex items-center justify-center disabled:opacity-50 hover:bg-amber-300 transition"
                   title={t("profile.saveName")}
                 >
                   {savingName ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
                 </button>
                 <button
                   onClick={() => setEditingName(false)}
-                  className="text-xs text-slate-400 hover:text-slate-600 px-1"
+                  className="text-xs text-neutral-400 hover:text-neutral-200 px-1"
                   title={t("profile.cancel")}
                 >
                   {t("profile.cancel")}
@@ -195,30 +195,30 @@ export default function ProfileMenu({ onNavigate, onShowIntro }) {
               </div>
             ) : (
               <div className="mt-2.5 flex items-center justify-center gap-1.5 max-w-full">
-                <p className="text-sm font-semibold text-slate-900 truncate max-w-[150px]">{displayName(user) || t("profile.yourProfile")}</p>
+                <p className="text-sm font-semibold text-neutral-100 truncate max-w-[150px]">{displayName(user) || t("profile.yourProfile")}</p>
                 <button
                   onClick={startEditName}
-                  className="text-slate-400 hover:text-slate-700 transition shrink-0"
+                  className="text-neutral-400 hover:text-neutral-100 transition shrink-0"
                   title={t("profile.editName")}
                 >
                   <Pencil className="w-3 h-3" />
                 </button>
               </div>
             )}
-            <p className="text-xs text-slate-500 truncate max-w-full mt-1">{user?.email}</p>
+            <p className="text-xs text-neutral-400 truncate max-w-full mt-1">{user?.email}</p>
             <input ref={fileRef} type="file" accept="image/*" onChange={handleUpload} className="hidden" />
           </div>
 
           {/* Deleting the account is a promise to the member and a requirement
               of the app stores: it sits at the top of the menu, where it is
               seen, rather than buried under the badges below. */}
-          <div className="p-2 border-b border-slate-100">
-            <p className="px-3 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+          <div className="p-2 border-b border-neutral-800">
+            <p className="px-3 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500">
               {t("profile.accountSection")}
             </p>
             <button
               onClick={() => { setDeleteOpen(true); setOpen(false); }}
-              className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-rose-600 hover:bg-rose-50 transition"
+              className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-rose-400 hover:bg-rose-500/10 transition"
             >
               <Trash2 className="w-4 h-4" /> {t("profile.deleteAccount")}
             </button>
@@ -226,30 +226,30 @@ export default function ProfileMenu({ onNavigate, onShowIntro }) {
 
           {/* Navigation */}
           {onNavigate && (
-            <div className="p-2 border-b border-slate-100">
+            <div className="p-2 border-b border-neutral-800">
               <button
                 onClick={() => { onNavigate("history"); setOpen(false); }}
-                className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition"
+                className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-neutral-300 hover:bg-neutral-800 transition"
               >
                 <History className="w-4 h-4" /> {t("tab.history")}
               </button>
               <button
                 onClick={() => { onNavigate("plans"); setOpen(false); }}
-                className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition"
+                className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-neutral-300 hover:bg-neutral-800 transition"
               >
                 <CreditCard className="w-4 h-4" /> {t("tab.plans")}
               </button>
               {onShowIntro && (
                 <button
                   onClick={() => { onShowIntro(); setOpen(false); }}
-                  className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition"
+                  className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-neutral-300 hover:bg-neutral-800 transition"
                 >
                   <HelpCircle className="w-4 h-4" /> {t("intro.title")}
                 </button>
               )}
               <button
                 onClick={() => { onNavigate("contact"); setOpen(false); }}
-                className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition"
+                className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-neutral-300 hover:bg-neutral-800 transition"
               >
                 <Heart className="w-4 h-4" /> {t("tab.support")}
               </button>
@@ -257,7 +257,7 @@ export default function ProfileMenu({ onNavigate, onShowIntro }) {
                 <a
                   href="/support-inbox"
                   onClick={() => setOpen(false)}
-                  className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition"
+                  className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-neutral-300 hover:bg-neutral-800 transition"
                 >
                   <Inbox className="w-4 h-4" /> {t("profile.supportInbox")}
                   {newSupportCount > 0 && (
@@ -271,7 +271,7 @@ export default function ProfileMenu({ onNavigate, onShowIntro }) {
                 <a
                   href="/blocked-emails"
                   onClick={() => setOpen(false)}
-                  className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition"
+                  className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-neutral-300 hover:bg-neutral-800 transition"
                 >
                   <Ban className="w-4 h-4" /> Blocked addresses
                 </a>
@@ -279,7 +279,7 @@ export default function ProfileMenu({ onNavigate, onShowIntro }) {
               {user?.role === "admin" && (
                 <button
                   onClick={() => { setGrantOpen(true); setOpen(false); }}
-                  className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition"
+                  className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-neutral-300 hover:bg-neutral-800 transition"
                 >
                   <KeyRound className="w-4 h-4" /> {t("admin.grants")}
                 </button>
@@ -287,7 +287,7 @@ export default function ProfileMenu({ onNavigate, onShowIntro }) {
               {user?.role === "admin" && (
                 <button
                   onClick={() => { setArtworkOpen(true); setOpen(false); }}
-                  className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition"
+                  className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-neutral-300 hover:bg-neutral-800 transition"
                 >
                   <Download className="w-4 h-4" /> Store artwork
                 </button>
@@ -309,21 +309,21 @@ export default function ProfileMenu({ onNavigate, onShowIntro }) {
             <button
               onClick={() => fileRef.current?.click()}
               disabled={uploading}
-              className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition disabled:opacity-50"
+              className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-neutral-300 hover:bg-neutral-800 transition disabled:opacity-50"
             >
               {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImageIcon className="w-4 h-4" />}
               {uploading ? t("profile.uploading") : t("profile.changePhoto")}
             </button>
             <button
               onClick={handleManageSubscription}
-              className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-slate-700 hover:bg-slate-50 transition"
+              className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-neutral-300 hover:bg-neutral-800 transition"
             >
               <Settings className="w-4 h-4" />
               {t("profile.manageSubscription")}
             </button>
             <button
               onClick={handleLogout}
-              className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-rose-600 hover:bg-rose-50 transition"
+              className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-rose-400 hover:bg-rose-500/10 transition"
             >
               <LogOut className="w-4 h-4" /> {t("profile.signOut")}
             </button>

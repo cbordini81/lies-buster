@@ -73,8 +73,8 @@ export default function MembershipCancel() {
   // App Store's own subscription settings instead.
   if (isNativeMobileApp()) {
     return localize(
-      <div className="mx-auto mt-8 max-w-md rounded-2xl border border-slate-200 bg-slate-50/70 px-5 py-4 text-center">
-        <p className="text-xs leading-relaxed text-slate-600">
+      <div className="mx-auto mt-8 max-w-md rounded-2xl border border-neutral-800 bg-neutral-900/60 px-5 py-4 text-center">
+        <p className="text-xs leading-relaxed text-neutral-400">
           {t(storePlatform() === "android" ? "subDialog.googleManage" : "subDialog.appleManage")}
         </p>
         <a
@@ -85,7 +85,7 @@ export default function MembershipCancel() {
           }
           target="_blank"
           rel="noreferrer"
-          className="mt-3 inline-block rounded-full border border-slate-300 px-4 py-2 text-xs font-medium text-slate-700 transition hover:bg-white"
+          className="mt-3 inline-block rounded-full border border-neutral-700 px-4 py-2 text-xs font-medium text-neutral-300 transition hover:bg-neutral-800"
         >
           {t(storePlatform() === "android" ? "subDialog.googleOpen" : "subDialog.appleOpen")}
         </a>
@@ -96,12 +96,12 @@ export default function MembershipCancel() {
   if (!loaded || (!hasMembership && !canceled)) return null;
 
   return localize(
-    <div className="mx-auto mt-8 max-w-md rounded-2xl border border-slate-200 bg-slate-50/70 px-5 py-4 text-center">
+    <div className="mx-auto mt-8 max-w-md rounded-2xl border border-neutral-800 bg-neutral-900/60 px-5 py-4 text-center">
       {canceled ? (
-        <p className="text-xs leading-relaxed text-emerald-600">{t("subDialog.cancelDone")}</p>
+        <p className="text-xs leading-relaxed text-emerald-400">{t("subDialog.cancelDone")}</p>
       ) : confirming ? (
         <>
-          <p className="text-xs leading-relaxed text-slate-600">{t("subDialog.cancelConfirmBody")}</p>
+          <p className="text-xs leading-relaxed text-neutral-400">{t("subDialog.cancelConfirmBody")}</p>
           <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
             <button
               onClick={cancelMembership}
@@ -114,7 +114,7 @@ export default function MembershipCancel() {
             <button
               onClick={() => setConfirming(false)}
               disabled={busy}
-              className="rounded-full border border-slate-300 px-4 py-2 text-xs font-medium text-slate-700 transition hover:bg-white disabled:opacity-60"
+              className="rounded-full border border-neutral-700 px-4 py-2 text-xs font-medium text-neutral-300 transition hover:bg-neutral-800 disabled:opacity-60"
             >
               {t("subDialog.cancelKeep")}
             </button>

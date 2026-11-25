@@ -82,16 +82,16 @@ export default function TrialStatusNote({ variant = "panel", onSeePlans }) {
 
   if (variant === "compact") {
     return (
-      <div className="px-4 py-3 border-b border-slate-100 bg-amber-50/70">
-        <p className="flex items-center gap-1.5 text-xs font-semibold text-slate-900">
+      <div className="px-4 py-3 border-b border-neutral-800 bg-amber-500/10">
+        <p className="flex items-center gap-1.5 text-xs font-semibold text-amber-200">
           {running ? (
-            <CalendarClock className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+            <CalendarClock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
           ) : (
-            <Lock className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+            <Lock className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
           )}
           {title}
         </p>
-        <p className="text-[11px] text-slate-600 mt-1 leading-relaxed">{body}</p>
+        <p className="text-[11px] text-amber-100/70 mt-1 leading-relaxed">{body}</p>
         {!running && onSeePlans && (
           <button
             onClick={onSeePlans}
