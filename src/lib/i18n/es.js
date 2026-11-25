@@ -30,6 +30,7 @@ const es = {
   "analyze.trySample": "Probar un ejemplo",
   "analyze.clear": "Limpiar",
   "analyze.analyzeBtn": "Analizar",
+  "analyze.emptyHint": "Pega un mensaje para activar Analizar",
   "analyze.analyzingBtn": "Analizando…",
   "analyze.needRealMessage": "Se necesita un mensaje real",
   "analyze.saveToHistory": "Guardar en historial",

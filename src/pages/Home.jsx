@@ -691,12 +691,17 @@ export default function Home() {
                       <RotateCcw className="w-4 h-4 mr-1.5" /> {t("analyze.clear")}
                     </Button>
                 }
-                  <Button onClick={runAnalysis} disabled={!text.trim() || analyzing || (guest && guestLimited)} className="flex-1 sm:flex-initial h-11 sm:h-9 bg-red-600 hover:bg-red-500 text-white rounded-full shadow-lg shadow-red-900/30 px-4 sm:px-6 active:scale-95">
+                  <Button onClick={runAnalysis} disabled={!text.trim() || analyzing || (guest && guestLimited)} className="flex-1 sm:flex-initial h-11 sm:h-9 bg-red-600 hover:bg-red-500 text-white rounded-full shadow-lg shadow-red-900/30 px-4 sm:px-6 active:scale-95 disabled:bg-red-600 disabled:text-white disabled:opacity-80">
                     <ShieldCheck className={`w-4 h-4 mr-2${analyzing ? " animate-pulse" : ""}`} />
                     {analyzing ? (lang === "it" ? "Analisi…" : lang === "es" ? "Analizando…" : "Analyzing…") : t("analyze.analyzeBtn")}
                   </Button>
                 </div>
               </div>
+              {/* The button stays the page's red call to action; this says why a
+                  tap does nothing yet, instead of leaving it looking switched off. */}
+              {!text.trim() && !analyzing && !(guest && guestLimited) &&
+              <p className="mt-2.5 text-xs text-amber-300/80 text-center sm:text-right">{t("analyze.emptyHint")}</p>
+              }
             </Card>
 
             <SocialProof />
