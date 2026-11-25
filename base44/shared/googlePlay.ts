@@ -112,10 +112,10 @@ function pemToBytes(pem) {
 
 // Google's access tokens last an hour and this runtime may reuse a warm worker,
 // so the token is kept between calls until it is nearly spent.
-let tokenCache = { value: '', expiresAt: 0 };
+let tokenCache = { value: '', expiresAt: 0, scope: '' };
 
-async function accessToken() {
-  if (tokenCache.value && tokenCache.expiresAt > Date.now() + 60000) {
+async function accessToken(scope = SCOPE) {
+  if (tokenCache.value && tokenCache.scope === scope && tokenCache.expiresAt > Date.now() + 60000) {
     return { token: tokenCache.value };
   }
 
@@ -132,7 +132,7 @@ async function accessToken() {
     const issuedAt = Math.floor(Date.now() / 1000);
     const header = base64Url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
     const claims = base64Url(
-      JSON.stringify({ iss: email, scope: SCOPE, aud: TOKEN_URL, iat: issuedAt, exp: issuedAt + 3600 })
+      JSON.stringify({ iss: email, scope, aud: TOKEN_URL, iat: issuedAt, exp: issuedAt + 3600 })
     );
     const unsigned = `${header}.${claims}`;
     const key = await crypto.subtle.importKey(
@@ -167,12 +167,19 @@ async function accessToken() {
     tokenCache = {
       value: String((data as any).access_token),
       expiresAt: Date.now() + seconds * 1000,
+      scope,
     };
     return { token: tokenCache.value };
   } catch (e) {
     console.error('Play token error:', e.message);
     return { error: 'Google Play sign-in failed' };
   }
+}
+
+// The same service-account sign-in, for the one-off call that has to reach a
+// different Google API than the Play one.
+export async function googleAccessToken(scope) {
+  return accessToken(scope);
 }
 
 // Google's record of one subscription: its state, the plans on it, when each

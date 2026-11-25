@@ -43,6 +43,17 @@ export default async function (req) {
 
     const checked = await getSubscription(purchaseToken);
     if (checked.error) {
+      // Google's own setup answer — the API is switched off in the project, or
+      // this service account has not been given access in Play Console — is our
+      // fault, not the buyer's. It is reported as "not set up yet" so the app
+      // says so plainly, and the same purchase can be retried once it is.
+      if (/has not been used in project|has not been granted access|is disabled/i.test(checked.error)) {
+        console.error('Play purchase check: Google Play is not ready —', checked.error);
+        return Response.json(
+          { active: false, error: 'Google Play purchases are not set up yet' },
+          { status: 503 }
+        );
+      }
       return Response.json({ active: false, error: 'That purchase could not be verified' }, { status: 400 });
     }
     const subscription = checked.subscription || {};

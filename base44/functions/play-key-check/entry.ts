@@ -1,45 +1,39 @@
-import { secrets } from 'base44:runtime';
-import { playConfigured, getSubscription } from '../../shared/googlePlay.ts';
+import { googleAccessToken, getSubscription } from '../../shared/googlePlay.ts';
 
-// TEMPORARY diagnostic, deleted as soon as it has answered. Reports the shape of
-// what is stored (booleans only) and runs the app's real Play sign-in with a
-// deliberately invalid token, so the error tells the cases apart:
-//   "Google Play sign-in failed"     -> Google rejected the key
-//   "...unreadable"/"...incomplete"  -> the stored value is not a usable key
-//   "The purchase token was not found" (or any other Google message)
-//                                    -> sign-in worked, the key is good
-
-function shape(raw: any) {
-  const value = String(raw || '').trim();
-  let parsed = false;
-  let hasEmail = false;
-  let hasKey = false;
-  try {
-    const account = JSON.parse(value);
-    parsed = true;
-    hasEmail = !!account?.client_email;
-    hasKey = !!account?.private_key;
-  } catch (e) {
-    parsed = false;
-  }
-  return {
-    present: !!value,
-    starts_with_brace: value.startsWith('{'),
-    mentions_service_account: value.includes('service_account'),
-    parsed,
-    has_email: hasEmail,
-    has_key: hasKey,
-    size: value.length < 200 ? 'under-200' : value.length < 1000 ? 'under-1000' : 'over-1000',
-  };
-}
+// TEMPORARY diagnostic, deleted once it has answered. It tries to do, with the
+// service account's own credentials, what the Google Cloud console asks for:
+// switch the Android Publisher API on. Then it asks Google about a token that
+// cannot exist, so the reply says which wall is left:
+//   "has not been used in project ..."  -> the API is still off
+//   "has not been granted access"       -> the Play Console link is missing
+//   "purchase token was not found"      -> everything is in place
+const PROJECT = '198173478626';
+const SERVICE = 'androidpublisher.googleapis.com';
 
 export default async function () {
-  const configured = playConfigured();
+  const auth = await googleAccessToken('https://www.googleapis.com/auth/cloud-platform');
+  if (auth.error) return Response.json({ step: 'signin', error: auth.error });
+
+  const enableRes = await fetch(
+    `https://serviceusage.googleapis.com/v1/projects/${PROJECT}/services/${SERVICE}:enable`,
+    {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${auth.token}`, 'Content-Type': 'application/json' },
+      body: '{}',
+      signal: AbortSignal.timeout(20000),
+    }
+  );
+  const enableData = await enableRes.json().catch(() => ({}));
+
+  // Google's own switch can take a few seconds to reach every service.
+  await new Promise((resolve) => setTimeout(resolve, 5000));
+
   const checked = await getSubscription('probe.invalid.token');
+
   return Response.json({
-    shape_main: shape(secrets.get('GOOGLE_PLAY_SERVICE_ACCOUNT_JSON')),
-    shape_alt: shape(secrets.get('google-play-billing')),
-    configured,
+    enable_status: enableRes.status,
+    enable_ok: enableRes.ok,
+    enable_error: enableData?.error?.message || null,
     play_error: checked.error || null,
     got_subscription: !!checked.subscription,
   });
