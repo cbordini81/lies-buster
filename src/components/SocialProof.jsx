@@ -48,7 +48,7 @@ export default function SocialProof() {
   return (
     <div className="mt-4 flex flex-col items-center gap-1.5 text-center">
       {count !== null &&
-      <p className="flex items-center gap-1.5 text-xs text-neutral-400">
+      <p className="flex items-center gap-1.5 text-[13px] text-neutral-300">
           <MessageSquare className="w-3.5 h-3.5 text-amber-400 shrink-0" />
           <span>
             <strong className="font-semibold text-neutral-200">{count.toLocaleString(LOCALES[lang] || LOCALES.en)}</strong>{" "}
@@ -56,7 +56,7 @@ export default function SocialProof() {
           </span>
         </p>
       }
-      <p className="text-[11px] text-neutral-500 leading-relaxed">{copy.credential}</p>
+      <p className="text-xs text-neutral-400 leading-relaxed">{copy.credential}</p>
     </div>
   );
 }

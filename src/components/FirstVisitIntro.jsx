@@ -82,7 +82,7 @@ export default function FirstVisitIntro({ forceOpen = false, onClose }) {
         <button
           onClick={() => { playClickSound(); setExpanded((v) => !v); }}
           aria-expanded={expanded}
-          className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-amber-300/90 hover:text-amber-200 transition"
+          className="mt-2 inline-flex items-center gap-1 text-[13px] font-medium text-amber-300 hover:text-amber-200 transition"
         >
           {expanded ? t("intro.less") : t("intro.more")}
           <ChevronDown className={`w-3.5 h-3.5 transition-transform${expanded ? " rotate-180" : ""}`} />

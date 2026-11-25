@@ -660,7 +660,7 @@ export default function Home() {
             <div className="flex justify-end mb-2">
               <button
                 onClick={() => setForceIntro(true)}
-                className="text-xs text-neutral-500 hover:text-amber-300 transition underline underline-offset-2"
+                className="text-[13px] text-neutral-400 hover:text-amber-300 transition underline underline-offset-2"
               >
                 {lang === "it" ? "Mostra di nuovo l'introduzione" : lang === "es" ? "Mostrar la introducción de nuevo" : "Show intro again"}
               </button>
@@ -668,22 +668,22 @@ export default function Home() {
 
             <Card className="p-5 shadow-lg border-neutral-800 bg-neutral-900 rounded-2xl">
               <div className="mb-3">
-                <label className="block text-xs font-medium text-slate-500 mb-1.5">{t("analyze.whoWrote")}</label>
+                <label className="block text-[13px] font-medium text-slate-300 mb-1.5">{t("analyze.whoWrote")}</label>
                 <input
                 value={subjectName}
                 onChange={(e) => setSubjectName(e.target.value)}
                 placeholder={t("analyze.whoPlaceholder")}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-700 bg-neutral-800 text-[15px] text-neutral-100 placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-red-500/20" />
+                className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-700 bg-neutral-800 text-[15px] text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-red-500/20" />
               </div>
               <Textarea
               value={text}
               onChange={(e) => setText(e.target.value)}
               maxLength={20000}
               placeholder={t("analyze.textPlaceholder")}
-              className="min-h-[130px] sm:min-h-[180px] resize-y border-0 focus-visible:ring-0 text-[15px] leading-relaxed text-neutral-100 placeholder:text-neutral-500" />
+              className="min-h-[130px] sm:min-h-[180px] resize-y border-0 focus-visible:ring-0 text-[15px] leading-relaxed text-neutral-100 placeholder:text-neutral-400" />
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mt-4 pt-4 border-t border-neutral-800">
                 <div className="flex items-center gap-3">
-                  <span className="text-xs text-neutral-500">{t("analyze.characters", { n: text.length })}</span>
+                  <span className="text-[13px] text-neutral-400">{t("analyze.characters", { n: text.length })}</span>
                 </div>
                 <div className="flex items-center gap-2 w-full sm:w-auto">
                   {(text || result) &&
@@ -707,7 +707,7 @@ export default function Home() {
             <SocialProof />
 
             {guest && guestLeft > 0 && !guestLimited &&
-            <p className="mt-3 text-xs text-neutral-500 text-center">
+            <p className="mt-3 text-[13px] text-neutral-400 text-center">
                 {lang === "it" ? `${guestLeft} di 2 analisi gratuite rimaste`
                   : lang === "es" ? `${guestLeft} de 2 análisis gratuitos restantes`
                     : `${guestLeft} of 2 free analyses left`}
@@ -887,16 +887,16 @@ export default function Home() {
       {/* On phones the tab bar is fixed to the foot of the screen, so the
           footer keeps its last line clear of it. */}
       <footer className="max-w-5xl mx-auto px-4 sm:px-5 pt-8 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-[max(2rem,env(safe-area-inset-bottom))] text-center">
-        <p className="text-xs text-neutral-500 leading-relaxed">
+        <p className="text-[13px] text-neutral-400 leading-relaxed">
           {t("app.footer")}
         </p>
         {/* The name of this build, so this exact version can be recognised at a
             glance on any tab while older versions are previewed. */}
         <LegalLinks className="mt-4" />
-        <p className="mt-3 text-[11px] text-neutral-600">
+        <p className="mt-3 text-xs text-neutral-400">
           © 2026 Lies Buster™. All rights reserved.
         </p>
-        <span className="inline-block mt-3 px-2.5 py-1 rounded-full border border-neutral-800 bg-neutral-900/60 text-[10px] font-medium tracking-[0.18em] text-neutral-500 select-none">
+        <span className="inline-block mt-3 px-2.5 py-1 rounded-full border border-neutral-800 bg-neutral-900/60 text-[11px] font-medium tracking-[0.18em] text-neutral-400 select-none">
           Buster26/10
         </span>
       </footer>
