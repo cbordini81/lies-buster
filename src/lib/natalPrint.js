@@ -1,5 +1,6 @@
 import { ASPECT_TYPE_MEANINGS, explainNatalAspect } from "@/lib/natalAspectMeanings";
 import { planetHouseMeaning } from "@/lib/planetHouseMeanings";
+import { risingSignMeaning } from "@/lib/risingSignMeanings";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 
@@ -45,11 +46,21 @@ export function printNatalReading({ name, birthDate, birthTime, birthPlace, read
       return `${h}${ordinal(h)}: ${sign} ${deg}&deg;`;
     }).filter(Boolean).join(" &middot; ");
 
+    // The Ascendant is explained in full on paper too, so the printed chart
+    // says what the screen says about the lens the whole chart is read through.
+    const risingText = risingSignMeaning(you.risingSign, lang);
+    const risingLabel = lang === "it" ? "Il Segno Ascendente" : lang === "es" ? "El Signo Ascendente" : "The Rising Sign";
+
     chartHtml = `
       <div class="chart-section">
         <h2>&#10022; The Chart Foundations &#10022;</h2>
         <p class="label">${escapeHtml(you.name)}</p>
         <p class="chart-line">&#9728; ${you.sunSign} &middot; &uarr; ${you.risingSign}</p>
+        ${risingText ? `
+        <div class="interp-entry">
+          <p class="interp-label">${escapeHtml(risingLabel)} &middot; ${escapeHtml(you.risingSign)}</p>
+          <p class="interp-text">${escapeHtml(risingText)}</p>
+        </div>` : ""}
         <p class="sub-label">The Planets</p>
         <p class="detail">${fmtPlanets}</p>
         <p class="sub-label" style="margin-top:10px">The Twelve Houses</p>
