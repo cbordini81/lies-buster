@@ -31,6 +31,8 @@ const BlockedEmails = lazy(() => import('@/pages/BlockedEmails'));
 const Privacy = lazy(() => import('@/pages/Privacy'));
 const Terms = lazy(() => import('@/pages/Terms'));
 const Support = lazy(() => import('@/pages/Support'));
+// The full FAQ, kept off the ad landing page but open to anyone.
+const Faq = lazy(() => import('@/pages/Faq'));
 // The public deletion page the stores require a URL for: it must open without
 // an account and without the app installed.
 const DeleteAccount = lazy(() => import('@/pages/DeleteAccount'));
@@ -111,6 +113,7 @@ const AuthenticatedApp = () => {
       <Route path="/privacy" element={<Privacy />} />
       <Route path="/terms" element={<Terms />} />
       <Route path="/support" element={<Support />} />
+      <Route path="/faq" element={<Faq />} />
       <Route path="/delete-account" element={<DeleteAccount />} />
       {/* The app itself is open to anyone: a visitor walks in and uses it before
           being asked for anything. The screens below are the owner's own tools,

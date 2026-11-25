@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import localize from "@/lib/i18n/localize";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -23,7 +23,6 @@ import CommunityAmbience from "@/components/CommunityAmbience";
 import MobileTabBar from "@/components/MobileTabBar";
 import LegalLinks from "@/components/LegalLinks";
 import PullToRefresh from "@/components/PullToRefresh";
-import DeceptiveTextFaq from "@/components/seo/DeceptiveTextFaq";
 import useTabScrollMemory from "@/hooks/useTabScrollMemory";
 
 // Lazy-load feature tab components so they only load when their tab is opened
@@ -748,9 +747,21 @@ export default function Home() {
           }
         </div>
         </PullToRefresh>
-        {/* The answer to the question people actually ask a search engine,
-            on the page it belongs to: the analyser. */}
-        <DeceptiveTextFaq />
+        {/* The questions get their own page, one click away, so the landing
+            page is the tool itself and nothing else. */}
+        <div className="mt-6 text-center">
+          <Link
+            to="/faq"
+            className="inline-flex items-center gap-1.5 text-sm text-neutral-400 hover:text-amber-300 transition-colors"
+          >
+            <Quote className="w-4 h-4" />
+            {lang === "it"
+              ? "Domande frequenti sull'analisi dei messaggi"
+              : lang === "es"
+              ? "Preguntas frecuentes sobre el análisis de mensajes"
+              : "Frequently asked questions about message analysis"}
+          </Link>
+        </div>
         </> :
         tab === "history" ?
         <>
