@@ -521,6 +521,10 @@ export default function Home() {
     // the tab path replaces it so the browser history stays clean.
     if (params.get("success") === "true") {
       setShowSuccess(true);
+      // A checkout came back confirmed: the purchase conversion, for Google Ads.
+      if (typeof window !== "undefined" && window.gtag) {
+        window.gtag("event", "conversion", { send_to: "AW-18594958662/yFRZCJaBkr8dEMaa4qJF" });
+      }
       navigate("/analyze", { replace: true });
       // PayPal sends the buyer back the moment they approve, which can be a
       // second or two before its activation event reaches us. Keep re-reading

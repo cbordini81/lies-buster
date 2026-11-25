@@ -129,6 +129,10 @@ export default function PricingPlans() {
         plan: plan.id
       });
       if (!response.data?.url) throw new Error("Missing checkout link");
+      // Entering the checkout flow, for Google Ads.
+      if (typeof window !== "undefined" && window.gtag) {
+        window.gtag("event", "conversion", { send_to: "AW-18594958662/BsBzCKWBkr8dEMaa4qJF" });
+      }
       if (checkoutTab) {
         checkoutTab.location.replace(response.data.url);
       } else {
@@ -177,6 +181,10 @@ export default function PricingPlans() {
       const response = await base44.functions.invoke("create-checkout", checkoutPayload);
       if (response.data?.promo_invalid) setPromoError(t("plans.invalidPromo"));
       if (!response.data?.url) throw new Error("Missing checkout link");
+      // Entering the checkout flow, for Google Ads.
+      if (typeof window !== "undefined" && window.gtag) {
+        window.gtag("event", "conversion", { send_to: "AW-18594958662/BsBzCKWBkr8dEMaa4qJF" });
+      }
       if (checkoutTab) {
         checkoutTab.location.replace(response.data.url);
       } else {

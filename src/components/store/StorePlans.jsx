@@ -99,6 +99,10 @@ export default function StorePlans({ onPurchased }) {
         return;
       }
       setMessage(t("store.verified"));
+      // The store verified the purchase: the purchase conversion, for Google Ads.
+      if (typeof window !== "undefined" && window.gtag) {
+        window.gtag("event", "conversion", { send_to: "AW-18594958662/yFRZCJaBkr8dEMaa4qJF" });
+      }
       setTimeout(finish, 1200);
     } catch (e) {
       setFailed(true);

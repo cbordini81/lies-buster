@@ -12,6 +12,7 @@ import ScrollToTop from './components/ScrollToTop';
 import GoogleAnalytics from '@/components/GoogleAnalytics';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import ConsentReturnRecorder from '@/components/ConsentReturnRecorder';
+import GoogleAdsSignup from '@/components/GoogleAdsSignup';
 import SignInGate from '@/components/SignInGate';
 import { Navigate } from 'react-router-dom';
 import { LanguageProvider } from '@/lib/i18n/LanguageContext';
@@ -40,6 +41,41 @@ const DeleteAccount = lazy(() => import('@/pages/DeleteAccount'));
 const TradeMarkPack = lazy(() => import('@/pages/TradeMarkPack'));
 // The takedown pack: complaint texts, the letter, and the proof-of-use log.
 const IPEnforcementPack = lazy(() => import('@/pages/IPEnforcementPack'));
+
+// Google Ads conversion tracking. Installed once, at module scope, so a
+// conversion fired as a page mounts (the return from a checkout, for example)
+// still finds window.gtag ready. The relay forwards events to the builder so
+// they show up in the event debugger while the app runs in an iframe.
+if (typeof document !== 'undefined' && !window.__gads_loaded) {
+    window.__gads_loaded = true;
+    window.dataLayer = window.dataLayer || [];
+    const inIframe = (() => { try { return window.self !== window.top; } catch { return true; } })();
+    window.gtag = function gtag() {
+        window.dataLayer.push(arguments);
+        if (inIframe) {
+            try {
+                const args = Array.prototype.slice.call(arguments);
+                const cmd = args[0];
+                window.parent.postMessage({
+                    type: 'base44_gtag_event',
+                    event: {
+                        source: 'gtag',
+                        timestamp: new Date().toLocaleTimeString(),
+                        command: cmd,
+                        params: args.slice(1),
+                        type: cmd === 'event' ? (args[1] || 'event') : cmd,
+                    },
+                }, '*');
+            } catch (_e) { /* relay must not break gtag */ }
+        }
+    };
+    const s = document.createElement('script');
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=AW-18594958662';
+    s.async = true;
+    document.head.appendChild(s);
+    window.gtag('js', new Date());
+    window.gtag('config', 'AW-18594958662', { send_page_view: false });
+}
 
 // Every tab path renders the same app screen, so they share one transition key:
 // switching tabs must never remount it, or the analysis in progress and the
@@ -101,6 +137,9 @@ const AuthenticatedApp = () => {
     {/* Records the Terms and Privacy acceptance for Google and Apple sign-ups,
         which return to the app from the provider. */}
     <ConsentReturnRecorder />
+    {/* Counts a brand-new signup once, after the provider or the OTP flow
+        lands the member back inside the app. */}
+    <GoogleAdsSignup />
     <RouteTransition transitionKey={transitionKey}>
     <Routes location={location}>
       <Route path="/login" element={<Login />} />

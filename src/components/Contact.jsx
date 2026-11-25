@@ -33,6 +33,10 @@ export default function Contact() {
         message: message.trim(),
         website: honeypot,
       });
+      // The contact request went through: the contact conversion, for Google Ads.
+      if (typeof window !== "undefined" && window.gtag) {
+        window.gtag("event", "conversion", { send_to: "AW-18594958662/YC1SCOmAkr8dEMaa4qJF" });
+      }
       setSent(true);
       setName("");
       setEmail("");
