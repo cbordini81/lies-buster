@@ -23,18 +23,30 @@ export const PLAY_PACKAGE = 'com.liesbuster.app';
 
 // The service account is the only credential Play needs: with it nothing can be
 // looked up at Google, so a purchase check refuses rather than guessing.
-// A value that is not the key file itself must not count as configured: with a
-// non-empty stub in place the purchase check would report a failed verification
-// instead of saying plainly that Play is not set up yet.
-export function playConfigured() {
-  const raw = String(secrets.get('GOOGLE_PLAY_SERVICE_ACCOUNT_JSON') || '').trim();
-  if (!raw) return false;
-  try {
-    const account = JSON.parse(raw);
-    return !!(account && account.client_email && account.private_key);
-  } catch (e) {
-    return false;
+// The key may be stored under either name — the original secret, or the one
+// added later on the Secrets page — so both are read. The first one that is
+// actually a service account file wins; a value that is not the key file never
+// counts as configured, because with a stub in place the purchase check would
+// report a failed verification instead of saying Play is not set up yet.
+function serviceAccount(): Record<string, any> | null {
+  const candidates = [
+    String(secrets.get('google-play-billing') || '').trim(),
+    String(secrets.get('GOOGLE_PLAY_SERVICE_ACCOUNT_JSON') || '').trim(),
+  ];
+  for (const raw of candidates) {
+    if (!raw) continue;
+    try {
+      const account = JSON.parse(raw);
+      if (account && account.client_email && account.private_key) return account;
+    } catch (e) {
+      // Not the key file under this name; the next name is tried.
+    }
   }
+  return null;
+}
+
+export function playConfigured() {
+  return !!serviceAccount();
 }
 
 function packageName() {
@@ -106,23 +118,14 @@ async function accessToken() {
     return { token: tokenCache.value };
   }
 
-  const raw = String(secrets.get('GOOGLE_PLAY_SERVICE_ACCOUNT_JSON') || '').trim();
-  if (!raw) return { error: 'Google Play is not configured' };
-
-  let account: Record<string, unknown>;
-  try {
-    account = JSON.parse(raw);
-  } catch (e) {
-    console.error('Play service account is not valid JSON');
+  const account = serviceAccount();
+  if (!account) {
+    console.error('Play service account is missing or unreadable');
     return { error: 'Google Play service account is unreadable' };
   }
 
-  const email = String((account as any)?.client_email || '');
-  const privateKey = String((account as any)?.private_key || '');
-  if (!email || !privateKey) {
-    console.error('Play service account is missing client_email or private_key');
-    return { error: 'Google Play service account is incomplete' };
-  }
+  const email = String(account.client_email || '');
+  const privateKey = String(account.private_key || '');
 
   try {
     const issuedAt = Math.floor(Date.now() / 1000);
