@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://liesbuster.com/sitemap.xml
+Sitemap: https://liesbuster.com/functions/articles-sitemap
