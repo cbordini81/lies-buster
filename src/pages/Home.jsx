@@ -648,13 +648,13 @@ export default function Home() {
         tab === "analyze" ?
         <>
         <PullToRefresh onRefresh={refreshAnalyze}>
-        <div className="rounded-2xl p-5 sm:p-6 bg-neutral-900 border border-neutral-800 shadow-xl shadow-black/20">
-          <div className="mb-7">
+        <div className="rounded-2xl p-4 sm:p-6 bg-neutral-900 border border-neutral-800 shadow-xl shadow-black/20">
+          <div className="mb-4 sm:mb-7">
             <h2 className="text-3xl font-semibold tracking-tight text-white leading-tight">{t("analyze.heading")}</h2>
             <p className="mt-2 text-neutral-400 text-[15px] leading-relaxed">{t("analyze.subheading")}</p>
           </div>
 
-            <div className="flex justify-end mb-3">
+            <div className="flex justify-end mb-2">
               <button
                 onClick={() => setForceIntro(true)}
                 className="text-xs text-neutral-500 hover:text-amber-300 transition underline underline-offset-2"
@@ -677,7 +677,7 @@ export default function Home() {
               onChange={(e) => setText(e.target.value)}
               maxLength={20000}
               placeholder={t("analyze.textPlaceholder")}
-              className="min-h-[180px] resize-y border-0 focus-visible:ring-0 text-[15px] leading-relaxed text-neutral-100 placeholder:text-neutral-500" />
+              className="min-h-[130px] sm:min-h-[180px] resize-y border-0 focus-visible:ring-0 text-[15px] leading-relaxed text-neutral-100 placeholder:text-neutral-500" />
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mt-4 pt-4 border-t border-neutral-800">
                 <div className="flex items-center gap-3">
                   <span className="text-xs text-neutral-500">{t("analyze.characters", { n: text.length })}</span>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
-import { Eye, Sparkles, LogIn } from "lucide-react";
+import { Eye, Sparkles, LogIn, ChevronDown } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { useAuth } from "@/lib/AuthContext";
 import { playClickSound } from "@/lib/clickSound";
@@ -14,6 +14,9 @@ export default function FirstVisitIntro({ forceOpen = false, onClose }) {
   const { t } = useTranslation();
   const { user, isLoadingAuth } = useAuth();
   const [visible, setVisible] = useState(IS_PREVIEW);
+  // The card opens as a short summary so the analyser and its Analyze button
+  // stay above the fold; the full text is one tap away.
+  const [expanded, setExpanded] = useState(false);
   const decided = useRef(false);
 
   useEffect(() => {
@@ -37,7 +40,10 @@ export default function FirstVisitIntro({ forceOpen = false, onClose }) {
   }, [user?.id, isLoadingAuth]);
 
   useEffect(() => {
-    if (forceOpen) setVisible(true);
+    if (!forceOpen) return;
+    // Asked for on purpose ("Show intro again"), so it opens in full.
+    setVisible(true);
+    setExpanded(true);
   }, [forceOpen]);
 
   const dismiss = () => {
@@ -60,15 +66,27 @@ export default function FirstVisitIntro({ forceOpen = false, onClose }) {
   // that had to be dismissed before anything could be seen — and it hid the
   // analyser and the questions underneath it.
   return (
-    <div className="mb-6">
-      <div className="w-full rounded-2xl border border-amber-500/20 bg-neutral-900 p-5 sm:p-6 shadow-xl">
-        <div className="flex items-center gap-3 mb-5">
-          <div className="w-11 h-11 rounded-xl overflow-hidden shrink-0 ring-1 ring-amber-500/20">
+    <div className="mb-4">
+      <div className="w-full rounded-2xl border border-amber-500/20 bg-neutral-900 p-4 sm:p-5 shadow-xl">
+        <div className="flex items-center gap-2.5">
+          <div className="w-9 h-9 rounded-lg overflow-hidden shrink-0 ring-1 ring-amber-500/20">
             <Image src={LOGO_URL} alt="Lies Buster logo" className="w-full h-full" fittingType="fill" />
           </div>
-          <h3 className="text-lg font-semibold text-amber-300">{t("intro.title")}</h3>
+          <h3 className="text-base font-semibold text-amber-300">{t("intro.title")}</h3>
         </div>
-        <div className="space-y-4 text-sm leading-relaxed text-neutral-300">
+        {/* The short summary always shows: it is what makes the first screen
+            explain itself without pushing the tool off it. */}
+        <p className="mt-2.5 text-sm leading-relaxed text-neutral-300">{t("intro.summary")}</p>
+        <button
+          onClick={() => { playClickSound(); setExpanded((v) => !v); }}
+          aria-expanded={expanded}
+          className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-amber-300/90 hover:text-amber-200 transition"
+        >
+          {expanded ? t("intro.less") : t("intro.more")}
+          <ChevronDown className={`w-3.5 h-3.5 transition-transform${expanded ? " rotate-180" : ""}`} />
+        </button>
+        {expanded &&
+        <div className="mt-4 space-y-4 text-sm leading-relaxed text-neutral-300">
           <p className="flex items-start gap-2.5">
             <Eye className="w-4 h-4 mt-0.5 text-neutral-400 shrink-0" />
             <span>{t("intro.whatItDoes")}</span>
@@ -82,6 +100,7 @@ export default function FirstVisitIntro({ forceOpen = false, onClose }) {
             <span>{t("intro.signIn")}</span>
           </p>
         </div>
+        }
         {/* A visitor gets this as plain page content: a "Got it" button made the
             first screen read as a prompt to dismiss before anything could be
             seen, which is what makes a landing page ineligible for advertising.
@@ -89,7 +108,7 @@ export default function FirstVisitIntro({ forceOpen = false, onClose }) {
         {user?.id &&
         <button
           onClick={() => { playClickSound(); dismiss(); }}
-          className="mt-6 w-full px-5 py-3 rounded-full bg-amber-500/15 text-amber-200 text-sm font-medium hover:bg-amber-500/25 transition"
+          className="mt-4 w-full px-5 py-2.5 rounded-full bg-amber-500/15 text-amber-200 text-sm font-medium hover:bg-amber-500/25 transition"
         >
           {t("intro.dismiss")}
         </button>
