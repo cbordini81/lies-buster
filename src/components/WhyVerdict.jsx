@@ -67,7 +67,7 @@ function WhyVerdictImpl({ result }) {
           <Lightbulb className="w-5 h-5 text-amber-600" />
         </div>
         <div className="flex-1 min-w-0">
-          <h4 className="text-sm font-semibold text-white">{t("why.title")}</h4>
+          <h3 className="text-sm font-semibold text-white">{t("why.title")}</h3>
           <p className="text-xs text-neutral-400">{lang === "it" ? t("why.descriptionIt") : t("why.description")}</p>
         </div>
         <Button
@@ -94,7 +94,7 @@ function WhyVerdictImpl({ result }) {
           <p className="text-[15px] leading-relaxed text-neutral-200 whitespace-pre-wrap">{composed.explanation}</p>
           {Array.isArray(composed.keyReasons) && composed.keyReasons.length > 0 && (
             <>
-              <h5 className="mt-5 mb-2 text-xs font-semibold uppercase tracking-wide text-amber-300">{t("why.keyReasons")}</h5>
+              <h4 className="mt-5 mb-2 text-xs font-semibold uppercase tracking-wide text-amber-300">{t("why.keyReasons")}</h4>
               <ul className="space-y-2.5">
                 {composed.keyReasons.map((r, i) => (
                   <li key={i} className="flex items-start gap-2.5 text-sm text-neutral-300 leading-relaxed">

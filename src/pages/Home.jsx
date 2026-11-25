@@ -568,7 +568,9 @@ export default function Home() {
             <Image src="https://media.base44.com/images/public/6aafd5c24c489833c29eef62/1be59fbf7_davinci__image1__i_want_actual_binary_code_to_show_through2.png" alt="Lies Buster logo" className="w-full h-full" fittingType="fill" />
           </div>
           <div>
-            <h1 className="text-base sm:text-lg font-semibold tracking-tight text-red-500 leading-none">Lies Buster™</h1>
+            {/* The brand is a wordmark, not the page's heading: the benefit
+                headline inside the analyser is the h1. */}
+            <div className="text-base sm:text-lg font-semibold tracking-tight text-red-500 leading-none">Lies Buster™</div>
             <p className="text-xs text-slate-400 mt-0.5 hidden sm:block">{t("app.tagline")}</p>
           </div>
           <div className="ml-auto flex items-center gap-2">
@@ -650,7 +652,7 @@ export default function Home() {
         <PullToRefresh onRefresh={refreshAnalyze}>
         <div className="rounded-2xl p-4 sm:p-6 bg-neutral-900 border border-neutral-800 shadow-xl shadow-black/20">
           <div className="mb-4 sm:mb-7">
-            <h2 className="text-3xl font-semibold tracking-tight text-white leading-tight">{t("analyze.heading")}</h2>
+            <h1 className="text-3xl font-semibold tracking-tight text-white leading-tight">{t("analyze.heading")}</h1>
             <p className="mt-2 text-neutral-400 text-[15px] leading-relaxed">{t("analyze.subheading")}</p>
           </div>
 

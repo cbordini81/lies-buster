@@ -52,7 +52,7 @@ export default function GuestLimitNote({ onSignIn, onSeePlans }) {
           fittingType="fit"
         />
 
-        <h3 className="mt-1 text-base font-semibold text-amber-200">{copy.heading}</h3>
+        <h2 className="mt-1 text-base font-semibold text-amber-200">{copy.heading}</h2>
         <p className="mx-auto mt-1.5 max-w-[19rem] text-[13px] leading-relaxed text-neutral-300">
           {copy.body}
         </p>

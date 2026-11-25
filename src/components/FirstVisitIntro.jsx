@@ -72,7 +72,9 @@ export default function FirstVisitIntro({ forceOpen = false, onClose }) {
           <div className="w-9 h-9 rounded-lg overflow-hidden shrink-0 ring-1 ring-amber-500/20">
             <Image src={LOGO_URL} alt="Lies Buster logo" className="w-full h-full" fittingType="fill" />
           </div>
-          <h3 className="text-base font-semibold text-amber-300">{t("intro.title")}</h3>
+          {/* Not a heading: the page's h1 is the analyser's benefit headline,
+              and this card sits above it. */}
+          <div className="text-base font-semibold text-amber-300">{t("intro.title")}</div>
         </div>
         {/* The short summary always shows: it is what makes the first screen
             explain itself without pushing the tool off it. */}
