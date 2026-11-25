@@ -4,7 +4,7 @@ import { secrets } from 'base44:runtime';
 // cannot be looked up. Removed once the answer is known.
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const API = 'https://androidpublisher.googleapis.com/androidpublisher/v3/applications';
-const SCOPE = 'https://www.googleapis.com/auth/androidpublisher';
+const SCOPE = 'https://www.googleapis.com/auth/androidpublisher https://www.googleapis.com/auth/cloud-platform';
 const PKG = 'com.liesbuster.app';
 
 function base64Url(input: Uint8Array | string) {
@@ -91,6 +91,21 @@ export default async function () {
     result.play_api_status = r.status;
     result.play_api_message = body?.error?.message || null;
     result.play_api_reason = body?.error?.errors?.[0]?.reason || null;
+
+    // Can this key switch the API on for its own project? Almost certainly not
+    // — but trying answers the question instead of assuming it.
+    const projectNumber = String(result.project_id || '');
+    const enable = await fetch(
+      `https://serviceusage.googleapis.com/v1/projects/${projectNumber}/services/androidpublisher.googleapis.com:enable`,
+      {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      }
+    );
+    const enableBody = await enable.json().catch(() => ({}));
+    result.enable_attempt_status = enable.status;
+    result.enable_attempt_message = enableBody?.error?.message || null;
   }
 
   return Response.json(result);
