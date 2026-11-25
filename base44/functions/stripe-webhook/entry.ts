@@ -170,8 +170,12 @@ export default async function (req) {
       }
       case 'invoice.paid': {
         const invoice = event.data.object;
-        // Only act on subscription renewal invoices (not one-off payments)
-        if (invoice.subscription) {
+        // Only act on subscription renewal invoices (not one-off payments), and
+        // never on a $0 one. Stripe raises a $0 invoice the moment a free week
+        // starts: counting it as a payment would mark the member "subscribed" on
+        // day one and hide the free week they are actually inside. The week is
+        // recorded by the checkout and subscription branches instead.
+        if (invoice.subscription && Number(invoice.amount_paid || 0) > 0) {
           // Fall back to the customer record when the invoice carries no email,
           // so a renewal can still re-grant premium to the right account.
           customerEmail = invoice.customer_email
