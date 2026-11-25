@@ -24,7 +24,10 @@ export function paidAccessEnd(ent) {
   return Math.max(
     ent.apple_expires_date ? new Date(ent.apple_expires_date).getTime() : 0,
     ent.google_expires_date ? new Date(ent.google_expires_date).getTime() : 0,
-    ent.pass_expires_date ? new Date(ent.pass_expires_date).getTime() : 0
+    ent.pass_expires_date ? new Date(ent.pass_expires_date).getTime() : 0,
+    // The period Stripe last reported paying for. A card that stops being
+    // charged ends access here instead of leaving it open forever.
+    ent.stripe_expires_date ? new Date(ent.stripe_expires_date).getTime() : 0
   );
 }
 
@@ -83,6 +86,9 @@ export async function revokeAccess(base44, userId, { clearPaypalSubscriptionId =
     premium_unlocked: false,
     trial_used: true,
     trial_end_date: new Date().toISOString(),
+    // The paid period Stripe reported must go too, or a revoked member would
+    // still read as paid until that date.
+    stripe_expires_date: '',
   };
   if (clearPaypalSubscriptionId) patch.paypal_subscription_id = '';
 

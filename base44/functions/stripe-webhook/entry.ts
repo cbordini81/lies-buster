@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { secrets } from 'base44:runtime';
 import { revokeAccess, grantAccess, resolvePayingUser } from '../../shared/entitlement.ts';
+import { stampLedger } from '../../shared/trialLedger.ts';
 
 // The 7-day pass is one payment for seven days of access, then it ends.
 const PASS_DAYS = 7;
@@ -50,6 +51,20 @@ async function getCustomerEmail(customerId) {
   return customer.email || null;
 }
 
+// The subscription behind a checkout, so the free week's real end date comes
+// from Stripe rather than from a guess at how many days were granted.
+async function getSubscription(subscriptionId) {
+  const key = secrets.get('STRIPE_SECRET_KEY');
+  const res = await fetch(`https://api.stripe.com/v1/subscriptions/${subscriptionId}`, {
+    headers: {
+      Authorization: `Bearer ${key}`,
+      'Stripe-Version': '2025-10-29.clover',
+    },
+  });
+  if (!res.ok) return null;
+  return await res.json();
+}
+
 // Applies the paid/unpaid state to the paying member, and returns that member so
 // the caller can record anything else about the purchase. Returns null when no
 // account matched, so the caller can answer 5xx and let Stripe retry — a payment
@@ -94,6 +109,12 @@ export default async function (req) {
     let premiumValue = null;
     // Set only for a one-time pass payment: the moment the seven days end.
     let passExpiry = null;
+    // Set when a membership starts its free week: the card is saved and nothing
+    // is taken, so the week is recorded instead of a paid grant.
+    let trialRecord = null;
+    // Set when Stripe confirms a paid period: the date that period ends, so a
+    // card that stops being charged ends access instead of leaving it open.
+    let paidExpiry = null;
 
     switch (event.type) {
       case 'checkout.session.completed':
@@ -121,8 +142,30 @@ export default async function (req) {
         if (session.mode === 'payment') {
           passExpiry = new Date(Date.now() + PASS_DAYS * 24 * 60 * 60 * 1000).toISOString();
           console.log(`7-day pass paid on ${session.id}, good until ${passExpiry}`);
+          premiumValue = true;
+        } else {
+          // A membership carries the free week as a Stripe trial on the card
+          // just saved: nothing was taken, so nothing is granted as paid. The
+          // week's real end date comes from Stripe, and Stripe charges that card
+          // by itself the moment it passes.
+          const sub = session.subscription ? await getSubscription(session.subscription) : null;
+          if (sub?.status === 'trialing' && sub.trial_end) {
+            trialRecord = {
+              subscriptionId: sub.id,
+              trialEnd: new Date(sub.trial_end * 1000).toISOString(),
+              paidThrough: sub.current_period_end
+                ? new Date(sub.current_period_end * 1000).toISOString()
+                : null,
+            };
+            console.log(`Free week started on ${sub.id}, first charge ${trialRecord.trialEnd}`);
+          } else {
+            // No free week left on this account: the card was charged now.
+            premiumValue = true;
+            paidExpiry = sub?.current_period_end
+              ? new Date(sub.current_period_end * 1000).toISOString()
+              : null;
+          }
         }
-        premiumValue = true;
         break;
       }
       case 'invoice.paid': {
@@ -140,6 +183,10 @@ export default async function (req) {
             || invoice.metadata?.base44_user_id
             || null;
           premiumValue = true;
+          // Access lasts exactly as long as the period just paid for.
+          paidExpiry = invoice.period_end
+            ? new Date(invoice.period_end * 1000).toISOString()
+            : null;
         }
         break;
       }
@@ -153,15 +200,38 @@ export default async function (req) {
         // completed must never strip access from an account's other
         // subscription.
         const billingStopped = ['unpaid', 'canceled', 'incomplete_expired', 'paused'];
-        if (!billingStopped.includes(subscription.status)) {
-          console.log(`Subscription ${subscription.id} status ${subscription.status} — access unchanged`);
-          return Response.json({ received: true });
+        if (billingStopped.includes(subscription.status)) {
+          customerEmail = await getCustomerEmail(subscription.customer);
+          customerUserId = subscription.metadata?.base44_user_id || null;
+          premiumValue = false;
+          console.log(`Subscription ${subscription.id} is ${subscription.status} — revoking access`);
+          break;
         }
-        customerEmail = await getCustomerEmail(subscription.customer);
-        customerUserId = subscription.metadata?.base44_user_id || null;
-        premiumValue = false;
-        console.log(`Subscription ${subscription.id} is ${subscription.status} — revoking access`);
-        break;
+        if (subscription.status === 'trialing' && subscription.trial_end) {
+          // The free week is running: the card is saved, nothing is charged yet.
+          customerEmail = await getCustomerEmail(subscription.customer);
+          customerUserId = subscription.metadata?.base44_user_id || null;
+          trialRecord = {
+            subscriptionId: subscription.id,
+            trialEnd: new Date(subscription.trial_end * 1000).toISOString(),
+            paidThrough: subscription.current_period_end
+              ? new Date(subscription.current_period_end * 1000).toISOString()
+              : null,
+          };
+          break;
+        }
+        if (subscription.status === 'active') {
+          // The first payment went through when the week ended, or a renewal did.
+          customerEmail = await getCustomerEmail(subscription.customer);
+          customerUserId = subscription.metadata?.base44_user_id || null;
+          premiumValue = true;
+          paidExpiry = subscription.current_period_end
+            ? new Date(subscription.current_period_end * 1000).toISOString()
+            : null;
+          break;
+        }
+        console.log(`Subscription ${subscription.id} status ${subscription.status} — access unchanged`);
+        return Response.json({ received: true });
       }
       case 'customer.subscription.deleted': {
         const subscription = event.data.object;
@@ -176,12 +246,47 @@ export default async function (req) {
         return Response.json({ received: true });
     }
 
+    // A free week is not a payment: the card is saved and the week is recorded,
+    // with no paid grant until Stripe reports the first charge.
+    if (trialRecord) {
+      const member = await resolvePayingUser(base44, { userId: customerUserId, email: customerEmail });
+      if (!member) {
+        console.error(`No app user matched the free week (user id: ${customerUserId || '-'})`);
+        return Response.json({ error: 'Access could not be applied' }, { status: 500 });
+      }
+      await base44.asServiceRole.entities.Entitlement.upsert(
+        [
+          {
+            user_id: member.id,
+            premium_unlocked: false,
+            trial_used: true,
+            trial_end_date: trialRecord.trialEnd,
+            stripe_subscription_id: trialRecord.subscriptionId,
+            stripe_expires_date: trialRecord.paidThrough || trialRecord.trialEnd,
+          },
+        ],
+        { key: 'user_id' }
+      );
+      // The week belongs to the address, so deleting the account cannot earn
+      // another one.
+      await stampLedger(base44, member.email, {
+        trial_used: true,
+        trial_start_date: new Date().toISOString(),
+        trial_end_date: trialRecord.trialEnd,
+      });
+      console.log(`Free week recorded for user ${member.id}, first charge ${trialRecord.trialEnd}`);
+      return Response.json({ received: true });
+    }
+
     if (premiumValue !== null) {
       const applied = await updateUserPremium(
         base44,
         { userId: customerUserId, email: customerEmail },
         premiumValue,
-        passExpiry ? { pass_expires_date: passExpiry } : {}
+        {
+          ...(passExpiry ? { pass_expires_date: passExpiry } : {}),
+          ...(paidExpiry ? { stripe_expires_date: paidExpiry } : {}),
+        }
       );
       if (!applied) {
         // Never acknowledge an access change we could not apply: a 5xx makes

@@ -67,6 +67,17 @@ export default async function(req) {
       console.log("Stripe checkout refused: member already has an active subscription");
       return Response.json({ error: "Already subscribed", error_code: "already_subscribed" }, { status: 409 });
     }
+    // A free week that is already running is a live Stripe subscription: the
+    // card is on file and Stripe will charge it when the week ends. Selling a
+    // second one would bill twice on the same day.
+    if (
+      accessEnt?.stripe_subscription_id &&
+      accessEnt?.trial_end_date &&
+      new Date(accessEnt.trial_end_date).getTime() > Date.now()
+    ) {
+      console.log("Stripe checkout refused: the free week is already running");
+      return Response.json({ error: "Already subscribed", error_code: "already_subscribed" }, { status: 409 });
+    }
 
     const body = await req.json();
     const { plan, currency, promotion_code } = body;
@@ -130,6 +141,10 @@ export default async function(req) {
     // Nothing is taken today; Stripe takes the first payment automatically when
     // the trial days end, using the card saved at checkout.
     if (trialDays > 0) params.append("subscription_data[trial_period_days]", String(trialDays));
+    // The card is always collected, even for a free week: it is saved at
+    // checkout, nothing is taken that day, and Stripe charges it by itself when
+    // the trial days end. Without this a trial could be granted with no card.
+    if (!oneTime) params.append("payment_method_collection", "always");
     // The paying app user's id, taken from the authenticated session (never from
     // the client body). The webhook resolves the member from this id, so a
     // completed payment always unlocks the right account — email matching alone

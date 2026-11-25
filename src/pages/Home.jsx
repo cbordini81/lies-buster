@@ -55,6 +55,7 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { useAuth } from "@/lib/AuthContext";
 import { getAccessStatus, allFeaturesUnlocked, hasAccess } from "@/lib/accessCheck";
 import AnalyzeGate from "@/components/AnalyzeGate";
+import StartFreeWeek from "@/components/StartFreeWeek";
 import NativeTrialEnded from "@/components/NativeTrialEnded";
 import { isNativeMobileApp } from "@/lib/nativeApp";
 import { onPromoIntent, readPromoPlan } from "@/lib/promoPurchase";
@@ -259,7 +260,9 @@ export default function Home() {
       // and that is not the same thing: opening the payment screen because one
       // request went unanswered is what made it appear days before day eight.
       if (!hasAccess(access)) {
-        if (access?.access === "expired") { setTab("plans"); return; }
+        // An ended week, or one that has not been started yet: both are answered
+        // on the plans screen, where a card starts the free week.
+        if (access?.access === "expired" || access?.access === "trial_required") { setTab("plans"); return; }
         toast({
           title: lang === "it" ? "Analisi non disponibile" : lang === "es" ? "Análisis no disponible" : "Analysis unavailable",
           description:
@@ -565,6 +568,9 @@ export default function Home() {
   // Only an answer that has actually arrived closes the analysis: a failed or
   // pending read must never lock out a member who is paying or inside a trial.
   const analysisLocked = accessStatus?.access === "expired";
+  // Signed in, but the free week has not begun: it begins at checkout, where
+  // the card is saved and nothing is charged until the seven days are up.
+  const needsCard = accessStatus?.access === "trial_required";
 
   return localize(
     <div className="min-h-screen bg-neutral-950">
@@ -647,7 +653,17 @@ export default function Home() {
         // note stands in place of each tab so nothing is left running for free.
         // Plans (where the subscription is taken), Support and the Community
         // stay open, so the app itself is still there to look at.
-        analysisLocked && tab !== "plans" && tab !== "contact" && tab !== "community" ?
+        // The free week needs a card: it is started at checkout, so the promise
+        // about when the first charge lands is on screen before any card is
+        // entered. Inside the store build there is no web checkout, so the
+        // store's own sheet is the only way in and the trial-ended screen leads
+        // there.
+        needsCard && !native && tab !== "plans" && tab !== "contact" && tab !== "community" ?
+        <StartFreeWeek
+          firstChargeDate={accessStatus?.first_charge_date}
+          onStart={() => { playClick(); setTab("plans"); }}
+          onSupport={() => setTab("contact")} /> :
+        (analysisLocked || (needsCard && native)) && tab !== "plans" && tab !== "contact" && tab !== "community" ?
         // Inside the store build there is nothing to buy, so the ended trial
         // offers the only allowed action: pull down a membership bought on the
         // website. On the web the usual route to the plans screen still stands.

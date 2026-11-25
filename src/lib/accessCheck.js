@@ -55,6 +55,12 @@ export function isExpired(accessStatus) {
   return accessStatus?.access === "expired";
 }
 
+// A signed-in member whose free week has not started yet. The week begins at
+// checkout, where the card is saved and nothing is charged until it ends.
+export function needsCardToStart(accessStatus) {
+  return accessStatus?.access === "trial_required";
+}
+
 export function trialDaysLeft(accessStatus) {
   if (!accessStatus?.trial_end_date) return 0;
   const ms = new Date(accessStatus.trial_end_date).getTime() - Date.now();

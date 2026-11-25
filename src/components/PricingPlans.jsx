@@ -76,7 +76,15 @@ export default function PricingPlans() {
     getAccessStatus().then((status) => {
       if (!active) return;
       setAccessKind(status?.access || null);
-      setTrialEnd(status?.access === "trial" ? status.trial_end_date || null : null);
+      // Inside a week: the day it ends. Before one has started: the day a card
+      // saved today would be charged, so the date is named before the tap.
+      setTrialEnd(
+        status?.access === "trial"
+          ? status.trial_end_date || null
+          : status?.access === "trial_required"
+            ? status.first_charge_date || null
+            : null
+      );
     }).catch(() => {});
     return () => { active = false; };
   }, []);
@@ -221,6 +229,23 @@ export default function PricingPlans() {
 
       <TrialStatusNote />
 
+      {/* The free week is started here, with a card, and nothing is taken
+          today. Said plainly, above the prices, before anything is entered. */}
+      {accessKind === "trial_required" &&
+      <div className="mb-5 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3.5 text-center">
+          <p className="text-sm font-semibold text-emerald-200">
+            {lang === "it" ? "Oggi non paghi nulla" : lang === "es" ? "Hoy no pagas nada" : "You pay nothing today"}
+          </p>
+          <p className="mt-1 text-[13px] leading-relaxed text-emerald-100/80">
+            {lang === "it"
+              ? "Salviamo la carta e parte la tua settimana gratis. Il primo addebito arriva solo alla fine dei 7 giorni."
+              : lang === "es"
+                ? "Guardamos tu tarjeta y empieza tu semana gratis. El primer cobro solo llega al terminar los 7 días."
+                : "We save your card and your free week starts. The first charge only lands when the 7 days end."}
+          </p>
+        </div>
+      }
+
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {PLANS.map((plan) => {
           const Icon = plan.icon;
@@ -276,7 +301,7 @@ export default function PricingPlans() {
               {/* PayPal bills a repeating subscription, so the one-off pass is
                   not offered there — it would quietly renew a payment sold as
                   single. Only the memberships carry it. */}
-              {currency === "usd" && plan.paypal &&
+              {currency === "usd" && plan.paypal && accessKind !== "trial_required" && accessKind !== "trial" &&
               <Button
                 onClick={() => handlePayPalSubscribe(plan)}
                 disabled={loadingId === plan.id || loadingId === `paypal-${plan.id}`}

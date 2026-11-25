@@ -19,7 +19,8 @@
     },
     "trial_end_date": {
       "type": "string",
-      "format": "date-time"
+      "format": "date-time",
+      "description": "When the free week ends and Stripe takes the first payment. Written when the card is saved at checkout, never granted without one"
     },
     "plan_trial_used": {
       "type": "boolean",
@@ -34,6 +35,15 @@
     "paypal_subscription_id": {
       "type": "string",
       "description": "The PayPal subscription created at checkout, recorded so the webhook can grant premium from the subscription id rather than the payer email"
+    },
+    "stripe_subscription_id": {
+      "type": "string",
+      "description": "The Stripe subscription created at checkout. The free week is a Stripe trial on it, so the card saved there is charged automatically when the week ends"
+    },
+    "stripe_expires_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "The end of the paid period Stripe last reported. Access is refused past it, so a card that stops being charged ends access instead of leaving it open forever"
     },
     "apple_original_transaction_id": {
       "type": "string",

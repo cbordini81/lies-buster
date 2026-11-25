@@ -66,6 +66,17 @@ export default async function (req) {
       console.log("PayPal checkout refused: member already has an active subscription");
       return Response.json({ error: "Already subscribed", error_code: "already_subscribed" }, { status: 409 });
     }
+    // A free week already running has a card behind it that Stripe will charge
+    // when it ends. A PayPal subscription started now would be charged today as
+    // well, so the member would pay twice for the same week.
+    if (
+      ent?.stripe_subscription_id &&
+      ent?.trial_end_date &&
+      new Date(ent.trial_end_date).getTime() > Date.now()
+    ) {
+      console.log("PayPal checkout refused: the free week is already running");
+      return Response.json({ error: "Already subscribed", error_code: "already_subscribed" }, { status: 409 });
+    }
 
     const body = await req.json();
     const { plan } = body;
