@@ -10,6 +10,7 @@ import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import ScrollToTop from './components/ScrollToTop';
 import GoogleAnalytics from '@/components/GoogleAnalytics';
+import CanonicalPath from '@/components/CanonicalPath';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import ConsentReturnRecorder from '@/components/ConsentReturnRecorder';
 import GoogleAdsSignup from '@/components/GoogleAdsSignup';
@@ -207,6 +208,7 @@ function App() {
         <QueryClientProvider client={queryClientInstance}>
           <Router>
             <GoogleAnalytics />
+            <CanonicalPath />
             <ScrollToTop />
             <AuthenticatedApp />
           </Router>
