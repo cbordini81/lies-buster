@@ -10,8 +10,10 @@ export default function CanonicalPath() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    const clean = pathname.replace(/\/+$/, "") || "/";
-    const href = `${window.location.origin}${clean}`;
+    // The platform writes the home page's canonical without a trailing slash,
+    // so keep that exact form instead of introducing a second spelling of it.
+    const clean = pathname.replace(/\/+$/, "");
+    const href = clean ? `${window.location.origin}${clean}` : window.location.origin;
 
     let link = document.head.querySelector('link[rel="canonical"]');
     if (!link) {
