@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, BookOpen } from "lucide-react";
 import DeceptiveTextFaq from "@/components/seo/DeceptiveTextFaq";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
@@ -25,6 +25,17 @@ export default function Faq() {
           {back}
         </Link>
         <DeceptiveTextFaq />
+
+        {/* The blog's only door: a button here, off the landing page entirely. */}
+        <div className="mt-10 border-t border-neutral-800 pt-6 text-center">
+          <Link
+            to="/blog"
+            className="inline-flex items-center gap-2 rounded-full border border-neutral-700 bg-neutral-900 px-5 py-2.5 text-sm font-medium text-neutral-300 transition-colors hover:border-amber-400/60 hover:text-white"
+          >
+            <BookOpen className="h-4 w-4" />
+            {lang === "it" ? "Leggi il blog" : lang === "es" ? "Leer el blog" : "Read the blog"}
+          </Link>
+        </div>
       </div>
     </div>
   );
