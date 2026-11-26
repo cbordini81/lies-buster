@@ -1,11 +1,17 @@
+import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
+import { markNotFound } from '@/lib/blogHead';
 
 
 export default function PageNotFound({}) {
     const location = useLocation();
     const pageName = location.pathname.substring(1);
+
+    // An address that is not a page must be a real 404 for crawlers, not a 200
+    // page that merely says so: a 200 here is what Google reports as a soft 404.
+    useEffect(() => markNotFound(), []);
 
     const { data: authData, isFetched } = useQuery({
         queryKey: ['user'],
