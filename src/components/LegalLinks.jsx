@@ -2,6 +2,8 @@ import React from "react";
 import { Link } from "react-router-dom";
 
 const LINKS = [
+  // The blog's only door: a quiet footer link, never a card on the front page.
+  { to: "/blog", label: "Blog" },
   { to: "/privacy", label: "Privacy Policy" },
   { to: "/terms", label: "Terms of Use" },
   { to: "/support", label: "Support" },
