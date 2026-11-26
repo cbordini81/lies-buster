@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Image } from "@/components/ui/image";
@@ -13,6 +13,10 @@ const SITE = "https://liesbuster.com";
 // a 200 behind it.
 export default function BlogPost() {
   const { slug } = useParams();
+  // The platform's own 404 detection reads the page for the exact sentence
+  // below, using the address without its leading slash. Spelling it out with
+  // the real path is what turns this screen into a noindex for crawlers.
+  const pageName = useLocation().pathname.substring(1);
   const [article, setArticle] = useState(null);
   const [state, setState] = useState("loading");
 
@@ -81,6 +85,9 @@ export default function BlogPost() {
           <p className="text-6xl font-light text-neutral-700">404</p>
           <h1 className="mt-4 font-heading text-2xl font-semibold">This article isn't here</h1>
           <p className="mt-3 text-sm text-neutral-400">
+            The page "{pageName}" could not be found in this application.
+          </p>
+          <p className="mt-2 text-sm text-neutral-500">
             It may have been taken down, or the address may be wrong.
           </p>
           <Link
