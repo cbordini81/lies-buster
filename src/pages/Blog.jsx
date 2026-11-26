@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Search, X } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import BlogCard from "@/components/blog/BlogCard";
 import { applyHead } from "@/lib/blogHead";
@@ -11,6 +11,7 @@ const SITE = "https://liesbuster.com";
 // no account: it is the app's public writing.
 export default function Blog() {
   const [articles, setArticles] = useState(null);
+  const [query, setQuery] = useState("");
 
   useEffect(
     () =>
@@ -40,6 +41,26 @@ export default function Blog() {
     };
   }, []);
 
+  // The whole list is already loaded, so a keystroke filters it on the spot
+  // instead of sending another request. Every word typed must appear somewhere.
+  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const visible = !articles || terms.length === 0
+    ? articles
+    : articles.filter((article) => {
+        const text = [
+          article.title,
+          article.subtitle,
+          article.category,
+          article.meta_description,
+          article.content_markdown,
+          ...(article.tags || []),
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+        return terms.every((term) => text.includes(term));
+      });
+
   return (
     <div className="min-h-screen bg-neutral-950 text-white">
       <div className="mx-auto max-w-4xl px-4 py-8 sm:py-12">
@@ -58,6 +79,30 @@ export default function Blog() {
           </p>
         </header>
 
+        {articles && articles.length > 0 && (
+          <div className="relative mt-6">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
+            <input
+              type="text"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search articles by title or keyword"
+              aria-label="Search articles"
+              className="w-full rounded-full border border-neutral-800 bg-neutral-900 py-2.5 pl-10 pr-10 text-sm text-white placeholder:text-neutral-500 focus:border-amber-400/60 focus:outline-none"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                aria-label="Clear search"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 transition-colors hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+        )}
+
         {articles === null && (
           <div className="mt-8 grid gap-6 sm:grid-cols-2">
             {[0, 1, 2, 3].map((key) => (
@@ -70,9 +115,15 @@ export default function Blog() {
           <p className="mt-10 text-sm text-neutral-400">No articles yet. Check back shortly.</p>
         )}
 
-        {articles && articles.length > 0 && (
+        {articles && articles.length > 0 && visible.length === 0 && (
+          <p className="mt-10 text-sm text-neutral-400">
+            No articles match “{query.trim()}”.
+          </p>
+        )}
+
+        {visible && visible.length > 0 && (
           <div className="mt-8 grid gap-6 sm:grid-cols-2">
-            {articles.map((article) => (
+            {visible.map((article) => (
               <BlogCard key={article.id} article={article} />
             ))}
           </div>
