@@ -1,8 +1,9 @@
 import React from "react";
-import { Search, Orbit, MessagesSquare } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
+import { Search, Orbit, MessagesSquare, Info } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
-// The three app tabs, as a fixed bar at the foot of the screen on phones.
+// The app tabs, as a fixed bar at the foot of the screen on phones.
 // Tabs are still routes, but a tap replaces the current entry rather than
 // adding one: switching tabs must not pile up history, so the back gesture
 // only ever walks the stack inside the tab in view.
@@ -16,7 +17,10 @@ const TABS = [
 const TRENDS_TABS = ["trends", "astro", "twinflames", "fullmoon", "soul", "tarot", "dailies"];
 
 export default function MobileTabBar({ tab, onSelect, onPlay }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const { pathname } = useLocation();
+  const aboutActive = pathname === "/features";
+  const aboutLabel = lang === "it" ? "Chi siamo" : lang === "es" ? "Nosotros" : "About";
 
   return (
     <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-black/95 backdrop-blur-md border-t border-amber-500/15 pb-safe">
@@ -40,6 +44,20 @@ export default function MobileTabBar({ tab, onSelect, onPlay }) {
             </button>
           );
         })}
+
+        {/* The tour of everything the app does, one tap from any screen: the
+            phone's own "About us" button, always in the thumb zone. */}
+        <Link
+          to="/features"
+          onClick={() => onPlay?.()}
+          className={`relative flex-1 min-h-[56px] flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold text-amber-400 transition ${
+            aboutActive ? "" : "opacity-70"
+          }`}
+        >
+          {aboutActive && <span className="absolute top-0 inset-x-4 h-0.5 rounded-full bg-current" />}
+          <Info className="w-5 h-5" />
+          <span className="truncate max-w-full px-1">{aboutLabel}</span>
+        </Link>
       </div>
     </nav>
   );

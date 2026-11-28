@@ -594,6 +594,16 @@ export default function Home() {
             <p className="text-xs text-slate-400 mt-0.5 hidden sm:block">{t("app.tagline")}</p>
           </div>
           <div className="ml-auto flex items-center gap-2">
+            {/* The way to the tour, on the bar itself so it is visible from every
+                screen. A phone reaches the same page from the bottom bar, where
+                the button is always in the thumb zone. */}
+            <Link
+              to="/features"
+              onClick={() => playClick()}
+              className="hidden sm:inline-flex h-9 items-center rounded-full border border-amber-400/60 px-3.5 text-sm font-semibold text-amber-300 transition hover:bg-amber-400/10 active:scale-95"
+            >
+              {lang === "it" ? "Chi siamo" : lang === "es" ? "Quiénes somos" : "About us"}
+            </Link>
             <LanguageSelector />
             {/* A visitor gets one thing in the corner: the way in, whenever they
                 want it — not a profile menu for an account they don't have. */}
@@ -694,11 +704,11 @@ export default function Home() {
           <div>
             <div className="mb-5">
               <BrandMark size="lg" className="mb-4" />
-              <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white leading-tight">{t("analyze.heading")}</h1>
-              <p className="mt-2 text-[15px] sm:text-base text-neutral-400 leading-relaxed">{t("analyze.subheading")}</p>
+              <h1 className="text-[2rem] sm:text-4xl lg:text-[2.6rem] font-semibold tracking-tight text-white leading-[1.1]">{t("analyze.heading")}</h1>
+              <p className="mt-2.5 max-w-lg text-[15px] sm:text-base text-neutral-400 leading-relaxed">{t("analyze.subheading")}</p>
             </div>
 
-            <Card className="p-4 sm:p-6 rounded-2xl border-neutral-800 bg-neutral-900 shadow-xl shadow-black/30">
+            <Card className="p-4 sm:p-6 rounded-2xl border-neutral-800 bg-neutral-900 shadow-xl shadow-black/30 ring-1 ring-white/5">
               <div className="mb-3">
                 <label className="block text-[13px] font-medium text-slate-300 mb-1.5">{t("analyze.whoWrote")}</label>
                 <input

@@ -31,7 +31,7 @@ export default function Features() {
 
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 text-sm text-neutral-400 transition-colors hover:text-white"
+          className="inline-flex items-center gap-2 rounded-full border border-amber-400/60 bg-neutral-900/80 px-4 py-2 text-sm font-semibold text-amber-300 transition-colors hover:bg-amber-400/10 hover:text-amber-200"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to the analyser
