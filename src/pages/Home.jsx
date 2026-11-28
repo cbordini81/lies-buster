@@ -61,6 +61,7 @@ import { isNativeMobileApp } from "@/lib/nativeApp";
 import { onPromoIntent, readPromoPlan } from "@/lib/promoPurchase";
 import { usePrefetchCommunities } from "@/components/community/useCommunities";
 import { playClickSound } from "@/lib/clickSound";
+import BrandMark, { LOGO_URL } from "@/components/BrandMark";
 
 
 const SAMPLE_EN = "Listen, I don't even know where to start. You don't know what it's like. I have a kind heart, I really do. I was at home the whole time, I swear. Mom is sick again, and honestly the money situation is just... I can't even. You said you'd understand but you don't. Forget it. Never contact me again. I'm hurt. You hurt me. I can't believe it. Are you serious?? I thought you were different. Come on now babe, just trust me. I have a kind heart...";
@@ -94,10 +95,6 @@ const tabStacks = new Map();
 // The app boots at its root address and a reload lands there, so the tab last in
 // view is remembered on the device and reopened on the next load.
 const LAST_TAB_KEY = "liesbuster:last-tab";
-
-// The brand mark: the cracked gold mask. One file, so the bar and the landing
-// page can never show two different versions of the logo.
-const LOGO_URL = "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/1be59fbf7_davinci__image1__i_want_actual_binary_code_to_show_through2.png";
 
 const tabFromPath = (pathname) => {
   const slug = String(pathname || "").split("/").filter(Boolean)[0] || "";
@@ -688,11 +685,9 @@ export default function Home() {
         <PullToRefresh onRefresh={refreshAnalyze}>
         <div className="rounded-2xl p-4 sm:p-6 bg-neutral-900 border border-neutral-800 shadow-xl shadow-black/20">
           <div className="mb-4 sm:mb-7">
-            {/* The logo leads the landing page. A fixed box, so the mark never
-                changes the height of the card while it loads. */}
-            <div className="mb-4 h-16 w-16 sm:h-20 sm:w-20 rounded-2xl overflow-hidden ring-1 ring-amber-500/25 shadow-lg shadow-black/40">
-              <Image src={LOGO_URL} alt="Lies Buster logo" className="w-full h-full" fittingType="fill" />
-            </div>
+            {/* The brand leads the landing page: logo and wordmark, in a fixed
+                box so the mark never changes the height of the card. */}
+            <BrandMark size="lg" className="mb-5" />
             <h1 className="text-3xl font-semibold tracking-tight text-white leading-tight">{t("analyze.heading")}</h1>
             <p className="mt-2 text-neutral-400 text-[15px] leading-relaxed">{t("analyze.subheading")}</p>
           </div>

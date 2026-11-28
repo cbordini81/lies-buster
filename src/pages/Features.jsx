@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
 import { applyHead } from "@/lib/blogHead";
 import FeatureCard from "@/components/features/FeatureCard";
+import BrandMark from "@/components/BrandMark";
 import { FEATURES_SHOWCASE } from "@/lib/featuresShowcase";
 
 const SITE = "https://liesbuster.com";
@@ -26,6 +27,8 @@ export default function Features() {
   return (
     <div className="min-h-screen bg-neutral-950 text-white">
       <div className="mx-auto max-w-5xl px-4 py-8 sm:py-14">
+        <BrandMark size="lg" className="mb-7" />
+
         <Link
           to="/"
           className="inline-flex items-center gap-1.5 text-sm text-neutral-400 transition-colors hover:text-white"
