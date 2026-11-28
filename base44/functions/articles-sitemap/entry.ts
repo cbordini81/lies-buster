@@ -11,6 +11,7 @@ const SITE = 'https://liesbuster.com';
 
 const PAGES = [
   { path: '/', changefreq: 'weekly', priority: '1.0' },
+  { path: '/features', changefreq: 'monthly', priority: '0.9' },
   { path: '/faq', changefreq: 'monthly', priority: '0.6' },
   { path: '/support', changefreq: 'monthly', priority: '0.5' },
   { path: '/privacy', changefreq: 'yearly', priority: '0.3' },

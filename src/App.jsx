@@ -38,6 +38,8 @@ const Faq = lazy(() => import('@/pages/Faq'));
 // The blog the publishing service fills, and the one article screen behind it.
 const Blog = lazy(() => import('@/pages/Blog'));
 const BlogPost = lazy(() => import('@/pages/BlogPost'));
+// The public tour of everything the app does.
+const Features = lazy(() => import('@/pages/Features'));
 // The public deletion page the stores require a URL for: it must open without
 // an account and without the app installed.
 const DeleteAccount = lazy(() => import('@/pages/DeleteAccount'));
@@ -157,6 +159,7 @@ const AuthenticatedApp = () => {
       <Route path="/terms" element={<Terms />} />
       <Route path="/support" element={<Support />} />
       <Route path="/faq" element={<Faq />} />
+      <Route path="/features" element={<Features />} />
       {/* The blog, open like the FAQ: a list, and one article per slug. */}
       <Route path="/blog" element={<Blog />} />
       <Route path="/blog/:slug" element={<BlogPost />} />
