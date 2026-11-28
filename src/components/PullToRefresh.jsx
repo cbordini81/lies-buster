@@ -46,8 +46,9 @@ const scrollPosition = () =>
 // The touch listeners sit on the document rather than on this component's own
 // box. On a phone the swipe often starts over the fixed top bar or on a short
 // list, and a listener bound to the content alone never saw those gestures —
-// which is why pulling appeared to do nothing. In the narrow phone layout a
-// mouse drag counts as a pull too, so the gesture can be checked in a browser.
+// which is why pulling appeared to do nothing. A mouse drag is deliberately not
+// a pull: in a browser window that is how text is selected, and treating it as a
+// swipe slid the whole page under the pointer.
 export default function PullToRefresh({ onRefresh, children }) {
   const pull = useMotionValue(0);
   const [refreshing, setRefreshing] = useState(false);
@@ -79,7 +80,6 @@ export default function PullToRefresh({ onRefresh, children }) {
 
   useEffect(() => {
     let startY = null;
-    let mouseStart = null;
     // A bounced or fractional offset is still the top of the page.
     const atTop = () => scrollPosition() <= 2;
 
@@ -136,63 +136,15 @@ export default function PullToRefresh({ onRefresh, children }) {
       await finish();
     };
 
-    // Phones are the target, but the phone layout is also tested in a browser
-    // window with a mouse — and there a swipe never produces a touch event, so
-    // pulling appeared to do nothing. In the narrow phone layout a mouse drag
-    // down from the top of the screen now works exactly like a finger; wide
-    // desktop windows keep their normal drag and text-selection behaviour.
-    const mouseAllowed = (event) =>
-      event.pointerType === "mouse" &&
-      window.innerWidth < 768 &&
-      !event.target?.closest?.("input, textarea, select, [contenteditable='true']");
-
-    const mouseDown = (event) => {
-      if (!mouseAllowed(event) || busy.current || !atTop() || innermost() !== self.current) {
-        mouseStart = null;
-        return;
-      }
-      mouseStart = event.clientY;
-    };
-
-    const mouseMove = (event) => {
-      if (mouseStart === null || busy.current) return;
-      const distance = event.clientY - mouseStart;
-      if (distance <= 4) return;
-      if (!atTop() || innermost() !== self.current) {
-        mouseStart = null;
-        pull.set(0);
-        return;
-      }
-      // Dragging would otherwise paint a text selection across the page.
-      document.body.classList.add("select-none");
-      pull.set(Math.min(distance * 0.9, MAX_PULL));
-    };
-
-    const mouseUp = async () => {
-      if (mouseStart === null) return;
-      mouseStart = null;
-      document.body.classList.remove("select-none");
-      await finish();
-    };
-
     document.addEventListener("touchstart", start, { passive: true });
     document.addEventListener("touchmove", move, { passive: false });
     document.addEventListener("touchend", end);
     document.addEventListener("touchcancel", end);
-    document.addEventListener("pointerdown", mouseDown);
-    document.addEventListener("pointermove", mouseMove);
-    document.addEventListener("pointerup", mouseUp);
-    document.addEventListener("pointercancel", mouseUp);
     return () => {
       document.removeEventListener("touchstart", start);
       document.removeEventListener("touchmove", move);
       document.removeEventListener("touchend", end);
       document.removeEventListener("touchcancel", end);
-      document.removeEventListener("pointerdown", mouseDown);
-      document.removeEventListener("pointermove", mouseMove);
-      document.removeEventListener("pointerup", mouseUp);
-      document.removeEventListener("pointercancel", mouseUp);
-      document.body.classList.remove("select-none");
     };
   }, [pull]);
 

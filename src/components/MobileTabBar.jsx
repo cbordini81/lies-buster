@@ -50,7 +50,7 @@ export default function MobileTabBar({ tab, onSelect, onPlay }) {
         <Link
           to="/features"
           onClick={() => onPlay?.()}
-          className={`relative flex-1 min-h-[56px] flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold text-amber-400 transition ${
+          className={`relative flex-1 min-h-[56px] flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold text-gold transition ${
             aboutActive ? "" : "opacity-70"
           }`}
         >

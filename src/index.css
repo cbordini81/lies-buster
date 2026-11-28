@@ -35,6 +35,9 @@
     --journey-muted: 33.33 24.11% 43.92%;
     --ledger-paper: 288 35.71% 94.51%;
     --ledger-border: 276 30.3% 87.06%;
+    /* The gold of the brand mark itself, sampled from the logo, so a control
+       that carries the brand matches the mask exactly. */
+    --gold: 39 49% 52%;
     --font-heading: ui-sans-serif, system-ui, sans-serif;
     --font-body: ui-sans-serif, system-ui, sans-serif;
     --font-display: ui-sans-serif, system-ui, sans-serif;
@@ -75,6 +78,9 @@
     --journey-muted: 33.33 24.11% 43.92%;
     --ledger-paper: 288 35.71% 94.51%;
     --ledger-border: 276 30.3% 87.06%;
+    /* The gold of the brand mark itself, sampled from the logo, so a control
+       that carries the brand matches the mask exactly. */
+    --gold: 39 49% 52%;
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
     --chart-3: 30 80% 55%;

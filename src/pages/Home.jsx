@@ -600,7 +600,7 @@ export default function Home() {
             <Link
               to="/features"
               onClick={() => playClick()}
-              className="hidden sm:inline-flex h-9 items-center rounded-full border border-amber-400/60 px-3.5 text-sm font-semibold text-amber-300 transition hover:bg-amber-400/10 active:scale-95"
+              className="hidden sm:inline-flex h-9 items-center rounded-full bg-gold px-3.5 text-sm font-semibold text-black shadow-sm transition hover:bg-gold/90 active:scale-95"
             >
               {lang === "it" ? "Chi siamo" : lang === "es" ? "Quiénes somos" : "About us"}
             </Link>

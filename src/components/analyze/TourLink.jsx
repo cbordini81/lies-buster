@@ -24,7 +24,7 @@ export default function TourLink({ className = "" }) {
       className={`group flex items-center justify-between gap-3 rounded-2xl border border-red-500/50 bg-gradient-to-r from-red-950/40 to-neutral-900 px-4 py-3.5 transition-colors hover:border-red-500/80 hover:from-red-950/60 active:scale-[0.99] ${className}`}
     >
       <span className="min-w-0">
-        <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-300">{eyebrow}</span>
+        <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-gold">{eyebrow}</span>
         <span className="mt-0.5 block text-lg font-semibold tracking-tight text-white">{title}</span>
         <span className="block text-[13px] text-neutral-400">{sub}</span>
       </span>
