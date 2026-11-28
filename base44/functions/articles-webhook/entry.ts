@@ -126,7 +126,7 @@ export default async function (req: Request): Promise<Response> {
     // Two senders reach this endpoint: the original publishing service with the
     // shared X-API-Key header, and Holo with the bearer token it issues.
     const sharedKey = secrets.get('GRANDRANKER_SECRET') || '';
-    const holoKey = secrets.get('HOLO_WEBHOOK_SECRET') || '';
+    const holoKey = secrets.get('HOLO_SIGNING_SECRET') || secrets.get('HOLO_WEBHOOK_SECRET') || '';
     if (!sharedKey && !holoKey) {
       console.error('articles-webhook: no webhook key is set');
       return Response.json({ error: 'Webhook is not configured' }, { status: 500 });
