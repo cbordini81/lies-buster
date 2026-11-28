@@ -63,6 +63,7 @@ import { usePrefetchCommunities } from "@/components/community/useCommunities";
 import { playClickSound } from "@/lib/clickSound";
 import { LOGO_URL } from "@/components/BrandMark";
 import TourLink from "@/components/analyze/TourLink";
+import PosterStrip from "@/components/features/PosterStrip";
 import ResultPlaceholder from "@/components/analyze/ResultPlaceholder";
 
 
@@ -783,6 +784,9 @@ export default function Home() {
 
             {/* The tour, one thumb below the tool: the whole row is the link. */}
             <TourLink className="mt-4" />
+
+            {/* Two of the campaign posters, one thumb below the tour. */}
+            <PosterStrip className="mt-4" />
 
             {/* The welcome card sits under the tool it explains, so the app
                 itself is the first thing the page shows. */}
