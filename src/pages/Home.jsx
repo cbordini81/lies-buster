@@ -61,7 +61,7 @@ import { isNativeMobileApp } from "@/lib/nativeApp";
 import { onPromoIntent, readPromoPlan } from "@/lib/promoPurchase";
 import { usePrefetchCommunities } from "@/components/community/useCommunities";
 import { playClickSound } from "@/lib/clickSound";
-import BrandMark, { LOGO_URL } from "@/components/BrandMark";
+import { LOGO_URL } from "@/components/BrandMark";
 import TourLink from "@/components/analyze/TourLink";
 import ResultPlaceholder from "@/components/analyze/ResultPlaceholder";
 
@@ -710,7 +710,6 @@ export default function Home() {
           {/* The analyser */}
           <div>
             <div className="mb-5">
-              <BrandMark size="lg" className="mb-4" />
               <h1 className="text-[2rem] sm:text-4xl lg:text-[2.6rem] font-semibold tracking-tight text-white leading-[1.1]">{t("analyze.heading")}</h1>
               <p className="mt-2.5 max-w-lg text-[15px] sm:text-base text-neutral-400 leading-relaxed">{t("analyze.subheading")}</p>
             </div>
