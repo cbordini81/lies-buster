@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
 import { applyHead } from "@/lib/blogHead";
 import FeatureCard from "@/components/features/FeatureCard";
+import PosterGallery from "@/components/features/PosterGallery";
 import BrandMark from "@/components/BrandMark";
 import { FEATURES_SHOWCASE } from "@/lib/featuresShowcase";
 
@@ -65,6 +66,8 @@ export default function Features() {
             </Link>
           </div>
         </header>
+
+        <PosterGallery />
 
         <section className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES_SHOWCASE.map((feature) => (
