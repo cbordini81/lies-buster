@@ -247,6 +247,8 @@ export default function Home() {
 
   const playClick = playClickSound;
   const runAnalysis = async () => {
+    // An empty box does nothing at all — not even an access check.
+    if (!text.trim()) return;
     // The analysis is run by the server, so the server's answer — not a flag
     // held in the browser — is what opens it. Every analysis asks afresh:
     // a cached grant, a trial that ran out while the screen stayed open, and a
@@ -276,7 +278,6 @@ export default function Home() {
         return;
       }
     }
-    if (!text.trim()) return;
     const guard = validateAnalysisInput(text, lang);
     if (!guard.ok) {
       toast({ title: t("analyze.needRealMessage"), description: guard.message });
@@ -716,7 +717,7 @@ export default function Home() {
 
             <Card className="p-4 sm:p-6 rounded-2xl border-neutral-800 bg-neutral-900 shadow-xl shadow-black/30 ring-1 ring-white/5">
               <div className="mb-3">
-                <label className="block text-[13px] font-medium text-slate-300 mb-1.5">{t("analyze.whoWrote")}</label>
+                <label className="block text-sm font-medium text-neutral-200 mb-1.5">{t("analyze.whoWrote")}</label>
                 <input
                 value={subjectName}
                 onChange={(e) => setSubjectName(e.target.value)}
@@ -725,13 +726,19 @@ export default function Home() {
               </div>
               {/* The count sits inside the box, so the box is the whole of what
                   is being measured and the button below stays unobstructed. */}
+              {/* The box carries its own visible label: a placeholder alone
+                  disappears the moment a message is typed into it. */}
+              <label htmlFor="message-text" className="mb-1.5 block text-sm font-medium text-neutral-200">
+                {lang === "it" ? "Il messaggio da leggere" : lang === "es" ? "El mensaje que quieres leer" : "The message to read"}
+              </label>
               <div className="relative">
                 <Textarea
+                id="message-text"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 maxLength={20000}
                 placeholder={t("analyze.textPlaceholder")}
-                className="min-h-[220px] sm:min-h-[280px] resize-y border-0 focus-visible:ring-0 text-[16px] leading-relaxed text-neutral-100 placeholder:text-neutral-400 pb-9" />
+                className="min-h-[140px] sm:min-h-[280px] resize-y border-0 focus-visible:ring-0 text-[16px] leading-relaxed text-neutral-100 placeholder:text-neutral-400 pb-9" />
                 <span className="pointer-events-none absolute bottom-2.5 right-3 text-[13px] text-neutral-400 tabular-nums">{t("analyze.characters", { n: text.length })}</span>
               </div>
               <div className="mt-4 flex items-center gap-2">
@@ -740,7 +747,9 @@ export default function Home() {
                     <RotateCcw className="w-4 h-4 mr-1.5" /> {t("analyze.clear")}
                   </Button>
                 }
-                <Button onClick={runAnalysis} disabled={!text.trim() || analyzing || (guest && guestLimited)} className="flex-1 sm:flex-initial h-12 sm:h-11 bg-red-600 hover:bg-red-500 text-white rounded-xl shadow-lg shadow-red-900/30 px-4 sm:px-8 active:scale-95 disabled:bg-red-600 disabled:text-white disabled:opacity-80">
+                {/* Never drawn as switched off: an empty box leaves the button
+                    live and the hint below it says what a tap needs. */}
+                <Button onClick={runAnalysis} disabled={analyzing || (guest && guestLimited)} className="flex-1 sm:flex-initial h-12 sm:h-11 bg-red-600 hover:bg-red-500 text-white rounded-xl shadow-lg shadow-red-900/30 px-4 sm:px-8 active:scale-95 disabled:bg-red-600 disabled:text-white disabled:opacity-80">
                   <ShieldCheck className={`w-4 h-4 mr-2${analyzing ? " animate-pulse" : ""}`} />
                   {analyzing ? (lang === "it" ? "Analisi…" : lang === "es" ? "Analizando…" : "Analyzing…") : t("analyze.analyzeBtn")}
                 </Button>
@@ -748,7 +757,7 @@ export default function Home() {
               {/* The button stays the page's red call to action; this says why a
                   tap does nothing yet, instead of leaving it looking switched off. */}
               {!text.trim() && !analyzing && !(guest && guestLimited) &&
-              <p className="mt-2.5 text-xs text-amber-300/80 text-center sm:text-right">{t("analyze.emptyHint")}</p>
+              <p className="mt-2.5 text-[13px] text-amber-300 text-center sm:text-right">{t("analyze.emptyHint")}</p>
               }
 
               {guest && guestLeft > 0 && !guestLimited &&
@@ -767,6 +776,11 @@ export default function Home() {
               }
             </Card>
 
+            {/* Proof sits directly under the button it is meant to support: the
+                live number of messages analysed, the method behind the score and
+                a member's own words. */}
+            <SocialProof />
+
             {/* The tour, one thumb below the tool: the whole row is the link. */}
             <TourLink className="mt-4" />
 
@@ -777,7 +791,7 @@ export default function Home() {
               <div className="flex justify-end">
                 <button
                   onClick={() => setForceIntro(true)}
-                  className="text-[13px] text-neutral-400 hover:text-amber-300 transition underline underline-offset-2"
+                  className="text-sm text-neutral-300 hover:text-amber-300 transition underline underline-offset-2"
                 >
                   {lang === "it" ? "Mostra di nuovo l'introduzione" : lang === "es" ? "Mostrar la introducción de nuevo" : "Show intro again"}
                 </button>
@@ -828,10 +842,8 @@ export default function Home() {
               }
             </div>
 
-            <SocialProof />
-
-            {/* The store listing, right under the proof line: the phone app is
-                the other way to use it, never the only one. */}
+            {/* The store listing: the phone app is the other way to use it,
+                never the only one. */}
             <div className="mt-4 flex justify-center">
               <AppStoreBadge />
             </div>
@@ -964,13 +976,13 @@ export default function Home() {
       {/* On phones the tab bar is fixed to the foot of the screen, so the
           footer keeps its last line clear of it. */}
       <footer className="max-w-5xl mx-auto px-4 sm:px-5 pt-8 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-[max(2rem,env(safe-area-inset-bottom))] text-center">
-        <p className="text-[13px] text-neutral-400 leading-relaxed">
+        <p className="text-sm text-neutral-300 leading-relaxed">
           {t("app.footer")}
         </p>
         {/* The name of this build, so this exact version can be recognised at a
             glance on any tab while older versions are previewed. */}
         <LegalLinks className="mt-4" />
-        <p className="mt-3 text-xs text-neutral-400">
+        <p className="mt-3 text-[13px] text-neutral-300">
           © 2026 Lies Buster™. All rights reserved.
         </p>
         <span className="inline-block mt-3 px-2.5 py-1 rounded-full border border-neutral-800 bg-neutral-900/60 text-[11px] font-medium tracking-[0.18em] text-neutral-400 select-none">

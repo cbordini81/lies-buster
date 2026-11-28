@@ -110,7 +110,9 @@ export default function FirstVisitIntro({ forceOpen = false, onClose }) {
           </p>
           <p className="flex items-start gap-2.5">
             <LogIn className="w-4 h-4 mt-0.5 text-neutral-400 shrink-0" />
-            <span>{t("intro.signIn")}</span>
+            {/* One short line each: what is free, when it renews, the price,
+                then what else is included — never one dense sentence. */}
+            <span className="whitespace-pre-line">{t("intro.signIn")}</span>
           </p>
         </div>
         }

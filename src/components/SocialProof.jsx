@@ -9,15 +9,15 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 const COPY = {
   en: {
     messages: "messages analysed with Lies Buster",
-    credential: "Professional linguistic and behavioural analysis · operated from Australia",
+    credential: "Professional linguistic and behavioural analysis · statement-analysis markers · operated from Australia",
   },
   it: {
     messages: "messaggi analizzati con Lies Buster",
-    credential: "Analisi linguistica e comportamentale professionale · gestita dall'Australia",
+    credential: "Analisi linguistica e comportamentale professionale · indicatori dell'analisi del discorso · gestita dall'Australia",
   },
   es: {
     messages: "mensajes analizados con Lies Buster",
-    credential: "Análisis lingüístico y conductual profesional · operado desde Australia",
+    credential: "Análisis lingüístico y conductual profesional · indicadores del análisis del discurso · operado desde Australia",
   },
 };
 
@@ -67,7 +67,7 @@ export default function SocialProof() {
           </>
         }
       </p>
-      <p className="text-xs text-neutral-400 leading-relaxed">{copy.credential}</p>
+      <p className="text-[13px] text-neutral-300 leading-relaxed">{copy.credential}</p>
       <figure className="mt-1 w-full max-w-md rounded-xl border border-neutral-800 bg-neutral-900/60 px-4 py-3 text-left">
         <blockquote className="text-[13px] leading-relaxed text-neutral-300">
           &ldquo;{TESTIMONIAL.text}&rdquo;

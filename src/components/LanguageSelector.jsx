@@ -35,10 +35,13 @@ export default function LanguageSelector() {
       <div className="relative sm:hidden" ref={boxRef}>
         <button
           onClick={() => setOpen((o) => !o)}
-          aria-label="Language"
-          className="w-11 h-11 rounded-full flex items-center justify-center bg-neutral-800 text-neutral-300 active:scale-95 transition"
+          aria-label={`Language: ${OPTIONS.find((o) => o.code === lang)?.label || "EN"}`}
+          className="h-11 pl-2.5 pr-3 rounded-full flex items-center gap-1 bg-neutral-800 text-neutral-300 active:scale-95 transition"
         >
-          <Globe className="w-5 h-5" />
+          <Globe className="w-4 h-4" />
+          {/* The language in use is written on the button, so a visitor can see
+              which one is selected without opening it. */}
+          <span className="text-xs font-semibold">{OPTIONS.find((o) => o.code === lang)?.label || "EN"}</span>
         </button>
         {open && (
           <>
