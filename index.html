@@ -88,10 +88,13 @@
       /* A browser with scripts gets the app, so this copy is hidden the moment
          the page loads — it is here for crawlers, never to be seen. */
       html.js #root > .static-shell > * { display: none; }
-      /* The same ground the app itself draws on, so the changeover is invisible
-         in either appearance. */
-      html.js #root > .static-shell { background: #ffffff; }
-      html.js.dark #root > .static-shell { background: #0a0a0a; }
+      /* The same ground the app itself draws on, so the changeover is invisible.
+         The app's screens are dark whatever the device setting is, so this ground
+         is always #0a0a0a: the white that used to sit here in light mode flashed
+         for a moment before the dark page appeared, which read as the page
+         jumping on load. */
+      html { background: #0a0a0a; }
+      html.js #root > .static-shell { background: #0a0a0a; }
       #root > .static-shell > * { max-width: 46rem; margin-left: auto; margin-right: auto; }
       #root > .static-shell h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 1rem; color: #fff; }
       #root > .static-shell h2 { font-size: 1.1rem; margin: 2rem 0 0.5rem; color: #fbbf24; }
