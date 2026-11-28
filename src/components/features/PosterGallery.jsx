@@ -3,17 +3,17 @@ import { Image } from "@/components/ui/image";
 // The brand's own campaign artwork, shown as a gallery on the public tour page.
 const POSTERS = [
   {
-    src: "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/7591e2be2cd5f87072b3cc31de5d670f_generated_image.png",
+    src: "https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/02549933b4f00eaad77e43129a77f285_lies-buster-square-1200x1200.jpg",
     alt: "Read between the lines — the cracked golden mask on a crimson field, square campaign asset",
     box: "aspect-square",
   },
   {
-    src: "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/beb45feaa322811db371dbb48101cf32_generated_image.png",
+    src: "https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/5fe4ccf2dec9352714322c5e6b7be165_lies-buster-landscape-1200x628.jpg",
     alt: "Read between the lines — the cracked golden mask and wordmark, wide campaign banner",
     box: "aspect-[1.91/1] sm:col-span-2",
   },
   {
-    src: "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/9010ef64fb4da4d3468373f1a7b97f23_generated_image.png",
+    src: "https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/c92c9757e5fc18027f1c436ff434750d_lies-buster-portrait-960x1200.jpg",
     alt: "Read between the lines — the cracked golden mask above the wordmark, portrait campaign poster",
     box: "aspect-[4/5]",
   },
