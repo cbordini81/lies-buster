@@ -17,7 +17,9 @@ module.exports = {
   			'journey-muted': 'hsl(var(--journey-muted))',
   			'ledger-paper': 'hsl(var(--ledger-paper))',
   			'ledger-border': 'hsl(var(--ledger-border))',
-  			gold: 'hsl(var(--gold))',
+  			gold: 'hsl(var(--gold) / <alpha-value>)',
+  			'gold-light': 'hsl(var(--gold-light) / <alpha-value>)',
+  			'gold-deep': 'hsl(var(--gold-deep) / <alpha-value>)',
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',
   			card: {

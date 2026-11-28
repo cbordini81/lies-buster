@@ -35,10 +35,13 @@
     --journey-muted: 33.33 24.11% 43.92%;
     --ledger-paper: 288 35.71% 94.51%;
     --ledger-border: 276 30.3% 87.06%;
-    /* The gold of the brand mark itself, measured from the logo's own pixels
-       (average of every gold pixel: #ac7f39, highlights only reaching #bf9345),
-       so a control that carries the brand matches the mask, not a bright amber. */
-    --gold: 37 50% 45%;
+    /* The gold of the brand mark itself, read off the logo's own pixels: the lit
+       metal (#f5e0a0), its body (#c39a48) and the shadow it falls into (#8a5a1c).
+       Controls that carry the brand use all three, so they read as the same
+       metal as the mask instead of a flat amber. */
+    --gold-light: 45 81% 79%;
+    --gold: 40 51% 52%;
+    --gold-deep: 34 66% 33%;
     --font-heading: ui-sans-serif, system-ui, sans-serif;
     --font-body: ui-sans-serif, system-ui, sans-serif;
     --font-display: ui-sans-serif, system-ui, sans-serif;
@@ -79,10 +82,13 @@
     --journey-muted: 33.33 24.11% 43.92%;
     --ledger-paper: 288 35.71% 94.51%;
     --ledger-border: 276 30.3% 87.06%;
-    /* The gold of the brand mark itself, measured from the logo's own pixels
-       (average of every gold pixel: #ac7f39, highlights only reaching #bf9345),
-       so a control that carries the brand matches the mask, not a bright amber. */
-    --gold: 37 50% 45%;
+    /* The gold of the brand mark itself, read off the logo's own pixels: the lit
+       metal (#f5e0a0), its body (#c39a48) and the shadow it falls into (#8a5a1c).
+       Controls that carry the brand use all three, so they read as the same
+       metal as the mask instead of a flat amber. */
+    --gold-light: 45 81% 79%;
+    --gold: 40 51% 52%;
+    --gold-deep: 34 66% 33%;
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
     --chart-3: 30 80% 55%;

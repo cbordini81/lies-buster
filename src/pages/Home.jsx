@@ -594,15 +594,22 @@ export default function Home() {
             <p className="text-xs text-slate-400 mt-0.5 hidden sm:block">{t("app.tagline")}</p>
           </div>
           <div className="ml-auto flex items-center gap-2">
-            {/* The way to the tour, on the bar itself so it is visible from every
-                screen. A phone reaches the same page from the bottom bar, where
-                the button is always in the thumb zone. */}
+            {/* The way to the tour, built out of the brand mark itself: the same
+                mask at the same size as the header's logo, and the words set in
+                the wordmark's own font, filled with the logo's gold — lit metal
+                at the top, its body through the middle, shadow at the foot. A
+                phone reaches the same page from the bottom bar. */}
             <Link
               to="/features"
               onClick={() => playClick()}
-              className="hidden sm:inline-flex h-9 items-center rounded-full bg-gold px-3.5 text-sm font-semibold text-black shadow-sm transition hover:bg-gold/90 active:scale-95"
+              className="hidden sm:inline-flex items-center gap-2 rounded-full border border-gold/45 bg-neutral-900/60 p-1 pr-3.5 transition hover:border-gold/80 hover:bg-neutral-800/70 active:scale-95"
             >
-              {lang === "it" ? "Chi siamo" : lang === "es" ? "Quiénes somos" : "About us"}
+              <span className="h-9 w-9 shrink-0 overflow-hidden rounded-lg ring-1 ring-gold/30">
+                <Image src={LOGO_URL} alt="" className="h-full w-full" fittingType="fill" />
+              </span>
+              <span className="bg-gradient-to-b from-gold-light via-gold to-gold-deep bg-clip-text text-base font-semibold tracking-tight text-transparent">
+                {lang === "it" ? "Chi siamo" : lang === "es" ? "Quiénes somos" : "About us"}
+              </span>
             </Link>
             <LanguageSelector />
             {/* A visitor gets one thing in the corner: the way in, whenever they
