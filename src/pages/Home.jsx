@@ -62,6 +62,8 @@ import { onPromoIntent, readPromoPlan } from "@/lib/promoPurchase";
 import { usePrefetchCommunities } from "@/components/community/useCommunities";
 import { playClickSound } from "@/lib/clickSound";
 import BrandMark, { LOGO_URL } from "@/components/BrandMark";
+import TourLink from "@/components/analyze/TourLink";
+import ResultPlaceholder from "@/components/analyze/ResultPlaceholder";
 
 
 const SAMPLE_EN = "Listen, I don't even know where to start. You don't know what it's like. I have a kind heart, I really do. I was at home the whole time, I swear. Mom is sick again, and honestly the money situation is just... I can't even. You said you'd understand but you don't. Forget it. Never contact me again. I'm hurt. You hurt me. I can't believe it. Are you serious?? I thought you were different. Come on now babe, just trust me. I have a kind heart...";
@@ -612,10 +614,9 @@ export default function Home() {
         </div>
       </header>
 
-      <main className={`mx-auto px-4 sm:px-5 py-6 sm:py-8 transition-all no-scrollbar ${tab === "analyze" ? "max-w-3xl" : "max-w-5xl"}`}>
-        {/* The welcome card is part of the page, above the tabs: the headline,
-            the box and the questions below are all readable the moment it opens. */}
-        <FirstVisitIntro forceOpen={forceIntro} onClose={() => setForceIntro(false)} />
+      {/* One width for every screen: the landing page needs the room for the
+          tool and its reading to sit side by side from the desktop breakpoint. */}
+      <main className="mx-auto max-w-5xl px-4 sm:px-5 py-6 sm:py-8 no-scrollbar">
         {/* Tabs */}
         {/* Phones use the fixed bottom bar below; from the tablet breakpoint up
             this is the tab control. */}
@@ -683,61 +684,133 @@ export default function Home() {
             listing; everyone else never sees it. */}
         <AppStorePrompt />
         <PullToRefresh onRefresh={refreshAnalyze}>
-        <div className="rounded-2xl p-4 sm:p-6 bg-neutral-900 border border-neutral-800 shadow-xl shadow-black/20">
-          <div className="mb-4 sm:mb-7">
-            {/* The brand leads the landing page: logo and wordmark, in a fixed
-                box so the mark never changes the height of the card. */}
-            <BrandMark size="lg" className="mb-5" />
-            <h1 className="text-3xl font-semibold tracking-tight text-white leading-tight">{t("analyze.heading")}</h1>
-            <p className="mt-2 text-neutral-400 text-[15px] leading-relaxed">{t("analyze.subheading")}</p>
-          </div>
+        {/* The tool is the page. From the desktop breakpoint the reading it
+            returns sits beside it, so the instrument and its verdict are in view
+            together; on a phone the verdict follows the tool, and the page
+            scrolls to it when an analysis finishes. */}
+        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:items-start lg:gap-8">
 
-            <div className="flex justify-end mb-2">
-              <button
-                onClick={() => setForceIntro(true)}
-                className="text-[13px] text-neutral-400 hover:text-amber-300 transition underline underline-offset-2"
-              >
-                {lang === "it" ? "Mostra di nuovo l'introduzione" : lang === "es" ? "Mostrar la introducción de nuevo" : "Show intro again"}
-              </button>
+          {/* The analyser */}
+          <div>
+            <div className="mb-5">
+              <BrandMark size="lg" className="mb-4" />
+              <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white leading-tight">{t("analyze.heading")}</h1>
+              <p className="mt-2 text-[15px] sm:text-base text-neutral-400 leading-relaxed">{t("analyze.subheading")}</p>
             </div>
 
-            <Card className="p-5 shadow-lg border-neutral-800 bg-neutral-900 rounded-2xl">
+            <Card className="p-4 sm:p-6 rounded-2xl border-neutral-800 bg-neutral-900 shadow-xl shadow-black/30">
               <div className="mb-3">
                 <label className="block text-[13px] font-medium text-slate-300 mb-1.5">{t("analyze.whoWrote")}</label>
                 <input
                 value={subjectName}
                 onChange={(e) => setSubjectName(e.target.value)}
                 placeholder={t("analyze.whoPlaceholder")}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-700 bg-neutral-800 text-[15px] text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-red-500/20" />
+                className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-700 bg-neutral-800 text-[16px] text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-red-500/20" />
               </div>
-              <Textarea
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              maxLength={20000}
-              placeholder={t("analyze.textPlaceholder")}
-              className="min-h-[130px] sm:min-h-[180px] resize-y border-0 focus-visible:ring-0 text-[15px] leading-relaxed text-neutral-100 placeholder:text-neutral-400" />
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mt-4 pt-4 border-t border-neutral-800">
-                <div className="flex items-center gap-3">
-                  <span className="text-[13px] text-neutral-400">{t("analyze.characters", { n: text.length })}</span>
-                </div>
-                <div className="flex items-center gap-2 w-full sm:w-auto">
-                  {(text || result) &&
+              {/* The count sits inside the box, so the box is the whole of what
+                  is being measured and the button below stays unobstructed. */}
+              <div className="relative">
+                <Textarea
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                maxLength={20000}
+                placeholder={t("analyze.textPlaceholder")}
+                className="min-h-[220px] sm:min-h-[280px] resize-y border-0 focus-visible:ring-0 text-[16px] leading-relaxed text-neutral-100 placeholder:text-neutral-400 pb-9" />
+                <span className="pointer-events-none absolute bottom-2.5 right-3 text-[13px] text-neutral-400 tabular-nums">{t("analyze.characters", { n: text.length })}</span>
+              </div>
+              <div className="mt-4 flex items-center gap-2">
+                {(text || result) &&
                 <Button variant="ghost" size="sm" onClick={reset} className="text-neutral-400 hover:text-white">
-                      <RotateCcw className="w-4 h-4 mr-1.5" /> {t("analyze.clear")}
-                    </Button>
-                }
-                  <Button onClick={runAnalysis} disabled={!text.trim() || analyzing || (guest && guestLimited)} className="flex-1 sm:flex-initial h-11 sm:h-9 bg-red-600 hover:bg-red-500 text-white rounded-full shadow-lg shadow-red-900/30 px-4 sm:px-6 active:scale-95 disabled:bg-red-600 disabled:text-white disabled:opacity-80">
-                    <ShieldCheck className={`w-4 h-4 mr-2${analyzing ? " animate-pulse" : ""}`} />
-                    {analyzing ? (lang === "it" ? "Analisi…" : lang === "es" ? "Analizando…" : "Analyzing…") : t("analyze.analyzeBtn")}
+                    <RotateCcw className="w-4 h-4 mr-1.5" /> {t("analyze.clear")}
                   </Button>
-                </div>
+                }
+                <Button onClick={runAnalysis} disabled={!text.trim() || analyzing || (guest && guestLimited)} className="flex-1 sm:flex-initial h-12 sm:h-11 bg-red-600 hover:bg-red-500 text-white rounded-xl shadow-lg shadow-red-900/30 px-4 sm:px-8 active:scale-95 disabled:bg-red-600 disabled:text-white disabled:opacity-80">
+                  <ShieldCheck className={`w-4 h-4 mr-2${analyzing ? " animate-pulse" : ""}`} />
+                  {analyzing ? (lang === "it" ? "Analisi…" : lang === "es" ? "Analizando…" : "Analyzing…") : t("analyze.analyzeBtn")}
+                </Button>
               </div>
               {/* The button stays the page's red call to action; this says why a
                   tap does nothing yet, instead of leaving it looking switched off. */}
               {!text.trim() && !analyzing && !(guest && guestLimited) &&
               <p className="mt-2.5 text-xs text-amber-300/80 text-center sm:text-right">{t("analyze.emptyHint")}</p>
               }
+
+              {guest && guestLeft > 0 && !guestLimited &&
+              <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-neutral-800 px-3 py-1.5 text-xs text-neutral-300">
+                  <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
+                  {lang === "it" ? `${guestLeft} di 2 analisi gratuite rimaste`
+                    : lang === "es" ? `${guestLeft} de 2 análisis gratuitos restantes`
+                      : `${guestLeft} of 2 free analyses left`}
+                </p>
+              }
+
+              {guest && (guestLimited || guestLeft === 0) &&
+              <GuestLimitNote
+                onSignIn={() => { playClick(); navigate("/login"); }}
+                onSeePlans={() => { playClick(); setTab("plans"); }} />
+              }
             </Card>
+
+            {/* The tour, one thumb below the tool: the whole row is the link. */}
+            <TourLink className="mt-4" />
+
+            {/* The welcome card sits under the tool it explains, so the app
+                itself is the first thing the page shows. */}
+            <div className="mt-4">
+              <FirstVisitIntro forceOpen={forceIntro} onClose={() => setForceIntro(false)} />
+              <div className="flex justify-end">
+                <button
+                  onClick={() => setForceIntro(true)}
+                  className="text-[13px] text-neutral-400 hover:text-amber-300 transition underline underline-offset-2"
+                >
+                  {lang === "it" ? "Mostra di nuovo l'introduzione" : lang === "es" ? "Mostrar la introducción de nuevo" : "Show intro again"}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* The reading: beside the tool on a desktop, under it on a phone. */}
+          <div className="mt-6 lg:mt-0">
+            <div ref={resultsRef}>
+              {result ?
+              <>
+                  <AnalysisResults result={result} text={analyzedText} subjectName={subjectName} />
+
+                  <div className="mt-4 flex justify-center">
+                    <button
+                      onClick={() => setShowFeed((s) => !s)}
+                      className="flex items-center gap-2 px-5 py-2 rounded-full border border-neutral-700 bg-neutral-800 text-sm font-medium text-neutral-300 hover:text-white hover:border-neutral-600 transition shadow-sm"
+                    >
+                      <Quote className="w-4 h-4" />
+                      {showFeed ? (lang === "it" ? "Nascondi" : "Hide") : (lang === "it" ? "Per te" : "For you")}
+                    </button>
+                  </div>
+
+                  {showFeed && <InspirationFeed text={text} result={result} />}
+
+                  <div className="flex justify-end mt-3">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={saveAnalysis}
+                      disabled={saving || saved}
+                      className="rounded-full border-neutral-700 text-neutral-300 hover:text-white">
+                      {saved ? <Check className="w-4 h-4 mr-1.5 text-emerald-600" /> : <History className="w-4 h-4 mr-1.5" />}
+                      {guest
+                        ? (lang === "it" ? "Accedi per salvare" : lang === "es" ? "Inicia sesión para guardar" : "Sign in to save")
+                        : saving ? t("analyze.saving") : saved ? t("analyze.savedToHistory") : t("analyze.saveToHistory")}
+                    </Button>
+                  </div>
+
+                  {savedFlash &&
+                  <p className="flex items-center gap-1.5 text-xs text-emerald-400 mt-3 animate-in fade-in">
+                      <Check className="w-3.5 h-3.5" /> {t("analyze.savedFlash")}
+                    </p>
+                  }
+                </> :
+              <ResultPlaceholder className="hidden lg:block" />
+              }
+            </div>
 
             <SocialProof />
 
@@ -747,76 +820,23 @@ export default function Home() {
               <AppStoreBadge />
             </div>
 
-            {guest && guestLeft > 0 && !guestLimited &&
-            <p className="mt-3 text-[13px] text-neutral-400 text-center">
-                {lang === "it" ? `${guestLeft} di 2 analisi gratuite rimaste`
-                  : lang === "es" ? `${guestLeft} de 2 análisis gratuitos restantes`
-                    : `${guestLeft} of 2 free analyses left`}
-              </p>
-            }
-
-            {guest && (guestLimited || guestLeft === 0) &&
-            <GuestLimitNote
-              onSignIn={() => { playClick(); navigate("/login"); }}
-              onSeePlans={() => { playClick(); setTab("plans"); }} />
-            }
-
-            <div ref={resultsRef}>
-              {result && <AnalysisResults result={result} text={analyzedText} subjectName={subjectName} />}
+            {/* The questions get their own page, one click away. */}
+            <div className="mt-6 text-center">
+              <Link
+                to="/faq"
+                className="inline-flex items-center gap-1.5 text-sm text-neutral-400 hover:text-amber-300 transition-colors"
+              >
+                <Quote className="w-4 h-4" />
+                {lang === "it"
+                  ? "Domande frequenti sull'analisi dei messaggi"
+                  : lang === "es"
+                  ? "Preguntas frecuentes sobre el análisis de mensajes"
+                  : "Frequently asked questions about message analysis"}
+              </Link>
             </div>
-
-            {result && (
-              <div className="mt-4 flex justify-center">
-                <button
-                  onClick={() => setShowFeed((s) => !s)}
-                  className="flex items-center gap-2 px-5 py-2 rounded-full border border-neutral-700 bg-neutral-800 text-sm font-medium text-neutral-300 hover:text-white hover:border-neutral-600 transition shadow-sm"
-                >
-                  <Quote className="w-4 h-4" />
-                  {showFeed ? (lang === "it" ? "Nascondi" : "Hide") : (lang === "it" ? "Per te" : "For you")}
-                </button>
-              </div>
-            )}
-
-            {result && showFeed && <InspirationFeed text={text} result={result} />}
-
-            {result &&
-          <div className="flex justify-end mt-3">
-                <Button
-              variant="outline"
-              size="sm"
-              onClick={saveAnalysis}
-              disabled={saving || saved}
-              className="rounded-full border-neutral-700 text-neutral-300 hover:text-white">
-                  {saved ? <Check className="w-4 h-4 mr-1.5 text-emerald-600" /> : <History className="w-4 h-4 mr-1.5" />}
-                  {guest
-                    ? (lang === "it" ? "Accedi per salvare" : lang === "es" ? "Inicia sesión para guardar" : "Sign in to save")
-                    : saving ? t("analyze.saving") : saved ? t("analyze.savedToHistory") : t("analyze.saveToHistory")}
-                  </Button>
-              </div>
-          }
-
-            {savedFlash &&
-          <p className="flex items-center gap-1.5 text-xs text-emerald-400 mt-3 animate-in fade-in">
-                <Check className="w-3.5 h-3.5" /> {t("analyze.savedFlash")}
-              </p>
-          }
+          </div>
         </div>
         </PullToRefresh>
-        {/* The questions get their own page, one click away, so the landing
-            page is the tool itself and nothing else. */}
-        <div className="mt-6 text-center">
-          <Link
-            to="/faq"
-            className="inline-flex items-center gap-1.5 text-sm text-neutral-400 hover:text-amber-300 transition-colors"
-          >
-            <Quote className="w-4 h-4" />
-            {lang === "it"
-              ? "Domande frequenti sull'analisi dei messaggi"
-              : lang === "es"
-              ? "Preguntas frecuentes sobre el análisis de mensajes"
-              : "Frequently asked questions about message analysis"}
-          </Link>
-        </div>
         </> :
         tab === "history" ?
         <>
