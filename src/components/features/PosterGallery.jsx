@@ -57,6 +57,82 @@ const POSTERS = [
     alt: "Read between the lines — the golden mask beside the brand statement",
     box: "aspect-[2/1] sm:col-span-2",
   },
+  // The five campaign posters, cut into the three shapes Google Ads accepts.
+  {
+    src: "https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/e53c891fdbb0b07056d451e18977df7f_lies-buster-hiding-something-square-1200x1200.jpg",
+    alt: "Someone is hiding something — square 1200x1200",
+    box: "aspect-square",
+  },
+  {
+    src: "https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/b4ec310f5c60683703e9fcc69b4d3f71_lies-buster-hiding-something-landscape-1200x628.jpg",
+    alt: "Someone is hiding something — wide 1200x628",
+    box: "aspect-[1.91/1] sm:col-span-2",
+  },
+  {
+    src: "https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/b5cade57e95657c719669b094cdc7ab3_lies-buster-hiding-something-portrait-960x1200.jpg",
+    alt: "Someone is hiding something — portrait 960x1200",
+    box: "aspect-[4/5]",
+  },
+  {
+    src: "https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/52c9a79cd1bfb78205dda93a5e4a2518_lies-buster-every-lie-trace-gauge-square-1200x1200.jpg",
+    alt: "Every lie leaves a trace, polygraph gauge — square 1200x1200",
+    box: "aspect-square",
+  },
+  {
+    src: "https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/a042c14cfe48f9100ae7e68e848f61ae_lies-buster-every-lie-trace-gauge-landscape-1200x628.jpg",
+    alt: "Every lie leaves a trace, polygraph gauge — wide 1200x628",
+    box: "aspect-[1.91/1] sm:col-span-2",
+  },
+  {
+    src: "https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/2d717a438c8df530c754361f77e50769_lies-buster-every-lie-trace-gauge-portrait-960x1200.jpg",
+    alt: "Every lie leaves a trace, polygraph gauge — portrait 960x1200",
+    box: "aspect-[4/5]",
+  },
+  {
+    src: "https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/d03890d99e25aacc1020db6fecf58928_lies-buster-break-free-square-1200x1200.jpg",
+    alt: "Break free from the lies — square 1200x1200",
+    box: "aspect-square",
+  },
+  {
+    src: "https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/4fefb6be1b2da21a69e1f6015e178b3f_lies-buster-break-free-landscape-1200x628.jpg",
+    alt: "Break free from the lies — wide 1200x628",
+    box: "aspect-[1.91/1] sm:col-span-2",
+  },
+  {
+    src: "https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/4d7dbc51ee7498084e16db82608272af_lies-buster-break-free-portrait-960x1200.jpg",
+    alt: "Break free from the lies — portrait 960x1200",
+    box: "aspect-[4/5]",
+  },
+  {
+    src: "https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/85bbda0949025d0bad487eb1c0350291_lies-buster-expose-lying-square-1200x1200.jpg",
+    alt: "Expose who is lying to you — square 1200x1200",
+    box: "aspect-square",
+  },
+  {
+    src: "https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/6f4f000b86904c6001ea4cd8fb26a48d_lies-buster-expose-lying-landscape-1200x628.jpg",
+    alt: "Expose who is lying to you — wide 1200x628",
+    box: "aspect-[1.91/1] sm:col-span-2",
+  },
+  {
+    src: "https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/bef014e618b0783b14cdd2bea944be41_lies-buster-expose-lying-portrait-960x1200.jpg",
+    alt: "Expose who is lying to you — portrait 960x1200",
+    box: "aspect-[4/5]",
+  },
+  {
+    src: "https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/04af14857f078596486b06913d26cac2_lies-buster-every-lie-trace-wide-square-1200x1200.jpg",
+    alt: "Every lie leaves a trace, cracked gauge in brass — square 1200x1200",
+    box: "aspect-square",
+  },
+  {
+    src: "https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/86efdbecfcbf83903e0e7c611fdf9f93_lies-buster-every-lie-trace-wide-landscape-1200x628.jpg",
+    alt: "Every lie leaves a trace, cracked gauge in brass — wide 1200x628",
+    box: "aspect-[1.91/1] sm:col-span-2",
+  },
+  {
+    src: "https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/971fb58cb85b9e1f366abb82f83b2074_lies-buster-every-lie-trace-wide-portrait-960x1200.jpg",
+    alt: "Every lie leaves a trace, cracked gauge in brass — portrait 960x1200",
+    box: "aspect-[4/5]",
+  },
 ];
 
 export default function PosterGallery() {
