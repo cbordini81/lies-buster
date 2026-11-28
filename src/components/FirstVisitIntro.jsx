@@ -13,7 +13,18 @@ const IS_PREVIEW = import.meta.env.DEV || window.location.hostname.startsWith("p
 export default function FirstVisitIntro({ forceOpen = false, onClose }) {
   const { t } = useTranslation();
   const { user, isLoadingAuth } = useAuth();
-  const [visible, setVisible] = useState(IS_PREVIEW);
+  // Decided on the first render, not in an effect: the card sits above the
+  // analyser, so inserting it a moment after the page painted pushed the whole
+  // landing page down. A visitor always meets it, a member meets it once.
+  const [visible, setVisible] = useState(() => {
+    if (IS_PREVIEW) return true;
+    if (!user?.id) return true;
+    try {
+      return !localStorage.getItem(memberKey(user.id));
+    } catch (e) {
+      return true;
+    }
+  });
   // The card opens as a short summary so the analyser and its Analyze button
   // stay above the fold; the full text is one tap away.
   const [expanded, setExpanded] = useState(false);

@@ -54,15 +54,19 @@ export default function SocialProof() {
 
   return (
     <div className="mt-4 flex flex-col items-center gap-1.5 text-center">
-      {count !== null &&
-      <p className="flex items-center gap-1.5 text-[13px] text-neutral-300">
-          <MessageSquare className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-          <span>
-            <strong className="font-semibold text-neutral-200">{count.toLocaleString(LOCALES[lang] || LOCALES.en)}</strong>{" "}
-            {copy.messages}
-          </span>
-        </p>
-      }
+      {/* The line holds its place while the count is still in flight, so the
+          proof arriving never shifts the card and footer underneath it. */}
+      <p className="flex min-h-[1.15rem] items-center justify-center gap-1.5 text-[13px] text-neutral-300">
+        {count !== null &&
+        <>
+            <MessageSquare className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+            <span>
+              <strong className="font-semibold text-neutral-200">{count.toLocaleString(LOCALES[lang] || LOCALES.en)}</strong>{" "}
+              {copy.messages}
+            </span>
+          </>
+        }
+      </p>
       <p className="text-xs text-neutral-400 leading-relaxed">{copy.credential}</p>
       <figure className="mt-1 w-full max-w-md rounded-xl border border-neutral-800 bg-neutral-900/60 px-4 py-3 text-left">
         <blockquote className="text-[13px] leading-relaxed text-neutral-300">
