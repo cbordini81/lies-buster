@@ -3,6 +3,21 @@ import { Image } from "@/components/ui/image";
 // The brand's own campaign artwork, shown as a gallery on the public tour page.
 const POSTERS = [
   {
+    src: "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/7591e2be2cd5f87072b3cc31de5d670f_generated_image.png",
+    alt: "Read between the lines — the cracked golden mask on a crimson field, square campaign asset",
+    box: "aspect-square",
+  },
+  {
+    src: "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/beb45feaa322811db371dbb48101cf32_generated_image.png",
+    alt: "Read between the lines — the cracked golden mask and wordmark, wide campaign banner",
+    box: "aspect-[1.91/1] sm:col-span-2",
+  },
+  {
+    src: "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/9010ef64fb4da4d3468373f1a7b97f23_generated_image.png",
+    alt: "Read between the lines — the cracked golden mask above the wordmark, portrait campaign poster",
+    box: "aspect-[4/5]",
+  },
+  {
     src: "https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/de427b8f7f2c45acd7f2307ad47faa69_every-lie-leaves-a-trace-4x3.jpg",
     alt: "Every lie leaves a trace — a cracked polygraph gauge lit from inside",
     box: "aspect-[4/3] sm:col-span-2",
