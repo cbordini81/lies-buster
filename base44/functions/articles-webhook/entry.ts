@@ -123,13 +123,22 @@ export default async function (req: Request): Promise<Response> {
   }
 
   try {
-    const expected = secrets.get('GRANDRANKER_SECRET') || '';
-    if (!expected) {
-      console.error('articles-webhook: GRANDRANKER_SECRET is not set');
+    // Two senders reach this endpoint: the original publishing service with the
+    // shared X-API-Key header, and Holo with the bearer token it issues.
+    const sharedKey = secrets.get('GRANDRANKER_SECRET') || '';
+    const holoKey = secrets.get('HOLO_WEBHOOK_SECRET') || '';
+    if (!sharedKey && !holoKey) {
+      console.error('articles-webhook: no webhook key is set');
       return Response.json({ error: 'Webhook is not configured' }, { status: 500 });
     }
 
-    if (!sameKey(req.headers.get('x-api-key') || '', expected)) {
+    const apiKey = req.headers.get('x-api-key') || '';
+    const bearer = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+    const authorized =
+      (!!sharedKey && sameKey(apiKey, sharedKey)) ||
+      (!!holoKey && (sameKey(bearer, holoKey) || sameKey(apiKey, holoKey)));
+
+    if (!authorized) {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
@@ -172,6 +181,20 @@ export default async function (req: Request): Promise<Response> {
       const removed = await base44.asServiceRole.entities.Article.deleteMany({ external_id: externalId });
       console.log(`articles-webhook: unpublished ${externalId} (${removed?.deleted ?? 0} row)`);
       return Response.json({ ok: true, event_type: eventType, deleted: removed?.deleted ?? 0 });
+    }
+
+    // Holo sends the published articles themselves, without our event wrapper.
+    const looseArticles = Array.isArray(payload)
+      ? payload
+      : Array.isArray(payload.articles)
+        ? payload.articles
+        : payload.id != null && typeof payload.title === 'string'
+          ? [payload]
+          : null;
+    if (!eventType && looseArticles) {
+      const result = await publishArticles(base44, looseArticles);
+      console.log(`articles-webhook: published ${result.created} new, ${result.updated} updated`);
+      return Response.json({ ok: true, ...result });
     }
 
     // Anything else is acknowledged so the sender does not retry it forever.
