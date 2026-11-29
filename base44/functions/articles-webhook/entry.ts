@@ -182,10 +182,11 @@ export default async function (req: Request): Promise<Response> {
     // with the X-Holo-Signature HMAC over the raw body.
     const sharedKey = secrets.get('GRANDRANKER_SECRET') || '';
     // Holo's secret is kept under either name; both are accepted so a value
-    // saved under the older name still verifies.
+    // saved under the older name still verifies. The signing secret Holo issues
+    // is the one stored as HOLO_SIGNING_SECRET, so it is tried first.
     const holoKeys = [
-      secrets.get('HOLO_WEBHOOK_SECRET') || '',
       secrets.get('HOLO_SIGNING_SECRET') || '',
+      secrets.get('HOLO_WEBHOOK_SECRET') || '',
     ].filter(Boolean);
     if (!sharedKey && !holoKeys.length) {
       console.error('articles-webhook: no webhook key is set');
@@ -211,11 +212,17 @@ export default async function (req: Request): Promise<Response> {
     }
 
     if (!authorized) {
+      // Which of the two failure kinds it was, so a rejection is never a
+      // guessing game: no credential arrived at all, or one arrived and did
+      // not match.
+      const reason = signature || bearer || apiKey ? 'bad_credentials' : 'missing_credentials';
       console.warn(
         `articles-webhook: rejected ${req.headers.get('x-holo-event') || 'unnamed'} delivery ` +
-          `${req.headers.get('x-holo-delivery') || ''} (auth failed)`
+          `${req.headers.get('x-holo-delivery') || ''} (${reason}; signature ${
+            signature ? 'present' : 'absent'
+          }, authorization ${bearer ? 'present' : 'absent'})`
       );
-      return Response.json({ error: 'Unauthorized' }, { status: 401 });
+      return Response.json({ error: 'Unauthorized', reason }, { status: 401 });
     }
 
     let payload: any = null;
