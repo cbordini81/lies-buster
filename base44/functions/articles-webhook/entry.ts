@@ -37,6 +37,48 @@ function sameKey(a: string, b: string): boolean {
   return diff === 0;
 }
 
+// HMAC-SHA256 over the exact raw body bytes, hex-encoded.
+async function hmacHex(secret: string, body: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const digest = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(body));
+  return Array.from(new Uint8Array(digest))
+    .map((byte) => byte.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+// Holo sends one article per delivery with camelCase fields; this maps it onto
+// the names buildRow already understands, so both senders share one writer.
+function holoItem(article: Record<string, any>, sentAt: unknown): Record<string, unknown> {
+  const images = Array.isArray(article.images) ? article.images : [];
+  const firstImage = images.find((image: any) => image && typeof image.url === 'string' && image.url);
+  const featured = typeof article.featuredImage === 'string' ? article.featuredImage : '';
+  return {
+    id: article.id,
+    slug: article.slug,
+    title: article.title,
+    subtitle: article.excerpt,
+    content_html: article.contentHtml,
+    content_markdown: article.contentMarkdown,
+    meta_title: article.metaTitle,
+    meta_description: article.metaDescription,
+    image_url: featured || (firstImage ? firstImage.url : undefined),
+    publish_date: article.publishedAt,
+    updated_at: sentAt,
+  };
+}
+
+// Where the article can be read, for the acknowledgement Holo shows back.
+function appOrigin(req: Request): string {
+  const header = (req.headers.get('x-base44-app-url') || '').replace(/\/+$/, '');
+  return header || 'https://liesbuster.com';
+}
+
 function isoOrNow(value: unknown): string {
   const parsed = value ? new Date(String(value)) : null;
   return parsed && !Number.isNaN(parsed.getTime()) ? parsed.toISOString() : new Date().toISOString();
@@ -123,33 +165,57 @@ export default async function (req: Request): Promise<Response> {
   }
 
   try {
-    // Two senders reach this endpoint: the original publishing service with the
-    // shared X-API-Key header, and Holo with the bearer token it issues.
+    const declared = Number(req.headers.get('content-length') || 0);
+    if (declared > MAX_BODY_BYTES) {
+      return Response.json({ error: 'Payload too large' }, { status: 413 });
+    }
+
+    // The body is read raw and kept exactly as sent: an HMAC signature is only
+    // valid over the original bytes, so it is verified before anything parses.
+    const raw = await req.text();
+    if (new TextEncoder().encode(raw).byteLength > MAX_BODY_BYTES) {
+      return Response.json({ error: 'Payload too large' }, { status: 413 });
+    }
+
+    // Three senders reach this endpoint: the original publishing service with the
+    // shared X-API-Key header, and Holo either with the bearer token it issues or
+    // with the X-Holo-Signature HMAC over the raw body.
     const sharedKey = secrets.get('GRANDRANKER_SECRET') || '';
-    const holoKey = secrets.get('HOLO_SIGNING_SECRET') || secrets.get('HOLO_WEBHOOK_SECRET') || '';
-    if (!sharedKey && !holoKey) {
+    // Holo's secret is kept under either name; both are accepted so a value
+    // saved under the older name still verifies.
+    const holoKeys = [
+      secrets.get('HOLO_WEBHOOK_SECRET') || '',
+      secrets.get('HOLO_SIGNING_SECRET') || '',
+    ].filter(Boolean);
+    if (!sharedKey && !holoKeys.length) {
       console.error('articles-webhook: no webhook key is set');
       return Response.json({ error: 'Webhook is not configured' }, { status: 500 });
     }
 
     const apiKey = req.headers.get('x-api-key') || '';
     const bearer = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
-    const authorized =
+    const signature = req.headers.get('x-holo-signature') || '';
+    let authorized =
       (!!sharedKey && sameKey(apiKey, sharedKey)) ||
-      (!!holoKey && (sameKey(bearer, holoKey) || sameKey(apiKey, holoKey)));
+      holoKeys.some((key) => sameKey(bearer, key) || sameKey(apiKey, key));
+
+    // The HMAC is only checked once the bearer has not already passed, so a
+    // signature is never computed for a request that needs no body hashing.
+    if (!authorized && signature) {
+      for (const key of holoKeys) {
+        if (sameKey(signature, `sha256=${await hmacHex(key, raw)}`)) {
+          authorized = true;
+          break;
+        }
+      }
+    }
 
     if (!authorized) {
+      console.warn(
+        `articles-webhook: rejected ${req.headers.get('x-holo-event') || 'unnamed'} delivery ` +
+          `${req.headers.get('x-holo-delivery') || ''} (auth failed)`
+      );
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
-    const declared = Number(req.headers.get('content-length') || 0);
-    if (declared > MAX_BODY_BYTES) {
-      return Response.json({ error: 'Payload too large' }, { status: 413 });
-    }
-
-    const raw = await req.text();
-    if (new TextEncoder().encode(raw).byteLength > MAX_BODY_BYTES) {
-      return Response.json({ error: 'Payload too large' }, { status: 413 });
     }
 
     let payload: any = null;
@@ -163,6 +229,35 @@ export default async function (req: Request): Promise<Response> {
     }
 
     const base44 = createClientFromRequest(req);
+
+    // Holo SEO publishing (contract version 1): one article per delivery. The
+    // deliveryId is stable across retries, and the article is upserted on its
+    // own id, so a retried delivery can only ever refresh the same row.
+    const holoEvent = typeof payload.event === 'string' ? payload.event : '';
+    if (holoEvent === 'article.published' || holoEvent === 'article.updated') {
+      const deliveryId = typeof payload.deliveryId === 'string' ? payload.deliveryId : '';
+      if (payload.test === true) {
+        console.log(`articles-webhook: Holo test delivery ${deliveryId} acknowledged, nothing written`);
+        return Response.json({ ok: true, message: 'Test webhook received' });
+      }
+      const article = payload.article;
+      if (!article || typeof article !== 'object' || article.id == null || String(article.id).trim() === '') {
+        return Response.json({ error: 'article.id is required' }, { status: 400 });
+      }
+      const result = await publishArticles(base44, [holoItem(article, payload.sentAt)]);
+      const slug = typeof article.slug === 'string' ? article.slug : '';
+      console.log(
+        `articles-webhook: Holo ${holoEvent} ${deliveryId} article ${article.id} ` +
+          `(${result.created} new, ${result.updated} updated)`
+      );
+      return Response.json({
+        ok: true,
+        event: holoEvent,
+        ...result,
+        ...(slug ? { url: `${appOrigin(req)}/blog/${encodeURIComponent(slug)}` } : {}),
+      });
+    }
+
     const eventType = typeof payload.event_type === 'string' ? payload.event_type : '';
     const data = payload.data && typeof payload.data === 'object' ? payload.data : {};
 
