@@ -153,7 +153,17 @@ export default function Home() {
   useEffect(() => {
     const saved = localStorage.getItem(LAST_TAB_KEY);
     const atRoot = location.pathname === "/" && !location.search;
-    if (atRoot && saved && TAB_PATHS[saved] && saved !== tab) {
+    // An arrival from outside the app — an ad click, a search result, a link in
+    // a message — always opens on the analyser, whatever tab was last in view on
+    // this device. Only the app's own reopening (a reload, the home-screen icon)
+    // returns to the tab that was left, which is what that memory is for.
+    let arrivedFromOutside = false;
+    try {
+      arrivedFromOutside = !!document.referrer && new URL(document.referrer).origin !== window.location.origin;
+    } catch (e) {
+      arrivedFromOutside = false;
+    }
+    if (atRoot && !arrivedFromOutside && saved && TAB_PATHS[saved] && saved !== tab) {
       navigate(TAB_PATHS[saved], { replace: true });
     }
   }, []);
