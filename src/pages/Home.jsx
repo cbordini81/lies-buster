@@ -709,6 +709,19 @@ export default function Home() {
         <GuestInvite kind={tab} /> :
         tab === "analyze" ?
         <>
+        {/* The "why Lies Buster is different" card is the first thing the page
+            shows, above the tool it explains. */}
+        <div className="mb-4">
+          <FirstVisitIntro forceOpen={forceIntro} onClose={() => setForceIntro(false)} />
+          <div className="flex justify-end">
+            <button
+              onClick={() => setForceIntro(true)}
+              className="text-[13px] text-neutral-300 hover:text-amber-300 transition underline underline-offset-2 sm:text-sm"
+            >
+              {lang === "it" ? "Mostra di nuovo l'introduzione" : lang === "es" ? "Mostrar la introducción de nuevo" : "Show intro again"}
+            </button>
+          </div>
+        </div>
         {/* iPhone and iPad visitors in a browser are invited to the App Store
             listing; everyone else never sees it. */}
         <AppStorePrompt />
@@ -798,19 +811,6 @@ export default function Home() {
             {/* Two of the campaign posters, one thumb below the tour. */}
             <PosterStrip className="mt-4" />
 
-            {/* The welcome card sits under the tool it explains, so the app
-                itself is the first thing the page shows. */}
-            <div className="mt-4">
-              <FirstVisitIntro forceOpen={forceIntro} onClose={() => setForceIntro(false)} />
-              <div className="flex justify-end">
-                <button
-                  onClick={() => setForceIntro(true)}
-                  className="text-sm text-neutral-300 hover:text-amber-300 transition underline underline-offset-2"
-                >
-                  {lang === "it" ? "Mostra di nuovo l'introduzione" : lang === "es" ? "Mostrar la introducción de nuevo" : "Show intro again"}
-                </button>
-              </div>
-            </div>
           </div>
 
           {/* The reading: beside the tool on a desktop, under it on a phone. */}

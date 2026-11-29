@@ -78,18 +78,18 @@ export default function FirstVisitIntro({ forceOpen = false, onClose }) {
   // analyser and the questions underneath it.
   return (
     <div className="mb-4">
-      <div className="w-full rounded-2xl border border-amber-500/20 bg-neutral-900 p-4 sm:p-5 shadow-xl">
-        <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-lg overflow-hidden shrink-0 ring-1 ring-amber-500/20">
+      <div className="w-full rounded-2xl border border-amber-500/20 bg-neutral-900 p-3.5 sm:p-5 shadow-xl">
+        <div className="flex items-center gap-2 sm:gap-2.5">
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg overflow-hidden shrink-0 ring-1 ring-amber-500/20">
             <Image src={LOGO_URL} alt="Lies Buster logo" className="w-full h-full" fittingType="fill" />
           </div>
           {/* Not a heading: the page's h1 is the analyser's benefit headline,
               and this card sits above it. */}
-          <div className="text-base font-semibold text-amber-300">{t("intro.title")}</div>
+          <div className="text-[15px] leading-snug font-semibold text-amber-300 sm:text-base">{t("intro.title")}</div>
         </div>
         {/* The short summary always shows: it is what makes the first screen
             explain itself without pushing the tool off it. */}
-        <p className="mt-2.5 text-sm leading-relaxed text-neutral-300">{t("intro.summary")}</p>
+        <p className="mt-2 text-[13px] leading-relaxed text-neutral-300 sm:mt-2.5 sm:text-sm">{t("intro.summary")}</p>
         <button
           onClick={() => { playClickSound(); setExpanded((v) => !v); }}
           aria-expanded={expanded}
@@ -99,7 +99,7 @@ export default function FirstVisitIntro({ forceOpen = false, onClose }) {
           <ChevronDown className={`w-3.5 h-3.5 transition-transform${expanded ? " rotate-180" : ""}`} />
         </button>
         {expanded &&
-        <div className="mt-4 space-y-4 text-sm leading-relaxed text-neutral-300">
+        <div className="mt-3.5 space-y-3 text-[13px] leading-relaxed text-neutral-300 sm:mt-4 sm:space-y-4 sm:text-sm">
           <p className="flex items-start gap-2.5">
             <Eye className="w-4 h-4 mt-0.5 text-neutral-400 shrink-0" />
             <span>{t("intro.whatItDoes")}</span>
