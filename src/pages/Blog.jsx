@@ -77,6 +77,31 @@ export default function Blog() {
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-neutral-400 sm:text-base">
             How wording gives a message away, and how to read the signals for yourself.
           </p>
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-neutral-400 sm:text-base">
+            Most of what gives a message away is small: a detail that arrives too
+            late, a question answered sideways, a promise where a fact was asked
+            for. These pieces take one signal at a time and show it in real
+            wording, so you can start noticing it in your own messages rather
+            than taking our word for it.
+          </p>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-neutral-400 sm:text-base">
+            Everything here is written to be read without the analyser open, and
+            each piece ends with the phrases worth watching. If you would rather
+            see the reading first, paste the message into the analyser and come
+            back with the quotes in front of you.
+          </p>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-neutral-400 sm:text-base">
+            Pieces are added as they are written, newest first. Nothing here is
+            generated to fill a page: each one covers a signal the analyser
+            actually looks for, and says what that signal is worth on its own.
+          </p>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-neutral-400 sm:text-base">
+            The writing falls into two halves: pieces that name a signal and show
+            it in real wording, and pieces that set out what an analysis can and
+            cannot tell you. If a message has left you unsure, start with the
+            ones on evasion and pressure — they are the pieces readers come back
+            to.
+          </p>
         </header>
 
         {articles && articles.length > 0 && (

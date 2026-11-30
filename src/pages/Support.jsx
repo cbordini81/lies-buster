@@ -62,6 +62,50 @@ export default function Support() {
           ))}
         </div>
 
+        <div className="mt-6 rounded-2xl bg-neutral-900 border border-neutral-800 p-5">
+          <h2 className="text-base font-semibold text-white">Before you write</h2>
+          <p className="mt-2 text-sm leading-relaxed text-neutral-400">
+            A useful message tells us the email address you want the reply to
+            reach, what you were doing when something went wrong, and the date it
+            happened. That is usually enough for us to find the record and answer
+            in one go.
+          </p>
+          <p className="mt-3 text-sm leading-relaxed text-neutral-400">
+            For anything about a payment, tell us where you paid — the web, the
+            Apple App Store or Google Play — and which plan you bought. For a
+            reading that looks wrong, the message you pasted and the score you saw
+            are the quickest way for us to see what happened.
+          </p>
+          <p className="mt-3 text-sm leading-relaxed text-neutral-400">
+            For your data, deleting your account and its saved analyses is done
+            from inside the app. If you would rather have a copy of what is
+            stored, or want something removed that the app cannot reach, write to
+            us here and we will handle it.
+          </p>
+          <p className="mt-3 text-sm leading-relaxed text-neutral-400">
+            We answer from Australia, in English, and a person reads every
+            message — there is no ticket robot on the other end. If your question
+            is about how a score was reached, the questions page may answer it
+            faster.
+          </p>
+          <p className="mt-3 text-sm leading-relaxed text-neutral-400">
+            One thing we cannot do is tell you whether somebody is lying.
+            Support can help with the app, the account and the payment; the
+            reading itself is the analyser's job, and the wording it quotes is
+            the part worth arguing with.
+          </p>
+          <p className="mt-3 text-sm leading-relaxed text-neutral-400">
+            If the app will not open or a screen is stuck, tell us the device you
+            are on and whether you are using the website or the app from the
+            store. That saves a round trip.
+          </p>
+          <p className="mt-3 text-sm leading-relaxed text-neutral-400">
+            If you are writing about a reading, keep the message you analysed:
+            it is the only thing that lets us reproduce what you saw on screen.
+            A reply on the same thread reaches us faster than a new message.
+          </p>
+        </div>
+
         <p className="mt-8 text-xs leading-relaxed text-neutral-500">
           Lies Buster is operated from Australia. Signed-in members can also use the
           Contact tab in the app to reach the same inbox.

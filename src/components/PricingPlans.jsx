@@ -11,6 +11,7 @@ import { getAccessStatus } from "@/lib/accessCheck";
 import PlansPaywall from "@/components/PlansPaywall";
 import NativeTrialEnded from "@/components/NativeTrialEnded";
 import TrialStatusNote from "@/components/TrialStatusNote";
+import BillingGuide from "@/components/plans/BillingGuide";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 import { useAuth } from "@/lib/AuthContext";
 
@@ -348,6 +349,8 @@ export default function PricingPlans() {
       <p className="text-center text-[11px] text-slate-400/80 mt-4 max-w-2xl mx-auto leading-relaxed">
         {t("plans.autoRenew")}
       </p>
+
+      <BillingGuide />
 
     </div>);
 
