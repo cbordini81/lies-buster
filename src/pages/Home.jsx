@@ -62,6 +62,8 @@ import { onPromoIntent, readPromoPlan } from "@/lib/promoPurchase";
 import { usePrefetchCommunities } from "@/components/community/useCommunities";
 import { playClickSound } from "@/lib/clickSound";
 import { LOGO_URL } from "@/components/BrandMark";
+import { applyHead } from "@/lib/blogHead";
+import { headFor } from "@/lib/appHead";
 import TourLink from "@/components/analyze/TourLink";
 import ResultPlaceholder from "@/components/analyze/ResultPlaceholder";
 
@@ -178,6 +180,14 @@ export default function Home() {
     // the remembered one is what sends the app back to where it was left.
     if (location.pathname !== "/") localStorage.setItem(LAST_TAB_KEY, tab);
   }, [tab, location.pathname, location.search]);
+
+  // Each app screen carries its own title and description. Without this every
+  // route was served the same generated description, which Search Console
+  // filed as duplicate meta descriptions across the home page and /plans.
+  useEffect(() => {
+    const head = headFor(tab);
+    return applyHead({ title: head.title, description: head.description, type: "website" });
+  }, [tab]);
 
   // A subscription tapped on the App Store's product page opens the app on that
   // plan: Plans is opened, and the store paywall there buys it.
