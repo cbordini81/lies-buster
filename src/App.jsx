@@ -18,7 +18,11 @@ import SignInGate from '@/components/SignInGate';
 import { Navigate } from 'react-router-dom';
 import { LanguageProvider } from '@/lib/i18n/LanguageContext';
 // Add page imports here
-import Home from '@/pages/Home';
+// The analyser is loaded like every other page instead of with the entry bundle.
+// Imported eagerly it was the single largest thing in the entry chunk, so the
+// blog, the FAQ, the features page and the plans page each downloaded the whole
+// analyser and its component tree before they could paint.
+const Home = lazy(() => import('@/pages/Home'));
 
 // Auth and support screens load on navigation instead of with the first screen.
 const Login = lazy(() => import('@/pages/Login'));
@@ -75,12 +79,24 @@ if (typeof document !== 'undefined' && !window.__gads_loaded) {
             } catch (_e) { /* relay must not break gtag */ }
         }
     };
-    const s = document.createElement('script');
-    s.src = 'https://www.googletagmanager.com/gtag/js?id=AW-18594958662';
-    s.async = true;
-    document.head.appendChild(s);
+    // The commands are queued immediately — gtag.js drains this same queue when
+    // it arrives, so a conversion fired before then is still counted. Only the
+    // download waits: the tag is 428 KB, nearly twice the app's own entry
+    // bundle, and fetching it while the first screen was still painting is what
+    // made every page slow. It loads once the page is idle, or after load.
     window.gtag('js', new Date());
     window.gtag('config', 'AW-18594958662', { send_page_view: false });
+    const loadAdsTag = () => {
+        const s = document.createElement('script');
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=AW-18594958662';
+        s.async = true;
+        document.head.appendChild(s);
+    };
+    if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(loadAdsTag, { timeout: 3000 });
+    } else {
+        window.addEventListener('load', () => setTimeout(loadAdsTag, 1200), { once: true });
+    }
 }
 
 // Every tab path renders the same app screen, so they share one transition key:
