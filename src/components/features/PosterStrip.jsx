@@ -36,7 +36,7 @@ export default function PosterStrip({ className = "" }) {
         to="/features"
         className="mt-2.5 inline-flex items-center gap-1.5 text-[13px] font-medium text-neutral-400 transition-colors hover:text-amber-300"
       >
-        See the full artwork
+        See everything it does
         <ArrowRight className="h-3.5 w-3.5" />
       </Link>
     </div>
