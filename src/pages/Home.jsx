@@ -5,7 +5,7 @@ import localize from "@/lib/i18n/localize";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { ShieldCheck, RotateCcw, History, Search, GitCompare, Check, Orbit, MessagesSquare, Quote } from "lucide-react";
+import { ShieldCheck, RotateCcw, History, Search, GitCompare, Check, Orbit, MessagesSquare, Quote, BookOpen } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
@@ -858,8 +858,20 @@ export default function Home() {
               <AppStoreBadge />
             </div>
 
-            {/* The questions get their own page, one click away. */}
+            {/* The blog, given a button of its own under the analyser: it used to
+                be reachable only from the tour page, which nobody opens. */}
             <div className="mt-6 text-center">
+              <Link
+                to="/blog"
+                className="inline-flex items-center gap-2 rounded-full border border-gold/50 bg-neutral-900/70 px-5 py-2.5 text-sm font-semibold text-gold-light transition hover:border-gold hover:bg-neutral-800/70 active:scale-95"
+              >
+                <BookOpen className="w-4 h-4" />
+                {lang === "it" ? "Leggi il blog" : lang === "es" ? "Leer el blog" : "Read the blog"}
+              </Link>
+            </div>
+
+            {/* The questions get their own page, one click away. */}
+            <div className="mt-3 text-center">
               <Link
                 to="/faq"
                 className="inline-flex items-center gap-1.5 text-sm text-neutral-400 hover:text-amber-300 transition-colors"
