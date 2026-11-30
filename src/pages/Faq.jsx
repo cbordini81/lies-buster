@@ -61,7 +61,10 @@ export default function Faq() {
         </Link>
         {/* The page's one h1, above every section on it. */}
         <header className="mt-6">
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white leading-tight">
+          {/* The id is the one the questions card labels itself by, so the
+              section keeps an accessible name now that its own heading has
+              moved up here. */}
+          <h1 id="deceptive-text-faq" className="text-2xl sm:text-3xl font-semibold tracking-tight text-white leading-tight">
             {H.title}
           </h1>
           <p className="mt-2 text-sm text-neutral-400 leading-relaxed">{H.subtitle}</p>
