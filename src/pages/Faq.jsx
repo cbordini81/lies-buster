@@ -1,8 +1,32 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, BookOpen } from "lucide-react";
-import DeceptiveTextFaq from "@/components/seo/DeceptiveTextFaq";
+import { ArrowLeft } from "lucide-react";
+import DeceptiveTextFaq, { FAQ_HEADINGS } from "@/components/seo/DeceptiveTextFaq";
+import FaqIntro from "@/components/seo/FaqIntro";
+import FaqFooter from "@/components/seo/FaqFooter";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { applyHead } from "@/lib/blogHead";
+
+// The page's own title and description. Without them it was served under the
+// route's bare name ("Faq | Lies Buster") with no description at all, which is
+// what a content review reads as an unfinished page.
+const HEAD = {
+  en: {
+    title: "FAQ — is a message deceptive? | Lies Buster",
+    description:
+      "What the truth and deceit scores mean, which wording the analysis reacts to, what Lies Buster costs, and how your message is handled. Answered in plain language.",
+  },
+  it: {
+    title: "Domande frequenti — un messaggio è ingannevole? | Lies Buster",
+    description:
+      "Che cosa significano i punteggi di verità e di inganno, a quali parole reagisce l'analisi, quanto costa Lies Buster e come viene trattato il tuo messaggio.",
+  },
+  es: {
+    title: "Preguntas frecuentes — ¿es engañoso un mensaje? | Lies Buster",
+    description:
+      "Qué significan las puntuaciones de verdad y de engaño, a qué palabras reacciona el análisis, cuánto cuesta Lies Buster y cómo se trata tu mensaje.",
+  },
+};
 
 // The full FAQ, one click from the analyser instead of underneath it, so the
 // landing page is the tool and the questions get a page of their own — open to
@@ -13,6 +37,17 @@ export default function Faq() {
     lang === "it" ? "Torna all'analisi" :
     lang === "es" ? "Volver al análisis" :
     "Back to the analyser";
+  const H = FAQ_HEADINGS[lang] || FAQ_HEADINGS.en;
+
+  useEffect(() => {
+    const head = HEAD[lang] || HEAD.en;
+    return applyHead({
+      title: head.title,
+      description: head.description,
+      canonical: "https://liesbuster.com/faq",
+      type: "website",
+    });
+  }, [lang]);
 
   return (
     <div className="min-h-screen bg-neutral-950 text-white">
@@ -24,18 +59,23 @@ export default function Faq() {
           <ArrowLeft className="w-4 h-4" />
           {back}
         </Link>
-        <DeceptiveTextFaq />
+        {/* The page's one h1, above every section on it. */}
+        <header className="mt-6">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white leading-tight">
+            {H.title}
+          </h1>
+          <p className="mt-2 text-sm text-neutral-400 leading-relaxed">{H.subtitle}</p>
+        </header>
 
-        {/* The blog's only door: a button here, off the landing page entirely. */}
-        <div className="mt-10 border-t border-neutral-800 pt-6 text-center">
-          <Link
-            to="/blog"
-            className="inline-flex items-center gap-2 rounded-full border border-neutral-700 bg-neutral-900 px-5 py-2.5 text-sm font-medium text-neutral-300 transition-colors hover:border-amber-400/60 hover:text-white"
-          >
-            <BookOpen className="h-4 w-4" />
-            {lang === "it" ? "Leggi il blog" : lang === "es" ? "Leer el blog" : "Read the blog"}
-          </Link>
-        </div>
+        {/* Then what the page answers and how a score is read, so it opens as
+            an article rather than a bare list of questions. */}
+        <FaqIntro />
+
+        <DeceptiveTextFaq showTitle={false} />
+
+        {/* Who is behind the answers, and the way on from the page: the blog
+            included, which used to be its only other link. */}
+        <FaqFooter />
       </div>
     </div>
   );
