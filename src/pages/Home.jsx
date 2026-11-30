@@ -5,7 +5,7 @@ import localize from "@/lib/i18n/localize";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { ShieldCheck, RotateCcw, History, Search, GitCompare, Check, Orbit, MessagesSquare, Quote, BookOpen } from "lucide-react";
+import { ShieldCheck, RotateCcw, History, Search, GitCompare, Check, Orbit, MessagesSquare, Quote } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
@@ -861,12 +861,17 @@ export default function Home() {
             {/* The blog, given a button of its own under the analyser: it used to
                 be reachable only from the tour page, which nobody opens. */}
             <div className="mt-6 text-center">
+              {/* The same gold as the About us pill in the top bar: the same
+                  border, the same surface, and the same three-part gradient
+                  filled through the letters — lit metal, body, shadow — rather
+                  than a flat amber that reads as a different metal. */}
               <Link
                 to="/blog"
-                className="inline-flex items-center gap-2 rounded-full border border-gold/50 bg-neutral-900/70 px-5 py-2.5 text-sm font-semibold text-gold-light transition hover:border-gold hover:bg-neutral-800/70 active:scale-95"
+                className="inline-flex items-center rounded-full border border-gold/45 bg-neutral-900/60 px-6 py-2.5 transition hover:border-gold/80 hover:bg-neutral-800/70 active:scale-95"
               >
-                <BookOpen className="w-4 h-4" />
-                {lang === "it" ? "Leggi il blog" : lang === "es" ? "Leer el blog" : "Read the blog"}
+                <span className="bg-gradient-to-b from-gold-light via-gold to-gold-deep bg-clip-text text-sm font-semibold tracking-tight text-transparent">
+                  {lang === "it" ? "Leggi il blog" : lang === "es" ? "Leer el blog" : "Read the blog"}
+                </span>
               </Link>
             </div>
 
