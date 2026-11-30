@@ -7,14 +7,14 @@
 // head by the screen itself, which is what the platform's prerender reads when
 // it serves a crawler, exactly as the blog's own pages already do.
 //
-// The home entry is the text the site was already indexed with, so the main
-// page's description does not change.
+// Every title stays inside 60 characters and every description inside 160, so
+// neither is cut off in a search result.
 
 export const APP_HEAD = {
   analyze: {
-    title: "Lies Buster — check whether a text message or email sounds deceptive",
+    title: "Lies Buster — check if a message sounds deceptive",
     description:
-      "Paste a text message, email or chat into Lies Buster and get a truth score and a deceit score built from a professional linguistic and behavioural analysis, with the wording behind each one. Two analyses free, no account needed.",
+      "Paste a text, email or chat and get a truth score and a deceit score from a professional linguistic analysis, with the wording behind each one.",
   },
   plans: {
     title: "Plans and pricing — Lies Buster",
@@ -24,7 +24,7 @@ export const APP_HEAD = {
   history: {
     title: "Your saved readings — Lies Buster",
     description:
-      "Every message you have analysed, kept in one place: its truth score, its deceit score, and the exact wording that produced them. Pick two readings to compare them side by side.",
+      "Every message you have analysed, kept in one place: its truth score, its deceit score, and the exact wording behind them. Compare any two side by side.",
   },
   trends: {
     title: "Your patterns over time — Lies Buster",
