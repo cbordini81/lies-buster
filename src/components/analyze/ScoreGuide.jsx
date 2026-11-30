@@ -21,12 +21,13 @@ export default function ScoreGuide() {
         What the two scores mean
       </h2>
       <p className="mt-3 text-[15px] leading-relaxed text-neutral-400">
-        Every message is read twice: once for the language that tends to appear
-        when someone is being straight with you, and once for the language that
+        Every message is read for two different things: the language that tends
+        to appear when someone is being straight with you, and the language that
         tends to appear when they are managing how they come across. Those are
-        the truth score and the deceit score, each out of 100. They are not
-        opposites — a short message can score low on both, because there is very
-        little to go on.
+        the truth score and the deceit score, each on a scale of 0 to 100. The deceit score
+        is counted from the markers that fire, and the truth score is that same
+        count read the other way round — a message that trips nothing scores 100
+        for truth. That is why a short message proves very little either way.
       </p>
 
       <div className="mt-6 grid gap-5 sm:grid-cols-2">
@@ -96,8 +97,8 @@ export default function ScoreGuide() {
       <p className="mt-4 text-sm leading-relaxed text-neutral-400">
         A reading is yours to keep or drop. A visitor's message is analysed and
         shown and never stored; a member's readings are saved to their history,
-        where any of them can be deleted in one tap. Nothing is kept to train
-        anything, and no reading is shared with anyone else.
+        where any of them can be deleted in one tap. No reading is visible to
+        anyone but the account that ran it.
       </p>
 
       <h3 className="mt-6 text-sm font-semibold text-white">

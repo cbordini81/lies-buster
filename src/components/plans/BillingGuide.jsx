@@ -33,15 +33,16 @@ export default function BillingGuide() {
       <p className="mt-1.5 text-sm leading-relaxed text-neutral-400">
         One payment, seven days, and that is the end of it. No card is kept on
         file, nothing renews, and there is nothing to cancel. When the week is
-        over the app returns to the free allowance, and you can buy another pass
-        whenever you like.
+        over, access ends and this screen is where you choose what comes next —
+        another pass, a membership, or nothing at all.
       </p>
 
       <h3 className="mt-5 text-sm font-semibold text-white">Monthly and yearly</h3>
       <p className="mt-1.5 text-sm leading-relaxed text-neutral-400">
-        These renew automatically until you cancel. Cancelling takes one step on
-        this screen and leaves your access running to the end of the period you
-        have already paid for, so nothing you have paid for is taken away early.
+        These renew automatically until you cancel. Cancelling is done inside
+        the app, from your profile menu, and it ends the membership straight
+        away rather than at the end of the period — so cancel when you mean to
+        stop, not as a reminder to yourself.
       </p>
 
       <h3 className="mt-5 text-sm font-semibold text-white">The currency and the price</h3>
@@ -61,10 +62,12 @@ export default function BillingGuide() {
       <h3 className="mt-5 text-sm font-semibold text-white">What membership opens</h3>
       <p className="mt-1.5 text-sm leading-relaxed text-neutral-400">
         Unlimited analyses, every marker quoted back with the wording that set it
-        off, your saved history and the comparison view, and the astrology
-        screens: the natal chart, the twin flames and soul readings, and the
-        daily brief. One account carries the same access to every device you
-        sign in on.
+        off, your saved history and the comparison view, and the tarot readings.
+        One account carries the same access to every device you sign in on.
+
+        The astrology screens open as you use the app rather than at the moment
+        of payment: the natal chart after 20 analyses, twin flames after 250 and
+        the soul reading after 400, with the daily brief for members.
       </p>
 
       <h3 className="mt-5 text-sm font-semibold text-white">When the free week ends</h3>
@@ -77,10 +80,10 @@ export default function BillingGuide() {
 
       <h3 className="mt-5 text-sm font-semibold text-white">Cancelling</h3>
       <p className="mt-1.5 text-sm leading-relaxed text-neutral-400">
-        Cancelling is done on this screen, not by writing to us. It takes effect
-        at the end of the period you have paid for, so you keep everything until
-        then, and your saved readings stay in your account if you come back
-        later.
+        Cancelling is done inside the app, from your profile menu, not by writing
+        to us, and it ends premium access at once — so cancel when you are ready
+        to stop rather than as a reminder. You can subscribe again whenever you
+        like, and your saved readings stay in your account for when you do.
       </p>
 
       <h3 className="mt-5 text-sm font-semibold text-white">Which plan suits what</h3>
