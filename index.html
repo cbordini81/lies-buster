@@ -54,31 +54,16 @@
             "name": "Lies Buster",
             "publisher": { "@id": "https://liesbuster.com/#organization" },
             "inLanguage": ["en", "it", "es"]
-          },
-          {
-            "@type": "SoftwareApplication",
-            "name": "Lies Buster",
-            "url": "https://liesbuster.com/",
-            "applicationCategory": "UtilitiesApplication",
-            "operatingSystem": "Web browser",
-            "description": "Scores the wording of a text message, email or chat with a professional linguistic and behavioural analysis and returns a truth score, a deceit score and the wording behind each marker. A pattern-recognition tool, not a lie detector.",
-            "publisher": { "@id": "https://liesbuster.com/#organization" },
-            "featureList": [
-              "Truth score and deceit score for a message",
-              "Professional linguistic and behavioural analysis",
-              "Up to 20,000 characters per analysis",
-              "English, Italian and Spanish",
-              "Two free analyses without an account"
-            ],
-            "offers": [
-              { "@type": "Offer", "name": "Weekly membership, first 7 days free", "price": "5.99", "priceCurrency": "USD", "description": "The first 7 days are free, then US$5.99 a week, renewing until cancelled" },
-              { "@type": "Offer", "name": "Monthly membership", "price": "12.99", "priceCurrency": "USD" },
-              { "@type": "Offer", "name": "Annual membership", "price": "95.00", "priceCurrency": "USD" }
-            ]
           }
         ]
       }
     </script>
+    <!-- There is deliberately no SoftwareApplication entry here. Google's app
+         rich result requires a rating or review, and there are no genuine ones
+         to declare; marking up invented ratings breaks its review policy. This
+         file is also served for every route, so the entry was being repeated on
+         the privacy page, the terms page and every blog post. Organization and
+         WebSite above need neither, and are what Search Console counted as valid. -->
     <!-- Every rule below hangs off .static-shell, which exists only until the app
          mounts and replaces it. Scoping it this way keeps the app's own headings,
          colours and spacing untouched once React takes over the page. -->
