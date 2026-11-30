@@ -54,7 +54,7 @@ const PLANS = [
 }];
 
 
-export default function PricingPlans() {
+export default function PricingPlans({ headingAs: Heading = "h2" }) {
   const { t, lang } = useTranslation();
   const { isAuthenticated } = useAuth();
   const [loadingId, setLoadingId] = useState(null);
@@ -224,7 +224,7 @@ export default function PricingPlans() {
   return localize(
     <div>
       <div className="mb-7 text-center">
-        <h2 className="text-3xl font-semibold tracking-tight text-neutral-100">{t("plans.heading")}</h2>
+        <Heading className="text-3xl font-semibold tracking-tight text-neutral-100">{t("plans.heading")}</Heading>
         <p className="mt-2 text-neutral-400 text-[15px]">{t("plans.subheading")}</p>
       </div>
 

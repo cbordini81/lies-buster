@@ -49,9 +49,9 @@ export default function DeceptiveTextFaq() {
       aria-labelledby="deceptive-text-faq"
       className="mt-6 rounded-2xl p-5 sm:p-6 bg-neutral-900 border border-neutral-800"
     >
-      <h2 id="deceptive-text-faq" className="text-xl sm:text-2xl font-semibold tracking-tight text-white leading-tight">
+      <h1 id="deceptive-text-faq" className="text-xl sm:text-2xl font-semibold tracking-tight text-white leading-tight">
         {L.title}
-      </h2>
+      </h1>
       <p className="mt-2 text-[13px] text-neutral-500 leading-relaxed">
         {L.subtitle}
       </p>

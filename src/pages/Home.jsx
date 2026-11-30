@@ -1007,7 +1007,7 @@ export default function Home() {
         </PullToRefresh> :
 
         <PullToRefresh onRefresh={refreshTab}>
-          <PricingPlans />
+          <PricingPlans headingAs="h1" />
         </PullToRefresh>
         }
         </React.Suspense>
