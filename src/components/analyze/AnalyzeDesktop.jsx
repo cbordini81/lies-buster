@@ -64,6 +64,22 @@ export default function AnalyzeDesktop({
 
   return (
     <div>
+      {/* The introduction stays what it is — the landing intro, shown once to a
+          member and openable again from the link under it. It is not repeated
+          anywhere further down the page. */}
+      <div className="mb-6">
+        <FirstVisitIntro forceOpen={forceIntro} onClose={() => setForceIntro(false)} />
+        <div className="flex justify-end">
+          <button
+            onClick={() => setForceIntro(true)}
+            className="text-sm text-neutral-400 underline underline-offset-2 transition hover:text-gold"
+          >
+            {lang === "it" ? "Mostra di nuovo l'introduzione" : lang === "es" ? "Mostrar la introducción de nuevo" : "Show intro again"}
+          </button>
+        </div>
+      </div>
+      <AppStorePrompt />
+
       <h1 className="text-[clamp(2.75rem,4.4vw,4.5rem)] font-semibold leading-[1.02] tracking-tight text-white">
         {t("analyze.heading")}
       </h1>
@@ -180,23 +196,6 @@ export default function AnalyzeDesktop({
             )}
           </>
         )}
-      </div>
-
-      {/* What the tool is, as a quiet strip under it instead of a card above
-          it that pushed the paste box off the first screen. */}
-      <div className="mt-8 border-t border-neutral-800 pt-6">
-        <div className="flex items-start justify-between gap-6">
-          <div className="min-w-0 flex-1">
-            <FirstVisitIntro forceOpen={forceIntro} onClose={() => setForceIntro(false)} flat />
-          </div>
-          <button
-            onClick={() => setForceIntro(true)}
-            className="shrink-0 text-sm text-neutral-400 underline underline-offset-2 transition hover:text-gold"
-          >
-            {lang === "it" ? "Mostra di nuovo l'introduzione" : lang === "es" ? "Mostrar la introducción de nuevo" : "Show intro again"}
-          </button>
-        </div>
-        <AppStorePrompt />
       </div>
 
       {/* The band: proof, a member's own words, and the way further in. */}
