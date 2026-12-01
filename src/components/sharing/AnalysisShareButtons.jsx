@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect } from "react";
-import { Facebook, Instagram, Loader2, MessageCircle, Twitter } from "lucide-react";
+import { Facebook, Loader2, MessageCircle, Twitter } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import AnalysisShareCard from "@/components/AnalysisShareCard";
@@ -46,9 +46,10 @@ export default function AnalysisShareButtons({ result, subjectName, expert }) {
   const shareButtonClass = "rounded-full border-neutral-700 bg-transparent text-neutral-300 hover:bg-neutral-800 hover:text-white h-8 px-3 text-xs gap-1.5";
 
   // X and WhatsApp take the scores as text with a link, so the line is built
-  // from the result itself and opens in a new tab — no image needed. Instagram
-  // and Facebook stay on the card dialog above, because a post there is a
-  // picture.
+  // from the result itself and opens in a new tab — no image needed. Facebook
+  // stays on the card dialog above, because a post there is a picture. Only
+  // these three do what the label says: Instagram cannot be posted to from a
+  // website at all, so it had no place among share buttons.
   const truth = result?.truth_score ?? 0;
   const deceit = result?.deceit_score ?? 0;
   const scoreLine =
@@ -63,9 +64,6 @@ export default function AnalysisShareButtons({ result, subjectName, expert }) {
   return (
     <>
       <div className="flex flex-wrap justify-end items-center gap-2 -mt-1 mb-1">
-        <Button type="button" variant="outline" size="sm" onClick={() => { setShareRequested(true); setPlatform("Instagram"); }} aria-label={`${shareOn} Instagram`} className={shareButtonClass}>
-          {pending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Instagram className="w-3.5 h-3.5" />}{label}
-        </Button>
         <Button type="button" variant="outline" size="sm" onClick={() => { setShareRequested(true); setPlatform("Facebook"); }} aria-label={`${shareOn} Facebook`} className={shareButtonClass}>
           {pending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Facebook className="w-3.5 h-3.5" />}{label}
         </Button>
