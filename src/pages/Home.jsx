@@ -636,8 +636,15 @@ export default function Home() {
               <span className="h-9 w-9 shrink-0 overflow-hidden rounded-lg ring-1 ring-gold/30">
                 <Image src={LOGO_URL} alt="" className="h-full w-full" fittingType="fill" />
               </span>
-              <span className="bg-gradient-to-b from-gold-light via-gold to-gold-deep bg-clip-text text-base font-semibold tracking-tight text-transparent">
-                {lang === "it" ? "Chi siamo" : lang === "es" ? "Quiénes somos" : "About us"}
+              <span className="flex flex-col leading-tight">
+                <span className="bg-gradient-to-b from-gold-light via-gold to-gold-deep bg-clip-text text-base font-semibold tracking-tight text-transparent">
+                  {lang === "it" ? "Chi siamo" : lang === "es" ? "Quiénes somos" : "About us"}
+                </span>
+                {/* Everything the app does sits under About, instead of as a
+                    card of its own further down the page. */}
+                <span className="mt-0.5 whitespace-nowrap text-[11px] font-medium text-gold-light/75">
+                  {lang === "it" ? "Tutto ciò che fa Lies Buster" : lang === "es" ? "Todo lo que hace Lies Buster" : "Everything Lies Buster does"}
+                </span>
               </span>
             </Link>
             <LanguageSelector />
