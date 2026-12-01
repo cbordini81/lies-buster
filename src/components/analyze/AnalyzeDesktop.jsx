@@ -15,8 +15,9 @@ import InspirationFeed from "@/components/InspirationFeed";
 // The analyser composed for a desktop screen: one wide stage where the message is
 // pasted, spanning the page. There is no reading panel waiting beside it — the
 // verdict simply appears underneath once Analyze is pressed. Everything that used
-// to trail down the column — the count, the testimonial, the tour, the store
-// badge, the blog and the FAQ — sits in a band of its own underneath.
+// to trail down the column — the count, the testimonial, the blog and the store
+// badge — sits in a band of its own underneath; the tour is reached through
+// About us in the header.
 //
 // The phone and tablet screens are a separate composition (the one in Home), so
 // nothing here is ever reached below the desktop breakpoint.
