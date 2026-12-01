@@ -8,7 +8,6 @@ import AnalysisResults from "@/components/AnalysisResults";
 import FirstVisitIntro from "@/components/FirstVisitIntro";
 import GuestLimitNote from "@/components/GuestLimitNote";
 import SocialProof from "@/components/SocialProof";
-import TourLink from "@/components/analyze/TourLink";
 import AppStoreBadge from "@/components/AppStoreBadge";
 import AppStorePrompt from "@/components/AppStorePrompt";
 import InspirationFeed from "@/components/InspirationFeed";
@@ -198,13 +197,12 @@ export default function AnalyzeDesktop({
         )}
       </div>
 
-      {/* The band: proof, a member's own words, and the way further in. */}
+      {/* The band: proof, a member's own words, and the store listing. The way
+          to the tour is the About us pill in the header, so it is not repeated
+          down here as well. */}
       <div className="mt-20 border-t border-neutral-800 bg-neutral-900/40 py-14">
         <SocialProof layout="band">
-          <TourLink />
-          <div className="mt-8">
-            <AppStoreBadge />
-          </div>
+          <AppStoreBadge />
         </SocialProof>
       </div>
 
