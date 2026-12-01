@@ -69,7 +69,6 @@ import { playClickSound } from "@/lib/clickSound";
 import { LOGO_URL } from "@/components/BrandMark";
 import { applyHead } from "@/lib/blogHead";
 import { headFor } from "@/lib/appHead";
-import TourLink from "@/components/analyze/TourLink";
 import ResultPlaceholder from "@/components/analyze/ResultPlaceholder";
 
 
@@ -626,12 +625,13 @@ export default function Home() {
             {/* The way to the tour, built out of the brand mark itself: the same
                 mask at the same size as the header's logo, and the words set in
                 the wordmark's own font, filled with the logo's gold — lit metal
-                at the top, its body through the middle, shadow at the foot. A
-                phone reaches the same page from the bottom bar. */}
+                at the top, its body through the middle, shadow at the foot.
+                Only the desktop screen has it here: on a phone and on an iPad
+                the About button in the bottom bar is the one way in. */}
             <Link
               to="/features"
               onClick={() => playClick()}
-              className="hidden sm:inline-flex items-center gap-2 rounded-full border border-gold/45 bg-neutral-900/60 p-1 pr-3.5 transition hover:border-gold/80 hover:bg-neutral-800/70 active:scale-95"
+              className="hidden lg:inline-flex items-center gap-2 rounded-full border border-gold/45 bg-neutral-900/60 p-1 pr-3.5 transition hover:border-gold/80 hover:bg-neutral-800/70 active:scale-95"
             >
               <span className="h-9 w-9 shrink-0 overflow-hidden rounded-lg ring-1 ring-gold/30">
                 <Image src={LOGO_URL} alt="" className="h-full w-full" fittingType="fill" />
@@ -666,7 +666,7 @@ export default function Home() {
         {/* Tabs */}
         {/* Phones use the fixed bottom bar below; from the tablet breakpoint up
             this is the tab control. */}
-        <div className="hidden md:inline-flex w-auto gap-1 mb-6 bg-neutral-900/80 p-1.5 rounded-2xl border border-neutral-800/60">
+        <div className="hidden lg:inline-flex w-auto gap-1 mb-6 bg-neutral-900/80 p-1.5 rounded-2xl border border-neutral-800/60">
           <button
             onClick={() => { playClick(); setTab("analyze"); }}
             className={`flex-1 sm:flex-initial flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-2.5 sm:py-2 rounded-xl text-sm font-bold transition bg-black text-red-500 active:scale-95 ${tab === "analyze" ? "shadow-md ring-2 ring-red-500/60 animate-tab-shimmer bg-[length:220%_100%] bg-[linear-gradient(110deg,rgba(239,68,68,0)_35%,rgba(239,68,68,0.55)_50%,rgba(239,68,68,0)_65%)]" : "hover:text-red-400"}`}>
@@ -847,8 +847,6 @@ export default function Home() {
                 a member's own words. */}
             <SocialProof />
 
-            {/* The tour, one thumb below the tool: the whole row is the link. */}
-            <TourLink className="mt-4" />
 
           </div>
 
@@ -1045,7 +1043,7 @@ export default function Home() {
 
       {/* On phones the tab bar is fixed to the foot of the screen, so the
           footer keeps its last line clear of it. */}
-      <footer className="max-w-5xl mx-auto px-4 sm:px-5 pt-8 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-[max(2rem,env(safe-area-inset-bottom))] text-center">
+      <footer className="max-w-5xl mx-auto px-4 sm:px-5 pt-8 pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-[max(2rem,env(safe-area-inset-bottom))] text-center">
         <p className="text-sm text-neutral-300 leading-relaxed">
           {t("app.footer")}
         </p>

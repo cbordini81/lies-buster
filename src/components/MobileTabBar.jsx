@@ -23,7 +23,7 @@ export default function MobileTabBar({ tab, onSelect, onPlay }) {
   const aboutLabel = lang === "it" ? "Chi siamo" : lang === "es" ? "Nosotros" : "About";
 
   return (
-    <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-black/95 backdrop-blur-md border-t border-amber-500/15 pb-safe">
+    <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-black/95 backdrop-blur-md border-t border-amber-500/15 pb-safe">
       <div className="flex items-stretch">
         {TABS.map(({ key, Icon, labelKey, color }) => {
           const active = key === "trends" ? TRENDS_TABS.includes(tab) : tab === key;
