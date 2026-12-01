@@ -30,7 +30,7 @@ const TESTIMONIAL = {
   author: "princess88",
 };
 
-export default function SocialProof() {
+export default function SocialProof({ layout = "stacked", children }) {
   const { lang } = useLanguage();
   const [count, setCount] = useState(null);
 
@@ -51,6 +51,41 @@ export default function SocialProof() {
   }, []);
 
   const copy = COPY[lang] || COPY.en;
+
+  // The desktop band: the same three things — the live count, the credential
+  // behind it, and a member's own words — laid out as three columns under the
+  // tool instead of stacked inside one column beside it.
+  if (layout === "band") {
+    return (
+      <div className="grid grid-cols-3 gap-0">
+        <div className="pr-10">
+          <p className="flex min-h-[1.15rem] items-baseline gap-3">
+            {count !== null &&
+            <>
+                <span className="text-[3.25rem] font-semibold leading-none tabular-nums text-gold">
+                  {count.toLocaleString(LOCALES[lang] || LOCALES.en)}
+                </span>
+                <span className="text-base text-neutral-300">{copy.messages}</span>
+              </>
+            }
+          </p>
+          <p className="mt-5 text-sm leading-relaxed text-neutral-400">{copy.credential}</p>
+        </div>
+
+        <figure className="border-l border-neutral-800 px-10">
+          <blockquote className="text-[1.35rem] leading-snug text-neutral-200">
+            &ldquo;{TESTIMONIAL.text}&rdquo;
+          </blockquote>
+          <figcaption className="mt-5 text-sm text-neutral-400">
+            <span className="mb-3 block h-px w-8 bg-gold/70" />
+            — {TESTIMONIAL.author}
+          </figcaption>
+        </figure>
+
+        <div className="border-l border-neutral-800 pl-10">{children}</div>
+      </div>
+    );
+  }
 
   return (
     <div className="mt-4 flex flex-col items-center gap-1.5 text-center">

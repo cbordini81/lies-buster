@@ -27,6 +27,11 @@ import MobileTabBar from "@/components/MobileTabBar";
 import LegalLinks from "@/components/LegalLinks";
 import PullToRefresh from "@/components/PullToRefresh";
 import useTabScrollMemory from "@/hooks/useTabScrollMemory";
+import useIsDesktop from "@/hooks/useIsDesktop";
+
+// The desktop composition of the analyser: its own layout, loaded when a desktop
+// screen opens the app and never on a phone or a tablet.
+const AnalyzeDesktop = React.lazy(() => import("@/components/analyze/AnalyzeDesktop"));
 
 // Lazy-load feature tab components so they only load when their tab is opened
 const AnalysisResults = React.lazy(() => import("@/components/AnalysisResults"));
@@ -109,6 +114,9 @@ export default function Home() {
   const location = useLocation();
   const navigate = useNavigate();
   const tab = tabFromPath(location.pathname);
+  // From the desktop breakpoint up the analyser has a composition of its own;
+  // the phone and tablet screen is left exactly as it was.
+  const isDesktop = useIsDesktop();
   const setTab = (next) => {
     if (!TAB_PATHS[next]) return;
     // Tapping the tab you are already on returns to that tab's main screen —
@@ -717,6 +725,35 @@ export default function Home() {
         guest && (tab === "history" || tab === "community") ?
         <GuestInvite kind={tab} /> :
         tab === "analyze" ?
+        (isDesktop ?
+        <AnalyzeDesktop
+          lang={lang}
+          t={t}
+          text={text}
+          setText={setText}
+          subjectName={subjectName}
+          setSubjectName={setSubjectName}
+          result={result}
+          analyzedText={analyzedText}
+          analyzing={analyzing}
+          onAnalyze={runAnalysis}
+          onReset={reset}
+          guest={guest}
+          guestLeft={guestLeft}
+          guestLimited={guestLimited}
+          onSignIn={() => { playClick(); navigate("/login"); }}
+          onSeePlans={() => { playClick(); setTab("plans"); }}
+          saving={saving}
+          saved={saved}
+          savedFlash={savedFlash}
+          onSave={saveAnalysis}
+          showFeed={showFeed}
+          setShowFeed={setShowFeed}
+          forceIntro={forceIntro}
+          setForceIntro={setForceIntro}
+          resultsRef={resultsRef}
+          playClick={playClick}
+        /> :
         <>
         {/* The "why Lies Buster is different" card is the first thing the page
             shows, above the tool it explains. */}
@@ -902,7 +939,7 @@ export default function Home() {
           </div>
         </div>
         </PullToRefresh>
-        </> :
+        </>) :
         tab === "history" ?
         <>
             <div className="flex items-end justify-between mb-5 gap-4">

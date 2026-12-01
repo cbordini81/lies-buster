@@ -10,7 +10,9 @@ const LOGO_URL = "https://media.base44.com/images/public/6aafd5c24c489833c29eef6
 
 const IS_PREVIEW = import.meta.env.DEV || window.location.hostname.startsWith("preview-sandbox--");
 
-export default function FirstVisitIntro({ forceOpen = false, onClose }) {
+// `flat` renders it as the desktop strip it becomes under the analyser: no card,
+// no fill, just the words — the phone card keeps its box.
+export default function FirstVisitIntro({ forceOpen = false, onClose, flat = false }) {
   const { t } = useTranslation();
   const { user, isLoadingAuth } = useAuth();
   // Decided on the first render, not in an effect: the card sits above the
@@ -77,8 +79,8 @@ export default function FirstVisitIntro({ forceOpen = false, onClose }) {
   // that had to be dismissed before anything could be seen — and it hid the
   // analyser and the questions underneath it.
   return (
-    <div className="mb-4">
-      <div className="w-full rounded-2xl border border-amber-500/20 bg-neutral-900 p-3.5 sm:p-5 shadow-xl">
+    <div className={flat ? "" : "mb-4"}>
+      <div className={flat ? "w-full" : "w-full rounded-2xl border border-amber-500/20 bg-neutral-900 p-3.5 sm:p-5 shadow-xl"}>
         <div className="flex items-center gap-2 sm:gap-2.5">
           <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg overflow-hidden shrink-0 ring-1 ring-amber-500/20">
             <Image src={LOGO_URL} alt="Lies Buster logo" className="w-full h-full" fittingType="fill" />
