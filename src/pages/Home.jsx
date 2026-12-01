@@ -66,7 +66,6 @@ import { applyHead } from "@/lib/blogHead";
 import { headFor } from "@/lib/appHead";
 import TourLink from "@/components/analyze/TourLink";
 import ResultPlaceholder from "@/components/analyze/ResultPlaceholder";
-import ScoreGuide from "@/components/analyze/ScoreGuide";
 
 
 const SAMPLE_EN = "Listen, I don't even know where to start. You don't know what it's like. I have a kind heart, I really do. I was at home the whole time, I swear. Mom is sick again, and honestly the money situation is just... I can't even. You said you'd understand but you don't. Forget it. Never contact me again. I'm hurt. You hurt me. I can't believe it. Are you serious?? I thought you were different. Come on now babe, just trust me. I have a kind heart...";
@@ -902,10 +901,6 @@ export default function Home() {
             </div>
           </div>
         </div>
-        {/* What the two scores are made of, under the tool: the page's own long
-            copy, for the reader who has just been handed a number and for the
-            search engine working out what the page is about. */}
-        <ScoreGuide />
         </PullToRefresh>
         </> :
         tab === "history" ?
