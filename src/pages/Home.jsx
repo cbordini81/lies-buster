@@ -755,19 +755,15 @@ export default function Home() {
           playClick={playClick}
         /> :
         <>
-        {/* The "why Lies Buster is different" card is the first thing the page
-            shows, above the tool it explains. */}
-        <div className="mb-4">
-          <FirstVisitIntro forceOpen={forceIntro} onClose={() => setForceIntro(false)} />
-          <div className="flex justify-end">
-            <button
-              onClick={() => setForceIntro(true)}
-              className="text-[13px] text-neutral-300 hover:text-amber-300 transition underline underline-offset-2 sm:text-sm"
-            >
-              {lang === "it" ? "Mostra di nuovo l'introduzione" : lang === "es" ? "Mostrar la introducción de nuevo" : "Show intro again"}
-            </button>
+        {/* On a phone the analyser is the page: everything the app does lives
+            behind the About button at the foot of the screen, so the intro is
+            no longer a block sitting on top of the tool. It still opens from
+            the profile menu when a member asks for it. */}
+        {forceIntro && (
+          <div className="mb-4">
+            <FirstVisitIntro forceOpen onClose={() => setForceIntro(false)} />
           </div>
-        </div>
+        )}
         {/* iPhone and iPad visitors in a browser are invited to the App Store
             listing; everyone else never sees it. */}
         <AppStorePrompt />
