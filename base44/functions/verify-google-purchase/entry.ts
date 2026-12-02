@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { requireUser } from '../../shared/auth.ts';
 import { grantAccess } from '../../shared/entitlement.ts';
+import { stampLedger } from '../../shared/trialLedger.ts';
 import {
   getSubscription,
   acknowledgeSubscription,
@@ -99,6 +100,16 @@ export default async function (req) {
       // same reason as the App Store path: no second week on the website.
       trial_used: true,
     });
+
+    // The store's free week belongs to the address as well, not only to this
+    // account record: without this a store buyer could delete the account and
+    // then claim the website's free week too. A ledger failure never takes the
+    // purchase back — the membership is already written and paid for.
+    try {
+      await stampLedger(base44, user.email, { trial_used: true });
+    } catch (e) {
+      console.error('verify-google-purchase: trial ledger not stamped:', e.message);
+    }
 
     // Play refunds a subscription that is left unacknowledged for three days,
     // so it is acknowledged here, once the membership is safe. A failure is

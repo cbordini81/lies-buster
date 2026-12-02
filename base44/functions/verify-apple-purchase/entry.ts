@@ -2,6 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { secrets } from 'base44:runtime';
 import { requireUser } from '../../shared/auth.ts';
 import { grantAccess } from '../../shared/entitlement.ts';
+import { stampLedger } from '../../shared/trialLedger.ts';
 import { verifyAppleJws } from '../../shared/appleReceipt.ts';
 
 // Turns one App Store purchase into a membership.
@@ -115,6 +116,16 @@ export default async function (req) {
       // would make fourteen free days out of a seven-day rule.
       trial_used: true,
     });
+
+    // The store's free week belongs to the address as well, not only to this
+    // account record: without this a store buyer could delete the account and
+    // then claim the website's free week too. A ledger failure never takes the
+    // purchase back — the membership is already written and paid for.
+    try {
+      await stampLedger(base44, user.email, { trial_used: true });
+    } catch (e) {
+      console.error('verify-apple-purchase: trial ledger not stamped:', e.message);
+    }
 
     return Response.json({
       active: true,
