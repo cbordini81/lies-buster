@@ -119,6 +119,10 @@ export default async function(req) {
       }
     }
 
+    // Recorded on every checkout so the Logs page shows why a free week was or
+    // was not attached to a session.
+    console.log(`Checkout: user ${user.id} plan=${planSlug} trialDays=${trialDays}`);
+
     const key = secrets.get("STRIPE_SECRET_KEY");
     // The app id is what ties a Stripe session back to Base44's transaction
     // tracking, so read it from either place the platform exposes it.
