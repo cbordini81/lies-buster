@@ -284,6 +284,17 @@ export default function Home() {
     // A visitor has no trial or subscription to read, so nothing is checked and
     // nothing is asked of them: the analyser is the app's opening screen, and
     // the server caps how often a guest may use it.
+    // The tap is answered before the network is asked anything: the message is
+    // checked here, the press sound plays and the button switches to its working
+    // state on the spot. Waiting on the access read first left the button looking
+    // dead for a whole round trip.
+    const guard = validateAnalysisInput(text, lang);
+    if (!guard.ok) {
+      toast({ title: t("analyze.needRealMessage"), description: guard.message });
+      return;
+    }
+    playClick();
+    setAnalyzing(true);
     if (!guest) {
       const access = await getAccessStatus({ force: true });
       setAccessStatus(access);
@@ -292,6 +303,7 @@ export default function Home() {
       // and that is not the same thing: opening the payment screen because one
       // request went unanswered is what made it appear days before day eight.
       if (!hasAccess(access)) {
+        setAnalyzing(false);
         // An ended week, or one that has not been started yet: both are answered
         // on the plans screen, where a card starts the free week.
         if (access?.access === "expired" || access?.access === "trial_required") { setTab("plans"); return; }
@@ -305,13 +317,6 @@ export default function Home() {
         return;
       }
     }
-    const guard = validateAnalysisInput(text, lang);
-    if (!guard.ok) {
-      toast({ title: t("analyze.needRealMessage"), description: guard.message });
-      return;
-    }
-    playClick();
-    setAnalyzing(true);
     let res;
     try {
       const response = await base44.functions.invoke("deceptionAnalyze", { text, lang });
