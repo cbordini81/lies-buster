@@ -12,6 +12,7 @@ import PlansPaywall from "@/components/PlansPaywall";
 import NativeTrialEnded from "@/components/NativeTrialEnded";
 import TrialStatusNote from "@/components/TrialStatusNote";
 import BillingGuide from "@/components/plans/BillingGuide";
+import PlansOffers from "@/components/seo/PlansOffers";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 import { useAuth } from "@/lib/AuthContext";
 
@@ -223,6 +224,8 @@ export default function PricingPlans({ headingAs: Heading = "h2" }) {
 
   return localize(
     <div>
+      {/* The plans and their prices, declared for search engines and AI. */}
+      <PlansOffers />
       <div className="mb-7 text-center">
         <Heading className="text-3xl font-semibold tracking-tight text-neutral-100">{t("plans.heading")}</Heading>
         <p className="mt-2 text-neutral-400 text-[15px]">{t("plans.subheading")}</p>
