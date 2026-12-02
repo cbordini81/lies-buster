@@ -1,10 +1,11 @@
-import React, { Suspense, lazy } from "react";
+import React, { Suspense } from "react";
 import { Card } from "@/components/ui/card";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 import LoadingPlaceholder from "@/components/trends/LoadingPlaceholder";
+import lazyWithRetry from "@/lib/lazyWithRetry";
 
-const JourneyOak = lazy(() => import("@/components/JourneyOak"));
-const VolumeLedger = lazy(() => import("@/components/VolumeLedger"));
+const JourneyOak = lazyWithRetry(() => import("@/components/JourneyOak"));
+const VolumeLedger = lazyWithRetry(() => import("@/components/VolumeLedger"));
 const EMPTY_DATA = [];
 const SERIF = { fontFamily: "Georgia, 'Goudy Old Style', serif" };
 

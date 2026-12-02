@@ -6,12 +6,13 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { useAuth } from "@/lib/AuthContext";
 import CommunityList from "./CommunityList";
 import BlockedMembers from "./BlockedMembers";
+import lazyWithRetry from "@/lib/lazyWithRetry";
 
 // Lazy-load sub-views so they don't bloat the initial Community chunk
-const CommunityDetail = React.lazy(() => import("./CommunityDetail"));
-const ThreadDetail = React.lazy(() => import("./ThreadDetail"));
-const UserProfile = React.lazy(() => import("./UserProfile"));
-const DirectMessages = React.lazy(() => import("./DirectMessages"));
+const CommunityDetail = lazyWithRetry(() => import("./CommunityDetail"));
+const ThreadDetail = lazyWithRetry(() => import("./ThreadDetail"));
+const UserProfile = lazyWithRetry(() => import("./UserProfile"));
+const DirectMessages = lazyWithRetry(() => import("./DirectMessages"));
 
 function ViewLoader() {
   return (
