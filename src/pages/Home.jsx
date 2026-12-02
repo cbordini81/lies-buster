@@ -26,6 +26,7 @@ import AppStorePrompt from "@/components/AppStorePrompt";
 import CommunityAmbience from "@/components/CommunityAmbience";
 import MobileTabBar from "@/components/MobileTabBar";
 import LegalLinks from "@/components/LegalLinks";
+import RelatedReading from "@/components/RelatedReading";
 import PullToRefresh from "@/components/PullToRefresh";
 import useTabScrollMemory from "@/hooks/useTabScrollMemory";
 import useIsDesktop from "@/hooks/useIsDesktop";
@@ -1062,6 +1063,7 @@ export default function Home() {
         </p>
         {/* The name of this build, so this exact version can be recognised at a
             glance on any tab while older versions are previewed. */}
+        <RelatedReading className="mt-4" />
         <LegalLinks className="mt-4" />
         <p className="mt-3 text-[13px] text-neutral-300">
           © 2026 Lies Buster™. All rights reserved.

@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import DeceptiveTextFaq, { FAQ_HEADINGS } from "@/components/seo/DeceptiveTextFaq";
 import FaqIntro from "@/components/seo/FaqIntro";
 import FaqFooter from "@/components/seo/FaqFooter";
+import RelatedReading from "@/components/RelatedReading";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { applyHead } from "@/lib/blogHead";
 
@@ -75,6 +76,9 @@ export default function Faq() {
         <FaqIntro />
 
         <DeceptiveTextFaq showTitle={false} />
+
+        {/* The articles behind the questions, linked from the page itself. */}
+        <RelatedReading className="mt-10" />
 
         {/* Who is behind the answers, and the way on from the page: the blog
             included, which used to be its only other link. */}
