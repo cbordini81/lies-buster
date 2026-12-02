@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <!-- Small copies of the mark: the original artwork is a 460 KB PNG, and a
          browser tab icon that size was being downloaded on every first visit. -->
-    <link rel="icon" type="image/png" sizes="32x32" href="https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/329eb67e322a4e1c6020bb1866602aa9_favicon-32.png" />
-    <link rel="apple-touch-icon" sizes="192x192" href="https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/3c06b4f2a09775b204e480610e32c26d_app-icon-192.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="https://media.base44.com/images/public/6aafd5c24c489833c29eef62/329eb67e322a4e1c6020bb1866602aa9_favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="192x192" href="https://media.base44.com/images/public/6aafd5c24c489833c29eef62/3c06b4f2a09775b204e480610e32c26d_app-icon-192.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <!-- Marks the document before anything paints: a browser that runs scripts
          is about to draw the app, so the crawler copy in #root is hidden at
@@ -164,7 +164,7 @@
          on the blog page alone, in the browser. So on a check visit the element
          is created here, before the widget runs, wherever the check lands. -->
     <script>
-      if (/[?&]soro_check=/.test(location.search)) {
+      if (/[?&]soro_check=/.test(location.search) && !/^\/blog(\/|$)/.test(location.pathname)) {
         var soroMount = document.createElement("div");
         soroMount.id = "soro-blog";
         document.body.appendChild(soroMount);
