@@ -33,7 +33,17 @@ async function verifyStripeSignature(payload, signatureHeader, secret) {
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('');
 
-  return expectedHex === signature ? parseInt(timestamp, 10) : null;
+  // Constant-time comparison: this signature is the only trust gate on the
+  // path that skips the platform's own pre-verification, so the check must not
+  // leak how many leading characters matched.
+  return sameKey(expectedHex, signature) ? parseInt(timestamp, 10) : null;
+}
+
+function sameKey(a, b) {
+  if (!a || !b || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
 }
 
 // Fetches a customer's email from Stripe (used for subscription.deleted events

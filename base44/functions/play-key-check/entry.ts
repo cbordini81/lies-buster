@@ -1,7 +1,11 @@
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { secrets } from 'base44:runtime';
+import { requireUser } from '../../shared/auth.ts';
 
-// Temporary diagnostic: asks Google, in one call, exactly why a Play purchase
-// cannot be looked up. Removed once the answer is known.
+// Owner-only diagnostic: asks Google, in one call, exactly why a Play purchase
+// cannot be looked up. It reports which secret holds the key, the cloud project
+// and Google's own error text, so it is gated like the app's other owner tools:
+// the caller must be a signed-in admin, checked before any secret is read.
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const API = 'https://androidpublisher.googleapis.com/androidpublisher/v3/applications';
 const SCOPE = 'https://www.googleapis.com/auth/androidpublisher https://www.googleapis.com/auth/cloud-platform';
@@ -22,7 +26,12 @@ function pemToBytes(pem: string) {
   return bytes;
 }
 
-export default async function () {
+export default async function (req) {
+  const base44 = createClientFromRequest(req);
+  const user = await requireUser(base44);
+  if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+  if (user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
+
   const names = ['google-play-billing', 'GOOGLE_PLAY_SERVICE_ACCOUNT_JSON', 'GOOGLE_PLAY_SERVICE_ACCOUNT'];
   let account: any = null;
   let used = '';
