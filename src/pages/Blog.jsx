@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, Search, X } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import BlogCard from "@/components/blog/BlogCard";
+import SoroBlog from "@/components/blog/SoroBlog";
 import { applyHead } from "@/lib/blogHead";
 
 const SITE = "https://liesbuster.com";
@@ -103,6 +104,9 @@ export default function Blog() {
             to.
           </p>
         </header>
+
+        {/* The Soro blog, embedded under the intro. */}
+        <SoroBlog />
 
         {articles && articles.length > 0 && (
           <div className="relative mt-6">
