@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
@@ -15,6 +15,7 @@ import ProtectedRoute from '@/components/ProtectedRoute';
 import ConsentReturnRecorder from '@/components/ConsentReturnRecorder';
 import GoogleAdsSignup from '@/components/GoogleAdsSignup';
 import SignInGate from '@/components/SignInGate';
+import BootScreen from '@/components/BootScreen';
 import { Navigate } from 'react-router-dom';
 import { LanguageProvider } from '@/lib/i18n/LanguageContext';
 // Add page imports here
@@ -127,13 +128,10 @@ const AuthenticatedApp = () => {
   const basePath = "/" + (location.pathname.split("/").filter(Boolean)[0] || "");
   const transitionKey = HOME_PATHS.has(basePath) ? "app" : location.pathname;
 
-  // Show loading spinner while checking app public settings or auth
+  // While the session is read, the app shows the same screen index.html already
+  // painted from the HTML, so nothing on the page moves at the handover.
   if (isLoadingPublicSettings || isLoadingAuth) {
-    return (
-      <div className="fixed inset-0 flex items-center justify-center">
-        <div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin"></div>
-      </div>
-    );
+    return <BootScreen />;
   }
 
   // Handle authentication errors
@@ -220,6 +218,11 @@ const AuthenticatedApp = () => {
 function App() {
   // Keeps the app in step with the phone's own light/dark setting.
   useSystemTheme();
+
+  // The first paint in index.html has done its job once React owns the page.
+  useEffect(() => {
+    document.getElementById("boot")?.remove();
+  }, []);
 
   return (
     <AuthProvider>
