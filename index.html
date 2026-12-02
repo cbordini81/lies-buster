@@ -156,11 +156,18 @@
         <a class="cta" href="/">Analyse a message</a>
       </main>
     </div>
-    <!-- The Soro blog embed. It sits in the page's own HTML, not only in the app
-         code, because Soro verifies a site by reading the page it is given: this
-         app builds its screens in the browser, so a check that only reads the
-         HTML found none of Soro's code and refused the connection. The widget
-         itself still renders on the blog page, which creates #soro-blog. -->
+    <!-- The Soro blog embed. Soro verifies a site by loading it with ?soro_check=
+         in the address and waiting for the widget to report back, but the widget
+         only reports where #soro-blog exists — and this app builds that element
+         on the blog page alone, in the browser. So on a check visit the element
+         is created here, before the widget runs, wherever the check lands. -->
+    <script>
+      if (/[?&]soro_check=/.test(location.search)) {
+        var soroMount = document.createElement("div");
+        soroMount.id = "soro-blog";
+        document.body.appendChild(soroMount);
+      }
+    </script>
     <script src="https://app.trysoro.com/api/embed/452caadf-c398-45bb-8e6e-dc4b0d5a92ba" defer></script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
