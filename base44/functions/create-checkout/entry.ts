@@ -1,6 +1,7 @@
 import { secrets } from "base44:runtime";
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.52";
 import { getClientIP, createRateLimiter } from "../../shared/rateLimit.ts";
+import { findLedger } from "../../shared/trialLedger.ts";
 
 // Bound checkout-session creation per IP per hour so a public caller cannot
 // spam Stripe API calls with the app's credentials.
@@ -105,8 +106,16 @@ export default async function(req) {
         // Already inside their free week: carry exactly the days that remain, so
         // the week still ends on its original date and the charge lands then.
         trialDays = Math.min(7, Math.max(1, Math.ceil((trialEnd - Date.now()) / 86400000)));
-      } else if (!accessEnt?.trial_start_date && !accessEnt?.trial_used) {
-        trialDays = 7;
+      } else {
+        // The free week belongs to the address, not to the account record: the
+        // ledger outlives a deleted account, so deleting it and signing up
+        // again cannot earn a second free week. An unreadable ledger counts as
+        // already spent — the same rule get-access applies.
+        const ledger = await findLedger(base44, user.email);
+        const trialSpentBefore = !!ledger?.trial_used || !!ledger?.ledgerUnavailable;
+        if (!accessEnt?.trial_start_date && !accessEnt?.trial_used && !trialSpentBefore) {
+          trialDays = 7;
+        }
       }
     }
 
