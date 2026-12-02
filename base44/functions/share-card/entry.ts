@@ -17,7 +17,7 @@
 
 const APP_FALLBACK = "https://liesbuster.com";
 const LOGO = "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/efa7fb120_logo.png";
-const DESCRIPTION = "Every message read for what it really says — 25 parameters, one honest verdict.";
+const DESCRIPTION = "Every message read for what it really says — and the wording behind each marker.";
 // The caption is server-defined, never read from the query string: a page
 // served on the app's own address must not carry wording a stranger chose.
 const CAPTION = "Lies Buster — the honest read on any message";
