@@ -41,7 +41,7 @@ export default function PlansOffers() {
       "@type": "Product",
       name: "Lies Buster Premium",
       description:
-        "A message analysis that returns a truth score, a deceit score and the wording behind each marker, scored against 25 linguistic and behavioural parameters. Not a lie detector.",
+        "A message analysis that returns a truth score, a deceit score and the wording behind each marker, scored against a professional linguistic and behavioural analysis. Not a lie detector.",
       brand: { "@type": "Brand", name: "Lies Buster" },
       url: "https://liesbuster.com/plans",
       offers,
