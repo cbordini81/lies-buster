@@ -16,7 +16,7 @@ export default function UserBadge({ reached = [], size = 22, title }) {
   if (!Emblem) return null;
   return localize(
     <span
-      title={title || `${earned.title} — ${earned.milestone} reckonings`}
+      title={title || `${earned.title} — ${earned.milestone} analyses`}
       style={{ display: "inline-flex", lineHeight: 0, filter: "drop-shadow(0 1px 2px rgba(138,106,42,0.35))" }}
     >
       <Medallion earned size={size} palette={PALETTES[earned.type]}>

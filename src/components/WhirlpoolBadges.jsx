@@ -100,12 +100,12 @@ export const PALETTES = {
 };
 
 export const WHIRLPOOL_BADGES = [
-  { milestone: 150, type: "mistletoe", title: "The Golden Bough", label: "reckonings" },
-  { milestone: 250, type: "fire", title: "Keeper of the Living Fire", label: "reckonings" },
+  { milestone: 150, type: "mistletoe", title: "The Golden Bough", label: "analyses" },
+  { milestone: 250, type: "fire", title: "Keeper of the Living Fire", label: "analyses" },
   { milestone: 400, type: "ogham", title: "The Ogham Path", label: "· Full Moon" },
-  { milestone: 600, type: "solstice", title: "The Solstice of Becoming", label: "reckonings" },
+  { milestone: 600, type: "solstice", title: "The Solstice of Becoming", label: "analyses" },
   { milestone: 850, type: "threshold", title: "Guardian of the Threshold", label: "· Twin Flames" },
-  { milestone: 1111, type: "grove", title: "The Sacred Grove", label: "reckonings" },
+  { milestone: 1111, type: "grove", title: "The Sacred Grove", label: "analyses" },
 ];
 
 function Mistletoe({ earned }) {

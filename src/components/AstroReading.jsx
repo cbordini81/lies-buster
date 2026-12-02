@@ -35,7 +35,7 @@ const SEAL = "#6b3a2a";
 const TEXT = {
   en: {
     title: "The Astrologer's Reckoning",
-    subtitle: "A gift for those who have walked the ancient road of twenty reckonings. The stars shall mirror what thy own discernment hath already uncovered.",
+    subtitle: "A gift for those who have walked the ancient road of twenty analyses. The stars shall mirror what thy own discernment hath already uncovered.",
     synastry: "Two Souls — Synastry",
     natal: "My Own Natal Chart",
     yourStars: "Thy Stars",
@@ -71,7 +71,7 @@ const TEXT = {
   },
   it: {
     title: "Il Calcolo dell'Astrologo",
-    subtitle: "Un dono per chi ha percorso l'antica via dei venti responsi. Le stelle rispecchieranno ciò che il tuo discernimento ha già scoperto.",
+    subtitle: "Un dono per chi ha percorso l'antica via delle venti analisi. Le stelle rispecchieranno ciò che il tuo discernimento ha già scoperto.",
     synastry: "Due Anime — Sinastria",
     natal: "Il Mio Tema Natale",
     yourStars: "Le Tue Stelle",
@@ -107,7 +107,7 @@ const TEXT = {
   },
   es: {
     title: "El Cálculo del Astrólogo",
-    subtitle: "Un regalo para quienes han recorrido el antiguo camino de veinte juicios. Las estrellas reflejarán lo que tu propio discernimiento ya ha descubierto.",
+    subtitle: "Un regalo para quienes han recorrido el antiguo camino de veinte análisis. Las estrellas reflejarán lo que tu propio discernimiento ya ha descubierto.",
     synastry: "Dos Almas — Sinastría",
     natal: "Mi Carta Natal",
     yourStars: "Tus Estrellas",
