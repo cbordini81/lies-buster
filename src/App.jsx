@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
+import lazyWithRetry from '@/lib/lazyWithRetry';
 import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
@@ -23,35 +24,35 @@ import { LanguageProvider } from '@/lib/i18n/LanguageContext';
 // Imported eagerly it was the single largest thing in the entry chunk, so the
 // blog, the FAQ, the features page and the plans page each downloaded the whole
 // analyser and its component tree before they could paint.
-const Home = lazy(() => import('@/pages/Home'));
+const Home = lazyWithRetry(() => import('@/pages/Home'));
 
 // Auth and support screens load on navigation instead of with the first screen.
-const Login = lazy(() => import('@/pages/Login'));
-const Register = lazy(() => import('@/pages/Register'));
-const ForgotPassword = lazy(() => import('@/pages/ForgotPassword'));
-const ResetPassword = lazy(() => import('@/pages/ResetPassword'));
+const Login = lazyWithRetry(() => import('@/pages/Login'));
+const Register = lazyWithRetry(() => import('@/pages/Register'));
+const ForgotPassword = lazyWithRetry(() => import('@/pages/ForgotPassword'));
+const ResetPassword = lazyWithRetry(() => import('@/pages/ResetPassword'));
 // A Google, Apple or SSO sign-in that needs a second step comes back here.
-const Mfa = lazy(() => import('@/pages/Mfa'));
-const SupportInbox = lazy(() => import('@/pages/SupportInbox'));
+const Mfa = lazyWithRetry(() => import('@/pages/Mfa'));
+const SupportInbox = lazyWithRetry(() => import('@/pages/SupportInbox'));
 // The owner's permanent block list: addresses that may never hold an account.
-const BlockedEmails = lazy(() => import('@/pages/BlockedEmails'));
-const Privacy = lazy(() => import('@/pages/Privacy'));
-const Terms = lazy(() => import('@/pages/Terms'));
-const Support = lazy(() => import('@/pages/Support'));
+const BlockedEmails = lazyWithRetry(() => import('@/pages/BlockedEmails'));
+const Privacy = lazyWithRetry(() => import('@/pages/Privacy'));
+const Terms = lazyWithRetry(() => import('@/pages/Terms'));
+const Support = lazyWithRetry(() => import('@/pages/Support'));
 // The full FAQ, kept off the ad landing page but open to anyone.
-const Faq = lazy(() => import('@/pages/Faq'));
+const Faq = lazyWithRetry(() => import('@/pages/Faq'));
 // The blog the publishing service fills, and the one article screen behind it.
-const Blog = lazy(() => import('@/pages/Blog'));
-const BlogPost = lazy(() => import('@/pages/BlogPost'));
+const Blog = lazyWithRetry(() => import('@/pages/Blog'));
+const BlogPost = lazyWithRetry(() => import('@/pages/BlogPost'));
 // The public tour of everything the app does.
-const Features = lazy(() => import('@/pages/Features'));
+const Features = lazyWithRetry(() => import('@/pages/Features'));
 // The public deletion page the stores require a URL for: it must open without
 // an account and without the app installed.
-const DeleteAccount = lazy(() => import('@/pages/DeleteAccount'));
+const DeleteAccount = lazyWithRetry(() => import('@/pages/DeleteAccount'));
 // The trade mark filing pack is a printable document, so it loads on its own.
-const TradeMarkPack = lazy(() => import('@/pages/TradeMarkPack'));
+const TradeMarkPack = lazyWithRetry(() => import('@/pages/TradeMarkPack'));
 // The takedown pack: complaint texts, the letter, and the proof-of-use log.
-const IPEnforcementPack = lazy(() => import('@/pages/IPEnforcementPack'));
+const IPEnforcementPack = lazyWithRetry(() => import('@/pages/IPEnforcementPack'));
 
 // Google Ads conversion tracking. Installed once, at module scope, so a
 // conversion fired as a page mounts (the return from a checkout, for example)

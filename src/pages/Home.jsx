@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import localize from "@/lib/i18n/localize";
+import lazyWithRetry from "@/lib/lazyWithRetry";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
@@ -31,31 +32,31 @@ import useIsDesktop from "@/hooks/useIsDesktop";
 
 // The desktop composition of the analyser: its own layout, loaded when a desktop
 // screen opens the app and never on a phone or a tablet.
-const AnalyzeDesktop = React.lazy(() => import("@/components/analyze/AnalyzeDesktop"));
+const AnalyzeDesktop = lazyWithRetry(() => import("@/components/analyze/AnalyzeDesktop"));
 
 // Lazy-load feature tab components so they only load when their tab is opened
-const AnalysisResults = React.lazy(() => import("@/components/AnalysisResults"));
-const AnalysisHistory = React.lazy(() => import("@/components/AnalysisHistory"));
-const AnalysisCompare = React.lazy(() => import("@/components/AnalysisCompare"));
-const PricingPlans = React.lazy(() => import("@/components/PricingPlans"));
-const TrendsDashboard = React.lazy(() => import("@/components/TrendsDashboard"));
-const TarotReading = React.lazy(() => import("@/components/TarotReading"));
-const CommunityHub = React.lazy(() => import("@/components/community/CommunityHub"));
-const Contact = React.lazy(() => import("@/components/Contact"));
-const AstroReading = React.lazy(() => import("@/components/AstroReading"));
-const AstroPreview = React.lazy(() => import("@/components/AstroPreview"));
-const TwinFlames = React.lazy(() => import("@/components/TwinFlames"));
-const FullMoonTransit = React.lazy(() => import("@/components/FullMoonTransit"));
-const Soul = React.lazy(() => import("@/components/Soul"));
-const TwinFlamesPreview = React.lazy(() => import("@/components/TwinFlamesPreview"));
-const SoulPreview = React.lazy(() => import("@/components/SoulPreview"));
-const InspirationFeed = React.lazy(() => import("@/components/InspirationFeed"));
-const CommunityInspiration = React.lazy(() => import("@/components/CommunityInspiration"));
-const Dailies = React.lazy(() => import("@/components/Dailies"));
+const AnalysisResults = lazyWithRetry(() => import("@/components/AnalysisResults"));
+const AnalysisHistory = lazyWithRetry(() => import("@/components/AnalysisHistory"));
+const AnalysisCompare = lazyWithRetry(() => import("@/components/AnalysisCompare"));
+const PricingPlans = lazyWithRetry(() => import("@/components/PricingPlans"));
+const TrendsDashboard = lazyWithRetry(() => import("@/components/TrendsDashboard"));
+const TarotReading = lazyWithRetry(() => import("@/components/TarotReading"));
+const CommunityHub = lazyWithRetry(() => import("@/components/community/CommunityHub"));
+const Contact = lazyWithRetry(() => import("@/components/Contact"));
+const AstroReading = lazyWithRetry(() => import("@/components/AstroReading"));
+const AstroPreview = lazyWithRetry(() => import("@/components/AstroPreview"));
+const TwinFlames = lazyWithRetry(() => import("@/components/TwinFlames"));
+const FullMoonTransit = lazyWithRetry(() => import("@/components/FullMoonTransit"));
+const Soul = lazyWithRetry(() => import("@/components/Soul"));
+const TwinFlamesPreview = lazyWithRetry(() => import("@/components/TwinFlamesPreview"));
+const SoulPreview = lazyWithRetry(() => import("@/components/SoulPreview"));
+const InspirationFeed = lazyWithRetry(() => import("@/components/InspirationFeed"));
+const CommunityInspiration = lazyWithRetry(() => import("@/components/CommunityInspiration"));
+const Dailies = lazyWithRetry(() => import("@/components/Dailies"));
 // Only pulled in when a milestone reward actually appears — keeps confetti and
 // the reward animation off the first screen. (The animation library itself is
 // still on the first screen: the fire-flame badge in the bottom bar uses it.)
-const MilestoneRewardPopup = React.lazy(() => import("@/components/MilestoneRewardPopup"));
+const MilestoneRewardPopup = lazyWithRetry(() => import("@/components/MilestoneRewardPopup"));
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { useAuth } from "@/lib/AuthContext";
 import { getAccessStatus, allFeaturesUnlocked, hasAccess } from "@/lib/accessCheck";
