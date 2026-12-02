@@ -1,0 +1,28 @@
+{
+  "auth": "none",
+  "tools": {
+    "entity_overrides": {
+      "Article": {
+        "operations": ["read"],
+        "description": "Published Lies Buster blog articles: title, subtitle, body as HTML, slug, category, tags, author, publish date and FAQ entries. Use this to read or cite what Lies Buster has published about deception in writing."
+      },
+      "Analysis": { "operations": [] },
+      "Entitlement": { "operations": [] },
+      "GuestUsage": { "operations": [] },
+      "TrialLedger": { "operations": [] },
+      "BlockedEmail": { "operations": [] },
+      "User": { "operations": [] },
+      "UserBlock": { "operations": [] },
+      "ContentReport": { "operations": [] },
+      "UseEvidence": { "operations": [] },
+      "SupportMessage": { "operations": [] },
+      "Notification": { "operations": [] },
+      "DailyBrief": { "operations": [] },
+      "Community": { "operations": [] },
+      "Thread": { "operations": [] },
+      "Reply": { "operations": [] },
+      "TarotReading": { "operations": [] },
+      "DirectMessage": { "operations": [] }
+    }
+  }
+}
