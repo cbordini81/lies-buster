@@ -123,17 +123,30 @@ const HOME_PATHS = new Set([
   "/dailies",
 ]);
 
+// The owner's own tools: these cannot draw anything until the member is known,
+// so they are the only screens that wait for the session read.
+const OWNER_PATHS = new Set([
+  "/support-inbox",
+  "/blocked-emails",
+  "/signups",
+  "/trade-mark-pack",
+  "/ip-pack",
+]);
+
 const AuthenticatedApp = () => {
-  const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
+  const { isLoadingAuth, authError, navigateToLogin } = useAuth();
   const location = useLocation();
   // Nested paths — a community thread, a private conversation — are the same
   // screen as their tab, so they share its transition key too.
   const basePath = "/" + (location.pathname.split("/").filter(Boolean)[0] || "");
   const transitionKey = HOME_PATHS.has(basePath) ? "app" : location.pathname;
 
-  // While the session is read, the app shows the same screen index.html already
-  // painted from the HTML, so nothing on the page moves at the handover.
-  if (isLoadingPublicSettings || isLoadingAuth) {
+  // The app's own screens are open to visitors and draw nothing from the
+  // session, so they no longer wait for it: the analyser paints as soon as the
+  // code is ready and the header fills in when the session answers. Waiting on
+  // that read first is what kept the boot ring on screen for two round trips.
+  // The owner's screens cannot render without a member, so they still wait.
+  if (isLoadingAuth && OWNER_PATHS.has(basePath)) {
     return <BootScreen />;
   }
 
