@@ -57,6 +57,8 @@ Dove si colloca Lies Buster: un controllo anti-truffa valuta se un messaggio è 
     q: "Che cosa cerca Lies Buster in un messaggio?",
     a: `Lies Buster valuta un messaggio rispetto a un insieme fisso di controlli linguistici e comportamentali professionali e indica quali il messaggio ha contenuto. Tra questi: una parolaccia nelle prime nove parole, «io» nelle prime sei parole, riferimenti temporali in conflitto, linguaggio di distanziamento, spiegazioni eccessive, frasi minimizzanti come «non c'è niente di cui parlare» o «il solito», rassicurazioni non richieste come «non ti mentirei mai», la posizione di parte lesa come «è offensivo che tu lo insinui» e «non mi sento al sicuro» usato presto o ripetuto.
 
+L'insieme non è un elenco generico: ogni controllo è stato fornito da un professionista del settore dalla sua pratica reale, ed è su questo che si costruisce tutta la lettura.
+
 Ogni indicatore attivato viene citato con le parole esatte che lo hanno fatto scattare nella spiegazione dettagliata, così il punteggio si può verificare invece che prendere per fede.`,
   },
   {

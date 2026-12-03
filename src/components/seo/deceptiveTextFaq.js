@@ -71,6 +71,8 @@ Where Lies Buster fits: a scam checker judges whether a message is a scam attemp
     q: "What does Lies Buster look for in a message?",
     a: `Lies Buster scores a message against a fixed set of professional linguistic and behavioural checks, and reports which ones the message contained. Among them: a curse word in the first nine words, "I" in the first six words, conflicting time references, distancing language, over-explaining, minimising phrases such as "nothing worth talking about" or "the usual stuff", unprompted reassurance such as "I would never lie to you", injured-party framing such as "insulting that you'd even suggest it", and "I don't feel safe" used early or repeatedly.
 
+The set is not a generic checklist: every check in it was supplied by a working professional from their own practice, and that is what the whole reading is built on.
+
 Each marker that triggers is quoted back with the exact words that set it off in the detailed explanation, so the score can be checked rather than taken on faith.`,
   },
   {

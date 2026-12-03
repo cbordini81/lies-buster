@@ -57,6 +57,8 @@ Dónde encaja Lies Buster: un comprobador de estafas juzga si un mensaje es un i
     q: "¿Qué busca Lies Buster en un mensaje?",
     a: `Lies Buster puntúa un mensaje frente a un conjunto fijo de comprobaciones lingüísticas y conductuales profesionales e indica cuáles contenía el mensaje. Entre ellas: una palabrota en las primeras nueve palabras, «yo» en las primeras seis palabras, referencias temporales en conflicto, lenguaje de distanciamiento, explicaciones de más, frases que minimizan como «no hay nada de qué hablar» o «lo de siempre», tranquilizaciones no pedidas como «nunca te mentiría», la postura de parte agraviada como «es ofensivo que lo insinúes» y «no me siento a salvo» usado pronto o repetido.
 
+El conjunto no es una lista genérica: cada comprobación la aportó un profesional del sector desde su propia práctica, y sobre eso se construye toda la lectura.
+
 Cada indicador activado se cita con las palabras exactas que lo dispararon en la explicación detallada, así la puntuación se puede comprobar en lugar de aceptar por fe.`,
   },
   {
