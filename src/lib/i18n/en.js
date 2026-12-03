@@ -21,7 +21,7 @@ const en = {
   "tab.support": "Support",
 
   // Analyze tab
-  "analyze.heading": "Stop doubting yourself. Read the message.",
+  "analyze.heading": "The truth lies between the lines",
   "analyze.subheading": "A neurolinguistic and behavioural assessment of the message you were sent — the deceit index, the exact wording behind it, and an expert opinion on what it was really doing.",
   "analyze.whoWrote": "Who wrote this message? (optional)",
   "analyze.whoPlaceholder": "e.g. John, Sarah…",
