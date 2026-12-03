@@ -72,6 +72,7 @@ import { LOGO_URL } from "@/components/BrandMark";
 import { applyHead } from "@/lib/blogHead";
 import { headFor } from "@/lib/appHead";
 import ResultPlaceholder from "@/components/analyze/ResultPlaceholder";
+import MethodologySection from "@/components/features/MethodologySection";
 
 
 const SAMPLE_EN = "Listen, I don't even know where to start. You don't know what it's like. I have a kind heart, I really do. I was at home the whole time, I swear. Mom is sick again, and honestly the money situation is just... I can't even. You said you'd understand but you don't. Forget it. Never contact me again. I'm hurt. You hurt me. I can't believe it. Are you serious?? I thought you were different. Come on now babe, just trust me. I have a kind heart...";
@@ -740,6 +741,7 @@ export default function Home() {
         <GuestInvite kind={tab} /> :
         tab === "analyze" ?
         (isDesktop ?
+        <>
         <AnalyzeDesktop
           lang={lang}
           t={t}
@@ -767,7 +769,11 @@ export default function Home() {
           setForceIntro={setForceIntro}
           resultsRef={resultsRef}
           playClick={playClick}
-        /> :
+        />
+        {/* Under the tool on a wide screen too, so the method is on the page a
+            crawler and a first-time visitor both land on. */}
+        <MethodologySection compact />
+        </> :
         <>
         {/* On a phone the analyser is the page: everything the app does lives
             behind the About button at the foot of the screen, so the intro is
@@ -946,6 +952,11 @@ export default function Home() {
             </div>
           </div>
         </div>
+
+        {/* The method, under the tool: what the analysis reads, how the score
+            is built and what it cannot do — the same block the tour and the
+            questions page carry. */}
+        <MethodologySection compact />
         </PullToRefresh>
         </>) :
         tab === "history" ?

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import DeceptiveTextFaq, { FAQ_HEADINGS } from "@/components/seo/DeceptiveTextFaq";
 import FaqIntro from "@/components/seo/FaqIntro";
+import MethodologySection from "@/components/features/MethodologySection";
 import FaqFooter from "@/components/seo/FaqFooter";
 import RelatedReading from "@/components/RelatedReading";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -76,6 +77,10 @@ export default function Faq() {
         <FaqIntro />
 
         <DeceptiveTextFaq showTitle={false} />
+
+        {/* How the reading is made, in quotable terms: the answers say what a
+            score means, this says what the analysis actually looks at. */}
+        <MethodologySection />
 
         {/* The articles behind the questions, linked from the page itself. */}
         <RelatedReading className="mt-10" />
