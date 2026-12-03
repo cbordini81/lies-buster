@@ -73,6 +73,7 @@ import { applyHead } from "@/lib/blogHead";
 import { headFor } from "@/lib/appHead";
 import ResultPlaceholder from "@/components/analyze/ResultPlaceholder";
 import MethodologySection from "@/components/features/MethodologySection";
+import KeywordHeadings from "@/components/seo/KeywordHeadings";
 
 
 const SAMPLE_EN = "Listen, I don't even know where to start. You don't know what it's like. I have a kind heart, I really do. I was at home the whole time, I swear. Mom is sick again, and honestly the money situation is just... I can't even. You said you'd understand but you don't. Forget it. Never contact me again. I'm hurt. You hurt me. I can't believe it. Are you serious?? I thought you were different. Come on now babe, just trust me. I have a kind heart...";
@@ -773,6 +774,7 @@ export default function Home() {
         {/* Under the tool on a wide screen too, so the method is on the page a
             crawler and a first-time visitor both land on. */}
         <MethodologySection compact />
+        <KeywordHeadings />
         </> :
         <>
         {/* On a phone the analyser is the page: everything the app does lives
@@ -957,6 +959,7 @@ export default function Home() {
             is built and what it cannot do — the same block the tour and the
             questions page carry. */}
         <MethodologySection compact />
+        <KeywordHeadings />
         </PullToRefresh>
         </>) :
         tab === "history" ?
