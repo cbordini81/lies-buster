@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useEffect } from "react";
 import LegalPage from "@/components/LegalPage";
+import { applyHead } from "@/lib/blogHead";
 
 const SECTIONS = [
   {
@@ -112,6 +113,13 @@ const SECTIONS = [
 ];
 
 export default function Privacy() {
+  useEffect(() => applyHead({
+    title: "Privacy policy — how Lies Buster handles your messages",
+    description: "What Lies Buster collects, why, who it is shared with, and how to have it deleted. A visitor's analysis is not stored; a member's analyses stay in their own history.",
+    canonical: "https://liesbuster.com/privacy",
+    type: "website",
+  }), []);
+
   return (
     <LegalPage
       title="Privacy Policy"

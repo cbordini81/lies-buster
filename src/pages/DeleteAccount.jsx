@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
+import { applyHead } from "@/lib/blogHead";
 import { ArrowLeft, Mail, Trash2 } from "lucide-react";
 import LegalLinks from "@/components/LegalLinks";
 import DeleteMyData from "@/components/DeleteMyData";
@@ -27,6 +28,13 @@ const REMOVED = [
 
 export default function DeleteAccount() {
   const { user } = useAuth();
+
+  useEffect(() => applyHead({
+    title: "Delete your account and data — Lies Buster",
+    description: "How to have your Lies Buster account and every saved analysis, reading and message deleted: from inside the app, or by email from the address on the account.",
+    canonical: "https://liesbuster.com/delete-account",
+    type: "website",
+  }), []);
 
   return (
     <div className="min-h-screen bg-neutral-950 pt-safe pb-safe">

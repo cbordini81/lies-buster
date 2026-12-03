@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useEffect } from "react";
 import LegalPage from "@/components/LegalPage";
+import { applyHead } from "@/lib/blogHead";
 
 const SECTIONS = [
   {
@@ -107,6 +108,13 @@ const SECTIONS = [
 ];
 
 export default function Terms() {
+  useEffect(() => applyHead({
+    title: "Terms of use — the rules for using Lies Buster",
+    description: "The rules for using Lies Buster: what the analysis means and does not mean, how the pass and membership work, cancellation, and your rights.",
+    canonical: "https://liesbuster.com/terms",
+    type: "website",
+  }), []);
+
   return (
     <LegalPage
       title="Terms of Use"

@@ -1,8 +1,9 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Mail, LifeBuoy, CreditCard, ShieldCheck } from "lucide-react";
 import LegalLinks from "@/components/LegalLinks";
 import PublicSupportForm from "@/components/PublicSupportForm";
+import { applyHead } from "@/lib/blogHead";
 
 const TOPICS = [
   {
@@ -23,6 +24,13 @@ const TOPICS = [
 ];
 
 export default function Support() {
+  useEffect(() => applyHead({
+    title: "Contact Lies Buster support — help and billing",
+    description: "Questions about a reading, your membership or your data? Message the Lies Buster team from this page; we usually reply within two business days.",
+    canonical: "https://liesbuster.com/support",
+    type: "website",
+  }), []);
+
   return (
     <div className="min-h-screen bg-neutral-950 pt-safe pb-safe">
       <div className="max-w-2xl mx-auto px-5 py-10">
