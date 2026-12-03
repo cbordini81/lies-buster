@@ -70,7 +70,8 @@ export default function Signups() {
         </div>
 
         <p className="text-sm text-slate-500 mb-4">
-          Every address that has ever created an account, kept even after the account is closed.
+          Every address that has ever created an account, kept even after the account is closed. This list is
+          longer than the dashboard's App Users page on purpose: that page shows open accounts only.
           {rows.length > 0 && (
             <> {rows.length} in total, {openCount} still open.</>
           )}
