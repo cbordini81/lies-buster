@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
 import { Input } from "@/components/ui/input";
+import { Link } from "react-router-dom";
 import { ArrowLeft, Loader2, UserPlus } from "lucide-react";
 
 const fmtDate = (value) =>
@@ -64,7 +65,7 @@ export default function Signups() {
       <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
         <div className="text-center">
           <p className="text-slate-600 font-medium">Admin access required</p>
-          <a href="/" className="text-sm text-slate-400 hover:text-slate-600 mt-2 inline-block">Back to app</a>
+          <Link to="/" className="text-sm text-slate-400 hover:text-slate-600 mt-2 inline-block">Back to app</Link>
         </div>
       </div>
     );
@@ -81,9 +82,9 @@ export default function Signups() {
     <div className="min-h-screen bg-slate-50 pt-safe pb-safe">
       <div className="max-w-2xl mx-auto px-4 py-6">
         <div className="flex items-center gap-3 mb-4">
-          <a href="/" className="p-1.5 -ml-1 rounded-lg hover:bg-slate-200 transition" title="Back to app">
+          <Link to="/" className="p-1.5 -ml-1 rounded-lg hover:bg-slate-200 transition" title="Back to app">
             <ArrowLeft className="w-5 h-5 text-slate-600" />
-          </a>
+          </Link>
           <UserPlus className="w-6 h-6 text-slate-700" />
           <h1 className="text-xl font-bold text-slate-900">Everyone who signed up</h1>
         </div>
