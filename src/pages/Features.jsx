@@ -16,9 +16,9 @@ export default function Features() {
   useEffect(
     () =>
       applyHead({
-        title: "Features — Lies Buster",
+        title: "Twin Flames, Tarot Online & Text Analysis | Lies Buster",
         description:
-          "Message analysis with a plain-English read of the wording, saved history and trends, a community, natal and synastry astrology, tarot, and a daily brief. Two free analyses, no account needed.",
+          "Everything Lies Buster does: message analysis, twin flames readings, real tarot online, natal and synastry charts, a daily brief and a community. Two free analyses, no account needed.",
         canonical: `${SITE}/features`,
         type: "website",
       }),

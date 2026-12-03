@@ -14,7 +14,7 @@ export const APP_HEAD = {
   analyze: {
     title: "Signs of Lying, Gaslighting & Narcissist Abuse | Lies Buster",
     description:
-      "Read the signs of lying, gaslighting and narcissist abuse in the wording of a message: a behavioural analysis built on real-life professional expertise. Two free.",
+      "Signs of lying, gaslighting and narcissist abuse read in a message by a professional's behavioural analysis. Plus real tarot online and twin flames readings. Two free.",
   },
   plans: {
     title: "Plans and pricing — Lies Buster",
@@ -32,9 +32,9 @@ export const APP_HEAD = {
       "Your readings over time: average truth and deceit scores, the markers that keep appearing, and the milestones your analyses have unlocked.",
   },
   tarot: {
-    title: "Tarot reading — Lies Buster",
+    title: "Real Tarot Reading Online — Lies Buster",
     description:
-      "A tarot reading for the question on your mind, drawn card by card and interpreted in full, alongside the message analysis that brought you here.",
+      "A real tarot reading online for the question on your mind: cards drawn one by one, each interpreted in full in plain language, alongside the message analysis that brought you here.",
   },
   community: {
     title: "Community — Lies Buster",
@@ -52,9 +52,9 @@ export const APP_HEAD = {
       "Your natal chart read in full: every planet, house and aspect explained in plain language, and the patterns they make together.",
   },
   twinflames: {
-    title: "Twin flames reading — Lies Buster",
+    title: "Twin Flames Reading Online — Lies Buster",
     description:
-      "A twin flames reading: how two charts meet, where they pull together, where they strain, and what the connection asks of you.",
+      "A twin flames reading online: how two charts meet, where they pull together, where they strain, and what the connection asks of you.",
   },
   fullmoon: {
     title: "Full moon transit — Lies Buster",
