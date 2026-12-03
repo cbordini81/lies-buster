@@ -21,6 +21,16 @@
       "default": 1,
       "description": "How many times this address has started a sign-up"
     },
+    "deleted_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the account for this address was last deleted from inside the app. Empty while the account is open, and empty for accounts closed before this was recorded"
+    },
+    "deletion_count": {
+      "type": "number",
+      "default": 0,
+      "description": "How many times an account on this address has been deleted, so a member who keeps returning and leaving can still be read at a glance"
+    },
     "description": {
       "type": "string",
       "maxLength": 1000,

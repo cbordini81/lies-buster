@@ -4,6 +4,24 @@ import { useAuth } from "@/lib/AuthContext";
 import { Input } from "@/components/ui/input";
 import { ArrowLeft, Loader2, UserPlus } from "lucide-react";
 
+const fmtDate = (value) =>
+  value
+    ? new Date(value).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })
+    : "—";
+
+// Deletions carry the time of day too: two people leaving on the same day is
+// exactly the kind of thing worth being able to read apart.
+const fmtDateTime = (value) =>
+  value
+    ? new Date(value).toLocaleString(undefined, {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : "";
+
 // Owner-only: every address that has ever created an account.
 //
 // The App Users list is not this list. Closing an account removes the member
@@ -57,6 +75,7 @@ export default function Signups() {
     ? rows.filter((r) => (r.email || "").toLowerCase().includes(query.trim().toLowerCase()))
     : rows;
   const openCount = rows.filter((r) => active.has((r.email || "").toLowerCase())).length;
+  const closedCount = rows.length - openCount;
 
   return (
     <div className="min-h-screen bg-slate-50 pt-safe pb-safe">
@@ -69,13 +88,18 @@ export default function Signups() {
           <h1 className="text-xl font-bold text-slate-900">Everyone who signed up</h1>
         </div>
 
-        <p className="text-sm text-slate-500 mb-4">
-          Every address that has ever created an account, kept even after the account is closed. This list is
-          longer than the dashboard's App Users page on purpose: that page shows open accounts only.
-          {rows.length > 0 && (
-            <> {rows.length} in total, {openCount} still open.</>
-          )}
+        <p className="text-sm text-slate-500 mb-3">
+          Every address that has ever created an account, and every account since deleted with the date it went.
+          The dashboard's App Users page shows open accounts only, so it always reads shorter than this list.
         </p>
+
+        {rows.length > 0 && (
+          <div className="flex flex-wrap gap-2 mb-4 text-xs font-medium">
+            <span className="rounded-full bg-slate-200/70 text-slate-700 px-3 py-1">{rows.length} ever signed up</span>
+            <span className="rounded-full bg-emerald-50 text-emerald-700 px-3 py-1">{openCount} open</span>
+            <span className="rounded-full bg-rose-50 text-rose-600 px-3 py-1">{closedCount} deleted</span>
+          </div>
+        )}
 
         <Input
           placeholder="Search an email address"
@@ -103,20 +127,24 @@ export default function Signups() {
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium text-slate-800 break-all">{row.email}</p>
                     <p className="text-xs text-slate-400 mt-0.5">
-                      Signed up{" "}
-                      {new Date(row.first_seen || row.created_date).toLocaleDateString(undefined, {
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric",
-                      })}
+                      Signed up {fmtDate(row.first_seen || row.created_date)}
+                      {row.attempts > 1 ? ` · signed up ${row.attempts} times` : ""}
                     </p>
+                    {!stillOpen && (
+                      <p className="text-xs text-rose-500 mt-0.5">
+                        {row.deleted_at
+                          ? `Account deleted ${fmtDateTime(row.deleted_at)}`
+                          : "Account deleted — date not recorded (closed before deletion dates were kept)"}
+                        {row.deletion_count > 1 ? ` · deleted ${row.deletion_count} times` : ""}
+                      </p>
+                    )}
                   </div>
                   <span
                     className={`text-xs font-medium px-2 py-1 rounded-full shrink-0 ${
-                      stillOpen ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"
+                      stillOpen ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-600"
                     }`}
                   >
-                    {stillOpen ? "Open" : "Closed"}
+                    {stillOpen ? "Open" : "Deleted"}
                   </span>
                 </div>
               );

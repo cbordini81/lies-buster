@@ -71,6 +71,25 @@ export default async function (req) {
       return Response.json({ error: 'The account could not be deleted' }, { status: 500 });
     }
 
+    // The signup log outlives the account, so the closure is stamped on it:
+    // the owner can see who left, and exactly when, without that person
+    // reappearing in any list of members.
+    if (user.email) {
+      try {
+        const email = String(user.email).trim().toLowerCase();
+        const found = await store.Signup.filter({ email }, { limit: 1 });
+        const row = found?.items?.[0];
+        if (row) {
+          await store.Signup.update(row.id, {
+            deleted_at: new Date().toISOString(),
+            deletion_count: (row.deletion_count || 0) + 1,
+          });
+        }
+      } catch (error) {
+        console.error('delete-account: signup log update failed:', error.message);
+      }
+    }
+
     return Response.json({ deleted: true, removed });
   } catch (error) {
     console.error('delete-account error:', error.message);

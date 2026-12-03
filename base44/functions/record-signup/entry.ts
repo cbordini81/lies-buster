@@ -31,9 +31,12 @@ export default async function (req) {
     const now = new Date().toISOString();
 
     if (row) {
+      // Signing up again means the account is coming back, so the closure mark
+      // is cleared while the count of past closures is kept.
       await base44.asServiceRole.entities.Signup.update(row.id, {
         last_seen: now,
         attempts: (row.attempts || 1) + 1,
+        deleted_at: null,
       });
       return Response.json({ ok: true, created: false });
     }
