@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React from "react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { faqContent } from "@/components/seo/deceptiveTextFaq";
 
@@ -31,29 +31,32 @@ export default function DeceptiveTextFaq({ showTitle = true }) {
   const { items } = faqContent(lang);
   const L = TEXT[lang] || TEXT.en;
 
-  useEffect(() => {
-    const script = document.createElement("script");
-    script.type = "application/ld+json";
-    script.dataset.faq = "lies-buster-deceptive-text";
-    script.textContent = JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      inLanguage: lang,
-      mainEntity: items.map((item) => ({
-        "@type": "Question",
-        name: item.q,
-        acceptedAnswer: { "@type": "Answer", text: item.a },
-      })),
-    });
-    document.head.appendChild(script);
-    return () => script.remove();
-  }, [lang, items]);
+  // The structured data is rendered as part of the page itself, not appended to
+  // the head after the fact: the platform serves crawlers a snapshot of the
+  // rendered page, and a script added to the head by JavaScript is not in that
+  // snapshot — only what the page actually rendered is. A JSON-LD block in the
+  // body is valid and reaches the crawler, which is the whole point of it.
+  const faqSchema = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    inLanguage: lang,
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  });
 
   return (
     <section
       aria-labelledby="deceptive-text-faq"
       className="mt-6 rounded-2xl p-5 sm:p-6 bg-neutral-900 border border-neutral-800"
     >
+      <script
+        type="application/ld+json"
+        data-faq="lies-buster-deceptive-text"
+        dangerouslySetInnerHTML={{ __html: faqSchema }}
+      />
       {showTitle && (
         <>
           <h1 id="deceptive-text-faq" className="text-xl sm:text-2xl font-semibold tracking-tight text-white leading-tight">
