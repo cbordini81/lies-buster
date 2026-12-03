@@ -7,6 +7,7 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 // paste a message has somewhere to go, and the crawler that reads the homepage
 // and the FAQ finds the articles from pages it already trusts.
 const LINKS = [
+  { to: "/blog/how-to-know-if-someone-is-lying", label: "How to know if someone is lying" },
   { to: "/blog/how-to-tell-if-someone-is-lying-in-text-messages", label: "How to tell if someone is lying through text" },
   { to: "/blog/10-signs-of-gaslighting-in-text-messages", label: "10 signs of gaslighting in text messages" },
   { to: "/blog/how-to-respond-to-a-suspicious-text", label: "How to respond to a suspicious text" },
