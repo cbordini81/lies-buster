@@ -802,7 +802,7 @@ export default function Home() {
           {/* The analyser */}
           <div>
             <div className="mb-5">
-              <h1 className="text-[2rem] sm:text-4xl lg:text-[2.6rem] font-semibold tracking-tight text-white leading-[1.1]">{t("analyze.heading")}</h1>
+              <h1 className="text-[2rem] sm:text-4xl lg:text-[2.6rem] font-semibold tracking-tight text-amber-300 leading-[1.1]">{t("analyze.heading")}</h1>
               <p className="mt-2.5 max-w-lg text-[15px] sm:text-base text-neutral-400 leading-relaxed">{t("analyze.subheading")}</p>
             </div>
 
