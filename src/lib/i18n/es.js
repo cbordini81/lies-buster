@@ -21,7 +21,7 @@ const es = {
   "tab.support": "Soporte",
 
   // Analyze tab
-  "analyze.heading": "Pega un mensaje. Obtén un índice de engaño",
+  "analyze.heading": "Deja de dudar de ti. Lee el mensaje.",
   "analyze.subheading": "Un análisis neurolingüístico y conductual del mensaje que recibiste: el índice de engaño, las palabras exactas que lo sostienen y una opinión experta sobre lo que de verdad estaba haciendo.",
   "analyze.whoWrote": "¿Quién escribió este mensaje? (opcional)",
   "analyze.whoPlaceholder": "ej. Juan, María…",
