@@ -12,9 +12,9 @@
 
 export const APP_HEAD = {
   analyze: {
-    title: "Lies Buster — paste any text and get a deceit index",
+    title: "Is He Lying? Paste a Text, Get a Deceit Index",
     description:
-      "Paste any message and get a deceit index from a neurolinguistic and behavioural analysis based on real-life professional expertise. Two analyses free.",
+      "Paste a message, email or chat excerpt and see where the wording gives itself away: a professional's behavioural analysis, with the exact phrases shown. Two free.",
   },
   plans: {
     title: "Plans and pricing — Lies Buster",
