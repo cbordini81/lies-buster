@@ -35,7 +35,7 @@
             },
             {
               "when": "${ true }",
-              "then": "continue_signup"
+              "then": "log_signup"
             }
           ]
         }
@@ -53,6 +53,21 @@
           "then": "end",
           "x-base44": {
             "title": "Refuse signup"
+          }
+        }
+      },
+      {
+        "log_signup": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "record-signup",
+            "args": {
+              "email": "${ .trigger.data.email }"
+            }
+          },
+          "then": "continue_signup",
+          "x-base44": {
+            "title": "Keep a record of the signup"
           }
         }
       },
@@ -81,5 +96,5 @@
       "hook_type": "auth_before_signup"
     }
   },
-  "description": "Refuses a new account for an address the owner has blocked. The app waits for the answer before the account is created."
+  "description": "Refuses a new account for an address the owner has blocked, and keeps a permanent record of every signup before the account is created. The app waits for the answer before the account is created."
 }

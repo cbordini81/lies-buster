@@ -36,6 +36,8 @@ const Mfa = lazyWithRetry(() => import('@/pages/Mfa'));
 const SupportInbox = lazyWithRetry(() => import('@/pages/SupportInbox'));
 // The owner's permanent block list: addresses that may never hold an account.
 const BlockedEmails = lazyWithRetry(() => import('@/pages/BlockedEmails'));
+// Everyone who ever signed up, kept after the account is closed.
+const Signups = lazyWithRetry(() => import('@/pages/Signups'));
 const Privacy = lazyWithRetry(() => import('@/pages/Privacy'));
 const Terms = lazyWithRetry(() => import('@/pages/Terms'));
 const Support = lazyWithRetry(() => import('@/pages/Support'));
@@ -185,6 +187,7 @@ const AuthenticatedApp = () => {
       <Route element={<ProtectedRoute unauthenticatedElement={<SignInGate />} />}>
         <Route path="/support-inbox" element={<SupportInbox />} />
         <Route path="/blocked-emails" element={<BlockedEmails />} />
+        <Route path="/signups" element={<Signups />} />
         <Route path="/trade-mark-pack" element={<TradeMarkPack />} />
         <Route path="/ip-pack" element={<IPEnforcementPack />} />
       </Route>

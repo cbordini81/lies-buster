@@ -1,0 +1,55 @@
+{
+  "name": "Signup",
+  "type": "object",
+  "properties": {
+    "email": {
+      "type": "string",
+      "description": "The address, lowercased, that created an account. One row per address, kept for good: it outlives the account, so a member who later deletes or cancels still appears here"
+    },
+    "first_seen": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When this address first tried to create an account"
+    },
+    "last_seen": {
+      "type": "string",
+      "format": "date-time",
+      "description": "The last time this address started a sign-up"
+    },
+    "attempts": {
+      "type": "number",
+      "default": 1,
+      "description": "How many times this address has started a sign-up"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "An optional note about this signup, kept for the owner's own record"
+    }
+  },
+  "required": [
+    "email"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
