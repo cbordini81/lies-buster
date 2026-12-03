@@ -2,7 +2,7 @@ import React from "react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { faqContent } from "@/components/seo/deceptiveTextFaq";
 
-// The FAQ that answers "best AI tools to check if a text message is deceptive"
+// The FAQ that answers the questions a person asks before trusting a message,
 // on the page it belongs to: the analyser itself. It is written once per
 // language, in plain text, and the FAQPage structured data is built from the
 // very same strings, so what an assistant quotes is what the visitor reads.
