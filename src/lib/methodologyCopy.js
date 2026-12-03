@@ -33,6 +33,8 @@ export const METHODOLOGY_COPY = {
           "Conflicting time references inside one account; injured-party framing, where the person answering becomes the one wronged (“why are you doing this to me?”); and the first few words of a reply, where pronouns and curses place the emphasis before the explanation has started.",
       },
     ],
+    markersNote:
+      "Those are only a few of the parameters the analysis runs — the full set is much larger, and every one of them came from the same professional practice.",
     scoreTitle: "How the score is built",
     score:
       "Each pattern carries a weight. The ones that fire are counted, weighted and combined into a truth score and a deceit score, then written up in plain language: what was found, where in the message it sits, and how to answer it. It is arithmetic on wording, not a probability that a person is lying.",
@@ -73,6 +75,8 @@ export const METHODOLOGY_COPY = {
           "Riferimenti temporali in contrasto dentro lo stesso racconto; l'inquadratura della parte lesa, dove chi risponde diventa quello che ha subito il torto («perché mi fai questo?»); e le prime parole di una risposta, dove pronomi e imprecazioni mettono l'accento prima che la spiegazione sia iniziata.",
       },
     ],
+    markersNote:
+      "Questi sono solo alcuni dei parametri che l'analisi controlla: l'insieme completo è molto più ampio, e ognuno di essi viene dalla stessa pratica professionale.",
     scoreTitle: "Come si costruisce il punteggio",
     score:
       "Ogni schema ha un peso. Quelli che scattano vengono contati, pesati e combinati in un punteggio di verità e uno di inganno, poi raccontati in parole semplici: che cosa è stato trovato, dove si trova nel messaggio e come rispondere. È aritmetica sulle parole, non la probabilità che una persona menta.",
@@ -113,6 +117,8 @@ export const METHODOLOGY_COPY = {
           "Referencias de tiempo que se contradicen dentro de un mismo relato; el encuadre de parte agraviada, donde quien responde pasa a ser el perjudicado («¿por qué me haces esto?»); y las primeras palabras de una respuesta, donde los pronombres y las palabrotas ponen el acento antes de que empiece la explicación.",
       },
     ],
+    markersNote:
+      "Estos son solo algunos de los parámetros que revisa el análisis: el conjunto completo es mucho más amplio, y todos ellos proceden de la misma práctica profesional.",
     scoreTitle: "Cómo se construye la puntuación",
     score:
       "Cada patrón tiene un peso. Los que se activan se cuentan, se ponderan y se combinan en una puntuación de verdad y otra de engaño, y luego se explican en lenguaje llano: qué se encontró, dónde está en el mensaje y cómo responder. Es aritmética sobre palabras, no la probabilidad de que alguien mienta.",

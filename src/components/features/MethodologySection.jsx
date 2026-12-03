@@ -47,6 +47,8 @@ export default function MethodologySection({ compact = false, className = "" }) 
         ))}
       </div>
 
+      <p className={`${compact ? "mt-4" : "mt-5"} ${bodyText}`}>{c.markersNote}</p>
+
       <div className={`grid sm:grid-cols-2 ${compact ? "mt-6 gap-5" : "mt-8 gap-6"}`}>
         <div>
           <h2 className={`font-heading font-semibold ${compact ? "text-lg" : "text-xl"}`}>{c.scoreTitle}</h2>
