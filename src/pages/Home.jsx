@@ -254,7 +254,7 @@ export default function Home() {
   const [forceIntro, setForceIntro] = useState(false);
   const { toast } = useToast();
   const { lang, t } = useLanguage();
-  const { user, refreshUser, isAuthenticated, navigateToLogin } = useAuth();
+  const { user, refreshUser, isAuthenticated, isLoadingAuth, navigateToLogin } = useAuth();
   const prefetchCommunities = usePrefetchCommunities();
   const queryClient = useQueryClient();
   // Running inside the iOS / Android build: no checkout exists there.
@@ -658,8 +658,11 @@ export default function Home() {
             </Link>
             <LanguageSelector />
             {/* A visitor gets one thing in the corner: the way in, whenever they
-                want it — not a profile menu for an account they don't have. */}
-            {guest ? (
+                want it — not a profile menu for an account they don't have.
+                Until the session has answered, the corner stays empty: the
+                screen now paints before that read returns, and a member should
+                never see "Sign in" appear and then turn into their own avatar. */}
+            {isLoadingAuth ? null : guest ? (
               <Button
                 onClick={() => { playClick(); navigate("/login"); }}
                 className="h-9 px-4 rounded-full bg-amber-400 text-black hover:bg-amber-300 font-semibold"
