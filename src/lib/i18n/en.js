@@ -21,8 +21,8 @@ const en = {
   "tab.support": "Support",
 
   // Analyze tab
-  "analyze.heading": "Expose who is lying to you",
-  "analyze.subheading": "The journey towards clarity and regaining your personal power begins here.",
+  "analyze.heading": "Paste any message. Get a deceit index",
+  "analyze.subheading": "A neurolinguistic and behavioural assessment of the message you were sent — the deceit index, the exact wording behind it, and an expert opinion on what it was really doing.",
   "analyze.whoWrote": "Who wrote this message? (optional)",
   "analyze.whoPlaceholder": "e.g. John, Sarah…",
   "analyze.textPlaceholder": "Paste the message or email you want to analyze…",

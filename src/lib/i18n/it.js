@@ -21,8 +21,8 @@ const it = {
   "tab.support": "Supporto",
 
   // Analyze tab
-  "analyze.heading": "Smaschera chi ti mente",
-  "analyze.subheading": "Il viaggio verso la chiarezza e la riconquista del tuo potere personale inizia qui.",
+  "analyze.heading": "Incolla un messaggio. Ottieni un indice d'inganno",
+  "analyze.subheading": "Un'analisi neurolinguistica e comportamentale del messaggio che hai ricevuto — l'indice d'inganno, le parole esatte che lo sostengono e un parere esperto su ciò che stava davvero facendo.",
   "analyze.whoWrote": "Chi ha scritto questo messaggio? (facoltativo)",
   "analyze.whoPlaceholder": "es. Marco, Giulia…",
   "analyze.textPlaceholder": "Incolla il messaggio o l'email che vuoi analizzare…",
