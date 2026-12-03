@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
 import { applyHead } from "@/lib/blogHead";
 import FeatureCard from "@/components/features/FeatureCard";
+import MethodologySection from "@/components/features/MethodologySection";
 import BrandMark from "@/components/BrandMark";
 import { FEATURES_SHOWCASE } from "@/lib/featuresShowcase";
 
@@ -71,6 +72,8 @@ export default function Features() {
             <FeatureCard key={feature.key} feature={feature} />
           ))}
         </section>
+
+        <MethodologySection />
 
         <section className="mt-12 rounded-2xl border border-neutral-800 bg-neutral-900/50 p-6 sm:p-8">
           <h2 className="font-heading text-xl font-semibold sm:text-2xl">How it starts</h2>
