@@ -12,9 +12,9 @@
 
 export const APP_HEAD = {
   analyze: {
-    title: "Lies Buster — paste any text and get a deceit index",
+    title: "Signs of Lying, Gaslighting & Narcissist Abuse | Lies Buster",
     description:
-      "Paste any message and get a deceit index from a neurolinguistic and behavioural analysis based on real-life professional expertise. Two analyses free.",
+      "Read the signs of lying, gaslighting and narcissist abuse in the wording of a message: a behavioural analysis built on real-life professional expertise. Two free.",
   },
   plans: {
     title: "Plans and pricing — Lies Buster",
