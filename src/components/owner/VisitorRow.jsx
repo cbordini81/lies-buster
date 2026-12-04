@@ -24,6 +24,7 @@ function when(value) {
 export default function VisitorRow({ row }) {
   const [open, setOpen] = useState(false);
   const [views, setViews] = useState(null);
+  const [typed, setTyped] = useState(null);
   const [loading, setLoading] = useState(false);
 
   const toggle = async () => {
@@ -35,13 +36,23 @@ export default function VisitorRow({ row }) {
     if (views) return;
     setLoading(true);
     try {
-      const page = await base44.entities.PageView.filter(
-        { visitor_key: row.key },
-        { sort: "-created_date", limit: 60 }
-      );
+      const [page, messages] = await Promise.all([
+        base44.entities.PageView.filter(
+          { visitor_key: row.key },
+          { sort: "-created_date", limit: 60 }
+        ),
+        row.ip_hash
+          ? base44.entities.GuestAnalysis.filter(
+              { guest_key: row.ip_hash },
+              { sort: "-created_date", limit: 10 }
+            )
+          : Promise.resolve({ items: [] }),
+      ]);
       setViews(page?.items || []);
+      setTyped(messages?.items || []);
     } catch (e) {
       setViews([]);
+      setTyped([]);
     }
     setLoading(false);
   };
@@ -79,6 +90,22 @@ export default function VisitorRow({ row }) {
 
       {open && (
         <div className="px-4 pb-3 pl-10">
+          {typed && typed.length > 0 && (
+            <div className="mb-3 space-y-2">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                What they typed
+              </p>
+              {typed.map((m) => (
+                <div key={m.id} className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                  <p className="text-xs text-slate-700 whitespace-pre-line break-words">{m.text}</p>
+                  <p className="mt-1.5 text-[11px] text-slate-400">
+                    truth {Math.round(m.truth_score || 0)} · deceit {Math.round(m.deceit_score || 0)} ·{" "}
+                    {when(m.created_date)}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
           {loading ? (
             <div className="flex items-center gap-2 text-xs text-slate-400 py-2">
               <Loader2 className="w-3.5 h-3.5 animate-spin" /> Reading the visits…

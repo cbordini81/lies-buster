@@ -49,10 +49,12 @@ function edgeHeader(req: Request, name: string): string {
 }
 
 async function hashIp(ip: string): Promise<string> {
-  const bytes = new TextEncoder().encode(`visit:${ip}`);
+  // The same recipe the analyser uses to file a visitor's free analyses, so the
+  // message a visitor typed attaches to the visit it belongs to.
+  const bytes = new TextEncoder().encode(`guest-analysis:${ip}`);
   const digest = await crypto.subtle.digest('SHA-256', bytes);
   return Array.from(new Uint8Array(digest))
-    .slice(0, 12)
+    .slice(0, 16)
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('');
 }
