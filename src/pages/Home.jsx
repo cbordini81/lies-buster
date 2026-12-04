@@ -268,9 +268,11 @@ export default function Home() {
   };
 
   const playClick = playClickSound;
-  const runAnalysis = async () => {
+  const runAnalysis = async (overrideText) => {
+    // A tapped sample hands its own message in; the button hands in the box.
+    const source = typeof overrideText === "string" ? overrideText : text;
     // An empty box does nothing at all — not even an access check.
-    if (!text.trim()) return;
+    if (!source.trim()) return;
     // The analysis is run by the server, so the server's answer — not a flag
     // held in the browser — is what opens it. Every analysis asks afresh:
     // a cached grant, a trial that ran out while the screen stayed open, and a
@@ -283,7 +285,7 @@ export default function Home() {
     // checked here, the press sound plays and the button switches to its working
     // state on the spot. Waiting on the access read first left the button looking
     // dead for a whole round trip.
-    const guard = validateAnalysisInput(text, lang);
+    const guard = validateAnalysisInput(source, lang);
     if (!guard.ok) {
       toast({ title: t("analyze.needRealMessage"), description: guard.message });
       return;
@@ -314,7 +316,7 @@ export default function Home() {
     }
     let res;
     try {
-      const response = await base44.functions.invoke("deceptionAnalyze", { text, lang });
+      const response = await base44.functions.invoke("deceptionAnalyze", { text: source, lang });
       res = response.data;
       if (guest && typeof res?.guest_remaining === "number") setGuestLeft(res.guest_remaining);
     } catch (e) {
@@ -354,7 +356,7 @@ export default function Home() {
     }
     setAnalyzing(false);
     setResult(res);
-    setAnalyzedText(text.trim());
+    setAnalyzedText(source.trim());
     setSaved(false);
     setShowFeed(false);
     // A visitor's result stays on their screen and is never stored — there is
@@ -363,7 +365,7 @@ export default function Home() {
     if (guest) return;
     try {
       await base44.entities.Analysis.create({
-        text: text.trim(),
+        text: source.trim(),
         truth_score: res.truth_score,
         deceit_score: res.deceit_score,
         triggered_count: res.triggeredCount,
@@ -383,7 +385,13 @@ export default function Home() {
 
 
       // ignore save errors — result still displays
-    }};const saveAnalysis = async () => {
+    }};const runSample = () => {
+    // A visitor with nothing to paste still gets to see what the tool does: the
+    // sample message is put in the box and read at once, in their own language.
+    const sample = lang === "it" ? SAMPLE_IT : lang === "es" ? SAMPLE_ES : SAMPLE_EN;
+    setText(sample);
+    runAnalysis(sample);
+  };const saveAnalysis = async () => {
     if (!isAuthenticated) { navigateToLogin(); return; }
     if (!result) return;
     setSaving(true);
@@ -748,6 +756,7 @@ export default function Home() {
           analyzedText={analyzedText}
           analyzing={analyzing}
           onAnalyze={runAnalysis}
+          onSample={runSample}
           onReset={reset}
           guest={guest}
           guestLeft={guestLeft}
@@ -840,6 +849,14 @@ export default function Home() {
                   tap does nothing yet, instead of leaving it looking switched off. */}
               {!text.trim() && !analyzing && !(guest && guestLimited) &&
               <p className="mt-2.5 text-[13px] text-amber-300 text-center sm:text-right">{t("analyze.emptyHint")}</p>
+              }
+
+              {/* Nothing to paste yet? One tap fills the box with an example and
+                  reads it, so a first visitor sees a result without typing. */}
+              {!analyzing && !(guest && guestLimited) &&
+              <button onClick={runSample} className="mt-2 block w-full text-center text-[13px] text-neutral-400 underline underline-offset-2 hover:text-amber-300">
+                {lang === "it" ? "Non hai un messaggio? Prova un esempio" : lang === "es" ? "¿No tienes un mensaje? Prueba un ejemplo" : "No message handy? Try an example"}
+              </button>
               }
 
               {guest && guestLeft > 0 && !guestLimited &&

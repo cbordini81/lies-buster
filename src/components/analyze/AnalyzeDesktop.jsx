@@ -36,6 +36,7 @@ export default function AnalyzeDesktop({
   analyzedText,
   analyzing,
   onAnalyze,
+  onSample,
   onReset,
   guest,
   guestLeft,
@@ -135,6 +136,17 @@ export default function AnalyzeDesktop({
 
         {!text.trim() && !analyzing && !(guest && guestLimited) && (
           <p className="mt-3 text-center text-sm text-amber-300">{t("analyze.emptyHint")}</p>
+        )}
+
+        {/* Nothing to paste yet? One tap fills the box with an example and reads
+            it, so a first visitor sees a result without typing anything. */}
+        {!analyzing && !(guest && guestLimited) && (
+          <button
+            onClick={onSample}
+            className="mt-3 block w-full text-center text-sm text-neutral-400 underline underline-offset-2 transition hover:text-gold"
+          >
+            {lang === "it" ? "Non hai un messaggio? Prova un esempio" : lang === "es" ? "¿No tienes un mensaje? Prueba un ejemplo" : "No message handy? Try an example"}
+          </button>
         )}
 
         {/* The guest's allowance rides on the card's own bottom edge rather
