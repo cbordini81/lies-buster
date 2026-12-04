@@ -10,7 +10,7 @@ import NatalChartSummary from "@/components/NatalChartSummary";
 // The print packs are pulled in on the tap that asks for paper: they carry the
 // house and aspect books, and nothing on screen needs them until then.
 import MysticalSummary from "@/components/MysticalSummary";
-import { readBirthDetails } from "@/lib/birthDetails";
+import { readBirthDetails, readPartnerDetails } from "@/lib/birthDetails";
 import useSaveBirthDetails from "@/hooks/useSaveBirthDetails";
 import { isValidBirthDate, MIN_BIRTH_DATE, MAX_BIRTH_DATE } from "@/lib/birthDate";
 import CityScroll from "@/components/CityScroll";
@@ -234,6 +234,16 @@ export default function AstroReading() {
           setBirthPlace(saved.place);
           if (saved.coords) setYouCoords(saved.coords);
         }
+        // The other person in a synastry reading is kept on the profile too,
+        // so the same two charts never have to be typed in twice.
+        const partner = readPartnerDetails(u);
+        if (partner) {
+          if (partner.name) setTheirName(partner.name);
+          setTheirBirthDate(partner.date);
+          if (partner.time) setTheirBirthTime(partner.time);
+          setTheirBirthPlace(partner.place);
+          if (partner.coords) setTheirCoords(partner.coords);
+        }
         if (u.astro_seed) setSeed(u.astro_seed);
         setUserDataLoaded(true);
       })
@@ -248,6 +258,7 @@ export default function AstroReading() {
     : (isValidBirthDate(birthDate) && isValidBirthDate(theirBirthDate) && youCoords && theirCoords);
 
   const saveBirth = useSaveBirthDetails();
+  const savePartner = useSaveBirthDetails({ partner: true });
 
   const generate = async () => {
     if (!canSubmit) return;
@@ -265,6 +276,18 @@ export default function AstroReading() {
       lon: youCoords?.lon,
       timezone: youCoords?.timezone,
     });
+    // A synastry reading keeps the other person's details beside the member's.
+    if (!isNatal) {
+      savePartner.mutate({
+        name: theirName,
+        date: theirBirthDate,
+        time: theirBirthTime,
+        place: theirBirthPlace,
+        lat: theirCoords?.lat,
+        lon: theirCoords?.lon,
+        timezone: theirCoords?.timezone,
+      });
+    }
     try {
       let chartData = null;
       try {

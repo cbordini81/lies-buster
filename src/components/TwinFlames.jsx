@@ -3,7 +3,7 @@ import localize from "@/lib/i18n/localize";
 import { Sparkles, HelpCircle, Printer } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { displayName } from "@/lib/userName";
-import { readBirthDetails } from "@/lib/birthDetails";
+import { readBirthDetails, readPartnerDetails } from "@/lib/birthDetails";
 import useSaveBirthDetails from "@/hooks/useSaveBirthDetails";
 import CityScroll from "@/components/CityScroll";
 import PlaceInput from "@/components/PlaceInput";
@@ -112,8 +112,7 @@ export default function TwinFlames() {
     base44.auth.me().then((u) => {
       setName(displayName(u));
       // The member's own details are kept on their profile, so the scroll opens
-      // already written with them. Their partner's details are never kept —
-      // those belong to someone else.
+      // already written with them — and their twin flame's are kept beside them.
       const saved = readBirthDetails(u);
       if (saved) {
         setBirthDate(saved.date);
@@ -121,12 +120,23 @@ export default function TwinFlames() {
         setBirthPlace(saved.place);
         if (saved.coords) setYouCoords(saved.coords);
       }
+      // The twin flame's details are kept on the member's own profile too, so
+      // the second scroll opens already written with them.
+      const partner = readPartnerDetails(u);
+      if (partner) {
+        if (partner.name) setTheirName(partner.name);
+        setTheirBirthDate(partner.date);
+        if (partner.time) setTheirBirthTime(partner.time);
+        setTheirBirthPlace(partner.place);
+        if (partner.coords) setTheirCoords(partner.coords);
+      }
     }).catch(() => {});
   }, []);
 
   const canSubmit = isValidBirthDate(birthDate) && isValidBirthDate(theirBirthDate) && youCoords && theirCoords;
 
   const saveBirth = useSaveBirthDetails();
+  const savePartner = useSaveBirthDetails({ partner: true });
 
   const generate = async () => {
     if (!canSubmit) return;
@@ -143,6 +153,16 @@ export default function TwinFlames() {
       lat: youCoords?.lat,
       lon: youCoords?.lon,
       timezone: youCoords?.timezone,
+    });
+    // Their twin flame's details are kept too, in their own fields.
+    savePartner.mutate({
+      name: theirName,
+      date: theirBirthDate,
+      time: theirBirthTime,
+      place: theirBirthPlace,
+      lat: theirCoords?.lat,
+      lon: theirCoords?.lon,
+      timezone: theirCoords?.timezone,
     });
     try {
       let chartData = null;
