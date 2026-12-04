@@ -74,13 +74,8 @@ import { headFor } from "@/lib/appHead";
 import ResultPlaceholder from "@/components/analyze/ResultPlaceholder";
 import MethodologySection from "@/components/features/MethodologySection";
 import KeywordHeadings from "@/components/seo/KeywordHeadings";
+import { nextSample } from "@/lib/sampleMessages";
 
-
-const SAMPLE_EN = "Listen, I don't even know where to start. You don't know what it's like. I have a kind heart, I really do. I was at home the whole time, I swear. Mom is sick again, and honestly the money situation is just... I can't even. You said you'd understand but you don't. Forget it. Never contact me again. I'm hurt. You hurt me. I can't believe it. Are you serious?? I thought you were different. Come on now babe, just trust me. I have a kind heart...";
-
-const SAMPLE_IT = "Senti, non so nemmeno da dove iniziare. Non sai cosa si prova. Ho un cuore gentile, davvero. Ero a casa tutto il tempo, lo giuro. La mamma è di nuovo malata, e onestamente la situazione dei soldi è... non ce la faccio. Avevi detto che avresti capito ma non è così. Lascia stare. Non contattarmi mai più. Sono ferito. Mi hai ferito. Non riesco a crederci. Ma sei serio?? Pensavo che tu fossi diverso. Dai su amore, fidati di me. Ho un cuore gentile...";
-
-const SAMPLE_ES = "Mira, no sé ni por dónde empezar. No sabes lo que se siente. Tengo un corazón bueno, de verdad. Estaba en casa todo el tiempo, lo juro. Mamá está enferma otra vez, y honestamente la situación del dinero es... no puedo ni. Habías dicho que entenderías pero no. Déjalo. No me contactes nunca más. Estoy herido. Me heriste. No puedo creerlo. ¿En serio?? Pensé que eras diferente. Venga cariño, confía en mí. Tengo un corazón bueno...";
 
 // One route path per tab. The tab is read from the URL and a tab change pushes
 // a history entry, so the WebView back gesture returns through the app instead
@@ -386,9 +381,9 @@ export default function Home() {
 
       // ignore save errors — result still displays
     }};const runSample = () => {
-    // A visitor with nothing to paste still gets to see what the tool does: the
-    // sample message is put in the box and read at once, in their own language.
-    const sample = lang === "it" ? SAMPLE_IT : lang === "es" ? SAMPLE_ES : SAMPLE_EN;
+    // A visitor with nothing to paste still gets to see what the tool does. Ten
+    // messages per language take turns, so pressing it again brings a new one.
+    const sample = nextSample(lang);
     setText(sample);
     runAnalysis(sample);
   };const saveAnalysis = async () => {
