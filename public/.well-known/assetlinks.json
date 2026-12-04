@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.liesbuster.app",
+      "sha256_cert_fingerprints": [
+        "05:25:91:19:5D:DC:E7:79:6D:F4:D7:75:3D:05:8F:54:12:B5:79:C9:F6:39:57:C9:35:BE:D3:04:C3:82:99:06"
+      ]
+    }
+  }
+]
