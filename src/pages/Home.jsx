@@ -804,6 +804,13 @@ export default function Home() {
             <div className="mb-5">
               <h1 className="text-[2rem] sm:text-4xl lg:text-[2.6rem] font-semibold tracking-tight text-amber-300 leading-[1.1]">{t("analyze.heading")}</h1>
               <p className="mt-2.5 max-w-lg text-[15px] sm:text-base text-neutral-400 leading-relaxed">{t("analyze.subheading")}</p>
+              {/* Nothing to paste yet? One tap fills the box with an example and
+                  reads it. It sits at the top of the screen, before the form. */}
+              {!analyzing && !(guest && guestLimited) &&
+              <button onClick={runSample} className="mt-4 inline-flex items-center gap-2 rounded-full border border-neutral-700 bg-neutral-900 px-4 py-2 text-[14px] font-medium text-neutral-300 transition hover:border-gold/60 hover:text-gold active:scale-95">
+                {lang === "it" ? "Non hai un messaggio? Prova un esempio" : lang === "es" ? "¿No tienes un mensaje? Prueba un ejemplo" : "No message handy? Try an example"}
+              </button>
+              }
             </div>
 
             <Card className="p-4 sm:p-6 rounded-2xl border-neutral-800 bg-neutral-900 shadow-xl shadow-black/30 ring-1 ring-white/5">
@@ -851,13 +858,6 @@ export default function Home() {
               <p className="mt-2.5 text-[13px] text-amber-300 text-center sm:text-right">{t("analyze.emptyHint")}</p>
               }
 
-              {/* Nothing to paste yet? One tap fills the box with an example and
-                  reads it, so a first visitor sees a result without typing. */}
-              {!analyzing && !(guest && guestLimited) &&
-              <button onClick={runSample} className="mt-2 block w-full text-center text-[13px] text-neutral-400 underline underline-offset-2 hover:text-amber-300">
-                {lang === "it" ? "Non hai un messaggio? Prova un esempio" : lang === "es" ? "¿No tienes un mensaje? Prueba un ejemplo" : "No message handy? Try an example"}
-              </button>
-              }
 
               {guest && guestLeft > 0 && !guestLimited &&
               <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-neutral-800 px-3 py-1.5 text-xs text-neutral-300">

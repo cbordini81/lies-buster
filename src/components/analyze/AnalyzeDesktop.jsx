@@ -88,6 +88,18 @@ export default function AnalyzeDesktop({
         {t("analyze.subheading")}
       </p>
 
+      {/* Nothing to paste yet? One tap fills the box with an example and reads
+          it, so a first visitor sees a result without typing anything. It sits
+          at the top of the screen, before the form, where it is seen. */}
+      {!analyzing && !(guest && guestLimited) && (
+        <button
+          onClick={onSample}
+          className="mt-6 inline-flex items-center gap-2 rounded-full border border-neutral-700 bg-neutral-900 px-5 py-2.5 text-[15px] font-medium text-neutral-300 transition hover:border-gold/60 hover:text-gold active:scale-95"
+        >
+          {lang === "it" ? "Non hai un messaggio? Prova un esempio" : lang === "es" ? "¿No tienes un mensaje? Prueba un ejemplo" : "No message handy? Try an example"}
+        </button>
+      )}
+
       {/* The stage: the only card asking for input, and the only filled red
           action on the screen. It takes the full width of the page. */}
       <Card className="mt-10 rounded-[20px] border-neutral-800 bg-neutral-900 p-10 shadow-xl shadow-black/30 ring-1 ring-white/5">
@@ -138,16 +150,6 @@ export default function AnalyzeDesktop({
           <p className="mt-3 text-center text-sm text-amber-300">{t("analyze.emptyHint")}</p>
         )}
 
-        {/* Nothing to paste yet? One tap fills the box with an example and reads
-            it, so a first visitor sees a result without typing anything. */}
-        {!analyzing && !(guest && guestLimited) && (
-          <button
-            onClick={onSample}
-            className="mt-3 block w-full text-center text-sm text-neutral-400 underline underline-offset-2 transition hover:text-gold"
-          >
-            {lang === "it" ? "Non hai un messaggio? Prova un esempio" : lang === "es" ? "¿No tienes un mensaje? Prueba un ejemplo" : "No message handy? Try an example"}
-          </button>
-        )}
 
         {/* The guest's allowance rides on the card's own bottom edge rather
             than stacking another block under the button. */}
