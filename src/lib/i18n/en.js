@@ -41,7 +41,7 @@ const en = {
   // First-visit intro
   "intro.title": "Why Lies Buster is different",
   "intro.whatItDoes": "Paste a text message, an email or a chat. Lies Buster runs a professional linguistic and behavioural analysis on it — the markers statement analysis looks for: distancing language, hedging, over-explaining, minimising, unprompted reassurance and detail that does not add up — and hands you a truth score, a deceit score and the exact wording behind every marker it caught.",
-  "intro.expert": "Then comes the part no other tool gives you: an expert opinion, in plain words, on what that message was doing (and hiding) and how to answer it, plus, as part of your journey, access to astrological features uniquely crafted by our professional human astrological team.",
+  "intro.expert": "Then comes the part no other tool gives you: an expert opinion, in plain words, on what that message was doing and how to answer it.",
   "intro.signIn": "Two analyses are free — no account, no card.\nThen, for unlimited analysis and access to our unique features, choose between a 7-day pass — one payment, no renewal — or one of our discounted plans. Cancel anytime. First week free.",
   "intro.summary": "Paste any message and get a professional linguistic and behavioural analysis, plus an expert opinion on what it was really doing.",
   "intro.more": "Read more",
