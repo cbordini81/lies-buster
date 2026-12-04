@@ -123,7 +123,9 @@ export default function Visitors() {
           <p className="text-sm text-slate-400 py-6">
             {rows.length === 0
               ? "Nothing recorded yet. Visits are kept from the live site onwards."
-              : "Nothing matches that search."}
+              : shown.length === 0 && !showPreview && query.trim() === ""
+                ? "Only your own preview visits so far — nothing from the live site yet."
+                : "Nothing matches that search."}
           </p>
         ) : (
           <div className="rounded-2xl border border-slate-200 bg-white divide-y divide-slate-100">

@@ -68,6 +68,12 @@ export default async function (req: Request): Promise<Response> {
     const body = await req.json().catch(() => ({}));
     const text = typeof body.text === "string" ? body.text : "";
     const lang = LANGS.has(body.lang) ? body.lang : "en";
+    // The browser that asked, when it says — so the message it typed shows on
+    // that visitor's own trail and not only against a network address.
+    const visitorKey =
+      typeof body.visitor_key === "string" && /^[a-z0-9]{8,64}$/i.test(body.visitor_key.trim())
+        ? body.visitor_key.trim()
+        : "";
 
     if (!text.trim()) return Response.json({ error: "text is required" }, { status: 400 });
     if (text.length > MAX_CHARS) return Response.json({ error: "text is too long" }, { status: 413 });
@@ -86,6 +92,7 @@ export default async function (req: Request): Promise<Response> {
       // fingerprint is the hashed one — no address is stored.
       await base44.asServiceRole.entities.GuestAnalysis.create({
         guest_key: usage.key,
+        visitor_key: visitorKey,
         lang,
         text: text.trim(),
         truth_score: result.truth_score,

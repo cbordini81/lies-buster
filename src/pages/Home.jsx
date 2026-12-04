@@ -75,7 +75,7 @@ import ResultPlaceholder from "@/components/analyze/ResultPlaceholder";
 import MethodologySection from "@/components/features/MethodologySection";
 import KeywordHeadings from "@/components/seo/KeywordHeadings";
 import { nextSample } from "@/lib/sampleMessages";
-import { trackEvent } from "@/lib/visitorTracking";
+import { trackEvent, visitorId } from "@/lib/visitorTracking";
 
 
 // One route path per tab. The tab is read from the URL and a tab change pushes
@@ -312,7 +312,12 @@ export default function Home() {
     }
     let res;
     try {
-      const response = await base44.functions.invoke("deceptionAnalyze", { text: source, lang });
+      const response = await base44.functions.invoke("deceptionAnalyze", {
+        text: source,
+        lang,
+        // So the message is attached to this browser's own visit.
+        visitor_key: visitorId(),
+      });
       res = response.data;
       if (guest && typeof res?.guest_remaining === "number") setGuestLeft(res.guest_remaining);
     } catch (e) {

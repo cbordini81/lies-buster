@@ -19,6 +19,10 @@
       "type": "string",
       "description": "The hashed fingerprint of the visiting connection, so two analyses from the same person can be read together without keeping their address"
     },
+    "visitor_key": {
+      "type": "string",
+      "description": "The browser that asked for this reading, matching a Visitor record, so the message shows on that visitor's own trail"
+    },
     "truth_score": {
       "type": "number"
     },

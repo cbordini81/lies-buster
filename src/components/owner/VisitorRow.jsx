@@ -41,12 +41,15 @@ export default function VisitorRow({ row }) {
           { visitor_key: row.key },
           { sort: "-created_date", limit: 60 }
         ),
-        row.ip_hash
-          ? base44.entities.GuestAnalysis.filter(
-              { guest_key: row.ip_hash },
-              { sort: "-created_date", limit: 10 }
-            )
-          : Promise.resolve({ items: [] }),
+        base44.entities.GuestAnalysis.filter(
+          {
+            $or: [
+              { visitor_key: row.key },
+              ...(row.ip_hash ? [{ guest_key: row.ip_hash }] : []),
+            ],
+          },
+          { sort: "-created_date", limit: 10 }
+        ),
       ]);
       setViews(page?.items || []);
       setTyped(messages?.items || []);

@@ -84,6 +84,16 @@ async function send({ kind, path, title }) {
   }
 }
 
+// The id this browser is known by, so what it types can be attached to the
+// visit it belongs to.
+export function visitorId() {
+  try {
+    return visitorKey();
+  } catch (e) {
+    return "";
+  }
+}
+
 export function trackPageView(path, title) {
   return send({ kind: "page_view", path, title });
 }
