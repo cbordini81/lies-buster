@@ -75,9 +75,47 @@ function inBuilder() {
   }
 }
 
+// Where a visit came from. The ad's own utm tags win; failing those, the click
+// id the network appends (Google and YouTube ads send gclid, Meta sends fbclid,
+// TikTok sends ttclid); failing that, the site that sent them. Without this a
+// YouTube or Reddit click fell into "(none)" and could not be told apart from a
+// direct visit.
+function attribution() {
+  const params = new URLSearchParams(window.location.search);
+  const campaign = params.get("utm_campaign") || "";
+  const utm = params.get("utm_source") || "";
+  if (utm) return { source: utm, medium: params.get("utm_medium") || "", campaign };
+
+  if (params.get("gclid") || params.get("gbraid") || params.get("wbraid")) {
+    return { source: "google ads", medium: "cpc", campaign };
+  }
+  if (params.get("fbclid")) return { source: "facebook ads", medium: "paid", campaign };
+  if (params.get("ttclid")) return { source: "tiktok", medium: "paid", campaign };
+
+  let refHost = "";
+  try {
+    refHost = new URL(document.referrer).hostname.replace(/^www\./, "");
+  } catch (e) {
+    refHost = "";
+  }
+  const known = [
+    ["youtube.com", "youtube"],
+    ["reddit.com", "reddit"],
+    ["google.", "google"],
+    ["instagram.com", "instagram"],
+    ["facebook.com", "facebook"],
+    ["tiktok.com", "tiktok"],
+    ["bing.com", "bing"],
+    ["chatgpt.com", "chatgpt"],
+    ["perplexity.ai", "perplexity"],
+  ];
+  const match = known.find(([needle]) => refHost.includes(needle));
+  return { source: match ? match[1] : refHost, medium: "", campaign };
+}
+
 async function send({ kind, path, title }) {
   try {
-    const params = new URLSearchParams(window.location.search);
+    const att = attribution();
     await base44.functions.invoke("track-visit", {
       key: visitorKey(),
       session: sessionKey(),
@@ -86,9 +124,9 @@ async function send({ kind, path, title }) {
       path: screenPath(path),
       title: title || document.title,
       referrer: document.referrer || "",
-      source: params.get("utm_source") || "",
-      medium: params.get("utm_medium") || "",
-      campaign: params.get("utm_campaign") || "",
+      source: att.source,
+      medium: att.medium,
+      campaign: att.campaign,
       // The browser identifies itself here: the runtime strips the header.
       ua: navigator.userAgent,
       preview: inBuilder(),
