@@ -41,7 +41,7 @@ const es = {
   // First-visit intro
   "intro.title": "Por qué Lies Buster es diferente",
   "intro.whatItDoes": "Pega un mensaje, un correo o un chat. Lies Buster lo analiza con un análisis lingüístico y conductual profesional — los indicadores del análisis del discurso: lenguaje que toma distancia, atenuaciones, explicaciones de más, minimizaciones, tranquilidad no pedida y detalles que no cuadran — y te entrega una puntuación de verdad, otra de engaño y las palabras exactas detrás de cada indicador detectado.",
-  "intro.expert": "Y después llega lo que no te da ninguna otra herramienta: la opinión del experto, en palabras claras, sobre qué estaba haciendo ese mensaje y cómo responder.",
+  "intro.expert": "Y después llega lo que no te da ninguna otra herramienta: la opinión del experto, en palabras claras, sobre qué estaba haciendo ese mensaje (y qué escondía) y cómo responder, y además, como parte de tu camino, el acceso a funciones astrológicas creadas de forma única por nuestro equipo astrológico humano y profesional.",
   "intro.signIn": "Dos análisis son gratis — sin cuenta y sin tarjeta.\nDespués, para análisis ilimitados y acceso a nuestras funciones exclusivas, elige entre un pase de 7 días — un solo pago, sin renovación — o uno de nuestros planes con descuento. Cancela cuando quieras. Primera semana gratis.",
   "intro.summary": "Pega un mensaje y recibe un análisis lingüístico y conductual profesional, además de la opinión del experto sobre lo que realmente estaba haciendo.",
   "intro.more": "Leer más",
