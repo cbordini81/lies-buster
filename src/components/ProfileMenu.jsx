@@ -292,7 +292,7 @@ export default function ProfileMenu({ onNavigate, onShowIntro }) {
                   onClick={() => setOpen(false)}
                   className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-neutral-300 hover:bg-neutral-800 transition"
                 >
-                  <Eye className="w-4 h-4" /> What visitors analysed
+                  <Eye className="w-4 h-4" /> What people analysed
                 </Link>
               )}
               {user?.role === "admin" && (
