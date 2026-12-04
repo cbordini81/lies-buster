@@ -75,6 +75,7 @@ import ResultPlaceholder from "@/components/analyze/ResultPlaceholder";
 import MethodologySection from "@/components/features/MethodologySection";
 import KeywordHeadings from "@/components/seo/KeywordHeadings";
 import { nextSample } from "@/lib/sampleMessages";
+import { trackEvent } from "@/lib/visitorTracking";
 
 
 // One route path per tab. The tab is read from the URL and a tab change pushes
@@ -354,6 +355,8 @@ export default function Home() {
     setAnalyzedText(source.trim());
     setSaved(false);
     setShowFeed(false);
+    // The visit's record keeps what the visitor did, not only what they opened.
+    trackEvent("analysis");
     // A visitor's result stays on their screen and is never stored — there is
     // no account to store it in. Keeping it is the moment an account is asked
     // for, and only then.

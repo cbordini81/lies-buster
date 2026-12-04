@@ -11,6 +11,7 @@ import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import ScrollToTop from './components/ScrollToTop';
 import GoogleAnalytics from '@/components/GoogleAnalytics';
+import VisitorTracking from '@/components/VisitorTracking';
 import CanonicalPath from '@/components/CanonicalPath';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import ConsentReturnRecorder from '@/components/ConsentReturnRecorder';
@@ -40,6 +41,8 @@ const BlockedEmails = lazyWithRetry(() => import('@/pages/BlockedEmails'));
 const Signups = lazyWithRetry(() => import('@/pages/Signups'));
 // Every message people asked to have read, members and visitors alike.
 const VisitorAnalyses = lazyWithRetry(() => import('@/pages/VisitorAnalyses'));
+// Every browser that has come to the site, and the screens it opened.
+const Visitors = lazyWithRetry(() => import('@/pages/Visitors'));
 const Privacy = lazyWithRetry(() => import('@/pages/Privacy'));
 const Terms = lazyWithRetry(() => import('@/pages/Terms'));
 const Support = lazyWithRetry(() => import('@/pages/Support'));
@@ -132,6 +135,7 @@ const OWNER_PATHS = new Set([
   "/blocked-emails",
   "/signups",
   "/visitor-analyses",
+  "/visitors",
   "/trade-mark-pack",
   "/ip-pack",
 ]);
@@ -205,6 +209,7 @@ const AuthenticatedApp = () => {
         <Route path="/blocked-emails" element={<BlockedEmails />} />
         <Route path="/signups" element={<Signups />} />
         <Route path="/visitor-analyses" element={<VisitorAnalyses />} />
+        <Route path="/visitors" element={<Visitors />} />
         <Route path="/trade-mark-pack" element={<TradeMarkPack />} />
         <Route path="/ip-pack" element={<IPEnforcementPack />} />
       </Route>
@@ -251,6 +256,8 @@ function App() {
         <QueryClientProvider client={queryClientInstance}>
           <Router>
             <GoogleAnalytics />
+            {/* One record per screen a visitor opens, kept for the owner. */}
+            <VisitorTracking />
             <CanonicalPath />
             <ScrollToTop />
             <AuthenticatedApp />

@@ -1,0 +1,108 @@
+{
+  "name": "PageView",
+  "type": "object",
+  "properties": {
+    "visitor_key": {
+      "type": "string",
+      "description": "The browser that opened the screen, matching a Visitor record"
+    },
+    "session_key": {
+      "type": "string",
+      "description": "The single visit this screen was opened in"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "page_view",
+        "analysis",
+        "signup",
+        "signin",
+        "checkout"
+      ],
+      "enumColors": [
+        "gray",
+        "red",
+        "green",
+        "blue",
+        "yellow"
+      ],
+      "default": "page_view",
+      "description": "What happened: a screen opened, a message analysed, an account created or signed into, a checkout started"
+    },
+    "path": {
+      "type": "string",
+      "description": "The screen that was open"
+    },
+    "title": {
+      "type": "string"
+    },
+    "referrer": {
+      "type": "string"
+    },
+    "country": {
+      "type": "string"
+    },
+    "city": {
+      "type": "string"
+    },
+    "device": {
+      "type": "string",
+      "enum": [
+        "desktop",
+        "mobile",
+        "tablet"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "purple"
+      ]
+    },
+    "browser": {
+      "type": "string"
+    },
+    "os": {
+      "type": "string"
+    },
+    "user_email": {
+      "type": "string",
+      "description": "The address the browser was signed in with, when it was"
+    },
+    "preview": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether this came from the builder preview rather than the live site"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "An optional note about this view, kept for the owner's own record"
+    }
+  },
+  "required": [
+    "visitor_key",
+    "path"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
