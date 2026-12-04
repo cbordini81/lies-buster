@@ -77,7 +77,9 @@ export default async function (req: Request): Promise<Response> {
 
     const kindRaw = typeof body.kind === 'string' ? body.kind : 'page_view';
     const kind = KINDS.has(kindRaw) ? kindRaw : 'page_view';
-    const path = (typeof body.path === 'string' && body.path.trim() ? body.path.trim() : '/').slice(0, 300);
+    // The screen alone: an ad's query string is kept in its own campaign fields.
+    const rawPath = typeof body.path === 'string' && body.path.trim() ? body.path.trim() : '/';
+    const path = rawPath.split('?')[0].split('#')[0].slice(0, 300) || '/';
     const title = typeof body.title === 'string' ? body.title.slice(0, 200) : '';
     const referrer = typeof body.referrer === 'string' ? body.referrer.slice(0, 500) : '';
     const sessionKey = typeof body.session === 'string' ? body.session.slice(0, 64) : '';
@@ -85,7 +87,8 @@ export default async function (req: Request): Promise<Response> {
     const email = user?.email || '';
     const now = new Date().toISOString();
 
-    const ua = req.headers.get('user-agent') || '';
+    // The runtime strips the user-agent header, so the browser names itself.
+    const ua = ((typeof body.ua === 'string' && body.ua) || req.headers.get('user-agent') || '').slice(0, 300);
     const device = deviceOf(ua);
     const browser = browserOf(ua);
     const os = osOf(ua);

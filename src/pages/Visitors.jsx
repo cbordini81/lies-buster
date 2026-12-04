@@ -27,11 +27,13 @@ export default function Visitors() {
       try {
         const midnight = new Date();
         midnight.setHours(0, 0, 0, 0);
+        // The counts describe the same people the list shows: live visits only,
+        // unless the preview visits are switched on below.
         const [page, visitors, views, today] = await Promise.all([
           base44.entities.Visitor.filter({}, { sort: "-last_seen", limit: LIMIT }),
-          base44.entities.Visitor.count({}),
-          base44.entities.PageView.count({}),
-          base44.entities.PageView.count({ created_date: { $gte: midnight.toISOString() } }),
+          base44.entities.Visitor.count({ preview: false }),
+          base44.entities.PageView.count({ preview: false }),
+          base44.entities.PageView.count({ preview: false, created_date: { $gte: midnight.toISOString() } }),
         ]);
         if (cancelled) return;
         setRows(page?.items || []);

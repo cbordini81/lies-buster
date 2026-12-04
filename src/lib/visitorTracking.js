@@ -57,6 +57,24 @@ function isNewSession() {
   return !last || Date.now() - last > SESSION_GAP;
 }
 
+// The screen alone, without the ad's query string, so the trail reads as pages
+// instead of one long address. The campaign itself is kept in its own fields.
+function screenPath(path) {
+  const raw = String(path || window.location.pathname || "/");
+  return raw.split("?")[0].split("#")[0] || "/";
+}
+
+// The builder's own windows — the framed preview and the commit/preview
+// deployments — are not live visits, however they are opened.
+function inBuilder() {
+  try {
+    if (window.self !== window.top) return true;
+    return /^(preview|commit|preview-sandbox)--/.test(window.location.hostname);
+  } catch (e) {
+    return true;
+  }
+}
+
 async function send({ kind, path, title }) {
   try {
     const params = new URLSearchParams(window.location.search);
@@ -65,19 +83,15 @@ async function send({ kind, path, title }) {
       session: sessionKey(),
       newSession: kind === "page_view" ? isNewSession() : false,
       kind,
-      path: path || window.location.pathname + window.location.search,
+      path: screenPath(path),
       title: title || document.title,
       referrer: document.referrer || "",
       source: params.get("utm_source") || "",
       medium: params.get("utm_medium") || "",
       campaign: params.get("utm_campaign") || "",
-      preview: (() => {
-        try {
-          return window.self !== window.top;
-        } catch (e) {
-          return true;
-        }
-      })(),
+      // The browser identifies itself here: the runtime strips the header.
+      ua: navigator.userAgent,
+      preview: inBuilder(),
     });
   } catch (e) {
     // A visit that cannot be recorded must never disturb the page.
@@ -99,5 +113,5 @@ export function trackPageView(path, title) {
 }
 
 export function trackEvent(kind) {
-  return send({ kind, path: window.location.pathname + window.location.search });
+  return send({ kind, path: window.location.pathname });
 }

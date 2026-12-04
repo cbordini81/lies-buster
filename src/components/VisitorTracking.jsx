@@ -9,7 +9,7 @@ export default function VisitorTracking() {
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      trackPageView(location.pathname + location.search);
+      trackPageView(location.pathname);
     }, 400);
     return () => clearTimeout(timer);
   }, [location.pathname, location.search]);
