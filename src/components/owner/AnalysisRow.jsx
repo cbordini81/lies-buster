@@ -11,8 +11,7 @@ const fmtDateTime = (value) =>
       })
     : "";
 
-// One message somebody brought to the tool: who brought it (a visitor, or a
-// member's address), when, what the reading said, and the message itself.
+// One message a visitor with no account asked to have read.
 export default function AnalysisRow({ row }) {
   const [open, setOpen] = useState(false);
   const text = row.text || "";
@@ -21,23 +20,8 @@ export default function AnalysisRow({ row }) {
   return (
     <div className="p-3">
       <div className="flex flex-wrap items-center gap-2 mb-1.5">
-        <span
-          className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${
-            row.guest ? "bg-amber-50 text-amber-700" : "bg-slate-100 text-slate-700"
-          }`}
-        >
-          {row.guest ? "Visitor (no account)" : row.email || "Member"}
-        </span>
         <span className="text-xs text-slate-400">
-          {row.created_date
-            ? new Date(row.created_date).toLocaleString(undefined, {
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-                hour: "2-digit",
-                minute: "2-digit",
-              })
-            : ""}
+          {fmtDateTime(row.created_date)}
           {row.lang ? ` · ${String(row.lang).toUpperCase()}` : ""}
         </span>
         <span className="ml-auto flex gap-1.5 text-[11px] font-medium">
