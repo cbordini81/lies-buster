@@ -86,6 +86,7 @@ export default function VisitorRow({ row }) {
             </p>
             <p className="text-xs text-slate-400 mt-0.5 truncate">
               {row.device || "—"} · {row.browser || "—"} · {row.os || "—"} · {row.last_path || "—"}
+              {row.source ? ` · from ${row.source}${row.medium ? ` (${row.medium})` : ""}` : ""}
             </p>
           </div>
         </div>
