@@ -109,10 +109,24 @@ const tabFromPath = (pathname) => {
   return TAB_PATHS[slug] ? slug : "analyze";
 };
 
+// The astrology screens hang under Features; the bottom bar treats them as one
+// group.
+const FEATURE_TABS = ["trends", "astro", "twinflames", "fullmoon", "soul", "tarot", "dailies"];
+
+// True until the first screen of this page load has been decided. A cold entry
+// — the app opened from a bookmark, a home-screen icon, a restored tab or a
+// typed address — always opens on the analyser.
+let coldEntryPending = true;
+
 export default function Home() {
   const location = useLocation();
   const navigate = useNavigate();
-  const tab = tabFromPath(location.pathname);
+  const pathTab = tabFromPath(location.pathname);
+  // A feature screen is only ever reached by tapping it inside the app, so an
+  // old address that still points at one can never become the app's front door:
+  // the first screen of every page load is the analyser.
+  const coldFeature = coldEntryPending && FEATURE_TABS.includes(pathTab);
+  const tab = coldFeature ? "analyze" : pathTab;
   // From the desktop breakpoint up the analyser has a composition of its own;
   // the phone and tablet screen is left exactly as it was.
   const isDesktop = useIsDesktop();
@@ -138,7 +152,6 @@ export default function Home() {
   // The bottom bar keeps the astrology screens under Features. Choosing that
   // group while one of its screens is already open returns to the group's own
   // root, and forgets the screens reached inside it however deep they went.
-  const FEATURE_TABS = ["trends", "astro", "twinflames", "fullmoon", "soul", "tarot", "dailies"];
   const selectBottomTab = (next) => {
     const sameGroup = next === "trends" ? FEATURE_TABS.includes(tab) : tab === next;
     if (!sameGroup) {
@@ -149,6 +162,14 @@ export default function Home() {
     tabStacks.delete(next);
     if (location.pathname !== TAB_PATHS[next]) navigate(TAB_PATHS[next], { replace: true });
   };
+  // The stale address itself is cleaned out of the bar, so a reload or a
+  // bookmark taken now carries the analyser, not the feature screen.
+  useEffect(() => {
+    if (!coldEntryPending) return;
+    coldEntryPending = false;
+    if (coldFeature) navigate("/", { replace: true });
+  }, []);
+
   // Every tab keeps its own place in the page, so coming back to one resumes
   // where the member left it instead of at the top.
   useTabScrollMemory(tab);
