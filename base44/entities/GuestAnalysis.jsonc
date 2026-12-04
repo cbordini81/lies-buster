@@ -1,0 +1,103 @@
+{
+  "name": "GuestAnalysis",
+  "type": "object",
+  "properties": {
+    "text": {
+      "type": "string",
+      "description": "The message a visitor with no account asked to be read, kept so the owner can see what people bring to the tool"
+    },
+    "lang": {
+      "type": "string",
+      "enum": [
+        "en",
+        "it",
+        "es"
+      ],
+      "description": "The language the visitor ran the analysis in"
+    },
+    "guest_key": {
+      "type": "string",
+      "description": "The hashed fingerprint of the visiting connection, so two analyses from the same person can be read together without keeping their address"
+    },
+    "truth_score": {
+      "type": "number"
+    },
+    "deceit_score": {
+      "type": "number"
+    },
+    "triggered_count": {
+      "type": "number"
+    },
+    "weighted_count": {
+      "type": "number"
+    },
+    "total": {
+      "type": "number"
+    },
+    "confidence": {
+      "type": "number"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "parameters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          },
+          "triggered": {
+            "type": "boolean"
+          },
+          "count": {
+            "type": "number"
+          },
+          "matches": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "An optional note about this analysis, kept for the owner's own record"
+    }
+  },
+  "required": [
+    "text"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

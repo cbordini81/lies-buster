@@ -38,6 +38,8 @@ const SupportInbox = lazyWithRetry(() => import('@/pages/SupportInbox'));
 const BlockedEmails = lazyWithRetry(() => import('@/pages/BlockedEmails'));
 // Everyone who ever signed up, kept after the account is closed.
 const Signups = lazyWithRetry(() => import('@/pages/Signups'));
+// Every message people asked to have read, members and visitors alike.
+const VisitorAnalyses = lazyWithRetry(() => import('@/pages/VisitorAnalyses'));
 const Privacy = lazyWithRetry(() => import('@/pages/Privacy'));
 const Terms = lazyWithRetry(() => import('@/pages/Terms'));
 const Support = lazyWithRetry(() => import('@/pages/Support'));
@@ -129,6 +131,7 @@ const OWNER_PATHS = new Set([
   "/support-inbox",
   "/blocked-emails",
   "/signups",
+  "/visitor-analyses",
   "/trade-mark-pack",
   "/ip-pack",
 ]);
@@ -201,6 +204,7 @@ const AuthenticatedApp = () => {
         <Route path="/support-inbox" element={<SupportInbox />} />
         <Route path="/blocked-emails" element={<BlockedEmails />} />
         <Route path="/signups" element={<Signups />} />
+        <Route path="/visitor-analyses" element={<VisitorAnalyses />} />
         <Route path="/trade-mark-pack" element={<TradeMarkPack />} />
         <Route path="/ip-pack" element={<IPEnforcementPack />} />
       </Route>

@@ -81,6 +81,22 @@ export default async function (req: Request): Promise<Response> {
     // Only a finished analysis spends one of the visitor's two.
     if (usage) {
       await base44.asServiceRole.entities.GuestUsage.create({ key: usage.key, lang }).catch(() => {});
+      // What the visitor asked to be read is kept for the owner's own record,
+      // so a visitor's analysis can be reviewed exactly like a member's. The
+      // fingerprint is the hashed one — no address is stored.
+      await base44.asServiceRole.entities.GuestAnalysis.create({
+        guest_key: usage.key,
+        lang,
+        text: text.trim(),
+        truth_score: result.truth_score,
+        deceit_score: result.deceit_score,
+        triggered_count: result.triggeredCount,
+        weighted_count: result.weightedCount,
+        total: result.total,
+        confidence: result.confidence,
+        summary: result.summary,
+        parameters: result.parameters,
+      }).catch((e) => console.error("guest analysis not recorded", e?.message));
       usage.remaining = Math.max(0, usage.remaining - 1);
       return Response.json({ ...result, guest_remaining: usage.remaining });
     }
