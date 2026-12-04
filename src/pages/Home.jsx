@@ -104,10 +104,6 @@ const TAB_PATHS = {
 // stack survives everything Home itself re-renders through.
 const tabStacks = new Map();
 
-// The app boots at its root address and a reload lands there, so the tab last in
-// view is remembered on the device and reopened on the next load.
-const LAST_TAB_KEY = "liesbuster:last-tab";
-
 const tabFromPath = (pathname) => {
   const slug = String(pathname || "").split("/").filter(Boolean)[0] || "";
   return TAB_PATHS[slug] ? slug : "analyze";
@@ -157,29 +153,6 @@ export default function Home() {
   // where the member left it instead of at the top.
   useTabScrollMemory(tab);
 
-  // A reload drops the app back at its root address, which is the Analyze tab.
-  // The tab last in view is remembered on the device and reopened here instead,
-  // so a member lands where they were rather than at the front door. Only the
-  // bare root restores: a real path — a thread, a notification link — is never
-  // overridden.
-  useEffect(() => {
-    const saved = localStorage.getItem(LAST_TAB_KEY);
-    const atRoot = location.pathname === "/" && !location.search;
-    // An arrival from outside the app — an ad click, a search result, a link in
-    // a message — always opens on the analyser, whatever tab was last in view on
-    // this device. Only the app's own reopening (a reload, the home-screen icon)
-    // returns to the tab that was left, which is what that memory is for.
-    let arrivedFromOutside = false;
-    try {
-      arrivedFromOutside = !!document.referrer && new URL(document.referrer).origin !== window.location.origin;
-    } catch (e) {
-      arrivedFromOutside = false;
-    }
-    if (atRoot && !arrivedFromOutside && saved && TAB_PATHS[saved] && saved !== tab) {
-      navigate(TAB_PATHS[saved], { replace: true });
-    }
-  }, []);
-
   // Each tab's stack is the deepest screen reached inside it, remembered as the
   // member moves so a tab switch never resets it.
   useEffect(() => {
@@ -187,9 +160,6 @@ export default function Home() {
     // a tab switch always lands on a real tab route.
     const screen = location.pathname === "/" ? TAB_PATHS[tab] : location.pathname + location.search;
     tabStacks.set(tab, screen);
-    // The bare root is only ever the boot address, so it never records a tab —
-    // the remembered one is what sends the app back to where it was left.
-    if (location.pathname !== "/") localStorage.setItem(LAST_TAB_KEY, tab);
   }, [tab, location.pathname, location.search]);
 
   // Each app screen carries its own title and description. Without this every
