@@ -844,6 +844,16 @@ export default function Home() {
                 id="message-text"
                 value={text}
                 onChange={(e) => changeText(e.target.value)}
+                // On a phone the return key sends the message for reading, the
+                // same as a keyboard's Enter does on a computer — so it is
+                // labelled Send and runs the analysis instead of adding a line.
+                enterKeyHint="send"
+                onKeyDown={(e) => {
+                  if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
+                  e.preventDefault();
+                  if (analyzing || (guest && guestLimited) || !text.trim()) return;
+                  runAnalysis();
+                }}
                 maxLength={20000}
                 placeholder={t("analyze.textPlaceholder")}
                 className="min-h-[140px] sm:min-h-[280px] resize-y border-0 focus-visible:ring-0 text-[16px] leading-relaxed text-neutral-100 placeholder:text-neutral-400 pb-9" />
