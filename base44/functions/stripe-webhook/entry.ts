@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { secrets } from 'base44:runtime';
-import { revokeAccess, grantAccess, resolvePayingUser } from '../../shared/entitlement.ts';
+import { revokeAccess, grantAccess, resolvePayingUser, sendWelcomeOnce } from '../../shared/entitlement.ts';
 import { stampLedger } from '../../shared/trialLedger.ts';
 
 // The 7-day pass is one payment for seven days of access, then it ends.
@@ -279,6 +279,9 @@ export default async function (req) {
           {
             user_id: member.id,
             premium_unlocked: false,
+            // The free week is a membership, so the welcome gift travels with
+            // it: Astro opens today, which is what the letter promises.
+            astro_gift: true,
             trial_used: true,
             trial_end_date: trialRecord.trialEnd,
             stripe_subscription_id: trialRecord.subscriptionId,
@@ -294,6 +297,11 @@ export default async function (req) {
         trial_start_date: new Date().toISOString(),
         trial_end_date: trialRecord.trialEnd,
       });
+      // The letter goes out when the membership starts, not at the first
+      // charge: a member inside the free week is already a subscriber, and the
+      // welcome must never promise a door that is still shut. It is sent once
+      // per member, so a later charge or renewal finds it already stamped.
+      await sendWelcomeOnce(base44, member.id);
       console.log(`Free week recorded for user ${member.id}, first charge ${trialRecord.trialEnd}`);
       return Response.json({ received: true });
     }

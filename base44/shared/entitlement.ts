@@ -191,7 +191,7 @@ export function welcomeLetter(first_name: string) {
 // record straight after: a retried webhook, a renewal, or a second provider
 // notice all find it set and send nothing. A refused send (the member has
 // unsubscribed) is stamped too, so it is never retried in a loop.
-async function sendWelcomeOnce(base44, userId) {
+export async function sendWelcomeOnce(base44, userId) {
   try {
     const res = await base44.asServiceRole.entities.Entitlement.filter({ user_id: userId }, { limit: 1 });
     const ent = res?.items?.[0];
