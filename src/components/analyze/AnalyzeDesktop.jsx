@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { selectUnderCaret } from "@/lib/textSelection";
 import { ShieldCheck, RotateCcw, History, Check, Quote, Sparkles } from "lucide-react";
 import AnalysisResults from "@/components/AnalysisResults";
 import FirstVisitIntro from "@/components/FirstVisitIntro";
@@ -27,7 +28,7 @@ const LABEL = "block text-[12px] font-semibold uppercase tracking-[0.14em] text-
 // Naming the ring on the same focus-visible variant lets the field's own ring
 // replace the shared one instead of stacking on top of it.
 const FIELD =
-  "w-full rounded-xl border border-neutral-800 bg-neutral-800/70 px-4 text-[16px] text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/30 focus-visible:ring-offset-0";
+  "w-full select-text rounded-xl border border-neutral-800 bg-neutral-800/70 px-4 text-[16px] text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/30 focus-visible:ring-offset-0";
 
 export default function AnalyzeDesktop({
   lang,
@@ -123,6 +124,12 @@ export default function AnalyzeDesktop({
             e.preventDefault();
             onAnalyze();
           }}
+          // A word on a double click and the whole message on a third, done
+          // here rather than left to the browser: inside a framed shell the
+          // native gesture can be swallowed, and the box was left holding a
+          // bare caret where a selection should have been.
+          onDoubleClick={(e) => selectUnderCaret(e.currentTarget, 2)}
+          onClick={(e) => { if (e.detail >= 3) selectUnderCaret(e.currentTarget, 3); }}
           maxLength={20000}
           placeholder={t("analyze.textPlaceholder")}
           className={`${FIELD} mt-2.5 min-h-[340px] resize-y py-5 text-[17px] leading-[1.6]`}

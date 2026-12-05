@@ -143,6 +143,19 @@
     -webkit-touch-callout: none;
   }
 
+  /* A field is never part of that rule: the rule above is for controls, and a
+     message pasted into the analyser must always be selectable — word by word
+     on a double click, the whole thing on a third. Stated on the field itself
+     so nothing around it can take the selection away. */
+  input,
+  textarea,
+  select,
+  [contenteditable="true"] {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
+
   /* Safe-area insets for notched / home-indicator phones */
   .pt-safe { padding-top: env(safe-area-inset-top); }
   .pb-safe { padding-bottom: env(safe-area-inset-bottom); }

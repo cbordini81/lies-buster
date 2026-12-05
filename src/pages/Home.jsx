@@ -6,6 +6,7 @@ import lazyWithRetry from "@/lib/lazyWithRetry";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
+import { selectUnderCaret } from "@/lib/textSelection";
 import { ShieldCheck, RotateCcw, History, Search, GitCompare, Check, Orbit, MessagesSquare, Quote, Sparkles } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { base44 } from "@/api/base44Client";
@@ -855,9 +856,15 @@ export default function Home() {
                   e.preventDefault();
                   runAnalysis();
                 }}
+                // A word on a double click and the whole message on a third,
+                // done here rather than left to the browser: inside a framed
+                // shell the native gesture can be swallowed, and the box was
+                // left holding a bare caret where a selection should have been.
+                onDoubleClick={(e) => selectUnderCaret(e.currentTarget, 2)}
+                onClick={(e) => { if (e.detail >= 3) selectUnderCaret(e.currentTarget, 3); }}
                 maxLength={20000}
                 placeholder={t("analyze.textPlaceholder")}
-                className="min-h-[140px] sm:min-h-[280px] resize-y border-0 focus-visible:ring-0 text-[16px] leading-relaxed text-neutral-100 placeholder:text-neutral-400 pb-9" />
+                className="min-h-[140px] sm:min-h-[280px] resize-y border-0 select-text focus-visible:ring-0 text-[16px] leading-relaxed text-neutral-100 placeholder:text-neutral-400 pb-9" />
                 <span className="pointer-events-none absolute bottom-2.5 right-3 text-[13px] text-neutral-400 tabular-nums">{t("analyze.characters", { n: text.length })}</span>
               </div>
               <div className="mt-4 flex items-center gap-2">
