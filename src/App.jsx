@@ -48,6 +48,8 @@ const Terms = lazyWithRetry(() => import('@/pages/Terms'));
 const Support = lazyWithRetry(() => import('@/pages/Support'));
 // The full FAQ, kept off the ad landing page but open to anyone.
 const Faq = lazyWithRetry(() => import('@/pages/Faq'));
+// Where a buyer lands the moment a payment goes through.
+const ThankYou = lazyWithRetry(() => import('@/pages/ThankYou'));
 // The blog the publishing service fills, and the one article screen behind it.
 const Blog = lazyWithRetry(() => import('@/pages/Blog'));
 const BlogPost = lazyWithRetry(() => import('@/pages/BlogPost'));
@@ -196,6 +198,9 @@ const AuthenticatedApp = () => {
       <Route path="/terms" element={<Terms />} />
       <Route path="/support" element={<Support />} />
       <Route path="/faq" element={<Faq />} />
+      {/* The checkout return: open without a gate, because the buyer has just
+          paid and must never be asked for anything to see their thank you. */}
+      <Route path="/thank-you" element={<ThankYou />} />
       <Route path="/features" element={<Features />} />
       {/* The blog, open like the FAQ: a list, and one article per slug. */}
       <Route path="/blog" element={<Blog />} />

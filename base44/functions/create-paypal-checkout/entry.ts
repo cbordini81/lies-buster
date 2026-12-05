@@ -133,7 +133,8 @@ export default async function (req) {
         plan_id: planId,
         application_context: {
           brand_name: "Lies Buster",
-          return_url: `${appUrl}/?success=true`,
+          // The buyer lands on the thank-you page, with the plan named on it.
+          return_url: `${appUrl}/thank-you?success=true&plan=${encodeURIComponent(planSlug)}`,
           cancel_url: `${appUrl}/`,
           user_action: "SUBSCRIBE_NOW",
         },

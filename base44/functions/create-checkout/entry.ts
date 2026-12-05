@@ -147,7 +147,13 @@ export default async function(req) {
     if (!appUrl) {
       return Response.json({ error: "Missing app URL header" }, { status: 500 });
     }
-    params.append("success_url", `${appUrl}/?success=true`);
+    // The buyer lands on the thank-you page, with the plan named on it. The
+    // success flag stays on the URL so anything older still recognises the
+    // return from a checkout.
+    params.append(
+      "success_url",
+      `${appUrl}/thank-you?success=true&plan=${encodeURIComponent(planSlug)}`
+    );
     params.append("cancel_url", `${appUrl}/`);
     params.append("metadata[base44_app_id]", appId || "");
     if (!oneTime) params.append("subscription_data[metadata][base44_app_id]", appId || "");
