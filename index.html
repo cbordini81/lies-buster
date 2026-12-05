@@ -23,24 +23,26 @@
         root.classList.add("dark");
       })();
     </script>
-    <!-- Google tag (gtag.js) for GA4, in the head exactly as Google supplies it.
-         The automatic first page view is switched off: the app reports each
-         screen it opens instead, so no screen is counted twice. Inside the
-         builder preview the page is framed, so the tag loads but is never
-         configured and preview traffic never reaches the property.
+    <!-- Google tag (gtag.js) for GA4. The queue and its configuration are set up
+         here, but the library itself is not fetched from this file: the app
+         downloads it once the first screen is idle (GoogleAnalytics.jsx), so the
+         tag, which is more than three times the weight of the app's own code,
+         can never stand between a visitor and the page. Anything pushed before
+         it arrives is queued and drained when it does, so no page view or
+         conversion is lost. The automatic first page view is switched off: the
+         app reports each screen it opens instead, so no screen is counted twice.
 
-         The link below carries the same tag address and is not optional. The
-         page served to Google's own crawlers, which is what checks the tag when
+         The link below carries the tag address and is not optional. The page
+         served to Google's own crawlers, which is what checks the tag when
          Analytics is linked to Google Ads, comes back with every script element
          removed — so a tag that exists only as a script is reported as "no
          Google Analytics found", however correctly it runs in a browser. Links
-         survive that pass, so the tag address is there for the check to read.
+         survive that pass, so the address is there for the check to read.
          It is a dns-prefetch rather than a preload on purpose: the address stays
          in the HTML for the check, but the browser only opens the connection
-         instead of fetching 200 KB of tag ahead of the app's own code. -->
+         instead of fetching the tag ahead of the app's own code. -->
     <link rel="dns-prefetch" href="https://www.googletagmanager.com/gtag/js?id=G-VER2KX49XV" />
     <meta name="google-analytics" content="G-VER2KX49XV" />
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-VER2KX49XV"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag() { window.dataLayer.push(arguments); }

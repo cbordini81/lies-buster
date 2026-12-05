@@ -3,43 +3,15 @@ import { useLocation } from "react-router-dom";
 
 // Google Analytics 4 for liesbuster.com.
 //
-// The tag is also written into index.html's head, exactly as Google supplies
-// it. The published page strips script tags out of that head, so the tag is
-// loaded here instead, from the app's own bundle: this is what actually puts
-// gtag.js on the page and what makes the property record visits. Each screen is
-// reported once, here, so the automatic first page view is switched off.
+// The tag address lives in index.html, and the queue it drains is set up there
+// too, so a page view fired on the first render is kept. The library itself is
+// fetched from here, once the first screen is idle: it is around 200 KB, more
+// than three times the app's own code, and nothing on the page needs it to
+// paint. Everything queued in the meantime is sent the moment it arrives.
 const MEASUREMENT_ID = "G-VER2KX49XV";
 
 const isConfigured =
   MEASUREMENT_ID.startsWith("G-") && MEASUREMENT_ID !== "G-XXXXXXXXXX";
-
-let loaded = false;
-
-function loadGtag() {
-  if (loaded) return;
-  loaded = true;
-
-  // index.html already carries this exact tag, so the library is normally on
-  // its way before this runs: only add one when it is genuinely missing, or the
-  // page downloads the same 200 KB file twice.
-  if (!document.querySelector(`script[src*="googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}"]`)) {
-    const script = document.createElement("script");
-    script.async = true;
-    script.src = `https://www.googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}`;
-    document.head.appendChild(script);
-  }
-
-  window.dataLayer = window.dataLayer || [];
-  // The head may already have defined gtag; keep it if so, so its queue is the
-  // one gtag.js drains.
-  if (typeof window.gtag !== "function") {
-    window.gtag = function () {
-      window.dataLayer.push(arguments);
-    };
-  }
-  window.gtag("js", new Date());
-  window.gtag("config", MEASUREMENT_ID, { send_page_view: false });
-}
 
 const framed = () => {
   try {
@@ -49,6 +21,36 @@ const framed = () => {
   }
 };
 
+// The queue every command goes through until gtag.js takes it over. The head
+// normally defines it already; this only keeps the app from throwing if it did
+// not.
+function ensureQueue() {
+  window.dataLayer = window.dataLayer || [];
+  if (typeof window.gtag !== "function") {
+    window.gtag = function () {
+      window.dataLayer.push(arguments);
+    };
+  }
+}
+
+let downloading = false;
+
+function downloadGtag() {
+  if (downloading) return;
+  downloading = true;
+  // One library serves every destination, so it is only ever added once.
+  if (
+    !document.querySelector(
+      `script[src*="googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}"]`
+    )
+  ) {
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}`;
+    document.head.appendChild(script);
+  }
+}
+
 export default function GoogleAnalytics() {
   const location = useLocation();
 
@@ -56,11 +58,24 @@ export default function GoogleAnalytics() {
     if (!isConfigured) return;
     // The builder preview runs in an iframe; only the real app reports.
     if (framed()) return;
-    loadGtag();
+
+    // Configure straight away — that is a queue push, not a request — and let
+    // the download wait for the page to settle.
+    ensureQueue();
+    window.gtag("js", new Date());
+    window.gtag("config", MEASUREMENT_ID, { send_page_view: false });
+
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(downloadGtag, { timeout: 2500 });
+      return () => window.cancelIdleCallback?.(id);
+    }
+    const timer = setTimeout(downloadGtag, 1500);
+    return () => clearTimeout(timer);
   }, []);
 
   useEffect(() => {
-    if (!isConfigured || framed() || !window.gtag) return;
+    if (!isConfigured || framed()) return;
+    ensureQueue();
     window.gtag("event", "page_view", {
       page_path: location.pathname + location.search,
       page_location: window.location.href,
