@@ -68,6 +68,16 @@
       "default": false,
       "description": "Owner-granted override that opens every analysis-count feature (Astro, Full Moon, Twin Flames, Soul) without waiting for the thresholds. Independent of role and billing; written only by admins"
     },
+    "astro_gift": {
+      "type": "boolean",
+      "default": false,
+      "description": "The welcome gift: Astro opens from the first day of a membership instead of at 20 reckonings. Written when a membership is granted, cleared when it is revoked"
+    },
+    "welcome_sent_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the welcome email was sent to this member. Its only job is to stop a retried webhook, a renewal or a second provider notice from sending it twice"
+    },
     "description": {
       "type": "string",
       "maxLength": 1000,

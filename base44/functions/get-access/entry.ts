@@ -40,6 +40,8 @@ export default async function (req) {
         // Owner-granted override, reported as-is so the feature gates on the
         // client open for a member who was granted it.
         all_features: !!adminEntRes?.items?.[0]?.all_features,
+        // The welcome gift, so the Astro gate agrees with the server.
+        astro_gift: !!adminEntRes?.items?.[0]?.astro_gift,
       });
     }
 
@@ -101,6 +103,9 @@ export default async function (req) {
       // Owner-granted all-features override — opens the analysis-count
       // features for this member without touching their role or billing.
       all_features: !!ent?.all_features,
+      // Astro opens on day one of a membership, as the welcome gift, instead
+      // of waiting for the 20 reckonings.
+      astro_gift: !!ent?.astro_gift,
     });
   } catch (error) {
     console.error('get-access error:', error);

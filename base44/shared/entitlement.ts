@@ -84,6 +84,8 @@ export async function revokeAccess(base44, userId, { clearPaypalSubscriptionId =
 
   const patch: Record<string, unknown> = {
     premium_unlocked: false,
+    // The gift belongs to the membership: a lapsed one no longer carries it.
+    astro_gift: false,
     trial_used: true,
     trial_end_date: new Date().toISOString(),
     // The paid period Stripe reported must go too, or a revoked member would
@@ -111,9 +113,64 @@ export async function revokeAccess(base44, userId, { clearPaypalSubscriptionId =
 export async function grantAccess(base44, userId, extra = {}) {
   await base44.asServiceRole.entities.User.update(userId, { premium_unlocked: true });
   await base44.asServiceRole.entities.Entitlement.upsert(
-    [{ user_id: userId, premium_unlocked: true, ...extra }],
+    // The welcome gift travels with the grant itself: a member who subscribes
+    // today gets Astro today, whichever provider took the payment.
+    [{ user_id: userId, premium_unlocked: true, astro_gift: true, ...extra }],
     { key: 'user_id' }
   );
+  await sendWelcomeOnce(base44, userId);
+}
+
+// The welcome gift, read on the caller's own record. Astro opens at 20
+// reckonings for everyone else; a member who has subscribed is welcomed in on
+// day one. Written only by grantAccess, so a member cannot hand it to
+// themselves.
+export async function hasAstroGift(client, user) {
+  if (!user?.id) return false;
+  try {
+    const res = await client.asServiceRole.entities.Entitlement.filter({ user_id: user.id }, { limit: 1 });
+    return !!res?.items?.[0]?.astro_gift;
+  } catch (e) {
+    console.error('astro gift lookup failed:', e.message);
+    return false;
+  }
+}
+
+// The welcome email, sent once and only once per member.
+//
+// It is sent from the grant rather than from a separate trigger so it cannot
+// outrun the access it announces, and `welcome_sent_at` is stamped on the same
+// record straight after: a retried webhook, a renewal, or a second provider
+// notice all find it set and send nothing. A refused send (the member has
+// unsubscribed) is stamped too, so it is never retried in a loop.
+async function sendWelcomeOnce(base44, userId) {
+  try {
+    const res = await base44.asServiceRole.entities.Entitlement.filter({ user_id: userId }, { limit: 1 });
+    const ent = res?.items?.[0];
+    if (!ent || ent.welcome_sent_at) return;
+
+    const user = await base44.asServiceRole.entities.User.get(userId);
+    if (!user?.email) return;
+
+    const fullName = String(user.full_name || '').trim();
+    const first_name = fullName.split(/\s+/)[0] || String(user.email).split('@')[0];
+
+    const sent = await base44.asServiceRole.integrations.Core.SendEmail({
+      to: user.email,
+      template_name: 'WelcomeSubscriber',
+      variables: { first_name },
+    });
+    console.log(
+      `Welcome email to ${user.email}: ${sent?.success === false ? `not sent (${sent.reason})` : 'sent'}`
+    );
+
+    await base44.asServiceRole.entities.Entitlement.update(ent.id, {
+      welcome_sent_at: new Date().toISOString(),
+    });
+  } catch (e) {
+    // A welcome email that fails must never fail the payment it followed.
+    console.error('Welcome email failed:', e.message);
+  }
 }
 
 // Finds an app user id by email address. The runtime refuses filter() on the

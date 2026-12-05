@@ -60,7 +60,7 @@ const Dailies = lazyWithRetry(() => import("@/components/Dailies"));
 const MilestoneRewardPopup = lazyWithRetry(() => import("@/components/MilestoneRewardPopup"));
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { useAuth } from "@/lib/AuthContext";
-import { getAccessStatus, allFeaturesUnlocked, hasAccess } from "@/lib/accessCheck";
+import { getAccessStatus, allFeaturesUnlocked, hasAccess, astroGiftUnlocked } from "@/lib/accessCheck";
 import AnalyzeGate from "@/components/AnalyzeGate";
 import StartFreeWeek from "@/components/StartFreeWeek";
 import NativeTrialEnded from "@/components/NativeTrialEnded";
@@ -491,7 +491,7 @@ export default function Home() {
     setAllFeatures(unlocked);
     setAccessStatus(status);
     setAnalysisTotalCount(total);
-    setAstroUnlocked(unlocked || total >= 20);
+    setAstroUnlocked(unlocked || astroGiftUnlocked(status) || total >= 20);
     setTwinFlamesUnlocked(unlocked || total >= 250);
     setSoulUnlocked(unlocked || total >= 400);
   };
@@ -562,11 +562,11 @@ export default function Home() {
     if (guest) return;
     base44.entities.Analysis.count({}).then((total) => {
       setAnalysisTotalCount(total);
-      setAstroUnlocked(allFeatures || total >= 20);
+      setAstroUnlocked(allFeatures || astroGiftUnlocked(accessStatus) || total >= 20);
       setTwinFlamesUnlocked(allFeatures || total >= 250);
       setSoulUnlocked(allFeatures || total >= 400);
     }).catch(() => {}).finally(() => setAnalysisCountLoading(false));
-  }, [allFeatures, guest]);
+  }, [allFeatures, guest, accessStatus?.astro_gift]);
 
   useEffect(() => {
     // The Community tab used to wait for its code and its list only after the

@@ -40,6 +40,12 @@ export function allFeaturesUnlocked(accessStatus) {
   return !!accessStatus?.all_features;
 }
 
+// The welcome gift: Astro is open from the first day of a membership, so the
+// screen and the chart function agree on who may walk in.
+export function astroGiftUnlocked(accessStatus) {
+  return !!accessStatus?.astro_gift;
+}
+
 export function resetAccessCache() {
   _cache = null;
   _promise = null;
