@@ -107,6 +107,15 @@ export default function AnalyzeDesktop({
           id="message-text"
           value={text}
           onChange={(e) => setText(e.target.value)}
+          // With a keyboard, Enter sends the message for reading — the way a
+          // message is sent everywhere else on a computer. Shift+Enter still
+          // breaks the line, and an unfinished IME composition is left alone.
+          onKeyDown={(e) => {
+            if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
+            e.preventDefault();
+            if (analyzing || (guest && guestLimited) || !text.trim()) return;
+            onAnalyze();
+          }}
           maxLength={20000}
           placeholder={t("analyze.textPlaceholder")}
           className={`${FIELD} mt-2.5 min-h-[340px] resize-y py-5 text-[17px] leading-[1.6]`}
