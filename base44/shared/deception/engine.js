@@ -19,7 +19,7 @@ import {
   IT_CREDIBILITY_ATTACK_74, IT_ABSOLUTE_DENIAL_75, IT_CHARACTER_CLAIM_85,
   PARAM_META_IT, IT_OPINIONS, IT_PREFIXES,
 } from "./it.js";
-import { QUESTION_BACK_32, VICTIM_39_EXTRA, MINIMIZATION_40_EXTRA, CREDIBILITY_ATTACK_74_EXTRA, DEFLECTION_31_EXTRA, narrativeEditLater } from "./extras.js";
+import { QUESTION_BACK_32, VICTIM_39_EXTRA, MINIMIZATION_40_EXTRA, CREDIBILITY_ATTACK_74_EXTRA, deflectionHits, narrativeEditLater } from "./extras.js";
 import {
   ES_CURSE_WORDS, ES_NEGATIVE_WORDS, ES_PAST_TENSE_IRREGULAR, ES_PET_NAMES,
   ES_TOPIC_WORDS_7, ES_WORDS_14, ES_PHRASES_11, ES_WORDS_15, ES_WORDS_16,
@@ -1814,7 +1814,7 @@ export function analyzeText(rawText, lang = "en") {
 
   // 31
   {
-    const hits = [...DEFLECTION_31, ...DEFLECTION_31_EXTRA].filter((d) => squashed.includes(normalize(d)));
+    const hits = deflectionHits(DEFLECTION_31, raw, squashed, splitSentences(raw), normalize);
     params.push(mk(31, { triggered: hits.length > 0, phrase: hits[0] || "", count: hits.length },
       "Sudden topic change / deflection",
       hits.length ? `Deflection phrase "${hits[0]}" detected.` : "No deflection phrases detected."));

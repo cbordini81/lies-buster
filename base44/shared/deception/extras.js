@@ -53,12 +53,25 @@ export const CREDIBILITY_ATTACK_74_EXTRA = [
 
 // 31 — Changing the subject away from the thing that was asked ("anyway, I was
 // working the whole day"), so the question is left where it fell.
-export const DEFLECTION_31_EXTRA = [
-  "anyway", "anyways", "any way you look", "whatever", "moving on",
-  "long story short", "like i said", "as i said", "doesnt matter", "never mind that",
-  "comunque", "in ogni caso", "vabbe", "come dicevo", "lasciamo perdere",
-  "de todos modos", "en fin", "como te decia", "da igual", "olvidalo",
+// Two kinds: phrases that deflect wherever they appear, and the everyday pivot
+// words ("anyway", "whatever") which only count when they open a later sentence
+// — that is the subject being changed mid-answer, not a message that happens to
+// start with "Anyway, see you at seven."
+const DEFLECTION_STRONG_31 = [
+  "any way you look", "moving on", "long story short", "like i said", "as i said",
+  "doesnt matter", "never mind that", "come dicevo", "lasciamo perdere",
+  "como te decia", "olvidalo",
 ];
+const DEFLECTION_PIVOT_31 = [
+  "anyway", "anyways", "whatever", "comunque", "in ogni caso", "vabbe",
+  "de todos modos", "en fin", "da igual",
+];
+
+export function deflectionHits(base, raw, squashed, sentences, normalize) {
+  const strong = [...base, ...DEFLECTION_STRONG_31].filter((d) => squashed.includes(normalize(d)));
+  const pivots = DEFLECTION_PIVOT_31.filter((d) => narrativeEditLater(sentences, [d], normalize));
+  return [...strong, ...pivots];
+}
 
 // 67 — One correction is enough when it lands after the first sentence: the
 // story has been stated, and then it is edited ("my phone died. Actually I left
