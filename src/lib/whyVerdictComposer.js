@@ -182,7 +182,7 @@ const OPENINGS = {
     deceitful: "The overall verdict leans deceitful, and there's no kind way to pretty that up — so let's be straight about what's here. Every marker that fired, the actual words behind it, what those words do, and what the pattern suggests when you line them up. You deserve an honest read, not a softened one.",
   },
   it: {
-    truthful: "Il verdetto generale è sincero, ma alcuni indicatori sono emersi, e meritano uno sguardo onesto prima di andare avanti. Ecco ciascuno, spiegato chiaramente, cosa fanno le parole reali e perché il messaggio, nel complesso, resta sincero.",
+    truthful: "Il verdetto generale è sincero, ma alcuni indicatori sono emersi, e meritano uno sguardo onesto prima di andare avanti. Ecco ognuno di essi, spiegato chiaramente: cosa fanno le parole reali, e perché nel complesso il messaggio resta sincero.",
     deceitful: "Il verdetto generale è ingannevole, e non c'è un modo gentile di abbellirlo — quindi parliamone chiaramente. Ogni indicatore attivato, le parole reali che lo hanno acceso, cosa fanno quelle parole e cosa suggerisce lo schema quando le metti in fila. Meriti una lettura onesta, non addolcita.",
   },
   es: {
