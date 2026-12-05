@@ -34,6 +34,51 @@ export const MINIMIZATION_40_EXTRA = [
   "nothing happened", "nothing even happened", "nothing at all happened",
   "nothing really happened", "nothing has happened",
   "non e successo niente", "non e successo nulla", "no paso nada", "no ha pasado nada",
+  // Shrinking the event itself to an empty non-event ("nothing planned", "it
+  // was nothing", "that's all it was") — the concern is answered by making the
+  // thing small rather than by accounting for it.
+  "nothing planned", "nothing was planned", "nothing going on", "nothing was going on",
+  "nothing to it", "thats all it was", "that is all it was", "nothing more than that",
+  "niente di programmato", "non era niente", "tutto qui", "niente di che",
+  "nada planeado", "no era nada", "nada mas que eso", "nada del otro mundo",
+];
+
+// 64 — Challenging the right to ask at all ("why do you need every detail",
+// "why does it matter"). Distinct from 72 (objecting to being asked again):
+// this one questions why the question exists, not how often it was put.
+export const CONTROL_64_EXTRA = [
+  "why do you need every detail", "why do you need all the details",
+  "why do you need to know", "why do you need that",
+  "why does it matter", "why does that matter",
+  "why is that important", "why is that relevant", "why do you care",
+  "what does that have to do with", "what difference does it make",
+  "perche ti serve ogni dettaglio", "perche ti serve sapere", "perche devi sapere",
+  "perche ti importa", "che importanza ha", "che differenza fa",
+  "por que necesitas cada detalle", "por que necesitas saber", "por que tienes que saber",
+  "por que te importa", "que importancia tiene", "que diferencia hace",
+];
+
+// 59 — The encounter itself framed as something that simply occurred ("we just
+// ran into each other", "it wasn't planned"), leaving no one who chose it.
+export const RESPONSIBILITY_59_EXTRA = [
+  "just ran into each other", "just bumped into each other", "just ran into one another",
+  "just happened to run into", "just happened to bump into", "we just happened to",
+  "it wasnt planned", "it was not planned", "wasnt planned at all",
+  "ci siamo solo incontrati", "ci siamo incontrati per caso", "per puro caso",
+  "non era programmato", "non era previsto",
+  "solo nos encontramos", "nos encontramos por casualidad", "de puro casual",
+  "no estaba planeado", "no estaba previsto",
+];
+
+// 67 — Correcting the sentence just spoken ("I was with him. Well, not exactly
+// with him"). The retraction is the marker: the story is edited as it is told.
+export const NARRATIVE_EDITS_67_EXTRA = [
+  "not exactly", "not really",
+  "let me clarify", "to be precise", "scratch that", "ill rephrase",
+  "non esattamente", "beh non esattamente", "non proprio", "mi spiego meglio",
+  "per essere precisi", "mi correggo subito",
+  "no exactamente", "bueno no exactamente", "no del todo", "me explico mejor",
+  "para ser precisos", "me corrijo",
 ];
 
 // 74 — Framing the accusation itself as the questioner's own habit ("you
@@ -79,8 +124,16 @@ export function deflectionHits(base, raw, squashed, sentences, normalize) {
 // story has been stated, and then it is edited ("my phone died. Actually I left
 // it in the car"). A correction in the opening words is how plenty of honest
 // messages start, so only a later one counts on its own.
+// A correction rarely opens a sentence on its own word: it comes behind the
+// speaker's own filler ("Well, not exactly with Mark"). The filler is stepped
+// over before the sentence is tested, so the retraction is still recognised.
+const EDIT_FILLERS = /^(well|okay|ok|so|look|listen|no|um|uh|hmm|right)\s+/;
+
 export function narrativeEditLater(sentences, list, normalize) {
   return sentences.slice(1)
     .map((sentence) => normalize(sentence))
-    .some((sentence) => list.some((word) => sentence.startsWith(word + " ")));
+    .some((sentence) => {
+      const stripped = sentence.replace(EDIT_FILLERS, "");
+      return list.some((word) => sentence.startsWith(word + " ") || stripped.startsWith(word + " "));
+    });
 }

@@ -19,7 +19,7 @@ import {
   IT_CREDIBILITY_ATTACK_74, IT_ABSOLUTE_DENIAL_75, IT_CHARACTER_CLAIM_85,
   PARAM_META_IT, IT_OPINIONS, IT_PREFIXES,
 } from "./it.js";
-import { QUESTION_BACK_32, VICTIM_39_EXTRA, MINIMIZATION_40_EXTRA, CREDIBILITY_ATTACK_74_EXTRA, deflectionHits, narrativeEditLater } from "./extras.js";
+import { QUESTION_BACK_32, VICTIM_39_EXTRA, MINIMIZATION_40_EXTRA, CREDIBILITY_ATTACK_74_EXTRA, CONTROL_64_EXTRA, RESPONSIBILITY_59_EXTRA, NARRATIVE_EDITS_67_EXTRA, deflectionHits, narrativeEditLater } from "./extras.js";
 import {
   ES_CURSE_WORDS, ES_NEGATIVE_WORDS, ES_PAST_TENSE_IRREGULAR, ES_PET_NAMES,
   ES_TOPIC_WORDS_7, ES_WORDS_14, ES_PHRASES_11, ES_WORDS_15, ES_WORDS_16,
@@ -71,7 +71,7 @@ const PET_NAMES = [
 
 const TOPIC_WORDS_7 = new Set([
   "parents", "parent", "mother", "mom", "mum", "mommy", "mamma", "father", "dad",
-  "daddy", "illness", "ill", "sick", "disease", "cancer", "health", "job", "work",
+  "daddy", "illness", "sick", "disease", "cancer", "health", "job", "work",
   // "broke" is deliberately absent: it is the past tense of "break" far more
   // often than it is the money adjective. It is matched in its money sense
   // only, in marker 7 below.
@@ -308,7 +308,7 @@ const RESPONSIBILITY_59 = [
   "it just happened", "things happen", "it is what it is", "whatever happens",
   "stuff happens", "these things happen", "it just sort of", "it kind of just",
   "capita cosi", "succede cosi", "e andata cosi", "le cose capitano", "sono cose che capitano",
-  "es lo que hay", "las cosas pasan", "asi pasan las cosas", "simplemente paso",
+  "es lo que hay", "las cosas pasan", "asi pasan las cosas", "simplemente paso", ...RESPONSIBILITY_59_EXTRA,
 ];
 
 const AMBIGUITY_60 = [
@@ -380,7 +380,7 @@ const CONTROL_64 = [
   "non ho nient altro da aggiungere", "smettila di dirlo agli altri",
   "smettila di raccontarlo in giro", "no tengo nada mas que anadir",
   "no voy a hablar mas de esto", "no pienso hablar mas de esto",
-  "deja de decirlo a los demas", "deja de contarlo por ahi",
+  "deja de decirlo a los demas", "deja de contarlo por ahi", ...CONTROL_64_EXTRA,
 ];
 
 const BLAME_REVERSAL_65 = [
@@ -444,7 +444,7 @@ const NARRATIVE_EDITS_67 = [
   "actually", "wait", "i mean", "or rather", "what i meant", "let me rephrase",
   "sorry i mean", "no wait", "well actually", "i should say",
   "in realta", "aspetta", "cioe", "voglio dire", "intendevo", "mi correggo",
-  "in realidad", "espera", "o sea", "quiero decir", "me refiero", "me corrijo",
+  "in realidad", "espera", "o sea", "quiero decir", "me refiero", "me corrijo", ...NARRATIVE_EDITS_67_EXTRA,
 ];
 
 const ACCOMMODATION_68 = [
@@ -1533,7 +1533,7 @@ export function analyzeText(rawText, lang = "en") {
   // 7
   {
     const block = first(80);
-    const hits = block.filter((w) => TOPIC_WORDS_7.has(w));
+    const hits = block.filter((w) => TOPIC_WORDS_7.has(w)); if (/\bill\b/i.test(raw)) hits.push("ill"); // "I'll" arrives as "ill" once the apostrophe is stripped
     // "broke" carries two unrelated meanings and only one of them is a heavy
     // topic. As the past tense of "break" it states an action the writer took
     // — "I broke a wall", "I broke your chair" — which is a truthful account of
