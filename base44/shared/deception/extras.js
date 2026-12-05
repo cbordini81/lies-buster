@@ -43,4 +43,29 @@ export const CREDIBILITY_ATTACK_74_EXTRA = [
   "you always do the same", "you do this every time", "you always think the worst",
   "you always assume", "you always jump to", "lo fai sempre", "fai sempre cosi",
   "siempre haces lo mismo", "siempre haces esto", "siempre piensas lo peor",
+  // Telling someone their reaction is the problem, not the claim they raised.
+  "youre overreacting", "you are overreacting", "youre over reacting",
+  "youre being dramatic", "youre too sensitive", "youre being too sensitive",
+  "youre so sensitive", "stop being so sensitive", "youre imagining things",
+  "youre being paranoid", "stai esagerando", "sei troppo sensibile",
+  "estas exagerando", "eres demasiado sensible", "estas siendo dramatico",
 ];
+
+// 31 — Changing the subject away from the thing that was asked ("anyway, I was
+// working the whole day"), so the question is left where it fell.
+export const DEFLECTION_31_EXTRA = [
+  "anyway", "anyways", "any way you look", "whatever", "moving on",
+  "long story short", "like i said", "as i said", "doesnt matter", "never mind that",
+  "comunque", "in ogni caso", "vabbe", "come dicevo", "lasciamo perdere",
+  "de todos modos", "en fin", "como te decia", "da igual", "olvidalo",
+];
+
+// 67 — One correction is enough when it lands after the first sentence: the
+// story has been stated, and then it is edited ("my phone died. Actually I left
+// it in the car"). A correction in the opening words is how plenty of honest
+// messages start, so only a later one counts on its own.
+export function narrativeEditLater(sentences, list, normalize) {
+  return sentences.slice(1)
+    .map((sentence) => normalize(sentence))
+    .some((sentence) => list.some((word) => sentence.startsWith(word + " ")));
+}

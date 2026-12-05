@@ -19,7 +19,7 @@ import {
   IT_CREDIBILITY_ATTACK_74, IT_ABSOLUTE_DENIAL_75, IT_CHARACTER_CLAIM_85,
   PARAM_META_IT, IT_OPINIONS, IT_PREFIXES,
 } from "./it.js";
-import { QUESTION_BACK_32, VICTIM_39_EXTRA, MINIMIZATION_40_EXTRA, CREDIBILITY_ATTACK_74_EXTRA } from "./extras.js";
+import { QUESTION_BACK_32, VICTIM_39_EXTRA, MINIMIZATION_40_EXTRA, CREDIBILITY_ATTACK_74_EXTRA, DEFLECTION_31_EXTRA, narrativeEditLater } from "./extras.js";
 import {
   ES_CURSE_WORDS, ES_NEGATIVE_WORDS, ES_PAST_TENSE_IRREGULAR, ES_PET_NAMES,
   ES_TOPIC_WORDS_7, ES_WORDS_14, ES_PHRASES_11, ES_WORDS_15, ES_WORDS_16,
@@ -1814,7 +1814,7 @@ export function analyzeText(rawText, lang = "en") {
 
   // 31
   {
-    const hits = DEFLECTION_31.filter((d) => squashed.includes(normalize(d)));
+    const hits = [...DEFLECTION_31, ...DEFLECTION_31_EXTRA].filter((d) => squashed.includes(normalize(d)));
     params.push(mk(31, { triggered: hits.length > 0, phrase: hits[0] || "", count: hits.length },
       "Sudden topic change / deflection",
       hits.length ? `Deflection phrase "${hits[0]}" detected.` : "No deflection phrases detected."));
@@ -2173,9 +2173,10 @@ export function analyzeText(rawText, lang = "en") {
   {
     const matchedN67 = NARRATIVE_EDITS_67.filter((w) => containsWord(squashed, w));
     const count = matchedN67.reduce((acc, w) => acc + countWord(squashed, w), 0);
-    params.push(mk(67, { triggered: count > 1, count, matches: matchedN67 },
+    const editedLater = narrativeEditLater(splitSentences(raw), NARRATIVE_EDITS_67, normalize);
+    params.push(mk(67, { triggered: count > 1 || editedLater, count: Math.max(count, 1), matches: matchedN67 },
       "Unexplained narrative edits (actually, wait, I mean…)",
-      count > 1 ? `${count} self-corrections — the story is being edited in real time.` : "No unexplained narrative edits detected."));
+      count > 1 || editedLater ? `The story is edited as it goes${count > 1 ? ` (${count} self-corrections)` : ` ("${matchedN67[0]}")`} — the story changes while it is told.` : "No unexplained narrative edits detected."));
   }
 
   // 68 — Over-accommodation (repeated agreement to end scrutiny)
