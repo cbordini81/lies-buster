@@ -143,7 +143,7 @@ export async function hasAstroGift(client, user) {
 function welcomeLetter(first_name: string) {
   return `Well, hey there, ${first_name}.
 
-You're in, and I'm glad you are. Lies Buster does one thing: it reads a message the way a working professional reads one. You paste in what they wrote, and it tells you what the words are doing, in plain English, without drama. Then it hands you something solid to stand on.
+You're in, and I'm glad you are. Lies Buster does one thing: it reads a message the way a professional cryptologist reads one. You paste in what they wrote, and it tells you what the words are doing, in plain English, without drama. Then it hands you something solid to stand on.
 
 Everything is open to you now. Unlimited readings, the full set of markers a professional built into it, and your own history kept so you can look back and see the pattern instead of wondering about it.
 
