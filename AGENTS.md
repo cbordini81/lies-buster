@@ -110,6 +110,12 @@ npx skills add base44/skills
   pricing block states the 7-day pass as one payment that never renews, and the monthly and yearly as
   opening with the same free seven days where the first charge only lands when those days end. Prices
   in it are USD and must match `src/lib/pricing.js`.
+- **Testing the welcome email:** mail sent from a *test* backend-function run is captured by the
+  platform and never delivered, so a letter that "did not arrive" from a test harness proves nothing.
+  To check real delivery, send from a real execution (`exec_tool` with `SendEmail`, or an actual
+  grant) and then confirm it in the mailbox with the Gmail connector: the message id, its
+  `Delivered-To` header and an SPF pass are the proof. Delivery to `support@liesbuster.com` goes
+  through SendGrid to Google's mailbox, and lands in the Primary tab.
 - **Text selection in the message box is locked** (owner's instruction, Dec 2026): a double click
   picks the word at the click and a third click the whole message — on the desktop box
   (`src/components/analyze/AnalyzeDesktop.jsx`) and the phone box (`src/pages/Home.jsx`) alike. It is
