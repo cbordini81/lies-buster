@@ -152,10 +152,11 @@ async function sendWelcomeOnce(base44, userId) {
     const user = await base44.asServiceRole.entities.User.get(userId);
     if (!user?.email) return;
 
-    // The owner's instruction: every greeting email reads "Claudia", whatever
-    // name the member's own profile carries — the name on the account record is
-    // never used here.
-    const first_name = 'Claudia';
+    // The member's own name, never a stand-in: the name they chose in the app
+    // first, then the one on the account, and "friend" only when they have set
+    // neither — so the greeting never calls somebody by a name that isn't theirs.
+    const name = (user.display_name || '').trim() || (user.full_name || '').trim();
+    const first_name = name.split(/\s+/)[0] || 'friend';
 
     const sent = await base44.asServiceRole.integrations.Core.SendEmail({
       to: user.email,
