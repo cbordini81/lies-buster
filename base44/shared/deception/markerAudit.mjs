@@ -235,6 +235,25 @@ if (ceiling !== 90) {
   log(`FAIL ceiling: a heavy reading scored ${ceiling}%, expected 90%`);
 }
 
+// 5. Marker 40 weighs once, however many of its phrasings a message lands in.
+// "that was the night, nothing interesting" is one attempt to shrink the event,
+// not two — the owner's rule — so the count is pinned to 1 and the weight is
+// added a single time. The matches are still listed for the owner to read.
+const minimised = analyzeText(
+  "Anyway, that was the night, nothing interesting. Nothing much happened either.",
+  "en"
+);
+const p40 = minimised.parameters.find((p) => p.number === 40);
+if (p40?.count !== 1) {
+  failed++;
+  log(`FAIL marker 40: counted ${p40?.count} minimisations, expected 1`);
+}
+const weight40 = scoreAnalysis([{ number: 40, triggered: true, count: 1 }], "en").weightedCount;
+if (weight40 !== 1.5) {
+  failed++;
+  log(`FAIL marker 40: weighs ${weight40}, expected 1.5`);
+}
+
 const summary =
   failed === 0
     ? `PASS — ${all.length} markers fire, ${LANG_SAMPLES.length} language checks, ${CLEAN.length} clean messages stay low, all weights locked.`

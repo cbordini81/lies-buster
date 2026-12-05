@@ -67,6 +67,12 @@ npx skills add base44/skills
     `REASSURANCE_38_VOUCH` and fire on **one** occurrence, unlike the oath forms, which still need two
     or an opening-line oath. They are deliberately not spread into `REASSURANCE_38`, so the same
     sentence is never counted twice.
+  - **Weights set by the owner (Dec 2026), locked in `score.js` and asserted in `markerAudit.mjs`:**
+    marker **38 = 1.2**, marker **31 (deflection) = 0.7**, marker **40 = 1.5 and counted once**,
+    marker **97 = 1.5**. Changing any of these needs the owner's explicit instruction, and the same
+    turn must update `WEIGHTS` in `markerAudit.mjs` so the suite keeps asserting the new number.
+    The suite also holds marker 40's single count: a message carrying several of its phrasings must
+    still count 1.
   - **40 also covers waving the whole evening away** ("that was the night", "nothing interesting") via
     `MINIMIZATION_40_EXTRA2`.
   - **40 counts once, always** (owner's instruction, Dec 2026). The phrase lists exist to recognise the
