@@ -94,11 +94,15 @@ npx skills add base44/skills
   A publish itself cannot be blocked from app code, so this reports rather than vetoes.
 
 - **The welcome email copy is locked** (owner's instruction, Dec 2026) —
-  `base44/emails/WelcomeSubscriber.html`, sent by `sendWelcomeOnce` in `base44/shared/entitlement.ts`
-  from `grantAccess`, so it always follows the access it announces and never runs ahead of it. Keep
+  sent as a plain-text letter by `welcomeLetter()` in `base44/shared/entitlement.ts`, called by
+  `sendWelcomeOnce` from `grantAccess`, so it always follows the access it announces and never runs
+  ahead of it. It is deliberately **not** sent as the designed template: Gmail files branded HTML from
+  a young domain under Updates, where members never look, and the plain letter lands in Primary
+  (verified with real sends, Dec 2026). It goes out with `category: 'transactional'`, which is what
+  that shape requires, so it carries no unsubscribe footer. Keep
   the order: greeting, what the app is, what the member now has, Astro open today as the welcome
-  gift, then how they pay, then the sign-off. Keep the Matthew McConaughey voice, no em-dashes, the
-  `{{unsubscribe_url}}` footer, and the `{{first_name}}` greeting taken from the member's own display
+  gift, then how they pay, then the sign-off. Keep the Matthew McConaughey voice, no em-dashes,
+  and the first-name greeting taken from the member's own display
   name or full name (never a fixed name for everyone, "friend" only when they have neither). The
   pricing block states the 7-day pass as one payment that never renews, and the monthly and yearly as
   opening with the same free seven days where the first charge only lands when those days end. Prices

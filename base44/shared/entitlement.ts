@@ -136,6 +136,30 @@ export async function hasAstroGift(client, user) {
   }
 }
 
+// The welcome letter, as it is sent: plain text, in the member's own name, in
+// the order the owner locked — greeting, what the app is, what the member now
+// has, Astro open today as the welcome gift, then how they pay, then the
+// sign-off. No em-dashes.
+function welcomeLetter(first_name: string) {
+  return `Well, hey there, ${first_name}.
+
+You're in, and I'm glad you are. Lies Buster does one thing: it reads a message the way a working professional reads one. You paste in what they wrote, and it tells you what the words are doing, in plain English, without drama. Then it hands you something solid to stand on.
+
+Everything is open to you now. Unlimited readings, the full set of markers a professional built into it, and your own history kept so you can look back and see the pattern instead of wondering about it.
+
+And Astro is open for you today, as a thank you for coming in early. You don't have to wait for twenty readings. Put your birthday in at https://liesbuster.com/astro and take a look.
+
+How you pay is simple, and I'd rather you hear it from me than find it later. A week on its own is $5.99: one payment, seven days, and it ends when it ends. Nothing renews, nothing to cancel, no card left behind.
+
+The monthly is $12.99, about half what the weekly passes would run you, and the first seven days are on me. You save your card at checkout, nothing is taken that day, and the first charge only lands when the seven days are done.
+
+And if you already know you're staying, the year is $95.00, which is 39% off the monthly rate, and it opens with the same free seven days. Prices are in US dollars, and the checkout shows the exact amount in your own currency before you pay.
+
+Go easy on yourself tonight. You deserve a straight answer.
+
+Lies Buster`;
+}
+
 // The welcome email, sent once and only once per member.
 //
 // It is sent from the grant rather than from a separate trigger so it cannot
@@ -161,10 +185,15 @@ async function sendWelcomeOnce(base44, userId) {
     // first letter as a sentence would, so "claudia" reads "Claudia".
     const first_name = first.charAt(0).toUpperCase() + first.slice(1);
 
+    // Sent as a plain letter rather than the designed template: Gmail files a
+    // branded HTML mail from a young domain under Updates, where most members
+    // never look. The same words as plain text, sent as the membership notice
+    // it is, reach the main inbox instead.
     const sent = await base44.asServiceRole.integrations.Core.SendEmail({
       to: user.email,
-      template_name: 'WelcomeSubscriber',
-      variables: { first_name },
+      subject: `Welcome in, ${first_name}`,
+      body: welcomeLetter(first_name),
+      category: 'transactional',
     });
     console.log(
       `Welcome email to ${user.email}: ${sent?.success === false ? `not sent (${sent.reason})` : 'sent'}`
