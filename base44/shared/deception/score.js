@@ -39,6 +39,7 @@ const SEVERITY = {
   17: 0.5, // short sentences
   27: 0.6, // hedging ("I think", "maybe")
   28: 0.5, // generic "you"
+  31: 0.7, // deflection ("anyway", "moving on")
   34: 0.6, // evasive opening ("Look…", "Well…")
   43: 0.5, // pronoun shifts
   63: 0.5, // question echoing

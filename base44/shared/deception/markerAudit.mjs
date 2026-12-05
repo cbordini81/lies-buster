@@ -211,7 +211,7 @@ const WEIGHTS = {
   40: 1.5,               // minimisation
   97: 1.5,               // unrequested exact precision
   66: 0.8,               // premature reassurance
-  4: 0.7, 9: 0.7,        // double negation, name dropped early
+  4: 0.7, 9: 0.7, 31: 0.7, // double negation, name dropped early, deflection
   7: 0.6, 27: 0.6, 34: 0.6, // heavy topic, hedging, evasive opening
   2: 0.5, 3: 0.5, 17: 0.5, 28: 0.5, 43: 0.5, 63: 0.5, // pure speech habits
 };
