@@ -125,7 +125,7 @@ function buildPrompt(params: {
     `Stay in your voice, but do not fill space with extended metaphors or generic reflection about people, life, or roads in the abstract — every paragraph must touch the actual words and content of this message.`,
     `Vary your sentence structure and metaphors — avoid repeating the same phrasing or imagery across paragraphs.`,
     `Target length: 400-600 words. Write in 3-5 natural paragraphs separated by blank lines.`,
-    `The opening of this opinion has already been written and will stand above your text, exactly as it is: ${opening} — Do not greet, do not introduce yourself, do not restate, repeat or paraphrase that opening, and do not write an opening line of your own. Begin directly with the first piece of evidence from the message, in the same voice, as the sentence that follows it.`,
+    `The opening of this opinion has already been written and will stand above your text, exactly as it is: ${opening} — Do not greet, do not introduce yourself, do not restate, repeat or paraphrase that opening, and do not write an opening line of your own. Begin directly with the first piece of evidence from the message, in the same voice, as the sentence that follows it. Your first sentence must already contain a short quote from the message — never a scene-setting, greeting or summary paragraph.`,
     closingGuide,
     antiCodeSwitch,
     `Output ONLY the opinion text in ${langName}. No preamble, no labels, no headings — just the narrative.`,
@@ -241,9 +241,16 @@ export default async function(req) {
       : (llmRes as any)?.opinion || (llmRes as any)?.text || String(llmRes || "");
 
     // The band's opening is written above the model's text, so every reading
-    // starts where its own weight says it should.
+    // starts where its own weight says it should. Some runs write the opening
+    // out again anyway; a second copy of it is dropped here, never shown twice.
     if (!opinion) return Response.json({ opinion: null });
-    return Response.json({ opinion: `${opening}\n\n${String(opinion).trim()}` });
+    let narrative = String(opinion).trim();
+    if (narrative.startsWith(opening.slice(0, 60))) {
+      const cut = narrative.indexOf("\n\n");
+      narrative = cut === -1 ? "" : narrative.slice(cut).trim();
+    }
+    if (!narrative) return Response.json({ opinion: null });
+    return Response.json({ opinion: `${opening}\n\n${narrative}` });
   } catch (error) {
     console.error('expert-opinion error:', error.message);
     return Response.json({ error: error.message }, { status: 500 });
