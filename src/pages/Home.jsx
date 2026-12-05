@@ -851,14 +851,14 @@ export default function Home() {
                 className="h-12 w-full rounded-xl bg-gradient-to-b from-gold-light via-gold to-gold-deep text-[15px] font-bold text-neutral-950 shadow-lg shadow-black/40 hover:brightness-110 active:scale-95 disabled:opacity-70"
               >
                 <Sparkles className="w-4 h-4 mr-2" />
-                {lang === "it" ? "Non sai cosa incollare? Guarda un esempio"
-                  : lang === "es" ? "¿No sabes qué pegar? Ver un ejemplo"
-                    : "Nothing to paste? See a sample"}
+                {lang === "it" ? "Niente da incollare o scrivere? Guarda un esempio"
+                  : lang === "es" ? "¿Nada que pegar o escribir? Ver un ejemplo"
+                    : "Nothing to paste or write? See an example"}
               </Button>
               <p className="mt-2 text-center text-[12px] text-neutral-400">
-                {lang === "it" ? "Un tocco, senza scrivere nulla: vedi subito un'analisi completa."
-                  : lang === "es" ? "Un toque, sin escribir nada: verás un análisis completo al instante."
-                    : "One tap, nothing to type — see a finished analysis right away."}
+                {lang === "it" ? "E guarda come lavoriamo."
+                  : lang === "es" ? "Y mira cómo trabajamos."
+                    : "And watch how we work."}
               </p>
               <div className="my-4 flex items-center gap-3">
                 <span className="h-px flex-1 bg-neutral-800" />
