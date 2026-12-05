@@ -149,11 +149,13 @@ export function welcomeGreeting(user: any) {
   // Some accounts carry the email's own prefix as their full name, filled in at
   // sign-up: greeting somebody "Bordiniengineering" is not their name. A name
   // that is only the address before the @ counts as no name, unless it reads
-  // like a real one — a plain word, as "claudia" does.
+  // like a real one, a plain word of ordinary length.
   const local = String(user?.email || '').split('@')[0].trim().toLowerCase();
   const real = (value: any) => {
     const n = String(value || '').trim();
     if (!n) return '';
+    // An address typed into a name field is never a name.
+    if (n.includes('@')) return '';
     const isAddressPrefix = n.toLowerCase() === local && (/\d/.test(n) || n.length >= 14);
     return isAddressPrefix ? '' : n;
   };
