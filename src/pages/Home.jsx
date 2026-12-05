@@ -916,12 +916,6 @@ export default function Home() {
                 </Button>
               </div>
 
-              {/* The button stays the page's red call to action; this says why a
-                  tap does nothing yet, instead of leaving it looking switched off. */}
-              {!text.trim() && !analyzing && !(guest && guestLimited) &&
-              <p className="mt-2.5 text-[13px] text-amber-300 text-center sm:text-right">{t("analyze.emptyHint")}</p>
-              }
-
               {/* Asked after the action, never before it: the message is what
                   someone came to have read, and whose it is stays optional. */}
               <div className="mt-4 border-t border-neutral-800 pt-3.5">

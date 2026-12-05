@@ -186,10 +186,6 @@ export default function AnalyzeDesktop({
           {analyzing ? (lang === "it" ? "Analisi…" : lang === "es" ? "Analizando…" : "Analyzing…") : t("analyze.analyzeBtn")}
         </Button>
 
-        {!text.trim() && !analyzing && !(guest && guestLimited) && (
-          <p className="mt-3 text-center text-sm text-amber-300">{t("analyze.emptyHint")}</p>
-        )}
-
 
         {/* The guest's allowance rides on the card's own bottom edge rather
             than stacking another block under the button. */}
