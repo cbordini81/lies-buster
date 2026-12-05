@@ -21,8 +21,13 @@ import AppStorePrompt from "@/components/AppStorePrompt";
 // The phone and tablet screens are a separate composition (the one in Home), so
 // nothing here is ever reached below the desktop breakpoint.
 const LABEL = "block text-[12px] font-semibold uppercase tracking-[0.14em] text-gold";
+// The gold ring is the only ring the field may show. The shared field styles
+// underneath bring their own near-white focus-visible ring, and both were drawn
+// at once — a white ring inside a gold one every time the box was clicked into.
+// Naming the ring on the same focus-visible variant lets the field's own ring
+// replace the shared one instead of stacking on top of it.
 const FIELD =
-  "w-full rounded-xl border border-neutral-800 bg-neutral-800/70 px-4 text-[16px] text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-gold/30";
+  "w-full rounded-xl border border-neutral-800 bg-neutral-800/70 px-4 text-[16px] text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/30 focus-visible:ring-offset-0";
 
 export default function AnalyzeDesktop({
   lang,
@@ -107,11 +112,13 @@ export default function AnalyzeDesktop({
           id="message-text"
           value={text}
           onChange={(e) => setText(e.target.value)}
-          // With a keyboard, Enter sends the message for reading — the way a
-          // message is sent everywhere else on a computer. Shift+Enter still
-          // breaks the line, and an unfinished IME composition is left alone.
+          // Enter breaks the line, as it does in every box on a computer: this
+          // one holds a whole message or email, and it must never be sent half
+          // composed. The reading is sent with Ctrl/⌘+Enter, or the button
+          // below. An unfinished IME composition is left alone.
           onKeyDown={(e) => {
-            if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
+            if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+            if (!(e.metaKey || e.ctrlKey)) return;
             e.preventDefault();
             if (analyzing || (guest && guestLimited) || !text.trim()) return;
             onAnalyze();

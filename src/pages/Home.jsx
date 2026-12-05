@@ -845,13 +845,14 @@ export default function Home() {
                 value={text}
                 onChange={(e) => changeText(e.target.value)}
                 // On a phone the return key sends the message for reading, the
-                // same as a keyboard's Enter does on a computer — so it is
-                // labelled Send and runs the analysis instead of adding a line.
+                // same way it does in a messaging app, so it is labelled Send.
+                // Only a return that can actually send is taken: an empty or
+                // busy box keeps its line break, so the key never goes dead.
                 enterKeyHint="send"
                 onKeyDown={(e) => {
                   if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
-                  e.preventDefault();
                   if (analyzing || (guest && guestLimited) || !text.trim()) return;
+                  e.preventDefault();
                   runAnalysis();
                 }}
                 maxLength={20000}
