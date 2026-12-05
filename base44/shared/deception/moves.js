@@ -198,6 +198,15 @@ export function applyMoves(parameters, rawText, lang = "en") {
       let at = flat.indexOf(n);
       while (at !== -1) {
         const after = flat.slice(at + n.length, at + n.length + 22);
+        // A vague word pinned to a number gives a checkable detail — an hour
+        // ("around seven", "about 8:30") or a count — so it is precision rather
+        // than ambiguity and does not fire. Vagueness pinned to a day, a place
+        // or a name still does.
+        const pinnedToNumber = /^\s*(?:\d{1,2}[:.]\d{2}|(?:\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b)/.test(after);
+        if (pinnedToNumber) {
+          at = flat.indexOf(n, at + 1);
+          continue;
+        }
         if (/\d/.test(after) || NUMBER_WORD.test(after)) return true;
         at = flat.indexOf(n, at + 1);
       }

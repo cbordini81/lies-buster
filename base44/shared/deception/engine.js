@@ -1576,7 +1576,14 @@ export function analyzeText(rawText, lang = "en") {
 
   // 16
   {
-    const hits = first(20).filter((w) => WORDS_16.includes(w));
+    // A word another marker has already claimed is not filed a second time
+    // here: "I swear" is excessive reassurance (38), so the "swear" inside it
+    // must not also read as an accusatory word in the opening.
+    const claimedByReassurance = new Set(
+      REASSURANCE_38.filter((p) => squashed.includes(normalize(p)))
+        .flatMap((p) => normalize(p).split(" "))
+    );
+    const hits = first(20).filter((w) => WORDS_16.includes(w) && !claimedByReassurance.has(w));
     params.push(mk(16, { triggered: hits.length > 0, words: hits.join(", ") },
       "Accusatory words in first 20 words",
       hits.length ? `Found "${hits.join(", ")}" in the opening words.` : "None of those words in the first 20 words."));
@@ -1687,9 +1694,26 @@ export function analyzeText(rawText, lang = "en") {
     }
     const allow = new Set(["hi there", "hey there", "good morning", "good night", "thank you", "take care", "see you", "lets talk", "lets go", "my bad", "im sorry", "i see", "you know", "you too", "no worries", "love you", "miss you", "ciao ciao", "ti amo", "grazie mille"]);
     if (!slips.length) {
+      // A two-word group is only a slip when it is a fragment. "Nothing
+      // happened." is a whole sentence — a subject and its verb — so a group
+      // whose second word is a verb is left alone; "the car." or "not my
+      // problem." still counts.
+      const VERBS_25 = new Set([
+        "is", "was", "were", "are", "am", "be", "been", "do", "does", "did", "done",
+        "have", "has", "had", "will", "would", "can", "could", "should", "might", "must",
+        "got", "get", "gets", "go", "goes", "went", "come", "comes", "came",
+        "know", "knows", "think", "thinks", "say", "says", "said", "tell", "tells", "told",
+        "want", "wants", "need", "needs", "remember", "forget", "forgot",
+        "happen", "happens", "happened", "lie", "lies", "lied", "stay", "stayed",
+        "sleep", "slept", "work", "worked", "try", "tried", "call", "called",
+        "text", "texted", "wait", "waited", "left", "leave", "forgive", "apologize",
+        "ero", "era", "sono", "stato", "fatto", "detto", "ricordo", "successo",
+        "estaba", "estuve", "fue", "paso", "recuerdo", "siento",
+      ]);
       for (const s of splitSentences(raw)) {
-        const wc = (s.match(/[A-Za-zÀ-ÿ''-]+/g) || []).length;
-        if (wc === 2 && !allow.has(normalize(s))) {
+        const words = s.match(/[A-Za-zÀ-ÿ''-]+/g) || [];
+        const second = (words[1] || "").toLowerCase();
+        if (words.length === 2 && !allow.has(normalize(s)) && !VERBS_25.has(second) && !isPastTense(second)) {
           slips.push(`two-word fragment "${s}"`);
           break;
         }
