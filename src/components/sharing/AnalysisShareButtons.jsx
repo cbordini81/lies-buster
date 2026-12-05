@@ -54,10 +54,10 @@ export default function AnalysisShareButtons({ result, subjectName, expert }) {
   const deceit = result?.deceit_score ?? 0;
   const scoreLine =
     lang === "it"
-      ? `Lies Buster ha letto questo messaggio: ${truth}% veritiero, ${deceit}% ingannevole.`
+      ? `Lies Buster ha analizzato questo messaggio: ${truth}% veritiero, ${deceit}% ingannevole.`
       : lang === "es"
-      ? `Lies Buster leyó este mensaje: ${truth}% veraz, ${deceit}% engañoso.`
-      : `Lies Buster read this message: ${truth}% truthful, ${deceit}% deceptive.`;
+      ? `Lies Buster analizó este mensaje: ${truth}% veraz, ${deceit}% engañoso.`
+      : `Lies Buster analyzed this message: ${truth}% truthful, ${deceit}% deceptive.`;
   const siteUrl = "https://liesbuster.com/";
   const openShare = (url) => window.open(url, "_blank", "noopener,noreferrer");
 

@@ -179,15 +179,15 @@ const REASON_WHY = {
 const OPENINGS = {
   en: {
     truthful: "The overall verdict leans truthful, but a few markers still came up, and they're worth a straight look before you move on. Here's each one, plainly, what the actual words do, and why the message still reads as sincere on the whole.",
-    deceitful: "The overall verdict leans deceitful, and there's no kind way to pretty that up — so let's be straight about what's here. Every marker that fired, the actual words behind it, what those words do, and what the pattern suggests when you line them up. You deserve an honest read, not a softened one.",
+    deceitful: "The overall verdict leans deceitful, and there's no kind way to pretty that up — so let's be straight about what's here. Every marker that fired, the actual words behind it, what those words do, and what the pattern suggests when you line them up. You deserve an honest verdict, not a softened one.",
   },
   it: {
     truthful: "Il verdetto generale è sincero, ma alcuni indicatori sono emersi, e meritano uno sguardo onesto prima di andare avanti. Ecco ognuno di essi, spiegato chiaramente: cosa fanno le parole reali, e perché nel complesso il messaggio resta sincero.",
-    deceitful: "Il verdetto generale è ingannevole, e non c'è un modo gentile di abbellirlo — quindi parliamone chiaramente. Ogni indicatore attivato, le parole reali che lo hanno acceso, cosa fanno quelle parole e cosa suggerisce lo schema quando le metti in fila. Meriti una lettura onesta, non addolcita.",
+    deceitful: "Il verdetto generale è ingannevole, e non c'è un modo gentile di abbellirlo — quindi parliamone chiaramente. Ogni indicatore attivato, le parole reali che lo hanno acceso, cosa fanno quelle parole e cosa suggerisce lo schema quando le metti in fila. Meriti un verdetto onesto, non addolcito.",
   },
   es: {
     truthful: "El veredicto general es sincero, pero algunos indicadores surgieron, y merecen una mirada honesta antes de seguir. Aquí está cada uno, claramente, qué hacen las palabras reales, y por qué el mensaje en conjunto se lee como sincero.",
-    deceitful: "El veredicto general es engañoso, y no hay una forma amable de adornarlo — así que hablemos claro de lo que hay. Cada indicador activado, las palabras reales detrás, qué hacen esas palabras y qué sugiere el patrón cuando los alineas. Mereces una lectura honesta, no suavizada.",
+    deceitful: "El veredicto general es engañoso, y no hay una forma amable de adornarlo — así que hablemos claro de lo que hay. Cada indicador activado, las palabras reales detrás, qué hacen esas palabras y qué sugiere el patrón cuando los alineas. Mereces un veredicto honesto, no suavizado.",
   },
 };
 
@@ -199,15 +199,15 @@ const CONNECTORS = {
 
 const OVERALL = {
   en: {
-    truthful: "When you line those up, the picture is this: the markers that fired are mild, and they don't tip the message into deception. The direct, consistent language around them carries more weight, so the read lands on the truthful side. A flag or two isn't a verdict — it's a flag. You don't ignore it, but you don't build a case on it either. You notice it, you set it down, and you keep your eyes open.",
+    truthful: "When you line those up, the picture is this: the markers that fired are mild, and they don't tip the message into deception. The direct, consistent language around them carries more weight, so the verdict lands on the truthful side. A flag or two isn't a verdict — it's a flag. You don't ignore it, but you don't build a case on it either. You notice it, you set it down, and you keep your eyes open.",
     deceitful: "When you line those up, a pattern comes through — and it's not random. These signals lean the same direction, and together they suggest the message is doing more than simply communicating. You can't take them one at a time and explain each one away; you have to look at the whole of it and ask whether they'd all point the same way by accident. That's not how patterns work. This is something to read with your eyes open and your feet on the ground.",
   },
   it: {
-    truthful: "Quando li metti in fila, il quadro è questo: gli indicatori attivati sono lievi, e non fanno pendere il messaggio verso l'inganno. Il linguaggio diretto e coerente che li circonda pesa di più, quindi la lettura resta sul lato sincero. Un campanello o due non sono un verdetto — sono un campanello. Non lo ignori, ma non ci costruisci sopra un caso. Lo noti, lo metti da parte e tieni gli occhi aperti.",
+    truthful: "Quando li metti in fila, il quadro è questo: gli indicatori attivati sono lievi, e non fanno pendere il messaggio verso l'inganno. Il linguaggio diretto e coerente che li circonda pesa di più, quindi il verdetto resta sul lato sincero. Un campanello o due non sono un verdetto — sono un campanello. Non lo ignori, ma non ci costruisci sopra un caso. Lo noti, lo metti da parte e tieni gli occhi aperti.",
     deceitful: "Quando li metti in fila, emerge uno schema — e non è casuale. Questi segnali pendono nella stessa direzione e, insieme, suggeriscono che il messaggio sta facendo più che comunicare e basta. Non puoi prenderli uno alla volta e spiegare ognuno per conto suo; devi guardare il quadro intero e chiederti se potessero puntare tutti nella stessa direzione per caso. Non è così che funzionano gli schemi. È qualcosa da leggere con gli occhi aperti e i piedi per terra.",
   },
   es: {
-    truthful: "Cuando los alineas, el cuadro es este: los indicadores que se activaron son leves, y no inclinan el mensaje hacia el engaño. El lenguaje directo y coherente que los rodea pesa más, así que la lectura se queda del lado sincero. Una o dos señales no son un veredicto — son una señal. No la ignoras, pero tampoco construyes un caso sobre ella. La notas, la dejas, y mantienes los ojos abiertos.",
+    truthful: "Cuando los alineas, el cuadro es este: los indicadores que se activaron son leves, y no inclinan el mensaje hacia el engaño. El lenguaje directo y coherente que los rodea pesa más, así que el veredicto se queda del lado sincero. Una o dos señales no son un veredicto — son una señal. No la ignoras, pero tampoco construyes un caso sobre ella. La notas, la dejas, y mantienes los ojos abiertos.",
     deceitful: "Cuando los alineas, se ve un patrón — y no es al azar. Estas señales inclinan en la misma dirección, y juntas sugieren que el mensaje está haciendo más que simplemente comunicar. No puedes tomarlos uno a uno y explicarlos cada uno; tienes que mirar el cuadro entero y preguntarte si todos apuntarían en la misma dirección por casualidad. Así no funcionan los patrones. Es algo que conviene leer con los ojos abiertos y los pies en la tierra.",
   },
 };

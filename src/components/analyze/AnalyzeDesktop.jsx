@@ -165,7 +165,7 @@ export default function AnalyzeDesktop({
           className="mt-3 h-[52px] w-full rounded-xl border-gold/40 bg-neutral-900 text-[15px] font-semibold text-gold-light hover:border-gold/70 hover:bg-neutral-800 active:scale-[0.99]"
         >
           <Sparkles className="mr-2 h-4 w-4" />
-          {lang === "it" ? "Guarda una lettura di esempio" : lang === "es" ? "Ver una lectura de ejemplo" : "See a sample reading"}
+          {lang === "it" ? "Guarda un'analisi di esempio" : lang === "es" ? "Ver un análisis de ejemplo" : "See a sample analysis"}
         </Button>
 
         {!text.trim() && !analyzing && !(guest && guestLimited) && (

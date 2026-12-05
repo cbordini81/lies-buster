@@ -36,10 +36,10 @@ export default function AnalysisResults({ result, text, subjectName }) {
   // is a linguistic opinion, never a verdict about a person.
   const disclaimer =
     lang === "it"
-      ? "Lies Buster offre una lettura linguistica del testo che incolli. Non è una macchina della verità e non sostituisce un parere legale, medico o professionale. Usalo solo a scopo informativo e di riflessione."
+      ? "Lies Buster offre un'analisi linguistica del testo che incolli. Non è una macchina della verità e non sostituisce un parere legale, medico o professionale. Usalo solo a scopo informativo e di riflessione."
       : lang === "es"
-      ? "Lies Buster ofrece una lectura lingüística del texto que pegas. No es un detector de mentiras y no sustituye el asesoramiento legal, médico o profesional. Úsalo solo con fines informativos y de reflexión."
-      : "Lies Buster offers a linguistic reading of the text you paste. It is not a lie detector, and it is not a substitute for legal, medical or professional advice. Use it for information and reflection only.";
+      ? "Lies Buster ofrece un análisis lingüístico del texto que pegas. No es un detector de mentiras y no sustituye el asesoramiento legal, médico o profesional. Úsalo solo con fines informativos y de reflexión."
+      : "Lies Buster offers a linguistic analysis of the text you paste. It is not a lie detector, and it is not a substitute for legal, medical or professional advice. Use it for information and reflection only.";
 
   return localize(
     <div className="mt-8 space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-500">

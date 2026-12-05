@@ -898,7 +898,7 @@ export default function Home() {
                 className="mt-2.5 h-11 w-full rounded-xl border-gold/40 bg-neutral-900 text-[15px] font-semibold text-gold-light hover:border-gold/70 hover:bg-neutral-800 active:scale-95"
               >
                 <Sparkles className="w-4 h-4 mr-2" />
-                {lang === "it" ? "Guarda una lettura di esempio" : lang === "es" ? "Ver una lectura de ejemplo" : "See a sample reading"}
+                {lang === "it" ? "Guarda un'analisi di esempio" : lang === "es" ? "Ver un análisis de ejemplo" : "See a sample analysis"}
               </Button>
 
               {/* Asked after the action, never before it: the message is what
