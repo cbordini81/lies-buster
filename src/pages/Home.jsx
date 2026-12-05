@@ -71,7 +71,6 @@ import { playClickSound } from "@/lib/clickSound";
 import { LOGO_URL } from "@/components/BrandMark";
 import { applyHead } from "@/lib/blogHead";
 import { headFor } from "@/lib/appHead";
-import ResultPlaceholder from "@/components/analyze/ResultPlaceholder";
 import MethodologySection from "@/components/features/MethodologySection";
 import KeywordHeadings from "@/components/seo/KeywordHeadings";
 import { trackEvent, visitorId } from "@/lib/visitorTracking";
@@ -920,8 +919,7 @@ export default function Home() {
           {/* The reading: beside the tool on a desktop, under it on a phone. */}
           <div className="mt-6 lg:mt-0">
             <div ref={resultsRef}>
-              {result ?
-              <>
+              {result && <>
                   <AnalysisResults result={result} text={analyzedText} subjectName={subjectName} />
 
                   <div className="mt-4 flex justify-center">
@@ -955,8 +953,7 @@ export default function Home() {
                       <Check className="w-3.5 h-3.5" /> {t("analyze.savedFlash")}
                     </p>
                   }
-                </> :
-              <ResultPlaceholder />
+                </>
               }
             </div>
 

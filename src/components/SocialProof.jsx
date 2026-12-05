@@ -23,13 +23,6 @@ const COPY = {
 
 const LOCALES = { en: "en-AU", it: "it-IT", es: "es-ES" };
 
-// A member's own words, kept exactly as they were written and never translated:
-// a testimonial in the member's voice only means something verbatim.
-const TESTIMONIAL = {
-  text: "Wow, This actually works!!! and the extra features are amazing! I just saved myself a decade of Therapy!",
-  author: "princess88",
-};
-
 export default function SocialProof({ layout = "stacked", children }) {
   const { lang } = useLanguage();
   const [count, setCount] = useState(null);
@@ -52,12 +45,11 @@ export default function SocialProof({ layout = "stacked", children }) {
 
   const copy = COPY[lang] || COPY.en;
 
-  // The desktop band: the same three things — the live count, the credential
-  // behind it, and a member's own words — laid out as three columns under the
-  // tool instead of stacked inside one column beside it.
+  // The desktop band: the live count and the credential behind it, laid out as
+  // two columns under the tool instead of stacked beside it.
   if (layout === "band") {
     return (
-      <div className="grid grid-cols-3 gap-0">
+      <div className="grid grid-cols-2 gap-0">
         <div className="pr-10">
           <p className="flex min-h-[1.15rem] items-baseline gap-3">
             {count !== null &&
@@ -71,16 +63,6 @@ export default function SocialProof({ layout = "stacked", children }) {
           </p>
           <p className="mt-5 text-sm leading-relaxed text-neutral-400">{copy.credential}</p>
         </div>
-
-        <figure className="border-l border-neutral-800 px-10">
-          <blockquote className="text-[1.35rem] leading-snug text-neutral-200">
-            &ldquo;{TESTIMONIAL.text}&rdquo;
-          </blockquote>
-          <figcaption className="mt-5 text-sm text-neutral-400">
-            <span className="mb-3 block h-px w-8 bg-gold/70" />
-            — {TESTIMONIAL.author}
-          </figcaption>
-        </figure>
 
         <div className="border-l border-neutral-800 pl-10">{children}</div>
       </div>
@@ -103,12 +85,6 @@ export default function SocialProof({ layout = "stacked", children }) {
         }
       </p>
       <p className="text-[13px] text-neutral-300 leading-relaxed">{copy.credential}</p>
-      <figure className="mt-1 w-full max-w-md rounded-xl border border-neutral-800 bg-neutral-900/60 px-4 py-3 text-left">
-        <blockquote className="text-[13px] leading-relaxed text-neutral-300">
-          &ldquo;{TESTIMONIAL.text}&rdquo;
-        </blockquote>
-        <figcaption className="mt-1.5 text-xs font-medium text-amber-300">— {TESTIMONIAL.author}</figcaption>
-      </figure>
     </div>
   );
 }
