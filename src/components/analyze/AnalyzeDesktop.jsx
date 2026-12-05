@@ -107,7 +107,7 @@ export default function AnalyzeDesktop({
         />
 
         <label className={`${LABEL} mt-7`} htmlFor="message-text">
-          {lang === "it" ? "Il messaggio da leggere" : lang === "es" ? "El mensaje que quieres leer" : "The message to read"}
+          {lang === "it" ? "Il messaggio da analizzare" : lang === "es" ? "El mensaje que quieres analizar" : "The message to analyze"}
         </label>
         <Textarea
           id="message-text"

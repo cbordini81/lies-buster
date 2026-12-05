@@ -838,7 +838,7 @@ export default function Home() {
               {/* The box carries its own visible label: a placeholder alone
                   disappears the moment a message is typed into it. */}
               <label htmlFor="message-text" className="mb-1.5 block text-sm font-medium text-neutral-200">
-                {lang === "it" ? "Il messaggio da leggere" : lang === "es" ? "El mensaje que quieres leer" : "The message to read"}
+                {lang === "it" ? "Il messaggio da analizzare" : lang === "es" ? "El mensaje que quieres analizar" : "The message to analyze"}
               </label>
               <div className="relative">
                 <Textarea
