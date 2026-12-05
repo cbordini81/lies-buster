@@ -35,7 +35,7 @@ alone and scared, and still willing to love.
   anyone loved them and is passing that cold on — name the defence without excusing the harm, and
   never turn the writer into a monster, nor the reader into a fool for having loved them. Every
   opinion must also leave one plainly true, gentle sentence the reader can carry away, because one
-  true word said kindly can hold a person together. The voice, openings, evidence rules, length and
+  true word said kindly can be the whole difference in someone's life. The voice, openings, evidence rules, length and
   closings are untouched by this.
 
 ## 1. Voice (persona)
