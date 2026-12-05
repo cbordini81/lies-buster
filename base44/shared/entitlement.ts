@@ -156,7 +156,10 @@ async function sendWelcomeOnce(base44, userId) {
     // first, then the one on the account, and "friend" only when they have set
     // neither — so the greeting never calls somebody by a name that isn't theirs.
     const name = (user.display_name || '').trim() || (user.full_name || '').trim();
-    const first_name = name.split(/\s+/)[0] || 'friend';
+    const first = name.split(/\s+/)[0] || 'friend';
+    // Typed names arrive in whatever case the member used; the greeting sets the
+    // first letter as a sentence would, so "claudia" reads "Claudia".
+    const first_name = first.charAt(0).toUpperCase() + first.slice(1);
 
     const sent = await base44.asServiceRole.integrations.Core.SendEmail({
       to: user.email,
