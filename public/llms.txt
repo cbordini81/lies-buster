@@ -18,7 +18,7 @@ Lies Buster does not tell you whether a factual claim is true. It reports langua
 
 - Two analyses are free for a visitor, with no account and no card.
 - A membership starts with a 7-day free week; the first charge lands when it ends, and it can be cancelled before then.
-- An analysis run by a visitor is not stored. A member's analyses are saved only in their own history, which they can open and delete at any time.
+- Nothing you paste is ever shared with anyone else. Analyses you save appear only in your own history, which you can open or delete at any time.
 - Supported languages: English, Italian, Spanish.
 - Lies Buster is not a lie detector, and its scores are not determinations of fact about any person.
 

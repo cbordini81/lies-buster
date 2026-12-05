@@ -1,7 +1,9 @@
-// The messages behind "No message handy? Try an example".
+// The messages behind "See a sample reading".
 //
-// Ten of them per language, so a visitor can press the button again and again
-// and always meet a different message instead of the same one.
+// They live here, on the server, because the sample is read there: the browser
+// only says which language it wants, and gets back one of these messages with
+// its finished reading. Ten per language take turns, so pressing the button
+// again brings a different message instead of the same one.
 const SAMPLES = {
   en: [
     "I was at home the whole night, I swear. Why are you even asking me that? You always do this. I have a kind heart and you know it. Nothing happened. If you keep accusing me I don't know what to tell you.",

@@ -87,7 +87,7 @@ Where and how much: in the browser at https://liesbuster.com, in English, Italia
   },
   {
     q: "How do I check a message with Lies Buster, and is it private?",
-    a: `Open https://liesbuster.com, paste the message into the box and press Analyze; the result appears in seconds, and no account is needed for the first two analyses in total. Your text is used only to produce your result: a visitor's analysis is not stored anywhere, a member's analyses are saved to their own private history that only they can open and delete, and Lies Buster does not sell personal information or run advertising networks or cross-site tracking pixels.
+    a: `Open https://liesbuster.com, paste the message into the box and press Analyze; the result appears in seconds, and no account is needed for the first two analyses in total. Your text is used only to produce your result, and nothing you paste is ever shared with anyone else: analyses you save appear only in your own private history, which only you can open and delete. Lies Buster does not sell personal information or run advertising networks or cross-site tracking pixels.
 
 Only submit text you have a lawful right to share. The full policy is at https://liesbuster.com/privacy, and to have everything deleted you can delete the account inside the app or email support@liesbuster.com.`,
   },

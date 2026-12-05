@@ -6,7 +6,7 @@ import lazyWithRetry from "@/lib/lazyWithRetry";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { ShieldCheck, RotateCcw, History, Search, GitCompare, Check, Orbit, MessagesSquare, Quote } from "lucide-react";
+import { ShieldCheck, RotateCcw, History, Search, GitCompare, Check, Orbit, MessagesSquare, Quote, Sparkles } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
@@ -74,7 +74,6 @@ import { headFor } from "@/lib/appHead";
 import ResultPlaceholder from "@/components/analyze/ResultPlaceholder";
 import MethodologySection from "@/components/features/MethodologySection";
 import KeywordHeadings from "@/components/seo/KeywordHeadings";
-import { nextSample } from "@/lib/sampleMessages";
 import { trackEvent, visitorId } from "@/lib/visitorTracking";
 
 
@@ -388,12 +387,29 @@ export default function Home() {
 
 
       // ignore save errors — result still displays
-    }};const runSample = () => {
-    // A visitor with nothing to paste still gets to see what the tool does. Ten
-    // messages per language take turns, so pressing it again brings a new one.
-    const sample = nextSample(lang);
-    setText(sample);
-    runAnalysis(sample);
+    }};const runSample = async () => {
+    // A visitor with nothing to paste still gets to see what the tool does. The
+    // message is the app's own, read on the server from the app's fixed set, so
+    // the sample costs the visitor nothing: it never spends one of the two free
+    // analyses and is never recorded as something a visitor brought.
+    if (analyzing) return;
+    playClick();
+    setAnalyzing(true);
+    try {
+      const response = await base44.functions.invoke("sample-reading", { lang });
+      const data = response.data;
+      setText(data.text);
+      setAnalyzedText(data.text);
+      setResult(data.result);
+      setSaved(false);
+      setShowFeed(false);
+    } catch (e) {
+      toast({
+        title: lang === "it" ? "Esempio non disponibile" : lang === "es" ? "Ejemplo no disponible" : "Sample unavailable",
+        description: lang === "it" ? "Riprova tra poco." : lang === "es" ? "Vuelve a intentarlo en un momento." : "Please try again in a moment.",
+      });
+    }
+    setAnalyzing(false);
   };const saveAnalysis = async () => {
     if (!isAuthenticated) { navigateToLogin(); return; }
     if (!result) return;
@@ -783,11 +799,6 @@ export default function Home() {
         <KeywordHeadings />
         </> :
         <>
-        {/* The same introduction the desktop screen opens with: why this reading
-            is different, in its short form, with the rest one tap away. It is
-            the page's own content, not a prompt — a visitor meets it, a member
-            meets it once — and the profile menu can open it again in full. */}
-        <FirstVisitIntro forceOpen={forceIntro} onClose={() => setForceIntro(false)} />
         <PullToRefresh onRefresh={refreshAnalyze}>
         {/* The tool is the page. From the desktop breakpoint the reading it
             returns sits beside it, so the instrument and its verdict are in view
@@ -800,13 +811,6 @@ export default function Home() {
             <div className="mb-5">
               <h1 className="text-[2rem] sm:text-4xl lg:text-[2.6rem] font-semibold tracking-tight text-amber-300 leading-[1.1]">{t("analyze.heading")}</h1>
               <p className="mt-2.5 max-w-lg text-[15px] sm:text-base text-neutral-400 leading-relaxed">{t("analyze.subheading")}</p>
-              {/* Nothing to paste yet? One tap fills the box with an example and
-                  reads it. It sits at the top of the screen, before the form. */}
-              {!analyzing && !(guest && guestLimited) &&
-              <button onClick={runSample} className="mt-4 inline-flex items-center gap-2 rounded-full border border-neutral-700 bg-neutral-900 px-4 py-2 text-[14px] font-medium text-neutral-300 transition hover:border-gold/60 hover:text-gold active:scale-95">
-                {lang === "it" ? "Non hai un messaggio? Prova un esempio" : lang === "es" ? "¿No tienes un mensaje? Prueba un ejemplo" : "No message handy? Try an example"}
-              </button>
-              }
             </div>
 
             <Card className="p-4 sm:p-6 rounded-2xl border-neutral-800 bg-neutral-900 shadow-xl shadow-black/30 ring-1 ring-white/5">
@@ -840,11 +844,25 @@ export default function Home() {
                   {analyzing ? (lang === "it" ? "Analisi…" : lang === "es" ? "Analizando…" : "Analyzing…") : t("analyze.analyzeBtn")}
                 </Button>
               </div>
+
               {/* The button stays the page's red call to action; this says why a
                   tap does nothing yet, instead of leaving it looking switched off. */}
               {!text.trim() && !analyzing && !(guest && guestLimited) &&
               <p className="mt-2.5 text-[13px] text-amber-300 text-center sm:text-right">{t("analyze.emptyHint")}</p>
               }
+
+              {/* Nothing to paste yet? This is the second thing on the card: one
+                  tap and a finished reading appears, made from the app's own
+                  message rather than the visitor's, so it costs nothing. */}
+              <Button
+                variant="outline"
+                onClick={runSample}
+                disabled={analyzing}
+                className="mt-2.5 h-11 w-full rounded-xl border-gold/40 bg-neutral-900 text-[15px] font-semibold text-gold-light hover:border-gold/70 hover:bg-neutral-800 active:scale-95"
+              >
+                <Sparkles className="w-4 h-4 mr-2" />
+                {lang === "it" ? "Guarda una lettura di esempio" : lang === "es" ? "Ver una lectura de ejemplo" : "See a sample reading"}
+              </Button>
 
               {/* Asked after the action, never before it: the message is what
                   someone came to have read, and whose it is stays optional. */}
@@ -879,6 +897,13 @@ export default function Home() {
                 onSeePlans={() => { playClick(); setTab("plans"); }} />
               }
             </Card>
+
+            {/* Why this reading is different, read straight after the tool
+                rather than in front of it: the message box and the Analyse
+                button are what a visitor came for. It is the page's own content,
+                not a prompt — a visitor meets it, a member meets it once — and
+                the profile menu can open it again in full. */}
+            <FirstVisitIntro forceOpen={forceIntro} onClose={() => setForceIntro(false)} />
 
             {/* The store listing is offered once the tool has been seen, never
                 in front of it: an iPhone visitor meets the message box first. */}
@@ -931,7 +956,7 @@ export default function Home() {
                     </p>
                   }
                 </> :
-              <ResultPlaceholder className="hidden lg:block" />
+              <ResultPlaceholder />
               }
             </div>
 

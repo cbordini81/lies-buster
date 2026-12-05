@@ -115,7 +115,7 @@ const SECTIONS = [
 export default function Privacy() {
   useEffect(() => applyHead({
     title: "Privacy policy — how Lies Buster handles your messages",
-    description: "What Lies Buster collects, why, who it is shared with, and how to have it deleted. A visitor's analysis is not stored; a member's analyses stay in their own history.",
+    description: "What Lies Buster collects, why, and how to have it deleted. Nothing you paste is ever shared with anyone else.",
     canonical: "https://liesbuster.com/privacy",
     type: "website",
   }), []);

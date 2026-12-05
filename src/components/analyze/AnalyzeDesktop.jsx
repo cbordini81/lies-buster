@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { ShieldCheck, RotateCcw, History, Check, Quote } from "lucide-react";
+import { ShieldCheck, RotateCcw, History, Check, Quote, Sparkles } from "lucide-react";
 import AnalysisResults from "@/components/AnalysisResults";
 import FirstVisitIntro from "@/components/FirstVisitIntro";
 import GuestLimitNote from "@/components/GuestLimitNote";
@@ -88,17 +88,6 @@ export default function AnalyzeDesktop({
         {t("analyze.subheading")}
       </p>
 
-      {/* Nothing to paste yet? One tap fills the box with an example and reads
-          it, so a first visitor sees a result without typing anything. It sits
-          at the top of the screen, before the form, where it is seen. */}
-      {!analyzing && !(guest && guestLimited) && (
-        <button
-          onClick={onSample}
-          className="mt-6 inline-flex items-center gap-2 rounded-full border border-neutral-700 bg-neutral-900 px-5 py-2.5 text-[15px] font-medium text-neutral-300 transition hover:border-gold/60 hover:text-gold active:scale-95"
-        >
-          {lang === "it" ? "Non hai un messaggio? Prova un esempio" : lang === "es" ? "¿No tienes un mensaje? Prueba un ejemplo" : "No message handy? Try an example"}
-        </button>
-      )}
 
       {/* The stage: the only card asking for input, and the only filled red
           action on the screen. It takes the full width of the page. */}
@@ -144,6 +133,19 @@ export default function AnalyzeDesktop({
         >
           <ShieldCheck className={`w-5 h-5 mr-2${analyzing ? " animate-pulse" : ""}`} />
           {analyzing ? (lang === "it" ? "Analisi…" : lang === "es" ? "Analizando…" : "Analyzing…") : t("analyze.analyzeBtn")}
+        </Button>
+
+        {/* The sample sits directly under the main action: nothing to paste yet
+            is the most common reason to leave, and this answers it in one tap.
+            It reads the app's own message, so it costs the visitor nothing. */}
+        <Button
+          variant="outline"
+          onClick={onSample}
+          disabled={analyzing}
+          className="mt-3 h-[52px] w-full rounded-xl border-gold/40 bg-neutral-900 text-[15px] font-semibold text-gold-light hover:border-gold/70 hover:bg-neutral-800 active:scale-[0.99]"
+        >
+          <Sparkles className="mr-2 h-4 w-4" />
+          {lang === "it" ? "Guarda una lettura di esempio" : lang === "es" ? "Ver una lectura de ejemplo" : "See a sample reading"}
         </Button>
 
         {!text.trim() && !analyzing && !(guest && guestLimited) && (
