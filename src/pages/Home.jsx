@@ -783,15 +783,11 @@ export default function Home() {
         <KeywordHeadings />
         </> :
         <>
-        {/* On a phone the analyser is the page: everything the app does lives
-            behind the About button at the foot of the screen, so the intro is
-            no longer a block sitting on top of the tool. It still opens from
-            the profile menu when a member asks for it. */}
-        {forceIntro && (
-          <div className="mb-4">
-            <FirstVisitIntro forceOpen onClose={() => setForceIntro(false)} />
-          </div>
-        )}
+        {/* The same introduction the desktop screen opens with: why this reading
+            is different, in its short form, with the rest one tap away. It is
+            the page's own content, not a prompt — a visitor meets it, a member
+            meets it once — and the profile menu can open it again in full. */}
+        <FirstVisitIntro forceOpen={forceIntro} onClose={() => setForceIntro(false)} />
         <PullToRefresh onRefresh={refreshAnalyze}>
         {/* The tool is the page. From the desktop breakpoint the reading it
             returns sits beside it, so the instrument and its verdict are in view
