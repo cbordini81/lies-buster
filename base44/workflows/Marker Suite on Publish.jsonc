@@ -1,0 +1,39 @@
+{
+  "name": "Marker Suite on Publish",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "app_publish",
+      "events": [
+        "published"
+      ]
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "marker_suite_on_publish",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "run_marker_suite": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "marker-audit",
+            "args": {
+              "published_at": "${ .trigger.occurred_at }"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Run marker suite",
+            "description": "89 markers, weights, clean messages"
+          }
+        }
+      }
+    ]
+  },
+  "description": "Runs the marker regression suite every time the app is published and reports a failure"
+}

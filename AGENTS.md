@@ -66,6 +66,10 @@ npx skills add base44/skills
   table, the 4.18 scale and the 90% ceiling). A marker that stops firing there has stopped working in
   the app; a weight that changes there was changed without approval. Never edit the suite's own numbers
   to make it pass — fix the rule, or ask the owner first.
+- **The suite also runs on every publish.** The "Marker Suite on Publish" workflow (app_publish
+  trigger) calls the `marker-audit` function, which imports `markerAudit.mjs` and reports its
+  `audit` export: on a failure the run is marked Failed and the owner is emailed the exact failures.
+  A publish itself cannot be blocked from app code, so this reports rather than vetoes.
 
 ## SUPERNOVA — owner's keyword
 

@@ -153,6 +153,14 @@ const CLEAN = [
 
 let failed = 0;
 
+// Every failure is collected as well as printed, so this same suite can run
+// from a backend function at publish time and report what broke.
+const FAILURES = [];
+const log = (message) => {
+  FAILURES.push(message);
+  console.log(message);
+};
+
 const all = analyzeText("Plain sentence about nothing in particular today.", "en").parameters.map((p) => p.number);
 
 // 1. Every marker fires on its own sample.
@@ -162,13 +170,13 @@ for (const [n, text] of SAMPLES) {
   hits.forEach((h) => fired.add(h));
   if (!hits.includes(n)) {
     failed++;
-    console.log(`FAIL marker ${n}: its own sample did not fire it (got ${hits.join(",") || "nothing"})`);
+    log(`FAIL marker ${n}: its own sample did not fire it (got ${hits.join(",") || "nothing"})`);
   }
 }
 for (const n of all) {
   if (!fired.has(n)) {
     failed++;
-    console.log(`FAIL marker ${n}: never fired on any sample`);
+    log(`FAIL marker ${n}: never fired on any sample`);
   }
 }
 
@@ -177,7 +185,7 @@ for (const [lang, n, text] of LANG_SAMPLES) {
   const hit = analyzeText(text, lang).parameters.find((p) => p.number === n);
   if (!hit?.triggered) {
     failed++;
-    console.log(`FAIL marker ${n} (${lang}): sample did not fire it`);
+    log(`FAIL marker ${n} (${lang}): sample did not fire it`);
   }
 }
 
@@ -186,7 +194,7 @@ for (const [lang, text] of CLEAN) {
   const s = scoreAnalysis(analyzeText(text, lang).parameters, lang);
   if (Number(s.deceit_score) >= 12) {
     failed++;
-    console.log(`FAIL clean message (${lang}) scored ${s.deceit_score}%: ${text}`);
+    log(`FAIL clean message (${lang}) scored ${s.deceit_score}%: ${text}`);
   }
 }
 
@@ -210,24 +218,40 @@ for (const n of all) {
   const got = scoreAnalysis([{ number: n, triggered: true, count: 1 }], "en").weightedCount;
   if (Math.abs(got - want) > 0.001) {
     failed++;
-    console.log(`FAIL marker ${n}: weighs ${got}, expected ${want}`);
+    log(`FAIL marker ${n}: weighs ${got}, expected ${want}`);
   }
 }
 // One point of weight is 4.18% of deceit, and the score stops at 90%.
 const oneWeight = scoreAnalysis([{ number: 1, triggered: true, count: 1 }], "en").deceit_score;
 if (oneWeight !== 4.2) {
   failed++;
-  console.log(`FAIL scale: one weight scored ${oneWeight}%, expected 4.2%`);
+  log(`FAIL scale: one weight scored ${oneWeight}%, expected 4.2%`);
 }
 const ceiling = scoreAnalysis([{ number: 85, triggered: true, count: 9 }], "en").deceit_score;
 if (ceiling !== 90) {
   failed++;
-  console.log(`FAIL ceiling: a heavy reading scored ${ceiling}%, expected 90%`);
+  log(`FAIL ceiling: a heavy reading scored ${ceiling}%, expected 90%`);
 }
 
-console.log(
+const summary =
   failed === 0
     ? `PASS — ${all.length} markers fire, ${LANG_SAMPLES.length} language checks, ${CLEAN.length} clean messages stay low, all weights locked.`
-    : `${failed} FAILURES`
-);
-process.exit(failed === 0 ? 0 : 1);
+    : `${failed} FAILURES`;
+console.log(summary);
+
+// The result, for the publish-time run: the backend function imports this
+// module, the whole suite runs as it loads, and it reports these fields.
+export const audit = {
+  ok: failed === 0,
+  summary,
+  failures: FAILURES,
+  markers: all.length,
+  language: LANG_SAMPLES.length,
+  clean: CLEAN.length,
+};
+
+// Only the command line exits with a status. An imported run must leave the
+// runtime alive.
+if (typeof process !== "undefined" && process.argv?.[1]?.endsWith("markerAudit.mjs")) {
+  process.exit(failed === 0 ? 0 : 1);
+}
