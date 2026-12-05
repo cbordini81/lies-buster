@@ -92,19 +92,6 @@ function WhyVerdictImpl({ result }) {
       {open && data && (
         <div className="mt-4 pt-4 border-t border-white/10 animate-in fade-in slide-in-from-top-1 duration-300">
           <p className="text-[15px] leading-relaxed text-neutral-200 whitespace-pre-wrap">{composed.explanation}</p>
-          {Array.isArray(composed.keyReasons) && composed.keyReasons.length > 0 && (
-            <>
-              <h4 className="mt-5 mb-2 text-xs font-semibold uppercase tracking-wide text-amber-300">{t("why.keyReasons")}</h4>
-              <ul className="space-y-2.5">
-                {composed.keyReasons.map((r, i) => (
-                  <li key={i} className="flex items-start gap-2.5 text-sm text-neutral-300 leading-relaxed">
-                    <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
-                    <span>{r}</span>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
         </div>
       )}
     </Card>
