@@ -19,7 +19,8 @@ import {
   IT_CREDIBILITY_ATTACK_74, IT_ABSOLUTE_DENIAL_75, IT_CHARACTER_CLAIM_85,
   PARAM_META_IT, IT_OPINIONS, IT_PREFIXES,
 } from "./it.js";
-import { QUESTION_BACK_32, VICTIM_39_EXTRA, MINIMIZATION_40_EXTRA, CREDIBILITY_ATTACK_74_EXTRA, CONTROL_64_EXTRA, RESPONSIBILITY_59_EXTRA, NARRATIVE_EDITS_67_EXTRA, GUILT_37_FULL, VICTIM_39_FULL, VAGUE_CLOSURE_76_FULL, CHARACTER_CLAIM_85_EXTRA, deflectionHits, narrativeEditLater } from "./extras.js";
+import { QUESTION_BACK_32, VICTIM_39_EXTRA, MINIMIZATION_40_EXTRA, CREDIBILITY_ATTACK_74_EXTRA, CONTROL_64_EXTRA, RESPONSIBILITY_59_EXTRA, NARRATIVE_EDITS_67_EXTRA, GUILT_37_FULL, VICTIM_39_FULL, VAGUE_CLOSURE_76_FULL, CHARACTER_CLAIM_85_EXTRA, MINIMIZATION_40_EXTRA2, REASSURANCE_38_VOUCH, PRECISION_97_BEFORE, PRECISION_97_AFTER, UNNAMED_OFFENSE_87, NAMED_ACT_87, VICTIM_SCRIPT_89, CLOSURE_96, PERMANENCE_96, deflectionHits, narrativeEditLater } from "./extras.js";
+import { SEVERITY, COUNT_CAP } from "./severity.js";
 import {
   ES_CURSE_WORDS, ES_NEGATIVE_WORDS, ES_PAST_TENSE_IRREGULAR, ES_PET_NAMES,
   ES_TOPIC_WORDS_7, ES_WORDS_14, ES_PHRASES_11, ES_WORDS_15, ES_WORDS_16,
@@ -222,7 +223,7 @@ const MINIMIZATION_40 = [
   "just a friend", "just my friend", "only a friend",
   "solo un amico", "solo un amica", "solo amici",
   "solo un amigo", "solo una amiga", "solo amigos",
-  ...MINIMIZATION_40_EXTRA, ...IT_MINIMIZATION_40,
+  ...MINIMIZATION_40_EXTRA, ...MINIMIZATION_40_EXTRA2, ...IT_MINIMIZATION_40,
   ...ES_MINIMIZATION_40,
 ];
 
@@ -1332,72 +1333,6 @@ function repairTypos(text, lang = "en") {
 // Markers the owner has called out as loud signals in their own right, with how
 // heavily each one weighs. Every other marker counts once per instance, exactly
 // as before. Tune a value here to make a marker louder or quieter.
-const SEVERITY = {
-  78: 1, 86: 2,
-  // 87, 89, 96 are the covert-manipulation trio: an apology that never names
-  // what it apologises for, the other person's feelings written for them, and a
-  // farewell that refuses to end. Each is a loud signal in its own right.
-  87: 2, 89: 2, 96: 2,
-};
-
-// How many instances a single marker may contribute. Everything else allows up
-// to three; these are held lower because one occurrence is enough signal, and
-// three of them let a handful of wordings swamp the score.
-const COUNT_CAP = {
-  2: 1, 8: 1, 17: 1, 31: 2, 58: 1, 86: 2,
-  // 28 counts any sentence mentioning "you", which on a message that addresses
-  // someone directly is almost every sentence — held to one so volume alone
-  // cannot carry it. 3 (a past-tense verb in the opening line) likewise weighs
-  // a single hit.
-  3: 1, 28: 1, 64: 2, 72: 2, 73: 2,
-  // 82 and 83 read as one signal each: two instances already cover a message
-  // that keeps pushing the altered version, or keeps leaning on past favours.
-  82: 2, 83: 2,
-  // Two scripted feelings are already the tell; a fourth adds volume, not signal.
-  89: 2,
-};
-
-// 87 — wording that admits wrongdoing in the abstract.
-const UNNAMED_OFFENSE_87 = [
-  "what i did to you", "what i did", "everything i did", "all the things i did",
-  "the things i did", "how i treated you", "the way i treated you",
-  "the mistakes i made", "i made mistakes", "i messed up", "i was wrong",
-  "my fault", "i've blamed myself", "i blamed myself", "i ruined everything",
-  "i ruined us", "i destroyed everything", "i destroyed us", "i hurt you",
-  "quello che ho fatto", "come ti ho trattato", "ho sbagliato",
-  "gli errori che ho fatto", "mi sono rovinato", "lo que hice",
-  "como te trate", "me equivoque", "los errores que cometi", "te lastime",
-];
-
-// A named act, which makes the admission answerable and is therefore not the
-// unnamed-offense pattern at all.
-const NAMED_ACT_87 = /\b(i |ho |he )?(lied|lie|cheated|betrayed|hid|stole|deleted|withheld|omitted|mentito|tradito|nascosto|rubato|cancellato|menti|tradite|escondi|robe|borre)\b/;
-
-// 89 — predictions of what the other person feels, decided or will do.
-const VICTIM_SCRIPT_89 = [
-  "you'll never", "you will never", "you'll always", "you'll hate",
-  "you'll forget", "you'll move on", "you'll be fine", "you'll find someone",
-  "you have let me go", "you've let me go", "i know you", "you probably hate",
-  "you probably think", "you must hate", "you don't want", "you don't care",
-  "you never loved", "you stopped loving", "you made your choice",
-  "non mi parlerai", "mi odierai", "mi hai gia", "lo so che", "ormai mi hai",
-  "no me volveras", "me odiaras", "ya me has", "se que ya", "ya me dejaste", "me has dejado", "se que me odias", "se que me vas a odiar", "se que ya no me quieres",
-];
-
-// 96 — the two halves of a farewell that keeps a hook.
-const CLOSURE_96 = [
-  "take care", "goodbye", "good bye", "best of luck", "good luck",
-  "farewell", "this is the last time", "i won't contact you again",
-  "i will not contact you again", "last message",
-  "abbia cura di te", "abbi cura di te", "stammi bene", "addio", "in bocca al lupo", "buona fortuna",
-  "cuidate", "adios", "buena suerte",
-];
-
-const PERMANENCE_96 = [
-  "forever", "always", "for always", "eternity", "eternally",
-  "per sempre", "sempre", "eternamente", "para siempre", "siempre",
-];
-
 export function analyzeText(rawText, lang = "en") {
   const raw = rawText || "";
   // Misspellings of the marked wordings are repaired before matching, so a
@@ -1885,11 +1820,16 @@ export function analyzeText(rawText, lang = "en") {
     const count = matchedR38.reduce((acc, p) => acc + (squashed.split(normalize(p)).length - 1), 0);
     // One oath in the opening line already over-asserts; further down it takes two.
     const openingOath = matchedR38.some((p) => firstJoined(40).includes(normalize(p)));
-    params.push(mk(38, { triggered: count > 1 || openingOath, count: Math.max(count, 1), matches: matchedR38 },
+    // A promise vouched for by knowing the writer ("you know I would tell you if
+    // something was going on") takes the place of the answer itself, so one is
+    // already the tell — it needs no second oath standing behind it.
+    const vouched = REASSURANCE_38_VOUCH.filter((p) => squashed.includes(normalize(p)));
+    params.push(mk(38, { triggered: count > 1 || openingOath || vouched.length > 0, count: Math.max(count, 1), matches: [...matchedR38, ...vouched] },
       "Excessive reassurance (I promise, I swear…)",
-      count > 1 ? `${count} reassurance phrases — over-asserting trustworthiness.`
-        : openingOath ? `An oath in the opening line ("${matchedR38[0]}") — asserting trustworthiness instead of answering.`
-          : "No excessive reassurance."));
+      vouched.length ? `Reassurance vouched for by knowing the writer ("${vouched[0]}") — the promise stands where an answer should be.`
+        : count > 1 ? `${count} reassurance phrases — over-asserting trustworthiness.`
+          : openingOath ? `An oath in the opening line ("${matchedR38[0]}") — asserting trustworthiness instead of answering.`
+            : "No excessive reassurance."));
   }
 
   // 39
@@ -2458,6 +2398,26 @@ export function analyzeText(rawText, lang = "en") {
       triggered
         ? `Sign-off pairs "${closure[0]}" with "${permanent[0]}" — the message declares itself final while binding the writer to the reader permanently, so the ending is also an invitation to come back.`
         : "No farewell that keeps a hook detected."));
+  }
+
+  // 97 — An exact figure offered unasked, as proof ("ten minutes at most").
+  // The number is precise in a way nobody asked for, and the precision is doing
+  // the work of credibility: a rehearsed figure reads as an alibi rather than as
+  // an answer.
+  {
+    const found = [];
+    const collect = (re) => {
+      const m = squashed.match(re);
+      if (m) m.forEach((x) => { const s = x.trim(); if (s && !found.includes(s)) found.push(s); });
+    };
+    collect(PRECISION_97_BEFORE);
+    collect(PRECISION_97_AFTER);
+    const triggered = found.length > 0;
+    params.push(mk(97, { triggered, phrase: found[0] || "", count: found.length, matches: found.slice(0, 3) },
+      'Unrequested exact precision ("ten minutes at most")',
+      triggered
+        ? `An exact figure is offered unasked ("${found[0]}") — the precision is there to be believed rather than to answer anything, which reads as a rehearsed detail.`
+        : "No unrequested exact figures detected."));
   }
 
   // ─── Scoring (language-agnostic) ─────────────────────────────

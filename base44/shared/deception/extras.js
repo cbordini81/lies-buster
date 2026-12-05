@@ -202,3 +202,102 @@ export function narrativeEditLater(sentences, list, normalize) {
       return list.some((word) => sentence.startsWith(word + " ") || stripped.startsWith(word + " "));
     });
 }
+
+// 40 — The night itself waved away as uninteresting ("that was the night,
+// nothing interesting"). The concern is answered by making the whole evening
+// dull rather than by accounting for it.
+export const MINIMIZATION_40_EXTRA2 = [
+  "nothing interesting", "nothing interesting happened", "nothing much happened",
+  "nothing much going on", "that was the night", "that was the whole night",
+  "that was my night", "nothing to report", "nothing worth reporting",
+  "niente di interessante", "non e successo niente di interessante",
+  "quella era la serata", "nada interesante", "no paso nada interesante",
+  "esa fue la noche",
+];
+
+// 38 — Reassurance offered as a character reference rather than a fact ("you
+// know I would tell you if something was going on"). Distinct from the swearing
+// forms in the base list: here the promise is vouched for by knowing the
+// writer, so nothing about the evening is actually answered.
+export const REASSURANCE_38_VOUCH = [
+  "you know i would tell you", "you know id tell you",
+  "you know i would have told you", "you know id have told you",
+  "if something was going on i would tell you", "if anything was going on i would tell you",
+  "if something happened i would tell you", "you know i tell you everything",
+  "you know i would say something", "you know me i would tell you",
+  "sai che te lo direi", "sai che ti direi tutto", "te lo direi se succedesse qualcosa",
+  "se ci fosse qualcosa te lo direi", "sai che te lo dico sempre",
+  "sabes que te lo diria", "sabes que te digo todo", "te lo diria si pasara algo",
+  "si hubiera algo te lo diria", "sabes que siempre te lo digo",
+];
+
+// The covert-manipulation trio's own wordings, moved here from the engine so
+// that file stays within the size this app can edit. They are plain data and
+// are imported back by the markers that use them.
+
+// 87 — wording that admits wrongdoing in the abstract.
+export const UNNAMED_OFFENSE_87 = [
+  "what i did to you", "what i did", "everything i did", "all the things i did",
+  "the things i did", "how i treated you", "the way i treated you",
+  "the mistakes i made", "i made mistakes", "i messed up", "i was wrong",
+  "my fault", "i've blamed myself", "i blamed myself", "i ruined everything",
+  "i ruined us", "i destroyed everything", "i destroyed us", "i hurt you",
+  "quello che ho fatto", "come ti ho trattato", "ho sbagliato",
+  "gli errori che ho fatto", "mi sono rovinato", "lo que hice",
+  "como te trate", "me equivoque", "los errores que cometi", "te lastime",
+];
+
+// A named act, which makes the admission answerable and is therefore not the
+// unnamed-offense pattern at all.
+export const NAMED_ACT_87 = /\b(i |ho |he )?(lied|lie|cheated|betrayed|hid|stole|deleted|withheld|omitted|mentito|tradito|nascosto|rubato|cancellato|menti|tradite|escondi|robe|borre)\b/;
+
+// 89 — predictions of what the other person feels, decided or will do.
+export const VICTIM_SCRIPT_89 = [
+  "you'll never", "you will never", "you'll always", "you'll hate",
+  "you'll forget", "you'll move on", "you'll be fine", "you'll find someone",
+  "you have let me go", "you've let me go", "i know you", "you probably hate",
+  "you probably think", "you must hate", "you don't want", "you don't care",
+  "you never loved", "you stopped loving", "you made your choice",
+  "non mi parlerai", "mi odierai", "mi hai gia", "lo so che", "ormai mi hai",
+  "no me volveras", "me odiaras", "ya me has", "se que ya", "ya me dejaste", "me has dejado", "se que me odias", "se que me vas a odiar", "se que ya no me quieres",
+];
+
+// 96 — the two halves of a farewell that keeps a hook.
+export const CLOSURE_96 = [
+  "take care", "goodbye", "good bye", "best of luck", "good luck",
+  "farewell", "this is the last time", "i won't contact you again",
+  "i will not contact you again", "last message",
+  "abbia cura di te", "abbi cura di te", "stammi bene", "addio", "in bocca al lupo", "buona fortuna",
+  "cuidate", "adios", "buena suerte",
+];
+
+export const PERMANENCE_96 = [
+  "forever", "always", "for always", "eternity", "eternally",
+  "per sempre", "sempre", "eternamente", "para siempre", "siempre",
+];
+
+// 97 — An exact figure offered unasked, as proof ("ten minutes at most",
+// "twenty minutes tops"). The number is precise in a way nobody asked for, and
+// the precision is doing the work of credibility: a rehearsed figure reads as
+// an alibi rather than as an answer. Two shapes, because both are how people
+// say it — the qualifier before the quantity and after it.
+const PRECISION_97_UNITS =
+  "seconds?|secs?|minutes?|mins?|hours?|hrs?|days?|weeks?|blocks?|miles?|metres?|meters?|steps?|drinks?|pounds?|dollars?|bucks?|euros?|secondi|minuti|ore|giorni|metri|passi|minutos|horas|dias|metros|pasos";
+
+const PRECISION_97_QUALIFIER =
+  "at most|at the most|tops|max|maximum|no more than|not more than|exactly|precisely|al massimo|non piu di|esattamente|precisamente|como mucho|como maximo|no mas de|exactamente";
+
+// The numbers are spelled out in all three languages, because "dieci minuti al
+// massimo" and "diez minutos como mucho" are the same claim as the English one.
+const PRECISION_97_NUMBER =
+  "\\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|hundred|un|una|uno|due|tre|quattro|cinque|dieci|undici|dodici|quindici|venti|trenta|quaranta|cinquanta|dos|tres|cuatro|cinco|diez|once|doce|quince|veinte|treinta|cuarenta|cincuenta";
+
+export const PRECISION_97_BEFORE = new RegExp(
+  `\\b(?:${PRECISION_97_QUALIFIER})\\s+(?:${PRECISION_97_NUMBER})\\s+(?:${PRECISION_97_UNITS})\\b`,
+  "g"
+);
+
+export const PRECISION_97_AFTER = new RegExp(
+  `\\b(?:${PRECISION_97_NUMBER})\\s+(?:${PRECISION_97_UNITS})\\s+(?:${PRECISION_97_QUALIFIER})\\b`,
+  "g"
+);

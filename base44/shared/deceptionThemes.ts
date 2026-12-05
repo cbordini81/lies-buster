@@ -40,7 +40,7 @@ export const THEMES: Record<string, Theme> = {
     },
   },
   overAssertion: {
-    nums: [26, 30, 38, 61, 75],
+    nums: [26, 30, 38, 61, 75, 97],
     signal: {
       en: "the sincerity is being over-asserted, which often signals the opposite",
       it: "la sincerità viene troppo rivendicata, il che spesso segnala il contrario",

@@ -790,6 +790,12 @@ export const PARAM_META_ES = {
       ? `La despedida une "${hit.phrase}" a un vinculo permanente — el mensaje se declara definitivo mientras ata a quien escribe con quien lee para siempre, asi el final es tambien una invitacion a volver.`
       : "Ninguna despedida que deja un gancho detectada.",
       },
+      97: {
+      name: "Precision no pedida (diez minutos como mucho…)",
+      detail: (hit) => hit.triggered
+      ? `Una cifra exacta se ofrece sin que nadie la haya pedido ("${hit.phrase}") — la precision sirve para que se le crea mas que para responder, y se lee como un detalle ensayado.`
+      : "Ninguna precision no pedida detectada.",
+      },
       };
 
 // Spanish summary opinions + prefixes (mirror the English/Italian ones)

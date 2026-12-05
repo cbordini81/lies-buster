@@ -104,6 +104,7 @@ const SAMPLES = [
   [87, "I am sorry for what happened, and I apologise for everything. I know I messed up and I have been thinking about it all night, and I want you to know that I never meant any of it and I would take it back if I could, because you deserve better than what I gave you and I am truly sorry."],
   [89, "You'll never speak to me again, I know you hate me now."],
   [96, "Goodbye, I will not bother you again, but I will always be watching over you."],
+  [97, "I stepped out for ten minutes at most."],
 ];
 
 // The same canonical phrasings in Italian and Spanish, for the markers whose
@@ -208,6 +209,7 @@ const WEIGHTS = {
   82: 3, 87: 3, 89: 3, 96: 3, // altered record, unnamed offence, scripted feelings, hooked farewell
   38: 2, 78: 2, 86: 2,   // reassurance, alternative explanations, circular repetition
   40: 1.5,               // minimisation
+  97: 1.5,               // unrequested exact precision
   66: 0.8,               // premature reassurance
   4: 0.7, 9: 0.7,        // double negation, name dropped early
   7: 0.6, 27: 0.6, 34: 0.6, // heavy topic, hedging, evasive opening

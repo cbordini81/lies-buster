@@ -787,6 +787,12 @@ export const PARAM_META_IT = {
       ? `Il congedo unisce "${hit.phrase}" a un legame permanente — il messaggio si dichiara definitivo mentre lega chi scrive a chi legge per sempre, così la fine è anche un invito a tornare.`
       : "Nessun congedo che lascia un aggancio rilevato.",
       },
+      97: {
+      name: "Precisione non richiesta (dieci minuti al massimo…)",
+      detail: (hit) => hit.triggered
+      ? `Una cifra esatta viene offerta senza che nessuno l'abbia chiesta ("${hit.phrase}") — la precisione serve a farsi credere più che a rispondere, e si legge come un dettaglio provato a memoria.`
+      : "Nessuna precisione non richiesta rilevata.",
+      },
       };
 
 // Italian summary opinions + prefixes (mirror the English ones in analyzeText)

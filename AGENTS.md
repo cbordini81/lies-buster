@@ -58,9 +58,20 @@ npx skills add base44/skills
   - Phrase lists are matched on **folded text** (lowercased, accents and apostrophes stripped), so an
     entry written with a contraction only catches the contraction. Every marker's own canonical example
     must exist in both spellings: "after everything I've done" *and* "after everything I have done".
+  - **97 unrequested exact precision** (added Dec 2026 at the owner's request): an exact figure offered
+    unasked as proof — "ten minutes at most", "dieci minuti al massimo", "diez minutos como mucho".
+    Matched by two patterns (`PRECISION_97_BEFORE` / `PRECISION_97_AFTER`) so the qualifier can sit on
+    either side of the quantity, with the numbers spelled out in all three languages. Weight 1.5.
+  - **38 vouching reassurance**: the character-reference promises ("you know I would tell you if
+    something was going on", "sai che te lo direi", "sabes que te lo diria") live in
+    `REASSURANCE_38_VOUCH` and fire on **one** occurrence, unlike the oath forms, which still need two
+    or an opening-line oath. They are deliberately not spread into `REASSURANCE_38`, so the same
+    sentence is never counted twice.
+  - **40 also covers waving the whole evening away** ("that was the night", "nothing interesting") via
+    `MINIMIZATION_40_EXTRA2`.
 - **Marker regression suite — run after every engine change:**
   `node base44/shared/deception/markerAudit.mjs` must print
-  `PASS — 89 markers fire, 28 language checks, 8 clean messages stay low, all weights locked.`
+  `PASS — 90 markers fire, 28 language checks, 8 clean messages stay low, all weights locked.`
   It holds one crafted message per marker, the Italian and Spanish canonical phrasings, eight ordinary
   messages that must stay under 12%, and the owner's approved weight for every marker (the `WEIGHTS`
   table, the 4.18 scale and the 90% ceiling). A marker that stops firing there has stopped working in

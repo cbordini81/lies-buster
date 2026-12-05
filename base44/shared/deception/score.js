@@ -50,6 +50,7 @@ const SEVERITY = {
   // defensive. Counted above a habit, below a denial.
   38: 2,   // excessive reassurance ("I swear", "I would never")
   40: 1.5, // minimization ("it's not a big deal", "you're overreacting")
+  97: 1.5, // unrequested exact precision ("ten minutes at most")
 };
 
 const EN_OPINIONS = [
