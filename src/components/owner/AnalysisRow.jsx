@@ -59,9 +59,10 @@ export default function AnalysisRow({ row, note, onSaved }) {
         </button>
       )}
 
-      {/* The reading's own expert opinion, kept with it once it has been
-          written, so the owner can read what the app said about this message. */}
-      <AnalysisOpinion row={row} note={note} onSaved={onSaved} />
+      {/* What was actually answered for this message — the summary, the markers
+          that fired and the opinion if one was kept. Reading it costs nothing:
+          it is all stored text, and no model is called from this page. */}
+      <AnalysisOpinion row={row} note={note} />
     </div>
   );
 }

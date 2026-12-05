@@ -1,91 +1,74 @@
 import React, { useState } from "react";
-import { base44 } from "@/api/base44Client";
-import { Loader2, Quote } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 
-// The expert opinion for one reading, read on demand.
+// What the reading said, in full: the summary the person saw, the markers that
+// fired with the wordings that set them off, and the expert opinion when one was
+// kept.
 //
-// Nothing is written until the owner asks for it: an opinion costs one model
-// call, so it is never generated just because the row is on screen. Once it is
-// written it is kept, and from then on the button only opens and closes it —
-// the same reading is never paid for twice.
-export default function AnalysisOpinion({ row, note, onSaved }) {
+// Nothing here calls a model. Everything shown was produced for that reading
+// already, so opening it costs nothing at all — this is a window onto what was
+// answered, not a new answer.
+export default function AnalysisOpinion({ row, note }) {
   const [open, setOpen] = useState(false);
-  const [opinion, setOpinion] = useState(note?.opinion || "");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [none, setNone] = useState(false);
+  const fired = (row.parameters || []).filter((p) => p && p.triggered);
+  const summary = row.summary || "";
+  const opinion = note?.opinion || "";
 
-  const write = async () => {
-    setOpen(true);
-    setLoading(true);
-    setError("");
-    setNone(false);
-    try {
-      const res = await base44.functions.invoke("expert-opinion", {
-        result: {
-          text: row.text || "",
-          truth_score: row.truth_score || 0,
-          deceit_score: row.deceit_score || 0,
-          parameters: row.parameters || [],
-        },
-        subjectName: "",
-        lang: row.lang || "en",
-      });
-      const text = res?.data?.opinion || "";
-      if (!text) {
-        setNone(true);
-        return;
-      }
-      setOpinion(text);
-      const saved = await base44.entities.ExpertOpinionNote.create({
-        analysis_id: row.id,
-        source: row.guest ? "guest" : "member",
-        lang: row.lang || "en",
-        deceit_score: row.deceit_score || 0,
-        opinion: text,
-      });
-      onSaved?.(saved);
-    } catch (e) {
-      const status = e?.response?.status || e?.status;
-      setError(
-        status === 429
-          ? "Too many at once — try this one again in a little while."
-          : "The opinion could not be written just now."
-      );
-    }
-    setLoading(false);
-  };
-
-  const label = opinion
-    ? open
-      ? "Hide the expert opinion"
-      : "Read the expert opinion"
-    : "Write the expert opinion";
+  if (!summary && fired.length === 0 && !opinion) return null;
 
   return (
     <div className="mt-1.5">
       <button
-        onClick={() => (opinion ? setOpen((o) => !o) : write())}
+        onClick={() => setOpen((o) => !o)}
         className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 underline hover:text-slate-900"
       >
-        <Quote className="w-3.5 h-3.5" />
-        {label}
+        <ChevronDown className={`w-3.5 h-3.5 transition-transform ${open ? "rotate-180" : ""}`} />
+        {open ? "Hide what the reading said" : "See what the reading said"}
       </button>
 
       {open && (
-        <div className="mt-2">
-          {loading ? (
-            <span className="inline-flex items-center gap-2 text-xs text-slate-400">
-              <Loader2 className="w-3.5 h-3.5 animate-spin" /> Writing…
-            </span>
-          ) : error ? (
-            <p className="text-xs text-rose-600">{error}</p>
-          ) : none ? (
-            <p className="text-xs text-slate-400">No opinion was written for this reading.</p>
-          ) : (
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm leading-relaxed text-slate-700 whitespace-pre-wrap break-words">
-              {opinion}
+        <div className="mt-2 space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+          {summary && (
+            <p className="text-sm leading-relaxed text-slate-700 whitespace-pre-wrap break-words">
+              {summary}
+            </p>
+          )}
+
+          {fired.length > 0 && (
+            <div>
+              <p className="mb-1 text-[11px] font-medium uppercase tracking-wide text-slate-400">
+                What stood out
+              </p>
+              <ul className="space-y-1">
+                {fired.map((p, i) => (
+                  <li key={`${p.number ?? i}`} className="text-xs leading-relaxed text-slate-600">
+                    <span className="font-medium text-slate-700">{p.name || "Marker"}</span>
+                    {Array.isArray(p.matches) && p.matches.length > 0 && (
+                      <span className="text-slate-500">
+                        {" — “"}
+                        {p.matches.slice(0, 3).join("”, “")}
+                        {"”"}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
             </div>
+          )}
+
+          {opinion ? (
+            <div>
+              <p className="mb-1 text-[11px] font-medium uppercase tracking-wide text-slate-400">
+                The expert opinion
+              </p>
+              <p className="text-sm leading-relaxed text-slate-700 whitespace-pre-wrap break-words">
+                {opinion}
+              </p>
+            </div>
+          ) : (
+            <p className="text-xs text-slate-400">
+              No expert opinion was kept for this reading.
+            </p>
           )}
         </div>
       )}
