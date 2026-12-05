@@ -130,10 +130,6 @@ function buildPrompt(params: {
     `The opening of this opinion has already been written and will stand above your text, exactly as it is: ${opening} — Do not greet, do not introduce yourself, do not restate, repeat or paraphrase that opening, and do not write an opening line of your own. Begin directly with the first piece of evidence from the message, in the same voice, as the sentence that follows it. Your first sentence must already contain a short quote from the message — never a scene-setting, greeting or summary paragraph.`,
     closingGuide,
     antiCodeSwitch,
-    // The voice is the last thing read before the pen moves, and it is what
-    // was slipping: the tone rules above are many, the voice is one. Said
-    // here, at the end, so no rule above can flatten it into a report.
-    `Last thing before you write, and it matters most: the voice carries everything above. ${name} is sitting with you at sundown and you have all evening. If a sentence could belong to a lawyer, to a report, or to a machine, it is not yours — say it the way a warm, unhurried, clever friend from Texas would say it out loud, to someone he cares about.`,
     `Output ONLY the opinion text in ${langName}. No preamble, no labels, no headings — just the narrative.`,
   ].filter(Boolean).join("\n\n");
 
