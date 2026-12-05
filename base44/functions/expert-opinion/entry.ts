@@ -241,14 +241,16 @@ export default async function(req) {
       : (llmRes as any)?.opinion || (llmRes as any)?.text || String(llmRes || "");
 
     // The band's opening is written above the model's text, so every reading
-    // starts where its own weight says it should. Some runs write the opening
-    // out again anyway; a second copy of it is dropped here, never shown twice.
+    // starts where its own weight says it should — and it appears exactly once.
+    // Some runs write the opening out again anyway; any paragraph that repeats
+    // it is dropped here rather than shown twice.
     if (!opinion) return Response.json({ opinion: null });
-    let narrative = String(opinion).trim();
-    if (narrative.startsWith(opening.slice(0, 60))) {
-      const cut = narrative.indexOf("\n\n");
-      narrative = cut === -1 ? "" : narrative.slice(cut).trim();
-    }
+    const openingHead = opening.slice(0, 60);
+    const narrative = String(opinion)
+      .split(/\n\s*\n/)
+      .map((paragraph) => paragraph.trim())
+      .filter((paragraph) => paragraph && !paragraph.startsWith(openingHead))
+      .join("\n\n");
     if (!narrative) return Response.json({ opinion: null });
     return Response.json({ opinion: `${opening}\n\n${narrative}` });
   } catch (error) {

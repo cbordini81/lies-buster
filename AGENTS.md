@@ -32,6 +32,12 @@ npx skills add base44/skills
   requested, change only what was asked and update `EXPERT_OPINION_PARAMS.md` in the same turn.
 - The deception analyzer marker parameters (1–75) are frozen the same way: a new marker is
   added only when the owner names the exact wording/behaviour to detect.
+- **Expert-opinion openings are fixed by deceit band** — see `base44/shared/expertOpenings.ts`.
+  Eleven openings (en/it/es) at 0–8, 9–18, 19–29, 30–35, 36–50, 51–65, 66–72, 73–76, 77–81,
+  82–84, 85–100. The function chooses the band, fills in the member's and the writer's names, and
+  writes the opening above the model's text; the model is told not to greet or restate it, and any
+  paragraph that repeats it is stripped, so it shows exactly once. Never collapse them back to one
+  shared opening, and never hand the opening back to the model.
 
 ## SUPERNOVA — owner's keyword
 
