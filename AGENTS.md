@@ -104,7 +104,9 @@ npx skills add base44/skills
   the order: greeting, what the app is, what the member now has, Astro open today as the welcome
   gift, then how they pay, then the sign-off. Keep the Matthew McConaughey voice, no em-dashes,
   and the first-name greeting taken from the member's own display
-  name or full name (never a fixed name for everyone, "Honey" only when they have neither). The
+  name or full name (never a fixed name for everyone, "Honey" only when they have neither — and a
+  name that is only the email's own prefix, which sign-up fills in for some accounts, counts as
+  having neither). The
   pricing block states the 7-day pass as one payment that never renews, and the monthly and yearly as
   opening with the same free seven days where the first charge only lands when those days end. Prices
   in it are USD and must match `src/lib/pricing.js`.

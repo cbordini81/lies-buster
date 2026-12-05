@@ -146,7 +146,18 @@ export async function hasAstroGift(client, user) {
 // set neither. Exported so the letter can be checked against real members
 // without sending anything to them.
 export function welcomeGreeting(user: any) {
-  const name = (user?.display_name || '').trim() || (user?.full_name || '').trim();
+  // Some accounts carry the email's own prefix as their full name, filled in at
+  // sign-up: greeting somebody "Bordiniengineering" is not their name. A name
+  // that is only the address before the @ counts as no name, unless it reads
+  // like a real one — a plain word, as "claudia" does.
+  const local = String(user?.email || '').split('@')[0].trim().toLowerCase();
+  const real = (value: any) => {
+    const n = String(value || '').trim();
+    if (!n) return '';
+    const isAddressPrefix = n.toLowerCase() === local && (/\d/.test(n) || n.length >= 14);
+    return isAddressPrefix ? '' : n;
+  };
+  const name = real(user?.display_name) || real(user?.full_name);
   const first = name.split(/\s+/)[0] || 'Honey';
   // Typed names arrive in whatever case the member used; the greeting sets the
   // first letter as a sentence would, so "claudia" reads "Claudia".
