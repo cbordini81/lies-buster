@@ -23,12 +23,20 @@
         root.classList.add("dark");
       })();
     </script>
-    <!-- Google tag (gtag.js) for GA4, in the head exactly as Google supplies it,
-         so Google's own checks find it in the page source. The automatic first
-         page view is switched off: the app reports each screen it opens instead,
-         so no screen is counted twice. Inside the builder preview the page is
-         framed, so the tag loads but is never configured and preview traffic
-         never reaches the property. -->
+    <!-- Google tag (gtag.js) for GA4, in the head exactly as Google supplies it.
+         The automatic first page view is switched off: the app reports each
+         screen it opens instead, so no screen is counted twice. Inside the
+         builder preview the page is framed, so the tag loads but is never
+         configured and preview traffic never reaches the property.
+
+         The link below carries the same tag address and is not optional. The
+         page served to Google's own crawlers, which is what checks the tag when
+         Analytics is linked to Google Ads, comes back with every script element
+         removed — so a tag that exists only as a script is reported as "no
+         Google Analytics found", however correctly it runs in a browser. Links
+         survive that pass, so the tag address is there for the check to read. -->
+    <link rel="preload" as="script" href="https://www.googletagmanager.com/gtag/js?id=G-VER2KX49XV" crossorigin />
+    <meta name="google-analytics" content="G-VER2KX49XV" />
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-VER2KX49XV"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
