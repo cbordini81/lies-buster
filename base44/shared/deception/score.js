@@ -52,6 +52,11 @@ const SEVERITY = {
   38: 1.2, // excessive reassurance ("I swear", "I would never")
   40: 1.5, // minimization ("it's not a big deal", "you're overreacting")
   97: 1.5, // unrequested exact precision ("ten minutes at most")
+  // 80 is the confession that arrives as a defence: "I didn't tell you about
+  // the extra hour" admits the change was left unsaid and asks to be credited
+  // for the admission. The owner weighs it with minimisation and unrequested
+  // precision, above the soft habits.
+  80: 1.5, // admitted omission ("I did not tell you about that")
 };
 
 const EN_OPINIONS = [

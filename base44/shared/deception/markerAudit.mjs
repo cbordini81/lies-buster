@@ -218,6 +218,7 @@ const WEIGHTS = {
   82: 3, 87: 3, 89: 3, 96: 3, // altered record, unnamed offence, scripted feelings, hooked farewell
   38: 1.2, 78: 2, 86: 2, // reassurance, alternative explanations, circular repetition
   40: 1.5,               // minimisation
+  80: 1.5,               // admitted omission
   97: 1.5,               // unrequested exact precision
   66: 0.8,               // premature reassurance
   4: 0.7, 9: 0.7, 31: 0.7, // double negation, name dropped early, deflection
