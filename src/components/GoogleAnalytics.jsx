@@ -1,48 +1,29 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
-// Paste your GA4 Measurement ID from Google Analytics
-// (Admin → Data Streams → your web stream) here. Until a real ID is set,
-// nothing loads and nothing is sent.
-const MEASUREMENT_ID = "G-VER2KX49XV";
-
-const isConfigured =
-  MEASUREMENT_ID.startsWith("G-") && MEASUREMENT_ID !== "G-XXXXXXXXXX";
-
-let loaded = false;
-
-function loadGtag() {
-  if (loaded) return;
-  loaded = true;
-
-  const script = document.createElement("script");
-  script.async = true;
-  script.src = `https://www.googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}`;
-  document.head.appendChild(script);
-
-  window.dataLayer = window.dataLayer || [];
-  window.gtag = function () {
-    window.dataLayer.push(arguments);
-  };
-  window.gtag("js", new Date());
-  // Page views are sent by this component on every route change, so the
-  // automatic first one is switched off to avoid counting it twice.
-  window.gtag("config", MEASUREMENT_ID, { send_page_view: false });
-}
+// Google Analytics 4 for liesbuster.com.
+//
+// The tag itself is installed in index.html, in the head, exactly as Google
+// supplies it, so Google's own checks find it in the page source. This
+// component reports the screens the app opens: the automatic first page view is
+// switched off in the head's config, so each screen is counted exactly once.
+const framed = () => {
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true;
+  }
+};
 
 export default function GoogleAnalytics() {
   const location = useLocation();
 
   useEffect(() => {
-    if (!isConfigured) return;
     // The builder preview runs in an iframe; only the real app reports.
-    if (window.self !== window.top) return;
-    loadGtag();
-  }, []);
-
-  useEffect(() => {
-    if (!isConfigured || !window.gtag) return;
-    window.gtag("event", "page_view", {
+    if (framed()) return;
+    const gtag = window.gtag;
+    if (!gtag) return;
+    gtag("event", "page_view", {
       page_path: location.pathname + location.search,
       page_location: window.location.href,
       page_title: document.title,
