@@ -26,6 +26,37 @@ Implementation: `base44/functions/expert-opinion/entry.ts` (prompt + gating),
   it is said, never in place of the message evidence.
 - Writes in the app user's language (English / Italian / Spanish) with the same voice.
 
+## 1b. Openings by deceit band (approved 2026-12-05)
+
+The opinion used to open with the same "pulling up a chair" line whatever the reading was,
+because the opening was left to the model. It is now written in code, in
+`base44/shared/expertOpenings.ts`, and chosen by `deceit_score`:
+
+| Band | Opening leads with |
+| --- | --- |
+| 0–8% | easy company, sun up, road clear |
+| 9–18% | a little ordinary weather; catch it on the second read |
+| 19–29% | a few threads that don't pull tight; check the knot |
+| 30–35% | right on the edge, boots planted, hat pushed back |
+| 36–50% | halfway up: a hand on the wheel, resting not yanking |
+| 51–65% | **"Pull up a chair"** — boots off, the question he won't answer |
+| 66–72% | the effort itself, a road he swears he never drove |
+| 73–76% | heavy ain't the same as certain; porch light on |
+| 77–81% | what you felt wasn't nothing; the shape of the words |
+| 82–84% | lands high; gentle, and the ground moving under your feet |
+| 85–90% | top of the scale; a score is not a person |
+
+- A score between two bands opens with the higher band (8.5% → the 9–18% line);
+  anything above 90% keeps the last opening.
+- **Both names are in every opening.** `{name}` is the member who received the message
+  ("friend" / "amico" / "amigo" when the profile has no name); `{writer}` is the name typed
+  into "who wrote this" ("the writer" / "chi ha scritto" / "quien escribió" when it is blank).
+- Voice: the same grounded, warm, easy-going, strong, funny, clever Texas friend — personal
+  expressions kept, never parody, never a catchphrase. Written in EN / IT / ES.
+- The opening is prepended server-side to the model's text; the prompt tells the model the
+  opening already stands above it, and forbids greeting, restating or paraphrasing it, so the
+  body begins with the first piece of evidence in the same voice.
+
 ## 2. Perspective and evidence rules (non-negotiable)
 
 - **The message is always someone else's.** The user *received* it; they never wrote it. This is

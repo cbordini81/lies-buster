@@ -2,6 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { hasFullAccess } from '../../shared/entitlement.ts';
 import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
 import { THEMES, topThemes, type Lang } from '../../shared/deceptionThemes.ts';
+import { openingFor } from '../../shared/expertOpenings.ts';
 
 // Expert Opinion endpoint — LLM-backed (McConaughey voice), secured.
 //
@@ -41,13 +42,18 @@ function buildPrompt(params: {
   subjectName: string;
   userName: string;
   lang: Lang;
-}): string {
+}): { prompt: string; opening: string } {
   const { triggeredNums, flaggedPhrases, text, deceitScore, truthScore, subjectName, userName, lang } = params;
   const flaggedList = flaggedPhrases.length > 0 ? flaggedPhrases.map((p) => `"${p}"`).join(", ") : "";
   const band = deceitBand(deceitScore);
   const themes = topThemes(triggeredNums);
   const writer = subjectName.trim() || (lang === "it" ? "chi ha scritto" : lang === "es" ? "quien escribió" : "the writer");
   const name = userName || (lang === "it" ? "amico" : lang === "es" ? "amigo" : "friend");
+
+  // The opening belongs to the reading, not to the model: the band the score
+  // falls in picks it, with both names already in it. The model writes the
+  // evidence underneath and never a greeting of its own.
+  const opening = openingFor(deceitScore, lang, name, writer);
 
   // Theme signal descriptions — never marker names or source text.
   const themeSignals = themes.map((t) => THEMES[t.key].signal[lang]);
@@ -119,12 +125,13 @@ function buildPrompt(params: {
     `Stay in your voice, but do not fill space with extended metaphors or generic reflection about people, life, or roads in the abstract — every paragraph must touch the actual words and content of this message.`,
     `Vary your sentence structure and metaphors — avoid repeating the same phrasing or imagery across paragraphs.`,
     `Target length: 400-600 words. Write in 3-5 natural paragraphs separated by blank lines.`,
+    `The opening of this opinion has already been written and will stand above your text, exactly as it is: ${opening} — Do not greet, do not introduce yourself, do not restate, repeat or paraphrase that opening, and do not write an opening line of your own. Begin directly with the first piece of evidence from the message, in the same voice, as the sentence that follows it.`,
     closingGuide,
     antiCodeSwitch,
     `Output ONLY the opinion text in ${langName}. No preamble, no labels, no headings — just the narrative.`,
   ].filter(Boolean).join("\n\n");
 
-  return rules;
+  return { prompt: rules, opening };
 }
 
 // Matched wordings come from the analyser's normalised dictionary, where an
@@ -217,7 +224,7 @@ export default async function(req) {
 
     // Premium user — invoke the LLM with a secured, sanitized prompt.
     const triggeredNums = triggeredParams.map((p) => p.number);
-    const prompt = buildPrompt({
+    const { prompt, opening } = buildPrompt({
       triggeredNums,
       flaggedPhrases,
       text,
@@ -233,7 +240,10 @@ export default async function(req) {
       ? llmRes
       : (llmRes as any)?.opinion || (llmRes as any)?.text || String(llmRes || "");
 
-    return Response.json({ opinion: opinion || null });
+    // The band's opening is written above the model's text, so every reading
+    // starts where its own weight says it should.
+    if (!opinion) return Response.json({ opinion: null });
+    return Response.json({ opinion: `${opening}\n\n${String(opinion).trim()}` });
   } catch (error) {
     console.error('expert-opinion error:', error.message);
     return Response.json({ error: error.message }, { status: 500 });
