@@ -19,6 +19,7 @@ import {
   IT_CREDIBILITY_ATTACK_74, IT_ABSOLUTE_DENIAL_75, IT_CHARACTER_CLAIM_85,
   PARAM_META_IT, IT_OPINIONS, IT_PREFIXES,
 } from "./it.js";
+import { QUESTION_BACK_32, VICTIM_39_EXTRA, MINIMIZATION_40_EXTRA, CREDIBILITY_ATTACK_74_EXTRA } from "./extras.js";
 import {
   ES_CURSE_WORDS, ES_NEGATIVE_WORDS, ES_PAST_TENSE_IRREGULAR, ES_PET_NAMES,
   ES_TOPIC_WORDS_7, ES_WORDS_14, ES_PHRASES_11, ES_WORDS_15, ES_WORDS_16,
@@ -172,7 +173,7 @@ const VICTIM_39 = [
   "im the one whos hurt", "im the victim", "im the one who got hurt",
   "im the one suffering", "im the one being hurt", "im hurt here",
   "im the injured party",
-  ...IT_VICTIM_39,
+  ...VICTIM_39_EXTRA, ...IT_VICTIM_39,
   ...ES_VICTIM_39,
 ];
 
@@ -219,7 +220,7 @@ const MINIMIZATION_40 = [
   "just a friend", "just my friend", "only a friend",
   "solo un amico", "solo un amica", "solo amici",
   "solo un amigo", "solo una amiga", "solo amigos",
-  ...IT_MINIMIZATION_40,
+  ...MINIMIZATION_40_EXTRA, ...IT_MINIMIZATION_40,
   ...ES_MINIMIZATION_40,
 ];
 
@@ -605,7 +606,7 @@ const CREDIBILITY_ATTACK_74 = [
   "ti inventi", "falsificando", "te lo sei inventato",
   "te lo estas inventando", "te estas inventando", "inventando", "lo estas inventando",
   "fabricando", "te lo inventas", "te lo inventaste todo",
-  ...IT_CREDIBILITY_ATTACK_74,
+  ...CREDIBILITY_ATTACK_74_EXTRA, ...IT_CREDIBILITY_ATTACK_74,
   ...ES_CREDIBILITY_ATTACK_74,
 ];
 
@@ -1822,9 +1823,11 @@ export function analyzeText(rawText, lang = "en") {
   // 32
   {
     const doubleQ = /\?{2,}/.test(raw) || /\?\s+\?/.test(raw);
-    params.push(mk(32, { triggered: doubleQ },
+    const back = QUESTION_BACK_32.filter((p) => squashed.includes(normalize(p)));
+    params.push(mk(32, { triggered: doubleQ || back.length > 0, phrase: back[0] || "", count: back.length },
       "Answering a question with a question",
-      doubleQ ? 'Consecutive "??" or stacked questions — turning it back on the accuser.' : "No question-with-a-question pattern."));
+      doubleQ ? 'Consecutive "??" or stacked questions — turning it back on the accuser.'
+        : back.length ? `Question turned back on the asker: "${back[0]}".` : "No question-with-a-question pattern."));
   }
 
   // 33
@@ -1878,9 +1881,13 @@ export function analyzeText(rawText, lang = "en") {
   {
     const matchedR38 = REASSURANCE_38.filter((p) => squashed.includes(normalize(p)));
     const count = matchedR38.reduce((acc, p) => acc + (squashed.split(normalize(p)).length - 1), 0);
-    params.push(mk(38, { triggered: count > 1, count, matches: matchedR38 },
+    // One oath in the opening line already over-asserts; further down it takes two.
+    const openingOath = matchedR38.some((p) => firstJoined(40).includes(normalize(p)));
+    params.push(mk(38, { triggered: count > 1 || openingOath, count: Math.max(count, 1), matches: matchedR38 },
       "Excessive reassurance (I promise, I swear…)",
-      count > 1 ? `${count} reassurance phrases — over-asserting trustworthiness.` : "No excessive reassurance."));
+      count > 1 ? `${count} reassurance phrases — over-asserting trustworthiness.`
+        : openingOath ? `An oath in the opening line ("${matchedR38[0]}") — asserting trustworthiness instead of answering.`
+          : "No excessive reassurance."));
   }
 
   // 39
