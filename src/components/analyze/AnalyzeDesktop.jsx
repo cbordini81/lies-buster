@@ -128,8 +128,10 @@ export default function AnalyzeDesktop({
           // here rather than left to the browser: inside a framed shell the
           // native gesture can be swallowed, and the box was left holding a
           // bare caret where a selection should have been.
-          onDoubleClick={(e) => selectUnderCaret(e.currentTarget, 2)}
-          onClick={(e) => { if (e.detail >= 3) selectUnderCaret(e.currentTarget, 3); }}
+          // Hung on the release rather than on double click: a shell that
+          // swallows the second gesture still sends this one, and by now the
+          // caret is already sitting where the click landed.
+          onMouseUp={(e) => selectUnderCaret(e.currentTarget, e.detail)}
           maxLength={20000}
           placeholder={t("analyze.textPlaceholder")}
           className={`${FIELD} mt-2.5 min-h-[340px] resize-y py-5 text-[17px] leading-[1.6]`}

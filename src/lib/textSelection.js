@@ -14,7 +14,8 @@ const SEGMENTER =
     : null;
 
 export function selectUnderCaret(el, detail = 2) {
-  if (!el) return;
+  // One click only places the caret — that is the browser's job, not ours.
+  if (!el || detail < 2) return;
   const value = el.value || "";
   const start = el.selectionStart;
   const end = el.selectionEnd;
