@@ -190,9 +190,44 @@ for (const [lang, text] of CLEAN) {
   }
 }
 
+// 4. Every weight is the one that was approved, and the scale itself is pinned.
+// The firing tests above cannot catch a weight being changed: a marker that
+// weighs 5 today and 1 tomorrow still fires. These are the owner's numbers, so
+// they are asserted here rather than left to whoever edits score.js next.
+const WEIGHTS = {
+  74: 5, 85: 5,          // credibility attack, character claim
+  75: 4,                 // absolute denial
+  82: 3, 87: 3, 89: 3, 96: 3, // altered record, unnamed offence, scripted feelings, hooked farewell
+  38: 2, 78: 2, 86: 2,   // reassurance, alternative explanations, circular repetition
+  40: 1.5,               // minimisation
+  66: 0.8,               // premature reassurance
+  4: 0.7, 9: 0.7,        // double negation, name dropped early
+  7: 0.6, 27: 0.6, 34: 0.6, // heavy topic, hedging, evasive opening
+  2: 0.5, 3: 0.5, 17: 0.5, 28: 0.5, 43: 0.5, 63: 0.5, // pure speech habits
+};
+for (const n of all) {
+  const want = WEIGHTS[n] ?? 1;
+  const got = scoreAnalysis([{ number: n, triggered: true, count: 1 }], "en").weightedCount;
+  if (Math.abs(got - want) > 0.001) {
+    failed++;
+    console.log(`FAIL marker ${n}: weighs ${got}, expected ${want}`);
+  }
+}
+// One point of weight is 4.18% of deceit, and the score stops at 90%.
+const oneWeight = scoreAnalysis([{ number: 1, triggered: true, count: 1 }], "en").deceit_score;
+if (oneWeight !== 4.2) {
+  failed++;
+  console.log(`FAIL scale: one weight scored ${oneWeight}%, expected 4.2%`);
+}
+const ceiling = scoreAnalysis([{ number: 85, triggered: true, count: 9 }], "en").deceit_score;
+if (ceiling !== 90) {
+  failed++;
+  console.log(`FAIL ceiling: a heavy reading scored ${ceiling}%, expected 90%`);
+}
+
 console.log(
   failed === 0
-    ? `PASS — ${all.length} markers fire, ${LANG_SAMPLES.length} language checks, ${CLEAN.length} clean messages stay low.`
+    ? `PASS — ${all.length} markers fire, ${LANG_SAMPLES.length} language checks, ${CLEAN.length} clean messages stay low, all weights locked.`
     : `${failed} FAILURES`
 );
 process.exit(failed === 0 ? 0 : 1);

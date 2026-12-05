@@ -60,10 +60,12 @@ npx skills add base44/skills
     must exist in both spellings: "after everything I've done" *and* "after everything I have done".
 - **Marker regression suite — run after every engine change:**
   `node base44/shared/deception/markerAudit.mjs` must print
-  `PASS — 89 markers fire, 28 language checks, 8 clean messages stay low.` It holds one crafted message
-  per marker, the Italian and Spanish canonical phrasings, and eight ordinary messages that must stay
-  under 12%. A marker that stops firing there has stopped working in the app. Never delete a sample to
-  make it pass; fix the rule instead.
+  `PASS — 89 markers fire, 28 language checks, 8 clean messages stay low, all weights locked.`
+  It holds one crafted message per marker, the Italian and Spanish canonical phrasings, eight ordinary
+  messages that must stay under 12%, and the owner's approved weight for every marker (the `WEIGHTS`
+  table, the 4.18 scale and the 90% ceiling). A marker that stops firing there has stopped working in
+  the app; a weight that changes there was changed without approval. Never edit the suite's own numbers
+  to make it pass — fix the rule, or ask the owner first.
 
 ## SUPERNOVA — owner's keyword
 
