@@ -51,7 +51,6 @@ const FullMoonTransit = lazyWithRetry(() => import("@/components/FullMoonTransit
 const Soul = lazyWithRetry(() => import("@/components/Soul"));
 const TwinFlamesPreview = lazyWithRetry(() => import("@/components/TwinFlamesPreview"));
 const SoulPreview = lazyWithRetry(() => import("@/components/SoulPreview"));
-const InspirationFeed = lazyWithRetry(() => import("@/components/InspirationFeed"));
 const CommunityInspiration = lazyWithRetry(() => import("@/components/CommunityInspiration"));
 const Dailies = lazyWithRetry(() => import("@/components/Dailies"));
 // Only pulled in when a milestone reward actually appears — keeps confetti and
@@ -231,7 +230,6 @@ export default function Home() {
   // A tapped notification tells the Community tab which thread or conversation
   // to open, so the bell lands the member straight on the reply.
   const [communityIntent, setCommunityIntent] = useState(null);
-  const [showFeed, setShowFeed] = useState(false);
   // A visitor's two free analyses in total: how many are left, and whether
   // they have run out. Subscribing is what lifts the cap.
   const [guestLeft, setGuestLeft] = useState(null);
@@ -357,7 +355,6 @@ export default function Home() {
     setResult(res);
     setAnalyzedText(source.trim());
     setSaved(false);
-    setShowFeed(false);
     // The visit's record keeps what the visitor did, not only what they opened.
     trackEvent("analysis");
     // A visitor's result stays on their screen and is never stored — there is
@@ -401,7 +398,6 @@ export default function Home() {
       setAnalyzedText(data.text);
       setResult(data.result);
       setSaved(false);
-      setShowFeed(false);
     } catch (e) {
       toast({
         title: lang === "it" ? "Esempio non disponibile" : lang === "es" ? "Ejemplo no disponible" : "Sample unavailable",
@@ -441,7 +437,6 @@ export default function Home() {
     setSubjectName("");
     setResult(null);
     setAnalyzedText("");
-    setShowFeed(false);
   };
 
   const loadHistory = async () => {
@@ -785,8 +780,6 @@ export default function Home() {
           saved={saved}
           savedFlash={savedFlash}
           onSave={saveAnalysis}
-          showFeed={showFeed}
-          setShowFeed={setShowFeed}
           forceIntro={forceIntro}
           setForceIntro={setForceIntro}
           resultsRef={resultsRef}
@@ -922,19 +915,7 @@ export default function Home() {
               {result && <>
                   <AnalysisResults result={result} text={analyzedText} subjectName={subjectName} />
 
-                  <div className="mt-4 flex justify-center">
-                    <button
-                      onClick={() => setShowFeed((s) => !s)}
-                      className="flex items-center gap-2 px-5 py-2 rounded-full border border-neutral-700 bg-neutral-800 text-sm font-medium text-neutral-300 hover:text-white hover:border-neutral-600 transition shadow-sm"
-                    >
-                      <Quote className="w-4 h-4" />
-                      {showFeed ? (lang === "it" ? "Nascondi" : "Hide") : (lang === "it" ? "Per te" : "For you")}
-                    </button>
-                  </div>
-
-                  {showFeed && <InspirationFeed text={text} result={result} />}
-
-                  <div className="flex justify-end mt-3">
+                  <div className="mt-3 flex justify-end">
                     <Button
                       variant="outline"
                       size="sm"

@@ -10,7 +10,6 @@ import GuestLimitNote from "@/components/GuestLimitNote";
 import SocialProof from "@/components/SocialProof";
 import AppStoreBadge from "@/components/AppStoreBadge";
 import AppStorePrompt from "@/components/AppStorePrompt";
-import InspirationFeed from "@/components/InspirationFeed";
 
 // The analyser composed for a desktop screen: one wide stage where the message is
 // pasted, spanning the page. There is no reading panel waiting beside it — the
@@ -47,8 +46,6 @@ export default function AnalyzeDesktop({
   saved,
   savedFlash,
   onSave,
-  showFeed,
-  setShowFeed,
   forceIntro,
   setForceIntro,
   resultsRef,
@@ -177,18 +174,6 @@ export default function AnalyzeDesktop({
         {result && (
           <>
             <AnalysisResults result={result} text={analyzedText} subjectName={subjectName} />
-
-            <div className="mt-4 flex justify-center">
-              <button
-                onClick={() => setShowFeed((s) => !s)}
-                className="flex items-center gap-2 rounded-full border border-neutral-700 bg-neutral-800 px-5 py-2 text-sm font-medium text-neutral-300 shadow-sm transition hover:border-neutral-600 hover:text-white"
-              >
-                <Quote className="w-4 h-4" />
-                {showFeed ? (lang === "it" ? "Nascondi" : "Hide") : (lang === "it" ? "Per te" : "For you")}
-              </button>
-            </div>
-
-            {showFeed && <InspirationFeed text={text} result={result} />}
 
             <div className="mt-3 flex justify-end">
               <Button
