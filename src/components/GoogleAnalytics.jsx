@@ -3,10 +3,39 @@ import { useLocation } from "react-router-dom";
 
 // Google Analytics 4 for liesbuster.com.
 //
-// The tag itself is installed in index.html, in the head, exactly as Google
-// supplies it, so Google's own checks find it in the page source. This
-// component reports the screens the app opens: the automatic first page view is
-// switched off in the head's config, so each screen is counted exactly once.
+// The tag is also written into index.html's head, exactly as Google supplies
+// it. The published page strips script tags out of that head, so the tag is
+// loaded here instead, from the app's own bundle: this is what actually puts
+// gtag.js on the page and what makes the property record visits. Each screen is
+// reported once, here, so the automatic first page view is switched off.
+const MEASUREMENT_ID = "G-VER2KX49XV";
+
+const isConfigured =
+  MEASUREMENT_ID.startsWith("G-") && MEASUREMENT_ID !== "G-XXXXXXXXXX";
+
+let loaded = false;
+
+function loadGtag() {
+  if (loaded) return;
+  loaded = true;
+
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = `https://www.googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}`;
+  document.head.appendChild(script);
+
+  window.dataLayer = window.dataLayer || [];
+  // The head may already have defined gtag; keep it if so, so its queue is the
+  // one gtag.js drains.
+  if (typeof window.gtag !== "function") {
+    window.gtag = function () {
+      window.dataLayer.push(arguments);
+    };
+  }
+  window.gtag("js", new Date());
+  window.gtag("config", MEASUREMENT_ID, { send_page_view: false });
+}
+
 const framed = () => {
   try {
     return window.self !== window.top;
@@ -19,11 +48,15 @@ export default function GoogleAnalytics() {
   const location = useLocation();
 
   useEffect(() => {
+    if (!isConfigured) return;
     // The builder preview runs in an iframe; only the real app reports.
     if (framed()) return;
-    const gtag = window.gtag;
-    if (!gtag) return;
-    gtag("event", "page_view", {
+    loadGtag();
+  }, []);
+
+  useEffect(() => {
+    if (!isConfigured || framed() || !window.gtag) return;
+    window.gtag("event", "page_view", {
       page_path: location.pathname + location.search,
       page_location: window.location.href,
       page_title: document.title,
