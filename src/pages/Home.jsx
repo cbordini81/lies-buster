@@ -260,6 +260,19 @@ export default function Home() {
   };
 
   const playClick = playClickSound;
+  // A reading belongs to the message it was run on. The moment the box holds
+  // different text — a new message pasted in — the previous verdict and its
+  // explanation are taken down, so nothing from the last reading is left
+  // sitting under a message it was never about.
+  const changeText = (next) => {
+    setText(next);
+    if (result && next.trim() !== analyzedText.trim()) {
+      setResult(null);
+      setAnalyzedText("");
+      setSaved(false);
+      setSavedFlash(false);
+    }
+  };
   const runAnalysis = async (overrideText) => {
     // A tapped sample hands its own message in; the button hands in the box.
     const source = typeof overrideText === "string" ? overrideText : text;
@@ -775,7 +788,7 @@ export default function Home() {
           lang={lang}
           t={t}
           text={text}
-          setText={setText}
+          setText={changeText}
           subjectName={subjectName}
           setSubjectName={setSubjectName}
           result={result}
@@ -830,7 +843,7 @@ export default function Home() {
                 <Textarea
                 id="message-text"
                 value={text}
-                onChange={(e) => setText(e.target.value)}
+                onChange={(e) => changeText(e.target.value)}
                 maxLength={20000}
                 placeholder={t("analyze.textPlaceholder")}
                 className="min-h-[140px] sm:min-h-[280px] resize-y border-0 focus-visible:ring-0 text-[16px] leading-relaxed text-neutral-100 placeholder:text-neutral-400 pb-9" />
