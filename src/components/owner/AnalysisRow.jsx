@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import AnalysisOpinion from "@/components/owner/AnalysisOpinion";
 
 const fmtDateTime = (value) =>
   value
@@ -13,7 +14,7 @@ const fmtDateTime = (value) =>
 
 // One message somebody brought to the tool: who brought it (a visitor with no
 // account, or a member's address), when, what the reading said, and the text.
-export default function AnalysisRow({ row }) {
+export default function AnalysisRow({ row, note, onSaved }) {
   const [open, setOpen] = useState(false);
   const text = row.text || "";
   const long = text.length > 260;
@@ -57,6 +58,10 @@ export default function AnalysisRow({ row }) {
           {open ? "Show less" : "Read the whole message"}
         </button>
       )}
+
+      {/* The reading's own expert opinion, kept with it once it has been
+          written, so the owner can read what the app said about this message. */}
+      <AnalysisOpinion row={row} note={note} onSaved={onSaved} />
     </div>
   );
 }

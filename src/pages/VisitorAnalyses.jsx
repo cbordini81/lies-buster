@@ -25,17 +25,25 @@ export default function VisitorAnalyses() {
   const [filter, setFilter] = useState("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  // The opinions already written for these readings, keyed by analysis id.
+  const [notes, setNotes] = useState({});
 
   useEffect(() => {
     if (user?.role !== "admin") return;
     let cancelled = false;
     (async () => {
       try {
-        const [members, guests, users] = await Promise.all([
+        const [members, guests, users, opinions] = await Promise.all([
           base44.entities.Analysis.filter({}, { sort: "-created_date", limit: LIMIT }),
           base44.entities.GuestAnalysis.filter({}, { sort: "-created_date", limit: LIMIT }),
           base44.entities.User.list("-created_date", 500),
+          base44.entities.ExpertOpinionNote.filter({}, { sort: "-created_date", limit: 500 }),
         ]);
+        const byAnalysis = {};
+        (opinions?.items || []).forEach((n) => {
+          if (n.analysis_id) byAnalysis[n.analysis_id] = n;
+        });
+        setNotes(byAnalysis);
         if (cancelled) return;
         const list = Array.isArray(users) ? users : users?.items || [];
         const emailById = {};
@@ -146,7 +154,14 @@ export default function VisitorAnalyses() {
         ) : (
           <div className="rounded-2xl border border-slate-200 bg-white divide-y divide-slate-100">
             {shown.map((row) => (
-              <AnalysisRow key={row.id} row={row} />
+              <AnalysisRow
+                key={row.id}
+                row={row}
+                note={notes[row.id]}
+                onSaved={(saved) =>
+                  setNotes((prev) => ({ ...prev, [saved.analysis_id]: saved }))
+                }
+              />
             ))}
           </div>
         )}
