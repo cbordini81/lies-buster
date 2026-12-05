@@ -227,6 +227,42 @@ export async function sendWelcomeOnce(base44, userId) {
   }
 }
 
+// The thank you that follows a payment, as a designed email of its own rather
+// than part of the welcome letter. It goes out once per purchase: a retried
+// webhook, a second provider notice for the same charge, and the activation and
+// sale events PayPal sends for one payment all find the stamp and send nothing.
+// The window is a day, so a genuinely new purchase later is still thanked.
+export async function sendThankYouOnce(base44, userId) {
+  try {
+    const res = await base44.asServiceRole.entities.Entitlement.filter({ user_id: userId }, { limit: 1 });
+    const ent = res?.items?.[0];
+    if (!ent) return;
+    const last = ent.thankyou_sent_at ? new Date(ent.thankyou_sent_at).getTime() : 0;
+    if (last && Date.now() - last < 24 * 60 * 60 * 1000) return;
+
+    const user = await base44.asServiceRole.entities.User.get(userId);
+    if (!user?.email) return;
+
+    // The member's own name, exactly as the welcome letter takes it.
+    const sent = await base44.asServiceRole.integrations.Core.SendEmail({
+      to: user.email,
+      template_name: 'ThankYou',
+      variables: { first_name: welcomeGreeting(user), app_url: 'https://liesbuster.com' },
+      category: 'transactional',
+    });
+    console.log(
+      `Thank you email to ${user.email}: ${sent?.success === false ? `not sent (${sent.reason})` : 'sent'}`
+    );
+
+    await base44.asServiceRole.entities.Entitlement.update(ent.id, {
+      thankyou_sent_at: new Date().toISOString(),
+    });
+  } catch (e) {
+    // A thank you that fails must never fail the payment it followed.
+    console.error('Thank you email failed:', e.message);
+  }
+}
+
 // Finds an app user id by email address. The runtime refuses filter() on the
 // User entity ("Not available for the User entity"), which is why the payment
 // webhooks could not resolve a payer at all — so the lookup lists users and

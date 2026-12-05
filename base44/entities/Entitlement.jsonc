@@ -78,6 +78,11 @@
       "format": "date-time",
       "description": "When the welcome email was sent to this member. Its only job is to stop a retried webhook, a renewal or a second provider notice from sending it twice"
     },
+    "thankyou_sent_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the thank you email was sent to this member for their latest payment. Its only job is to stop a retried webhook or a second provider notice for the same purchase from sending it twice"
+    },
     "description": {
       "type": "string",
       "maxLength": 1000,

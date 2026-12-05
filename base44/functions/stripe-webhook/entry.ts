@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { secrets } from 'base44:runtime';
-import { revokeAccess, grantAccess, resolvePayingUser, sendWelcomeOnce } from '../../shared/entitlement.ts';
+import { revokeAccess, grantAccess, resolvePayingUser, sendWelcomeOnce, sendThankYouOnce } from '../../shared/entitlement.ts';
 import { stampLedger } from '../../shared/trialLedger.ts';
 
 // The 7-day pass is one payment for seven days of access, then it ends.
@@ -322,6 +322,9 @@ export default async function (req) {
         // Stripe retry the event instead of stranding a paying member.
         return Response.json({ error: 'Access could not be applied' }, { status: 500 });
       }
+      // Money actually taken, so the thank you follows it. A free week never
+      // reaches here, so nobody is thanked for a payment they did not make.
+      if (premiumValue === true) await sendThankYouOnce(base44, applied.id);
     }
 
     return Response.json({ received: true });

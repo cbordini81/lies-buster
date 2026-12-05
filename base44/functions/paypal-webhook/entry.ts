@@ -1,6 +1,6 @@
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.52";
 import { secrets } from "base44:runtime";
-import { revokeAccess, grantAccess, resolvePayingUser } from "../../shared/entitlement.ts";
+import { revokeAccess, grantAccess, resolvePayingUser, sendThankYouOnce } from "../../shared/entitlement.ts";
 
 async function getAccessToken() {
   const clientId = secrets.get("PAYPAL_CLIENT_ID");
@@ -146,6 +146,8 @@ export default async function (req) {
         // changed nothing.
         return Response.json({ error: "Access could not be applied" }, { status: 500 });
       }
+      // Money actually taken, so the thank you follows it.
+      if (premiumValue === true) await sendThankYouOnce(base44, applied.id);
     }
 
     return Response.json({ received: true });
