@@ -93,6 +93,19 @@ npx skills add base44/skills
   `audit` export: on a failure the run is marked Failed and the owner is emailed the exact failures.
   A publish itself cannot be blocked from app code, so this reports rather than vetoes.
 
+- **Text selection in the message box is locked** (owner's instruction, Dec 2026): a double click
+  picks the word under the pointer and a third click the whole message — on the desktop box
+  (`src/components/analyze/AnalyzeDesktop.jsx`) and the phone box (`src/pages/Home.jsx`) alike. It is
+  done in the app rather than left to the browser, because a framed shell swallows the native
+  gesture and left the field holding a bare caret. Three pieces hold it up and all three stay:
+  the field carries `select-text`; `src/index.css` grants `user-select: text` to every
+  input, textarea and contenteditable (a control rule above it says `none`, which the field rule
+  overrides); and `onMouseUp` on the field calls `selectUnderCaret` from `src/lib/textSelection.js`
+  with the click count — detail 2 selects the word, detail 3 the whole message, a single click is
+  left alone, and a selection the browser did make is never overridden. Never move that call back
+  to `onDoubleClick`: the second gesture is the one that goes missing. The owner has asked for this
+  more than once, so do not "tidy" any of it away.
+
 ## SUPERNOVA — owner's keyword
 
 When the owner writes **SUPERNOVA**, it means: go all in, do the whole job end to end, efficiently,
