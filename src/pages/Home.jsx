@@ -792,9 +792,6 @@ export default function Home() {
             <FirstVisitIntro forceOpen onClose={() => setForceIntro(false)} />
           </div>
         )}
-        {/* iPhone and iPad visitors in a browser are invited to the App Store
-            listing; everyone else never sees it. */}
-        <AppStorePrompt />
         <PullToRefresh onRefresh={refreshAnalyze}>
         {/* The tool is the page. From the desktop breakpoint the reading it
             returns sits beside it, so the instrument and its verdict are in view
@@ -817,14 +814,6 @@ export default function Home() {
             </div>
 
             <Card className="p-4 sm:p-6 rounded-2xl border-neutral-800 bg-neutral-900 shadow-xl shadow-black/30 ring-1 ring-white/5">
-              <div className="mb-3">
-                <label className="block text-sm font-medium text-neutral-200 mb-1.5">{t("analyze.whoWrote")}</label>
-                <input
-                value={subjectName}
-                onChange={(e) => setSubjectName(e.target.value)}
-                placeholder={t("analyze.whoPlaceholder")}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-700 bg-neutral-800 text-[16px] text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-red-500/20" />
-              </div>
               {/* The count sits inside the box, so the box is the whole of what
                   is being measured and the button below stays unobstructed. */}
               {/* The box carries its own visible label: a placeholder alone
@@ -861,6 +850,23 @@ export default function Home() {
               <p className="mt-2.5 text-[13px] text-amber-300 text-center sm:text-right">{t("analyze.emptyHint")}</p>
               }
 
+              {/* Asked after the action, never before it: the message is what
+                  someone came to have read, and whose it is stays optional. */}
+              <div className="mt-4 border-t border-neutral-800 pt-3.5">
+                <label htmlFor="who-wrote" className="mb-1.5 block text-sm font-medium text-neutral-200">
+                  {t("analyze.whoWrote")}{" "}
+                  <span className="font-normal text-neutral-500">
+                    {lang === "it" ? "(facoltativo)" : lang === "es" ? "(opcional)" : "(optional)"}
+                  </span>
+                </label>
+                <input
+                  id="who-wrote"
+                  value={subjectName}
+                  onChange={(e) => setSubjectName(e.target.value)}
+                  placeholder={t("analyze.whoPlaceholder")}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-700 bg-neutral-800 text-[16px] text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-red-500/20" />
+              </div>
+
 
               {guest && guestLeft > 0 && !guestLimited &&
               <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-neutral-800 px-3 py-1.5 text-xs text-neutral-300">
@@ -877,6 +883,10 @@ export default function Home() {
                 onSeePlans={() => { playClick(); setTab("plans"); }} />
               }
             </Card>
+
+            {/* The store listing is offered once the tool has been seen, never
+                in front of it: an iPhone visitor meets the message box first. */}
+            <AppStorePrompt />
 
             {/* Proof sits directly under the button it is meant to support: the
                 live number of messages analysed, the method behind the score and
