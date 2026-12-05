@@ -57,6 +57,10 @@ const SEVERITY = {
   // for the admission. The owner weighs it with minimisation and unrequested
   // precision, above the soft habits.
   80: 1.5, // admitted omission ("I did not tell you about that")
+  // 33 is the padded account: a wall of checkable detail offered as proof with
+  // no denial of the act in it. The volume is the move, so it weighs with the
+  // other middle markers rather than as a bare observation.
+  33: 1.5, // over-explaining ("117 words of detail, no denial")
 };
 
 const EN_OPINIONS = [

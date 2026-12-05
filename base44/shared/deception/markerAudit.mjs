@@ -217,6 +217,7 @@ const WEIGHTS = {
   75: 4,                 // absolute denial
   82: 3, 87: 3, 89: 3, 96: 3, // altered record, unnamed offence, scripted feelings, hooked farewell
   38: 1.2, 78: 2, 86: 2, // reassurance, alternative explanations, circular repetition
+  33: 1.5,               // over-explaining
   40: 1.5,               // minimisation
   80: 1.5,               // admitted omission
   97: 1.5,               // unrequested exact precision
