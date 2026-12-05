@@ -2,7 +2,7 @@ import React, { useMemo } from "react";
 import localize from "@/lib/i18n/localize";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ShieldCheck, ShieldAlert, Gauge, Download, Info } from "lucide-react";
+import { ShieldCheck, ShieldAlert, Gauge, Download } from "lucide-react";
 import { downloadAnalysisPDF } from "@/lib/exportAnalysis";
 import { getVerdict, getMarkerBand } from "@/lib/verdictDisplay";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -31,15 +31,6 @@ export default function AnalysisResults({ result, text, subjectName }) {
   const fullResult = useMemo(() => ({ ...result, text }), [result, text]);
   // One LLM request per analysis, shared by the opinion card and the share card.
   const expert = useExpertOpinion(fullResult, subjectName);
-
-  // Shown on the results itself, not only in the downloaded report: the reading
-  // is a linguistic opinion, never a verdict about a person.
-  const disclaimer =
-    lang === "it"
-      ? "Lies Buster offre un'analisi linguistica del testo che incolli. Non è una macchina della verità e non sostituisce un parere legale, medico o professionale. Usalo solo a scopo informativo e di riflessione."
-      : lang === "es"
-      ? "Lies Buster ofrece un análisis lingüístico del texto que pegas. No es un detector de mentiras y no sustituye el asesoramiento legal, médico o profesional. Úsalo solo con fines informativos y de reflexión."
-      : "Lies Buster offers a linguistic analysis of the text you paste. It is not a lie detector, and it is not a substitute for legal, medical or professional advice. Use it for information and reflection only.";
 
   return localize(
     <div className="mt-8 space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-500">
@@ -91,11 +82,6 @@ export default function AnalysisResults({ result, text, subjectName }) {
           </div>
         </div>
       </Card>
-
-      <div className="flex items-start gap-2.5 rounded-xl border border-white/10 bg-white/5 px-4 py-3">
-        <Info className="w-4 h-4 shrink-0 mt-0.5 text-neutral-400" />
-        <p className="text-xs leading-relaxed text-neutral-400">{disclaimer}</p>
-      </div>
 
       <ExpertOpinion opinion={expert.opinion} loading={expert.loading} failed={expert.failed} />
 
