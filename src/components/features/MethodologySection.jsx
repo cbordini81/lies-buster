@@ -47,7 +47,10 @@ export default function MethodologySection({ compact = false, className = "" }) 
         ))}
       </div>
 
-      <p className={`${compact ? "mt-4" : "mt-5"} ${bodyText}`}>{c.markersNote}</p>
+      {/* The line that says where the parameters came from carries the brand's
+          own gold — the lit metal of the logo — so it reads as the app speaking
+          in its own voice rather than as one more line of small print. */}
+      <p className={`${compact ? "mt-4 text-[13px]" : "mt-5 text-sm"} font-medium leading-relaxed text-gold-light`}>{c.markersNote}</p>
 
       <div className={`grid sm:grid-cols-2 ${compact ? "mt-6 gap-5" : "mt-8 gap-6"}`}>
         <div>
