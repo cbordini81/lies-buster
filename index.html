@@ -34,8 +34,11 @@
          Analytics is linked to Google Ads, comes back with every script element
          removed — so a tag that exists only as a script is reported as "no
          Google Analytics found", however correctly it runs in a browser. Links
-         survive that pass, so the tag address is there for the check to read. -->
-    <link rel="preload" as="script" href="https://www.googletagmanager.com/gtag/js?id=G-VER2KX49XV" crossorigin />
+         survive that pass, so the tag address is there for the check to read.
+         It is a dns-prefetch rather than a preload on purpose: the address stays
+         in the HTML for the check, but the browser only opens the connection
+         instead of fetching 200 KB of tag ahead of the app's own code. -->
+    <link rel="dns-prefetch" href="https://www.googletagmanager.com/gtag/js?id=G-VER2KX49XV" />
     <meta name="google-analytics" content="G-VER2KX49XV" />
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-VER2KX49XV"></script>
     <script>
@@ -304,9 +307,15 @@
         var soroMount = document.createElement("div");
         soroMount.id = "soro-blog";
         document.body.appendChild(soroMount);
+        // The widget itself is only fetched for the check. The blog page adds
+        // its own copy when it opens, so a script here ran on every other screen
+        // as well, for a widget none of them show.
+        var soroScript = document.createElement("script");
+        soroScript.src = "https://app.trysoro.com/api/embed/452caadf-c398-45bb-8e6e-dc4b0d5a92ba";
+        soroScript.defer = true;
+        document.body.appendChild(soroScript);
       }
     </script>
-    <script src="https://app.trysoro.com/api/embed/452caadf-c398-45bb-8e6e-dc4b0d5a92ba" defer></script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

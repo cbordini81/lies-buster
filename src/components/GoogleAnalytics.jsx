@@ -19,10 +19,15 @@ function loadGtag() {
   if (loaded) return;
   loaded = true;
 
-  const script = document.createElement("script");
-  script.async = true;
-  script.src = `https://www.googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}`;
-  document.head.appendChild(script);
+  // index.html already carries this exact tag, so the library is normally on
+  // its way before this runs: only add one when it is genuinely missing, or the
+  // page downloads the same 200 KB file twice.
+  if (!document.querySelector(`script[src*="googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}"]`)) {
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}`;
+    document.head.appendChild(script);
+  }
 
   window.dataLayer = window.dataLayer || [];
   // The head may already have defined gtag; keep it if so, so its queue is the
