@@ -69,6 +69,11 @@ npx skills add base44/skills
     sentence is never counted twice.
   - **40 also covers waving the whole evening away** ("that was the night", "nothing interesting") via
     `MINIMIZATION_40_EXTRA2`.
+  - **40 counts once, always** (owner's instruction, Dec 2026). The phrase lists exist to recognise the
+    different ways an event gets waved away, not to count the same wave-away several times: "that was the
+    night, nothing interesting" is one attempt to shrink the evening. `count` is pinned to 1 whenever any
+    phrase fires, so the weight (1.5) is added once per message. `matches` still lists every phrase found,
+    so the owner can see what was caught.
 - **Marker regression suite — run after every engine change:**
   `node base44/shared/deception/markerAudit.mjs` must print
   `PASS — 90 markers fire, 28 language checks, 8 clean messages stay low, all weights locked.`

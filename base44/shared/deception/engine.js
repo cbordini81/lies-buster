@@ -1843,7 +1843,11 @@ export function analyzeText(rawText, lang = "en") {
   // 40
   {
     const hits = MINIMIZATION_40.filter((p) => squashed.includes(normalize(p)));
-    params.push(mk(40, { triggered: hits.length > 0, phrase: hits[0] || "", count: hits.length, matches: hits },
+    // A minimisation counts once. The list exists to recognise the different
+    // ways the event gets waved away, not to count the same wave-away several
+    // times: "that was the night, nothing interesting" is one attempt to shrink
+    // the evening, so it weighs once however many phrasings it lands in.
+    params.push(mk(40, { triggered: hits.length > 0, phrase: hits[0] || "", count: hits.length ? 1 : 0, matches: hits },
       "Minimization (it's not a big deal, you're overreacting…)",
       hits.length ? `Minimizing phrases detected: "${hits.join('", "')}".` : "No minimization detected."));
   }
