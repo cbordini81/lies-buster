@@ -31,8 +31,13 @@ async function guestKey(ip: string): Promise<string> {
 
 async function guestUsage(base44, req: Request) {
   const key = await guestKey(getClientIP(req));
-  const used = await base44.asServiceRole.entities.GuestUsage.count({ key });
-  return { key, remaining: Math.max(0, GUEST_FREE_LIMIT - used) };
+  // The records themselves are read rather than a filtered count: the count is
+  // served from an aggregate that can lag a write that has just landed, and a
+  // visitor firing several analyses at once was getting more than two free ones
+  // through that gap.
+  const page = await base44.asServiceRole.entities.GuestUsage.filter({ key }, { limit: 10 });
+  const used = page?.items?.length ?? 0;
+  return { key, used, remaining: Math.max(0, GUEST_FREE_LIMIT - used) };
 }
 
 export default async function (req: Request): Promise<Response> {
@@ -97,7 +102,21 @@ export default async function (req: Request): Promise<Response> {
 
     // Only a finished analysis spends one of the visitor's two.
     if (usage) {
-      await base44.asServiceRole.entities.GuestUsage.create({ key: usage.key, lang }).catch(() => {});
+      // The use is claimed before it is answered: the record goes in first, then
+      // the visitor's total is read back. A claim that pushes them past their two
+      // is withdrawn and refused, so "two means two" holds even when several
+      // analyses are fired at once and the first read had not caught up yet.
+      const claim = await base44.asServiceRole.entities.GuestUsage
+        .create({ key: usage.key, lang })
+        .catch(() => null);
+      const after = await guestUsage(base44, req);
+      if (after.used > GUEST_FREE_LIMIT) {
+        if (claim?.id) await base44.asServiceRole.entities.GuestUsage.delete(claim.id).catch(() => {});
+        return Response.json(
+          { error: "You have used your two free analyses.", code: "guest_limit" },
+          { status: 429 }
+        );
+      }
       // What the visitor asked to be read is kept for the owner's own record,
       // so a visitor's analysis can be reviewed exactly like a member's. The
       // fingerprint is the hashed one — no address is stored.
@@ -115,8 +134,7 @@ export default async function (req: Request): Promise<Response> {
         summary: result.summary,
         parameters: result.parameters,
       }).catch((e) => console.error("guest analysis not recorded", e?.message));
-      usage.remaining = Math.max(0, usage.remaining - 1);
-      return Response.json({ ...result, guest_remaining: usage.remaining });
+      return Response.json({ ...result, guest_remaining: Math.max(0, GUEST_FREE_LIMIT - after.used) });
     }
 
     return Response.json(result);
