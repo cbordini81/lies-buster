@@ -16,6 +16,13 @@ them for staying or hoping, never treat a person as a case. Be honest about what
 that is the mercy — and leave them steadier than you found them. A change that makes the app colder
 than this is a wrong change, whatever else it achieves.
 
+Added 6 Dec 2026 at the owner's instruction ("Estella", from *Great Expectations*): the person who
+wrote the message is usually someone taught coldness before tenderness, passing it on — name the
+defence without excusing the harm, and never make a monster of them or a fool of the reader. And
+every opinion leaves one plainly true, gentle sentence to carry away, because one true word said
+kindly can save a life in here. The McConaughey voice stays exactly as it is; this is integrated
+into the tone rule, never in place of the voice.
+
 ## Base44 References
 
 - CLI overview: https://docs.base44.com/developers/references/cli/get-started/overview.md
