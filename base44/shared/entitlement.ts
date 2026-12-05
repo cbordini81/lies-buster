@@ -181,7 +181,8 @@ export function welcomeLetter(first_name: string) {
     <p style="${p}"><b>The year, $95.00.</b> That is 39% off the monthly rate, and it opens with the same seven free days.</p>
     <p style="${p}">Prices are in US dollars. The checkout shows the exact amount in your own currency before you pay.</p>
     <p style="margin:0 0 28px;font-style:italic;font-size:19px;">Go easy on yourself tonight. You deserve a straight answer.</p>
-    <p style="margin:0;font-size:19px;">Lies Buster</p>
+    <p style="margin:0 0 8px;font-size:19px;">Lies Buster</p>
+    <p style="margin:0;font-size:14px;line-height:1.6;"><a href="https://liesbuster.com" style="color:#8a5a1c;text-decoration:underline;">liesbuster.com</a></p>
   </div>
 </div>`;
 }
