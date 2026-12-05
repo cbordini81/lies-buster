@@ -112,15 +112,15 @@ export default function AnalyzeDesktop({
           id="message-text"
           value={text}
           onChange={(e) => setText(e.target.value)}
-          // Enter breaks the line, as it does in every box on a computer: this
-          // one holds a whole message or email, and it must never be sent half
-          // composed. The reading is sent with Ctrl/⌘+Enter, or the button
-          // below. An unfinished IME composition is left alone.
+          // Enter sends the message for reading, as the owner asked. Shift+Enter
+          // breaks the line, and an unfinished IME composition is left alone.
+          // A return that cannot send — an empty box, or a reading already
+          // running — is left to do its ordinary job and break the line, so the
+          // key never goes dead.
           onKeyDown={(e) => {
-            if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
-            if (!(e.metaKey || e.ctrlKey)) return;
-            e.preventDefault();
+            if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
             if (analyzing || (guest && guestLimited) || !text.trim()) return;
+            e.preventDefault();
             onAnalyze();
           }}
           maxLength={20000}
