@@ -90,6 +90,18 @@ npx skills add base44/skills
     night, nothing interesting" is one attempt to shrink the evening. `count` is pinned to 1 whenever any
     phrase fires, so the weight (1.5) is added once per message. `matches` still lists every phrase found,
     so the owner can see what was caught.
+  - **Three false positives removed by the owner (Dec 2026) — keep them out:**
+    - **16 accusatory words** no longer counts a word another marker has already claimed. When an oath
+      from `REASSURANCE_38` is present, its words are struck from marker 16, so "I swear" is filed once
+      as excessive reassurance (38) and never again as an accusatory word in the opening.
+    - **25 freudian slips** counts a two-word group only when it is a fragment. A group whose second
+      word is a verb (`VERBS_25`, or any past tense) is a whole sentence — "Nothing happened." is not a
+      slip — while "The car." and "Not my problem." still are.
+    - **60 strategic ambiguity** does not fire on a vague word pinned to a number: "around seven" and
+      "about 8:30" give a checkable hour, so they are precision, not ambiguity. Vagueness pinned to a
+      day, a place or a name still fires, and two vague words still fire on their own.
+    - Together these took the app's own sample message from 82% to 70%. The suite's samples for 16, 25
+      and 60 are unchanged and still fire.
 - **Marker regression suite — run after every engine change:**
   `node base44/shared/deception/markerAudit.mjs` must print
   `PASS — 90 markers fire, 28 language checks, 8 clean messages stay low, all weights locked.`
