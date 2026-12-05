@@ -38,6 +38,23 @@ npx skills add base44/skills
   writes the opening above the model's text; the model is told not to greet or restate it, and any
   paragraph that repeats it is stripped, so it shows exactly once. Never collapse them back to one
   shared opening, and never hand the opening back to the model.
+- **Marker detection rules verified with the owner (Dec 2026) — keep all of them:**
+  - **67 narrative edit**: a self-correction counts once it lands after the first sentence. Leading
+    filler (`well`, `okay`, `so`, `look`, `listen`, `no`, `um`, `uh`, `hmm`, `right`) is stepped over
+    before the sentence is tested, because "Well, not exactly with Mark" is the normal shape of a
+    retraction. A correction in the opening words does not count on its own.
+  - **64 conversation control** also covers challenging why the question exists ("why do you need
+    every detail", "why does it matter", "what difference does it make"). That is separate from 72,
+    which objects to being asked *again*.
+  - **40 minimisation** also covers shrinking the event to a non-event ("nothing planned", "nothing
+    was going on", "that's all it was"), not only "nothing happened".
+  - **59 responsibility avoidance** also covers accident framing ("we just ran into each other",
+    "it wasn't planned"), where nobody chose anything.
+  - **7 heavy topic**: "ill" counts only when the raw text says the word. The tokenizer strips the
+    apostrophe, so `I'll` arrives as `ill` — testing the token list alone marked every message
+    saying "I'll …" as an illness mention. Never put `ill` back in `TOPIC_WORDS_7`.
+  - One phrase may count for **one** marker only. When a phrase is added to an `extras` list, check it
+    is not already caught by a base list, or the same words are scored twice.
 
 ## SUPERNOVA — owner's keyword
 
