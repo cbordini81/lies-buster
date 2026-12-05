@@ -90,11 +90,42 @@ export default function AnalyzeDesktop({
       <p className="mt-5 max-w-[62ch] text-[19px] leading-relaxed text-neutral-400">
         {t("analyze.subheading")}
       </p>
+      <p className="mt-3 flex items-center gap-2 text-[14px] text-neutral-500">
+        <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-500/80" />
+        {lang === "it" ? "Niente di ciò che incolli qui viene condiviso con nessuno."
+          : lang === "es" ? "Nada de lo que pegues aquí se comparte con nadie."
+            : "Nothing you paste here is ever shared with anyone."}
+      </p>
 
 
       {/* The stage: the only card asking for input, and the only filled red
           action on the screen. It takes the full width of the page. */}
       <Card className="mt-10 rounded-[20px] border-neutral-800 bg-neutral-900 p-10 shadow-xl shadow-black/30 ring-1 ring-white/5">
+        {/* The welcome mat: nothing to paste yet is the most common reason to
+            leave, so the app's own message is read in one tap before the box
+            asks anyone for anything. It costs the visitor nothing. */}
+        <Button
+          onClick={onSample}
+          disabled={analyzing}
+          className="h-[56px] w-full rounded-xl bg-gradient-to-b from-gold-light via-gold to-gold-deep text-[16px] font-bold text-neutral-950 shadow-lg shadow-black/40 hover:brightness-110 active:scale-[0.99] disabled:opacity-70"
+        >
+          <Sparkles className="mr-2 h-4 w-4" />
+          {lang === "it" ? "Non sai cosa incollare? Guarda un esempio"
+            : lang === "es" ? "¿No sabes qué pegar? Ver un ejemplo"
+              : "Nothing to paste? See a sample"}
+        </Button>
+        <p className="mt-2 text-center text-[13px] text-neutral-400">
+          {lang === "it" ? "Un tocco, senza scrivere nulla: vedi subito un'analisi completa."
+            : lang === "es" ? "Un toque, sin escribir nada: verás un análisis completo al instante."
+              : "One tap, nothing to type — see a finished analysis right away."}
+        </p>
+        <div className="my-6 flex items-center gap-3">
+          <span className="h-px flex-1 bg-neutral-800" />
+          <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-neutral-500">
+            {lang === "it" ? "oppure" : lang === "es" ? "o" : "or"}
+          </span>
+          <span className="h-px flex-1 bg-neutral-800" />
+        </div>
         <label className={LABEL} htmlFor="who-wrote">
           {t("analyze.whoWrote")}
         </label>
@@ -153,19 +184,6 @@ export default function AnalyzeDesktop({
         >
           <ShieldCheck className={`w-5 h-5 mr-2${analyzing ? " animate-pulse" : ""}`} />
           {analyzing ? (lang === "it" ? "Analisi…" : lang === "es" ? "Analizando…" : "Analyzing…") : t("analyze.analyzeBtn")}
-        </Button>
-
-        {/* The sample sits directly under the main action: nothing to paste yet
-            is the most common reason to leave, and this answers it in one tap.
-            It reads the app's own message, so it costs the visitor nothing. */}
-        <Button
-          variant="outline"
-          onClick={onSample}
-          disabled={analyzing}
-          className="mt-3 h-[52px] w-full rounded-xl border-gold/40 bg-neutral-900 text-[15px] font-semibold text-gold-light hover:border-gold/70 hover:bg-neutral-800 active:scale-[0.99]"
-        >
-          <Sparkles className="mr-2 h-4 w-4" />
-          {lang === "it" ? "Guarda un'analisi di esempio" : lang === "es" ? "Ver un análisis de ejemplo" : "See a sample analysis"}
         </Button>
 
         {!text.trim() && !analyzing && !(guest && guestLimited) && (

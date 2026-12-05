@@ -22,7 +22,7 @@ const es = {
 
   // Analyze tab
   "analyze.heading": "¿Quién me está mintiendo?",
-  "analyze.subheading": "Un análisis neurolingüístico y conductual del mensaje que recibiste: el índice de engaño, las palabras exactas que lo sostienen y una opinión experta sobre lo que de verdad estaba haciendo.",
+  "analyze.subheading": "Pega el mensaje que no te deja dormir. En segundos verás qué están haciendo de verdad las palabras — evaluadas con los parámetros que aportó una profesional del comportamiento.",
   "analyze.whoWrote": "¿Quién escribió este mensaje? (opcional)",
   "analyze.whoPlaceholder": "ej. Juan, María…",
   "analyze.textPlaceholder": "Pega o escribe el texto aquí…",

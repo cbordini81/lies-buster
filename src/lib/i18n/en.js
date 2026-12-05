@@ -22,7 +22,7 @@ const en = {
 
   // Analyze tab
   "analyze.heading": "Who is lying to me?",
-  "analyze.subheading": "A neurolinguistic and behavioural assessment of the message you were sent — the deceit index, the exact wording behind it, and an expert opinion on what it was really doing.",
+  "analyze.subheading": "Paste the message that's keeping you up at night. In seconds you'll see what the words are really doing — scored on the parameters a behavioural professional supplied.",
   "analyze.whoWrote": "Who wrote this message? (optional)",
   "analyze.whoPlaceholder": "e.g. John, Sarah…",
   "analyze.textPlaceholder": "Paste or write the text here…",

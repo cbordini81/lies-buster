@@ -830,9 +830,43 @@ export default function Home() {
             <div className="mb-5">
               <h1 className="text-[2rem] sm:text-4xl lg:text-[2.6rem] font-semibold tracking-tight text-amber-300 leading-[1.1]">{t("analyze.heading")}</h1>
               <p className="mt-2.5 max-w-lg text-[15px] sm:text-base text-neutral-400 leading-relaxed">{t("analyze.subheading")}</p>
+              {/* Said before anything is asked of them: what they bring here
+                  stays theirs. */}
+              <p className="mt-3 inline-flex items-center gap-1.5 text-[13px] text-neutral-500">
+                <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-500/80" />
+                {lang === "it" ? "Niente di ciò che incolli qui viene condiviso con nessuno."
+                  : lang === "es" ? "Nada de lo que pegues aquí se comparte con nadie."
+                    : "Nothing you paste here is ever shared with anyone."}
+              </p>
             </div>
 
             <Card className="p-4 sm:p-6 rounded-2xl border-neutral-800 bg-neutral-900 shadow-xl shadow-black/30 ring-1 ring-white/5">
+              {/* The welcome mat. Someone arriving from a reel has nothing to
+                  paste yet, and an empty box asks them to leave. The app's own
+                  message is read in one tap instead, so the tool can be seen
+                  working before anything is typed. */}
+              <Button
+                onClick={runSample}
+                disabled={analyzing}
+                className="h-12 w-full rounded-xl bg-gradient-to-b from-gold-light via-gold to-gold-deep text-[15px] font-bold text-neutral-950 shadow-lg shadow-black/40 hover:brightness-110 active:scale-95 disabled:opacity-70"
+              >
+                <Sparkles className="w-4 h-4 mr-2" />
+                {lang === "it" ? "Non sai cosa incollare? Guarda un esempio"
+                  : lang === "es" ? "¿No sabes qué pegar? Ver un ejemplo"
+                    : "Nothing to paste? See a sample"}
+              </Button>
+              <p className="mt-2 text-center text-[12px] text-neutral-400">
+                {lang === "it" ? "Un tocco, senza scrivere nulla: vedi subito un'analisi completa."
+                  : lang === "es" ? "Un toque, sin escribir nada: verás un análisis completo al instante."
+                    : "One tap, nothing to type — see a finished analysis right away."}
+              </p>
+              <div className="my-4 flex items-center gap-3">
+                <span className="h-px flex-1 bg-neutral-800" />
+                <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-neutral-500">
+                  {lang === "it" ? "oppure" : lang === "es" ? "o" : "or"}
+                </span>
+                <span className="h-px flex-1 bg-neutral-800" />
+              </div>
               {/* The count sits inside the box, so the box is the whole of what
                   is being measured and the button below stays unobstructed. */}
               {/* The box carries its own visible label: a placeholder alone
@@ -887,19 +921,6 @@ export default function Home() {
               {!text.trim() && !analyzing && !(guest && guestLimited) &&
               <p className="mt-2.5 text-[13px] text-amber-300 text-center sm:text-right">{t("analyze.emptyHint")}</p>
               }
-
-              {/* Nothing to paste yet? This is the second thing on the card: one
-                  tap and a finished reading appears, made from the app's own
-                  message rather than the visitor's, so it costs nothing. */}
-              <Button
-                variant="outline"
-                onClick={runSample}
-                disabled={analyzing}
-                className="mt-2.5 h-11 w-full rounded-xl border-gold/40 bg-neutral-900 text-[15px] font-semibold text-gold-light hover:border-gold/70 hover:bg-neutral-800 active:scale-95"
-              >
-                <Sparkles className="w-4 h-4 mr-2" />
-                {lang === "it" ? "Guarda un'analisi di esempio" : lang === "es" ? "Ver un análisis de ejemplo" : "See a sample analysis"}
-              </Button>
 
               {/* Asked after the action, never before it: the message is what
                   someone came to have read, and whose it is stays optional. */}
