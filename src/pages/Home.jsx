@@ -6,7 +6,7 @@ import lazyWithRetry from "@/lib/lazyWithRetry";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { selectUnderCaret } from "@/lib/textSelection";
+import { selectUnderCaret, noteCaret } from "@/lib/textSelection";
 import { ShieldCheck, RotateCcw, History, Search, GitCompare, Check, Orbit, MessagesSquare, Quote, Sparkles } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { base44 } from "@/api/base44Client";
@@ -860,10 +860,14 @@ export default function Home() {
                 // done here rather than left to the browser: inside a framed
                 // shell the native gesture can be swallowed, and the box was
                 // left holding a bare caret where a selection should have been.
-                // Hung on the release rather than on double click: a shell that
-                // swallows the second gesture still sends this one, and by now
-                // the caret is already sitting where the click landed.
-                onMouseUp={(e) => selectUnderCaret(e.currentTarget, e.detail)}
+                // A word on a double click and the whole message on a third,
+                // done here rather than left to the browser: a framed shell can
+                // swallow the gesture, and can even stop the caret moving. The
+                // press records where the caret stood; the release works out what
+                // was double-clicked, from the caret if the click moved it and
+                // from the pointer if not.
+                onMouseDown={(e) => noteCaret(e.currentTarget)}
+                onMouseUp={(e) => selectUnderCaret(e.currentTarget, e.detail, { x: e.clientX, y: e.clientY })}
                 maxLength={20000}
                 placeholder={t("analyze.textPlaceholder")}
                 className="min-h-[140px] sm:min-h-[280px] resize-y border-0 select-text focus-visible:ring-0 text-[16px] leading-relaxed text-neutral-100 placeholder:text-neutral-400 pb-9" />

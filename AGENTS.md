@@ -100,11 +100,17 @@ npx skills add base44/skills
   gesture and left the field holding a bare caret. Three pieces hold it up and all three stay:
   the field carries `select-text`; `src/index.css` grants `user-select: text` to every
   input, textarea and contenteditable (a control rule above it says `none`, which the field rule
-  overrides); and `onMouseUp` on the field calls `selectUnderCaret` from `src/lib/textSelection.js`
-  with the click count — detail 2 selects the word, detail 3 the whole message, a single click is
-  left alone, and a selection the browser did make is never overridden. Never move that call back
-  to `onDoubleClick`: the second gesture is the one that goes missing. The owner has asked for this
-  more than once, so do not "tidy" any of it away.
+  overrides); and the field carries two handlers into `src/lib/textSelection.js` —
+  `onMouseDown` runs `noteCaret`, `onMouseUp` runs `selectUnderCaret(el, e.detail, {x, y})`.
+  Detail 2 selects the word, detail 3 the whole message, a single click is left alone, and a
+  selection the browser did make is never overridden. When the click moved the caret the word is
+  taken at the caret; when the shell froze the caret (measured in a real browser: it can) the
+  character is found under the pointer by laying the text out in an invisible copy of the field and
+  asking where the point falls. That copy is the only reason a frozen caret still selects the right
+  word, so it stays. Never move either handler back to `onClick`/`onDoubleClick`: those are the
+  gestures a framed shell swallows. Verified against the live box with the caret frozen, with
+  `selectstart` cancelled and with `mousedown` cancelled. The owner has asked for this more than
+  once, so do not "tidy" any of it away.
 
 ## SUPERNOVA — owner's keyword
 
