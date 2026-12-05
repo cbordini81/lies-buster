@@ -75,6 +75,15 @@ async function getSubscription(subscriptionId) {
   return await res.json();
 }
 
+// Stripe now reports the billing period on the subscription's own item rather
+// than on the subscription, so both are read. A paid grant must carry the date
+// its period ends: without it nothing ever closes access for a card that stops
+// being charged.
+function periodEnd(sub) {
+  const seconds = sub?.current_period_end ?? sub?.items?.data?.[0]?.current_period_end;
+  return seconds ? new Date(seconds * 1000).toISOString() : null;
+}
+
 // Applies the paid/unpaid state to the paying member, and returns that member so
 // the caller can record anything else about the purchase. Returns null when no
 // account matched, so the caller can answer 5xx and let Stripe retry — a payment
@@ -125,6 +134,9 @@ export default async function (req) {
     // Set when Stripe confirms a paid period: the date that period ends, so a
     // card that stops being charged ends access instead of leaving it open.
     let paidExpiry = null;
+    // The subscription a paid grant belongs to, recorded on the member so the
+    // purchase can be traced back from the app.
+    let paidSubscriptionId = null;
 
     switch (event.type) {
       case 'checkout.session.completed':
@@ -163,17 +175,14 @@ export default async function (req) {
             trialRecord = {
               subscriptionId: sub.id,
               trialEnd: new Date(sub.trial_end * 1000).toISOString(),
-              paidThrough: sub.current_period_end
-                ? new Date(sub.current_period_end * 1000).toISOString()
-                : null,
+              paidThrough: periodEnd(sub),
             };
             console.log(`Free week started on ${sub.id}, first charge ${trialRecord.trialEnd}`);
           } else {
             // No free week left on this account: the card was charged now.
             premiumValue = true;
-            paidExpiry = sub?.current_period_end
-              ? new Date(sub.current_period_end * 1000).toISOString()
-              : null;
+            paidExpiry = periodEnd(sub);
+            paidSubscriptionId = sub?.id || session.subscription || null;
           }
         }
         break;
@@ -228,9 +237,7 @@ export default async function (req) {
           trialRecord = {
             subscriptionId: subscription.id,
             trialEnd: new Date(subscription.trial_end * 1000).toISOString(),
-            paidThrough: subscription.current_period_end
-              ? new Date(subscription.current_period_end * 1000).toISOString()
-              : null,
+            paidThrough: periodEnd(subscription),
           };
           break;
         }
@@ -239,9 +246,8 @@ export default async function (req) {
           customerEmail = await getCustomerEmail(subscription.customer);
           customerUserId = subscription.metadata?.base44_user_id || null;
           premiumValue = true;
-          paidExpiry = subscription.current_period_end
-            ? new Date(subscription.current_period_end * 1000).toISOString()
-            : null;
+          paidExpiry = periodEnd(subscription);
+          paidSubscriptionId = subscription.id;
           break;
         }
         console.log(`Subscription ${subscription.id} status ${subscription.status} — access unchanged`);
@@ -300,6 +306,7 @@ export default async function (req) {
         {
           ...(passExpiry ? { pass_expires_date: passExpiry } : {}),
           ...(paidExpiry ? { stripe_expires_date: paidExpiry } : {}),
+          ...(paidSubscriptionId ? { stripe_subscription_id: paidSubscriptionId } : {}),
         }
       );
       if (!applied) {
