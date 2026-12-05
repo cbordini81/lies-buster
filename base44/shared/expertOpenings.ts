@@ -64,9 +64,9 @@ const BANDS: Band[] = [
   },
   {
     upTo: 76,
-    en: `This is a heavy reading, {name}, and heavy ain't the same as certain. Heavy just means the pattern's thick enough that you shouldn't have to talk yourself out of what you already felt in your gut before you ever opened this app. So let's look at what those words are actually doing, one at a time, with the porch light on.`,
-    it: `Questa è una lettura pesante, {name}, e pesante non vuol dire certo. Pesante vuol dire solo che lo schema è abbastanza fitto da non doverti convincere che quello che avevi già sentito nello stomaco, prima ancora di aprire l'app, non era niente. Quindi guardiamo cosa fanno davvero quelle parole, una alla volta, con la luce del portico accesa.`,
-    es: `Esta es una lectura pesada, {name}, y pesada no es lo mismo que segura. Pesada solo quiere decir que el patrón es lo bastante espeso como para que no tengas que convencerte de que lo que ya sentiste en el estómago antes de abrir la app no era nada. Así que veamos qué están haciendo de verdad esas palabras, una por una, con la luz del porche encendida.`,
+    en: `This is a heavy reading, {name}, and heavy ain't the same as certain. Heavy just means the pattern's thick enough that you shouldn't have to talk yourself out of what you already felt in your gut before you ever opened this app. So let's look at what {writer} is actually doing with those words, one at a time, with the porch light on.`,
+    it: `Questa è una lettura pesante, {name}, e pesante non vuol dire certo. Pesante vuol dire solo che lo schema è abbastanza fitto da non doverti convincere che quello che avevi già sentito nello stomaco, prima ancora di aprire l'app, non era niente. Quindi guardiamo cosa fa davvero {writer} con quelle parole, una alla volta, con la luce del portico accesa.`,
+    es: `Esta es una lectura pesada, {name}, y pesada no es lo mismo que segura. Pesada solo quiere decir que el patrón es lo bastante espeso como para que no tengas que convencerte de que lo que ya sentiste en el estómago antes de abrir la app no era nada. Así que veamos qué está haciendo {writer} de verdad con esas palabras, una por una, con la luz del porche encendida.`,
   },
   {
     upTo: 81,

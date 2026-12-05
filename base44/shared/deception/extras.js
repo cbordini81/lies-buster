@@ -68,6 +68,11 @@ export const RESPONSIBILITY_59_EXTRA = [
   "non era programmato", "non era previsto",
   "solo nos encontramos", "nos encontramos por casualidad", "de puro casual",
   "no estaba planeado", "no estaba previsto",
+  // The event framed as something that simply occurred, in the forms it is
+  // actually spoken in.
+  "e successo e basta", "e solo successo", "queste cose succedono",
+  "succedono queste cose", "sono cose che succedono",
+  "estas cosas pasan", "solo paso", "fue algo que paso", "son cosas que pasan",
 ];
 
 // 67 — Correcting the sentence just spoken ("I was with him. Well, not exactly
@@ -128,6 +133,66 @@ export function deflectionHits(base, raw, squashed, sentences, normalize) {
 // speaker's own filler ("Well, not exactly with Mark"). The filler is stepped
 // over before the sentence is tested, so the retraction is still recognised.
 const EDIT_FILLERS = /^(well|okay|ok|so|look|listen|no|um|uh|hmm|right)\s+/;
+
+// ─── Full-form variants ──────────────────────────────────────────────────────
+// The matcher folds the message by stripping apostrophes, so a list written with
+// contractions ("after everything ive done") silently missed the way people
+// actually type the same line out in full ("after everything I have done"). Each
+// list below supplies the full-form spellings of a marker's own canonical
+// example, so the phrase fires whichever way it is written.
+
+// 37 — guilt-tripping.
+export const GUILT_37_FULL = [
+  "after everything i have done", "after all i have done",
+  "after everything i did", "after all i did",
+  "after everything i have done for you", "after all i have done for you",
+  "i guess i am the bad guy", "fine i am the bad guy", "i am always the bad guy",
+  "i guess i am the villain", "i am the villain here",
+  // Spanish: the present perfect, which is how the line is usually said.
+  "despues de todo lo que he hecho", "despues de todo lo que he hecho por ti",
+  "despues de todo lo que hice por ti", "siempre soy yo el malo",
+];
+
+// 39 — victim positioning.
+export const VICTIM_39_FULL = [
+  "i am the one who is hurt", "i am the one who got hurt",
+  "i am the one who was hurt", "i am the one suffering",
+  "i am the one being hurt", "i am hurt here", "i am the injured party",
+  "i am the victim",
+  // Italian and Spanish full forms of the same claim.
+  "sono io quello che sta male", "sono io che sto male", "sto male io qui",
+  "sono io quello che e ferito", "il ferito sono io",
+  "soy yo el que esta herido", "soy yo el herido", "el herido soy yo",
+  "soy yo el que esta sufriendo", "el que sufre soy yo",
+];
+
+// 76 — the summary that closes the account down.
+export const VAGUE_CLOSURE_76_FULL = [
+  "that is basically what happened", "that is pretty much what happened",
+  "that is basically it", "that is pretty much it", "that is about it",
+  "that was pretty much it", "that was basically it",
+  "that is all that happened", "nothing else happened",
+  "nothing else really happened",
+];
+
+// 85 — a practical question recast as a verdict on the writer's character.
+export const CHARACTER_CLAIM_85_EXTRA = [
+  "everyone knows i am", "everyone knows im", "everybody knows i am",
+  "everybody knows im", "anyone who knows me", "ask anyone who knows me",
+  "you know what kind of person i am", "you know the kind of person i am",
+  "i am the most loyal", "im the most loyal", "i have always been loyal",
+  "i am a good person", "im a good person",
+  "that is not who i am", "thats not who i am",
+  "i am not that kind of person", "im not that kind of person",
+  "i would never do that to anyone",
+  // The same claim in Italian and Spanish.
+  "tutti sanno che sono", "tutti sanno chi sono", "lo sanno tutti che sono",
+  "sono la persona piu leale", "sono una persona leale", "non sono quel tipo di persona",
+  "sai che tipo di persona sono", "chiedilo a chiunque mi conosce",
+  "todos saben que soy", "todos saben quien soy", "lo sabe todo el mundo",
+  "soy la persona mas leal", "soy una persona leal", "no soy ese tipo de persona",
+  "sabes que tipo de persona soy", "preguntale a cualquiera que me conozca",
+];
 
 export function narrativeEditLater(sentences, list, normalize) {
   return sentences.slice(1)

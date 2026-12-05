@@ -5,6 +5,7 @@
 // network call — instant.
 
 import { themeOf, topThemes } from "./deceptionThemes";
+import { getVerdict } from "./verdictDisplay";
 
 const QUOTE_RE = /"([^"]+)"/g;
 
@@ -268,9 +269,12 @@ const BODY_FALLBACK = {
   },
 };
 
-export function composeWhyVerdict({ text, parameters, verdict, deceitScore, truthScore, lang }) {
+export function composeWhyVerdict({ text, parameters, deceitScore, truthScore, lang }) {
   const l = lang;
-  const leaningTruthful = verdict === "truthful" || truthScore >= 50;
+  // The same bands the score panel prints: truthful up to 42% deceit, so the
+  // explanation can never call a message truthful while the verdict above it
+  // reads "Likely Deceitful".
+  const leaningTruthful = getVerdict(deceitScore, truthScore, l).truthful;
   const source = typeof text === "string" && text ? indexOriginal(text) : null;
 
   const triggered = (parameters || []).filter((p) => p && p.triggered);
@@ -294,6 +298,10 @@ export function composeWhyVerdict({ text, parameters, verdict, deceitScore, trut
 
   const themeGroups = topThemes(triggered.map((m) => m.number));
   const themeParagraphs = [];
+  // The same wording often fires more than one marker ("not exactly" is both a
+  // narrative edit and a minimisation). Quoting it twice reads as a glitch, so
+  // each wording is quoted once in the whole reading.
+  const usedQuotes = new Set();
   let themeIdx = 0;
   for (const group of themeGroups) {
     const deep = SIGNALS_DEEP[l][group.key];
@@ -301,7 +309,13 @@ export function composeWhyVerdict({ text, parameters, verdict, deceitScore, trut
     const quotes = [];
     for (const m of triggered) {
       if (themeOf(m.number) !== group.key) continue;
-      for (const q of extractQuotes(m.detail || "")) quotes.push(restoreQuote(source, q));
+      for (const raw of extractQuotes(m.detail || "")) {
+        const q = restoreQuote(source, raw);
+        const key = fold(q);
+        if (usedQuotes.has(key)) continue;
+        usedQuotes.add(key);
+        quotes.push(q);
+      }
     }
     const conn = connectors[themeIdx % connectors.length];
     if (quotes.length > 0) {

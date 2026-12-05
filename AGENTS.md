@@ -55,6 +55,15 @@ npx skills add base44/skills
     saying "I'll …" as an illness mention. Never put `ill` back in `TOPIC_WORDS_7`.
   - One phrase may count for **one** marker only. When a phrase is added to an `extras` list, check it
     is not already caught by a base list, or the same words are scored twice.
+  - Phrase lists are matched on **folded text** (lowercased, accents and apostrophes stripped), so an
+    entry written with a contraction only catches the contraction. Every marker's own canonical example
+    must exist in both spellings: "after everything I've done" *and* "after everything I have done".
+- **Marker regression suite — run after every engine change:**
+  `node base44/shared/deception/markerAudit.mjs` must print
+  `PASS — 89 markers fire, 28 language checks, 8 clean messages stay low.` It holds one crafted message
+  per marker, the Italian and Spanish canonical phrasings, and eight ordinary messages that must stay
+  under 12%. A marker that stops firing there has stopped working in the app. Never delete a sample to
+  make it pass; fix the rule instead.
 
 ## SUPERNOVA — owner's keyword
 

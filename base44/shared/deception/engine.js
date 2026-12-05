@@ -19,7 +19,7 @@ import {
   IT_CREDIBILITY_ATTACK_74, IT_ABSOLUTE_DENIAL_75, IT_CHARACTER_CLAIM_85,
   PARAM_META_IT, IT_OPINIONS, IT_PREFIXES,
 } from "./it.js";
-import { QUESTION_BACK_32, VICTIM_39_EXTRA, MINIMIZATION_40_EXTRA, CREDIBILITY_ATTACK_74_EXTRA, CONTROL_64_EXTRA, RESPONSIBILITY_59_EXTRA, NARRATIVE_EDITS_67_EXTRA, deflectionHits, narrativeEditLater } from "./extras.js";
+import { QUESTION_BACK_32, VICTIM_39_EXTRA, MINIMIZATION_40_EXTRA, CREDIBILITY_ATTACK_74_EXTRA, CONTROL_64_EXTRA, RESPONSIBILITY_59_EXTRA, NARRATIVE_EDITS_67_EXTRA, GUILT_37_FULL, VICTIM_39_FULL, VAGUE_CLOSURE_76_FULL, CHARACTER_CLAIM_85_EXTRA, deflectionHits, narrativeEditLater } from "./extras.js";
 import {
   ES_CURSE_WORDS, ES_NEGATIVE_WORDS, ES_PAST_TENSE_IRREGULAR, ES_PET_NAMES,
   ES_TOPIC_WORDS_7, ES_WORDS_14, ES_PHRASES_11, ES_WORDS_15, ES_WORDS_16,
@@ -161,7 +161,7 @@ const GUILT_37 = [
   "i guess im just the bad guy", "fine im the bad guy", "i guess im the villain",
   "im the bad guy", "im always the bad guy",
   ...IT_GUILT_37,
-  ...ES_GUILT_37,
+  ...ES_GUILT_37, ...GUILT_37_FULL,
 ];
 
 const REASSURANCE_38 = [
@@ -176,7 +176,7 @@ const VICTIM_39 = [
   "im the one suffering", "im the one being hurt", "im hurt here",
   "im the injured party",
   ...VICTIM_39_EXTRA, ...IT_VICTIM_39,
-  ...ES_VICTIM_39,
+  ...ES_VICTIM_39, ...VICTIM_39_FULL,
 ];
 
 const MINIMIZATION_40 = [
@@ -698,7 +698,7 @@ const CHARACTER_CLAIM_85 = [
   "makes me out to be a bad person",
   "making me out to be a bad person",
   ...IT_CHARACTER_CLAIM_85,
-  ...ES_CHARACTER_CLAIM_85,
+  ...ES_CHARACTER_CLAIM_85, ...CHARACTER_CLAIM_85_EXTRA,
 ];
 
 // 76 — Vague timeline summary / gaps left unexplained ("That's basically what
@@ -731,7 +731,7 @@ const VAGUE_TIMELINE_76 = [
 const VAGUE_CLOSURE_76 = [
   "that's basically what happened", "e piu o meno quello che e successo",
   "eso es basicamente lo que paso", "that's basically it", "that's pretty much it",
-  "that's about it",
+  "that's about it", ...VAGUE_CLOSURE_76_FULL,
 ];
 
 // 77 — Resisting accountability for a requested check-in (reframing the request
@@ -1381,7 +1381,7 @@ const VICTIM_SCRIPT_89 = [
   "you probably think", "you must hate", "you don't want", "you don't care",
   "you never loved", "you stopped loving", "you made your choice",
   "non mi parlerai", "mi odierai", "mi hai gia", "lo so che", "ormai mi hai",
-  "no me volveras", "me odiaras", "ya me has", "se que ya", "ya me dejaste", "me has dejado",
+  "no me volveras", "me odiaras", "ya me has", "se que ya", "ya me dejaste", "me has dejado", "se que me odias", "se que me vas a odiar", "se que ya no me quieres",
 ];
 
 // 96 — the two halves of a farewell that keeps a hook.
@@ -1723,7 +1723,7 @@ export function analyzeText(rawText, lang = "en") {
   // 24
   {
     let hit = null;
-    const phrases = ["come on now", "dai su", "andiamo su", "dai ora"];
+    const phrases = ["come on now", "dai su", "andiamo su", "dai ora", "venga", "vamos", "venga ya", "vamos ya"];
     let idx = -1;
     for (const ph of phrases) {
       idx = squashed.indexOf(ph);
@@ -1912,7 +1912,7 @@ export function analyzeText(rawText, lang = "en") {
   {
     let pair = null;
     for (const [pos, neg] of CONTRADICTION_PAIRS) {
-      if (words.includes(pos) && words.includes(neg)) { pair = [pos, neg]; break; }
+      if (words.includes(pos) && (words.includes(neg) || (squashed.includes(pos + " not") && words.filter((w) => w === pos).length > 1))) { pair = [pos, neg]; break; }
     }
     params.push(mk(41, { triggered: !!pair, first: pair ? pair[0] : "", second: pair ? pair[1] : "" },
       "Self-contradiction (affirmative and negated same verb)",
