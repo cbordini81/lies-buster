@@ -5,6 +5,7 @@
 // engine build: blame-naming (65) + sacrifice ledger (83)
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { analyzeText } from "../../shared/deception/engine.js";
+import { applyMoves } from "../../shared/deception/moves.js";
 import { scoreAnalysis } from "../../shared/deception/score.js";
 import { getClientIP } from "../../shared/rateLimit.ts";
 import { hasFullAccess } from "../../shared/entitlement.ts";
@@ -82,7 +83,17 @@ export default async function (req: Request): Promise<Response> {
     // counts, so a severe marker (a credibility attack, an absolute denial, a
     // character claim) outweighs a cluster of harmless verbal habits.
     const analyzed = analyzeText(text, lang);
-    const result = { ...analyzed, ...scoreAnalysis(analyzed.parameters, lang) };
+    // The five markers that read a move rather than a surface — over-explaining,
+    // strategic ambiguity, detail imbalance, over-accommodation, memory
+    // asymmetry — are decided over the finished list, then everything is scored
+    // together.
+    const parameters = applyMoves(analyzed.parameters, text, lang);
+    const result = {
+      ...analyzed,
+      parameters,
+      triggeredCount: parameters.filter((p) => p.triggered).length,
+      ...scoreAnalysis(parameters, lang),
+    };
 
     // Only a finished analysis spends one of the visitor's two.
     if (usage) {

@@ -8,8 +8,17 @@
 // The samples are the contract. When a marker's wording changes, change its
 // sample with it, and never delete a sample to make the suite pass.
 
-import { analyzeText } from "./engine.js";
+import { analyzeText as engineAnalyze } from "./engine.js";
 import { scoreAnalysis } from "./score.js";
+import { applyMoves } from "./moves.js";
+
+// The suite runs the same pipeline the app runs: the engine's markers, then the
+// five move-based ones, then the score. Testing the engine alone would pass a
+// marker that never fires in the app.
+const analyzeText = (text, lang = "en") => {
+  const analyzed = engineAnalyze(text, lang);
+  return { ...analyzed, parameters: applyMoves(analyzed.parameters, text, lang) };
+};
 
 const LONG62 =
   "The traffic was terrible on the way home because of the roadworks near the bridge, and I had to stop for petrol because the light came on, and then the queue at the till was long because the card machine was down, and I waited and waited and finally paid and drove off past the shops where the roadworks were still going and the traffic was backed up all the way to the roundabout and I sat there for ages watching the lights change with nothing moving at all and then the phone rang and I could not answer it because I was driving and the road was busy with lorries. I was late. It was bad. I got home.";
