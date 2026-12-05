@@ -383,7 +383,19 @@ export default function Home() {
 
 
       // ignore save errors — result still displays
-    }};const runSample = async () => {
+    }};
+
+  // Where the sample rotation stands, kept in this browser: the next tap asks
+  // the server for the message after this one, so the same reading never comes
+  // back twice in a row.
+  const sampleCursor = (l) => {
+    try { return Number(window.localStorage.getItem(`lb-sample-${l}`)) || 0; } catch { return 0; }
+  };
+  const rememberSample = (l, next) => {
+    try { window.localStorage.setItem(`lb-sample-${l}`, String(next)); } catch { /* the rotation still moves within the visit */ }
+  };
+
+  const runSample = async () => {
     // A visitor with nothing to paste still gets to see what the tool does. The
     // message is the app's own, read on the server from the app's fixed set, so
     // the sample costs the visitor nothing: it never spends one of the two free
@@ -392,8 +404,9 @@ export default function Home() {
     playClick();
     setAnalyzing(true);
     try {
-      const response = await base44.functions.invoke("sample-reading", { lang });
+      const response = await base44.functions.invoke("sample-reading", { lang, index: sampleCursor(lang) });
       const data = response.data;
+      if (data.count) rememberSample(lang, (Number(data.index) + 1) % data.count);
       setText(data.text);
       setAnalyzedText(data.text);
       setResult(data.result);

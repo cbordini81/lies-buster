@@ -1,9 +1,8 @@
 // The messages behind "See a sample reading".
 //
 // They live here, on the server, because the sample is read there: the browser
-// only says which language it wants, and gets back one of these messages with
-// its finished reading. Ten per language take turns, so pressing the button
-// again brings a different message instead of the same one.
+// only says which language it wants and where the rotation stands, and gets back
+// one of these messages with its finished reading. Ten per language take turns.
 const SAMPLES = {
   en: [
     "I was at home the whole night, I swear. Why are you even asking me that? You always do this. I have a kind heart and you know it. Nothing happened. If you keep accusing me I don't know what to tell you.",
@@ -43,14 +42,18 @@ const SAMPLES = {
   ],
 };
 
-// Where each language has been left, so the next tap hands over the next
-// message instead of the same one again.
-const cursors = { en: 0, it: 0, es: 0 };
+// How many messages a language has, so the browser knows when the rotation
+// comes back round to the start.
+export function sampleCount(lang) {
+  return (SAMPLES[lang] || SAMPLES.en).length;
+}
 
-export function nextSample(lang) {
-  const key = SAMPLES[lang] ? lang : "en";
-  const list = SAMPLES[key];
-  const message = list[cursors[key] % list.length];
-  cursors[key] = (cursors[key] + 1) % list.length;
-  return message;
+// The message at a given place in the rotation. The place is asked for by the
+// browser: a count kept inside the server was lost every time a fresh instance
+// answered the tap, which is why the same first message kept coming back.
+export function sampleAt(lang, index) {
+  const list = SAMPLES[lang] || SAMPLES.en;
+  const asked = Number(index);
+  const place = Number.isFinite(asked) ? Math.trunc(asked) : 0;
+  return list[((place % list.length) + list.length) % list.length];
 }
