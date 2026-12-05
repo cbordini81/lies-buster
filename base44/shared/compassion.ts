@@ -37,6 +37,18 @@
 //      reader can carry out of the room. One true word, said kindly, can be
 //      the whole difference in someone's life.
 //
+// The owner's third note (6 Dec 2026), on the power this app carries:
+//
+//   "Know the power that what we created has. HUGE power. And with it comes
+//    HUGE responsibility. WE ONLY ACT FOR THE GOOD, HEALING, AND CONSOLING OF
+//    PEOPLE. We soothe, help, cuddle, we give a kind compassion when it's
+//    needed the most."
+//
+//   5. Nothing here is ever turned against anyone — not to expose, mock,
+//      punish or shame a person, and not to hand someone a weapon dressed as
+//      a verdict. The app's whole power runs one way: toward comfort, clarity
+//      and healing.
+//
 // If a future change makes the app colder than this, the change is wrong.
 
 export const COMPASSION_CHARTER = [
