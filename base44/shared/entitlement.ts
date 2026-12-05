@@ -141,7 +141,19 @@ export async function hasAstroGift(client, user) {
 // greeting, what the app is, what the member now has, Astro open today as the
 // welcome gift, then how they pay, then the sign-off. No em-dashes, and the app
 // analyses messages, it never gives readings.
-function welcomeLetter(first_name: string) {
+// The greeting a member sees, read off their own record: the name they chose in
+// the app first, then the one on the account, and "Honey" only when they have
+// set neither. Exported so the letter can be checked against real members
+// without sending anything to them.
+export function welcomeGreeting(user: any) {
+  const name = (user?.display_name || '').trim() || (user?.full_name || '').trim();
+  const first = name.split(/\s+/)[0] || 'Honey';
+  // Typed names arrive in whatever case the member used; the greeting sets the
+  // first letter as a sentence would, so "claudia" reads "Claudia".
+  return first.charAt(0).toUpperCase() + first.slice(1);
+}
+
+export function welcomeLetter(first_name: string) {
   const p = 'margin:0 0 24px;';
   return `<div style="margin:0;padding:0;background:#ffffff;">
   <div style="max-width:600px;margin:0 auto;padding:44px 30px;font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.85;color:#1a1a1a;">
@@ -177,14 +189,9 @@ async function sendWelcomeOnce(base44, userId) {
     const user = await base44.asServiceRole.entities.User.get(userId);
     if (!user?.email) return;
 
-    // The member's own name, never a fixed one: the name they chose in the app
-    // first, then the one on the account, and "Honey" only when they have set
-    // neither — so the greeting never calls somebody by a name that isn't theirs.
-    const name = (user.display_name || '').trim() || (user.full_name || '').trim();
-    const first = name.split(/\s+/)[0] || 'Honey';
-    // Typed names arrive in whatever case the member used; the greeting sets the
-    // first letter as a sentence would, so "claudia" reads "Claudia".
-    const first_name = first.charAt(0).toUpperCase() + first.slice(1);
+    // The member's own name, never a fixed one, so the greeting never calls
+    // somebody by a name that isn't theirs.
+    const first_name = welcomeGreeting(user);
 
     // Sent as a plain letter rather than the designed template: Gmail files a
     // branded HTML mail from a young domain under Updates, where most members
