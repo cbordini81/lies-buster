@@ -156,6 +156,13 @@ and report back in one line when it is done. It is a standing instruction, not a
 
 ## Working Notes
 
+- **Build beside, never over** (owner's instruction, Dec 2026). When new work is added, the working
+  thing next to it stays exactly as it is. Never rewrite a whole file to insert a section, never
+  replace a working flow with a new one to make room for a feature, and never "tidy" something the
+  owner approved. If a change genuinely cannot land without altering or removing something that
+  already works, say so in one plain line *before* doing it and let the owner decide — do not decide
+  for them and report afterwards. Confusion is a defect too: a change the owner cannot follow is a
+  change worth splitting into smaller ones.
 - Use `base44 dev` as the default local development command when you need the local Base44 backend. It can run the backend and frontend together.
 - When docs or code mention the frontend being started automatically, that usually means the Base44 project config includes `site.serveCommand`, for example `"serveCommand": "npm run dev"` in `base44/config.jsonc`.
 - Use `npm run dev` only for frontend-only work against the hosted Base44 backend.
