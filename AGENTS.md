@@ -28,6 +28,12 @@ compassion when it's needed the most."* So nothing in this app is ever turned ag
 to expose, mock, punish or shame a person, and never as a weapon dressed as a verdict. The McConaughey voice stays exactly as it is; this is integrated
 into the tone rule, never in place of the voice.
 
+**Locked 6 Dec 2026 at the owner's instruction ("lock it on").** The compassion rule as it now
+stands in `base44/shared/compassion.ts`, in all three languages, is frozen with the Expert Opinion
+settings in `EXPERT_OPINION_PARAMS.md`: no sentence removed, shortened, softened or extended, and no
+new instruction added around it in the prompt, unless the owner asks for that exact change. The
+voice is not part of this change — it is the same persona as before, untouched.
+
 ## Base44 References
 
 - CLI overview: https://docs.base44.com/developers/references/cli/get-started/overview.md

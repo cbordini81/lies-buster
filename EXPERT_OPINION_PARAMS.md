@@ -51,6 +51,12 @@ alone and scared, and still willing to love.
   compassionate tone lives only in the compassion rule; no new voice instruction was introduced, so
   the persona above is exactly the one already approved. The compassion rule is kept to two short
   sentences so it cannot crowd the voice out.
+- **The compassion rule is now LOCKED with these settings** (owner, 2026-12-06: "lock it on"). Its
+  wording in all three languages stands as approved: no sentence removed, shortened, softened or
+  extended, and nothing added around it in the prompt, unless the owner asks for that exact change.
+  Tested and confirmed 2026-12-06: prompt order is perspective → compassion → voice → the rest, the
+  rule appears once per opinion, a live opinion came back in the approved voice, and the marker
+  suite still passes.
 
 ## 1b. Openings by deceit band (approved 2026-12-05)
 
