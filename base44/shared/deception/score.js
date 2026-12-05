@@ -48,7 +48,7 @@ const SEVERITY = {
   // Guilt-tripping leans on these two, and at weight 1 a message built almost
   // entirely from them read as less deceptive than one that was merely
   // defensive. Counted above a habit, below a denial.
-  38: 2,   // excessive reassurance ("I swear", "I would never")
+  38: 1.2, // excessive reassurance ("I swear", "I would never")
   40: 1.5, // minimization ("it's not a big deal", "you're overreacting")
   97: 1.5, // unrequested exact precision ("ten minutes at most")
 };

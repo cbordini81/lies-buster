@@ -207,7 +207,7 @@ const WEIGHTS = {
   74: 5, 85: 5,          // credibility attack, character claim
   75: 4,                 // absolute denial
   82: 3, 87: 3, 89: 3, 96: 3, // altered record, unnamed offence, scripted feelings, hooked farewell
-  38: 2, 78: 2, 86: 2,   // reassurance, alternative explanations, circular repetition
+  38: 1.2, 78: 2, 86: 2, // reassurance, alternative explanations, circular repetition
   40: 1.5,               // minimisation
   97: 1.5,               // unrequested exact precision
   66: 0.8,               // premature reassurance
