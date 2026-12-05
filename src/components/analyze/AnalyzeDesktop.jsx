@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { selectUnderCaret, noteCaret } from "@/lib/textSelection";
+import { selectUnderCaret } from "@/lib/textSelection";
 import { ShieldCheck, RotateCcw, History, Check, Quote, Sparkles } from "lucide-react";
 import AnalysisResults from "@/components/AnalysisResults";
 import FirstVisitIntro from "@/components/FirstVisitIntro";
@@ -125,16 +125,11 @@ export default function AnalyzeDesktop({
             onAnalyze();
           }}
           // A word on a double click and the whole message on a third, done
-          // here rather than left to the browser: inside a framed shell the
-          // native gesture can be swallowed, and the box was left holding a
-          // bare caret where a selection should have been.
-          // A word on a double click and the whole message on a third, done here
-          // rather than left to the browser: a framed shell can swallow the
-          // gesture, and can even stop the caret moving. The press records where
-          // the caret stood; the release then works out what was double-clicked,
-          // from the caret if the click moved it and from the pointer if not.
-          onMouseDown={(e) => noteCaret(e.currentTarget)}
-          onMouseUp={(e) => selectUnderCaret(e.currentTarget, e.detail, { x: e.clientX, y: e.clientY })}
+          // here rather than left to the browser: a framed shell can swallow the
+          // native gesture and leave the box holding a bare caret. Nothing is
+          // drawn over the field to do it — the browser's own selection is kept
+          // when it made one, and the word is taken at the caret when it did not.
+          onMouseUp={(e) => selectUnderCaret(e.currentTarget, e.detail)}
           maxLength={20000}
           placeholder={t("analyze.textPlaceholder")}
           className={`${FIELD} mt-2.5 min-h-[340px] resize-y py-5 text-[17px] leading-[1.6]`}
