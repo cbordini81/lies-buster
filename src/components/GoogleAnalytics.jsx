@@ -4,7 +4,7 @@ import { useLocation } from "react-router-dom";
 // Paste your GA4 Measurement ID from Google Analytics
 // (Admin → Data Streams → your web stream) here. Until a real ID is set,
 // nothing loads and nothing is sent.
-const MEASUREMENT_ID = "G-XXXXXXXXXX";
+const MEASUREMENT_ID = "G-VER2KX49XV";
 
 const isConfigured =
   MEASUREMENT_ID.startsWith("G-") && MEASUREMENT_ID !== "G-XXXXXXXXXX";
