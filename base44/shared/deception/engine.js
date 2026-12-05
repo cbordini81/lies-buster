@@ -82,7 +82,7 @@ const TOPIC_WORDS_7 = new Set([
   ...ES_TOPIC_WORDS_7,
 ]);
 
-const WORDS_14 = ["mom", "dad", "sister", "brother", "cousin", "legal", "trouble", ...IT_WORDS_14, ...ES_WORDS_14];
+const WORDS_14 = ["mom", "dad", "mother", "father", "wife", "husband", "parents", "son", "daughter", "sister", "brother", "cousin", "legal", "trouble", "lawyer", "court", "police", "divorce", "custody", ...IT_WORDS_14, ...ES_WORDS_14];
 
 const PHRASES_11 = [
   "good bye", "goodbye", "forget it", "never contact me again", "enough",
@@ -100,13 +100,15 @@ const WORDS_15 = [
   "only you", "you said", "human", "angel", "person", "mistakes", "mirror", "busy",
   "friend", "guilty", "road", "future", "sorry", "amazing", "great", "forever",
   "eternity", "light", "love", "fortune", "weight", "pain", "silence", "tears",
+  "sad", "hurt", "crying", "lonely", "scared", "afraid", "angry", "upset", "broken", "empty", "exhausted",
   "games", "lies", "trust", "proof", "deceit", "abandoned", "betrayed", "forgotten",
   ...IT_WORDS_15,
   ...ES_WORDS_15,
 ];
 
 const WORDS_16 = [
-  "venom", "mistrust", "lies", "bullshit", "bollocks", "betrayal", "trust",
+  "venom", "mistrust", "lies", "lying", "liar", "lied", "accuse", "accused", "accusing",
+  "accusation", "cheat", "cheated", "cheating", "bullshit", "bollocks", "betrayal", "trust",
   "heard", "manipulated", "manipulation", "crime", "justice", "honour", "honor", "swear",
   ...IT_WORDS_16,
   ...ES_WORDS_16,
@@ -1629,7 +1631,7 @@ export function analyzeText(rawText, lang = "en") {
   {
     let hit = null;
     for (const w of WORDS_15) {
-      const re = new RegExp("\\b" + w.replace(/ /g, "\\s+") + "\\b\\s*\\.{3,}", "i");
+      const re = new RegExp("\\b" + w.replace(/ /g, "\\s+") + "\\b\\s*(?:\\.{3,}|\u2026)", "i");
       if (re.test(raw)) { hit = w; break; }
     }
     params.push(mk(15, { triggered: !!hit, word: hit || "" },
@@ -1797,7 +1799,7 @@ export function analyzeText(rawText, lang = "en") {
 
   // 29
   {
-    const passiveRe = /\b(was|were|been|being|is|are|am|veniva|venivano|viene|vengono|era|erano|stato|stata)\s+[a-zà-ÿ]+(ed|to|ato|uta|iti|ute)\b/gi;
+    const passiveRe = /\b(?:was|were|been|being|is|are|am|veniva|venivano|viene|vengono|era|erano|stato|stata)\s+(?:[a-zà-ÿ]+(?:ed|ato|uta|iti|ute)|taken|given|told|said|done|made|seen|kept|left|held|sent|brought|lost|broken|hidden|written|spoken|chosen|thrown|driven|eaten|forgotten|found|shown|stolen|worn|torn|beaten|blown|drawn|grown|known)\b/gi;
     const passiveHits = raw.match(passiveRe) || [];
     params.push(mk(29, { triggered: passiveHits.length > 1, count: passiveHits.length, matches: passiveHits.slice(0, 3) },
       "Passive voice (avoiding personal agency)",
@@ -2409,12 +2411,10 @@ export function analyzeText(rawText, lang = "en") {
         : "No circular repetition detected."));
   }
 
-  // 87 — Unnamed offense. An admission of wrongdoing is offered, but the thing
-  // done is never named: "what I did to you was wrong", "I messed up", "I've
-  // blamed myself". The apology gives ground freely because the ground it gives
-  // up was never the point — nothing concrete is on the table, so nothing
-  // concrete can be answered or made good. Only a substantive account is
-  // examined, so a one-line "sorry, my fault" is left alone.
+  // 87 — Unnamed offense. Wrongdoing is admitted but the act is never named
+  // ("what I did to you was wrong", "I messed up"): the apology gives ground
+  // that was never the point, so nothing concrete can be answered. Only a
+  // substantive account is examined, so a one-line "sorry, my fault" is left alone.
   {
     const seen = collectMatches(UNNAMED_OFFENSE_87, squashed);
     const namedAct = NAMED_ACT_87.test(squashed);

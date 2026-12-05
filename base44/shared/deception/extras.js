@@ -44,6 +44,8 @@ export const CREDIBILITY_ATTACK_74_EXTRA = [
   "you always assume", "you always jump to", "lo fai sempre", "fai sempre cosi",
   "siempre haces lo mismo", "siempre haces esto", "siempre piensas lo peor",
   // Telling someone their reaction is the problem, not the claim they raised.
+  "youre so paranoid", "you are so paranoid", "youre just paranoid", "so paranoid",
+  "youre so suspicious", "you are so suspicious", "youre too suspicious",
   "youre overreacting", "you are overreacting", "youre over reacting",
   "youre being dramatic", "youre too sensitive", "youre being too sensitive",
   "youre so sensitive", "stop being so sensitive", "youre imagining things",
