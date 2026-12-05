@@ -25,7 +25,7 @@ const es = {
   "analyze.subheading": "Un análisis neurolingüístico y conductual del mensaje que recibiste: el índice de engaño, las palabras exactas que lo sostienen y una opinión experta sobre lo que de verdad estaba haciendo.",
   "analyze.whoWrote": "¿Quién escribió este mensaje? (opcional)",
   "analyze.whoPlaceholder": "ej. Juan, María…",
-  "analyze.textPlaceholder": "Pega el mensaje o email que quieres analizar…",
+  "analyze.textPlaceholder": "Pega o escribe el texto aquí…",
   "analyze.characters": "{n} caracteres",
   "analyze.trySample": "Probar un ejemplo",
   "analyze.clear": "Limpiar",

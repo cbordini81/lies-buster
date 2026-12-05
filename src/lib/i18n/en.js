@@ -25,7 +25,7 @@ const en = {
   "analyze.subheading": "A neurolinguistic and behavioural assessment of the message you were sent — the deceit index, the exact wording behind it, and an expert opinion on what it was really doing.",
   "analyze.whoWrote": "Who wrote this message? (optional)",
   "analyze.whoPlaceholder": "e.g. John, Sarah…",
-  "analyze.textPlaceholder": "Paste the message or email you want to analyze…",
+  "analyze.textPlaceholder": "Paste or write the text here…",
   "analyze.characters": "{n} characters",
   "analyze.trySample": "Try a sample",
   "analyze.clear": "Clear",
