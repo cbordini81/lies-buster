@@ -7,6 +7,9 @@ const HOME = 'https://liesbuster.com/';
 // The wording Gemini reported. If none of it is on the live page, the only
 // copy left anywhere is Google's stored one.
 const NEEDLES = ['princess88', 'decade of therapy', 'this actually works'];
+// What Google's stored copy said before indexing was requested. Anything newer
+// than this means it has re-read the page.
+const BASELINE_CRAWL = '2026-12-03T04:13:40Z';
 
 export default async function (req: Request): Promise<Response> {
   try {
@@ -68,6 +71,11 @@ export default async function (req: Request): Promise<Response> {
     return Response.json({
       last_crawl_time: indexStatus.lastCrawlTime || null,
       crawl_date: when(indexStatus.lastCrawlTime),
+      // False while Google's stored copy is still the one from before the
+      // request, which is the only case worth emailing about.
+      recrawled:
+        !!indexStatus.lastCrawlTime &&
+        new Date(indexStatus.lastCrawlTime).getTime() > new Date(BASELINE_CRAWL).getTime(),
       verdict: indexStatus.verdict || 'unknown',
       coverage_state: indexStatus.coverageState || 'unknown',
       quote_on_live_page: quoteOnLivePage,

@@ -1,0 +1,90 @@
+{
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "homepage_crawl_follow_up",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "crawl_check": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "seo-crawl-check",
+            "args": {}
+          },
+          "then": "still_stale",
+          "x-base44": {
+            "title": "Read Google's crawl date",
+            "description": "Last crawl, verdict, and whether it has re-read the page"
+          }
+        }
+      },
+      {
+        "still_stale": {
+          "switch": [
+            {
+              "when": "${ .crawl_check.recrawled == false }",
+              "then": "send_result",
+              "x-base44": {
+                "title": "Google has not re-crawled yet"
+              }
+            },
+            {
+              "when": "${ true }",
+              "then": "end"
+            }
+          ],
+          "x-base44": {
+            "title": "Has Google re-crawled?",
+            "description": "Only an unchanged crawl sends the email"
+          }
+        }
+      },
+      {
+        "send_result": {
+          "call": "send_email",
+          "with": {
+            "template_name": "CrawlCheck",
+            "to": "cbordini@gmail.com",
+            "category": "transactional",
+            "description": "Reports that Google still has not re-crawled the homepage",
+            "variables": {
+              "crawl_date": "${ .crawl_check.crawl_date }",
+              "verdict": "${ .crawl_check.verdict }",
+              "coverage_state": "${ .crawl_check.coverage_state }",
+              "quote_state": "${ .crawl_check.quote_state }",
+              "checked_at": "${ .crawl_check.checked_at }",
+              "app_url": "https://liesbuster.com"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Email the result",
+            "description": "One short letter with the crawl date"
+          }
+        }
+      }
+    ]
+  },
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "one_time",
+      "cron_expression": null,
+      "one_time_date": "2026-12-06T23:00:00Z",
+      "timezone": "UTC",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "description": "Two days after indexing was requested, checks Google again and emails only if the homepage has still not been re-crawled.",
+  "name": "Homepage Crawl Follow Up"
+}
