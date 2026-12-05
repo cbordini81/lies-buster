@@ -147,11 +147,13 @@ function welcomeLetter(first_name: string) {
   <div style="max-width:600px;margin:0 auto;padding:44px 30px;font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.85;color:#1a1a1a;">
     <p style="margin:0 0 30px;font-size:23px;line-height:1.35;">Well, hey there, ${first_name}.</p>
     <p style="${p}">You're in, and I'm glad you are. Lies Buster does one thing: it reads a message the way a professional cryptologist reads one. You paste in what they wrote, and it tells you what the words are doing, in plain English, without drama. Then it hands you something solid to stand on.</p>
-    <p style="${p}">Everything is open to you now. Unlimited analyses, the full set of markers a professional built into it, and your own history kept so you can look back and see the pattern instead of wondering about it.</p>
-    <p style="${p}">And Astro is open for you today, as a thank you for coming in early. You don't have to wait for twenty analyses. Put your birthday in at <a href="https://liesbuster.com/astro" style="color:#8a5a1c;text-decoration:underline;">liesbuster.com/astro</a> and take a look.</p>
-    <p style="${p}">How you pay is simple, and I'd rather you hear it from me than find it later. A week on its own is $5.99: one payment, seven days, and it ends when it ends. Nothing renews, nothing to cancel, no card left behind.</p>
-    <p style="${p}">The monthly is $12.99, about half what the weekly passes would run you, and the first seven days are on me. You save your card at checkout, nothing is taken that day, and the first charge only lands when the seven days are done.</p>
-    <p style="${p}">And if you already know you're staying, the year is $95.00, which is 39% off the monthly rate, and it opens with the same free seven days. Prices are in US dollars, and the checkout shows the exact amount in your own currency before you pay.</p>
+    <p style="${p}">Everything is open to you now, the full set of markers a professional built into it, and your own history kept so you can look back and see the pattern instead of wondering about it.</p>
+    <p style="${p}">And Astro is open for you today, as a thank you for coming in early. Put your birthday in at <a href="https://liesbuster.com/astro" style="color:#8a5a1c;text-decoration:underline;">liesbuster.com/astro</a> and take a look.</p>
+    <p style="margin:0 0 16px;font-size:19px;font-weight:bold;">How you pay, in plain words</p>
+    <p style="${p}"><b>The week pass, $5.99.</b> One payment, seven days. It is a set week: it ends when it ends, nothing renews, nothing to cancel, and no card is left behind.</p>
+    <p style="${p}"><b>The monthly, $12.99.</b> It opens with seven free days. You save your card at checkout, nothing is taken that day, and the first charge only lands when those seven days are done.</p>
+    <p style="${p}"><b>The year, $95.00.</b> That is 39% off the monthly rate, and it opens with the same seven free days.</p>
+    <p style="${p}">Prices are in US dollars. The checkout shows the exact amount in your own currency before you pay.</p>
     <p style="margin:0 0 28px;font-style:italic;font-size:19px;">Go easy on yourself tonight. You deserve a straight answer.</p>
     <p style="margin:0;font-size:19px;">Lies Buster</p>
   </div>
