@@ -3,6 +3,7 @@ import { hasFullAccess } from '../../shared/entitlement.ts';
 import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
 import { THEMES, topThemes, type Lang } from '../../shared/deceptionThemes.ts';
 import { openingFor } from '../../shared/expertOpenings.ts';
+import { compassionRule } from '../../shared/compassion.ts';
 
 // Expert Opinion endpoint — LLM-backed (McConaughey voice), secured.
 //
@@ -109,6 +110,7 @@ function buildPrompt(params: {
 
   const rules = [
     perspectiveRule,
+    compassionRule(lang, name),
     voiceGuide,
     verdictContext,
     patternGuide,

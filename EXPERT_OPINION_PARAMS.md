@@ -16,6 +16,21 @@ Implementation: `base44/functions/expert-opinion/entry.ts` (prompt + gating),
 
 ---
 
+## 0. Who is reading this (owner's charter, approved 2026-12-05)
+
+Before the perspective rule, every prompt carries one more instruction, built by
+`compassionRule(lang, name)` in `base44/shared/compassion.ts`. It comes from the owner's own note
+(kept verbatim in that file) about why the app exists: the people who use it are fragile, confused,
+alone and scared, and still willing to love.
+
+- It governs **tone only**. The perspective rule, the voice, the evidence rules, the length and the
+  closing rules are all unchanged.
+- It forbids: implying the reader was naive or to blame for not seeing it sooner, shaming them for
+  staying or hoping, and treating them as a case or a diagnosis.
+- It requires: honesty about what the words do, delivered with mercy, leaving the reader steadier
+  and more dignified than they arrived.
+- Never remove or soften it, and never let a future prompt rewrite drop it.
+
 ## 1. Voice (persona)
 
 - Matthew McConaughey: a wise friend leaning on the tailgate at sundown, talking slow.

@@ -6,6 +6,16 @@ This is a Base44 app repository. Treat it as user-owned application code, keep c
 
 Start with `README.md` for local setup, environment variables, and publish workflow.
 
+## Why this app exists (founding principle — do not soften)
+
+The owner's note, kept in `base44/shared/compassion.ts` and sent with every expert opinion as a
+binding rule (`compassionRule`): the people who use Lies Buster are fragile, confused, alone and
+scared, and yet **so willing to love** — that is why she built it. Every screen, every opinion and
+every email must be written with mercy: never tell anyone they were foolish to love, never shame
+them for staying or hoping, never treat a person as a case. Be honest about what the words do —
+that is the mercy — and leave them steadier than you found them. A change that makes the app colder
+than this is a wrong change, whatever else it achieves.
+
 ## Base44 References
 
 - CLI overview: https://docs.base44.com/developers/references/cli/get-started/overview.md
