@@ -34,7 +34,7 @@ export default function AnalysisResults({ result, text, subjectName }) {
 
   return localize(
     <div className="mt-8 space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-500">
-      <NarcissistAlert deceitScore={deceit_score} />
+      <NarcissistAlert deceitScore={deceit_score} reading={result} />
       {/* Verdict card */}
       <Card className={`p-6 sm:p-7 rounded-2xl border shadow-lg shadow-black/5 ${s.card}`}>
         <div className="flex items-start gap-4">
