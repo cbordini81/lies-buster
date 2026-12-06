@@ -107,33 +107,6 @@ const tabFromPath = (pathname) => {
 // group.
 const FEATURE_TABS = ["trends", "astro", "twinflames", "fullmoon", "soul", "tarot", "dailies"];
 
-// An arrival the ad paid for: a click id from Google, Meta or TikTok, or a
-// campaign tag naming a paid source. Those visitors meet the example already
-// read; someone who found the site on their own still meets the empty box.
-function arrivedFromAd() {
-  try {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("gclid") || params.get("gbraid") || params.get("wbraid") || params.get("fbclid") || params.get("ttclid")) return true;
-    const medium = (params.get("utm_medium") || "").toLowerCase();
-    if (/^(cpc|ppc|paid|paid_social|paid-social)$/.test(medium)) return true;
-    const source = (params.get("utm_source") || "").toLowerCase();
-    return /^(ig|instagram|fb|facebook|meta|tiktok)$/.test(source);
-  } catch (e) {
-    return false;
-  }
-}
-
-// The builder's own windows, where the ad arrival is shown to the owner before
-// publishing. The live site never matches this, however it is opened.
-function inBuilderPreview() {
-  try {
-    if (window.self !== window.top) return true;
-    return /^(preview|commit|preview-sandbox)--/.test(window.location.hostname);
-  } catch (e) {
-    return true;
-  }
-}
-
 // True until the first screen of this page load has been decided. A cold entry
 // — the app opened from a bookmark, a home-screen icon, a restored tab or a
 // typed address — always opens on the analyser.
@@ -472,33 +445,6 @@ export default function Home() {
     }
     setAnalyzing(false);
   };
-
-  // A visitor who arrives from an ad meets the tool already working: the app's
-  // own example is read the moment the screen settles, so the first thing they
-  // see is a finished analysis instead of an empty box asking for a private
-  // message. Guests only, on the analyser, once per visit.
-  const adSampleDone = useRef(false);
-  useEffect(() => {
-    if (adSampleDone.current || isLoadingAuth || tab !== "analyze" || result) return;
-    // In the builder preview the arrival is shown whatever the address says, so
-    // it can be looked at before publishing. The live site does it only for a
-    // paid arrival, and only for a visitor with no account.
-    const preview = inBuilderPreview();
-    if (!preview && (!guest || !arrivedFromAd())) return;
-    adSampleDone.current = true;
-    if (!preview) {
-      try {
-        if (sessionStorage.getItem("lb-ad-sample")) return;
-        sessionStorage.setItem("lb-ad-sample", "1");
-      } catch (e) {
-        // private mode: the example simply reads again on the next visit
-      }
-    }
-    // A gentle example, not a harsh one: the message a visitor meets first is
-    // evasive but never a fight, so the tool is seen noticing something quiet
-    // rather than a hostile message they were not ready for.
-    runSample(false, 4);
-  }, [isLoadingAuth, guest, tab]);
 
   const saveAnalysis = async () => {
     if (!isAuthenticated) { navigateToLogin(); return; }
