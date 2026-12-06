@@ -1,7 +1,7 @@
 // Marker regression suite — run with: node base44/shared/deception/markerAudit.mjs
 //
-// One crafted message per marker. Every one of the 89 markers must fire on its
-// own sample, and an ordinary honest message must stay under 12% deceit. Run
+// One crafted message per marker. Every marker must fire on its own sample,
+// and an ordinary honest message must stay under 12% deceit. Run
 // this after ANY change to the engine, the word lists or the scoring: a marker
 // that stops firing here has stopped working in the app.
 //
