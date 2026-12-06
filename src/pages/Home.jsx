@@ -443,7 +443,7 @@ export default function Home() {
     try { window.localStorage.setItem(`lb-sample-${l}`, String(next)); } catch { /* the rotation still moves within the visit */ }
   };
 
-  const runSample = async (withSound = true) => {
+  const runSample = async (withSound = true, index) => {
     // A visitor with nothing to paste still gets to see what the tool does. The
     // message is the app's own, read on the server from the app's fixed set, so
     // the sample costs the visitor nothing: it never spends one of the two free
@@ -453,9 +453,12 @@ export default function Home() {
     skipScroll.current = withSound === false;
     setAnalyzing(true);
     try {
-      const response = await base44.functions.invoke("sample-reading", { lang, index: sampleCursor(lang) });
+      // A named place in the rotation is used as given — an arrival reads the
+      // strongest example, and leaves the visitor's own rotation where it was.
+      const fixed = Number.isInteger(index);
+      const response = await base44.functions.invoke("sample-reading", { lang, index: fixed ? index : sampleCursor(lang) });
       const data = response.data;
-      if (data.count) rememberSample(lang, (Number(data.index) + 1) % data.count);
+      if (data.count && !fixed) rememberSample(lang, (Number(data.index) + 1) % data.count);
       setText(data.text);
       setAnalyzedText(data.text);
       setResult(data.result);
@@ -491,7 +494,9 @@ export default function Home() {
         // private mode: the example simply reads again on the next visit
       }
     }
-    runSample(false);
+    // The first example is the strongest one, so the very first thing an ad
+    // visitor sees is the tool catching a message that is plainly evasive.
+    runSample(false, 0);
   }, [isLoadingAuth, guest, tab]);
 
   const saveAnalysis = async () => {
