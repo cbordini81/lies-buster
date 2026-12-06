@@ -19,9 +19,19 @@ const MAX_CHARS = 20000;
 // survives a restart — and it never resets. Two means two.
 const GUEST_FREE_LIMIT = 2;
 
-// One visitor's uses are counted together without storing their address.
-async function guestKey(ip: string): Promise<string> {
-  const bytes = new TextEncoder().encode(`guest-analysis:${ip}`);
+// The two free analyses belong to the person, not to the address they came
+// from. A mobile carrier, an office or a public wi-fi puts dozens of strangers
+// behind one address, and counting per address meant the first two people on
+// that network spent everyone else's free look: the rest were refused before
+// they could try. So the count follows the browser that asked, and the address
+// keeps a daily ceiling of its own so clearing a browser's storage cannot buy
+// unlimited free analyses.
+const GUEST_IP_DAILY_CEILING = 200;
+
+// A visitor's uses are counted together without keeping anything about them:
+// the seed is hashed and only the hash is stored.
+async function hashKey(seed: string): Promise<string> {
+  const bytes = new TextEncoder().encode(seed);
   const digest = await crypto.subtle.digest("SHA-256", bytes);
   return Array.from(new Uint8Array(digest))
     .slice(0, 16)
@@ -29,15 +39,37 @@ async function guestKey(ip: string): Promise<string> {
     .join("");
 }
 
-async function guestUsage(base44, req: Request) {
-  const key = await guestKey(getClientIP(req));
+const limitAnswer = () =>
+  Response.json(
+    { error: "You have used your two free analyses.", code: "guest_limit" },
+    { status: 429 }
+  );
+
+async function guestUsage(base44, req: Request, visitorKey: string) {
+  const ipKey = await hashKey(`guest-ip:${getClientIP(req)}`);
+  // The browser is the person when it can be recognised; an old browser that
+  // sends no key is metered by its address, as before.
+  const key = visitorKey ? await hashKey(`guest-browser:${visitorKey}`) : ipKey;
   // The records themselves are read rather than a filtered count: the count is
   // served from an aggregate that can lag a write that has just landed, and a
   // visitor firing several analyses at once was getting more than two free ones
   // through that gap.
   const page = await base44.asServiceRole.entities.GuestUsage.filter({ key }, { limit: 10 });
   const used = page?.items?.length ?? 0;
-  return { key, used, remaining: Math.max(0, GUEST_FREE_LIMIT - used) };
+  // How many free analyses this connection has taken in the last day, whoever
+  // was behind it.
+  const dayAgo = new Date(Date.now() - 864e5).toISOString();
+  const fromAddress = await base44.asServiceRole.entities.GuestUsage.filter(
+    { ip_key: ipKey, created_date: { $gte: dayAgo } },
+    { limit: 300 }
+  );
+  return {
+    key,
+    ipKey,
+    used,
+    ipUsed: fromAddress?.items?.length ?? 0,
+    remaining: Math.max(0, GUEST_FREE_LIMIT - used),
+  };
 }
 
 export default async function (req: Request): Promise<Response> {
@@ -52,34 +84,27 @@ export default async function (req: Request): Promise<Response> {
     // because this function is the app's paid feature. The screen already sends
     // an expired member to the plans page; calling this function directly must
     // not buy a free analysis around it.
+    const body = await req.json().catch(() => ({}));
+    const text = typeof body.text === "string" ? body.text : "";
+    const lang = LANGS.has(body.lang) ? body.lang : "en";
+    // The browser that asked, when it says — so the message it typed shows on
+    // that visitor's own trail, and so the two free analyses are counted for
+    // the person rather than for every stranger sharing their network.
+    const visitorKey =
+      typeof body.visitor_key === "string" && /^[a-z0-9]{8,64}$/i.test(body.visitor_key.trim())
+        ? body.visitor_key.trim()
+        : "";
+
     let usage = null;
     if (!user) {
-      usage = await guestUsage(base44, req);
-      if (usage.remaining <= 0) {
-        return Response.json(
-          {
-            error: "You have used your two free analyses.",
-            code: "guest_limit",
-          },
-          { status: 429 }
-        );
-      }
+      usage = await guestUsage(base44, req, visitorKey);
+      if (usage.remaining <= 0 || usage.ipUsed >= GUEST_IP_DAILY_CEILING) return limitAnswer();
     } else if (!(await hasFullAccess(base44, user))) {
       return Response.json(
         { error: "Subscription required", code: "subscription_required" },
         { status: 403 }
       );
     }
-
-    const body = await req.json().catch(() => ({}));
-    const text = typeof body.text === "string" ? body.text : "";
-    const lang = LANGS.has(body.lang) ? body.lang : "en";
-    // The browser that asked, when it says — so the message it typed shows on
-    // that visitor's own trail and not only against a network address.
-    const visitorKey =
-      typeof body.visitor_key === "string" && /^[a-z0-9]{8,64}$/i.test(body.visitor_key.trim())
-        ? body.visitor_key.trim()
-        : "";
 
     if (!text.trim()) return Response.json({ error: "text is required" }, { status: 400 });
     if (text.length > MAX_CHARS) return Response.json({ error: "text is too long" }, { status: 413 });
@@ -107,15 +132,12 @@ export default async function (req: Request): Promise<Response> {
       // is withdrawn and refused, so "two means two" holds even when several
       // analyses are fired at once and the first read had not caught up yet.
       const claim = await base44.asServiceRole.entities.GuestUsage
-        .create({ key: usage.key, lang })
+        .create({ key: usage.key, ip_key: usage.ipKey, lang })
         .catch(() => null);
-      const after = await guestUsage(base44, req);
-      if (after.used > GUEST_FREE_LIMIT) {
+      const after = await guestUsage(base44, req, visitorKey);
+      if (after.used > GUEST_FREE_LIMIT || after.ipUsed > GUEST_IP_DAILY_CEILING) {
         if (claim?.id) await base44.asServiceRole.entities.GuestUsage.delete(claim.id).catch(() => {});
-        return Response.json(
-          { error: "You have used your two free analyses.", code: "guest_limit" },
-          { status: 429 }
-        );
+        return limitAnswer();
       }
       // What the visitor asked to be read is kept for the owner's own record,
       // so a visitor's analysis can be reviewed exactly like a member's. The

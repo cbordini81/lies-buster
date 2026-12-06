@@ -4,7 +4,11 @@
   "properties": {
     "key": {
       "type": "string",
-      "description": "A hashed fingerprint of the visiting connection, so one visitor's two free analyses in total are counted together without keeping their address"
+      "description": "A hashed fingerprint of the browser that asked, so one visitor's two free analyses in total are counted together without keeping anything about them. A browser that sends no key is counted by the hash of its connection instead"
+    },
+    "ip_key": {
+      "type": "string",
+      "description": "A hashed fingerprint of the connection this free analysis came from, kept beside the browser's own key so one crowded network (a mobile carrier, an office, public wi-fi) cannot be used to take unlimited free analyses. Never the address itself"
     },
     "lang": {
       "type": "string",
