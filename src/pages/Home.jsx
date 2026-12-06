@@ -494,9 +494,10 @@ export default function Home() {
         // private mode: the example simply reads again on the next visit
       }
     }
-    // The first example is the strongest one, so the very first thing an ad
-    // visitor sees is the tool catching a message that is plainly evasive.
-    runSample(false, 0);
+    // A gentle example, not a harsh one: the message a visitor meets first is
+    // evasive but never a fight, so the tool is seen noticing something quiet
+    // rather than a hostile message they were not ready for.
+    runSample(false, 4);
   }, [isLoadingAuth, guest, tab]);
 
   const saveAnalysis = async () => {
