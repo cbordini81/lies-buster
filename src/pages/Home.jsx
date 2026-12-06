@@ -123,6 +123,17 @@ function arrivedFromAd() {
   }
 }
 
+// The builder's own windows, where the ad arrival is shown to the owner before
+// publishing. The live site never matches this, however it is opened.
+function inBuilderPreview() {
+  try {
+    if (window.self !== window.top) return true;
+    return /^(preview|commit|preview-sandbox)--/.test(window.location.hostname);
+  } catch (e) {
+    return true;
+  }
+}
+
 // True until the first screen of this page load has been decided. A cold entry
 // — the app opened from a bookmark, a home-screen icon, a restored tab or a
 // typed address — always opens on the analyser.
@@ -465,14 +476,20 @@ export default function Home() {
   // message. Guests only, on the analyser, once per visit.
   const adSampleDone = useRef(false);
   useEffect(() => {
-    if (adSampleDone.current || isLoadingAuth || !guest || tab !== "analyze" || result) return;
-    if (!arrivedFromAd()) return;
+    if (adSampleDone.current || isLoadingAuth || tab !== "analyze" || result) return;
+    // In the builder preview the arrival is shown whatever the address says, so
+    // it can be looked at before publishing. The live site does it only for a
+    // paid arrival, and only for a visitor with no account.
+    const preview = inBuilderPreview();
+    if (!preview && (!guest || !arrivedFromAd())) return;
     adSampleDone.current = true;
-    try {
-      if (sessionStorage.getItem("lb-ad-sample")) return;
-      sessionStorage.setItem("lb-ad-sample", "1");
-    } catch (e) {
-      // private mode: the example simply reads again on the next visit
+    if (!preview) {
+      try {
+        if (sessionStorage.getItem("lb-ad-sample")) return;
+        sessionStorage.setItem("lb-ad-sample", "1");
+      } catch (e) {
+        // private mode: the example simply reads again on the next visit
+      }
     }
     runSample(false);
   }, [isLoadingAuth, guest, tab]);
