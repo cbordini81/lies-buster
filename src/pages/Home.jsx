@@ -107,6 +107,22 @@ const tabFromPath = (pathname) => {
 // group.
 const FEATURE_TABS = ["trends", "astro", "twinflames", "fullmoon", "soul", "tarot", "dailies"];
 
+// An arrival the ad paid for: a click id from Google, Meta or TikTok, or a
+// campaign tag naming a paid source. Those visitors meet the example already
+// read; someone who found the site on their own still meets the empty box.
+function arrivedFromAd() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("gclid") || params.get("gbraid") || params.get("wbraid") || params.get("fbclid") || params.get("ttclid")) return true;
+    const medium = (params.get("utm_medium") || "").toLowerCase();
+    if (/^(cpc|ppc|paid|paid_social|paid-social)$/.test(medium)) return true;
+    const source = (params.get("utm_source") || "").toLowerCase();
+    return /^(ig|instagram|fb|facebook|meta|tiktok)$/.test(source);
+  } catch (e) {
+    return false;
+  }
+}
+
 // True until the first screen of this page load has been decided. A cold entry
 // — the app opened from a bookmark, a home-screen icon, a restored tab or a
 // typed address — always opens on the analyser.
@@ -202,8 +218,15 @@ export default function Home() {
   // tapped Analyze is brought straight to the score instead of being left
   // looking at the form they already filled in.
   const resultsRef = useRef(null);
+  // A reading made on arrival must not pull the page down to the verdict: the
+  // visitor meets the message in the box and the analysis under it in order.
+  const skipScroll = useRef(false);
   useEffect(() => {
     if (!result || typeof window === "undefined" || window.innerWidth >= 768) return;
+    if (skipScroll.current) {
+      skipScroll.current = false;
+      return;
+    }
     resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [result]);
   // The engine answers over the network, so the Analyze button reports the wait
@@ -409,13 +432,14 @@ export default function Home() {
     try { window.localStorage.setItem(`lb-sample-${l}`, String(next)); } catch { /* the rotation still moves within the visit */ }
   };
 
-  const runSample = async () => {
+  const runSample = async (withSound = true) => {
     // A visitor with nothing to paste still gets to see what the tool does. The
     // message is the app's own, read on the server from the app's fixed set, so
     // the sample costs the visitor nothing: it never spends one of the two free
     // analyses and is never recorded as something a visitor brought.
     if (analyzing) return;
-    playClick();
+    if (withSound !== false) playClick();
+    skipScroll.current = withSound === false;
     setAnalyzing(true);
     try {
       const response = await base44.functions.invoke("sample-reading", { lang, index: sampleCursor(lang) });
@@ -426,13 +450,34 @@ export default function Home() {
       setResult(data.result);
       setSaved(false);
     } catch (e) {
+      skipScroll.current = false;
       toast({
         title: lang === "it" ? "Esempio non disponibile" : lang === "es" ? "Ejemplo no disponible" : "Sample unavailable",
         description: lang === "it" ? "Riprova tra poco." : lang === "es" ? "Vuelve a intentarlo en un momento." : "Please try again in a moment.",
       });
     }
     setAnalyzing(false);
-  };const saveAnalysis = async () => {
+  };
+
+  // A visitor who arrives from an ad meets the tool already working: the app's
+  // own example is read the moment the screen settles, so the first thing they
+  // see is a finished analysis instead of an empty box asking for a private
+  // message. Guests only, on the analyser, once per visit.
+  const adSampleDone = useRef(false);
+  useEffect(() => {
+    if (adSampleDone.current || isLoadingAuth || !guest || tab !== "analyze" || result) return;
+    if (!arrivedFromAd()) return;
+    adSampleDone.current = true;
+    try {
+      if (sessionStorage.getItem("lb-ad-sample")) return;
+      sessionStorage.setItem("lb-ad-sample", "1");
+    } catch (e) {
+      // private mode: the example simply reads again on the next visit
+    }
+    runSample(false);
+  }, [isLoadingAuth, guest, tab]);
+
+  const saveAnalysis = async () => {
     if (!isAuthenticated) { navigateToLogin(); return; }
     if (!result) return;
     setSaving(true);
@@ -811,6 +856,7 @@ export default function Home() {
           setForceIntro={setForceIntro}
           resultsRef={resultsRef}
           playClick={playClick}
+          skipScrollRef={skipScroll}
         />
         {/* Under the tool on a wide screen too, so the method is on the page a
             crawler and a first-time visitor both land on. */}

@@ -56,12 +56,19 @@ export default function AnalyzeDesktop({
   setForceIntro,
   resultsRef,
   playClick,
+  skipScrollRef,
 }) {
   // The verdict lands under the stage, so a finished analysis is brought into
   // view instead of leaving the member looking at the box they already filled.
   // Only a new result scrolls; opening the screen never moves the page.
   useEffect(() => {
     if (!result || !resultsRef?.current) return;
+    // A reading made on arrival leaves the page where it is: the visitor meets
+    // the message and the analysis in their own order.
+    if (skipScrollRef?.current) {
+      skipScrollRef.current = false;
+      return;
+    }
     const y = resultsRef.current.getBoundingClientRect().top + window.scrollY - 88;
     window.scrollTo({ top: y, behavior: "smooth" });
   }, [result]);
