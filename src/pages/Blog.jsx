@@ -54,6 +54,7 @@ export default function Blog() {
           article.category,
           article.meta_description,
           article.content_markdown,
+          ...(article.markdown_parts || []),
           ...(article.tags || []),
         ]
           .filter(Boolean)

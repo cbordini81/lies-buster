@@ -15,10 +15,25 @@
     },
     "content_html": {
       "type": "string",
-      "description": "The article body as HTML, rendered as it was sent"
+      "description": "The article body as HTML, rendered as it was sent. When the body is longer than one field can hold it is cut into content_parts, and this holds the first part"
+    },
+    "content_parts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "A long article body cut on paragraph boundaries into parts that each fit one field. The blog joins them back into one body, in order"
     },
     "content_markdown": {
-      "type": "string"
+      "type": "string",
+      "description": "The article body as Markdown, when the sender provides it. When it is longer than one field can hold it is cut into markdown_parts"
+    },
+    "markdown_parts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "A long Markdown body cut on paragraph boundaries into parts that each fit one field"
     },
     "meta_title": {
       "type": "string",

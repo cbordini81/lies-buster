@@ -168,7 +168,12 @@ export default function BlogPost() {
 
           <div
             className="article-body mt-10"
-            dangerouslySetInnerHTML={{ __html: article.content_html || "" }}
+            dangerouslySetInnerHTML={{
+              __html:
+                (article.content_parts?.length
+                  ? article.content_parts.join("")
+                  : article.content_html) || "",
+            }}
           />
         </article>
 

@@ -14,6 +14,29 @@ import { secrets } from 'base44:runtime';
 
 const MAX_BODY_BYTES = 10 * 1024 * 1024;
 
+// One text field holds 20,000 characters, and a real article body is often
+// longer than that — the publishing service's articles regularly run past it.
+// A long body is therefore cut on paragraph boundaries into parts that each
+// fit, kept in content_parts (markdown in markdown_parts), and the blog joins
+// them back into one body in order. content_html keeps the first part, so
+// anything that reads only that column still shows the opening of the article.
+const FIELD_MAX = 18000; // characters one field holds, with room to spare
+
+function chunkText(text: string): string[] {
+  const parts: string[] = [];
+  let rest = text;
+  while (rest.length > FIELD_MAX) {
+    let cut = rest.lastIndexOf('</p>', FIELD_MAX);
+    if (cut < FIELD_MAX / 2) cut = rest.lastIndexOf('\n\n', FIELD_MAX);
+    if (cut < FIELD_MAX / 2) cut = FIELD_MAX;
+    else if (rest.startsWith('</p>', cut)) cut += 4;
+    parts.push(rest.slice(0, cut));
+    rest = rest.slice(cut);
+  }
+  if (rest) parts.push(rest);
+  return parts;
+}
+
 // The text columns, copied straight across when the item carries them.
 const TEXT_FIELDS = [
   'title',
@@ -91,6 +114,24 @@ function buildRow(item: Record<string, unknown>): Record<string, unknown> {
   for (const field of TEXT_FIELDS) {
     const value = item[field];
     if (typeof value === 'string' && value.trim()) row[field] = value;
+  }
+
+  // A body too long for one field is cut into parts here, before the row is
+  // written, and the parts are cleared when the body fits again so an older
+  // long version is never joined onto a new short one.
+  for (const [field, partsField] of [
+    ['content_html', 'content_parts'],
+    ['content_markdown', 'markdown_parts'],
+  ] as const) {
+    const value = row[field];
+    if (typeof value !== 'string' || !value.trim()) continue;
+    if (value.length > FIELD_MAX) {
+      const parts = chunkText(value);
+      row[partsField] = parts;
+      row[field] = parts[0];
+    } else {
+      row[partsField] = [];
+    }
   }
 
   const words = Number(item.word_count);
