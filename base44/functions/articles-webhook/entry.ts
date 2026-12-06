@@ -180,7 +180,14 @@ export default async function (req: Request): Promise<Response> {
     // Three senders reach this endpoint: the original publishing service with the
     // shared X-API-Key header, and Holo either with the bearer token it issues or
     // with the X-Holo-Signature HMAC over the raw body.
-    const sharedKey = secrets.get('GRANDRANKER_SECRET') || '';
+    // The shared key the publishing service holds. A key reissued in its
+    // dashboard is saved under the second name while the older value stays in
+    // place, and both are accepted, so the sender keeps working whichever one
+    // it is holding.
+    const sharedKeys = [
+      secrets.get('GRANDRANKER_SECRET') || '',
+      secrets.get('GRANDRANKER_SECRET_2') || '',
+    ].filter(Boolean);
     // Holo's secret is kept under either name; both are accepted so a value
     // saved under the older name still verifies. The signing secret Holo issues
     // is the one stored as HOLO_SIGNING_SECRET, so it is tried first.
@@ -188,7 +195,7 @@ export default async function (req: Request): Promise<Response> {
       secrets.get('HOLO_SIGNING_SECRET') || '',
       secrets.get('HOLO_WEBHOOK_SECRET') || '',
     ].filter(Boolean);
-    if (!sharedKey && !holoKeys.length) {
+    if (!sharedKeys.length && !holoKeys.length) {
       console.error('articles-webhook: no webhook key is set');
       return Response.json({ error: 'Webhook is not configured' }, { status: 500 });
     }
@@ -197,7 +204,7 @@ export default async function (req: Request): Promise<Response> {
     const bearer = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
     const signature = req.headers.get('x-holo-signature') || '';
     let authorized =
-      (!!sharedKey && sameKey(apiKey, sharedKey)) ||
+      sharedKeys.some((key) => sameKey(apiKey, key)) ||
       holoKeys.some((key) => sameKey(bearer, key) || sameKey(apiKey, key));
 
     // The HMAC is only checked once the bearer has not already passed, so a
