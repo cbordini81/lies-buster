@@ -30,7 +30,7 @@ export default function DeleteAccount() {
   const { user } = useAuth();
 
   useEffect(() => applyHead({
-    title: "Delete your account and data — Lies Buster",
+    title: "Delete Your Account and Saved Data — Lies Buster Help",
     description: "How to have your Lies Buster account and every saved analysis, reading and message deleted: from inside the app, or by email from the address on the account.",
     canonical: "https://liesbuster.com/delete-account",
     type: "website",

@@ -14,7 +14,7 @@ import { applyHead } from "@/lib/blogHead";
 // what a content review reads as an unfinished page.
 const HEAD = {
   en: {
-    title: "FAQ — is a message deceptive? | Lies Buster",
+    title: "Lies Buster FAQ: How to Tell If a Message Is Deceptive",
     description:
       "What the truth and deceit scores mean, which wording the analysis reacts to, what Lies Buster costs, and how your message is handled. Answered in plain language.",
   },

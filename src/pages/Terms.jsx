@@ -109,8 +109,8 @@ const SECTIONS = [
 
 export default function Terms() {
   useEffect(() => applyHead({
-    title: "Terms of use — the rules for using Lies Buster",
-    description: "The rules for using Lies Buster: what the analysis means and does not mean, how the pass and membership work, cancellation, and your rights.",
+    title: "Terms of Use: the Rules for Using Lies Buster Analysis",
+    description: "The rules for using Lies Buster: what the analysis means and does not mean, how the 7-day pass and membership work, cancellation, refunds and your rights.",
     canonical: "https://liesbuster.com/terms",
     type: "website",
   }), []);

@@ -25,7 +25,7 @@ const TOPICS = [
 
 export default function Support() {
   useEffect(() => applyHead({
-    title: "Contact Lies Buster support — help and billing",
+    title: "Contact Lies Buster Support for Help, Billing and Data",
     description: "Questions about a reading, your membership or your data? Message the Lies Buster team from this page; we usually reply within two business days.",
     canonical: "https://liesbuster.com/support",
     type: "website",

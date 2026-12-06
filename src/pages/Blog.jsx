@@ -17,9 +17,9 @@ export default function Blog() {
   useEffect(
     () =>
       applyHead({
-        title: "Blog — Lies Buster",
+        title: "Lies Buster Blog: Spotting Manipulation in Messages",
         description:
-          "Writing on how a message's wording gives it away: manipulation, evasions, pressure, and what a linguistic analysis can and cannot tell you.",
+          "Writing on how the wording of a message gives it away: manipulation, evasions, pressure and gaslighting, and what a linguistic analysis can and cannot tell you.",
         canonical: `${SITE}/blog`,
         type: "website",
       }),
