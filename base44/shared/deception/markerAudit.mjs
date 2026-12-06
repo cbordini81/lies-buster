@@ -131,6 +131,12 @@ const LANG_SAMPLES = [
   ["es", 39, "Soy yo el que está herido aquí."],
   ["it", 40, "Non è successo niente, non è un problema."],
   ["es", 40, "No pasó nada, no es para tanto."],
+  // 40's dismissal family (owner's instruction, Dec 2026): the wave-away that
+  // tells the questioner to stop feeling what they feel. Locked here so an edit
+  // to the phrase lists cannot drop it without this suite failing.
+  ["en", 40, "It's handled, stop stressing about it."],
+  ["it", 40, "È tutto a posto, smettila di stressarti."],
+  ["es", 40, "Está todo hecho, deja de estresarte."],
   ["it", 59, "È successo e basta, queste cose succedono."],
   ["es", 59, "Simplemente pasó, estas cosas pasan."],
   ["it", 64, "Perché ti serve sapere ogni dettaglio?"],

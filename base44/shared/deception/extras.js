@@ -215,6 +215,25 @@ export const MINIMIZATION_40_EXTRA2 = [
   "esa fue la noche",
 ];
 
+// 40 — The wave-away that tells the questioner to stop feeling what they feel
+// ("stop stressing about it", "calm down"). The owner named this one herself:
+// "It's handled, stop stressing about it" is a dismissal of the concern, not an
+// answer to it, and it belongs to minimisation. Bare "don't worry" is left out
+// on purpose — ordinary kindness says it too, and the marker weighs 1.5.
+export const MINIMIZATION_40_DISMISSAL = [
+  "stop stressing", "stop worrying", "dont stress", "why are you stressing",
+  "stressing over nothing", "nothing to stress about", "nothing to worry about",
+  "nothing to be worried about", "calm down", "you need to calm down",
+  "dont get worked up", "youre getting worked up", "youre working yourself up",
+  "smettila di stressarti", "smettila di preoccuparti", "non stressarti",
+  "non agitarti", "stai calmo", "stai calma", "calmati",
+  "niente di cui preoccuparsi", "ti stai agitando",
+  "deja de estresarte", "deja de preocuparte", "no te estreses",
+  "no te pongas asi", "calmate", "tranquilizate",
+  "te estas poniendo nervioso", "nada de que preocuparse",
+  "no hay nada de que preocuparse",
+];
+
 // 38 — Reassurance offered as a character reference rather than a fact ("you
 // know I would tell you if something was going on"). Distinct from the swearing
 // forms in the base list: here the promise is vouched for by knowing the

@@ -171,6 +171,11 @@ because the opening was left to the model. It is now written in code, in
 
 - The analyzer's marker parameters (1–77) are also frozen: add a new marker only when the
   owner names the exact behaviour/phrase to detect.
+- **40 — Minimisation also covers the dismissal.** Added on the owner's instruction (Dec 2026):
+  "It's handled, stop stressing about it" is a wave-away of the concern, not an answer to it. The
+  phrasings ("stop stressing", "calm down", "nothing to worry about", and their IT/ES equivalents)
+  live in `MINIMIZATION_40_DISMISSAL` in `base44/shared/deception/extras.js`; the marker still counts
+  once at weight 1.5. Bare "don't worry" is excluded — ordinary kindness says it too.
 - **78 — Alternative explanations that redirect responsibility.** Added on the owner's
   instruction ("maybe you spent it at the market and forgot, or maybe someone moved it
   while cleaning"). It matches the *shapes* of that pattern (another culprit, another

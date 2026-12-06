@@ -103,6 +103,11 @@ npx skills add base44/skills
     still count 1.
   - **40 also covers waving the whole evening away** ("that was the night", "nothing interesting") via
     `MINIMIZATION_40_EXTRA2`.
+  - **40 also catches the wave-away that tells the questioner to stop feeling it** — "stop stressing
+    about it", "calm down", "nothing to worry about" — via `MINIMIZATION_40_DISMISSAL`, in EN, IT and
+    ES. Owner's instruction (Dec 2026): "It's handled, stop stressing about it" is a dismissal of the
+    concern, not an answer to it. Bare "don't worry" / "non preoccuparti" / "no te preocupes" is left
+    out on purpose: ordinary kindness says it too, and the marker weighs 1.5.
   - **40 counts once, always** (owner's instruction, Dec 2026). The phrase lists exist to recognise the
     different ways an event gets waved away, not to count the same wave-away several times: "that was the
     night, nothing interesting" is one attempt to shrink the evening. `count` is pinned to 1 whenever any
@@ -122,7 +127,7 @@ npx skills add base44/skills
       and 60 are unchanged and still fire.
 - **Marker regression suite — run after every engine change:**
   `node base44/shared/deception/markerAudit.mjs` must print
-  `PASS — 90 markers fire, 28 language checks, 8 clean messages stay low, all weights locked.`
+  `PASS — 90 markers fire, 31 language checks, 8 clean messages stay low, all weights locked.`
   It holds one crafted message per marker, the Italian and Spanish canonical phrasings, eight ordinary
   messages that must stay under 12%, and the owner's approved weight for every marker (the `WEIGHTS`
   table, the 4.18 scale and the 90% ceiling). A marker that stops firing there has stopped working in
