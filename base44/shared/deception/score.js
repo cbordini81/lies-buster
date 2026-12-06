@@ -50,7 +50,7 @@ const SEVERITY = {
   // entirely from them read as less deceptive than one that was merely
   // defensive. Counted above a habit, below a denial.
   38: 1.2, // excessive reassurance ("I swear", "I would never")
-  40: 1.5, // minimization ("it's not a big deal", "you're overreacting")
+  40: 2, // minimization ("it's not a big deal", "you're overreacting", "stop stressing")
   97: 1.5, // unrequested exact precision ("ten minutes at most")
   // 80 is the confession that arrives as a defence: "I didn't tell you about
   // the extra hour" admits the change was left unsaid and asks to be credited

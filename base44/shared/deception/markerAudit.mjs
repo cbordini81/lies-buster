@@ -224,7 +224,7 @@ const WEIGHTS = {
   82: 3, 87: 3, 89: 3, 96: 3, // altered record, unnamed offence, scripted feelings, hooked farewell
   38: 1.2, 78: 2, 86: 2, // reassurance, alternative explanations, circular repetition
   33: 1.5,               // over-explaining
-  40: 1.5,               // minimisation
+  40: 2,                 // minimisation
   80: 1.5,               // admitted omission
   97: 1.5,               // unrequested exact precision
   66: 0.8,               // premature reassurance
@@ -266,9 +266,9 @@ if (p40?.count !== 1) {
   log(`FAIL marker 40: counted ${p40?.count} minimisations, expected 1`);
 }
 const weight40 = scoreAnalysis([{ number: 40, triggered: true, count: 1 }], "en").weightedCount;
-if (weight40 !== 1.5) {
+if (weight40 !== 2) {
   failed++;
-  log(`FAIL marker 40: weighs ${weight40}, expected 1.5`);
+  log(`FAIL marker 40: weighs ${weight40}, expected 2`);
 }
 
 const summary =

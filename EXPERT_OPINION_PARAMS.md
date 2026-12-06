@@ -175,7 +175,8 @@ because the opening was left to the model. It is now written in code, in
   "It's handled, stop stressing about it" is a wave-away of the concern, not an answer to it. The
   phrasings ("stop stressing", "calm down", "nothing to worry about", and their IT/ES equivalents)
   live in `MINIMIZATION_40_DISMISSAL` in `base44/shared/deception/extras.js`; the marker still counts
-  once at weight 1.5. Bare "don't worry" is excluded — ordinary kindness says it too.
+  once at weight **2** (owner's instruction, Dec 2026, raised from 1.5). Bare "don't worry" is
+  excluded — ordinary kindness says it too.
 - **78 — Alternative explanations that redirect responsibility.** Added on the owner's
   instruction ("maybe you spent it at the market and forgot, or maybe someone moved it
   while cleaning"). It matches the *shapes* of that pattern (another culprit, another

@@ -96,7 +96,7 @@ npx skills add base44/skills
     or an opening-line oath. They are deliberately not spread into `REASSURANCE_38`, so the same
     sentence is never counted twice.
   - **Weights set by the owner (Dec 2026), locked in `score.js` and asserted in `markerAudit.mjs`:**
-    marker **38 = 1.2**, marker **31 (deflection) = 0.7**, marker **40 = 1.5 and counted once**,
+    marker **38 = 1.2**, marker **31 (deflection) = 0.7**, marker **40 = 2 and counted once**,
     marker **97 = 1.5**. Changing any of these needs the owner's explicit instruction, and the same
     turn must update `WEIGHTS` in `markerAudit.mjs` so the suite keeps asserting the new number.
     The suite also holds marker 40's single count: a message carrying several of its phrasings must
@@ -107,7 +107,8 @@ npx skills add base44/skills
     about it", "calm down", "nothing to worry about" — via `MINIMIZATION_40_DISMISSAL`, in EN, IT and
     ES. Owner's instruction (Dec 2026): "It's handled, stop stressing about it" is a dismissal of the
     concern, not an answer to it. Bare "don't worry" / "non preoccuparti" / "no te preocupes" is left
-    out on purpose: ordinary kindness says it too, and the marker weighs 1.5.
+    out on purpose: ordinary kindness says it too. The marker weighs **2** (owner's instruction,
+    Dec 2026, raised from 1.5), so one wave-away is worth a little over eight points of deceit.
   - **40 counts once, always** (owner's instruction, Dec 2026). The phrase lists exist to recognise the
     different ways an event gets waved away, not to count the same wave-away several times: "that was the
     night, nothing interesting" is one attempt to shrink the evening. `count` is pinned to 1 whenever any
