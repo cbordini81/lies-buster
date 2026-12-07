@@ -2,8 +2,7 @@ import React from "react";
 import localize from "@/lib/i18n/localize";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { bodyName } from "@/lib/astroLabels";
-import { ASTRO_GLOSSARY_IT } from "@/lib/i18n/glossary/astroGlossary.it";
-import { ASTRO_GLOSSARY_ES } from "@/lib/i18n/glossary/astroGlossary.es";
+import useGlossaryPack from "@/hooks/useGlossaryPack";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2b211a";
@@ -80,11 +79,16 @@ function GlossaryEntry({ name, meaning }) {
   );
 }
 
-const GLOSSARIES = { it: ASTRO_GLOSSARY_IT, es: ASTRO_GLOSSARY_ES };
+// Each translated book is its own chunk: a reader of one language never
+// downloads the other, and an English reader downloads neither.
+const ASTRO_GLOSSARY_LOADERS = {
+  it: () => import("@/lib/i18n/glossary/astroGlossary.it").then((m) => m.ASTRO_GLOSSARY_IT),
+  es: () => import("@/lib/i18n/glossary/astroGlossary.es").then((m) => m.ASTRO_GLOSSARY_ES),
+};
 
 export default function AstroGlossary() {
   const { lang } = useLanguage();
-  const G = GLOSSARIES[lang] || null;
+  const G = useGlossaryPack(lang, ASTRO_GLOSSARY_LOADERS);
 
   // English keeps its own wording; the other languages read the translated
   // glossary, falling back to English for anything not yet carried over.

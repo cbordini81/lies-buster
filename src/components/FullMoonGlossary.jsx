@@ -2,8 +2,7 @@ import React from "react";
 import localize from "@/lib/i18n/localize";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { bodyName } from "@/lib/astroLabels";
-import { FULL_MOON_GLOSSARY_IT } from "@/lib/i18n/glossary/fullMoonGlossary.it";
-import { FULL_MOON_GLOSSARY_ES } from "@/lib/i18n/glossary/fullMoonGlossary.es";
+import useGlossaryPack from "@/hooks/useGlossaryPack";
 
 import { FullMoonCard, SERIF, INK, MUTE, GOLD, EDGE } from "@/components/fullmoon/paper";
 
@@ -59,7 +58,12 @@ const GROUPS = [
   },
 ];
 
-const GLOSSARIES = { it: FULL_MOON_GLOSSARY_IT, es: FULL_MOON_GLOSSARY_ES };
+// Each translated book is its own chunk: a reader of one language never
+// downloads the other, and an English reader downloads neither.
+const FULL_MOON_GLOSSARY_LOADERS = {
+  it: () => import("@/lib/i18n/glossary/fullMoonGlossary.it").then((m) => m.FULL_MOON_GLOSSARY_IT),
+  es: () => import("@/lib/i18n/glossary/fullMoonGlossary.es").then((m) => m.FULL_MOON_GLOSSARY_ES),
+};
 
 function GlossaryEntry({ name, meaning }) {
   return localize(
@@ -76,7 +80,7 @@ function GlossaryEntry({ name, meaning }) {
 
 export default function FullMoonGlossary() {
   const { lang } = useLanguage();
-  const G = GLOSSARIES[lang] || null;
+  const G = useGlossaryPack(lang, FULL_MOON_GLOSSARY_LOADERS);
 
   // English keeps its own wording; the other languages read the translated
   // glossary, falling back to English for anything not yet carried over.
