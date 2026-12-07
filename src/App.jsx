@@ -21,6 +21,9 @@ import BootScreen from '@/components/BootScreen';
 import { Navigate } from 'react-router-dom';
 import { LanguageProvider } from '@/lib/i18n/LanguageContext';
 // Add page imports here
+// The front door: the mark, why the app is different, and one way in.
+const Landing = lazyWithRetry(() => import('@/pages/Landing'));
+
 // The analyser is loaded like every other page instead of with the entry bundle.
 // Imported eagerly it was the single largest thing in the entry chunk, so the
 // blog, the FAQ, the features page and the plans page each downloaded the whole
@@ -227,7 +230,8 @@ const AuthenticatedApp = () => {
       <Route path="/fullmoon" element={<Home />} />
       <Route path="/dailies" element={<Home />} />
       <Route path="/soul" element={<Home />} />
-      <Route path="/" element={<Home />} />
+      {/* The site opens on its front door; the app itself is one tap in. */}
+      <Route path="/" element={<Landing />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
     </RouteTransition>

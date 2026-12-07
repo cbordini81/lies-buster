@@ -54,7 +54,7 @@ export default function Visitors() {
       <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
         <div className="text-center">
           <p className="text-slate-600 font-medium">Admin access required</p>
-          <Link to="/" className="text-sm text-slate-400 hover:text-slate-600 mt-2 inline-block">
+          <Link to="/analyze" className="text-sm text-slate-400 hover:text-slate-600 mt-2 inline-block">
             Back to app
           </Link>
         </div>
@@ -77,7 +77,7 @@ export default function Visitors() {
     <div className="min-h-screen bg-slate-50 pt-safe pb-safe">
       <div className="max-w-2xl mx-auto px-4 py-6">
         <div className="flex items-center gap-3 mb-4">
-          <Link to="/" className="p-1.5 -ml-1 rounded-lg hover:bg-slate-200 transition" title="Back to app">
+          <Link to="/analyze" className="p-1.5 -ml-1 rounded-lg hover:bg-slate-200 transition" title="Back to app">
             <ArrowLeft className="w-5 h-5 text-slate-600" />
           </Link>
           <Users className="w-6 h-6 text-slate-700" />

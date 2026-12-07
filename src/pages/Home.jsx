@@ -18,7 +18,6 @@ import NotificationBell from "@/components/NotificationBell";
 import AstroSubNav from "@/components/AstroSubNav";
 import FeatureBottomBar from "@/components/FeatureBottomBar";
 import LanguageSelector from "@/components/LanguageSelector";
-import FirstVisitIntro from "@/components/FirstVisitIntro";
 import GuestInvite from "@/components/GuestInvite";
 import GuestLimitNote from "@/components/GuestLimitNote";
 import SocialProof from "@/components/SocialProof";
@@ -161,7 +160,7 @@ export default function Home() {
   useEffect(() => {
     if (!coldEntryPending) return;
     coldEntryPending = false;
-    if (coldFeature) navigate("/", { replace: true });
+    if (coldFeature) navigate(TAB_PATHS.analyze, { replace: true });
   }, []);
 
   // Every tab keeps its own place in the page, so coming back to one resumes
@@ -242,7 +241,6 @@ export default function Home() {
   // they have run out. Subscribing is what lifts the cap.
   const [guestLeft, setGuestLeft] = useState(null);
   const [guestLimited, setGuestLimited] = useState(false);
-  const [forceIntro, setForceIntro] = useState(false);
   const { toast } = useToast();
   const { lang, t } = useLanguage();
   const { user, refreshUser, isAuthenticated, isLoadingAuth, navigateToLogin } = useAuth();
@@ -738,7 +736,9 @@ export default function Home() {
             ) : (
               <>
                 <NotificationBell onOpen={(item) => { setCommunityIntent(item); setTab("community"); }} />
-                <ProfileMenu onNavigate={setTab} onShowIntro={() => setForceIntro(true)} />
+                {/* The introduction lives on the front door now, so the menu
+                    opens that page rather than a card inside the analyser. */}
+                <ProfileMenu onNavigate={setTab} onShowIntro={() => navigate("/")} />
               </>
             )}
           </div>
@@ -834,8 +834,6 @@ export default function Home() {
           saved={saved}
           savedFlash={savedFlash}
           onSave={saveAnalysis}
-          forceIntro={forceIntro}
-          setForceIntro={setForceIntro}
           resultsRef={resultsRef}
           playClick={playClick}
           skipScrollRef={skipScroll}
@@ -984,13 +982,6 @@ export default function Home() {
                 onSeePlans={() => { playClick(); setTab("plans"); }} />
               }
             </Card>
-
-            {/* Why this reading is different, read straight after the tool
-                rather than in front of it: the message box and the Analyse
-                button are what a visitor came for. It is the page's own content,
-                not a prompt — a visitor meets it, a member meets it once — and
-                the profile menu can open it again in full. */}
-            <FirstVisitIntro forceOpen={forceIntro} onClose={() => setForceIntro(false)} />
 
             {/* The store listing is offered once the tool has been seen, never
                 in front of it: an iPhone visitor meets the message box first. */}

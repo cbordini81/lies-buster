@@ -6,7 +6,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { selectUnderCaret } from "@/lib/textSelection";
 import { ShieldCheck, RotateCcw, History, Check, Quote, Sparkles } from "lucide-react";
 import AnalysisResults from "@/components/AnalysisResults";
-import FirstVisitIntro from "@/components/FirstVisitIntro";
 import GuestLimitNote from "@/components/GuestLimitNote";
 import SocialProof from "@/components/SocialProof";
 import AppStoreBadge from "@/components/AppStoreBadge";
@@ -52,8 +51,6 @@ export default function AnalyzeDesktop({
   saved,
   savedFlash,
   onSave,
-  forceIntro,
-  setForceIntro,
   resultsRef,
   playClick,
   skipScrollRef,
@@ -75,20 +72,6 @@ export default function AnalyzeDesktop({
 
   return (
     <div>
-      {/* The introduction stays what it is — the landing intro, shown once to a
-          member and openable again from the link under it. It is not repeated
-          anywhere further down the page. */}
-      <div className="mb-6">
-        <FirstVisitIntro forceOpen={forceIntro} onClose={() => setForceIntro(false)} />
-        <div className="flex justify-end">
-          <button
-            onClick={() => setForceIntro(true)}
-            className="text-sm text-neutral-400 underline underline-offset-2 transition hover:text-gold"
-          >
-            {lang === "it" ? "Mostra di nuovo l'introduzione" : lang === "es" ? "Mostrar la introducción de nuevo" : "Show intro again"}
-          </button>
-        </div>
-      </div>
       <AppStorePrompt />
 
       <h1 className="text-[clamp(2.75rem,4.4vw,4.5rem)] font-semibold leading-[1.02] tracking-tight text-amber-300">

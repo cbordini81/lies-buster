@@ -39,7 +39,7 @@ export default function TradeMarkPack() {
       <div className="mx-auto max-w-3xl">
         {/* Screen-only toolbar. Never printed. */}
         <div className="print:hidden mb-6 flex flex-col sm:flex-row sm:items-center gap-3">
-          <Link to="/" className="inline-flex items-center gap-1.5 text-xs text-neutral-700 hover:text-neutral-900">
+          <Link to="/analyze" className="inline-flex items-center gap-1.5 text-xs text-neutral-700 hover:text-neutral-900">
             <ArrowLeft className="w-3.5 h-3.5" /> Back to the app
           </Link>
           <div className="sm:ml-auto flex items-center gap-2">
