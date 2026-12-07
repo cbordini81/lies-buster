@@ -114,7 +114,11 @@ export default function AnalyzeDesktop({
         <Button
           onClick={onSample}
           disabled={analyzing}
-          className="min-h-[56px] w-full whitespace-normal rounded-xl bg-gradient-to-b from-gold-light via-gold to-gold-deep px-4 py-3 text-[16px] font-bold leading-snug text-neutral-950 shadow-lg shadow-black/40 hover:brightness-110 active:scale-[0.99] disabled:opacity-70"
+          // The shared button style carries a fixed height (h-11 sm:h-9). A label
+          // that wraps then has nowhere to go and spills out of the gold pill,
+          // so the height is released here and only the minimum is kept: the
+          // button grows to hold whatever the label needs.
+          className="h-auto sm:h-auto min-h-[56px] w-full whitespace-normal rounded-xl bg-gradient-to-b from-gold-light via-gold to-gold-deep px-4 py-3 text-[16px] font-bold leading-snug text-neutral-950 shadow-lg shadow-black/40 hover:brightness-110 active:scale-[0.99] disabled:opacity-70"
         >
           <Sparkles className="mr-2 h-4 w-4" />
           {lang === "it" ? "Niente da incollare o scrivere? Guarda un esempio"
