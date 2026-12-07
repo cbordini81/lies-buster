@@ -40,7 +40,7 @@ const it = {
 
   // First-visit intro
   "intro.title": "Perché Lies Buster è diverso",
-  "intro.whatItDoes": "Incolla un messaggio, un'email o una chat. Lies Buster lo analizza con un'analisi linguistica e comportamentale professionale e ti consegna un punteggio di verità, uno di inganno e le parole esatte dietro ogni indicatore rilevato. Niente di ciò che scrivi o incolli sarà mai condiviso con nessuno.",
+  "intro.whatItDoes": "Incolla un messaggio, un'email o una chat — solo le parole dell'altra persona, non le tue. Lies Buster le analizza con un'analisi linguistica e comportamentale professionale e ti consegna un punteggio di verità, uno di inganno e le parole esatte dietro ogni indicatore rilevato. Niente di ciò che scrivi o incolli sarà mai condiviso con nessuno.",
   "intro.expert": "Poi arriva la parte che nessun altro strumento ti dà: l'opinione dell'esperto, in parole semplici, su che cosa stava facendo quel messaggio (e che cosa nascondeva) e come rispondere, e in più, come parte del tuo percorso, l'accesso a funzioni astrologiche create in modo unico da 25 anni di ricerca professionale.",
   "intro.signIn": "Due analisi sono gratuite — senza account e senza carta.\nPoi, per analisi illimitate e accesso alle nostre funzioni esclusive, scegli tra un pass da 7 giorni — un solo pagamento, senza rinnovo — o uno dei nostri piani scontati. Disdici quando vuoi. Prima settimana gratis.",
   "intro.summary": "Incolla un messaggio e ricevi un'analisi linguistica e comportamentale professionale, più l'opinione dell'esperto su cosa stava davvero facendo.",
