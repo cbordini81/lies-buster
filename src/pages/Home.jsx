@@ -16,7 +16,6 @@ import BunnyCompanion from "@/components/BunnyCompanion";
 import ProfileMenu from "@/components/ProfileMenu";
 import NotificationBell from "@/components/NotificationBell";
 import AstroSubNav from "@/components/AstroSubNav";
-import FeatureBottomBar from "@/components/FeatureBottomBar";
 import LanguageSelector from "@/components/LanguageSelector";
 import GuestInvite from "@/components/GuestInvite";
 import GuestLimitNote from "@/components/GuestLimitNote";
@@ -53,9 +52,12 @@ const TwinFlamesPreview = lazyWithRetry(() => import("@/components/TwinFlamesPre
 const SoulPreview = lazyWithRetry(() => import("@/components/SoulPreview"));
 const CommunityInspiration = lazyWithRetry(() => import("@/components/CommunityInspiration"));
 const Dailies = lazyWithRetry(() => import("@/components/Dailies"));
+// The strip under the astrology screens is drawn only on those screens, and it
+// carries an animated flame. Loading it with the tab keeps that animation
+// library off the analyser's first paint.
+const FeatureBottomBar = lazyWithRetry(() => import("@/components/FeatureBottomBar"));
 // Only pulled in when a milestone reward actually appears — keeps confetti and
-// the reward animation off the first screen. (The animation library itself is
-// still on the first screen: the fire-flame badge in the bottom bar uses it.)
+// the reward animation off the first screen entirely.
 const MilestoneRewardPopup = lazyWithRetry(() => import("@/components/MilestoneRewardPopup"));
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { useAuth } from "@/lib/AuthContext";
@@ -65,7 +67,6 @@ import StartFreeWeek from "@/components/StartFreeWeek";
 import NativeTrialEnded from "@/components/NativeTrialEnded";
 import { isNativeMobileApp } from "@/lib/nativeApp";
 import { onPromoIntent, readPromoPlan } from "@/lib/promoPurchase";
-import { usePrefetchCommunities } from "@/components/community/useCommunities";
 import { playClickSound } from "@/lib/clickSound";
 import { LOGO_URL } from "@/components/BrandMark";
 import { applyHead } from "@/lib/blogHead";
@@ -244,7 +245,6 @@ export default function Home() {
   const { toast } = useToast();
   const { lang, t } = useLanguage();
   const { user, refreshUser, isAuthenticated, isLoadingAuth, navigateToLogin } = useAuth();
-  const prefetchCommunities = usePrefetchCommunities();
   const queryClient = useQueryClient();
   // Running inside the iOS / Android build: no checkout exists there.
   const native = isNativeMobileApp();
@@ -578,38 +578,17 @@ export default function Home() {
     // An owner-granted override opens all three regardless of the count.
     // A visitor has no records of their own to count.
     if (guest) return;
+    // The milestones live on the astrology screens, so the count is read when
+    // one of them is open — never on the analyser, where it is not on screen
+    // and the request would only stand beside the tool's first paint.
+    if (!FEATURE_TABS.includes(tab)) return;
     base44.entities.Analysis.count({}).then((total) => {
       setAnalysisTotalCount(total);
       setAstroUnlocked(allFeatures || astroGiftUnlocked(accessStatus) || total >= 20);
       setTwinFlamesUnlocked(allFeatures || total >= 250);
       setSoulUnlocked(allFeatures || total >= 400);
     }).catch(() => {}).finally(() => setAnalysisCountLoading(false));
-  }, [allFeatures, guest, accessStatus?.astro_gift]);
-
-  useEffect(() => {
-    // The Community tab used to wait for its code and its list only after the
-    // click. Warm both while the analyze screen sits idle, so the tab paints
-    // with the list already there.
-    const warm = () => {
-      import("@/components/CommunityInspiration").catch(() => {});
-      import("@/components/community/CommunityHub").catch(() => {});
-      // The other tab in the bottom bar, so tapping it paints the screen
-      // instead of showing a spinner while its code arrives.
-      import("@/components/TrendsDashboard").catch(() => {});
-      // About us leaves this screen entirely for a page of its own. Its code is
-      // fetched here, while the analyser sits idle, so the tap opens the page
-      // instead of waiting on a download.
-      import("@/pages/Features").catch(() => {});
-      prefetchCommunities();
-    };
-    const idle = window.requestIdleCallback
-      ? window.requestIdleCallback(warm, { timeout: 3000 })
-      : setTimeout(warm, 1500);
-    return () => {
-      if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
-      else clearTimeout(idle);
-    };
-  }, [prefetchCommunities]);
+  }, [allFeatures, guest, accessStatus?.astro_gift, tab]);
 
   const checkMilestones = async (analysisResult) => {
     try {

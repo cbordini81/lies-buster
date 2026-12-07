@@ -1,15 +1,19 @@
-import React, { useEffect } from "react";
+import React, { Suspense, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { selectUnderCaret } from "@/lib/textSelection";
 import { ShieldCheck, RotateCcw, History, Check, Quote, Sparkles } from "lucide-react";
-import AnalysisResults from "@/components/AnalysisResults";
+import lazyWithRetry from "@/lib/lazyWithRetry";
 import GuestLimitNote from "@/components/GuestLimitNote";
 import SocialProof from "@/components/SocialProof";
 import AppStoreBadge from "@/components/AppStoreBadge";
 import AppStorePrompt from "@/components/AppStorePrompt";
+
+// The results card is only ever on screen after an analysis, so it is fetched
+// when there is a result to show instead of travelling with the tool itself.
+const AnalysisResults = lazyWithRetry(() => import("@/components/AnalysisResults"));
 
 // The analyser composed for a desktop screen: one wide stage where the message is
 // pasted, spanning the page. There is no reading panel waiting beside it — the
@@ -204,7 +208,9 @@ export default function AnalyzeDesktop({
       <div ref={resultsRef}>
         {result && (
           <>
-            <AnalysisResults result={result} text={analyzedText} subjectName={subjectName} />
+            <Suspense fallback={null}>
+              <AnalysisResults result={result} text={analyzedText} subjectName={subjectName} />
+            </Suspense>
 
             <div className="mt-3 flex justify-end">
               <Button

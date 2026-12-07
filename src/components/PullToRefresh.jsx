@@ -1,13 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
-import { animate, motion, useMotionValue, useMotionValueEvent, useTransform } from "framer-motion";
 import { ArrowDown, Loader2 } from "lucide-react";
 
 // A short pull is enough: the strip follows the finger at nine tenths of its
 // travel, so roughly fifty pixels of movement arms the refresh.
 const THRESHOLD = 44;
 const MAX_PULL = 96;
-// A short spring, so the strip settles the way a native list does.
-const SETTLE = { type: "spring", stiffness: 320, damping: 32, mass: 0.7 };
+// How long the strip takes to settle back, in milliseconds.
+const SETTLE = 260;
 
 // Screens nest pull-to-refresh areas (a list inside a tab inside a page), so
 // every mounted area registers itself here and only the innermost one on
@@ -49,25 +48,24 @@ const scrollPosition = () =>
 // which is why pulling appeared to do nothing. A mouse drag is deliberately not
 // a pull: in a browser window that is how text is selected, and treating it as a
 // swipe slid the whole page under the pointer.
+//
+// The strip is moved by writing its own style, never through React state: a
+// state update on every frame of the pull re-rendered the whole screen
+// underneath it, dozens of times per gesture. That is also why no animation
+// library is involved here — the movement is a plain CSS transition, which the
+// browser runs on its own without shipping a framework to draw a 44px strip.
 export default function PullToRefresh({ onRefresh, children }) {
-  const pull = useMotionValue(0);
   const [refreshing, setRefreshing] = useState(false);
   const [ready, setReady] = useState(false);
   const hostRef = useRef(null);
+  const stripRef = useRef(null);
+  const arrowRef = useRef(null);
   const self = useRef({});
   const busy = useRef(false);
+  const distance = useRef(0);
   // Kept in a ref so re-renders never re-attach the listeners.
   const refreshRef = useRef(onRefresh);
   refreshRef.current = onRefresh;
-
-  const opacity = useTransform(pull, [0, THRESHOLD], [0, 1]);
-  const rotate = useTransform(pull, [0, THRESHOLD], [0, 180]);
-  // Only a crossing of the threshold re-renders: updating state on every frame
-  // of the pull re-rendered the whole screen underneath it, dozens of times per
-  // gesture.
-  useMotionValueEvent(pull, "change", (value) =>
-    setReady((wasReady) => (value >= THRESHOLD) === wasReady ? wasReady : !wasReady)
-  );
 
   useEffect(() => {
     self.current.el = hostRef.current;
@@ -83,23 +81,48 @@ export default function PullToRefresh({ onRefresh, children }) {
     // A bounced or fractional offset is still the top of the page.
     const atTop = () => scrollPosition() <= 2;
 
+    // Draws the strip at a given travel. With `settle`, the browser animates
+    // the change instead of the strip following the finger frame by frame.
+    const paint = (value, settle = false) => {
+      distance.current = value;
+      const strip = stripRef.current;
+      if (strip) {
+        strip.style.transition = settle
+          ? `height ${SETTLE}ms cubic-bezier(0.22, 1, 0.36, 1), opacity ${SETTLE}ms ease-out`
+          : "none";
+        strip.style.height = `${value}px`;
+        strip.style.opacity = String(Math.min(1, value / THRESHOLD));
+      }
+      if (arrowRef.current) {
+        arrowRef.current.style.transition = settle ? `transform ${SETTLE}ms ease-out` : "none";
+        arrowRef.current.style.transform = `rotate(${Math.min(180, (value / THRESHOLD) * 180)}deg)`;
+      }
+      // Only a crossing of the threshold re-renders, which is what colours the
+      // arrow. Every other frame leaves the screen underneath untouched.
+      setReady((wasReady) => ((value >= THRESHOLD) === wasReady ? wasReady : !wasReady));
+    };
+
     // The strip settles back, or refreshes, whichever the pull earned.
     const finish = async () => {
-      if (pull.get() < THRESHOLD) {
-        animate(pull, 0, SETTLE);
+      if (distance.current < THRESHOLD) {
+        paint(0, true);
         return;
       }
       busy.current = true;
       setRefreshing(true);
-      animate(pull, 44, SETTLE);
+      paint(THRESHOLD, true);
       try {
         await refreshRef.current?.();
       } catch (error) {
         // The screen shows its own error state.
       }
       setRefreshing(false);
-      await animate(pull, 0, SETTLE);
-      busy.current = false;
+      paint(0, true);
+      // The finger is ignored until the strip has settled, so a second pull
+      // cannot start on top of the first one's animation.
+      window.setTimeout(() => {
+        busy.current = false;
+      }, SETTLE);
     };
 
     const start = (event) => {
@@ -116,10 +139,10 @@ export default function PullToRefresh({ onRefresh, children }) {
         startY = null;
         return;
       }
-      const distance = event.touches[0].clientY - startY;
-      if (distance <= 0 || !atTop()) {
+      const travel = event.touches[0].clientY - startY;
+      if (travel <= 0 || !atTop()) {
         startY = null;
-        pull.set(0);
+        paint(0);
         return;
       }
       // Holding the gesture is what stops the WebView scrolling and bouncing
@@ -127,7 +150,7 @@ export default function PullToRefresh({ onRefresh, children }) {
       if (event.cancelable) event.preventDefault();
       // The strip follows nine tenths of the finger travel, so an ordinary
       // short pull reaches the threshold instead of needing a long swipe.
-      pull.set(Math.min(distance * 0.9, MAX_PULL));
+      paint(Math.min(travel * 0.9, MAX_PULL));
     };
 
     const end = async () => {
@@ -146,22 +169,23 @@ export default function PullToRefresh({ onRefresh, children }) {
       document.removeEventListener("touchend", end);
       document.removeEventListener("touchcancel", end);
     };
-  }, [pull]);
+  }, []);
 
   return (
     <div ref={hostRef}>
-      <motion.div
-        style={{ height: pull, opacity }}
+      <div
+        ref={stripRef}
+        style={{ height: 0, opacity: 0 }}
         className="flex items-center justify-center overflow-hidden text-muted-foreground"
       >
         {refreshing ? (
           <Loader2 className="w-5 h-5 animate-spin" />
         ) : (
-          <motion.span style={{ rotate }}>
+          <span ref={arrowRef} style={{ display: "inline-block" }}>
             <ArrowDown className={`w-5 h-5 ${ready ? "text-violet-500" : ""}`} />
-          </motion.span>
+          </span>
         )}
-      </motion.div>
+      </div>
       {children}
     </div>
   );
