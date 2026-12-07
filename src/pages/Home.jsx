@@ -863,10 +863,13 @@ export default function Home() {
                   paste yet, and an empty box asks them to leave. The app's own
                   message is read in one tap instead, so the tool can be seen
                   working before anything is typed. */}
+              {/* The label is a whole sentence, so the button wraps on a narrow
+                  phone instead of running out of the card: it grows to two
+                  lines rather than holding one and clipping. */}
               <Button
                 onClick={runSample}
                 disabled={analyzing}
-                className="h-12 w-full rounded-xl bg-gradient-to-b from-gold-light via-gold to-gold-deep text-[15px] font-bold text-neutral-950 shadow-lg shadow-black/40 hover:brightness-110 active:scale-95 disabled:opacity-70"
+                className="min-h-[48px] w-full whitespace-normal rounded-xl bg-gradient-to-b from-gold-light via-gold to-gold-deep px-3 py-2.5 text-center text-[14px] font-bold leading-snug text-neutral-950 shadow-lg shadow-black/40 hover:brightness-110 active:scale-95 disabled:opacity-70 sm:text-[15px]"
               >
                 <Sparkles className="w-4 h-4 mr-2" />
                 {lang === "it" ? "Niente da incollare o scrivere? Guarda un esempio"

@@ -114,7 +114,7 @@ export default function AnalyzeDesktop({
         <Button
           onClick={onSample}
           disabled={analyzing}
-          className="h-[56px] w-full rounded-xl bg-gradient-to-b from-gold-light via-gold to-gold-deep text-[16px] font-bold text-neutral-950 shadow-lg shadow-black/40 hover:brightness-110 active:scale-[0.99] disabled:opacity-70"
+          className="min-h-[56px] w-full whitespace-normal rounded-xl bg-gradient-to-b from-gold-light via-gold to-gold-deep px-4 py-3 text-[16px] font-bold leading-snug text-neutral-950 shadow-lg shadow-black/40 hover:brightness-110 active:scale-[0.99] disabled:opacity-70"
         >
           <Sparkles className="mr-2 h-4 w-4" />
           {lang === "it" ? "Niente da incollare o scrivere? Guarda un esempio"
