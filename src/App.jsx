@@ -65,6 +65,8 @@ const DeleteAccount = lazyWithRetry(() => import('@/pages/DeleteAccount'));
 const TradeMarkPack = lazyWithRetry(() => import('@/pages/TradeMarkPack'));
 // The takedown pack: complaint texts, the letter, and the proof-of-use log.
 const IPEnforcementPack = lazyWithRetry(() => import('@/pages/IPEnforcementPack'));
+// The owner's release door: takes a built .aab and puts it on Play.
+const ReleaseUpload = lazyWithRetry(() => import('@/pages/ReleaseUpload'));
 
 // Google Ads conversion tracking. Installed once, at module scope, so a
 // conversion fired as a page mounts (the return from a checkout, for example)
@@ -133,6 +135,7 @@ const OWNER_PATHS = new Set([
   "/visitors",
   "/trade-mark-pack",
   "/ip-pack",
+  "/release-upload",
 ]);
 
 const AuthenticatedApp = () => {
@@ -210,6 +213,7 @@ const AuthenticatedApp = () => {
         <Route path="/visitors" element={<Visitors />} />
         <Route path="/trade-mark-pack" element={<TradeMarkPack />} />
         <Route path="/ip-pack" element={<IPEnforcementPack />} />
+        <Route path="/release-upload" element={<ReleaseUpload />} />
       </Route>
       {/* One route per tab: switching tabs pushes a real history entry, so the
           WebView back gesture walks back through the app instead of closing it.

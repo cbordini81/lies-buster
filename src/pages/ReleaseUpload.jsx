@@ -1,0 +1,131 @@
+import React, { useEffect, useState } from "react";
+import { base44 } from "@/api/base44Client";
+import { Button } from "@/components/ui/button";
+
+// The owner's release door.
+//
+// A built .aab cannot travel through a chat message, so the file is taken here
+// instead: it is uploaded to the app's own private storage, and the Play upload
+// function then puts those exact bytes on the internal and alpha tracks. The
+// page is only a way in — every check that matters (owner only, the file, the
+// release) is made on the server.
+export default function ReleaseUpload() {
+  const [role, setRole] = useState("");
+  const [file, setFile] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [step, setStep] = useState("");
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let alive = true;
+    base44.auth
+      .me()
+      .then((u) => alive && setRole(u?.role || "user"))
+      .catch(() => alive && setRole("user"));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const send = async () => {
+    if (!file) return;
+    setBusy(true);
+    setError("");
+    setResult(null);
+    try {
+      setStep("Sending the bundle to your app's storage…");
+      const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file });
+      setStep("Handing it to Google Play…");
+      const res = await base44.functions.invoke("play-upload-bundle", {
+        file_uri,
+        release_notes: "Stability and crash fixes.",
+      });
+      if (res?.data?.error) setError(res.data.error);
+      else setResult(res.data);
+    } catch (e) {
+      setError(e?.response?.data?.error || e?.message || "Something went wrong");
+    } finally {
+      setBusy(false);
+      setStep("");
+    }
+  };
+
+  if (!role) {
+    return <div className="p-8 text-sm text-neutral-400">Checking who you are…</div>;
+  }
+
+  if (role !== "admin") {
+    return <div className="p-8 text-sm text-neutral-400">This page belongs to the app's owner.</div>;
+  }
+
+  return (
+    <div className="mx-auto max-w-2xl px-6 py-12">
+      <h1 className="text-2xl font-semibold text-white">Send a build to Google Play</h1>
+      <p className="mt-3 text-sm leading-relaxed text-neutral-400">
+        Choose the <span className="text-neutral-200">.aab</span> you built, then press the button. It goes to the
+        internal and alpha tracks, so your testers get it. Nothing is installed on your phone from here — it is the
+        same upload you would make in the Play Console, done for you.
+      </p>
+
+      <div className="mt-8 rounded-xl border border-neutral-800 bg-neutral-900 p-6">
+        <label className="block text-[12px] font-semibold uppercase tracking-[0.14em] text-amber-300" htmlFor="aab">
+          The bundle
+        </label>
+        <input
+          id="aab"
+          type="file"
+          accept=".aab,application/octet-stream"
+          disabled={busy}
+          onChange={(e) => {
+            setFile(e.target.files?.[0] || null);
+            setResult(null);
+            setError("");
+          }}
+          className="mt-3 block w-full cursor-pointer rounded-lg border border-neutral-800 bg-neutral-800/60 px-3 py-3 text-sm text-neutral-300 file:mr-3 file:rounded-md file:border-0 file:bg-neutral-700 file:px-3 file:py-1.5 file:text-sm file:text-white"
+        />
+        {file && (
+          <p className="mt-2 text-xs text-neutral-400">
+            {file.name} · {(file.size / 1048576).toFixed(1)} MB
+          </p>
+        )}
+
+        <Button
+          onClick={send}
+          disabled={!file || busy}
+          className="mt-5 h-[52px] w-full rounded-xl bg-red-600 text-[16px] font-semibold text-white hover:bg-red-500 disabled:opacity-60"
+        >
+          {busy ? "Working…" : "Send it to Play"}
+        </Button>
+
+        {step && <p className="mt-4 text-sm text-neutral-400">{step}</p>}
+      </div>
+
+      {error && (
+        <div className="mt-6 rounded-xl border border-red-900/60 bg-red-950/40 p-5">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-red-300">Google said no</p>
+          <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-red-100">{error}</p>
+        </div>
+      )}
+
+      {result && (
+        <div className="mt-6 rounded-xl border border-emerald-900/60 bg-emerald-950/30 p-5">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-emerald-300">On Play</p>
+          <p className="mt-2 text-sm text-emerald-100">
+            Build code {result.version_code} is live on{" "}
+            {(result.tracks || []).map((t) => t.track).join(" and ") || "no track"}.
+          </p>
+          {(result.tracks || []).some((t) => !t.ok) && (
+            <ul className="mt-3 space-y-1 text-xs text-amber-200">
+              {result.tracks.filter((t) => !t.ok).map((t) => (
+                <li key={t.track}>
+                  {t.track}: {t.error}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

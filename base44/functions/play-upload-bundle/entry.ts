@@ -1,0 +1,173 @@
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { requireUser } from '../../shared/auth.ts';
+import { googleAccessToken, PLAY_PACKAGE } from '../../shared/googlePlay.ts';
+
+// Takes a bundle the owner uploaded to this app's own storage and puts it on
+// Google Play, which is the one thing a chat message cannot carry.
+//
+// The upload is done the same way the Play Console does it: open an edit, hand
+// Google the bundle, attach the resulting version code to the testing tracks,
+// then commit. An edit that is never committed simply disappears, so a failure
+// half way through leaves no draft release behind — every failing path discards
+// it explicitly rather than hoping.
+//
+// Owner only: the service account can publish to this app's listing, so nothing
+// here runs for anyone else.
+const API = 'https://androidpublisher.googleapis.com/androidpublisher/v3/applications';
+const UPLOAD = 'https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications';
+
+// The tracks a build may be put on. Production is deliberately absent: it is a
+// separate decision, with its own review and rollout, not a side effect of
+// fixing a crash.
+const ALLOWED_TRACKS = ['internal', 'alpha'];
+
+export default async function (req) {
+  const base44 = createClientFromRequest(req);
+
+  const user = await requireUser(base44);
+  if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+  if (user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
+
+  const body = await req.json().catch(() => ({}));
+  const fileUri = String(body?.file_uri || '').trim();
+  if (!fileUri) return Response.json({ error: 'No bundle was uploaded' }, { status: 400 });
+
+  const notes = String(body?.release_notes || '').trim() || 'Stability and crash fixes.';
+  const asked = Array.isArray(body?.tracks) ? body.tracks : ALLOWED_TRACKS;
+  const tracks = asked.map((t) => String(t)).filter((t) => ALLOWED_TRACKS.includes(t));
+  if (!tracks.length) return Response.json({ error: 'No valid track was asked for' }, { status: 400 });
+
+  const access = await googleAccessToken('https://www.googleapis.com/auth/androidpublisher');
+  if (access.error) {
+    console.error('play sign-in failed:', access.error);
+    return Response.json({ error: access.error }, { status: 500 });
+  }
+  const auth = { Authorization: `Bearer ${access.token}` };
+
+  // The exact bytes the owner chose, read back from the app's own storage.
+  let bytes: Uint8Array;
+  try {
+    const signed = await base44.asServiceRole.integrations.Core.CreateFileSignedUrl({
+      file_uri: fileUri,
+      expires_in: 900,
+    });
+    const download = await fetch(signed.signed_url, { signal: AbortSignal.timeout(120000) });
+    if (!download.ok) {
+      return Response.json({ error: `The uploaded bundle could not be read (${download.status})` }, { status: 500 });
+    }
+    bytes = new Uint8Array(await download.arrayBuffer());
+  } catch (e) {
+    console.error('bundle read failed:', e.message);
+    return Response.json({ error: 'The uploaded bundle could not be read' }, { status: 500 });
+  }
+
+  const openRes = await fetch(`${API}/${PLAY_PACKAGE}/edits`, {
+    method: 'POST',
+    headers: { ...auth, 'Content-Type': 'application/json' },
+    body: '{}',
+    signal: AbortSignal.timeout(30000),
+  });
+  const edit = await openRes.json().catch(() => ({}));
+  if (!openRes.ok || !edit?.id) {
+    console.error('edit open failed:', openRes.status, edit?.error?.message || '');
+    return Response.json(
+      { error: edit?.error?.message || 'Google Play refused to open a release' },
+      { status: 502 }
+    );
+  }
+
+  const discard = async () => {
+    await fetch(`${API}/${PLAY_PACKAGE}/edits/${edit.id}`, {
+      method: 'DELETE',
+      headers: auth,
+      signal: AbortSignal.timeout(20000),
+    }).catch(() => {});
+  };
+
+  try {
+    const upRes = await fetch(`${UPLOAD}/${PLAY_PACKAGE}/edits/${edit.id}/bundles?uploadType=media`, {
+      method: 'POST',
+      headers: { ...auth, 'Content-Type': 'application/octet-stream' },
+      body: bytes,
+      signal: AbortSignal.timeout(240000),
+    });
+    const bundle = await upRes.json().catch(() => ({}));
+    if (!upRes.ok || !bundle?.versionCode) {
+      console.error('bundle upload failed:', upRes.status, bundle?.error?.message || '');
+      await discard();
+      return Response.json(
+        { error: bundle?.error?.message || 'Google Play refused the bundle' },
+        { status: 502 }
+      );
+    }
+
+    const versionCode = String(bundle.versionCode);
+    const done: Array<{ track: string; ok: boolean; error: string | null }> = [];
+
+    for (const track of tracks) {
+      const tRes = await fetch(`${API}/${PLAY_PACKAGE}/edits/${edit.id}/tracks/${track}`, {
+        method: 'PUT',
+        headers: { ...auth, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          track,
+          releases: [
+            {
+              versionCodes: [versionCode],
+              status: 'completed',
+              releaseNotes: [{ language: 'en-US', text: notes }],
+            },
+          ],
+        }),
+        signal: AbortSignal.timeout(30000),
+      });
+      const tBody = await tRes.json().catch(() => ({}));
+      done.push({
+        track,
+        ok: tRes.ok,
+        error: tRes.ok ? null : tBody?.error?.message || `refused (${tRes.status})`,
+      });
+    }
+
+    if (!done.some((t) => t.ok)) {
+      console.error('every track refused:', JSON.stringify(done));
+      await discard();
+      return Response.json(
+        {
+          error: done.map((t) => `${t.track}: ${t.error}`).join(' · ') || 'Google Play refused the release',
+          version_code: versionCode,
+        },
+        { status: 502 }
+      );
+    }
+
+    const commitRes = await fetch(`${API}/${PLAY_PACKAGE}/edits/${edit.id}:commit`, {
+      method: 'POST',
+      headers: { ...auth, 'Content-Type': 'application/json' },
+      body: '{}',
+      signal: AbortSignal.timeout(60000),
+    });
+    const commit = await commitRes.json().catch(() => ({}));
+    if (!commitRes.ok) {
+      console.error('commit failed:', commitRes.status, commit?.error?.message || '');
+      await discard();
+      return Response.json(
+        {
+          error: commit?.error?.message || 'Google Play refused to commit the release',
+          version_code: versionCode,
+        },
+        { status: 502 }
+      );
+    }
+
+    return Response.json({
+      ok: true,
+      version_code: versionCode,
+      size_mb: Math.round(bytes.length / 1048576),
+      tracks: done,
+    });
+  } catch (e) {
+    console.error('play upload crashed:', e.message);
+    await discard();
+    return Response.json({ error: e.message }, { status: 500 });
+  }
+}
