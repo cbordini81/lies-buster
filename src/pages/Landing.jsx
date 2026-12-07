@@ -20,17 +20,17 @@ const HEAD = {
   en: {
     title: "Lies Buster — what a message is really doing",
     description:
-      "Paste a text, an email or a chat and get a professional linguistic and behavioural analysis of it, plus an expert opinion on what it was really doing and how to answer it.",
+      "Paste a text, an email or a chat — only their words, not yours. Lies Buster gives you a professional linguistic and behavioural analysis, plus an expert opinion on what it was really doing.",
   },
   it: {
     title: "Lies Buster — cosa sta davvero facendo un messaggio",
     description:
-      "Incolla un messaggio, un'email o una chat e ottieni un'analisi linguistica e comportamentale professionale, più un parere esperto su cosa stava davvero facendo e su come rispondere.",
+      "Incolla un messaggio, un'email o una chat — solo le parole dell'altra persona, non le tue. Lies Buster ti offre un'analisi linguistica e comportamentale professionale, più un parere esperto su cosa stava davvero facendo.",
   },
   es: {
     title: "Lies Buster — qué está haciendo de verdad un mensaje",
     description:
-      "Pega un mensaje, un correo o un chat y recibe un análisis lingüístico y conductual profesional, además de una opinión experta sobre qué estaba haciendo de verdad y cómo responder.",
+      "Pega un mensaje, un correo o un chat — solo las palabras de la otra persona, no las tuyas. Lies Buster te ofrece un análisis lingüístico y conductual profesional, además de una opinión experta sobre qué estaba haciendo de verdad.",
   },
 };
 
