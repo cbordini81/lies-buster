@@ -23,9 +23,10 @@ const GUEST_FREE_LIMIT = 2;
 // from. A mobile carrier, an office or a public wi-fi puts dozens of strangers
 // behind one address, and counting per address meant the first two people on
 // that network spent everyone else's free look: the rest were refused before
-// they could try. So the count follows the browser that asked, and the address
-// keeps a daily ceiling of its own so clearing a browser's storage cannot buy
-// unlimited free analyses.
+// they could try. So the count follows the device that asked — which reports
+// the same few facts after the app is deleted and installed again, so a fresh
+// install earns nothing new — and the address keeps a daily ceiling of its own
+// so a script cannot take unlimited free analyses.
 const GUEST_IP_DAILY_CEILING = 200;
 
 // A visitor's uses are counted together without keeping anything about them:
@@ -45,11 +46,18 @@ const limitAnswer = () =>
     { status: 429 }
   );
 
-async function guestUsage(base44, req: Request, visitorKey: string) {
+async function guestUsage(base44, req: Request, visitorKey: string, deviceKey: string) {
   const ipKey = await hashKey(`guest-ip:${getClientIP(req)}`);
-  // The browser is the person when it can be recognised; an old browser that
-  // sends no key is metered by its address, as before.
-  const key = visitorKey ? await hashKey(`guest-browser:${visitorKey}`) : ipKey;
+  // The device is the person when it can be recognised: the same phone reports
+  // the same few facts after the app is deleted and installed again, so a fresh
+  // install cannot earn a fresh free allowance. A page that sends no device
+  // falls back to its own browser key, and one that sends nothing at all is
+  // metered by its address, as before.
+  const key = deviceKey
+    ? await hashKey(`guest-device:${deviceKey}`)
+    : visitorKey
+      ? await hashKey(`guest-browser:${visitorKey}`)
+      : ipKey;
   // The records themselves are read rather than a filtered count: the count is
   // served from an aggregate that can lag a write that has just landed, and a
   // visitor firing several analyses at once was getting more than two free ones
@@ -94,10 +102,16 @@ export default async function (req: Request): Promise<Response> {
       typeof body.visitor_key === "string" && /^[a-z0-9]{8,64}$/i.test(body.visitor_key.trim())
         ? body.visitor_key.trim()
         : "";
+    // The device behind the browser, so the two free analyses belong to it and
+    // are not handed out again when the app is deleted and installed afresh.
+    const deviceKey =
+      typeof body.device_key === "string" && /^[a-z0-9]{8,64}$/i.test(body.device_key.trim())
+        ? body.device_key.trim()
+        : "";
 
     let usage = null;
     if (!user) {
-      usage = await guestUsage(base44, req, visitorKey);
+      usage = await guestUsage(base44, req, visitorKey, deviceKey);
       if (usage.remaining <= 0 || usage.ipUsed >= GUEST_IP_DAILY_CEILING) return limitAnswer();
     } else if (!(await hasFullAccess(base44, user))) {
       return Response.json(
@@ -134,7 +148,7 @@ export default async function (req: Request): Promise<Response> {
       const claim = await base44.asServiceRole.entities.GuestUsage
         .create({ key: usage.key, ip_key: usage.ipKey, lang })
         .catch(() => null);
-      const after = await guestUsage(base44, req, visitorKey);
+      const after = await guestUsage(base44, req, visitorKey, deviceKey);
       if (after.used > GUEST_FREE_LIMIT || after.ipUsed > GUEST_IP_DAILY_CEILING) {
         if (claim?.id) await base44.asServiceRole.entities.GuestUsage.delete(claim.id).catch(() => {});
         return limitAnswer();

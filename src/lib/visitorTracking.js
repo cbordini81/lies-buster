@@ -136,6 +136,37 @@ async function send({ kind, path, title }) {
   }
 }
 
+// The device this browser runs on, as far as the page can see it: the same
+// phone reports the same handful of facts after the app is deleted and
+// installed again, so a fresh install cannot earn a fresh free allowance. Only
+// a short hash of those facts is sent — nothing about the person is kept.
+export function deviceKey() {
+  try {
+    const parts = [
+      navigator.userAgent,
+      `${screen.width}x${screen.height}x${screen.availWidth}x${screen.availHeight}x${screen.colorDepth}`,
+      String(window.devicePixelRatio || 1),
+      Intl.DateTimeFormat().resolvedOptions().timeZone || "",
+      navigator.language || "",
+      String(navigator.maxTouchPoints || 0),
+      String(navigator.hardwareConcurrency || 0),
+    ].join("|");
+    // Two independent 32-bit hashes, so two devices that look alike are far
+    // less likely to land on the same key.
+    const fnv = (seed) => {
+      let h = seed;
+      for (let i = 0; i < parts.length; i++) {
+        h ^= parts.charCodeAt(i);
+        h = Math.imul(h, 0x01000193) >>> 0;
+      }
+      return h.toString(16).padStart(8, "0");
+    };
+    return fnv(0x811c9dc5) + fnv(0x9e3779b1);
+  } catch (e) {
+    return "";
+  }
+}
+
 // The id this browser is known by, so what it types can be attached to the
 // visit it belongs to.
 export function visitorId() {
