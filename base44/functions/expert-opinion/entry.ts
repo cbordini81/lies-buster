@@ -200,24 +200,43 @@ export default async function(req) {
       if (flaggedPhrases.length >= 12) break;
     }
 
-    // Auth first — the endpoint is closed to anonymous callers: nothing at all
-    // is served without a signed-in member, not even the "no opinion needed"
-    // answer. `auth.me()` throws for a caller with no session, hence the catch.
+    // Who is asking. A member is identified by their session. A visitor with no
+    // account gets the opinion for the free analyses they actually ran, so this
+    // endpoint still cannot be used as a free LLM: their browser's key must
+    // match a guest analysis recorded in the last few minutes.
+    // `auth.me()` throws for a caller with no session, hence the catch.
     let user = null;
     try { user = await base44.auth.me(); } catch {}
-    if (!user?.id) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    if (!user?.id) {
+      const visitorKey = String(body?.visitor_key || "").trim();
+      if (!/^[a-z0-9]{8,64}$/i.test(visitorKey)) {
+        return Response.json({ error: 'Unauthorized' }, { status: 401 });
+      }
+      const since = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+      const ran = await base44.asServiceRole.entities.GuestAnalysis.filter(
+        { visitor_key: visitorKey, created_date: { $gte: since } },
+        { limit: 1 }
+      );
+      if (!(ran?.items?.length)) {
+        return Response.json({ error: 'Unauthorized' }, { status: 401 });
+      }
+    }
 
     // Clean result — no opinion needed.
     if (triggeredParams.length === 0 && deceitScore === 0) {
       return Response.json({ opinion: null });
     }
 
-    const userName = (user.display_name?.trim() || user.full_name || user.email?.split("@")[0] || "").slice(0, 100);
+    const userName = user?.id
+      ? (user.display_name?.trim() || user.full_name || user.email?.split("@")[0] || "").slice(0, 100)
+      : "";
 
-    // Access gate — paying subscribers AND active 7-day trial users trigger
-    // the paid LLM call. A member past their trial with no subscription gets
-    // nothing here: no model call, and no locally composed substitute either.
-    if (!(await hasFullAccess(base44, user))) {
+    // Access gate for members — paying subscribers AND active 7-day trial users
+    // trigger the paid LLM call. A member past their trial with no subscription
+    // gets nothing here: no model call, and no locally composed substitute
+    // either. A visitor has already passed the check above: the two free
+    // analyses they are allowed are the two that include this opinion.
+    if (user?.id && !(await hasFullAccess(base44, user))) {
       return Response.json(
         { errorCode: 'subscription_required', error: 'Subscription required' },
         { status: 403 }

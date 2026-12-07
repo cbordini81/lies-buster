@@ -5,6 +5,7 @@
 // "Why this verdict" runs on the local deterministic composer (no LLM).
 
 import { base44 } from "@/api/base44Client";
+import { visitorId } from "@/lib/visitorTracking";
 import { composeWhyVerdict } from "./whyVerdictComposer";
 
 export async function fetchExpertOpinion(result, subjectName, lang) {
@@ -13,6 +14,8 @@ export async function fetchExpertOpinion(result, subjectName, lang) {
       result,
       subjectName,
       lang,
+      // A visitor's free analysis carries its opinion into the report too.
+      visitor_key: visitorId(),
     });
     return res?.data?.opinion || res?.opinion || "";
   } catch (e) {
