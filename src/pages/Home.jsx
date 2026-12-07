@@ -73,7 +73,7 @@ import { applyHead } from "@/lib/blogHead";
 import { headFor } from "@/lib/appHead";
 import MethodologySection from "@/components/features/MethodologySection";
 import KeywordHeadings from "@/components/seo/KeywordHeadings";
-import { trackEvent, visitorId, deviceKey } from "@/lib/visitorTracking";
+import { trackEvent, visitorId, deviceKey, deviceKeyLegacy } from "@/lib/visitorTracking";
 
 
 // One route path per tab. The tab is read from the URL and a tab change pushes
@@ -337,6 +337,9 @@ export default function Home() {
         // The two free analyses belong to the device: deleting the app and
         // installing it again must not hand out two more.
         device_key: deviceKey(),
+        // The same device as it was recognised before, so what it has already
+        // spent is still counted against it.
+        device_key_legacy: deviceKeyLegacy(),
       });
       res = response.data;
       if (guest && typeof res?.guest_remaining === "number") setGuestLeft(res.guest_remaining);

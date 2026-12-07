@@ -46,7 +46,13 @@ const limitAnswer = () =>
     { status: 429 }
   );
 
-async function guestUsage(base44, req: Request, visitorKey: string, deviceKey: string) {
+async function guestUsage(
+  base44,
+  req: Request,
+  visitorKey: string,
+  deviceKey: string,
+  legacyKey: string
+) {
   const ipKey = await hashKey(`guest-ip:${getClientIP(req)}`);
   // The device is the person when it can be recognised: the same phone reports
   // the same few facts after the app is deleted and installed again, so a fresh
@@ -58,12 +64,22 @@ async function guestUsage(base44, req: Request, visitorKey: string, deviceKey: s
     : visitorKey
       ? await hashKey(`guest-browser:${visitorKey}`)
       : ipKey;
+  // The same device as it was recognised before the browser's own name was
+  // taken out of it. What a phone spent under the earlier way of counting still
+  // counts, so correcting that way never hands the phone two more free ones.
+  const previous = legacyKey ? await hashKey(`guest-device:${legacyKey}`) : "";
   // The records themselves are read rather than a filtered count: the count is
   // served from an aggregate that can lag a write that has just landed, and a
   // visitor firing several analyses at once was getting more than two free ones
   // through that gap.
   const page = await base44.asServiceRole.entities.GuestUsage.filter({ key }, { limit: 10 });
-  const used = page?.items?.length ?? 0;
+  const spent = page?.items?.length ?? 0;
+  const earlier =
+    previous && previous !== key
+      ? (await base44.asServiceRole.entities.GuestUsage.filter({ key: previous }, { limit: 10 }))
+          ?.items?.length ?? 0
+      : 0;
+  const used = Math.max(spent, earlier);
   // How many free analyses this connection has taken in the last day, whoever
   // was behind it.
   const dayAgo = new Date(Date.now() - 864e5).toISOString();
@@ -108,10 +124,17 @@ export default async function (req: Request): Promise<Response> {
       typeof body.device_key === "string" && /^[a-z0-9]{8,64}$/i.test(body.device_key.trim())
         ? body.device_key.trim()
         : "";
+    // The same device under the way it was recognised before, so a phone that
+    // has already spent its two is still refused after the correction.
+    const legacyKey =
+      typeof body.device_key_legacy === "string" &&
+      /^[a-z0-9]{8,64}$/i.test(body.device_key_legacy.trim())
+        ? body.device_key_legacy.trim()
+        : "";
 
     let usage = null;
     if (!user) {
-      usage = await guestUsage(base44, req, visitorKey, deviceKey);
+      usage = await guestUsage(base44, req, visitorKey, deviceKey, legacyKey);
       if (usage.remaining <= 0 || usage.ipUsed >= GUEST_IP_DAILY_CEILING) return limitAnswer();
     } else if (!(await hasFullAccess(base44, user))) {
       return Response.json(
@@ -148,7 +171,7 @@ export default async function (req: Request): Promise<Response> {
       const claim = await base44.asServiceRole.entities.GuestUsage
         .create({ key: usage.key, ip_key: usage.ipKey, lang })
         .catch(() => null);
-      const after = await guestUsage(base44, req, visitorKey, deviceKey);
+      const after = await guestUsage(base44, req, visitorKey, deviceKey, legacyKey);
       if (after.used > GUEST_FREE_LIMIT || after.ipUsed > GUEST_IP_DAILY_CEILING) {
         if (claim?.id) await base44.asServiceRole.entities.GuestUsage.delete(claim.id).catch(() => {});
         return limitAnswer();

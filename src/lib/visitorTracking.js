@@ -136,13 +136,72 @@ async function send({ kind, path, title }) {
   }
 }
 
+// Two independent 32-bit hashes, so two devices that look alike are far less
+// likely to land on the same key.
+function hashParts(parts) {
+  const fnv = (seed) => {
+    let h = seed;
+    for (let i = 0; i < parts.length; i++) {
+      h ^= parts.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h.toString(16).padStart(8, "0");
+  };
+  return fnv(0x811c9dc5) + fnv(0x9e3779b1);
+}
+
 // The device this browser runs on, as far as the page can see it: the same
 // phone reports the same handful of facts after the app is deleted and
 // installed again, so a fresh install cannot earn a fresh free allowance. Only
 // a short hash of those facts is sent — nothing about the person is kept.
+//
+// It is built from the phone, never from the browser wearing it. The browser's
+// own name and version, and the strip of screen it keeps for itself, are left
+// out on purpose: the same phone in Safari and in the app's own web view
+// reported two different browsers and so counted as two devices, and the same
+// phone before and after a reinstall reported a different one again. What is
+// kept is the device itself — its family, the system it runs, the screen, the
+// language it speaks and the time zone it sits in.
 export function deviceKey() {
   try {
-    const parts = [
+    const ua = navigator.userAgent || "";
+    const family = /iPad/.test(ua) ? "iPad"
+      : /iPhone|iPod/.test(ua) ? "iPhone"
+        : /Android/.test(ua) ? "Android"
+          : /Macintosh/.test(ua) ? "Mac"
+            : /Windows/.test(ua) ? "Windows" : "other";
+    const ios = /OS (\d+[_.]\d+)/.exec(ua);
+    const android = /Android (\d+)/.exec(ua);
+    const model = /;\s*([^;)]+?)\s+Build\//.exec(ua);
+    const system = ios ? ios[1] : android ? android[1] : "";
+    // A phone reports the same screen whichever way up it is held, so the two
+    // sides are put in one order before they are compared.
+    const w = Math.min(screen.width || 0, screen.height || 0);
+    const h = Math.max(screen.width || 0, screen.height || 0);
+    return hashParts([
+      family,
+      system,
+      model ? model[1] : "",
+      `${w}x${h}`,
+      String(screen.colorDepth || 0),
+      String(window.devicePixelRatio || 1),
+      Intl.DateTimeFormat().resolvedOptions().timeZone || "",
+      navigator.language || "",
+      String(navigator.maxTouchPoints || 0),
+      String(navigator.hardwareConcurrency || 0),
+    ].join("|"));
+  } catch (e) {
+    return "";
+  }
+}
+
+// How the device was recognised before the browser's own name was taken out of
+// it. Kept for one reason: the free analyses a phone has already spent were
+// filed under this, and correcting the way it is recognised must not hand that
+// phone two more.
+export function deviceKeyLegacy() {
+  try {
+    return hashParts([
       navigator.userAgent,
       `${screen.width}x${screen.height}x${screen.availWidth}x${screen.availHeight}x${screen.colorDepth}`,
       String(window.devicePixelRatio || 1),
@@ -150,18 +209,7 @@ export function deviceKey() {
       navigator.language || "",
       String(navigator.maxTouchPoints || 0),
       String(navigator.hardwareConcurrency || 0),
-    ].join("|");
-    // Two independent 32-bit hashes, so two devices that look alike are far
-    // less likely to land on the same key.
-    const fnv = (seed) => {
-      let h = seed;
-      for (let i = 0; i < parts.length; i++) {
-        h ^= parts.charCodeAt(i);
-        h = Math.imul(h, 0x01000193) >>> 0;
-      }
-      return h.toString(16).padStart(8, "0");
-    };
-    return fnv(0x811c9dc5) + fnv(0x9e3779b1);
+    ].join("|"));
   } catch (e) {
     return "";
   }
