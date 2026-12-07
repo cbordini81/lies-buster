@@ -22,8 +22,11 @@ export default function MobileTabBar({ tab, onSelect, onPlay }) {
   const aboutActive = pathname === "/features";
   const aboutLabel = lang === "it" ? "Chi siamo" : lang === "es" ? "Nosotros" : "About";
 
+  // No backdrop blur on the bar: it is 95% black, so the blur was almost
+  // invisible and cost a repaint of everything behind it on every scroll and
+  // every screen change.
   return (
-    <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-black/95 backdrop-blur-md border-t border-amber-500/15 pb-safe">
+    <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-black/95 border-t border-amber-500/15 pb-safe">
       <div className="flex items-stretch">
         {TABS.map(({ key, Icon, labelKey, color }) => {
           const active = key === "trends" ? TRENDS_TABS.includes(tab) : tab === key;

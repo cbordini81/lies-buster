@@ -592,6 +592,9 @@ export default function Home() {
     const warm = () => {
       import("@/components/CommunityInspiration").catch(() => {});
       import("@/components/community/CommunityHub").catch(() => {});
+      // The other tab in the bottom bar, so tapping it paints the screen
+      // instead of showing a spinner while its code arrives.
+      import("@/components/TrendsDashboard").catch(() => {});
       prefetchCommunities();
     };
     const idle = window.requestIdleCallback

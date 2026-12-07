@@ -344,3 +344,20 @@
     translate: 0 0;
   }
 }
+
+/* A screen change fades in on the compositor: one short animation the browser
+   runs by itself, instead of a script moving a whole page of cards frame by
+   frame — which is what a phone stuttered on. Opacity only, so the fixed bottom
+   bar and the sticky header keep their own positioning while it runs. */
+.screen-fade {
+  animation: screen-fade-in 0.18s ease-out;
+}
+
+@keyframes screen-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
