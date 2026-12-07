@@ -16,6 +16,9 @@ export default function ReleaseUpload() {
   const [step, setStep] = useState("");
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
+  // A build Play already holds is not a failure, so it gets its own calm note
+  // instead of the red "Google said no" panel.
+  const [note, setNote] = useState("");
 
   useEffect(() => {
     let alive = true;
@@ -32,6 +35,7 @@ export default function ReleaseUpload() {
     if (!file) return;
     setBusy(true);
     setError("");
+    setNote("");
     setResult(null);
     try {
       setStep("Sending the bundle to your app's storage…");
@@ -41,7 +45,8 @@ export default function ReleaseUpload() {
         file_uri,
         release_notes: "Stability and crash fixes.",
       });
-      if (res?.data?.error) setError(res.data.error);
+      if (res?.data?.already_present) setNote(res.data.message);
+      else if (res?.data?.error) setError(res.data.error);
       else setResult(res.data);
     } catch (e) {
       setError(e?.response?.data?.error || e?.message || "Something went wrong");
@@ -81,6 +86,7 @@ export default function ReleaseUpload() {
             setFile(e.target.files?.[0] || null);
             setResult(null);
             setError("");
+            setNote("");
           }}
           className="mt-3 block w-full cursor-pointer rounded-lg border border-neutral-800 bg-neutral-800/60 px-3 py-3 text-sm text-neutral-300 file:mr-3 file:rounded-md file:border-0 file:bg-neutral-700 file:px-3 file:py-1.5 file:text-sm file:text-white"
         />
@@ -100,6 +106,13 @@ export default function ReleaseUpload() {
 
         {step && <p className="mt-4 text-sm text-neutral-400">{step}</p>}
       </div>
+
+      {note && (
+        <div className="mt-6 rounded-xl border border-amber-900/60 bg-amber-950/30 p-5">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-amber-300">Already there</p>
+          <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-amber-100">{note}</p>
+        </div>
+      )}
 
       {error && (
         <div className="mt-6 rounded-xl border border-red-900/60 bg-red-950/40 p-5">

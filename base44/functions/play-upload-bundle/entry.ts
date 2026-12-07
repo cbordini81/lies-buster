@@ -93,10 +93,22 @@ export default async function (req) {
     });
     const bundle = await upRes.json().catch(() => ({}));
     if (!upRes.ok || !bundle?.versionCode) {
-      console.error('bundle upload failed:', upRes.status, bundle?.error?.message || '');
+      const reason = bundle?.error?.message || '';
+      console.error('bundle upload failed:', upRes.status, reason);
       await discard();
+      // A build carrying a version code Play already holds is refused as a
+      // duplicate. That is not a failure to fix: it means this exact build is
+      // already uploaded, so it is said in those words rather than as a red
+      // error that reads like something went wrong.
+      if (/already been used|already exists|version code/i.test(reason)) {
+        return Response.json({
+          already_present: true,
+          message:
+            'This build has the same version code as the one already on Play, so Play set it aside as a duplicate. That is not a failure: your app is already there, on internal and alpha. Nothing is left to upload.',
+        });
+      }
       return Response.json(
-        { error: bundle?.error?.message || 'Google Play refused the bundle' },
+        { error: reason || 'Google Play refused the bundle' },
         { status: 502 }
       );
     }
