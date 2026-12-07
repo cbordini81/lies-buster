@@ -61,14 +61,14 @@ export default function GuestLimitNote({ onSignIn, onSeePlans }) {
         <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
           <Button
             onClick={onSignIn}
-            className="h-10 rounded-full bg-amber-400 px-5 font-semibold text-black hover:bg-amber-300"
+            className="h-auto min-h-[44px] whitespace-normal rounded-full bg-amber-400 px-5 py-2.5 font-semibold text-black hover:bg-amber-300"
           >
             {copy.signIn}
           </Button>
           <Button
             variant="outline"
             onClick={onSeePlans}
-            className="h-10 rounded-full border-neutral-700 px-5 text-neutral-300 hover:text-white"
+            className="h-auto min-h-[44px] whitespace-normal rounded-full border-neutral-700 px-5 py-2.5 text-neutral-300 hover:text-white"
           >
             {copy.plans}
           </Button>

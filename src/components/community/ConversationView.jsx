@@ -131,7 +131,7 @@ export default function ConversationView({ partner, myId, myName, onBack }) {
                         : "bg-card border border-border text-foreground rounded-bl-sm"
                     }`}
                   >
-                    <p className="whitespace-pre-wrap">{m.body}</p>
+                    <p className="whitespace-pre-wrap break-words">{m.body}</p>
                     <p className={`text-[10px] mt-1 ${mine ? "text-violet-100" : "text-muted-foreground"}`}>{fmtTime(m.created_date)}</p>
                   </div>
                 </div>

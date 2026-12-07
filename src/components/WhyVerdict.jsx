@@ -91,7 +91,7 @@ function WhyVerdictImpl({ result }) {
 
       {open && data && (
         <div className="mt-4 pt-4 border-t border-white/10 animate-in fade-in slide-in-from-top-1 duration-300">
-          <p className="text-[15px] leading-relaxed text-neutral-200 whitespace-pre-wrap">{composed.explanation}</p>
+          <p className="text-[15px] leading-relaxed text-neutral-200 whitespace-pre-wrap break-words">{composed.explanation}</p>
         </div>
       )}
     </Card>

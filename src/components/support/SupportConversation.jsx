@@ -53,14 +53,14 @@ export default function SupportConversation({ message, onBack, onReplied, onArch
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         <div className="text-xs text-slate-400">{dateLabel}</div>
         <div className="bg-slate-50 rounded-2xl p-4">
-          <p className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">{message.message}</p>
+          <p className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed break-words">{message.message}</p>
         </div>
 
         {message.reply_body && (
           <div className="ml-8">
             <p className="text-xs font-medium text-slate-400 mb-1.5">Your reply</p>
             <div className="bg-slate-900 text-white rounded-2xl p-4">
-              <p className="text-sm whitespace-pre-wrap leading-relaxed">{message.reply_body}</p>
+              <p className="text-sm whitespace-pre-wrap leading-relaxed break-words">{message.reply_body}</p>
             </div>
           </div>
         )}
