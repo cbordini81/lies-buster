@@ -345,19 +345,52 @@
   }
 }
 
-/* A screen change fades in on the compositor: one short animation the browser
-   runs by itself, instead of a script moving a whole page of cards frame by
-   frame — which is what a phone stuttered on. Opacity only, so the fixed bottom
-   bar and the sticky header keep their own positioning while it runs. */
-.screen-fade {
-  animation: screen-fade-in 0.18s ease-out;
+/* The highlight that sweeps across the active tab. It used to be the button's
+   own background sliding along, which the browser redraws on every single frame
+   for as long as the app stays open — work that never stops competing with the
+   screen for the frame. Drawn as a highlight moved by transform instead, the
+   browser hands it to the compositor and the page does nothing per frame. The
+   colour comes from the button itself, so each tab keeps its own. */
+.tab-shimmer {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
 }
 
-@keyframes screen-fade-in {
+.tab-shimmer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 35%,
+    var(--shimmer, rgba(255, 255, 255, 0.35)) 50%,
+    transparent 65%
+  );
+  transform: translateX(-100%);
+  animation: tab-sweep 2.6s linear infinite;
+}
+
+@keyframes tab-sweep {
   from {
-    opacity: 0;
+    transform: translateX(-100%);
   }
   to {
-    opacity: 1;
+    transform: translateX(100%);
   }
+}
+
+/* Each tab's sweep keeps its own colour. */
+.tab-shimmer-red {
+  --shimmer: rgba(239, 68, 68, 0.55);
+}
+
+.tab-shimmer-amber {
+  --shimmer: rgba(251, 191, 36, 0.5);
+}
+
+.tab-shimmer-teal {
+  --shimmer: rgba(45, 212, 191, 0.5);
 }

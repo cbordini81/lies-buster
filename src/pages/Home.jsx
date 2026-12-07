@@ -595,6 +595,10 @@ export default function Home() {
       // The other tab in the bottom bar, so tapping it paints the screen
       // instead of showing a spinner while its code arrives.
       import("@/components/TrendsDashboard").catch(() => {});
+      // About us leaves this screen entirely for a page of its own. Its code is
+      // fetched here, while the analyser sits idle, so the tap opens the page
+      // instead of waiting on a download.
+      import("@/pages/Features").catch(() => {});
       prefetchCommunities();
     };
     const idle = window.requestIdleCallback
@@ -747,17 +751,17 @@ export default function Home() {
         <div className="hidden lg:inline-flex w-auto gap-1 mb-6 bg-neutral-900/80 p-1.5 rounded-2xl border border-neutral-800/60">
           <button
             onClick={() => { playClick(); setTab("analyze"); }}
-            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-2.5 sm:py-2 rounded-xl text-sm font-bold transition bg-black text-red-500 active:scale-95 ${tab === "analyze" ? "shadow-md ring-2 ring-red-500/60 animate-tab-shimmer bg-[length:220%_100%] bg-[linear-gradient(110deg,rgba(239,68,68,0)_35%,rgba(239,68,68,0.55)_50%,rgba(239,68,68,0)_65%)]" : "hover:text-red-400"}`}>
+            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-2.5 sm:py-2 rounded-xl text-sm font-bold transition bg-black text-red-500 active:scale-95 ${tab === "analyze" ? "shadow-md ring-2 ring-red-500/60 tab-shimmer tab-shimmer-red" : "hover:text-red-400"}`}>
             <Search className="w-4 h-4 shrink-0" /> <span className="truncate">{t("tab.analyze")}</span>
           </button>
           <button
             onClick={() => { playClick(); setTab("trends"); }}
-            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-2.5 sm:py-2 rounded-xl text-sm font-bold transition bg-black text-amber-300 active:scale-95 ${tab === "trends" || ["astro","twinflames","fullmoon","soul","tarot"].includes(tab) ? "shadow-md ring-2 ring-amber-400/80 bg-amber-500/10 animate-tab-shimmer bg-[length:220%_100%] bg-[linear-gradient(110deg,rgba(251,191,36,0)_35%,rgba(251,191,36,0.5)_50%,rgba(251,191,36,0)_65%)]" : "hover:text-amber-200 ring-1 ring-amber-500/30"}`}>
+            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-2.5 sm:py-2 rounded-xl text-sm font-bold transition bg-black text-amber-300 active:scale-95 ${tab === "trends" || ["astro","twinflames","fullmoon","soul","tarot"].includes(tab) ? "shadow-md ring-2 ring-amber-400/80 bg-amber-500/10 tab-shimmer tab-shimmer-amber" : "hover:text-amber-200 ring-1 ring-amber-500/30"}`}>
             <Orbit className="w-4 h-4 shrink-0" /> <span className="truncate">{t("tab.trends")}</span>
           </button>
           <button
             onClick={() => { playClick(); setTab("community"); }}
-            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-2.5 sm:py-2 rounded-xl text-sm font-medium transition bg-black text-teal-300 active:scale-95 ${tab === "community" ? "shadow-md ring-2 ring-teal-400/60 animate-tab-shimmer bg-[length:220%_100%] bg-[linear-gradient(110deg,rgba(45,212,191,0)_35%,rgba(45,212,191,0.5)_50%,rgba(45,212,191,0)_65%)]" : "hover:text-teal-200"}`}>
+            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-2.5 sm:py-2 rounded-xl text-sm font-medium transition bg-black text-teal-300 active:scale-95 ${tab === "community" ? "shadow-md ring-2 ring-teal-400/60 tab-shimmer tab-shimmer-teal" : "hover:text-teal-200"}`}>
             <MessagesSquare className="w-4 h-4 shrink-0" /> <span className="truncate">{t("tab.community")}</span>
           </button>
         </div>
