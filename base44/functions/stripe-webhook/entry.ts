@@ -266,6 +266,17 @@ export default async function (req) {
         return Response.json({ received: true });
     }
 
+    // A notice carrying neither a member id nor a customer address is a test
+    // delivery (the dashboard's sample event, or a synthetic one): there is
+    // nothing to match and nothing a retry could fix, so it is logged and
+    // acknowledged instead of failing forever. A notice that does carry an
+    // identifier goes on, and keeps its error when no member matches — a real
+    // payer must never be stranded.
+    if (!customerUserId && !customerEmail) {
+      console.log(`Stripe ${event.type}: no member id or customer address — nothing to apply`);
+      return Response.json({ received: true, applied: false });
+    }
+
     // A free week is not a payment: the card is saved and the week is recorded,
     // with no paid grant until Stripe reports the first charge.
     if (trialRecord) {
