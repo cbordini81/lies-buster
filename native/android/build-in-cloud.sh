@@ -122,6 +122,17 @@ if [ -n "$KEY_SHA1" ] && [ "$KEY_SHA1" != "$EXPECTED_SHA1" ]; then
   echo "  Play will refuse this bundle. Either put the original ~/liesbuster-keys" >&2
   echo "  folder back, or reset the upload key in Play Console →" >&2
   echo "  App integrity → Upload key certificate → Request upload key reset." >&2
+  # The certificate Play's reset form asks for, written out here so it never has
+  # to be produced by hand from a keystore whose password is in another file.
+  # A certificate is public information: printing it is safe.
+  CERT_FILE="$KEY_DIR/upload_certificate.pem"
+  if keytool -export -rfc -keystore "$KEYSTORE" -alias upload \
+       -storepass "$(cat "$PASSWORD_FILE")" -file "$CERT_FILE" >/dev/null 2>&1; then
+    echo
+    echo "  The certificate for the key you have now is saved at:" >&2
+    echo "    $CERT_FILE" >&2
+    echo "  Paste it into the reset form (it starts with -----BEGIN CERTIFICATE-----)." >&2
+  fi
   echo
 fi
 
