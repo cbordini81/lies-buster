@@ -22,7 +22,9 @@ import org.json.JSONObject
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
-    private lateinit var store: StoreBridge
+    // Null when the store could not be prepared at all. The app still opens and
+    // the plans screen says the store is unavailable, instead of the app dying.
+    private var store: StoreBridge? = null
     private val bridgeScript: String by lazy {
         // A bundle built without the asset still has to open: the site runs and
         // the store buttons report the store as unavailable, instead of the app
@@ -38,7 +40,15 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        store = StoreBridge(this, this)
+        // Preparing the store touches Play Billing, which is missing or broken
+        // on some devices and on Play's own review machines. That must never be
+        // the reason the app cannot open, so it is built behind a guard.
+        store = try {
+            StoreBridge(this, this)
+        } catch (e: Throwable) {
+            Log.e(TAG, "The store could not be prepared", e)
+            null
+        }
 
         webView = WebView(this)
         webView.settings.javaScriptEnabled = true
@@ -62,23 +72,46 @@ class MainActivity : AppCompatActivity() {
     }
 
     // One call from the page: answer it with the store, in place.
+    //
+    // Anything thrown out of a JavascriptInterface method is thrown on the
+    // bridge thread with nobody to catch it, which takes the whole app down —
+    // so every call the page can make is answered, never raised.
     inner class Bridge {
         @JavascriptInterface
         fun post(message: String) {
-            val request = JSONObject(message)
-            val id = request.optInt("id")
-            val method = request.optString("method")
-            val argsArray = request.optJSONArray("args")
-            val args = mutableListOf<String>()
-            if (argsArray != null) {
-                for (index in 0 until argsArray.length()) args.add(argsArray.optString(index))
-            }
-
-            store.handle(method, args) { ok, payload ->
-                runOnUiThread {
-                    val script = "window.__lbStoreReply($id, $ok, ${JSONObject.quote(payload)})"
-                    webView.evaluateJavascript(script, null)
+            var id = 0
+            try {
+                val request = JSONObject(message)
+                id = request.optInt("id")
+                val method = request.optString("method")
+                val argsArray = request.optJSONArray("args")
+                val args = mutableListOf<String>()
+                if (argsArray != null) {
+                    for (index in 0 until argsArray.length()) args.add(argsArray.optString(index))
                 }
+
+                val active = store
+                if (active == null) {
+                    reply(id, false, "{\"message\":\"The store is not available on this device\"}")
+                    return
+                }
+                active.handle(method, args) { ok, payload -> reply(id, ok, payload) }
+            } catch (e: Throwable) {
+                Log.e(TAG, "A page call could not be read", e)
+                reply(id, false, "{\"message\":\"The store could not read that request\"}")
+            }
+        }
+    }
+
+    // Answers the page on the thread that owns the WebView. A reply is dropped
+    // rather than raised if the view is already gone.
+    private fun reply(id: Int, ok: Boolean, payload: String) {
+        runOnUiThread {
+            try {
+                val script = "window.__lbStoreReply($id, $ok, ${JSONObject.quote(payload)})"
+                webView.evaluateJavascript(script, null)
+            } catch (e: Throwable) {
+                Log.e(TAG, "A store reply could not be delivered", e)
             }
         }
     }

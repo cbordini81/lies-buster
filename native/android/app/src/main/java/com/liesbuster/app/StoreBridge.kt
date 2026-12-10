@@ -68,6 +68,16 @@ class StoreBridge(context: Context, private val activity: Activity) {
         .build()
 
     fun handle(method: String, args: List<String>, done: (Boolean, String) -> Unit) {
+        try {
+            dispatch(method, args, done)
+        } catch (e: Throwable) {
+            // A store that misbehaves answers with an error; it never takes the
+            // app down with it.
+            done(false, error("The store could not be reached"))
+        }
+    }
+
+    private fun dispatch(method: String, args: List<String>, done: (Boolean, String) -> Unit) {
         connect { ok, message ->
             if (!ok) {
                 done(false, error(message ?: "Google Play is not available on this device"))
@@ -124,7 +134,7 @@ class StoreBridge(context: Context, private val activity: Activity) {
                 done(true, "null")
                 return@queryProductDetailsAsync
             }
-            val eligible = freeOffer(details.productDetailsList.firstOrNull()) != null
+            val eligible = freeOffer(details?.productDetailsList?.firstOrNull()) != null
             done(true, JSONObject().put("eligible", eligible).toString())
         }
     }
@@ -167,7 +177,7 @@ class StoreBridge(context: Context, private val activity: Activity) {
                 return@queryProductDetailsAsync
             }
             val list = JSONArray()
-            details.productDetailsList.forEach { detail ->
+            details?.productDetailsList.orEmpty().forEach { detail ->
                 list.put(
                     JSONObject()
                         .put("id", detail.productId)
@@ -180,7 +190,10 @@ class StoreBridge(context: Context, private val activity: Activity) {
 
     private fun launch(productId: String, done: (Boolean, String) -> Unit) {
         client.queryProductDetailsAsync(productParams(listOf(productId))) { result, details ->
-            val detail = details.productDetailsList.firstOrNull()
+            // Play hands back no details at all when it refuses, so the answer is
+            // read before the list is touched — reading it first crashed the app
+            // the moment a plan could not be looked up.
+            val detail = details?.productDetailsList?.firstOrNull()
             val plain = detail?.subscriptionOfferDetails?.firstOrNull()
             if (result.responseCode != BillingClient.BillingResponseCode.OK || detail == null || plain == null) {
                 done(false, error("That plan is not available in the store"))
