@@ -46,12 +46,31 @@ export default async function (req) {
 
   // The exact bytes the owner chose, read back from the app's own storage.
   let bytes: Uint8Array;
+  // The reference is checked on its own, before anything is downloaded: if the
+  // bundle never really landed in storage, storage refuses the reference, and
+  // that has to be said as the upload not finishing rather than as a bundle
+  // that could not be read.
+  let signedUrl = '';
   try {
     const signed = await base44.asServiceRole.integrations.Core.CreateFileSignedUrl({
       file_uri: fileUri,
       expires_in: 900,
     });
-    const download = await fetch(signed.signed_url, { signal: AbortSignal.timeout(120000) });
+    signedUrl = String(signed?.signed_url || '');
+    if (!signedUrl) throw new Error('no signed url returned');
+  } catch (e) {
+    console.error('bundle reference refused:', e.message);
+    return Response.json(
+      {
+        error:
+          'The bundle did not finish uploading, so there was nothing for Play to receive. Choose the .aab again and press the button once more.',
+      },
+      { status: 400 }
+    );
+  }
+
+  try {
+    const download = await fetch(signedUrl, { signal: AbortSignal.timeout(120000) });
     if (!download.ok) {
       return Response.json({ error: `The uploaded bundle could not be read (${download.status})` }, { status: 500 });
     }
