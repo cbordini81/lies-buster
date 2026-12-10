@@ -20,16 +20,30 @@ const MAX_BODY_BYTES = 10 * 1024 * 1024;
 // fit, kept in content_parts (markdown in markdown_parts), and the blog joins
 // them back into one body in order. content_html keeps the first part, so
 // anything that reads only that column still shows the opening of the article.
-const FIELD_MAX = 18000; // characters one field holds, with room to spare
+const FIELD_MAX = 18000; // bytes one field holds, with room to spare
 
+const encoder = new TextEncoder();
+function byteLength(text: string): number {
+  return encoder.encode(text).length;
+}
+
+// Each piece is measured in the bytes the table actually stores, not in
+// characters: an accented letter, a curly quote or a long dash takes more than
+// one, so counting characters let a body that looked short arrive too large and
+// the whole row was refused.
 function chunkText(text: string): string[] {
   const parts: string[] = [];
   let rest = text;
-  while (rest.length > FIELD_MAX) {
-    let cut = rest.lastIndexOf('</p>', FIELD_MAX);
-    if (cut < FIELD_MAX / 2) cut = rest.lastIndexOf('\n\n', FIELD_MAX);
-    if (cut < FIELD_MAX / 2) cut = FIELD_MAX;
-    else if (rest.startsWith('</p>', cut)) cut += 4;
+  while (byteLength(rest) > FIELD_MAX) {
+    // The furthest character that still fits, then the last paragraph break
+    // before it, so a piece never ends mid-sentence.
+    let cut = Math.min(rest.length, FIELD_MAX);
+    while (cut > 1 && byteLength(rest.slice(0, cut)) > FIELD_MAX) {
+      cut = Math.max(1, Math.floor(cut * 0.9));
+    }
+    let para = rest.lastIndexOf('</p>', cut);
+    if (para < cut / 2) para = rest.lastIndexOf('\n\n', cut);
+    if (para >= cut / 2) cut = rest.startsWith('</p>', para) ? para + 4 : para;
     parts.push(rest.slice(0, cut));
     rest = rest.slice(cut);
   }
@@ -125,7 +139,7 @@ function buildRow(item: Record<string, unknown>): Record<string, unknown> {
   ] as const) {
     const value = row[field];
     if (typeof value !== 'string' || !value.trim()) continue;
-    if (value.length > FIELD_MAX) {
+    if (byteLength(value) > FIELD_MAX) {
       const parts = chunkText(value);
       row[partsField] = parts;
       row[field] = parts[0];
