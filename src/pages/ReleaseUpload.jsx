@@ -19,6 +19,17 @@ export default function ReleaseUpload() {
   // A build Play already holds is not a failure, so it gets its own calm note
   // instead of the red "Google said no" panel.
   const [note, setNote] = useState("");
+  // What the store is actually serving, read straight from Play.
+  const [live, setLive] = useState(null);
+
+  const loadStatus = async () => {
+    try {
+      const res = await base44.functions.invoke("play-upload-bundle", { status: true });
+      if (res?.data?.ok) setLive(res.data);
+    } catch (e) {
+      // The readout is a convenience: it never blocks an upload.
+    }
+  };
 
   useEffect(() => {
     let alive = true;
@@ -30,6 +41,10 @@ export default function ReleaseUpload() {
       alive = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (role === "admin") loadStatus();
+  }, [role]);
 
   const send = async () => {
     if (!file) return;
@@ -48,6 +63,7 @@ export default function ReleaseUpload() {
       if (res?.data?.already_present) setNote(res.data.message);
       else if (res?.data?.error) setError(res.data.error);
       else setResult(res.data);
+      loadStatus();
     } catch (e) {
       setError(e?.response?.data?.error || e?.message || "Something went wrong");
     } finally {
@@ -72,6 +88,32 @@ export default function ReleaseUpload() {
         internal and alpha tracks, so your testers get it. Nothing is installed on your phone from here — it is the
         same upload you would make in the Play Console, done for you.
       </p>
+
+      {live && (
+        <div className="mt-6 rounded-xl border border-neutral-800 bg-neutral-900 p-5">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-neutral-400">
+            On Play right now
+          </p>
+          <ul className="mt-2 space-y-1 text-sm text-neutral-300">
+            {live.tracks
+              .filter((t) => ["production", "beta", "alpha", "internal"].includes(t.track))
+              .map((t) => (
+                <li key={t.track}>
+                  <span className="text-neutral-400">{t.track}:</span>{" "}
+                  {t.releases.length
+                    ? t.releases
+                        .map((r) => `build ${r.version_codes.join(", ")} (${r.status})`)
+                        .join(" · ")
+                    : "nothing"}
+                </li>
+              ))}
+          </ul>
+          <p className="mt-3 text-xs leading-relaxed text-neutral-500">
+            The build on your phone is this number, shown as the last part of the version in Settings → Apps →
+            Lies Buster. If it is not the build you just sent, the new one has not reached the store yet.
+          </p>
+        </div>
+      )}
 
       <div className="mt-8 rounded-xl border border-neutral-800 bg-neutral-900 p-6">
         <label className="block text-[12px] font-semibold uppercase tracking-[0.14em] text-amber-300" htmlFor="aab">

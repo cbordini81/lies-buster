@@ -29,8 +29,10 @@ export default async function (req) {
   if (user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
 
   const body = await req.json().catch(() => ({}));
+  // A status read carries no bundle, so it is not held to the upload's checks.
+  const wantsStatus = body?.status === true;
   const fileUri = String(body?.file_uri || '').trim();
-  if (!fileUri) return Response.json({ error: 'No bundle was uploaded' }, { status: 400 });
+  if (!fileUri && !wantsStatus) return Response.json({ error: 'No bundle was uploaded' }, { status: 400 });
 
   const notes = String(body?.release_notes || '').trim() || 'Stability and crash fixes.';
   const asked = Array.isArray(body?.tracks) ? body.tracks : ALLOWED_TRACKS;
@@ -43,6 +45,55 @@ export default async function (req) {
     return Response.json({ error: access.error }, { status: 500 });
   }
   const auth = { Authorization: `Bearer ${access.token}` };
+
+  // A plain read of what the store is serving right now. Without it there is no
+  // way to tell whether the build on the phone is the one this page just sent —
+  // which is exactly how a months-old build kept being reinstalled while every
+  // fix sat in the repository.
+  if (body?.status === true) {
+    const openRes = await fetch(`${API}/${PLAY_PACKAGE}/edits`, {
+      method: 'POST',
+      headers: { ...auth, 'Content-Type': 'application/json' },
+      body: '{}',
+      signal: AbortSignal.timeout(30000),
+    });
+    const edit = await openRes.json().catch(() => ({}));
+    if (!openRes.ok || !edit?.id) {
+      return Response.json(
+        { error: edit?.error?.message || 'Google Play refused the status read' },
+        { status: 502 }
+      );
+    }
+    try {
+      const tRes = await fetch(`${API}/${PLAY_PACKAGE}/edits/${edit.id}/tracks`, {
+        headers: auth,
+        signal: AbortSignal.timeout(30000),
+      });
+      const tBody = await tRes.json().catch(() => ({}));
+      const bRes = await fetch(`${API}/${PLAY_PACKAGE}/edits/${edit.id}/bundles`, {
+        headers: auth,
+        signal: AbortSignal.timeout(30000),
+      });
+      const bBody = await bRes.json().catch(() => ({}));
+      return Response.json({
+        ok: true,
+        bundles: (bBody?.bundles || []).map((b: any) => String(b.versionCode)),
+        tracks: (tBody?.tracks || []).map((t: any) => ({
+          track: t.track,
+          releases: (t.releases || []).map((r: any) => ({
+            status: r.status,
+            version_codes: r.versionCodes || [],
+          })),
+        })),
+      });
+    } finally {
+      await fetch(`${API}/${PLAY_PACKAGE}/edits/${edit.id}`, {
+        method: 'DELETE',
+        headers: auth,
+        signal: AbortSignal.timeout(20000),
+      }).catch(() => {});
+    }
+  }
 
   // The exact bytes the owner chose, read back from the app's own storage.
   let bytes: Uint8Array;
