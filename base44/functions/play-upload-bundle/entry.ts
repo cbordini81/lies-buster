@@ -207,6 +207,20 @@ export default async function (req) {
           { status: 400 }
         );
       }
+      // A bundle signed with a key Play does not recognise for this app is
+      // refused before anything else is looked at. Said as what to do, because
+      // Google's own sentence leaves the owner with no next step.
+      if (/signed with the wrong key|wrong signing key|signing key/i.test(reason)) {
+        return Response.json(
+          {
+            error:
+              `${reason}\n\nThis build was signed with a different key than the one Play holds for the app. ` +
+              `Build again on the Cloud Shell that still has the ~/liesbuster-keys folder (that key is the one Play knows), ` +
+              `or reset the upload key in Play Console → App integrity → Upload key certificate → Request upload key reset, then send the build again.`,
+          },
+          { status: 400 }
+        );
+      }
       // A build carrying a version code Play already holds is refused as a
       // duplicate. That is not a failure to fix: it means this exact build is
       // already uploaded, so it is said in those words rather than as a red

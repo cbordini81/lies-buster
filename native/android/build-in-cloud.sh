@@ -105,6 +105,26 @@ if [ ! -f "$KEYSTORE" ]; then
   echo "Keep that folder: the password is never shown again, and every future version needs it."
 fi
 
+# The fingerprint Play already holds for this app's upload key. A bundle signed
+# with any other key is refused at upload ("signed with the wrong key"), so the
+# key in use is printed and checked on every build: a Cloud Shell home that did
+# not keep the folder makes this script create a fresh key, and that key is not
+# the one Play knows.
+EXPECTED_SHA1="E7:C2:79:B0:4F:D9:55:0B:EE:E6:74:A9:04:37:F5:56:1A:BE:4F:A6"
+KEY_SHA1="$(keytool -list -v -keystore "$KEYSTORE" -alias upload -storepass "$(cat "$PASSWORD_FILE")" 2>/dev/null \
+  | awk -F'SHA1: ' '/SHA1:/ {print $2; exit}' | tr -d '[:space:]')"
+echo "Upload key SHA1: ${KEY_SHA1:-unknown}"
+if [ -n "$KEY_SHA1" ] && [ "$KEY_SHA1" != "$EXPECTED_SHA1" ]; then
+  echo
+  echo "WARNING: this is not the upload key Play has for Lies Buster." >&2
+  echo "  Play expects: $EXPECTED_SHA1" >&2
+  echo "  This key is:  $KEY_SHA1" >&2
+  echo "  Play will refuse this bundle. Either put the original ~/liesbuster-keys" >&2
+  echo "  folder back, or reset the upload key in Play Console →" >&2
+  echo "  App integrity → Upload key certificate → Request upload key reset." >&2
+  echo
+fi
+
 export LB_KEYSTORE="$KEYSTORE"
 export LB_STORE_PASSWORD="$(cat "$PASSWORD_FILE")"
 export LB_KEY_ALIAS="upload"
