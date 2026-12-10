@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
+import UploadCertificate from "@/components/UploadCertificate";
 
 // The owner's release door.
 //
@@ -18,6 +19,8 @@ export default function ReleaseUpload() {
   const [step, setStep] = useState("");
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
+  // The signing certificate, read from the bundle when Play refuses its key.
+  const [cert, setCert] = useState(null);
   // A build Play already holds is not a failure, so it gets its own calm note
   // instead of the red "Google said no" panel.
   const [note, setNote] = useState("");
@@ -55,6 +58,7 @@ export default function ReleaseUpload() {
     setError("");
     setNote("");
     setResult(null);
+    setCert(null);
     try {
       let file_uri = "";
       if (file) {
@@ -67,8 +71,12 @@ export default function ReleaseUpload() {
         release_notes: "Stability and crash fixes.",
       });
       if (res?.data?.already_present) setNote(res.data.message);
-      else if (res?.data?.error) setError(res.data.error);
-      else setResult(res.data);
+      else if (res?.data?.error) {
+        setError(res.data.error);
+        if (res.data.upload_certificate_pem) {
+          setCert({ pem: res.data.upload_certificate_pem, fingerprint: res.data.fingerprint || "" });
+        }
+      } else setResult(res.data);
       loadStatus();
     } catch (e) {
       setError(e?.response?.data?.error || e?.message || "Something went wrong");
@@ -193,6 +201,8 @@ export default function ReleaseUpload() {
           <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-red-100">{error}</p>
         </div>
       )}
+
+      {cert && <UploadCertificate pem={cert.pem} fingerprint={cert.fingerprint} />}
 
       {result && (
         <div className="mt-6 rounded-xl border border-emerald-900/60 bg-emerald-950/30 p-5">

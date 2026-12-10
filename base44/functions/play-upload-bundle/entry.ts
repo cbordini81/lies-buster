@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { requireUser } from '../../shared/auth.ts';
 import { googleAccessToken, PLAY_PACKAGE } from '../../shared/googlePlay.ts';
+import { certificatePemFromBundle } from '../../shared/aabCertificate.ts';
 
 // Takes a bundle the owner uploaded to this app's own storage and puts it on
 // Google Play, which is the one thing a chat message cannot carry.
@@ -211,12 +212,20 @@ export default async function (req) {
       // refused before anything else is looked at. Said as what to do, because
       // Google's own sentence leaves the owner with no next step.
       if (/signed with the wrong key|wrong signing key|signing key/i.test(reason)) {
+        // The certificate of the key that actually signed this bundle. A reset in
+        // Play Console asks for exactly this, and reading it from the bundle is the
+        // difference between one upload and hunting for a keystore on a build
+        // machine, so it goes back with the refusal.
+        const cert = await certificatePemFromBundle(bytes);
         return Response.json(
           {
             error:
-              `${reason}\n\nThis build was signed with a different key than the one Play holds for the app. ` +
-              `Build again on the Cloud Shell that still has the ~/liesbuster-keys folder (that key is the one Play knows), ` +
-              `or reset the upload key in Play Console → App integrity → Upload key certificate → Request upload key reset, then send the build again.`,
+              `This build was signed with a key Play does not hold for the app, so Play set it aside. ` +
+              `The certificate below is the one it was signed with: save it, then reset the upload key in Play Console → ` +
+              `App integrity → Upload key certificate → Request upload key reset. Once that is approved, the build you already ` +
+              `have uploads without complaint.`,
+            upload_certificate_pem: cert?.pem || '',
+            fingerprint: cert?.sha1 || '',
           },
           { status: 400 }
         );
