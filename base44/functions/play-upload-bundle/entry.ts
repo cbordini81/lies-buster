@@ -104,7 +104,7 @@ export default async function (req) {
         return Response.json({
           already_present: true,
           message:
-            'This build has the same version code as the one already on Play, so Play set it aside as a duplicate. That is not a failure: your app is already there, on internal and alpha. Nothing is left to upload.',
+            'This build carries the same version code as the one already on Play, so Play set it aside and nothing changed. Your fix has not reached your testers yet: build again so the version code moves up, then send that build instead.',
         });
       }
       return Response.json(
