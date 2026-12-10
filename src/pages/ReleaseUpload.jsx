@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 export default function ReleaseUpload() {
   const [role, setRole] = useState("");
   const [file, setFile] = useState(null);
+  // A pasted address for the build, for when the file is somewhere else.
+  const [link, setLink] = useState("");
   const [busy, setBusy] = useState(false);
   const [step, setStep] = useState("");
   const [result, setResult] = useState(null);
@@ -47,17 +49,21 @@ export default function ReleaseUpload() {
   }, [role]);
 
   const send = async () => {
-    if (!file) return;
+    const pasted = link.trim();
+    if (!file && !pasted) return;
     setBusy(true);
     setError("");
     setNote("");
     setResult(null);
     try {
-      setStep("Sending the bundle to your app's storage…");
-      const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file });
+      let file_uri = "";
+      if (file) {
+        setStep("Sending the bundle to your app's storage…");
+        ({ file_uri } = await base44.integrations.Core.UploadPrivateFile({ file }));
+      }
       setStep("Handing it to Google Play…");
       const res = await base44.functions.invoke("play-upload-bundle", {
-        file_uri,
+        ...(file ? { file_uri } : { bundle_url: pasted }),
         release_notes: "Stability and crash fixes.",
       });
       if (res?.data?.already_present) setNote(res.data.message);
@@ -84,8 +90,8 @@ export default function ReleaseUpload() {
     <div className="mx-auto max-w-2xl px-6 py-12">
       <h1 className="text-2xl font-semibold text-white">Send a build to Google Play</h1>
       <p className="mt-3 text-sm leading-relaxed text-neutral-400">
-        Choose the <span className="text-neutral-200">.aab</span> you built, then press the button. It goes to the
-        internal and alpha tracks, so your testers get it. Nothing is installed on your phone from here — it is the
+        Choose the <span className="text-neutral-200">.aab</span> you built, or paste a link to it, then press the
+        button. It goes to the internal and alpha tracks, so your testers get it. Nothing is installed on your phone from here — it is the
         same upload you would make in the Play Console, done for you.
       </p>
 
@@ -138,9 +144,34 @@ export default function ReleaseUpload() {
           </p>
         )}
 
+        <label
+          className="mt-6 block text-[12px] font-semibold uppercase tracking-[0.14em] text-amber-300"
+          htmlFor="aab-link"
+        >
+          Or paste a link to the build
+        </label>
+        <input
+          id="aab-link"
+          type="url"
+          inputMode="url"
+          disabled={busy}
+          value={link}
+          onChange={(e) => {
+            setLink(e.target.value);
+            setResult(null);
+            setError("");
+            setNote("");
+          }}
+          placeholder="https://…/app-release.aab"
+          className="mt-3 block w-full rounded-lg border border-neutral-800 bg-neutral-800/60 px-3 py-3 text-sm text-neutral-200 placeholder:text-neutral-500"
+        />
+        <p className="mt-2 text-xs text-neutral-500">
+          A file chosen above is used first. The link has to open the .aab itself, not a page about it.
+        </p>
+
         <Button
           onClick={send}
-          disabled={!file || busy}
+          disabled={(!file && !link.trim()) || busy}
           className="mt-5 h-[52px] w-full rounded-xl bg-red-600 text-[16px] font-semibold text-white hover:bg-red-500 disabled:opacity-60"
         >
           {busy ? "Working…" : "Send it to Play"}

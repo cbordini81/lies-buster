@@ -32,7 +32,12 @@ export default async function (req) {
   // A status read carries no bundle, so it is not held to the upload's checks.
   const wantsStatus = body?.status === true;
   const fileUri = String(body?.file_uri || '').trim();
-  if (!fileUri && !wantsStatus) return Response.json({ error: 'No bundle was uploaded' }, { status: 400 });
+  // A link to the build, for when the file is somewhere else and pasting the
+  // address is easier than finding it on this computer.
+  const bundleUrl = String(body?.bundle_url || '').trim();
+  if (!fileUri && !bundleUrl && !wantsStatus) {
+    return Response.json({ error: 'No bundle was uploaded' }, { status: 400 });
+  }
 
   const notes = String(body?.release_notes || '').trim() || 'Stability and crash fixes.';
   const asked = Array.isArray(body?.tracks) ? body.tracks : ALLOWED_TRACKS;
@@ -102,22 +107,32 @@ export default async function (req) {
   // that has to be said as the upload not finishing rather than as a bundle
   // that could not be read.
   let signedUrl = '';
-  try {
-    const signed = await base44.asServiceRole.integrations.Core.CreateFileSignedUrl({
-      file_uri: fileUri,
-      expires_in: 900,
-    });
-    signedUrl = String(signed?.signed_url || '');
-    if (!signedUrl) throw new Error('no signed url returned');
-  } catch (e) {
-    console.error('bundle reference refused:', e.message);
-    return Response.json(
-      {
-        error:
-          'The bundle did not finish uploading, so there was nothing for Play to receive. Choose the .aab again and press the button once more.',
-      },
-      { status: 400 }
-    );
+  if (bundleUrl) {
+    // A link pasted instead of a chosen file. Only a plain https address is
+    // followed, so the upload can never be pointed at a local or plain-text
+    // location.
+    if (!/^https:\/\//i.test(bundleUrl)) {
+      return Response.json({ error: 'That link has to start with https://' }, { status: 400 });
+    }
+    signedUrl = bundleUrl;
+  } else {
+    try {
+      const signed = await base44.asServiceRole.integrations.Core.CreateFileSignedUrl({
+        file_uri: fileUri,
+        expires_in: 900,
+      });
+      signedUrl = String(signed?.signed_url || '');
+      if (!signedUrl) throw new Error('no signed url returned');
+    } catch (e) {
+      console.error('bundle reference refused:', e.message);
+      return Response.json(
+        {
+          error:
+            'The bundle did not finish uploading, so there was nothing for Play to receive. Choose the .aab again and press the button once more.',
+        },
+        { status: 400 }
+      );
+    }
   }
 
   try {
@@ -136,7 +151,7 @@ export default async function (req) {
       return Response.json(
         {
           error:
-            'The file that came back from storage is not an .aab (it starts with the wrong bytes). Download the bundle from Cloud Shell again and choose that file.',
+            'What came back is not an .aab (it starts with the wrong bytes). If you pasted a link, it has to open the bundle itself, not a page about it.',
         },
         { status: 400 }
       );
