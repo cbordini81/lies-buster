@@ -121,13 +121,20 @@ fi
 case "$LAST_CODE" in
   ''|*[!0-9]*) LAST_CODE=0 ;;
 esac
-NEXT_CODE=$((LAST_CODE + 1))
-printf '%s' "$NEXT_CODE" > "$VERSION_FILE"
-if [ "$NEXT_CODE" -eq 1 ]; then
-  export LB_VERSION_NAME="1.0"
+# Play refuses any version code it already holds, and this counter lives in
+# $HOME, which a fresh Cloud Shell session does not always keep. The clock is
+# the one counter that cannot go backwards: seconds since 1970, still under
+# Play's 2,100,000,000 ceiling until 2036, and always above whatever is already
+# on the track even if this folder was wiped. So a rebuilt app can never be
+# turned away for carrying a code Play has seen before.
+CLOCK_CODE="$(date +%s)"
+if [ "$CLOCK_CODE" -gt "$LAST_CODE" ]; then
+  NEXT_CODE="$CLOCK_CODE"
 else
-  export LB_VERSION_NAME="1.0.$NEXT_CODE"
+  NEXT_CODE=$((LAST_CODE + 1))
 fi
+printf '%s' "$NEXT_CODE" > "$VERSION_FILE"
+export LB_VERSION_NAME="1.0.$NEXT_CODE"
 export LB_VERSION_CODE="$NEXT_CODE"
 echo "Version: $LB_VERSION_NAME (code $NEXT_CODE)"
 

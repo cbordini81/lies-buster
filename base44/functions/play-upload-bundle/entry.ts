@@ -56,6 +56,21 @@ export default async function (req) {
       return Response.json({ error: `The uploaded bundle could not be read (${download.status})` }, { status: 500 });
     }
     bytes = new Uint8Array(await download.arrayBuffer());
+    // An .aab is a zip file, so its first bytes are "PK". Anything else here
+    // means what came back from storage is not the bundle that was chosen —
+    // Play would only answer "not a valid ZIP archive", which says nothing
+    // about the real problem. The bytes are checked before Google is asked.
+    const zipMagic = bytes[0] === 0x50 && bytes[1] === 0x4b;
+    if (!zipMagic || bytes.length < 1024) {
+      console.error('bundle read back is not a zip:', bytes.length, 'bytes');
+      return Response.json(
+        {
+          error:
+            'The file that came back from storage is not an .aab (it starts with the wrong bytes). Download the bundle from Cloud Shell again and choose that file.',
+        },
+        { status: 400 }
+      );
+    }
   } catch (e) {
     console.error('bundle read failed:', e.message);
     return Response.json({ error: 'The uploaded bundle could not be read' }, { status: 500 });
@@ -96,6 +111,17 @@ export default async function (req) {
       const reason = bundle?.error?.message || '';
       console.error('bundle upload failed:', upRes.status, reason);
       await discard();
+      // Play's own words for a file it could not read as a bundle. Said plainly,
+      // because the cause is the file, not the release.
+      if (/not a valid ZIP archive|invalid bundle|failed to parse/i.test(reason)) {
+        return Response.json(
+          {
+            error:
+              'Google could not read that file as an Android bundle. It is probably a partly downloaded .aab — download it from Cloud Shell again and choose it once more.',
+          },
+          { status: 400 }
+        );
+      }
       // A build carrying a version code Play already holds is refused as a
       // duplicate. That is not a failure to fix: it means this exact build is
       // already uploaded, so it is said in those words rather than as a red
