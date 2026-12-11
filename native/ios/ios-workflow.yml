@@ -1,32 +1,36 @@
 # COPY THIS FILE INTO YOUR GITHUB REPOSITORY AT: .github/workflows/ios.yml
 #
 # Base44's GitHub app is not allowed to create files under .github/workflows/,
-# so this file is kept here, in the repo, ready to be copied across in one
-# paste. In GitHub: Add file → Create new file → type
-# `.github/workflows/ios.yml` as the name → paste everything below this comment
-# block → Commit. After that the build is a button.
+# so this file lives here, ready to be pasted across once.
+# In GitHub: Add file → Create new file → name it `.github/workflows/ios.yml`
+# → paste everything below the dashed line → Commit.
 #
 # ---------------------------------------------------------------------------
 #
 # Builds the iOS app and puts it in TestFlight — on Apple's own build hardware,
-# without a Mac in the room.
+# with no Mac in the room and nobody hired.
 #
 # The app itself (the share sheet entry, the App Group, the store bridge) is
 # already described in native/ios. This file is the machine that compiles it.
 #
-# Five repository secrets are needed, and all five already exist on the app's
-# Secrets page — copy them across unchanged:
+# Five repository secrets are needed. All five already exist on the app's
+# Base44 Secrets page — copy the values across unchanged, in GitHub under
+# Settings → Secrets and variables → Actions → New repository secret:
 #
-#   APPLE_ASC_KEY      the App Store Connect .p8 file's text, whole
+#   APPLE_ASC_KEY      the whole App Store Connect .p8 file, real line breaks
 #   APPLE_KEY_ID       the key's id
 #   APPLE_ISSUER_ID    the issuer id
 #   APPLE_TEAM_ID      the ten character team id
 #   APPLE_BUNDLE_ID    com.liesbuster.app
 #
-# Signing looks after itself: xcodebuild is given the App Store Connect key and
+# Signing looks after itself: xcodebuild is handed the App Store Connect key and
 # told to update the certificates and profiles it needs, so there is no .p12 to
 # make and no profile to download. The App Group must exist in the developer
 # portal first (native/README.md, three clicks, any browser).
+#
+# The upload step uses fastlane, not `xcrun altool`: Apple retired uploads
+# through altool on 1 November 2023, so an altool upload now fails at the very
+# last step — after the archive and the export have both already succeeded.
 
 name: iOS build to TestFlight
 
@@ -36,12 +40,13 @@ on:
 jobs:
   testflight:
     runs-on: macos-15
-    timeout-minutes: 45
+    timeout-minutes: 60
 
     env:
       ASC_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
       TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_DIR: ${{ runner.temp }}/asc
       KEY_PATH: ${{ runner.temp }}/asc/AuthKey.p8
       ARCHIVE: ${{ runner.temp }}/LiesBuster.xcarchive
       EXPORT_DIR: ${{ runner.temp }}/export
@@ -50,13 +55,29 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install the App Store Connect key
+        env:
+          ASC_KEY: ${{ secrets.APPLE_ASC_KEY }}
         run: |
           set -euo pipefail
-          mkdir -p "$(dirname "$KEY_PATH")" "$HOME/.appstoreconnect/private_keys"
-          printf '%s' "${{ secrets.APPLE_ASC_KEY }}" > "$KEY_PATH"
+          mkdir -p "$ASC_DIR" "$HOME/.appstoreconnect/private_keys"
+          printf '%s' "$ASC_KEY" > "$KEY_PATH"
           chmod 600 "$KEY_PATH"
-          # altool looks for the key here by name; xcodebuild is given the path.
+          # Xcode finds the key here by name; xcodebuild is given the path.
           cp "$KEY_PATH" "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          # fastlane wants the key, its id and the issuer in one JSON file.
+          python3 - <<'PY'
+          import json, os
+          d = os.environ["ASC_DIR"]
+          with open(os.path.join(d, "AuthKey.p8")) as f:
+              key = f.read()
+          with open(os.path.join(d, "api_key.json"), "w") as f:
+              json.dump({
+                  "key_id": os.environ["ASC_KEY_ID"],
+                  "issuer_id": os.environ["ASC_ISSUER_ID"],
+                  "key": key,
+                  "in_house": False,
+              }, f)
+          PY
 
       - name: Generate the Xcode project
         working-directory: native/ios
@@ -97,13 +118,15 @@ jobs:
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID"
 
+      - name: Install fastlane
+        run: brew install fastlane
+
       - name: Send it to TestFlight
         run: |
           set -euo pipefail
           IPA=$(find "$EXPORT_DIR" -name '*.ipa' | head -n 1)
           echo "Uploading $IPA"
-          xcrun altool --upload-app \
-            --type ios \
-            --file "$IPA" \
-            --apiKey "$ASC_KEY_ID" \
-            --apiIssuer "$ASC_ISSUER_ID"
+          fastlane pilot upload \
+            --ipa "$IPA" \
+            --api_key_path "$ASC_DIR/api_key.json" \
+            --skip_waiting_for_build_processing true
