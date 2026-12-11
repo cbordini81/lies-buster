@@ -75,6 +75,46 @@ launched (`ClassNotFoundException: com.liesbuster.app.MainActivity`):
 `AndroidManifest.xml` declares `MainActivity` as the launcher activity with the
 `com.android.vending.BILLING` permission.
 
+## Share to Lies Buster
+
+A message can be sent to the app straight from another app's share sheet, so
+nothing has to be copied and pasted. The share only carries the text across: the
+app opens with the message already in the box, and the person taps **Analyze**
+there. Nothing is analysed on its own, and the free analyses, a membership and
+saving to history all work exactly as they do when the text is pasted by hand.
+
+The page side is in the app itself (`src/lib/shareHandoff.js`): both shells hand
+the text over with `window.__lbSharedText(text)` and keep asking until it answers
+`true`, so a share is never lost to a slow first load. The text is held in memory
+only — never in a URL, in storage or in a log — and is dropped as soon as the
+analyser takes it.
+
+**Android** needs nothing beyond this folder: `AndroidManifest.xml` declares the
+`text/plain` share filter on `MainActivity`, which reads the text in `onCreate`
+and `onNewIntent` and hands it to the page.
+
+**iOS** needs one new target in Xcode, which cannot be created from here:
+
+1. Add a **Share Extension** target (File → New → Target → Share Extension),
+   named `ShareExtension`, bundle id `com.liesbuster.app.ShareExtension`,
+   minimum iOS 15. Replace the generated `ShareViewController.swift` with
+   `native/ios/ShareViewController.swift`.
+2. In the extension's `Info.plist`, set `NSExtensionPointIdentifier` to
+   `com.apple.share-services` and `NSExtensionPrincipalClass` to
+   `$(PRODUCT_MODULE_NAME).ShareViewController`, with
+   `NSExtensionActivationRule` → `NSExtensionActivationSupportsText` = `YES`.
+3. Add the **App Group** `group.com.liesbuster.app` to **both** targets
+   (Signing & Capabilities → + Capability → App Groups), and register the group
+   for both bundle ids in the developer portal.
+4. Add a **URL scheme** to the app target's `Info.plist` → `CFBundleURLTypes` →
+   `CFBundleURLSchemes` = `liesbuster`, so the extension can ask the app to open.
+5. Keep `ShareViewController.swift` and `App.swift` in step: the group id
+   `group.com.liesbuster.app` and the key `lb_shared_text` appear in both.
+
+Both platforms need a new build to carry this. A build already uploaded to Play
+or already on the App Store does not change: it keeps working as it is, without
+the share entry point, until a later version with it is installed.
+
 ## Testing before review
 
 - iOS: create a Sandbox Apple ID in App Store Connect, sign into it under

@@ -67,6 +67,7 @@ import StartFreeWeek from "@/components/StartFreeWeek";
 import NativeTrialEnded from "@/components/NativeTrialEnded";
 import { isNativeMobileApp } from "@/lib/nativeApp";
 import { onPromoIntent, readPromoPlan } from "@/lib/promoPurchase";
+import { onSharedText, takeSharedText } from "@/lib/shareHandoff";
 import { playClickSound } from "@/lib/clickSound";
 import { LOGO_URL } from "@/components/BrandMark";
 import { applyHead } from "@/lib/blogHead";
@@ -252,6 +253,34 @@ export default function Home() {
   // that need an account are their own records — saved history, the community —
   // so the ask appears there and nowhere earlier.
   const guest = !isAuthenticated;
+
+  // A message shared into the app from the phone's own share sheet. It is put
+  // in the box and nothing else happens: the person reads it and taps Analyze
+  // themselves, so a share never spends one of the free analyses on its own.
+  useEffect(() => {
+    const applyShared = () => {
+      const shared = takeSharedText();
+      if (!shared || !shared.trim()) return;
+      setText(shared);
+      setResult(null);
+      setAnalyzedText("");
+      setSaved(false);
+      setSavedFlash(false);
+      navigate(TAB_PATHS.analyze, { replace: true });
+      toast({
+        title:
+          lang === "it" ? "Messaggio condiviso con Lies Buster"
+            : lang === "es" ? "Mensaje compartido con Lies Buster"
+              : "Message shared into Lies Buster",
+        description:
+          lang === "it" ? "È nel riquadro. Tocca Analizza quando vuoi."
+            : lang === "es" ? "Está en el cuadro. Toca Analizar cuando quieras."
+              : "It's in the box. Tap Analyze when you're ready.",
+      });
+    };
+    applyShared();
+    return onSharedText(applyShared);
+  }, []);
 
   // Pulling the community feed down re-reads the communities it lists.
   // Pulling a screen down re-reads what it shows: every live query behind it.

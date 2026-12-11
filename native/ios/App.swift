@@ -13,6 +13,12 @@ import StoreKit
 // Nothing here can grant a membership on its own: every purchase is a JWS that
 // the server checks with Apple before anything is unlocked.
 
+// Posted when the app is asked to open by the share extension: the text is
+// already staged, so this only tells the screen to pick it up.
+extension Notification.Name {
+    static let lbSharedTextReady = Notification.Name("lbSharedTextReady")
+}
+
 // @main makes this the app's entry point, so the project needs no other file.
 // It is also the scene delegate, so the window is made whether or not the
 // project's Info.plist declares a scene manifest.
@@ -54,6 +60,13 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UISceneDelegate {
         window?.rootViewController = WebViewController()
         window?.makeKeyAndVisible()
     }
+
+    // Opened by the share extension (liesbuster://share). The text is already
+    // staged in the App Group, so this only has to say it is waiting.
+    func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+        guard URLContexts.contains(where: { $0.url.scheme == "liesbuster" }) else { return }
+        NotificationCenter.default.post(name: .lbSharedTextReady, object: nil)
+    }
 }
 
 // The screen itself: the live app, plus the bridge script injected before the
@@ -75,6 +88,14 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     // never open onto a blank white screen during review.
     private let fallbackURL = URL(string: "https://realistic-verify-truth-pulse.base44.app/?native=1")!
     private var loadedFallback = false
+
+    // Where the share extension leaves the text it was given, in the App Group
+    // both targets share. Must match ShareViewController.swift.
+    private let shareGroupId = "group.com.liesbuster.app"
+    private let shareTextKey = "lb_shared_text"
+    // Set while a staged share is being handed over, so the app becoming active
+    // again mid-delivery never hands the same message over twice.
+    private var shareInFlight = false
 
     private let bridgeScript = """
     (function () {
@@ -163,6 +184,15 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             }
         }
 
+        // A share is picked up whether the app was opened by the extension or
+        // brought back to the front by the person afterwards.
+        NotificationCenter.default.addObserver(
+            forName: .lbSharedTextReady, object: nil, queue: .main
+        ) { [weak self] _ in self?.deliverSharedText() }
+        NotificationCenter.default.addObserver(
+            forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main
+        ) { [weak self] _ in self?.deliverSharedText() }
+
         webView.load(URLRequest(url: liveURL))
     }
 
@@ -230,6 +260,57 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         deliverPendingPromo()
+        deliverSharedText()
+    }
+
+    // Reads the text the share extension staged, clears it, and hands it to the
+    // page. The page puts it in the message box and stops there: nothing is
+    // analysed until the person taps Analyze.
+    private func deliverSharedText() {
+        guard !shareInFlight,
+              let defaults = UserDefaults(suiteName: shareGroupId),
+              let text = defaults.string(forKey: shareTextKey) else { return }
+        // Nothing readable was staged: forget it rather than retry forever.
+        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            defaults.removeObject(forKey: shareTextKey)
+            return
+        }
+        // Cleared only once the page has actually taken it, so a slow first load
+        // cannot lose a share. A share the page never takes is still waiting on
+        // the next launch, which is the first moment it can be used.
+        let key = shareTextKey
+        shareInFlight = true
+        deliverShared(text, attempt: 0) { [weak self] taken in
+            self?.shareInFlight = false
+            if taken { defaults.removeObject(forKey: key) }
+        }
+    }
+
+    // The page answers true once it has taken the text; until then this asks
+    // again, so a share is never lost to a slow first paint.
+    private func deliverShared(_ text: String, attempt: Int, done: @escaping (Bool) -> Void) {
+        guard attempt < 25 else {
+            done(false)
+            return
+        }
+        guard let data = try? JSONSerialization.data(withJSONObject: [text]),
+              let array = String(data: data, encoding: .utf8) else {
+            done(false)
+            return
+        }
+        // A JS array literal holds the text quoted and escaped exactly right;
+        // dropping the brackets leaves the one quoted string.
+        let quoted = String(array.dropFirst().dropLast())
+        let script = "(function(){try{return !!(window.__lbSharedText && window.__lbSharedText(\(quoted)));}catch(e){return false;}})()"
+        webView.evaluateJavaScript(script) { [weak self] result, _ in
+            if let taken = result as? Bool, taken {
+                done(true)
+                return
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                self?.deliverShared(text, attempt: attempt + 1, done: done)
+            }
+        }
     }
 }
 

@@ -1,5 +1,6 @@
 package com.liesbuster.app
 
+import android.content.Intent
 import android.graphics.Bitmap
 import android.os.Bundle
 import android.util.Log
@@ -37,6 +38,11 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // Text handed over by the phone's share sheet, waiting to be placed in the
+    // page's message box. Held in memory only: it is never written to disk.
+    private var pendingShare: String? = null
+    private var shareAttempts = 0
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -60,6 +66,15 @@ class MainActivity : AppCompatActivity() {
             override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
                 if (bridgeScript.isNotEmpty()) view.evaluateJavascript(bridgeScript, null)
             }
+
+            // The page has run its scripts: a share that arrived with the launch
+            // is handed over now.
+            override fun onPageFinished(view: WebView, url: String?) {
+                if (pendingShare != null) {
+                    shareAttempts = 0
+                    deliverShare()
+                }
+            }
         }
         // Android 16 draws the app edge to edge, so the page would run under the
         // clock and the home bar. Letting the view honour those insets keeps the
@@ -69,6 +84,50 @@ class MainActivity : AppCompatActivity() {
         webView.loadUrl(LIVE_URL)
 
         setContentView(webView)
+
+        // Opened straight from the share sheet.
+        handleShareIntent(intent)
+    }
+
+    // Shared into while the app was already open: the same page is kept, so the
+    // message goes into the box that is already on screen.
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleShareIntent(intent)
+    }
+
+    // Reads the text a share carried. Anything that is not plain text is left
+    // alone: the app reads messages, not pictures or files.
+    private fun handleShareIntent(intent: Intent?) {
+        if (intent?.action != Intent.ACTION_SEND) return
+        val text = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return
+        if (text.isBlank()) return
+        pendingShare = text
+        shareAttempts = 0
+        deliverShare()
+    }
+
+    // Hands the text to the page, which puts it in the message box and stops
+    // there — nothing is analysed until the person taps Analyze. The page says
+    // true once it has taken it; until then this asks again, so a share is never
+    // lost to a slow first paint.
+    private fun deliverShare() {
+        val text = pendingShare ?: return
+        if (shareAttempts++ > 15) {
+            pendingShare = null
+            return
+        }
+        val quoted = JSONObject.quote(text)
+        webView.evaluateJavascript(
+            "(function(){try{return !!(window.__lbSharedText && window.__lbSharedText($quoted));}catch(e){return false;}})()"
+        ) { result ->
+            if (result == "true") {
+                pendingShare = null
+            } else {
+                webView.postDelayed({ deliverShare() }, 400)
+            }
+        }
     }
 
     // One call from the page: answer it with the store, in place.

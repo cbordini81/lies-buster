@@ -12,6 +12,7 @@ import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import ScrollToTop from './components/ScrollToTop';
 import GoogleAnalytics from '@/components/GoogleAnalytics';
 import VisitorTracking from '@/components/VisitorTracking';
+import ShareIntentReceiver from '@/components/ShareIntentReceiver';
 import CanonicalPath from '@/components/CanonicalPath';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import ConsentReturnRecorder from '@/components/ConsentReturnRecorder';
@@ -261,6 +262,9 @@ function App() {
             <GoogleAnalytics />
             {/* One record per screen a visitor opens, kept for the owner. */}
             <VisitorTracking />
+            {/* A message shared into the app opens on the analyser, wherever the
+                app happened to be when it arrived. */}
+            <ShareIntentReceiver />
             <CanonicalPath />
             <ScrollToTop />
             <AuthenticatedApp />
