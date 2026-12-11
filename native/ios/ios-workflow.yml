@@ -1,0 +1,109 @@
+# COPY THIS FILE INTO YOUR GITHUB REPOSITORY AT: .github/workflows/ios.yml
+#
+# Base44's GitHub app is not allowed to create files under .github/workflows/,
+# so this file is kept here, in the repo, ready to be copied across in one
+# paste. In GitHub: Add file → Create new file → type
+# `.github/workflows/ios.yml` as the name → paste everything below this comment
+# block → Commit. After that the build is a button.
+#
+# ---------------------------------------------------------------------------
+#
+# Builds the iOS app and puts it in TestFlight — on Apple's own build hardware,
+# without a Mac in the room.
+#
+# The app itself (the share sheet entry, the App Group, the store bridge) is
+# already described in native/ios. This file is the machine that compiles it.
+#
+# Five repository secrets are needed, and all five already exist on the app's
+# Secrets page — copy them across unchanged:
+#
+#   APPLE_ASC_KEY      the App Store Connect .p8 file's text, whole
+#   APPLE_KEY_ID       the key's id
+#   APPLE_ISSUER_ID    the issuer id
+#   APPLE_TEAM_ID      the ten character team id
+#   APPLE_BUNDLE_ID    com.liesbuster.app
+#
+# Signing looks after itself: xcodebuild is given the App Store Connect key and
+# told to update the certificates and profiles it needs, so there is no .p12 to
+# make and no profile to download. The App Group must exist in the developer
+# portal first (native/README.md, three clicks, any browser).
+
+name: iOS build to TestFlight
+
+on:
+  workflow_dispatch:
+
+jobs:
+  testflight:
+    runs-on: macos-15
+    timeout-minutes: 45
+
+    env:
+      ASC_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
+      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      KEY_PATH: ${{ runner.temp }}/asc/AuthKey.p8
+      ARCHIVE: ${{ runner.temp }}/LiesBuster.xcarchive
+      EXPORT_DIR: ${{ runner.temp }}/export
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the App Store Connect key
+        run: |
+          set -euo pipefail
+          mkdir -p "$(dirname "$KEY_PATH")" "$HOME/.appstoreconnect/private_keys"
+          printf '%s' "${{ secrets.APPLE_ASC_KEY }}" > "$KEY_PATH"
+          chmod 600 "$KEY_PATH"
+          # altool looks for the key here by name; xcodebuild is given the path.
+          cp "$KEY_PATH" "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+
+      - name: Generate the Xcode project
+        working-directory: native/ios
+        run: |
+          set -euo pipefail
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Archive
+        working-directory: native/ios
+        run: |
+          set -euo pipefail
+          xcodebuild archive \
+            -project LiesBuster.xcodeproj \
+            -scheme LiesBuster \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$ARCHIVE" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$TEAM_ID" \
+            MARKETING_VERSION="1.0" \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            CODE_SIGN_STYLE=Automatic
+
+      - name: Export the .ipa
+        working-directory: native/ios
+        run: |
+          set -euo pipefail
+          xcodebuild -exportArchive \
+            -archivePath "$ARCHIVE" \
+            -exportOptionsPlist ExportOptions.plist \
+            -exportPath "$EXPORT_DIR" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+      - name: Send it to TestFlight
+        run: |
+          set -euo pipefail
+          IPA=$(find "$EXPORT_DIR" -name '*.ipa' | head -n 1)
+          echo "Uploading $IPA"
+          xcrun altool --upload-app \
+            --type ios \
+            --file "$IPA" \
+            --apiKey "$ASC_KEY_ID" \
+            --apiIssuer "$ASC_ISSUER_ID"

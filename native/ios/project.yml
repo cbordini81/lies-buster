@@ -96,3 +96,16 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.liesbuster.app.ShareExtension
+
+# A shared scheme, so `xcodebuild -scheme LiesBuster` works on a freshly
+# generated project with nothing opened in Xcode first. Xcode only creates
+# schemes when a project is opened by hand, and a build machine never does.
+schemes:
+  LiesBuster:
+    build:
+      targets:
+        LiesBuster: all
+    run:
+      config: Release
+    archive:
+      config: Release
