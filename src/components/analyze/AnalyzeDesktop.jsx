@@ -10,6 +10,7 @@ import GuestLimitNote from "@/components/GuestLimitNote";
 import SocialProof from "@/components/SocialProof";
 import AppStoreBadge from "@/components/AppStoreBadge";
 import AppStorePrompt from "@/components/AppStorePrompt";
+import PasteButton from "@/components/analyze/PasteButton";
 
 // The results card is only ever on screen after an analysis, so it is fetched
 // when there is a result to show instead of travelling with the tool itself.
@@ -168,11 +169,16 @@ export default function AnalyzeDesktop({
           <span className="text-[13px] tabular-nums text-neutral-400">
             {t("analyze.characters", { n: text.length })}
           </span>
-          {(text || result) && (
-            <Button variant="ghost" size="sm" onClick={onReset} className="text-neutral-400 hover:text-white">
-              <RotateCcw className="w-4 h-4 mr-1.5" /> {t("analyze.clear")}
-            </Button>
-          )}
+          <div className="flex items-center gap-1">
+            {/* One tap puts whatever was copied into the box: the fastest way
+                in on any phone, with nothing to install. */}
+            <PasteButton onPaste={setText} lang={lang} disabled={analyzing} />
+            {(text || result) && (
+              <Button variant="ghost" size="sm" onClick={onReset} className="text-neutral-400 hover:text-white">
+                <RotateCcw className="w-4 h-4 mr-1.5" /> {t("analyze.clear")}
+              </Button>
+            )}
+          </div>
         </div>
 
         <Button

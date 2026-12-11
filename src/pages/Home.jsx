@@ -68,6 +68,7 @@ import NativeTrialEnded from "@/components/NativeTrialEnded";
 import { isNativeMobileApp } from "@/lib/nativeApp";
 import { onPromoIntent, readPromoPlan } from "@/lib/promoPurchase";
 import { onSharedText, takeSharedText } from "@/lib/shareHandoff";
+import PasteButton from "@/components/analyze/PasteButton";
 import { playClickSound } from "@/lib/clickSound";
 import { LOGO_URL } from "@/components/BrandMark";
 import { applyHead } from "@/lib/blogHead";
@@ -944,6 +945,9 @@ export default function Home() {
                 <span className="pointer-events-none absolute bottom-2.5 right-3 text-[13px] text-neutral-400 tabular-nums">{t("analyze.characters", { n: text.length })}</span>
               </div>
               <div className="mt-4 flex items-center gap-2">
+                {/* One tap puts whatever was copied into the box: the fastest
+                    way in on a phone, with nothing to install. */}
+                <PasteButton onPaste={changeText} lang={lang} disabled={analyzing} />
                 {(text || result) &&
                 <Button variant="ghost" size="sm" onClick={reset} className="text-neutral-400 hover:text-white">
                     <RotateCcw className="w-4 h-4 mr-1.5" /> {t("analyze.clear")}
