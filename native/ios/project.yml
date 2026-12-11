@@ -1,0 +1,98 @@
+# The Xcode project, described instead of clicked together.
+#
+# Creating a second target by hand in Xcode — a Share Extension with the right
+# NSExtension keys, an App Group on both targets, a URL scheme — is where this
+# normally goes wrong. It is described here once instead, so the whole project
+# is one command on any Mac:
+#
+#     brew install xcodegen
+#     cd native/ios && xcodegen
+#     open LiesBuster.xcodeproj
+#
+# Then choose your team once (project in the navigator → Signing & Capabilities
+# → Team); both targets inherit it. Nothing else has to be set up by hand.
+#
+# Before the first build, three things must exist in the developer portal, which
+# needs no Mac at all:
+#   1. App Groups → + → Identifier `group.com.liesbuster.app`
+#   2. App ID `com.liesbuster.app` → App Groups → Configure → tick that group
+#   3. App ID `com.liesbuster.app.ShareExtension` (explicit) → App Groups ticked
+
+name: LiesBuster
+
+options:
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+
+targets:
+  # The app: the live site in a web view, plus the store bridge the page calls.
+  LiesBuster:
+    type: application
+    platform: iOS
+    sources:
+      - path: App.swift
+      # The purchase bridge the page calls (window.LiesBusterStore). A bundle
+      # resource, not compiled: the app reads it and injects it.
+      - path: ../bridge.js
+        buildPhase: resources
+    info:
+      path: LiesBuster-Info.plist
+      properties:
+        CFBundleDisplayName: Lies Buster
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        # liesbuster://share — what the share extension asks the app to open.
+        CFBundleURLTypes:
+          - CFBundleURLName: com.liesbuster.app
+            CFBundleURLSchemes:
+              - liesbuster
+    entitlements:
+      path: LiesBuster.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.liesbuster.app
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.liesbuster.app
+    dependencies:
+      # Embeds the extension in the app, which is what puts "Lies Buster" in the
+      # share sheet. Without this dependency the extension builds and never ships.
+      - target: ShareExtension
+        embed: true
+
+  # The share sheet entry itself: previews the message, stages it where the app
+  # can read it, and asks the app to open. It never analyses anything.
+  ShareExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ShareViewController.swift
+    info:
+      path: ShareExtension-Info.plist
+      properties:
+        CFBundleDisplayName: Lies Buster
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsText: true
+    entitlements:
+      path: ShareExtension.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.liesbuster.app
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.liesbuster.app.ShareExtension

@@ -135,7 +135,7 @@ final class ShareViewController: UIViewController {
     // is asked through the responder chain. A build that refuses simply falls
     // back to the staged text, which the app picks up when it is opened.
     private func openHostApp(_ url: URL) -> Bool {
-        let selector = sel_registerName("openURL:")
+        let selector = NSSelectorFromString("openURL:")
         var responder: UIResponder? = self
         while let current = responder {
             if current.responds(to: selector) {

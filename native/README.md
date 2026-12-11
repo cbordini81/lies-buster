@@ -46,16 +46,35 @@ switches to the store paywall for good.
 
 ## iOS (`native/ios`)
 
-Create a new iOS App project in Xcode, bundle id matching `APPLE_BUNDLE_ID`,
-minimum iOS 15, then add these files to the target:
+The Xcode project is **described, not clicked together**. `project.yml` declares
+both targets, the App Group on each, the `liesbuster` URL scheme and the share
+extension's `NSExtension` keys, so there is no target surgery to get wrong. On
+any Mac:
 
-- `AppDelegate.swift`
-- `WebViewController.swift`
-- `StoreBridge.swift`
-- `../bridge.js` (added as a **bundle resource**, not compiled)
+```bash
+brew install xcodegen          # once; if brew is missing, install it from brew.sh
+cd native/ios && xcodegen
+open LiesBuster.xcodeproj
+```
 
-No storyboard, no `Info.plist` scene manifest needed. StoreKit 2 needs the
-"Paid Applications" agreement active in App Store Connect before products load.
+Then select the project in the navigator → **Signing & Capabilities** → choose
+your Team once. Both targets inherit it.
+
+Before the first build, register these in the developer portal — a browser is
+enough, no Mac needed. Automatic signing then creates the profiles itself:
+
+1. **Identifiers → App Groups → +** → Identifier `group.com.liesbuster.app`.
+2. **Identifiers → App IDs →** `com.liesbuster.app` → App Groups → Configure →
+   tick that group → Save.
+3. **Identifiers → App IDs → +** → App → explicit bundle id
+   `com.liesbuster.app.ShareExtension` → tick **App Groups** → Configure → tick
+   the group → Register.
+
+Enabling a capability on an existing App ID invalidates its old provisioning
+profile; with automatic signing the next build replaces it. `App.swift` is the
+whole app (no storyboard, no scene manifest), `../bridge.js` is bundled as a
+resource, and StoreKit 2 needs the "Paid Applications" agreement active in App
+Store Connect before products load.
 
 ## Android (`native/android`)
 
@@ -93,23 +112,12 @@ analyser takes it.
 `text/plain` share filter on `MainActivity`, which reads the text in `onCreate`
 and `onNewIntent` and hands it to the page.
 
-**iOS** needs one new target in Xcode, which cannot be created from here:
-
-1. Add a **Share Extension** target (File → New → Target → Share Extension),
-   named `ShareExtension`, bundle id `com.liesbuster.app.ShareExtension`,
-   minimum iOS 15. Replace the generated `ShareViewController.swift` with
-   `native/ios/ShareViewController.swift`.
-2. In the extension's `Info.plist`, set `NSExtensionPointIdentifier` to
-   `com.apple.share-services` and `NSExtensionPrincipalClass` to
-   `$(PRODUCT_MODULE_NAME).ShareViewController`, with
-   `NSExtensionActivationRule` → `NSExtensionActivationSupportsText` = `YES`.
-3. Add the **App Group** `group.com.liesbuster.app` to **both** targets
-   (Signing & Capabilities → + Capability → App Groups), and register the group
-   for both bundle ids in the developer portal.
-4. Add a **URL scheme** to the app target's `Info.plist` → `CFBundleURLTypes` →
-   `CFBundleURLSchemes` = `liesbuster`, so the extension can ask the app to open.
-5. Keep `ShareViewController.swift` and `App.swift` in step: the group id
-   `group.com.liesbuster.app` and the key `lb_shared_text` appear in both.
+**iOS** is already described: `project.yml` carries the Share Extension target,
+its `NSExtension` keys, the App Group on both targets and the `liesbuster` URL
+scheme, so `xcodegen` builds all of it in one step. What it cannot do is the
+three portal registrations in the section above, and the App Store upload. Keep
+`ShareViewController.swift` and `App.swift` in step: the group id
+`group.com.liesbuster.app` and the key `lb_shared_text` appear in both.
 
 Both platforms need a new build to carry this. A build already uploaded to Play
 or already on the App Store does not change: it keeps working as it is, without
