@@ -44,3 +44,24 @@ if (typeof window !== "undefined") {
     return true;
   };
 }
+
+// A share can also arrive as a link: /analyze?shared=<the message>. That is the
+// only route an iPhone has without a new build — an iOS Shortcut in the share
+// sheet opens this address. It is read as this module loads, before the analyser
+// mounts, and taken out of the address at once so the message is never left in
+// the address bar or in the browser's history.
+const URL_PARAM = "shared";
+
+if (typeof window !== "undefined") {
+  try {
+    const url = new URL(window.location.href);
+    const shared = url.searchParams.get(URL_PARAM);
+    if (shared && shared.trim()) {
+      url.searchParams.delete(URL_PARAM);
+      window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+      pending = shared.slice(0, MAX_CHARS);
+    }
+  } catch (e) {
+    // A malformed address is simply no share.
+  }
+}
