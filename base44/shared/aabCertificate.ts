@@ -60,9 +60,34 @@ function u32(b: Uint8Array, p: number) {
 async function inflateRaw(bytes: Uint8Array): Promise<Uint8Array> {
   const stream = new DecompressionStream("deflate-raw");
   const writer = stream.writable.getWriter();
-  writer.write(bytes);
-  writer.close();
-  return new Uint8Array(await new Response(stream.readable).arrayBuffer());
+  // The read has to start before the write is awaited: the compressed block is
+  // small, so nothing would drain it otherwise, and the write would wait for a
+  // reader that is only asked for afterwards. Closing before the write has
+  // landed is what used to throw "close() on a decompression stream with
+  // incomplete data" instead of returning the certificate.
+  const read = new Response(stream.readable).arrayBuffer();
+  try {
+    await writer.write(bytes);
+    await writer.close();
+  } catch (e) {
+    // If the block cannot be inflated the read side rejects first, and an
+    // unobserved rejection would take the whole request down. It is observed
+    // here before the error is passed on.
+    await read.catch(() => {});
+    throw e;
+  }
+  return new Uint8Array(await read);
+}
+
+// Where the archive's index of entries begins. Its own record sits at the end of
+// the file, followed only by an optional comment, so it is searched for from
+// there backwards rather than trusting anything earlier.
+function endRecord(b: Uint8Array): number {
+  const lowest = Math.max(0, b.length - 66000);
+  for (let i = b.length - 22; i >= lowest; i--) {
+    if (u32(b, i) === 0x06054b50) return i;
+  }
+  return -1;
 }
 
 // The signature block the build wrote into the bundle: META-INF/<name>.RSA (or .DSA

@@ -216,7 +216,15 @@ export default async function (req) {
         // Play Console asks for exactly this, and reading it from the bundle is the
         // difference between one upload and hunting for a keystore on a build
         // machine, so it goes back with the refusal.
-        const cert = await certificatePemFromBundle(bytes);
+        // Reading the certificate must never replace Play's own words: if the
+        // bundle's signature block cannot be read, the refusal still has to be
+        // shown, so this is allowed to fail quietly.
+        let cert = null;
+        try {
+          cert = await certificatePemFromBundle(bytes);
+        } catch (certErr) {
+          console.error('certificate read failed:', certErr.message);
+        }
         return Response.json(
           {
             error:
