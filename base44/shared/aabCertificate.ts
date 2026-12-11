@@ -91,17 +91,30 @@ function endRecord(b: Uint8Array): number {
 }
 
 // The signature block the build wrote into the bundle: META-INF/<name>.RSA (or .DSA
-// / .EC), found by its own entry header and inflated if it was compressed.
+// / .EC). Its compressed size is taken from the archive's central directory, which
+// always carries the real figure: the copy in the entry's own header may be left at
+// zero, and inflating that much of the block fails half way through.
 async function signatureBlock(b: Uint8Array): Promise<Uint8Array | null> {
-  for (let i = 0; i + 30 < b.length; i++) {
-    if (u32(b, i) !== 0x04034b50) continue;
-    const nameLength = u16(b, i + 26);
-    if (nameLength < 9 || i + 30 + nameLength > b.length) continue;
-    const name = new TextDecoder().decode(b.slice(i + 30, i + 30 + nameLength));
+  const end = endRecord(b);
+  if (end < 0) return null;
+  const count = u16(b, end + 10);
+  let p = u32(b, end + 16);
+  for (let n = 0; n < count && p + 46 <= b.length; n++) {
+    if (u32(b, p) !== 0x02014b50) return null;
+    const method = u16(b, p + 10);
+    const packed = u32(b, p + 20);
+    const nameLength = u16(b, p + 28);
+    const extraLength = u16(b, p + 30);
+    const commentLength = u16(b, p + 32);
+    const localStart = u32(b, p + 42);
+    const name = new TextDecoder().decode(b.slice(p + 46, p + 46 + nameLength));
+    p += 46 + nameLength + extraLength + commentLength;
     if (!/^META-INF\/.*\.(RSA|DSA|EC)$/i.test(name)) continue;
-    const method = u16(b, i + 8);
-    const packed = u32(b, i + 18);
-    const start = i + 30 + nameLength + u16(b, i + 28);
+    if (!packed || localStart + 30 > b.length) return null;
+    // The data begins after this entry's own header, whose name and extra field
+    // lengths are the ones that place it.
+    const start = localStart + 30 + u16(b, localStart + 26) + u16(b, localStart + 28);
+    if (start + packed > b.length) return null;
     const data = b.slice(start, start + packed);
     return method === 8 ? inflateRaw(data) : data;
   }
