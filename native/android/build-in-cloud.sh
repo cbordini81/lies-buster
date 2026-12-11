@@ -110,7 +110,12 @@ fi
 # key in use is printed and checked on every build: a Cloud Shell home that did
 # not keep the folder makes this script create a fresh key, and that key is not
 # the one Play knows.
-EXPECTED_SHA1="E7:C2:79:B0:4F:D9:55:0B:EE:E6:74:A9:04:37:F5:56:1A:BE:4F:A6"
+#
+# This is the key in ~/liesbuster-keys as it stands after the upload key reset
+# was completed in Play Console: the reset registered this keystore's
+# certificate, so this is the key Play will accept from now on. It replaces the
+# app's original upload key (E7:C2:…:4F:A6), which this folder no longer holds.
+EXPECTED_SHA1="7E:31:B3:18:32:9B:DD:29:F5:A1:CB:76:71:96:99:C4:63:88:71:89"
 KEY_SHA1="$(keytool -list -v -keystore "$KEYSTORE" -alias upload -storepass "$(cat "$PASSWORD_FILE")" 2>/dev/null \
   | awk -F'SHA1: ' '/SHA1:/ {print $2; exit}' | tr -d '[:space:]')"
 echo "Upload key SHA1: ${KEY_SHA1:-unknown}"
