@@ -1,7 +1,23 @@
 import React, { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
+import { Link } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import UploadCertificate from "@/components/UploadCertificate";
+
+// Every state of this page carries a way out. It is a tool reached from the
+// app, not a place to be stranded in, and the session check can fail or the
+// visitor can turn out not to be the owner — both of those used to leave a
+// screen with nothing on it but a sentence.
+const BackToApp = () => (
+  <Link
+    to="/"
+    className="inline-flex items-center gap-1.5 text-sm text-neutral-400 transition-colors hover:text-white"
+  >
+    <ArrowLeft className="h-4 w-4" />
+    Back to the app
+  </Link>
+);
 
 // The owner's release door.
 //
@@ -87,16 +103,27 @@ export default function ReleaseUpload() {
   };
 
   if (!role) {
-    return <div className="p-8 text-sm text-neutral-400">Checking who you are…</div>;
+    return (
+      <div className="mx-auto max-w-2xl px-6 py-12">
+        <BackToApp />
+        <p className="mt-6 text-sm text-neutral-400">Checking who you are…</p>
+      </div>
+    );
   }
 
   if (role !== "admin") {
-    return <div className="p-8 text-sm text-neutral-400">This page belongs to the app's owner.</div>;
+    return (
+      <div className="mx-auto max-w-2xl px-6 py-12">
+        <BackToApp />
+        <p className="mt-6 text-sm text-neutral-400">This page belongs to the app's owner.</p>
+      </div>
+    );
   }
 
   return (
     <div className="mx-auto max-w-2xl px-6 py-12">
-      <h1 className="text-2xl font-semibold text-white">Send a build to Google Play</h1>
+      <BackToApp />
+      <h1 className="mt-6 text-2xl font-semibold text-white">Send a build to Google Play</h1>
       <p className="mt-3 text-sm leading-relaxed text-neutral-400">
         Choose the <span className="text-neutral-200">.aab</span> you built, or paste a link to it, then press the
         button. It goes to the internal and alpha tracks, so your testers get it. Nothing is installed on your phone from here — it is the
