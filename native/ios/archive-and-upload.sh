@@ -25,6 +25,12 @@ cd "$(dirname "$0")"
 say() { printf '\n\033[1m%s\033[0m\n' "$*"; }
 die() { printf '\n\033[31m%s\033[0m\n' "$*" >&2; exit 1; }
 
+# ---------------------------------------------------- the share extension ----
+# The extension's Info.plist is written by hand, so an old checkout would build
+# an extension Apple rejects and waste the whole run. Stop before building.
+grep -q 'SUBQUERY' ShareExtension-Info.plist \
+  || die "ShareExtension-Info.plist on this Mac is the old one. Run 'git pull' in the repo root, then run this again."
+
 # ---------------------------------------------------------------- Xcode ----
 command -v xcodebuild >/dev/null 2>&1 \
   || die "Xcode is not installed. Get it from the App Store, open it once, then run this again."
@@ -77,9 +83,20 @@ xcodebuild archive \
   -authenticationKeyID "$ASC_KEY_ID" \
   -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
   DEVELOPMENT_TEAM="$TEAM_ID" \
-  MARKETING_VERSION="1.0" \
   CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
   CODE_SIGN_STYLE=Automatic
+
+# Apple's rejection was always about the extension's Info.plist, so read it out
+# of the archive that was just built. If it is not the predicate, stop here
+# instead of uploading a build that is certain to be refused.
+say "Checking the share extension inside the archive"
+APPEX_PLIST="$ARCHIVE/Products/Applications/LiesBuster.app/PlugIns/ShareExtension.appex/Info.plist"
+[ -f "$APPEX_PLIST" ] || die "The archive contains no share extension at $APPEX_PLIST."
+RULE="$(/usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionAttributes:NSExtensionActivationRule' "$APPEX_PLIST" 2>/dev/null || true)"
+case "$RULE" in
+  SUBQUERY*) printf '  %s\n' "$RULE" ;;
+  *) die "The archived extension carries the old activation rule, so Apple would reject this build. Found: ${RULE:-<nothing>}" ;;
+esac
 
 say "Exporting the .ipa"
 xcodebuild -exportArchive \
