@@ -33,6 +33,16 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
             </intent-filter>
+            <!-- The text-selection menu of every other app: select a message in
+                 WhatsApp, Gmail, Messages or Chrome and "Lies Buster" is one of
+                 the options on the selection bar. That is the entry the owner
+                 asked for — no copy, no switching apps by hand. Same rule as the
+                 share sheet: the text only lands in the box. -->
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
         </activity>
     </application>
 </manifest>

@@ -97,12 +97,22 @@ class MainActivity : AppCompatActivity() {
         handleShareIntent(intent)
     }
 
-    // Reads the text a share carried. Anything that is not plain text is left
-    // alone: the app reads messages, not pictures or files.
+    // Reads the text the phone handed over. Two doors lead here:
+    //   ACTION_SEND      — "Share" in any app's menu.
+    //   PROCESS_TEXT     — the text-selection menu: select a message anywhere and
+    //                      Lies Buster is one of the options, which is the entry
+    //                      the owner asked for. Android only offers it to apps
+    //                      that declare the intent filter in the manifest.
+    // Anything that is not plain text is left alone: the app reads messages, not
+    // pictures or files.
     private fun handleShareIntent(intent: Intent?) {
-        if (intent?.action != Intent.ACTION_SEND) return
-        val text = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return
-        if (text.isBlank()) return
+        if (intent == null) return
+        val text = when (intent.action) {
+            Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT)
+            Intent.ACTION_PROCESS_TEXT -> intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString()
+            else -> null
+        }
+        if (text.isNullOrBlank()) return
         pendingShare = text
         shareAttempts = 0
         deliverShare()
