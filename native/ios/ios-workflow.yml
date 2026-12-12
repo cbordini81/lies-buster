@@ -107,9 +107,22 @@ jobs:
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             DEVELOPMENT_TEAM="$TEAM_ID" \
-            MARKETING_VERSION="1.0" \
+            MARKETING_VERSION="4.4" \
             CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
             CODE_SIGN_STYLE=Automatic
+
+      # Apple refused every earlier upload that carried this extension, and the
+      # fix was the activation rule, not the extension. If a future change ever
+      # drops it from the archive again, the build stops here instead of
+      # spending twenty minutes uploading something with no share sheet in it.
+      - name: Check the share sheet entry is in the build
+        run: |
+          set -euo pipefail
+          APPEX="$ARCHIVE/Products/Applications/LiesBuster.app/PlugIns/ShareExtension.appex/Info.plist"
+          test -f "$APPEX" || { echo "No share extension in this archive." >&2; exit 1; }
+          /usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionAttributes:NSExtensionActivationRule:NSExtensionActivationSupportsText' "$APPEX" | grep -q true \
+            || { echo "The share extension does not accept text." >&2; exit 1; }
+          echo "Share sheet entry present."
 
       - name: Export the .ipa
         working-directory: native/ios
