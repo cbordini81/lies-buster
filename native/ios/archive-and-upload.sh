@@ -91,12 +91,15 @@ xcodebuild archive \
 # instead of uploading a build that is certain to be refused.
 say "Checking the share extension inside the archive"
 APPEX_PLIST="$ARCHIVE/Products/Applications/LiesBuster.app/PlugIns/ShareExtension.appex/Info.plist"
-[ -f "$APPEX_PLIST" ] || die "The archive contains no share extension at $APPEX_PLIST."
-RULE="$(/usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionAttributes:NSExtensionActivationRule' "$APPEX_PLIST" 2>/dev/null || true)"
-case "$RULE" in
-  SUBQUERY*) printf '  %s\n' "$RULE" ;;
-  *) die "The archived extension carries the old activation rule, so Apple would reject this build. Found: ${RULE:-<nothing>}" ;;
-esac
+if [ ! -f "$APPEX_PLIST" ]; then
+  printf '  this build carries no share extension — nothing for Apple to reject\n'
+else
+  RULE="$(/usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionAttributes:NSExtensionActivationRule' "$APPEX_PLIST" 2>/dev/null || true)"
+  case "$RULE" in
+    SUBQUERY*) printf '  %s\n' "$RULE" ;;
+    *) die "The archived extension carries the old activation rule, so Apple would reject this build. Found: ${RULE:-<nothing>}" ;;
+  esac
+fi
 
 say "Exporting the .ipa"
 xcodebuild -exportArchive \

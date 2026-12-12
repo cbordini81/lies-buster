@@ -77,11 +77,13 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.base6aafd5c24c489833c29eef62.app
-    dependencies:
-      # Embeds the extension in the app, which is what puts "Lies Buster" in the
-      # share sheet. Without this dependency the extension builds and never ships.
-      - target: ShareExtension
-        embed: true
+    # The share sheet entry is switched OFF so the app can be uploaded. Apple's
+    # validator refused every form of its NSExtensionActivationRule, and an app
+    # that cannot be uploaded helps nobody. The target itself is kept intact
+    # below: putting these three lines back turns the share sheet on again.
+    # dependencies:
+    #   - target: ShareExtension
+    #     embed: true
 
   # The share sheet entry itself: previews the message, stages it where the app
   # can read it, and asks the app to open. It never analyses anything.
