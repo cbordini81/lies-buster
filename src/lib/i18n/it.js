@@ -22,7 +22,7 @@ const it = {
 
   // Analyze tab
   "analyze.heading": "La verità sta tra le righe",
-  "analyze.subheading": "Incolla il messaggio che non ti lascia dormire. In pochi secondi vedrai cosa stanno davvero facendo le parole — valutate sui parametri forniti da una professionista del comportamento.",
+  "analyze.subheading": "5 team, 125 anni in totale. Lascia che lavorino per te.",
   "analyze.whoWrote": "Chi ha scritto questo messaggio? (facoltativo)",
   "analyze.whoPlaceholder": "es. Marco, Giulia…",
   "analyze.textPlaceholder": "Incolla o scrivi qui il testo…",

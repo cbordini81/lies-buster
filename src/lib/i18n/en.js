@@ -22,7 +22,7 @@ const en = {
 
   // Analyze tab
   "analyze.heading": "The truth lies between the lines",
-  "analyze.subheading": "Paste the message that's keeping you up at night. In seconds you'll see what the words are really doing — scored on the parameters a behavioural professional supplied.",
+  "analyze.subheading": "5 teams, a combined 125 years. Let it work for you.",
   "analyze.whoWrote": "Who wrote this message? (optional)",
   "analyze.whoPlaceholder": "e.g. John, Sarah…",
   "analyze.textPlaceholder": "Paste or write the text here…",

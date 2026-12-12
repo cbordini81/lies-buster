@@ -22,7 +22,7 @@ const es = {
 
   // Analyze tab
   "analyze.heading": "La verdad está entre líneas",
-  "analyze.subheading": "Pega el mensaje que no te deja dormir. En segundos verás qué están haciendo de verdad las palabras — evaluadas con los parámetros que aportó una profesional del comportamiento.",
+  "analyze.subheading": "5 equipos, 125 años en total. Deja que trabajen para ti.",
   "analyze.whoWrote": "¿Quién escribió este mensaje? (opcional)",
   "analyze.whoPlaceholder": "ej. Juan, María…",
   "analyze.textPlaceholder": "Pega o escribe el texto aquí…",
