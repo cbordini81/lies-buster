@@ -46,9 +46,24 @@ xcodebuild -version >/dev/null 2>&1 \
   || die "All three values are required."
 
 KEY_PATH="${ASC_KEY_PATH:-$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8}"
-[ -f "$KEY_PATH" ] || die "No key at $KEY_PATH — save the .p8 there, or set ASC_KEY_PATH to where it is."
+
+# The key normally has to be saved to the right folder with the right name by
+# hand, which is the step most people get wrong. Instead, it is simply pasted
+# here and written where Xcode expects it.
+if [ ! -f "$KEY_PATH" ]; then
+  say "Paste your App Store Connect key"
+  printf 'Paste the whole .p8 — the BEGIN line, the body, the END line — then press return twice:\n\n'
+  mkdir -p "$(dirname "$KEY_PATH")"
+  : > "$KEY_PATH"
+  while IFS= read -r line; do
+    [ -z "$line" ] && break
+    printf '%s\n' "$line" >> "$KEY_PATH"
+  done
+  chmod 600 "$KEY_PATH"
+fi
+
 grep -q 'BEGIN PRIVATE KEY' "$KEY_PATH" \
-  || die "$KEY_PATH is not a .p8 key. It must contain the BEGIN and END lines."
+  || die "That was not a .p8 key — it must include the BEGIN PRIVATE KEY and END PRIVATE KEY lines. Delete $KEY_PATH and run this again."
 
 # ---------------------------------------------------------------- tools ----
 command -v brew >/dev/null 2>&1 \
