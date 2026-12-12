@@ -34,6 +34,12 @@ settings:
     CODE_SIGN_STYLE: Automatic
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
+    # Keep this an iOS-only target. Left on, Xcode also offers "Mac (Designed
+    # for iPad)", and Signing & Capabilities then shows a macOS section that
+    # fails its own check with a second, identical-looking "Communication with
+    # Apple failed" — which reads like the iOS problem and is not it.
+    SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+    SUPPORTS_MACCATALYST: NO
 
 targets:
   # The app: the live site in a web view, plus the store bridge the page calls.
