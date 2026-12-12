@@ -136,9 +136,14 @@ export default function AnalyzeDesktop({
           className={`${FIELD} mt-2.5 h-[52px]`}
         />
 
-        <label className={`${LABEL} mt-7`} htmlFor="message-text">
-          {lang === "it" ? "Il messaggio da analizzare" : lang === "es" ? "El mensaje que quieres analizar" : "The message to analyze"}
-        </label>
+        {/* The paste button sits on the label line, where the eye lands before
+            the box: copy a message in any app, open this screen, one tap. */}
+        <div className="mt-7 flex items-center justify-between gap-3">
+          <label className={LABEL} htmlFor="message-text">
+            {lang === "it" ? "Il messaggio da analizzare" : lang === "es" ? "El mensaje que quieres analizar" : "The message to analyze"}
+          </label>
+          <PasteButton onPaste={setText} lang={lang} disabled={analyzing} />
+        </div>
         <Textarea
           id="message-text"
           value={text}
@@ -170,9 +175,6 @@ export default function AnalyzeDesktop({
             {t("analyze.characters", { n: text.length })}
           </span>
           <div className="flex items-center gap-1">
-            {/* One tap puts whatever was copied into the box: the fastest way
-                in on any phone, with nothing to install. */}
-            <PasteButton onPaste={setText} lang={lang} disabled={analyzing} />
             {(text || result) && (
               <Button variant="ghost" size="sm" onClick={onReset} className="text-neutral-400 hover:text-white">
                 <RotateCcw className="w-4 h-4 mr-1.5" /> {t("analyze.clear")}

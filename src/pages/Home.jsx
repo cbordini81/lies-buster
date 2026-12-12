@@ -913,9 +913,14 @@ export default function Home() {
                   is being measured and the button below stays unobstructed. */}
               {/* The box carries its own visible label: a placeholder alone
                   disappears the moment a message is typed into it. */}
-              <label htmlFor="message-text" className="mb-1.5 block text-sm font-medium text-neutral-200">
-                {lang === "it" ? "Il messaggio da analizzare" : lang === "es" ? "El mensaje que quieres analizar" : "The message to analyze"}
-              </label>
+              {/* The paste button sits on the label line, right above the box:
+                  copy a message anywhere, open this screen, one tap. */}
+              <div className="mb-1.5 flex items-center justify-between gap-3">
+                <label htmlFor="message-text" className="block text-sm font-medium text-neutral-200">
+                  {lang === "it" ? "Il messaggio da analizzare" : lang === "es" ? "El mensaje que quieres analizar" : "The message to analyze"}
+                </label>
+                <PasteButton onPaste={changeText} lang={lang} disabled={analyzing} />
+              </div>
               <div className="relative">
                 <Textarea
                 id="message-text"
@@ -945,9 +950,6 @@ export default function Home() {
                 <span className="pointer-events-none absolute bottom-2.5 right-3 text-[13px] text-neutral-400 tabular-nums">{t("analyze.characters", { n: text.length })}</span>
               </div>
               <div className="mt-4 flex items-center gap-2">
-                {/* One tap puts whatever was copied into the box: the fastest
-                    way in on a phone, with nothing to install. */}
-                <PasteButton onPaste={changeText} lang={lang} disabled={analyzing} />
                 {(text || result) &&
                 <Button variant="ghost" size="sm" onClick={reset} className="text-neutral-400 hover:text-white">
                     <RotateCcw className="w-4 h-4 mr-1.5" /> {t("analyze.clear")}

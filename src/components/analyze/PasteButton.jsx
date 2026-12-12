@@ -24,15 +24,15 @@ export default function PasteButton({ onPaste, lang, disabled }) {
     document.getElementById("message-text")?.focus();
   };
 
-  const label = lang === "it" ? "Incolla" : lang === "es" ? "Pegar" : "Paste";
+  const label = lang === "it" ? "Incolla il messaggio" : lang === "es" ? "Pegar el mensaje" : "Paste message";
 
   return (
     <Button
-      variant="ghost"
+      variant="outline"
       size="sm"
       onClick={paste}
       disabled={disabled}
-      className="text-neutral-300 hover:text-white"
+      className="h-10 shrink-0 rounded-full border-gold/50 px-4 text-[13px] font-semibold text-gold hover:border-gold hover:bg-neutral-900 hover:text-gold-light"
     >
       <Clipboard className="w-4 h-4 mr-1.5" /> {label}
     </Button>
