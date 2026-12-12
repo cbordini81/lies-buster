@@ -53,6 +53,16 @@ APP="$(find build/device/Build/Products/Debug-iphoneos -maxdepth 1 -name '*.app'
   || die "This build has no share extension inside it, so nothing would appear in the share sheet. Send Base the text above."
 say "The share extension is inside this build."
 
+# The one failure that looks like a broken app: a build whose App Group was
+# never enabled signs fine and installs fine, then hands over nothing. Both
+# halves are checked here, before the install, so it can never be silent.
+say "Checking the App Group both halves share"
+for TARGET in "$APP" "$APP/PlugIns/ShareExtension.appex"; do
+  codesign -d --entitlements :- "$TARGET" 2>/dev/null | grep -q 'group.com.liesbuster.app' \
+    || die "The App Group is missing from $(basename "$TARGET"). Open developer.apple.com, Identifiers, open BOTH App IDs (the app and its ShareExtension), tick App Groups and choose group.com.liesbuster.app, then double-click this file again."
+done
+say "Both halves share the App Group."
+
 BUNDLE_ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")"
 
 if ! xcrun devicectl help >/dev/null 2>&1; then
@@ -62,10 +72,40 @@ if ! xcrun devicectl help >/dev/null 2>&1; then
   exit 0
 fi
 
-say "Phones connected to this Mac"
-xcrun devicectl list devices
-printf '\nCopy the identifier of your iPhone from the list above and paste it here: '
-read -r UDID
+say "Looking for your iPhone"
+DEVICES_JSON="$(mktemp)"
+xcrun devicectl list devices --json-output "$DEVICES_JSON" >/dev/null 2>&1 || true
+UDID="$(python3 - "$DEVICES_JSON" <<'PY'
+import json, sys
+try:
+    data = json.load(open(sys.argv[1]))
+except Exception:
+    sys.exit(0)
+found = []
+for device in data.get("result", {}).get("devices", []):
+    props = device.get("hardwareProperties", {})
+    conn = device.get("connectionProperties", {})
+    if conn.get("pairingState") not in (None, "paired"):
+        continue
+    if props.get("platform") not in (None, "iOS"):
+        continue
+    udid = props.get("udid") or device.get("identifier")
+    if udid:
+        found.append(udid)
+if len(found) == 1:
+    print(found[0])
+PY
+)"
+rm -f "$DEVICES_JSON"
+
+if [ -n "$UDID" ]; then
+  say "Found one iPhone — installing on it"
+else
+  say "Phones connected to this Mac"
+  xcrun devicectl list devices
+  printf '\nCopy the identifier of your iPhone from the list above and paste it here: '
+  read -r UDID
+fi
 [ -n "$UDID" ] || die "No phone chosen."
 
 say "Installing on your iPhone"

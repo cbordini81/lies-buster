@@ -113,6 +113,17 @@ SUPPORTS_TEXT="$(/usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionAttri
   || die "The archived extension does not declare NSExtensionActivationSupportsText, so text shares would not reach it. Found: ${SUPPORTS_TEXT:-<nothing>}"
 printf '  share sheet entry present — text shares enabled\n'
 
+# A build without the App Group in both halves signs and installs perfectly and
+# then hands over an empty message. Checked here so it can never reach a phone.
+say "Checking the App Group in both halves"
+for TARGET in \
+  "$ARCHIVE/Products/Applications/LiesBuster.app" \
+  "$ARCHIVE/Products/Applications/LiesBuster.app/PlugIns/ShareExtension.appex"; do
+  codesign -d --entitlements :- "$TARGET" 2>/dev/null | grep -q 'group.com.liesbuster.app' \
+    || die "The App Group is missing from $(basename "$TARGET"). Enable group.com.liesbuster.app on both App IDs in the developer portal, then run this again."
+done
+printf '  App Group present in the app and the extension\n'
+
 say "Exporting the .ipa"
 xcodebuild -exportArchive \
   -archivePath "$ARCHIVE" \
