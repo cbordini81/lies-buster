@@ -79,7 +79,7 @@ export default function AnalyzeDesktop({
     <div>
       <AppStorePrompt />
 
-      <h1 className="text-[clamp(2.75rem,4.4vw,4.5rem)] font-semibold leading-[1.02] tracking-tight text-amber-300">
+      <h1 className="text-[clamp(2.75rem,4.4vw,4.5rem)] font-semibold leading-[1.02] tracking-tight text-red-500">
         {t("analyze.heading")}
       </h1>
       <p className="mt-5 max-w-[62ch] text-[19px] leading-relaxed text-neutral-400">
