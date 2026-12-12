@@ -1,0 +1,111 @@
+#!/usr/bin/env bash
+#
+# Builds Lies Buster and puts it on TestFlight in one run. No Xcode clicking.
+#
+#     cd native/ios
+#     bash archive-and-upload.sh
+#
+# Before the first run, two things must be true:
+#
+#   1. Xcode is installed and has been opened once, so it finishes setting
+#      itself up. The script checks this and says so if it is not done.
+#
+#   2. The App Store Connect .p8 key is saved at
+#          ~/.appstoreconnect/private_keys/AuthKey_<KEY_ID>.p8
+#      Download it from the Secrets page, keep the file's real name.
+#
+# It asks for the three values it cannot know, then generates the project,
+# archives, exports and uploads. Signing is automatic: Xcode fetches and
+# creates whatever certificates and profiles the two targets need, using the
+# App Group already ticked in the developer portal.
+
+set -euo pipefail
+cd "$(dirname "$0")"
+
+say() { printf '\n\033[1m%s\033[0m\n' "$*"; }
+die() { printf '\n\033[31m%s\033[0m\n' "$*" >&2; exit 1; }
+
+# ---------------------------------------------------------------- Xcode ----
+command -v xcodebuild >/dev/null 2>&1 \
+  || die "Xcode is not installed. Get it from the App Store, open it once, then run this again."
+xcodebuild -version >/dev/null 2>&1 \
+  || die "Xcode still needs opening once to finish installing. Open it, close it, run this again."
+
+# ------------------------------------------------------------ the values ----
+[ -n "${ASC_KEY_ID:-}" ]    || read -r -p "App Store Connect key ID: " ASC_KEY_ID
+[ -n "${ASC_ISSUER_ID:-}" ] || read -r -p "Issuer ID: " ASC_ISSUER_ID
+[ -n "${TEAM_ID:-}" ]       || read -r -p "Team ID (10 characters): " TEAM_ID
+
+[ -n "$ASC_KEY_ID" ] && [ -n "$ASC_ISSUER_ID" ] && [ -n "$TEAM_ID" ] \
+  || die "All three values are required."
+
+KEY_PATH="${ASC_KEY_PATH:-$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8}"
+[ -f "$KEY_PATH" ] || die "No key at $KEY_PATH — save the .p8 there, or set ASC_KEY_PATH to where it is."
+grep -q 'BEGIN PRIVATE KEY' "$KEY_PATH" \
+  || die "$KEY_PATH is not a .p8 key. It must contain the BEGIN and END lines."
+
+# ---------------------------------------------------------------- tools ----
+command -v brew >/dev/null 2>&1 \
+  || die "Homebrew is missing. Install it from https://brew.sh, then run this again."
+command -v xcodegen >/dev/null 2>&1 || { say "Installing xcodegen";  brew install xcodegen; }
+command -v fastlane >/dev/null 2>&1 || { say "Installing fastlane";  brew install fastlane; }
+
+# -------------------------------------------------------------- project ----
+say "Generating the Xcode project"
+xcodegen generate
+
+BUILD_NUMBER="$(date +%Y%m%d%H%M)"
+BUILD_DIR="$PWD/build"
+ARCHIVE="$BUILD_DIR/LiesBuster.xcarchive"
+EXPORT_DIR="$BUILD_DIR/export"
+API_KEY_JSON="$BUILD_DIR/api_key.json"
+
+mkdir -p "$BUILD_DIR"
+rm -rf "$ARCHIVE" "$EXPORT_DIR"
+# The key file is written below; never leave it behind.
+trap 'rm -f "$API_KEY_JSON"' EXIT
+
+say "Archiving — build $BUILD_NUMBER"
+xcodebuild archive \
+  -project LiesBuster.xcodeproj \
+  -scheme LiesBuster \
+  -configuration Release \
+  -destination 'generic/platform=iOS' \
+  -archivePath "$ARCHIVE" \
+  -allowProvisioningUpdates \
+  -authenticationKeyPath "$KEY_PATH" \
+  -authenticationKeyID "$ASC_KEY_ID" \
+  -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+  DEVELOPMENT_TEAM="$TEAM_ID" \
+  MARKETING_VERSION="1.0" \
+  CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+  CODE_SIGN_STYLE=Automatic
+
+say "Exporting the .ipa"
+xcodebuild -exportArchive \
+  -archivePath "$ARCHIVE" \
+  -exportOptionsPlist ExportOptions.plist \
+  -exportPath "$EXPORT_DIR" \
+  -allowProvisioningUpdates \
+  -authenticationKeyPath "$KEY_PATH" \
+  -authenticationKeyID "$ASC_KEY_ID" \
+  -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+IPA="$(find "$EXPORT_DIR" -name '*.ipa' | head -n 1)"
+[ -n "$IPA" ] || die "The export produced no .ipa. The archive worked, so this is a signing or ExportOptions problem."
+
+say "Uploading to TestFlight"
+python3 - "$KEY_PATH" "$ASC_KEY_ID" "$ASC_ISSUER_ID" "$API_KEY_JSON" <<'PY'
+import json, sys
+key_path, key_id, issuer_id, out = sys.argv[1:5]
+with open(key_path) as fh:
+    key = fh.read()
+json.dump({"key_id": key_id, "issuer_id": issuer_id, "key": key, "in_house": False}, open(out, "w"))
+PY
+
+fastlane pilot upload \
+  --ipa "$IPA" \
+  --api_key_path "$API_KEY_JSON" \
+  --skip_waiting_for_build_processing true
+
+say "Done — build $BUILD_NUMBER is on its way to TestFlight."
