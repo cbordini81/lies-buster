@@ -112,6 +112,10 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     // again mid-delivery never hands the same message over twice.
     private var shareInFlight = false
 
+    // The last text copied from another app that was handed to the page, so the
+    // same message is not offered again every time the app comes to the front.
+    private var lastCopiedText = ""
+
     private let bridgeScript = """
     (function () {
       // A promoted purchase tapped in the App Store names the product it stands
@@ -206,7 +210,10 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         ) { [weak self] _ in self?.deliverSharedText() }
         NotificationCenter.default.addObserver(
             forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main
-        ) { [weak self] _ in self?.deliverSharedText() }
+        ) { [weak self] _ in
+            self?.deliverSharedText()
+            self?.deliverCopiedText()
+        }
 
         webView.load(URLRequest(url: liveURL))
     }
@@ -276,6 +283,9 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         deliverPendingPromo()
         deliverSharedText()
+        // The first launch has a page only now, so the message copied before the
+        // app opened is offered here as well.
+        deliverCopiedText()
     }
 
     // Reads the text the share extension staged, clears it, and hands it to the
@@ -298,6 +308,29 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         deliverShared(text, attempt: 0) { [weak self] taken in
             self?.shareInFlight = false
             if taken { defaults.removeObject(forKey: key) }
+        }
+    }
+
+    // A message copied in another app — Messages, Mail, WhatsApp, Instagram,
+    // Facebook — is put in the box the moment Lies Buster comes to the front.
+    //
+    // iOS gives no app a way into those apps' own long-press menus: the share
+    // sheet is the only door Apple opens, and that one needs the extension
+    // inside the build. Copying is the route that works from all of them, on
+    // whatever build is already on the phone. Nothing is analysed here: the text
+    // waits in the box until Analyze is tapped.
+    private func deliverCopiedText() {
+        guard UIPasteboard.general.hasStrings,
+              let text = UIPasteboard.general.string,
+              // A password, a code or a single word is not a message: only
+              // prose long enough to read is taken.
+              text.count >= 20,
+              text.contains(" "),
+              text != lastCopiedText else { return }
+        // Remembered only once the page has actually taken it, so a slow first
+        // load does not swallow the copied message.
+        deliverShared(text, attempt: 0) { [weak self] taken in
+            if taken { self?.lastCopiedText = text }
         }
     }
 
