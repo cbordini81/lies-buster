@@ -39,6 +39,15 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UISceneDelegate {
             window = UIWindow(frame: UIScreen.main.bounds)
             window?.rootViewController = WebViewController()
             window?.makeKeyAndVisible()
+
+            // A cold launch from the share extension carries the URL here, not in
+            // openURLContexts: that only fires for a scene that already exists.
+            // The text is already staged, so this only says it is waiting — and
+            // the app also picks it up on becoming active, which is why a share
+            // survives even if this is never reached.
+            if let url = launchOptions?[.url] as? URL, url.scheme == "liesbuster" {
+                NotificationCenter.default.post(name: .lbSharedTextReady, object: nil)
+            }
         }
         return true
     }
@@ -59,6 +68,12 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UISceneDelegate {
         window = UIWindow(windowScene: windowScene)
         window?.rootViewController = WebViewController()
         window?.makeKeyAndVisible()
+
+        // Opened by the share extension while the app was not running: the URL
+        // arrives here rather than in openURLContexts.
+        if !connectionOptions.urlContexts.isEmpty {
+            NotificationCenter.default.post(name: .lbSharedTextReady, object: nil)
+        }
     }
 
     // Opened by the share extension (liesbuster://share). The text is already

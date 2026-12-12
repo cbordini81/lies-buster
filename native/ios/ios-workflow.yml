@@ -61,23 +61,29 @@ jobs:
           set -euo pipefail
           mkdir -p "$ASC_DIR" "$HOME/.appstoreconnect/private_keys"
           printf '%s' "$ASC_KEY" > "$KEY_PATH"
+          # A secret pasted with literal \n instead of real line breaks is the
+          # most common way this step breaks, and it only shows up much later as
+          # "invalid key". It is repaired here, and refused loudly if it is not a
+          # key at all.
+          if ! grep -q 'BEGIN PRIVATE KEY' "$KEY_PATH"; then
+            sed 's/\\n/\n/g' "$KEY_PATH" > "$KEY_PATH.fixed"
+            mv "$KEY_PATH.fixed" "$KEY_PATH"
+          fi
+          if ! grep -q 'BEGIN PRIVATE KEY' "$KEY_PATH"; then
+            echo "APPLE_ASC_KEY is not a .p8 private key." >&2
+            echo "Paste the whole file, including the BEGIN and END lines." >&2
+            exit 1
+          fi
           chmod 600 "$KEY_PATH"
           # Xcode finds the key here by name; xcodebuild is given the path.
           cp "$KEY_PATH" "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
           # fastlane wants the key, its id and the issuer in one JSON file.
-          python3 - <<'PY'
-          import json, os
-          d = os.environ["ASC_DIR"]
-          with open(os.path.join(d, "AuthKey.p8")) as f:
-              key = f.read()
-          with open(os.path.join(d, "api_key.json"), "w") as f:
-              json.dump({
-                  "key_id": os.environ["ASC_KEY_ID"],
-                  "issuer_id": os.environ["ASC_ISSUER_ID"],
-                  "key": key,
-                  "in_house": False,
-              }, f)
-          PY
+          # Written as a one-liner on purpose: a heredoc inside this indented YAML
+          # block keeps its leading spaces, and python then dies on them with
+          # "IndentationError: unexpected indent" — a failure that stops the run
+          # before a single line of the app is compiled.
+          python3 -c 'import json,os;d=os.environ["ASC_DIR"];k=open(os.path.join(d,"AuthKey.p8")).read();json.dump({"key_id":os.environ["ASC_KEY_ID"],"issuer_id":os.environ["ASC_ISSUER_ID"],"key":k,"in_house":False},open(os.path.join(d,"api_key.json"),"w"))'
+          test -s "$ASC_DIR/api_key.json"
 
       - name: Generate the Xcode project
         working-directory: native/ios

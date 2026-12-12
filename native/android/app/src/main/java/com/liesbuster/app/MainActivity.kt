@@ -114,7 +114,10 @@ class MainActivity : AppCompatActivity() {
     // lost to a slow first paint.
     private fun deliverShare() {
         val text = pendingShare ?: return
-        if (shareAttempts++ > 15) {
+        // Same budget as the iOS shell (25 tries, 400 ms apart = 10 s), so a slow
+        // first paint cannot lose a share on one platform and keep it on the
+        // other.
+        if (shareAttempts++ > 25) {
             pendingShare = null
             return
         }

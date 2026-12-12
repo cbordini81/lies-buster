@@ -13,11 +13,12 @@ ReactDOM.createRoot(document.getElementById('root')).render(
 import('@/pages/Home').catch(() => {})
 
 // The share sheet needs a service worker before the browser will offer the app
-// in it at all — see public/sw.js. It caches nothing, so it cannot serve a
-// stale copy of the app; it only makes the app installable. A browser that
-// refuses (private mode, an embedded preview) simply carries on without it.
+// in it at all — see public/service-worker.js. It is not at /sw.js because the
+// platform reserves that path and refuses any file there. It caches nothing, so
+// it cannot serve a stale copy of the app. A browser that refuses (private mode,
+// an embedded preview) simply carries on without it.
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {})
+    navigator.serviceWorker.register('/service-worker.js').catch(() => {})
   })
 }
