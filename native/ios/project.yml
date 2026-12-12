@@ -85,26 +85,17 @@ targets:
     #   - target: ShareExtension
     #     embed: true
 
-  # The share sheet entry itself: previews the message, stages it where the app
-  # can read it, and asks the app to open. It never analyses anything.
-  ShareExtension:
-    type: app-extension
-    platform: iOS
-    sources:
-      - path: ShareViewController.swift
-    # ShareExtension-Info.plist is written by hand next to this file and is NOT
-    # generated: with `properties:` here, xcodegen rewrote it on every run and
-    # the activation rule kept coming back in the form Apple rejects on upload.
-    info:
-      path: ShareExtension-Info.plist
-    entitlements:
-      path: ShareExtension.entitlements
-      properties:
-        com.apple.security.application-groups:
-          - group.com.liesbuster.app
-    settings:
-      base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.base6aafd5c24c489833c29eef62.app.ShareExtension
+  # The share sheet entry is GONE from this project, not just detached.
+  #
+  # App Store Connect refuses every upload that contains ShareExtension.appex,
+  # whatever the NSExtensionActivationRule says. Removing only the embed step
+  # left the target in the project, and a project generated before the change
+  # still carried the appex into the archive. Deleting the target means a
+  # generated project cannot contain an extension at all.
+  #
+  # The source files are still in this folder, untouched, ready for the day the
+  # rule Apple accepts is known. Restoring it is this block plus the embed
+  # dependency above.
 
 # A shared scheme, so `xcodebuild -scheme LiesBuster` works on a freshly
 # generated project with nothing opened in Xcode first. Xcode only creates
