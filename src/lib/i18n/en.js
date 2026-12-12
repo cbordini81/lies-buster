@@ -21,7 +21,7 @@ const en = {
   "tab.support": "Support",
 
   // Analyze tab
-  "analyze.heading": "Who is lying to me?",
+  "analyze.heading": "The truth lies between the lines",
   "analyze.subheading": "Paste the message that's keeping you up at night. In seconds you'll see what the words are really doing — scored on the parameters a behavioural professional supplied.",
   "analyze.whoWrote": "Who wrote this message? (optional)",
   "analyze.whoPlaceholder": "e.g. John, Sarah…",

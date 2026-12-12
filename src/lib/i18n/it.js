@@ -21,7 +21,7 @@ const it = {
   "tab.support": "Supporto",
 
   // Analyze tab
-  "analyze.heading": "Chi mi sta mentendo?",
+  "analyze.heading": "La verità sta tra le righe",
   "analyze.subheading": "Incolla il messaggio che non ti lascia dormire. In pochi secondi vedrai cosa stanno davvero facendo le parole — valutate sui parametri forniti da una professionista del comportamento.",
   "analyze.whoWrote": "Chi ha scritto questo messaggio? (facoltativo)",
   "analyze.whoPlaceholder": "es. Marco, Giulia…",
