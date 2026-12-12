@@ -316,7 +316,39 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         // A JS array literal holds the text quoted and escaped exactly right;
         // dropping the brackets leaves the one quoted string.
         let quoted = String(array.dropFirst().dropLast())
-        let script = "(function(){try{return !!(window.__lbSharedText && window.__lbSharedText(\(quoted)));}catch(e){return false;}})()"
+        // Two ways in, tried in order.
+        //
+        // 1. The page's own handoff (window.__lbSharedText). It exists in a build
+        //    that carries the share code, and it also moves the screen to the
+        //    analyser.
+        // 2. Filling the message box directly. The published site does not carry
+        //    the handoff yet, so relying on it alone dropped every share: the
+        //    page never answered true and the text was discarded after ten
+        //    seconds. A React textarea ignores a plain value assignment, so the
+        //    native setter is used and an input event dispatched — that is what
+        //    makes React take the text as if it had been typed.
+        let script = """
+        (function(){
+          try { if (window.__lbSharedText) { return !!window.__lbSharedText(\(quoted)); } } catch(e) {}
+          try {
+            var el = document.getElementById('message-text') || document.querySelector('textarea');
+            if (!el) {
+              if (location.pathname.indexOf('/analyze') === -1 && !window.__lbShareNav) {
+                window.__lbShareNav = true;
+                location.assign('/analyze');
+              }
+              return false;
+            }
+            var proto = (window.HTMLTextAreaElement && el instanceof window.HTMLTextAreaElement)
+              ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype;
+            var setter = Object.getOwnPropertyDescriptor(proto, 'value').set;
+            setter.call(el, \(quoted));
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+            el.focus();
+            return true;
+          } catch(e) { return false; }
+        })()
+        """
         webView.evaluateJavaScript(script) { [weak self] result, _ in
             if let taken = result as? Bool, taken {
                 done(true)
