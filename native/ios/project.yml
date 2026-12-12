@@ -37,7 +37,13 @@ settings:
     # inherits these, which it must — an appex whose version differs from its
     # host app is rejected on upload.
     MARKETING_VERSION: "4.3"
-    CURRENT_PROJECT_VERSION: "9"
+    # Apple already holds build number 9, and it refuses an upload that reuses
+    # a number it has seen ("must be higher than the previously uploaded
+    # version"). An archive made in Xcode takes this number as-is, so every
+    # attempt after 9 was refused at the very last step and never appeared in
+    # TestFlight. The build scripts override this with a timestamp, so this
+    # value only matters when archiving from Xcode: raise it before each run.
+    CURRENT_PROJECT_VERSION: "10"
     # Keep this an iOS-only target. Left on, Xcode also offers "Mac (Designed
     # for iPad)", and Signing & Capabilities then shows a macOS section that
     # fails its own check with a second, identical-looking "Communication with

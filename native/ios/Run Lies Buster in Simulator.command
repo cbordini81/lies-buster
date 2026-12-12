@@ -74,6 +74,14 @@ xcrun simctl bootstatus "$UDID" -b >/dev/null 2>&1
 APP="$PWD/build/Build/Products/Debug-iphonesimulator/LiesBuster.app"
 [ -d "$APP" ] || fail "The app was built but could not be found to install."
 
+# The whole point of the run: the share sheet entry lives inside the app as a
+# bundle of its own. If it is not here, the app would install and open exactly
+# as normal while never appearing in a share sheet, which is impossible to tell
+# apart from a broken share sheet. Say so instead of launching a useless build.
+[ -d "$APP/PlugIns/ShareExtension.appex" ] \
+  || fail "The app was built without its share extension, so it would never appear in a share sheet. Run 'xcodegen generate' in native/ios and run this again."
+echo "Share extension is inside the app."
+
 xcrun simctl install "$UDID" "$APP" || fail "The app could not be installed on the simulator."
 xcrun simctl launch "$UDID" com.base6aafd5c24c489833c29eef62.app >/dev/null 2>&1 || true
 
