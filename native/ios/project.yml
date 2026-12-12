@@ -77,25 +77,42 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.base6aafd5c24c489833c29eef62.app
-    # The share sheet entry is switched OFF so the app can be uploaded. Apple's
-    # validator refused every form of its NSExtensionActivationRule, and an app
-    # that cannot be uploaded helps nobody. The target itself is kept intact
-    # below: putting these three lines back turns the share sheet on again.
-    # dependencies:
-    #   - target: ShareExtension
-    #     embed: true
+    # The share sheet entry: "Lies Buster" in the share sheet of Mail, WhatsApp,
+    # Messages and anything else that shares text.
+    dependencies:
+      - target: ShareExtension
+        embed: true
 
-  # The share sheet entry is GONE from this project, not just detached.
+  # The share sheet entry itself.
   #
-  # App Store Connect refuses every upload that contains ShareExtension.appex,
-  # whatever the NSExtensionActivationRule says. Removing only the embed step
-  # left the target in the project, and a project generated before the change
-  # still carried the appex into the archive. Deleting the target means a
-  # generated project cannot contain an extension at all.
-  #
-  # The source files are still in this folder, untouched, ready for the day the
-  # rule Apple accepts is known. Restoring it is this block plus the embed
-  # dependency above.
+  # The activation rule is the plain dictionary form, not a SUBQUERY predicate.
+  # That predicate is what the upload validator kept refusing — and it also
+  # demanded that EVERY attachment be plain text, which quietly excluded
+  # WhatsApp shares (they carry text and a link together), so even when it did
+  # upload the entry would not have appeared.
+  ShareExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ShareViewController.swift
+    info:
+      path: ShareExtension-Info.plist
+      properties:
+        CFBundleDisplayName: Lies Buster
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsText: true
+    entitlements:
+      path: ShareExtension.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.liesbuster.app
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.base6aafd5c24c489833c29eef62.app.ShareExtension
 
 # A shared scheme, so `xcodebuild -scheme LiesBuster` works on a freshly
 # generated project with nothing opened in Xcode first. Xcode only creates

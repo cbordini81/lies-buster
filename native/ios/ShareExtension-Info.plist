@@ -24,8 +24,15 @@
 	<dict>
 		<key>NSExtensionAttributes</key>
 		<dict>
+			<!-- The plain dictionary form. The SUBQUERY predicate this replaced is
+			     what the App Store upload validator kept refusing, and it also
+			     required every attachment to be plain text, which hid the entry
+			     from WhatsApp shares that carry text and a link together. -->
 			<key>NSExtensionActivationRule</key>
-			<string>SUBQUERY(extensionItems, $extensionItem, SUBQUERY($extensionItem.attachments, $attachment, ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.plain-text").@count == $extensionItem.attachments.@count).@count &gt; 0</string>
+			<dict>
+				<key>NSExtensionActivationSupportsText</key>
+				<true/>
+			</dict>
 		</dict>
 		<key>NSExtensionPointIdentifier</key>
 		<string>com.apple.share-services</string>
