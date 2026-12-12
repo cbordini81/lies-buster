@@ -129,7 +129,16 @@ final class ShareViewController: UIViewController {
 
     private func loadSharedText() {
         guard let (provider, identifier) = textProvider() else {
-            accept(nil)
+            // Several apps — WhatsApp, Instagram, most browsers — attach no text
+            // item at all: they put the message in the extension item's own
+            // content text instead. Without this, a share from them arrives as
+            // "This item has no text to read", which is the one way this screen
+            // could look broken while working perfectly elsewhere.
+            let items = (extensionContext?.inputItems as? [NSExtensionItem]) ?? []
+            let inline = items
+                .compactMap { $0.attributedContentText?.string }
+                .first { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+            accept(inline)
             return
         }
         provider.loadItem(forTypeIdentifier: identifier, options: nil) { [weak self] item, _ in
