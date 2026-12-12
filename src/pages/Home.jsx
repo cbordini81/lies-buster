@@ -1195,7 +1195,7 @@ export default function Home() {
           © 2026 Lies Buster™. All rights reserved.
         </p>
         <span className="inline-block mt-3 px-2.5 py-1 rounded-full border border-neutral-800 bg-neutral-900/60 text-[11px] font-medium tracking-[0.18em] text-neutral-400 select-none">
-          Buster26/10
+          Buster26/12
         </span>
       </footer>
 
