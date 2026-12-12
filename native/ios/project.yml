@@ -90,19 +90,11 @@ targets:
     platform: iOS
     sources:
       - path: ShareViewController.swift
+    # ShareExtension-Info.plist is written by hand next to this file and is NOT
+    # generated: with `properties:` here, xcodegen rewrote it on every run and
+    # the activation rule kept coming back in the form Apple rejects on upload.
     info:
       path: ShareExtension-Info.plist
-      properties:
-        CFBundleDisplayName: Lies Buster
-        NSExtension:
-          NSExtensionPointIdentifier: com.apple.share-services
-          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
-          NSExtensionAttributes:
-            # Apple rejects the short dictionary form on upload with "Invalid
-            # Info.plist value ... NSExtensionActivationRule". This is the rule
-            # Apple documents for a text-only share extension: appear in the
-            # share sheet only for items that carry plain text.
-            NSExtensionActivationRule: 'SUBQUERY(extensionItems, $extensionItem, SUBQUERY($extensionItem.attachments, $attachment, ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.plain-text").@count == $extensionItem.attachments.@count).@count > 0'
     entitlements:
       path: ShareExtension.entitlements
       properties:
