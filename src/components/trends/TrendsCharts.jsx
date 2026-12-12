@@ -1,4 +1,4 @@
-import React, { Suspense } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 import LoadingPlaceholder from "@/components/trends/LoadingPlaceholder";
@@ -11,12 +11,27 @@ const SERIF = { fontFamily: "Georgia, 'Goudy Old Style', serif" };
 
 export default function TrendsCharts({ summary, loading, total, countLoading, astroUnlocked }) {
   const { t } = useTranslation();
+  // These two pieces of art are the heaviest thing on the screen. They are let in
+  // one paint after the tab opens, so the tap shows the screen at once and the art
+  // fills in behind it, instead of holding the switch up while it mounts.
+  const [artReady, setArtReady] = useState(false);
+  useEffect(() => {
+    let second;
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => setArtReady(true));
+    });
+    return () => {
+      cancelAnimationFrame(first);
+      if (second) cancelAnimationFrame(second);
+    };
+  }, []);
+  const waiting = loading || countLoading || !artReady;
   return (
     <>
       <Card className="p-6 rounded-2xl shadow-sm bg-journey-paper border-journey-border">
         <h3 className="text-sm font-semibold mb-1 text-journey-ink" style={SERIF}>{t("trends.elevation")}</h3>
         <p className="text-xs mb-4 italic text-journey-muted" style={SERIF}>{t("trends.elevationSub")}</p>
-        {loading || countLoading ? <LoadingPlaceholder chart /> : total === 0 ? (
+        {waiting ? <LoadingPlaceholder chart /> : total === 0 ? (
           <p className="py-6 text-sm text-journey-muted">{t("history.empty.body")}</p>
         ) : (
           <Suspense fallback={<LoadingPlaceholder chart />}>
@@ -27,7 +42,7 @@ export default function TrendsCharts({ summary, loading, total, countLoading, as
       </Card>
       <Card className="p-6 rounded-2xl shadow-sm bg-ledger-paper border-ledger-border">
         <h3 className="text-sm font-semibold mb-1 text-journey-ink" style={SERIF}>{t("trends.analysisVolume")}</h3>
-        {countLoading ? <LoadingPlaceholder chart /> : (
+        {waiting ? <LoadingPlaceholder chart /> : (
           <Suspense fallback={<LoadingPlaceholder chart />}>
             <VolumeLedger data={EMPTY_DATA} total={total} />
           </Suspense>

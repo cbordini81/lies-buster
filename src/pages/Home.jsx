@@ -185,6 +185,26 @@ export default function Home() {
     return applyHead({ title: head.title, description: head.description, type: "website" });
   }, [tab]);
 
+  // The Features screens load on demand, and each of their pieces waited for the
+  // one before it: a chain of four downloads that only began when the tab was
+  // tapped, which is what made that switch feel slow. They are fetched here while
+  // the analyser sits idle instead, so a tap has nothing left to wait for.
+  useEffect(() => {
+    const warm = () => {
+      import("@/components/TrendsDashboard");
+      import("@/components/JourneyOak");
+      import("@/components/VolumeLedger");
+      import("@/components/FeatureBottomBar");
+    };
+    const idle = window.requestIdleCallback
+      ? window.requestIdleCallback(warm, { timeout: 4000 })
+      : window.setTimeout(warm, 2500);
+    return () => {
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
+      else window.clearTimeout(idle);
+    };
+  }, []);
+
   // A subscription tapped on the App Store's product page opens the app on that
   // plan: Plans is opened, and the store paywall there buys it.
   useEffect(() => {
