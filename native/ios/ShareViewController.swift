@@ -115,13 +115,24 @@ final class ShareViewController: UIViewController {
     // interchangeably and an exact match silently finds nothing for two of them.
     private func textProvider() -> (NSItemProvider, String)? {
         let items = (extensionContext?.inputItems as? [NSExtensionItem]) ?? []
-        for item in items {
-            for provider in item.attachments ?? [] {
-                if let identifier = provider.registeredTypeIdentifiers.first(where: {
-                    UTType($0)?.conforms(to: .plainText) == true
-                }) {
-                    return (provider, identifier)
-                }
+        let providers = items.flatMap { $0.attachments ?? [] }
+        // A message shared from Messages, WhatsApp, Mail or Instagram arrives as
+        // plain text, so that is looked for first.
+        for provider in providers {
+            if let identifier = provider.registeredTypeIdentifiers.first(where: {
+                UTType($0)?.conforms(to: .plainText) == true
+            }) {
+                return (provider, identifier)
+            }
+        }
+        // A page or a link shared from Safari, Chrome or a link preview carries
+        // a URL and no text at all. Without this the entry appears for it and
+        // then says there is nothing to read.
+        for provider in providers {
+            if let identifier = provider.registeredTypeIdentifiers.first(where: {
+                UTType($0)?.conforms(to: .url) == true
+            }) {
+                return (provider, identifier)
             }
         }
         return nil
@@ -147,8 +158,11 @@ final class ShareViewController: UIViewController {
                 found = value
             } else if let data = item as? Data {
                 found = String(data: data, encoding: .utf8)
-            } else if let url = item as? URL, url.isFileURL {
-                found = try? String(contentsOf: url, encoding: .utf8)
+            } else if let url = item as? URL {
+                // A file is read; a link is handed over as the link itself.
+                found = url.isFileURL
+                    ? (try? String(contentsOf: url, encoding: .utf8))
+                    : url.absoluteString
             }
             DispatchQueue.main.async { self?.accept(found) }
         }
