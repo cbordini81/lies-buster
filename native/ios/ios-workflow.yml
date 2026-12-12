@@ -107,8 +107,8 @@ jobs:
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             DEVELOPMENT_TEAM="$TEAM_ID" \
-            MARKETING_VERSION="4.4" \
-            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            MARKETING_VERSION="4.3" \
+            CURRENT_PROJECT_VERSION="$(date +%Y%m%d%H%M)" \
             CODE_SIGN_STYLE=Automatic
 
       # Apple refused every earlier upload that carried this extension, and the
