@@ -73,8 +73,6 @@ import { playClickSound } from "@/lib/clickSound";
 import { LOGO_URL } from "@/components/BrandMark";
 import { applyHead } from "@/lib/blogHead";
 import { headFor } from "@/lib/appHead";
-import MethodologySection from "@/components/features/MethodologySection";
-import KeywordHeadings from "@/components/seo/KeywordHeadings";
 import { trackEvent, visitorId, deviceKey, deviceKeyLegacy } from "@/lib/visitorTracking";
 
 
@@ -847,10 +845,6 @@ export default function Home() {
           playClick={playClick}
           skipScrollRef={skipScroll}
         />
-        {/* Under the tool on a wide screen too, so the method is on the page a
-            crawler and a first-time visitor both land on. */}
-        <MethodologySection compact />
-        <KeywordHeadings />
         </> :
         <>
         <PullToRefresh onRefresh={refreshAnalyze}>
@@ -1078,11 +1072,6 @@ export default function Home() {
           </div>
         </div>
 
-        {/* The method, under the tool: what the analysis reads, how the score
-            is built and what it cannot do — the same block the tour and the
-            questions page carry. */}
-        <MethodologySection compact />
-        <KeywordHeadings />
         </PullToRefresh>
         </>) :
         tab === "history" ?
