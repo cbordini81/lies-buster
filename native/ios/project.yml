@@ -32,8 +32,12 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     CODE_SIGN_STYLE: Automatic
-    MARKETING_VERSION: "1.0"
-    CURRENT_PROJECT_VERSION: "1"
+    # Apple closed the 4.2 train: a build can only go up under a version
+    # higher than the one already approved (4.2 is live). The share extension
+    # inherits these, which it must — an appex whose version differs from its
+    # host app is rejected on upload.
+    MARKETING_VERSION: "4.3"
+    CURRENT_PROJECT_VERSION: "8"
     # Keep this an iOS-only target. Left on, Xcode also offers "Mac (Designed
     # for iPad)", and Signing & Capabilities then shows a macOS section that
     # fails its own check with a second, identical-looking "Communication with
@@ -94,8 +98,11 @@ targets:
           NSExtensionPointIdentifier: com.apple.share-services
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
           NSExtensionAttributes:
-            NSExtensionActivationRule:
-              NSExtensionActivationSupportsText: true
+            # Apple rejects the short dictionary form on upload with "Invalid
+            # Info.plist value ... NSExtensionActivationRule". This is the rule
+            # Apple documents for a text-only share extension: appear in the
+            # share sheet only for items that carry plain text.
+            NSExtensionActivationRule: 'SUBQUERY(extensionItems, $extensionItem, SUBQUERY($extensionItem.attachments, $attachment, ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.plain-text").@count == $extensionItem.attachments.@count).@count > 0'
     entitlements:
       path: ShareExtension.entitlements
       properties:
