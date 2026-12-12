@@ -64,11 +64,15 @@ Before the first build, register these in the developer portal — a browser is
 enough, no Mac needed. Automatic signing then creates the profiles itself:
 
 1. **Identifiers → App Groups → +** → Identifier `group.com.liesbuster.app`.
-2. **Identifiers → App IDs →** `com.liesbuster.app` → App Groups → Configure →
-   tick that group → Save.
-3. **Identifiers → App IDs → +** → App → explicit bundle id
-   `com.liesbuster.app.ShareExtension` → tick **App Groups** → Configure → tick
-   the group → Register.
+2. **Identifiers → App IDs →** `com.base6aafd5c24c489833c29eef62.app` →
+   App Groups → Configure → tick that group → Save.
+3. **Identifiers → App IDs →** `com.base6aafd5c24c489833c29eef62.app.ShareExtension`
+   (it already exists, named "lies buster share extension") → App Groups →
+   Configure → tick the same group → Save.
+
+The app's real bundle id is `com.base6aafd5c24c489833c29eef62.app`, **not**
+`com.liesbuster.app` — that one was never registered on this account, which is
+why an archive signed against it fails with "No profiles found".
 
 Enabling a capability on an existing App ID invalidates its old provisioning
 profile; with automatic signing the next build replaces it. `App.swift` is the

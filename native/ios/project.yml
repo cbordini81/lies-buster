@@ -15,8 +15,10 @@
 # Before the first build, three things must exist in the developer portal, which
 # needs no Mac at all:
 #   1. App Groups → + → Identifier `group.com.liesbuster.app`
-#   2. App ID `com.liesbuster.app` → App Groups → Configure → tick that group
-#   3. App ID `com.liesbuster.app.ShareExtension` (explicit) → App Groups ticked
+#   2. App ID `com.base6aafd5c24c489833c29eef62.app` → App Groups → tick the group
+#   3. App ID `com.base6aafd5c24c489833c29eef62.app.ShareExtension` → App Groups
+#      ticked (this one already exists in the account, named
+#      "lies buster share extension")
 
 name: LiesBuster
 
@@ -64,7 +66,7 @@ targets:
           - group.com.liesbuster.app
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.liesbuster.app
+        PRODUCT_BUNDLE_IDENTIFIER: com.base6aafd5c24c489833c29eef62.app
     dependencies:
       # Embeds the extension in the app, which is what puts "Lies Buster" in the
       # share sheet. Without this dependency the extension builds and never ships.
@@ -95,7 +97,7 @@ targets:
           - group.com.liesbuster.app
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.liesbuster.app.ShareExtension
+        PRODUCT_BUNDLE_IDENTIFIER: com.base6aafd5c24c489833c29eef62.app.ShareExtension
 
 # A shared scheme, so `xcodebuild -scheme LiesBuster` works on a freshly
 # generated project with nothing opened in Xcode first. Xcode only creates
