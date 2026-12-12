@@ -50,16 +50,22 @@ if (typeof window !== "undefined") {
 // sheet opens this address. It is read as this module loads, before the analyser
 // mounts, and taken out of the address at once so the message is never left in
 // the address bar or in the browser's history.
-const URL_PARAM = "shared";
+// The manifest maps all three fields Android sends. A message shared from
+// another app arrives in `text`; a link shared from a browser arrives with the
+// link in `url` and often only the page title in `title`, and mapping `text`
+// alone dropped those silently.
+const SHARE_PARAMS = ["shared", "shared_title", "shared_url"];
 
 if (typeof window !== "undefined") {
   try {
     const url = new URL(window.location.href);
-    const shared = url.searchParams.get(URL_PARAM);
-    if (shared && shared.trim()) {
-      url.searchParams.delete(URL_PARAM);
+    const parts = SHARE_PARAMS
+      .map((name) => url.searchParams.get(name))
+      .filter((value) => value && value.trim());
+    if (parts.length) {
+      SHARE_PARAMS.forEach((name) => url.searchParams.delete(name));
       window.history.replaceState({}, "", url.pathname + url.search + url.hash);
-      pending = shared.slice(0, MAX_CHARS);
+      pending = parts.join("\n").slice(0, MAX_CHARS);
     }
   } catch (e) {
     // A malformed address is simply no share.
