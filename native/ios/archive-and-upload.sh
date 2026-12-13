@@ -179,10 +179,33 @@ printf '  share sheet entry present — %s, shown for every share\n' "$APPEX_ID"
 # signed, installed, and never once listed in the share sheet. Checked on the
 # archived product, so a bundle that cannot share text can never reach a phone.
 say "Checking the share extension declares no capabilities"
-if codesign -d --entitlements :- "$APPEX" 2>/dev/null | grep -q 'application-groups'; then
+SIGNED_ENTITLEMENTS="$(codesign -d --entitlements :- "$APPEX" 2>/dev/null || true)"
+if printf '%s' "$SIGNED_ENTITLEMENTS" | grep -q 'application-groups'; then
   die "The share extension still declares an App Group. It needs none now, and a profile that does not grant one makes iOS ignore the extension entirely."
 fi
 printf '  no capabilities declared by the extension\n'
+
+# The one fault iOS reports nowhere at all: an extension whose code signature
+# carries no application-identifier is never registered, so it is absent from
+# every share sheet while the app installs, launches and pays perfectly. The
+# build-phase check can skip this when no signing identity is in its
+# environment; here it is read off the archived product, unconditionally, so a
+# build that cannot be listed can never be uploaded.
+if printf '%s' "$SIGNED_ENTITLEMENTS" | grep -q 'application-identifier'; then
+  printf '  signature carries application-identifier\n'
+else
+  die "The archived extension's signature carries no application-identifier, so iOS will not register it and no share sheet will ever list it. Nothing was uploaded."
+fi
+
+# iOS ignores an extension whose version or build number differs from its app's,
+# also in silence. Both are read from the archive that was just built.
+APP_VER="$(read_plist "$APP_BUNDLE/Info.plist" ':CFBundleShortVersionString')"
+APPEX_VER="$(read_plist "$APPEX_PLIST" ':CFBundleShortVersionString')"
+APP_BUILD="$(read_plist "$APP_BUNDLE/Info.plist" ':CFBundleVersion')"
+APPEX_BUILD="$(read_plist "$APPEX_PLIST" ':CFBundleVersion')"
+[ "$APP_VER" = "$APPEX_VER" ] && [ "$APP_BUILD" = "$APPEX_BUILD" ] \
+  || die "The extension is ${APPEX_VER} (${APPEX_BUILD}) but the app is ${APP_VER} (${APP_BUILD}). iOS ignores an extension whose version differs from its app's. Nothing was uploaded."
+printf '  version and build match the app (%s, %s)\n' "$APP_VER" "$APP_BUILD"
 
 say "Exporting the .ipa"
 xcodebuild -exportArchive \
