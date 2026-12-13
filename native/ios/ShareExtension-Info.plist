@@ -24,15 +24,27 @@
 	<dict>
 		<key>NSExtensionAttributes</key>
 		<dict>
-			<!-- TRUEPREDICATE, deliberately: the entry must appear in the share
-			     sheet for every app that shares anything. The keyed dictionary
-			     this replaced only matched when the shared item satisfied every
-			     key at once, so a plain text message — the thing people actually
-			     share — never matched and Lies Buster never appeared. The screen
-			     itself decides what it can read and says so plainly when a share
-			     carries no text. -->
+			<!-- A dictionary, not TRUEPREDICATE. Apple refuses TRUEPREDICATE on
+			     upload and in review, and an extension that claims to handle
+			     everything is exactly the kind iOS drops from the share sheet.
+
+			     NSExtensionActivationSupportsText is the key that was missing
+			     from the earlier dictionary: without it a plain text message
+			     matched nothing, so the entry never appeared for the one thing
+			     this app exists to read. The URL, image and file keys let a
+			     share that carries text and a link together (WhatsApp, Mail)
+			     match as well. -->
 			<key>NSExtensionActivationRule</key>
-			<string>TRUEPREDICATE</string>
+			<dict>
+				<key>NSExtensionActivationSupportsText</key>
+				<true/>
+				<key>NSExtensionActivationSupportsWebURLWithMaxCount</key>
+				<integer>1</integer>
+				<key>NSExtensionActivationSupportsImageWithMaxCount</key>
+				<integer>1</integer>
+				<key>NSExtensionActivationSupportsFileWithMaxCount</key>
+				<integer>1</integer>
+			</dict>
 		</dict>
 		<key>NSExtensionPointIdentifier</key>
 		<string>com.apple.share-services</string>

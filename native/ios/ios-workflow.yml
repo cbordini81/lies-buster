@@ -120,15 +120,17 @@ jobs:
           set -euo pipefail
           APPEX="$ARCHIVE/Products/Applications/LiesBuster.app/PlugIns/ShareExtension.appex/Info.plist"
           test -f "$APPEX" || { echo "No share extension in this archive." >&2; exit 1; }
-          # The rule is the plain string TRUEPREDICATE. The keyed dictionary this
-          # used to check for was replaced on purpose: it demanded every attached
-          # item be plain text, so a normal message share never matched and the
-          # entry never appeared.
-          RULE="$(/usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionAttributes:NSExtensionActivationRule' "$APPEX")"
-          echo "Activation rule: $RULE"
-          [ "$RULE" = "TRUEPREDICATE" ] \
-            || { echo "The share extension is not set to TRUEPREDICATE, so it will not appear in share sheets." >&2; exit 1; }
-          echo "Share sheet entry present and open to any shared item."
+          # The rule must be a dictionary, and it must carry
+          # NSExtensionActivationSupportsText: that one key is what makes a plain
+          # text message match. Without it the entry never appears for a message,
+          # and TRUEPREDICATE — which this used to demand — is refused by Apple
+          # on upload.
+          RULE="$APPEX"
+          TEXT="$(/usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionAttributes:NSExtensionActivationRule:NSExtensionActivationSupportsText' "$RULE" 2>/dev/null || true)"
+          echo "Supports plain text: ${TEXT:-<missing>}"
+          [ "$TEXT" = "true" ] \
+            || { echo "The share extension does not declare NSExtensionActivationSupportsText, so a text share will not show it." >&2; exit 1; }
+          echo "Share sheet entry present and matches plain text shares."
 
       - name: Export the .ipa
         working-directory: native/ios

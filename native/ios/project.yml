@@ -153,12 +153,24 @@ targets:
           NSExtensionPointIdentifier: com.apple.share-services
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
           NSExtensionAttributes:
-            # TRUEPREDICATE on purpose: the entry must appear in the share sheet
-            # for every app that shares anything. The keyed dictionary this
-            # replaced only matched when the shared item satisfied every key at
-            # once, so a plain text message never matched and the entry never
-            # appeared. The extension's own screen decides what it can read.
-            NSExtensionActivationRule: TRUEPREDICATE
+            # The activation rule is a dictionary, not TRUEPREDICATE.
+            #
+            # TRUEPREDICATE was wrong twice over. Apple refuses it on upload and
+            # in review, so the build could never ship with it; and it makes the
+            # entry claim it handles absolutely everything, which is exactly the
+            # kind of extension iOS quietly drops from the share sheet.
+            #
+            # The dictionary that failed before failed for one missing key:
+            # NSExtensionActivationSupportsText. Without it a plain text share
+            # matched nothing, and the entry never appeared for a message —
+            # which is the whole point of this app. With it, a message matches
+            # on its own; the URL, image and file keys are what let a share that
+            # carries text and a link together (WhatsApp, Mail) match too.
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsText: true
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1
+              NSExtensionActivationSupportsImageWithMaxCount: 1
+              NSExtensionActivationSupportsFileWithMaxCount: 1
     entitlements:
       path: ShareExtension.entitlements
       properties:
