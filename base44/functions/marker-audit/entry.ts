@@ -17,7 +17,16 @@ export default async function (req: Request): Promise<Response> {
     const audit = mod.audit;
 
     if (audit.ok) {
-      return Response.json({ ok: true, summary: audit.summary, markers: audit.markers });
+      // The full inventory rides back with a pass: one row per marker with its
+      // name and weight, plus the numbers the engine never uses, so the count can
+      // be checked marker by marker instead of taken on trust.
+      return Response.json({
+        ok: true,
+        summary: audit.summary,
+        markers: audit.markers,
+        unusedNumbers: audit.unusedNumbers || [],
+        inventory: audit.inventory || [],
+      });
     }
 
     // A failed run buried in the dashboard is easy to miss, so the owner is

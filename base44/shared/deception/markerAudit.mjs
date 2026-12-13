@@ -11,6 +11,10 @@
 import { analyzeText as engineAnalyze } from "./engine.js";
 import { scoreAnalysis } from "./score.js";
 import { applyMoves } from "./moves.js";
+// The two translated catalogs name every marker. Imported here so the suite can
+// prove that nothing is named in a catalog and missing from the engine.
+import { PARAM_META_IT } from "./it.js";
+import { PARAM_META_ES } from "./es.js";
 
 // The suite runs the same pipeline the app runs: the engine's markers, then the
 // five move-based ones, then the score. Testing the engine alone would pass a
@@ -177,7 +181,8 @@ const log = (message) => {
   console.log(message);
 };
 
-const all = analyzeText("Plain sentence about nothing in particular today.", "en").parameters.map((p) => p.number);
+const plain = analyzeText("Plain sentence about nothing in particular today.", "en").parameters;
+const all = plain.map((p) => p.number);
 
 // 1. Every marker fires on its own sample.
 const fired = new Set();
@@ -271,6 +276,38 @@ if (weight40 !== 2) {
   log(`FAIL marker 40: weighs ${weight40}, expected 2`);
 }
 
+// 6. Nothing is named and never wired. The Italian and Spanish catalogs carry a
+// name and a detail for every marker the engine can emit, so a marker that
+// exists there and is never pushed would be invisible in the app AND absent from
+// this suite — the one kind of gap the firing tests above cannot see.
+const emitted = new Set(all);
+for (const [catalog, label] of [[PARAM_META_IT, "it"], [PARAM_META_ES, "es"]]) {
+  for (const key of Object.keys(catalog)) {
+    const n = Number(key);
+    if (!emitted.has(n)) {
+      failed++;
+      log(`FAIL marker ${n}: named in the ${label} catalog but never emitted by the engine`);
+    }
+  }
+}
+
+// 7. The full inventory, so the owner can read every marker by name and weight
+// rather than take a total on trust. This is what the marker-audit function
+// returns: one row per marker, whether it fires on its own sample, and its
+// weight.
+const inventory = plain.map((p) => ({
+  number: p.number,
+  name: p.name,
+  weight: WEIGHTS[p.number] ?? 1,
+  firesOnItsSample: fired.has(p.number),
+}));
+
+// The numbering has gaps because numbers were reserved for markers that were
+// never written. Listed here so a gap is never mistaken for a missing marker.
+const highest = Math.max(...all);
+const unusedNumbers = [];
+for (let n = 1; n <= highest; n += 1) if (!emitted.has(n)) unusedNumbers.push(n);
+
 const summary =
   failed === 0
     ? `PASS — ${all.length} markers fire, ${LANG_SAMPLES.length} language checks, ${CLEAN.length} clean messages stay low, all weights locked.`
@@ -286,6 +323,8 @@ export const audit = {
   markers: all.length,
   language: LANG_SAMPLES.length,
   clean: CLEAN.length,
+  unusedNumbers,
+  inventory,
 };
 
 // Only the command line exits with a status. An imported run must leave the
