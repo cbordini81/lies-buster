@@ -874,7 +874,10 @@ export default function Home() {
             returns sits beside it, so the instrument and its verdict are in view
             together; on a phone the verdict follows the tool, and the page
             scrolls to it when an analysis finishes. */}
-        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:items-start lg:gap-8">
+        {/* One column, one task, centred. The two-column split left an empty
+            panel on the right until an analysis ran, and the reading is long
+            enough to want the whole width once it arrives. */}
+        <div className="mx-auto w-full max-w-[720px]">
 
           {/* The analyser */}
           <div>
@@ -946,11 +949,46 @@ export default function Home() {
                 </button>
               </div>
 
-              {/* The single filled action on the screen. Gold, because gold is
-                  the brand's own metal and red is kept for the wordmark and for a
-                  high deception score — one filled button means one obvious thing
-                  to do. */}
-              <Button onClick={runAnalysis} disabled={analyzing || (guest && guestLimited)} className="mt-3 h-12 w-full bg-gradient-to-b from-gold-light via-gold to-gold-deep text-neutral-950 rounded-xl shadow-lg shadow-black/40 px-4 font-semibold active:scale-95 hover:brightness-110 disabled:opacity-80">
+              {/* Asked before the action, never after it: whose message this is
+                  belongs to the question, and a field below the button reads as
+                  a second step the person thought they had finished. */}
+              <div className="mt-4">
+                <label htmlFor="who-wrote" className="mb-1.5 block text-[13px] font-medium text-neutral-300">
+                  {t("analyze.whoWrote")}{" "}
+                  <span className="font-normal text-neutral-500">
+                    {lang === "it" ? "(facoltativo)" : lang === "es" ? "(opcional)" : "(optional)"}
+                  </span>
+                </label>
+                <input
+                  id="who-wrote"
+                  value={subjectName}
+                  onChange={(e) => setSubjectName(e.target.value)}
+                  placeholder={t("analyze.whoPlaceholder")}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-700 bg-neutral-800 text-[16px] text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-gold/25" />
+              </div>
+
+              {/* The allowance, before the action it limits. */}
+              {guest && guestLeft > 0 && !guestLimited &&
+              <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-neutral-800 px-3 py-1.5 text-xs text-neutral-300">
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+                  {lang === "it" ? `${guestLeft} di 2 analisi gratuite rimaste`
+                    : lang === "es" ? `${guestLeft} de 2 análisis gratuitos restantes`
+                      : `${guestLeft} of 2 free analyses left`}
+                </p>
+              }
+
+              {guest && (guestLimited || guestLeft === 0) &&
+              <GuestLimitNote
+                onSignIn={() => { playClick(); navigate("/login"); }}
+                onSeePlans={() => { playClick(); setTab("plans"); }} />
+              }
+
+              {/* The single filled action, and the last thing in the card:
+                  everything above it is the question, so the button ends the
+                  thought instead of interrupting it. Gold, because gold is the
+                  brand's own metal and red is kept for the wordmark and for a
+                  high deception score. */}
+              <Button onClick={runAnalysis} disabled={analyzing || (guest && guestLimited)} className="mt-4 h-12 w-full bg-gradient-to-b from-gold-light via-gold to-gold-deep text-neutral-950 rounded-xl shadow-lg shadow-black/40 px-4 font-semibold active:scale-95 hover:brightness-110 disabled:opacity-80">
                 <ShieldCheck className={`w-4 h-4 mr-2${analyzing ? " animate-pulse" : ""}`} />
                 {analyzing ? (lang === "it" ? "Analisi…" : lang === "es" ? "Analizando…" : "Analyzing…") : t("analyze.analyzeBtn")}
               </Button>
@@ -964,44 +1002,13 @@ export default function Home() {
                     : "Nothing you paste here is ever shared with anyone."}
               </p>
 
-              {/* Asked after the action, never before it: the message is what
-                  someone came to have read, and whose it is stays optional. */}
-              <div className="mt-4 border-t border-neutral-800 pt-3.5">
-                <label htmlFor="who-wrote" className="mb-1.5 block text-sm font-medium text-neutral-200">
-                  {t("analyze.whoWrote")}{" "}
-                  <span className="font-normal text-neutral-500">
-                    {lang === "it" ? "(facoltativo)" : lang === "es" ? "(opcional)" : "(optional)"}
-                  </span>
-                </label>
-                <input
-                  id="who-wrote"
-                  value={subjectName}
-                  onChange={(e) => setSubjectName(e.target.value)}
-                  placeholder={t("analyze.whoPlaceholder")}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-700 bg-neutral-800 text-[16px] text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-red-500/20" />
-              </div>
-
-
-              {guest && guestLeft > 0 && !guestLimited &&
-              <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-neutral-800 px-3 py-1.5 text-xs text-neutral-300">
-                  <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
-                  {lang === "it" ? `${guestLeft} di 2 analisi gratuite rimaste`
-                    : lang === "es" ? `${guestLeft} de 2 análisis gratuitos restantes`
-                      : `${guestLeft} of 2 free analyses left`}
-                </p>
-              }
-
-              {guest && (guestLimited || guestLeft === 0) &&
-              <GuestLimitNote
-                onSignIn={() => { playClick(); navigate("/login"); }}
-                onSeePlans={() => { playClick(); setTab("plans"); }} />
-              }
             </Card>
 
           </div>
 
-          {/* The reading: beside the tool on a desktop, under it on a phone. */}
-          <div className="mt-6 lg:mt-0">
+          {/* The reading: under the tool, in the same column, so the answer
+              arrives where the question was asked. */}
+          <div className="mt-6">
             <VerdictStage
               result={result}
               analyzing={analyzing}

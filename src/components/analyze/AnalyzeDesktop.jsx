@@ -72,7 +72,10 @@ export default function AnalyzeDesktop({
     <div>
       <AppStorePrompt />
 
-      <div className="mt-6 grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+      {/* One column, one task, centred: the composer and the reading share the
+          same width, so the answer arrives exactly where the question was
+          asked instead of appearing in a second panel beside it. */}
+      <div className="mx-auto mt-6 w-full max-w-[720px]">
         {/* The composer. */}
         <div>
           <h1 className="text-[clamp(2.25rem,3.4vw,3.5rem)] font-semibold leading-[1.05] tracking-tight text-red-500">
@@ -198,8 +201,8 @@ export default function AnalyzeDesktop({
           </Card>
         </div>
 
-        {/* The verdict: in the same frame as the action, from the first paint. */}
-        <div className="lg:sticky lg:top-24">
+        {/* The reading: under the tool, in the same column. */}
+        <div>
           <VerdictStage
             result={result}
             analyzing={analyzing}
