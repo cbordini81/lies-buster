@@ -432,7 +432,9 @@ final class StoreBridge {
         if #available(iOS 16.4, *) {
             promoTask = Task {
                 for await intent in PurchaseIntent.intents {
-                    let productId = intent.productId
+                    // Newer StoreKit exposes the product as `id` (a Product.ID);
+                    // `productId` was the older spelling and no longer exists.
+                    let productId = intent.id
                     await MainActor.run { self.onPromoIntent?(productId) }
                     await intent.finish()
                 }
