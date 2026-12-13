@@ -35,6 +35,11 @@ final class ShareViewController: UIViewController {
 
     private var sharedText: String?
     private var isOpening = false
+    // The handoff fires itself, once, as soon as the message is in hand. This
+    // screen is then only a fallback for the rare case where iOS declines to
+    // launch the app — and a silent failure is exactly the thing that must
+    // never be left unexplained, so the screen stays, and stays out of the way.
+    private var autoOpenFired = false
 
     private let titleLabel = UILabel()
     private let preview = UITextView()
@@ -47,6 +52,18 @@ final class ShareViewController: UIViewController {
         view.backgroundColor = UIColor(red: 0.04, green: 0.04, blue: 0.04, alpha: 1)
         buildLayout()
         loadSharedText()
+    }
+
+    // One tap is the whole point of a share-sheet entry: share, pick Lies
+    // Buster, and the message is already in the app. This used to stop on a
+    // screen asking for a second tap on "Open Lies Buster", which turned a
+    // one-step action into a two-step form and made the extension look like it
+    // was still doing something. The handoff now fires by itself the moment the
+    // text is read, and this screen is only ever seen when iOS refuses to launch
+    // the app — where it then says plainly what to do.
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        autoOpenIfReady()
     }
 
     private func buildLayout() {
@@ -181,6 +198,18 @@ final class ShareViewController: UIViewController {
         preview.text = found
         analyzeButton.isEnabled = true
         analyzeButton.alpha = 1
+        // The text can arrive after the screen has already appeared, so the
+        // handoff is fired here too. It fires once either way.
+        autoOpenIfReady()
+    }
+
+    // Fires the handoff exactly once, and only when there is a message to hand
+    // over: a share with no text stays on this screen so it can say so rather
+    // than opening the app on an empty box.
+    private func autoOpenIfReady() {
+        guard !autoOpenFired, sharedText != nil, !isOpening else { return }
+        autoOpenFired = true
+        openApp()
     }
 
     // ------------------------------------------------------------- handing over
@@ -199,6 +228,10 @@ final class ShareViewController: UIViewController {
         isOpening = true
         analyzeButton.isEnabled = false
         analyzeButton.setTitle("Opening…", for: .normal)
+        // A moment of black screen with nothing said reads as a hang. This says
+        // what is happening while the app comes forward.
+        statusLabel.text = "Opening Lies Buster…"
+        statusLabel.isHidden = false
 
         // The one carrier an extension is always allowed to use, and the one the
         // app falls back to if iOS declines to launch it from here.
