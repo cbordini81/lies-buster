@@ -13,7 +13,7 @@
 # The app itself (the share sheet entry, the App Group, the store bridge) is
 # already described in native/ios. This file is the machine that compiles it.
 #
-# Five repository secrets are needed. All five already exist on the app's
+# Four repository secrets are needed. All four already exist on the app's
 # Base44 Secrets page — copy the values across unchanged, in GitHub under
 # Settings → Secrets and variables → Actions → New repository secret:
 #
@@ -21,7 +21,9 @@
 #   APPLE_KEY_ID       the key's id
 #   APPLE_ISSUER_ID    the issuer id
 #   APPLE_TEAM_ID      the ten character team id
-#   APPLE_BUNDLE_ID    com.liesbuster.app
+#
+# The bundle id is not a secret and is already in native/ios/project.yml, so
+# there is no fifth value to paste.
 #
 # Signing looks after itself: xcodebuild is handed the App Store Connect key and
 # told to update the certificates and profiles it needs, so there is no .p12 to
