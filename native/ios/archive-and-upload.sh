@@ -28,8 +28,8 @@ die() { printf '\n\033[31m%s\033[0m\n' "$*" >&2; exit 1; }
 # ---------------------------------------------------- the share extension ----
 # The extension's Info.plist is written by hand, so an old checkout would build
 # an extension Apple rejects and waste the whole run. Stop before building.
-grep -q '<string>TRUEPREDICATE</string>' ShareExtension-Info.plist \
-  || die "ShareExtension-Info.plist on this Mac is the old one. Run 'git pull' in the repo root, then run this again."
+grep -q 'NSExtensionActivationSupportsText' ShareExtension-Info.plist \
+  || die "ShareExtension-Info.plist on this Mac does not declare NSExtensionActivationSupportsText, so a plain text share would never show the entry. Run 'git pull' in the repo root, then run this again."
 
 # ---------------------------------------------------------------- Xcode ----
 command -v xcodebuild >/dev/null 2>&1 \
@@ -154,9 +154,12 @@ case "$PRINCIPAL" in
   *) die "The principal class '$PRINCIPAL' is not module-qualified. iOS cannot find a Swift class without its module, so the entry would appear and then fail to open." ;;
 esac
 
-ACTIVATION_RULE="$(read_plist "$APPEX_PLIST" ':NSExtension:NSExtensionAttributes:NSExtensionActivationRule')"
-[ "$ACTIVATION_RULE" = "TRUEPREDICATE" ] \
-  || die "The archived extension does not carry the TRUEPREDICATE activation rule, so it would stay hidden in the share sheet. Found: ${ACTIVATION_RULE:-<nothing>}"
+# The rule is a dictionary, not TRUEPREDICATE: Apple refuses that predicate on
+# upload, and NSExtensionActivationSupportsText is the key that makes a plain
+# text message match at all.
+SUPPORTS_TEXT="$(read_plist "$APPEX_PLIST" ':NSExtension:NSExtensionAttributes:NSExtensionActivationRule:NSExtensionActivationSupportsText')"
+[ "$SUPPORTS_TEXT" = "true" ] \
+  || die "The archived extension does not declare NSExtensionActivationSupportsText, so a text share would never show the entry. Found: ${SUPPORTS_TEXT:-<nothing>}"
 
 # iOS only registers an extension whose bundle id extends its host app's.
 APP_ID="$(read_plist "$APP_BUNDLE/Info.plist" ':CFBundleIdentifier')"
