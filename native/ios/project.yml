@@ -32,6 +32,13 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     CODE_SIGN_STYLE: Automatic
+    # iPhone only. A bundle that claims iPad support must allow all four
+    # orientations for multitasking, and this app is designed in portrait — App
+    # Store validation rejects a portrait-only iPad build outright.
+    TARGETED_DEVICE_FAMILY: "1"
+    # The icon lives in Assets.xcassets. Without this setting the catalog is
+    # copied but no icon is produced, and the upload fails validation.
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     # Apple closed the 4.2 train: a build can only go up under a version
     # higher than the one already approved (4.2 is live). The share extension
     # inherits these, which it must — an appex whose version differs from its
@@ -43,7 +50,7 @@ settings:
     # attempt after 9 was refused at the very last step and never appeared in
     # TestFlight. The build scripts override this with a timestamp, so this
     # value only matters when archiving from Xcode: raise it before each run.
-    CURRENT_PROJECT_VERSION: "10"
+    CURRENT_PROJECT_VERSION: "11"
     # Keep this an iOS-only target. Left on, Xcode also offers "Mac (Designed
     # for iPad)", and Signing & Capabilities then shows a macOS section that
     # fails its own check with a second, identical-looking "Communication with
@@ -58,6 +65,9 @@ targets:
     platform: iOS
     sources:
       - path: App.swift
+      # The app icon, as an asset catalog so Xcode generates every size the
+      # store checks for.
+      - path: Assets.xcassets
       # The purchase bridge the page calls (window.LiesBusterStore). A bundle
       # resource, not compiled: the app reads it and injects it.
       - path: ../bridge.js
