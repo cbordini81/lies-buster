@@ -109,8 +109,8 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UISceneDelegate {
         }
     }
 
-    // Opened by the share extension (liesbuster://share). The text is already
-    // staged in the App Group, so this only has to say it is waiting.
+    // Opened by the share extension (liesbuster://share). The message rides in
+    // the link itself, so nothing is read from a container the bundles share.
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         guard let shared = URLContexts.first(where: { $0.url.scheme == "liesbuster" }) else { return }
         lbCaptureSharedText(from: shared.url)

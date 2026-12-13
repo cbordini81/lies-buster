@@ -2,9 +2,15 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>com.apple.security.application-groups</key>
-	<array>
-		<string>group.com.liesbuster.app</string>
-	</array>
+	<!-- Deliberately empty.
+
+	     This file used to declare the shared App Group. The message now travels
+	     in the link the share extension opens (and on the clipboard), so the two
+	     bundles share no container and the app needs no capability at all.
+
+	     Emptied here as well as in project.yml because the checked-in
+	     LiesBuster.xcodeproj still points CODE_SIGN_ENTITLEMENTS at this file:
+	     a capability declared here but absent from the provisioning profile is
+	     what made signing fail without a usable message. -->
 </dict>
 </plist>
