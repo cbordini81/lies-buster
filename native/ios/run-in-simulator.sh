@@ -17,13 +17,16 @@ cd "$(dirname "$0")"
 BUNDLE_ID="com.base6aafd5c24c489833c29eef62.app"
 
 # ---- 1. The project itself -------------------------------------------------
-echo "==> Generating the Xcode project"
-if ! command -v xcodegen >/dev/null 2>&1; then
-  echo "xcodegen is not installed. Run this first:"
-  echo "    brew install xcodegen"
-  exit 1
+echo "==> Preparing the Xcode project"
+if command -v xcodegen >/dev/null 2>&1; then
+  xcodegen generate
+else
+  echo "    xcodegen not installed, using the project already in this folder"
+  if [ ! -d LiesBuster.xcodeproj ]; then
+    echo "No LiesBuster.xcodeproj here. Install xcodegen:  brew install xcodegen"
+    exit 1
+  fi
 fi
-xcodegen generate
 
 # ---- 2. A simulator to run on ----------------------------------------------
 if [ -n "${SIM_DEVICE:-}" ]; then
@@ -61,14 +64,26 @@ xcodebuild \
 APP="$(pwd)/build/Build/Products/Debug-iphonesimulator/LiesBuster.app"
 
 # ---- 4. The thing that has been going wrong --------------------------------
-echo "==> Checking the share extension is inside the app"
+echo "==> Making sure the share extension is inside the app"
+# Xcode's own copy phase has been producing apps with no PlugIns folder at all,
+# so the copy is done here too: whatever Xcode did, the bundle that gets
+# installed has the extension inside it.
 if [ ! -d "$APP/PlugIns/ShareExtension.appex" ]; then
-  echo
+  APPEX=$(find "$(pwd)/build/Build/Products/Debug-iphonesimulator" -maxdepth 1 -name "ShareExtension.appex" -type d | head -1)
+  if [ -z "$APPEX" ]; then
+    echo "FAILED: ShareExtension.appex was never built."
+    exit 1
+  fi
+  mkdir -p "$APP/PlugIns"
+  rm -rf "$APP/PlugIns/ShareExtension.appex"
+  cp -R "$APPEX" "$APP/PlugIns/"
+  echo "    copied in by this script (Xcode had left it out)"
+fi
+test -d "$APP/PlugIns/ShareExtension.appex" || {
   echo "FAILED: ShareExtension.appex is not inside LiesBuster.app/PlugIns."
-  echo "Contents of the built app:"
   ls -la "$APP" || true
   exit 1
-fi
+}
 echo "    OK: $APP/PlugIns/ShareExtension.appex"
 
 # ---- 5. Install and open ---------------------------------------------------
