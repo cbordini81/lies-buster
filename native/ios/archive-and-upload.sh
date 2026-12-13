@@ -150,6 +150,14 @@ PRINCIPAL="$(read_plist "$APPEX_PLIST" ':NSExtension:NSExtensionPrincipalClass')
 [ -n "$PRINCIPAL" ] \
   || die "The archived extension names no principal class, so iOS has nothing to launch."
 case "$PRINCIPAL" in
+  *'$('*)
+       # A build variable that resolves to nothing is written into the plist as
+       # its own literal text. This exact fault already shipped once with
+       # CFBundlePackageType, and it is the quietest of all: iOS looks for a
+       # class literally named "$(PRODUCT_MODULE_NAME).ShareViewController",
+       # finds none, and drops the extension from every share sheet without a
+       # word. The old check passed it, because that text contains a dot.
+       die "The principal class still carries an unresolved build variable ('$PRINCIPAL'), so iOS will never find that class." ;;
   *.*) : ;;
   *) die "The principal class '$PRINCIPAL' is not module-qualified. iOS cannot find a Swift class without its module, so the entry would appear and then fail to open." ;;
 esac
