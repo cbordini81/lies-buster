@@ -108,6 +108,30 @@ targets:
     dependencies:
       - target: ShareExtension
         embed: true
+    # The embed phase above has silently produced builds with no extension
+    # inside the app: the .appex compiled into the products folder, the app
+    # shipped without it, and the share sheet had nothing to show. This makes
+    # the copy explicit and fails the build if the result is missing, so a
+    # bundle that cannot share text can never be built quietly again.
+    postBuildScripts:
+      - name: Embed Share Extension
+        basedOnDependencyAnalysis: false
+        script: |
+          set -e
+          SRC="${TARGET_BUILD_DIR}/ShareExtension.appex"
+          DEST="${TARGET_BUILD_DIR}/${PLUGINS_FOLDER_PATH}"
+          mkdir -p "$DEST"
+          rm -rf "$DEST/ShareExtension.appex"
+          cp -R "$SRC" "$DEST/"
+          if [ -n "${EXPANDED_CODE_SIGN_IDENTITY:-}" ] && [ "${CODE_SIGNING_ALLOWED:-YES}" != "NO" ]; then
+            /usr/bin/codesign --force --sign "${EXPANDED_CODE_SIGN_IDENTITY}" \
+              --entitlements "${SRCROOT}/ShareExtension.entitlements" \
+              --timestamp=none "$DEST/ShareExtension.appex"
+          fi
+          test -d "$DEST/ShareExtension.appex" || {
+            echo "error: ShareExtension.appex is not inside the app bundle"
+            exit 1
+          }
 
   # The share sheet entry itself.
   #
