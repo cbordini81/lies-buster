@@ -105,13 +105,47 @@ xcodebuild archive \
 # of the archive that was just built. If it is not the predicate, stop here
 # instead of uploading a build that is certain to be refused.
 say "Checking the share extension inside the archive"
-APPEX_PLIST="$ARCHIVE/Products/Applications/LiesBuster.app/PlugIns/ShareExtension.appex/Info.plist"
+APP_BUNDLE="$ARCHIVE/Products/Applications/LiesBuster.app"
+APPEX="$APP_BUNDLE/PlugIns/ShareExtension.appex"
+APPEX_PLIST="$APPEX/Info.plist"
 [ -f "$APPEX_PLIST" ] \
   || die "This build carries no share extension, so nothing would appear in the share sheet. Run 'xcodegen generate' and build again."
-ACTIVATION_RULE="$(/usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionAttributes:NSExtensionActivationRule' "$APPEX_PLIST" 2>/dev/null || true)"
+
+# Every key iOS reads to decide whether to list an entry in the share sheet.
+# Read out of the archive that was just built, so a stale checkout or a target
+# that quietly failed to build can never be uploaded again.
+read_plist() {
+  /usr/libexec/PlistBuddy -c "Print $2" "$1" 2>/dev/null || true
+}
+
+POINT="$(read_plist "$APPEX_PLIST" ':NSExtension:NSExtensionPointIdentifier')"
+[ "$POINT" = "com.apple.share-services" ] \
+  || die "The archived extension is not a share extension. Found: ${POINT:-<nothing>}"
+
+PRINCIPAL="$(read_plist "$APPEX_PLIST" ':NSExtension:NSExtensionPrincipalClass')"
+[ -n "$PRINCIPAL" ] \
+  || die "The archived extension names no principal class, so iOS has nothing to launch."
+case "$PRINCIPAL" in
+  *.*) : ;;
+  *) die "The principal class '$PRINCIPAL' is not module-qualified. iOS cannot find a Swift class without its module, so the entry would appear and then fail to open." ;;
+esac
+
+ACTIVATION_RULE="$(read_plist "$APPEX_PLIST" ':NSExtension:NSExtensionAttributes:NSExtensionActivationRule')"
 [ "$ACTIVATION_RULE" = "TRUEPREDICATE" ] \
   || die "The archived extension does not carry the TRUEPREDICATE activation rule, so it would stay hidden in the share sheet. Found: ${ACTIVATION_RULE:-<nothing>}"
-printf '  share sheet entry present — shown for every share\n'
+
+# iOS only registers an extension whose bundle id extends its host app's.
+APP_ID="$(read_plist "$APP_BUNDLE/Info.plist" ':CFBundleIdentifier')"
+APPEX_ID="$(read_plist "$APPEX_PLIST" ':CFBundleIdentifier')"
+case "$APPEX_ID" in
+  "$APP_ID".*) : ;;
+  *) die "The extension's bundle id '$APPEX_ID' does not start with the app's '$APP_ID', so iOS will not register it." ;;
+esac
+
+[ -x "$APPEX/ShareExtension" ] \
+  || die "The archived extension has no executable inside it."
+
+printf '  share sheet entry present — %s, shown for every share\n' "$APPEX_ID"
 
 # A build without the App Group in both halves signs and installs perfectly and
 # then hands over an empty message. Checked here so it can never reach a phone.
