@@ -1,0 +1,110 @@
+#!/bin/sh
+# Checks the share extension that is actually inside the app, at the end of
+# every build.
+#
+# This exists because a broken extension fails in complete silence: iOS simply
+# never lists it in the share sheet, Xcode reports nothing, App Store Connect
+# accepts the upload, and the app installs and runs perfectly. Three builds were
+# shipped that way. From now on the build itself stops and says what is wrong,
+# so a build that cannot share text can never leave this machine.
+#
+# Called by the "Verify Share Extension" build phase with the built appex and
+# the built app. Exit status 1 fails the build.
+
+set -u
+
+APPEX="${1:-}"
+APP="${2:-}"
+
+fail=0
+ok()   { printf '  ok    %s\n' "$1"; }
+bad()  { printf '  FAIL  %s\n' "$1"; fail=1; }
+note() { printf '  note  %s\n' "$1"; }
+
+value() { /usr/libexec/PlistBuddy -c "Print $2" "$1" 2>/dev/null || true; }
+
+printf '\nShare extension check\n'
+
+if [ -z "$APPEX" ] || [ ! -d "$APPEX" ]; then
+  printf '  FAIL  the app contains no share extension at all\n'
+  printf '\n  Nothing would ever appear in the share sheet. The extension target\n'
+  printf '  did not build, or was not embedded into the app.\n\n'
+  exit 1
+fi
+
+APPEX_PLIST="$APPEX/Info.plist"
+APP_PLIST="$APP/Info.plist"
+
+[ -f "$APPEX_PLIST" ] || { printf '  FAIL  the extension has no Info.plist\n\n'; exit 1; }
+
+# 1. The bundle type. An app extension whose package type is not XPC! is
+#    refused by iOS without a word — this was the defect that wasted the most
+#    time, because it looks correct in the source and wrong in the product.
+PKG="$(value "$APPEX_PLIST" ':CFBundlePackageType')"
+[ "$PKG" = "XPC!" ] && ok "bundle type is XPC!" || bad "bundle type is '${PKG:-<nothing>}', must be XPC! — iOS will not load this extension"
+
+# 2. It must be a share-sheet extension.
+POINT="$(value "$APPEX_PLIST" ':NSExtension:NSExtensionPointIdentifier')"
+[ "$POINT" = "com.apple.share-services" ] && ok "extension point is share-services" || bad "extension point is '${POINT:-<nothing>}'"
+
+# 3. Something for iOS to launch. A Swift class needs its module prefix.
+PRINCIPAL="$(value "$APPEX_PLIST" ':NSExtension:NSExtensionPrincipalClass')"
+case "$PRINCIPAL" in
+  *.*) ok "principal class is $PRINCIPAL" ;;
+  "")  bad "no principal class, so iOS has nothing to launch" ;;
+  *)   bad "principal class '$PRINCIPAL' is not module-qualified" ;;
+esac
+
+# 4. The rule that decides whether the entry is shown for a shared message.
+TEXT="$(value "$APPEX_PLIST" ':NSExtension:NSExtensionAttributes:NSExtensionActivationRule:NSExtensionActivationSupportsText')"
+[ "$TEXT" = "true" ] && ok "shown for shared text" || bad "the activation rule does not declare NSExtensionActivationSupportsText, so a shared message would never show the entry"
+
+# 5. iOS only registers an extension whose bundle id extends its host app's.
+APP_ID="$(value "$APP_PLIST" ':CFBundleIdentifier')"
+APPEX_ID="$(value "$APPEX_PLIST" ':CFBundleIdentifier')"
+case "$APPEX_ID" in
+  "$APP_ID".*) ok "bundle id $APPEX_ID extends the app's" ;;
+  *) bad "bundle id '$APPEX_ID' does not start with the app's '$APP_ID' — iOS will not register it" ;;
+esac
+
+# 6. Versions must match the app exactly, or iOS ignores the extension.
+AV="$(value "$APP_PLIST" ':CFBundleShortVersionString')"
+EV="$(value "$APPEX_PLIST" ':CFBundleShortVersionString')"
+AB="$(value "$APP_PLIST" ':CFBundleVersion')"
+EB="$(value "$APPEX_PLIST" ':CFBundleVersion')"
+[ "$AV" = "$EV" ] && ok "version matches the app ($AV)" || bad "version $EV does not match the app's $AV — iOS ignores the extension"
+[ "$AB" = "$EB" ] && ok "build number matches the app ($AB)" || bad "build $EB does not match the app's $AB — iOS ignores the extension"
+
+# 7. The binary itself.
+BIN="$APPEX/$(value "$APPEX_PLIST" ':CFBundleExecutable')"
+[ -f "$BIN" ] && ok "executable present" || bad "the extension has no executable at $(basename "${BIN:-?}")"
+
+# 8. Signature, on a device build only (a simulator build is signed ad hoc).
+if [ -n "${EXPANDED_CODE_SIGN_IDENTITY:-}" ] && [ "${CODE_SIGNING_ALLOWED:-YES}" != "NO" ]; then
+  if codesign --verify --strict "$APPEX" 2>/dev/null; then
+    ok "signature verifies"
+  else
+    bad "the extension's signature does not verify — iOS refuses to load an appex it cannot validate"
+  fi
+fi
+
+# 9. The App Group. If the profile does not grant it, the extension can be
+#    signed, installed and still never registered.
+PROFILE="$APPEX/embedded.mobileprovision"
+if [ -f "$PROFILE" ]; then
+  if security cms -D -i "$PROFILE" 2>/dev/null | grep -q 'group\.com\.liesbuster\.app'; then
+    ok "profile grants the app group"
+  else
+    bad "the extension's provisioning profile does NOT grant group.com.liesbuster.app — enable the App Group on the extension's App ID in the developer portal"
+  fi
+else
+  note "no provisioning profile beside the extension (expected only on a simulator build)"
+fi
+
+printf '\n'
+if [ "$fail" -ne 0 ]; then
+  printf 'This build cannot show a share-sheet entry. It has not been archived.\n\n'
+  exit 1
+fi
+printf 'Share extension is complete and correctly built.\n\n'
+exit 0
