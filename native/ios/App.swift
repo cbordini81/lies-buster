@@ -149,6 +149,16 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     // same message is not offered again every time the app comes to the front.
     private var lastCopiedText = ""
 
+    // The pasteboard's change counter. Reading the counter asks the person for
+    // nothing; reading the text itself raises the system's "Allow Paste"
+    // question. So the counter is checked first, and a moment where nothing has
+    // been copied since the last look never touches the clipboard at all: the
+    // question now appears only when there is genuinely something new to offer,
+    // instead of on every launch. Starts at -1 so the first look of a session
+    // always happens, which is what makes copy-in-another-app then open-the-app
+    // work from a cold start.
+    private var lastPasteboardChangeCount = -1
+
     // A share problem found while the view is still loading cannot be presented
     // yet: presenting from viewDidLoad is dropped without a word, which is why
     // the one screen that would have named the fault never appeared. It is held
@@ -494,6 +504,13 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         // person shared with whatever else happened to be copied.
         if shareInFlight { return }
         if let at = lastShareDeliveredAt, Date().timeIntervalSince(at) < 20 { return }
+        // Nothing has been copied since the last look: the clipboard is left
+        // alone, so a launch that was never about pasting raises no question.
+        // The counter is marked seen before the read, so a message the person
+        // declines to paste is not asked about again.
+        let changeCount = UIPasteboard.general.changeCount
+        if changeCount == lastPasteboardChangeCount { return }
+        lastPasteboardChangeCount = changeCount
         guard UIPasteboard.general.hasStrings,
               let text = UIPasteboard.general.string,
               // A password, a code or a single word is not a message: only

@@ -44,9 +44,12 @@ class MainActivity : AppCompatActivity() {
     // page's message box. Held in memory only: it is never written to disk.
     private var pendingShare: String? = null
     private var shareAttempts = 0
-    // The last copied message already placed in the box, so coming back to the
-    // app does not keep re-filling it with the same text.
-    private var lastCopied: String? = null
+    // The fingerprint of the last copied message already placed in the box.
+    // Without it the clipboard was read on every single resume — returning from
+    // the Play sheet, from any dialog — and the same old text was handed to the
+    // page again and again, which dragged the screen back to the analyser from
+    // wherever the person actually was.
+    private var lastClipHash: Int? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -158,8 +161,11 @@ class MainActivity : AppCompatActivity() {
         // A password, a code or a single word is not a message: only prose long
         // enough to read is taken. The same test the iOS shell applies.
         if (text == null || text.length < 20 || !text.contains(" ")) return
-        if (text == lastCopied) return
-        lastCopied = text
+        // Nothing copied since the last look: left alone, so an ordinary return
+        // to the app changes nothing on screen.
+        val hash = text.hashCode()
+        if (hash == lastClipHash) return
+        lastClipHash = hash
         pendingShare = text
         shareAttempts = 0
         deliverShare()
