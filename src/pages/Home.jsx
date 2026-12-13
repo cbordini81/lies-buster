@@ -68,7 +68,6 @@ import NativeTrialEnded from "@/components/NativeTrialEnded";
 import { isNativeMobileApp } from "@/lib/nativeApp";
 import { onPromoIntent, readPromoPlan } from "@/lib/promoPurchase";
 import { onSharedText, takeSharedText } from "@/lib/shareHandoff";
-import PasteButton from "@/components/analyze/PasteButton";
 import { playClickSound } from "@/lib/clickSound";
 import { LOGO_URL } from "@/components/BrandMark";
 import { applyHead } from "@/lib/blogHead";
@@ -927,14 +926,9 @@ export default function Home() {
                   is being measured and the button below stays unobstructed. */}
               {/* The box carries its own visible label: a placeholder alone
                   disappears the moment a message is typed into it. */}
-              {/* The paste button sits on the label line, right above the box:
-                  copy a message anywhere, open this screen, one tap. */}
-              <div className="mb-1.5 flex items-center justify-between gap-3">
-                <label htmlFor="message-text" className="block text-sm font-medium text-neutral-200">
-                  {lang === "it" ? "Il messaggio da analizzare" : lang === "es" ? "El mensaje que quieres analizar" : "The message to analyze"}
-                </label>
-                <PasteButton onPaste={changeText} lang={lang} disabled={analyzing} />
-              </div>
+              <label htmlFor="message-text" className="mb-1.5 block text-sm font-medium text-neutral-200">
+                {lang === "it" ? "Il messaggio da analizzare" : lang === "es" ? "El mensaje que quieres analizar" : "The message to analyze"}
+              </label>
               <div className="relative">
                 <Textarea
                 id="message-text"

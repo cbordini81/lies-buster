@@ -10,7 +10,6 @@ import GuestLimitNote from "@/components/GuestLimitNote";
 import SocialProof from "@/components/SocialProof";
 import AppStoreBadge from "@/components/AppStoreBadge";
 import AppStorePrompt from "@/components/AppStorePrompt";
-import PasteButton from "@/components/analyze/PasteButton";
 
 // The results card is only ever on screen after an analysis, so it is fetched
 // when there is a result to show instead of travelling with the tool itself.
@@ -136,14 +135,9 @@ export default function AnalyzeDesktop({
           className={`${FIELD} mt-2.5 h-[52px]`}
         />
 
-        {/* The paste button sits on the label line, where the eye lands before
-            the box: copy a message in any app, open this screen, one tap. */}
-        <div className="mt-7 flex items-center justify-between gap-3">
-          <label className={LABEL} htmlFor="message-text">
-            {lang === "it" ? "Il messaggio da analizzare" : lang === "es" ? "El mensaje que quieres analizar" : "The message to analyze"}
-          </label>
-          <PasteButton onPaste={setText} lang={lang} disabled={analyzing} />
-        </div>
+        <label className={`${LABEL} mt-7 block`} htmlFor="message-text">
+          {lang === "it" ? "Il messaggio da analizzare" : lang === "es" ? "El mensaje que quieres analizar" : "The message to analyze"}
+        </label>
         <Textarea
           id="message-text"
           value={text}
