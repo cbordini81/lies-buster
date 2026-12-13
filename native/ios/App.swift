@@ -111,6 +111,9 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     // Set while a staged share is being handed over, so the app becoming active
     // again mid-delivery never hands the same message over twice.
     private var shareInFlight = false
+    // When a share was last taken by the page. The clipboard hand-over below
+    // must not overwrite it with whatever else happened to be copied.
+    private var lastShareDeliveredAt: Date?
 
     // The last text copied from another app that was handed to the page, so the
     // same message is not offered again every time the app comes to the front.
@@ -307,7 +310,10 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         shareInFlight = true
         deliverShared(text, attempt: 0) { [weak self] taken in
             self?.shareInFlight = false
-            if taken { defaults.removeObject(forKey: key) }
+            if taken {
+                self?.lastShareDeliveredAt = Date()
+                defaults.removeObject(forKey: key)
+            }
         }
     }
 
@@ -320,6 +326,11 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     // whatever build is already on the phone. Nothing is analysed here: the text
     // waits in the box until Analyze is tapped.
     private func deliverCopiedText() {
+        // A share that was just handed over owns the message box: filling it
+        // from the clipboard a moment later would replace the very message the
+        // person shared with whatever else happened to be copied.
+        if shareInFlight { return }
+        if let at = lastShareDeliveredAt, Date().timeIntervalSince(at) < 20 { return }
         guard UIPasteboard.general.hasStrings,
               let text = UIPasteboard.general.string,
               // A password, a code or a single word is not a message: only
