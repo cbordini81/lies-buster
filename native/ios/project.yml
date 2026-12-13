@@ -155,7 +155,13 @@ targets:
         CFBundlePackageType: XPC!
         NSExtension:
           NSExtensionPointIdentifier: com.apple.share-services
-          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          # Written out in full, not as $(PRODUCT_MODULE_NAME).ShareViewController.
+          # A build variable that resolves to nothing is written into the plist
+          # as its own literal text, and this project has already shipped that
+          # exact fault once, with CFBundlePackageType. iOS would look for a
+          # class literally named "$(PRODUCT_MODULE_NAME).ShareViewController",
+          # find none, and drop the extension from every share sheet in silence.
+          NSExtensionPrincipalClass: ShareExtension.ShareViewController
           NSExtensionAttributes:
             # The activation rule is a dictionary, not TRUEPREDICATE.
             #
@@ -185,6 +191,11 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.base6aafd5c24c489833c29eef62.app.ShareExtension
+        # Stated rather than left to a default. This is the module the class in
+        # NSExtensionPrincipalClass lives in; if it resolved to anything other
+        # than ShareExtension, iOS would find no such class and never list the
+        # entry.
+        PRODUCT_MODULE_NAME: ShareExtension
 
 # A shared scheme, so `xcodebuild -scheme LiesBuster` works on a freshly
 # generated project with nothing opened in Xcode first. Xcode only creates

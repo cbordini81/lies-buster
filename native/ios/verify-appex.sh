@@ -64,8 +64,16 @@ POINT="$(value "$APPEX_PLIST" ':NSExtension:NSExtensionPointIdentifier')"
 # 3. Something for iOS to launch. A Swift class needs its module prefix.
 PRINCIPAL="$(value "$APPEX_PLIST" ':NSExtension:NSExtensionPrincipalClass')"
 case "$PRINCIPAL" in
-  *.*) ok "principal class is $PRINCIPAL" ;;
   "")  bad "no principal class, so iOS has nothing to launch" ;;
+  *'$('*)
+       # A build variable that resolves to nothing is written into the plist as
+       # its own literal text. This exact fault already shipped once with
+       # CFBundlePackageType, and it is the quietest of all: iOS looks for a
+       # class literally named "$(PRODUCT_MODULE_NAME).ShareViewController",
+       # finds none, and drops the extension from every share sheet without a
+       # word. The old check passed it, because that text contains a dot.
+       bad "principal class still carries an unresolved build variable ('$PRINCIPAL') — iOS will never find that class" ;;
+  *.*) ok "principal class is $PRINCIPAL" ;;
   *)   bad "principal class '$PRINCIPAL' is not module-qualified" ;;
 esac
 

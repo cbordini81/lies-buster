@@ -48,8 +48,14 @@
 		</dict>
 		<key>NSExtensionPointIdentifier</key>
 		<string>com.apple.share-services</string>
+		<!-- Written out in full. This used to be $(PRODUCT_MODULE_NAME) and then
+		     a class name, and a build variable that resolves to nothing is
+		     written into the plist as its own literal text — the exact fault
+		     this project already shipped once with CFBundlePackageType. iOS
+		     would look for a class named "$(PRODUCT_MODULE_NAME).Share..." find
+		     none, and drop the extension from every share sheet in silence. -->
 		<key>NSExtensionPrincipalClass</key>
-		<string>$(PRODUCT_MODULE_NAME).ShareViewController</string>
+		<string>ShareExtension.ShareViewController</string>
 	</dict>
 </dict>
 </plist>
