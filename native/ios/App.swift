@@ -348,7 +348,11 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     // The page answers true once it has taken the text; until then this asks
     // again, so a share is never lost to a slow first paint.
     private func deliverShared(_ text: String, attempt: Int, done: @escaping (Bool) -> Void) {
-        guard attempt < 25 else {
+        // A cold start on a slow connection can take far longer than the ten
+        // seconds this used to allow: the page had not defined the handoff yet,
+        // the retries ran out, and the message sat staged until the app was
+        // backgrounded and reopened. It now keeps asking for about 35 seconds.
+        guard attempt < 100 else {
             done(false)
             return
         }

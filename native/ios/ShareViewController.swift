@@ -236,10 +236,6 @@ final class ShareViewController: UIViewController {
     // 3. Neither worked: the text is staged, so say so and let the person open
     //    the app themselves — it will already be in the box.
     private func openFallbacks() {
-        if openViaResponderChain(appURL) {
-            finish()
-            return
-        }
         isOpening = false
         analyzeButton.isEnabled = true
         analyzeButton.setTitle("Open Lies Buster", for: .normal)
@@ -248,22 +244,6 @@ final class ShareViewController: UIViewController {
             message: "Open Lies Buster from your home screen. The message is already waiting in the box.",
             then: { [weak self] in self?.finish() }
         )
-    }
-
-    // An app extension has no documented way to launch its own app, so the app is
-    // asked through the responder chain. A build that refuses falls through to the
-    // staged text, which the app picks up when it next becomes active.
-    private func openViaResponderChain(_ url: URL) -> Bool {
-        let selector = NSSelectorFromString("openURL:")
-        var responder: UIResponder? = self
-        while let current = responder {
-            if current.responds(to: selector) {
-                current.perform(selector, with: url)
-                return true
-            }
-            responder = current.next
-        }
-        return false
     }
 
     // ---------------------------------------------------------------- finishing

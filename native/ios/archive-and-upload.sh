@@ -28,7 +28,7 @@ die() { printf '\n\033[31m%s\033[0m\n' "$*" >&2; exit 1; }
 # ---------------------------------------------------- the share extension ----
 # The extension's Info.plist is written by hand, so an old checkout would build
 # an extension Apple rejects and waste the whole run. Stop before building.
-grep -q 'NSExtensionActivationSupportsText' ShareExtension-Info.plist \
+grep -q '<string>TRUEPREDICATE</string>' ShareExtension-Info.plist \
   || die "ShareExtension-Info.plist on this Mac is the old one. Run 'git pull' in the repo root, then run this again."
 
 # ---------------------------------------------------------------- Xcode ----
@@ -108,10 +108,10 @@ say "Checking the share extension inside the archive"
 APPEX_PLIST="$ARCHIVE/Products/Applications/LiesBuster.app/PlugIns/ShareExtension.appex/Info.plist"
 [ -f "$APPEX_PLIST" ] \
   || die "This build carries no share extension, so nothing would appear in the share sheet. Run 'xcodegen generate' and build again."
-SUPPORTS_TEXT="$(/usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionAttributes:NSExtensionActivationRule:NSExtensionActivationSupportsText' "$APPEX_PLIST" 2>/dev/null || true)"
-[ "$SUPPORTS_TEXT" = "true" ] \
-  || die "The archived extension does not declare NSExtensionActivationSupportsText, so text shares would not reach it. Found: ${SUPPORTS_TEXT:-<nothing>}"
-printf '  share sheet entry present — text shares enabled\n'
+ACTIVATION_RULE="$(/usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionAttributes:NSExtensionActivationRule' "$APPEX_PLIST" 2>/dev/null || true)"
+[ "$ACTIVATION_RULE" = "TRUEPREDICATE" ] \
+  || die "The archived extension does not carry the TRUEPREDICATE activation rule, so it would stay hidden in the share sheet. Found: ${ACTIVATION_RULE:-<nothing>}"
+printf '  share sheet entry present — shown for every share\n'
 
 # A build without the App Group in both halves signs and installs perfectly and
 # then hands over an empty message. Checked here so it can never reach a phone.

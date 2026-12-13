@@ -24,19 +24,15 @@
 	<dict>
 		<key>NSExtensionAttributes</key>
 		<dict>
-			<!-- The plain dictionary form. The SUBQUERY predicate this replaced is
-			     what the App Store upload validator kept refusing, and it also
-			     required every attachment to be plain text, which hid the entry
-			     from WhatsApp shares that carry text and a link together. -->
+			<!-- TRUEPREDICATE, deliberately: the entry must appear in the share
+			     sheet for every app that shares anything. The keyed dictionary
+			     this replaced only matched when the shared item satisfied every
+			     key at once, so a plain text message — the thing people actually
+			     share — never matched and Lies Buster never appeared. The screen
+			     itself decides what it can read and says so plainly when a share
+			     carries no text. -->
 			<key>NSExtensionActivationRule</key>
-			<dict>
-				<key>NSExtensionActivationSupportsText</key>
-				<true/>
-				<key>NSExtensionActivationSupportsWebURLWithMaxCount</key>
-				<integer>1</integer>
-				<key>NSExtensionActivationSupportsWebPageWithMaxCount</key>
-				<integer>1</integer>
-			</dict>
+			<string>TRUEPREDICATE</string>
 		</dict>
 		<key>NSExtensionPointIdentifier</key>
 		<string>com.apple.share-services</string>
