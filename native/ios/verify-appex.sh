@@ -23,6 +23,20 @@ note() { printf '  note  %s\n' "$1"; }
 
 value() { /usr/libexec/PlistBuddy -c "Print $2" "$1" 2>/dev/null || true; }
 
+# A simulator build, or any build signed ad hoc with "-", carries no
+# provisioning profile and therefore no application-identifier. That is correct
+# for a build that never leaves this Mac — only a device build is signed with a
+# real identity and a profile. The signature checks below mean something on a
+# device build only. Run against a simulator build they failed every single
+# one of them on a fault that build could not have fixed.
+SIGNING_IDENTITY="${EXPANDED_CODE_SIGN_IDENTITY:-}"
+IS_DEVICE_BUILD=1
+if [ "${PLATFORM_NAME:-}" = "iphonesimulator" ] \
+   || [ "$SIGNING_IDENTITY" = "-" ] \
+   || [ "${CODE_SIGNING_ALLOWED:-YES}" = "NO" ]; then
+  IS_DEVICE_BUILD=0
+fi
+
 printf '\nShare extension check\n'
 
 if [ -z "$APPEX" ] || [ ! -d "$APPEX" ]; then
@@ -89,7 +103,7 @@ else
 fi
 
 # 9. Signature, on a device build only (a simulator build is signed ad hoc).
-if [ -n "${EXPANDED_CODE_SIGN_IDENTITY:-}" ] && [ "${CODE_SIGNING_ALLOWED:-YES}" != "NO" ]; then
+if [ "$IS_DEVICE_BUILD" = "1" ]; then
   if codesign --verify --strict "$APPEX" 2>/dev/null; then
     ok "signature verifies"
   else
@@ -115,7 +129,7 @@ fi
 #     nothing about it. Signing an .appex by hand with only an empty
 #     entitlements file strips exactly that key — which is what the removed
 #     "Embed Share Extension" build script used to do to every build it touched.
-if [ -n "${EXPANDED_CODE_SIGN_IDENTITY:-}" ] && [ "${CODE_SIGNING_ALLOWED:-YES}" != "NO" ]; then
+if [ "$IS_DEVICE_BUILD" = "1" ]; then
   if SIGNED="$(codesign -d --entitlements :- "$APPEX" 2>/dev/null)"; then
     if printf '%s' "$SIGNED" | grep -q 'application-identifier'; then
       ok "signature carries application-identifier"
@@ -125,6 +139,8 @@ if [ -n "${EXPANDED_CODE_SIGN_IDENTITY:-}" ] && [ "${CODE_SIGNING_ALLOWED:-YES}"
   else
     note "could not read the extension's signed entitlements"
   fi
+else
+  note "signature check skipped — this is a simulator/ad-hoc build, which carries no application-identifier by design"
 fi
 
 printf '\n'
