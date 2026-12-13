@@ -241,14 +241,30 @@ final class ShareViewController: UIViewController {
             openFallbacks()
             return
         }
+        // The completion handler is not guaranteed to arrive: an extension iOS
+        // declines to launch the app from can simply never answer, and the sheet
+        // then sat on "Opening…" with no way forward but Cancel — the one state
+        // that reads as a broken app. This fires the fallback on its own if no
+        // answer comes. Two seconds is far longer than the call ever takes when
+        // it works.
+        var answered = false
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
+            guard let self, !answered else { return }
+            answered = true
+            self.openFallbacks()
+        }
         context.open(shareURL(for: text)) { [weak self] opened in
             DispatchQueue.main.async {
                 guard let self else { return }
+                // An app that did open means this sheet's job is done, whether
+                // or not the wait above had already given up on it.
                 if opened {
                     self.finish()
-                } else {
-                    self.openFallbacks()
+                    return
                 }
+                guard !answered else { return }
+                answered = true
+                self.openFallbacks()
             }
         }
     }
