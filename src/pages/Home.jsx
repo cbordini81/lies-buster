@@ -34,8 +34,11 @@ import useIsDesktop from "@/hooks/useIsDesktop";
 // screen opens the app and never on a phone or a tablet.
 const AnalyzeDesktop = lazyWithRetry(() => import("@/components/analyze/AnalyzeDesktop"));
 
+// The verdict panel: on screen from the first paint on both compositions, so
+// the answer has a home and the person can see where it will land.
+import VerdictStage from "@/components/analyze/VerdictStage";
+
 // Lazy-load feature tab components so they only load when their tab is opened
-const AnalysisResults = lazyWithRetry(() => import("@/components/AnalysisResults"));
 const AnalysisHistory = lazyWithRetry(() => import("@/components/AnalysisHistory"));
 const AnalysisCompare = lazyWithRetry(() => import("@/components/AnalysisCompare"));
 const PricingPlans = lazyWithRetry(() => import("@/components/PricingPlans"));
@@ -878,50 +881,10 @@ export default function Home() {
             <div className="mb-5">
               <h1 className="text-[2rem] sm:text-4xl lg:text-[2.6rem] font-semibold tracking-tight text-red-500 leading-[1.1]">{t("analyze.heading")}</h1>
               <p className="mt-2.5 max-w-lg text-[15px] sm:text-base text-neutral-400 leading-relaxed">{t("analyze.subheading")}</p>
-              {/* Said before anything is asked of them: what they bring here
-                  stays theirs. */}
-              <p className="mt-3 inline-flex items-center gap-1.5 text-[13px] text-neutral-500">
-                <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-500/80" />
-                {lang === "it" ? "Niente di ciò che incolli qui viene condiviso con nessuno."
-                  : lang === "es" ? "Nada de lo que pegues aquí se comparte con nadie."
-                    : "Nothing you paste here is ever shared with anyone."}
-              </p>
             </div>
 
             <Card className="p-4 sm:p-6 rounded-2xl border-neutral-800 bg-neutral-900 shadow-xl shadow-black/30 ring-1 ring-white/5">
-              {/* The welcome mat. Someone arriving from a reel has nothing to
-                  paste yet, and an empty box asks them to leave. The app's own
-                  message is read in one tap instead, so the tool can be seen
-                  working before anything is typed. */}
-              {/* The label is a whole sentence, so the button wraps on a narrow
-                  phone instead of running out of the card: it grows to two
-                  lines rather than holding one and clipping. */}
-              <Button
-                onClick={runSample}
-                disabled={analyzing}
-                // The shared button style carries a fixed height (h-11 sm:h-9).
-                // A label that wraps then has nowhere to go and spills out of the
-                // gold pill, so the height is released here and only the minimum
-                // is kept: the button grows to hold whatever the label needs.
-                className="h-auto sm:h-auto min-h-[48px] w-full whitespace-normal rounded-xl bg-gradient-to-b from-gold-light via-gold to-gold-deep px-3 py-2.5 text-center text-[14px] font-bold leading-snug text-neutral-950 shadow-lg shadow-black/40 hover:brightness-110 active:scale-95 disabled:opacity-70 sm:text-[15px]"
-              >
-                <Sparkles className="w-4 h-4 mr-2" />
-                {lang === "it" ? "Niente da incollare o scrivere? Guarda un esempio"
-                  : lang === "es" ? "¿Nada que pegar o escribir? Ver un ejemplo"
-                    : "Nothing to paste or write? See an example"}
-              </Button>
-              <p className="mt-2 text-center text-[12px] text-neutral-400">
-                {lang === "it" ? "E guarda come lavoriamo."
-                  : lang === "es" ? "Y mira cómo trabajamos."
-                    : "And watch how we work."}
-              </p>
-              <div className="my-4 flex items-center gap-3">
-                <span className="h-px flex-1 bg-neutral-800" />
-                <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-neutral-500">
-                  {lang === "it" ? "oppure" : lang === "es" ? "o" : "or"}
-                </span>
-                <span className="h-px flex-1 bg-neutral-800" />
-              </div>
+
               {/* The count sits inside the box, so the box is the whole of what
                   is being measured and the button below stays unobstructed. */}
               {/* The box carries its own visible label: a placeholder alone
@@ -957,19 +920,49 @@ export default function Home() {
                 className="min-h-[140px] sm:min-h-[280px] resize-y border-0 select-text focus-visible:ring-0 text-[16px] leading-relaxed text-neutral-100 placeholder:text-neutral-400 pb-9" />
                 <span className="pointer-events-none absolute bottom-2.5 right-3 text-[13px] text-neutral-400 tabular-nums">{t("analyze.characters", { n: text.length })}</span>
               </div>
-              <div className="mt-4 flex items-center gap-2">
-                {(text || result) &&
-                <Button variant="ghost" size="sm" onClick={reset} className="text-neutral-400 hover:text-white">
-                    <RotateCcw className="w-4 h-4 mr-1.5" /> {t("analyze.clear")}
-                  </Button>
-                }
-                {/* Never drawn as switched off: an empty box leaves the button
-                    live and the hint below it says what a tap needs. */}
-                <Button onClick={runAnalysis} disabled={analyzing || (guest && guestLimited)} className="flex-1 sm:flex-initial h-12 sm:h-11 bg-red-600 hover:bg-red-500 text-white rounded-xl shadow-lg shadow-red-900/30 px-4 sm:px-8 active:scale-95 disabled:bg-red-600 disabled:text-white disabled:opacity-80">
-                  <ShieldCheck className={`w-4 h-4 mr-2${analyzing ? " animate-pulse" : ""}`} />
-                  {analyzing ? (lang === "it" ? "Analisi…" : lang === "es" ? "Analizando…" : "Analyzing…") : t("analyze.analyzeBtn")}
-                </Button>
+              {/* One row under the box: clearing it, and the one-tap example for
+                  someone with nothing to paste. The example used to sit above the
+                  box as a full-width button with an "or" divider, which made the
+                  screen look like it was asking which of two things to do first.
+                  It is an alternative to typing, so it sits beside Clear. */}
+              <div className="mt-3 flex items-center justify-between gap-2">
+                {(text || result) ? (
+                  <button
+                    type="button"
+                    onClick={reset}
+                    className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[13px] font-medium text-neutral-400 transition hover:text-white active:scale-95"
+                  >
+                    <RotateCcw className="h-4 w-4" /> {t("analyze.clear")}
+                  </button>
+                ) : <span />}
+                <button
+                  type="button"
+                  onClick={() => runSample()}
+                  disabled={analyzing}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-gold/50 px-3.5 py-1.5 text-[13px] font-semibold text-gold-light transition hover:border-gold/80 hover:bg-neutral-800/60 active:scale-95 disabled:opacity-60"
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  {lang === "it" ? "Guarda un esempio" : lang === "es" ? "Ver un ejemplo" : "See an example"}
+                </button>
               </div>
+
+              {/* The single filled action on the screen. Gold, because gold is
+                  the brand's own metal and red is kept for the wordmark and for a
+                  high deception score — one filled button means one obvious thing
+                  to do. */}
+              <Button onClick={runAnalysis} disabled={analyzing || (guest && guestLimited)} className="mt-3 h-12 w-full bg-gradient-to-b from-gold-light via-gold to-gold-deep text-neutral-950 rounded-xl shadow-lg shadow-black/40 px-4 font-semibold active:scale-95 hover:brightness-110 disabled:opacity-80">
+                <ShieldCheck className={`w-4 h-4 mr-2${analyzing ? " animate-pulse" : ""}`} />
+                {analyzing ? (lang === "it" ? "Analisi…" : lang === "es" ? "Analizando…" : "Analyzing…") : t("analyze.analyzeBtn")}
+              </Button>
+
+              {/* Said at the moment of hesitation rather than at the top of the
+                  page, where it was read before anything had been asked. */}
+              <p className="mt-2.5 flex items-center justify-center gap-1.5 text-center text-[12px] text-neutral-500">
+                <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-500/80" />
+                {lang === "it" ? "Niente di ciò che incolli qui viene condiviso con nessuno."
+                  : lang === "es" ? "Nada de lo que pegues aquí se comparte con nadie."
+                    : "Nothing you paste here is ever shared with anyone."}
+              </p>
 
               {/* Asked after the action, never before it: the message is what
                   someone came to have read, and whose it is stays optional. */}
@@ -1005,46 +998,23 @@ export default function Home() {
               }
             </Card>
 
-            {/* The store listing is offered once the tool has been seen, never
-                in front of it: an iPhone visitor meets the message box first. */}
-            <AppStorePrompt />
-
-            {/* Proof sits directly under the button it is meant to support: the
-                live number of messages analysed, the method behind the score and
-                a member's own words. */}
-            <SocialProof />
-
-
           </div>
 
           {/* The reading: beside the tool on a desktop, under it on a phone. */}
           <div className="mt-6 lg:mt-0">
-            <div ref={resultsRef}>
-              {result && <>
-                  <AnalysisResults result={result} text={analyzedText} subjectName={subjectName} />
-
-                  <div className="mt-3 flex justify-end">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={saveAnalysis}
-                      disabled={saving || saved}
-                      className="rounded-full border-neutral-700 text-neutral-300 hover:text-white">
-                      {saved ? <Check className="w-4 h-4 mr-1.5 text-emerald-600" /> : <History className="w-4 h-4 mr-1.5" />}
-                      {guest
-                        ? (lang === "it" ? "Accedi per salvare" : lang === "es" ? "Inicia sesión para guardar" : "Sign in to save")
-                        : saving ? t("analyze.saving") : saved ? t("analyze.savedToHistory") : t("analyze.saveToHistory")}
-                    </Button>
-                  </div>
-
-                  {savedFlash &&
-                  <p className="flex items-center gap-1.5 text-xs text-emerald-400 mt-3 animate-in fade-in">
-                      <Check className="w-3.5 h-3.5" /> {t("analyze.savedFlash")}
-                    </p>
-                  }
-                </>
-              }
-            </div>
+            <VerdictStage
+              result={result}
+              analyzing={analyzing}
+              analyzedText={analyzedText}
+              subjectName={subjectName}
+              lang={lang}
+              t={t}
+              guest={guest}
+              saving={saving}
+              saved={saved}
+              savedFlash={savedFlash}
+              onSave={saveAnalysis}
+              resultsRef={resultsRef} />
 
             {/* The store listing: the phone app is the other way to use it,
                 never the only one. */}
@@ -1084,6 +1054,14 @@ export default function Home() {
               </Link>
             </div>
           </div>
+        </div>
+
+        {/* Below the stage: proof and the store listing. They used to sit
+            between the tool and its verdict on a phone, which pushed the answer
+            further down the page than the question. */}
+        <div className="mt-10 border-t border-neutral-800 pt-8">
+          <AppStorePrompt />
+          <SocialProof />
         </div>
 
         </PullToRefresh>
