@@ -138,10 +138,6 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     private let fallbackURL = URL(string: "https://realistic-verify-truth-pulse.base44.app/?native=1")!
     private var loadedFallback = false
 
-    // Where the share extension leaves the text it was given, in the App Group
-    // both targets share. Must match ShareViewController.swift.
-    private let shareGroupId = "group.com.liesbuster.app"
-    private let shareTextKey = "lb_shared_text"
     // Set while a staged share is being handed over, so the app becoming active
     // again mid-delivery never hands the same message over twice.
     private var shareInFlight = false
@@ -391,27 +387,6 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             return
         }
 
-        // 2. The older App Group hand-off, still read so a message staged by an
-        //    earlier build is not dropped.
-        guard let defaults = UserDefaults(suiteName: shareGroupId),
-              let text = defaults.string(forKey: shareTextKey) else { return }
-        // Nothing readable was staged: forget it rather than retry forever.
-        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            defaults.removeObject(forKey: shareTextKey)
-            return
-        }
-        // Cleared only once the page has actually taken it, so a slow first load
-        // cannot lose a share. A share the page never takes is still waiting on
-        // the next launch, which is the first moment it can be used.
-        let key = shareTextKey
-        shareInFlight = true
-        deliverShared(text, attempt: 0) { [weak self] taken in
-            self?.shareInFlight = false
-            if taken {
-                self?.lastShareDeliveredAt = Date()
-                defaults.removeObject(forKey: key)
-            }
-        }
     }
 
     // A message copied in another app — Messages, Mail, WhatsApp, Instagram,

@@ -12,13 +12,11 @@
 # Then choose your team once (project in the navigator → Signing & Capabilities
 # → Team); both targets inherit it. Nothing else has to be set up by hand.
 #
-# Before the first build, three things must exist in the developer portal, which
-# needs no Mac at all:
-#   1. App Groups → + → Identifier `group.com.liesbuster.app`
-#   2. App ID `com.base6aafd5c24c489833c29eef62.app` → App Groups → tick the group
-#   3. App ID `com.base6aafd5c24c489833c29eef62.app.ShareExtension` → App Groups
-#      ticked (this one already exists in the account, named
-#      "lies buster share extension")
+# Nothing has to be set up in the developer portal first. Neither target declares
+# a capability, so automatic signing has nothing to provision beyond the two App
+# IDs, which Xcode registers itself. The shared App Group this project used to
+# need is gone: the message travels in the link the extension opens, so there is
+# no shared container and no capability that can be missing from a profile.
 
 name: LiesBuster
 
@@ -95,11 +93,10 @@ targets:
           - CFBundleURLName: com.liesbuster.app
             CFBundleURLSchemes:
               - liesbuster
-    entitlements:
-      path: LiesBuster.entitlements
-      properties:
-        com.apple.security.application-groups:
-          - group.com.liesbuster.app
+    # No entitlements at all. The app shares nothing with the extension any
+    # more, so it declares no capability and automatic signing has nothing extra
+    # to grant. An App Group the profile does not carry is one of the ways iOS
+    # refuses an extension without saying a word.
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.base6aafd5c24c489833c29eef62.app
