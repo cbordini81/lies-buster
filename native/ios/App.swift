@@ -261,36 +261,108 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         // menu, and nothing on the device says why. The app checks its own
         // bundle and says so, so that question is answered here instead of
         // guessed at from a screen that shows nothing.
-        warnIfShareExtensionMissing()
+        auditShareExtension()
     }
 
-    private func warnIfShareExtensionMissing() {
-        let appex = Bundle.main.builtInPlugInsURL?.appendingPathComponent("ShareExtension.appex")
-        guard let appex = appex, FileManager.default.fileExists(atPath: appex.path) else {
+    // Every key iOS reads before it will list an entry in a share sheet, checked
+    // on the copy that is actually installed on this phone.
+    //
+    // iOS reports none of these faults. The app installs, launches, takes
+    // payments and appears in no share menu, with no error on the Mac and
+    // nothing on the device. Reading its own bundle is the only way the phone
+    // can answer the question the developer portal and the build log both leave
+    // open, so it does, and it names the first fault it finds.
+    private func auditShareExtension() {
+        guard let appex = Bundle.main.builtInPlugInsURL?
+                .appendingPathComponent("ShareExtension.appex"),
+              FileManager.default.fileExists(atPath: appex.path) else {
             presentShareProblem(
-                title: "This build has no share entry",
-                message: "Lies Buster was built without its share extension, so it cannot appear in other apps' share menus. Until a build carries it, copy a message and open the app — it will be waiting in the box."
+                title: "No share entry in this build",
+                message: "This build carries no share extension at all, so no share menu can list Lies Buster. Copy a message and open the app: it will be waiting in the box."
             )
             return
         }
 
-        // The extension is in the bundle. The one fault left that iOS reports
-        // nowhere at all is a version mismatch: a share entry whose version or
-        // build number differs from its app's is ignored, so the app installs,
-        // runs and pays perfectly while the share sheet never lists it. The app
-        // can compare the two numbers itself, so it does, and says so plainly
-        // instead of leaving the question to be guessed at.
-        let appexInfo = Bundle(url: appex)?.infoDictionary
+        guard let info = Bundle(url: appex)?.infoDictionary else {
+            presentShareProblem(
+                title: "The share entry cannot be read",
+                message: "The extension is in this build but its settings cannot be read, so iOS cannot load it."
+            )
+            return
+        }
+
+        func text(_ key: String) -> String {
+            (info[key] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        }
+
+        // 1. The bundle type. Anything but XPC! and iOS refuses to load it.
+        let packageType = text("CFBundlePackageType")
+        if packageType != "XPC!" {
+            presentShareProblem(
+                title: "The share entry has the wrong bundle type",
+                message: "It is '\(packageType.isEmpty ? "missing" : packageType)' and iOS only loads an extension whose bundle type is XPC!. That is a packaging fault."
+            )
+            return
+        }
+
+        let extensionInfo = info["NSExtension"] as? [String: Any] ?? [:]
+
+        // 2. It has to be a share-sheet extension, not some other kind.
+        let point = (extensionInfo["NSExtensionPointIdentifier"] as? String ?? "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        if point != "com.apple.share-services" {
+            presentShareProblem(
+                title: "The share entry is not a share entry",
+                message: "Its extension point is '\(point.isEmpty ? "missing" : point)' instead of com.apple.share-services, so it can never be listed in a share menu."
+            )
+            return
+        }
+
+        // 3. A screen for iOS to launch. A Swift class needs its module in front.
+        let principal = (extensionInfo["NSExtensionPrincipalClass"] as? String ?? "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        if !principal.contains(".") {
+            presentShareProblem(
+                title: "The share entry names no screen to open",
+                message: "Its principal class is '\(principal.isEmpty ? "missing" : principal)'. iOS needs the class name with its module in front, or it cannot launch the extension."
+            )
+            return
+        }
+
+        // 4. The rule that decides whether the entry is shown for a message.
+        let attributes = extensionInfo["NSExtensionAttributes"] as? [String: Any] ?? [:]
+        let rule = attributes["NSExtensionActivationRule"] as? [String: Any] ?? [:]
+        let supportsText = (rule["NSExtensionActivationSupportsText"] as? Bool) ?? false
+        if !supportsText {
+            presentShareProblem(
+                title: "The share entry ignores messages",
+                message: "It does not declare NSExtensionActivationSupportsText, so a shared message matches nothing and the entry is never shown for the one thing this app reads."
+            )
+            return
+        }
+
+        // 5. iOS only registers an extension whose bundle id extends its app's.
+        let appID = Bundle.main.bundleIdentifier ?? ""
+        let appexID = text("CFBundleIdentifier")
+        if !appID.isEmpty && !appexID.hasPrefix(appID + ".") {
+            presentShareProblem(
+                title: "The share entry belongs to another app",
+                message: "Its bundle id is '\(appexID)' and the app's is '\(appID)'. iOS only registers an extension whose bundle id starts with its host app's."
+            )
+            return
+        }
+
+        // 6. Versions must match the app exactly, or iOS ignores the extension.
         let appVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
         let appBuild = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
-        let extVersion = appexInfo?["CFBundleShortVersionString"] as? String ?? ""
-        let extBuild = appexInfo?["CFBundleVersion"] as? String ?? ""
-        guard extVersion != appVersion || extBuild != appBuild else { return }
-
-        presentShareProblem(
-            title: "The share entry is out of step",
-            message: "The extension in this build is \(extVersion) (\(extBuild)), but the app is \(appVersion) (\(appBuild)). iOS ignores a share entry whose version differs from its app's, so it never appears in a share menu. That is a packaging fault, not something you did."
-        )
+        let extVersion = text("CFBundleShortVersionString")
+        let extBuild = text("CFBundleVersion")
+        if extVersion != appVersion || extBuild != appBuild {
+            presentShareProblem(
+                title: "The share entry is out of step",
+                message: "The extension is \(extVersion) (\(extBuild)) but the app is \(appVersion) (\(appBuild)). iOS ignores a share entry whose version differs from its app's, so it never appears in a share menu."
+            )
+        }
     }
 
     override func viewDidAppear(_ animated: Bool) {

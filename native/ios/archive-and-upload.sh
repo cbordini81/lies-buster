@@ -220,6 +220,46 @@ xcodebuild -exportArchive \
 IPA="$(find "$EXPORT_DIR" -name '*.ipa' | head -n 1)"
 [ -n "$IPA" ] || die "The export produced no .ipa. The archive worked, so this is a signing or ExportOptions problem."
 
+# Everything above checked the ARCHIVE. This checks the package that actually
+# gets uploaded. The export step re-signs both bundles with the distribution
+# profile, and that is the last place an extension can be dropped or re-signed
+# into something iOS will not register — after which nothing on the phone says a
+# word. Reading the .ipa closes the one gap between "the build was right" and
+# "the build that reached the phone was right".
+say "Checking the exported .ipa"
+IPA_DIR="$BUILD_DIR/ipa-check"
+rm -rf "$IPA_DIR"
+mkdir -p "$IPA_DIR"
+unzip -q -o "$IPA" 'Payload/*/PlugIns/ShareExtension.appex/*' -d "$IPA_DIR" 2>/dev/null || true
+IPA_APP="$(find "$IPA_DIR/Payload" -maxdepth 1 -name '*.app' 2>/dev/null | head -n 1)"
+IPA_APPEX="$IPA_APP/PlugIns/ShareExtension.appex"
+[ -d "$IPA_APPEX" ] \
+  || die "The exported .ipa carries no share extension. The archive had one and the export dropped it, so nothing was uploaded."
+
+IPA_APPEX_PLIST="$IPA_APPEX/Info.plist"
+IPA_POINT="$(read_plist "$IPA_APPEX_PLIST" ':NSExtension:NSExtensionPointIdentifier')"
+[ "$IPA_POINT" = "com.apple.share-services" ] \
+  || die "The exported .ipa's extension is not a share extension. Nothing was uploaded."
+
+IPA_TEXT="$(read_plist "$IPA_APPEX_PLIST" ':NSExtension:NSExtensionAttributes:NSExtensionActivationRule:NSExtensionActivationSupportsText')"
+[ "$IPA_TEXT" = "true" ] \
+  || die "The exported .ipa's extension does not declare NSExtensionActivationSupportsText, so a message would never show the entry. Nothing was uploaded."
+
+IPA_APP_VER="$(read_plist "$IPA_APP/Info.plist" ':CFBundleShortVersionString')"
+IPA_APPEX_VER="$(read_plist "$IPA_APPEX_PLIST" ':CFBundleShortVersionString')"
+IPA_APP_BUILD="$(read_plist "$IPA_APP/Info.plist" ':CFBundleVersion')"
+IPA_APPEX_BUILD="$(read_plist "$IPA_APPEX_PLIST" ':CFBundleVersion')"
+[ "$IPA_APP_VER" = "$IPA_APPEX_VER" ] && [ "$IPA_APP_BUILD" = "$IPA_APPEX_BUILD" ] \
+  || die "In the exported .ipa the extension is ${IPA_APPEX_VER} (${IPA_APPEX_BUILD}) but the app is ${IPA_APP_VER} (${IPA_APP_BUILD}). iOS ignores it. Nothing was uploaded."
+
+# The signature on the uploaded copy, not on the archive's: this is the one iOS
+# reads. Without an application-identifier the extension is never registered.
+IPA_ENTITLEMENTS="$(codesign -d --entitlements :- "$IPA_APPEX" 2>/dev/null || true)"
+printf '%s' "$IPA_ENTITLEMENTS" | grep -q 'application-identifier' \
+  || die "The exported .ipa's extension is signed without an application-identifier, so iOS will not register it. Nothing was uploaded."
+
+printf '  exported .ipa carries a correctly signed share extension (%s, %s)\n' "$IPA_APPEX_VER" "$IPA_APPEX_BUILD"
+
 say "Uploading to TestFlight"
 python3 - "$KEY_PATH" "$ASC_KEY_ID" "$ASC_ISSUER_ID" "$API_KEY_JSON" <<'PY'
 import json, sys
