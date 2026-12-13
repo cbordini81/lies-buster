@@ -38,12 +38,36 @@ xcodebuild -version >/dev/null 2>&1 \
   || die "Xcode still needs opening once to finish installing. Open it, close it, run this again."
 
 # ------------------------------------------------------------ the values ----
+# Asked at most once. They are remembered in .asc.env beside this script, so
+# every run after the first is a single command with nothing to answer.
+CFG="$PWD/.asc.env"
+if [ -f "$CFG" ]; then
+  # shellcheck disable=SC1090
+  . "$CFG"
+fi
+
+# The key id is the name of the .p8 already sitting on this Mac
+# (AuthKey_<KEY_ID>.p8), so it is read from there instead of typed.
+if [ -z "${ASC_KEY_ID:-}" ]; then
+  FOUND_KEY="$(ls -1t "$HOME"/.appstoreconnect/private_keys/AuthKey_*.p8 2>/dev/null | head -n 1 || true)"
+  if [ -n "$FOUND_KEY" ]; then
+    ASC_KEY_ID="$(basename "$FOUND_KEY" .p8)"
+    ASC_KEY_ID="${ASC_KEY_ID#AuthKey_}"
+  fi
+fi
+
 [ -n "${ASC_KEY_ID:-}" ]    || read -r -p "App Store Connect key ID: " ASC_KEY_ID
 [ -n "${ASC_ISSUER_ID:-}" ] || read -r -p "Issuer ID: " ASC_ISSUER_ID
 [ -n "${TEAM_ID:-}" ]       || read -r -p "Team ID (10 characters): " TEAM_ID
 
 [ -n "$ASC_KEY_ID" ] && [ -n "$ASC_ISSUER_ID" ] && [ -n "$TEAM_ID" ] \
   || die "All three values are required."
+
+# Remembered for next time, readable only by this Mac's user.
+umask 077
+printf 'ASC_KEY_ID=%s\nASC_ISSUER_ID=%s\nTEAM_ID=%s\n' \
+  "$ASC_KEY_ID" "$ASC_ISSUER_ID" "$TEAM_ID" > "$CFG"
+umask 022
 
 KEY_PATH="${ASC_KEY_PATH:-$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8}"
 
