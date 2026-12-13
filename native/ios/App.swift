@@ -149,6 +149,12 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     // same message is not offered again every time the app comes to the front.
     private var lastCopiedText = ""
 
+    // A share problem found while the view is still loading cannot be presented
+    // yet: presenting from viewDidLoad is dropped without a word, which is why
+    // the one screen that would have named the fault never appeared. It is held
+    // here and shown the moment the view is actually on screen.
+    private var pendingShareProblem: (title: String, message: String)?
+
     private let bridgeScript = """
     (function () {
       // A promoted purchase tapped in the App Store names the product it stands
@@ -287,7 +293,20 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         )
     }
 
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        guard let problem = pendingShareProblem else { return }
+        pendingShareProblem = nil
+        presentShareProblem(title: problem.title, message: problem.message)
+    }
+
     private func presentShareProblem(title: String, message: String) {
+        // Called while the view is still loading, where the view is not yet in a
+        // window and a presentation is silently dropped. Held until it is shown.
+        guard view.window != nil else {
+            pendingShareProblem = (title, message)
+            return
+        }
         let sheet = UIAlertController(title: title, message: message, preferredStyle: .alert)
         sheet.addAction(UIAlertAction(title: "OK", style: .default))
         present(sheet, animated: true)
