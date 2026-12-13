@@ -219,6 +219,26 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         }
 
         webView.load(URLRequest(url: liveURL))
+
+        // A build made without its share extension behaves exactly like a
+        // broken one on the phone: the entry is simply absent from every share
+        // menu, and nothing on the device says why. The app checks its own
+        // bundle and says so, so that question is answered here instead of
+        // guessed at from a screen that shows nothing.
+        warnIfShareExtensionMissing()
+    }
+
+    private func warnIfShareExtensionMissing() {
+        let appex = Bundle.main.builtInPlugInsURL?.appendingPathComponent("ShareExtension.appex")
+        if let appex = appex, FileManager.default.fileExists(atPath: appex.path) { return }
+
+        let sheet = UIAlertController(
+            title: "This build has no share entry",
+            message: "Lies Buster was built without its share extension, so it cannot appear in other apps' share menus. Until a build carries it, copy a message and open the app — it will be waiting in the box.",
+            preferredStyle: .alert
+        )
+        sheet.addAction(UIAlertAction(title: "OK", style: .default))
+        present(sheet, animated: true)
     }
 
     // One call from the page: resolve it with the store and answer in place.
