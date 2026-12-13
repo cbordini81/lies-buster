@@ -143,6 +143,20 @@ else
   note "signature check skipped — this is a simulator/ad-hoc build, which carries no application-identifier by design"
 fi
 
+# 12. The copy step itself. An .appex embedded without CodeSignOnCopy is copied
+#     into the app but never re-signed as part of it, and iOS then refuses to
+#     register the extension without saying a word. The project file is checked
+#     here as well as the product, so a build that would embed the extension
+#     unsigned can never reach an archive in the first place.
+PROJ="$SRCROOT/LiesBuster.xcodeproj/project.pbxproj"
+if [ -f "$PROJ" ]; then
+  EMBED_LINE="$(grep 'ShareExtension.appex in Embed App Extensions \*/ = {isa = PBXBuildFile' "$PROJ" | head -1)"
+  case "$EMBED_LINE" in
+    *CodeSignOnCopy*) ok "the extension is embedded with CodeSignOnCopy" ;;
+    *) bad "the extension is embedded without CodeSignOnCopy — iOS will not register it, so no share sheet will ever list it" ;;
+  esac
+fi
+
 printf '\n'
 if [ "$fail" -ne 0 ]; then
   printf 'This build cannot show a share-sheet entry. It has not been archived.\n\n'
