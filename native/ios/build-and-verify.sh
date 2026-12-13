@@ -37,6 +37,31 @@ if ! command -v xcodegen >/dev/null 2>&1; then
 fi
 printf '  xcodegen and xcodebuild are present\n'
 
+# ---------------------------------------------------------------- the team
+# Generating the project rewrites it from project.yml, and project.yml carries no
+# signing team — so a team chosen once by hand in Xcode is wiped by the very next
+# run. Without a team the archive stops at "Signing for 'LiesBuster' requires a
+# development team", which reads like a share-extension fault and is not one.
+# The team is therefore resolved here and handed to the build every time: from
+# the upload script's saved file if it exists, else from the signing identity on
+# this Mac, else asked for once.
+TEAM="${DEVELOPMENT_TEAM:-}"
+if [ -z "$TEAM" ] && [ -f .asc.env ]; then
+  TEAM="$(. ./.asc.env 2>/dev/null; printf '%s' "${TEAM_ID:-}")"
+fi
+if [ -z "$TEAM" ]; then
+  TEAM="$(security find-identity -v -p codesigning 2>/dev/null \
+    | grep -o '([A-Z0-9]\{10\})' | head -n 1 | tr -d '()')"
+fi
+if [ -z "$TEAM" ]; then
+  printf '  No signing team was found on this Mac.\n'
+  printf '  Sign in to Xcode once (Xcode -> Settings -> Accounts), or type the team id.\n'
+  printf '  Team ID: '
+  read -r TEAM
+fi
+[ -n "$TEAM" ] || fail "no signing team, so the archive cannot be signed."
+printf '  signing team %s\n' "$TEAM"
+
 # ---------------------------------------------------------------- the project
 step "2 of 3  Building the project and archiving it"
 # The project is described in project.yml; generating it here means the build
@@ -51,6 +76,7 @@ xcodebuild \
   -destination 'generic/platform=iOS' \
   -archivePath "$ARCHIVE" \
   -allowProvisioningUpdates \
+  DEVELOPMENT_TEAM="$TEAM" \
   archive > "$BUILD_DIR-archive.log" 2>&1
 
 if [ ! -d "$APP" ]; then
@@ -74,11 +100,12 @@ cat <<DONE
   The archive is at:
     native/ios/$ARCHIVE
 
-  To install it on a phone: open it in Xcode (Window → Organizer → Archives),
-  or drag LiesBuster.app onto the connected device. The entry "Lies Buster"
-  will be in the share sheet of Messages, WhatsApp, Mail and Safari.
+  This archive proves the build is correct. It is signed for the store rather
+  than for one device, so it is not installable by dragging it onto a phone.
 
-  If a phone that already has Lies Buster installed still shows nothing, delete
-  the app from that phone and install this build again: iOS keeps the extension
-  registration of an older build until the app is replaced.
+  To get it onto the phone, use the upload script that is already set up:
+    sh archive-and-upload.sh
+  and install the build from TestFlight. Delete Lies Buster from the phone
+  first: iOS keeps an older build's extension registration until the app is
+  replaced, so updating in place can still show the old, broken state.
 DONE
