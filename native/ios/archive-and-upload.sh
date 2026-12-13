@@ -174,16 +174,15 @@ esac
 
 printf '  share sheet entry present — %s, shown for every share\n' "$APPEX_ID"
 
-# A build without the App Group in both halves signs and installs perfectly and
-# then hands over an empty message. Checked here so it can never reach a phone.
-say "Checking the App Group in both halves"
-for TARGET in \
-  "$ARCHIVE/Products/Applications/LiesBuster.app" \
-  "$ARCHIVE/Products/Applications/LiesBuster.app/PlugIns/ShareExtension.appex"; do
-  codesign -d --entitlements :- "$TARGET" 2>/dev/null | grep -q 'group.com.liesbuster.app' \
-    || die "The App Group is missing from $(basename "$TARGET"). Enable group.com.liesbuster.app on both App IDs in the developer portal, then run this again."
-done
-printf '  App Group present in the app and the extension\n'
+# The extension must declare no capability at all. A capability its own
+# provisioning profile does not grant makes iOS ignore the extension completely:
+# signed, installed, and never once listed in the share sheet. Checked on the
+# archived product, so a bundle that cannot share text can never reach a phone.
+say "Checking the share extension declares no capabilities"
+if codesign -d --entitlements :- "$APPEX" 2>/dev/null | grep -q 'application-groups'; then
+  die "The share extension still declares an App Group. It needs none now, and a profile that does not grant one makes iOS ignore the extension entirely."
+fi
+printf '  no capabilities declared by the extension\n'
 
 say "Exporting the .ipa"
 xcodebuild -exportArchive \

@@ -2,9 +2,14 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>com.apple.security.application-groups</key>
-	<array>
-		<string>group.com.liesbuster.app</string>
-	</array>
+	<!-- Deliberately empty.
+
+	     This extension used to declare the shared App Group. A capability has to
+	     be granted on the extension's OWN App ID, and when its provisioning
+	     profile does not carry one that the extension declares, iOS refuses to
+	     register the extension and the share sheet shows nothing at all — with
+	     no error anywhere. The message now travels in the link the extension
+	     opens (and on the clipboard), so no capability is needed and there is
+	     nothing left for iOS to refuse. -->
 </dict>
 </plist>

@@ -12,26 +12,26 @@ import UniformTypeIdentifiers
 // and the person taps Analyze there, so the analysis, the free allowance and a
 // membership are all decided in exactly one place.
 //
-// The staged text goes into the App Group both targets share. That write is the
-// part that has to be certain, so it is read back before anything else happens:
-// an App Group that was never enabled in the developer portal makes
-// UserDefaults(suiteName:) return nil, and without this check the screen would
-// cheerfully say "opening" while the message went nowhere. When the write cannot
-// be confirmed the person is told plainly instead of being left waiting.
+// The message travels to the app inside the link this screen opens. Nothing is
+// written to a container the two bundles share, on purpose: a shared container
+// is a capability, a capability has to be granted on the extension's own App ID,
+// and an extension whose provisioning profile lacks a capability it declares is
+// dropped by iOS from the share sheet without a word — which is exactly the
+// failure this screen kept running into. A link needs no capability, and neither
+// does the clipboard.
 //
-// Opening the app is then attempted three ways, in order, and the last of them
-// cannot fail: the text is already staged, so the app picks it up the next time
-// it becomes active (see deliverSharedText in App.swift). That is why a share is
-// never lost even if iOS refuses to launch the app from here.
+// The clipboard is written as well, so a share is never lost: if iOS declines to
+// launch the app from here, the person opens it themselves and the app picks the
+// message up as it comes to the front (see deliverCopiedText in App.swift).
 final class ShareViewController: UIViewController {
-
-    // Must match SHARE_GROUP_ID / SHARE_TEXT_KEY in App.swift, and the App Group
-    // enabled on BOTH targets in the Apple developer portal.
-    private let groupId = "group.com.liesbuster.app"
-    private let textKey = "lb_shared_text"
 
     // Must match CFBundleURLSchemes in project.yml.
     private let appURL = URL(string: "liesbuster://share")!
+
+    // Beyond this the link would be an unreasonable thing to hand the system:
+    // the message rides on the clipboard instead and the link only brings the
+    // app forward.
+    private let maxLinkText = 2000
 
     private var sharedText: String?
     private var isOpening = false
@@ -185,16 +185,13 @@ final class ShareViewController: UIViewController {
 
     // ------------------------------------------------------------- handing over
 
-    // Writes the text where the app reads it, and confirms it is really there.
-    // Returns false when the App Group is missing or unwritable, which is the one
-    // failure that used to be invisible.
-    private func stage(_ text: String) -> Bool {
-        guard let defaults = UserDefaults(suiteName: groupId) else { return false }
-        defaults.set(text, forKey: textKey)
-        // An extension can be terminated the moment its screen closes, so the
-        // write is flushed now rather than whenever the system gets to it.
-        defaults.synchronize()
-        return defaults.string(forKey: textKey) == text
+    // The message in the link when it fits, and on the clipboard either way.
+    private func shareURL(for text: String) -> URL {
+        guard text.count <= maxLinkText,
+              let encoded = text.addingPercentEncoding(withAllowedCharacters: .alphanumerics) else {
+            return appURL
+        }
+        return URL(string: "\(appURL.absoluteString)?text=\(encoded)") ?? appURL
     }
 
     @objc private func openApp() {
@@ -203,45 +200,35 @@ final class ShareViewController: UIViewController {
         analyzeButton.isEnabled = false
         analyzeButton.setTitle("Opening…", for: .normal)
 
-        guard stage(text) else {
-            isOpening = false
-            analyzeButton.isEnabled = true
-            analyzeButton.setTitle("Open Lies Buster", for: .normal)
-            alert(
-                title: "Lies Buster can't receive this",
-                message: "The message could not be handed over. Please reinstall Lies Buster from the App Store, then try sharing again.",
-                then: { [weak self] in self?.cancel() }
-            )
+        // The one carrier an extension is always allowed to use, and the one the
+        // app falls back to if iOS declines to launch it from here.
+        UIPasteboard.general.string = text
+
+        guard let context = extensionContext else {
+            openFallbacks()
             return
         }
-
-        // 1. The extension API. Documented, and the right call where it works.
-        if let context = extensionContext {
-            context.open(appURL) { [weak self] opened in
-                DispatchQueue.main.async {
-                    guard let self else { return }
-                    if opened {
-                        self.finish()
-                    } else {
-                        self.openFallbacks()
-                    }
+        context.open(shareURL(for: text)) { [weak self] opened in
+            DispatchQueue.main.async {
+                guard let self else { return }
+                if opened {
+                    self.finish()
+                } else {
+                    self.openFallbacks()
                 }
             }
-            return
         }
-        openFallbacks()
     }
 
-    // 2. The responder chain, for the versions where the API above declines.
-    // 3. Neither worked: the text is staged, so say so and let the person open
-    //    the app themselves — it will already be in the box.
+    // iOS declined to launch the app from here: the message is on the clipboard,
+    // so it is in the box the moment the person opens Lies Buster themselves.
     private func openFallbacks() {
         isOpening = false
         analyzeButton.isEnabled = true
         analyzeButton.setTitle("Open Lies Buster", for: .normal)
         alert(
             title: "Saved for Lies Buster",
-            message: "Open Lies Buster from your home screen. The message is already waiting in the box.",
+            message: "Open Lies Buster from your home screen. The message is waiting in the box.",
             then: { [weak self] in self?.finish() }
         )
     }

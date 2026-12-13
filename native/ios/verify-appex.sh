@@ -88,17 +88,17 @@ if [ -n "${EXPANDED_CODE_SIGN_IDENTITY:-}" ] && [ "${CODE_SIGNING_ALLOWED:-YES}"
   fi
 fi
 
-# 9. The App Group. If the profile does not grant it, the extension can be
-#    signed, installed and still never registered.
-PROFILE="$APPEX/embedded.mobileprovision"
-if [ -f "$PROFILE" ]; then
-  if security cms -D -i "$PROFILE" 2>/dev/null | grep -q 'group\.com\.liesbuster\.app'; then
-    ok "profile grants the app group"
+# 9. The extension must declare no capability at all. A capability its own
+#    provisioning profile does not grant is what makes iOS ignore an extension
+#    in complete silence — signed, installed, and never in the share sheet.
+if ENT="$(codesign -d --entitlements :- "$APPEX" 2>/dev/null)"; then
+  if printf '%s' "$ENT" | grep -q 'application-groups'; then
+    bad "the extension still declares an App Group — it needs none now, and a profile that does not grant one makes iOS ignore the extension entirely"
   else
-    bad "the extension's provisioning profile does NOT grant group.com.liesbuster.app — enable the App Group on the extension's App ID in the developer portal"
+    ok "declares no capabilities"
   fi
 else
-  note "no provisioning profile beside the extension (expected only on a simulator build)"
+  note "could not read the extension's entitlements"
 fi
 
 printf '\n'

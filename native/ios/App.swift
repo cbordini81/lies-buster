@@ -19,6 +19,20 @@ extension Notification.Name {
     static let lbSharedTextReady = Notification.Name("lbSharedTextReady")
 }
 
+// The message a share link carried, if it carried one. The share extension puts
+// it in the link itself, so nothing has to be shared between the two bundles and
+// no capability has to be granted for the extension to be registered at all.
+// Written where the URL arrives and read once by the screen.
+var lbPendingShareText: String?
+
+func lbCaptureSharedText(from url: URL) {
+    guard url.scheme == "liesbuster" else { return }
+    guard let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems,
+          let text = items.first(where: { $0.name == "text" })?.value,
+          !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+    lbPendingShareText = text
+}
+
 // @main makes this the app's entry point, so the project needs no other file.
 // It is also the scene delegate, so the window is made whether or not the
 // project's Info.plist declares a scene manifest.
@@ -46,6 +60,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UISceneDelegate {
             // the app also picks it up on becoming active, which is why a share
             // survives even if this is never reached.
             if let url = launchOptions?[.url] as? URL, url.scheme == "liesbuster" {
+                lbCaptureSharedText(from: url)
                 NotificationCenter.default.post(name: .lbSharedTextReady, object: nil)
             }
         }
@@ -71,7 +86,8 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UISceneDelegate {
 
         // Opened by the share extension while the app was not running: the URL
         // arrives here rather than in openURLContexts.
-        if !connectionOptions.urlContexts.isEmpty {
+        if let shared = connectionOptions.urlContexts.first(where: { $0.url.scheme == "liesbuster" }) {
+            lbCaptureSharedText(from: shared.url)
             NotificationCenter.default.post(name: .lbSharedTextReady, object: nil)
         }
     }
@@ -79,7 +95,8 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UISceneDelegate {
     // Opened by the share extension (liesbuster://share). The text is already
     // staged in the App Group, so this only has to say it is waiting.
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
-        guard URLContexts.contains(where: { $0.url.scheme == "liesbuster" }) else { return }
+        guard let shared = URLContexts.first(where: { $0.url.scheme == "liesbuster" }) else { return }
+        lbCaptureSharedText(from: shared.url)
         NotificationCenter.default.post(name: .lbSharedTextReady, object: nil)
     }
 }
@@ -315,8 +332,29 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     // page. The page puts it in the message box and stops there: nothing is
     // analysed until the person taps Analyze.
     private func deliverSharedText() {
-        guard !shareInFlight,
-              let defaults = UserDefaults(suiteName: shareGroupId),
+        guard !shareInFlight else { return }
+
+        // 1. The text the share link itself carried. This is the path that needs
+        //    nothing granted in the developer portal: the message travels in the
+        //    URL, so there is no shared container and no capability to get wrong.
+        if let text = lbPendingShareText {
+            lbPendingShareText = nil
+            shareInFlight = true
+            deliverShared(text, attempt: 0) { [weak self] taken in
+                self?.shareInFlight = false
+                if taken {
+                    self?.lastShareDeliveredAt = Date()
+                } else {
+                    // A slow first load: kept for the next attempt, not lost.
+                    lbPendingShareText = text
+                }
+            }
+            return
+        }
+
+        // 2. The older App Group hand-off, still read so a message staged by an
+        //    earlier build is not dropped.
+        guard let defaults = UserDefaults(suiteName: shareGroupId),
               let text = defaults.string(forKey: shareTextKey) else { return }
         // Nothing readable was staged: forget it rather than retry forever.
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {

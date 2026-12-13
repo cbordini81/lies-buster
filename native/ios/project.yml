@@ -50,7 +50,7 @@ settings:
     # attempt after 9 was refused at the very last step and never appeared in
     # TestFlight. The build scripts override this with a timestamp, so this
     # value only matters when archiving from Xcode: raise it before each run.
-    CURRENT_PROJECT_VERSION: "14"
+    CURRENT_PROJECT_VERSION: "15"
     # Keep this an iOS-only target. Left on, Xcode also offers "Mac (Designed
     # for iPad)", and Signing & Capabilities then shows a macOS section that
     # fails its own check with a second, identical-looking "Communication with
@@ -177,11 +177,13 @@ targets:
               NSExtensionActivationSupportsWebURLWithMaxCount: 1
               NSExtensionActivationSupportsImageWithMaxCount: 1
               NSExtensionActivationSupportsFileWithMaxCount: 1
+    # No capabilities at all, on purpose. A shared App Group was the one thing
+    # this extension declared that could be missing from its own provisioning
+    # profile — and when that happens iOS ignores the extension completely, with
+    # no error on the Mac and nothing in the share sheet. The message now travels
+    # in the link the extension opens, so there is nothing left to be refused.
     entitlements:
       path: ShareExtension.entitlements
-      properties:
-        com.apple.security.application-groups:
-          - group.com.liesbuster.app
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.base6aafd5c24c489833c29eef62.app.ShareExtension
