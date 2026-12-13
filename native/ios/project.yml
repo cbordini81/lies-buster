@@ -50,7 +50,7 @@ settings:
     # attempt after 9 was refused at the very last step and never appeared in
     # TestFlight. The build scripts override this with a timestamp, so this
     # value only matters when archiving from Xcode: raise it before each run.
-    CURRENT_PROJECT_VERSION: "12"
+    CURRENT_PROJECT_VERSION: "13"
     # Keep this an iOS-only target. Left on, Xcode also offers "Mac (Designed
     # for iPad)", and Signing & Capabilities then shows a macOS section that
     # fails its own check with a second, identical-looking "Communication with
@@ -149,6 +149,12 @@ targets:
       path: ShareExtension-Info.plist
       properties:
         CFBundleDisplayName: Lies Buster
+        # XPC!, written out. This used to be a build variable defined nowhere in
+        # the project, so the built extension carried the literal variable text
+        # instead of XPC!. iOS will not load an app extension whose package type
+        # is not XPC!, and it does so silently — the entry never appears in the
+        # share sheet and no error is shown anywhere.
+        CFBundlePackageType: XPC!
         NSExtension:
           NSExtensionPointIdentifier: com.apple.share-services
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
