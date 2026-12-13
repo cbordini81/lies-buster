@@ -110,6 +110,23 @@ else
   note "could not read the extension's entitlements"
 fi
 
+# 11. The signature must carry the app's identifier. iOS will not register an
+#     extension whose code signature has no application-identifier, and it says
+#     nothing about it. Signing an .appex by hand with only an empty
+#     entitlements file strips exactly that key — which is what the removed
+#     "Embed Share Extension" build script used to do to every build it touched.
+if [ -n "${EXPANDED_CODE_SIGN_IDENTITY:-}" ] && [ "${CODE_SIGNING_ALLOWED:-YES}" != "NO" ]; then
+  if SIGNED="$(codesign -d --entitlements :- "$APPEX" 2>/dev/null)"; then
+    if printf '%s' "$SIGNED" | grep -q 'application-identifier'; then
+      ok "signature carries application-identifier"
+    else
+      bad "the extension's signature has no application-identifier — iOS will not register it, so no share sheet will ever list it"
+    fi
+  else
+    note "could not read the extension's signed entitlements"
+  fi
+fi
+
 printf '\n'
 if [ "$fail" -ne 0 ]; then
   printf 'This build cannot show a share-sheet entry. It has not been archived.\n\n'

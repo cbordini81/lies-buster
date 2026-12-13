@@ -50,7 +50,7 @@ settings:
     # attempt after 9 was refused at the very last step and never appeared in
     # TestFlight. The build scripts override this with a timestamp, so this
     # value only matters when archiving from Xcode: raise it before each run.
-    CURRENT_PROJECT_VERSION: "16"
+    CURRENT_PROJECT_VERSION: "17"
     # Keep this an iOS-only target. Left on, Xcode also offers "Mac (Designed
     # for iPad)", and Signing & Capabilities then shows a macOS section that
     # fails its own check with a second, identical-looking "Communication with
@@ -108,30 +108,31 @@ targets:
     dependencies:
       - target: ShareExtension
         embed: true
-    # The embed phase above has silently produced builds with no extension
-    # inside the app: the .appex compiled into the products folder, the app
-    # shipped without it, and the share sheet had nothing to show. This makes
-    # the copy explicit and fails the build if the result is missing, so a
-    # bundle that cannot share text can never be built quietly again.
+    # The extension is embedded by Xcode's own embed phase above, and by nothing
+    # else.
+    #
+    # A script used to sit here that copied the .appex into PlugIns and re-signed
+    # it by hand, so that a build could never ship without it. That script is why
+    # the extension was never in the share sheet.
+    #
+    # `codesign --force --entitlements <file>` REPLACES the signature's
+    # entitlements with that file's contents. Signing normally, Xcode merges the
+    # provisioning profile in and writes application-identifier, team-identifier,
+    # keychain groups and the rest. Signing by hand with this target's (empty)
+    # entitlements file wrote a signature with NO application-identifier — and iOS
+    # will not register an extension whose signature carries no
+    # application-identifier. It says nothing: the app installs, launches, pays,
+    # and every share sheet lists nothing.
+    #
+    # The phase below only LOOKS at the finished bundle. A check cannot corrupt
+    # the thing it checks, so this one stays.
     postBuildScripts:
-      - name: Embed Share Extension
+      - name: Verify Share Extension
         basedOnDependencyAnalysis: false
         script: |
-          set -e
-          SRC="${TARGET_BUILD_DIR}/ShareExtension.appex"
-          DEST="${TARGET_BUILD_DIR}/${PLUGINS_FOLDER_PATH}"
-          mkdir -p "$DEST"
-          rm -rf "$DEST/ShareExtension.appex"
-          cp -R "$SRC" "$DEST/"
-          if [ -n "${EXPANDED_CODE_SIGN_IDENTITY:-}" ] && [ "${CODE_SIGNING_ALLOWED:-YES}" != "NO" ]; then
-            /usr/bin/codesign --force --sign "${EXPANDED_CODE_SIGN_IDENTITY}" \
-              --entitlements "${SRCROOT}/ShareExtension.entitlements" \
-              --timestamp=none "$DEST/ShareExtension.appex"
-          fi
-          test -d "$DEST/ShareExtension.appex" || {
-            echo "error: ShareExtension.appex is not inside the app bundle"
-            exit 1
-          }
+          sh "${SRCROOT}/verify-appex.sh" \
+            "${TARGET_BUILD_DIR}/${PLUGINS_FOLDER_PATH}/ShareExtension.appex" \
+            "${TARGET_BUILD_DIR}/${WRAPPER_NAME}"
 
   # The share sheet entry itself.
   #
