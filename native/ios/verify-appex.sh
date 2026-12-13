@@ -157,6 +157,19 @@ if [ -f "$PROJ" ]; then
   esac
 fi
 
+# 13. The class iOS is told to launch has to exist inside the binary. When it
+#     does not — the Swift file left out of the target, or a module name that
+#     resolves to something other than the one in the plist — iOS loads the
+#     extension, cannot find the class, and drops it from every share sheet
+#     without a word. Nothing else in this check would notice.
+if [ -f "$BIN" ]; then
+  if strings "$BIN" 2>/dev/null | grep -q 'ShareViewController'; then
+    ok "the principal class is compiled into the extension"
+  else
+    bad "the binary carries no ShareViewController — iOS cannot launch the extension, so it hides it"
+  fi
+fi
+
 printf '\n'
 if [ "$fail" -ne 0 ]; then
   printf 'This build cannot show a share-sheet entry. It has not been archived.\n\n'
