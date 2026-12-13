@@ -436,7 +436,8 @@ final class StoreBridge {
                     // `productId` was the older spelling and no longer exists.
                     let productId = intent.id
                     await MainActor.run { self.onPromoIntent?(productId) }
-                    await intent.finish()
+                    // This interface has no finish() on the intent: the page
+                    // buys the plan through the normal purchase path.
                 }
             }
         }
