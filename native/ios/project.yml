@@ -32,10 +32,10 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     CODE_SIGN_STYLE: Automatic
-    # iPhone only. A bundle that claims iPad support must allow all four
-    # orientations for multitasking, and this app is designed in portrait — App
-    # Store validation rejects a portrait-only iPad build outright.
-    TARGETED_DEVICE_FAMILY: "1"
+    # iPhone and iPad. An iPad-capable bundle must allow all four orientations
+    # for multitasking (see the Info.plist below), or App Store validation
+    # rejects the upload outright.
+    TARGETED_DEVICE_FAMILY: "1,2"
     # The icon lives in Assets.xcassets. Without this setting the catalog is
     # copied but no icon is produced, and the upload fails validation.
     ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -78,8 +78,18 @@ targets:
         CFBundleDisplayName: Lies Buster
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
+        # All four, on both device families: iPad multitasking requires them,
+        # and the app is responsive so it fills either screen.
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        "UISupportedInterfaceOrientations~ipad":
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
         # liesbuster://share — what the share extension asks the app to open.
         CFBundleURLTypes:
           - CFBundleURLName: com.liesbuster.app
