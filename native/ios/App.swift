@@ -67,6 +67,23 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UISceneDelegate {
         return true
     }
 
+    // Opened by the share extension. This is the handler that was MISSING, and
+    // it is the one this build actually uses: the app's Info.plist declares no
+    // scene manifest, so the app runs in the older, non-scene mode, where iOS
+    // hands an incoming link to application(_:open:options:) and never to
+    // scene(_:openURLContexts:). Without this, tapping "Open Lies Buster" in the
+    // extension launched the app and threw the message away — the only thing
+    // that saved it was the clipboard, which needs 20 characters, a space, and
+    // a fresh copy. The message now arrives the moment the link does.
+    func application(_ app: UIApplication,
+                     open url: URL,
+                     options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
+        guard url.scheme == "liesbuster" else { return false }
+        lbCaptureSharedText(from: url)
+        NotificationCenter.default.post(name: .lbSharedTextReady, object: nil)
+        return true
+    }
+
     func application(_ application: UIApplication,
                      configurationForConnecting connectingSceneSession: UISceneSession,
                      options: UIScene.ConnectionOptions) -> UISceneConfiguration {
@@ -247,13 +264,35 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
 
     private func warnIfShareExtensionMissing() {
         let appex = Bundle.main.builtInPlugInsURL?.appendingPathComponent("ShareExtension.appex")
-        if let appex = appex, FileManager.default.fileExists(atPath: appex.path) { return }
+        guard let appex = appex, FileManager.default.fileExists(atPath: appex.path) else {
+            presentShareProblem(
+                title: "This build has no share entry",
+                message: "Lies Buster was built without its share extension, so it cannot appear in other apps' share menus. Until a build carries it, copy a message and open the app — it will be waiting in the box."
+            )
+            return
+        }
 
-        let sheet = UIAlertController(
-            title: "This build has no share entry",
-            message: "Lies Buster was built without its share extension, so it cannot appear in other apps' share menus. Until a build carries it, copy a message and open the app — it will be waiting in the box.",
-            preferredStyle: .alert
+        // The extension is in the bundle. The one fault left that iOS reports
+        // nowhere at all is a version mismatch: a share entry whose version or
+        // build number differs from its app's is ignored, so the app installs,
+        // runs and pays perfectly while the share sheet never lists it. The app
+        // can compare the two numbers itself, so it does, and says so plainly
+        // instead of leaving the question to be guessed at.
+        let appexInfo = Bundle(url: appex)?.infoDictionary
+        let appVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        let appBuild = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
+        let extVersion = appexInfo?["CFBundleShortVersionString"] as? String ?? ""
+        let extBuild = appexInfo?["CFBundleVersion"] as? String ?? ""
+        guard extVersion != appVersion || extBuild != appBuild else { return }
+
+        presentShareProblem(
+            title: "The share entry is out of step",
+            message: "The extension in this build is \(extVersion) (\(extBuild)), but the app is \(appVersion) (\(appBuild)). iOS ignores a share entry whose version differs from its app's, so it never appears in a share menu. That is a packaging fault, not something you did."
         )
+    }
+
+    private func presentShareProblem(title: String, message: String) {
+        let sheet = UIAlertController(title: title, message: message, preferredStyle: .alert)
         sheet.addAction(UIAlertAction(title: "OK", style: .default))
         present(sheet, animated: true)
     }

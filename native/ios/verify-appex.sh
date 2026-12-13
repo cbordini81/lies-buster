@@ -79,7 +79,16 @@ EB="$(value "$APPEX_PLIST" ':CFBundleVersion')"
 BIN="$APPEX/$(value "$APPEX_PLIST" ':CFBundleExecutable')"
 [ -f "$BIN" ] && ok "executable present" || bad "the extension has no executable at $(basename "${BIN:-?}")"
 
-# 8. Signature, on a device build only (a simulator build is signed ad hoc).
+# 8. The app has to accept the link the extension opens. The message travels in
+#    that link, so an app whose Info.plist declares no matching scheme answers
+#    nothing and the share is lost at the last step.
+if grep -q 'liesbuster' "$APP_PLIST" 2>/dev/null; then
+  ok "the app accepts the liesbuster:// link"
+else
+  bad "the app's Info.plist declares no liesbuster:// URL scheme, so the link the extension opens goes nowhere"
+fi
+
+# 9. Signature, on a device build only (a simulator build is signed ad hoc).
 if [ -n "${EXPANDED_CODE_SIGN_IDENTITY:-}" ] && [ "${CODE_SIGNING_ALLOWED:-YES}" != "NO" ]; then
   if codesign --verify --strict "$APPEX" 2>/dev/null; then
     ok "signature verifies"
@@ -88,7 +97,7 @@ if [ -n "${EXPANDED_CODE_SIGN_IDENTITY:-}" ] && [ "${CODE_SIGNING_ALLOWED:-YES}"
   fi
 fi
 
-# 9. The extension must declare no capability at all. A capability its own
+# 10. The extension must declare no capability at all. A capability its own
 #    provisioning profile does not grant is what makes iOS ignore an extension
 #    in complete silence — signed, installed, and never in the share sheet.
 if ENT="$(codesign -d --entitlements :- "$APPEX" 2>/dev/null)"; then
