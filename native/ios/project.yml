@@ -70,7 +70,7 @@ targets:
       - path: Assets.xcassets
       # The purchase bridge the page calls (window.LiesBusterStore). A bundle
       # resource, not compiled: the app reads it and injects it.
-      - path: ../bridge.js
+      - path: bridge.js
         buildPhase: resources
     info:
       path: LiesBuster-Info.plist
