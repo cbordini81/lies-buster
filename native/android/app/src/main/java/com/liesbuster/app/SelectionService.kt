@@ -122,20 +122,40 @@ class SelectionService : AccessibilityService() {
     }
 
     // The message the person long-pressed, in an app that never reports a range
-    // at all. WhatsApp and Messenger both select the whole bubble on a long
-    // press, and the bubble is a leaf holding exactly its own words — so that
-    // node IS the message, with nothing guessed around it.
+    // at all.
     //
-    // Bounded on purpose: only the pressed node, only when it has no children (a
-    // container would be a whole conversation), and only within the length a
-    // message has. Anything else falls through to nothing.
+    // Some apps hand over the pressed view as the message itself. WhatsApp,
+    // Messenger and Instagram do not: their bubble is a frame with a text view
+    // inside it. Taking only a childless node is what left those three with no
+    // pill at all — the apps the person most wanted it in — so the words are read
+    // from the pressed node when it holds them, and from the one message inside it
+    // when it does not.
     private fun longPressedMessage(event: AccessibilityEvent): String? {
         if (event.eventType != AccessibilityEvent.TYPE_VIEW_LONG_CLICKED) return null
         val node = event.source ?: return null
-        if (node.childCount > 0) return null
-        val text = node.text?.toString()?.trim().orEmpty()
-        if (text.length < MIN_CHARS || text.length > MAX_NODE_CHARS) return null
-        return text
+        return messageIn(node, 0)
+    }
+
+    // The words of one message, inside the pressed node.
+    //
+    // Bounded on purpose: a leaf counts only when it holds its own words, within
+    // the length a message has, and a container counts only when everything in it
+    // that is a message agrees — a container holding two different messages is a
+    // conversation, and a conversation is never offered.
+    private fun messageIn(node: AccessibilityNodeInfo, depth: Int): String? {
+        if (depth > MAX_DEPTH) return null
+        if (node.childCount == 0) {
+            val text = node.text?.toString()?.trim().orEmpty()
+            return text.takeIf { it.length in MIN_CHARS..MAX_NODE_CHARS }
+        }
+        var found: String? = null
+        for (index in 0 until node.childCount) {
+            val child = node.getChild(index) ?: continue
+            val text = messageIn(child, depth + 1) ?: continue
+            if (found != null && found != text) return null
+            found = text
+        }
+        return found
     }
 
     // Only the words the person actually selected. A node whose selection range
@@ -269,8 +289,10 @@ class SelectionService : AccessibilityService() {
     companion object {
         private const val TAG = "LiesBuster"
 
-        // A word, a code or an address is not a message. Held by the chip suite.
-        private const val MIN_CHARS = 20
+        // A word, a code or an address is not a message, but "Ok see you at 8"
+        // is one. Twelve characters refuses a code and keeps a short message.
+        // Held by the chip suite.
+        private const val MIN_CHARS = 12
 
         // How much of the message the pill shows before it is cut. Held too.
         private const val PREVIEW_CHARS = 60

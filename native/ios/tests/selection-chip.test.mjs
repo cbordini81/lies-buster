@@ -60,7 +60,7 @@ const MAX_DEPTH = constant('MAX_DEPTH');
 const MAX_NODE_CHARS = constant('MAX_NODE_CHARS');
 const VISIBLE_FOR_MS = constant('VISIBLE_FOR_MS');
 
-ok(MIN_CHARS === 20, 'MIN_CHARS is read out of the Kotlin', `${MIN_CHARS}`);
+ok(MIN_CHARS === 12, 'MIN_CHARS is read out of the Kotlin', `${MIN_CHARS}`);
 ok(PREVIEW_CHARS === 60, 'PREVIEW_CHARS is read out of the Kotlin', `${PREVIEW_CHARS}`);
 ok(MAX_DEPTH === 12, 'MAX_DEPTH is read out of the Kotlin', `${MAX_DEPTH}`);
 ok(MAX_NODE_CHARS === 2000, 'a pressed node is a bubble, not a thread', `${MAX_NODE_CHARS} chars`);
@@ -93,14 +93,32 @@ function selectedFromEvent({ from = -1, to = -1, text = '' } = {}) {
   return text.substring(from, to).trim() || null;
 }
 
-// Mirror of longPressedMessage(): the bubble a long press selected, in an app
-// that reports no range at all. WhatsApp and Messenger both do this.
+// Mirror of longPressedMessage() and messageIn(): the message a long press landed
+// on, in an app that reports no range at all. A leaf is a message when it holds
+// its own words; a container is one only when everything inside it that is a
+// message agrees. WhatsApp, Messenger and Instagram wrap the words in a
+// container, so the childless-only rule this replaced never fired in them.
+function messageIn(node, depth = 0) {
+  if (!node) return null;
+  if (depth > MAX_DEPTH) return null;
+  const children = node.children || [];
+  if (children.length === 0) {
+    const text = (node.text || '').trim();
+    return text.length >= MIN_CHARS && text.length <= MAX_NODE_CHARS ? text : null;
+  }
+  let found = null;
+  for (const child of children) {
+    const text = messageIn(child, depth + 1);
+    if (!text) continue;
+    if (found !== null && found !== text) return null;
+    found = text;
+  }
+  return found;
+}
+
 function longPressedMessage(press) {
   if (!press || press.eventType !== 'longClicked') return null;
-  if (press.childCount > 0) return null;
-  const text = (press.text || '').trim();
-  if (text.length < MIN_CHARS || text.length > MAX_NODE_CHARS) return null;
-  return text;
+  return messageIn(press, 0);
 }
 
 function decide({ whole = '', start = -1, end = -1, event = null, longPress = null, lastOffered = null }) {
@@ -212,22 +230,41 @@ const scenarios = [
     // The case that mattered most: a long press in WhatsApp that reports no
     // range anywhere, where the pressed bubble is the message.
     name: 'a WhatsApp bubble long-pressed, no range reported',
-    input: { whole: '', start: -1, end: -1, longPress: { eventType: 'longClicked', childCount: 0, text: WHATSAPP } },
+    input: { whole: '', start: -1, end: -1, longPress: { eventType: 'longClicked', children: [], text: WHATSAPP } },
     expect: { offer: true, text: WHATSAPP },
   },
   {
-    name: 'a long press on a container, not a bubble',
-    input: { whole: '', start: -1, end: -1, longPress: { eventType: 'longClicked', childCount: 3, text: WHATSAPP } },
+    // The fault that kept the pill out of the three apps the person named most:
+    // WhatsApp, Messenger and Instagram wrap the bubble's words in a container,
+    // and a childless-only rule never fired there.
+    name: 'a long press on the wrapper around a WhatsApp bubble',
+    input: {
+      whole: '', start: -1, end: -1,
+      longPress: { eventType: 'longClicked', children: [{ text: WHATSAPP }, { text: '12:04' }] },
+    },
+    expect: { offer: true, text: WHATSAPP },
+  },
+  {
+    name: 'a short message, long-pressed',
+    input: { whole: '', start: -1, end: -1, longPress: { eventType: 'longClicked', children: [], text: 'Ok see you at 8' } },
+    expect: { offer: true, text: 'Ok see you at 8' },
+  },
+  {
+    name: 'a long press that lands on a whole conversation',
+    input: {
+      whole: '', start: -1, end: -1,
+      longPress: { eventType: 'longClicked', children: [{ text: WHATSAPP }, { text: MESSENGER }] },
+    },
     expect: { offer: false, reason: 'nothing is selected' },
   },
   {
     name: 'a long press on a whole thread',
-    input: { whole: '', start: -1, end: -1, longPress: { eventType: 'longClicked', childCount: 0, text: 'y'.repeat(5000) } },
+    input: { whole: '', start: -1, end: -1, longPress: { eventType: 'longClicked', children: [], text: 'y'.repeat(5000) } },
     expect: { offer: false, reason: 'nothing is selected' },
   },
   {
     name: 'a long press on a short row',
-    input: { whole: '', start: -1, end: -1, longPress: { eventType: 'longClicked', childCount: 0, text: 'Hi' } },
+    input: { whole: '', start: -1, end: -1, longPress: { eventType: 'longClicked', children: [], text: 'Hi' } },
     // Too short to be a message, so the pressed node route refuses it outright.
     expect: { offer: false, reason: 'nothing is selected' },
   },
@@ -288,8 +325,11 @@ const pins = [
     'a long press is tried before nothing is offered'],
   [/if \(event\.eventType != AccessibilityEvent\.TYPE_VIEW_LONG_CLICKED\) return null/,
     'only a long press takes the pressed node'],
-  [/if \(node\.childCount > 0\) return null/, 'a container is never taken as the message'],
-  [/text\.length > MAX_NODE_CHARS/, 'a whole thread is refused'],
+  [/return messageIn\(node, 0\)/, 'a long press is read from the pressed node and from the message inside it'],
+  [/if \(found != null && found != text\) return null/,
+    'a container holding two different messages is a conversation, not one message'],
+  [/text\.takeIf \{ it\.length in MIN_CHARS\.\.MAX_NODE_CHARS \}/,
+    'a leaf is a message only within the length a message has, so a thread is refused'],
 
   // Where the selection is looked for.
   [/AccessibilityEvent\.TYPE_VIEW_TEXT_SELECTION_CHANGED/, 'selection changes are watched'],

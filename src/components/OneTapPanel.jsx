@@ -1,58 +1,79 @@
 import { useEffect, useState } from "react";
-import { ClipboardPaste, Smartphone, Zap } from "lucide-react";
+import { Smartphone, Zap } from "lucide-react";
 import { isNativeMobileApp } from "@/lib/nativeApp";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
-// How a message gets out of WhatsApp, Messenger, Instagram, Telegram, Facebook,
-// Messages or a mail app and into the analyser.
+// Tapping a message in another app and having Lies Buster open with it.
 //
-// None of those apps lets another app inside its own long-press menu, so the
-// route that reaches all of them is the one already in that menu: Copy. What
-// this panel adds is the switch that makes it one tap — on Android the chip that
-// appears over a selection, and the honest state of that switch, read from the
-// phone rather than assumed.
+// Android: the chip that appears over a long-pressed message. It is the only way
+// any app can be present inside WhatsApp, Messenger, Instagram, Telegram,
+// Facebook, Messages or a mail app — Android gives no app a row in another app's
+// own long-press menu, but an accessibility overlay can be drawn over one, and
+// the switch is answered by the phone rather than assumed.
+//
+// iPhone: Apple lets no app read another app's screen, so the keyboard is the
+// only place a third-party app can stand inside another one. Its steps are here
+// because a keyboard nobody added is a keyboard nobody uses.
 const COPY = {
   en: {
-    title: "One tap from every app",
-    sub: "WhatsApp, Messenger, Instagram, Telegram, Facebook, Messages and email.",
+    title: "Tap a message, open it here",
+    sub: "Long-press any message in WhatsApp, Messenger, Instagram, Telegram, Facebook, Messages or your mail, then tap Bust this.",
     steps: [
-      "Long-press the message in the other app.",
-      "Tap Copy, or Share and choose Lies Buster.",
-      "Come back here: it is waiting above the box.",
+      "Switch it on once, below.",
+      "Long-press any message in the other app.",
+      "Tap Bust this — it opens here, already in the box.",
     ],
-    on: "One-tap reading is on.",
-    off: "Turn on one-tap reading",
-    offHint: "A small chip appears over a selection in those apps.",
-    iphone: "On iPhone the Lies Buster keyboard and Back Tap set to Bust this do the same.",
-    web: "Copy the message in the other app, then tap Paste above. In the phone app the chip does it for you.",
+    on: "On. Long-press a message and tap Bust this.",
+    off: "Turn on tap-to-bust",
+    offHint: "Android asks once, in Accessibility. It reads only the words you select.",
+    iphoneTitle: "On iPhone",
+    iphone: "Apple lets no app read another app's messages, so the keyboard is the way in: add Lies Buster once and read the message from the keyboard while you are in the app.",
+    iphoneSteps: [
+      "Settings → General → Keyboard → Keyboards → Add New Keyboard → Lies Buster.",
+      "In WhatsApp or Mail, tap the message box, then the globe key.",
+      "Tap Read what I'm typing.",
+    ],
+    web: "Tap-to-bust lives in the phone app. Here, tap Paste above and the message goes straight in.",
   },
   it: {
-    title: "Un tocco da ogni app",
-    sub: "WhatsApp, Messenger, Instagram, Telegram, Facebook, Messaggi ed email.",
+    title: "Tocca un messaggio, aprilo qui",
+    sub: "Tieni premuto un messaggio in WhatsApp, Messenger, Instagram, Telegram, Facebook, Messaggi o nella posta, poi tocca Bust this.",
     steps: [
-      "Tieni premuto il messaggio nell'altra app.",
-      "Tocca Copia, oppure Condividi e scegli Lies Buster.",
-      "Torna qui: lo trovi sopra il riquadro.",
+      "Attivalo una volta, qui sotto.",
+      "Tieni premuto un messaggio nell'altra app.",
+      "Tocca Bust this: si apre qui, già nel riquadro.",
     ],
-    on: "La lettura con un tocco è attiva.",
-    off: "Attiva la lettura con un tocco",
-    offHint: "Compare una piccola linguetta sopra il testo selezionato in quelle app.",
-    iphone: "Su iPhone fanno lo stesso la tastiera Lies Buster e Back Tap impostato su Bust this.",
-    web: "Funziona dall'app del telefono. Da computer, copia il messaggio e incollalo qui sopra.",
+    on: "Attivo. Tieni premuto un messaggio e tocca Bust this.",
+    off: "Attiva il tocco diretto",
+    offHint: "Android lo chiede una volta, in Accessibilità. Legge solo le parole che selezioni.",
+    iphoneTitle: "Su iPhone",
+    iphone: "Apple non permette a nessuna app di leggere i messaggi di un'altra, quindi la via è la tastiera: aggiungi Lies Buster una volta e leggi il messaggio dalla tastiera mentre sei nell'app.",
+    iphoneSteps: [
+      "Impostazioni → Generali → Tastiera → Tastiere → Aggiungi nuova tastiera → Lies Buster.",
+      "In WhatsApp o Mail, tocca il riquadro del messaggio, poi il tasto del globo.",
+      "Tocca Read what I'm typing.",
+    ],
+    web: "Il tocco diretto è nell'app del telefono. Qui tocca Incolla qui sopra e il messaggio entra subito.",
   },
   es: {
-    title: "Un toque desde cualquier app",
-    sub: "WhatsApp, Messenger, Instagram, Telegram, Facebook, Mensajes y correo.",
+    title: "Toca un mensaje, ábrelo aquí",
+    sub: "Mantén pulsado un mensaje en WhatsApp, Messenger, Instagram, Telegram, Facebook, Mensajes o tu correo, y toca Bust this.",
     steps: [
-      "Mantén pulsado el mensaje en la otra app.",
-      "Toca Copiar, o Compartir y elige Lies Buster.",
-      "Vuelve aquí: está esperando sobre el cuadro.",
+      "Actívalo una vez, abajo.",
+      "Mantén pulsado un mensaje en la otra app.",
+      "Toca Bust this: se abre aquí, ya en el cuadro.",
     ],
-    on: "La lectura con un toque está activada.",
-    off: "Activar la lectura con un toque",
-    offHint: "Aparece una pequeña pestaña sobre el texto seleccionado en esas apps.",
-    iphone: "En iPhone hacen lo mismo el teclado de Lies Buster y Back Tap con Bust this.",
-    web: "Funciona desde la app del teléfono. En un ordenador, copia el mensaje y pégalo arriba.",
+    on: "Activado. Mantén pulsado un mensaje y toca Bust this.",
+    off: "Activar el toque directo",
+    offHint: "Android lo pide una vez, en Accesibilidad. Solo lee las palabras que seleccionas.",
+    iphoneTitle: "En iPhone",
+    iphone: "Apple no permite que ninguna app lea los mensajes de otra, así que la vía es el teclado: añade Lies Buster una vez y lee el mensaje desde el teclado mientras estás en la app.",
+    iphoneSteps: [
+      "Ajustes → General → Teclado → Teclados → Añadir nuevo teclado → Lies Buster.",
+      "En WhatsApp o Correo, toca el cuadro del mensaje y luego la tecla del globo.",
+      "Toca Read what I'm typing.",
+    ],
+    web: "El toque directo está en la app del teléfono. Aquí toca Pegar arriba y el mensaje entra al instante.",
   },
 };
 
@@ -83,6 +104,19 @@ export default function OneTapPanel() {
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, [native, android]);
 
+  const stepList = (items, size) => (
+    <ol className="mt-3 space-y-1.5 pl-1">
+      {items.map((step, index) => (
+        <li key={step} className={`flex gap-2.5 ${size} leading-relaxed text-neutral-300`}>
+          <span className="mt-px flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-neutral-800 text-[10px] font-semibold text-gold-light">
+            {index + 1}
+          </span>
+          <span>{step}</span>
+        </li>
+      ))}
+    </ol>
+  );
+
   return (
     <div className="mt-8 rounded-2xl border border-neutral-800 bg-neutral-900 p-5">
       <div className="flex items-start gap-3">
@@ -93,44 +127,46 @@ export default function OneTapPanel() {
         </div>
       </div>
 
-      <ol className="mt-4 space-y-1.5 pl-1">
-        {text.steps.map((step, index) => (
-          <li key={step} className="flex gap-2.5 text-[13px] leading-relaxed text-neutral-300">
-            <span className="mt-px flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-neutral-800 text-[10px] font-semibold text-gold-light">
-              {index + 1}
-            </span>
-            <span>{step}</span>
-          </li>
-        ))}
-      </ol>
-
       {native && android && (
+        <>
+          {stepList(text.steps, "text-[13px]")}
+          <div className="mt-4 rounded-xl border border-neutral-800 bg-neutral-950/60 p-3">
+            {chipOn ? (
+              <p className="flex items-center gap-2 text-[13px] font-medium text-emerald-400">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                {text.on}
+              </p>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => { try { window.LiesBusterOneTap?.openChipSettings(); } catch (e) {} }}
+                  className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-b from-gold-light via-gold to-gold-deep px-3 py-2 text-[13px] font-semibold text-neutral-950 active:scale-95"
+                >
+                  <Zap className="h-3.5 w-3.5" />
+                  {text.off}
+                </button>
+                <p className="mt-2 text-[12px] text-neutral-500">{text.offHint}</p>
+              </>
+            )}
+          </div>
+        </>
+      )}
+
+      {native && !android && (
         <div className="mt-4 rounded-xl border border-neutral-800 bg-neutral-950/60 p-3">
-          {chipOn ? (
-            <p className="flex items-center gap-2 text-[13px] font-medium text-emerald-400">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              {text.on}
-            </p>
-          ) : (
-            <>
-              <button
-                type="button"
-                onClick={() => { try { window.LiesBusterOneTap?.openChipSettings(); } catch (e) {} }}
-                className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-b from-gold-light via-gold to-gold-deep px-3 py-2 text-[13px] font-semibold text-neutral-950 active:scale-95"
-              >
-                <ClipboardPaste className="h-3.5 w-3.5" />
-                {text.off}
-              </button>
-              <p className="mt-2 text-[12px] text-neutral-500">{text.offHint}</p>
-            </>
-          )}
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-gold-light">
+            {text.iphoneTitle}
+          </p>
+          <p className="mt-1.5 text-[12px] leading-relaxed text-neutral-400">{text.iphone}</p>
+          {stepList(text.iphoneSteps, "text-[12px]")}
         </div>
       )}
 
-      {(!native || !android) && (
+      {!native && (
         <p className="mt-3 flex items-start gap-2 text-[12px] leading-relaxed text-neutral-500">
           <Smartphone className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          {native ? text.iphone : text.web}
+          {text.web}
         </p>
       )}
     </div>
