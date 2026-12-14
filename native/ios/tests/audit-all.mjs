@@ -611,6 +611,25 @@ check(/ASSETCATALOG_COMPILER_APPICON_NAME:\s*AppIcon/.test(projectYml),
 check(/MARKETING_VERSION/.test(projectYml) && /CURRENT_PROJECT_VERSION/.test(projectYml),
   'project.yml sets both version keys');
 
+// The version is written in three places, and they disagreed: the checked-in
+// Xcode project said 4.3 while project.yml and the archive said 4.5. The project
+// is not decoration — run-in-simulator.sh falls back to it when xcodegen is not
+// installed, and it is what "open LiesBuster.xcodeproj" opens — so a build from
+// it would have carried a version App Store Connect refuses as older than the
+// one already on sale. Held together here so it cannot drift again in silence.
+const declaredVersion = (projectYml.match(/MARKETING_VERSION:\s*"([^"]+)"/) || [])[1];
+check(!!declaredVersion, 'project.yml declares a marketing version');
+const archiveForVersion = readFileSync(join(IOS, 'archive-and-upload.sh'), 'utf8');
+check(new RegExp(`MARKETING_VERSION="${declaredVersion}"`).test(archiveForVersion),
+  `archive-and-upload.sh archives the version project.yml declares (${declaredVersion})`);
+let pbx = '';
+try { pbx = readFileSync(join(IOS, 'LiesBuster.xcodeproj/project.pbxproj'), 'utf8'); } catch (e) { pbx = ''; }
+if (pbx) {
+  const pbxVersions = [...new Set([...pbx.matchAll(/MARKETING_VERSION = ([^;]+);/g)].map((m) => m[1].trim()))];
+  check(pbxVersions.length === 1 && pbxVersions[0] === declaredVersion,
+    `the checked-in Xcode project builds ${declaredVersion}, not ${pbxVersions.join(' / ') || 'nothing'}`);
+}
+
 // ExportOptions must be an App Store export, signed automatically, for this team.
 const exportOptions = extension['native/ios/ExportOptions.plist'];
 check(['app-store', 'app-store-connect'].includes(exportOptions?.method),

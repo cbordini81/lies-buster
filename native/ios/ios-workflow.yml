@@ -10,8 +10,14 @@
 # Builds the iOS app and puts it in TestFlight — on Apple's own build hardware,
 # with no Mac in the room and nobody hired.
 #
-# The app itself (the share sheet entry, the App Group, the store bridge) is
-# already described in native/ios. This file is the machine that compiles it.
+# The app itself (the share sheet entry, the store bridge) is already described
+# in native/ios. This file is the machine that compiles it.
+#
+# There is NO App Group and no other capability, on purpose: the message travels
+# in the link the extension opens, so the two bundles share no container. A
+# capability declared on the extension but missing from its profile is what makes
+# iOS ignore the extension entirely, with no error anywhere — so do not add one
+# back, and do not create one in the developer portal.
 #
 # Four repository secrets are needed. All four already exist on the app's
 # Base44 Secrets page — copy the values across unchanged, in GitHub under
@@ -27,8 +33,7 @@
 #
 # Signing looks after itself: xcodebuild is handed the App Store Connect key and
 # told to update the certificates and profiles it needs, so there is no .p12 to
-# make and no profile to download. The App Group must exist in the developer
-# portal first (native/README.md, three clicks, any browser).
+# make and no profile to download, and no capability to grant first.
 #
 # The upload step uses fastlane, not `xcrun altool`: Apple retired uploads
 # through altool on 1 November 2023, so an altool upload now fails at the very
