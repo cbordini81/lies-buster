@@ -111,6 +111,12 @@ rm -rf "$ARCHIVE" "$EXPORT_DIR"
 trap 'rm -f "$API_KEY_JSON"' EXIT
 
 say "Archiving — build $BUILD_NUMBER"
+# The whole build is kept in a log as well as shown on screen. An archive that
+# stops halfway used to leave nothing behind but the last line of Xcode's own
+# output, so the one check that failed — printed hundreds of lines earlier — was
+# long gone from the screen by the time anyone went looking for it.
+BUILD_LOG="$BUILD_DIR/archive.log"
+set +e
 xcodebuild archive \
   -project LiesBuster.xcodeproj \
   -scheme LiesBuster \
@@ -123,7 +129,24 @@ xcodebuild archive \
   -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
   DEVELOPMENT_TEAM="$TEAM_ID" \
   CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
-  CODE_SIGN_STYLE=Automatic
+  CODE_SIGN_STYLE=Automatic 2>&1 | tee "$BUILD_LOG"
+ARCHIVE_STATUS=${PIPESTATUS[0]}
+set -e
+
+# A build that stops is answered here, on the last lines of the screen, instead
+# of being left for someone to scroll up and find.
+if [ "$ARCHIVE_STATUS" -ne 0 ]; then
+  say "The archive stopped. This is why:"
+  grep -E '^  FAIL ' "$BUILD_LOG" || true
+  grep -E '(^| )error: ' "$BUILD_LOG" | head -n 20 || true
+  if ! grep -qE '^  FAIL |(^| )error: ' "$BUILD_LOG"; then
+    printf '\nThe last lines of the build were:\n\n'
+    tail -n 25 "$BUILD_LOG"
+    printf '\n'
+  fi
+  printf '\nThe full build log is saved at:\n  %s\n\n' "$BUILD_LOG"
+  die "Nothing was uploaded."
+fi
 
 # Apple's rejection was always about the extension's Info.plist, so read it out
 # of the archive that was just built. If it is not the predicate, stop here
