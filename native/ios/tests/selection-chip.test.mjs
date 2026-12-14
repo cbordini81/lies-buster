@@ -2,17 +2,18 @@
 // The selection chip, executed.
 //
 // There is no Kotlin compiler on this machine, so the chip cannot be run — but
-// the part that decides whether the pill appears at all is a pure decision, and
-// that is what fails silently when it is wrong: a message selected in WhatsApp
-// and no pill, with nothing said.
+// the part that decides whether the pill appears at all, and which message it
+// carries, is a pure decision, and that is what fails silently when it is wrong:
+// a message pressed in WhatsApp and no pill, with nothing said.
 //
 // So this suite does two things, and both read the shipped source:
 //
-//   1. It parses the constants out of SelectionService.kt (MIN_CHARS,
-//      PREVIEW_CHARS, MAX_DEPTH) and runs the same decision over the cases that
-//      actually occur: a WhatsApp bubble selected whole, a word selected, a
-//      verification code, a Gmail message in a web view with no range exposed,
-//      a stale range, the same range twice.
+//   1. It parses the constants out of SelectionService.kt and runs the same
+//      decision over the cases that actually occur: a bubble pressed in
+//      WhatsApp, a word selected first and the bubble pressed after it, a
+//      quoted reply, a press that lands on the whole conversation, a password
+//      field, a Gmail message in a web view with no range exposed, the same
+//      message pressed twice.
 //
 //   2. It pins every rule the decision rests on to the exact line that
 //      implements it, in the Kotlin, the config, the manifest and the activity.
@@ -58,20 +59,32 @@ const MIN_CHARS = constant('MIN_CHARS');
 const PREVIEW_CHARS = constant('PREVIEW_CHARS');
 const MAX_DEPTH = constant('MAX_DEPTH');
 const MAX_NODE_CHARS = constant('MAX_NODE_CHARS');
+const MAX_PARTS = constant('MAX_PARTS');
 const VISIBLE_FOR_MS = constant('VISIBLE_FOR_MS');
+const TALL_FRACTION = Number((service.match(/const val TALL_FRACTION = ([\d.]+)f/) || [])[1]);
 
 ok(MIN_CHARS === 12, 'MIN_CHARS is read out of the Kotlin', `${MIN_CHARS}`);
 ok(PREVIEW_CHARS === 60, 'PREVIEW_CHARS is read out of the Kotlin', `${PREVIEW_CHARS}`);
 ok(MAX_DEPTH === 12, 'MAX_DEPTH is read out of the Kotlin', `${MAX_DEPTH}`);
-ok(MAX_NODE_CHARS === 2000, 'a pressed node is a bubble, not a thread', `${MAX_NODE_CHARS} chars`);
+ok(MAX_NODE_CHARS === 2000, 'a pressed block is a message, not a thread', `${MAX_NODE_CHARS} chars`);
+ok(MAX_PARTS === 4, 'one bubble holds at most this many message-sized blocks', `${MAX_PARTS}`);
+ok(TALL_FRACTION === 0.75, 'a press above this share of the screen is a conversation', `${TALL_FRACTION}`);
 ok(VISIBLE_FOR_MS === 8000, 'the pill stays up for 8 seconds', `${VISIBLE_FOR_MS} ms`);
 
-// ------------------------------------------------------------ the decision --
-// A line-for-line mirror of selectedRange(), offerSelection() and preview() in
-// SelectionService.kt. The constants come from the file above, and the rules
-// themselves are pinned to their exact source lines in the next section.
+const constCount = notes.length;
 
-function selectedRange(whole, start, end) {
+// ------------------------------------------------------------ the decision --
+// A line-for-line mirror of selectedFromEvent(), selectedRange(),
+// longPressedMessage(), messageIn(), collectMessages(), offerSelection() and
+// preview() in SelectionService.kt. The constants come from the file above, and
+// the rules themselves are pinned to their exact source lines further down.
+
+// The screen the pressed node is measured against, in the same units the
+// Kotlin's Rect reports.
+const SCREEN_H = 2000;
+
+function selectedRange(whole, start, end, password = false) {
+  if (password) return null;
   if (!whole) return null;
   if (start < 0 || end <= start || end > whole.length) return null;
   const trimmed = whole.substring(start, end).trim();
@@ -83,9 +96,9 @@ function preview(text) {
   return oneLine.length <= PREVIEW_CHARS ? oneLine : oneLine.slice(0, PREVIEW_CHARS) + '…';
 }
 
-// Mirror of selectedFromEvent(): the range the event itself carries. This is how
-// every mail app and every web view reports a selection, and reading only the
-// node is what left Gmail and Outlook with no pill at all.
+// The range the event itself carries. This is how every mail app and every web
+// view reports a selection, and reading only the node is what left Gmail and
+// Outlook with no pill at all.
 function selectedFromEvent({ from = -1, to = -1, text = '' } = {}) {
   if (from < 0 || to <= from) return null;
   if (!text) return null;
@@ -93,14 +106,20 @@ function selectedFromEvent({ from = -1, to = -1, text = '' } = {}) {
   return text.substring(from, to).trim() || null;
 }
 
-// Mirror of longPressedMessage() and messageIn(): the message a long press landed
-// on, in an app that reports no range at all. Every leaf in the pressed bubble
-// that is long enough to be a message is collected and the longest is the body —
-// the quote, the sender's name and the time are all shorter. WhatsApp, Messenger
-// and Instagram wrap the words in a container, so the childless-only rule this
-// replaced never fired in them.
+function heightOf(node) {
+  if (!node || !node.bounds) return 0;
+  return Math.max(0, (node.bounds.bottom || 0) - (node.bounds.top || 0));
+}
+
+function isTall(node) {
+  return heightOf(node) > SCREEN_H * TALL_FRACTION;
+}
+
+// Every block in the pressed node long enough to be a message. A password field
+// contributes nothing: it is never a message and is never offered.
 function collectMessages(node, depth, out) {
-  if (depth > MAX_DEPTH) return out;
+  if (!node || depth > MAX_DEPTH) return out;
+  if (node.password) return out;
   const children = node.children || [];
   if (children.length === 0) {
     const text = (node.text || '').trim();
@@ -111,9 +130,14 @@ function collectMessages(node, depth, out) {
   return out;
 }
 
-function messageIn(node) {
-  const found = collectMessages(node, 0, []);
-  return found.length ? found.reduce((a, b) => (b.length > a.length ? b : a)) : null;
+// The one message inside the pressed node: the longest block in a bubble, and
+// nothing at all when the press landed on a conversation.
+function messageIn(node, depth = 0) {
+  const found = collectMessages(node, depth, []);
+  if (!found.length) return null;
+  if (isTall(node) && found.length > 1) return null;
+  if (found.length > MAX_PARTS) return null;
+  return found.reduce((a, b) => (b.length > a.length ? b : a));
 }
 
 function longPressedMessage(press) {
@@ -121,12 +145,15 @@ function longPressedMessage(press) {
   return messageIn(press, 0);
 }
 
-function decide({ whole = '', start = -1, end = -1, event = null, longPress = null, lastOffered = null }) {
-  const text = (event && selectedFromEvent(event)) ||
-    selectedRange(whole, start, end) ||
-    longPressedMessage(longPress);
-  if (!text) return { offer: false, reason: 'nothing is selected' };
-  if (text.length < MIN_CHARS) return { offer: false, reason: `shorter than ${MIN_CHARS} characters` };
+function decide({ whole = '', start = -1, end = -1, password = false, event = null, longPress = null, lastOffered = null }) {
+  // selectionFrom(), then the pressed bubble — and the first answer long enough
+  // to be a message wins. A long press in WhatsApp selects the word under the
+  // finger too, so asking only the selection offered one word, refused it for
+  // being short, and never read the bubble.
+  const selected = (event && selectedFromEvent(event)) || selectedRange(whole, start, end, password);
+  const pressed = longPressedMessage(longPress);
+  const text = [selected, pressed].find((t) => t && t.length >= MIN_CHARS) || null;
+  if (!text) return { offer: false, reason: `nothing ${MIN_CHARS}+ characters was pressed` };
   if (text === lastOffered) return { offer: false, reason: 'the same range again' };
   return { offer: true, text, chip: `Bust this: ${preview(text)}` };
 }
@@ -137,6 +164,12 @@ const GMAIL = 'Dear Sam, thank you for the invoice. It has been approved and wil
 const OUTLOOK = 'Hi, I cannot make the meeting tomorrow. Can we move it to Thursday afternoon instead?';
 const MULTILINE = 'I never said that.\n\nYou are remembering it wrong, and you know it.';
 const CODE = '483 921';
+const NOTHING = `nothing ${MIN_CHARS}+ characters was pressed`;
+
+// A bubble: a frame that fills part of the screen.
+const bubble = (children) => ({ eventType: 'longClicked', bounds: { top: 700, bottom: 820 }, children });
+// A conversation list: the whole screen, one message per row.
+const conversation = (children) => ({ eventType: 'longClicked', bounds: { top: 80, bottom: 1900 }, children });
 
 const scenarios = [
   {
@@ -158,17 +191,17 @@ const scenarios = [
   {
     name: 'one word selected',
     input: { whole: WHATSAPP, start: 0, end: 5 },
-    expect: { offer: false, reason: `shorter than ${MIN_CHARS} characters` },
+    expect: { offer: false, reason: NOTHING },
   },
   {
     name: 'a verification code selected',
     input: { whole: CODE, start: 0, end: CODE.length },
-    expect: { offer: false, reason: `shorter than ${MIN_CHARS} characters` },
+    expect: { offer: false, reason: NOTHING },
   },
   {
     name: 'a web view exposing no range anywhere',
     input: { whole: GMAIL, start: -1, end: -1 },
-    expect: { offer: false, reason: 'nothing is selected' },
+    expect: { offer: false, reason: NOTHING },
   },
   {
     // Gmail draws mail in a WebView: the words arrive as the event's own text.
@@ -194,32 +227,32 @@ const scenarios = [
   {
     name: 'an event with a range but no words',
     input: { whole: '', event: { from: 0, to: 40, text: '' } },
-    expect: { offer: false, reason: 'nothing is selected' },
+    expect: { offer: false, reason: NOTHING },
   },
   {
     name: 'an event with no range at all',
     input: { whole: '', event: { from: -1, to: -1, text: GMAIL } },
-    expect: { offer: false, reason: 'nothing is selected' },
+    expect: { offer: false, reason: NOTHING },
   },
   {
     name: 'a stale range past the end of the text',
     input: { whole: MESSENGER, start: 0, end: MESSENGER.length + 40 },
-    expect: { offer: false, reason: 'nothing is selected' },
+    expect: { offer: false, reason: NOTHING },
   },
   {
     name: 'a range that ends before it starts',
     input: { whole: MESSENGER, start: 30, end: 10 },
-    expect: { offer: false, reason: 'nothing is selected' },
+    expect: { offer: false, reason: NOTHING },
   },
   {
     name: 'an empty node (a picture with no caption)',
     input: { whole: '', start: 0, end: 0 },
-    expect: { offer: false, reason: 'nothing is selected' },
+    expect: { offer: false, reason: NOTHING },
   },
   {
     name: 'a selection of only spaces',
     input: { whole: '                        ', start: 0, end: 24 },
-    expect: { offer: false, reason: 'nothing is selected' },
+    expect: { offer: false, reason: NOTHING },
   },
   {
     name: 'a selection padded with spaces is trimmed first',
@@ -227,20 +260,32 @@ const scenarios = [
     expect: { offer: true, text: MESSENGER },
   },
   {
-    // The case that mattered most: a long press in WhatsApp that reports no
-    // range anywhere, where the pressed bubble is the message.
+    name: 'a word in a password field',
+    input: { whole: 'my-long-passphrase', start: 0, end: 18, password: true },
+    expect: { offer: false, reason: NOTHING },
+  },
+  {
+    // A long press that reports no range anywhere, the pressed bubble being the
+    // message itself.
     name: 'a WhatsApp bubble long-pressed, no range reported',
     input: { whole: '', start: -1, end: -1, longPress: { eventType: 'longClicked', children: [], text: WHATSAPP } },
     expect: { offer: true, text: WHATSAPP },
   },
   {
-    // The fault that kept the pill out of the three apps the person named most:
     // WhatsApp, Messenger and Instagram wrap the bubble's words in a container,
     // and a childless-only rule never fired there.
     name: 'a long press on the wrapper around a WhatsApp bubble',
+    input: { whole: '', start: -1, end: -1, longPress: bubble([{ text: WHATSAPP }, { text: '12:04' }]) },
+    expect: { offer: true, text: WHATSAPP },
+  },
+  {
+    // The fault that kept the pill out of WhatsApp even after the wrapper was
+    // read: the long press selects the word under the finger first, and that
+    // word was refused for being short — and the bubble was never asked.
+    name: 'a word selected by the long press, the bubble under it',
     input: {
-      whole: '', start: -1, end: -1,
-      longPress: { eventType: 'longClicked', children: [{ text: WHATSAPP }, { text: '12:04' }] },
+      whole: WHATSAPP, start: 0, end: 5,
+      longPress: bubble([{ text: WHATSAPP }, { text: '12:04' }]),
     },
     expect: { offer: true, text: WHATSAPP },
   },
@@ -255,28 +300,60 @@ const scenarios = [
     name: 'a long press on a bubble that quotes an earlier message',
     input: {
       whole: '', start: -1, end: -1,
-      longPress: {
-        eventType: 'longClicked',
-        children: [{ text: 'You: I will be there by six.' }, { text: WHATSAPP }, { text: '12:04' }],
-      },
+      longPress: bubble([{ text: 'You: I will be there by six.' }, { text: WHATSAPP }, { text: '12:04' }]),
     },
     expect: { offer: true, text: WHATSAPP },
   },
   {
+    // Some apps report the press on the list rather than the row. The longest
+    // message in a chat is not the one the finger was on, so nothing is offered.
+    name: 'a long press that lands on the whole conversation',
+    input: {
+      whole: '', start: -1, end: -1,
+      longPress: conversation([{ text: WHATSAPP }, { text: MESSENGER }, { text: GMAIL }]),
+    },
+    expect: { offer: false, reason: NOTHING },
+  },
+  {
+    name: 'a screen-tall press holding one message',
+    input: {
+      whole: '', start: -1, end: -1,
+      longPress: conversation([{ text: WHATSAPP }]),
+    },
+    expect: { offer: true, text: WHATSAPP },
+  },
+  {
+    name: 'a bubble holding more blocks than a bubble can',
+    input: {
+      whole: '', start: -1, end: -1,
+      longPress: bubble([
+        { text: WHATSAPP }, { text: MESSENGER }, { text: GMAIL },
+        { text: OUTLOOK }, { text: MULTILINE },
+      ]),
+    },
+    expect: { offer: false, reason: NOTHING },
+  },
+  {
     name: 'a long press on a whole thread',
     input: { whole: '', start: -1, end: -1, longPress: { eventType: 'longClicked', children: [], text: 'y'.repeat(5000) } },
-    expect: { offer: false, reason: 'nothing is selected' },
+    expect: { offer: false, reason: NOTHING },
   },
   {
     name: 'a long press on a short row',
     input: { whole: '', start: -1, end: -1, longPress: { eventType: 'longClicked', children: [], text: 'Hi' } },
-    // Too short to be a message, so the pressed node route refuses it outright.
-    expect: { offer: false, reason: 'nothing is selected' },
+    expect: { offer: false, reason: NOTHING },
   },
   {
     name: 'the same range offered a second time',
     input: { whole: WHATSAPP, start: 0, end: WHATSAPP.length, lastOffered: WHATSAPP },
     expect: { offer: false, reason: 'the same range again' },
+  },
+  {
+    // After the pill has gone, the same message must be offered again: holding
+    // the text against it made the second press look broken.
+    name: 'the same message pressed again after the pill went',
+    input: { whole: WHATSAPP, start: 0, end: WHATSAPP.length, lastOffered: null },
+    expect: { offer: true, text: WHATSAPP },
   },
   {
     name: 'a multi-line message becomes one line',
@@ -311,8 +388,13 @@ const pins = [
     'a range that is not a real selection is refused, in the Kotlin'],
   [/return whole\.substring\(start, end\)\.trim\(\)\.ifEmpty \{ null \}/,
     'the words are the selected range, trimmed — never the whole node'],
-  [/if \(text\.length < MIN_CHARS\) return/, 'the length guard is the constant this suite read'],
+  [/\.firstOrNull \{ it\.length >= MIN_CHARS \}/,
+    'the first answer long enough to be a message wins, so a short selection never buries the bubble'],
+  [/listOfNotNull\(selectionFrom\(event\), longPressedMessage\(event\)\)/,
+    'the selection and the pressed bubble are both asked, in that order'],
   [/if \(text == lastOffered\) return/, 'the same range is offered once'],
+  [/private fun hideChip\(\) \{[\s\S]*?lastOffered = null/,
+    'the pill clearing itself lets the same message be offered again'],
   [/oneLine\.take\(PREVIEW_CHARS\) \+ "…"/, 'the pill cuts at PREVIEW_CHARS and says so'],
   [/text\.replace\(Regex\("\\\\s\+"\), " "\)/, 'the pill collapses whitespace onto one line'],
 
@@ -326,15 +408,18 @@ const pins = [
   [/event\.text\.firstOrNull\(\)\?\.toString\(\)\.orEmpty\(\)/, 'the words are taken from the event'],
 
   // The long-press route: the pressed bubble itself, in an app with no range.
-  [/selectionFrom\(event\) \?: longPressedMessage\(event\) \?: return/,
-    'a long press is tried before nothing is offered'],
   [/if \(event\.eventType != AccessibilityEvent\.TYPE_VIEW_LONG_CLICKED\) return null/,
     'only a long press takes the pressed node'],
   [/return messageIn\(node, 0\)/, 'a long press is read from the pressed node and from the message inside it'],
   [/return found\.maxByOrNull \{ it\.length \}/,
     'the longest block in the pressed bubble is the message body, so a quote and a time are skipped'],
   [/if \(text\.length in MIN_CHARS\.\.MAX_NODE_CHARS\) out\.add\(text\)/,
-    'a leaf is a message only within the length a message has, so a thread is refused'],
+    'a block is a message only within the length a message has, so a thread is refused'],
+  [/if \(isTall\(node\) && found\.size > 1\) return null/,
+    'a screen-tall press holding several messages is a conversation, and is refused'],
+  [/if \(found\.size > MAX_PARTS\) return null/,
+    'a press holding more blocks than a bubble can is refused'],
+  [/if \(node\.isPassword\) return/, 'a password field is never read, and never offered'],
 
   // Where the selection is looked for.
   [/AccessibilityEvent\.TYPE_VIEW_TEXT_SELECTION_CHANGED/, 'selection changes are watched'],
@@ -350,6 +435,9 @@ const pins = [
   [/FLAG_NOT_FOCUSABLE/, 'the pill never takes the keyboard from the app underneath'],
   [/postDelayed\(hideChipLater, VISIBLE_FOR_MS\)/, 'the pill takes itself down'],
   [/if \(view\.isAttachedToWindow\) manager\.updateViewLayout\(view, params\)/, 'one pill is reused, not stacked'],
+  [/params\.y = if \(anchor\.bottom \+ dp\(56\) < screen\)/,
+    'the pill lands beside the pressed message, and above it near the bottom edge'],
+  [/showChip\(text, anchorFor\(event\)\)/, 'the pill is given where the pressed words are'],
 
   // The hand-over.
   [/action = MainActivity\.ACTION_ANALYSE_SELECTION/, 'the tap starts the app with its own action'],
@@ -386,12 +474,13 @@ const filePins = [
 ];
 for (const [source, pattern, label] of filePins) ok(pattern.test(source), label);
 
-// The apps the owner named: WhatsApp, Messenger, the phone's own messages, and
-// mail — plus the ones that carry the same conversations.
+// The apps the owner named: WhatsApp, Messenger, Instagram, the phone's own
+// messages, and mail — plus the ones that carry the same conversations.
 for (const pkg of [
   'com.whatsapp',
   'com.whatsapp.w4b',
   'com.facebook.orca',
+  'com.instagram.android',
   'com.google.android.apps.messaging',
   'com.android.mms',
   'com.google.android.gm',
@@ -409,17 +498,17 @@ console.log('');
 console.log('Selection chip — the decision executed, and every rule pinned to the source');
 console.log('');
 console.log(`source  ${source}`);
-console.log(`pinned  MIN_CHARS=${MIN_CHARS}  PREVIEW_CHARS=${PREVIEW_CHARS}  MAX_DEPTH=${MAX_DEPTH}  VISIBLE_FOR_MS=${VISIBLE_FOR_MS}`);
+console.log(`pinned  MIN_CHARS=${MIN_CHARS}  PREVIEW_CHARS=${PREVIEW_CHARS}  MAX_DEPTH=${MAX_DEPTH}  MAX_PARTS=${MAX_PARTS}  TALL=${TALL_FRACTION}  VISIBLE_FOR_MS=${VISIBLE_FOR_MS}`);
 console.log('');
 console.log('the cases that actually happen:');
 for (const result of scenarioResults) {
   const mark = result.pass ? 'ok  ' : 'FAIL';
   const verdict = result.got.offer ? `offered   "${result.got.chip.slice(0, 52)}…"` : `not offered  (${result.got.reason})`;
-  console.log(`  ${mark} ${result.name.padEnd(46)} ${verdict}`);
+  console.log(`  ${mark} ${result.name.padEnd(50)} ${verdict}`);
 }
 console.log('');
 console.log('the rules those cases rest on, each pinned to its own line:');
-for (const note of notes.slice(scenarios.length + 3)) {
+for (const note of notes.slice(constCount + scenarios.length + 3)) {
   console.log(`  ok   ${note.label}${note.detail ? ` — ${note.detail}` : ''}`);
 }
 console.log('');

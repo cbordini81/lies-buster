@@ -4,6 +4,8 @@ import android.accessibilityservice.AccessibilityService
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.PixelFormat
+import android.graphics.Rect
+import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.Looper
@@ -16,8 +18,8 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.TextView
 
 // The chip that appears over a message the person has just selected inside
-// another app: WhatsApp, Messenger, Messages, Gmail, Outlook, Telegram, Signal,
-// Instagram.
+// another app: WhatsApp, Messenger, Instagram, Telegram, the phone's own
+// Messages, Gmail, Outlook.
 //
 // Android gives no app a way to add a row to another app's own long-press menu.
 // The one thing that can be drawn on top of another app is an accessibility
@@ -25,8 +27,8 @@ import android.widget.TextView
 // accessibility service. So this is that service, and it does exactly two
 // things:
 //
-//   1. reads the range the person selected — never the screen around it, never
-//      anything while they are not selecting;
+//   1. reads the one message the person pressed — never the screen around it,
+//      never a conversation, never anything while they are not pressing;
 //   2. draws one pill, "Bust this: …", which opens Lies Buster with that text in
 //      the message box.
 //
@@ -39,9 +41,10 @@ import android.widget.TextView
 // Settings → Accessibility → Lies Buster. Android will not let an app do this
 // quietly, and it should not.
 //
-// The decision this class makes — is this a message worth offering? — is held
-// against the shipped source by tests/selection-chip.test.mjs, which parses this
-// file and executes the same rules. Nothing here may drift from it.
+// The decision this class makes — is this a message worth offering, and which
+// one? — is held against the shipped source by tests/selection-chip.test.mjs,
+// which parses this file and executes the same rules. Nothing here may drift
+// from it.
 class SelectionService : AccessibilityService() {
 
     private val main = Handler(Looper.getMainLooper())
@@ -49,7 +52,6 @@ class SelectionService : AccessibilityService() {
     // One pill, reused. Kept after it is removed from the window so the next
     // selection does not rebuild it.
     private var chip: TextView? = null
-    private var chipParams: WindowManager.LayoutParams? = null
 
     // The words the pill currently carries, and the last words it was shown for,
     // so dragging a selection handle does not re-offer the same range twice.
@@ -75,12 +77,20 @@ class SelectionService : AccessibilityService() {
     }
 
     private fun offerSelection(event: AccessibilityEvent) {
-        val text = selectionFrom(event) ?: longPressedMessage(event) ?: return
-        if (text.length < MIN_CHARS) return
+        // Both routes are asked, and the first answer long enough to be a message
+        // wins. This order matters more than it looks: a long press in WhatsApp
+        // and Instagram also selects the word under the finger, so asking the
+        // selection first returned that one word, it was refused for being under
+        // MIN_CHARS, and the bubble itself was never read — the pill never
+        // appeared for a long press in the two apps it was built for. The bubble
+        // is now asked when the selection is too short to be a message.
+        val text = listOfNotNull(selectionFrom(event), longPressedMessage(event))
+            .firstOrNull { it.length >= MIN_CHARS }
+            ?: return
         if (text == lastOffered) return
         lastOffered = text
         pending = text
-        showChip(text)
+        showChip(text, anchorFor(event))
     }
 
     // The words the person selected, asked in three places because the three
@@ -121,38 +131,40 @@ class SelectionService : AccessibilityService() {
         return whole.substring(from, to).trim().ifEmpty { null }
     }
 
-    // The message the person long-pressed, in an app that never reports a range
-    // at all.
-    //
-    // Some apps hand over the pressed view as the message itself. WhatsApp,
-    // Messenger and Instagram do not: their bubble is a frame with a text view
-    // inside it. Taking only a childless node is what left those three with no
-    // pill at all — the apps the person most wanted it in — so the words are read
-    // from the pressed node when it holds them, and from the one message inside it
-    // when it does not.
+    // The message the person long-pressed, in an app that reports no range — or
+    // reports one too short to be the message they meant.
     private fun longPressedMessage(event: AccessibilityEvent): String? {
         if (event.eventType != AccessibilityEvent.TYPE_VIEW_LONG_CLICKED) return null
         val node = event.source ?: return null
         return messageIn(node, 0)
     }
 
-    // The words of one message, inside the pressed node.
+    // The one message inside the pressed node.
     //
-    // A bubble is often a frame with a text view inside it, and that same frame
-    // also holds the time, the sender's name, and — when the message is a reply —
-    // the message being quoted. Requiring everything in it to agree is what left
-    // a quoted reply with no pill at all. So every leaf long enough to be a
-    // message is collected and the longest is taken: the body is longer than the
-    // quote, the name and the time. One press is one bubble, so this reads the
-    // message the finger was on, never the conversation around it.
+    // A bubble is a frame holding a text view, and often the time, the sender's
+    // name, and — when it is a reply — the message being quoted. Every block in
+    // it long enough to be a message is collected and the longest is taken: the
+    // body is longer than the quote, the name and the time. Requiring them all to
+    // agree is what left a quoted reply with no pill at all.
+    //
+    // What is never taken is a conversation. Some apps report the press on the
+    // list rather than the row, and the longest message in a whole chat is not
+    // the one the finger was on — so a press on a screen-tall node is answered
+    // only when it holds a single message, and a press holding more blocks than a
+    // bubble can is refused outright.
     private fun messageIn(node: AccessibilityNodeInfo, depth: Int): String? {
         val found = ArrayList<String>(4)
         collectMessages(node, depth, found)
+        if (found.isEmpty()) return null
+        if (isTall(node) && found.size > 1) return null
+        if (found.size > MAX_PARTS) return null
         return found.maxByOrNull { it.length }
     }
 
     private fun collectMessages(node: AccessibilityNodeInfo, depth: Int, out: MutableList<String>) {
         if (depth > MAX_DEPTH) return
+        // A password field is never a message and is never offered.
+        if (node.isPassword) return
         if (node.childCount == 0) {
             val text = node.text?.toString()?.trim().orEmpty()
             if (text.length in MIN_CHARS..MAX_NODE_CHARS) out.add(text)
@@ -169,10 +181,11 @@ class SelectionService : AccessibilityService() {
     // guessed out of the rest of the screen, so a chat list row, a subject line
     // or a whole conversation can never become "the message".
     private fun selectedRange(node: AccessibilityNodeInfo?): String? {
-        val whole = node?.text?.toString().orEmpty()
+        if (node == null || node.isPassword) return null
+        val whole = node.text?.toString().orEmpty()
         if (whole.isEmpty()) return null
-        val start = node?.textSelectionStart ?: -1
-        val end = node?.textSelectionEnd ?: -1
+        val start = node.textSelectionStart
+        val end = node.textSelectionEnd
         if (start < 0 || end <= start || end > whole.length) return null
         return whole.substring(start, end).trim().ifEmpty { null }
     }
@@ -187,11 +200,28 @@ class SelectionService : AccessibilityService() {
         return null
     }
 
-    private fun showChip(text: String) {
+    // A node that fills most of the screen is a list of messages, not one bubble.
+    private fun isTall(node: AccessibilityNodeInfo): Boolean {
+        val bounds = Rect()
+        node.getBoundsInScreen(bounds)
+        val screen = resources.displayMetrics.heightPixels
+        return screen > 0 && bounds.height() > screen * TALL_FRACTION
+    }
+
+    // Where the pressed words are on screen, so the pill lands beside them
+    // instead of over the message the person is about to have read.
+    private fun anchorFor(event: AccessibilityEvent): Rect? {
+        val node = event.source ?: return null
+        val bounds = Rect()
+        node.getBoundsInScreen(bounds)
+        return if (bounds.width() > 0 && bounds.height() > 0) bounds else null
+    }
+
+    private fun showChip(text: String, anchor: Rect?) {
         val manager = windowManager ?: return
         val view = chip ?: buildChip().also { chip = it }
         view.text = getString(R.string.selection_chip, preview(text))
-        val params = chipParams ?: buildParams().also { chipParams = it }
+        val params = buildParams(anchor)
         try {
             if (view.isAttachedToWindow) manager.updateViewLayout(view, params)
             else manager.addView(view, params)
@@ -199,7 +229,6 @@ class SelectionService : AccessibilityService() {
             // A window the system refuses must cost the pill, never the service.
             Log.e(TAG, "The chip could not be shown", e)
             chip = null
-            chipParams = null
             return
         }
         main.removeCallbacks(hideChipLater)
@@ -210,9 +239,11 @@ class SelectionService : AccessibilityService() {
         val view = TextView(this)
         view.setTextColor(Color.parseColor("#0a0a0a"))
         view.textSize = 14f
+        view.setTypeface(null, Typeface.BOLD)
         view.setPadding(dp(18), dp(11), dp(18), dp(11))
         view.maxLines = 2
         view.ellipsize = TextUtils.TruncateAt.END
+        view.elevation = dp(8).toFloat()
         view.background = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
             cornerRadius = dp(24).toFloat()
@@ -222,17 +253,31 @@ class SelectionService : AccessibilityService() {
         return view
     }
 
-    private fun buildParams() = WindowManager.LayoutParams(
-        WindowManager.LayoutParams.WRAP_CONTENT,
-        WindowManager.LayoutParams.WRAP_CONTENT,
-        WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-            WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
-        PixelFormat.TRANSLUCENT
-    ).apply {
-        gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
-        // Clear of the gesture bar, so the pill is not under the home handle.
-        y = dp(120)
+    private fun buildParams(anchor: Rect?): WindowManager.LayoutParams {
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
+            PixelFormat.TRANSLUCENT
+        )
+        val screen = resources.displayMetrics.heightPixels
+        if (anchor != null) {
+            // Just under the message, and above it when the message sits low
+            // enough that the pill would otherwise fall off the screen.
+            params.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            params.y = if (anchor.bottom + dp(56) < screen) {
+                anchor.bottom + dp(8)
+            } else {
+                maxOf(dp(8), anchor.top - dp(56))
+            }
+        } else {
+            // No words to sit beside: clear of the gesture bar, in reach.
+            params.gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            params.y = dp(120)
+        }
+        return params
     }
 
     // One tap, and the app is in front with the words in its box.
@@ -262,6 +307,10 @@ class SelectionService : AccessibilityService() {
 
     private fun hideChip() {
         main.removeCallbacks(hideChipLater)
+        // A pill that has gone is not an answer. Holding the text against it meant
+        // the second long press on the same message offered nothing at all — the
+        // person pressed again, and the app looked broken.
+        lastOffered = null
         val manager = windowManager ?: return
         val view = chip ?: return
         try {
@@ -288,7 +337,6 @@ class SelectionService : AccessibilityService() {
     override fun onDestroy() {
         hideChip()
         chip = null
-        chipParams = null
         super.onDestroy()
     }
 
@@ -303,12 +351,19 @@ class SelectionService : AccessibilityService() {
         // How much of the message the pill shows before it is cut. Held too.
         private const val PREVIEW_CHARS = 60
 
-        // How far into the window the selection is looked for before giving up.
+        // How far into the tree the words are looked for before giving up.
         private const val MAX_DEPTH = 12
 
-        // The longest a single pressed node may be and still be a message. Longer
-        // than this is a thread or a document, not one bubble.
+        // The longest a single block may be and still be a message. Longer than
+        // this is a thread or a document, not one bubble.
         private const val MAX_NODE_CHARS = 2000
+
+        // How many message-sized blocks one bubble can hold: the body, a quoted
+        // reply, a sender's name, a subject line. More than this is a list.
+        private const val MAX_PARTS = 4
+
+        // Above this share of the screen, a pressed node is a conversation.
+        private const val TALL_FRACTION = 0.75f
 
         // Long enough to read and tap, short enough not to sit over the app.
         private const val VISIBLE_FOR_MS = 8000L
