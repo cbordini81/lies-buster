@@ -156,6 +156,21 @@ else
   rm -rf "$SWIFT_DIR"
 fi
 
+# 10. Every Swift file parses. The Apple-only ones cannot be type-checked here —
+#     they import UIKit and XCTest's UI classes, which no non-Apple toolchain
+#     has — but a syntax fault in them would otherwise surface only on a Mac, at
+#     archive time, as a failed build. Parsing catches that in a second.
+if [ -n "$SWIFTC" ]; then
+  PARSE_FAIL=0
+  for f in *.swift; do
+    if ! "$SWIFTC" -parse "$f" >/dev/null 2>&1; then
+      fail "$f does not parse"
+      PARSE_FAIL=1
+    fi
+  done
+  [ "$PARSE_FAIL" -eq 0 ] && ok "every Swift file parses ($(ls *.swift | wc -l | tr -d ' ') files)"
+fi
+
 # Every file the builds are made of, parsed and cross-checked: property lists and
 # entitlements through plistlib, XML through ElementTree, the shell scripts
 # through bash -n, the JavaScript through node --check, the source files brace-

@@ -231,6 +231,27 @@ targets:
         # entry.
         PRODUCT_MODULE_NAME: ShareExtension
 
+  # The share sheet, driven as a UI test.
+  #
+  # Not part of the app and not in the archive: this target exists so iOS itself
+  # can be asked whether the sheet lists the entry and whether tapping it opens
+  # the app. It is what run-share-sheet-test.sh runs, and what the build calls
+  # before uploading.
+  LiesBusterUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: ShareSheetUITests.swift
+    dependencies:
+      - target: LiesBuster
+    settings:
+      base:
+        # Its own id, unrelated to the app's: a test bundle needs to be unique,
+        # not to share a prefix with the app it drives.
+        PRODUCT_BUNDLE_IDENTIFIER: com.liesbuster.uitests
+        # Which app the test launches and brings to the front.
+        TEST_TARGET_NAME: LiesBuster
+
 # A shared scheme, so `xcodebuild -scheme LiesBuster` works on a freshly
 # generated project with nothing opened in Xcode first. Xcode only creates
 # schemes when a project is opened by hand, and a build machine never does.
@@ -243,3 +264,16 @@ schemes:
       config: Release
     archive:
       config: Release
+
+  # The share-sheet check on its own, so the sheet can be asked without
+  # archiving anything. Only the test action is set: this scheme never archives,
+  # so the UI test can never end up inside the app that is uploaded.
+  ShareSheetUI:
+    build:
+      targets:
+        LiesBuster: all
+        LiesBusterUITests: [test]
+    test:
+      config: Debug
+      targets:
+        - LiesBusterUITests

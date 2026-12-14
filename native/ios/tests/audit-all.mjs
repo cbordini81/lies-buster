@@ -543,6 +543,24 @@ const extensionScheme = (handoffSource.match(/(liesbuster):\/\//) || [])[1];
 check(declaredSchemes.includes('liesbuster'), `the app declares the ${declaredSchemes.join(', ')} scheme`);
 check(extensionScheme === 'liesbuster', 'the extension opens that same scheme');
 
+// The share sheet itself. XCUITest is the only thing that can ask iOS whether
+// the entry is in the sheet, so what is checked here is that the question is
+// still wired to be asked: the target, its scheme, the runner, and the build
+// that calls it. Without this the one check that proves the feature works is a
+// file nobody runs.
+check(/LiesBusterUITests:/.test(projectYml) && /type: bundle\.ui-testing/.test(projectYml),
+  'project.yml declares the share-sheet UI test target');
+check(/TEST_TARGET_NAME: LiesBuster/.test(projectYml), 'the UI test is told which app to launch');
+check(/^ {2}ShareSheetUI:/m.test(projectYml), 'the UI test has a scheme of its own');
+const sheetTest = readFileSync(join(IOS, 'ShareSheetUITests.swift'), 'utf8');
+check(/ActivityListView/.test(sheetTest), 'the UI test opens the share sheet itself');
+check(/runningForeground/.test(sheetTest), 'the UI test requires tapping the entry to open the app');
+const sheetRunner = readFileSync(join(IOS, 'run-share-sheet-test.sh'), 'utf8');
+check(/-scheme ShareSheetUI/.test(sheetRunner), 'the runner executes that scheme');
+check(/xcodebuild test/.test(sheetRunner), 'the runner runs the test, not just a build');
+const archiveScript = readFileSync(join(IOS, 'archive-and-upload.sh'), 'utf8');
+check(/run-share-sheet-test\.sh/.test(archiveScript), 'the build runs the share-sheet test before uploading');
+
 // The extension must be a share extension whose principal class is the class
 // that actually exists in the Swift file, module-qualified.
 check(schemePlist.NSExtensionPointIdentifier === 'com.apple.share-services', 'it is a share-services extension');

@@ -415,6 +415,13 @@ else
   else
     die "The link opened the app but the message never arrived: the app logged no capture."
   fi
+  # The sheet itself. The link check above proves the message travels; this
+  # proves the two facts no reading of the source can settle — that iOS lists
+  # the entry, and that tapping it opens the app. XCUITest drives the sheet by
+  # accessibility, so iOS is the one answering.
+  printf '\n'
+  bash run-share-sheet-test.sh || die "The share sheet does not list the app, or tapping it does not open it. Nothing was uploaded."
+
   xcrun simctl shutdown "$SIM" >/dev/null 2>&1 || true
 fi
 
