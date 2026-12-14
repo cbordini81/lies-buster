@@ -17,7 +17,12 @@ import StoreKit
 // already staged, so this only tells the screen to pick it up.
 extension Notification.Name {
     static let lbSharedTextReady = Notification.Name("lbSharedTextReady")
+    // Posted by liesbuster://diag, the app's own self-check.
+    static let lbDiagnosticRequested = Notification.Name("lbDiagnosticRequested")
 }
+
+// Set when the person asks the app to report on its own installed bundle.
+var lbDiagnosticRequested = false
 
 // The message a share link carried, if it carried one. The share extension puts
 // it in the link itself, so nothing has to be shared between the two bundles and
@@ -27,6 +32,18 @@ var lbPendingShareText: String?
 
 func lbCaptureSharedText(from url: URL) {
     guard url.scheme == "liesbuster" else { return }
+
+    // liesbuster://diag asks the app to say what its own installed bundle holds.
+    // Nothing on the phone, in Xcode or in the developer portal shows whether a
+    // build really carries a share extension that iOS will register, so the app
+    // reads its own copy and says it plainly. Opened by typing the link in
+    // Safari on the phone.
+    if url.host == "diag" {
+        lbDiagnosticRequested = true
+        NotificationCenter.default.post(name: .lbDiagnosticRequested, object: nil)
+        return
+    }
+
     guard let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems,
           let text = items.first(where: { $0.name == "text" })?.value,
           !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
@@ -239,9 +256,47 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         ) { [weak self] _ in
             self?.deliverSharedText()
         }
+        NotificationCenter.default.addObserver(
+            forName: .lbDiagnosticRequested, object: nil, queue: .main
+        ) { [weak self] _ in self?.showShareDiagnostic() }
 
         webView.load(URLRequest(url: liveURL))
+    }
 
+    // A link opened at a cold launch arrives before this screen exists, so the
+    // request is answered here instead, once the view is actually on screen.
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        guard lbDiagnosticRequested else { return }
+        showShareDiagnostic()
+    }
+
+    // What this installed build carries. A share extension that iOS refuses is
+    // silent everywhere else — the build succeeds, the app installs, and no
+    // share sheet ever lists it — so the app reads its own bundle and answers.
+    private func showShareDiagnostic() {
+        lbDiagnosticRequested = false
+        var lines: [String] = []
+        let appex = Bundle.main.builtInPlugInsURL?.appendingPathComponent("ShareExtension.appex")
+        if let appex = appex, let info = Bundle(url: appex)?.infoDictionary {
+            let extensionInfo = info["NSExtension"] as? [String: Any] ?? [:]
+            let attributes = extensionInfo["NSExtensionAttributes"] as? [String: Any] ?? [:]
+            let rule = attributes["NSExtensionActivationRule"] as? [String: Any] ?? [:]
+            lines.append("Share entry: IN THIS BUILD")
+            lines.append("Bundle id: \(info["CFBundleIdentifier"] as? String ?? "missing")")
+            lines.append("Bundle type: \(info["CFBundlePackageType"] as? String ?? "missing")")
+            lines.append("Point: \(extensionInfo["NSExtensionPointIdentifier"] as? String ?? "missing")")
+            lines.append("Class: \(extensionInfo["NSExtensionPrincipalClass"] as? String ?? "missing")")
+            lines.append("Reads text: \(rule["NSExtensionActivationSupportsText"] == nil ? "missing" : "yes")")
+            lines.append("Extension version: \(info["CFBundleShortVersionString"] as? String ?? "?") (\(info["CFBundleVersion"] as? String ?? "?"))")
+        } else {
+            lines.append("Share entry: NOT IN THIS BUILD")
+            lines.append("This build carries no share extension at all, so no share sheet can list it.")
+        }
+        lines.append("App version: \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?") (\(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"))")
+        let sheet = UIAlertController(title: "Lies Buster share check", message: lines.joined(separator: "\n"), preferredStyle: .alert)
+        sheet.addAction(UIAlertAction(title: "OK", style: .default))
+        present(sheet, animated: true)
     }
 
     // One call from the page: resolve it with the store and answer in place.
