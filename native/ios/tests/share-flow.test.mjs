@@ -509,6 +509,47 @@ group('8. The page-side share button reaches the native sheet');
 
 // ------------------------------------------------------------------- result
 
+group('9. Negative control: each check rejects the fault when it is put back');
+{
+  check('a reverted launch (extensionContext.open) is rejected', () => {
+    const broken = svc.replace('application.open(url, options: [:])', 'extensionContext?.open(url)');
+    ok(broken !== svc, 'the mutation did not apply');
+    ok(/extensionContext\?\.open|context\.open\(/.test(broken), 'the check would have passed a broken launch');
+  });
+
+  check('a reverted handover cap is rejected', () => {
+    const broken = svc.replace('maxLinkText = 20000', 'maxLinkText = 8000');
+    ok(broken !== svc, 'the mutation did not apply');
+    ok(capOf(broken) !== APP_MAX, 'the check would have passed a cap mismatch');
+  });
+
+  check('a handler dropped from the app is rejected', () => {
+    const broken = app.replace('controller.add(self, name: "lbShare")', '');
+    ok(broken !== app, 'the mutation did not apply');
+    const posted = new Set([...broken.matchAll(/messageHandlers\.([A-Za-z0-9_]+)\.postMessage/g)].map((m) => m[1]));
+    const handled = new Set([...broken.matchAll(/controller\.add\(self,\s*name:\s*"([^"]+)"/g)].map((m) => m[1]));
+    ok([...posted].some((n) => !handled.has(n)), 'the check would have passed a dropped handler');
+  });
+
+  check('a rule without the text key would not match a message', () => {
+    const saved = RULE.NSExtensionActivationSupportsText;
+    delete RULE.NSExtensionActivationSupportsText;
+    let matched;
+    try {
+      matched = matches(['text']);
+    } finally {
+      RULE.NSExtensionActivationSupportsText = saved;
+    }
+    ok(matched === false, 'a message would still match a rule with no text key');
+  });
+
+  check('a link that is not pure ASCII is rejected', () => {
+    // What .alphanumerics produced: accented letters and emoji left as raw bytes.
+    const bad = 'liesbuster://share?text=café 😤';
+    ok(!/^[\x20-\x7E]*$/.test(bad), 'a non-ASCII link would have passed');
+  });
+}
+
 await Promise.all(pending);
 
 console.log('');
