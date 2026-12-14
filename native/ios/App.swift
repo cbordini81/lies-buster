@@ -304,13 +304,13 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         if let appex = appex, let info = Bundle(url: appex)?.infoDictionary {
             let extensionInfo = info["NSExtension"] as? [String: Any] ?? [:]
             let attributes = extensionInfo["NSExtensionAttributes"] as? [String: Any] ?? [:]
-            let rule = attributes["NSExtensionActivationRule"] as? [String: Any] ?? [:]
+            let rule = attributes["NSExtensionActivationRule"]
             lines.append("Share entry: IN THIS BUILD")
             lines.append("Bundle id: \(info["CFBundleIdentifier"] as? String ?? "missing")")
             lines.append("Bundle type: \(info["CFBundlePackageType"] as? String ?? "missing")")
             lines.append("Point: \(extensionInfo["NSExtensionPointIdentifier"] as? String ?? "missing")")
             lines.append("Class: \(extensionInfo["NSExtensionPrincipalClass"] as? String ?? "missing")")
-            lines.append("Reads text: \(rule["NSExtensionActivationSupportsText"] == nil ? "missing" : "yes")")
+            lines.append("Rule: \(ruleDescription(rule))")
             lines.append("Extension version: \(info["CFBundleShortVersionString"] as? String ?? "?") (\(info["CFBundleVersion"] as? String ?? "?"))")
         } else {
             lines.append("Share entry: NOT IN THIS BUILD")
@@ -320,6 +320,28 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         let sheet = UIAlertController(title: "Lies Buster share check", message: lines.joined(separator: "\n"), preferredStyle: .alert)
         sheet.addAction(UIAlertAction(title: "OK", style: .default))
         present(sheet, animated: true)
+    }
+
+    // The activation rule as it is actually written.
+    //
+    // This check read the rule as a dictionary, which is what it used to be. The
+    // rule is a predicate now — a string — so the cast failed, the rule came back
+    // empty and the screen said "Reads text: missing" for every build ever made,
+    // however correct the rule was. The app's own self-check was the thing
+    // telling the person the share entry was broken. It now reads the value that
+    // is there and says which form it is in, because a dictionary is the fault
+    // itself: Apple ANDs its keys, so no share can ever satisfy one.
+    private func ruleDescription(_ rule: Any?) -> String {
+        if let predicate = rule as? String {
+            let types = ["public.text", "public.url", "public.image", "public.data", "public.item"]
+                .filter { predicate.contains($0) }
+                .count
+            return "predicate, \(predicate.count) characters, \(types) item types"
+        }
+        if let dictionary = rule as? [String: Any] {
+            return "DICTIONARY of \(dictionary.count) keys - Apple ANDs these, so no share can match"
+        }
+        return "missing"
     }
 
     // The phone's own share sheet, opened from the page.

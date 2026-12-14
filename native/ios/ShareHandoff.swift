@@ -123,6 +123,18 @@ enum ShareLink {
                 total += 1
             } else {
                 switch scalar.value {
+                // One UTF-8 byte, three characters of link. This case was
+                // missing, and everything it should have covered fell into the
+                // four-byte branch below: a space, a comma, a full stop, an
+                // apostrophe and a newline were each counted as TWELVE
+                // characters of link instead of three. Ordinary prose was
+                // therefore estimated at roughly twice its real length, hit the
+                // ceiling at about a third of the message it should have carried,
+                // and a perfectly shareable email was refused and copied instead
+                // of opened. Letters and digits were the only characters the
+                // estimate had ever been right about — and they were the only
+                // ones the tests used.
+                case 0..<0x80: total += 3
                 case 0x80..<0x800: total += 2 * 3
                 case 0x800..<0x10000: total += 3 * 3
                 default: total += 4 * 3

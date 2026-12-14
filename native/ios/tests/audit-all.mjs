@@ -618,6 +618,17 @@ check(/ASSETCATALOG_COMPILER_APPICON_NAME:\s*AppIcon/.test(projectYml),
 check(/MARKETING_VERSION/.test(projectYml) && /CURRENT_PROJECT_VERSION/.test(projectYml),
   'project.yml sets both version keys');
 
+// The two faults found by reading the shipping code, held so neither can come
+// back. Both were invisible to every test that existed: the link fixtures were
+// letters, digits and emoji, so the length estimate was never asked about a
+// space; and the self-check's cast to a dictionary failed silently and reported
+// the rule missing however correct it was.
+check(/case 0\.\.<0x80: total \+= 3/.test(handoffSource),
+  'the link-length estimate counts an ASCII character as 3 characters, not 12');
+check(!/NSExtensionActivationRule"\] as\? \[String: Any\]/.test(appSwift),
+  'the app self-check reads the rule as the predicate it is, not as a dictionary');
+check(/ruleDescription/.test(appSwift), 'the self-check says which form the rule is in');
+
 // The version is written in three places, and they disagreed: the checked-in
 // Xcode project said 4.3 while project.yml and the archive said 4.5. The project
 // is not decoration — run-in-simulator.sh falls back to it when xcodegen is not

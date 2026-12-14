@@ -221,6 +221,40 @@ struct ShareHandoffTests {
             try expectEqual(ShareLink.url(for: oversized).absoluteString, ShareLink.base, "url")
             try expect(ShareLink.text(from: ShareLink.url(for: oversized)) == nil, "an oversized message leaked into the link")
         }
+        // The estimate must agree with the encoder, character for character.
+        //
+        // It did not, and no test could see it: every fixture above is letters,
+        // digits or emoji. A space, a comma, a full stop and a newline were each
+        // counted as twelve characters of link instead of three, so ordinary
+        // prose was estimated at about twice its real length, crossed the ceiling
+        // at roughly a third of the message it should have carried, and a
+        // shareable email was refused and copied instead of opened. Comparing the
+        // two functions over every kind of character is the check that cannot
+        // miss it again.
+        check("the length estimate is exactly the encoded length, for every kind of character") {
+            let samples = [
+                "Hello there, how are you?",
+                "He said: \"I was at work\" — 100% true #nottrue",
+                "line one\nline two\r\nline three",
+                "plus+sign & ampersand = equals ? question",
+                "emoji 😤🔥 cafe\u{301} nai\u{308}ve 日本語",
+                String(repeating: " ", count: 100),
+                String(repeating: "x", count: 1000),
+                String(repeating: "word ", count: 400),
+                String(repeating: "\u{1F620}", count: 100),
+            ]
+            for sample in samples {
+                let label = sample.count > 24 ? "\(sample.count) characters" : "\"\(sample)\""
+                try expectEqual(ShareLink.encodedLength(sample), ShareLink.encode(sample).count, "encoded length of \(label)")
+            }
+        }
+        check("ordinary prose of 3,000 characters is carried, not refused") {
+            let prose = String(repeating: "I told you I was at work, and you did not believe me. ", count: 60)
+            try expect(prose.count > 3_000, "the fixture is meant to be long prose")
+            try expect(ShareLink.encodedLength(prose) < ShareLink.maxLink,
+                       "the estimate overcounts ordinary prose, so a real message would be refused")
+            try expect(!ShareLink.overLimit(prose), "3,000 characters of prose was refused")
+        }
         check("the page accepts exactly the number the extension hands over") {
             // native/ios -> native -> the repository root, where src/ lives.
             let handoff = iosDirectory.deletingLastPathComponent().deletingLastPathComponent()
