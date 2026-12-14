@@ -122,6 +122,9 @@ function fakePage({ textarea = true, pathname = '/analyze', handoff = false } = 
   if (textarea) fields['message-text'] = new FakeTextArea();
   const location = {
     pathname,
+    // A real location always has a search string — empty when the address
+    // carries no query. Without it here the fake page was not a page.
+    search: '',
     href: `https://liesbuster.com${pathname}`,
     assigned: null,
     assign(u) {

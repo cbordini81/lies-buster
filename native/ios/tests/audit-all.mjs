@@ -634,6 +634,10 @@ check(files.some((f) => f.endsWith('AppIcon-1024.png')), 'the 1024px icon is in 
 // The pre-flight must actually run both mechanical checks before an archive.
 const preflight = readFileSync(join(IOS, 'check-bridge.sh'), 'utf8');
 check(/tests\/share-flow\.test\.mjs/.test(preflight), 'the pre-flight runs the share-path suite');
+// The end-to-end harness executes the shell's injected script and the page's
+// handoff against each other. A pre-flight that stopped running it would leave
+// the one test that catches a quoting fault unrun.
+check(/tests\/share-e2e\.test\.mjs/.test(preflight), 'the pre-flight runs the end-to-end handover suite');
 check(/tests\/audit-all\.mjs/.test(preflight), 'the pre-flight runs this audit');
 const archiver = readFileSync(join(IOS, 'archive-and-upload.sh'), 'utf8');
 check(/bash check-bridge\.sh/.test(archiver), 'the archive script runs the pre-flight before building');

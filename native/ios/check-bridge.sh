@@ -127,12 +127,14 @@ if ! command -v node >/dev/null 2>&1; then
   fail "node is not installed, so the share path cannot be executed before building — run: brew install node"
 else
   SHARE_LOG="$(mktemp)"
-  if node tests/share-flow.test.mjs > "$SHARE_LOG" 2>&1; then
-    ok "share path tests pass ($(grep -c 'PASS' "$SHARE_LOG") executed checks)"
-  else
-    cat "$SHARE_LOG"
-    fail "the share path tests fail — see the failures above"
-  fi
+  for suite in tests/share-flow.test.mjs tests/share-e2e.test.mjs; do
+    if node "$suite" > "$SHARE_LOG" 2>&1; then
+      ok "$suite passes ($(grep -c 'PASS' "$SHARE_LOG") executed checks)"
+    else
+      cat "$SHARE_LOG"
+      fail "$suite fails — see the failures above"
+    fi
+  done
   rm -f "$SHARE_LOG"
 fi
 
