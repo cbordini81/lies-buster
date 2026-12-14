@@ -148,7 +148,7 @@ else
   # that passes alone but not in sequence is caught here.
   # share-failure-modes names one variable per check: every way a share can fail
   # that the other suites do not already reach.
-  for suite in tests/share-coverage.test.mjs tests/project-graph.test.mjs tests/share-flow.test.mjs tests/share-e2e.test.mjs tests/end-to-end-transcript.mjs tests/share-failure-modes.test.mjs; do
+  for suite in tests/share-coverage.test.mjs tests/project-graph.test.mjs tests/share-flow.test.mjs tests/share-e2e.test.mjs tests/end-to-end-transcript.mjs tests/share-failure-modes.test.mjs tests/selection-chip.test.mjs; do
     if node "$suite" > "$SHARE_LOG" 2>&1; then
       # A suite marks a check PASS or ok; both are a check that ran.
       ok "$suite passes ($(grep -cE '(PASS|ok  )' "$SHARE_LOG") executed checks)"

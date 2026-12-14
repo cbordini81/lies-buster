@@ -9,7 +9,7 @@
      flagRetrieveInteractiveWindows is what lets the service read the words of the
      message under the person's finger; without it the selection arrives empty. -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
-    android:accessibilityEventTypes="typeViewTextSelectionChanged|typeViewClicked"
+    android:accessibilityEventTypes="typeViewTextSelectionChanged|typeViewLongClicked|typeViewClicked"
     android:accessibilityFeedbackType="feedbackGeneric"
     android:accessibilityFlags="flagDefault|flagRetrieveInteractiveWindows"
     android:canRetrieveWindowContent="true"

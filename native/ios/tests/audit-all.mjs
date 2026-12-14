@@ -789,6 +789,13 @@ check(/ACTION_ANALYSE_SELECTION/.test(selectionService) && /ACTION_ANALYSE_SELEC
 check(/EXTRA_SELECTION_TEXT/.test(mainActivity), 'that activity reads the extra the chip sends');
 check(!/deceptionAnalyze|Analysis\.create/.test(selectionService),
   'the service never analyses: the tap in the app does');
+check(/typeViewLongClicked/.test(serviceConfig), 'a long press that sets the selection is caught too');
+check(/rootInActiveWindow/.test(selectionService) && /deepestSelection/.test(selectionService),
+  'it looks in the window when the event names a container, so the pill still appears');
+check(/FLAG_ACTIVITY_CLEAR_TOP/.test(selectionService),
+  'the chip reuses the app the person already had instead of stacking a second copy');
+check(/tests\/selection-chip\.test\.mjs/.test(preflight),
+  'the pre-flight runs the chip decision suite');
 // Every resource the shell names must exist, or the build fails on a name that
 // reads correctly in the source and nowhere else.
 const usedStrings = new Set([

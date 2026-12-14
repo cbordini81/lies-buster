@@ -36,6 +36,10 @@ import android.widget.TextView
 // Nothing here runs until the person turns it on themselves, in
 // Settings → Accessibility → Lies Buster. Android will not let an app do this
 // quietly, and it should not.
+//
+// The decision this class makes — is this a message worth offering? — is held
+// against the shipped source by tests/selection-chip.test.mjs, which parses this
+// file and executes the same rules. Nothing here may drift from it.
 class SelectionService : AccessibilityService() {
 
     private val main = Handler(Looper.getMainLooper())
@@ -59,35 +63,55 @@ class SelectionService : AccessibilityService() {
         if (event == null) return
         when (event.eventType) {
             // A long press that selects words reports the range as it grows; a
-            // few apps only report the click that set it.
+            // few apps only report the press or the click that set it. All three
+            // are asked, because the one that arrives first differs by app.
             AccessibilityEvent.TYPE_VIEW_TEXT_SELECTION_CHANGED,
+            AccessibilityEvent.TYPE_VIEW_LONG_CLICKED,
             AccessibilityEvent.TYPE_VIEW_CLICKED -> offerSelection(event)
             else -> Unit
         }
     }
 
     private fun offerSelection(event: AccessibilityEvent) {
-        val node = event.source ?: return
-        val text = selectedRange(node) ?: return
-        // A word, a code or an address is not a message: the pill is for something
-        // worth reading.
-        if (text.length < 20) return
+        val text = selectionFrom(event) ?: return
+        if (text.length < MIN_CHARS) return
         if (text == lastOffered) return
         lastOffered = text
         pending = text
         showChip(text)
     }
 
+    // The words the person selected. The event's own node is asked first, then
+    // the window itself: several apps report the selection on a parent container
+    // and keep the range on the child, and reading only the event's source meant
+    // the pill never appeared in exactly those apps.
+    private fun selectionFrom(event: AccessibilityEvent): String? {
+        selectedRange(event.source)?.let { return it }
+        val root = rootInActiveWindow ?: return null
+        return deepestSelection(root, 0)
+    }
+
     // Only the words the person actually selected. A node whose selection range
     // is not exposed answers null and nothing is offered — the pill is never
-    // guessed out of the rest of the screen.
-    private fun selectedRange(node: AccessibilityNodeInfo): String? {
-        val whole = node.text?.toString().orEmpty()
+    // guessed out of the rest of the screen, so a chat list row, a subject line
+    // or a whole conversation can never become "the message".
+    private fun selectedRange(node: AccessibilityNodeInfo?): String? {
+        val whole = node?.text?.toString().orEmpty()
         if (whole.isEmpty()) return null
-        val start = node.textSelectionStart
-        val end = node.textSelectionEnd
+        val start = node?.textSelectionStart ?: -1
+        val end = node?.textSelectionEnd ?: -1
         if (start < 0 || end <= start || end > whole.length) return null
         return whole.substring(start, end).trim().ifEmpty { null }
+    }
+
+    private fun deepestSelection(node: AccessibilityNodeInfo, depth: Int): String? {
+        if (depth > MAX_DEPTH) return null
+        selectedRange(node)?.let { return it }
+        for (index in 0 until node.childCount) {
+            val child = node.getChild(index) ?: continue
+            deepestSelection(child, depth + 1)?.let { return it }
+        }
+        return null
     }
 
     private fun showChip(text: String) {
@@ -138,13 +162,23 @@ class SelectionService : AccessibilityService() {
         y = dp(120)
     }
 
+    // One tap, and the app is in front with the words in its box.
+    //
+    // CLEAR_TOP with SINGLE_TOP is what makes that the app the person already
+    // had: the shell answers onNewIntent, so the WebView keeps the page it was
+    // on. Without it every tap pushed another copy of the activity, and the back
+    // gesture then walked through stale screens.
     private fun openAnalyser() {
         val text = pending ?: return
         hideChip()
         val launch = Intent(this, MainActivity::class.java).apply {
             action = MainActivity.ACTION_ANALYSE_SELECTION
             putExtra(MainActivity.EXTRA_SELECTION_TEXT, text)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP
+            )
         }
         try {
             startActivity(launch)
@@ -167,7 +201,7 @@ class SelectionService : AccessibilityService() {
     // The message, on one line, short enough for a pill.
     private fun preview(text: String): String {
         val oneLine = text.replace(Regex("\\s+"), " ").trim()
-        return if (oneLine.length <= 60) oneLine else oneLine.take(60) + "…"
+        return if (oneLine.length <= PREVIEW_CHARS) oneLine else oneLine.take(PREVIEW_CHARS) + "…"
     }
 
     private fun dp(value: Int): Int =
@@ -187,6 +221,17 @@ class SelectionService : AccessibilityService() {
 
     companion object {
         private const val TAG = "LiesBuster"
+
+        // A word, a code or an address is not a message. Held by the chip suite.
+        private const val MIN_CHARS = 20
+
+        // How much of the message the pill shows before it is cut. Held too.
+        private const val PREVIEW_CHARS = 60
+
+        // How far into the window the selection is looked for before giving up.
+        private const val MAX_DEPTH = 12
+
+        // Long enough to read and tap, short enough not to sit over the app.
         private const val VISIBLE_FOR_MS = 8000L
     }
 }
