@@ -72,6 +72,19 @@ enum ShareLink {
     /// app on an empty box.
     static let maxText = 20000
 
+    /// The most the encoded link itself may grow to.
+    ///
+    /// The character cap above is not enough on its own, and this is the fault it
+    /// could not see. Every character that is not an ASCII letter or digit is
+    /// written as three characters per byte of its UTF-8 form, so a message of
+    /// emoji costs twelve characters of link for each one typed. A message well
+    /// inside the character cap therefore produced a link of a quarter of a
+    /// megabyte, and iOS does not hand a link that long to an app: the share
+    /// opened Lies Buster on an empty box and the message was gone. The ceiling
+    /// belongs on the link, because the link is the thing that has to travel.
+    /// Past it the extension copies the message instead, and says so.
+    static let maxLink = 8000
+
     /// ASCII letters and digits only. Every other scalar is percent-encoded byte
     /// by byte, so the link is pure ASCII and no parser can reinterpret a
     /// character of the message. `CharacterSet.alphanumerics` is wrong here: it
@@ -98,10 +111,34 @@ enum ShareLink {
         return out
     }
 
-    /// Over the cap there is no link to build: the caller must copy the message
-    /// instead of opening an empty box.
+    /// How long the link's text parameter will be once encoded, counted without
+    /// building it. Each scalar is either itself (one character) or three
+    /// characters for each byte of its UTF-8 form.
+    static func encodedLength(_ text: String) -> Int {
+        var total = 0
+        for scalar in text.unicodeScalars {
+            if isSafe(scalar) {
+                total += 1
+            } else {
+                switch scalar.value {
+                case 0x80..<0x800: total += 2 * 3
+                case 0x800..<0x10000: total += 3 * 3
+                default: total += 4 * 3
+                }
+            }
+        }
+        return total
+    }
+
+    /// Over either ceiling there is no link to build: the caller must copy the
+    /// message instead of opening an empty box.
+    ///
+    /// Counted in UTF-16 units, not characters, because that is the unit
+    /// src/lib/shareHandoff.js slices on. Counting characters here let a message
+    /// of emoji sit inside the cap as far as this file was concerned while the
+    /// page cut it in half.
     static func overLimit(_ text: String) -> Bool {
-        text.count > maxText
+        text.utf16.count > maxText || encodedLength(text) > maxLink
     }
 
     static func url(for text: String) -> URL {

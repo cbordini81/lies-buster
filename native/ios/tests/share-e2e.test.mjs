@@ -314,6 +314,152 @@ for (const [label, payload] of Object.entries(PAYLOADS)) {
   });
 }
 
+// ------------------------------------------ 4. the link has a ceiling too ----
+//
+// A message that fits the character cap can still build a link too long to hand
+// to an app: every emoji costs twelve characters of link. This was a live fault
+// — the share opened Lies Buster on an empty box — so the ceiling is held to the
+// arithmetic the Swift uses, over the payloads that actually inflate.
+
+const handoffSwift = readFileSync(join(IOS, 'ShareHandoff.swift'), 'utf8');
+const swiftInt = (name) => {
+  const found = handoffSwift.match(new RegExp(`${name}\\s*=\\s*([0-9_]+)`));
+  return found ? Number(found[1].replace(/_/g, '')) : 0;
+};
+const MAX_TEXT = swiftInt('maxText');
+const MAX_LINK = swiftInt('maxLink');
+
+check('the link declares a ceiling of its own', () => {
+  if (!(MAX_LINK > 0)) throw new Error('ShareLink.maxLink is not declared in ShareHandoff.swift');
+  if (!(MAX_LINK < MAX_TEXT)) throw new Error('a link ceiling at or above the character cap protects nothing');
+});
+
+check('nothing the extension carries encodes past the ceiling', () => {
+  const carried = [
+    'x'.repeat(MAX_LINK),
+    'x'.repeat(500),
+    'He said: "I was at work" — 100% true',
+    '😤🔥'.repeat(10),
+    'café naïve 日本語',
+  ];
+  for (const text of carried) {
+    if (text.length > MAX_TEXT) throw new Error('a fixture is over the character cap');
+    const length = swiftEncode(text).length;
+    if (length > MAX_LINK) throw new Error(`a carried message encodes to ${length}, past the ${MAX_LINK} ceiling`);
+  }
+});
+
+check('an emoji message inside the character cap is refused on its link length', () => {
+  const emoji = '😤'.repeat(1000);
+  if (emoji.length >= MAX_TEXT) throw new Error('the fixture is meant to sit inside the character cap');
+  const length = swiftEncode(emoji).length;
+  if (length <= MAX_LINK) throw new Error(`the ceiling would not catch it (${length})`);
+});
+
+// ------------------------------------------------ 5. the Android shell ------
+//
+// The Play build carries the same handover, written in Kotlin. It is lifted out
+// of MainActivity.kt and executed the same way, because it had the same fault
+// the iOS shell did: it moved the screen to a bare '/analyze' and dropped the
+// query string the shell declares itself with.
+
+const mainActivity = readFileSync(
+  join(APP, 'native/android/app/src/main/java/com/liesbuster/app/MainActivity.kt'),
+  'utf8',
+);
+const kotlinBlock = (mainActivity.match(/val script = """\n([\s\S]*?)\n        """/) || [])[1];
+if (!kotlinBlock) {
+  console.error('The handover script could not be found in MainActivity.kt.');
+  process.exit(1);
+}
+
+// JSONObject.quote produces a JSON string literal — the same thing JSON.stringify
+// produces, which is what the shell splices in.
+function kotlinPage({ hasHandoff = false, textarea = false, pathname = '/', search = '?native=1' } = {}) {
+  const nav = [];
+  const events = [];
+  const el = textarea ? { value: '', dispatchEvent(e) { events.push(e.type); return true; } } : null;
+
+  class HTMLTextAreaElement {}
+  class HTMLInputElement {}
+  Object.defineProperty(HTMLTextAreaElement.prototype, 'value', {
+    set(v) { if (el) el.value = v; },
+    get() { return el ? el.value : ''; },
+  });
+  Object.defineProperty(HTMLInputElement.prototype, 'value', { set() {}, get() { return ''; } });
+  if (el) Object.setPrototypeOf(el, HTMLTextAreaElement.prototype);
+
+  const win = {
+    __lbSharedText: hasHandoff
+      ? (t) => {
+          if (typeof t !== 'string' || !t.trim()) return true;
+          win.__staged = t;
+          events.push('lb-shared-text');
+          return true;
+        }
+      : undefined,
+    HTMLTextAreaElement,
+    HTMLInputElement,
+  };
+  const doc = {
+    getElementById: (id) => (textarea && id === 'message-text' ? el : null),
+    querySelector: (sel) => (textarea && sel === 'textarea' ? el : null),
+  };
+  const location = { pathname, search, assign(to) { nav.push(to); } };
+  class FakeEvent {
+    constructor(type, opts) { this.type = type; this.bubbles = !!(opts && opts.bubbles); }
+  }
+
+  const run = (text) => {
+    // Kotlin splices `$quoted` into the source, so the literal is spliced here.
+    const source = kotlinBlock.replace(/\$quoted/g, () => JSON.stringify(text));
+    const factory = new Function(
+      'window', 'document', 'location', 'Event',
+      'HTMLTextAreaElement', 'HTMLInputElement',
+      `return ${source}`,
+    );
+    return factory(win, doc, location, FakeEvent, HTMLTextAreaElement, HTMLInputElement);
+  };
+
+  return { run, win, nav, events, el };
+}
+
+check('Android: the page handoff is used when the build carries it', () => {
+  const page = kotlinPage({ hasHandoff: true });
+  equal(page.run('hello'), true, 'return value');
+  equal(page.win.__staged, 'hello', 'staged text');
+});
+
+check('Android: on a tab with no message box it moves to the analyser', () => {
+  const page = kotlinPage({ hasHandoff: false, pathname: '/plans' });
+  equal(page.run('hello'), false, 'return value');
+  equal(page.nav, ['/analyze?native=1'], 'navigations');
+});
+
+check('Android: the navigation keeps the query string the shell declares itself with', () => {
+  const page = kotlinPage({ hasHandoff: false, pathname: '/' });
+  page.run('hello');
+  if (!page.nav.length) throw new Error('it did not navigate at all');
+  if (!page.nav[0].includes('native=1')) {
+    throw new Error(`the store build lost its own flag: ${page.nav[0]}`);
+  }
+});
+
+check('Android: it does not navigate twice from the same page', () => {
+  const page = kotlinPage({ hasHandoff: false, pathname: '/' });
+  page.run('hello');
+  page.run('hello');
+  equal(page.nav.length, 1, 'number of navigations');
+});
+
+check('Android: with the box on screen the text is typed into it, not navigated', () => {
+  const page = kotlinPage({ hasHandoff: false, textarea: true, pathname: '/analyze' });
+  equal(page.run('hello'), true, 'return value');
+  equal(page.el.value, 'hello', 'textarea value');
+  equal(page.events, ['input'], 'events');
+  equal(page.nav, [], 'navigations');
+});
+
 // ------------------------------------------------------------------ report --
 
 console.log('');

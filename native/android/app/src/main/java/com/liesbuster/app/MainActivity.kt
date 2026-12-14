@@ -155,7 +155,10 @@ class MainActivity : AppCompatActivity() {
                 if (!el) {
                   if (location.pathname.indexOf('/analyze') === -1 && !window.__lbShareNav) {
                     window.__lbShareNav = true;
-                    location.assign('/analyze');
+                    // The query string comes along: it carries ?native=1, which is
+                    // how the shell declares itself before any user-agent guessing.
+                    // A bare '/analyze' reloaded the page without it.
+                    location.assign('/analyze' + location.search);
                   }
                   return false;
                 }

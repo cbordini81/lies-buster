@@ -144,7 +144,9 @@ struct ShareHandoffTests {
             "plus+sign & ampersand = equals ? question",
             "emoji 😤🔥 cafe\u{301} nai\u{308}ve 日本語",
             String(repeating: "a", count: 500),
-            String(repeating: "x", count: ShareLink.maxText),
+            // The longest message that actually travels: the link ceiling, not
+            // the character cap, is what a real message meets first.
+            String(repeating: "x", count: ShareLink.maxLink),
         ]
         for text in payloads {
             let label = text.count > 40 ? "\(text.count) characters" : "\"\(text.prefix(40))\""
@@ -167,12 +169,39 @@ struct ShareHandoffTests {
 
     static func linkRefusesWhatItCannotCarry() {
         print("\n5. A message too long to carry is refused, never truncated")
-        check("one character over the cap is over the limit") {
+        check("exactly the link ceiling still travels") {
+            let atCap = String(repeating: "x", count: ShareLink.maxLink)
+            try expect(!ShareLink.overLimit(atCap), "the link ceiling itself is over the limit")
+            try expectEqual(ShareLink.text(from: ShareLink.url(for: atCap)), atCap, "recovered text")
+        }
+        check("one ASCII character over the link ceiling is refused") {
+            try expect(ShareLink.overLimit(String(repeating: "x", count: ShareLink.maxLink + 1)), "not over the limit")
+        }
+        // The fault this ceiling exists for: emoji cost twelve characters of link
+        // each, so a message a tenth of the character cap built a link no app is
+        // handed, and the share opened on an empty box.
+        check("a message of emoji is refused on its link length, not its character count") {
+            let emoji = String(repeating: "\u{1F620}", count: 1000)
+            try expect(emoji.count < ShareLink.maxText, "the fixture is meant to sit inside the character cap")
+            try expect(ShareLink.overLimit(emoji), "an emoji message inside the character cap was judged carryable")
+        }
+        check("plain text of the same character count is carried") {
+            try expect(!ShareLink.overLimit(String(repeating: "x", count: 1000)), "plain text of the same length was refused")
+        }
+        check("the character cap is still enforced") {
             try expect(ShareLink.overLimit(String(repeating: "x", count: ShareLink.maxText + 1)), "not over the limit")
-            try expect(!ShareLink.overLimit(String(repeating: "x", count: ShareLink.maxText)), "the cap itself is over the limit")
+        }
+        // The page slices on UTF-16 units, so the extension must count in the same
+        // unit: 12,000 emoji is 12,000 characters but 24,000 units, and handing
+        // that over had the page cut the message in half without a word.
+        check("the character count is taken in the unit the page slices on") {
+            let emoji = String(repeating: "\u{1F620}", count: 12_000)
+            try expect(emoji.count < ShareLink.maxText, "the fixture is meant to sit inside the character cap")
+            try expect(emoji.utf16.count > ShareLink.maxText, "the fixture is meant to exceed the unit cap")
+            try expect(ShareLink.overLimit(emoji), "a message the page would truncate was judged carryable")
         }
         check("an oversized message builds the bare link, so the app never opens on a truncated box") {
-            let oversized = String(repeating: "x", count: ShareLink.maxText + 1)
+            let oversized = String(repeating: "x", count: ShareLink.maxLink + 1)
             try expectEqual(ShareLink.url(for: oversized).absoluteString, ShareLink.base, "url")
             try expect(ShareLink.text(from: ShareLink.url(for: oversized)) == nil, "an oversized message leaked into the link")
         }

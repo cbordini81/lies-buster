@@ -653,6 +653,14 @@ const mainActivity = readFileSync(join(NATIVE, 'android/app/src/main/java/com/li
 check(/Intent\.ACTION_SEND/.test(mainActivity), 'MainActivity reads ACTION_SEND');
 check(/addJavascriptInterface\(Bridge\(\), "LiesBusterNative"\)/.test(mainActivity), 'the page bridge is registered');
 check(/window\.__lbSharedText/.test(mainActivity), 'the same page handoff is tried first');
+// Both shells reload the page to reach the analyser when no box is mounted yet.
+// A bare '/analyze' dropped the query string the shell declares itself with, so
+// the store build reloaded without its own flag. iOS carries location.search;
+// Android must too, or the two builds disagree about what they are.
+check(/location\.assign\('\/analyze' \+ location\.search\)/.test(mainActivity),
+  "Android keeps the query string when it moves to the analyser");
+check(/location\.assign\('\/analyze' \+ location\.search\)/.test(appSwift),
+  "iOS keeps the query string when it moves to the analyser");
 const storeBridge = readFileSync(join(NATIVE, 'android/app/src/main/java/com/liesbuster/app/StoreBridge.kt'), 'utf8');
 const androidIds = [...storeBridge.matchAll(/"(com\.liesbuster\.premium\.[a-z]+)"/g)].map((m) => m[1]);
 const iosIds = [...appSwift.matchAll(/"(com\.liesbuster\.premium\.[a-z]+)"/g)].map((m) => m[1]);
