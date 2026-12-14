@@ -435,7 +435,6 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             var setter = Object.getOwnPropertyDescriptor(proto, 'value').set;
             setter.call(el, \(quoted));
             el.dispatchEvent(new Event('input', { bubbles: true }));
-            el.focus();
             return true;
           } catch(e) { return false; }
         })()

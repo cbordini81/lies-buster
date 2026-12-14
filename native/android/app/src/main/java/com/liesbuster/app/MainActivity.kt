@@ -164,7 +164,6 @@ class MainActivity : AppCompatActivity() {
                 var setter = Object.getOwnPropertyDescriptor(proto, 'value').set;
                 setter.call(el, $quoted);
                 el.dispatchEvent(new Event('input', { bubbles: true }));
-                el.focus();
                 return true;
               } catch(e) { return false; }
             })()
