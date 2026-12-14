@@ -144,7 +144,7 @@ if ! command -v node >/dev/null 2>&1; then
   fail "node is not installed, so the share path cannot be executed before building — run: brew install node"
 else
   SHARE_LOG="$(mktemp)"
-  for suite in tests/share-coverage.test.mjs tests/share-flow.test.mjs tests/share-e2e.test.mjs; do
+  for suite in tests/share-coverage.test.mjs tests/project-graph.test.mjs tests/share-flow.test.mjs tests/share-e2e.test.mjs; do
     if node "$suite" > "$SHARE_LOG" 2>&1; then
       ok "$suite passes ($(grep -c 'PASS' "$SHARE_LOG") executed checks)"
     else

@@ -20,6 +20,7 @@ import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parse, evaluate, scopeFor, conforms } from './nspredicate.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const IOS = join(HERE, '..');
@@ -59,34 +60,9 @@ function shippedRule() {
   return root?.NSExtension?.NSExtensionAttributes?.NSExtensionActivationRule;
 }
 
-// The subset of UTI-CONFORMS-TO this rule uses, over Apple's real hierarchy.
-// `conforms(a, b)` is true when a is b or a descends from b.
-const PARENTS = {
-  'public.item': [],
-  'public.data': ['public.item'],
-  'public.content': ['public.item'],
-  'public.text': ['public.data', 'public.content'],
-  'public.plain-text': ['public.text'],
-  'public.utf8-plain-text': ['public.plain-text'],
-  'public.html': ['public.text'],
-  'public.vcard': ['public.text'],
-  'public.url': ['public.data'],
-  'public.file-url': ['public.url'],
-  'public.image': ['public.data', 'public.content'],
-  'public.jpeg': ['public.image'],
-  'public.png': ['public.image'],
-  'public.heic': ['public.image'],
-  'com.adobe.pdf': ['public.data'],
-};
-
-function conforms(uti, target) {
-  if (uti === target) return true;
-  // public.item is the root of the whole hierarchy: every type in the system
-  // descends from it, including one an app invents.
-  if (target === 'public.item') return true;
-  const parents = PARENTS[uti] || [];
-  return parents.some((p) => conforms(p, target));
-}
+// conforms(a, b) — and the UTI hierarchy it walks — lives in nspredicate.mjs,
+// beside the parser, so the rule's meaning and its grammar are read from one
+// place and cannot drift apart.
 
 // ------------------------------------------------------- what apps send ----
 
@@ -146,11 +122,58 @@ check('the predicate is the shape this test evaluates', () => {
 
 const wanted = [...predicate.matchAll(/UTI-CONFORMS-TO "([^"]+)"/g)].map((m) => m[1]);
 
-// Exactly what the predicate says: some item carries an attachment of one of
-// the named types, or carries its words in the item's own content text.
+// ------------------------------------------------- 1b. the rule's grammar ----
+//
+// The rule is parsed with a real parser before it is evaluated. A rule iOS would
+// reject at load time — a bracket out of place, a SUBQUERY without its @count,
+// an operator Foundation does not know — is a rule that makes the entry vanish
+// without a word, which is exactly how this feature failed before.
+
+let ruleTree = null;
+
+check('the rule parses as an NSPredicate', () => {
+  ruleTree = parse(predicate);
+  if (ruleTree.t !== 'cmp') throw new Error(`the rule's root is ${ruleTree.t}, not a comparison`);
+});
+
+check('the rule names every type it must accept', () => {
+  for (const type of ['public.text', 'public.url', 'public.image', 'public.data', 'public.item']) {
+    if (!wanted.includes(type)) throw new Error(`${type} is not one of the accepted types`);
+  }
+});
+
+check('the parser rejects a rule iOS would reject', () => {
+  const broken = [
+    ['a bracket out of place', 'SUBQUERY(extensionItems, $item, SUBQUERY($item.attachments, $attachment, ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.text").@count > 0'],
+    ['a SUBQUERY with no @count', 'SUBQUERY(extensionItems, $item, ANY $item.attachments UTI-CONFORMS-TO "public.text")'],
+    ['a dangling OR', 'SUBQUERY(extensionItems, $item, ANY $item.attachments UTI-CONFORMS-TO "public.text" OR).@count > 0'],
+    ['an operator Foundation does not know', 'SUBQUERY(extensionItems, $item, ANY $item.attachments CONTAINS "public.text").@count > 0'],
+    ['an empty rule', '   '],
+  ];
+  for (const [what, source] of broken) {
+    let threw = false;
+    try { parse(source); } catch { threw = true; }
+    if (!threw) throw new Error(`the parser accepted ${what}`);
+  }
+});
+
+// The scope an activation rule is evaluated in: the items the sharing app handed
+// over, each with its attachments and its own content text.
+function scopeOf(payload) {
+  return scopeFor([
+    {
+      attachments: payload.utis.map((uti) => ({ registeredTypeIdentifiers: [uti] })),
+      attributedContentText: payload.caption ? { string: payload.caption } : null,
+    },
+  ]);
+}
+
+// Exactly what the rule says, evaluated from the parsed tree: some item carries
+// an attachment of one of the named types, or carries its words in the item's
+// own content text.
 function matchesPredicate(payload) {
-  const byAttachment = payload.utis.some((uti) => wanted.some((type) => conforms(uti, type)));
-  return byAttachment || Boolean(payload.caption);
+  if (!ruleTree) throw new Error('the rule was not parsed');
+  return evaluate(ruleTree, scopeOf(payload)) === true;
 }
 
 // -------------------------------------------------- 2. every app matches ----

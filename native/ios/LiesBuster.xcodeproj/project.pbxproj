@@ -11,6 +11,8 @@
 		AA0000000000000000000016 /* bridge.js in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000009 /* bridge.js */; };
 		AA0000000000000000000037 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000038 /* Assets.xcassets */; };
 		AA0000000000000000000017 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000010 /* ShareViewController.swift */; };
+		AA0000000000000000000042 /* ShareHandoff.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000041 /* ShareHandoff.swift */; };
+		AA0000000000000000000043 /* ShareHandoff.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000041 /* ShareHandoff.swift */; };
 		AA0000000000000000000018 /* ShareExtension.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000007 /* ShareExtension.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
@@ -44,6 +46,7 @@
 		AA0000000000000000000008 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		AA0000000000000000000009 /* bridge.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = bridge.js; path = bridge.js; sourceTree = "<group>"; };
 		AA0000000000000000000010 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
+		AA0000000000000000000041 /* ShareHandoff.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareHandoff.swift; sourceTree = "<group>"; };
 		AA0000000000000000000011 /* LiesBuster-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "LiesBuster-Info.plist"; sourceTree = "<group>"; };
 		AA0000000000000000000012 /* ShareExtension-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "ShareExtension-Info.plist"; sourceTree = "<group>"; };
 		AA0000000000000000000013 /* LiesBuster.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = LiesBuster.entitlements; sourceTree = "<group>"; };
@@ -76,6 +79,7 @@
 				AA0000000000000000000009 /* bridge.js */,
 				AA0000000000000000000038 /* Assets.xcassets */,
 				AA0000000000000000000010 /* ShareViewController.swift */,
+				AA0000000000000000000041 /* ShareHandoff.swift */,
 				AA0000000000000000000011 /* LiesBuster-Info.plist */,
 				AA0000000000000000000012 /* ShareExtension-Info.plist */,
 				AA0000000000000000000013 /* LiesBuster.entitlements */,
@@ -212,6 +216,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				AA0000000000000000000015 /* App.swift in Sources */,
+				AA0000000000000000000042 /* ShareHandoff.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -220,6 +225,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				AA0000000000000000000017 /* ShareViewController.swift in Sources */,
+				AA0000000000000000000043 /* ShareHandoff.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
