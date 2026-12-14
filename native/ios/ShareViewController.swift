@@ -17,22 +17,21 @@ import UniformTypeIdentifiers
 // is a capability, a capability has to be granted on the extension's own App ID,
 // and an extension whose provisioning profile lacks a capability it declares is
 // dropped by iOS from the share sheet without a word — which is exactly the
-// failure this screen kept running into. A link needs no capability, and neither
-// does the clipboard.
+// failure this screen kept running into. A link needs no capability.
 //
-// The clipboard is written as well, so a share is never lost: if iOS declines to
-// launch the app from here, the message is on the clipboard and the person pastes
-// it into the box themselves. The app never reads the clipboard on its own, so it
-// raises no "Allow Paste" question when it opens.
+// Nothing here touches the clipboard, in either direction, and nothing here shows
+// an alert. Writing to the pasteboard is what made iOS ask "Lies Buster would
+// like to paste from …" the moment a share arrived, and the alert shown when the
+// app took a moment to come forward looked like a second failure on top of it.
+// The link is the only carrier, and the handoff is silent.
 final class ShareViewController: UIViewController {
 
     // Must match CFBundleURLSchemes in project.yml.
     private let appURL = URL(string: "liesbuster://share")!
 
-    // Beyond this the link would be an unreasonable thing to hand the system:
-    // the message rides on the clipboard instead and the link only brings the
-    // app forward.
-    private let maxLinkText = 2000
+    // Beyond this the link would be an unreasonable thing to hand the system, so
+    // the app is opened on its own and the message is left on this screen.
+    private let maxLinkText = 8000
 
     private var sharedText: String?
     private var isOpening = false
@@ -215,7 +214,7 @@ final class ShareViewController: UIViewController {
 
     // ------------------------------------------------------------- handing over
 
-    // The message in the link when it fits, and on the clipboard either way.
+    // The message in the link when it fits.
     private func shareURL(for text: String) -> URL {
         guard text.count <= maxLinkText,
               let encoded = text.addingPercentEncoding(withAllowedCharacters: .alphanumerics) else {
@@ -234,62 +233,21 @@ final class ShareViewController: UIViewController {
         statusLabel.text = "Opening Lies Buster…"
         statusLabel.isHidden = false
 
-        // The one carrier an extension is always allowed to use, and the one the
-        // app falls back to if iOS declines to launch it from here.
-        UIPasteboard.general.string = text
-
+        // The link is the only carrier: no pasteboard, so no paste question.
         guard let context = extensionContext else {
-            openFallbacks()
+            finish()
             return
         }
-        // The completion handler is not guaranteed to arrive: an extension iOS
-        // declines to launch the app from can simply never answer, and the sheet
-        // then sat on "Opening…" with no way forward but Cancel — the one state
-        // that reads as a broken app. This fires the fallback on its own if no
-        // answer comes. Two seconds is far longer than the call ever takes when
-        // it works.
-        var answered = false
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
-            guard let self, !answered else { return }
-            answered = true
-            self.openFallbacks()
+        context.open(shareURL(for: text)) { [weak self] _ in
+            // Whatever iOS reports, this sheet's job is over. It closes in
+            // silence rather than putting an alert in front of the app that is
+            // already opening — an alert here is what made a working handoff
+            // look broken.
+            DispatchQueue.main.async { self?.finish() }
         }
-        context.open(shareURL(for: text)) { [weak self] opened in
-            DispatchQueue.main.async {
-                guard let self else { return }
-                // An app that did open means this sheet's job is done, whether
-                // or not the wait above had already given up on it.
-                if opened {
-                    self.finish()
-                    return
-                }
-                guard !answered else { return }
-                answered = true
-                self.openFallbacks()
-            }
-        }
-    }
-
-    // iOS declined to launch the app from here: the message is on the clipboard,
-    // so it is in the box the moment the person opens Lies Buster themselves.
-    private func openFallbacks() {
-        isOpening = false
-        analyzeButton.isEnabled = true
-        analyzeButton.setTitle("Open Lies Buster", for: .normal)
-        alert(
-            title: "Saved for Lies Buster",
-            message: "Open Lies Buster from your home screen, then paste: the message is on your clipboard.",
-            then: { [weak self] in self?.finish() }
-        )
     }
 
     // ---------------------------------------------------------------- finishing
-
-    private func alert(title: String, message: String, then: @escaping () -> Void) {
-        let sheet = UIAlertController(title: title, message: message, preferredStyle: .alert)
-        sheet.addAction(UIAlertAction(title: "OK", style: .default) { _ in then() })
-        present(sheet, animated: true)
-    }
 
     private func finish() {
         extensionContext?.completeRequest(returningItems: [], completionHandler: nil)
