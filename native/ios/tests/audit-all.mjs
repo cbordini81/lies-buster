@@ -887,6 +887,75 @@ check(/cp "\$HERE\/\.\.\/bridge\.js" "\$HERE\/app\/src\/main\/assets\/bridge\.js
 check(/grep -q '\^base\/assets\/bridge\.js\$'/.test(cloudBuild),
   'the cloud build proves the bridge is inside the bundle');
 
+// The accessibility config is read by the system, not by us: one wrong attribute
+// name is an AAPT failure at upload time, and nothing here would have noticed.
+const VALID_SERVICE_ATTRS = new Set([
+  'accessibilityEventTypes', 'accessibilityFeedbackType', 'accessibilityFlags',
+  'canRequestEnhancedWebAccessibility', 'canRequestFilterKeyEvents',
+  'canRequestTouchExplorationMode', 'canRetrieveWindowContent', 'description',
+  'notificationTimeout', 'packageNames', 'settingsActivity', 'summary',
+  'typeAllMask', 'typeAnnouncement', 'typeFocus', 'typeGestureDetectionEnd',
+  'typeGestureDetectionStart', 'typeNotificationStateChanged',
+  'typeTouchExplorationGestureEnd', 'typeTouchExplorationGestureStart',
+  'typeViewAccessibilityFocused', 'typeViewAccessibilityFocusCleared',
+  'typeViewClicked', 'typeViewContextClicked', 'typeViewFocused',
+  'typeViewHoverEnter', 'typeViewHoverExit', 'typeViewLongClicked',
+  'typeViewScrolled', 'typeViewSelected', 'typeViewTextSelectionChanged',
+  'typeViewTextChanged', 'typeViewsHidden', 'typeWindowsChanged',
+  'typeWindowContentChanged', 'typeWindowStateChanged',
+]);
+const selConfig = readFileSync(join(RES, 'xml/selection_service.xml'), 'utf8');
+const serviceAttrs = [...selConfig.matchAll(/android:(\w+)=/g)].map((m) => m[1]);
+const unknownAttrs = serviceAttrs.filter((a) => !VALID_SERVICE_ATTRS.has(a));
+check(unknownAttrs.length === 0, `all ${serviceAttrs.length} attributes of the selection config are real`);
+if (unknownAttrs.length) current.failures.push(`not an accessibility attribute: ${unknownAttrs.join(', ')}`);
+
+// The events the pill depends on are subscribed. A long press fires this first.
+const eventTypes = (selConfig.match(/accessibilityEventTypes="([^"]+)"/) || [, ''])[1];
+for (const needed of ['typeViewLongClicked', 'typeViewTextSelectionChanged', 'typeViewClicked']) {
+  check(eventTypes.includes(needed), `the config subscribes ${needed}`);
+}
+
+// Every helper the chain travels through is declared once and actually called.
+// A rename on one side is a pill that opens the app with nothing in it; a
+// function declared twice is a compile error nothing else here could see.
+const declaredFns = new Map();
+for (const file of ktFiles) {
+  for (const [, name] of readFileSync(file, 'utf8').matchAll(/fun\s+(?:@\w+\s+)?(\w+)\s*\(/g)) {
+    declaredFns.set(name, (declaredFns.get(name) || 0) + 1);
+  }
+}
+const doubled = [...declaredFns].filter(([, count]) => count > 1).map(([name]) => name);
+check(doubled.length === 0, `no function is declared twice (${declaredFns.size} declared)`);
+if (doubled.length) current.failures.push(`declared twice: ${doubled.join(', ')}`);
+
+const CHAIN = [
+  'offerSelection', 'selectionFrom', 'selectedFromEvent', 'longPressedMessage',
+  'selectedRange', 'deepestSelection', 'showChip', 'hideChip',
+  'handleShareIntent', 'deliverShare', 'deliverClipboard', 'offerClipboard',
+  'publishShareShortcut',
+];
+const unlinked = CHAIN.filter((name) => !declaredFns.has(name));
+check(unlinked.length === 0, `all ${CHAIN.length} steps of the pill's chain exist`);
+if (unlinked.length) current.failures.push(`missing step: ${unlinked.join(', ')}`);
+
+const uncalled = CHAIN.filter((name) =>
+  (ktSource.match(new RegExp(`\\b${name}\\s*\\(`, 'g')) || []).length < 2);
+check(uncalled.length === 0, 'every step of the chain is called from somewhere');
+if (uncalled.length) current.failures.push(`never called: ${uncalled.join(', ')}`);
+
+// The lifecycle the system calls into. onServiceConnected is deliberately not
+// in this list: an accessibility service is configured entirely by its XML, so
+// that callback is optional — requiring it would fail a correct service.
+const LIFECYCLE = ['onAccessibilityEvent', 'onInterrupt', 'onCreate', 'onResume', 'onNewIntent'];
+const missingLifecycle = LIFECYCLE.filter((name) => !declaredFns.has(name));
+check(missingLifecycle.length === 0, `the service and shell lifecycle is complete (${LIFECYCLE.length} callbacks)`);
+if (missingLifecycle.length) current.failures.push(`missing callback: ${missingLifecycle.join(', ')}`);
+
+// A long press is handled where the pill is decided, not only subscribed.
+check(/TYPE_VIEW_LONG_CLICKED/.test(ktSource) && /longPressedMessage\(event\)/.test(ktSource),
+  'a long press reaches the pill, not only the config');
+
 // The web app the shells load must accept what they send.
 start('(cross-file) web app contracts', 'source');
 const handoff = readFileSync(join(APP, 'src/lib/shareHandoff.js'), 'utf8');
