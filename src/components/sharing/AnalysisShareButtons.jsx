@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect } from "react";
-import { Facebook, Loader2, MessageCircle, Twitter } from "lucide-react";
+import { Facebook, Loader2, MessageCircle, Share2, Twitter } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import AnalysisShareCard from "@/components/AnalysisShareCard";
@@ -60,10 +60,26 @@ export default function AnalysisShareButtons({ result, subjectName, expert }) {
       : `Lies Buster analyzed this message: ${truth}% truthful, ${deceit}% deceptive.`;
   const siteUrl = "https://liesbuster.com/";
   const openShare = (url) => window.open(url, "_blank", "noopener,noreferrer");
+  // Inside the iPhone app a web view ignores window.open, so these buttons had
+  // nowhere to go. The app supplies the phone's own share sheet; when it is
+  // there, one button opens it with the same line.
+  const nativeShare = typeof window !== "undefined" ? window.LiesBusterShare : null;
 
   return (
     <>
       <div className="flex flex-wrap justify-end items-center gap-2 -mt-1 mb-1">
+        {nativeShare && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => nativeShare.text(`${scoreLine} ${siteUrl}`)}
+            aria-label={label}
+            className={shareButtonClass}
+          >
+            <Share2 className="w-3.5 h-3.5" />{label}
+          </Button>
+        )}
         <Button type="button" variant="outline" size="sm" onClick={() => { setShareRequested(true); setPlatform("Facebook"); }} aria-label={`${shareOn} Facebook`} className={shareButtonClass}>
           {pending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Facebook className="w-3.5 h-3.5" />}{label}
         </Button>

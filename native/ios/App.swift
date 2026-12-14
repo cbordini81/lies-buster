@@ -219,6 +219,21 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     })();
     """
 
+    // The phone's own share sheet, reachable from the page. A web view ignores
+    // window.open, so the page's Share buttons had nowhere to go inside the app.
+    // This is what gives them a real share sheet: Messages, Mail, WhatsApp,
+    // Copy, everything the phone offers.
+    private let shareScript = """
+    (function () {
+      if (window.LiesBusterShare) return;
+      window.LiesBusterShare = {
+        text: function (t) {
+          try { window.webkit.messageHandlers.lbShare.postMessage(String(t || "")); } catch (e) {}
+        }
+      };
+    })();
+    """
+
     override func viewDidLoad() {
         super.viewDidLoad()
 
@@ -228,8 +243,12 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
 
         let controller = configuration.userContentController
         controller.add(self, name: "lbStore")
+        controller.add(self, name: "lbShare")
         controller.addUserScript(
             WKUserScript(source: bridgeScript, injectionTime: .atDocumentStart, forMainFrameOnly: false)
+        )
+        controller.addUserScript(
+            WKUserScript(source: shareScript, injectionTime: .atDocumentStart, forMainFrameOnly: false)
         )
 
         webView = WKWebView(frame: view.bounds, configuration: configuration)
@@ -299,9 +318,27 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         present(sheet, animated: true)
     }
 
+    // The phone's own share sheet, opened from the page.
+    private func presentShareSheet(_ text: String) {
+        let sheet = UIActivityViewController(activityItems: [text], applicationActivities: nil)
+        if let popover = sheet.popoverPresentationController {
+            popover.sourceView = view
+            popover.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.maxY - 40, width: 1, height: 1)
+        }
+        present(sheet, animated: true)
+    }
+
     // One call from the page: resolve it with the store and answer in place.
     func userContentController(_ userContentController: WKUserContentController,
                                didReceive message: WKScriptMessage) {
+        // A Share tapped in the page: the phone's own share sheet, with the
+        // message in it.
+        if message.name == "lbShare" {
+            guard let text = message.body as? String, !text.isEmpty else { return }
+            presentShareSheet(text)
+            return
+        }
+
         guard message.name == "lbStore",
               let body = message.body as? String,
               let data = body.data(using: .utf8),
