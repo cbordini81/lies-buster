@@ -127,7 +127,12 @@ PY
   printf '  marked the share extension for signing\n'
 fi
 
-BUILD_NUMBER="$(date +%Y%m%d%H%M)"
+# To the second, never to the minute. iOS keeps a cache of which extensions an
+# app has, keyed by the app's version, so a device that installs a build carrying
+# a number it has already seen can go on showing the previous build's share sheet
+# entry until the app is opened once. A number that is new on every build makes
+# the registration new on every build, and the cache cannot go stale.
+BUILD_NUMBER="$(date +%Y%m%d%H%M%S)"
 BUILD_DIR="$PWD/build"
 ARCHIVE="$BUILD_DIR/LiesBuster.xcarchive"
 EXPORT_DIR="$BUILD_DIR/export"

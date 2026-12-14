@@ -205,6 +205,49 @@ if [ -n "$SWIFTC" ]; then
   [ "$PARSE_FAIL" -eq 0 ] && ok "every Swift file parses ($(ls *.swift | wc -l | tr -d ' ') files)"
 fi
 
+# 11. Every path that produces a build stamps a fresh build number, and the CI
+#     workflow archives the version project.yml declares.
+#
+#     Two faults lived here, and neither could be seen until a phone was holding
+#     the wrong build. iOS caches which extensions an app has, keyed by the app's
+#     version, so a build number that repeats can leave a device showing the
+#     previous build's share sheet entry. And the workflow carried its own
+#     "4.3" while project.yml said 4.5, so the one build nobody watches archived
+#     a version App Store Connect refuses as older than the one already on sale.
+for script in archive-and-upload.sh build-and-verify.sh run-in-simulator.sh; do
+  # The number may be passed inline or held in BUILD_NUMBER; either is fine.
+  # What is not fine is a number that repeats, or one rounded to the minute.
+  if ! grep -qE 'CURRENT_PROJECT_VERSION="(\$\(date|\$BUILD_NUMBER)' "$script"; then
+    fail "$script builds without a fresh CURRENT_PROJECT_VERSION"
+  elif ! grep -q 'date +%Y%m%d%H%M%S' "$script"; then
+    fail "$script stamps a build number that is not unique to the second"
+  elif grep -q 'date +%Y%m%d%H%M"' "$script"; then
+    fail "$script rounds its build number to the minute, so two builds can share one"
+  else
+    ok "$script stamps a build number unique to the second"
+  fi
+done
+if grep -q 'CURRENT_PROJECT_VERSION="\$(date' ios-workflow.yml; then
+  ok "the CI workflow stamps a fresh build number"
+else
+  fail "the CI workflow builds without a fresh CURRENT_PROJECT_VERSION"
+fi
+if grep -q 'MARKETING_VERSION="\$(sed -n' ios-workflow.yml; then
+  ok "the CI workflow archives the version project.yml declares"
+else
+  fail "the CI workflow carries its own marketing version, which is how 4.3 shipped beside 4.5"
+fi
+if grep -q 'bash check-bridge.sh' ios-workflow.yml; then
+  ok "the CI workflow runs the pre-flight before it archives"
+else
+  fail "the CI workflow archives without running the pre-flight, so the Swift is never executed there"
+fi
+if grep -q 'NSExtensionActivationSupportsText' ios-workflow.yml; then
+  fail "the CI workflow still demands the dictionary rule that hides the entry from every share sheet"
+else
+  ok "the CI workflow checks for the predicate, not the dictionary"
+fi
+
 # Every file the builds are made of, parsed and cross-checked: property lists and
 # entitlements through plistlib, XML through ElementTree, the shell scripts
 # through bash -n, the JavaScript through node --check, the source files brace-

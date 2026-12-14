@@ -38,6 +38,15 @@
 # The upload step uses fastlane, not `xcrun altool`: Apple retired uploads
 # through altool on 1 November 2023, so an altool upload now fails at the very
 # last step — after the archive and the export have both already succeeded.
+#
+# This file used to be the third, forgotten copy of the build. It archived 4.3
+# while project.yml and archive-and-upload.sh said 4.5, it demanded a dictionary
+# activation rule that no share can ever satisfy, and it never ran the checks —
+# so the one place that compiles the Swift on Apple hardware ran none of them.
+# The pre-flight step below is now first, and it is what makes the Swift share
+# decisions execute on every build: check-bridge.sh compiles ShareHandoff.swift
+# and its tests with swiftc and runs them, then runs the six JavaScript suites
+# and the file audit. A build cannot start until they pass.
 
 name: iOS build to TestFlight
 
@@ -92,6 +101,16 @@ jobs:
           python3 -c 'import json,os;d=os.environ["ASC_DIR"];k=open(os.path.join(d,"AuthKey.p8")).read();json.dump({"key_id":os.environ["ASC_KEY_ID"],"issuer_id":os.environ["ASC_ISSUER_ID"],"key":k,"in_house":False},open(os.path.join(d,"api_key.json"),"w"))'
           test -s "$ASC_DIR/api_key.json"
 
+      # First, before anything is compiled: the checks. On this runner swiftc
+      # exists, so the share decisions are compiled and executed here rather
+      # than read. Nothing is archived until this step is green.
+      - name: Run the pre-flight
+        working-directory: native/ios
+        run: |
+          set -euo pipefail
+          node --version
+          bash check-bridge.sh
+
       - name: Generate the Xcode project
         working-directory: native/ios
         run: |
@@ -103,6 +122,20 @@ jobs:
         working-directory: native/ios
         run: |
           set -euo pipefail
+          # The version is read from project.yml, which is the one place it is
+          # declared. This file carried its own "4.3" for a while and archived a
+          # build older than the one already on sale, which App Store Connect
+          # refuses after twenty minutes of compiling.
+          MARKETING_VERSION="$(sed -n 's/^ *MARKETING_VERSION: "\([^"]*\)".*/\1/p' project.yml | head -n 1)"
+          [ -n "$MARKETING_VERSION" ] || { echo "project.yml declares no MARKETING_VERSION." >&2; exit 1; }
+          # A build number that never repeats, to the second. iOS caches which
+          # extensions an app has, keyed by the app's version, so a device that
+          # installs a build carrying a number it has already seen can keep
+          # showing the previous build's share sheet entry until the app is
+          # opened once. A number that is new on every build means the
+          # registration is new on every build.
+          BUILD_NUMBER="$(date +%Y%m%d%H%M%S)"
+          echo "Archiving $MARKETING_VERSION ($BUILD_NUMBER)"
           xcodebuild archive \
             -project LiesBuster.xcodeproj \
             -scheme LiesBuster \
@@ -114,30 +147,37 @@ jobs:
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             DEVELOPMENT_TEAM="$TEAM_ID" \
-            MARKETING_VERSION="4.3" \
-            CURRENT_PROJECT_VERSION="$(date +%Y%m%d%H%M)" \
+            MARKETING_VERSION="$MARKETING_VERSION" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
             CODE_SIGN_STYLE=Automatic
 
       # Apple refused every earlier upload that carried this extension, and the
       # fix was the activation rule, not the extension. If a future change ever
       # drops it from the archive again, the build stops here instead of
       # spending twenty minutes uploading something with no share sheet in it.
+      #
+      # The rule is a PREDICATE, not a dictionary, and that is the whole point.
+      # Apple ANDs a dictionary's keys, so a dictionary naming text, a URL, an
+      # image and a file is satisfied only by a share carrying all of them at
+      # once — the entry then appears in no share sheet at all while every key
+      # reads back present. This step used to demand exactly that dictionary, so
+      # it would have failed a correct build and passed a broken one.
       - name: Check the share sheet entry is in the build
         run: |
           set -euo pipefail
           APPEX="$ARCHIVE/Products/Applications/LiesBuster.app/PlugIns/ShareExtension.appex/Info.plist"
           test -f "$APPEX" || { echo "No share extension in this archive." >&2; exit 1; }
-          # The rule must be a dictionary, and it must carry
-          # NSExtensionActivationSupportsText: that one key is what makes a plain
-          # text message match. Without it the entry never appears for a message,
-          # and TRUEPREDICATE — which this used to demand — is refused by Apple
-          # on upload.
-          RULE="$APPEX"
-          TEXT="$(/usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionAttributes:NSExtensionActivationRule:NSExtensionActivationSupportsText' "$RULE" 2>/dev/null || true)"
-          echo "Supports plain text: ${TEXT:-<missing>}"
-          [ "$TEXT" = "true" ] \
-            || { echo "The share extension does not declare NSExtensionActivationSupportsText, so a text share will not show it." >&2; exit 1; }
-          echo "Share sheet entry present and matches plain text shares."
+          RULE="$(/usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionAttributes:NSExtensionActivationRule' "$APPEX" 2>/dev/null || true)"
+          echo "Activation rule: $RULE"
+          case "$RULE" in
+            SUBQUERY*UTI-CONFORMS-TO*) ;;
+            *) echo "The share extension's activation rule is not the OR predicate, so the entry will be missing from every share sheet." >&2; exit 1 ;;
+          esac
+          printf '%s' "$RULE" | grep -q 'public.item' \
+            || { echo "The rule has no public.item root, so an unanticipated share is turned away." >&2; exit 1; }
+          printf '%s' "$RULE" | grep -q 'attributedContentText' \
+            || { echo "The rule ignores attributedContentText, so a forwarded message with no attachment never appears." >&2; exit 1; }
+          echo "Share sheet entry present and matches text, links, images and files."
 
       - name: Export the .ipa
         working-directory: native/ios

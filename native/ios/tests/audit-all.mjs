@@ -668,6 +668,28 @@ const iconImages = (iconSet.images || []).filter((i) => i.filename);
 check(iconImages.length >= 1, `app icon set declares ${iconImages.length} image file(s)`);
 check(files.some((f) => f.endsWith('AppIcon-1024.png')), 'the 1024px icon is in the bundle');
 
+// The CI workflow is a third copy of the build, and it drifted. It archived 4.3
+// while project.yml and the archive script said 4.5, it demanded the dictionary
+// activation rule that hides the entry from every share sheet, and it ran none
+// of the checks — on the one machine that has Apple's compiler. Each of those is
+// held here, because a copy of the build nobody reads is the copy that ships.
+const workflow = readFileSync(join(IOS, 'ios-workflow.yml'), 'utf8');
+check(/CURRENT_PROJECT_VERSION="\$\(date/.test(workflow),
+  'the CI workflow stamps a fresh build number, so iOS re-registers the extension on every install');
+check(/MARKETING_VERSION="\$\(sed -n/.test(workflow),
+  'the CI workflow reads its marketing version from project.yml instead of carrying one');
+check(!/MARKETING_VERSION="[0-9]/.test(workflow), 'no marketing version is hardcoded in the workflow');
+check(/bash check-bridge\.sh/.test(workflow),
+  'the CI workflow runs the pre-flight, which compiles and executes the Swift share decisions');
+check(!/NSExtensionActivationSupportsText/.test(workflow),
+  'the CI workflow does not demand the dictionary rule');
+check(/UTI-CONFORMS-TO/.test(workflow) && /public\.item/.test(workflow),
+  'the CI workflow checks for the OR predicate and its root type');
+for (const buildScript of ['archive-and-upload.sh', 'build-and-verify.sh', 'run-in-simulator.sh']) {
+  check(/CURRENT_PROJECT_VERSION="\$\(date/.test(readFileSync(join(IOS, buildScript), 'utf8')),
+    `${buildScript} stamps a fresh build number`);
+}
+
 // The pre-flight must actually run both mechanical checks before an archive.
 const preflight = readFileSync(join(IOS, 'check-bridge.sh'), 'utf8');
 check(/tests\/share-flow\.test\.mjs/.test(preflight), 'the pre-flight runs the share-path suite');

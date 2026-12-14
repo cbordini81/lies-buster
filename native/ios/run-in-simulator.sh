@@ -59,6 +59,7 @@ xcodebuild \
   -configuration Debug \
   -destination "id=$UDID" \
   -derivedDataPath "$(pwd)/build" \
+  CURRENT_PROJECT_VERSION="$(date +%Y%m%d%H%M%S)" \
   build
 
 APP="$(pwd)/build/Build/Products/Debug-iphonesimulator/LiesBuster.app"

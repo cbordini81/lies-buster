@@ -77,6 +77,8 @@ xcodebuild \
   -archivePath "$ARCHIVE" \
   -allowProvisioningUpdates \
   DEVELOPMENT_TEAM="$TEAM" \
+  MARKETING_VERSION="$(sed -n 's/^ *MARKETING_VERSION: "\([^"]*\)".*/\1/p' project.yml | head -n 1)" \
+  CURRENT_PROJECT_VERSION="$(date +%Y%m%d%H%M%S)" \
   archive > "$BUILD_DIR-archive.log" 2>&1
 
 if [ ! -d "$APP" ]; then
