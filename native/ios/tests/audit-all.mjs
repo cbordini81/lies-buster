@@ -1122,6 +1122,17 @@ check(/LiesBusterOneTap\?\.chipEnabled\(\)/.test(oneTap), 'the analyser shows th
 check(/openChipSettings\(\)/.test(oneTap), 'and takes the person straight to it');
 check(/<OneTapPanel/.test(readFileSync(join(APP, 'src/pages/Home.jsx'), 'utf8')),
   'the panel is mounted in the analyser');
+// The website's own door. A page cannot read the clipboard on its own and must
+// not try: the read happens inside the person's tap, which is the one moment
+// every browser allows it — and the one route that works from WhatsApp,
+// Messenger, Instagram, Telegram, Facebook, Messages and email without a store
+// build.
+const pasteButton = readFileSync(join(APP, 'src/components/PasteMessageButton.jsx'), 'utf8');
+check(/navigator\.clipboard\.readText\(\)/.test(pasteButton), 'the analyser can take what was copied in another app');
+check(/onClick=\{read\}/.test(pasteButton), "the clipboard is read inside the person's own tap, never on its own");
+check(/<PasteMessageButton/.test(readFileSync(join(APP, 'src/pages/Home.jsx'), 'utf8')) &&
+  /<PasteMessageButton/.test(readFileSync(join(APP, 'src/components/analyze/AnalyzeDesktop.jsx'), 'utf8')),
+  'it sits on both compositions of the analyser');
 const appJsx = readFileSync(join(APP, 'src/App.jsx'), 'utf8');
 check(/<Route path="\/analyze" element=\{<Home \/>\} \/>/.test(appJsx), 'the /analyze route exists');
 check(/<ShareIntentReceiver \/>/.test(appJsx), 'ShareIntentReceiver is mounted');

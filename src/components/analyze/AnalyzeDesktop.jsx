@@ -7,6 +7,7 @@ import { selectUnderCaret } from "@/lib/textSelection";
 import { ShieldCheck, RotateCcw, Sparkles, Quote } from "lucide-react";
 import GuestLimitNote from "@/components/GuestLimitNote";
 import ClipboardOffer from "@/components/ClipboardOffer";
+import PasteMessageButton from "@/components/PasteMessageButton";
 import SocialProof from "@/components/SocialProof";
 import AppStoreBadge from "@/components/AppStoreBadge";
 import AppStorePrompt from "@/components/AppStorePrompt";
@@ -129,17 +130,25 @@ export default function AnalyzeDesktop({
 
             {/* One row under the box: clearing it, and the one-tap example. */}
             <div className="mt-3 flex items-center justify-between gap-3">
-              {text || result ? (
-                <button
-                  type="button"
-                  onClick={onReset}
-                  className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[13px] font-medium text-neutral-400 transition hover:text-white active:scale-95"
-                >
-                  <RotateCcw className="h-4 w-4" /> {t("analyze.clear")}
-                </button>
-              ) : (
-                <span />
-              )}
+              <div className="flex items-center gap-1">
+                {text || result ? (
+                  <button
+                    type="button"
+                    onClick={onReset}
+                    className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[13px] font-medium text-neutral-400 transition hover:text-white active:scale-95"
+                  >
+                    <RotateCcw className="h-4 w-4" /> {t("analyze.clear")}
+                  </button>
+                ) : null}
+                {/* What was copied in another app, taken in one tap: the door
+                    that works from WhatsApp, Messenger, Instagram, Telegram,
+                    Facebook, Messages and email on the website too. */}
+                <PasteMessageButton
+                  onPaste={setText}
+                  disabled={analyzing}
+                  className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[13px] font-medium text-neutral-400 transition hover:text-white active:scale-95 disabled:opacity-60"
+                />
+              </div>
               <button type="button" onClick={onSample} disabled={analyzing} className={QUIET}>
                 <Sparkles className="h-3.5 w-3.5" />
                 {sampleLabel}

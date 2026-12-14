@@ -21,6 +21,7 @@ import GuestInvite from "@/components/GuestInvite";
 import GuestLimitNote from "@/components/GuestLimitNote";
 import ClipboardOffer from "@/components/ClipboardOffer";
 import OneTapPanel from "@/components/OneTapPanel";
+import PasteMessageButton from "@/components/PasteMessageButton";
 import SocialProof from "@/components/SocialProof";
 import AppStoreBadge from "@/components/AppStoreBadge";
 import AppStorePrompt from "@/components/AppStorePrompt";
@@ -933,15 +934,25 @@ export default function Home() {
                   screen look like it was asking which of two things to do first.
                   It is an alternative to typing, so it sits beside Clear. */}
               <div className="mt-3 flex items-center justify-between gap-2">
-                {(text || result) ? (
-                  <button
-                    type="button"
-                    onClick={reset}
-                    className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[13px] font-medium text-neutral-400 transition hover:text-white active:scale-95"
-                  >
-                    <RotateCcw className="h-4 w-4" /> {t("analyze.clear")}
-                  </button>
-                ) : <span />}
+                <div className="flex items-center gap-1">
+                  {(text || result) ? (
+                    <button
+                      type="button"
+                      onClick={reset}
+                      className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[13px] font-medium text-neutral-400 transition hover:text-white active:scale-95"
+                    >
+                      <RotateCcw className="h-4 w-4" /> {t("analyze.clear")}
+                    </button>
+                  ) : null}
+                  {/* What was copied in another app, taken in one tap: the door
+                      that works from WhatsApp, Messenger, Instagram, Telegram,
+                      Facebook, Messages and email on the website too. */}
+                  <PasteMessageButton
+                    onPaste={changeText}
+                    disabled={analyzing}
+                    className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[13px] font-medium text-neutral-400 transition hover:text-white active:scale-95 disabled:opacity-60"
+                  />
+                </div>
                 <button
                   type="button"
                   onClick={() => runSample()}

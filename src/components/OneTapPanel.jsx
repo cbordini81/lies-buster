@@ -24,7 +24,7 @@ const COPY = {
     off: "Turn on one-tap reading",
     offHint: "A small chip appears over a selection in those apps.",
     iphone: "On iPhone the Lies Buster keyboard and Back Tap set to Bust this do the same.",
-    web: "This works from the phone app. On a computer, copy the message and paste it above.",
+    web: "Copy the message in the other app, then tap Paste above. In the phone app the chip does it for you.",
   },
   it: {
     title: "Un tocco da ogni app",
