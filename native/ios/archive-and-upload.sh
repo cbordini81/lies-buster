@@ -99,6 +99,27 @@ command -v fastlane >/dev/null 2>&1 || { say "Installing fastlane";  brew instal
 say "Generating the Xcode project"
 xcodegen generate
 
+# The extension has to be copied into the app with a fresh signature. A project
+# generated without it embeds the .appex unsigned, and iOS then refuses to
+# register the extension without a word. project.yml asks for it; this makes
+# certain of it, because a generator that ignores the request would otherwise
+# fail the build check three minutes later with no way to tell why.
+if ! grep -q 'in Embed App Extensions \*/ = {isa = PBXBuildFile[^}]*CodeSignOnCopy' LiesBuster.xcodeproj/project.pbxproj; then
+  python3 - <<'PY'
+import pathlib, re
+p = pathlib.Path("LiesBuster.xcodeproj/project.pbxproj")
+s = p.read_text()
+fixed = re.sub(
+    r'(in Embed App Extensions \*/ = \{isa = PBXBuildFile; fileRef = [^;]+;)( \};)',
+    r'\1 settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); };\2',
+    s, count=1)
+if fixed == s:
+    raise SystemExit("could not mark the share extension for signing in the generated project")
+p.write_text(fixed)
+PY
+  printf '  marked the share extension for signing\n'
+fi
+
 BUILD_NUMBER="$(date +%Y%m%d%H%M)"
 BUILD_DIR="$PWD/build"
 ARCHIVE="$BUILD_DIR/LiesBuster.xcarchive"

@@ -108,6 +108,12 @@ targets:
     dependencies:
       - target: ShareExtension
         embed: true
+        # Copied in WITH a fresh signature. Without this the .appex is embedded
+        # unsigned, iOS never registers it, and it is absent from every share
+        # sheet while the app installs, launches and pays perfectly — the exact
+        # fault that kept the share sheet empty. The build check reads this line
+        # out of the generated project and refuses to archive without it.
+        codeSign: true
     # The extension is embedded by Xcode's own embed phase above, and by nothing
     # else.
     #
