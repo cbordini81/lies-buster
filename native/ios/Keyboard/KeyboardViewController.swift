@@ -214,19 +214,19 @@ final class KeyboardViewController: UIInputViewController {
         open(ShareLink.url(for: text))
     }
 
+    // Opening the app, through the one route that answers.
+    //
+    // This is the fault that made the keyboard look dead. A keyboard extension's
+    // context does not open links — extensionContext.open is documented for Today
+    // widgets and answers false here — and the fallback meant to catch that lived
+    // inside its completion handler. A handler iOS never called left the tap
+    // doing nothing at all, with the screen sitting on "Opening Lies Buster…".
+    // The share sheet carried this same fault, had it found and fixed, and is
+    // held to the rule by tests/share-flow.test.mjs; the keyboard kept it because
+    // no test ever read this file's launch. The responder chain is the route that
+    // reaches the containing app on every iOS version this app runs on, so it is
+    // the only one asked.
     private func open(_ url: URL) {
-        // A keyboard may ask its context to open the containing app, and on some
-        // iOS versions that answer is false with nothing happening. The responder
-        // chain is the second way in, exactly as in the share sheet.
-        extensionContext?.open(url) { [weak self] opened in
-            DispatchQueue.main.async {
-                guard let self = self, !opened else { return }
-                self.openThroughApplication(url)
-            }
-        }
-    }
-
-    private func openThroughApplication(_ url: URL) {
         var responder: UIResponder? = self
         while let current = responder {
             if let application = current as? UIApplication {

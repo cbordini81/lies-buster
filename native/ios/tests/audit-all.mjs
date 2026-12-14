@@ -766,6 +766,14 @@ check(/advanceToNextInputMode\(\)/.test(kbCode), 'offers the way to the next key
 check(/ShareLink\.url\(for:/.test(kbCode), 'builds the link with ShareLink.url(for:)');
 check(/ShareLink\.overLimit/.test(kbCode), 'asks ShareLink whether the message is over the limit');
 check(/liesbuster:\/\/share|ShareLink\.base/.test(kbSource), 'opens the app through the liesbuster:// scheme');
+// The launch, held to the rule the share sheet is held to. A keyboard
+// extension's context does not open links either, and the fallback meant to
+// cover that sat inside the completion handler iOS never called — so the tap
+// did nothing while the screen said it was opening the app.
+check(/var responder: UIResponder\? = self/.test(kbCode), 'the keyboard walks the responder chain to reach UIApplication');
+check(/application\.open\(url, options: \[:\]\)/.test(kbCode), 'it opens the app through UIApplication.open');
+check(!/extensionContext\?\.open|context\.open\(/.test(kbSource),
+  'it never calls extensionContext.open, which answers false in a keyboard');
 // The rule the whole app is built on: one place decides an analysis.
 check(!/deceptionAnalyze|Analysis\.create|URLSession|fetch\(/.test(kbCode),
   'it never analyses and never reaches the network');

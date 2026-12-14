@@ -22,6 +22,7 @@ const read = (p) => fs.readFileSync(p, 'utf8');
 
 const app = read(path.join(IOS, 'App.swift'));
 const svc = read(path.join(IOS, 'ShareViewController.swift'));
+const kb = read(path.join(IOS, 'Keyboard/KeyboardViewController.swift'));
 const extPlist = read(path.join(IOS, 'ShareExtension-Info.plist'));
 const appPlist = read(path.join(IOS, 'LiesBuster-Info.plist'));
 const project = read(path.join(IOS, 'project.yml'));
@@ -475,6 +476,20 @@ group('7. The extension launches the app (control flow traced in order)');
     includes(fail, 'Try again', 'the failure branch');
   });
 
+  // The keyboard launches the app to hand a message over, and it launched it the
+  // way the share sheet was proven not to work. Nothing read this file's launch,
+  // so the fault survived every green run: the tap asked a route that answers
+  // false and relied on its completion handler to move on, and with no handler
+  // the tap did nothing while the screen said it was opening the app.
+  check('the keyboard launches through the responder chain too, never extensionContext.open', () => {
+    ok(!/extensionContext\?\.open|context\.open\(/.test(kb),
+      'extensionContext.open cannot launch a host app from a keyboard either');
+    includes(kb, 'var responder: UIResponder? = self', 'open');
+    includes(kb, 'current as? UIApplication', 'open');
+    includes(kb, 'application.open(url, options: [:])', 'open');
+    includes(kb, 'could not be opened', 'the failure branch');
+  });
+
   check('the app receives the link in the mode it actually runs in', () => {
     ok(!/UIApplicationSceneManifest/.test(appPlist), 'a scene manifest would route the link elsewhere');
     includes(app, 'func application(_ app: UIApplication,', 'AppDelegate');
@@ -513,6 +528,13 @@ group('9. Negative control: each check rejects the fault when it is put back');
     const broken = svc.replace('application.open(url, options: [:])', 'extensionContext?.open(url)');
     ok(broken !== svc, 'the mutation did not apply');
     ok(/extensionContext\?\.open|context\.open\(/.test(broken), 'the check would have passed a broken launch');
+  });
+
+  check('a reverted keyboard launch is rejected', () => {
+    const broken = kb.replace('application.open(url, options: [:])', 'extensionContext?.open(url)');
+    ok(broken !== kb, 'the mutation did not apply');
+    ok(/extensionContext\?\.open|context\.open\(/.test(broken),
+      'the keyboard check would have passed a broken launch');
   });
 
   check('a reverted handover cap is rejected', () => {
