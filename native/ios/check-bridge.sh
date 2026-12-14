@@ -17,6 +17,10 @@ cd "$(dirname "$0")" || exit 1
 FAIL=0
 ok()   { printf '  ok   %s\n' "$1"; }
 fail() { printf '  FAIL %s\n' "$1"; FAIL=$((FAIL + 1)); }
+# A stage this machine cannot run. Never counted as a pass, never counted as a
+# failure: it is named, so nobody can mistake a missing compiler for a green
+# result, and the same stage still runs on the machine that has the tool.
+skip() { printf '  skip %s\n' "$1"; }
 
 echo "Native cross-checks"
 
@@ -145,7 +149,17 @@ fi
 #    extension's own plist key by key.
 SWIFTC="$(xcrun --find swiftc 2>/dev/null || command -v swiftc || true)"
 if [ -z "$SWIFTC" ]; then
-  fail "no swiftc found, so the share decisions cannot be executed — install the Xcode command line tools"
+  # Apple's compiler exists only on macOS. This script runs in two places: on the
+  # build machine (Linux, no compiler, where the share path is proven by the two
+  # Node suites above) and on the Mac, invoked by archive-and-upload.sh right
+  # before the archive. On the Mac a missing swiftc means a broken toolchain and
+  # must stop the build; anywhere else the stage is simply unavailable, and
+  # saying so plainly is not the same thing as passing it. It is never silent.
+  if [ "$(uname -s)" = "Darwin" ]; then
+    fail "no swiftc on this Mac, so the share decisions cannot be executed — install the Xcode command line tools"
+  else
+    skip "the Swift share decisions run on macOS at archive time; no compiler on $(uname -s)"
+  fi
 else
   SWIFT_DIR="$(mktemp -d)"
   if "$SWIFTC" -O ShareHandoff.swift tests/ShareHandoffTests.swift -o "$SWIFT_DIR/share-tests" 2>"$SWIFT_DIR/build.log" \
