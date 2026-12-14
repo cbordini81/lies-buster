@@ -39,6 +39,11 @@ final class ShareViewController: UIViewController {
     // launch the app — and a silent failure is exactly the thing that must
     // never be left unexplained, so the screen stays, and stays out of the way.
     private var autoOpenFired = false
+    // A share request can be completed once and only once. iOS raises on the
+    // second call, so every path that ends this screen goes through one guard:
+    // the watchdogs below and a late provider answer can otherwise both decide
+    // it is time to finish.
+    private var hasFinished = false
 
     private let titleLabel = UILabel()
     private let preview = UITextView()
@@ -153,6 +158,15 @@ final class ShareViewController: UIViewController {
 
         read(providers, at: 0) { [weak self] found in
             DispatchQueue.main.async { self?.accept(found ?? caption) }
+        }
+
+        // A provider that never answers is the silent hang: the sheet sits on a
+        // blank preview and the person has no way to know whether to wait. After
+        // six seconds the screen says what it can see instead of waiting for
+        // ever. A late answer still lands, because accept() only writes the text.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 6) { [weak self] in
+            guard let self = self, self.sharedText == nil else { return }
+            self.accept(caption)
         }
     }
 
@@ -281,6 +295,19 @@ final class ShareViewController: UIViewController {
             finish()
             return
         }
+        // The system's open call answers at once in practice, but not always: a
+        // sheet left saying "Opening…" for ever is the same silent dead end in a
+        // different coat. Five seconds, then treat it as the failure it is.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in
+            guard let self = self, self.isOpening else { return }
+            self.isOpening = false
+            self.analyzeButton.isEnabled = true
+            self.analyzeButton.alpha = 1
+            self.analyzeButton.setTitle("Try again", for: .normal)
+            self.statusLabel.text = "Lies Buster did not come forward. Your message is above — open the app and paste it."
+            self.statusLabel.isHidden = false
+        }
+
         openHostApp(ShareLink.url(for: text)) { [weak self] opened in
             DispatchQueue.main.async {
                 guard let self = self else { return }
@@ -326,6 +353,8 @@ final class ShareViewController: UIViewController {
     // ---------------------------------------------------------------- finishing
 
     private func finish() {
+        guard !hasFinished else { return }
+        hasFinished = true
         extensionContext?.completeRequest(returningItems: [], completionHandler: nil)
     }
 

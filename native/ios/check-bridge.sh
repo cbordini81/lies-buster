@@ -146,9 +146,12 @@ else
   SHARE_LOG="$(mktemp)"
   # The transcript runs one real message through every stage in order, so a stage
   # that passes alone but not in sequence is caught here.
-  for suite in tests/share-coverage.test.mjs tests/project-graph.test.mjs tests/share-flow.test.mjs tests/share-e2e.test.mjs tests/end-to-end-transcript.mjs; do
+  # share-failure-modes names one variable per check: every way a share can fail
+  # that the other suites do not already reach.
+  for suite in tests/share-coverage.test.mjs tests/project-graph.test.mjs tests/share-flow.test.mjs tests/share-e2e.test.mjs tests/end-to-end-transcript.mjs tests/share-failure-modes.test.mjs; do
     if node "$suite" > "$SHARE_LOG" 2>&1; then
-      ok "$suite passes ($(grep -c 'PASS' "$SHARE_LOG") executed checks)"
+      # A suite marks a check PASS or ok; both are a check that ran.
+      ok "$suite passes ($(grep -cE '(PASS|ok  )' "$SHARE_LOG") executed checks)"
     else
       cat "$SHARE_LOG"
       fail "$suite fails — see the failures above"
