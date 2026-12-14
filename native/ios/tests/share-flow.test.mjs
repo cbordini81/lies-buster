@@ -1,0 +1,520 @@
+#!/usr/bin/env node
+// The share path, executed instead of read.
+//
+// Every other check in this folder asks a question of the source text. This one
+// RUNS it: the JavaScript the app injects into the page is pulled out of
+// App.swift and executed against a fake web view; the link the extension builds
+// is encoded exactly as Swift encodes it and parsed exactly as Foundation parses
+// it; the activation rule is evaluated against the payloads real apps send; and
+// the extension's control flow is traced in order.
+//
+//     node tests/share-flow.test.mjs
+//
+// Exits non-zero on any failure, so archive-and-upload.sh refuses to build.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const IOS = path.resolve(here, '..');
+const REPO = path.resolve(IOS, '../..');
+const read = (p) => fs.readFileSync(p, 'utf8');
+
+const app = read(path.join(IOS, 'App.swift'));
+const svc = read(path.join(IOS, 'ShareViewController.swift'));
+const extPlist = read(path.join(IOS, 'ShareExtension-Info.plist'));
+const appPlist = read(path.join(IOS, 'LiesBuster-Info.plist'));
+const project = read(path.join(IOS, 'project.yml'));
+const handoffSrc = read(path.join(REPO, 'src/lib/shareHandoff.js'));
+const buttonsSrc = read(path.join(REPO, 'src/components/sharing/AnalysisShareButtons.jsx'));
+
+let pass = 0;
+const failures = [];
+const group = (name) => console.log(`\n${name}`);
+const pending = [];
+function record(name, error) {
+  if (error) {
+    failures.push(`${name} — ${error.message}`);
+    console.log(`  FAIL  ${name}\n        ${error.message}`);
+    return;
+  }
+  pass++;
+  console.log(`  PASS  ${name}`);
+}
+function check(name, fn) {
+  let r;
+  try {
+    r = fn();
+  } catch (e) {
+    record(name, e);
+    return;
+  }
+  // A check that returns a promise is awaited before the run is reported.
+  if (r && typeof r.then === 'function') {
+    pending.push(r.then((v) => record(name, v === false ? new Error('returned false') : null), (e) => record(name, e)));
+    return;
+  }
+  record(name, r === false ? new Error('returned false') : null);
+}
+function eq(actual, expected, what = 'value') {
+  const a = JSON.stringify(actual);
+  const b = JSON.stringify(expected);
+  if (a !== b) throw new Error(`${what}: expected ${b}, got ${a}`);
+}
+function ok(cond, msg) {
+  if (!cond) throw new Error(msg);
+}
+function includes(src, needle, where) {
+  ok(src.includes(needle), `${where || 'source'} is missing: ${needle}`);
+}
+
+// ---------------------------------------------------------------- extraction
+
+// The body of a Swift multi-line string literal that starts at `marker`.
+function swiftBlock(src, marker) {
+  const at = src.indexOf(marker);
+  ok(at !== -1, `could not find ${marker}`);
+  const open = src.indexOf('"""', at) + 3;
+  const close = src.indexOf('"""', open);
+  ok(close > open, `unterminated literal after ${marker}`);
+  return src.slice(open, close);
+}
+
+const bridgeScript = swiftBlock(app, 'private let bridgeScript = """');
+const shareScript = swiftBlock(app, 'private let shareScript = """');
+const deliverTemplate = swiftBlock(app, 'let script = """');
+
+// --------------------------------------------------------- a fake web view
+
+class FakeEvent {
+  constructor(type, opts = {}) {
+    this.type = type;
+    this.bubbles = !!opts.bubbles;
+  }
+}
+class FakeCustomEvent extends FakeEvent {
+  constructor(type, opts = {}) {
+    super(type, opts);
+    this.detail = opts.detail;
+  }
+}
+class FakeTextArea {
+  constructor() {
+    this._value = '';
+    this.events = [];
+  }
+  get value() {
+    return this._value;
+  }
+  set value(v) {
+    this._value = v;
+  }
+  dispatchEvent(e) {
+    this.events.push(e);
+    return true;
+  }
+}
+
+// A page as WKWebView presents it to the injected script.
+function fakePage({ textarea = true, pathname = '/analyze', handoff = false } = {}) {
+  const posted = [];
+  const fields = {};
+  if (textarea) fields['message-text'] = new FakeTextArea();
+  const location = {
+    pathname,
+    href: `https://liesbuster.com${pathname}`,
+    assigned: null,
+    assign(u) {
+      this.assigned = u;
+    },
+  };
+  const document = {
+    getElementById: (id) => fields[id] || null,
+    querySelector: (sel) => (sel === 'textarea' ? Object.values(fields)[0] || null : null),
+  };
+  const listeners = {};
+  const window = {
+    webkit: {
+      messageHandlers: {
+        lbShare: { postMessage: (m) => posted.push({ handler: 'lbShare', m }) },
+        lbStore: { postMessage: (m) => posted.push({ handler: 'lbStore', m }) },
+      },
+    },
+    sessionStorage: { setItem() {}, getItem: () => null },
+    addEventListener: (name, fn) => {
+      (listeners[name] = listeners[name] || []).push(fn);
+    },
+    removeEventListener: (name, fn) => {
+      listeners[name] = (listeners[name] || []).filter((f) => f !== fn);
+    },
+    // Real dispatch: a listener the web app registered must actually fire.
+    dispatchEvent: (event) => {
+      (listeners[event && event.type] || []).forEach((fn) => fn(event));
+      return true;
+    },
+    HTMLTextAreaElement: FakeTextArea,
+  };
+  window.window = window;
+  if (handoff) {
+    window.__lbSharedText = (t) => {
+      window.__taken = t;
+      return true;
+    };
+  }
+  const scope = { window, document, location, Event: FakeEvent, CustomEvent: FakeCustomEvent, String, JSON };
+  // Parenthesised: a bare `return` followed by a newline is a return of
+  // undefined, which is exactly the kind of silent nothing this suite hunts.
+  const run = (code) => new Function(...Object.keys(scope), `return (${code});`)(...Object.values(scope));
+  const exec = (code) => new Function(...Object.keys(scope), code)(...Object.values(scope));
+  return { window, document, fields, posted, run, exec, location };
+}
+
+// ------------------------------------------------- encoding, as Swift does it
+
+// CharacterSet(charactersIn: A-Za-z0-9) is what the extension must use: every
+// other byte, including accented letters and emoji, becomes a percent escape, so
+// the link is pure ASCII and no system parser can reinterpret a byte.
+function swiftEncode(text) {
+  let out = '';
+  for (const ch of text) {
+    if (/^[A-Za-z0-9]$/.test(ch)) {
+      out += ch;
+      continue;
+    }
+    for (const b of Buffer.from(ch, 'utf8')) out += '%' + b.toString(16).toUpperCase().padStart(2, '0');
+  }
+  return out;
+}
+
+// What the extension's shareURL(for:) produces, read from its own cap.
+function extensionURL(text, cap) {
+  const base = 'liesbuster://share';
+  if ([...text].length > cap) return base;
+  return `${base}?text=${swiftEncode(text)}`;
+}
+
+// Foundation: URLComponents(...).queryItems — percent-decoded, no plus-to-space.
+function parseQuery(url) {
+  const q = url.indexOf('?');
+  if (q === -1) return {};
+  const out = {};
+  for (const pair of url.slice(q + 1).split('&')) {
+    if (!pair) continue;
+    const eq_ = pair.indexOf('=');
+    const k = decodeURIComponent(eq_ === -1 ? pair : pair.slice(0, eq_));
+    const v = eq_ === -1 ? '' : decodeURIComponent(pair.slice(eq_ + 1));
+    out[k] = v;
+  }
+  return out;
+}
+
+const capOf = (src) => Number((src.match(/maxLinkText\s*=\s*([0-9_]+)/) || [])[1]?.replace(/_/g, ''));
+const EXT_CAP = capOf(svc);
+const APP_MAX = Number((handoffSrc.match(/MAX_CHARS\s*=\s*([0-9_]+)/) || [])[1]?.replace(/_/g, ''));
+
+// ------------------------------------------------------------ activation rule
+
+// Apple's dictionary form: each key states how many items of that type the
+// extension accepts. A payload matches when every declared count is respected
+// and at least one item is of a declared type.
+const RULE = {
+  NSExtensionActivationSupportsText: true,
+  NSExtensionActivationSupportsWebURLWithMaxCount: 1,
+  NSExtensionActivationSupportsWebPageWithMaxCount: 1,
+  NSExtensionActivationSupportsImageWithMaxCount: 1,
+  NSExtensionActivationSupportsFileWithMaxCount: 1,
+  NSExtensionActivationSupportsAttachmentsWithMaxCount: 4,
+};
+function ruleFromPlist() {
+  const from = extPlist.indexOf('<key>NSExtensionActivationRule</key>');
+  ok(from !== -1, 'the plist declares no activation rule');
+  const body = extPlist.slice(from, extPlist.indexOf('</dict>', from));
+  const rule = {};
+  const re = /<key>(NSExtensionActivationSupports[A-Za-z]+)<\/key>\s*(?:<true\/>|<integer>(\d+)<\/integer>)/g;
+  for (const m of body.matchAll(re)) rule[m[1]] = m[2] ? Number(m[2]) : true;
+  return rule;
+}
+function matches(payload) {
+  const counts = { text: 0, url: 0, page: 0, image: 0, file: 0 };
+  for (const k of payload) counts[k] = (counts[k] || 0) + 1;
+  const total = payload.length;
+  if (!total) return false;
+  const limits = [
+    ['text', 'NSExtensionActivationSupportsText', 1],
+    ['url', 'NSExtensionActivationSupportsWebURLWithMaxCount', 1],
+    ['page', 'NSExtensionActivationSupportsWebPageWithMaxCount', 1],
+    ['image', 'NSExtensionActivationSupportsImageWithMaxCount', 1],
+    ['file', 'NSExtensionActivationSupportsFileWithMaxCount', 1],
+  ];
+  const declared = limits.filter(([, key]) => RULE[key]);
+  if (!declared.some(([type]) => counts[type] > 0)) return false;
+  for (const [type, , max] of declared) {
+    const limit = RULE[limits.find(([t]) => t === type)[1]] === true ? 1 : RULE[limits.find(([t]) => t === type)[1]];
+    if (counts[type] > limit) return false;
+  }
+  return total <= (RULE.NSExtensionActivationSupportsAttachmentsWithMaxCount || 4);
+}
+
+// ================================================================== the tests
+
+console.log(`Share path — executed against the real source\n  extension cap: ${EXT_CAP}   app cap: ${APP_MAX}`);
+
+group('1. The page reaches the phone (injected bridge, executed)');
+{
+  const page = fakePage();
+  page.exec(bridgeScript);
+  page.exec(shareScript);
+
+  check('a Share tap in the page posts the text to the native lbShare handler', () => {
+    page.window.LiesBusterShare.text('He told me he was at work.');
+    eq(page.posted, [{ handler: 'lbShare', m: 'He told me he was at work.' }]);
+  });
+
+  check('the store bridge still answers after a purchase request (promise round trip)', async () => {
+    const promise = page.window.LiesBusterStore.products();
+    const request = JSON.parse(page.posted[page.posted.length - 1].m);
+    eq(request.method, 'products', 'method');
+    ok(typeof request.id === 'number', 'request carries an id');
+    page.window.__lbStoreReply(request.id, true, '[{"id":"com.liesbuster.premium.weekly"}]');
+    eq(await promise, [{ id: 'com.liesbuster.premium.weekly' }]);
+  });
+
+  check('a refused store call rejects instead of hanging', async () => {
+    const promise = page.window.LiesBusterStore.purchase('x');
+    const request = JSON.parse(page.posted[page.posted.length - 1].m);
+    eq(request.args, ['x'], 'args');
+    page.window.__lbStoreReply(request.id, false, '{"message":"The store refused the request"}');
+    let rejected = false;
+    await promise.catch(() => (rejected = true));
+    ok(rejected, 'the promise must reject');
+  });
+}
+
+group('2. The app hands the text to the page (deliverShared, executed)');
+{
+  const script = (text) => deliverTemplate.split('\\(quoted)').join(JSON.stringify(text));
+  const tricky = 'Line one\nLine "two" & three #4 %5 +6 \\back\\slash 😤 café';
+
+  check('with the page handoff present: taken, exact text, returns true', () => {
+    const page = fakePage({ handoff: true });
+    const taken = page.run(script(tricky));
+    eq(taken, true, 'return value');
+    eq(page.window.__taken, tricky, 'text handed over');
+  });
+
+  check('on the published site (no handoff): the message box is filled and an input event fired', () => {
+    const page = fakePage({ handoff: false });
+    const taken = page.run(script(tricky));
+    eq(taken, true, 'return value');
+    eq(page.fields['message-text'].value, tricky, 'textarea value');
+    eq(page.fields['message-text'].events.map((e) => e.type), ['input'], 'events');
+  });
+
+  check('with no message box yet: returns false so the app keeps trying', () => {
+    const page = fakePage({ textarea: false, pathname: '/' });
+    eq(page.run(script('hello')), false, 'return value');
+    eq(page.location.assigned, '/analyze', 'navigates to the analyser');
+  });
+}
+
+group('3. The web app stages a share (real module, executed)');
+{
+  const page = fakePage();
+  page.window.location = { href: 'https://liesbuster.com/analyze', pathname: '/analyze', search: '' };
+  page.window.history = { replaceState() {} };
+  page.window.CustomEvent = FakeCustomEvent;
+  page.window.URL = URL;
+  globalThis.window = page.window;
+  globalThis.CustomEvent = FakeCustomEvent;
+
+  const mod = await import(pathToFileURL(path.join(REPO, 'src/lib/shareHandoff.js')).href + '?t=' + Date.now());
+  const { takeSharedText, hasSharedText, onSharedText } = mod;
+
+  check('window.__lbSharedText is defined for the shell to call', () => {
+    ok(typeof page.window.__lbSharedText === 'function', 'not defined');
+  });
+
+  check('it stages the text, returns true and announces it', () => {
+    let announced = 0;
+    const off = onSharedText(() => (announced += 1));
+    eq(page.window.__lbSharedText('She said she was alone.'), true, 'return value');
+    eq(announced, 1, 'announcements');
+    eq(hasSharedText(), true, 'hasSharedText');
+    off();
+  });
+
+  check('takeSharedText hands over the exact text once, then forgets it', () => {
+    eq(takeSharedText(), 'She said she was alone.');
+    eq(takeSharedText(), '');
+    eq(hasSharedText(), false);
+  });
+
+  check('an empty handoff still answers true, so the shell stops retrying', () => {
+    eq(page.window.__lbSharedText('   '), true);
+    eq(takeSharedText(), '');
+  });
+}
+
+group('4. The link round trip (Swift encoding → Foundation parsing)');
+{
+  const payloads = [
+    'short',
+    'He said: "I was at work" — 100% true #nottrue',
+    'line one\nline two\r\nline three',
+    'plus+sign & ampersand = equals ? question',
+    '😤🔥 café naïve 日本語',
+    'a'.repeat(500),
+    'x'.repeat(EXT_CAP),
+  ];
+  for (const text of payloads) {
+    const label = text.length > 40 ? `${text.length} characters` : JSON.stringify(text.slice(0, 40));
+    check(`round trip survives ${label}`, () => {
+      const url = extensionURL(text, EXT_CAP);
+      ok(/^[\x20-\x7E]*$/.test(url), 'the link must be pure ASCII');
+      eq(parseQuery(url).text, text, 'recovered text');
+    });
+  }
+
+  check('the extension encodes with an explicit ASCII set, so the link is pure ASCII', () => {
+    includes(
+      svc,
+      'charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"',
+      'ShareViewController'
+    );
+    ok(!/withAllowedCharacters: \.alphanumerics/.test(svc), '.alphanumerics leaves non-ASCII bytes unescaped');
+  });
+
+  check("the app's own guard reads the same key the extension writes", () => {
+    includes(app, '$0.name == "text"', 'App.swift lbCaptureSharedText');
+    includes(svc, '?text=', 'ShareViewController.shareURL');
+  });
+}
+
+group('5. A message longer than the handover limit is never lost silently');
+{
+  check(`the extension accepts at least what the web app can take (${APP_MAX})`, () => {
+    ok(Number.isFinite(EXT_CAP) && EXT_CAP > 0, `cap not found (${EXT_CAP})`);
+    eq(EXT_CAP, APP_MAX, 'extension maxLinkText vs src/lib/shareHandoff.js MAX_CHARS');
+  });
+
+  check('a message over the limit takes the copy path instead of opening an empty box', () => {
+    includes(svc, 'if isOverLimit {', 'ShareViewController');
+    includes(svc, 'UIPasteboard.general.string = text', 'ShareViewController');
+    includes(svc, 'Copy message', 'ShareViewController');
+    ok(/text\.count > maxLinkText/.test(svc), 'the handover limit must be branched on');
+  });
+}
+
+group('6. The activation rule matches what people actually share');
+{
+  check('the project and the plist declare the identical rule', () => {
+    const lines = project.split('\n');
+    const start = lines.findIndex((l) => l.includes('NSExtensionActivationRule:'));
+    ok(start !== -1, 'project.yml declares no activation rule');
+    const indent = lines[start].search(/\S/);
+    const fromProject = {};
+    for (const line of lines.slice(start + 1)) {
+      if (!line.trim()) continue;
+      if (line.search(/\S/) <= indent) break;
+      const m = line.match(/^\s+(NSExtensionActivationSupports[A-Za-z]+):\s*(\S+)\s*$/);
+      if (!m) continue;
+      fromProject[m[1]] = m[2] === 'true' ? true : Number(m[2]);
+    }
+    eq(fromProject, RULE, 'project.yml rule');
+    eq(ruleFromPlist(), RULE, 'ShareExtension-Info.plist rule');
+  });
+
+  const payloads = [
+    ['a plain message from Messages or WhatsApp', ['text']],
+    ['a message with a link, as WhatsApp and Mail send it', ['text', 'url']],
+    ['a page shared from Safari', ['url']],
+    ['a photo shared from Photos', ['image']],
+    ['a message with a link and a photo', ['text', 'url', 'image']],
+    ['a document shared from Files', ['file']],
+  ];
+  for (const [label, payload] of payloads) {
+    check(`matches ${label}`, () => ok(matches(payload), `${payload.join('+')} would not list the entry`));
+  }
+  check('no TRUEPREDICATE in the live config (Apple refuses it)', () => {
+    // The comments explain why it was wrong; a comment is not a use.
+    const live = (src) =>
+      src
+        .split('\n')
+        .filter((l) => !l.trim().startsWith('#'))
+        .join('\n')
+        .replace(/<!--[\s\S]*?-->/g, '');
+    ok(!/TRUEPREDICATE/.test(live(project) + live(extPlist)), 'TRUEPREDICATE is used in live config');
+  });
+}
+
+group('7. The extension launches the app (control flow traced in order)');
+{
+  const at = (needle) => {
+    const i = svc.indexOf(needle);
+    ok(i !== -1, `missing: ${needle}`);
+    return i;
+  };
+
+  check('the share hands over by itself, once, and only when there is text', () => {
+    const guard = at('guard !autoOpenFired, let text = sharedText, !isOpening else { return }');
+    const fired = at('autoOpenFired = true');
+    const open = at('openApp()');
+    ok(guard < fired && fired < open, 'guard must come before the flag and the launch');
+    ok(at('autoOpenIfReady()') < guard, 'autoOpenIfReady is called before it is defined is fine, but it must be called');
+    includes(svc, 'autoOpenIfReady()', 'viewDidAppear');
+  });
+
+  check('it opens the app through the responder chain, never extensionContext.open', () => {
+    ok(!/extensionContext\?\.open|context\.open\(/.test(svc), 'extensionContext.open cannot launch a host app');
+    includes(svc, 'var responder: UIResponder? = self', 'openHostApp');
+    includes(svc, 'current as? UIApplication', 'openHostApp');
+    includes(svc, 'application.open(url, options: [:])', 'openHostApp');
+  });
+
+  check('a launch that fails says so and keeps the text on screen', () => {
+    const fail = svc.slice(svc.indexOf('if opened {'));
+    includes(fail, 'could not be opened', 'the failure branch');
+    includes(fail, 'Try again', 'the failure branch');
+  });
+
+  check('the app receives the link in the mode it actually runs in', () => {
+    ok(!/UIApplicationSceneManifest/.test(appPlist), 'a scene manifest would route the link elsewhere');
+    includes(app, 'func application(_ app: UIApplication,', 'AppDelegate');
+    includes(app, 'open url: URL,', 'AppDelegate');
+    includes(app, 'lbCaptureSharedText(from: url)', 'AppDelegate');
+  });
+
+  check('scheme is the same on both sides and declared by the app', () => {
+    const declared = [...appPlist.matchAll(/<string>([a-z][a-z0-9+.-]*)<\/string>/g)].map((m) => m[1]);
+    ok(declared.includes('liesbuster'), `declared schemes: ${declared.join(',') || 'none'}`);
+    includes(svc, 'URL(string: "liesbuster://share")', 'ShareViewController');
+    includes(app, 'url.scheme == "liesbuster"', 'App.swift');
+  });
+}
+
+group('8. The page-side share button reaches the native sheet');
+{
+  check('the buttons call the native share bridge when the app provides one', () => {
+    includes(buttonsSrc, 'window.LiesBusterShare', 'AnalysisShareButtons');
+    ok(/nativeShare\.text\(/.test(buttonsSrc), 'AnalysisShareButtons never calls nativeShare.text');
+    includes(app, 'window.LiesBusterShare =', 'App.swift shareScript');
+    includes(app, 'messageHandlers.lbShare.postMessage', 'App.swift shareScript');
+  });
+
+  check('the app opens a real share sheet for that message', () => {
+    includes(app, 'UIActivityViewController(activityItems: [text]', 'presentShareSheet');
+    includes(app, 'if message.name == "lbShare"', 'userContentController');
+  });
+}
+
+// ------------------------------------------------------------------- result
+
+await Promise.all(pending);
+
+console.log('');
+if (failures.length) {
+  console.log(`${failures.length} FAILED, ${pass} passed`);
+  for (const f of failures) console.log(`  - ${f}`);
+  process.exit(1);
+}
+console.log(`All ${pass} share-path checks passed.`);

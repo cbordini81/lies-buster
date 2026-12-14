@@ -29,12 +29,16 @@ final class ShareViewController: UIViewController {
     // Must match CFBundleURLSchemes in project.yml.
     private let appURL = URL(string: "liesbuster://share")!
 
-    // Beyond this the link would be an unreasonable thing to hand the system, so
-    // the app is opened on its own and the message is left on this screen.
-    private let maxLinkText = 8000
+    // The web app takes a share up to 20,000 characters (MAX_CHARS in
+    // src/lib/shareHandoff.js), so the link carries the same amount. The cap
+    // used to be 8,000, which dropped ordinary long emails and long chats: the
+    // app opened on an empty box and the message was gone, silently.
+    private let maxLinkText = 20000
 
     private var sharedText: String?
     private var isOpening = false
+    // Set when the message is too long to hand over inside the link.
+    private var isOverLimit = false
     // The handoff fires itself, once, as soon as the message is in hand. This
     // screen is then only a fallback for the rare case where iOS declines to
     // launch the app — and a silent failure is exactly the thing that must
@@ -207,17 +211,37 @@ final class ShareViewController: UIViewController {
     // over: a share with no text stays on this screen so it can say so rather
     // than opening the app on an empty box.
     private func autoOpenIfReady() {
-        guard !autoOpenFired, sharedText != nil, !isOpening else { return }
+        guard !autoOpenFired, let text = sharedText, !isOpening else { return }
         autoOpenFired = true
+        // A message too long to travel in the link cannot be handed over by
+        // opening the app: it would open on an empty box and the message would be
+        // gone. It waits here instead, one tap from the clipboard.
+        if text.count > maxLinkText {
+            isOverLimit = true
+            analyzeButton.setTitle("Copy message", for: .normal)
+            analyzeButton.isEnabled = true
+            analyzeButton.alpha = 1
+            statusLabel.text = "This message is longer than a share can carry. Tap Copy message, then paste it in the app."
+            statusLabel.isHidden = false
+            return
+        }
         openApp()
     }
 
     // ------------------------------------------------------------- handing over
 
+    // Every byte outside plain ASCII is percent-encoded, so the link is pure
+    // ASCII and no system parser can reinterpret a byte of the message.
+    // .alphanumerics leaves accented letters and CJK as raw bytes, which the URL
+    // then has to carry unescaped.
+    private static let linkSafe = CharacterSet(
+        charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
+    )
+
     // The message in the link when it fits.
     private func shareURL(for text: String) -> URL {
         guard text.count <= maxLinkText,
-              let encoded = text.addingPercentEncoding(withAllowedCharacters: .alphanumerics) else {
+              let encoded = text.addingPercentEncoding(withAllowedCharacters: Self.linkSafe) else {
             return appURL
         }
         return URL(string: "\(appURL.absoluteString)?text=\(encoded)") ?? appURL
@@ -225,6 +249,19 @@ final class ShareViewController: UIViewController {
 
     @objc private func openApp() {
         guard let text = sharedText, !isOpening else { return }
+
+        // Over the handover limit: copied by an explicit tap, which is what makes
+        // the system's paste question expected instead of intrusive.
+        if isOverLimit {
+            UIPasteboard.general.string = text
+            analyzeButton.setTitle("Copied — open the app", for: .normal)
+            analyzeButton.isEnabled = false
+            analyzeButton.alpha = 0.5
+            statusLabel.text = "Copied. Open Lies Buster and paste it in."
+            statusLabel.isHidden = false
+            return
+        }
+
         isOpening = true
         analyzeButton.isEnabled = false
         analyzeButton.setTitle("Opening…", for: .normal)

@@ -8,6 +8,8 @@
 # people share from actually send. The first is caught here; the second needs a
 # build on a phone, which is what liesbuster://diag reports on.
 #
+# Check 8 goes further than reading: it RUNS the share path (tests/share-flow.test.mjs).
+#
 # Run by archive-and-upload.sh before archiving, so a build fails here instead of
 # reaching a phone and looking broken. Run it by hand any time: bash check-bridge.sh
 cd "$(dirname "$0")" || exit 1
@@ -102,7 +104,7 @@ else
 fi
 
 # 7. No version may be written into a plist by hand: a hardcoded 1.0 beside a
-#    project at 4.4 is a version mismatch, and a mismatched extension is dropped
+#    project at 4.5 is a version mismatch, and a mismatched extension is dropped
 #    by iOS without a word.
 for plist in LiesBuster-Info.plist ShareExtension-Info.plist; do
   if grep -q '\$(MARKETING_VERSION)' "$plist" && grep -q '\$(CURRENT_PROJECT_VERSION)' "$plist"; then
@@ -111,6 +113,26 @@ for plist in LiesBuster-Info.plist ShareExtension-Info.plist; do
     fail "$plist does not take its version from the build"
   fi
 done
+
+# 8. The share path itself, executed rather than read. The injected scripts are
+#    run against a fake web view, the link the extension builds is encoded as
+#    Swift encodes it and parsed as Foundation parses it, the activation rule is
+#    evaluated against the payloads real apps send, and the extension's control
+#    flow is traced in order. Every fault this feature has shipped read perfectly
+#    in the source and failed on the phone, so a build stops here unless the path
+#    actually runs.
+if ! command -v node >/dev/null 2>&1; then
+  fail "node is not installed, so the share path cannot be executed before building — run: brew install node"
+else
+  SHARE_LOG="$(mktemp)"
+  if node tests/share-flow.test.mjs > "$SHARE_LOG" 2>&1; then
+    ok "share path tests pass ($(grep -c 'PASS' "$SHARE_LOG") executed checks)"
+  else
+    cat "$SHARE_LOG"
+    fail "the share path tests fail — see the failures above"
+  fi
+  rm -f "$SHARE_LOG"
+fi
 
 echo
 if [ "$FAIL" -gt 0 ]; then
