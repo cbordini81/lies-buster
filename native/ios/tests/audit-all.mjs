@@ -674,8 +674,9 @@ check(files.some((f) => f.endsWith('AppIcon-1024.png')), 'the 1024px icon is in 
 // of the checks — on the one machine that has Apple's compiler. Each of those is
 // held here, because a copy of the build nobody reads is the copy that ships.
 const workflow = readFileSync(join(IOS, 'ios-workflow.yml'), 'utf8');
-check(/CURRENT_PROJECT_VERSION="\$\(date/.test(workflow),
-  'the CI workflow stamps a fresh build number, so iOS re-registers the extension on every install');
+check(/CURRENT_PROJECT_VERSION="(\$\(date|\$BUILD_NUMBER)/.test(workflow) &&
+  /date \+%Y%m%d%H%M%S/.test(workflow),
+  'the CI workflow stamps a build number unique to the second, so iOS re-registers the extension on every install');
 check(/MARKETING_VERSION="\$\(sed -n/.test(workflow),
   'the CI workflow reads its marketing version from project.yml instead of carrying one');
 check(!/MARKETING_VERSION="[0-9]/.test(workflow), 'no marketing version is hardcoded in the workflow');
@@ -686,8 +687,10 @@ check(!/NSExtensionActivationSupportsText/.test(workflow),
 check(/UTI-CONFORMS-TO/.test(workflow) && /public\.item/.test(workflow),
   'the CI workflow checks for the OR predicate and its root type');
 for (const buildScript of ['archive-and-upload.sh', 'build-and-verify.sh', 'run-in-simulator.sh']) {
-  check(/CURRENT_PROJECT_VERSION="\$\(date/.test(readFileSync(join(IOS, buildScript), 'utf8')),
-    `${buildScript} stamps a fresh build number`);
+  const source = readFileSync(join(IOS, buildScript), 'utf8');
+  check(/CURRENT_PROJECT_VERSION="(\$\(date|\$BUILD_NUMBER)/.test(source) &&
+    /date \+%Y%m%d%H%M%S/.test(source) && !/date \+%Y%m%d%H%M"/.test(source),
+    `${buildScript} stamps a build number unique to the second`);
 }
 
 // The pre-flight must actually run both mechanical checks before an archive.

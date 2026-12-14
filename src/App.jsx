@@ -68,6 +68,8 @@ const TradeMarkPack = lazyWithRetry(() => import('@/pages/TradeMarkPack'));
 const IPEnforcementPack = lazyWithRetry(() => import('@/pages/IPEnforcementPack'));
 // The owner's release door: takes a built .aab and puts it on Play.
 const ReleaseUpload = lazyWithRetry(() => import('@/pages/ReleaseUpload'));
+// The consent screen an AI client is shown before it may read this app's data.
+const OAuthConsent = lazyWithRetry(() => import('@/pages/OAuthConsent'));
 
 // Google Ads conversion tracking. Installed once, at module scope, so a
 // conversion fired as a page mounts (the return from a checkout, for example)
@@ -203,6 +205,9 @@ const AuthenticatedApp = () => {
       <Route path="/blog" element={<Blog />} />
       <Route path="/blog/:slug" element={<BlogPost />} />
       <Route path="/delete-account" element={<DeleteAccount />} />
+      {/* Open like the other legal pages: an AI client sends the person here to
+          approve or refuse access before anything is read. */}
+      <Route path="/oauth-consent" element={<OAuthConsent />} />
       {/* The app itself is open to anyone: a visitor walks in and uses it before
           being asked for anything. The screens below are the owner's own tools,
           which is what still needs a signed-in member. */}

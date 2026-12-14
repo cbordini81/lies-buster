@@ -18,6 +18,11 @@
         "replied",
         "archived"
       ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "gray"
+      ],
       "default": "new"
     },
     "reply_body": {

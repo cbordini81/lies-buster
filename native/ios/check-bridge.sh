@@ -227,8 +227,9 @@ for script in archive-and-upload.sh build-and-verify.sh run-in-simulator.sh; do
     ok "$script stamps a build number unique to the second"
   fi
 done
-if grep -q 'CURRENT_PROJECT_VERSION="\$(date' ios-workflow.yml; then
-  ok "the CI workflow stamps a fresh build number"
+if grep -qE 'CURRENT_PROJECT_VERSION="(\$\(date|\$BUILD_NUMBER)' ios-workflow.yml &&
+   grep -q 'date +%Y%m%d%H%M%S' ios-workflow.yml; then
+  ok "the CI workflow stamps a build number unique to the second"
 else
   fail "the CI workflow builds without a fresh CURRENT_PROJECT_VERSION"
 fi

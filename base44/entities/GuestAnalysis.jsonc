@@ -13,6 +13,11 @@
         "it",
         "es"
       ],
+      "enumColors": [
+        "blue",
+        "green",
+        "purple"
+      ],
       "description": "The language the visitor ran the analysis in"
     },
     "guest_key": {

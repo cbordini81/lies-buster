@@ -17,6 +17,11 @@
         "it",
         "es"
       ],
+      "enumColors": [
+        "blue",
+        "green",
+        "purple"
+      ],
       "description": "The language the brief was written in"
     },
     "chart_key": {

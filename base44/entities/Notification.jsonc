@@ -12,6 +12,10 @@
         "reply",
         "message"
       ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ],
       "description": "reply = someone answered a thread this member wrote; message = someone sent a private message"
     },
     "actor_name": {
