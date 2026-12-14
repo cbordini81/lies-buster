@@ -490,6 +490,19 @@ group('7. The extension launches the app (control flow traced in order)');
     includes(kb, 'could not be opened', 'the failure branch');
   });
 
+  // The offer is what makes the iPhone route one tap instead of three. It must
+  // never act on its own: opening the app because the clipboard changed would
+  // pull the person out of the conversation they were in.
+  check('the copied message is offered as one tap, and never opened on its own', () => {
+    includes(kb, 'override func viewWillAppear(_ animated: Bool)', 'offerClipboard');
+    includes(kb, 'offerClipboard()', 'viewWillAppear');
+    includes(kb, 'board.changeCount != lastClipboardChange', 'offerClipboard');
+    includes(kb, '@objc private func bustClip()', 'the one tap');
+    const offer = kb.slice(kb.indexOf('private func offerClipboard()'), kb.indexOf('private func showChip('));
+    ok(offer.length > 0, 'offerClipboard is missing');
+    ok(!/hand\(|openApp\(\)/.test(offer), 'the offer acts without a tap');
+  });
+
   check('the app receives the link in the mode it actually runs in', () => {
     ok(!/UIApplicationSceneManifest/.test(appPlist), 'a scene manifest would route the link elsewhere');
     includes(app, 'func application(_ app: UIApplication,', 'AppDelegate');
@@ -528,6 +541,14 @@ group('9. Negative control: each check rejects the fault when it is put back');
     const broken = svc.replace('application.open(url, options: [:])', 'extensionContext?.open(url)');
     ok(broken !== svc, 'the mutation did not apply');
     ok(/extensionContext\?\.open|context\.open\(/.test(broken), 'the check would have passed a broken launch');
+  });
+
+  check('an offer that opens the app by itself is rejected', () => {
+    const broken = kb.replace('pendingClip = text\n        showChip(text)',
+      'pendingClip = text\n        showChip(text)\n        hand(text)');
+    ok(broken !== kb, 'the mutation did not apply');
+    const offer = broken.slice(broken.indexOf('private func offerClipboard()'), broken.indexOf('private func showChip('));
+    ok(/hand\(/.test(offer), 'the check would have passed an offer that opens on its own');
   });
 
   check('a reverted keyboard launch is rejected', () => {

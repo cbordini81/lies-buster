@@ -750,6 +750,27 @@ check(/guard hasOpenAccess else/.test(kbCode),
   'the copy route names the switch instead of claiming nothing was copied');
 check(/documentContextAfterInput/.test(kbCode),
   'the whole field is read, so a caret in the middle does not hand over half a draft');
+
+// The offer. Without it the route is three taps (globe, "Read what I copied",
+// then the app), and the middle one is a button nobody knows is there. With it
+// the copied message is on a gold button the moment the keyboard appears.
+check(/override func viewWillAppear\(_ animated: Bool\)/.test(kbCode) && /offerClipboard\(\)/.test(kbCode),
+  'the keyboard looks for a copied message as it appears, not when asked to');
+check(/board\.changeCount != lastClipboardChange/.test(kbCode),
+  'one message is offered once, and an unchanged board costs nothing');
+check(/board\.hasStrings/.test(kbCode), 'the board is asked whether it holds text before it is read');
+check(/text\.count >= 12/.test(kbCode), 'a code or a single word is never offered as a message');
+check(/@objc private func bustClip\(\)/.test(kbCode), 'the offer is taken with one tap');
+check(/heightConstraint\?\.constant = 268/.test(kbCode),
+  'the keyboard grows for the offer instead of clipping its own buttons');
+{
+  // Nothing launches on its own: the tap is the whole difference, and a
+  // keyboard that opened the app whenever the clipboard changed would pull the
+  // person out of the conversation they were in.
+  const offer = kbCode.slice(kbCode.indexOf('private func offerClipboard()'), kbCode.indexOf('private func showChip('));
+  check(offer.length > 0 && !/hand\(/.test(offer), 'the offer never hands a message over without a tap');
+  check(!/openApp\(\)/.test(offer), 'the offer never opens the app by itself');
+}
 check(typeof kbAttrs.PrimaryLanguage === 'string' && kbAttrs.PrimaryLanguage.length > 0,
   `it declares a language (${kbAttrs.PrimaryLanguage})`);
 

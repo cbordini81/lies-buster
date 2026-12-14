@@ -31,6 +31,15 @@ final class KeyboardViewController: UIInputViewController {
     private let openButton = UIButton(type: .system)
     private let nextKeyboardButton = UIButton(type: .system)
 
+    // The message the person just copied, offered as one tap the moment this
+    // keyboard appears. Reading the pasteboard is silent once Full Access is
+    // granted, so the copy they already made is waiting here instead of behind
+    // a second button they have to know about.
+    private let clipChip = UIButton(type: .system)
+    private var pendingClip: String?
+    private var lastClipboardChange = -1
+    private var heightConstraint: NSLayoutConstraint?
+
     private let gold = UIColor(red: 0.99, green: 0.75, blue: 0.29, alpha: 1)
     private let ink = UIColor(white: 0.92, alpha: 1)
     private let quiet = UIColor(white: 0.62, alpha: 1)
@@ -53,6 +62,7 @@ final class KeyboardViewController: UIInputViewController {
         let height = view.heightAnchor.constraint(equalToConstant: 214)
         height.priority = .defaultHigh
         height.isActive = true
+        heightConstraint = height
 
         titleLabel.text = "Lies Buster"
         titleLabel.textColor = gold
@@ -91,7 +101,16 @@ final class KeyboardViewController: UIInputViewController {
         bottomRow.spacing = 8
         bottomRow.translatesAutoresizingMaskIntoConstraints = false
 
-        let stack = UIStackView(arrangedSubviews: [titleLabel, typedButton, copiedButton, bottomRow, statusLabel])
+        // The offer itself: the message already copied, one tap from being read.
+        style(clipChip, title: "Bust this", filled: true)
+        clipChip.addTarget(self, action: #selector(bustClip), for: .touchUpInside)
+        clipChip.isHidden = true
+        clipChip.titleLabel?.lineBreakMode = .byTruncatingTail
+        // Below required, so the stack can collapse it to nothing while hidden.
+        let chipHeight = clipChip.heightAnchor.constraint(equalToConstant: 46)
+        chipHeight.priority = .defaultHigh
+
+        let stack = UIStackView(arrangedSubviews: [clipChip, titleLabel, typedButton, copiedButton, bottomRow, statusLabel])
         stack.axis = .vertical
         stack.spacing = 8
         stack.translatesAutoresizingMaskIntoConstraints = false
@@ -102,6 +121,7 @@ final class KeyboardViewController: UIInputViewController {
             stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -12),
             stack.topAnchor.constraint(equalTo: view.topAnchor, constant: 10),
             stack.bottomAnchor.constraint(lessThanOrEqualTo: view.bottomAnchor, constant: -8),
+            chipHeight,
             typedButton.heightAnchor.constraint(equalToConstant: 46),
             copiedButton.heightAnchor.constraint(equalToConstant: 46),
             openButton.heightAnchor.constraint(equalToConstant: 46)
@@ -123,6 +143,71 @@ final class KeyboardViewController: UIInputViewController {
 
     private func say(_ text: String) {
         statusLabel.text = text
+    }
+
+    // ------------------------------------------------------------- the offer
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        offerClipboard()
+    }
+
+    // The message on the clipboard, offered before anything is tapped.
+    //
+    // This is what turns the iPhone route into one step. The person long-presses
+    // a message in WhatsApp and taps Copy — a menu every one of those apps
+    // already has — then taps the globe. The message is here, on a gold button
+    // that says what it is. One tap and it is in the analyser.
+    //
+    // Nothing opens by itself. A keyboard that launched the app whenever the
+    // clipboard changed would pull the person out of the conversation they were
+    // in the middle of, so the tap is the whole difference.
+    //
+    // changeCount is the cheap part: it says whether the board has changed since
+    // this keyboard last looked, so one message is offered once and a foreground
+    // with nothing new copied costs nothing.
+    private func offerClipboard() {
+        guard hasOpenAccess else {
+            showChip(nil)
+            return
+        }
+        let board = UIPasteboard.general
+        guard board.hasStrings, board.changeCount != lastClipboardChange else { return }
+        let text = (board.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard text.count >= 12 else {
+            // A code, an address or one word is not a message, and offering it
+            // would be offering the wrong thing.
+            lastClipboardChange = board.changeCount
+            showChip(nil)
+            return
+        }
+        lastClipboardChange = board.changeCount
+        pendingClip = text
+        showChip(text)
+    }
+
+    private func showChip(_ text: String?) {
+        guard let text = text else {
+            clipChip.isHidden = true
+            heightConstraint?.constant = 214
+            return
+        }
+        clipChip.setTitle("Bust: \(preview(text))", for: .normal)
+        clipChip.isHidden = false
+        heightConstraint?.constant = 268
+        say("Copied in the other app. Tap the gold button.")
+    }
+
+    @objc private func bustClip() {
+        // The offer is kept, so a second tap re-runs the same message instead of
+        // doing nothing after the app has been opened once.
+        guard let text = pendingClip else { return }
+        hand(text)
+    }
+
+    private func preview(_ text: String) -> String {
+        let oneLine = text.replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
+        return oneLine.count <= 42 ? oneLine : String(oneLine.prefix(42)) + "…"
     }
 
     // ------------------------------------------------------------ reading it in
