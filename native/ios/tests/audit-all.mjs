@@ -313,8 +313,10 @@ function auditShareHandoff(file) {
 
   // Both bundles must compile it, or one side keeps a stale copy of the rule.
   const project = readUtf8(join(IOS, 'project.yml')).text;
+  // App, share sheet and keyboard. A bundle that hands a message over without
+  // this file would carry a second, drifting idea of what a link may contain.
   const listed = (project.match(/path: ShareHandoff\.swift/g) || []).length;
-  check(listed === 2, `ShareHandoff.swift is a source of ${listed} target(s), must be both`);
+  check(listed === 3, `ShareHandoff.swift is a source of ${listed} target(s), must be all three`);
   return text;
 }
 
@@ -482,7 +484,7 @@ for (const file of files) {
   const name = basename(file);
 
   if (name === 'LiesBuster-Info.plist' || name === 'ShareExtension-Info.plist' ||
-      name === 'ExportOptions.plist') {
+      name === 'Keyboard-Info.plist' || name === 'ExportOptions.plist') {
     extension[r] = auditPlist(file);
   } else if (name === 'LiesBuster.entitlements' || name === 'ShareExtension.entitlements') {
     extension[r] = auditPlist(file);
@@ -570,6 +572,13 @@ check(/-scheme ShareSheetUI/.test(sheetRunner), 'the runner executes that scheme
 check(/xcodebuild test/.test(sheetRunner), 'the runner runs the test, not just a build');
 const archiveScript = readFileSync(join(IOS, 'archive-and-upload.sh'), 'utf8');
 check(/run-share-sheet-test\.sh/.test(archiveScript), 'the build runs the share-sheet test before uploading');
+// A build that quietly lost the keyboard would upload with no way into
+// WhatsApp, Messenger, Instagram, Telegram, Facebook, Messages or Gmail, and say
+// nothing about it — so the archive reads the extension out of the product.
+check(/PlugIns\/LiesBusterKeyboard\.appex/.test(archiveScript),
+  'the archive script reads the keyboard out of the built product');
+check(/KEYBOARD_POINT.*com\.apple\.keyboard-service/.test(archiveScript),
+  'the archive script refuses a keyboard that is not a keyboard service');
 
 // The extension must be a share extension whose principal class is the class
 // that actually exists in the Swift file, module-qualified.
@@ -708,6 +717,65 @@ check(/tests\/audit-all\.mjs/.test(preflight), 'the pre-flight runs this audit')
 const archiver = readFileSync(join(IOS, 'archive-and-upload.sh'), 'utf8');
 check(/bash check-bridge\.sh/.test(archiver), 'the archive script runs the pre-flight before building');
 check(/codesign -d --entitlements/.test(archiver), 'the archive script reads the signature off the built product');
+
+// The keyboard: the only entry point that reaches inside another app's own
+// screen on iOS. Everything here is the difference between "the pill appears in
+// WhatsApp" and "nothing happens and nobody knows why".
+start('(cross-file) iOS keyboard', 'plists + swift + yml');
+const kbPlist = extension['native/ios/Keyboard/Keyboard-Info.plist'];
+const kbExt = kbPlist?.NSExtension || {};
+const kbAttrs = kbExt.NSExtensionAttributes || {};
+const kbSource = readFileSync(join(IOS, 'Keyboard/KeyboardViewController.swift'), 'utf8');
+const kbCode = stripCode(kbSource, { single: false });
+
+check(!!kbPlist, 'the keyboard plist is in the repository');
+check(kbExt.NSExtensionPointIdentifier === 'com.apple.keyboard-service',
+  `it is a keyboard service (${kbExt.NSExtensionPointIdentifier || 'none'})`);
+// The module is spelled out, so the class iOS looks for is the one that exists.
+check(kbExt.NSExtensionPrincipalClass === 'LiesBusterKeyboard.KeyboardViewController',
+  `principal class ${kbExt.NSExtensionPrincipalClass} names the module and the class in the source`);
+check(/final class KeyboardViewController: UIInputViewController/.test(kbCode),
+  'that class exists, and it is a keyboard');
+// Full access would put a permission prompt in front of the person for a
+// keyboard that needs no network and no shared container.
+check(kbAttrs.RequestsOpenAccess === false, 'no full access requested, so no permission prompt');
+check(typeof kbAttrs.PrimaryLanguage === 'string' && kbAttrs.PrimaryLanguage.length > 0,
+  `it declares a language (${kbAttrs.PrimaryLanguage})`);
+
+// The three reads that make it work in WhatsApp, Messenger, Instagram,
+// Telegram, Facebook, Messages and Gmail. Without the first two it is a
+// keyboard with a button that never has anything to read.
+check(/documentContextBeforeInput/.test(kbCode), 'reads the field it is typing into');
+check(/selectedText/.test(kbCode), 'takes a selection when the person made one');
+check(/UIPasteboard\.general\.string/.test(kbCode), 'reads a message the person copied');
+// A custom keyboard replaces the system one: without this the person cannot
+// reach numbers, emoji or their own language again.
+check(/advanceToNextInputMode\(\)/.test(kbCode), 'offers the way to the next keyboard');
+// One handoff: the same link the share sheet builds, read back by the app.
+check(/ShareLink\.url\(for:/.test(kbCode), 'builds the link with ShareLink.url(for:)');
+check(/ShareLink\.overLimit/.test(kbCode), 'asks ShareLink whether the message is over the limit');
+check(/liesbuster:\/\/share|ShareLink\.base/.test(kbSource), 'opens the app through the liesbuster:// scheme');
+// The rule the whole app is built on: one place decides an analysis.
+check(!/deceptionAnalyze|Analysis\.create|URLSession|fetch\(/.test(kbCode),
+  'it never analyses and never reaches the network');
+
+// project.yml: declared, embedded and signed like the share extension, and
+// carrying the module name the principal class names.
+check(/\n\s{2}LiesBusterKeyboard:\s*\n\s+type:\s*app-extension/.test(projectYml),
+  'project.yml declares the keyboard target');
+check(/target: LiesBusterKeyboard\s*\n\s+embed: true\s*\n\s+codeSign: true/.test(projectYml),
+  'the app embeds it with a fresh signature');
+check(/path: Keyboard\/KeyboardViewController\.swift/.test(projectYml),
+  'project.yml compiles the keyboard source');
+check(/PRODUCT_MODULE_NAME: LiesBusterKeyboard/.test(projectYml),
+  'the module the principal class names is the one the target builds');
+check(/PRODUCT_BUNDLE_IDENTIFIER: com\.base6aafd5c24c489833c29eef62\.app\.Keyboard/.test(projectYml),
+  'its bundle id nests under the app, as every embedded extension must');
+for (const [name, data] of [['keyboard', kbPlist]]) {
+  check(data?.CFBundleShortVersionString === '$(MARKETING_VERSION)' &&
+        data?.CFBundleVersion === '$(CURRENT_PROJECT_VERSION)',
+    `${name} takes its version from the build`);
+}
 
 // Android: the same share contract, on the other platform.
 start('(cross-file) Android contracts', 'manifest + kotlin');

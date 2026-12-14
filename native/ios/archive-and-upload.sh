@@ -206,6 +206,25 @@ POINT="$(read_plist "$APPEX_PLIST" ':NSExtension:NSExtensionPointIdentifier')"
 [ "$POINT" = "com.apple.share-services" ] \
   || die "The archived extension is not a share extension. Found: ${POINT:-<nothing>}"
 
+# The keyboard, read out of the same archive. It is the only entry point that
+# reaches inside WhatsApp, Messenger, Instagram, Telegram, Facebook, Messages and
+# Gmail, and a build that quietly lost it would upload with that whole surface
+# missing and nothing said about it — the same silent fault the share sheet
+# already had once.
+say "Checking the keyboard inside the archive"
+KEYBOARD="$APP_BUNDLE/PlugIns/LiesBusterKeyboard.appex"
+KEYBOARD_PLIST="$KEYBOARD/Info.plist"
+[ -f "$KEYBOARD_PLIST" ] \
+  || die "This build carries no keyboard, so nothing reaches inside WhatsApp, Messenger, Instagram, Telegram, Facebook, Messages or Gmail. Run 'xcodegen generate' and build again."
+KEYBOARD_POINT="$(read_plist "$KEYBOARD_PLIST" ':NSExtension:NSExtensionPointIdentifier')"
+[ "$KEYBOARD_POINT" = "com.apple.keyboard-service" ] \
+  || die "The archived keyboard is not a keyboard service. Found: ${KEYBOARD_POINT:-<nothing>}"
+KEYBOARD_CLASS="$(read_plist "$KEYBOARD_PLIST" ':NSExtension:NSExtensionPrincipalClass')"
+case "$KEYBOARD_CLASS" in
+  LiesBusterKeyboard.*) : ;;
+  *) die "The archived keyboard names no launchable class. Found: ${KEYBOARD_CLASS:-<nothing>}" ;;
+esac
+
 PRINCIPAL="$(read_plist "$APPEX_PLIST" ':NSExtension:NSExtensionPrincipalClass')"
 [ -n "$PRINCIPAL" ] \
   || die "The archived extension names no principal class, so iOS has nothing to launch."

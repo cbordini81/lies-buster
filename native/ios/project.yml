@@ -116,6 +116,13 @@ targets:
     # The share sheet entry: "Lies Buster" in the share sheet of Mail, WhatsApp,
     # Messages and anything else that shares text.
     dependencies:
+      # The keyboard, embedded and signed the same way. It is the entry point
+      # that reaches inside WhatsApp, Messenger, Instagram, Telegram, Facebook,
+      # Messages and Gmail, where no app may read the screen but a keyboard may
+      # read the field it types into.
+      - target: LiesBusterKeyboard
+        embed: true
+        codeSign: true
       - target: ShareExtension
         embed: true
         # Copied in WITH a fresh signature. Without this the .appex is embedded
@@ -226,6 +233,56 @@ targets:
         # than ShareExtension, iOS would find no such class and never list the
         # entry.
         PRODUCT_MODULE_NAME: ShareExtension
+
+  # The keyboard: the one way an app can be present inside another app's own
+  # screen on iOS.
+  #
+  # No app may read what another app shows — the sandbox forbids it and there is
+  # no API to ask for. What a keyboard can do is read the text field it is typing
+  # into (textDocumentProxy) and the clipboard, in WhatsApp, Messenger,
+  # Instagram, Telegram, Facebook, Messages and Gmail alike, because all of them
+  # use the system keyboard. That is the entry point that puts Lies Buster inside
+  # those screens, and it hands the message over through the same liesbuster://
+  # link the share sheet uses, so there is one handoff and one place an analysis
+  # is decided.
+  LiesBusterKeyboard:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Keyboard/KeyboardViewController.swift
+      # The link builder for the third time: one definition of what a message can
+      # travel in, compiled into every bundle that hands one over.
+      - path: ShareHandoff.swift
+    info:
+      path: Keyboard/Keyboard-Info.plist
+      properties:
+        CFBundleDisplayName: Lies Buster
+        # Same keys as the other two bundles, from the same build settings: iOS
+        # ignores an extension whose version differs from its app's.
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundlePackageType: XPC!
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.keyboard-service
+          # Written out in full, not as $(PRODUCT_MODULE_NAME): a build variable
+          # that resolves to nothing is written into the plist as its own literal
+          # text, and this project has shipped that exact fault once already.
+          NSExtensionPrincipalClass: LiesBusterKeyboard.KeyboardViewController
+          NSExtensionAttributes:
+            # False on purpose. The keyboard needs no network and no shared
+            # container, so it asks for no full access and iOS shows no
+            # permission prompt for it. The text field and the clipboard are
+            # readable without it.
+            RequestsOpenAccess: false
+            PrimaryLanguage: en-US
+            IsASCIICapable: false
+            PrefersRightToLeft: false
+    # No entitlements file at all: nothing to grant, so nothing that can be
+    # missing from the profile and make iOS drop the extension in silence.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.base6aafd5c24c489833c29eef62.app.Keyboard
+        PRODUCT_MODULE_NAME: LiesBusterKeyboard
 
   # The share sheet, driven as a UI test.
   #
