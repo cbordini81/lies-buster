@@ -750,6 +750,12 @@ check(/final class KeyboardViewController: UIInputViewController/.test(kbCode),
 // without it granted; only that one button waits, and it says which switch is off.
 check(kbAttrs.RequestsOpenAccess === true,
   'full access is requested, because the pasteboard is the only way to a message that is not in a text field');
+// The plist is generated, not written by hand: `xcodegen generate` rewrites it
+// from project.yml on every build. The two disagreed once — the plist said true
+// and project.yml said false — so the next archive would have shipped a keyboard
+// whose clipboard offer could never fire, and nothing on disk looked wrong.
+check(/RequestsOpenAccess:\s*true/.test(projectYml) && !/RequestsOpenAccess:\s*false/.test(projectYml),
+  'project.yml, which regenerates that plist, also asks for full access');
 check(/hasFullAccess/.test(kbCode), 'the keyboard asks whether that access was actually granted');
 check(/guard hasOpenAccess else/.test(kbCode),
   'the copy route names the switch instead of claiming nothing was copied');

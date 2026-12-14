@@ -273,11 +273,20 @@ targets:
           # text, and this project has shipped that exact fault once already.
           NSExtensionPrincipalClass: LiesBusterKeyboard.KeyboardViewController
           NSExtensionAttributes:
-            # False on purpose. The keyboard needs no network and no shared
-            # container, so it asks for no full access and iOS shows no
-            # permission prompt for it. The text field and the clipboard are
-            # readable without it.
-            RequestsOpenAccess: false
+            # True, and it has to be. The text field this keyboard types into is
+            # readable without it, but the pasteboard is not: iOS answers nil to
+            # every read until the person grants Full Access, so the gold "Bust
+            # this" chip — the one route that reaches a message that is not in a
+            # text field, which is most of WhatsApp and all of a received email —
+            # could never appear. The keyboard still works without the grant; it
+            # says which switch is off and reads the field meanwhile.
+            #
+            # This file is the source: `xcodegen generate` rewrites
+            # Keyboard/Keyboard-Info.plist from these properties on every build,
+            # so a value here overrides whatever that plist last said. It said
+            # false while the plist said true, and the next archive would have
+            # shipped a keyboard whose offer never fires.
+            RequestsOpenAccess: true
             PrimaryLanguage: en-US
             IsASCIICapable: false
             PrefersRightToLeft: false
