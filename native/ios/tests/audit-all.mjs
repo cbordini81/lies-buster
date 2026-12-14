@@ -910,6 +910,27 @@ const unknownAttrs = serviceAttrs.filter((a) => !VALID_SERVICE_ATTRS.has(a));
 check(unknownAttrs.length === 0, `all ${serviceAttrs.length} attributes of the selection config are real`);
 if (unknownAttrs.length) current.failures.push(`not an accessibility attribute: ${unknownAttrs.join(', ')}`);
 
+// Every platform the owner named, with the package(s) that carry it. A missing
+// id is a platform where the pill silently never appears — and this config is
+// the only place that decides which apps the service may see at all.
+const PLATFORMS = {
+  WhatsApp: ['com.whatsapp', 'com.whatsapp.w4b'],
+  Messenger: ['com.facebook.orca', 'com.facebook.orca.lite'],
+  Facebook: ['com.facebook.katana', 'com.facebook.lite'],
+  Instagram: ['com.instagram.android'],
+  Telegram: ['org.telegram.messenger', 'org.thunderdog.challegram'],
+  'text messages': ['com.google.android.apps.messaging', 'com.android.mms', 'com.samsung.android.messaging'],
+  email: ['com.google.android.gm', 'com.microsoft.office.outlook', 'com.yahoo.mobile.client.android.mail'],
+};
+const watchedPackages = new Set(
+  (selConfig.match(/packageNames="([^"]+)"/) || [, ''])[1].split(',').map((p) => p.trim()).filter(Boolean));
+for (const [platform, packages] of Object.entries(PLATFORMS)) {
+  const notWatched = packages.filter((id) => !watchedPackages.has(id));
+  check(notWatched.length === 0, `${platform} is watched (${packages.length} app${packages.length > 1 ? 's' : ''})`);
+  if (notWatched.length) current.failures.push(`${platform} is not watched: ${notWatched.join(', ')}`);
+}
+check(watchedPackages.size >= 17, `${watchedPackages.size} apps in total may be read`);
+
 // The events the pill depends on are subscribed. A long press fires this first.
 const eventTypes = (selConfig.match(/accessibilityEventTypes="([^"]+)"/) || [, ''])[1];
 for (const needed of ['typeViewLongClicked', 'typeViewTextSelectionChanged', 'typeViewClicked']) {
