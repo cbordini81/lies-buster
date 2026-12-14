@@ -44,10 +44,33 @@ switches to the store paywall for good.
    app never hears about it, so a monthly member drops out at the end of the
    first paid month while Google keeps charging them.
 
+## What the Mac needs (once)
+
+Nothing here is optional — each one is used by `prove.sh`, which compiles the
+share rule and opens the real share sheet in a simulator:
+
+```bash
+# 1. Xcode, from the Mac App Store. The full app, not only the command line
+#    tools: it brings the iOS SDK, the simulator, swiftc and xcodebuild.
+sudo xcode-select -s /Applications/Xcode.app
+sudo xcodebuild -license accept
+xcodebuild -downloadPlatform iOS        # the simulator runtime, ~7 GB
+
+# 2. Homebrew, if it is not installed: https://brew.sh
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+
+# 3. The three tools the checks call
+brew install node python3 xcodegen
+```
+
+`swiftc` and `xcodebuild` come with Xcode. `node` runs the share-path suites and
+the file audit, `python3` parses the property lists and the XML, `xcodegen`
+turns `project.yml` into the Xcode project.
+
 ## iOS (`native/ios`)
 
 The Xcode project is **described, not clicked together**. `project.yml` declares
-both targets, the App Group on each, the `liesbuster` URL scheme and the share
+both targets, the `liesbuster` URL scheme and the share
 extension's `NSExtension` keys, so there is no target surgery to get wrong. On
 any Mac:
 
@@ -60,15 +83,17 @@ open LiesBuster.xcodeproj
 Then select the project in the navigator → **Signing & Capabilities** → choose
 your Team once. Both targets inherit it.
 
-Before the first build, register these in the developer portal — a browser is
-enough, no Mac needed. Automatic signing then creates the profiles itself:
+**Do not enable App Groups on either target.** The message now travels in the
+link the extension opens (`liesbuster://share?text=…`), so the two bundles share
+no container and neither declares a capability. A capability declared on a
+bundle whose provisioning profile does not grant it makes iOS refuse to register
+the extension — silently, with the entry simply missing from every share sheet
+and no error anywhere. Both entitlement files are deliberately empty for exactly
+that reason.
 
-1. **Identifiers → App Groups → +** → Identifier `group.com.liesbuster.app`.
-2. **Identifiers → App IDs →** `com.base6aafd5c24c489833c29eef62.app` →
-   App Groups → Configure → tick that group → Save.
-3. **Identifiers → App IDs →** `com.base6aafd5c24c489833c29eef62.app.ShareExtension`
-   (it already exists, named "lies buster share extension") → App Groups →
-   Configure → tick the same group → Save.
+Before the first build, the two App IDs must exist in the developer portal — a
+browser is enough, no Mac needed. Automatic signing creates the profiles itself,
+and no capability is ticked on either one.
 
 The app's real bundle id is `com.base6aafd5c24c489833c29eef62.app`, **not**
 `com.liesbuster.app` — that one was never registered on this account, which is
@@ -112,16 +137,21 @@ the text over with `window.__lbSharedText(text)` and keep asking until it answer
 only — never in a URL, in storage or in a log — and is dropped as soon as the
 analyser takes it.
 
-**Android** needs nothing beyond this folder: `AndroidManifest.xml` declares the
-`text/plain` share filter on `MainActivity`, which reads the text in `onCreate`
-and `onNewIntent` and hands it to the page.
+**Android** needs nothing beyond this folder. `AndroidManifest.xml` declares the
+share filters on `MainActivity`: `text/plain` and `text/html` for a message, and
+`image/*` and `video/*` because that is how Instagram, WhatsApp, Telegram and
+Facebook send a captioned photo post or a reel — the picture is the item and the
+words are in `EXTRA_TEXT`. `SEND_MULTIPLE` is accepted for a post with several
+pictures, and `PROCESS_TEXT` puts Lies Buster in the text-selection menu of every
+other app. `MainActivity` reads the words in `onCreate` and `onNewIntent` and
+hands them to the page; the picture is never read.
 
 **iOS** is already described: `project.yml` carries the Share Extension target,
-its `NSExtension` keys, the App Group on both targets and the `liesbuster` URL
-scheme, so `xcodegen` builds all of it in one step. What it cannot do is the
-three portal registrations in the section above, and the App Store upload. Keep
-`ShareViewController.swift` and `App.swift` in step: the group id
-`group.com.liesbuster.app` and the key `lb_shared_text` appear in both.
+its `NSExtension` keys and the `liesbuster` URL scheme, so `xcodegen` builds all
+of it in one step. What it cannot do is the portal registrations in the section
+above, and the App Store upload. Keep `ShareViewController.swift` and `App.swift`
+in step: the link the extension opens — `liesbuster://share?text=…` — is the one
+thing the two must agree on.
 
 Both platforms need a new build to carry this. A build already uploaded to Play
 or already on the App Store does not change: it keeps working as it is, without

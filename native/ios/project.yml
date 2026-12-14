@@ -1,7 +1,7 @@
 # The Xcode project, described instead of clicked together.
 #
 # Creating a second target by hand in Xcode — a Share Extension with the right
-# NSExtension keys, an App Group on both targets, a URL scheme — is where this
+# NSExtension keys, a URL scheme — is where this
 # normally goes wrong. It is described here once instead, so the whole project
 # is one command on any Mac:
 #

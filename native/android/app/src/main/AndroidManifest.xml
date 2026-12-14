@@ -35,9 +35,23 @@
                  from every app. EXTRA_TEXT carries the words in both cases. -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
                 <data android:mimeType="text/html" />
+                <!-- Instagram, WhatsApp, Telegram and Facebook never send a
+                     photo post as text. They send the picture as the item and
+                     the caption beside it, in EXTRA_TEXT, under image/* — and a
+                     reel under video/*. With only text/plain declared the entry
+                     was missing from those share sheets entirely, which is the
+                     same fault that hid the iOS entry: a rule that covered the
+                     one thing those apps never send.
+
+                     The caption is what is read; the picture itself is ignored,
+                     because the app reads words. A share with no caption opens
+                     the app with an empty box rather than an error. -->
+                <data android:mimeType="image/*" />
+                <data android:mimeType="video/*" />
             </intent-filter>
             <!-- The text-selection menu of every other app: select a message in
                  WhatsApp, Gmail, Messages or Chrome and "Lies Buster" is one of

@@ -679,8 +679,25 @@ const manifest = readFileSync(join(NATIVE, 'android/app/src/main/AndroidManifest
 check(/android\.intent\.action\.SEND/.test(manifest), 'the manifest accepts ACTION_SEND');
 check(/mimeType="text\/plain"/.test(manifest), 'text/plain is accepted');
 check(/\.MainActivity/.test(manifest), 'MainActivity is the entry');
+
+// The Android half of the same fault the iOS rule had: an entry filter that
+// covers only what those apps never send. Instagram, WhatsApp and Telegram send
+// a captioned photo as image/* with the words in EXTRA_TEXT, and a reel as
+// video/*; with only text/plain and text/html declared the entry was absent
+// from every one of those share sheets.
+const declaredMimes = new Set([...manifest.matchAll(/mimeType="([^"]+)"/g)].map((m) => m[1]));
+for (const mime of ['text/plain', 'text/html', 'image/*', 'video/*']) {
+  check(declaredMimes.has(mime), `a share of ${mime} is accepted`);
+}
+check(/android\.intent\.action\.SEND_MULTIPLE/.test(manifest), 'a post with several pictures is accepted');
+
 const mainActivity = readFileSync(join(NATIVE, 'android/app/src/main/java/com/liesbuster/app/MainActivity.kt'), 'utf8');
 check(/Intent\.ACTION_SEND/.test(mainActivity), 'MainActivity reads ACTION_SEND');
+// A photo share arrives as SEND_MULTIPLE too, and its caption is in the same
+// extra — an entry that appears and then reads nothing is the share lost.
+check(/Intent\.ACTION_SEND, Intent\.ACTION_SEND_MULTIPLE ->/.test(mainActivity),
+  'MainActivity reads the caption of a SEND_MULTIPLE share');
+check(/intent\.clipData/.test(mainActivity), 'the words are also read from the clip when an app puts them there');
 check(/addJavascriptInterface\(Bridge\(\), "LiesBusterNative"\)/.test(mainActivity), 'the page bridge is registered');
 check(/window\.__lbSharedText/.test(mainActivity), 'the same page handoff is tried first');
 // Both shells reload the page to reach the analyser when no box is mounted yet.

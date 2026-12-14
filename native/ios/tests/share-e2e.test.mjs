@@ -460,6 +460,42 @@ check('Android: with the box on screen the text is typed into it, not navigated'
   equal(page.nav, [], 'navigations');
 });
 
+// ------------------------------------- 6. a captioned photo post, on Android --
+//
+// Instagram, WhatsApp, Telegram and Facebook never send a captioned post as
+// text. They send the picture as the item and the words beside it in
+// EXTRA_TEXT, under image/* (a reel under video/*). With only text/plain
+// declared the entry was absent from every one of those share sheets — the
+// Android half of the fault that hid the iOS entry from every app.
+//
+// Two halves have to hold: the entry is offered, and the caption is what lands
+// in the box. The manifest is read here; the box is filled by the shell's own
+// script, executed below rather than described.
+
+const manifest = readFileSync(join(APP, 'native/android/app/src/main/AndroidManifest.xml'), 'utf8');
+const declaredMimes = new Set([...manifest.matchAll(/mimeType="([^"]+)"/g)].map((m) => m[1]));
+
+check('Android: a captioned photo or reel is offered the entry', () => {
+  for (const mime of ['image/*', 'video/*']) {
+    if (!declaredMimes.has(mime)) throw new Error(`a ${mime} share would not list Lies Buster at all`);
+  }
+  if (!/android\.intent\.action\.SEND_MULTIPLE/.test(manifest)) {
+    throw new Error('a post with several pictures would not list it either');
+  }
+});
+
+check('Android: the caption of a photo post reaches the box', () => {
+  // The Kotlin takes EXTRA_TEXT for both SEND actions; without that the entry
+  // would appear and then open an empty box.
+  if (!/Intent\.ACTION_SEND, Intent\.ACTION_SEND_MULTIPLE ->/.test(mainActivity)) {
+    throw new Error('a SEND_MULTIPLE share would be offered and then read nothing');
+  }
+  const page = kotlinPage({ hasHandoff: false, textarea: true, pathname: '/analyze' });
+  equal(page.run('the caption of the post'), true, 'return value');
+  equal(page.el.value, 'the caption of the post', 'textarea value');
+  equal(page.events, ['input'], 'events');
+});
+
 // ------------------------------------------------------------------ report --
 
 console.log('');

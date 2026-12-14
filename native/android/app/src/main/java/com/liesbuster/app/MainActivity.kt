@@ -7,6 +7,7 @@ import android.util.Log
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import org.json.JSONObject
 
@@ -97,22 +98,37 @@ class MainActivity : AppCompatActivity() {
         handleShareIntent(intent)
     }
 
-    // Reads the text the phone handed over. Two doors lead here:
-    //   ACTION_SEND      — "Share" in any app's menu.
-    //   PROCESS_TEXT     — the text-selection menu: select a message anywhere and
-    //                      Lies Buster is one of the options, which is the entry
-    //                      the owner asked for. Android only offers it to apps
-    //                      that declare the intent filter in the manifest.
-    // Anything that is not plain text is left alone: the app reads messages, not
-    // pictures or files.
+    // Reads the text the phone handed over. Three doors lead here:
+    //   ACTION_SEND          — "Share" in any app's menu.
+    //   ACTION_SEND_MULTIPLE — a post with several pictures; the caption is in
+    //                          the same extra, so it is read the same way.
+    //   PROCESS_TEXT         — the text-selection menu: select a message anywhere
+    //                          and Lies Buster is one of the options. Android
+    //                          only offers it to apps that declare the intent
+    //                          filter in the manifest.
+    // A photo or video share is accepted by the manifest because that is the
+    // only way Instagram, WhatsApp and Telegram send a captioned post: the
+    // picture is the item and the words are in EXTRA_TEXT. The words are what
+    // is read; the picture is ignored.
     private fun handleShareIntent(intent: Intent?) {
         if (intent == null) return
         val text = when (intent.action) {
-            Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT)
+            Intent.ACTION_SEND, Intent.ACTION_SEND_MULTIPLE ->
+                intent.getStringExtra(Intent.EXTRA_TEXT)
+                    // A few apps put the words in the clip instead of the extra.
+                    ?: intent.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text?.toString()
             Intent.ACTION_PROCESS_TEXT -> intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString()
             else -> null
         }
-        if (text.isNullOrBlank()) return
+        if (text.isNullOrBlank()) {
+            // A picture or a file with no words beside it. The entry is offered
+            // for those because a captioned photo post arrives that way, so say
+            // why nothing happened rather than opening on an empty box.
+            if (intent.hasExtra(Intent.EXTRA_STREAM)) {
+                Toast.makeText(this, R.string.no_text_to_read, Toast.LENGTH_SHORT).show()
+            }
+            return
+        }
         pendingShare = text
         shareAttempts = 0
         deliverShare()

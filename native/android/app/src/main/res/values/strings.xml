@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Lies Buster</string>
+    <!-- Said when a picture or a file is shared with no words beside it. The
+         share sheet offers the entry for those because Instagram, WhatsApp and
+         Telegram send a captioned post that way; a share with no caption has
+         nothing to read, so it says so instead of opening on an empty box. -->
+    <string name="no_text_to_read">That share has no text to read</string>
 </resources>

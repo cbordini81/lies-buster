@@ -19,8 +19,8 @@ iPhone with two things the website cannot do:
 | File | What it is | State |
 |---|---|---|
 | `App.swift` | The whole app: a full-screen `WKWebView` on the live site, plus the StoreKit 2 bridge the page calls (`window.LiesBusterStore`) and the share-text handover. | Complete |
-| `ShareViewController.swift` | The share extension: previews the shared text, stages it in the App Group, opens the app. | Complete |
-| `project.yml` | The Xcode project, declared. Both targets, the App Group on each, the `liesbuster` URL scheme, the extension's `NSExtension` keys, a shared scheme. | Complete |
+| `ShareViewController.swift` | The share extension: previews the shared text, hands it to the app through the `liesbuster://` link. | Complete |
+| `project.yml` | The Xcode project, declared. Both targets, the `liesbuster` URL scheme, the extension's `NSExtension` keys, a shared scheme. No capability on either target. | Complete |
 | `ExportOptions.plist` | App Store export settings. | Complete |
 | `../bridge.js` | The purchase bridge the page calls; bundled as a resource. | Complete |
 
@@ -30,9 +30,14 @@ Do not rewrite these. Run `xcodegen` and they become a project.
 
 **1. Portal registrations** (developer.apple.com, ~3 minutes)
 
-- App Groups → **+** → identifier `group.com.liesbuster.app`
-- App ID `com.liesbuster.app` → App Groups → Configure → tick that group
-- App ID `com.liesbuster.app.ShareExtension` (explicit, App type) → tick **App Groups** → configure → tick the same group
+- Nothing to configure. **Do not enable App Groups** on either target: the text
+  now travels in the `liesbuster://share?text=…` link, so no capability is
+  declared. A capability missing from a bundle's provisioning profile makes iOS
+  refuse to register the extension, with the entry silently absent from every
+  share sheet. Both entitlement files are deliberately empty.
+- The two App IDs must exist (`com.liesbuster.app` and
+  `com.liesbuster.app.ShareExtension`, which is already registered as "lies
+  buster share extension"). Automatic signing creates the profiles.
 
 **2. Build**
 
@@ -64,7 +69,7 @@ On a real iPhone with the TestFlight build installed:
 
 If step 3 fails, the extension was not embedded: check that the `LiesBuster`
 target still has the `ShareExtension` dependency with `embed: true`, and that
-both targets carry the App Group.
+the extension is embedded with `embed: true` and `codeSign: true`.
 
 ## Notes
 
