@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The name of the selection service in Settings → Accessibility. -->
+    <string name="selection_service_label">Chip di Lies Buster</string>
+    <!-- What Android shows before the person turns it on. It says plainly what
+         is read and what is not. -->
+    <string name="selection_service_description">Il pulsante che appare sopra il messaggio che selezioni in WhatsApp, Messenger, Messaggi o Gmail, così Lies Buster può leggerlo. Nulla viene letto finché non selezioni, e nulla viene analizzato senza di te.</string>
+    <!-- The pill itself, with the first words of the selection. -->
+    <string name="selection_chip">Analizza: %1$s</string>
+</resources>

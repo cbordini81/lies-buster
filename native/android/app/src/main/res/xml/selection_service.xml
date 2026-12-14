@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the selection service is allowed to see.
+
+     packageNames is the whole of it: Android only hands this service events from
+     the apps named here, and from nowhere else. Those are the apps a message
+     arrives in — the two the owner named first (WhatsApp, Messenger), the
+     phone's own Messages and the mail apps.
+
+     flagRetrieveInteractiveWindows is what lets the service read the words of the
+     message under the person's finger; without it the selection arrives empty. -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeViewTextSelectionChanged|typeViewClicked"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagDefault|flagRetrieveInteractiveWindows"
+    android:canRetrieveWindowContent="true"
+    android:description="@string/selection_service_description"
+    android:notificationTimeout="100"
+    android:packageNames="com.whatsapp,com.whatsapp.w4b,com.facebook.orca,com.facebook.orca.lite,com.google.android.apps.messaging,com.android.mms,com.android.messaging,com.samsung.android.messaging,com.google.android.gm,com.microsoft.office.outlook,com.yahoo.mobile.client.android.mail,com.samsung.android.email.provider,org.telegram.messenger,org.thoughtcrime.securesms,com.instagram.android" />

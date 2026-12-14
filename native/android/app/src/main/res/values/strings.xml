@@ -6,4 +6,13 @@
          Telegram send a captioned post that way; a share with no caption has
          nothing to read, so it says so instead of opening on an empty box. -->
     <string name="no_text_to_read">That share has no text to read</string>
+
+    <!-- The name of the selection service in Settings → Accessibility, where the
+         person turns the chip on themselves. -->
+    <string name="selection_service_label">Lies Buster chip</string>
+    <!-- What Android shows before it is turned on. It says plainly what is read
+         and what is not, because this is the screen that decides it. -->
+    <string name="selection_service_description">The chip that appears over a message you select in WhatsApp, Messenger, Messages or Gmail, so Lies Buster can read it. Nothing is read until you select it, and nothing is analysed without you.</string>
+    <!-- The pill itself, with the first words of the selection. -->
+    <string name="selection_chip">Bust this: %1$s</string>
 </resources>

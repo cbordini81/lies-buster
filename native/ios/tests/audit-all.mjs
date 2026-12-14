@@ -761,6 +761,44 @@ check(/window\.__lbClipboard/.test(mainActivity) && /offerClipboard\(\)/.test(ma
   'Android offers what was copied when it comes to the front');
 check(/text\.length < 20/.test(mainActivity),
   'a copied word or code is not offered as a message');
+
+// The accessibility chip: the one way an app can be present on another app's own
+// screen. It may read the selection and nothing else, and it must hand the words
+// to the same activity the share sheet uses, so the box, the retry and the
+// "never analyse on its own" rule are the ones already proven.
+const selectionService = readFileSync(
+  join(NATIVE, 'android/app/src/main/java/com/liesbuster/app/SelectionService.kt'), 'utf8');
+const serviceConfig = readFileSync(join(NATIVE, 'android/app/src/main/res/xml/selection_service.xml'), 'utf8');
+const androidStrings = readFileSync(join(NATIVE, 'android/app/src/main/res/values/strings.xml'), 'utf8');
+check(/BIND_ACCESSIBILITY_SERVICE/.test(manifest), 'the selection service is bound to the system only');
+check(/android\.accessibilityservice\.AccessibilityService/.test(manifest),
+  'it is registered as an accessibility service');
+check(/@xml\/selection_service/.test(manifest) && /<accessibility-service/.test(serviceConfig),
+  'the config it is declared with is the file that exists');
+check(/canRetrieveWindowContent="true"/.test(serviceConfig), 'it may read the window it is drawn over');
+for (const pkg of ['com.whatsapp', 'com.facebook.orca', 'com.google.android.apps.messaging', 'com.google.android.gm']) {
+  check(serviceConfig.includes(pkg), `it watches ${pkg}`);
+}
+check(/TYPE_ACCESSIBILITY_OVERLAY/.test(selectionService), 'the chip is drawn as an accessibility overlay');
+check(!/HttpURLConnection|OkHttp|URL\(|Socket/.test(selectionService), 'the service never reaches the network');
+check(!/ClipboardManager|setPrimaryClip/.test(selectionService), 'the service never touches the clipboard');
+check(/textSelectionStart/.test(selectionService) && /textSelectionEnd/.test(selectionService),
+  'it takes the range the person selected, never the screen around it');
+check(/ACTION_ANALYSE_SELECTION/.test(selectionService) && /ACTION_ANALYSE_SELECTION/.test(mainActivity),
+  'the chip hands the message to the activity the share sheet uses');
+check(/EXTRA_SELECTION_TEXT/.test(mainActivity), 'that activity reads the extra the chip sends');
+check(!/deceptionAnalyze|Analysis\.create/.test(selectionService),
+  'the service never analyses: the tap in the app does');
+// Every resource the shell names must exist, or the build fails on a name that
+// reads correctly in the source and nowhere else.
+const usedStrings = new Set([
+  ...[...mainActivity.matchAll(/R\.string\.(\w+)/g)].map((m) => m[1]),
+  ...[...selectionService.matchAll(/R\.string\.(\w+)/g)].map((m) => m[1]),
+]);
+const missingStrings = [...usedStrings].filter((key) => !androidStrings.includes(`name="${key}"`));
+check(missingStrings.length === 0,
+  `every R.string the shell names exists (${[...usedStrings].join(', ')})`);
+if (missingStrings.length) current.failures.push(`missing strings: ${missingStrings.join(', ')}`);
 check(/location\.assign\('\/analyze' \+ location\.search\)/.test(appSwift),
   "iOS keeps the query string when it moves to the analyser");
 const storeBridge = readFileSync(join(NATIVE, 'android/app/src/main/java/com/liesbuster/app/StoreBridge.kt'), 'utf8');

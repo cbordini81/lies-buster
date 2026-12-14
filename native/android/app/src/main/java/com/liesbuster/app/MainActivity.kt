@@ -204,7 +204,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // Reads the text the phone handed over. Three doors lead here:
+    // Reads the text the phone handed over. Four doors lead here:
     //   ACTION_SEND          — "Share" in any app's menu.
     //   ACTION_SEND_MULTIPLE — a post with several pictures; the caption is in
     //                          the same extra, so it is read the same way.
@@ -212,6 +212,9 @@ class MainActivity : AppCompatActivity() {
     //                          and Lies Buster is one of the options. Android
     //                          only offers it to apps that declare the intent
     //                          filter in the manifest.
+    //   ACTION_ANALYSE_SELECTION — the chip the accessibility service draws over
+    //                          a selection inside WhatsApp, Messenger, Messages,
+    //                          Gmail or the other apps its config names.
     // A photo or video share is accepted by the manifest because that is the
     // only way Instagram, WhatsApp and Telegram send a captioned post: the
     // picture is the item and the words are in EXTRA_TEXT. The words are what
@@ -224,6 +227,9 @@ class MainActivity : AppCompatActivity() {
                     // A few apps put the words in the clip instead of the extra.
                     ?: intent.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text?.toString()
             Intent.ACTION_PROCESS_TEXT -> intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString()
+            // ACTION_ANALYSE_SELECTION — the chip the accessibility service draws
+            // over a selection inside WhatsApp, Messenger, Messages or Gmail.
+            ACTION_ANALYSE_SELECTION -> intent.getStringExtra(EXTRA_SELECTION_TEXT)
             else -> null
         }
         if (text.isNullOrBlank()) {
@@ -354,6 +360,12 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val TAG = "LiesBuster"
+
+        // The action the accessibility chip starts the app with, and the extra it
+        // carries the selected message in. Public, so SelectionService names them
+        // once instead of keeping a second copy that could drift from this one.
+        const val ACTION_ANALYSE_SELECTION = "com.liesbuster.app.ACTION_ANALYSE_SELECTION"
+        const val EXTRA_SELECTION_TEXT = "selection_text"
 
         // The one id the share shortcut is published under, so re-publishing it
         // on every launch updates that entry instead of adding another.

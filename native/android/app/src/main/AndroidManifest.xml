@@ -64,5 +64,24 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
+
+        <!-- The chip over a message selected inside another app: the one way an
+             app can be present on another app's own screen on Android.
+
+             Android starts nothing here until the person turns it on themselves,
+             in Settings → Accessibility, and it is bound to the system alone. The
+             config it is declared with names the only apps it may see. -->
+        <service
+            android:name=".SelectionService"
+            android:exported="true"
+            android:label="@string/selection_service_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/selection_service" />
+        </service>
     </application>
 </manifest>
