@@ -40,10 +40,17 @@
 				<true/>
 				<key>NSExtensionActivationSupportsWebURLWithMaxCount</key>
 				<integer>1</integer>
+				<key>NSExtensionActivationSupportsWebPageWithMaxCount</key>
+				<integer>1</integer>
 				<key>NSExtensionActivationSupportsImageWithMaxCount</key>
 				<integer>1</integer>
 				<key>NSExtensionActivationSupportsFileWithMaxCount</key>
 				<integer>1</integer>
+				<!-- The catch-all: Messenger, WhatsApp, Instagram and Facebook do
+				     not all hand over plain text, so whatever they send still
+				     matches the entry. -->
+				<key>NSExtensionActivationSupportsAttachmentsWithMaxCount</key>
+				<integer>4</integer>
 			</dict>
 		</dict>
 		<key>NSExtensionPointIdentifier</key>

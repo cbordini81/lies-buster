@@ -200,8 +200,14 @@ targets:
             NSExtensionActivationRule:
               NSExtensionActivationSupportsText: true
               NSExtensionActivationSupportsWebURLWithMaxCount: 1
+              NSExtensionActivationSupportsWebPageWithMaxCount: 1
               NSExtensionActivationSupportsImageWithMaxCount: 1
               NSExtensionActivationSupportsFileWithMaxCount: 1
+              # The catch-all, so a share from Messenger, WhatsApp, Instagram or
+              # Facebook matches whatever item those apps hand over — they do not
+              # all send plain text, and the one that sends something else would
+              # otherwise be the one where the entry is missing.
+              NSExtensionActivationSupportsAttachmentsWithMaxCount: 4
     # No capabilities at all, on purpose. A shared App Group was the one thing
     # this extension declared that could be missing from its own provisioning
     # profile — and when that happens iOS ignores the extension completely, with
