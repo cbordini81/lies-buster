@@ -47,6 +47,7 @@ struct ShareHandoffTests {
         ruleMatchesTheShippedPlist()
         linkSurvivesEveryCharacter()
         linkRefusesWhatItCannotCarry()
+        shareSheetTestCanActuallyFail()
 
         print("")
         if failures.isEmpty {
@@ -187,6 +188,51 @@ struct ShareHandoffTests {
             let digits = tail.drop(while: { !$0.isNumber }).prefix(while: { $0.isNumber || $0 == "_" })
             let page = Int(digits.replacingOccurrences(of: "_", with: ""))
             try expectEqual(ShareLink.maxText, page, "extension cap vs src/lib/shareHandoff.js MAX_CHARS")
+        }
+    }
+
+    // MARK: - the simulator test itself
+
+    // An XCUITest that asserts nothing looks exactly like one that passed. These
+    // checks read the test that runs on the simulator and require the lines that
+    // make it decisive, then hold its verdict to a model that fails when either
+    // half is missing.
+    static func shareSheetTestCanActuallyFail() {
+        print("\n6. The share-sheet test can actually fail")
+        let source = iosDirectory.appendingPathComponent("ShareSheetUITests.swift")
+        var text = ""
+        check("ShareSheetUITests.swift reads") {
+            text = try String(contentsOf: source, encoding: .utf8)
+            try expect(!text.isEmpty, "the test file is empty")
+        }
+        let teeth: [(String, String)] = [
+            ("it hunts for the app by the name the sheet shows", "let displayName = \"Lies Buster\""),
+            ("it presses Safari's real share button", "\"ShareButton\""),
+            ("it waits for the real share sheet", "\"ActivityListView\""),
+            ("a sheet that does not list the app fails it", "XCTAssertTrue(entry.exists"),
+            ("it taps the entry", "entry.tap()"),
+            ("the app must reach the foreground, not merely launch", ".runningForeground"),
+            ("it waits instead of passing on an instant look", "waitForExistence(timeout:"),
+        ]
+        for (label, needle) in teeth {
+            check(label) {
+                try expect(text.contains(needle), "ShareSheetUITests.swift no longer contains \(needle)")
+            }
+        }
+        check("it cannot skip itself into a pass") {
+            try expect(!text.contains("XCTSkip"), "the test can skip itself, and a skip reads as a pass in the build")
+        }
+
+        // The negative control: what that test decides, modelled.
+        func verdict(listed: Bool, opened: Bool) -> Bool { listed && opened }
+        check("a sheet without the app fails it") {
+            try expect(!verdict(listed: false, opened: true), "a sheet that never listed the app passed")
+        }
+        check("an entry that does not open the app fails it") {
+            try expect(!verdict(listed: true, opened: false), "an entry that opened nothing passed")
+        }
+        check("a sheet that lists it and opens the app passes it") {
+            try expect(verdict(listed: true, opened: true), "the real case would fail")
         }
     }
 }
