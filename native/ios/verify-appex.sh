@@ -78,8 +78,29 @@ case "$PRINCIPAL" in
 esac
 
 # 4. The rule that decides whether the entry is shown for a shared message.
-TEXT="$(value "$APPEX_PLIST" ':NSExtension:NSExtensionAttributes:NSExtensionActivationRule:NSExtensionActivationSupportsText')"
-[ "$TEXT" = "true" ] && ok "shown for shared text" || bad "the activation rule does not declare NSExtensionActivationSupportsText, so a shared message would never show the entry"
+#
+#    It is a predicate string, not a dictionary. Apple ANDs a dictionary's keys,
+#    so a dictionary listing text, url, image and file is satisfied only by a
+#    share carrying all of them at once — which no app sends — and the entry was
+#    absent from every share sheet while each key still read back present. The
+#    predicate states the OR explicitly.
+#
+#    This check used to demand the dictionary key, so it failed a correct
+#    extension and would have passed the broken one. It reads the rule as what it
+#    is now, and fails the dictionary instead.
+RULE="$(value "$APPEX_PLIST" ':NSExtension:NSExtensionAttributes:NSExtensionActivationRule')"
+case "$RULE" in
+  *NSExtensionActivationSupports*)
+       bad "the activation rule is a dictionary — Apple ANDs those keys, so no share can ever match and the entry is listed nowhere" ;;
+  *'$('*)
+       bad "the activation rule still carries an unresolved build variable ('$RULE')" ;;
+  *UTI-CONFORMS-TO*public.item*)
+       ok "shown for shared text, links, images and files (OR predicate)" ;;
+  *UTI-CONFORMS-TO*)
+       bad "the activation rule is a predicate but does not name public.item, so an unanticipated share type is turned away" ;;
+  *)
+       bad "the activation rule is neither a predicate nor a dictionary ('${RULE:-<nothing>}'), so nothing would ever show the entry" ;;
+esac
 
 # 5. iOS only registers an extension whose bundle id extends its host app's.
 APP_ID="$(value "$APP_PLIST" ':CFBundleIdentifier')"

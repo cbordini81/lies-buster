@@ -26,10 +26,18 @@ say() { printf '\n\033[1m%s\033[0m\n' "$*"; }
 die() { printf '\n\033[31m%s\033[0m\n' "$*" >&2; exit 1; }
 
 # ---------------------------------------------------- the share extension ----
-# The extension's Info.plist is written by hand, so an old checkout would build
-# an extension Apple rejects and waste the whole run. Stop before building.
-grep -q 'NSExtensionActivationSupportsText' ShareExtension-Info.plist \
-  || die "ShareExtension-Info.plist on this Mac does not declare NSExtensionActivationSupportsText, so a plain text share would never show the entry. Run 'git pull' in the repo root, then run this again."
+# The extension's Info.plist decides whether iOS lists the entry at all, so an
+# out-of-date copy would build an extension nobody can see and waste the whole
+# run. Stop before building.
+#
+# The rule is a predicate. A dictionary is the fault itself — Apple ANDs its
+# keys, so nothing matches and the entry appears in no share sheet at all.
+if grep -q 'NSExtensionActivationSupports' ShareExtension-Info.plist; then
+  die "ShareExtension-Info.plist on this Mac still carries the dictionary rule. Apple ANDs those keys, so no share can match and the entry appears nowhere. This copy is out of date: get the current native/ios folder onto this Mac, then run this again."
+fi
+grep -q 'UTI-CONFORMS-TO' ShareExtension-Info.plist \
+  && grep -q 'public.item' ShareExtension-Info.plist \
+  || die "ShareExtension-Info.plist declares no activation predicate, so nothing would ever list the entry. This copy is out of date: get the current native/ios folder onto this Mac, then run this again."
 
 # ---------------------------------------------------------------- Xcode ----
 command -v xcodebuild >/dev/null 2>&1 \
@@ -241,12 +249,19 @@ case "$PRINCIPAL" in
   *) die "The principal class '$PRINCIPAL' is not module-qualified. iOS cannot find a Swift class without its module, so the entry would appear and then fail to open." ;;
 esac
 
-# The rule is a dictionary, not TRUEPREDICATE: Apple refuses that predicate on
-# upload, and NSExtensionActivationSupportsText is the key that makes a plain
-# text message match at all.
-SUPPORTS_TEXT="$(read_plist "$APPEX_PLIST" ':NSExtension:NSExtensionAttributes:NSExtensionActivationRule:NSExtensionActivationSupportsText')"
-[ "$SUPPORTS_TEXT" = "true" ] \
-  || die "The archived extension does not declare NSExtensionActivationSupportsText, so a text share would never show the entry. Found: ${SUPPORTS_TEXT:-<nothing>}"
+# The rule must be the OR predicate. It is what makes a plain message, a message
+# with a link, a photo and a document all match, and it is not TRUEPREDICATE, so
+# review accepts it. A dictionary here is the fault that kept the entry out of
+# every share sheet while every key read back correctly.
+RULE="$(read_plist "$APPEX_PLIST" ':NSExtension:NSExtensionAttributes:NSExtensionActivationRule')"
+case "$RULE" in
+  *NSExtensionActivationSupports*)
+       die "The archived extension's rule is a dictionary. Apple ANDs those keys, so no share can match it and the entry is listed nowhere. Nothing was uploaded." ;;
+  *UTI-CONFORMS-TO*public.item*)
+       printf '  share rule is the OR predicate, and it names public.item\n' ;;
+  *)
+       die "The archived extension's rule is not the OR predicate that lists a message, a link, a photo and a document. Found: ${RULE:-<nothing>}. Nothing was uploaded." ;;
+esac
 
 # iOS only registers an extension whose bundle id extends its host app's.
 APP_ID="$(read_plist "$APP_BUNDLE/Info.plist" ':CFBundleIdentifier')"
@@ -331,9 +346,14 @@ IPA_POINT="$(read_plist "$IPA_APPEX_PLIST" ':NSExtension:NSExtensionPointIdentif
 [ "$IPA_POINT" = "com.apple.share-services" ] \
   || die "The exported .ipa's extension is not a share extension. Nothing was uploaded."
 
-IPA_TEXT="$(read_plist "$IPA_APPEX_PLIST" ':NSExtension:NSExtensionAttributes:NSExtensionActivationRule:NSExtensionActivationSupportsText')"
-[ "$IPA_TEXT" = "true" ] \
-  || die "The exported .ipa's extension does not declare NSExtensionActivationSupportsText, so a message would never show the entry. Nothing was uploaded."
+IPA_RULE="$(read_plist "$IPA_APPEX_PLIST" ':NSExtension:NSExtensionAttributes:NSExtensionActivationRule')"
+case "$IPA_RULE" in
+  *NSExtensionActivationSupports*)
+       die "The exported .ipa's rule is a dictionary, which no share can satisfy, so the entry would be listed nowhere. Nothing was uploaded." ;;
+  *UTI-CONFORMS-TO*public.item*) : ;;
+  *)
+       die "The exported .ipa's extension carries no OR predicate, so a message would never show the entry. Nothing was uploaded." ;;
+esac
 
 IPA_APP_VER="$(read_plist "$IPA_APP/Info.plist" ':CFBundleShortVersionString')"
 IPA_APPEX_VER="$(read_plist "$IPA_APPEX_PLIST" ':CFBundleShortVersionString')"
@@ -358,7 +378,7 @@ printf '  exported .ipa carries a correctly signed share extension (%s, %s)\n' "
 #      the app, NSExtensionContext.open returns false from a share extension.
 say "Checking the shipped rule and the shipped launch path"
 python3 - "$IPA_APPEX_PLIST" "$IPA_APP/Info.plist" "$IPA_APPEX" <<'PY' || die "The exported .ipa would not list the entry, or could not open the app. Nothing was uploaded."
-import os, plistlib, sys
+import os, plistlib, re, sys
 
 appex_plist, app_plist, appex_dir = sys.argv[1:4]
 problems = []
@@ -368,26 +388,30 @@ with open(appex_plist, 'rb') as fh:
 with open(app_plist, 'rb') as fh:
     app = plistlib.load(fh)
 
-expected = {
-    'NSExtensionActivationSupportsText': True,
-    'NSExtensionActivationSupportsWebURLWithMaxCount': 1,
-    'NSExtensionActivationSupportsWebPageWithMaxCount': 1,
-    'NSExtensionActivationSupportsImageWithMaxCount': 1,
-    'NSExtensionActivationSupportsFileWithMaxCount': 1,
-    'NSExtensionActivationSupportsAttachmentsWithMaxCount': 4,
-}
 rule = (ext.get('NSExtension', {})
            .get('NSExtensionAttributes', {})
            .get('NSExtensionActivationRule', {}))
-if rule != expected:
-    problems.append('the shipped rule is %r, not %r' % (rule, expected))
 
-CEILINGS = {'url': 1, 'page': 1, 'image': 1, 'file': 1}
+# The shipped rule is a predicate string. A dictionary is the fault itself:
+# Apple ANDs its keys, so no share can match it and the entry is absent from
+# every share sheet while each key still reads back present.
+if not isinstance(rule, str):
+    problems.append('the shipped rule is a %s, not the OR predicate' % type(rule).__name__)
+    rule = ''
+if 'UTI-CONFORMS-TO' not in rule:
+    problems.append('the shipped rule names no item type, so no share can match it')
+if 'public.item' not in rule:
+    problems.append('the shipped rule does not name public.item, so an unanticipated share type is turned away')
+if 'attributedContentText' not in rule:
+    problems.append('the shipped rule does not accept a share whose words are in the item itself')
+
+# Evaluated, not assumed: each payload is checked against the types the shipped
+# predicate actually names, read out of the rule that is about to be uploaded.
+ACCEPTED = set(re.findall(r'UTI-CONFORMS-TO "([^"]+)"', rule))
+KIND_UTI = {'text': 'public.text', 'url': 'public.url', 'image': 'public.image', 'file': 'public.data'}
 
 def accepts(items):
-    if not items or len(items) > expected['NSExtensionActivationSupportsAttachmentsWithMaxCount']:
-        return False
-    return all(items.count(kind) <= ceiling for kind, ceiling in CEILINGS.items()) and any(items)
+    return bool(items) and all(KIND_UTI[kind] in ACCEPTED for kind in items)
 
 for label, payload in [
     ('a plain message (WhatsApp, Messages, Instagram)', ['text']),
@@ -415,7 +439,7 @@ if problems:
     for line in problems:
         print('  FAIL ' + line)
     sys.exit(1)
-print('  shipped rule: %d keys, and it accepts text, text+url, text+image, url, file' % len(rule))
+print('  shipped rule: the OR predicate over %s' % ', '.join(sorted(ACCEPTED)))
 print('  shipped binary: UIApplication.openURL:options:completionHandler: present, NSExtensionContext.open absent')
 PY
 

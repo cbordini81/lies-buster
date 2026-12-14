@@ -14,7 +14,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-BUNDLE_ID="com.base6aafd5c24c489833c29eef62.app"
+# Filled in below from the app that was just built, never typed here: a bundle id
+# written into a script goes stale the moment the app's changes.
 
 # ---- 1. The project itself -------------------------------------------------
 echo "==> Preparing the Xcode project"
@@ -64,6 +65,10 @@ xcodebuild \
 
 APP="$(pwd)/build/Build/Products/Debug-iphonesimulator/LiesBuster.app"
 
+# The id iOS launches by, taken from the built bundle itself.
+BUNDLE_ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist" 2>/dev/null || true)"
+[ -n "$BUNDLE_ID" ] || { echo "FAILED: the built app declares no bundle id."; exit 1; }
+
 # ---- 4. The thing that has been going wrong --------------------------------
 echo "==> Making sure the share extension is inside the app"
 # Xcode's own copy phase has been producing apps with no PlugIns folder at all,
@@ -90,7 +95,8 @@ echo "    OK: $APP/PlugIns/ShareExtension.appex"
 # ---- 5. Install and open ---------------------------------------------------
 echo "==> Installing and launching"
 xcrun simctl install "$UDID" "$APP"
-xcrun simctl launch "$UDID" "$BUNDLE_ID" >/dev/null 2>&1 || true
+xcrun simctl launch "$UDID" "$BUNDLE_ID" >/dev/null \
+  || { echo "FAILED: iOS would not launch $BUNDLE_ID, so the app cannot be tried here."; exit 1; }
 
 echo
 echo "Done. Lies Buster is running in the simulator with its share extension inside."
