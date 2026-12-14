@@ -742,6 +742,18 @@ check(/window\.__lbSharedText/.test(mainActivity), 'the same page handoff is tri
 // Android must too, or the two builds disagree about what they are.
 check(/location\.assign\('\/analyze' \+ location\.search\)/.test(mainActivity),
   "Android keeps the query string when it moves to the analyser");
+// The share sheet's top row is filled from published shortcuts, not from the
+// manifest. Without one the app was only in the alphabetical list underneath,
+// which is the difference between one tap and a scroll past every app.
+check(/ShortcutManagerCompat\.pushDynamicShortcut/.test(mainActivity),
+  'the app publishes a share shortcut, so it can appear in the Direct Share row');
+check(/setLongLived\(true\)/.test(mainActivity) &&
+  /setCategories\(setOf\("android\.shortcut\.conversation"\)\)/.test(mainActivity),
+  'that shortcut is long-lived and in the conversation category, which is what fills the top row');
+// The text-selection menu. Declared in the manifest or it does not exist: no app
+// can put itself into another app's selection toolbar any other way.
+check(/android\.intent\.action\.PROCESS_TEXT/.test(manifest),
+  'the manifest declares PROCESS_TEXT, so a selection menu can offer the app');
 check(/location\.assign\('\/analyze' \+ location\.search\)/.test(appSwift),
   "iOS keeps the query string when it moves to the analyser");
 const storeBridge = readFileSync(join(NATIVE, 'android/app/src/main/java/com/liesbuster/app/StoreBridge.kt'), 'utf8');

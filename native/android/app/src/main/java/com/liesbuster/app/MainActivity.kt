@@ -9,6 +9,9 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.pm.ShortcutInfoCompat
+import androidx.core.content.pm.ShortcutManagerCompat
+import androidx.core.graphics.drawable.IconCompat
 import org.json.JSONObject
 
 // The Android shell: a full-screen WebView showing the live app, with the
@@ -88,6 +91,40 @@ class MainActivity : AppCompatActivity() {
 
         // Opened straight from the share sheet.
         handleShareIntent(intent)
+
+        // Puts the app in the top row of the phone's share sheet, beside the
+        // people the person shares with most — so a shared message is one tap
+        // away instead of a scroll through every app on the phone.
+        publishShareShortcut()
+    }
+
+    // The share sheet's top row (Android calls it Direct Share) is filled from
+    // the shortcuts an app publishes, not from anything in the manifest. Without
+    // this the app was only ever in the long alphabetical list underneath it.
+    //
+    // The intent is a plain launch: when the person taps the shortcut from the
+    // share sheet, Android attaches the shared message to it and it arrives as
+    // ACTION_SEND, which is read by handleShareIntent above. Tapping the same
+    // shortcut from the launcher's long-press menu simply opens the app.
+    //
+    // Nothing here may take the app down: a launcher that refuses shortcuts must
+    // cost the top row, not the launch.
+    private fun publishShareShortcut() {
+        try {
+            val launch = Intent(this, MainActivity::class.java)
+            val shortcut = ShortcutInfoCompat.Builder(this, SHARE_SHORTCUT_ID)
+                .setShortLabel(getString(R.string.app_name))
+                .setIcon(IconCompat.createWithResource(this, R.drawable.ic_launcher))
+                .setIntent(launch)
+                // Long-lived is what makes the system keep offering it; the
+                // conversation category is what puts it in the Direct Share row.
+                .setLongLived(true)
+                .setCategories(setOf("android.shortcut.conversation"))
+                .build()
+            ShortcutManagerCompat.pushDynamicShortcut(this, shortcut)
+        } catch (e: Throwable) {
+            Log.e(TAG, "The share shortcut could not be published", e)
+        }
     }
 
     // Shared into while the app was already open: the same page is kept, so the
@@ -248,6 +285,10 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val TAG = "LiesBuster"
+
+        // The one id the share shortcut is published under, so re-publishing it
+        // on every launch updates that entry instead of adding another.
+        private const val SHARE_SHORTCUT_ID = "share-to-lies-buster"
 
         // The public address of the app. Change it here if the domain changes.
         private const val LIVE_URL = "https://liesbuster.com/?native=1"
