@@ -202,6 +202,8 @@ const pins = [
   [/AccessibilityEvent\.TYPE_VIEW_CLICKED/, 'a click that sets a range is watched'],
   [/selectedRange\(event\.source\)\?\.let \{ return it \}/, 'the event node is asked first'],
   [/rootInActiveWindow/, 'the window is asked next, for apps that report on a container'],
+  [/if \(event\.eventType == AccessibilityEvent\.TYPE_VIEW_CLICKED\) return null/,
+    'a plain click never pays for the walk: only a selection change or a long press does'],
   [/deepestSelection\(root, 0\)/, 'the window walk starts at its root'],
   [/if \(depth > MAX_DEPTH\) return null/, 'the walk is bounded'],
 

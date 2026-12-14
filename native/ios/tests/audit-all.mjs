@@ -814,6 +814,79 @@ const iosIds = [...appSwift.matchAll(/"(com\.liesbuster\.premium\.[a-z]+)"/g)].m
 check(JSON.stringify(androidIds) === JSON.stringify(iosIds),
   `both shells sell the same three products (${iosIds.join(', ')})`);
 
+// Android resources and symbols: every name a Kotlin file or the manifest reaches
+// for must exist. A missing R.string, a @xml that was never created or a renamed
+// constant fails the Gradle build — and until this block existed, nothing in the
+// pre-flight would have said so before an upload.
+start('(cross-file) Android resources', 'xml + kotlin');
+const ANDROID_MAIN = join(NATIVE, 'android/app/src/main');
+const RES = join(ANDROID_MAIN, 'res');
+const ktFiles = walk(join(ANDROID_MAIN, 'java')).filter((f) => f.endsWith('.kt'));
+const ktSource = ktFiles.map((f) => readFileSync(f, 'utf8')).join('\n');
+
+const namesIn = (file, tag) =>
+  new Set([...readFileSync(file, 'utf8').matchAll(new RegExp(`<${tag}[^>]*name="([^"]+)"`, 'g'))].map((m) => m[1]));
+const listRes = (dir) => new Set(readdirSync(join(RES, dir)).map((f) => f.replace(/\.\w+$/, '')));
+
+const stringsDefault = namesIn(join(RES, 'values/strings.xml'), 'string');
+const stringsIt = namesIn(join(RES, 'values-it/strings.xml'), 'string');
+const stringsEs = namesIn(join(RES, 'values-es/strings.xml'), 'string');
+const styles = namesIn(join(RES, 'values/themes.xml'), 'style');
+const drawables = listRes('drawable');
+const xmls = listRes('xml');
+
+check(ktFiles.length >= 3, `${ktFiles.length} Kotlin files parsed`);
+
+// Every resource the Kotlin names.
+const used = { string: new Set(), drawable: new Set(), xml: new Set(), style: new Set() };
+for (const [, kind, name] of ktSource.matchAll(/\bR\.(string|drawable|xml|style)\.(\w+)/g)) used[kind].add(name);
+const known = { string: stringsDefault, drawable: drawables, xml: xmls, style: styles };
+const missingResources = Object.entries(used).flatMap(([kind, set]) =>
+  [...set].filter((name) => !known[kind].has(name)).map((name) => `R.${kind}.${name}`));
+check(missingResources.length === 0,
+  `every resource the Kotlin names exists (${used.string.size} strings, ${used.drawable.size} drawables, ${used.xml.size} xml)`);
+if (missingResources.length) current.failures.push(`missing resources: ${missingResources.join(', ')}`);
+
+// Every resource the manifest names. @style/Theme.LiesBuster is one name, not two.
+const manifestRefs = [...readFileSync(join(ANDROID_MAIN, 'AndroidManifest.xml'), 'utf8')
+  .matchAll(/@(string|xml|drawable|style)\/([A-Za-z0-9_.]+)/g)];
+const unresolvedRefs = manifestRefs
+  .filter(([, kind, name]) => !known[kind].has(name))
+  .map(([ref]) => ref);
+check(unresolvedRefs.length === 0, `all ${manifestRefs.length} resources the manifest names resolve`);
+if (unresolvedRefs.length) current.failures.push(`manifest names a missing resource: ${unresolvedRefs.join(', ')}`);
+
+// The two translations carry everything the default does. A key missing here is
+// an English sentence shown to an Italian or a Spanish member — which is exactly
+// what happened to the "no text to read" message.
+for (const [lang, set] of [['it', stringsIt], ['es', stringsEs]]) {
+  // The app's own name is the brand, identical in every language.
+  const absent = [...stringsDefault].filter((key) => key !== 'app_name' && !set.has(key));
+  check(absent.length === 0, `values-${lang} carries every string (${set.size})`);
+  if (absent.length) current.failures.push(`values-${lang} is missing: ${absent.join(', ')}`);
+}
+
+// The chip's action and extra are declared once, in MainActivity, and named by
+// the service. A constant renamed on one side is a chip that opens the app with
+// nothing in it.
+const declaredConstants = new Set([...readFileSync(
+  join(ANDROID_MAIN, 'java/com/liesbuster/app/MainActivity.kt'), 'utf8')
+  .matchAll(/const val (\w+)/g)].map((m) => m[1]));
+const namedConstants = new Set([...ktSource.matchAll(/MainActivity\.(\w+)/g)].map((m) => m[1]));
+const unknownConstants = [...namedConstants].filter((name) => !declaredConstants.has(name));
+check(unknownConstants.length === 0,
+  `every MainActivity constant the shell names is declared (${[...declaredConstants].join(', ')})`);
+if (unknownConstants.length) current.failures.push(`undeclared constants: ${unknownConstants.join(', ')}`);
+
+// The purchase bridge is not in the repository: the cloud build copies the one
+// shared file into assets and then proves it is inside the bundle. Both halves
+// are asserted, because an app shipped without it can sell nothing.
+const cloudBuild = readFileSync(join(NATIVE, 'android/build-in-cloud.sh'), 'utf8');
+check(/cp "\$HERE\/\.\.\/bridge\.js" "\$HERE\/app\/src\/main\/assets\/bridge\.js"/.test(cloudBuild),
+  'the cloud build copies the shared bridge into assets');
+check(/grep -q '\^base\/assets\/bridge\.js\$'/.test(cloudBuild),
+  'the cloud build proves the bridge is inside the bundle');
+
 // The web app the shells load must accept what they send.
 start('(cross-file) web app contracts', 'source');
 const handoff = readFileSync(join(APP, 'src/lib/shareHandoff.js'), 'utf8');

@@ -99,6 +99,11 @@ class SelectionService : AccessibilityService() {
     private fun selectionFrom(event: AccessibilityEvent): String? {
         selectedFromEvent(event)?.let { return it }
         selectedRange(event.source)?.let { return it }
+        // The walk is the expensive part, and a plain click is by far the most
+        // frequent event any app sends: every tap in a chat would have walked the
+        // whole tree. A click is answered from the event and the node alone; only
+        // a selection change or a long press is worth the walk.
+        if (event.eventType == AccessibilityEvent.TYPE_VIEW_CLICKED) return null
         val root = rootInActiveWindow ?: return null
         return deepestSelection(root, 0)
     }

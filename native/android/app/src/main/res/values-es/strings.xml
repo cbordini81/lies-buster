@@ -7,4 +7,6 @@
     <string name="selection_service_description">El botón que aparece sobre el mensaje que seleccionas en WhatsApp, Messenger, Mensajes o Gmail, para que Lies Buster pueda leerlo. No se lee nada hasta que seleccionas, y nada se analiza sin ti.</string>
     <!-- The pill itself, with the first words of the selection. -->
     <string name="selection_chip">Analizar: %1$s</string>
+    <!-- Said when a picture or a file is shared with no words beside it. -->
+    <string name="no_text_to_read">Esa compartición no tiene texto que leer</string>
 </resources>
