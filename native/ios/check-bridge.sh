@@ -144,7 +144,9 @@ if ! command -v node >/dev/null 2>&1; then
   fail "node is not installed, so the share path cannot be executed before building — run: brew install node"
 else
   SHARE_LOG="$(mktemp)"
-  for suite in tests/share-coverage.test.mjs tests/project-graph.test.mjs tests/share-flow.test.mjs tests/share-e2e.test.mjs; do
+  # The transcript runs one real message through every stage in order, so a stage
+  # that passes alone but not in sequence is caught here.
+  for suite in tests/share-coverage.test.mjs tests/project-graph.test.mjs tests/share-flow.test.mjs tests/share-e2e.test.mjs tests/end-to-end-transcript.mjs; do
     if node "$suite" > "$SHARE_LOG" 2>&1; then
       ok "$suite passes ($(grep -c 'PASS' "$SHARE_LOG") executed checks)"
     else
