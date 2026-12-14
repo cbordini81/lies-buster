@@ -277,9 +277,14 @@ with open(key_path) as fh:
 json.dump({"key_id": key_id, "issuer_id": issuer_id, "key": key, "in_house": False}, open(out, "w"))
 PY
 
+# Waiting, not skipping. With the skip flag set, fastlane printed its success
+# the moment the bytes were handed over, so a binary Apple rejected during
+# processing left the run looking finished while nothing ever appeared in App
+# Store Connect — which is exactly how "I uploaded build 17" and "Apple has no
+# build 17" were both true at once. Waiting makes the run end on the build's
+# real state, and stop here with Apple's own reason if it is rejected.
 fastlane pilot upload \
   --ipa "$IPA" \
-  --api_key_path "$API_KEY_JSON" \
-  --skip_waiting_for_build_processing true
+  --api_key_path "$API_KEY_JSON"
 
-say "Done — build $BUILD_NUMBER is on its way to TestFlight."
+say "Done — build $BUILD_NUMBER is processed and waiting in TestFlight."
