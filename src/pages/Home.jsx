@@ -20,6 +20,7 @@ import LanguageSelector from "@/components/LanguageSelector";
 import GuestInvite from "@/components/GuestInvite";
 import GuestLimitNote from "@/components/GuestLimitNote";
 import ClipboardOffer from "@/components/ClipboardOffer";
+import OneTapPanel from "@/components/OneTapPanel";
 import SocialProof from "@/components/SocialProof";
 import AppStoreBadge from "@/components/AppStoreBadge";
 import AppStorePrompt from "@/components/AppStorePrompt";
@@ -1176,6 +1177,11 @@ export default function Home() {
         </PullToRefresh>
         }
         </React.Suspense>
+
+        {/* How a message leaves WhatsApp, Messenger, Instagram, Telegram,
+            Facebook, Messages or a mail app and lands here — on the analyser
+            only, where it is the question being asked. */}
+        {tab === "analyze" && <OneTapPanel />}
       </main>
 
       <MobileTabBar tab={tab} onSelect={selectBottomTab} onPlay={playClick} />

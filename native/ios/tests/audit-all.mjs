@@ -1087,6 +1087,41 @@ check(/window\.__lbSharedText = function/.test(handoff), 'the page exposes __lbS
 // copied earlier must not become a message on its own.
 check(/window\.__lbClipboard = function/.test(handoff), 'the page accepts the copied message as an offer');
 check(/slice\(0, MAX_CHARS\)/.test(handoff), 'it truncates rather than throwing on an oversized message');
+
+// The one door that reaches every app on an iPhone. WhatsApp, Messenger,
+// Instagram, Telegram, Facebook, Messages and every mail app put Copy in their
+// own long-press menu, and not one of them lets another app into that menu — so
+// a copy read when the app comes to the front is the only route that works from
+// inside all of them. Android has had it; the iPhone shell did not.
+check(/UIPasteboard\.general/.test(appSwift), 'the iPhone shell reads what was copied in another app');
+check(/window\.__lbClipboard/.test(appSwift), 'it hands the copy to the page as an offer');
+check(/board\.hasStrings/.test(appSwift), 'the board is asked whether it holds text before it is read');
+check(/changeCount != lastClipboardChange/.test(appSwift), 'a copy is offered once, not on every foreground');
+check(/text\.count >= 20/.test(appSwift), 'a copied word or code is not offered as a message');
+check(/didBecomeActiveNotification[\s\S]{0,400}offerClipboard/.test(appSwift),
+  'the copy is picked up when the app comes to the front');
+// An offer, never an action: nothing is put in the box and nothing is analysed
+// until the person taps.
+check(!/deliverClipboard\([\s\S]{0,600}message-text/.test(appSwift),
+  'the copied message is offered, never typed into the box');
+
+// The Android chip's switch, answered by the phone rather than assumed. A
+// service can be installed and still switched off, and until it is on nothing
+// appears over a selection in any of those apps.
+check(/fun chip\(\): Boolean = chipEnabled\(\)/.test(mainActivity),
+  'the shell answers whether the one-tap chip is switched on');
+check(/Settings\.Secure\.ENABLED_ACCESSIBILITY_SERVICES/.test(mainActivity),
+  "it reads the phone's own list of enabled services");
+check(/Settings\.ACTION_ACCESSIBILITY_SETTINGS/.test(mainActivity),
+  'and opens that switch for the person');
+const bridgeJs = readFileSync(join(NATIVE, 'bridge.js'), 'utf8');
+check(/window\.LiesBusterOneTap = \{/.test(bridgeJs) && /LiesBusterNative\.chip\(\)/.test(bridgeJs),
+  'the page can ask the phone for the chip state through the bridge');
+const oneTap = readFileSync(join(APP, 'src/components/OneTapPanel.jsx'), 'utf8');
+check(/LiesBusterOneTap\?\.chipEnabled\(\)/.test(oneTap), 'the analyser shows the real state of that switch');
+check(/openChipSettings\(\)/.test(oneTap), 'and takes the person straight to it');
+check(/<OneTapPanel/.test(readFileSync(join(APP, 'src/pages/Home.jsx'), 'utf8')),
+  'the panel is mounted in the analyser');
 const appJsx = readFileSync(join(APP, 'src/App.jsx'), 'utf8');
 check(/<Route path="\/analyze" element=\{<Home \/>\} \/>/.test(appJsx), 'the /analyze route exists');
 check(/<ShareIntentReceiver \/>/.test(appJsx), 'ShareIntentReceiver is mounted');

@@ -163,6 +163,11 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     // again mid-delivery never hands the same message over twice.
     private var shareInFlight = false
 
+    // The clipboard as it was last offered. Reading the board on every
+    // foreground would ask iOS for permission on every foreground, and would
+    // offer the same copy again and again.
+    private var lastClipboardChange = -1
+
     private let bridgeScript = """
     (function () {
       // A promoted purchase tapped in the App Store names the product it stands
@@ -173,6 +178,31 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         if (!productId) return;
         try { window.sessionStorage.setItem("lb_promo_plan", productId); } catch (e) {}
         try { window.dispatchEvent(new CustomEvent("lb-promo-intent", { detail: productId })); } catch (e) {}
+      };
+
+      // One-tap reading inside other apps.
+      //
+      // The Android build can draw a chip over a selection in WhatsApp, Messenger,
+      // Instagram, Telegram, Facebook, Messages and Gmail, and that chip is only
+      // switched on in the phone's own accessibility settings. This is how the page
+      // asks whether it is on, and opens that switch. iOS has no such service and
+      // nothing here answers it: the page shows the iPhone routes instead.
+      window.LiesBusterOneTap = {
+        chipEnabled: function () {
+          try {
+            if (window.LiesBusterNative && window.LiesBusterNative.chip) {
+              return !!window.LiesBusterNative.chip();
+            }
+          } catch (e) {}
+          return false;
+        },
+        openChipSettings: function () {
+          try {
+            if (window.LiesBusterNative && window.LiesBusterNative.chipSettings) {
+              window.LiesBusterNative.chipSettings();
+            }
+          } catch (e) {}
+        }
       };
 
       if (window.LiesBusterStore) return;
@@ -278,6 +308,8 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main
         ) { [weak self] _ in
             self?.deliverSharedText()
+            // A message copied in another app while this one was away.
+            self?.offerClipboard()
         }
         NotificationCenter.default.addObserver(
             forName: .lbDiagnosticRequested, object: nil, queue: .main
@@ -427,6 +459,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         deliverPendingPromo()
         deliverSharedText()
+        offerClipboard()
     }
 
     // Reads the text the share extension staged, clears it, and hands it to the
@@ -512,6 +545,52 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
                 self?.deliverShared(text, attempt: attempt + 1, done: done)
+            }
+        }
+    }
+
+    // What the person copied in another app, offered above the message box.
+    //
+    // This is the one route that reaches every app on an iPhone. WhatsApp,
+    // Messenger, Instagram, Telegram, Facebook, Messages and every mail app put
+    // Copy in their own long-press menu, and not one of them lets another app
+    // into that menu. Copy, come back to Lies Buster, one tap. The board is read
+    // only while this app is in front and only when it has changed since it was
+    // last read, so a foreground with nothing new copied asks nothing of anyone.
+    private func offerClipboard() {
+        let board = UIPasteboard.general
+        // Asked before the content is touched: hasStrings costs no permission.
+        guard board.hasStrings else { return }
+        guard board.changeCount != lastClipboardChange else { return }
+        lastClipboardChange = board.changeCount
+        let text = (board.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        // A copied word, a code or an address is not a message.
+        guard text.count >= 20 else { return }
+        deliverClipboard(text, attempt: 0)
+    }
+
+    // Hands the copy to the page as an offer. The page answers true once it has
+    // taken it; until then this asks again, so a slow first paint cannot swallow
+    // it. It never fills the box: that is the person's tap.
+    private func deliverClipboard(_ text: String, attempt: Int) {
+        guard attempt < 100 else { return }
+        guard let data = try? JSONSerialization.data(withJSONObject: [text]),
+              let array = String(data: data, encoding: .utf8) else {
+            return
+        }
+        // A JS array literal holds the text quoted and escaped exactly right;
+        // dropping the brackets leaves the one quoted string.
+        let quoted = String(array.dropFirst().dropLast())
+        let clipScript = """
+        (function(){
+          try { if (window.__lbClipboard) { return !!window.__lbClipboard(\(quoted)); } } catch(e) {}
+          return false;
+        })()
+        """
+        webView.evaluateJavaScript(clipScript) { [weak self] result, _ in
+            if let taken = result as? Bool, taken { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                self?.deliverClipboard(text, attempt: attempt + 1)
             }
         }
     }

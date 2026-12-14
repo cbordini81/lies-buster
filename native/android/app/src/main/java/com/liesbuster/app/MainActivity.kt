@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.os.Bundle
+import android.provider.Settings
 import android.util.Log
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
@@ -204,6 +205,33 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // Whether the one-tap chip is switched on. Reading the system's own list is
+    // the only honest answer: it names every accessibility service the person has
+    // enabled, this app's included, and nothing else can know it.
+    private fun chipEnabled(): Boolean {
+        return try {
+            val list = Settings.Secure.getString(
+                contentResolver,
+                Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+            ).orEmpty()
+            val wanted = "$packageName/${SelectionService::class.java.name}"
+            list.split(':').any { it.equals(wanted, ignoreCase = true) }
+        } catch (e: Throwable) {
+            Log.e(TAG, "The accessibility list could not be read", e)
+            false
+        }
+    }
+
+    // The phone's own accessibility switch, opened where it lives, so turning the
+    // chip on is one tap instead of a hunt through the settings app.
+    private fun openChipSettings() {
+        try {
+            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        } catch (e: Throwable) {
+            Log.e(TAG, "The accessibility settings could not be opened", e)
+        }
+    }
+
     // Reads the text the phone handed over. Four doors lead here:
     //   ACTION_SEND          — "Share" in any app's menu.
     //   ACTION_SEND_MULTIPLE — a post with several pictures; the caption is in
@@ -314,6 +342,17 @@ class MainActivity : AppCompatActivity() {
     // bridge thread with nobody to catch it, which takes the whole app down —
     // so every call the page can make is answered, never raised.
     inner class Bridge {
+        // Whether the one-tap chip is switched on. A service can be installed and
+        // still switched off, and until it is on nothing appears over a selection
+        // in WhatsApp, Messenger, Instagram, Telegram, Facebook, Messages or
+        // Gmail — so the app asks the phone instead of guessing.
+        @JavascriptInterface
+        fun chip(): Boolean = chipEnabled()
+
+        // The phone's own switch, opened where it lives.
+        @JavascriptInterface
+        fun chipSettings() = runOnUiThread { openChipSettings() }
+
         @JavascriptInterface
         fun post(message: String) {
             var id = 0

@@ -20,6 +20,31 @@
     try { window.dispatchEvent(new CustomEvent("lb-promo-intent", { detail: productId })); } catch (e) {}
   };
 
+  // One-tap reading inside other apps.
+  //
+  // The Android build can draw a chip over a selection in WhatsApp, Messenger,
+  // Instagram, Telegram, Facebook, Messages and Gmail, and that chip is only
+  // switched on in the phone's own accessibility settings. This is how the page
+  // asks whether it is on, and opens that switch. iOS has no such service and
+  // nothing there answers, so the page shows the iPhone routes instead.
+  window.LiesBusterOneTap = {
+    chipEnabled: function () {
+      try {
+        if (window.LiesBusterNative && window.LiesBusterNative.chip) {
+          return !!window.LiesBusterNative.chip();
+        }
+      } catch (e) {}
+      return false;
+    },
+    openChipSettings: function () {
+      try {
+        if (window.LiesBusterNative && window.LiesBusterNative.chipSettings) {
+          window.LiesBusterNative.chipSettings();
+        }
+      } catch (e) {}
+    }
+  };
+
   if (window.LiesBusterStore) return;
 
   var pending = {};
