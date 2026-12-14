@@ -39,6 +39,7 @@ final class KeyboardViewController: UIInputViewController {
     private var pendingClip: String?
     private var lastClipboardChange = -1
     private var heightConstraint: NSLayoutConstraint?
+    private var chipHeight: NSLayoutConstraint?
 
     private let gold = UIColor(red: 0.99, green: 0.75, blue: 0.29, alpha: 1)
     private let ink = UIColor(white: 0.92, alpha: 1)
@@ -59,7 +60,11 @@ final class KeyboardViewController: UIInputViewController {
     private func buildLayout() {
         // A keyboard that does not state its own height is drawn as a strip a
         // few points tall, and its buttons cannot be reached at all.
-        let height = view.heightAnchor.constraint(equalToConstant: 214)
+        // The height the rows actually need, not one guessed at: three rows of 46,
+        // four gaps of 8, the title, the two-line status and the insets. At 214 the
+        // buttons were compressed to about 40pt, under the 44pt a finger is
+        // promised.
+        let height = view.heightAnchor.constraint(equalToConstant: 240)
         height.priority = .defaultHigh
         height.isActive = true
         heightConstraint = height
@@ -106,9 +111,13 @@ final class KeyboardViewController: UIInputViewController {
         clipChip.addTarget(self, action: #selector(bustClip), for: .touchUpInside)
         clipChip.isHidden = true
         clipChip.titleLabel?.lineBreakMode = .byTruncatingTail
-        // Below required, so the stack can collapse it to nothing while hidden.
+        // Only enforced while the offer is showing. A hidden arranged subview is
+        // collapsed to nothing by the stack, and a live 46pt constraint on it
+        // would fight that collapse — a broken constraint logged on every single
+        // appearance, for a row that is not even on screen.
         let chipHeight = clipChip.heightAnchor.constraint(equalToConstant: 46)
         chipHeight.priority = .defaultHigh
+        self.chipHeight = chipHeight
 
         let stack = UIStackView(arrangedSubviews: [clipChip, titleLabel, typedButton, copiedButton, bottomRow, statusLabel])
         stack.axis = .vertical
@@ -121,7 +130,6 @@ final class KeyboardViewController: UIInputViewController {
             stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -12),
             stack.topAnchor.constraint(equalTo: view.topAnchor, constant: 10),
             stack.bottomAnchor.constraint(lessThanOrEqualTo: view.bottomAnchor, constant: -8),
-            chipHeight,
             typedButton.heightAnchor.constraint(equalToConstant: 46),
             copiedButton.heightAnchor.constraint(equalToConstant: 46),
             openButton.heightAnchor.constraint(equalToConstant: 46)
@@ -189,12 +197,15 @@ final class KeyboardViewController: UIInputViewController {
     private func showChip(_ text: String?) {
         guard let text = text else {
             clipChip.isHidden = true
-            heightConstraint?.constant = 214
+            chipHeight?.isActive = false
+            heightConstraint?.constant = 240
             return
         }
         clipChip.setTitle("Bust: \(preview(text))", for: .normal)
+        chipHeight?.isActive = true
         clipChip.isHidden = false
-        heightConstraint?.constant = 268
+        // The same rows plus the offer: 46 for it and one more 8pt gap.
+        heightConstraint?.constant = 292
         say("Copied in the other app. Tap the gold button.")
     }
 

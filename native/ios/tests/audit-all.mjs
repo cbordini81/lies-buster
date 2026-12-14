@@ -714,6 +714,11 @@ check(/tests\/share-e2e\.test\.mjs/.test(preflight), 'the pre-flight runs the en
 // every share sheet, so a pre-flight that stopped running it would be blind again.
 check(/tests\/share-coverage\.test\.mjs/.test(preflight), 'the pre-flight runs the share-coverage suite');
 check(/tests\/audit-all\.mjs/.test(preflight), 'the pre-flight runs this audit');
+// The one suite that resolves the Swift rather than reading it: every selector
+// to a function, every call to a declaration, and the offer's decision executed.
+// Without it the pre-flight would go back to only matching strings, which is how
+// a dead keyboard button passed every check that existed.
+check(/tests\/ios-deep-check\.mjs/.test(preflight), 'the pre-flight runs the deep semantic check');
 const archiver = readFileSync(join(IOS, 'archive-and-upload.sh'), 'utf8');
 check(/bash check-bridge\.sh/.test(archiver), 'the archive script runs the pre-flight before building');
 check(/codesign -d --entitlements/.test(archiver), 'the archive script reads the signature off the built product');
@@ -761,7 +766,7 @@ check(/board\.changeCount != lastClipboardChange/.test(kbCode),
 check(/board\.hasStrings/.test(kbCode), 'the board is asked whether it holds text before it is read');
 check(/text\.count >= 12/.test(kbCode), 'a code or a single word is never offered as a message');
 check(/@objc private func bustClip\(\)/.test(kbCode), 'the offer is taken with one tap');
-check(/heightConstraint\?\.constant = 268/.test(kbCode),
+check(/heightConstraint\?\.constant = 292/.test(kbCode),
   'the keyboard grows for the offer instead of clipping its own buttons');
 {
   // Nothing launches on its own: the tap is the whole difference, and a
