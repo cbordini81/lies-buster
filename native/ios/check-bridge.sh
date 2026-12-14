@@ -1,0 +1,105 @@
+#!/bin/bash
+# Source-level cross-checks for the native shell.
+#
+# Every check here answers one question that a reading of the files cannot:
+# does a call have something on the other end of it? The two faults that shipped
+# in 4.4 were exactly this shape — a page posting a share message that no handler
+# registered, and an activation rule that covered fewer item types than the apps
+# people share from actually send. The first is caught here; the second needs a
+# build on a phone, which is what liesbuster://diag reports on.
+#
+# Run by archive-and-upload.sh before archiving, so a build fails here instead of
+# reaching a phone and looking broken. Run it by hand any time: bash check-bridge.sh
+cd "$(dirname "$0")" || exit 1
+
+FAIL=0
+ok()   { printf '  ok   %s\n' "$1"; }
+fail() { printf '  FAIL %s\n' "$1"; FAIL=$((FAIL + 1)); }
+
+echo "Native cross-checks"
+
+# 1. Every message the injected scripts post to must have a registered handler.
+#    A postMessage to a name nobody registered is silently dropped by WebKit, so
+#    the button looks alive and does nothing.
+for name in $(grep -o 'messageHandlers\.[A-Za-z]*' App.swift | sed 's/.*\.//' | sort -u); do
+  if grep -q "controller.add(self, name: \"$name\")" App.swift; then
+    ok "handler '$name' is registered"
+  else
+    fail "the page posts to '$name' but nothing registers that handler"
+  fi
+done
+
+# 2. Every bridge global the web app waits for must actually be defined by the
+#    app's injected scripts, or the web feature quietly falls back to nothing.
+for global in LiesBusterStore LiesBusterShare; do
+  if grep -q "window\.$global =" App.swift; then
+    ok "window.$global is defined for the page"
+  else
+    fail "the web app checks window.$global but the app never defines it"
+  fi
+done
+
+# 3. The link the extension opens must be a scheme the app declares, or iOS has
+#    nowhere to deliver it and the share is lost.
+SCHEME=$(sed -n 's/.*URL(string: "\([A-Za-z][A-Za-z0-9+.-]*\):\/\/.*/\1/p' ShareViewController.swift | head -n 1)
+if [ -n "$SCHEME" ] && grep -q "<string>$SCHEME</string>" LiesBuster-Info.plist; then
+  ok "the extension opens '$SCHEME://', which the app declares"
+else
+  fail "the extension opens '${SCHEME:-no scheme}' but the app does not declare it"
+fi
+
+# 4. The extension must be the app's own bundle id plus .ShareExtension, or iOS
+#    refuses to attach it to the app.
+APP_ID=$(grep -o 'PRODUCT_BUNDLE_IDENTIFIER: [^ ]*' project.yml | awk 'NR==1 {print $2}')
+EXT_ID=$(grep -o 'PRODUCT_BUNDLE_IDENTIFIER: [^ ]*' project.yml | awk 'NR==2 {print $2}')
+if [ -n "$APP_ID" ] && [ "$EXT_ID" = "$APP_ID.ShareExtension" ]; then
+  ok "the extension belongs to the app ($EXT_ID)"
+else
+  fail "the extension id '$EXT_ID' is not '$APP_ID.ShareExtension'"
+fi
+
+# 5. The activation rule must say the same thing in the project and in the
+#    extension's plist. project.yml wins when the project is generated, but the
+#    plist is what ships if either is edited alone.
+PROJECT_KEYS=$(grep -o 'NSExtensionActivationSupports[A-Za-z]*' project.yml | sort -u)
+PLIST_KEYS=$(grep -o 'NSExtensionActivationSupports[A-Za-z]*' ShareExtension-Info.plist | sort -u)
+if [ "$PROJECT_KEYS" = "$PLIST_KEYS" ]; then
+  ok "both activation rules declare the same $(echo "$PROJECT_KEYS" | wc -l | tr -d ' ') item types"
+else
+  fail "the activation rules differ — project.yml has: $(echo "$PROJECT_KEYS" | tr '\n' ' ')"
+fi
+# Text is the one item type every messaging app sends: without it the entry can
+# never appear for the case this exists for.
+if echo "$PLIST_KEYS" | grep -qx 'NSExtensionActivationSupportsText'; then
+  ok "text shares are accepted"
+else
+  fail "the extension does not accept plain text, so no message share can reach it"
+fi
+
+# 6. The store products must match between the app and the web code, or a
+#    purchase asks for a product the store does not have.
+APP_PRODUCTS=$(grep -o 'com\.liesbuster\.premium\.[a-z]*' App.swift | sort -u)
+WEB_PRODUCTS=$(grep -o 'com\.liesbuster\.premium\.[a-z]*' ../../src/lib/iap.js | sort -u)
+if [ -n "$APP_PRODUCTS" ] && [ "$APP_PRODUCTS" = "$WEB_PRODUCTS" ]; then
+  ok "store product ids match the web app"
+else
+  fail "store product ids differ between App.swift and src/lib/iap.js"
+fi
+
+# 7. No version may be written into a plist by hand: a hardcoded 1.0 beside a
+#    project at 4.4 is a version mismatch, and a mismatched extension is dropped
+#    by iOS without a word.
+for plist in LiesBuster-Info.plist ShareExtension-Info.plist; do
+  if grep -q '\$(MARKETING_VERSION)' "$plist" && grep -q '\$(CURRENT_PROJECT_VERSION)' "$plist"; then
+    ok "$plist takes its version from the build"
+  else
+    fail "$plist does not take its version from the build"
+  fi
+done
+
+echo
+if [ "$FAIL" -gt 0 ]; then
+  echo "$FAIL check(s) failed. Nothing was built."
+  exit 1
+fi
+echo "All native checks passed."

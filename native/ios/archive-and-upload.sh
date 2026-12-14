@@ -96,6 +96,13 @@ command -v xcodegen >/dev/null 2>&1 || { say "Installing xcodegen";  brew instal
 command -v fastlane >/dev/null 2>&1 || { say "Installing fastlane";  brew install fastlane; }
 
 # -------------------------------------------------------------- project ----
+# The source is checked against itself before anything is built: every call the
+# page makes has a handler, every bridge the web app waits for is defined, the
+# extension's link and bundle id belong to this app, and both activation rules
+# say the same thing. A build that would ship a silent dead end stops here.
+say "Checking the native source against itself"
+bash check-bridge.sh
+
 say "Generating the Xcode project"
 xcodegen generate
 
