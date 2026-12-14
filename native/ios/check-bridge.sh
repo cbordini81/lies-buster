@@ -134,6 +134,24 @@ else
   rm -f "$SHARE_LOG"
 fi
 
+# Every file the builds are made of, parsed and cross-checked: property lists and
+# entitlements through plistlib, XML through ElementTree, the shell scripts
+# through bash -n, the JavaScript through node --check, the source files brace-
+# balanced with their strings and comments removed. A structural fault stops the
+# archive here rather than shipping.
+if ! command -v node >/dev/null 2>&1; then
+  fail "node is not installed, so the file audit cannot run before building — run: brew install node"
+else
+  AUDIT_LOG="$(mktemp)"
+  if node tests/audit-all.mjs > "$AUDIT_LOG" 2>&1; then
+    ok "every file parses and every contract holds — $(grep -E 'files, .* assertions' "$AUDIT_LOG" | tail -1)"
+  else
+    grep -E '^FAIL|✗|files, .* assertions' "$AUDIT_LOG" || cat "$AUDIT_LOG"
+    fail "the file audit failed — see the failures above"
+  fi
+  rm -f "$AUDIT_LOG"
+fi
+
 echo
 if [ "$FAIL" -gt 0 ]; then
   echo "$FAIL check(s) failed. Nothing was built."

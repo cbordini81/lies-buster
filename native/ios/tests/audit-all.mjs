@@ -1,0 +1,637 @@
+#!/usr/bin/env node
+// Mechanical audit of every file the two store builds are made of.
+//
+// This is not a reading aid. Each file is parsed with a real parser —
+// plistlib for property lists and entitlements, ElementTree for XML,
+// `node --check` for JavaScript, `bash -n` for the shell scripts, PNG chunk
+// headers for the icon — and the source files are brace/paren balanced after
+// their comments and string literals are removed, so a brace inside a comment
+// or inside a JS string cannot hide an unbalanced file.
+//
+// Nothing below trusts a comment, a variable name, or a previous claim. Each
+// assertion reads the bytes on disk.
+//
+//     node tests/audit-all.mjs
+//
+// Exits non-zero if any assertion fails, so the pre-flight that runs before an
+// archive stops on a structural fault instead of shipping it.
+
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { join, dirname, basename, extname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const IOS = join(HERE, '..');
+const NATIVE = join(IOS, '..');
+const APP = join(NATIVE, '..');
+const rel = (p) => p.slice(APP.length + 1);
+
+// --------------------------------------------------------------- harness ----
+
+const results = [];
+let current = null;
+
+function start(file, parser) {
+  current = { file: file.startsWith(APP) ? rel(file) : file, parser, notes: [], failures: [] };
+  results.push(current);
+  return current;
+}
+
+function check(cond, message) {
+  if (cond) current.notes.push(message);
+  else current.failures.push(message);
+  return !!cond;
+}
+
+function ok(cond, message) {
+  if (!cond) throw new Error(message);
+}
+
+// ------------------------------------------------------- source stripping ----
+
+// Removes comments and string literals so the balance check sees only code.
+// Swift has no single-quoted strings; Kotlin and the gradle DSL do. Both have
+// triple-quoted strings, and App.swift carries whole JavaScript programs inside
+// them, so this must not be a regex.
+function stripCode(src, { single = false, backtick = false } = {}) {
+  let out = '';
+  let i = 0;
+  while (i < src.length) {
+    const c = src[i];
+    const next = src[i + 1];
+
+    if (c === '/' && next === '/') {
+      while (i < src.length && src[i] !== '\n') i++;
+      continue;
+    }
+    if (c === '/' && next === '*') {
+      i += 2;
+      while (i < src.length && !(src[i] === '*' && src[i + 1] === '/')) i++;
+      i += 2;
+      continue;
+    }
+    if (src.startsWith('"""', i)) {
+      i += 3;
+      while (i < src.length && !src.startsWith('"""', i)) {
+        if (src[i] === '\\') i++;
+        i++;
+      }
+      i += 3;
+      continue;
+    }
+    if (c === '"' || (single && c === "'") || (backtick && c === '`')) {
+      const quote = c;
+      i++;
+      while (i < src.length && src[i] !== quote) {
+        if (src[i] === '\\') i++;
+        i++;
+      }
+      i++;
+      continue;
+    }
+    out += c;
+    i++;
+  }
+  return out;
+}
+
+function balanceOf(code) {
+  const open = { '{': '}', '(': ')', '[': ']' };
+  const close = { '}': '{', ')': '(', ']': '[' };
+  const stack = [];
+  let opens = 0;
+  for (const ch of code) {
+    if (open[ch]) {
+      stack.push(ch);
+      opens++;
+    } else if (close[ch]) {
+      if (stack.pop() !== close[ch]) return { ok: false, detail: 'crossed brackets' };
+    }
+  }
+  return {
+    ok: stack.length === 0,
+    detail: `${opens} opening, ${stack.length} left open`,
+  };
+}
+
+function readUtf8(file) {
+  const buf = readFileSync(file);
+  const text = buf.toString('utf8');
+  return { text, valid: Buffer.from(text, 'utf8').equals(buf) };
+}
+
+function run(cmd, args) {
+  try {
+    execFileSync(cmd, args, { stdio: 'pipe', encoding: 'utf8' });
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, detail: (e.stderr || e.message || '').toString().split('\n').slice(0, 3).join(' ') };
+  }
+}
+
+// Property lists and XML through Python's own parsers: the same libraries that
+// read these files on the machine that builds them.
+function plist(file) {
+  const code = 'import plistlib,sys,json;print(json.dumps(plistlib.load(open(sys.argv[1],"rb")), default=str))';
+  const out = execFileSync('python3', ['-c', code, file], { encoding: 'utf8' });
+  return JSON.parse(out);
+}
+
+function xmlRoot(file) {
+  const code = 'import sys,xml.etree.ElementTree as ET;print(ET.parse(sys.argv[1]).getroot().tag)';
+  return execFileSync('python3', ['-c', code, file], { encoding: 'utf8' }).trim();
+}
+
+// ---------------------------------------------------------------- Swift ------
+
+function auditSwift(file) {
+  start(file, 'swift');
+  const { text, valid } = readUtf8(file);
+  check(valid, 'valid UTF-8');
+  const code = stripCode(text, { single: false });
+  const b = balanceOf(code);
+  check(b.ok, `braces, parens and brackets balance (${b.detail})`);
+  const classes = (code.match(/\b(?:final )?class \w+/g) || []).length;
+  const funcs = (code.match(/\bfunc \w+/g) || []).length;
+  check(classes > 0, `${classes} class declaration(s), ${funcs} function(s)`);
+  return text;
+}
+
+function auditAppSwift(file) {
+  const text = auditSwift(file);
+
+  // Every message name the injected script posts must have a registered handler,
+  // or the page's call goes nowhere and its promise hangs.
+  const posted = new Set([...text.matchAll(/messageHandlers\.([A-Za-z0-9_]+)\.postMessage/g)].map((m) => m[1]));
+  const handled = new Set([...text.matchAll(/controller\.add\(self,\s*name:\s*"([^"]+)"/g)].map((m) => m[1]));
+  const missing = [...posted].filter((n) => !handled.has(n));
+  check(missing.length === 0, `handlers registered for every posted message (${[...posted].join(', ')})`);
+  if (missing.length) current.failures.push(`no handler for: ${missing.join(', ')}`);
+
+  // The link is answered in the mode this app actually runs in: its Info.plist
+  // declares no scene manifest, so application(_:open:options:) is the handler
+  // iOS uses. Both are asserted, because which one runs depends on that plist.
+  check(/func application\(_ app: UIApplication,\s*\n?\s*open url: URL/.test(text), 'answers application(_:open:options:)');
+  check(/func scene\(_ scene: UIScene, openURLContexts/.test(text), 'answers scene(_:openURLContexts:)');
+  check(/launchOptions\?\[\.url\]/.test(text), 'answers a cold launch carried by the link');
+  const schemes = [...text.matchAll(/url\.scheme == "([a-z]+)"/g)].map((m) => m[1]);
+  check(schemes.length >= 3 && new Set(schemes).size === 1, `one scheme guarded everywhere (${[...new Set(schemes)].join(', ')})`);
+
+  // The hand-over must retry on a slow first paint, and must not depend on the
+  // page's own handoff existing (the published site may not carry it yet).
+  check(/attempt < 100/.test(text), 'hand-over keeps asking for about 35 seconds, not 10');
+  check(/window\.__lbSharedText/.test(text) && /getElementById\('message-text'\)/.test(text),
+    'hand-over tries the page handoff, then fills the message box itself');
+  check(/Object\.getOwnPropertyDescriptor\(proto, 'value'\)\.set/.test(text),
+    'the box is filled through the native setter, so React takes the text');
+  check(/dispatchEvent\(new Event\('input'/.test(text), 'an input event is dispatched after filling it');
+  check(!/\.click\(\)|\.submit\(/.test(text), 'nothing is clicked or submitted: a share never starts an analysis');
+
+  // A web view ignores window.open, so the page's Share buttons need a real
+  // share sheet from the shell.
+  check(/message\.name == "lbShare"/.test(text), 'the lbShare message opens a UIActivityViewController');
+  check(/UIActivityViewController\(activityItems: \[text\]/.test(text), 'the sheet carries the text');
+  check(/native=1/.test(text), 'the store build marks itself with ?native=1');
+  const urls = [...text.matchAll(/URL\(string: "(https:[^"]+)"\)/g)].map((m) => m[1]);
+  check(urls.length === 2 && urls.every((u) => u.endsWith('?native=1')), `live and fallback addresses (${urls.length})`);
+
+  // The store bridge. Every purchase must hand the server Apple's own signed
+  // transaction; nothing here may grant a membership.
+  check(/jwsRepresentation/.test(text), 'a purchase returns the JWS Apple signed');
+  // StoreKit's own Transaction.currentEntitlements is not a grant. Writing the
+  // app's Entitlement record, or a premium flag, would be.
+  check(!/premium_unlocked/.test(text) && !/base44\.entities|Entitlement\.(create|update)/.test(text),
+    'the shell never writes an Entitlement or a premium flag');
+  const productIds = [...text.matchAll(/"(com\.liesbuster\.premium\.[a-z]+)"/g)].map((m) => m[1]);
+  check(productIds.length === 3, `3 store product ids (${productIds.join(', ')})`);
+  check(/fallbackURL/.test(text) && /didFailProvisionalNavigation/.test(text),
+    'an unreachable domain falls back instead of showing a blank screen');
+
+  // The two copies of the bridge: the iOS shell injects its own variant, and the
+  // difference between it and native/bridge.js must be exactly the transport and
+  // the platform label. Anything else is drift, and drift is silent.
+  const block = text.match(/private let bridgeScript = """\n([\s\S]*?)\n    """/);
+  if (check(!!block, 'the injected bridge script is present as one literal')) {
+    // Comments may differ between the two copies — each file explains itself.
+    // The code may not, so comment lines are dropped before comparing.
+    const norm = (s) => s.split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('//'));
+    const injected = norm(block[1]);
+    const shared = norm(readFileSync(join(NATIVE, 'bridge.js'), 'utf8'));
+    const injectedOnly = injected.filter((l) => !shared.includes(l));
+    const sharedOnly = shared.filter((l) => !injected.includes(l));
+    const expectedInjectedOnly = ['platform: "ios",'];
+    const expectedSharedOnly = [
+      'if (window.LiesBusterNative && window.LiesBusterNative.post) {',
+      'window.LiesBusterNative.post(message);',
+      'return;',
+      'platform: /Android/i.test(navigator.userAgent) ? "android" : "ios",',
+    ];
+    check(
+      injectedOnly.length === expectedInjectedOnly.length &&
+        injectedOnly.every((l) => expectedInjectedOnly.includes(l)) &&
+        sharedOnly.length === expectedSharedOnly.length &&
+        sharedOnly.every((l) => expectedSharedOnly.includes(l)),
+      `differs from native/bridge.js only in the Android transport and the platform label (+${injectedOnly.length} / -${sharedOnly.length} lines)`
+    );
+    if (injectedOnly.length !== expectedInjectedOnly.length || sharedOnly.length !== expectedSharedOnly.length) {
+      current.failures.push(`unexpected bridge drift: +${JSON.stringify(injectedOnly)} -${JSON.stringify(sharedOnly)}`);
+    }
+  }
+  return text;
+}
+
+function auditShareController(file) {
+  const text = auditSwift(file);
+
+  // The cap must equal what the web app accepts, or a long message is cut at
+  // the link and the app opens on an empty box.
+  const cap = Number((text.match(/maxLinkText = (\d+)/) || [])[1] || 0);
+  check(cap === 20000, `handover cap is ${cap} characters`);
+
+  // Over the cap, the message must be kept and copied by an explicit tap: the
+  // only clipboard write in the whole extension, and never on the automatic path.
+  const pastes = [...text.matchAll(/UIPasteboard\.general\.string\s*=/g)];
+  const overLimit = text.indexOf('if isOverLimit {');
+  const firstPaste = pastes.length ? text.indexOf('UIPasteboard.general.string =') : -1;
+  check(pastes.length === 1 && firstPaste > overLimit, 'one clipboard write, inside the over-limit branch only');
+  check(/analyzeButton\.setTitle\("Copy message"/.test(text), 'an over-limit message offers Copy message');
+
+  // The launch. extensionContext.open is documented for Today widgets and
+  // returns false in a share extension, which is the dead end this kept hitting.
+  check(/application\.open\(url, options: \[:\]\)/.test(text), 'launches through UIApplication.open');
+  check(!/extensionContext\?\.open\(|context\.open\(/.test(text), 'never calls extensionContext.open');
+  check(/while let current = responder/.test(text), 'walks the responder chain to reach UIApplication');
+  check(/could not be opened/.test(text), 'a failed launch says so and keeps the text on screen');
+  check(/completeRequest|finish\(\)/.test(text), 'finishes the request on success');
+
+  // The link. .alphanumerics leaves accented letters and CJK as raw bytes, so
+  // the set must be spelled out.
+  check(/CharacterSet\(\s*charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZ/.test(text), 'link encoding uses an explicit ASCII set');
+  check(!/\.alphanumerics/.test(text), 'never encodes with .alphanumerics');
+
+  // The extension reads and hands over. It must not analyse, fetch, or talk to
+  // the server: the analysis, the allowance and the membership are decided in
+  // exactly one place, inside the app.
+  check(!/URLSession|fetch\(|deceptionAnalyze|InvokeLLM/.test(text), 'no network call and no analysis in the extension');
+  check(/no text to read|has no text/i.test(text), 'a share with no text says so instead of opening an empty box');
+
+  const cls = (text.match(/final class (\w+): UIViewController/) || [])[1];
+  check(!!cls, `view controller class is ${cls}`);
+  return { text, cls, cap };
+}
+
+// ------------------------------------------------------------- shell/JS ------
+
+function auditShell(file) {
+  start(file, 'bash -n');
+  const { text, valid } = readUtf8(file);
+  check(valid, 'valid UTF-8');
+  const r = run('bash', ['-n', file]);
+  check(r.ok, r.ok ? 'parses as bash' : `bash syntax error: ${r.detail}`);
+  const shebang = text.split('\n')[0];
+  check(/^#!\s*(\/usr\/bin\/env (ba)?sh|\/bin\/(ba)?sh)/.test(shebang), `shebang: ${shebang.trim()}`);
+  // A build script must fail fast. A checker must instead count every failure
+  // and exit non-zero at the end, so one run reports all of them.
+  if (/set -euo pipefail/.test(text)) current.notes.push('fails fast (set -euo pipefail)');
+  else if (/exit 1/.test(text) && /(fail=1|FAIL)/.test(text)) current.notes.push('counts failures, exits 1 at the end');
+  else current.failures.push('cannot fail the run: no set -e and no non-zero exit');
+}
+
+function auditJs(file) {
+  start(file, 'node --check');
+  const { text, valid } = readUtf8(file);
+  check(valid, 'valid UTF-8');
+  const r = run('node', ['--check', file]);
+  check(r.ok, r.ok ? 'parses as JavaScript' : `syntax error: ${r.detail}`);
+  return text;
+}
+
+// --------------------------------------------------------------- plists ------
+
+const extension = {};
+
+function auditPlist(file) {
+  start(file, 'plistlib');
+  let data;
+  try {
+    data = plist(file);
+    check(true, 'parses as a property list');
+  } catch (e) {
+    check(false, `does not parse: ${e.message.split('\n')[0]}`);
+    return null;
+  }
+  check(typeof data === 'object' && data !== null, `${Object.keys(data || {}).length} top-level keys`);
+  return data;
+}
+
+function auditXml(file) {
+  start(file, 'ElementTree');
+  let root;
+  try {
+    root = xmlRoot(file);
+    check(true, `well-formed XML, root <${root}>`);
+  } catch (e) {
+    check(false, `not well-formed XML: ${e.message.split('\n')[0]}`);
+  }
+  return root;
+}
+
+function auditJson(file) {
+  start(file, 'JSON.parse');
+  const { text } = readUtf8(file);
+  try {
+    const data = JSON.parse(text);
+    check(true, `parses as JSON (${Object.keys(data).length} keys)`);
+    return data;
+  } catch (e) {
+    check(false, `invalid JSON: ${e.message}`);
+    return null;
+  }
+}
+
+function auditPng(file) {
+  start(file, 'PNG header');
+  const buf = readFileSync(file);
+  const signature = buf.subarray(0, 8).toString('hex');
+  check(signature === '89504e470d0a1a0a', 'PNG signature');
+  const width = buf.readUInt32BE(16);
+  const height = buf.readUInt32BE(20);
+  check(width === 1024 && height === 1024, `${width}x${height}, the App Store icon size`);
+  check(buf.subarray(12, 16).toString('ascii') === 'IHDR', 'IHDR is the first chunk');
+  check(buf.length > 10000, `${(buf.length / 1024).toFixed(0)} KB of real image data`);
+}
+
+function auditGradle(file) {
+  start(file, 'kotlin dsl');
+  const { text } = readUtf8(file);
+  const b = balanceOf(stripCode(text, { single: true, backtick: true }));
+  check(b.ok, `braces balance (${b.detail})`);
+  return text;
+}
+
+function auditKotlin(file) {
+  start(file, 'kotlin');
+  const { text, valid } = readUtf8(file);
+  check(valid, 'valid UTF-8');
+  const b = balanceOf(stripCode(text, { single: true, backtick: true }));
+  check(b.ok, `braces, parens and brackets balance (${b.detail})`);
+  return text;
+}
+
+function auditYaml(file) {
+  start(file, 'structure');
+  const { text, valid } = readUtf8(file);
+  check(valid, 'valid UTF-8');
+  // YAML forbids tab indentation, and a tab that looks like two spaces is a
+  // file that generates a project nobody expects.
+  const tabbed = text.split('\n').filter((l) => /^\t/.test(l)).length;
+  check(tabbed === 0, tabbed === 0 ? 'no tab indentation' : `${tabbed} lines indented with a tab`);
+  const topLevel = text.split('\n').filter((l) => /^[A-Za-z_][\w-]*:/.test(l)).map((l) => l.split(':')[0]);
+  const dupes = topLevel.filter((k, i) => topLevel.indexOf(k) !== i);
+  check(dupes.length === 0, `top-level keys unique (${topLevel.join(', ')})`);
+  return text;
+}
+
+function auditText(file) {
+  start(file, 'text');
+  const { text, valid } = readUtf8(file);
+  check(valid, 'valid UTF-8');
+  check(!/\r\n/.test(text), 'LF line endings');
+}
+
+// ------------------------------------------------------------ file walks -----
+
+function walk(dir, out = []) {
+  for (const name of readdirSync(dir).sort()) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) walk(p, out);
+    else out.push(p);
+  }
+  return out;
+}
+
+const python = run('python3', ['-V']);
+if (!python.ok) {
+  console.log('python3 is needed to parse the property lists and the XML files.');
+  console.log('It ships with Xcode: open a terminal once and run `python3 -V`.');
+  process.exit(2);
+}
+
+const files = walk(NATIVE);
+
+const appSwiftPath = join(IOS, 'App.swift');
+const controllerPath = join(IOS, 'ShareViewController.swift');
+
+// Source files first, so the cross-file section below can compare them.
+const appSwift = auditAppSwift(appSwiftPath);
+const controller = auditShareController(controllerPath);
+
+for (const file of files) {
+  const r = rel(file);
+  if (r === 'native/ios/App.swift' || r === 'native/ios/ShareViewController.swift') continue;
+  const ext = extname(file);
+  const name = basename(file);
+
+  if (name === 'LiesBuster-Info.plist' || name === 'ShareExtension-Info.plist' ||
+      name === 'ExportOptions.plist') {
+    extension[r] = auditPlist(file);
+  } else if (name === 'LiesBuster.entitlements' || name === 'ShareExtension.entitlements') {
+    extension[r] = auditPlist(file);
+  } else if (ext === '.sh') {
+    auditShell(file);
+  } else if (ext === '.mjs' || ext === '.js') {
+    auditJs(file);
+  } else if (ext === '.swift') {
+    auditSwift(file);
+  } else if (ext === '.kt') {
+    auditKotlin(file);
+  } else if (ext === '.kts') {
+    auditGradle(file);
+  } else if (ext === '.xml' || ext === '.xcworkspacedata' || ext === '.xcscheme') {
+    auditXml(file);
+  } else if (ext === '.json') {
+    auditJson(file);
+  } else if (ext === '.png') {
+    auditPng(file);
+  } else if (ext === '.yml') {
+    auditYaml(file);
+  } else if (ext === '.properties') {
+    start(file, 'properties');
+    const { text, valid } = readUtf8(file);
+    check(valid, 'valid UTF-8');
+    const lines = text.split('\n').filter((l) => l.trim());
+    const malformed = lines.filter((l) => !l.trim().startsWith('#') && !l.includes('='));
+    check(malformed.length === 0, `${lines.filter((l) => l.includes('=')).length} key=value lines, none malformed`);
+    if (malformed.length) current.failures.push(`malformed: ${malformed.join(' | ')}`);
+  } else if (ext === '.pbxproj') {
+    auditText(file);
+    const text = readFileSync(file, 'utf8');
+    const defined = new Set([...text.matchAll(/^\s*([0-9A-F]{24})\s*(?:\/\*.*?\*\/\s*)?=/gm)].map((m) => m[1]));
+    const referenced = new Set([...text.matchAll(/\b([0-9A-F]{24})\b/g)].map((m) => m[1]));
+    const dangling = [...referenced].filter((id) => !defined.has(id));
+    check(dangling.length === 0, `${defined.size} objects defined, every reference resolves`);
+    if (dangling.length) current.failures.push(`dangling object ids: ${dangling.slice(0, 4).join(', ')}`);
+    check(/Embed App Extensions \*\/ = \{isa = PBXBuildFile;[^}]*CodeSignOnCopy/s.test(text),
+      'the share extension is embedded with CodeSignOnCopy');
+    check(/ShareExtension-Info\.plist/.test(text) && /LiesBuster-Info\.plist/.test(text),
+      'both Info.plists are in the project');
+  } else if (ext === '.md') {
+    auditText(file);
+    check(readFileSync(file, 'utf8').length > 200, 'has content');
+  } else {
+    start(file, 'none');
+    check(false, `unrecognised file type: ${ext || 'no extension'}`);
+  }
+}
+
+// ----------------------------------------------------- cross-file contracts --
+
+start('(cross-file) iOS contracts', 'plists + swift + yml');
+const appPlist = extension['native/ios/LiesBuster-Info.plist'];
+const extPlist = extension['native/ios/ShareExtension-Info.plist'];
+const appEnt = extension['native/ios/LiesBuster.entitlements'];
+const extEnt = extension['native/ios/ShareExtension.entitlements'];
+const projectYml = readFileSync(join(IOS, 'project.yml'), 'utf8');
+const schemePlist = extPlist?.NSExtension || {};
+const attributes = schemePlist.NSExtensionAttributes || {};
+const rule = attributes.NSExtensionActivationRule || {};
+
+// One scheme, three places: declared by the app, opened by the extension,
+// guarded by the app's handler.
+const declaredSchemes = (appPlist?.CFBundleURLTypes || []).flatMap((t) => t.CFBundleURLSchemes || []);
+const extensionScheme = (controller.text.match(/URL\(string: "(liesbuster):\/\//) || [])[1];
+check(declaredSchemes.includes('liesbuster'), `the app declares the ${declaredSchemes.join(', ')} scheme`);
+check(extensionScheme === 'liesbuster', 'the extension opens that same scheme');
+
+// The extension must be a share extension whose principal class is the class
+// that actually exists in the Swift file, module-qualified.
+check(schemePlist.NSExtensionPointIdentifier === 'com.apple.share-services', 'it is a share-services extension');
+const principal = schemePlist.NSExtensionPrincipalClass || '';
+// The module is spelled out rather than left to $(PRODUCT_MODULE_NAME), so the
+// name is checked against the target's own product name instead of trusted.
+const module = (projectYml.match(/\n\s{2}(\w+):\s*\n\s+type:\s*app-extension/) || [])[1];
+check(principal === `${module}.${controller.cls}`,
+  `principal class ${principal} names the ${module} module and the class that exists in the source`);
+check(rule.NSExtensionActivationSupportsText === true, 'the rule accepts plain text');
+const ruleKeys = Object.keys(rule).sort();
+check(!ruleKeys.includes('NSExtensionActivationSupportsWebURLWithMaxCount') || rule.NSExtensionActivationSupportsWebURLWithMaxCount >= 1,
+  `activation rule: ${ruleKeys.map((k) => k.replace('NSExtensionActivationSupports', '')).join(', ')}`);
+check(!JSON.stringify(rule).includes('TRUEPREDICATE'), 'no TRUEPREDICATE (Apple refuses it on upload)');
+
+// Both bundles version from the build, so they can never drift apart.
+for (const [name, plistData] of [['app', appPlist], ['extension', extPlist]]) {
+  check(plistData?.CFBundleShortVersionString === '$(MARKETING_VERSION)' &&
+        plistData?.CFBundleVersion === '$(CURRENT_PROJECT_VERSION)',
+    `${name} takes its version from the build`);
+}
+
+// The extension declares no capability. A capability its own profile does not
+// grant makes iOS ignore the extension completely, in silence.
+check(!JSON.stringify(extEnt).includes('application-groups'),
+  `the extension declares no App Group (${Object.keys(extEnt || {}).join(', ') || 'none'})`);
+check(Object.keys(extEnt || {}).length <= 2, 'the extension entitlement file is minimal');
+
+// project.yml: the ids must nest, and the extension must be embedded and signed.
+const appId = (projectYml.match(/LiesBuster:\s*\n(?:.*\n)*?\s*PRODUCT_BUNDLE_IDENTIFIER:\s*(\S+)/) || [])[1];
+const extId = (projectYml.match(/ShareExtension:\s*\n(?:.*\n)*?\s*PRODUCT_BUNDLE_IDENTIFIER:\s*(\S+)/) || [])[1];
+check(!!appId && !!extId && extId === `${appId}.ShareExtension`,
+  `bundle ids nest: ${appId} / ${extId}`);
+// xcodegen's own spelling is embed + codeSign; CodeSignOnCopy is what that must
+// produce in the generated project, and the pbxproj check above reads it there.
+check(/embed:\s*true/.test(projectYml) && /codeSign:\s*true/.test(projectYml),
+  'project.yml embeds the extension and asks for it to be re-signed');
+check(/ASSETCATALOG_COMPILER_APPICON_NAME:\s*AppIcon/.test(projectYml),
+  'project.yml names AppIcon as the app icon');
+check(/MARKETING_VERSION/.test(projectYml) && /CURRENT_PROJECT_VERSION/.test(projectYml),
+  'project.yml sets both version keys');
+
+// ExportOptions must be an App Store export, signed automatically, for this team.
+const exportOptions = extension['native/ios/ExportOptions.plist'];
+check(['app-store', 'app-store-connect'].includes(exportOptions?.method),
+  `export method: ${exportOptions?.method}`);
+check(exportOptions?.signingStyle === 'automatic', `signing style: ${exportOptions?.signingStyle}`);
+// The team id is deliberately not in the file: it is passed at build time, so a
+// checkout carries no account details.
+check(!exportOptions?.teamID, 'no team id committed to the file');
+const archiverSource = readFileSync(join(IOS, 'archive-and-upload.sh'), 'utf8');
+check(/DEVELOPMENT_TEAM="\$TEAM_ID"/.test(archiverSource) && /\[ -n "\$\{TEAM_ID:-\}" \]/.test(archiverSource),
+  'the archive script passes and requires the team id at build time');
+
+// The icon the App Store requires, and the name the plist points at.
+// The icon comes from the asset catalog named in project.yml, not from
+// CFBundleIcons: a modern build declares it once and Xcode compiles it in.
+const iconSet = JSON.parse(readFileSync(join(IOS, 'Assets.xcassets/AppIcon.appiconset/Contents.json'), 'utf8'));
+const iconImages = (iconSet.images || []).filter((i) => i.filename);
+check(iconImages.length >= 1, `app icon set declares ${iconImages.length} image file(s)`);
+check(files.some((f) => f.endsWith('AppIcon-1024.png')), 'the 1024px icon is in the bundle');
+
+// The pre-flight must actually run both mechanical checks before an archive.
+const preflight = readFileSync(join(IOS, 'check-bridge.sh'), 'utf8');
+check(/tests\/share-flow\.test\.mjs/.test(preflight), 'the pre-flight runs the share-path suite');
+check(/tests\/audit-all\.mjs/.test(preflight), 'the pre-flight runs this audit');
+const archiver = readFileSync(join(IOS, 'archive-and-upload.sh'), 'utf8');
+check(/bash check-bridge\.sh/.test(archiver), 'the archive script runs the pre-flight before building');
+check(/codesign -d --entitlements/.test(archiver), 'the archive script reads the signature off the built product');
+
+// Android: the same share contract, on the other platform.
+start('(cross-file) Android contracts', 'manifest + kotlin');
+const manifest = readFileSync(join(NATIVE, 'android/app/src/main/AndroidManifest.xml'), 'utf8');
+check(/android\.intent\.action\.SEND/.test(manifest), 'the manifest accepts ACTION_SEND');
+check(/mimeType="text\/plain"/.test(manifest), 'text/plain is accepted');
+check(/\.MainActivity/.test(manifest), 'MainActivity is the entry');
+const mainActivity = readFileSync(join(NATIVE, 'android/app/src/main/java/com/liesbuster/app/MainActivity.kt'), 'utf8');
+check(/Intent\.ACTION_SEND/.test(mainActivity), 'MainActivity reads ACTION_SEND');
+check(/addJavascriptInterface\(Bridge\(\), "LiesBusterNative"\)/.test(mainActivity), 'the page bridge is registered');
+check(/window\.__lbSharedText/.test(mainActivity), 'the same page handoff is tried first');
+const storeBridge = readFileSync(join(NATIVE, 'android/app/src/main/java/com/liesbuster/app/StoreBridge.kt'), 'utf8');
+const androidIds = [...storeBridge.matchAll(/"(com\.liesbuster\.premium\.[a-z]+)"/g)].map((m) => m[1]);
+const iosIds = [...appSwift.matchAll(/"(com\.liesbuster\.premium\.[a-z]+)"/g)].map((m) => m[1]);
+check(JSON.stringify(androidIds) === JSON.stringify(iosIds),
+  `both shells sell the same three products (${iosIds.join(', ')})`);
+
+// The web app the shells load must accept what they send.
+start('(cross-file) web app contracts', 'source');
+const handoff = readFileSync(join(APP, 'src/lib/shareHandoff.js'), 'utf8');
+check(/const MAX_CHARS = (\d+)/.test(handoff) && Number(handoff.match(/const MAX_CHARS = (\d+)/)[1]) === controller.cap,
+  `the page accepts the same ${controller.cap} characters the extension hands over`);
+check(/window\.__lbSharedText = function/.test(handoff), 'the page exposes __lbSharedText for the shell');
+check(/slice\(0, MAX_CHARS\)/.test(handoff), 'it truncates rather than throwing on an oversized message');
+const appJsx = readFileSync(join(APP, 'src/App.jsx'), 'utf8');
+check(/<Route path="\/analyze" element=\{<Home \/>\} \/>/.test(appJsx), 'the /analyze route exists');
+check(/<ShareIntentReceiver \/>/.test(appJsx), 'ShareIntentReceiver is mounted');
+const receiver = readFileSync(join(APP, 'src/components/ShareIntentReceiver.jsx'), 'utf8');
+check(/navigate\("\/analyze"/.test(receiver), 'an arriving share moves the app to the analyser');
+const home = readFileSync(join(APP, 'src/pages/Home.jsx'), 'utf8');
+check(/<Textarea[\s\S]{0,200}?id="message-text"/.test(home), 'the message box carries id="message-text"');
+const buttons = readFileSync(join(APP, 'src/components/sharing/AnalysisShareButtons.jsx'), 'utf8');
+check(/window\.LiesBusterShare/.test(buttons), 'the page uses the shell share sheet when present');
+const iap = readFileSync(join(APP, 'src/lib/iap.js'), 'utf8');
+check(/window\.LiesBusterStore/.test(iap), 'the page buys through window.LiesBusterStore');
+
+// ------------------------------------------------------------------ report --
+
+console.log('');
+console.log('Mechanical audit — every file parsed, nothing taken on trust');
+console.log(`node ${process.version}`);
+console.log('');
+
+let assertions = 0;
+let failed = 0;
+for (const r of results) {
+  const bad = r.failures.length > 0;
+  assertions += r.notes.length + r.failures.length;
+  if (bad) failed++;
+  console.log(`${bad ? 'FAIL' : 'PASS'}  ${r.file.padEnd(62)} ${r.parser}`);
+  for (const n of r.notes) console.log(`        · ${n}`);
+  for (const f of r.failures) console.log(`        ✗ ${f}`);
+}
+
+console.log('');
+console.log(`${results.length} files, ${assertions} assertions, ${failed} failed`);
+if (failed > 0) {
+  console.log('');
+  console.log(`${failed} file(s) failed. Nothing may be archived until this is green.`);
+  process.exit(1);
+}
+console.log('All files parse, and every cross-file contract holds.');
