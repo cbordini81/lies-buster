@@ -46,20 +46,33 @@ const offer = read(join(APP, 'src/components/ClipboardOffer.jsx'));
 let passed = 0;
 const failures = [];
 
-function ok(condition, message) {
+// Every check is printed as it runs, in the same `ok  …` form the pre-flight
+// counts. Printed rather than tallied: a suite that quietly checked nothing
+// looked exactly like one that checked everything, and the gate's own counter
+// could not tell them apart.
+// `detail` is what was actually looked for, and it is printed only when the
+// check fails. Attached to a passing line it read "ok … — missing: X", which is
+// a proof that argues against itself.
+function ok(condition, message, detail) {
   if (condition) {
     passed += 1;
+    console.log(`  ok  ${message}`);
   } else {
-    failures.push(message);
+    failures.push(detail ? `${message} — ${detail}` : message);
   }
 }
 
+function section(title) {
+  console.log('');
+  console.log(`── ${title}`);
+}
+
 function has(source, needle, message) {
-  ok(source.includes(needle), `${message} — missing: ${needle}`);
+  ok(source.includes(needle), message, `missing: ${needle}`);
 }
 
 function lacks(source, needle, message) {
-  ok(!source.includes(needle), `${message} — found: ${needle}`);
+  ok(!source.includes(needle), message, `found: ${needle}`);
 }
 
 // The body of one function, up to the next declaration at the same indent. Used
@@ -77,6 +90,7 @@ const routes = [];
 // ─────────────────────────────────────────── 1. the share sheet ─────────────
 {
   const name = 'Share sheet';
+  section('1. Share sheet — long-press a message → Share → Lies Buster');
   const before = passed;
 
   // iOS lists the entry.
@@ -128,6 +142,7 @@ const routes = [];
 // ─────────────────────────────────────────── 2. the keyboard ────────────────
 {
   const name = 'Keyboard';
+  section('2. Keyboard — globe key → the copied message is on the gold chip');
   const before = passed;
 
   // Full access: the one switch that decides whether the pasteboard is readable
@@ -173,6 +188,7 @@ const routes = [];
 // ─────────────────────────────── 3. copy, then open the app ─────────────────
 {
   const name = 'Copy → open app';
+  section('3. Copy, then open the app — the message is offered, one tap');
   const before = passed;
 
   has(app, 'didBecomeActiveNotification', 'picks the copy up when the app comes to the front');
@@ -206,6 +222,7 @@ const routes = [];
 // ───────────────────────────── 4. the intent, from any screen ───────────────
 {
   const name = 'Back Tap / Action Button';
+  section('4. Back Tap / Action Button — one press from any screen');
   const before = passed;
 
   has(intent, 'struct BustMessageIntent: AppIntent', 'the intent exists');

@@ -299,6 +299,22 @@ const kbCode = kb.code;
   ok(/offerClipboard\(\)/.test(appear), 'viewWillAppear calls offerClipboard() — the offer is made as the keyboard appears');
   const offer = kbCode.slice(at('private func offerClipboard()'), at('private func showChip('));
   ok(!/\bhand\(|\bopen\(|openApp\(\)/.test(offer), 'the offer never hands over or opens anything without a tap');
+
+  // Withdrawing the offer is one function, and the kept message goes with it.
+  // Held because the fault was a *partial* withdrawal: the button was hidden for
+  // a too-short copy but left standing for anything that was not text at all, so
+  // the message before last stayed on a gold button that still worked.
+  // Counted inside offerClipboard() alone: the declaration `private func
+  // clearOffer()` is itself a match, and counting it made three calls look like
+  // four — the sort of arithmetic that passes a fault it was written to catch.
+  const offerBody = kbCode.slice(at('private func offerClipboard()'), at('private func clearOffer()'));
+  const withdraws = (offerBody.match(/clearOffer\(\)/g) || []).length;
+  ok(withdraws === 3, `all three withdrawals go through clearOffer() (${withdraws}: no access, no text, too short)`);
+  ok(/private func clearOffer\(\)/.test(kbCode), 'clearOffer() is declared');
+  const clears = (kbCode.match(/pendingClip = nil/g) || []).length;
+  ok(clears === 1, `the kept message is dropped in exactly one place (${clears}), so no path can forget it`);
+  ok(/deinit \{\s*\n\s*clipboardTimer\?\.invalidate\(\)/.test(kbCode),
+    'the clipboard timer stops when the keyboard is torn down without the view callbacks');
   const tap = kbCode.slice(at('@objc private func bustClip()'), at('private func preview('));
   ok(/hand\(text\)/.test(tap), 'the tap hands the pending message over');
   ok(/guard let text = pendingClip else \{ return \}/.test(tap), 'a tap with nothing pending does nothing at all');
@@ -325,15 +341,26 @@ function previewOf(text) {
     : [...oneLine].slice(0, PREVIEW_CHARS).join('') + '…';
 }
 
-// A line-for-line mirror of offerClipboard() and showChip().
+// A line-for-line mirror of offerClipboard(), clearOffer() and showChip().
+//
+// Every withdrawal goes through clearOffer(), which drops the kept message as
+// well as the button. The mirror has to drop both, or it stops being a mirror:
+// the fault this now holds was a chip left on screen holding the message before
+// last while the person had already copied something else.
 function offerClipboard(state) {
-  if (!state.fullAccess) return { chip: 'hidden', say: null, pending: state.pending ?? null };
-  if (!state.hasStrings || state.changeCount === state.lastChange) {
+  if (!state.fullAccess) return { chip: 'hidden', say: null, pending: null };
+  // Nothing new on the board: the offer already up is still the right one.
+  if (state.changeCount === state.lastChange) {
     return { chip: 'unchanged', say: null, pending: state.pending ?? null };
+  }
+  // The change is noted before the board is read, so the next tick does not
+  // revisit it whatever it turns out to hold.
+  if (!state.hasStrings) {
+    return { chip: 'hidden', say: null, pending: null, lastChange: state.changeCount };
   }
   const text = (state.text ?? '').trim();
   if (characters(text) < MIN_CHARS) {
-    return { chip: 'hidden', say: null, pending: state.pending ?? null, lastChange: state.changeCount };
+    return { chip: 'hidden', say: null, pending: null, lastChange: state.changeCount };
   }
   return {
     chip: 'offered',
@@ -351,7 +378,24 @@ const SCENARIOS = [
     (r) => r.chip === 'hidden' && r.pending === null],
   ['the board holds no text: no offer',
     { fullAccess: true, hasStrings: false, changeCount: 7, lastChange: -1, text: '' },
-    (r) => r.chip === 'unchanged'],
+    (r) => r.chip === 'hidden' && r.pending === null],
+
+  // The fault found by reading the shipping code: the offer was only ever
+  // withdrawn when the new copy was *text that was too short*. Anything else —
+  // a photo, a file — left the previous message on a gold button that still
+  // worked, so a tap carried words the person had already moved on from.
+  ['a photo copied after a message withdraws the offer, and the message with it',
+    { fullAccess: true, hasStrings: false, changeCount: 9, lastChange: 8, text: '', pending: 'meet me at noon' },
+    (r) => r.chip === 'hidden' && r.pending === null && r.lastChange === 9],
+  ['a too-short copy withdraws the offer, not only the button',
+    { fullAccess: true, hasStrings: true, changeCount: 9, lastChange: 8, text: 'OK', pending: 'meet me at noon' },
+    (r) => r.chip === 'hidden' && r.pending === null],
+  ['Full Access revoked while an offer is up withdraws it, and its message',
+    { fullAccess: false, hasStrings: true, changeCount: 8, lastChange: 8, text: 'meet me at noon', pending: 'meet me at noon' },
+    (r) => r.chip === 'hidden' && r.pending === null],
+  ['an unchanged board leaves the offer exactly as it was',
+    { fullAccess: true, hasStrings: true, changeCount: 8, lastChange: 8, text: 'meet me at noon', pending: 'meet me at noon' },
+    (r) => r.chip === 'unchanged' && r.pending === 'meet me at noon'],
   ['the board has not changed since last look: no offer',
     { fullAccess: true, hasStrings: true, changeCount: 7, lastChange: 7, text: 'the meeting is at nine' },
     (r) => r.chip === 'unchanged'],

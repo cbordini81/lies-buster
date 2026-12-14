@@ -151,7 +151,17 @@ else
   for suite in tests/entry-routes.test.mjs tests/ios-deep-check.mjs tests/share-coverage.test.mjs tests/project-graph.test.mjs tests/share-flow.test.mjs tests/share-e2e.test.mjs tests/end-to-end-transcript.mjs tests/share-failure-modes.test.mjs tests/selection-chip.test.mjs; do
     if node "$suite" > "$SHARE_LOG" 2>&1; then
       # A suite marks a check PASS or ok; both are a check that ran.
-      ok "$suite passes ($(grep -cE '(PASS|ok  )' "$SHARE_LOG") executed checks)"
+      RAN="$(grep -cE '(PASS|ok  )' "$SHARE_LOG")"
+      # A suite that reports no checks ran nothing, and a suite that runs nothing
+      # proves nothing — while still exiting 0. Counting was decoration before:
+      # the number was printed and never looked at, so a suite whose reads all
+      # came back empty would have passed this gate in silence.
+      if [ "$RAN" -eq 0 ]; then
+        cat "$SHARE_LOG"
+        fail "$suite reports 0 executed checks — it proved nothing"
+      else
+        ok "$suite passes ($RAN executed checks)"
+      fi
     else
       cat "$SHARE_LOG"
       fail "$suite fails — see the failures above"

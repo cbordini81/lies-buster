@@ -179,6 +179,13 @@ final class KeyboardViewController: UIInputViewController {
         clipboardTimer = nil
     }
 
+    // A keyboard can be torn down without the pair of view callbacks above ever
+    // arriving, and a repeating timer outlives its controller: it would go on
+    // ticking against nothing for as long as the process lives.
+    deinit {
+        clipboardTimer?.invalidate()
+    }
+
     // Only when the board actually changed, and only with access granted: a tick
     // that re-offered on every second would fight the chip it just drew.
     @objc private func clipboardTick() {
@@ -202,22 +209,41 @@ final class KeyboardViewController: UIInputViewController {
     // with nothing new copied costs nothing.
     private func offerClipboard() {
         guard hasOpenAccess else {
-            showChip(nil)
+            clearOffer()
             return
         }
         let board = UIPasteboard.general
-        guard board.hasStrings, board.changeCount != lastClipboardChange else { return }
+        // Nothing new on the board. The offer already on screen is still the
+        // right one, and re-drawing it on every tick would fight the person
+        // reaching for it.
+        guard board.changeCount != lastClipboardChange else { return }
+        lastClipboardChange = board.changeCount
+
+        // Something that is not text was copied — a photo, a file. The offer has
+        // to go with it: a gold button still holding the message before last
+        // would hand over words the person has already moved on from, and the
+        // tick above makes that reachable every second the keyboard is up.
+        guard board.hasStrings else {
+            clearOffer()
+            return
+        }
         let text = (board.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         guard text.count >= 12 else {
             // A code, an address or one word is not a message, and offering it
             // would be offering the wrong thing.
-            lastClipboardChange = board.changeCount
-            showChip(nil)
+            clearOffer()
             return
         }
-        lastClipboardChange = board.changeCount
         pendingClip = text
         showChip(text)
+    }
+
+    // Withdrawing the offer. The kept message goes with the button: the two are
+    // one thing, and a button that can be tapped while the text behind it is
+    // stale is worse than no button.
+    private func clearOffer() {
+        pendingClip = nil
+        showChip(nil)
     }
 
     private func showChip(_ text: String?) {
