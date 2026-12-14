@@ -19,6 +19,7 @@ import AstroSubNav from "@/components/AstroSubNav";
 import LanguageSelector from "@/components/LanguageSelector";
 import GuestInvite from "@/components/GuestInvite";
 import GuestLimitNote from "@/components/GuestLimitNote";
+import ClipboardOffer from "@/components/ClipboardOffer";
 import SocialProof from "@/components/SocialProof";
 import AppStoreBadge from "@/components/AppStoreBadge";
 import AppStorePrompt from "@/components/AppStorePrompt";
@@ -895,6 +896,8 @@ export default function Home() {
               <label htmlFor="message-text" className="mb-1.5 block text-sm font-medium text-neutral-200">
                 {lang === "it" ? "Il messaggio da analizzare" : lang === "es" ? "El mensaje que quieres analizar" : "The message to analyze"}
               </label>
+              {/* A message just copied in another app, offered as one tap. */}
+              <ClipboardOffer onUse={changeText} />
               <div className="relative">
                 <Textarea
                 id="message-text"

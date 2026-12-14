@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { selectUnderCaret } from "@/lib/textSelection";
 import { ShieldCheck, RotateCcw, Sparkles, Quote } from "lucide-react";
 import GuestLimitNote from "@/components/GuestLimitNote";
+import ClipboardOffer from "@/components/ClipboardOffer";
 import SocialProof from "@/components/SocialProof";
 import AppStoreBadge from "@/components/AppStoreBadge";
 import AppStorePrompt from "@/components/AppStorePrompt";
@@ -98,6 +99,9 @@ export default function AnalyzeDesktop({
                 {t("analyze.characters", { n: text.length })}
               </span>
             </div>
+
+            {/* The message just copied in another app, offered as one tap. */}
+            <ClipboardOffer onUse={setText} />
 
             <Textarea
               id="message-text"

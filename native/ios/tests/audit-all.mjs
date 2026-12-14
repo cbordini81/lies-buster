@@ -754,6 +754,13 @@ check(/setLongLived\(true\)/.test(mainActivity) &&
 // can put itself into another app's selection toolbar any other way.
 check(/android\.intent\.action\.PROCESS_TEXT/.test(manifest),
   'the manifest declares PROCESS_TEXT, so a selection menu can offer the app');
+// The way round an app that keeps its own long-press menu: Copy is in that menu,
+// so what was copied is read when the app comes to the front and offered in the
+// page. Without it a message in WhatsApp could only travel by the share sheet.
+check(/window\.__lbClipboard/.test(mainActivity) && /offerClipboard\(\)/.test(mainActivity),
+  'Android offers what was copied when it comes to the front');
+check(/text\.length < 20/.test(mainActivity),
+  'a copied word or code is not offered as a message');
 check(/location\.assign\('\/analyze' \+ location\.search\)/.test(appSwift),
   "iOS keeps the query string when it moves to the analyser");
 const storeBridge = readFileSync(join(NATIVE, 'android/app/src/main/java/com/liesbuster/app/StoreBridge.kt'), 'utf8');
@@ -769,6 +776,9 @@ const extensionCap = Number((handoffSource.match(/maxText = (\d+)/) || [])[1] ||
 check(/const MAX_CHARS = (\d+)/.test(handoff) && Number(handoff.match(/const MAX_CHARS = (\d+)/)[1]) === extensionCap,
   `the page accepts the same ${extensionCap} characters the extension hands over`);
 check(/window\.__lbSharedText = function/.test(handoff), 'the page exposes __lbSharedText for the shell');
+// The clipboard route is an offer the page shows, never a filled box: a password
+// copied earlier must not become a message on its own.
+check(/window\.__lbClipboard = function/.test(handoff), 'the page accepts the copied message as an offer');
 check(/slice\(0, MAX_CHARS\)/.test(handoff), 'it truncates rather than throwing on an oversized message');
 const appJsx = readFileSync(join(APP, 'src/App.jsx'), 'utf8');
 check(/<Route path="\/analyze" element=\{<Home \/>\} \/>/.test(appJsx), 'the /analyze route exists');
@@ -777,6 +787,9 @@ const receiver = readFileSync(join(APP, 'src/components/ShareIntentReceiver.jsx'
 check(/navigate\("\/analyze"/.test(receiver), 'an arriving share moves the app to the analyser');
 const home = readFileSync(join(APP, 'src/pages/Home.jsx'), 'utf8');
 check(/<Textarea[\s\S]{0,200}?id="message-text"/.test(home), 'the message box carries id="message-text"');
+// The copy route ends on screen: a message copied in an app with its own
+// long-press menu is offered in the analyser as one tap, never filled in.
+check(/<ClipboardOffer/.test(home), 'the analyser shows the copied message as one tap');
 const buttons = readFileSync(join(APP, 'src/components/sharing/AnalysisShareButtons.jsx'), 'utf8');
 check(/window\.LiesBusterShare/.test(buttons), 'the page uses the shell share sheet when present');
 const iap = readFileSync(join(APP, 'src/lib/iap.js'), 'utf8');

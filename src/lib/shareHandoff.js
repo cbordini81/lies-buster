@@ -45,6 +45,46 @@ if (typeof window !== "undefined") {
   };
 }
 
+// What the phone's clipboard holds, offered when the app comes to the front.
+//
+// This is the way round the one thing Android forbids: no app can put itself
+// inside WhatsApp's or Instagram's own long-press menu. "Copy" is already in
+// that menu, so the Android shell reads what was copied and the analyser offers
+// it as one tap — Copy, open Lies Buster, tap. Nothing is put in the box on its
+// own, and nothing is analysed: an address or a password copied earlier must
+// never be read as a message by itself.
+const CLIP_EVENT = "lb-clipboard-text";
+
+let pendingClip = "";
+
+export function takeClipboardText() {
+  const text = pendingClip;
+  pendingClip = "";
+  return text;
+}
+
+export function onClipboardText(handler) {
+  const listener = () => handler();
+  window.addEventListener(CLIP_EVENT, listener);
+  return () => window.removeEventListener(CLIP_EVENT, listener);
+}
+
+// The shell calls this and keeps calling until it answers true, exactly like
+// the share handoff, so a slow first paint cannot swallow it.
+if (typeof window !== "undefined") {
+  window.__lbClipboard = function (text) {
+    const value = typeof text === "string" ? text.trim().slice(0, MAX_CHARS) : "";
+    if (!value) return true;
+    pendingClip = value;
+    try {
+      window.dispatchEvent(new CustomEvent(CLIP_EVENT));
+    } catch (e) {
+      // The analyser still finds it staged when it mounts.
+    }
+    return true;
+  };
+}
+
 // A share can also arrive as a link: /analyze?shared=<the message>. That is the
 // only route an iPhone has without a new build — an iOS Shortcut in the share
 // sheet opens this address. It is read as this module loads, before the analyser

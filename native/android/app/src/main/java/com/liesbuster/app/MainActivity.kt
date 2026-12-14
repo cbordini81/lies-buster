@@ -1,5 +1,7 @@
 package com.liesbuster.app
 
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.os.Bundle
@@ -47,6 +49,13 @@ class MainActivity : AppCompatActivity() {
     private var pendingShare: String? = null
     private var shareAttempts = 0
 
+    // What the clipboard held when the app last came to the front, waiting to be
+    // offered in the page. Offered, never filled in: the analyser shows it as a
+    // button and the person chooses.
+    private var pendingClipboard: String? = null
+    private var clipboardAttempts = 0
+    private var lastClipboardOffered: String? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -77,6 +86,10 @@ class MainActivity : AppCompatActivity() {
                 if (pendingShare != null) {
                     shareAttempts = 0
                     deliverShare()
+                }
+                if (pendingClipboard != null) {
+                    clipboardAttempts = 0
+                    deliverClipboard()
                 }
             }
         }
@@ -133,6 +146,62 @@ class MainActivity : AppCompatActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         handleShareIntent(intent)
+    }
+
+    // Every time the app comes to the front, look at what was copied while it was
+    // away. This is the way round the one thing Android will not allow: no app
+    // can put itself inside WhatsApp's or Instagram's own long-press menu. "Copy"
+    // is already in that menu, so a message can leave those apps with it and the
+    // analyser offers it as one tap.
+    override fun onResume() {
+        super.onResume()
+        offerClipboard()
+    }
+
+    // Reads the clipboard and stages it for the page. Reading is allowed here
+    // because the app is in front and focused — Android 10 and later refuse it to
+    // an app in the background, which is why nothing is watched while away.
+    //
+    // A copied word, a code or an address is not a message, so short clips are
+    // left alone, and the same clip is never offered twice in one run.
+    private fun offerClipboard() {
+        try {
+            val manager = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
+            val clip = manager.primaryClip ?: return
+            if (clip.itemCount == 0) return
+            val text = clip.getItemAt(0).coerceToText(this)?.toString()?.trim().orEmpty()
+            if (text.length < 20 || text == lastClipboardOffered) return
+            lastClipboardOffered = text
+            pendingClipboard = text
+            clipboardAttempts = 0
+            deliverClipboard()
+        } catch (e: Throwable) {
+            Log.e(TAG, "The clipboard could not be read", e)
+        }
+    }
+
+    // Hands the copied message to the page as an offer. The page answers true
+    // once it has taken it; until then this asks again, so a slow first paint
+    // cannot swallow it. It never fills the box: that is the person's tap.
+    private fun deliverClipboard() {
+        val text = pendingClipboard ?: return
+        if (clipboardAttempts++ > 60) {
+            pendingClipboard = null
+            return
+        }
+        val clipScript = """
+            (function(){
+              try { if (window.__lbClipboard) { return !!window.__lbClipboard(${JSONObject.quote(text)}); } } catch(e) {}
+              return false;
+            })()
+        """.trimIndent()
+        webView.evaluateJavascript(clipScript) { result ->
+            if (result == "true") {
+                pendingClipboard = null
+            } else {
+                webView.postDelayed({ deliverClipboard() }, 500)
+            }
+        }
     }
 
     // Reads the text the phone handed over. Three doors lead here:
