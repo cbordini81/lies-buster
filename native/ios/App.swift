@@ -141,24 +141,6 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     // Set while a staged share is being handed over, so the app becoming active
     // again mid-delivery never hands the same message over twice.
     private var shareInFlight = false
-    // When a share was last taken by the page. The clipboard hand-over below
-    // must not overwrite it with whatever else happened to be copied.
-    private var lastShareDeliveredAt: Date?
-
-    // The last text copied from another app that was handed to the page, so the
-    // same message is not offered again every time the app comes to the front.
-    private var lastCopiedText = ""
-
-    // The pasteboard's change counter. Reading the counter asks the person for
-    // nothing; reading the text itself raises the system's "Allow Paste"
-    // question. So the counter is checked first, and a moment where nothing has
-    // been copied since the last look never touches the clipboard at all: the
-    // question now appears only when there is genuinely something new to offer,
-    // instead of on every launch. Starts at -1 so the first look of a session
-    // always happens, which is what makes copy-in-another-app then open-the-app
-    // work from a cold start.
-    private var lastPasteboardChangeCount = -1
-
     // A share problem found while the view is still loading cannot be presented
     // yet: presenting from viewDidLoad is dropped without a word, which is why
     // the one screen that would have named the fault never appeared. It is held
@@ -261,7 +243,6 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main
         ) { [weak self] _ in
             self?.deliverSharedText()
-            self?.deliverCopiedText()
         }
 
         webView.load(URLRequest(url: liveURL))
@@ -288,7 +269,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
               FileManager.default.fileExists(atPath: appex.path) else {
             presentShareProblem(
                 title: "No share entry in this build",
-                message: "This build carries no share extension at all, so no share menu can list Lies Buster. Copy a message and open the app: it will be waiting in the box."
+                message: "This build carries no share extension at all, so no share menu can list Lies Buster. Copy a message and paste it into the box."
             )
             return
         }
@@ -459,9 +440,6 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         deliverPendingPromo()
         deliverSharedText()
-        // The first launch has a page only now, so the message copied before the
-        // app opened is offered here as well.
-        deliverCopiedText()
     }
 
     // Reads the text the share extension staged, clears it, and hands it to the
@@ -478,51 +456,12 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             shareInFlight = true
             deliverShared(text, attempt: 0) { [weak self] taken in
                 self?.shareInFlight = false
-                if taken {
-                    self?.lastShareDeliveredAt = Date()
-                } else {
-                    // A slow first load: kept for the next attempt, not lost.
-                    lbPendingShareText = text
-                }
+                // A slow first load: kept for the next attempt, not lost.
+                if !taken { lbPendingShareText = text }
             }
             return
         }
 
-    }
-
-    // A message copied in another app — Messages, Mail, WhatsApp, Instagram,
-    // Facebook — is put in the box the moment Lies Buster comes to the front.
-    //
-    // iOS gives no app a way into those apps' own long-press menus: the share
-    // sheet is the only door Apple opens, and that one needs the extension
-    // inside the build. Copying is the route that works from all of them, on
-    // whatever build is already on the phone. Nothing is analysed here: the text
-    // waits in the box until Analyze is tapped.
-    private func deliverCopiedText() {
-        // A share that was just handed over owns the message box: filling it
-        // from the clipboard a moment later would replace the very message the
-        // person shared with whatever else happened to be copied.
-        if shareInFlight { return }
-        if let at = lastShareDeliveredAt, Date().timeIntervalSince(at) < 20 { return }
-        // Nothing has been copied since the last look: the clipboard is left
-        // alone, so a launch that was never about pasting raises no question.
-        // The counter is marked seen before the read, so a message the person
-        // declines to paste is not asked about again.
-        let changeCount = UIPasteboard.general.changeCount
-        if changeCount == lastPasteboardChangeCount { return }
-        lastPasteboardChangeCount = changeCount
-        guard UIPasteboard.general.hasStrings,
-              let text = UIPasteboard.general.string,
-              // A password, a code or a single word is not a message: only
-              // prose long enough to read is taken.
-              text.count >= 20,
-              text.contains(" "),
-              text != lastCopiedText else { return }
-        // Remembered only once the page has actually taken it, so a slow first
-        // load does not swallow the copied message.
-        deliverShared(text, attempt: 0) { [weak self] taken in
-            if taken { self?.lastCopiedText = text }
-        }
     }
 
     // The page answers true once it has taken the text; until then this asks

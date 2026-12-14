@@ -21,8 +21,9 @@ import UniformTypeIdentifiers
 // does the clipboard.
 //
 // The clipboard is written as well, so a share is never lost: if iOS declines to
-// launch the app from here, the person opens it themselves and the app picks the
-// message up as it comes to the front (see deliverCopiedText in App.swift).
+// launch the app from here, the message is on the clipboard and the person pastes
+// it into the box themselves. The app never reads the clipboard on its own, so it
+// raises no "Allow Paste" question when it opens.
 final class ShareViewController: UIViewController {
 
     // Must match CFBundleURLSchemes in project.yml.
@@ -277,7 +278,7 @@ final class ShareViewController: UIViewController {
         analyzeButton.setTitle("Open Lies Buster", for: .normal)
         alert(
             title: "Saved for Lies Buster",
-            message: "Open Lies Buster from your home screen. The message is waiting in the box.",
+            message: "Open Lies Buster from your home screen, then paste: the message is on your clipboard.",
             then: { [weak self] in self?.finish() }
         )
     }
