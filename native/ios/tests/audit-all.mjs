@@ -221,10 +221,11 @@ function auditAppSwift(file) {
     const injectedOnly = injected.filter((l) => !shared.includes(l));
     const sharedOnly = shared.filter((l) => !injected.includes(l));
     const expectedInjectedOnly = ['platform: "ios",'];
+    // The Android transport branch and the platform ternary. `return;` is in
+    // both copies, so it is not part of the difference.
     const expectedSharedOnly = [
       'if (window.LiesBusterNative && window.LiesBusterNative.post) {',
       'window.LiesBusterNative.post(message);',
-      'return;',
       'platform: /Android/i.test(navigator.userAgent) ? "android" : "ios",',
     ];
     check(
@@ -268,7 +269,9 @@ function auditShareController(file) {
   // The link. .alphanumerics leaves accented letters and CJK as raw bytes, so
   // the set must be spelled out.
   check(/CharacterSet\(\s*charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZ/.test(text), 'link encoding uses an explicit ASCII set');
-  check(!/\.alphanumerics/.test(text), 'never encodes with .alphanumerics');
+  // Checked on the code, not the file: the comment explaining why .alphanumerics
+  // is wrong must not read as the fault itself.
+  check(!/\.alphanumerics/.test(stripCode(text, { single: false })), 'never encodes with .alphanumerics');
 
   // The extension reads and hands over. It must not analyse, fetch, or talk to
   // the server: the analysis, the allowance and the membership are decided in
