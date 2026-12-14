@@ -1,0 +1,11 @@
+
+-ldl
+-lpthread
+
+-lswiftCore
+-ldispatch -lBlocksRuntime
+-lstdc++
+-lm
+-Xlinker -export-dynamic
+-Xlinker --exclude-libs
+-Xlinker ALL

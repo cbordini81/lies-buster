@@ -208,8 +208,9 @@ function parseQuery(url) {
   return out;
 }
 
-const capOf = (src) => Number((src.match(/maxLinkText\s*=\s*([0-9_]+)/) || [])[1]?.replace(/_/g, ''));
-const EXT_CAP = capOf(svc);
+const handoffSwift = read(path.join(IOS, 'ShareHandoff.swift'));
+const capOf = (src) => Number((src.match(/maxText\s*=\s*([0-9_]+)/) || [])[1]?.replace(/_/g, ''));
+const EXT_CAP = capOf(handoffSwift);
 const APP_MAX = Number((handoffSrc.match(/MAX_CHARS\s*=\s*([0-9_]+)/) || [])[1]?.replace(/_/g, ''));
 
 // ------------------------------------------------------------ activation rule
@@ -375,18 +376,18 @@ group('4. The link round trip (Swift encoding → Foundation parsing)');
     });
   }
 
-  check('the extension encodes with an explicit ASCII set, so the link is pure ASCII', () => {
-    includes(
-      svc,
-      'charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"',
-      'ShareViewController'
-    );
-    ok(!/withAllowedCharacters: \.alphanumerics/.test(svc), '.alphanumerics leaves non-ASCII bytes unescaped');
+  check('the encoder allows ASCII letters and digits only, so the link is pure ASCII', () => {
+    includes(handoffSwift, 'case 48...57, 65...90, 97...122: return true', 'ShareHandoff.swift');
+    // The code, not the file: the comment explaining why .alphanumerics is wrong
+    // must not read as the fault itself.
+    const code = handoffSwift.split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
+    ok(!/\.alphanumerics/.test(code), '.alphanumerics leaves non-ASCII bytes unescaped');
   });
 
-  check("the app's own guard reads the same key the extension writes", () => {
-    includes(app, '$0.name == "text"', 'App.swift lbCaptureSharedText');
-    includes(svc, '?text=', 'ShareViewController.shareURL');
+  check('the app reads the link with the same code the extension writes it with', () => {
+    includes(handoffSwift, 'name == "text"', 'ShareHandoff.swift ShareLink.text');
+    includes(handoffSwift, '?text=', 'ShareHandoff.swift ShareLink.url');
+    includes(app, 'ShareLink.text(from: url)', 'App.swift lbCaptureSharedText');
   });
 }
 
@@ -394,14 +395,14 @@ group('5. A message longer than the handover limit is never lost silently');
 {
   check(`the extension accepts at least what the web app can take (${APP_MAX})`, () => {
     ok(Number.isFinite(EXT_CAP) && EXT_CAP > 0, `cap not found (${EXT_CAP})`);
-    eq(EXT_CAP, APP_MAX, 'extension maxLinkText vs src/lib/shareHandoff.js MAX_CHARS');
+    eq(EXT_CAP, APP_MAX, 'ShareLink.maxText vs src/lib/shareHandoff.js MAX_CHARS');
   });
 
   check('a message over the limit takes the copy path instead of opening an empty box', () => {
     includes(svc, 'if isOverLimit {', 'ShareViewController');
     includes(svc, 'UIPasteboard.general.string = text', 'ShareViewController');
     includes(svc, 'Copy message', 'ShareViewController');
-    ok(/text\.count > maxLinkText/.test(svc), 'the handover limit must be branched on');
+    ok(/ShareLink\.overLimit\(text\)/.test(svc), 'the handover limit must be branched on');
   });
 }
 
@@ -487,7 +488,7 @@ group('7. The extension launches the app (control flow traced in order)');
   check('scheme is the same on both sides and declared by the app', () => {
     const declared = [...appPlist.matchAll(/<string>([a-z][a-z0-9+.-]*)<\/string>/g)].map((m) => m[1]);
     ok(declared.includes('liesbuster'), `declared schemes: ${declared.join(',') || 'none'}`);
-    includes(svc, 'URL(string: "liesbuster://share")', 'ShareViewController');
+    includes(handoffSwift, 'liesbuster://share', 'ShareHandoff.swift');
     includes(app, 'url.scheme == "liesbuster"', 'App.swift');
   });
 }
@@ -518,7 +519,7 @@ group('9. Negative control: each check rejects the fault when it is put back');
   });
 
   check('a reverted handover cap is rejected', () => {
-    const broken = svc.replace('maxLinkText = 20000', 'maxLinkText = 8000');
+    const broken = handoffSwift.replace('maxText = 20000', 'maxText = 8000');
     ok(broken !== svc, 'the mutation did not apply');
     ok(capOf(broken) !== APP_MAX, 'the check would have passed a cap mismatch');
   });

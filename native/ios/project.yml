@@ -66,6 +66,9 @@ targets:
     platform: iOS
     sources:
       - path: App.swift
+      # The link and the activation rule, shared with the extension: one
+      # definition of what a share carries, compiled into both bundles.
+      - path: ShareHandoff.swift
       # The app icon, as an asset catalog so Xcode generates every size the
       # store checks for.
       - path: Assets.xcassets
@@ -159,6 +162,10 @@ targets:
     platform: iOS
     sources:
       - path: ShareViewController.swift
+      # The same file the app compiles. iOS decides whether to list the entry
+      # from the rule in here, and the extension builds the link with the same
+      # encoder the app reads it back with.
+      - path: ShareHandoff.swift
     info:
       path: ShareExtension-Info.plist
       properties:

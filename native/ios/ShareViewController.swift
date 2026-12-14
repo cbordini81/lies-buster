@@ -26,14 +26,9 @@ import UniformTypeIdentifiers
 // The link is the only carrier, and the handoff is silent.
 final class ShareViewController: UIViewController {
 
-    // Must match CFBundleURLSchemes in project.yml.
-    private let appURL = URL(string: "liesbuster://share")!
-
-    // The web app takes a share up to 20,000 characters (MAX_CHARS in
-    // src/lib/shareHandoff.js), so the link carries the same amount. The cap
-    // used to be 8,000, which dropped ordinary long emails and long chats: the
-    // app opened on an empty box and the message was gone, silently.
-    private let maxLinkText = 20000
+    // The cap, the link and the activation rule live in ShareHandoff.swift, which
+    // the app compiles as well. What a share can carry is defined once, and
+    // tests/ShareHandoffTests.swift executes it rather than reading it.
 
     private var sharedText: String?
     private var isOpening = false
@@ -216,7 +211,7 @@ final class ShareViewController: UIViewController {
         // A message too long to travel in the link cannot be handed over by
         // opening the app: it would open on an empty box and the message would be
         // gone. It waits here instead, one tap from the clipboard.
-        if text.count > maxLinkText {
+        if ShareLink.overLimit(text) {
             isOverLimit = true
             analyzeButton.setTitle("Copy message", for: .normal)
             analyzeButton.isEnabled = true
@@ -229,23 +224,6 @@ final class ShareViewController: UIViewController {
     }
 
     // ------------------------------------------------------------- handing over
-
-    // Every byte outside plain ASCII is percent-encoded, so the link is pure
-    // ASCII and no system parser can reinterpret a byte of the message.
-    // .alphanumerics leaves accented letters and CJK as raw bytes, which the URL
-    // then has to carry unescaped.
-    private static let linkSafe = CharacterSet(
-        charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
-    )
-
-    // The message in the link when it fits.
-    private func shareURL(for text: String) -> URL {
-        guard text.count <= maxLinkText,
-              let encoded = text.addingPercentEncoding(withAllowedCharacters: Self.linkSafe) else {
-            return appURL
-        }
-        return URL(string: "\(appURL.absoluteString)?text=\(encoded)") ?? appURL
-    }
 
     @objc private func openApp() {
         guard let text = sharedText, !isOpening else { return }
@@ -275,7 +253,7 @@ final class ShareViewController: UIViewController {
             finish()
             return
         }
-        openHostApp(shareURL(for: text)) { [weak self] opened in
+        openHostApp(ShareLink.url(for: text)) { [weak self] opened in
             DispatchQueue.main.async {
                 guard let self = self else { return }
                 if opened {

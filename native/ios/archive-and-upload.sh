@@ -326,6 +326,98 @@ printf '%s' "$IPA_ENTITLEMENTS" | grep -q 'application-identifier' \
 
 printf '  exported .ipa carries a correctly signed share extension (%s, %s)\n' "$IPA_APPEX_VER" "$IPA_APPEX_BUILD"
 
+# The two facts that decide whether a share works on the phone, read off the
+# package that is about to be uploaded rather than off the source:
+#   1. the activation rule iOS consults when deciding whether to list the entry,
+#      matched against the payloads WhatsApp, Messenger and Mail hand over;
+#   2. which launch call the shipped binary makes — UIApplication.open reaches
+#      the app, NSExtensionContext.open returns false from a share extension.
+say "Checking the shipped rule and the shipped launch path"
+python3 - "$IPA_APPEX_PLIST" "$IPA_APP/Info.plist" "$IPA_APPEX" <<'PY' || die "The exported .ipa would not list the entry, or could not open the app. Nothing was uploaded."
+import os, plistlib, sys
+
+appex_plist, app_plist, appex_dir = sys.argv[1:4]
+problems = []
+
+with open(appex_plist, 'rb') as fh:
+    ext = plistlib.load(fh)
+with open(app_plist, 'rb') as fh:
+    app = plistlib.load(fh)
+
+expected = {
+    'NSExtensionActivationSupportsText': True,
+    'NSExtensionActivationSupportsWebURLWithMaxCount': 1,
+    'NSExtensionActivationSupportsWebPageWithMaxCount': 1,
+    'NSExtensionActivationSupportsImageWithMaxCount': 1,
+    'NSExtensionActivationSupportsFileWithMaxCount': 1,
+    'NSExtensionActivationSupportsAttachmentsWithMaxCount': 4,
+}
+rule = (ext.get('NSExtension', {})
+           .get('NSExtensionAttributes', {})
+           .get('NSExtensionActivationRule', {}))
+if rule != expected:
+    problems.append('the shipped rule is %r, not %r' % (rule, expected))
+
+CEILINGS = {'url': 1, 'page': 1, 'image': 1, 'file': 1}
+
+def accepts(items):
+    if not items or len(items) > expected['NSExtensionActivationSupportsAttachmentsWithMaxCount']:
+        return False
+    return all(items.count(kind) <= ceiling for kind, ceiling in CEILINGS.items()) and any(items)
+
+for label, payload in [
+    ('a plain message (WhatsApp, Messages, Instagram)', ['text']),
+    ('a message with a link (WhatsApp, Mail)', ['text', 'url']),
+    ('a message with a photo (Messenger)', ['text', 'image']),
+    ('a page from Safari', ['url']),
+    ('a document from Files', ['file']),
+]:
+    if not accepts(payload):
+        problems.append('%s would not list the entry' % label)
+
+schemes = [s for kind in app.get('CFBundleURLTypes', []) for s in kind.get('CFBundleURLSchemes', [])]
+if 'liesbuster' not in schemes:
+    problems.append('the app declares %r, not liesbuster' % (schemes or 'no schemes',))
+
+binary = os.path.join(appex_dir, ext.get('CFBundleExecutable', 'ShareExtension'))
+with open(binary, 'rb') as fh:
+    code = fh.read()
+if b'openURL:options:completionHandler:' not in code:
+    problems.append('the shipped extension never calls UIApplication.openURL:options:completionHandler:')
+if b'openURL:completionHandler:' in code:
+    problems.append('the shipped extension calls NSExtensionContext.openURL:completionHandler:, which cannot launch the app')
+
+if problems:
+    for line in problems:
+        print('  FAIL ' + line)
+    sys.exit(1)
+print('  shipped rule: %d keys, and it accepts text, text+url, text+image, url, file' % len(rule))
+print('  shipped binary: UIApplication.openURL:options:completionHandler: present, NSExtensionContext.open absent')
+PY
+
+# The receiving half, on a real iOS runtime: install the archived app, hand the
+# system the same link the extension builds, and require the app to log that it
+# got the message. iOS is doing the routing here, not a grep of the source.
+say "Opening a share link in the iOS simulator"
+SIM="$(xcrun simctl list devices available 2>/dev/null | grep -m1 'iPhone' | sed -n 's/.*(\([0-9A-F-]\{36\}\)).*/\1/p')"
+if [ -z "$SIM" ]; then
+  printf '  skipped: no simulator runtime is installed on this Mac, so iOS could not be asked here.\n'
+else
+  xcrun simctl boot "$SIM" >/dev/null 2>&1 || true
+  xcrun simctl bootstatus "$SIM" -b >/dev/null 2>&1 || true
+  xcrun simctl install "$SIM" "$APP_BUNDLE" >/dev/null 2>&1 \
+    || die "The archived app would not install on the simulator."
+  xcrun simctl openurl "$SIM" "liesbuster://share?text=simulator%20proof" \
+    || die "iOS refused the share link, so the scheme is not registered in the app that was built."
+  sleep 4
+  if xcrun simctl spawn "$SIM" log show --last 90s --style compact 2>/dev/null | grep -q 'LiesBuster] share captured'; then
+    printf '  ok   the app received the shared message from the link (simulator)\n'
+  else
+    die "The link opened the app but the message never arrived: the app logged no capture."
+  fi
+  xcrun simctl shutdown "$SIM" >/dev/null 2>&1 || true
+fi
+
 say "Uploading to TestFlight"
 python3 - "$KEY_PATH" "$ASC_KEY_ID" "$ASC_ISSUER_ID" "$API_KEY_JSON" <<'PY'
 import json, sys

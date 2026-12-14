@@ -152,9 +152,12 @@ function auditSwift(file) {
   const code = stripCode(text, { single: false });
   const b = balanceOf(code);
   check(b.ok, `braces, parens and brackets balance (${b.detail})`);
-  const classes = (code.match(/\b(?:final )?class \w+/g) || []).length;
+  // A Swift file declares its types with class, struct, enum or actor. Only
+  // counting classes failed the pure-logic file and its test, which are structs
+  // and enums by design.
+  const types = (code.match(/\b(?:final |public |private |internal |fileprivate )?(?:class|struct|enum|actor) \w+/g) || []).length;
   const funcs = (code.match(/\bfunc \w+/g) || []).length;
-  check(classes > 0, `${classes} class declaration(s), ${funcs} function(s)`);
+  check(types > 0, `${types} type declaration(s), ${funcs} function(s)`);
   return text;
 }
 
@@ -245,10 +248,10 @@ function auditAppSwift(file) {
 function auditShareController(file) {
   const text = auditSwift(file);
 
-  // The cap must equal what the web app accepts, or a long message is cut at
-  // the link and the app opens on an empty box.
-  const cap = Number((text.match(/maxLinkText = (\d+)/) || [])[1] || 0);
-  check(cap === 20000, `handover cap is ${cap} characters`);
+  // The cap and the link live in ShareHandoff.swift, audited on its own below.
+  // This controller must use them rather than carry a second copy of either.
+  check(/ShareLink\.url\(for: text\)/.test(text), 'builds the link with ShareLink.url(for:)');
+  check(/ShareLink\.overLimit\(text\)/.test(text), 'asks ShareLink whether the message is over the limit');
 
   // Over the cap, the message must be kept and copied by an explicit tap: the
   // only clipboard write in the whole extension, and never on the automatic path.
@@ -266,13 +269,6 @@ function auditShareController(file) {
   check(/could not be opened/.test(text), 'a failed launch says so and keeps the text on screen');
   check(/completeRequest|finish\(\)/.test(text), 'finishes the request on success');
 
-  // The link. .alphanumerics leaves accented letters and CJK as raw bytes, so
-  // the set must be spelled out.
-  check(/CharacterSet\(\s*charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZ/.test(text), 'link encoding uses an explicit ASCII set');
-  // Checked on the code, not the file: the comment explaining why .alphanumerics
-  // is wrong must not read as the fault itself.
-  check(!/\.alphanumerics/.test(stripCode(text, { single: false })), 'never encodes with .alphanumerics');
-
   // The extension reads and hands over. It must not analyse, fetch, or talk to
   // the server: the analysis, the allowance and the membership are decided in
   // exactly one place, inside the app.
@@ -281,7 +277,43 @@ function auditShareController(file) {
 
   const cls = (text.match(/final class (\w+): UIViewController/) || [])[1];
   check(!!cls, `view controller class is ${cls}`);
-  return { text, cls, cap };
+  return { text, cls };
+}
+
+// The two decisions that decide whether a share works at all, in the file both
+// bundles compile. tests/ShareHandoffTests.swift executes them, and
+// archive-and-upload.sh reads the same rule out of the shipped .ipa; this holds
+// the shape they must keep.
+function auditShareHandoff(file) {
+  const text = auditSwift(file);
+  const code = stripCode(text, { single: false });
+
+  const cap = Number((text.match(/maxText = (\d+)/) || [])[1] || 0);
+  check(cap === 20000, `handover cap is ${cap} characters`);
+
+  // ASCII letters and digits only. .alphanumerics leaves accented letters and
+  // CJK unescaped, which makes URL(string:) return nil and loses the share.
+  check(/case 48\.\.\.57, 65\.\.\.90, 97\.\.\.122: return true/.test(code), 'encoder allows ASCII letters and digits only');
+  check(!/\.alphanumerics/.test(code), 'never encodes with .alphanumerics');
+
+  for (const key of [
+    'NSExtensionActivationSupportsText',
+    'NSExtensionActivationSupportsWebURLWithMaxCount',
+    'NSExtensionActivationSupportsWebPageWithMaxCount',
+    'NSExtensionActivationSupportsImageWithMaxCount',
+    'NSExtensionActivationSupportsFileWithMaxCount',
+    'NSExtensionActivationSupportsAttachmentsWithMaxCount',
+  ]) {
+    check(text.includes(key), `the rule names ${key}`);
+  }
+  check(/static func accepts\(_ items: \[ShareItem\]\) -> Bool/.test(code), 'evaluates a payload against the rule');
+  check(/static func text\(from url: URL\) -> String\?/.test(code), 'reads the message back out of the link');
+
+  // Both bundles must compile it, or one side keeps a stale copy of the rule.
+  const project = readUtf8(join(IOS, 'project.yml')).text;
+  const listed = (project.match(/path: ShareHandoff\.swift/g) || []).length;
+  check(listed === 2, `ShareHandoff.swift is a source of ${listed} target(s), must be both`);
+  return text;
 }
 
 // ------------------------------------------------------------- shell/JS ------
@@ -425,14 +457,17 @@ const files = walk(NATIVE);
 
 const appSwiftPath = join(IOS, 'App.swift');
 const controllerPath = join(IOS, 'ShareViewController.swift');
+const handoffPath = join(IOS, 'ShareHandoff.swift');
 
 // Source files first, so the cross-file section below can compare them.
 const appSwift = auditAppSwift(appSwiftPath);
+const handoffSource = auditShareHandoff(handoffPath);
 const controller = auditShareController(controllerPath);
 
 for (const file of files) {
   const r = rel(file);
-  if (r === 'native/ios/App.swift' || r === 'native/ios/ShareViewController.swift') continue;
+  if (r === 'native/ios/App.swift' || r === 'native/ios/ShareViewController.swift' ||
+      r === 'native/ios/ShareHandoff.swift') continue;
   const ext = extname(file);
   const name = basename(file);
 
@@ -503,7 +538,8 @@ const rule = attributes.NSExtensionActivationRule || {};
 // One scheme, three places: declared by the app, opened by the extension,
 // guarded by the app's handler.
 const declaredSchemes = (appPlist?.CFBundleURLTypes || []).flatMap((t) => t.CFBundleURLSchemes || []);
-const extensionScheme = (controller.text.match(/URL\(string: "(liesbuster):\/\//) || [])[1];
+// The link is built in ShareHandoff.swift now, so the scheme is read there.
+const extensionScheme = (handoffSource.match(/(liesbuster):\/\//) || [])[1];
 check(declaredSchemes.includes('liesbuster'), `the app declares the ${declaredSchemes.join(', ')} scheme`);
 check(extensionScheme === 'liesbuster', 'the extension opens that same scheme');
 
@@ -596,8 +632,9 @@ check(JSON.stringify(androidIds) === JSON.stringify(iosIds),
 // The web app the shells load must accept what they send.
 start('(cross-file) web app contracts', 'source');
 const handoff = readFileSync(join(APP, 'src/lib/shareHandoff.js'), 'utf8');
-check(/const MAX_CHARS = (\d+)/.test(handoff) && Number(handoff.match(/const MAX_CHARS = (\d+)/)[1]) === controller.cap,
-  `the page accepts the same ${controller.cap} characters the extension hands over`);
+const extensionCap = Number((handoffSource.match(/maxText = (\d+)/) || [])[1] || 0);
+check(/const MAX_CHARS = (\d+)/.test(handoff) && Number(handoff.match(/const MAX_CHARS = (\d+)/)[1]) === extensionCap,
+  `the page accepts the same ${extensionCap} characters the extension hands over`);
 check(/window\.__lbSharedText = function/.test(handoff), 'the page exposes __lbSharedText for the shell');
 check(/slice\(0, MAX_CHARS\)/.test(handoff), 'it truncates rather than throwing on an oversized message');
 const appJsx = readFileSync(join(APP, 'src/App.jsx'), 'utf8');

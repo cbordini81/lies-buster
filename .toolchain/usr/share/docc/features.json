@@ -1,0 +1,13 @@
+{
+  "features": [
+    {
+      "name": "diagnostics-file"
+    },
+    {
+      "name": "dependency"
+    },
+    {
+      "name": "overloads"
+    }
+  ]
+}

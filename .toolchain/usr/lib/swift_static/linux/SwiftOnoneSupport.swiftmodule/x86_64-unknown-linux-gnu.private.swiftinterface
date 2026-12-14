@@ -1,0 +1,5 @@
+// swift-interface-format-version: 1.0
+// swift-compiler-version: Swift version 6.0.3 (swift-6.0.3-RELEASE)
+// swift-module-flags: -disable-objc-attr-requires-foundation-module -target x86_64-unknown-linux-gnu -disable-objc-interop -enable-library-evolution -module-link-name swiftSwiftOnoneSupport -parse-stdlib -static -swift-version 5 -O -library-level api -enforce-exclusivity=unchecked -disable-objc-interop -target-min-inlining-version min -enable-experimental-feature NoncopyableGenerics2 -enable-experimental-feature SuppressedAssociatedTypes -enable-experimental-feature ExtensionImportVisiblity -module-name SwiftOnoneSupport
+// swift-module-flags-ignorable: -enable-ossa-modules -enable-lexical-lifetimes=false
+import Swift

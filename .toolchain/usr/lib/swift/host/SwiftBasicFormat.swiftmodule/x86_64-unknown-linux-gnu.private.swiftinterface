@@ -1,0 +1,46 @@
+// swift-interface-format-version: 1.0
+// swift-compiler-version: Swift version 5.10.1 (swift-5.10.1-RELEASE)
+// swift-module-flags: -target x86_64-unknown-linux-gnu -disable-objc-interop -enable-library-evolution -module-link-name SwiftBasicFormat -swift-version 5 -O -module-abi-name CompilerSwiftBasicFormat -module-name SwiftBasicFormat
+import Swift
+@_spi(RawSyntax) import SwiftSyntax
+import _Concurrency
+import _StringProcessing
+import _SwiftConcurrencyShims
+open class BasicFormat : SwiftSyntax.SyntaxRewriter {
+  final public let indentationWidth: SwiftSyntax.Trivia
+  public var indentationStack: [(indentation: SwiftSyntax.Trivia, isUserDefined: Swift.Bool)]
+  public var currentIndentationLevel: SwiftSyntax.Trivia {
+    get
+  }
+  public init(indentationWidth: SwiftSyntax.Trivia? = nil, initialIndentation: SwiftSyntax.Trivia = [], viewMode: SwiftSyntax.SyntaxTreeViewMode = .sourceAccurate)
+  public func increaseIndentationLevel(to userDefinedIndentation: SwiftSyntax.Trivia? = nil)
+  public func decreaseIndentationLevel()
+  override open func visit(_ node: SwiftSyntax.UnexpectedNodesSyntax) -> SwiftSyntax.UnexpectedNodesSyntax
+  override open func visitPre(_ node: SwiftSyntax.Syntax)
+  override open func visitPost(_ node: SwiftSyntax.Syntax)
+  open var inferInitialTokenIndentation: Swift.Bool {
+    get
+  }
+  open func requiresIndent(_ node: some SwiftSyntax.SyntaxProtocol) -> Swift.Bool
+  open func requiresNewline(between first: SwiftSyntax.TokenSyntax?, and second: SwiftSyntax.TokenSyntax?) -> Swift.Bool
+  open func requiresWhitespace(between first: SwiftSyntax.TokenSyntax?, and second: SwiftSyntax.TokenSyntax?) -> Swift.Bool
+  open func isMutable(_ token: SwiftSyntax.TokenSyntax) -> Swift.Bool
+  open func transformTokenText(_ token: SwiftSyntax.TokenSyntax) -> Swift.String?
+  open func transformTokenPresence(_ token: SwiftSyntax.TokenSyntax) -> SwiftSyntax.SourcePresence?
+  override open func visit(_ token: SwiftSyntax.TokenSyntax) -> SwiftSyntax.TokenSyntax
+  deinit
+}
+extension SwiftBasicFormat.BasicFormat {
+  public static func inferIndentation(of tree: some SwiftSyntax.SyntaxProtocol) -> SwiftSyntax.Trivia?
+}
+extension SwiftSyntax.TokenSyntax {
+  public var indentationOfLine: SwiftSyntax.Trivia {
+    get
+  }
+}
+extension SwiftSyntax.SyntaxProtocol {
+  public func formatted(using format: SwiftBasicFormat.BasicFormat = BasicFormat()) -> SwiftSyntax.Syntax
+}
+extension SwiftSyntax.Trivia {
+  public func indentation(isOnNewline: Swift.Bool) -> SwiftSyntax.Trivia?
+}

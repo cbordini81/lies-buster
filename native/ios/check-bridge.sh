@@ -43,7 +43,9 @@ done
 
 # 3. The link the extension opens must be a scheme the app declares, or iOS has
 #    nowhere to deliver it and the share is lost.
-SCHEME=$(sed -n 's/.*URL(string: "\([A-Za-z][A-Za-z0-9+.-]*\):\/\/.*/\1/p' ShareViewController.swift | head -n 1)
+# The link is built in ShareHandoff.swift, which both bundles compile, so the
+# scheme is read from the one place that defines it.
+SCHEME=$(sed -n 's/.*let base = "\([A-Za-z][A-Za-z0-9+.-]*\):\/\/.*/\1/p' ShareHandoff.swift | head -n 1)
 if [ -n "$SCHEME" ] && grep -q "<string>$SCHEME</string>" LiesBuster-Info.plist; then
   ok "the extension opens '$SCHEME://', which the app declares"
 else
@@ -132,6 +134,26 @@ else
     fail "the share path tests fail — see the failures above"
   fi
   rm -f "$SHARE_LOG"
+fi
+
+# 9. The two share decisions, compiled and run in Swift. The rule that decides
+#    whether iOS lists the entry, and the link that carries the message, are
+#    executed here rather than read. ShareHandoff.swift is the file both bundles
+#    compile, so what passes is what ships, and the rule is held against the
+#    extension's own plist key by key.
+SWIFTC="$(xcrun --find swiftc 2>/dev/null || command -v swiftc || true)"
+if [ -z "$SWIFTC" ]; then
+  fail "no swiftc found, so the share decisions cannot be executed — install the Xcode command line tools"
+else
+  SWIFT_DIR="$(mktemp -d)"
+  if "$SWIFTC" -O ShareHandoff.swift tests/ShareHandoffTests.swift -o "$SWIFT_DIR/share-tests" 2>"$SWIFT_DIR/build.log" \
+     && "$SWIFT_DIR/share-tests" > "$SWIFT_DIR/run.log" 2>&1; then
+    ok "share decisions executed in Swift ($(grep -c 'PASS' "$SWIFT_DIR/run.log") checks)"
+  else
+    cat "$SWIFT_DIR/build.log" "$SWIFT_DIR/run.log" 2>/dev/null
+    fail "the Swift share checks fail — see the failures above"
+  fi
+  rm -rf "$SWIFT_DIR"
 fi
 
 # Every file the builds are made of, parsed and cross-checked: property lists and

@@ -44,10 +44,14 @@ func lbCaptureSharedText(from url: URL) {
         return
     }
 
-    guard let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems,
-          let text = items.first(where: { $0.name == "text" })?.value,
-          !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+    // The parsing lives in ShareHandoff.swift beside the encoding, so the two ends
+    // of the link are one definition instead of two that can disagree.
+    guard let text = ShareLink.text(from: url) else { return }
     lbPendingShareText = text
+    // Read back by archive-and-upload.sh: the simulator opens a share link and
+    // greps the device log for this line, which is what proves the link the
+    // extension builds actually arrives in the app.
+    NSLog("[LiesBuster] share captured, %d characters", text.count)
 }
 
 // @main makes this the app's entry point, so the project needs no other file.
