@@ -174,6 +174,24 @@ export LB_VERSION_NAME="1.0.$NEXT_CODE"
 export LB_VERSION_CODE="$NEXT_CODE"
 echo "Version: $LB_VERSION_NAME (code $NEXT_CODE)"
 
+# --------------------------------------------------------------- pre-flight
+# The same mechanical audit the iOS archive runs, on the same files: every
+# source parsed, and every cross-file contract held — the manifest's share
+# filters, the store product ids both shells sell, the bridge the page expects,
+# the version rules above. Nothing is compiled until it is green, so a bundle
+# that would crash on launch or be refused at upload is never produced.
+if ! command -v node >/dev/null 2>&1; then
+  echo "ERROR: node is not installed, so the audit cannot run before building." >&2
+  echo "       Run: sudo apt-get install -y nodejs" >&2
+  exit 1
+fi
+say "Running the pre-flight audit"
+if ! node "$HERE/../ios/tests/audit-all.mjs"; then
+  echo
+  echo "ERROR: the audit failed — nothing was built." >&2
+  exit 1
+fi
+
 say "Building the release bundle"
 # assets/ is not in the repository (bridge.js lives one level up, shared with
 # the iOS shell), so it is created here before it is copied into.

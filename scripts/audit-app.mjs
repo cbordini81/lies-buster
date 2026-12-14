@@ -13,6 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
 
 const APP = path.resolve(import.meta.dirname, '..');
 const require = createRequire(path.join(APP, 'package.json'));
@@ -620,6 +621,34 @@ section('12. Every page is reachable from the router');
   // build only compiles what is imported. Reported, never counted as a failure.
   pass(`${pages.length - unreachable.length} of ${pages.length} pages are imported by App.jsx`);
   for (const p of unreachable) warn(`page ${p}.jsx is not imported by App.jsx`);
+}
+
+// ---------------------------------------------------------- 13. translations --
+
+section('13. Every language says everything English says');
+{
+  const load = async (lang) => {
+    const mod = await import(pathToFileURL(path.join(SRC, `lib/i18n/${lang}.js`)).href);
+    return mod.default || mod;
+  };
+  const en = await load('en');
+  const enKeys = Object.keys(en);
+  // The one thing a translation file cannot be checked for by parsing is
+  // whether it is complete: a key it lacks does not throw, it falls back to
+  // English, so an Italian or Spanish member meets an English sentence in the
+  // middle of their own language and nothing anywhere reports it. Every key is
+  // therefore counted against English here.
+  for (const lang of ['it', 'es']) {
+    const cat = await load(lang);
+    const missing = enKeys.filter((k) => !(k in cat));
+    const extra = Object.keys(cat).filter((k) => !(k in en));
+    check(
+      missing.length === 0,
+      `${lang}: ${Object.keys(cat).length} strings, every one of English's ${enKeys.length} keys present` +
+        (missing.length ? ` — missing: ${missing.join(', ')}` : '')
+    );
+    if (extra.length) warn(`${lang} has ${extra.length} key(s) English does not: ${extra.slice(0, 6).join(', ')}`);
+  }
 }
 
 // ------------------------------------------------------------------- report ---

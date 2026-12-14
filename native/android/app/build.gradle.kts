@@ -13,9 +13,17 @@ android {
         minSdk = 24
         targetSdk = 36
         // Play refuses a version code it has already seen, so the build script
-        // passes the next one in and keeps the count between builds.
-        versionCode = (System.getenv("LB_VERSION_CODE") ?: "1").toInt()
-        versionName = System.getenv("LB_VERSION_NAME") ?: "1.0"
+        // passes the next one in and keeps the count between builds. A build
+        // made without it would quietly carry 1 — the code the very first
+        // upload already spent — and Play would turn the bundle away after
+        // compiling it. A missing code therefore stops the build here, where it
+        // costs a second, instead of at the upload, where it costs a release.
+        versionCode = (
+            System.getenv("LB_VERSION_CODE")
+                ?: error("LB_VERSION_CODE is not set. Build with build-in-cloud.sh, which stamps a fresh version code for every upload.")
+        ).toInt()
+        versionName = System.getenv("LB_VERSION_NAME")
+            ?: error("LB_VERSION_NAME is not set. Build with build-in-cloud.sh, which names every version it builds.")
     }
 
     // The upload key is supplied by the build script through environment

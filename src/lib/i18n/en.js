@@ -584,11 +584,6 @@ const en = {
 
   // Access gate (trial expired / subscription required)
   "gate.subscribeToContinue": "Subscribe to continue",
-  "gate.trialEnded": "Your free trial has ended",
-  "gate.trialEndedBody": "Your 7-day free trial is over. Subscribe to keep running analyses and using all features. Your saved history remains available to view.",
-  "gate.trialActiveBody": "Your free trial is active — {n} days left. Subscribe anytime to keep full access after it ends.",
-  "gate.subscribeBody": "Subscribe to run new analyses and unlock all features. Your saved history remains available to view.",
-  "gate.trialBanner": "Free trial — {n} days left",
   "paywall.feature1": "Unlimited deception & behaviour analyses",
   "paywall.feature2": "Full parameter breakdown",
   "paywall.feature3": "Save & compare history",

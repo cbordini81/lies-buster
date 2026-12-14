@@ -618,6 +618,19 @@ const es = {
   "plans.codeApplied": "El código \"{code}\" se aplicará al pagar →",
   "plans.allPrices": "Todos los precios se muestran en {currency}. Pago seguro con Stripe.",
   "plans.autoRenew": "Las suscripciones se renuevan automáticamente salvo cancelación. Gestiona o cancela tu suscripción cuando quieras desde los ajustes de tu cuenta o a través de Stripe. Los precios y la disponibilidad pueden cambiar. Lies Buster se ofrece solo con fines informativos y no constituye asesoramiento legal, médico ni profesional.",
+
+  // Clarity gained
+  "clarity.msg0": "Todo camino empieza con un solo paso. Has empezado a ver con claridad — eso requiere valor.",
+  "clarity.msg3": "Estás aprendiendo a confiar de nuevo en ti. Cada texto que afrontas te hace más sabio.",
+  "clarity.msg8": "Mira lo lejos que has llegado. Tu consciencia crece, y con ella tu fuerza.",
+  "clarity.msg15": "Has afrontado tanto con los ojos abiertos. Esa clase de claridad se gana con esfuerzo — siéntete orgulloso.",
+  "clarity.msg25": "Ya no estás a oscuras. La sabiduría que has reunido es tuya para siempre.",
+  "clarity.msg40": "Qué viaje. Has convertido la confusión en claridad, y la duda en confianza en ti mismo.",
+  "clarity.begins": "Tu camino hacia la claridad empieza con tu primer análisis.",
+  "clarity.gainedOverTime": "Claridad conquistada con el tiempo",
+  "clarity.insightSingular": "hallazgo",
+  "clarity.insightPlural": "hallazgos",
+  "clarity.earned": "obtenidos",
 };
 
 export default es;
