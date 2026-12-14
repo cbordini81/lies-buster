@@ -27,7 +27,7 @@ const COPY = {
     off: "Turn on tap-to-bust",
     offHint: "Android asks once, in Accessibility. It reads only the words you select.",
     stale: "This copy of the app is older than tap-to-bust. Update it from the store and the switch appears here.",
-    iphoneTitle: "On iPhone",
+    iphoneTitle: "On iPhone and iPad",
     iphone: "Apple lets no app read another app's messages, so the keyboard is the way in: it sits inside WhatsApp, Mail and the rest, and the message you copied is already waiting on it. Or skip the keyboard — open Lies Buster and the message you copied is offered there, one tap.",
     iphoneSteps: [
       "Settings → General → Keyboard → Keyboards → Add New Keyboard → Lies Buster.",
@@ -49,7 +49,7 @@ const COPY = {
     off: "Attiva il tocco diretto",
     offHint: "Android lo chiede una volta, in Accessibilità. Legge solo le parole che selezioni.",
     stale: "Questa copia dell'app è più vecchia del tocco diretto. Aggiornala dallo store e il pulsante compare qui.",
-    iphoneTitle: "Su iPhone",
+    iphoneTitle: "Su iPhone e iPad",
     iphone: "Apple non permette a nessuna app di leggere i messaggi di un'altra, quindi la via è la tastiera: sta dentro WhatsApp, Mail e le altre, e il messaggio che hai copiato è già lì ad aspettarti. Oppure salta la tastiera: apri Lies Buster e il messaggio copiato ti viene offerto lì, un tocco.",
     iphoneSteps: [
       "Impostazioni → Generali → Tastiera → Tastiere → Aggiungi nuova tastiera → Lies Buster.",
@@ -71,7 +71,7 @@ const COPY = {
     off: "Activar el toque directo",
     offHint: "Android lo pide una vez, en Accesibilidad. Solo lee las palabras que seleccionas.",
     stale: "Esta copia de la app es anterior al toque directo. Actualízala desde la tienda y el interruptor aparece aquí.",
-    iphoneTitle: "En iPhone",
+    iphoneTitle: "En iPhone y iPad",
     iphone: "Apple no permite que ninguna app lea los mensajes de otra, así que la vía es el teclado: está dentro de WhatsApp, Correo y las demás, y el mensaje que copiaste ya te está esperando. O sáltate el teclado: abre Lies Buster y el mensaje copiado se te ofrece ahí, un toque.",
     iphoneSteps: [
       "Ajustes → General → Teclado → Teclados → Añadir nuevo teclado → Lies Buster.",
