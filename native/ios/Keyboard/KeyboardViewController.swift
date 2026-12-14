@@ -38,6 +38,11 @@ final class KeyboardViewController: UIInputViewController {
     private let clipChip = UIButton(type: .system)
     private var pendingClip: String?
     private var lastClipboardChange = -1
+    // Watches the clipboard while the keyboard is on screen. Reading changeCount
+    // costs nothing and asks iOS for nothing, so this is free; without it the
+    // offer only appeared when the keyboard first appeared, and a message copied
+    // while it was already up waited for a swap away and back.
+    private var clipboardTimer: Timer?
     private var heightConstraint: NSLayoutConstraint?
     private var chipHeight: NSLayoutConstraint?
 
@@ -157,6 +162,27 @@ final class KeyboardViewController: UIInputViewController {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        offerClipboard()
+        // The keyboard is usually already up when the person long-presses and
+        // copies, and iOS sends no notice when the clipboard changes. A cheap
+        // tick is the only way the offer can appear at the moment they copy
+        // rather than at the moment the keyboard last appeared.
+        clipboardTimer?.invalidate()
+        clipboardTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
+            self?.clipboardTick()
+        }
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        clipboardTimer?.invalidate()
+        clipboardTimer = nil
+    }
+
+    // Only when the board actually changed, and only with access granted: a tick
+    // that re-offered on every second would fight the chip it just drew.
+    @objc private func clipboardTick() {
+        guard hasOpenAccess, UIPasteboard.general.changeCount != lastClipboardChange else { return }
         offerClipboard()
     }
 
