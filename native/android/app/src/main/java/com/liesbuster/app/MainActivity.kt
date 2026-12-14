@@ -1,7 +1,5 @@
 package com.liesbuster.app
 
-import android.content.ClipboardManager
-import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.os.Bundle
@@ -44,12 +42,6 @@ class MainActivity : AppCompatActivity() {
     // page's message box. Held in memory only: it is never written to disk.
     private var pendingShare: String? = null
     private var shareAttempts = 0
-    // The fingerprint of the last copied message already placed in the box.
-    // Without it the clipboard was read on every single resume — returning from
-    // the Play sheet, from any dialog — and the same old text was handed to the
-    // page again and again, which dragged the screen back to the analyser from
-    // wherever the person actually was.
-    private var lastClipHash: Int? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -130,47 +122,6 @@ class MainActivity : AppCompatActivity() {
     // there — nothing is analysed until the person taps Analyze. The page says
     // true once it has taken it; until then this asks again, so a share is never
     // lost to a slow first paint.
-    // A message copied in another app is put in the box the moment Lies Buster
-    // comes to the front — the same rule the iOS shell follows.
-    //
-    // This exists for the two apps that block text selection in their own
-    // screens: Instagram and Facebook offer neither a text share nor a selection
-    // menu for a direct message, so Copy is the only door left open to them.
-    // Everywhere else the share sheet and the selection menu already reach the
-    // message, and this is simply the third way in.
-    override fun onResume() {
-        super.onResume()
-        // The clipboard can only be read by an app that is actually in front,
-        // which is true a moment after this call rather than during it.
-        webView.postDelayed({ pickUpCopiedText() }, 400)
-    }
-
-    private fun pickUpCopiedText() {
-        // A share that has just arrived owns the box: filling it from the
-        // clipboard a moment later would replace the very message that was
-        // shared with whatever else happened to be copied.
-        if (pendingShare != null) return
-        val text = try {
-            val manager = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-            val clip = manager?.primaryClip
-            if (clip == null || clip.itemCount == 0) null
-            else clip.getItemAt(0).coerceToText(this)?.toString()
-        } catch (e: Throwable) {
-            null
-        }
-        // A password, a code or a single word is not a message: only prose long
-        // enough to read is taken. The same test the iOS shell applies.
-        if (text == null || text.length < 20 || !text.contains(" ")) return
-        // Nothing copied since the last look: left alone, so an ordinary return
-        // to the app changes nothing on screen.
-        val hash = text.hashCode()
-        if (hash == lastClipHash) return
-        lastClipHash = hash
-        pendingShare = text
-        shareAttempts = 0
-        deliverShare()
-    }
-
     private fun deliverShare() {
         val text = pendingShare ?: return
         // The same budget as the iOS shell: 100 tries, 400 ms apart, about 40
