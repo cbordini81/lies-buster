@@ -48,6 +48,21 @@ else
   fail "the extension opens '${SCHEME:-no scheme}' but the app does not declare it"
 fi
 
+# 3b. The extension must have a way to open the app that actually works.
+#     Apple's documentation for NSExtensionContext.open states that only a Today
+#     widget may ask the system to open its containing app with it. Called from a
+#     share extension it returns false, the app never comes forward, the sheet
+#     closes and the message is gone — and the call itself looks perfectly
+#     correct in the file, which is why this went unnoticed. The responder chain
+#     reaches the UIApplication the extension runs inside, and that does open it.
+if grep -q 'context\.open(' ShareViewController.swift || grep -q 'extensionContext?\.open' ShareViewController.swift; then
+  fail "the extension tries to launch the app with extensionContext.open, which cannot work from a share extension"
+elif grep -q 'as? UIApplication' ShareViewController.swift && grep -q 'application\.open(url' ShareViewController.swift; then
+  ok "the extension opens the app through the responder chain"
+else
+  fail "the extension has no working way to launch the app, so a share would end in silence"
+fi
+
 # 4. The extension must be the app's own bundle id plus .ShareExtension, or iOS
 #    refuses to attach it to the app.
 APP_ID=$(grep -o 'PRODUCT_BUNDLE_IDENTIFIER: [^ ]*' project.yml | awk 'NR==1 {print $2}')

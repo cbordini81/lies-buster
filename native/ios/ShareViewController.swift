@@ -234,17 +234,50 @@ final class ShareViewController: UIViewController {
         statusLabel.isHidden = false
 
         // The link is the only carrier: no pasteboard, so no paste question.
-        guard let context = extensionContext else {
+        guard extensionContext != nil else {
             finish()
             return
         }
-        context.open(shareURL(for: text)) { [weak self] _ in
-            // Whatever iOS reports, this sheet's job is over. It closes in
-            // silence rather than putting an alert in front of the app that is
-            // already opening — an alert here is what made a working handoff
-            // look broken.
-            DispatchQueue.main.async { self?.finish() }
+        openHostApp(shareURL(for: text)) { [weak self] opened in
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                if opened {
+                    self.finish()
+                    return
+                }
+                // The failure that used to be silent: nothing opened, the sheet
+                // closed, and the message was gone. It now stays on screen, with
+                // the text selectable, and says what to do.
+                self.isOpening = false
+                self.analyzeButton.isEnabled = true
+                self.analyzeButton.alpha = 1
+                self.analyzeButton.setTitle("Try again", for: .normal)
+                self.statusLabel.text = "Lies Buster could not be opened. Your message is above — open the app and paste it."
+                self.statusLabel.isHidden = false
+            }
         }
+    }
+
+    // Opening the app from a share extension.
+    //
+    // Apple's own documentation for NSExtensionContext.open states that only a
+    // Today widget can ask the system to open its containing app with it. Called
+    // from a share extension it returns false and the app never comes forward,
+    // which is exactly the silent dead end this feature kept hitting: the sheet
+    // appeared, the text was there, "Opening…" showed, and then nothing.
+    //
+    // The responder chain reaches the UIApplication this extension is running
+    // inside, and that one does open the link.
+    private func openHostApp(_ url: URL, completion: @escaping (Bool) -> Void) {
+        var responder: UIResponder? = self
+        while let current = responder {
+            if let application = current as? UIApplication {
+                application.open(url, options: [:]) { opened in completion(opened) }
+                return
+            }
+            responder = current.next
+        }
+        completion(false)
     }
 
     // ---------------------------------------------------------------- finishing

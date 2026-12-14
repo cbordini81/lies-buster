@@ -44,7 +44,7 @@ settings:
     # a build that no version record can ever accept.
     # The share extension inherits these, which it must — an appex whose version
     # differs from its host app is rejected on upload.
-    MARKETING_VERSION: "4.4"
+    MARKETING_VERSION: "4.5"
     # Apple already holds build number 9, and it refuses an upload that reuses
     # a number it has seen ("must be higher than the previously uploaded
     # version"). An archive made in Xcode takes this number as-is, so every
