@@ -16,7 +16,8 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.TextView
 
 // The chip that appears over a message the person has just selected inside
-// another app: WhatsApp, Messenger, Messages, Gmail, Telegram, Instagram.
+// another app: WhatsApp, Messenger, Messages, Gmail, Outlook, Telegram, Signal,
+// Instagram.
 //
 // Android gives no app a way to add a row to another app's own long-press menu.
 // The one thing that can be drawn on top of another app is an accessibility
@@ -31,7 +32,8 @@ import android.widget.TextView
 //
 // It never analyses, never reaches the network and never writes the clipboard.
 // The text lands in the box and the person taps Analyze there, exactly as with a
-// share or a copy.
+// share or a copy. That second tap is deliberate: a long press to select a word
+// must never spend one of a visitor's two free analyses on its own.
 //
 // Nothing here runs until the person turns it on themselves, in
 // Settings → Accessibility → Lies Buster. Android will not let an app do this
@@ -73,7 +75,7 @@ class SelectionService : AccessibilityService() {
     }
 
     private fun offerSelection(event: AccessibilityEvent) {
-        val text = selectionFrom(event) ?: return
+        val text = selectionFrom(event) ?: longPressedMessage(event) ?: return
         if (text.length < MIN_CHARS) return
         if (text == lastOffered) return
         lastOffered = text
@@ -81,14 +83,54 @@ class SelectionService : AccessibilityService() {
         showChip(text)
     }
 
-    // The words the person selected. The event's own node is asked first, then
-    // the window itself: several apps report the selection on a parent container
-    // and keep the range on the child, and reading only the event's source meant
-    // the pill never appeared in exactly those apps.
+    // The words the person selected, asked in three places because the three
+    // kinds of app report them in different ones:
+    //
+    //   the event itself — every mail app and every web view. Gmail, Outlook and
+    //   Chrome draw mail in a WebView, which puts the range on the event's own
+    //   fromIndex/toIndex and the words in the event's text. Reading only the
+    //   node is what left email with no pill at all.
+    //
+    //   the event's node — the native messaging apps (WhatsApp, Messenger,
+    //   Messages, Telegram), which keep the range on the node.
+    //
+    //   the window — several apps report the selection on a parent container and
+    //   keep the range on a child, so the tree is walked as a last resort.
     private fun selectionFrom(event: AccessibilityEvent): String? {
+        selectedFromEvent(event)?.let { return it }
         selectedRange(event.source)?.let { return it }
         val root = rootInActiveWindow ?: return null
         return deepestSelection(root, 0)
+    }
+
+    // The range the event carries. A WebView reports the selected words as the
+    // event's own text with the indices into it; when the indices run past the
+    // words it carries, the words are the selection itself.
+    private fun selectedFromEvent(event: AccessibilityEvent): String? {
+        val from = event.fromIndex
+        val to = event.toIndex
+        if (from < 0 || to <= from) return null
+        val whole = event.text.firstOrNull()?.toString().orEmpty()
+        if (whole.isEmpty()) return null
+        if (to > whole.length) return whole.trim().ifEmpty { null }
+        return whole.substring(from, to).trim().ifEmpty { null }
+    }
+
+    // The message the person long-pressed, in an app that never reports a range
+    // at all. WhatsApp and Messenger both select the whole bubble on a long
+    // press, and the bubble is a leaf holding exactly its own words — so that
+    // node IS the message, with nothing guessed around it.
+    //
+    // Bounded on purpose: only the pressed node, only when it has no children (a
+    // container would be a whole conversation), and only within the length a
+    // message has. Anything else falls through to nothing.
+    private fun longPressedMessage(event: AccessibilityEvent): String? {
+        if (event.eventType != AccessibilityEvent.TYPE_VIEW_LONG_CLICKED) return null
+        val node = event.source ?: return null
+        if (node.childCount > 0) return null
+        val text = node.text?.toString()?.trim().orEmpty()
+        if (text.length < MIN_CHARS || text.length > MAX_NODE_CHARS) return null
+        return text
     }
 
     // Only the words the person actually selected. A node whose selection range
@@ -230,6 +272,10 @@ class SelectionService : AccessibilityService() {
 
         // How far into the window the selection is looked for before giving up.
         private const val MAX_DEPTH = 12
+
+        // The longest a single pressed node may be and still be a message. Longer
+        // than this is a thread or a document, not one bubble.
+        private const val MAX_NODE_CHARS = 2000
 
         // Long enough to read and tap, short enough not to sit over the app.
         private const val VISIBLE_FOR_MS = 8000L

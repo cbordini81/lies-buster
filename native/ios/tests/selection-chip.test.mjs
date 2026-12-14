@@ -57,11 +57,13 @@ function constant(name) {
 const MIN_CHARS = constant('MIN_CHARS');
 const PREVIEW_CHARS = constant('PREVIEW_CHARS');
 const MAX_DEPTH = constant('MAX_DEPTH');
+const MAX_NODE_CHARS = constant('MAX_NODE_CHARS');
 const VISIBLE_FOR_MS = constant('VISIBLE_FOR_MS');
 
 ok(MIN_CHARS === 20, 'MIN_CHARS is read out of the Kotlin', `${MIN_CHARS}`);
 ok(PREVIEW_CHARS === 60, 'PREVIEW_CHARS is read out of the Kotlin', `${PREVIEW_CHARS}`);
 ok(MAX_DEPTH === 12, 'MAX_DEPTH is read out of the Kotlin', `${MAX_DEPTH}`);
+ok(MAX_NODE_CHARS === 2000, 'a pressed node is a bubble, not a thread', `${MAX_NODE_CHARS} chars`);
 ok(VISIBLE_FOR_MS === 8000, 'the pill stays up for 8 seconds', `${VISIBLE_FOR_MS} ms`);
 
 // ------------------------------------------------------------ the decision --
@@ -81,8 +83,30 @@ function preview(text) {
   return oneLine.length <= PREVIEW_CHARS ? oneLine : oneLine.slice(0, PREVIEW_CHARS) + '…';
 }
 
-function decide({ whole = '', start = -1, end = -1, lastOffered = null }) {
-  const text = selectedRange(whole, start, end);
+// Mirror of selectedFromEvent(): the range the event itself carries. This is how
+// every mail app and every web view reports a selection, and reading only the
+// node is what left Gmail and Outlook with no pill at all.
+function selectedFromEvent({ from = -1, to = -1, text = '' } = {}) {
+  if (from < 0 || to <= from) return null;
+  if (!text) return null;
+  if (to > text.length) return text.trim() || null;
+  return text.substring(from, to).trim() || null;
+}
+
+// Mirror of longPressedMessage(): the bubble a long press selected, in an app
+// that reports no range at all. WhatsApp and Messenger both do this.
+function longPressedMessage(press) {
+  if (!press || press.eventType !== 'longClicked') return null;
+  if (press.childCount > 0) return null;
+  const text = (press.text || '').trim();
+  if (text.length < MIN_CHARS || text.length > MAX_NODE_CHARS) return null;
+  return text;
+}
+
+function decide({ whole = '', start = -1, end = -1, event = null, longPress = null, lastOffered = null }) {
+  const text = (event && selectedFromEvent(event)) ||
+    selectedRange(whole, start, end) ||
+    longPressedMessage(longPress);
   if (!text) return { offer: false, reason: 'nothing is selected' };
   if (text.length < MIN_CHARS) return { offer: false, reason: `shorter than ${MIN_CHARS} characters` };
   if (text === lastOffered) return { offer: false, reason: 'the same range again' };
@@ -92,6 +116,7 @@ function decide({ whole = '', start = -1, end = -1, lastOffered = null }) {
 const WHATSAPP = 'Hi, sorry I was asleep. I will call you tomorrow morning when I get to the office, I promise.';
 const MESSENGER = 'I am on my way now, should be there in about twenty minutes.';
 const GMAIL = 'Dear Sam, thank you for the invoice. It has been approved and will be paid on Friday.';
+const OUTLOOK = 'Hi, I cannot make the meeting tomorrow. Can we move it to Thursday afternoon instead?';
 const MULTILINE = 'I never said that.\n\nYou are remembering it wrong, and you know it.';
 const CODE = '483 921';
 
@@ -123,8 +148,39 @@ const scenarios = [
     expect: { offer: false, reason: `shorter than ${MIN_CHARS} characters` },
   },
   {
-    name: 'a Gmail message in a web view, no range exposed',
+    name: 'a web view exposing no range anywhere',
     input: { whole: GMAIL, start: -1, end: -1 },
+    expect: { offer: false, reason: 'nothing is selected' },
+  },
+  {
+    // Gmail draws mail in a WebView: the words arrive as the event's own text.
+    name: 'a Gmail message selected in its web view',
+    input: { whole: '', event: { from: 0, to: GMAIL.length, text: GMAIL } },
+    expect: { offer: true, text: GMAIL },
+  },
+  {
+    name: 'part of a Gmail message, the event carrying the whole body',
+    input: { whole: '', event: { from: 10, to: 60, text: GMAIL } },
+    expect: { offer: true, text: GMAIL.slice(10, 60).trim() },
+  },
+  {
+    name: 'an Outlook message selected in its web view',
+    input: { whole: '', event: { from: 0, to: OUTLOOK.length, text: OUTLOOK } },
+    expect: { offer: true, text: OUTLOOK },
+  },
+  {
+    name: 'an event range running past the words it carries',
+    input: { whole: '', event: { from: 0, to: 900, text: MESSENGER } },
+    expect: { offer: true, text: MESSENGER },
+  },
+  {
+    name: 'an event with a range but no words',
+    input: { whole: '', event: { from: 0, to: 40, text: '' } },
+    expect: { offer: false, reason: 'nothing is selected' },
+  },
+  {
+    name: 'an event with no range at all',
+    input: { whole: '', event: { from: -1, to: -1, text: GMAIL } },
     expect: { offer: false, reason: 'nothing is selected' },
   },
   {
@@ -151,6 +207,29 @@ const scenarios = [
     name: 'a selection padded with spaces is trimmed first',
     input: { whole: `   ${MESSENGER}   `, start: 0, end: MESSENGER.length + 6 },
     expect: { offer: true, text: MESSENGER },
+  },
+  {
+    // The case that mattered most: a long press in WhatsApp that reports no
+    // range anywhere, where the pressed bubble is the message.
+    name: 'a WhatsApp bubble long-pressed, no range reported',
+    input: { whole: '', start: -1, end: -1, longPress: { eventType: 'longClicked', childCount: 0, text: WHATSAPP } },
+    expect: { offer: true, text: WHATSAPP },
+  },
+  {
+    name: 'a long press on a container, not a bubble',
+    input: { whole: '', start: -1, end: -1, longPress: { eventType: 'longClicked', childCount: 3, text: WHATSAPP } },
+    expect: { offer: false, reason: 'nothing is selected' },
+  },
+  {
+    name: 'a long press on a whole thread',
+    input: { whole: '', start: -1, end: -1, longPress: { eventType: 'longClicked', childCount: 0, text: 'y'.repeat(5000) } },
+    expect: { offer: false, reason: 'nothing is selected' },
+  },
+  {
+    name: 'a long press on a short row',
+    input: { whole: '', start: -1, end: -1, longPress: { eventType: 'longClicked', childCount: 0, text: 'Hi' } },
+    // Too short to be a message, so the pressed node route refuses it outright.
+    expect: { offer: false, reason: 'nothing is selected' },
   },
   {
     name: 'the same range offered a second time',
@@ -194,6 +273,23 @@ const pins = [
   [/if \(text == lastOffered\) return/, 'the same range is offered once'],
   [/oneLine\.take\(PREVIEW_CHARS\) \+ "…"/, 'the pill cuts at PREVIEW_CHARS and says so'],
   [/text\.replace\(Regex\("\\\\s\+"\), " "\)/, 'the pill collapses whitespace onto one line'],
+
+  // The mail route: the range on the event, before the node is asked at all.
+  [/selectedFromEvent\(event\)\?\.let \{ return it \}/,
+    'the event\'s own range is asked first, which is the only place a web view reports it'],
+  [/val from = event\.fromIndex/, 'the range is read off the event'],
+  [/val to = event\.toIndex/, 'both ends are read off the event'],
+  [/if \(to > whole\.length\) return whole\.trim\(\)\.ifEmpty \{ null \}/,
+    'a web view whose indices run past the words it carries hands over those words'],
+  [/event\.text\.firstOrNull\(\)\?\.toString\(\)\.orEmpty\(\)/, 'the words are taken from the event'],
+
+  // The long-press route: the pressed bubble itself, in an app with no range.
+  [/selectionFrom\(event\) \?: longPressedMessage\(event\) \?: return/,
+    'a long press is tried before nothing is offered'],
+  [/if \(event\.eventType != AccessibilityEvent\.TYPE_VIEW_LONG_CLICKED\) return null/,
+    'only a long press takes the pressed node'],
+  [/if \(node\.childCount > 0\) return null/, 'a container is never taken as the message'],
+  [/text\.length > MAX_NODE_CHARS/, 'a whole thread is refused'],
 
   // Where the selection is looked for.
   [/AccessibilityEvent\.TYPE_VIEW_TEXT_SELECTION_CHANGED/, 'selection changes are watched'],
@@ -245,8 +341,19 @@ const filePins = [
 ];
 for (const [source, pattern, label] of filePins) ok(pattern.test(source), label);
 
-// The apps the owner named first, and the two he named next.
-for (const pkg of ['com.whatsapp', 'com.facebook.orca', 'com.google.android.apps.messaging', 'com.google.android.gm']) {
+// The apps the owner named: WhatsApp, Messenger, the phone's own messages, and
+// mail — plus the ones that carry the same conversations.
+for (const pkg of [
+  'com.whatsapp',
+  'com.whatsapp.w4b',
+  'com.facebook.orca',
+  'com.google.android.apps.messaging',
+  'com.android.mms',
+  'com.google.android.gm',
+  'com.microsoft.office.outlook',
+  'org.telegram.messenger',
+  'org.thoughtcrime.securesms',
+]) {
   ok(config.includes(pkg), `the service sees ${pkg} and nothing outside its list`);
 }
 
