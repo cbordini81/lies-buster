@@ -26,6 +26,7 @@ const COPY = {
     on: "On. Long-press a message and tap Bust this.",
     off: "Turn on tap-to-bust",
     offHint: "Android asks once, in Accessibility. It reads only the words you select.",
+    stale: "This copy of the app is older than tap-to-bust. Update it from the store and the switch appears here.",
     iphoneTitle: "On iPhone",
     iphone: "Apple lets no app read another app's messages, so the keyboard is the way in: add Lies Buster once and read the message from the keyboard while you are in the app.",
     iphoneSteps: [
@@ -46,6 +47,7 @@ const COPY = {
     on: "Attivo. Tieni premuto un messaggio e tocca Bust this.",
     off: "Attiva il tocco diretto",
     offHint: "Android lo chiede una volta, in Accessibilità. Legge solo le parole che selezioni.",
+    stale: "Questa copia dell'app è più vecchia del tocco diretto. Aggiornala dallo store e il pulsante compare qui.",
     iphoneTitle: "Su iPhone",
     iphone: "Apple non permette a nessuna app di leggere i messaggi di un'altra, quindi la via è la tastiera: aggiungi Lies Buster una volta e leggi il messaggio dalla tastiera mentre sei nell'app.",
     iphoneSteps: [
@@ -66,6 +68,7 @@ const COPY = {
     on: "Activado. Mantén pulsado un mensaje y toca Bust this.",
     off: "Activar el toque directo",
     offHint: "Android lo pide una vez, en Accesibilidad. Solo lee las palabras que seleccionas.",
+    stale: "Esta copia de la app es anterior al toque directo. Actualízala desde la tienda y el interruptor aparece aquí.",
     iphoneTitle: "En iPhone",
     iphone: "Apple no permite que ninguna app lea los mensajes de otra, así que la vía es el teclado: añade Lies Buster una vez y lee el mensaje desde el teclado mientras estás en la app.",
     iphoneSteps: [
@@ -86,6 +89,10 @@ export default function OneTapPanel() {
   // The chip's real state, asked of the phone. It is only meaningful on Android:
   // iOS has no accessibility service, so nothing there answers and nothing here
   // is shown.
+  // The bridge only exists in a build that carries the chip. Without it the
+  // switch could not do anything, so it is not shown: the app says to update
+  // instead of offering a button that leads nowhere.
+  const bridgePresent = typeof window !== "undefined" && !!window.LiesBusterOneTap;
   const [chipOn, setChipOn] = useState(false);
   const readChip = () => {
     try {
@@ -131,7 +138,9 @@ export default function OneTapPanel() {
         <>
           {stepList(text.steps, "text-[13px]")}
           <div className="mt-4 rounded-xl border border-neutral-800 bg-neutral-950/60 p-3">
-            {chipOn ? (
+            {!bridgePresent ? (
+              <p className="text-[12px] leading-relaxed text-neutral-400">{text.stale}</p>
+            ) : chipOn ? (
               <p className="flex items-center gap-2 text-[13px] font-medium text-emerald-400">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                 {text.on}

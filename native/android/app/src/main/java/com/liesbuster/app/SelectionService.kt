@@ -138,24 +138,30 @@ class SelectionService : AccessibilityService() {
 
     // The words of one message, inside the pressed node.
     //
-    // Bounded on purpose: a leaf counts only when it holds its own words, within
-    // the length a message has, and a container counts only when everything in it
-    // that is a message agrees — a container holding two different messages is a
-    // conversation, and a conversation is never offered.
+    // A bubble is often a frame with a text view inside it, and that same frame
+    // also holds the time, the sender's name, and — when the message is a reply —
+    // the message being quoted. Requiring everything in it to agree is what left
+    // a quoted reply with no pill at all. So every leaf long enough to be a
+    // message is collected and the longest is taken: the body is longer than the
+    // quote, the name and the time. One press is one bubble, so this reads the
+    // message the finger was on, never the conversation around it.
     private fun messageIn(node: AccessibilityNodeInfo, depth: Int): String? {
-        if (depth > MAX_DEPTH) return null
+        val found = ArrayList<String>(4)
+        collectMessages(node, depth, found)
+        return found.maxByOrNull { it.length }
+    }
+
+    private fun collectMessages(node: AccessibilityNodeInfo, depth: Int, out: MutableList<String>) {
+        if (depth > MAX_DEPTH) return
         if (node.childCount == 0) {
             val text = node.text?.toString()?.trim().orEmpty()
-            return text.takeIf { it.length in MIN_CHARS..MAX_NODE_CHARS }
+            if (text.length in MIN_CHARS..MAX_NODE_CHARS) out.add(text)
+            return
         }
-        var found: String? = null
         for (index in 0 until node.childCount) {
             val child = node.getChild(index) ?: continue
-            val text = messageIn(child, depth + 1) ?: continue
-            if (found != null && found != text) return null
-            found = text
+            collectMessages(child, depth + 1, out)
         }
-        return found
     }
 
     // Only the words the person actually selected. A node whose selection range

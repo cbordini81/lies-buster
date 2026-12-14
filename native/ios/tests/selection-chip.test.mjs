@@ -94,26 +94,26 @@ function selectedFromEvent({ from = -1, to = -1, text = '' } = {}) {
 }
 
 // Mirror of longPressedMessage() and messageIn(): the message a long press landed
-// on, in an app that reports no range at all. A leaf is a message when it holds
-// its own words; a container is one only when everything inside it that is a
-// message agrees. WhatsApp, Messenger and Instagram wrap the words in a
-// container, so the childless-only rule this replaced never fired in them.
-function messageIn(node, depth = 0) {
-  if (!node) return null;
-  if (depth > MAX_DEPTH) return null;
+// on, in an app that reports no range at all. Every leaf in the pressed bubble
+// that is long enough to be a message is collected and the longest is the body —
+// the quote, the sender's name and the time are all shorter. WhatsApp, Messenger
+// and Instagram wrap the words in a container, so the childless-only rule this
+// replaced never fired in them.
+function collectMessages(node, depth, out) {
+  if (depth > MAX_DEPTH) return out;
   const children = node.children || [];
   if (children.length === 0) {
     const text = (node.text || '').trim();
-    return text.length >= MIN_CHARS && text.length <= MAX_NODE_CHARS ? text : null;
+    if (text.length >= MIN_CHARS && text.length <= MAX_NODE_CHARS) out.push(text);
+    return out;
   }
-  let found = null;
-  for (const child of children) {
-    const text = messageIn(child, depth + 1);
-    if (!text) continue;
-    if (found !== null && found !== text) return null;
-    found = text;
-  }
-  return found;
+  for (const child of children) collectMessages(child, depth + 1, out);
+  return out;
+}
+
+function messageIn(node) {
+  const found = collectMessages(node, 0, []);
+  return found.length ? found.reduce((a, b) => (b.length > a.length ? b : a)) : null;
 }
 
 function longPressedMessage(press) {
@@ -250,12 +250,17 @@ const scenarios = [
     expect: { offer: true, text: 'Ok see you at 8' },
   },
   {
-    name: 'a long press that lands on a whole conversation',
+    // A reply carries the quoted message, the reply itself and the time in one
+    // bubble. Requiring them to agree offered nothing; the body is the longest.
+    name: 'a long press on a bubble that quotes an earlier message',
     input: {
       whole: '', start: -1, end: -1,
-      longPress: { eventType: 'longClicked', children: [{ text: WHATSAPP }, { text: MESSENGER }] },
+      longPress: {
+        eventType: 'longClicked',
+        children: [{ text: 'You: I will be there by six.' }, { text: WHATSAPP }, { text: '12:04' }],
+      },
     },
-    expect: { offer: false, reason: 'nothing is selected' },
+    expect: { offer: true, text: WHATSAPP },
   },
   {
     name: 'a long press on a whole thread',
@@ -326,9 +331,9 @@ const pins = [
   [/if \(event\.eventType != AccessibilityEvent\.TYPE_VIEW_LONG_CLICKED\) return null/,
     'only a long press takes the pressed node'],
   [/return messageIn\(node, 0\)/, 'a long press is read from the pressed node and from the message inside it'],
-  [/if \(found != null && found != text\) return null/,
-    'a container holding two different messages is a conversation, not one message'],
-  [/text\.takeIf \{ it\.length in MIN_CHARS\.\.MAX_NODE_CHARS \}/,
+  [/return found\.maxByOrNull \{ it\.length \}/,
+    'the longest block in the pressed bubble is the message body, so a quote and a time are skipped'],
+  [/if \(text\.length in MIN_CHARS\.\.MAX_NODE_CHARS\) out\.add\(text\)/,
     'a leaf is a message only within the length a message has, so a thread is refused'],
 
   // Where the selection is looked for.
