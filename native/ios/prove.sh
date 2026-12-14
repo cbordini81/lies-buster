@@ -23,14 +23,27 @@ run() {
   # that fails is not hidden by the ones after it.
   printf '\n===== %s =====\n' "$1" | tee -a "$LOG"
   shift
-  if "$@" 2>&1 | tee -a "$LOG"; then
-    return 0
+  local out status
+  out="$(mktemp)"
+  "$@" > "$out" 2>&1
+  status=$?
+  cat "$out" | tee -a "$LOG"
+  if [ "$status" -ne 0 ]; then
+    FAILED=$((FAILED + 1))
   fi
-  FAILED=$((FAILED + 1))
+  # A stage that could not run is NOT a stage that passed. The simulator stage
+  # prints "skipped:" when Xcode, xcodegen or a simulator runtime is missing, and
+  # it used to exit 0 — so a Mac that never asked iOS anything still ended on
+  # "Every stage passed". Counted here, and said out loud in the verdict.
+  if grep -qi 'skipped:' "$out"; then
+    SKIPPED=$((SKIPPED + 1))
+  fi
+  rm -f "$out"
   return 0
 }
 
 FAILED=0
+SKIPPED=0
 printf 'Lies Buster — mechanical proof\n%s\n' "$(date)" | tee -a "$LOG"
 
 run "1. Source cross-checks (handlers, bridge, scheme, bundle ids, rule, versions, share path, Swift decisions, parse, file audit)" \
@@ -44,8 +57,18 @@ run "3. The share sheet, asked of iOS in the simulator" bash run-share-sheet-tes
 say "Verdict"
 if [ "$FAILED" -gt 0 ]; then
   printf '\033[31m%d stage(s) failed.\033[0m Nothing was uploaded.\n' "$FAILED" | tee -a "$LOG"
+  if [ "$SKIPPED" -gt 0 ]; then
+    printf '\033[33m%d stage(s) could not run on this Mac either.\033[0m\n' "$SKIPPED" | tee -a "$LOG"
+  fi
   printf 'Transcript: %s\n' "$LOG"
   exit 1
 fi
-printf '\033[32mEvery stage passed.\033[0m\n' | tee -a "$LOG"
+# The sheet itself is the one thing no reading of the code can settle, so a run
+# where iOS was never asked is an incomplete proof, not a green one.
+if [ "$SKIPPED" -gt 0 ]; then
+  printf '\033[33m%d stage(s) could not run on this Mac.\033[0m The proof is INCOMPLETE — see the skipped line above.\n' "$SKIPPED" | tee -a "$LOG"
+  printf 'Transcript: %s\n' "$LOG"
+  exit 1
+fi
+printf '\033[32mEvery stage passed, and the simulator answered the share sheet.\033[0m\n' | tee -a "$LOG"
 printf 'Transcript: %s\n' "$LOG"

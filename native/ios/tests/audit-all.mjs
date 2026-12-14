@@ -437,8 +437,16 @@ function auditText(file) {
 
 // ------------------------------------------------------------ file walks -----
 
+// Generated output is not source. build/ holds the proof transcript, the
+// archive and the exported .ipa; .git and DerivedData hold copies of everything
+// again. Walking them meant the audit failed on a file the proof itself had just
+// written — so the second run of prove.sh on a Mac could never come out green,
+// and the archive's own log made the next archive fail its pre-flight.
+const GENERATED = new Set(['build', 'DerivedData', '.git', 'node_modules']);
+
 function walk(dir, out = []) {
   for (const name of readdirSync(dir).sort()) {
+    if (GENERATED.has(name)) continue;
     const p = join(dir, name);
     if (statSync(p).isDirectory()) walk(p, out);
     else out.push(p);
