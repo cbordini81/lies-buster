@@ -37,11 +37,14 @@ settings:
     # The icon lives in Assets.xcassets. Without this setting the catalog is
     # copied but no icon is produced, and the upload fails validation.
     ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-    # Apple closed the 4.2 train: a build can only go up under a version
-    # higher than the one already approved (4.2 is live). The share extension
-    # inherits these, which it must — an appex whose version differs from its
-    # host app is rejected on upload.
-    MARKETING_VERSION: "4.3"
+    # 4.3 is live on the App Store. A released version accepts no more builds,
+    # and a build whose version string does not match the version record cannot
+    # be attached to it — so the next upload has to be 4.4, and this line is
+    # what makes the binary report that. Left at 4.3, the next run would archive
+    # a build that no version record can ever accept.
+    # The share extension inherits these, which it must — an appex whose version
+    # differs from its host app is rejected on upload.
+    MARKETING_VERSION: "4.4"
     # Apple already holds build number 9, and it refuses an upload that reuses
     # a number it has seen ("must be higher than the previously uploaded
     # version"). An archive made in Xcode takes this number as-is, so every
