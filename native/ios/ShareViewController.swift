@@ -54,6 +54,10 @@ final class ShareViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = UIColor(red: 0.04, green: 0.04, blue: 0.04, alpha: 1)
+        // On iPad a share sheet is a popover, and this is the size it opens at.
+        // Left at zero the popover opened as a sliver and the message could not
+        // be read before confirming it.
+        preferredContentSize = CGSize(width: 380, height: 470)
         buildLayout()
         loadSharedText()
     }

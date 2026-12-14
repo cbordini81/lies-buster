@@ -736,9 +736,20 @@ check(kbExt.NSExtensionPrincipalClass === 'LiesBusterKeyboard.KeyboardViewContro
   `principal class ${kbExt.NSExtensionPrincipalClass} names the module and the class in the source`);
 check(/final class KeyboardViewController: UIInputViewController/.test(kbCode),
   'that class exists, and it is a keyboard');
-// Full access would put a permission prompt in front of the person for a
-// keyboard that needs no network and no shared container.
-check(kbAttrs.RequestsOpenAccess === false, 'no full access requested, so no permission prompt');
+// Open access is the switch that lets a keyboard reach the pasteboard at all.
+// It was off while this keyboard read and wrote UIPasteboard, so "read what I
+// copied" could only ever answer "nothing has been copied", and a message too
+// long for the link was dropped in silence. A message that is not in a text
+// field — a received WhatsApp message, an Instagram DM, an email — can only
+// reach the app that way, so the switch is requested. The keyboard still works
+// without it granted; only that one button waits, and it says which switch is off.
+check(kbAttrs.RequestsOpenAccess === true,
+  'full access is requested, because the pasteboard is the only way to a message that is not in a text field');
+check(/hasFullAccess/.test(kbCode), 'the keyboard asks whether that access was actually granted');
+check(/guard hasOpenAccess else/.test(kbCode),
+  'the copy route names the switch instead of claiming nothing was copied');
+check(/documentContextAfterInput/.test(kbCode),
+  'the whole field is read, so a caret in the middle does not hand over half a draft');
 check(typeof kbAttrs.PrimaryLanguage === 'string' && kbAttrs.PrimaryLanguage.length > 0,
   `it declares a language (${kbAttrs.PrimaryLanguage})`);
 

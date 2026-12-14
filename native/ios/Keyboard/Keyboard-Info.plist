@@ -18,8 +18,18 @@
 		<string>LiesBusterKeyboard.KeyboardViewController</string>
 		<key>NSExtensionAttributes</key>
 		<dict>
+			<!-- Open access is the switch that lets a keyboard touch the
+			     pasteboard at all. It was off, and this keyboard reads and writes
+			     UIPasteboard: "Read what I copied" could only ever answer
+			     "nothing has been copied" while a message sat on the clipboard,
+			     and a message too long for the link was dropped in silence. A
+			     message that is not inside a text field — a received WhatsApp
+			     message, an Instagram DM, an email — can only reach the app that
+			     way, so the switch is requested.
+			     The keyboard works without it being granted: only the copy button
+			     waits for it, and it says so instead of pretending. -->
 			<key>RequestsOpenAccess</key>
-			<false/>
+			<true/>
 			<key>PrimaryLanguage</key>
 			<string>en-US</string>
 			<key>IsASCIICapable</key>

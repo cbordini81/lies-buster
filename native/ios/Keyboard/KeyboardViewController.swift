@@ -39,6 +39,12 @@ final class KeyboardViewController: UIInputViewController {
         super.viewDidLoad()
         view.backgroundColor = UIColor(red: 0.04, green: 0.04, blue: 0.04, alpha: 1)
         buildLayout()
+        // Said before anything is tapped. Without open access the copy button
+        // cannot read the pasteboard at all, and a person who taps it deserves
+        // to know which switch is the one that is off.
+        if !hasOpenAccess {
+            say("Full Access is off: you can read what you're typing. Turn it on in Settings to read a message you copied.")
+        }
     }
 
     private func buildLayout() {
@@ -133,18 +139,30 @@ final class KeyboardViewController: UIInputViewController {
            !selected.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             return selected
         }
-        guard let before = proxy.documentContextBeforeInput,
-              !before.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+        // Both sides of the caret are read. A caret in the middle of a draft —
+        // someone fixes a word and taps the keyboard again — left the text after
+        // it out, so half the message was analysed as if it were all of it.
+        let before = proxy.documentContextBeforeInput ?? ""
+        let after = proxy.documentContextAfterInput ?? ""
+        let whole = before + after
+        guard !whole.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             return nil
         }
-        return before
+        return whole
     }
 
     // A message the person copied in the app they were reading. This is the path
     // for a message that is not in a text field — a received WhatsApp message, an
     // Instagram DM, an email — where long-press → Copy is the one step those apps
     // all offer.
+    // Whether the person granted Full Access. The pasteboard is the only thing
+    // that depends on it, and iOS answers nil to a read without it — which the
+    // screen used to report as "nothing has been copied", blaming the person for
+    // a switch only they can turn on.
+    private var hasOpenAccess: Bool { hasFullAccess }
+
     private func copiedMessage() -> String? {
+        guard hasOpenAccess else { return nil }
         guard let text = UIPasteboard.general.string,
               !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             return nil
@@ -161,6 +179,10 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     @objc private func readCopied() {
+        guard hasOpenAccess else {
+            say("Turn Full Access on for Lies Buster: Settings → General → Keyboard → Keyboards. Then this reads what you copied.")
+            return
+        }
         guard let text = copiedMessage() else {
             say("Nothing has been copied. Long-press the message and tap Copy first.")
             return
@@ -175,6 +197,14 @@ final class KeyboardViewController: UIInputViewController {
         // the app anyway would show an empty box with the message gone. It goes to
         // the clipboard instead, which is one tap and never a silent loss.
         guard !ShareLink.overLimit(text) else {
+            // Over the ceiling the message cannot travel inside the link, and
+            // opening the app anyway would show an empty box with the message
+            // gone. Without open access the clipboard cannot hold it either, so
+            // that is said instead of claiming a copy that never happened.
+            guard hasOpenAccess else {
+                say("This message is too long to carry across. Copy it and paste it into Lies Buster.")
+                return
+            }
             UIPasteboard.general.string = text
             say("Long message copied. Open Lies Buster and paste it in.")
             openApp()
