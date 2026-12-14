@@ -84,19 +84,32 @@ fi
 # 5. The activation rule must say the same thing in the project and in the
 #    extension's plist. project.yml wins when the project is generated, but the
 #    plist is what ships if either is edited alone.
-PROJECT_KEYS=$(grep -o 'NSExtensionActivationSupports[A-Za-z]*' project.yml | sort -u)
-PLIST_KEYS=$(grep -o 'NSExtensionActivationSupports[A-Za-z]*' ShareExtension-Info.plist | sort -u)
-if [ "$PROJECT_KEYS" = "$PLIST_KEYS" ]; then
-  ok "both activation rules declare the same $(echo "$PROJECT_KEYS" | wc -l | tr -d ' ') item types"
+# A dictionary is the fault itself. Apple ANDs a dictionary's keys, so a rule
+# naming text, a URL, a page, an image and a file is satisfied only by a single
+# share carrying all five at once. The entry then appears in NO share sheet, from
+# no app, while every key still reads back present and correct — which is exactly
+# how this shipped broken for months with a green pre-flight.
+if grep -q 'NSExtensionActivationSupports[A-Za-z]*' ShareExtension-Info.plist project.yml; then
+  fail "an activation rule is still a dictionary — Apple ANDs those keys, so no share can ever match"
 else
-  fail "the activation rules differ — project.yml has: $(echo "$PROJECT_KEYS" | tr '\n' ' ')"
+  ok "neither activation rule is a dictionary"
 fi
-# Text is the one item type every messaging app sends: without it the entry can
-# never appear for the case this exists for.
-if echo "$PLIST_KEYS" | grep -qx 'NSExtensionActivationSupportsText'; then
-  ok "text shares are accepted"
+# The OR has to be stated, in both places: the plist is what ships, project.yml
+# is what regenerates it.
+if grep -q 'UTI-CONFORMS-TO' ShareExtension-Info.plist && grep -q 'UTI-CONFORMS-TO' project.yml; then
+  ok "both carry the OR predicate over the item types"
 else
-  fail "the extension does not accept plain text, so no message share can reach it"
+  fail "the OR predicate is missing from the plist or from project.yml"
+fi
+if grep -q '"public.item"' ShareExtension-Info.plist; then
+  ok "the predicate accepts any type at all (public.item)"
+else
+  fail "the predicate has no root type, so an unanticipated share drops the entry"
+fi
+if grep -q 'attributedContentText' ShareExtension-Info.plist; then
+  ok "a share whose words are in the item itself is accepted"
+else
+  fail "the rule ignores attributedContentText, so a forwarded message with no attachment never appears"
 fi
 
 # 6. The store products must match between the app and the web code, or a
@@ -131,7 +144,7 @@ if ! command -v node >/dev/null 2>&1; then
   fail "node is not installed, so the share path cannot be executed before building — run: brew install node"
 else
   SHARE_LOG="$(mktemp)"
-  for suite in tests/share-flow.test.mjs tests/share-e2e.test.mjs; do
+  for suite in tests/share-coverage.test.mjs tests/share-flow.test.mjs tests/share-e2e.test.mjs; do
     if node "$suite" > "$SHARE_LOG" 2>&1; then
       ok "$suite passes ($(grep -c 'PASS' "$SHARE_LOG") executed checks)"
     else

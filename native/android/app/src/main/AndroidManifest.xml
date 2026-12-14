@@ -24,14 +24,20 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- "Share to Lies Buster" in the phone's own share sheet. Plain
-                 text only: the app reads messages, not pictures or files. The
-                 text is never analysed here — the app opens with it already in
-                 the box and the person taps Analyze there. -->
+            <!-- "Share to Lies Buster" in the phone's own share sheet. The text
+                 is never analysed here — the app opens with it already in the
+                 box and the person taps Analyze there.
+
+                 text/html is listed beside text/plain because a share from a
+                 browser, Mail or a rich-text app arrives as text/html, and with
+                 only text/plain declared the entry is missing from those share
+                 sheets — the Android version of the fault that hid the iOS entry
+                 from every app. EXTRA_TEXT carries the words in both cases. -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
+                <data android:mimeType="text/html" />
             </intent-filter>
             <!-- The text-selection menu of every other app: select a message in
                  WhatsApp, Gmail, Messages or Chrome and "Lies Buster" is one of

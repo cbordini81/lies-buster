@@ -12,51 +12,53 @@ import Foundation
 // until someone tries. Here they are functions a test can call, and
 // tests/ShareHandoffTests.swift does call them.
 
-/// The item types a share can carry, as NSExtensionActivationRule names them.
+/// The item types a share can carry.
 enum ShareItem: String, CaseIterable {
     case text, url, page, image, file
 }
 
-/// Whether iOS lists "Lies Buster" in a share sheet. The plist rule below is the
-/// only thing iOS consults, so this is not a guess about the entry: it is the
-/// decision itself.
+/// Whether iOS lists "Lies Buster" in a share sheet.
+///
+/// The rule used to be a dictionary, and that is the fault this app kept
+/// shipping. Apple ANDs a dictionary's keys, so a dictionary naming text, a URL,
+/// a page, an image and a file is satisfied only by a single share carrying all
+/// five at once — which no app sends. The entry therefore appeared in no share
+/// sheet, from no app, while every check that read the keys back passed: the
+/// keys were all there and only their meaning was wrong.
+///
+/// It is a predicate now, and it states the OR. Anything carrying an attachment
+/// matches, because this app can read text out of a message, a link, a page, an
+/// image's caption and a file alike — and because a rule that tries to be
+/// selective is a rule that leaves the entry out of the one share sheet somebody
+/// needed.
 enum ShareRule {
-    /// Types the rule declares.
-    static let declared: Set<ShareItem> = [.text, .url, .page, .image, .file]
+    /// The key the rule is declared under.
+    static let plistKey = "NSExtensionActivationRule"
 
-    /// Per-type ceilings. A type absent here is declared with `true`: allowed,
-    /// with no ceiling of its own.
-    static let ceilings: [ShareItem: Int] = [
-        .url: 1,
-        .page: 1,
-        .image: 1,
-        .file: 1,
-    ]
+    /// The types the predicate names. `public.data` is what every other type
+    /// conforms to, and `public.item` is the root of them all, so between them
+    /// they catch a type nobody anticipated.
+    static let types = ["public.text", "public.url", "public.image", "public.data", "public.item"]
 
-    /// NSExtensionActivationSupportsAttachmentsWithMaxCount.
-    static let maxAttachments = 4
+    /// The exact string the shipped plist must carry. A test compares the two,
+    /// so the file and the code cannot drift apart in silence.
+    ///
+    /// The last clause is the one no attachment covers: a share that carries its
+    /// words in the item's own content text, with nothing attached — how a
+    /// forwarded WhatsApp message sometimes arrives. The extension reads that
+    /// text, so the rule has to list the entry for it.
+    static let predicate = "SUBQUERY(extensionItems, $item, SUBQUERY($item.attachments, $attachment, "
+        + "ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO \"public.text\" "
+        + "OR ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO \"public.url\" "
+        + "OR ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO \"public.image\" "
+        + "OR ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO \"public.data\" "
+        + "OR ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO \"public.item\")"
+        + ".@count > 0 OR $item.attributedContentText.string != nil).@count > 0"
 
-    /// The key each type is declared under, so a test can hold this rule against
-    /// the plist the extension actually ships.
-    static let plistKeys: [ShareItem: String] = [
-        .text: "NSExtensionActivationSupportsText",
-        .url: "NSExtensionActivationSupportsWebURLWithMaxCount",
-        .page: "NSExtensionActivationSupportsWebPageWithMaxCount",
-        .image: "NSExtensionActivationSupportsImageWithMaxCount",
-        .file: "NSExtensionActivationSupportsFileWithMaxCount",
-    ]
-    static let attachmentsKey = "NSExtensionActivationSupportsAttachmentsWithMaxCount"
-
-    /// Apple's dictionary form, evaluated as iOS evaluates it: at least one item
-    /// of a declared type, no type over its ceiling, and no more items in total
-    /// than the attachment ceiling.
+    /// A share of anything at all is accepted. Nothing is turned away: turning a
+    /// share away is the failure, not the safe default.
     static func accepts(_ items: [ShareItem]) -> Bool {
-        guard !items.isEmpty, items.count <= maxAttachments else { return false }
-        guard items.contains(where: { declared.contains($0) }) else { return false }
-        for (item, ceiling) in ceilings {
-            if items.filter({ $0 == item }).count > ceiling { return false }
-        }
-        return true
+        !items.isEmpty
     }
 }
 

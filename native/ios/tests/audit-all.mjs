@@ -296,16 +296,18 @@ function auditShareHandoff(file) {
   check(/case 48\.\.\.57, 65\.\.\.90, 97\.\.\.122: return true/.test(code), 'encoder allows ASCII letters and digits only');
   check(!/\.alphanumerics/.test(code), 'never encodes with .alphanumerics');
 
-  for (const key of [
-    'NSExtensionActivationSupportsText',
-    'NSExtensionActivationSupportsWebURLWithMaxCount',
-    'NSExtensionActivationSupportsWebPageWithMaxCount',
-    'NSExtensionActivationSupportsImageWithMaxCount',
-    'NSExtensionActivationSupportsFileWithMaxCount',
-    'NSExtensionActivationSupportsAttachmentsWithMaxCount',
-  ]) {
-    check(text.includes(key), `the rule names ${key}`);
+  // The rule is a predicate now, and that is the whole point of the change: a
+  // dictionary's keys are ANDed by Apple, which is what kept the entry out of
+  // every share sheet while every key read back present.
+  check(/static let predicate = "SUBQUERY\(extensionItems/.test(text),
+    'the rule is a predicate, not a dictionary');
+  check(!/NSExtensionActivationSupports/.test(text),
+    'no dictionary key is left in the rule');
+  for (const type of ['public.text', 'public.url', 'public.image', 'public.data', 'public.item']) {
+    check(text.includes(`UTI-CONFORMS-TO \\"${type}\\"`), `the predicate accepts ${type}`);
   }
+  check(text.includes('OR $item.attributedContentText.string != nil'),
+    'the predicate accepts a share whose words are in the item itself');
   check(/static func accepts\(_ items: \[ShareItem\]\) -> Bool/.test(code), 'evaluates a payload against the rule');
   check(/static func text\(from url: URL\) -> String\?/.test(code), 'reads the message back out of the link');
 
@@ -578,10 +580,15 @@ const principal = schemePlist.NSExtensionPrincipalClass || '';
 const module = (projectYml.match(/\n\s{2}(\w+):\s*\n\s+type:\s*app-extension/) || [])[1];
 check(principal === `${module}.${controller.cls}`,
   `principal class ${principal} names the ${module} module and the class that exists in the source`);
-check(rule.NSExtensionActivationSupportsText === true, 'the rule accepts plain text');
-const ruleKeys = Object.keys(rule).sort();
-check(!ruleKeys.includes('NSExtensionActivationSupportsWebURLWithMaxCount') || rule.NSExtensionActivationSupportsWebURLWithMaxCount >= 1,
-  `activation rule: ${ruleKeys.map((k) => k.replace('NSExtensionActivationSupports', '')).join(', ')}`);
+// A dictionary here is the fault itself: Apple ANDs its keys, so no share could
+// ever satisfy the rule and the entry was missing from every share sheet while
+// the keys all read back correctly.
+check(typeof rule === 'string', `the shipped rule is a predicate (not a ${typeof rule === 'object' ? `${Object.keys(rule).length}-key dictionary` : typeof rule})`);
+if (typeof rule === 'string') {
+  check(rule.includes(' OR '), 'the predicate states the OR over the item types');
+  check(rule.includes('"public.item"'), 'the predicate names the root type, so nothing unanticipated is turned away');
+  check(rule.includes('attributedContentText'), 'the predicate accepts a share whose words are in the item itself');
+}
 check(!JSON.stringify(rule).includes('TRUEPREDICATE'), 'no TRUEPREDICATE (Apple refuses it on upload)');
 
 // Both bundles version from the build, so they can never drift apart.
@@ -657,6 +664,10 @@ check(/tests\/share-flow\.test\.mjs/.test(preflight), 'the pre-flight runs the s
 // handoff against each other. A pre-flight that stopped running it would leave
 // the one test that catches a quoting fault unrun.
 check(/tests\/share-e2e\.test\.mjs/.test(preflight), 'the pre-flight runs the end-to-end handover suite');
+// The suite that holds the shipped activation rule against what apps send. It is
+// the only check that would have caught a dictionary rule hiding the entry from
+// every share sheet, so a pre-flight that stopped running it would be blind again.
+check(/tests\/share-coverage\.test\.mjs/.test(preflight), 'the pre-flight runs the share-coverage suite');
 check(/tests\/audit-all\.mjs/.test(preflight), 'the pre-flight runs this audit');
 const archiver = readFileSync(join(IOS, 'archive-and-upload.sh'), 'utf8');
 check(/bash check-bridge\.sh/.test(archiver), 'the archive script runs the pre-flight before building');

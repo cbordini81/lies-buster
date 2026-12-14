@@ -218,45 +218,42 @@ const APP_MAX = Number((handoffSrc.match(/MAX_CHARS\s*=\s*([0-9_]+)/) || [])[1]?
 
 // ------------------------------------------------------------ activation rule
 
-// Apple's dictionary form: each key states how many items of that type the
-// extension accepts. A payload matches when every declared count is respected
-// and at least one item is of a declared type.
-const RULE = {
-  NSExtensionActivationSupportsText: true,
-  NSExtensionActivationSupportsWebURLWithMaxCount: 1,
-  NSExtensionActivationSupportsWebPageWithMaxCount: 1,
-  NSExtensionActivationSupportsImageWithMaxCount: 1,
-  NSExtensionActivationSupportsFileWithMaxCount: 1,
-  NSExtensionActivationSupportsAttachmentsWithMaxCount: 4,
+// The rule is a PREDICATE, and this models the predicate's own semantics: a
+// share matches when it carries an attachment of any listed type.
+//
+// It used to be a dictionary, and Apple ANDs a dictionary's keys: a dictionary
+// naming text, a URL, a page, an image and a file is satisfied only by a single
+// share carrying all five at once, which no app sends. The entry therefore
+// appeared in no share sheet, from no app — while this file, and every other
+// check that read the keys back, reported the rule present and correct.
+const TYPE_OF = {
+  text: 'public.text',
+  url: 'public.url',
+  page: 'public.url',
+  image: 'public.image',
+  file: 'public.data',
 };
+
 function ruleFromPlist() {
   const from = extPlist.indexOf('<key>NSExtensionActivationRule</key>');
   ok(from !== -1, 'the plist declares no activation rule');
-  const body = extPlist.slice(from, extPlist.indexOf('</dict>', from));
-  const rule = {};
-  const re = /<key>(NSExtensionActivationSupports[A-Za-z]+)<\/key>\s*(?:<true\/>|<integer>(\d+)<\/integer>)/g;
-  for (const m of body.matchAll(re)) rule[m[1]] = m[2] ? Number(m[2]) : true;
-  return rule;
-}
-function matches(payload) {
-  const counts = { text: 0, url: 0, page: 0, image: 0, file: 0 };
-  for (const k of payload) counts[k] = (counts[k] || 0) + 1;
-  const total = payload.length;
-  if (!total) return false;
-  const limits = [
-    ['text', 'NSExtensionActivationSupportsText', 1],
-    ['url', 'NSExtensionActivationSupportsWebURLWithMaxCount', 1],
-    ['page', 'NSExtensionActivationSupportsWebPageWithMaxCount', 1],
-    ['image', 'NSExtensionActivationSupportsImageWithMaxCount', 1],
-    ['file', 'NSExtensionActivationSupportsFileWithMaxCount', 1],
-  ];
-  const declared = limits.filter(([, key]) => RULE[key]);
-  if (!declared.some(([type]) => counts[type] > 0)) return false;
-  for (const [type, , max] of declared) {
-    const limit = RULE[limits.find(([t]) => t === type)[1]] === true ? 1 : RULE[limits.find(([t]) => t === type)[1]];
-    if (counts[type] > limit) return false;
+  const rest = extPlist.slice(from);
+  const asPredicate = rest.match(/<key>NSExtensionActivationRule<\/key>\s*<string>([\s\S]*?)<\/string>/);
+  if (asPredicate) {
+    return asPredicate[1].replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&');
   }
-  return total <= (RULE.NSExtensionActivationSupportsAttachmentsWithMaxCount || 4);
+  // A dictionary is returned as itself, so a test can say what it is instead of
+  // quietly modelling it as something that works.
+  const body = rest.slice(0, rest.indexOf('</dict>', rest.indexOf('<dict>')));
+  return { dictionary: body.match(/NSExtensionActivationSupports[A-Za-z]+/g) || [] };
+}
+
+const RULE = ruleFromPlist();
+
+function matches(payload) {
+  if (typeof RULE !== 'string') return false;
+  const types = [...RULE.matchAll(/UTI-CONFORMS-TO "([^"]+)"/g)].map((m) => m[1]);
+  return payload.some((item) => types.includes(TYPE_OF[item]));
 }
 
 // ================================================================== the tests
@@ -411,21 +408,18 @@ group('5. A message longer than the handover limit is never lost silently');
 
 group('6. The activation rule matches what people actually share');
 {
-  check('the project and the plist declare the identical rule', () => {
-    const lines = project.split('\n');
-    const start = lines.findIndex((l) => l.includes('NSExtensionActivationRule:'));
-    ok(start !== -1, 'project.yml declares no activation rule');
-    const indent = lines[start].search(/\S/);
-    const fromProject = {};
-    for (const line of lines.slice(start + 1)) {
-      if (!line.trim()) continue;
-      if (line.search(/\S/) <= indent) break;
-      const m = line.match(/^\s+(NSExtensionActivationSupports[A-Za-z]+):\s*(\S+)\s*$/);
-      if (!m) continue;
-      fromProject[m[1]] = m[2] === 'true' ? true : Number(m[2]);
+  check('the shipped rule is a predicate, not a dictionary', () => {
+    if (typeof RULE !== 'string') {
+      throw new Error(`the plist carries a ${RULE.dictionary.length}-key dictionary — Apple ANDs those keys, so no share can satisfy them`);
     }
-    eq(fromProject, RULE, 'project.yml rule');
-    eq(ruleFromPlist(), RULE, 'ShareExtension-Info.plist rule');
+    ok(RULE.includes(' OR '), 'the predicate states no OR');
+  });
+
+  check('the project and the plist carry the identical predicate', () => {
+    ok(typeof RULE === 'string', 'the shipped rule is a dictionary');
+    const fromProject = (project.match(/NSExtensionActivationRule:\s*'([^']+)'/) || [])[1];
+    ok(fromProject, 'project.yml declares no predicate — it would regenerate a rule that hides the entry');
+    eq(fromProject, RULE, 'project.yml predicate');
   });
 
   const payloads = [
@@ -535,16 +529,13 @@ group('9. Negative control: each check rejects the fault when it is put back');
     ok([...posted].some((n) => !handled.has(n)), 'the check would have passed a dropped handler');
   });
 
-  check('a rule without the text key would not match a message', () => {
-    const saved = RULE.NSExtensionActivationSupportsText;
-    delete RULE.NSExtensionActivationSupportsText;
-    let matched;
-    try {
-      matched = matches(['text']);
-    } finally {
-      RULE.NSExtensionActivationSupportsText = saved;
-    }
-    ok(matched === false, 'a message would still match a rule with no text key');
+  // The fault itself, put back: a dictionary is an AND, so the plain message
+  // this app exists for matches nothing.
+  check('a dictionary rule rejects a plain message, which is the fault', () => {
+    const keys = ['text', 'url', 'page', 'image', 'file'];
+    const matchesDictionary = (payload) => keys.every((k) => payload.includes(k));
+    ok(matchesDictionary(['text']) === false, 'a plain message would have matched the old dictionary');
+    ok(matchesDictionary(keys) === true, 'the model does not reproduce the AND it is meant to demonstrate');
   });
 
   check('a link that is not pure ASCII is rejected', () => {

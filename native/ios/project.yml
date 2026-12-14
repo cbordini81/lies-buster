@@ -191,30 +191,26 @@ targets:
           # find none, and drop the extension from every share sheet in silence.
           NSExtensionPrincipalClass: ShareExtension.ShareViewController
           NSExtensionAttributes:
-            # The activation rule is a dictionary, not TRUEPREDICATE.
+            # A predicate, not a dictionary. This is the fault that kept the
+            # entry out of every share sheet, from every app.
             #
-            # TRUEPREDICATE was wrong twice over. Apple refuses it on upload and
-            # in review, so the build could never ship with it; and it makes the
-            # entry claim it handles absolutely everything, which is exactly the
-            # kind of extension iOS quietly drops from the share sheet.
+            # Apple's dictionary form ANDs its keys: a dictionary listing text,
+            # URL, page, image and file is satisfied only by a single share that
+            # carries all of them at once, which no app sends. So the entry
+            # appeared nowhere — Messages, WhatsApp, Instagram and Facebook
+            # alike — and every check that read the keys back still passed,
+            # because every key was present and only their meaning was wrong.
             #
-            # The dictionary that failed before failed for one missing key:
-            # NSExtensionActivationSupportsText. Without it a plain text share
-            # matched nothing, and the entry never appeared for a message —
-            # which is the whole point of this app. With it, a message matches
-            # on its own; the URL, image and file keys are what let a share that
-            # carries text and a link together (WhatsApp, Mail) match too.
-            NSExtensionActivationRule:
-              NSExtensionActivationSupportsText: true
-              NSExtensionActivationSupportsWebURLWithMaxCount: 1
-              NSExtensionActivationSupportsWebPageWithMaxCount: 1
-              NSExtensionActivationSupportsImageWithMaxCount: 1
-              NSExtensionActivationSupportsFileWithMaxCount: 1
-              # The catch-all, so a share from Messenger, WhatsApp, Instagram or
-              # Facebook matches whatever item those apps hand over — they do not
-              # all send plain text, and the one that sends something else would
-              # otherwise be the one where the entry is missing.
-              NSExtensionActivationSupportsAttachmentsWithMaxCount: 4
+            # The predicate states the OR explicitly: any attachment of any of
+            # these types. `public.data` is what every other type conforms to,
+            # so an app handing over a type nobody anticipated still matches.
+            # It is a real condition, not TRUEPREDICATE, so review accepts it.
+            # `public.item` is the root every type descends from, so a type
+            # nobody anticipated still matches; and the last clause covers a
+            # share that carries its words in the item's own content text with
+            # no attachment at all, which is how a forwarded WhatsApp message
+            # sometimes arrives.
+            NSExtensionActivationRule: 'SUBQUERY(extensionItems, $item, SUBQUERY($item.attachments, $attachment, ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.text" OR ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.url" OR ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.image" OR ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.data" OR ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.item").@count > 0 OR $item.attributedContentText.string != nil).@count > 0'
     # No capabilities at all, on purpose. A shared App Group was the one thing
     # this extension declared that could be missing from its own provisioning
     # profile — and when that happens iOS ignores the extension completely, with

@@ -24,34 +24,23 @@
 	<dict>
 		<key>NSExtensionAttributes</key>
 		<dict>
-			<!-- A dictionary, not TRUEPREDICATE. Apple refuses TRUEPREDICATE on
-			     upload and in review, and an extension that claims to handle
-			     everything is exactly the kind iOS drops from the share sheet.
+			<!-- A predicate, not a dictionary. This is the fault that kept the
+			     entry out of every share sheet.
 
-			     NSExtensionActivationSupportsText is the key that was missing
-			     from the earlier dictionary: without it a plain text message
-			     matched nothing, so the entry never appeared for the one thing
-			     this app exists to read. The URL, image and file keys let a
-			     share that carries text and a link together (WhatsApp, Mail)
-			     match as well. -->
+			     Apple's dictionary form ANDs its keys: a dictionary listing
+			     text, URL, page, image and file is satisfied only by a share
+			     that carries all of them at once, and no app sends that. The
+			     entry therefore appeared nowhere, from no app — Messages,
+			     WhatsApp, Instagram and Facebook alike — while every check that
+			     read the keys back passed, because the keys were all present
+			     and only their meaning was wrong.
+
+			     The predicate states the OR explicitly. `public.data` is the
+			     type every other one conforms to, so an app handing over
+			     something nobody anticipated still matches. It is a real
+			     condition, not TRUEPREDICATE, so Apple accepts it on upload. -->
 			<key>NSExtensionActivationRule</key>
-			<dict>
-				<key>NSExtensionActivationSupportsText</key>
-				<true/>
-				<key>NSExtensionActivationSupportsWebURLWithMaxCount</key>
-				<integer>1</integer>
-				<key>NSExtensionActivationSupportsWebPageWithMaxCount</key>
-				<integer>1</integer>
-				<key>NSExtensionActivationSupportsImageWithMaxCount</key>
-				<integer>1</integer>
-				<key>NSExtensionActivationSupportsFileWithMaxCount</key>
-				<integer>1</integer>
-				<!-- The catch-all: Messenger, WhatsApp, Instagram and Facebook do
-				     not all hand over plain text, so whatever they send still
-				     matches the entry. -->
-				<key>NSExtensionActivationSupportsAttachmentsWithMaxCount</key>
-				<integer>4</integer>
-			</dict>
+			<string>SUBQUERY(extensionItems, $item, SUBQUERY($item.attachments, $attachment, ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.text" OR ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.url" OR ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.image" OR ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.data" OR ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.item").@count &gt; 0 OR $item.attributedContentText.string != nil).@count &gt; 0</string>
 		</dict>
 		<key>NSExtensionPointIdentifier</key>
 		<string>com.apple.share-services</string>

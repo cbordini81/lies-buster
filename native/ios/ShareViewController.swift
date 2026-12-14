@@ -125,63 +125,91 @@ final class ShareViewController: UIViewController {
 
     // ------------------------------------------------------------ reading it in
 
-    // The first attachment that is any kind of plain text. Checked by
-    // conformance rather than by one exact identifier, because apps share text
-    // as public.plain-text, public.utf8-plain-text and public.text
-    // interchangeably and an exact match silently finds nothing for two of them.
-    private func textProvider() -> (NSItemProvider, String)? {
+    // Reads the message out of whatever the sharing app handed over.
+    //
+    // Three faults lived here, and every one of them showed the same thing on
+    // the phone: "This item has no text to read" on a share that was carrying
+    // text.
+    //
+    //   1. Only the first matching attachment was tried, and the error the load
+    //      came back with was thrown away. An app that advertises a type it will
+    //      not serve — several do — ended the search there, and the message in
+    //      the next attachment was never looked at.
+    //   2. loadItem is not the only way in. A provider that serves only a data
+    //      representation answers loadItem with an error and nothing else.
+    //   3. The caption an app attaches beside a link or a photo — Instagram and
+    //      Facebook both do this — was read only when there was no attachment at
+    //      all. With a photo attached it was never reached.
+    //
+    // Every attachment is now tried in turn, each with both ways in, and the
+    // caption is the last resort instead of the never.
+    private func loadSharedText() {
         let items = (extensionContext?.inputItems as? [NSExtensionItem]) ?? []
         let providers = items.flatMap { $0.attachments ?? [] }
-        // A message shared from Messages, WhatsApp, Mail or Instagram arrives as
-        // plain text, so that is looked for first.
-        for provider in providers {
-            if let identifier = provider.registeredTypeIdentifiers.first(where: {
-                UTType($0)?.conforms(to: .plainText) == true
-            }) {
-                return (provider, identifier)
-            }
+        // The words an app attaches beside an item, when it attaches any.
+        let caption = items
+            .compactMap { $0.attributedContentText?.string }
+            .first { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+        read(providers, at: 0) { [weak self] found in
+            DispatchQueue.main.async { self?.accept(found ?? caption) }
         }
-        // A page or a link shared from Safari, Chrome or a link preview carries
-        // a URL and no text at all. Without this the entry appears for it and
-        // then says there is nothing to read.
-        for provider in providers {
-            if let identifier = provider.registeredTypeIdentifiers.first(where: {
-                UTType($0)?.conforms(to: .url) == true
-            }) {
-                return (provider, identifier)
-            }
-        }
-        return nil
     }
 
-    private func loadSharedText() {
-        guard let (provider, identifier) = textProvider() else {
-            // Several apps — WhatsApp, Instagram, most browsers — attach no text
-            // item at all: they put the message in the extension item's own
-            // content text instead. Without this, a share from them arrives as
-            // "This item has no text to read", which is the one way this screen
-            // could look broken while working perfectly elsewhere.
-            let items = (extensionContext?.inputItems as? [NSExtensionItem]) ?? []
-            let inline = items
-                .compactMap { $0.attributedContentText?.string }
-                .first { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-            accept(inline)
+    // Text first, then a link, then the next attachment. An image is skipped on
+    // purpose: it carries no words, and reading one as UTF-8 is what turned a
+    // photo with a caption into "no text to read".
+    private func read(_ providers: [NSItemProvider], at index: Int, done: @escaping (String?) -> Void) {
+        guard index < providers.count else {
+            done(nil)
             return
         }
-        provider.loadItem(forTypeIdentifier: identifier, options: nil) { [weak self] item, _ in
-            var found: String?
-            if let value = item as? String {
-                found = value
-            } else if let data = item as? Data {
-                found = String(data: data, encoding: .utf8)
-            } else if let url = item as? URL {
-                // A file is read; a link is handed over as the link itself.
-                found = url.isFileURL
-                    ? (try? String(contentsOf: url, encoding: .utf8))
-                    : url.absoluteString
-            }
-            DispatchQueue.main.async { self?.accept(found) }
+        let provider = providers[index]
+        let identifiers = provider.registeredTypeIdentifiers
+        // Checked by conformance rather than by one exact identifier: apps share
+        // text as public.plain-text, public.utf8-plain-text and public.text
+        // interchangeably, and an exact match finds nothing for two of them.
+        let chosen = identifiers.first(where: { UTType($0)?.conforms(to: .plainText) == true })
+            ?? identifiers.first(where: {
+                UTType($0)?.conforms(to: .url) == true && $0 != UTType.fileURL.identifier
+            })
+        guard let identifier = chosen else {
+            read(providers, at: index + 1, done: done)
+            return
         }
+
+        provider.loadItem(forTypeIdentifier: identifier, options: nil) { [weak self] item, _ in
+            if let text = ShareViewController.string(from: item),
+               !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                done(text)
+                return
+            }
+            // The second way in, for a provider that only serves bytes.
+            provider.loadDataRepresentation(forTypeIdentifier: identifier) { data, _ in
+                if let data = data,
+                   let text = String(data: data, encoding: .utf8),
+                   !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    done(text)
+                    return
+                }
+                self?.read(providers, at: index + 1, done: done)
+            }
+        }
+    }
+
+    // Whatever an item turned out to be. An attributed string is what several
+    // apps hand over for text, and it used to fall through every branch.
+    private static func string(from item: NSSecureCoding?) -> String? {
+        if let text = item as? String { return text }
+        if let attributed = item as? NSAttributedString { return attributed.string }
+        if let data = item as? Data { return String(data: data, encoding: .utf8) }
+        if let url = item as? URL {
+            // A file is read; a link is handed over as the link itself.
+            return url.isFileURL
+                ? (try? String(contentsOf: url, encoding: .utf8))
+                : url.absoluteString
+        }
+        return nil
     }
 
     private func accept(_ text: String?) {

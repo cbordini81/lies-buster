@@ -78,58 +78,74 @@ struct ShareHandoffTests {
         }
     }
 
+    // The old rule was a dictionary, and Apple ANDs a dictionary's keys. Two
+    // tests below used to assert that ceilings rejected shares; those ceilings
+    // were the fault. What is asserted now is the property that matters: nothing
+    // a person can share is turned away, and the one shape that must not match —
+    // a share carrying nothing — still does not.
     static func ruleRejectsWhatItMust() {
-        print("\n2. The rule rejects what it must")
+        print("\n2. The rule turns nothing away")
         check("rejects an empty share") {
             try expect(!ShareRule.accepts([]), "an empty share matched")
         }
-        check("rejects two links in one share") {
-            try expect(!ShareRule.accepts([.url, .url]), "two URLs matched a ceiling of one")
+        check("accepts two links in one share") {
+            try expect(ShareRule.accepts([.url, .url]), "a dictionary ceiling of one would drop this share")
         }
-        check("rejects five attachments") {
-            try expect(!ShareRule.accepts([.image, .image, .file, .file, .url]), "five items matched a ceiling of four")
+        check("accepts five attachments") {
+            try expect(ShareRule.accepts([.image, .image, .file, .file, .url]), "an attachment ceiling would drop this share")
         }
-        check("accepts exactly four attachments") {
-            try expect(ShareRule.accepts([.image, .file, .url, .text]), "four items should match")
+        check("accepts a text on its own") {
+            try expect(ShareRule.accepts([.text]), "a plain message must match")
         }
-        check("accepts several texts (the rule declares text with no ceiling)") {
-            try expect(ShareRule.accepts([.text, .text, .text]), "text is declared as true, so it has no ceiling")
+        check("accepts an image on its own (the caption is read from the item)") {
+            try expect(ShareRule.accepts([.image]), "a photo with a caption must match")
+        }
+        check("accepts several texts") {
+            try expect(ShareRule.accepts([.text, .text, .text]), "several texts must match")
         }
     }
 
     // MARK: - the rule against the plist that ships
 
     static func ruleMatchesTheShippedPlist() {
-        print("\n3. The rule equals the plist the extension ships, key by key")
+        print("\n3. The shipped plist carries the predicate, character for character")
         let plist = iosDirectory.appendingPathComponent("ShareExtension-Info.plist")
-        var rule: [String: Any] = [:]
-        check("ShareExtension-Info.plist reads and carries a 6-key activation rule") {
+        var shipped = ""
+        check("ShareExtension-Info.plist reads and carries a predicate") {
             let data = try Data(contentsOf: plist)
             let root = try PropertyListSerialization.propertyList(from: data, options: [], format: nil)
             guard let dictionary = root as? [String: Any],
                   let extensionInfo = dictionary["NSExtension"] as? [String: Any],
-                  let attributes = extensionInfo["NSExtensionAttributes"] as? [String: Any],
-                  let shipped = attributes["NSExtensionActivationRule"] as? [String: Any] else {
-                throw NSError(domain: "no NSExtensionActivationRule in \(plist.path)", code: 1)
+                  let attributes = extensionInfo["NSExtensionAttributes"] as? [String: Any] else {
+                throw NSError(domain: "no NSExtensionAttributes in \(plist.path)", code: 1)
             }
-            rule = shipped
-            try expectEqual(rule.count, 6, "keys in the shipped rule")
+            // A dictionary here is the fault itself: it is the AND.
+            if let dictionaryRule = attributes["NSExtensionActivationRule"] as? [String: Any] {
+                throw NSError(domain: "the shipped rule is a dictionary with \(dictionaryRule.count) keys — Apple ANDs those, so the entry can never appear", code: 2)
+            }
+            guard let predicate = attributes["NSExtensionActivationRule"] as? String else {
+                throw NSError(domain: "no NSExtensionActivationRule string in \(plist.path)", code: 3)
+            }
+            shipped = predicate
         }
 
-        for item in ShareItem.allCases {
-            let key = ShareRule.plistKeys[item]!
-            check("the plist declares \(key) exactly as the rule does") {
-                try expect(rule[key] != nil, "the shipped plist has no \(key)")
-                if let ceiling = ShareRule.ceilings[item] {
-                    try expectEqual(rule[key] as? Int, ceiling, key)
-                } else {
-                    try expectEqual(rule[key] as? Bool, true, "\(key) (declared with no ceiling)")
-                }
+        check("the shipped predicate is the rule the code believes in") {
+            try expectEqual(shipped, ShareRule.predicate, "shipped vs ShareRule.predicate")
+        }
+        check("the predicate is an OR over the item types") {
+            try expect(shipped.contains(" OR "), "the predicate must state the OR: a dictionary is the AND that hid the entry")
+        }
+        for type in ShareRule.types {
+            check("the predicate accepts \(type)") {
+                try expect(shipped.contains("\"\(type)\""), "the predicate never names \(type)")
             }
         }
-
-        check("the plist caps attachments at \(ShareRule.maxAttachments)") {
-            try expectEqual(rule[ShareRule.attachmentsKey] as? Int, ShareRule.maxAttachments, ShareRule.attachmentsKey)
+        check("the predicate is not TRUEPREDICATE") {
+            try expect(!shipped.contains("TRUEPREDICATE"), "Apple refuses TRUEPREDICATE on upload")
+        }
+        check("project.yml carries the same predicate") {
+            let project = try String(contentsOf: iosDirectory.appendingPathComponent("project.yml"), encoding: .utf8)
+            try expect(project.contains(shipped), "project.yml and the plist disagree — the generated project would overwrite the plist")
         }
     }
 
