@@ -146,10 +146,7 @@ export default function AnalyzeDesktop({
                 someone came to have read, and whose it is stays optional. */}
             <div className="mt-6 border-t border-neutral-800 pt-5">
               <label className="mb-2 block text-[13px] font-medium text-neutral-300" htmlFor="who-wrote">
-                {t("analyze.whoWrote")}{" "}
-                <span className="font-normal text-neutral-500">
-                  {lang === "it" ? "(facoltativo)" : lang === "es" ? "(opcional)" : "(optional)"}
-                </span>
+                {t("analyze.whoWrote")}
               </label>
               <input
                 id="who-wrote"

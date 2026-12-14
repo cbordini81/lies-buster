@@ -954,10 +954,7 @@ export default function Home() {
                   a second step the person thought they had finished. */}
               <div className="mt-4">
                 <label htmlFor="who-wrote" className="mb-1.5 block text-[13px] font-medium text-neutral-300">
-                  {t("analyze.whoWrote")}{" "}
-                  <span className="font-normal text-neutral-500">
-                    {lang === "it" ? "(facoltativo)" : lang === "es" ? "(opcional)" : "(optional)"}
-                  </span>
+                  {t("analyze.whoWrote")}
                 </label>
                 <input
                   id="who-wrote"
