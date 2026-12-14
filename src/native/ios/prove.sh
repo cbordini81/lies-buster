@@ -1,0 +1,51 @@
+#!/bin/bash
+# Everything, in one run, on your Mac, with nothing uploaded.
+#
+#     cd native/ios
+#     bash prove.sh
+#
+# It runs the whole chain and prints one verdict at the end: the source checks,
+# the share path executed in Node, the share decisions executed in Swift, the
+# full file audit, and then the simulator — Safari, the share sheet, and tapping
+# "Lies Buster" in it. No TestFlight, no archive, nothing touched on the phone.
+#
+# The transcript is also written to build/proof.txt, so it can be pasted back.
+set -uo pipefail
+cd "$(dirname "$0")" || exit 1
+
+mkdir -p build
+LOG="$PWD/build/proof.txt"
+: > "$LOG"
+
+say() { printf '\n\033[1m%s\033[0m\n' "$*"; }
+run() {
+  # Every stage is run and recorded, and its own verdict is what counts: a stage
+  # that fails is not hidden by the ones after it.
+  printf '\n===== %s =====\n' "$1" | tee -a "$LOG"
+  shift
+  if "$@" 2>&1 | tee -a "$LOG"; then
+    return 0
+  fi
+  FAILED=$((FAILED + 1))
+  return 0
+}
+
+FAILED=0
+printf 'Lies Buster — mechanical proof\n%s\n' "$(date)" | tee -a "$LOG"
+
+run "1. Source cross-checks (handlers, bridge, scheme, bundle ids, rule, versions, share path, Swift decisions, parse, file audit)" \
+  bash check-bridge.sh
+
+run "2. The share decisions, compiled and executed in Swift" bash -c '
+  swiftc -O ShareHandoff.swift tests/ShareHandoffTests.swift -o /tmp/lb-share-tests && /tmp/lb-share-tests'
+
+run "3. The share sheet, asked of iOS in the simulator" bash run-share-sheet-test.sh
+
+say "Verdict"
+if [ "$FAILED" -gt 0 ]; then
+  printf '\033[31m%d stage(s) failed.\033[0m Nothing was uploaded.\n' "$FAILED" | tee -a "$LOG"
+  printf 'Transcript: %s\n' "$LOG"
+  exit 1
+fi
+printf '\033[32mEvery stage passed.\033[0m\n' | tee -a "$LOG"
+printf 'Transcript: %s\n' "$LOG"
