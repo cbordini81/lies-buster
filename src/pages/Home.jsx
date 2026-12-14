@@ -1186,16 +1186,11 @@ export default function Home() {
         <p className="text-sm text-neutral-300 leading-relaxed">
           {t("app.footer")}
         </p>
-        {/* The name of this build, so this exact version can be recognised at a
-            glance on any tab while older versions are previewed. */}
         <RelatedReading className="mt-4" />
         <LegalLinks className="mt-4" />
         <p className="mt-3 text-[13px] text-neutral-300">
           © 2026 Lies Buster™. All rights reserved.
         </p>
-        <span className="inline-block mt-3 px-2.5 py-1 rounded-full border border-neutral-800 bg-neutral-900/60 text-[11px] font-medium tracking-[0.18em] text-neutral-400 select-none">
-          Buster26/12
-        </span>
       </footer>
 
       {rewardQueue.length > 0 && !showBunny &&
