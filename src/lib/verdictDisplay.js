@@ -51,19 +51,26 @@ const VERDICTS = {
   },
 };
 
-// Returns a plain-word description of how many deceptive markers fired. The
-// thresholds are the analyser's own severity bands, so the pill under the score
-// never disagrees with the summary written above it: a weight of 18 used to read
-// "condemning" here while the summary still called it "concerning density".
-export function getMarkerBand(triggeredCount, lang = "en") {
-  const n = triggeredCount || 0;
+// Returns a plain-word description of how many deceptive markers fired, read off
+// the weighted total the score itself is built from.
+//
+// The thresholds are the summary's own: 0 / 2 / 6 / 12 / 17 / 21, the last of
+// which is where the score reaches its ceiling (90 ÷ 4.18 ≈ 21.5). They used to
+// be 3 / 9 / 16 / 25 / 32 — an older engine's numbers — and the pill beside the
+// summary then contradicted it: a message weighing 3 was called "a moderate
+// cluster" in the summary above an "absence of definitive markers", and one
+// weighing 22 was called "overwhelming" above a "substantial presence". Both
+// readings come from the same message, so they now move together, with the
+// summary's seven bands folded onto the pill's six.
+export function getMarkerBand(weightedCount, lang = "en") {
+  const n = weightedCount || 0;
   const bands = BANDS[lang] || BANDS.en;
   let phrase;
-  if (n <= 3) phrase = bands[0];
-  else if (n <= 9) phrase = bands[1];
-  else if (n <= 16) phrase = bands[2];
-  else if (n <= 25) phrase = bands[3];
-  else if (n <= 32) phrase = bands[4];
+  if (n <= 0) phrase = bands[0];
+  else if (n <= 2) phrase = bands[1];
+  else if (n <= 6) phrase = bands[2];
+  else if (n <= 17) phrase = bands[3];
+  else if (n <= 21) phrase = bands[4];
   else phrase = bands[5];
   return phrase.charAt(0).toUpperCase() + phrase.slice(1);
 }
