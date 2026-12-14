@@ -149,6 +149,7 @@ xcodebuild archive \
   -authenticationKeyID "$ASC_KEY_ID" \
   -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
   DEVELOPMENT_TEAM="$TEAM_ID" \
+  MARKETING_VERSION="4.4" \
   CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
   CODE_SIGN_STYLE=Automatic 2>&1 | tee "$BUILD_LOG"
 ARCHIVE_STATUS=${PIPESTATUS[0]}
@@ -183,6 +184,9 @@ APPEX_PLIST="$APPEX/Info.plist"
 # Read out of the archive that was just built, so a stale checkout or a target
 # that quietly failed to build can never be uploaded again.
 read_plist() {
+  # PlistBuddy prints "File Doesn't Exist, Will Create: …" on stdout, so a
+  # missing file used to be read as the value it was looking for.
+  [ -f "$1" ] || return 0
   /usr/libexec/PlistBuddy -c "Print $2" "$1" 2>/dev/null || true
 }
 
@@ -282,7 +286,10 @@ say "Checking the exported .ipa"
 IPA_DIR="$BUILD_DIR/ipa-check"
 rm -rf "$IPA_DIR"
 mkdir -p "$IPA_DIR"
-unzip -q -o "$IPA" 'Payload/*/PlugIns/ShareExtension.appex/*' -d "$IPA_DIR" 2>/dev/null || true
+# The app's own Info.plist is read below to compare versions, so it has to come
+# out of the package too — without it the comparison read PlistBuddy's "file does
+# not exist" message and reported a version mismatch that did not exist.
+unzip -q -o "$IPA" 'Payload/*/Info.plist' 'Payload/*/PlugIns/ShareExtension.appex/*' -d "$IPA_DIR" 2>/dev/null || true
 IPA_APP="$(find "$IPA_DIR/Payload" -maxdepth 1 -name '*.app' 2>/dev/null | head -n 1)"
 IPA_APPEX="$IPA_APP/PlugIns/ShareExtension.appex"
 [ -d "$IPA_APPEX" ] \
