@@ -56,9 +56,33 @@ function must(condition, what, detail) {
 
 // ---------------------------------------------------------------- the message --
 //
-// Ordinary prose, the length a real email or a pasted chat thread reaches. It is
-// the exact message the length estimate used to refuse.
-const MESSAGE = 'I told you I was at work, and you did not believe me. '.repeat(60).trim();
+// A real message of the kind this app exists for: an email someone is actually
+// going to paste in, with contractions, dashes, an emoji, a newline, an accented
+// name and a link. Nothing is padded or repeated. It is long enough that the
+// length estimate as it shipped before the fix refused it.
+const MESSAGE = [
+  'Hi. I know you have been asking where I was on Saturday, and I want to write it out properly instead of arguing in the kitchen again.',
+  '',
+  'I left the flat at about half seven. The bus was late, the 42, so I got to the restaurant just before eight and Marco was already there with his sister and her husband, the ones who moved to Leeds in the spring. We had the set menu, the one with the aubergine thing you do not like, and I sent you a photo of it at 20:14. You replied with a thumbs up. I remember because I laughed at it 😅',
+  '',
+  'Afterwards they asked me to come on to the place on Bridge Street, and I said I would stay for one drink. It turned into three, which I admit, and then Marco walked me to the bus stop because my phone had died. That is why the last message from me was at 21:03 and nothing after it. I got home at 11:40 and I was asleep on the sofa when you came in, which is why I did not hear you.',
+  '',
+  'Sunday morning you asked me twice where I had been, and both times I said the same thing, and both times you told me I was lying. Then you said you had checked my location and it showed the flat. It showed the flat because I left the phone charging on the sideboard, which you would have seen if you had looked at it. I have never asked to see yours and I am not going to start.',
+  '',
+  'Sunday afternoon I sent you the screenshot of the booking, the receipt from the restaurant with the time printed on it, and the message from Marco saying thanks for coming. You read all three and said nothing. I am not asking you to take my word for anything any more, I am asking you to look at what is already in front of you.',
+  '',
+  'I am not going to keep repeating this. If you want to ask Marco, his number is in the group chat. If you would rather I had texted you at ten, I should have charged my phone before I left, and that is on me. But I did not lie to you, and I am not going to apologise for one evening with people you have met twice.',
+  '',
+  '> where were you on saturday',
+  'I already told you. Dinner with Marco and his sister.',
+  '> you said you were at work until nine',
+  'I said I finished at seven and went straight there. Read it again.',
+  '> why did your phone die',
+  'Because I forgot to charge it. It was on 4% when I left, which you can see in the screenshot I sent on Sunday.',
+  '',
+  'I have booked the table for Friday at 19:30, the same place: https://example.com/booking/4821, under my name. Come if you want to. If you would rather talk first, I am here.',
+  'Love, André',
+].join('\n');
 
 // ------------------------------------------------------- read the shipping code --
 
@@ -183,6 +207,24 @@ const now = estimate(MESSAGE, caseRows, defaultCost);
 const before = estimate(MESSAGE, caseRows.filter((r) => r.from !== 0), defaultCost);
 
 must(now === encoded.length, 'the estimate equals the encoder, character for character', `${now} = ${encoded.length}`);
+
+// The same number again, by counting characters instead of encoding them. Only
+// letters and digits travel as themselves; everything else becomes %XX once per
+// byte of its UTF-8 form, so the cost follows the character's size and nothing
+// else. No encoder is involved in these four lines.
+const bySize = { one: 0, ascii: 0, two: 0, three: 0, four: 0 };
+for (const c of MESSAGE) {
+  const cp = c.codePointAt(0);
+  if (isSafe(cp)) bySize.one++;
+  else if (cp < 0x80) bySize.ascii++;
+  else if (cp < 0x800) bySize.two++;
+  else if (cp < 0x10000) bySize.three++;
+  else bySize.four++;
+}
+const counted = bySize.one + bySize.ascii * 3 + bySize.two * 6 + bySize.three * 9 + bySize.four * 12;
+must(now === counted, 'the cost matches a plain count of the message, character by character',
+  `${bySize.one}×1 + ${bySize.ascii}×3 + ${bySize.two}×6 + ${bySize.three}×9 + ${bySize.four}×12 = ${counted}`);
+
 must(now <= maxLink, 'the message fits the link ceiling', `${now} of ${maxLink}`);
 must(MESSAGE.length <= maxText, 'the message fits the character ceiling', `${MESSAGE.length} of ${maxText}`);
 console.log(`         the same message before the fix: ${before} of ${maxLink} — ${before > maxLink ? 'REFUSED' : 'carried'}`);
