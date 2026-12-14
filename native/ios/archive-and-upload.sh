@@ -98,8 +98,12 @@ grep -q 'BEGIN PRIVATE KEY' "$KEY_PATH" \
   || die "That was not a .p8 key — it must include the BEGIN PRIVATE KEY and END PRIVATE KEY lines. Delete $KEY_PATH and run this again."
 
 # ---------------------------------------------------------------- tools ----
-command -v brew >/dev/null 2>&1 \
-  || die "Homebrew is missing. Install it from https://brew.sh, then run this again."
+# Homebrew is only the installer. A Mac that already has both tools is never
+# asked for it, and one that has neither is told exactly what to install.
+if ! command -v xcodegen >/dev/null 2>&1 || ! command -v fastlane >/dev/null 2>&1; then
+  command -v brew >/dev/null 2>&1 \
+    || die "Homebrew is missing, and it is what installs xcodegen and fastlane. Install it from https://brew.sh, then run this again."
+fi
 command -v xcodegen >/dev/null 2>&1 || { say "Installing xcodegen";  brew install xcodegen; }
 command -v fastlane >/dev/null 2>&1 || { say "Installing fastlane";  brew install fastlane; }
 
