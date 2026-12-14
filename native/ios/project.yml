@@ -77,6 +77,13 @@ targets:
       path: LiesBuster-Info.plist
       properties:
         CFBundleDisplayName: Lies Buster
+        # What the binary reports as its version and build. Left out, XcodeGen
+        # writes its own default of 1.0 into the Info.plist, and 1.0 is a train
+        # Apple closed long ago: every archive and export succeeded and the
+        # upload was then refused for it. Read from the build settings, which are
+        # what archive-and-upload.sh sets on every run.
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
         # All four, on both device families: iPad multitasking requires them,
@@ -156,6 +163,11 @@ targets:
       path: ShareExtension-Info.plist
       properties:
         CFBundleDisplayName: Lies Buster
+        # Same two keys as the app, from the same build settings: iOS ignores an
+        # extension whose version differs from its app's, and this way the two
+        # can never drift apart.
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         # XPC!, written out. This used to be a build variable defined nowhere in
         # the project, so the built extension carried the literal variable text
         # instead of XPC!. iOS will not load an app extension whose package type
