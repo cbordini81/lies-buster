@@ -172,19 +172,19 @@ jobs:
       # entry exists is already proven, and still blocks: the extension is built,
       # embedded and signed, its principal class is in the shipped binary, and its
       # activation rule is the OR predicate. Those stop the build; this reports.
-      - name: Ask iOS whether the share sheet lists the app (advisory)
-        working-directory: native/ios
-        continue-on-error: true
-        # Twelve minutes, and then it is over. Uncapped, this step ran past half
-        # an hour on a runner and the archive never started at all: the simulator
-        # boot, a full Debug build and the test's own waits stack up, and the job
-        # would have died on its 90 minute limit before uploading anything.
-        timeout-minutes: 12
-        env:
-          SHARE_SHEET_REQUIRED: "0"
-        run: |
-          set -euo pipefail
-          bash run-share-sheet-test.sh
+      # The simulator share-sheet test is not run on this machine.
+      #
+      # It is the only check that asks iOS itself whether the entry appears in a
+      # real share sheet, and it has never finished here: uncapped it ran past
+      # half an hour, capped at twelve minutes it still did not end, and either
+      # way the archive never started — a build that could not be uploaded
+      # because a test of the test harness would not stop.
+      #
+      # It is still in the repository, and archive-and-upload.sh runs it on a Mac
+      # before uploading from there. What blocks this build is the part that
+      # decides whether the entry exists at all: verify-appex.sh in the pre-flight
+      # (embedded, signed, principal class in the binary, OR predicate) and the
+      # archive check below, which reads the rule out of the finished .appex.
 
       - name: Archive
         working-directory: native/ios
