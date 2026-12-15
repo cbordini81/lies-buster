@@ -317,6 +317,12 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.liesbuster.uitests
         # Which app the test launches and brings to the front.
         TEST_TARGET_NAME: LiesBuster
+        # A test bundle has no plist of its own in this repository, and iOS
+        # refuses to sign a target that has none: the run stopped with "the
+        # target does not have an Info.plist file" before a single test ran.
+        # Letting Xcode generate it is the supported answer for a test target —
+        # there is nothing in it to configure.
+        GENERATE_INFOPLIST_FILE: YES
 
 # A shared scheme, so `xcodebuild -scheme LiesBuster` works on a freshly
 # generated project with nothing opened in Xcode first. Xcode only creates
