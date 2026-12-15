@@ -71,6 +71,13 @@ struct BustMessageIntent: AppIntent {
 
 // What the person sees when the intent cannot do its job. Both cases are ones a
 // person can act on, and neither is a silent no-op.
+// The protocol and the resource type it returns are iOS 16, and this app still
+// supports iOS 15. Without the annotation the whole app fails to compile for the
+// older target — "'LocalizedStringResource' is only available in iOS 16 or
+// newer" — which is what stopped the first build that ever reached the compiler.
+// Every use of this error is inside BustMessageIntent, which is 16-only itself,
+// so guarding it here changes nothing that can run on a 15 device.
+@available(iOS 16.0, *)
 enum BustIntentError: Swift.Error, CustomLocalizedStringResourceConvertible {
     case nothingToRead
     case tooLong
