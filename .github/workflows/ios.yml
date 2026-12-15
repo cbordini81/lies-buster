@@ -58,7 +58,7 @@ on:
 
 jobs:
   testflight:
-    runs-on: macos-15
+    runs-on: macos-26
     # Raised from 60. The last stage now waits for Apple to finish processing
     # the build instead of walking away the moment the bytes are handed over, and
     # that wait can run twenty minutes on its own.
