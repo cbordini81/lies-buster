@@ -160,7 +160,7 @@ final class ShareViewController: UIViewController {
             .compactMap { $0.attributedContentText?.string }
             .first { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
-        read(providers, at: 0) { [weak self] found in
+        read(providers, at: 0, caption: caption) { [weak self] found in
             DispatchQueue.main.async { self?.accept(found ?? caption) }
         }
 
@@ -177,7 +177,7 @@ final class ShareViewController: UIViewController {
     // Text first, then a link, then the next attachment. An image is skipped on
     // purpose: it carries no words, and reading one as UTF-8 is what turned a
     // photo with a caption into "no text to read".
-    private func read(_ providers: [NSItemProvider], at index: Int, done: @escaping (String?) -> Void) {
+    private func read(_ providers: [NSItemProvider], at index: Int, caption: String?, done: @escaping (String?) -> Void) {
         guard index < providers.count else {
             done(nil)
             return
@@ -187,12 +187,26 @@ final class ShareViewController: UIViewController {
         // Checked by conformance rather than by one exact identifier: apps share
         // text as public.plain-text, public.utf8-plain-text and public.text
         // interchangeably, and an exact match finds nothing for two of them.
+        // The words a photo post carries, taken before the link beside them.
+        // A text attachment still wins: in a message that carries a link, the
+        // text is the message. Here there is no text, only a picture, a caption
+        // and the address of the post — and the caption is the part someone
+        // wrote. Reading the address instead handed the analyser a web link and
+        // dropped the message.
+        let hasText = identifiers.contains { UTType($0)?.conforms(to: .plainText) == true }
+        if !hasText,
+           identifiers.contains(where: { UTType($0)?.conforms(to: .image) == true }),
+           let caption = caption,
+           !caption.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            done(caption)
+            return
+        }
         let chosen = identifiers.first(where: { UTType($0)?.conforms(to: .plainText) == true })
             ?? identifiers.first(where: {
                 UTType($0)?.conforms(to: .url) == true && $0 != UTType.fileURL.identifier
             })
         guard let identifier = chosen else {
-            read(providers, at: index + 1, done: done)
+            read(providers, at: index + 1, caption: caption, done: done)
             return
         }
 
@@ -210,7 +224,7 @@ final class ShareViewController: UIViewController {
                     done(text)
                     return
                 }
-                self?.read(providers, at: index + 1, done: done)
+                self?.read(providers, at: index + 1, caption: caption, done: done)
             }
         }
     }

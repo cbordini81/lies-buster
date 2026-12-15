@@ -146,7 +146,7 @@ must(/\$0 != UTType\.fileURL\.identifier/.test(controller),
 must(/provider\.loadItem/.test(controller), 'the first way in is loadItem');
 must(/provider\.loadDataRepresentation/.test(controller),
   'the second way in covers a provider that serves only bytes');
-must(/read\(providers, at: index \+ 1, done: done\)/.test(controller),
+must(/read\(providers, at: index \+ 1,( caption: caption,)? done: done\)/.test(controller),
   'every attachment is tried, not only the first');
 must(/attributedContentText\?\.string/.test(controller),
   'the caption an app attaches beside a photo or link is the last resort');

@@ -345,7 +345,7 @@ console.log('4. The extension reads what the apps hand over');
 const controller = readFileSync(join(IOS, 'ShareViewController.swift'), 'utf8');
 
 const chain = [
-  ['it tries every attachment, not only the first', /read\(providers, at: index \+ 1, done: done\)/],
+  ['it tries every attachment, not only the first', /read\(providers, at: index \+ 1,( caption: caption,)? done: done\)/],
   ['it falls back to a data representation when loadItem gives nothing', /loadDataRepresentation\(forTypeIdentifier: identifier\)/],
   ['it reads an attributed string, which several apps send', /as\? NSAttributedString/],
   ['it prefers text, then a link', /conforms\(to: \.plainText\)[\s\S]{0,200}conforms\(to: \.url\)/],

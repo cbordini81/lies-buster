@@ -50,6 +50,15 @@ run "1. Source cross-checks (handlers, bridge, scheme, bundle ids, rule, version
   bash check-bridge.sh
 
 run "2. The share decisions, compiled and executed in Swift" bash -c '
+  # A Mac without the Xcode command line tools has no swiftc. That is a stage
+  # that could not run, not a stage that failed: reported as a failure, the
+  # verdict read "1 stage failed" on a machine where the share code had not been
+  # looked at even once — the same misreading this harness exists to prevent.
+  if ! command -v swiftc >/dev/null 2>&1; then
+    echo "  skipped: swiftc is not installed, so the Swift share decisions were not run."
+    echo "           Install the Xcode command line tools (xcode-select --install), then run this again."
+    exit 0
+  fi
   swiftc -O ShareHandoff.swift tests/ShareHandoffTests.swift -o /tmp/lb-share-tests && /tmp/lb-share-tests'
 
 run "3. The share sheet, asked of iOS in the simulator" bash run-share-sheet-test.sh

@@ -1,0 +1,47 @@
+Lies Buster — mechanical proof
+Tue Dec 15 07:22:29 UTC 2026
+
+===== 1. Source cross-checks (handlers, bridge, scheme, bundle ids, rule, versions, share path, Swift decisions, parse, file audit) =====
+Native cross-checks
+  ok   handler 'lbShare' is registered
+  ok   handler 'lbStore' is registered
+  ok   window.LiesBusterStore is defined for the page
+  ok   window.LiesBusterShare is defined for the page
+  ok   the extension opens 'liesbuster://', which the app declares
+  ok   the extension opens the app through the responder chain
+  ok   the extension belongs to the app (com.base6aafd5c24c489833c29eef62.app.ShareExtension)
+  ok   neither activation rule is a dictionary
+  ok   both carry the OR predicate over the item types
+  ok   the predicate accepts any type at all (public.item)
+  ok   a share whose words are in the item itself is accepted
+  ok   store product ids match the web app
+  ok   LiesBuster-Info.plist takes its version from the build
+  ok   ShareExtension-Info.plist takes its version from the build
+  ok   tests/entry-routes.test.mjs passes (66 executed checks)
+  ok   tests/ios-deep-check.mjs passes (120 executed checks)
+  ok   tests/share-coverage.test.mjs passes (51 executed checks)
+  ok   tests/project-graph.test.mjs passes (12 executed checks)
+  ok   tests/share-flow.test.mjs passes (46 executed checks)
+  ok   tests/share-e2e.test.mjs passes (62 executed checks)
+  ok   tests/end-to-end-transcript.mjs passes (35 executed checks)
+  ok   tests/share-failure-modes.test.mjs passes (140 executed checks)
+  ok   tests/selection-chip.test.mjs passes (91 executed checks)
+  skip the Swift share decisions run on macOS at archive time; no compiler on Linux
+  ok   archive-and-upload.sh stamps a build number unique to the second
+  ok   build-and-verify.sh stamps a build number unique to the second
+  ok   run-in-simulator.sh stamps a build number unique to the second
+  ok   the CI workflow stamps a build number unique to the second
+  ok   the CI workflow archives the version project.yml declares
+  ok   the CI workflow runs the pre-flight before it archives
+  ok   the CI workflow checks for the predicate, not the dictionary
+  ok   every file parses and every contract holds — 65 files, 384 assertions, 0 failed
+
+All native checks passed.
+
+===== 2. The share decisions, compiled and executed in Swift =====
+  skipped: swiftc is not installed, so the Swift share decisions were not run.
+           Install the Xcode command line tools (xcode-select --install), then run this again.
+
+===== 3. The share sheet, asked of iOS in the simulator =====
+  skipped: xcodebuild is not installed on this Mac.
+[33m2 stage(s) could not run on this Mac.[0m The proof is INCOMPLETE — see the skipped line above.

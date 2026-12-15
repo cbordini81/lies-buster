@@ -274,6 +274,11 @@ function auditShareController(file) {
   // exactly one place, inside the app.
   check(!/URLSession|fetch\(|deceptionAnalyze|InvokeLLM/.test(text), 'no network call and no analysis in the extension');
   check(/no text to read|has no text/i.test(text), 'a share with no text says so instead of opening an empty box');
+  // A photo post carries the words someone wrote in the caption and the post's
+  // address beside it. Reading the address handed the analyser a web link and
+  // dropped the caption, which is the message.
+  check(/conforms\(to: \.image\)/.test(text) && /done\(caption\)/.test(text),
+    'a caption beside a picture is taken instead of the post link');
 
   const cls = (text.match(/final class (\w+): UIViewController/) || [])[1];
   check(!!cls, `view controller class is ${cls}`);
@@ -598,6 +603,14 @@ if (typeof rule === 'string') {
   check(rule.includes('"public.item"'), 'the predicate names the root type, so nothing unanticipated is turned away');
   check(rule.includes('attributedContentText'), 'the predicate accepts a share whose words are in the item itself');
 }
+// xcodegen WRITES ShareExtension-Info.plist from project.yml on every build, so
+// the checked-in plist is only a template and the copy that actually ships is
+// the one in project.yml. If the two drift, every rule check above reads the
+// plist and passes while the built extension carries a different rule — the
+// same silent shape as the dictionary fault, one layer further back.
+const ymlRule = (projectYml.match(/NSExtensionActivationRule:\s*'(.*?)'\s*$/m) || [])[1];
+check(typeof rule === 'string' && ymlRule === rule,
+  'project.yml, which rewrites that plist on every build, carries the identical rule');
 check(!JSON.stringify(rule).includes('TRUEPREDICATE'), 'no TRUEPREDICATE (Apple refuses it on upload)');
 
 // Both bundles version from the build, so they can never drift apart.
@@ -719,6 +732,12 @@ check(/tests\/audit-all\.mjs/.test(preflight), 'the pre-flight runs this audit')
 // Without it the pre-flight would go back to only matching strings, which is how
 // a dead keyboard button passed every check that existed.
 check(/tests\/ios-deep-check\.mjs/.test(preflight), 'the pre-flight runs the deep semantic check');
+// A stage whose tool is missing is a stage that could not run, not one that
+// failed. Reported as a failure, a Mac without the command line tools printed
+// "1 stage failed" over share code nothing had looked at.
+const prover = readFileSync(join(IOS, 'prove.sh'), 'utf8');
+check(/command -v swiftc/.test(prover),
+  'prove.sh records a missing compiler as a stage that could not run, not a failure');
 const archiver = readFileSync(join(IOS, 'archive-and-upload.sh'), 'utf8');
 check(/bash check-bridge\.sh/.test(archiver), 'the archive script runs the pre-flight before building');
 check(/codesign -d --entitlements/.test(archiver), 'the archive script reads the signature off the built product');
