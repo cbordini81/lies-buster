@@ -1,5 +1,5 @@
 Lies Buster — mechanical proof
-Tue Dec 15 07:22:29 UTC 2026
+Tue Dec 15 07:26:55 UTC 2026
 
 ===== 1. Source cross-checks (handlers, bridge, scheme, bundle ids, rule, versions, share path, Swift decisions, parse, file audit) =====
 Native cross-checks
