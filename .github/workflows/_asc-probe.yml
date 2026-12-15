@@ -12,36 +12,30 @@ jobs:
           APPLE_ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
         run: |
           cat > /tmp/state.py <<'PY'
-          import crypto, json, os, urllib.request, time
+          import base64, json, os, subprocess, tempfile, time, urllib.request
           key = os.environ["APPLE_ASC_KEY"].replace("\\n", "\n")
           kid = os.environ["APPLE_KEY_ID"]; iss = os.environ["APPLE_ISSUER_ID"]
-          def b64(o): return __import__("base64").urlsafe_b64encode(json.dumps(o).encode()).rstrip(b"=").decode()
-          h = b64({"alg":"ES256","kid":kid,"typ":"JWT"}); p = b64({"iss":iss,"iat":int(time.time()),"exp":int(time.time())+600,"aud":"appstoreconnect-v1"})
-          sig = crypto.Signature(crypto.hash.SHA256(), key)
-          # Use cryptography-free approach: openssl
-          import subprocess, tempfile
+          def b64(o): return base64.urlsafe_b64encode(json.dumps(o).encode()).rstrip(b"=").decode()
+          h = b64({"alg":"ES256","kid":kid,"typ":"JWT"})
+          p = b64({"iss":iss,"iat":int(time.time()),"exp":int(time.time())+600,"aud":"appstoreconnect-v1"})
           with tempfile.NamedTemporaryFile("w", suffix=".p8", delete=False) as f:
               f.write(key); path = f.name
-          sig = subprocess.run(["openssl","dgst","-sha256","-sign",path], input=f"{h}.{p}".encode(), capture_output=True).stdout
-          import base64
-          jwt = f"{h}.{p}." + base64.urlsafe_b64encode(sig).rstrip(b"=").decode()
+          sig = subprocess.run(["openssl","dgst","-sha256","-sign",path], input=("%s.%s" % (h,p)).encode(), capture_output=True)
+          if not sig.stdout: print("SIGN FAILED", sig.stderr.decode()[:300]); raise SystemExit(1)
+          jwt = "%s.%s.%s" % (h, p, base64.urlsafe_b64encode(sig.stdout).rstrip(b"=").decode())
           def get(u):
               r = urllib.request.Request("https://api.appstoreconnect.apple.com" + u, headers={"Authorization": "Bearer " + jwt})
               return json.load(urllib.request.urlopen(r))
           apps = get("/v1/apps?limit=5")
           app = apps["data"][0]
           print("APP:", app["attributes"]["name"], app["attributes"]["bundleId"])
-          vs = get(f"/v1/apps/{app['id']}/appStoreVersions?limit=8")
-          for v in vs["data"]:
-              print("VERSION:", v["attributes"]["versionString"], v["attributes"]["platform"], v["attributes"]["appStoreState"])
+          vs = get("/v1/apps/%s/appStoreVersions?limit=8" % app["id"])
+          for v in vs["data"]: print("VERSION:", v["attributes"]["versionString"], v["attributes"]["platform"], v["attributes"]["appStoreState"])
           t = [v for v in vs["data"] if v["attributes"]["versionString"] == "4.7"]
           if t:
-              b = get(f"/v1/appStoreVersions/{t[0]['id']}/builds?limit=5")
-              for x in b["data"]:
+              for x in get("/v1/appStoreVersions/%s/builds?limit=5" % t[0]["id"])["data"]:
                   print("ATTACHED:", x["attributes"]["version"], x["attributes"]["processingState"], x["attributes"]["uploadedDate"])
-          bs = get(f"/v1/builds?filter[app]={app['id']}&limit=6&sort=-uploadedDate")
-          for x in bs["data"]:
+          for x in get("/v1/builds?filter[app]=%s&limit=6&sort=-uploadedDate" % app["id"])["data"]:
               print("BUILD:", x["attributes"]["version"], x["attributes"]["processingState"], x["attributes"]["uploadedDate"])
-          
           PY
           python3 /tmp/state.py
