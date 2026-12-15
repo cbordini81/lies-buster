@@ -15,6 +15,10 @@
 		AA0000000000000000000045 /* BustIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000044 /* BustIntent.swift */; };
 		AA0000000000000000000043 /* ShareHandoff.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000041 /* ShareHandoff.swift */; };
 		AA0000000000000000000018 /* ShareExtension.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000007 /* ShareExtension.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		AA0000000000000000000047 /* KeyboardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000046 /* KeyboardViewController.swift */; };
+		AA0000000000000000000048 /* ShareHandoff.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000041 /* ShareHandoff.swift */; };
+		AA0000000000000000000049 /* LiesBusterKeyboard.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000050 /* LiesBusterKeyboard.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		AA0000000000000000000051 /* ShareSheetUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000052 /* ShareSheetUITests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -24,6 +28,20 @@
 			proxyType = 1;
 			remoteGlobalIDString = AA0000000000000000000005;
 			remoteInfo = ShareExtension;
+		};
+		AA0000000000000000000053 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AA0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AA0000000000000000000059;
+			remoteInfo = LiesBusterKeyboard;
+		};
+		AA0000000000000000000054 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AA0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AA0000000000000000000004;
+			remoteInfo = LiesBuster;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -35,6 +53,7 @@
 			dstSubfolderSpec = 13;
 			files = (
 				AA0000000000000000000018 /* ShareExtension.appex in Embed App Extensions */,
+				AA0000000000000000000049 /* LiesBusterKeyboard.appex in Embed App Extensions */,
 			);
 			name = "Embed App Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -54,6 +73,11 @@
 		AA0000000000000000000013 /* LiesBuster.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = LiesBuster.entitlements; sourceTree = "<group>"; };
 		AA0000000000000000000014 /* ShareExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ShareExtension.entitlements; sourceTree = "<group>"; };
 		AA0000000000000000000038 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		AA0000000000000000000046 /* KeyboardViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keyboard/KeyboardViewController.swift; sourceTree = "<group>"; };
+		AA0000000000000000000050 /* LiesBusterKeyboard.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = LiesBusterKeyboard.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA0000000000000000000052 /* ShareSheetUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareSheetUITests.swift; sourceTree = "<group>"; };
+		AA0000000000000000000055 /* Keyboard-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Keyboard/Keyboard-Info.plist; sourceTree = "<group>"; };
+		AA0000000000000000000056 /* LiesBusterUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LiesBusterUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -65,6 +89,20 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		AA0000000000000000000024 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA0000000000000000000057 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA0000000000000000000058 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -83,8 +121,11 @@
 				AA0000000000000000000010 /* ShareViewController.swift */,
 				AA0000000000000000000041 /* ShareHandoff.swift */,
 				AA0000000000000000000044 /* BustIntent.swift */,
+				AA0000000000000000000046 /* KeyboardViewController.swift */,
+				AA0000000000000000000052 /* ShareSheetUITests.swift */,
 				AA0000000000000000000011 /* LiesBuster-Info.plist */,
 				AA0000000000000000000012 /* ShareExtension-Info.plist */,
+				AA0000000000000000000055 /* Keyboard-Info.plist */,
 				AA0000000000000000000013 /* LiesBuster.entitlements */,
 				AA0000000000000000000014 /* ShareExtension.entitlements */,
 				AA0000000000000000000003 /* Products */,
@@ -96,6 +137,8 @@
 			children = (
 				AA0000000000000000000006 /* LiesBuster.app */,
 				AA0000000000000000000007 /* ShareExtension.appex */,
+				AA0000000000000000000050 /* LiesBusterKeyboard.appex */,
+				AA0000000000000000000056 /* LiesBusterUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -117,6 +160,7 @@
 			);
 			dependencies = (
 				AA0000000000000000000026 /* PBXTargetDependency */,
+				AA000000000000000000005F /* PBXTargetDependency */,
 			);
 			name = LiesBuster;
 			productName = LiesBuster;
@@ -140,6 +184,41 @@
 			productReference = AA0000000000000000000007 /* ShareExtension.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		AA0000000000000000000059 /* LiesBusterKeyboard */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA0000000000000000000065 /* Build configuration list for PBXNativeTarget "LiesBusterKeyboard" */;
+			buildPhases = (
+				AA000000000000000000005D /* Sources */,
+				AA0000000000000000000057 /* Frameworks */,
+				AA000000000000000000005B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LiesBusterKeyboard;
+			productName = LiesBusterKeyboard;
+			productReference = AA0000000000000000000050 /* LiesBusterKeyboard.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		AA000000000000000000005A /* LiesBusterUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA0000000000000000000066 /* Build configuration list for PBXNativeTarget "LiesBusterUITests" */;
+			buildPhases = (
+				AA000000000000000000005E /* Sources */,
+				AA0000000000000000000058 /* Frameworks */,
+				AA000000000000000000005C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AA0000000000000000000060 /* PBXTargetDependency */,
+			);
+			name = LiesBusterUITests;
+			productName = LiesBusterUITests;
+			productReference = AA0000000000000000000056 /* LiesBusterUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -154,6 +233,13 @@
 					};
 					AA0000000000000000000005 = {
 						CreatedOnToolsVersion = 15.0;
+					};
+					AA0000000000000000000059 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+					AA000000000000000000005A = {
+						CreatedOnToolsVersion = 15.0;
+						TestTargetID = AA0000000000000000000004;
 					};
 				};
 			};
@@ -172,6 +258,8 @@
 			targets = (
 				AA0000000000000000000004 /* LiesBuster */,
 				AA0000000000000000000005 /* ShareExtension */,
+				AA0000000000000000000059 /* LiesBusterKeyboard */,
+				AA000000000000000000005A /* LiesBusterUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -187,6 +275,20 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		AA0000000000000000000025 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA000000000000000000005B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA000000000000000000005C /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -233,6 +335,23 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AA000000000000000000005D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA0000000000000000000047 /* KeyboardViewController.swift in Sources */,
+				AA0000000000000000000048 /* ShareHandoff.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA000000000000000000005E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA0000000000000000000051 /* ShareSheetUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -240,6 +359,16 @@
 			isa = PBXTargetDependency;
 			target = AA0000000000000000000005 /* ShareExtension */;
 			targetProxy = AA0000000000000000000027 /* PBXContainerItemProxy */;
+		};
+		AA000000000000000000005F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AA0000000000000000000059 /* LiesBusterKeyboard */;
+			targetProxy = AA0000000000000000000053 /* PBXContainerItemProxy */;
+		};
+		AA0000000000000000000060 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AA0000000000000000000004 /* LiesBuster */;
+			targetProxy = AA0000000000000000000054 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -396,6 +525,82 @@
 			};
 			name = Release;
 		};
+		AA0000000000000000000061 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 17;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "Keyboard/Keyboard-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 4.7;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.base6aafd5c24c489833c29eef62.app.Keyboard";
+				PRODUCT_MODULE_NAME = LiesBusterKeyboard;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		AA0000000000000000000062 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 17;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "Keyboard/Keyboard-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 4.7;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.base6aafd5c24c489833c29eef62.app.Keyboard";
+				PRODUCT_MODULE_NAME = LiesBusterKeyboard;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		AA0000000000000000000063 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 17;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 4.7;
+				PRODUCT_BUNDLE_IDENTIFIER = com.liesbuster.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = LiesBuster;
+			};
+			name = Debug;
+		};
+		AA0000000000000000000064 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 17;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 4.7;
+				PRODUCT_BUNDLE_IDENTIFIER = com.liesbuster.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = LiesBuster;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -422,6 +627,24 @@
 			buildConfigurations = (
 				AA0000000000000000000035 /* Debug */,
 				AA0000000000000000000036 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AA0000000000000000000065 /* Build configuration list for PBXNativeTarget "LiesBusterKeyboard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA0000000000000000000061 /* Debug */,
+				AA0000000000000000000062 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AA0000000000000000000066 /* Build configuration list for PBXNativeTarget "LiesBusterUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA0000000000000000000063 /* Debug */,
+				AA0000000000000000000064 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

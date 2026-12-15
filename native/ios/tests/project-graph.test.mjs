@@ -121,7 +121,7 @@ for oid, body in objs.items():
     if lists:
         for cid in idlist(objs.get(lists.group(1), ''), 'buildConfigurations'):
             sb = block(objs.get(cid, ''), 'buildSettings')
-            for k in ('INFOPLIST_FILE', 'APPLICATION_EXTENSION_API_ONLY', 'SKIP_INSTALL', 'PRODUCT_BUNDLE_IDENTIFIER', 'PRODUCT_MODULE_NAME'):
+            for k in ('INFOPLIST_FILE', 'APPLICATION_EXTENSION_API_ONLY', 'SKIP_INSTALL', 'PRODUCT_BUNDLE_IDENTIFIER', 'PRODUCT_MODULE_NAME', 'TEST_TARGET_NAME'):
                 v = field(sb, k)
                 if v is not None:
                     settings[k] = v
@@ -285,6 +285,63 @@ check('the checked-in project matches what project.yml declares', () => {
         throw new Error(`${name}: ${r} is declared but not copied into the bundle`);
       }
     }
+  }
+});
+
+check('every target the source declares is in the project', () => {
+  // This is the drift that went unnoticed for the longest: project.yml grew the
+  // keyboard and the UI-test bundle while the committed project still described
+  // two targets. The checks above only ever looked for the app and the
+  // extension, so a project missing half its targets passed every one of them —
+  // and opening that copy in Xcode archived an app with no keyboard, which the
+  // build check then failed to find twenty minutes later.
+  const want = [
+    ['LiesBuster', 'com.apple.product-type.application'],
+    ['ShareExtension', 'com.apple.product-type.app-extension'],
+    ['LiesBusterKeyboard', 'com.apple.product-type.app-extension'],
+    ['LiesBusterUITests', 'com.apple.product-type.bundle.ui-testing'],
+  ];
+  for (const [name, kind] of want) {
+    const t = graph[name];
+    if (!t) {
+      throw new Error(`project.yml declares ${name}; the project has ${Object.keys(graph).join(', ') || 'nothing'}`);
+    }
+    if (t.productType !== kind) throw new Error(`${name} is ${t.productType}, not ${kind}`);
+  }
+});
+
+check('the keyboard is compiled, embedded and signed', () => {
+  const kb = graph.LiesBusterKeyboard;
+  const sources = filesIn(kb, 'PBXSourcesBuildPhase');
+  if (!sources.some((s) => s.endsWith('KeyboardViewController.swift'))) {
+    throw new Error(`the keyboard compiles ${sources.join(', ') || 'nothing'}`);
+  }
+  // Without this it cannot build the link the app reads, so its "Bust this"
+  // would open the app on an empty box.
+  if (!sources.includes('ShareHandoff.swift')) {
+    throw new Error('the keyboard does not compile ShareHandoff.swift');
+  }
+  const item = phase(app, 'PBXCopyFilesBuildPhase').files
+    .find((f) => (f.path || '').includes('LiesBusterKeyboard'));
+  if (!item) throw new Error('the keyboard is not embedded in the app, so it is never installed');
+  if (!item.flags.includes('CodeSignOnCopy')) {
+    throw new Error('the keyboard is copied without CodeSignOnCopy, so iOS will not register it');
+  }
+  // The plist names LiesBusterKeyboard.KeyboardViewController; the module has to
+  // be that name or iOS finds no such class and drops the keyboard in silence.
+  if (kb.settings.PRODUCT_MODULE_NAME !== 'LiesBusterKeyboard') {
+    throw new Error(`the module is ${kb.settings.PRODUCT_MODULE_NAME || 'unset'}`);
+  }
+});
+
+check('the UI test bundle drives the app', () => {
+  const t = graph.LiesBusterUITests;
+  const sources = filesIn(t, 'PBXSourcesBuildPhase');
+  if (!sources.some((s) => s.endsWith('ShareSheetUITests.swift'))) {
+    throw new Error(`the test bundle compiles ${sources.join(', ') || 'nothing'}`);
+  }
+  if (t.settings.TEST_TARGET_NAME !== 'LiesBuster') {
+    throw new Error(`TEST_TARGET_NAME is ${t.settings.TEST_TARGET_NAME || 'unset'}, so it drives no app`);
   }
 });
 
