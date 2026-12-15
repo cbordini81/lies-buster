@@ -190,7 +190,21 @@ if [ -z "$SWIFTC" ]; then
   fi
 else
   SWIFT_DIR="$(mktemp -d)"
-  if "$SWIFTC" -O ShareHandoff.swift tests/ShareHandoffTests.swift -o "$SWIFT_DIR/share-tests" 2>"$SWIFT_DIR/build.log" \
+  # The compiler is told which SDK to build against, and the deployment target is
+  # taken from that SDK's own version. Left to itself, swiftc builds for whatever
+  # version of macOS it happens to be running on — and when the installed Xcode is
+  # older than the machine's own macOS, it then asks for a standard library that
+  # toolchain does not have: "unable to load standard library for target
+  # 'arm64-apple-macosx15.0'". That is a fault of the machine, not of the code, and
+  # it stopped a build in which every real check had already passed.
+  SWIFT_SDK_VERSION="$(xcrun --sdk macosx --show-sdk-version 2>/dev/null || true)"
+  SWIFT_TARGET=""
+  if [ -n "$SWIFT_SDK_VERSION" ]; then
+    SWIFT_TARGET="-target $(uname -m)-apple-macosx${SWIFT_SDK_VERSION}"
+  fi
+  # Unquoted on purpose: two arguments when the SDK version was read, and nothing
+  # at all when it was not, which leaves the old behaviour in place.
+  if "$SWIFTC" -O $SWIFT_TARGET ShareHandoff.swift tests/ShareHandoffTests.swift -o "$SWIFT_DIR/share-tests" 2>"$SWIFT_DIR/build.log" \
      && "$SWIFT_DIR/share-tests" > "$SWIFT_DIR/run.log" 2>&1; then
     ok "share decisions executed in Swift ($(grep -c 'PASS' "$SWIFT_DIR/run.log") checks)"
   else
