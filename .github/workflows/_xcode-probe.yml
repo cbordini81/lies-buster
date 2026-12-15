@@ -1,0 +1,10 @@
+name: Xcode probe
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: macos-15
+    steps:
+      - run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
