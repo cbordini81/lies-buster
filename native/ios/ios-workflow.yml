@@ -68,10 +68,14 @@ jobs:
       ASC_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
       TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-      ASC_DIR: ${{ runner.temp }}/asc
-      KEY_PATH: ${{ runner.temp }}/asc/AuthKey.p8
-      ARCHIVE: ${{ runner.temp }}/LiesBuster.xcarchive
-      EXPORT_DIR: ${{ runner.temp }}/export
+      # These four were built from the runner context, which GitHub refuses at
+      # this level — the whole file was rejected as an invalid workflow, and
+      # nothing could run. The workspace is the one directory a job may name
+      # here, so the build's working files go inside it.
+      ASC_DIR: ${{ github.workspace }}/.ci/asc
+      KEY_PATH: ${{ github.workspace }}/.ci/asc/AuthKey.p8
+      ARCHIVE: ${{ github.workspace }}/.ci/LiesBuster.xcarchive
+      EXPORT_DIR: ${{ github.workspace }}/.ci/export
 
     steps:
       - uses: actions/checkout@v4
