@@ -137,7 +137,13 @@ jobs:
         working-directory: native/ios
         run: |
           set -euo pipefail
-          node tests/mechanical-check.mjs
+          # The summary names which suite failed. When it does, the audit is run
+          # once more on its own so its own words — the exact check and the file —
+          # are in this log instead of a one-line verdict nobody can act on.
+          if ! node tests/mechanical-check.mjs; then
+            node ../../scripts/audit-app.mjs || true
+            exit 1
+          fi
 
       - name: Generate the Xcode project
         working-directory: native/ios
