@@ -195,7 +195,15 @@ fi
 #     extension, cannot find the class, and drops it from every share sheet
 #     without a word. Nothing else in this check would notice.
 if [ -f "$BIN" ]; then
-  if strings "$BIN" 2>/dev/null | grep -q 'ShareViewController'; then
+  # Two searches, because they read different parts of the file. `strings` only
+  # scans the sections a Mach-O file declares as string data, and in a Debug
+  # simulator build the mangled Swift name of this class sits outside them — so
+  # the check failed on a build that was perfectly good, and that is what stopped
+  # the simulator run. A raw byte search covers the whole file, symbol table
+  # included, and still proves the bytes are genuinely in the binary: nothing is
+  # assumed, the name is just looked for in more of it.
+  if strings "$BIN" 2>/dev/null | grep -q 'ShareViewController' \
+     || grep -aq 'ShareViewController' "$BIN" 2>/dev/null; then
     ok "the principal class is compiled into the extension"
   else
     bad "the binary carries no ShareViewController — iOS cannot launch the extension, so it hides it"
