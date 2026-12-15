@@ -56,7 +56,10 @@ on:
 jobs:
   testflight:
     runs-on: macos-15
-    timeout-minutes: 60
+    # Raised from 60. The last stage now waits for Apple to finish processing
+    # the build instead of walking away the moment the bytes are handed over, and
+    # that wait can run twenty minutes on its own.
+    timeout-minutes: 90
 
     env:
       ASC_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
@@ -227,7 +230,15 @@ jobs:
           set -euo pipefail
           IPA=$(find "$EXPORT_DIR" -name '*.ipa' | head -n 1)
           echo "Uploading $IPA"
+          # Waiting, not skipping.
+          #
+          # This step used to pass --skip_waiting_for_build_processing, so
+          # fastlane printed its success the instant the bytes were handed over.
+          # A binary Apple then rejected during processing left the run looking
+          # finished while nothing ever appeared in TestFlight — which is exactly
+          # how "I uploaded it" and "Apple has no such build" were both true at
+          # once. Waiting makes this stage end on the build's real state, and
+          # stop with Apple's own reason if it is refused.
           fastlane pilot upload \
             --ipa "$IPA" \
-            --api_key_path "$ASC_DIR/api_key.json" \
-            --skip_waiting_for_build_processing true
+            --api_key_path "$ASC_DIR/api_key.json"
