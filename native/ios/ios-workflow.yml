@@ -149,6 +149,18 @@ jobs:
           python3 -c 'import json,os;d=os.environ["ASC_DIR"];k=open(os.path.join(d,"AuthKey.p8")).read();json.dump({"key_id":os.environ["ASC_KEY_ID"],"issuer_id":os.environ["ASC_ISSUER_ID"],"key":k,"in_house":False},open(os.path.join(d,"api_key.json"),"w"))'
           test -s "$ASC_DIR/api_key.json"
 
+      # The project is generated FIRST, from project.yml, because it is a build
+      # artifact and not a source file: the copy committed in the repository had
+      # drifted (two targets where project.yml declares four), and the checks
+      # below read the project to decide whether the extension and the keyboard
+      # are embedded. Run against a stale copy they inspect a build nobody ships.
+      - name: Generate the Xcode project
+        working-directory: native/ios
+        run: |
+          set -euo pipefail
+          brew install xcodegen
+          xcodegen generate
+
       # First, before anything is compiled: the checks. On this runner swiftc
       # exists, so the share decisions are compiled and executed here rather
       # than read. Nothing is archived until this step is green.
@@ -169,13 +181,6 @@ jobs:
         run: |
           set -euo pipefail
           node tests/mechanical-check.mjs
-
-      - name: Generate the Xcode project
-        working-directory: native/ios
-        run: |
-          set -euo pipefail
-          brew install xcodegen
-          xcodegen generate
 
       # The only check in this repository that asks iOS itself.
       #
@@ -307,3 +312,25 @@ jobs:
           fastlane pilot upload \
             --ipa "$IPA" \
             --api_key_path "$ASC_DIR/api_key.json"
+
+  # The rescue: macos-26 is the image with the current SDK, and it is also the
+  # image GitHub sometimes has no machine for. A run that is dropped before a
+  # runner is assigned compiles nothing, so this job exists only for that case:
+  # when the build job ends CANCELLED, no code was built, and the same workflow
+  # is re-dispatched once on macos-latest — the same modern toolchain under the
+  # label that tracks the newest image. A genuine build failure ends "failure",
+  # not "cancelled", so this never fires for a problem in the app.
+  rescue:
+    needs: testflight
+    if: cancelled() && inputs.runner != 'macos-latest'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Re-dispatch on the newest image
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          echo "The macos-26 job was never given a machine. Re-dispatching on macos-latest."
+          gh workflow run ios.yml --repo "${{ github.repository }}" --ref main -f runner=macos-latest

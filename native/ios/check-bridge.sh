@@ -290,6 +290,32 @@ if grep -q 'MARKETING_VERSION="\$(sed -n' ios-workflow.yml; then
 else
   fail "the CI workflow carries its own marketing version, which is how 4.3 shipped beside 4.5"
 fi
+# The local Mac script had the same fault in its own copy: its "4.7" sat beside
+# project.yml's, so bumping the version would have archived the old number and
+# been refused at upload — after the whole build.
+if grep -qE 'MARKETING_VERSION="[0-9]' archive-and-upload.sh; then
+  fail "archive-and-upload.sh carries its own marketing version instead of reading project.yml"
+elif grep -q 'MARKETING_VERSION:.*project.yml' archive-and-upload.sh; then
+  ok "archive-and-upload.sh archives the version project.yml declares"
+else
+  fail "archive-and-upload.sh does not read the marketing version from project.yml"
+fi
+
+# The Xcode project is a build artifact, and it had drifted: project.yml grew the
+# keyboard target while the committed project still described two, so Xcode
+# opened on that copy archived an app with no keyboard — and the check that looks
+# for one failed twenty minutes later, on a build that was already wrong.
+if [ -f LiesBuster.xcodeproj/project.pbxproj ]; then
+  MISSING_TARGETS=""
+  for declared in $(awk '/^targets:/{f=1;next} f&&/^[^ ]/{f=0} f&&/^  [A-Za-z][A-Za-z0-9_]*:/{gsub(/[: ]/,"");print}' project.yml); do
+    grep -q "name = $declared;" LiesBuster.xcodeproj/project.pbxproj || MISSING_TARGETS="$MISSING_TARGETS $declared"
+  done
+  if [ -n "$MISSING_TARGETS" ]; then
+    fail "the committed Xcode project has no$MISSING_TARGETS target, so it is out of date with project.yml. Run 'xcodegen generate' and commit the result."
+  else
+    ok "the Xcode project carries every target project.yml declares"
+  fi
+fi
 if grep -q 'bash check-bridge.sh' ios-workflow.yml; then
   ok "the CI workflow runs the pre-flight before it archives"
 else

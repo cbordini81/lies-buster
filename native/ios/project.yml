@@ -180,11 +180,11 @@ targets:
 
   # The share sheet entry itself.
   #
-  # The activation rule is the plain dictionary form, not a SUBQUERY predicate.
-  # That predicate is what the upload validator kept refusing — and it also
-  # demanded that EVERY attachment be plain text, which quietly excluded
-  # WhatsApp shares (they carry text and a link together), so even when it did
-  # upload the entry would not have appeared.
+  # The activation rule below is the OR predicate, and it must stay one. The
+  # dictionary form is the fault itself: Apple ANDs its keys, so no single share
+  # satisfies it and the entry appears in no share sheet at all — while every
+  # key still reads back present, which is why a check that only looked for the
+  # keys passed a build that could not share.
   ShareExtension:
     type: app-extension
     platform: iOS

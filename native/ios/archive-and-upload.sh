@@ -112,11 +112,15 @@ command -v fastlane >/dev/null 2>&1 || { say "Installing fastlane";  brew instal
 # page makes has a handler, every bridge the web app waits for is defined, the
 # extension's link and bundle id belong to this app, and both activation rules
 # say the same thing. A build that would ship a silent dead end stops here.
-say "Checking the native source against itself"
-bash check-bridge.sh
-
+# The project is generated FIRST. It is a build artifact, and the checks below
+# read it to decide whether the extension and the keyboard are embedded — run
+# against a copy that has drifted, they judge a build nobody will ship, and this
+# script would then stop on its own regeneration.
 say "Generating the Xcode project"
 xcodegen generate
+
+say "Checking the native source against itself"
+bash check-bridge.sh
 
 # The extension has to be copied into the app with a fresh signature. A project
 # generated without it embeds the .appex unsigned, and iOS then refuses to
@@ -155,6 +159,13 @@ rm -rf "$ARCHIVE" "$EXPORT_DIR"
 # The key file is written below; never leave it behind.
 trap 'rm -f "$API_KEY_JSON"' EXIT
 
+# The version is read from project.yml, the one place it is declared — the same
+# way the CI workflow reads it. This script carried its own copy of the number
+# once and archived a version older than the one already on sale, which App
+# Store Connect refuses after twenty minutes of compiling.
+MARKETING_VERSION="$(grep -E '^ *MARKETING_VERSION:' project.yml | head -n 1 | grep -oE '"[^"]+"' | tr -d '"')"
+[ -n "$MARKETING_VERSION" ] || die "project.yml declares no MARKETING_VERSION."
+
 say "Archiving — build $BUILD_NUMBER"
 # The whole build is kept in a log as well as shown on screen. An archive that
 # stops halfway used to leave nothing behind but the last line of Xcode's own
@@ -173,7 +184,7 @@ xcodebuild archive \
   -authenticationKeyID "$ASC_KEY_ID" \
   -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
   DEVELOPMENT_TEAM="$TEAM_ID" \
-  MARKETING_VERSION="4.7" \
+  MARKETING_VERSION="$MARKETING_VERSION" \
   CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
   CODE_SIGN_STYLE=Automatic 2>&1 | tee "$BUILD_LOG"
 ARCHIVE_STATUS=${PIPESTATUS[0]}
