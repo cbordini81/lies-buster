@@ -33,20 +33,34 @@ final class ShareSheetUITests: XCTestCase {
         let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
         safari.launch()
 
-        // A fresh simulator opens Safari on a welcome sheet; every tap after it
-        // would land on the wrong thing, so it is got past first.
-        let startBrowsing = safari.buttons["Start Browsing"]
-        if startBrowsing.waitForExistence(timeout: 5) { startBrowsing.tap() }
-
-        let addressBar = safari.textFields["Address"]
-        XCTAssertTrue(addressBar.waitForExistence(timeout: 30), "Safari never offered an address bar")
-        addressBar.tap()
-        addressBar.typeText("example.com\n")
+        // A fresh simulator opens Safari on one welcome screen or another, and
+        // each iOS version names its button differently. Every tap after it would
+        // land on the wrong thing, so whatever is offered is got past first.
+        for label in ["Start Browsing", "Continue", "Not Now", "Done", "Close"] {
+            let button = safari.buttons[label]
+            if button.waitForExistence(timeout: 3) { button.tap() }
+        }
 
         // Waiting on the share button is waiting on the page: Safari shows it
         // once it has something to share.
         let share = safari.buttons["ShareButton"]
-        XCTAssertTrue(share.waitForExistence(timeout: 40), "Safari never offered the share button, so the page never loaded")
+
+        // The page is normally already open: run-share-sheet-test.sh asks the
+        // simulator to open it before this test starts, so the address bar is
+        // never typed into. Typing is only the fallback — on a fresh simulator
+        // that field behaves differently between iOS versions, and an address
+        // that never got typed looks exactly like an app whose entry is missing.
+        if !share.waitForExistence(timeout: 25) {
+            let addressBar = safari.textFields["Address"]
+            if addressBar.waitForExistence(timeout: 15) {
+                addressBar.tap()
+                safari.typeText("example.com")
+                let go = safari.buttons["Go"]
+                if go.waitForExistence(timeout: 3) { go.tap() } else { safari.typeText("\n") }
+            }
+        }
+
+        XCTAssertTrue(share.waitForExistence(timeout: 60), "Safari never offered the share button, so no page was loaded to share")
         share.tap()
 
         let sheet = safari.otherElements["ActivityListView"]
