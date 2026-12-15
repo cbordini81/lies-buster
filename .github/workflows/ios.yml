@@ -68,10 +68,10 @@ jobs:
       ASC_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
       TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-      ASC_DIR: ${{ runner.temp }}/asc
-      KEY_PATH: ${{ runner.temp }}/asc/AuthKey.p8
-      ARCHIVE: ${{ runner.temp }}/LiesBuster.xcarchive
-      EXPORT_DIR: ${{ runner.temp }}/export
+      ASC_DIR: ${{ github.workspace }}/.ci/asc
+      KEY_PATH: ${{ github.workspace }}/.ci/asc/AuthKey.p8
+      ARCHIVE: ${{ github.workspace }}/.ci/LiesBuster.xcarchive
+      EXPORT_DIR: ${{ github.workspace }}/.ci/export
 
     steps:
       - uses: actions/checkout@v4
