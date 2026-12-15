@@ -286,6 +286,11 @@ export default function Home() {
       const shared = takeSharedText();
       if (!shared || !shared.trim()) return;
       setText(shared);
+      // A shared message replaces the box wholesale, so the name given for the
+      // previous message is cleared with it. Left behind, the new message was
+      // read against whoever the last one was about — the one field on this
+      // screen that silently attaches the wrong person to a reading.
+      setSubjectName("");
       setResult(null);
       setAnalyzedText("");
       setSaved(false);
