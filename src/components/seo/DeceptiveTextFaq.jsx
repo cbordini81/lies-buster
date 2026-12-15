@@ -1,6 +1,10 @@
 import React from "react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { faqContent } from "@/components/seo/deceptiveTextFaq";
+// The extension is written out on purpose. This folder also holds
+// DeceptiveTextFaq.jsx, which differs from this module by one capital letter;
+// on a case-insensitive disk (every Mac) a resolver left to guess the extension
+// can land on that component instead, which exports no faqContent at all.
+import { faqContent } from "@/components/seo/deceptiveTextFaq.js";
 
 // The FAQ that answers the questions a person asks before trusting a message,
 // on the page it belongs to: the analyser itself. It is written once per
