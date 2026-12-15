@@ -45,6 +45,16 @@ APP_ID="$(xcodebuild -project LiesBuster.xcodeproj -target LiesBuster -sdk iphon
   | awk -F' = ' '/^ *PRODUCT_BUNDLE_IDENTIFIER/ {print $2; exit}')"
 [ -n "$APP_ID" ] || APP_ID="com.liesbuster.app"
 
+# The page is opened here, before the test runs, so the test never has to type
+# into Safari's address bar. On a fresh simulator that field behaves differently
+# between iOS versions, and an address that never got typed failed as "Safari
+# never offered the share button" — which reads exactly like an app whose entry
+# is missing from the sheet, and is not.
+xcrun simctl boot "$SIM" >/dev/null 2>&1 || true
+xcrun simctl bootstatus "$SIM" -b >/dev/null 2>&1 || true
+xcrun simctl openurl "$SIM" "https://example.com" >/dev/null 2>&1 || true
+sleep 8
+
 echo "  asking iOS whether the share sheet lists the app (simulator $SIM)"
 LOG="$(mktemp)"
 # TEST_RUNNER_… in the environment is how a variable reaches the test process:
