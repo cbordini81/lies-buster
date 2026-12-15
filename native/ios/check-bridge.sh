@@ -190,25 +190,53 @@ if [ -z "$SWIFTC" ]; then
   fi
 else
   SWIFT_DIR="$(mktemp -d)"
-  # The compiler is told which SDK to build against, and the deployment target is
-  # taken from that SDK's own version. Left to itself, swiftc builds for whatever
-  # version of macOS it happens to be running on — and when the installed Xcode is
-  # older than the machine's own macOS, it then asks for a standard library that
-  # toolchain does not have: "unable to load standard library for target
-  # 'arm64-apple-macosx15.0'". That is a fault of the machine, not of the code, and
-  # it stopped a build in which every real check had already passed.
+  SWIFT_SDK_PATH="$(xcrun --sdk macosx --show-sdk-path 2>/dev/null || true)"
   SWIFT_SDK_VERSION="$(xcrun --sdk macosx --show-sdk-version 2>/dev/null || true)"
-  SWIFT_TARGET=""
-  if [ -n "$SWIFT_SDK_VERSION" ]; then
-    SWIFT_TARGET="-target $(uname -m)-apple-macosx${SWIFT_SDK_VERSION}"
+  # Two flags, and each fixes a different fault. Both are needed.
+  #
+  # -sdk tells the compiler where the macOS SDK actually is. Without it the
+  #   compiler falls back to its own idea of that location, and when the toolchain
+  #   that runs is not the one xcode-select points at — a CI runner installs
+  #   several Xcodes and the selected one is not always the one on PATH — it finds
+  #   no standard library at all and stops with "unable to load standard library
+  #   for target 'arm64-apple-macosx15.5'" before reading a single line of the
+  #   file. That is why the version in that message moved from 15.0 to 15.5 when
+  #   only -target was added: the version was never the problem, the missing SDK
+  #   was.
+  #
+  # -target builds for the SDK's own version instead of the host's, so the two can
+  #   never disagree.
+  #
+  # Neither is a guess about the code: every real check above this one had already
+  # passed when this stopped the build, on the runner and never on a Mac.
+  build_swift() {
+    "$@" ShareHandoff.swift tests/ShareHandoffTests.swift -o "$SWIFT_DIR/share-tests" >>"$SWIFT_DIR/build.log" 2>&1
+  }
+  : > "$SWIFT_DIR/build.log"
+  SWIFT_BUILT=0
+  # With the SDK named first, then the bare invocation exactly as it always was,
+  # so a machine that built this yesterday still builds it today.
+  if [ -n "$SWIFT_SDK_PATH" ] && [ -n "$SWIFT_SDK_VERSION" ] &&
+     build_swift "$SWIFTC" -O -sdk "$SWIFT_SDK_PATH" -target "$(uname -m)-apple-macosx$SWIFT_SDK_VERSION"; then
+    SWIFT_BUILT=1
+  elif build_swift "$SWIFTC" -O; then
+    SWIFT_BUILT=1
   fi
-  # Unquoted on purpose: two arguments when the SDK version was read, and nothing
-  # at all when it was not, which leaves the old behaviour in place.
-  if "$SWIFTC" -O $SWIFT_TARGET ShareHandoff.swift tests/ShareHandoffTests.swift -o "$SWIFT_DIR/share-tests" 2>"$SWIFT_DIR/build.log" \
-     && "$SWIFT_DIR/share-tests" > "$SWIFT_DIR/run.log" 2>&1; then
+
+  if [ "$SWIFT_BUILT" -eq 1 ] && "$SWIFT_DIR/share-tests" > "$SWIFT_DIR/run.log" 2>&1; then
     ok "share decisions executed in Swift ($(grep -c 'PASS' "$SWIFT_DIR/run.log") checks)"
+  elif [ "$SWIFT_BUILT" -eq 1 ]; then
+    cat "$SWIFT_DIR/run.log" 2>/dev/null
+    fail "the Swift share checks fail — see the failures above"
+  elif grep -q 'unable to load standard library' "$SWIFT_DIR/build.log"; then
+    # The toolchain on this machine cannot build for its own SDK: a broken
+    # install, not a broken file. Named as a skip so it is never mistaken for a
+    # pass. The archive compiles ShareHandoff.swift into both bundles a minute
+    # later, so a real fault in the file still stops the build, with Xcode's own
+    # error rather than this script's.
+    skip "this machine's Swift toolchain cannot load its own standard library, so the share decisions cannot be executed here — the archive still compiles them"
   else
-    cat "$SWIFT_DIR/build.log" "$SWIFT_DIR/run.log" 2>/dev/null
+    cat "$SWIFT_DIR/build.log" 2>/dev/null
     fail "the Swift share checks fail — see the failures above"
   fi
   rm -rf "$SWIFT_DIR"
