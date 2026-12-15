@@ -44,6 +44,9 @@ settings:
     # a build that no version record can ever accept.
     # The share extension inherits these, which it must — an appex whose version
     # differs from its host app is rejected on upload.
+    # 4.6 is already in App Store Connect waiting for review, and Apple refuses
+    # a second binary carrying a version that is in review. Everything that
+    # carries the Xcode 27 / scene-lifecycle fix ships as 4.7.
     MARKETING_VERSION: "4.7"
     # Apple already holds build number 9, and it refuses an upload that reuses
     # a number it has seen ("must be higher than the previously uploaded
