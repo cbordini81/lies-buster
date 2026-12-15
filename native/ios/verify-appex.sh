@@ -202,8 +202,15 @@ if [ -f "$BIN" ]; then
   # the simulator run. A raw byte search covers the whole file, symbol table
   # included, and still proves the bytes are genuinely in the binary: nothing is
   # assumed, the name is just looked for in more of it.
+  # Xcode 16 and later build a Debug app for the simulator as a stub binary plus
+  # a separate debug dylib, and the stub carries none of the app's own code — the
+  # class is in that dylib. A device or Release build has no such split, so the
+  # binary alone answers it there, which is why this only ever failed on the
+  # simulator. The plist is deliberately not searched: it names the class whether
+  # or not the class exists, so a hit in it would prove nothing.
   if strings "$BIN" 2>/dev/null | grep -q 'ShareViewController' \
-     || grep -aq 'ShareViewController' "$BIN" 2>/dev/null; then
+     || grep -aq 'ShareViewController' "$BIN" 2>/dev/null \
+     || grep -aq 'ShareViewController' "$APPEX"/*.dylib 2>/dev/null; then
     ok "the principal class is compiled into the extension"
   else
     bad "the binary carries no ShareViewController — iOS cannot launch the extension, so it hides it"
