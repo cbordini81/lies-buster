@@ -61,6 +61,12 @@ if TEST_RUNNER_LIESBUSTER_APP_ID="$APP_ID" xcodebuild test \
 fi
 
 echo "  FAIL the share sheet does not list the app, or tapping it does not open it:"
-grep -E "XCTAssertTrue failed|does not list|did not bring|error:|Testing failed" "$LOG" | head -20
+# The test's own words first. Then the end of the log, because when XCTest says
+# nothing more than "Testing failed" the reason sits a few lines further up — and
+# on CI the temporary file is destroyed with the machine, so a reason kept only
+# there is lost exactly when it is needed.
+grep -E "XCTAssert|Assertion|error:|Failed to|failed -|does not list|did not bring" "$LOG" | head -25
+echo "  --- the end of the log ---"
+tail -40 "$LOG"
 echo "  full log kept at: $LOG"
 exit 1
