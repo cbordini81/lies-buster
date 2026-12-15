@@ -97,17 +97,28 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$ASC_DIR" "$HOME/.appstoreconnect/private_keys"
-          printf '%s' "$ASC_KEY" > "$KEY_PATH"
-          # A secret pasted with literal \n instead of real line breaks is the
-          # most common way this step breaks, and it only shows up much later as
-          # "invalid key". It is repaired here, and refused loudly if it is not a
-          # key at all.
-          if ! grep -q 'BEGIN PRIVATE KEY' "$KEY_PATH"; then
-            sed 's/\\n/\n/g' "$KEY_PATH" > "$KEY_PATH.fixed"
-            mv "$KEY_PATH.fixed" "$KEY_PATH"
+          printf '%s' "$ASC_KEY" > "$KEY_PATH.raw"
+          # Three shapes are accepted, because a .p8 is easy to damage on the way
+          # in, and a damaged one fails as "Communication with Apple failed (401)"
+          # after the whole build — which reads like a revoked key and is not.
+          #   1. the file itself, with real line breaks
+          #   2. the same text with literal \n
+          #   3. its base64 — one line, so there is nothing left to break
+          if grep -q 'BEGIN PRIVATE KEY' "$KEY_PATH.raw"; then
+            cp "$KEY_PATH.raw" "$KEY_PATH"
+          else
+            sed 's/\\n/\n/g' "$KEY_PATH.raw" > "$KEY_PATH.fixed"
+            if grep -q 'BEGIN PRIVATE KEY' "$KEY_PATH.fixed"; then
+              mv "$KEY_PATH.fixed" "$KEY_PATH"
+            else
+              base64 -D -i "$KEY_PATH.raw" -o "$KEY_PATH" 2>/dev/null \
+                || base64 -d "$KEY_PATH.raw" > "$KEY_PATH" 2>/dev/null \
+                || true
+            fi
           fi
+          rm -f "$KEY_PATH.raw" "$KEY_PATH.fixed"
           if ! grep -q 'BEGIN PRIVATE KEY' "$KEY_PATH"; then
-            echo "APPLE_ASC_KEY is not a .p8 private key." >&2
+            echo "APPLE_ASC_KEY is neither a .p8 private key nor its base64." >&2
             echo "Paste the whole file, including the BEGIN and END lines." >&2
             exit 1
           fi
