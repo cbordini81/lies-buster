@@ -304,7 +304,10 @@ export default function Home() {
     };
     applyShared();
     return onSharedText(applyShared);
-  }, []);
+    // The language is read by the toast above, so the effect is rebuilt when it
+    // changes. Re-running applyShared is harmless: the staged text is handed
+    // over once and the second call finds nothing.
+  }, [lang]);
 
   // Pulling the community feed down re-reads the communities it lists.
   // Pulling a screen down re-reads what it shows: every live query behind it.

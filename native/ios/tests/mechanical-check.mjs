@@ -34,6 +34,8 @@ const HANDOFF = join(APP, 'src/lib/shareHandoff.js');
 const BRIDGE = join(APP, 'native/bridge.js');
 
 let passed = 0;
+let suiteResults = 0;
+let suiteAssertions = 0;
 const failures = [];
 
 function check(ok, label, detail = '') {
@@ -299,6 +301,11 @@ for (const suite of SUITES) {
     output = `${e.stdout || ''}${e.stderr || ''}`;
   }
   const last = output.split('\n').filter((line) => line.trim()).pop() || '';
+  // Every suite states its own count. It is read back rather than trusted, so
+  // the total below is the suites' own arithmetic, not a number invented here.
+  const counts = [...output.matchAll(/(\d+)\s+(?:assertions|checks)/g)].map((m) => Number(m[1]));
+  if (counts.length) suiteAssertions += counts[counts.length - 1];
+  suiteResults++;
   check(ok, suite.replace(/^(native\/ios\/tests|scripts)\//, ''), last.trim().slice(0, 90));
 }
 
@@ -309,7 +316,13 @@ console.log('─'.repeat(78));
 const stamp = new Date();
 console.log(`  UTC      ${stamp.toISOString().replace('T', ' ').slice(0, 19)}`);
 console.log(`  BRISBANE ${stamp.toLocaleString('en-AU', { timeZone: 'Australia/Brisbane', hour12: false })}`);
-console.log(`  ${passed} assertions passed, ${failures.length} failed`);
+// Two different numbers, named so neither can be mistaken for the other: the
+// checks written in this file, and the assertions the suites report themselves.
+const ownChecks = passed - suiteResults;
+console.log(`  checks in this file       ${ownChecks}`);
+console.log(`  assertions in the suites  ${suiteAssertions}`);
+console.log(`  TOTAL                     ${ownChecks + suiteAssertions}`);
+console.log(`  failed                    ${failures.length}`);
 
 if (failures.length) {
   console.log('');
