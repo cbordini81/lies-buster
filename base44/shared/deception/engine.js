@@ -61,6 +61,12 @@ const PAST_TENSE_IRREGULAR = new Set([
   ...ES_PAST_TENSE_IRREGULAR,
 ]);
 
+// Spanish past forms that are ordinary Italian words: "di" (I gave) is the
+// Italian "of", "dio" (he gave) is "God", and "vino" (he came) is "wine".
+// Read against an Italian message they flagged marker 3 on nearly every
+// sentence, because "di" is one of the commonest words in the language.
+const IT_NOT_PAST_VERB = new Set(["di", "dio", "vino"]);
+
 const PET_NAMES = [
   "baby", "honey", "sugar", "sweetie", "pooh bear", "darling", "my love",
   "babe", "sweetheart", "treasure", "gorgeous", "beautiful", "sweet pea",
@@ -1409,7 +1415,11 @@ export function analyzeText(rawText, lang = "en") {
     const accentedPast = es
       ? tokens.slice(0, 12).filter((w) => /[éóí]$/i.test(w) && normalize(w).length > 3 && !["cafe", "bebe"].includes(normalize(w)))
       : [];
-    const hits = first(12).filter(isPastTense).concat(accentedPast);
+    // An Italian message is never read against the Spanish past forms that
+    // happen to be everyday Italian words ("di", "dio", "vino").
+    const hits = first(12)
+      .filter((w) => !(it && IT_NOT_PAST_VERB.has(w)) && isPastTense(w))
+      .concat(accentedPast);
     params.push(mk(3, { triggered: hits.length > 0, word: hits[0] || "" },
       "Past-tense verb in first 12 words",
       hits.length ? `Past-tense verb "${hits[0]}" found early.` : "No past-tense verb in the first 12 words."));
