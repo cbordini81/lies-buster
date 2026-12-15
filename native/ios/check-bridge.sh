@@ -345,6 +345,37 @@ else
   rm -f "$AUDIT_LOG"
 fi
 
+# 12. The upload must name fastlane by its installed path, and the retry must
+#     fire for a job that was dropped before it ever started.
+#
+#     Read off the live runs, not guessed. Run 25 archived, exported and then
+#     failed at the upload: Homebrew had installed fastlane under its own ruby
+#     and warned that an older fastlane in ruby 3.3's gem bin comes first on
+#     PATH; the shadowed copy ran, printed its update banner and exited 1, so
+#     the upload never began. Runs 23, 24 and 26 never ran a single step — they
+#     were cancelled while queued — and the rescue job tested cancelled(), which
+#     does not report that case, so it was skipped and nothing retried.
+for f in ios-workflow.yml ../../.github/workflows/ios.yml archive-and-upload.sh; do
+  [ -f "$f" ] || continue
+  if grep -qE '^[[:space:]]*fastlane pilot' "$f"; then
+    fail "$f calls 'fastlane' by bare name, which an older copy on PATH shadows"
+  elif grep -q 'brew --prefix fastlane' "$f"; then
+    ok "$f names fastlane by its installed path"
+  else
+    fail "$f never resolves fastlane by path before uploading"
+  fi
+done
+for f in ios-workflow.yml ../../.github/workflows/ios.yml; do
+  [ -f "$f" ] || continue
+  if grep -q "if: cancelled() && inputs.runner" "$f"; then
+    fail "$f retries only on cancelled(), which skips a job dropped while queued"
+  elif grep -q "needs.testflight.result != 'success'" "$f"; then
+    ok "$f retries whenever the build did not succeed"
+  else
+    fail "$f has no retry that survives a job cancelled while queued"
+  fi
+done
+
 echo
 if [ "$FAIL" -gt 0 ]; then
   echo "$FAIL check(s) failed. Nothing was built."

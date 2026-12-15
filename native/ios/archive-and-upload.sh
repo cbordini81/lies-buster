@@ -107,6 +107,16 @@ fi
 command -v xcodegen >/dev/null 2>&1 || { say "Installing xcodegen";  brew install xcodegen; }
 command -v fastlane >/dev/null 2>&1 || { say "Installing fastlane";  brew install fastlane; }
 
+# fastlane is named by its installed path, never by bare name. Homebrew installs
+# it under its own ruby and warns that an older fastlane earlier on PATH shadows
+# it — and the shadowed copy, whose ruby the same install may just have unlinked,
+# prints its update banner and exits 1. On CI that cost a whole build: the upload
+# never started, on an archive that had compiled and exported cleanly.
+FASTLANE="$(brew --prefix fastlane 2>/dev/null)/bin/fastlane"
+[ -x "$FASTLANE" ] || FASTLANE="$(command -v fastlane || true)"
+[ -x "${FASTLANE:-}" ] || die "fastlane is not installed, so nothing could be uploaded."
+"$FASTLANE" --version >/dev/null || die "fastlane is installed but will not run, so nothing could be uploaded."
+
 # -------------------------------------------------------------- project ----
 # The source is checked against itself before anything is built: every call the
 # page makes has a handler, every bridge the web app waits for is defined, the
@@ -503,7 +513,7 @@ PY
 # Store Connect — which is exactly how "I uploaded build 17" and "Apple has no
 # build 17" were both true at once. Waiting makes the run end on the build's
 # real state, and stop here with Apple's own reason if it is rejected.
-fastlane pilot upload \
+"$FASTLANE" pilot upload \
   --ipa "$IPA" \
   --api_key_path "$API_KEY_JSON"
 
