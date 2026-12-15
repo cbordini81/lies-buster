@@ -58,9 +58,10 @@ on:
 
 jobs:
   testflight:
-    # macOS 26, because Apple refuses any upload built with an SDK older than
-    # iOS 26. This runner image carries Xcode 26.
-    runs-on: macos-26
+    # Xcode 27, because Apple warns on every delivery built with the iOS 26.5
+    # SDK (ITMS-90725) and from April 2027 requires the iOS 27 SDK. This runner
+    # image is macOS 27 with Xcode 27, so its archive satisfies that rule.
+    runs-on: xcode-27
     # Raised from 60. The last stage now waits for Apple to finish processing
     # the build instead of walking away the moment the bytes are handed over, and
     # that wait can run twenty minutes on its own.
