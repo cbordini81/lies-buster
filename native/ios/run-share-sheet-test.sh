@@ -12,16 +12,29 @@
 #
 # Skipped, not failed, when the tools it needs are absent: a Mac without Xcode
 # cannot answer this, and a check that cannot run must not read as a pass.
+#
+# CI is the opposite case. There the runner always has Xcode, so a skip would
+# mean the answer was never obtained — and a build would go out carrying the
+# same unproven extension as every build before it. SHARE_SHEET_REQUIRED=1 turns
+# every skip into a failure, so CI cannot pass this stage without the answer.
 set -uo pipefail
 cd "$(dirname "$0")" || exit 1
 
-command -v xcodebuild >/dev/null 2>&1 || { echo "  skipped: xcodebuild is not installed on this Mac."; exit 0; }
-command -v xcodegen >/dev/null 2>&1 || { echo "  skipped: xcodegen is not installed, so the project cannot be generated."; exit 0; }
+cannot_run() {
+  if [ "${SHARE_SHEET_REQUIRED:-0}" = "1" ]; then
+    echo "  FAIL this stage could not run, and on CI that is not a pass: $1"
+    exit 1
+  fi
+  echo "  skipped: $1"
+  exit 0
+}
+
+command -v xcodebuild >/dev/null 2>&1 || cannot_run "xcodebuild is not installed on this Mac."
+command -v xcodegen >/dev/null 2>&1 || cannot_run "xcodegen is not installed, so the project cannot be generated."
 
 SIM="$(xcrun simctl list devices available 2>/dev/null | grep -m1 'iPhone' | sed -n 's/.*(\([0-9A-F-]\{36\}\)).*/\1/p')"
 if [ -z "$SIM" ]; then
-  echo "  skipped: no simulator runtime is installed on this Mac, so iOS could not be asked."
-  exit 0
+  cannot_run "no simulator runtime is installed on this Mac, so iOS could not be asked."
 fi
 
 xcodegen generate >/dev/null 2>&1 || { echo "  the Xcode project could not be generated."; exit 1; }

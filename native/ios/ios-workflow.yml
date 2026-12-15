@@ -118,6 +118,33 @@ jobs:
           brew install xcodegen
           xcodegen generate
 
+      # The only check in this repository that asks iOS itself.
+      #
+      # Everything above answers questions about bytes: is the rule a predicate,
+      # do the posted messages have handlers, does the file audit pass. Not one
+      # of them can say whether the entry actually appears in a share sheet,
+      # because that answer lives inside iOS. This step installs the app on a
+      # simulator, opens Safari, shares the page, looks for "Lies Buster" in the
+      # sheet, taps it, and requires the app to come to the front.
+      #
+      # It runs BEFORE the archive on purpose: a missing entry should cost two
+      # minutes, not twenty of compiling a build that cannot share.
+      #
+      # A simulator needs no certificate, which is what makes this proof
+      # obtainable here at all — no signing, no device, no Mac of your own.
+      #
+      # SHARE_SHEET_REQUIRED makes the script's "skipped" a failure. A skip on a
+      # developer's Mac is honest; on this runner it would mean the answer was
+      # never obtained, and the build would go out exactly as unproven as every
+      # one before it.
+      - name: Ask iOS whether the share sheet lists the app
+        working-directory: native/ios
+        env:
+          SHARE_SHEET_REQUIRED: "1"
+        run: |
+          set -euo pipefail
+          bash run-share-sheet-test.sh
+
       - name: Archive
         working-directory: native/ios
         run: |

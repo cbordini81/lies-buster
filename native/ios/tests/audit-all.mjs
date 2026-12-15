@@ -704,6 +704,13 @@ check(/MARKETING_VERSION="\$\(sed -n/.test(workflow),
 check(!/MARKETING_VERSION="[0-9]/.test(workflow), 'no marketing version is hardcoded in the workflow');
 check(/bash check-bridge\.sh/.test(workflow),
   'the CI workflow runs the pre-flight, which compiles and executes the Swift share decisions');
+// The workflow checked the extension was IN the archive and nothing more, which
+// is a question about bytes. The one check that asks iOS whether the entry is in
+// a share sheet was left to the local script, so CI — the only machine that
+// compiles this on Apple hardware without the owner owning a Mac — produced a
+// binary nobody had asked iOS about. Held here so it cannot be dropped again.
+check(/run-share-sheet-test\.sh/.test(workflow) && /SHARE_SHEET_REQUIRED/.test(workflow),
+  'the CI workflow asks iOS whether the share sheet lists the app, and refuses to pass on a skip');
 check(!/NSExtensionActivationSupportsText/.test(workflow),
   'the CI workflow does not demand the dictionary rule');
 check(/UTI-CONFORMS-TO/.test(workflow) && /public\.item/.test(workflow),
