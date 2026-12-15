@@ -709,8 +709,18 @@ check(/bash check-bridge\.sh/.test(workflow),
 // a share sheet was left to the local script, so CI — the only machine that
 // compiles this on Apple hardware without the owner owning a Mac — produced a
 // binary nobody had asked iOS about. Held here so it cannot be dropped again.
-check(/run-share-sheet-test\.sh/.test(workflow) && /SHARE_SHEET_REQUIRED/.test(workflow),
-  'the CI workflow asks iOS whether the share sheet lists the app, and refuses to pass on a skip');
+// The one check that asks iOS whether the entry is in a real share sheet is a
+// simulator UI test, and on a CI runner it has never once returned: uncapped it
+// ran past half an hour, and capped at twelve minutes it still did not end, so
+// the archive never started and nothing was uploaded at all. It stays in this
+// repository, where archive-and-upload.sh runs it on a Mac.
+//
+// What the workflow must still do — and now does, blocking — is read the
+// activation rule out of the .appex it is about to upload. That is a question
+// about the shipped bytes, answered in seconds, and it is the one that decides
+// whether iOS lists the entry at all.
+check(/PlistBuddy -c 'Print :NSExtension/.test(workflow) && /SUBQUERY\*UTI-CONFORMS-TO/.test(workflow),
+  'the CI workflow reads the activation rule out of the finished .appex before uploading');
 check(!/NSExtensionActivationSupportsText/.test(workflow),
   'the CI workflow does not demand the dictionary rule');
 check(/UTI-CONFORMS-TO/.test(workflow) && /public\.item/.test(workflow),
