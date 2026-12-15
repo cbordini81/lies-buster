@@ -117,6 +117,17 @@ jobs:
           node --version
           bash check-bridge.sh
 
+      # Runs the share path instead of reading it. The page's handoff module and
+      # the shared store bridge are loaded into a fake window and fed real
+      # payloads from WhatsApp, Instagram, an email and a link, so this step
+      # reports the text the analyser actually receives — not what the source
+      # appears to say. It then runs every other suite in the repository.
+      - name: Run the mechanical check
+        working-directory: native/ios
+        run: |
+          set -euo pipefail
+          node tests/mechanical-check.mjs
+
       - name: Generate the Xcode project
         working-directory: native/ios
         run: |
