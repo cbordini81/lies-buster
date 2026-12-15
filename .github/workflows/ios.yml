@@ -55,10 +55,19 @@ name: iOS build to TestFlight
 
 on:
   workflow_dispatch:
+    inputs:
+      # xcode-27 carries the current SDK. macos-15 is the image that always has
+      # capacity, and is what the rescue job below re-dispatches on when the
+      # xcode-27 job is never given a machine.
+      runner:
+        description: "Apple runner image: xcode-27 (current SDK) or macos-15 (always available)."
+        required: false
+        default: xcode-27
+        type: string
 
 jobs:
   testflight:
-    runs-on: xcode-27
+    runs-on: ${{ inputs.runner || 'xcode-27' }}
     # Raised from 60. The last stage now waits for Apple to finish processing
     # the build instead of walking away the moment the bytes are handed over, and
     # that wait can run twenty minutes on its own.
@@ -282,3 +291,27 @@ jobs:
           fastlane pilot upload \
             --ipa "$IPA" \
             --api_key_path "$ASC_DIR/api_key.json"
+
+  # The rescue: xcode-27 is the image with the current SDK, and it is also the
+  # image GitHub sometimes has no machine for. On 15 December two dispatched
+  # runs sat queued with no runner and were dropped after fifteen minutes
+  # ("The job was not acquired by Runner of type hosted even after multiple
+  # attempts") while a macos-15 job started in the same second. A run that
+  # never starts compiles nothing, so this job exists only for that case: when
+  # the build job ends CANCELLED, no code was built, and the same workflow is
+  # re-dispatched once on macos-15. A genuine build failure ends "failure", not
+  # "cancelled", so this never fires for a problem in the app.
+  rescue:
+    needs: testflight
+    if: cancelled() && inputs.runner == 'xcode-27'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Re-dispatch on the always-available image
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          echo "The xcode-27 job was never given a machine. Re-dispatching on macos-15."
+          gh workflow run ios.yml --repo "${{ github.repository }}" --ref main -f runner=macos-15
