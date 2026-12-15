@@ -173,7 +173,7 @@ xcodebuild archive \
   -authenticationKeyID "$ASC_KEY_ID" \
   -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
   DEVELOPMENT_TEAM="$TEAM_ID" \
-  MARKETING_VERSION="4.5" \
+  MARKETING_VERSION="4.6" \
   CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
   CODE_SIGN_STYLE=Automatic 2>&1 | tee "$BUILD_LOG"
 ARCHIVE_STATUS=${PIPESTATUS[0]}
