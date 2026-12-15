@@ -19,8 +19,11 @@
 # iOS ignore the extension entirely, with no error anywhere — so do not add one
 # back, and do not create one in the developer portal.
 #
-# Four repository secrets are needed. All four already exist on the app's
-# Base44 Secrets page — copy the values across unchanged, in GitHub under
+# Four repository secrets are needed. They come from App Store Connect, NOT from
+# the app's Base44 Secrets page: those values are write-once and masked, so there
+# is nothing there to read or copy, and the Apple key stored there is refused by
+# Apple (401) anyway. Get all four from appstoreconnect.apple.com → Users and
+# Access → Integrations → App Store Connect API, then add them in GitHub under
 # Settings → Secrets and variables → Actions → New repository secret:
 #
 #   APPLE_ASC_KEY      the whole App Store Connect .p8 file, real line breaks
