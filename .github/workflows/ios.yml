@@ -56,13 +56,18 @@ name: iOS build to TestFlight
 on:
   workflow_dispatch:
     inputs:
-      # xcode-27 carries the current SDK. macos-15 is the image that always has
-      # capacity, and is what the rescue job below re-dispatches on when the
-      # xcode-27 job is never given a machine.
       runner:
         description: "Apple runner image. macos-26 is the modern image (Xcode 26+). macos-latest tracks the newest."
         required: false
         default: macos-26
+        type: string
+      # Internal. Counts how many times this build has already been re-queued
+      # because GitHub had no free machine, so the retry cannot loop forever.
+      # Leave it empty when dispatching by hand.
+      hop:
+        description: "Internal: re-queue count. Leave empty."
+        required: false
+        default: "0"
         type: string
 
 jobs:
@@ -332,17 +337,22 @@ jobs:
   # "cancelled", so this never fires for a problem in the app.
   rescue:
     needs: testflight
-    # NOT cancelled(). A job dropped while it was still queued concludes
-    # "cancelled", and this rescue was skipped for exactly that reason on runs
-    # 23, 24 and 26 — three runs in a row died with zero steps run and no retry.
-    # It now runs whenever the build did not succeed, and decides from the step
-    # list below whether a build ever started.
-    if: always() && needs.testflight.result != 'success' && inputs.runner != 'macos-latest'
+    # The retry chain. A job dropped while queued runs zero steps and concludes
+    # "cancelled", which is not a failure of the app and must not end the
+    # attempt: on 15 December runs 23, 24, 26 and 27 each died with no machine
+    # at all, while the app and the upload were fine.
+    #
+    # It used to stop after one hop, and only when the failed run had not already
+    # used the fallback image — so two shortages in a row ended everything (run
+    # 26 was the fallback, and its rescue was skipped). The hop counter replaces
+    # that: three re-queues, alternating the two modern images, so a shortage on
+    # one is never inherited by the retry.
+    if: always() && needs.testflight.result != 'success' && inputs.hop != '3'
     runs-on: ubuntu-latest
     permissions:
       actions: write
     steps:
-      - name: Re-dispatch on the always-available image
+      - name: Re-queue until a machine is free
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -357,5 +367,14 @@ jobs:
             echo "The build did start, so this is a real failure — not re-dispatching."
             exit 0
           fi
-          echo "The macos-26 job was never given a machine. Re-dispatching on macos-latest."
-          gh workflow run ios.yml --repo "${{ github.repository }}" --ref main -f runner=macos-latest
+          HOP="${{ inputs.hop }}"
+          NEXT=$(( ${HOP:-0} + 1 ))
+          # Alternate the two modern images: whichever had capacity last time may
+          # not have it now, so the retry must not ask the same pool again.
+          if [ "${{ inputs.runner }}" = "macos-latest" ]; then
+            NEXT_RUNNER=macos-26
+          else
+            NEXT_RUNNER=macos-latest
+          fi
+          echo "No machine was free. Re-queueing on $NEXT_RUNNER, attempt $NEXT of 3."
+          gh workflow run ios.yml --repo "${{ github.repository }}" --ref main -f runner=$NEXT_RUNNER -f hop=$NEXT
