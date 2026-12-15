@@ -80,6 +80,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # A runner starts from a bare checkout: there is no node_modules. The app's
+      # own audit parses every source file with @babel/parser, which lives there,
+      # so without this step the audit dies on a missing module that has nothing
+      # to do with the app — and the build stops before a line is compiled.
+      # The lock file pins the exact tree, so this installs what is already known
+      # to work rather than whatever is newest that day.
+      - name: Install the app's dependencies
+        run: |
+          set -euo pipefail
+          npm ci --no-audit --no-fund
+
       - name: Install the App Store Connect key
         env:
           ASC_KEY: ${{ secrets.APPLE_ASC_KEY }}
