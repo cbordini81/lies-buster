@@ -279,13 +279,35 @@ jobs:
             -authenticationKeyIssuerID "$ASC_ISSUER_ID"
 
       - name: Install fastlane
-        run: brew install fastlane
+        run: |
+          set -euo pipefail
+          brew install fastlane
+          # Named by its installed path, never by bare name.
+          #
+          # Homebrew installs fastlane under its own ruby and prints, in its own
+          # words: "The following fastlane executables are shadowed by commands in
+          # /opt/homebrew/lib/ruby/gems/3.3.0/bin ... Running these by name will
+          # not invoke the version provided by Homebrew." That is exactly what
+          # happened in run 25: "fastlane" resolved to the stale copy, whose ruby
+          # the same install had just unlinked, so it printed its update banner
+          # and exited 1 — on a build that had already archived and exported
+          # cleanly. The upload never started.
+          FL_BIN="$(brew --prefix fastlane)/bin"
+          echo "$FL_BIN" >> "$GITHUB_PATH"
+          "$FL_BIN/fastlane" --version
 
       - name: Send it to TestFlight
         run: |
           set -euo pipefail
           IPA=$(find "$EXPORT_DIR" -name '*.ipa' | head -n 1)
           echo "Uploading $IPA"
+          # Resolved by path, and asked its version before it is trusted: a
+          # shadowed stale fastlane fails here in one second with its version on
+          # screen, instead of exiting 1 after the whole build with nothing said.
+          FL="$(brew --prefix fastlane)/bin/fastlane"
+          [ -x "$FL" ] || FL="$(command -v fastlane || true)"
+          [ -x "${FL:-}" ] || { echo "fastlane is not installed, so nothing can be uploaded." >&2; exit 1; }
+          "$FL" --version
           # Waiting, not skipping.
           #
           # This step used to pass --skip_waiting_for_build_processing, so
@@ -295,7 +317,7 @@ jobs:
           # how "I uploaded it" and "Apple has no such build" were both true at
           # once. Waiting makes this stage end on the build's real state, and
           # stop with Apple's own reason if it is refused.
-          fastlane pilot upload \
+          "$FL" pilot upload \
             --ipa "$IPA" \
             --api_key_path "$ASC_DIR/api_key.json"
 
@@ -310,7 +332,12 @@ jobs:
   # "cancelled", so this never fires for a problem in the app.
   rescue:
     needs: testflight
-    if: cancelled() && inputs.runner != 'macos-latest'
+    # NOT cancelled(). A job dropped while it was still queued concludes
+    # "cancelled", and this rescue was skipped for exactly that reason on runs
+    # 23, 24 and 26 — three runs in a row died with zero steps run and no retry.
+    # It now runs whenever the build did not succeed, and decides from the step
+    # list below whether a build ever started.
+    if: always() && needs.testflight.result != 'success' && inputs.runner != 'macos-latest'
     runs-on: ubuntu-latest
     permissions:
       actions: write
@@ -320,5 +347,15 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
+          # A job that never got a machine runs no steps at all — that is the one
+          # case this job exists for. Anything else is a real failure in the app
+          # or the upload, and re-dispatching it would only repeat it.
+          STEPS="$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/jobs" \
+            --jq '[.jobs[] | select(.name == "testflight") | (.steps | length)] | add // 0')"
+          echo "steps that ran in the build job: ${STEPS:-0}"
+          if [ "${STEPS:-0}" -gt 0 ]; then
+            echo "The build did start, so this is a real failure — not re-dispatching."
+            exit 0
+          fi
           echo "The macos-26 job was never given a machine. Re-dispatching on macos-latest."
           gh workflow run ios.yml --repo "${{ github.repository }}" --ref main -f runner=macos-latest
