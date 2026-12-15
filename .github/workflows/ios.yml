@@ -177,6 +177,11 @@ jobs:
       - name: Ask iOS whether the share sheet lists the app (advisory)
         working-directory: native/ios
         continue-on-error: true
+        # Twelve minutes, and then it is over. Uncapped, this step ran past half
+        # an hour on a runner and the archive never started at all: the simulator
+        # boot, a full Debug build and the test's own waits stack up, and the job
+        # would have died on its 90 minute limit before uploading anything.
+        timeout-minutes: 12
         env:
           SHARE_SHEET_REQUIRED: "0"
         run: |
