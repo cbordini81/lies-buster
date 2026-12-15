@@ -480,9 +480,26 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             lbPendingShareText = nil
             shareInFlight = true
             deliverShared(text, attempt: 0) { [weak self] taken in
-                self?.shareInFlight = false
-                // A slow first load: kept for the next attempt, not lost.
-                if !taken { lbPendingShareText = text }
+                guard let self = self else { return }
+                self.shareInFlight = false
+                // A slow first load: kept for the next attempt, not lost — but
+                // only when nothing newer has arrived. A second share that landed
+                // during this handover was held by the in-flight guard, and
+                // putting the older message back over it would throw the newer
+                // one away.
+                if !taken, lbPendingShareText == nil {
+                    lbPendingShareText = text
+                }
+                // A share that arrived while this one was being handed over, or
+                // this one after a newer share took its place. Nothing else would
+                // pick it up: the app is already in front, so neither a page load
+                // nor a return to the foreground follows, and the message would
+                // sit in memory until the person happened to background the app.
+                // Compared against the text just tried, so a page that never
+                // answers cannot set this retrying for ever.
+                if let next = lbPendingShareText, next != text {
+                    self.deliverSharedText()
+                }
             }
             return
         }

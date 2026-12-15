@@ -317,8 +317,14 @@ must(!!declared, 'project.yml declares one marketing version', String(declared))
 const pbxVersions = [...new Set([...pbx.matchAll(/MARKETING_VERSION = ([^;]+);/g)].map((m) => m[1].trim()))];
 must(pbxVersions.length === 1 && pbxVersions[0] === declared,
   'the checked-in project builds that same version', pbxVersions.join(' / '));
-must(new RegExp(`MARKETING_VERSION="${declared}"`).test(read(join(IOS, 'archive-and-upload.sh'))),
-  'the archive script archives that same version');
+// The script used to carry its own copy of the number, and that copy is how 4.3
+// came to be archived beside a project.yml at 4.5. It reads project.yml now, so
+// what is held is the mechanism: it takes the declared version, and carries no
+// copy of its own that could drift from it.
+const archiveScript = read(join(IOS, 'archive-and-upload.sh'));
+must(/MARKETING_VERSION:.*project\.yml/.test(archiveScript) &&
+  !/MARKETING_VERSION="[0-9]/.test(archiveScript),
+  'the archive script takes that version from project.yml, with no copy of its own');
 
 const exportOptions = plist(join(IOS, 'ExportOptions.plist'));
 must(['app-store', 'app-store-connect'].includes(exportOptions.method), 'the export is an App Store one',

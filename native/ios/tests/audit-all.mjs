@@ -661,7 +661,12 @@ check(/ruleDescription/.test(appSwift), 'the self-check says which form the rule
 const declaredVersion = (projectYml.match(/MARKETING_VERSION:\s*"([^"]+)"/) || [])[1];
 check(!!declaredVersion, 'project.yml declares a marketing version');
 const archiveForVersion = readFileSync(join(IOS, 'archive-and-upload.sh'), 'utf8');
-check(new RegExp(`MARKETING_VERSION="${declaredVersion}"`).test(archiveForVersion),
+// The script carries no copy of the number any more: a copy is exactly how 4.3
+// came to be archived beside a project.yml at 4.5. It reads project.yml, so the
+// mechanism is what is held — it takes the declared version, and has no literal
+// of its own left to drift.
+check(/MARKETING_VERSION:.*project\.yml/.test(archiveForVersion) &&
+  !/MARKETING_VERSION="[0-9]/.test(archiveForVersion),
   `archive-and-upload.sh archives the version project.yml declares (${declaredVersion})`);
 let pbx = '';
 try { pbx = readFileSync(join(IOS, 'LiesBuster.xcodeproj/project.pbxproj'), 'utf8'); } catch (e) { pbx = ''; }

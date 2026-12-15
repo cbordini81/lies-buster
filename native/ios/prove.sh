@@ -17,6 +17,13 @@ mkdir -p build
 LOG="$PWD/build/proof.txt"
 : > "$LOG"
 
+# The project is generated before anything reads it. The checks read it to decide
+# whether the keyboard and the share extension are embedded, so a copy that is
+# older than project.yml would be reported here as a fault of the app — when what
+# it is is an artifact that has not been rebuilt. Missing xcodegen is not fatal:
+# the simulator stage generates it itself, and a Mac without it says so there.
+command -v xcodegen >/dev/null 2>&1 && xcodegen generate >/dev/null 2>&1 || true
+
 say() { printf '\n\033[1m%s\033[0m\n' "$*"; }
 run() {
   # Every stage is run and recorded, and its own verdict is what counts: a stage
