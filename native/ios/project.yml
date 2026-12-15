@@ -92,6 +92,20 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         ITSAppUsesNonExemptEncryption: false
+        # The scene life cycle, which the iOS 27 SDK makes mandatory: an app
+        # built with that SDK and no scene manifest does not launch at all
+        # (TN3187), and the build the store accepts from April 2027 must carry
+        # that SDK. AppDelegate already conforms to UISceneDelegate, names itself
+        # in configurationForConnecting, makes its window in
+        # scene(_:willConnectTo:) and answers the share link in
+        # scene(_:openURLContexts:), so this only declares the configuration
+        # UIKit asks for. No storyboard: the window is built in code.
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: "Default Configuration"
+                UISceneDelegateClassName: "$(PRODUCT_MODULE_NAME).AppDelegate"
         UILaunchScreen: {}
         # All four, on both device families: iPad multitasking requires them,
         # and the app is responsive so it fills either screen.

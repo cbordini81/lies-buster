@@ -125,8 +125,21 @@ must(String(ext.CFBundleDisplayName || '').length > 0, 'the entry has a name to 
 must(ext.CFBundleShortVersionString === '$(MARKETING_VERSION)' && ext.CFBundleVersion === '$(CURRENT_PROJECT_VERSION)',
   'the extension takes its version from the build, so it can never drift from the app');
 
-must(!('UIApplicationSceneManifest' in app),
-  'the app declares no scene manifest, so the delegate link handler is the one iOS calls');
+// The scene life cycle is mandatory under the iOS 27 SDK: an app built with it
+// that declares no scene manifest does not launch at all (TN3187). This used to
+// assert the opposite, because the app ran in the older non-scene mode until it
+// was rebuilt with that SDK. Both link handlers are asserted further down,
+// since which one iOS calls now depends on how the app was launched.
+const sceneManifest = app.UIApplicationSceneManifest || {};
+const sceneConfigs = (sceneManifest.UISceneConfigurations || {}).UIWindowSceneSessionRoleApplication || [];
+must(sceneConfigs.length === 1,
+  'the app declares the scene configuration the iOS 27 SDK requires, or it will not launch',
+  String(sceneConfigs.length));
+must(sceneConfigs[0] && sceneConfigs[0].UISceneDelegateClassName === '$(PRODUCT_MODULE_NAME).AppDelegate',
+  'and names the class that actually makes the window',
+  sceneConfigs[0] && sceneConfigs[0].UISceneDelegateClassName);
+must(sceneManifest.UIApplicationSupportsMultipleScenes === false,
+  'one scene only, which is all a single web view needs');
 const schemes = (app.CFBundleURLTypes || []).flatMap((t) => t.CFBundleURLSchemes || []);
 must(schemes.includes('liesbuster'), 'the app registers the scheme the extension opens', schemes.join(', '));
 must(schemes.every((s) => s === s.toLowerCase()), 'the scheme is lowercase everywhere, so no case comparison can fail');

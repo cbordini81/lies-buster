@@ -55,8 +55,10 @@ func lbCaptureSharedText(from url: URL) {
 }
 
 // @main makes this the app's entry point, so the project needs no other file.
-// It is also the scene delegate, so the window is made whether or not the
-// project's Info.plist declares a scene manifest.
+// It is also the scene delegate, and it has to be: the scene life cycle is
+// mandatory under the iOS 27 SDK, so the Info.plist declares a scene manifest
+// and names this class as the scene it configures. The window is made in
+// scene(_:willConnectTo:), which is the path every build now takes.
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate, UISceneDelegate {
 
@@ -69,7 +71,9 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UISceneDelegate {
             StoreBridge.shared.start()
         }
 
-        // When no scene manifest is present the window is made here instead.
+        // Belt and braces. With the scene manifest present UIKit builds the
+        // window through the scene methods below and this block never runs; it
+        // stays so a system that has no scene still shows a screen.
         if Bundle.main.object(forInfoDictionaryKey: "UIApplicationSceneManifest") == nil {
             window = UIWindow(frame: UIScreen.main.bounds)
             window?.rootViewController = WebViewController()
@@ -89,13 +93,14 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UISceneDelegate {
     }
 
     // Opened by the share extension. This is the handler that was MISSING, and
-    // it is the one this build actually uses: the app's Info.plist declares no
-    // scene manifest, so the app runs in the older, non-scene mode, where iOS
-    // hands an incoming link to application(_:open:options:) and never to
-    // scene(_:openURLContexts:). Without this, tapping "Open Lies Buster" in the
-    // extension launched the app and threw the message away — the only thing
-    // that saved it was the clipboard, which needs 20 characters, a space, and
-    // a fresh copy. The message now arrives the moment the link does.
+    // it is still answered here: on a system that has no scene, iOS hands an
+    // incoming link to application(_:open:options:) and never to
+    // scene(_:openURLContexts:), and that is the mode the app shipped in for
+    // four builds. With the scene manifest now declared, a running app is handed
+    // the same link through the scene handler instead, which answers it the same
+    // way. Without either, tapping "Open Lies Buster" in the extension launched
+    // the app and threw the message away — the only thing that saved it was the
+    // clipboard, which needs 20 characters, a space, and a fresh copy.
     func application(_ app: UIApplication,
                      open url: URL,
                      options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {

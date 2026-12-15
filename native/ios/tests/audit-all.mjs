@@ -172,9 +172,10 @@ function auditAppSwift(file) {
   check(missing.length === 0, `handlers registered for every posted message (${[...posted].join(', ')})`);
   if (missing.length) current.failures.push(`no handler for: ${missing.join(', ')}`);
 
-  // The link is answered in the mode this app actually runs in: its Info.plist
-  // declares no scene manifest, so application(_:open:options:) is the handler
-  // iOS uses. Both are asserted, because which one runs depends on that plist.
+  // The link is answered in both modes, and both are needed: the app declares
+  // the scene manifest the iOS 27 SDK requires, so a running app is handed the
+  // link through the scene handler, while a cold launch from the share
+  // extension still arrives with the delegate's launch options.
   check(/func application\(_ app: UIApplication,\s*\n?\s*open url: URL/.test(text), 'answers application(_:open:options:)');
   check(/func scene\(_ scene: UIScene, openURLContexts/.test(text), 'answers scene(_:openURLContexts:)');
   check(/launchOptions\?\[\.url\]/.test(text), 'answers a cold launch carried by the link');

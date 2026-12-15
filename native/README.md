@@ -101,7 +101,8 @@ why an archive signed against it fails with "No profiles found".
 
 Enabling a capability on an existing App ID invalidates its old provisioning
 profile; with automatic signing the next build replaces it. `App.swift` is the
-whole app (no storyboard, no scene manifest), `../bridge.js` is bundled as a
+whole app (no storyboard; the Info.plist declares the scene life cycle the iOS 27
+SDK requires, and names AppDelegate as that scene's delegate), `../bridge.js` is bundled as a
 resource, and StoreKit 2 needs the "Paid Applications" agreement active in App
 Store Connect before products load.
 

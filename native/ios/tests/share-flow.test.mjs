@@ -504,7 +504,12 @@ group('7. The extension launches the app (control flow traced in order)');
   });
 
   check('the app receives the link in the mode it actually runs in', () => {
-    ok(!/UIApplicationSceneManifest/.test(appPlist), 'a scene manifest would route the link elsewhere');
+    // The scene life cycle is mandatory under the iOS 27 SDK (TN3187), so a
+    // running app is handed the link through the scene handler; the delegate
+    // handler still answers a system that has no scene.
+    includes(appPlist, 'UIApplicationSceneManifest', 'LiesBuster-Info.plist');
+    includes(appPlist, '$(PRODUCT_MODULE_NAME).AppDelegate', 'LiesBuster-Info.plist');
+    includes(app, 'func scene(_ scene: UIScene, openURLContexts', 'App.swift');
     includes(app, 'func application(_ app: UIApplication,', 'AppDelegate');
     includes(app, 'open url: URL,', 'AppDelegate');
     includes(app, 'lbCaptureSharedText(from: url)', 'AppDelegate');
