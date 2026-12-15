@@ -55,13 +55,26 @@ name: iOS build to TestFlight
 
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: "Apple runner image. macos-26 is the modern image (Xcode 26+). macos-latest tracks the newest."
+        required: false
+        default: macos-26
+        type: string
 
 jobs:
   testflight:
-    # Xcode 27, because Apple warns on every delivery built with the iOS 26.5
-    # SDK (ITMS-90725) and from April 2027 requires the iOS 27 SDK. This runner
-    # image is macOS 27 with Xcode 27, so its archive satisfies that rule.
-    runs-on: xcode-27
+    # macos-26 (macOS 26 arm64, Xcode 26+) and NOT macos-15: App Store Connect
+    # refuses any build made with an older SDK, with Apple's own words — "This
+    # app was built with the iOS 18.5 SDK. iOS and iPadOS apps must be built with
+    # the iOS 26 SDK or later". macos-15 carries Xcode 16.4, so a build made there
+    # compiles, archives, exports and is then rejected at upload (409).
+    #
+    # "xcode-27" is not one of the labels GitHub's runner-images list publishes,
+    # and jobs labelled with it stopped acquiring a machine at all on 15 December
+    # — they sat queued and were dropped after fifteen minutes. macos-26 is the
+    # published label for the same modern toolchain.
+    runs-on: ${{ inputs.runner || 'macos-26' }}
     # Raised from 60. The last stage now waits for Apple to finish processing
     # the build instead of walking away the moment the bytes are handed over, and
     # that wait can run twenty minutes on its own.
