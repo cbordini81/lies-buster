@@ -69,6 +69,15 @@ on:
         required: false
         default: "0"
         type: string
+      # Off by default, on purpose. A run proves the whole pipeline — pre-flight,
+      # archive, the embedded share extension, the exported .ipa — and stops
+      # there. Nothing reaches TestFlight until someone asks for it, so a build
+      # being tested can never put a version on Apple by accident.
+      upload:
+        description: "Hand the built .ipa to TestFlight (true/false)."
+        required: false
+        default: "false"
+        type: string
 
 jobs:
   testflight:
@@ -331,6 +340,9 @@ jobs:
           "$FL_BIN/fastlane" --version
 
       - name: Send it to TestFlight
+        # Only when the run asks for it: the build is proven by archiving and
+        # exporting, and the upload is a separate, deliberate act.
+        if: inputs.upload == 'true'
         run: |
           set -euo pipefail
           IPA=$(find "$EXPORT_DIR" -name '*.ipa' | head -n 1)
