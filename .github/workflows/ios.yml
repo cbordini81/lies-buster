@@ -193,6 +193,26 @@ jobs:
       # First, before anything is compiled: the checks. On this runner swiftc
       # exists, so the share decisions are compiled and executed here rather
       # than read. Nothing is archived until this step is green.
+      # Apple refuses any upload made with the iOS 18.5 SDK (409): "iOS and
+      # iPadOS apps must be built with the iOS 26 SDK or later". macos-15's
+      # DEFAULT Xcode is 16.4, which is why a clean archive was rejected at the
+      # last step — but the same image also carries Xcode 26, so the build is
+      # pointed at the newest one present instead of the default. macos-26 has
+      # the same toolchain but no free machine, so this is the image that runs.
+      - name: Select the Xcode that builds for iOS 26
+        run: |
+          set -euo pipefail
+          X="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)"
+          if [ -z "${X:-}" ]; then
+            echo "This image has no Xcode 26, so the archive could never be accepted by Apple." >&2
+            ls -d /Applications/Xcode*.app >&2 || true
+            exit 1
+          fi
+          sudo xcode-select -s "$X"
+          echo "Building with $X"
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i 'iphoneos' || true
+
       - name: Run the pre-flight
         working-directory: native/ios
         run: |
