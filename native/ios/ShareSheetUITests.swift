@@ -80,9 +80,26 @@ final class ShareSheetUITests: XCTestCase {
         }
         XCTAssertTrue(entry.exists, "The share sheet for a page from Safari does not list " + displayName + ". iOS decides that from the activation rule in the shipped .appex, so the extension is either not embedded, not registered, or its rule does not match this payload.")
 
+        // The pixels, kept as evidence rather than described: the sheet, with the
+        // app's own entry in it, as iOS drew it.
+        attach(safari.screenshot(), named: "1-share-sheet-with-entry")
+
         entry.tap()
 
         let app = XCUIApplication(bundleIdentifier: appBundleID)
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 30), displayName + " was listed in the share sheet, but tapping it did not bring the app to the front: the extension could not open it.")
+
+        // And the other end: the app, in front, with the shared message in it.
+        attach(app.screenshot(), named: "2-app-with-shared-message")
+    }
+
+    // A screenshot is an XCTAttachment. That is how a UI test keeps the pixels it
+    // has just proved and hands them out of the run as an artifact, so the proof
+    // can be looked at afterwards instead of being taken on trust.
+    private func attach(_ shot: XCUIScreenshot, named name: String) {
+        let attachment = XCTAttachment(screenshot: shot)
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
     }
 }
