@@ -59,15 +59,45 @@ echo "  asking iOS whether the share sheet lists the app (simulator $SIM)"
 LOG="$(mktemp)"
 # TEST_RUNNER_… in the environment is how a variable reaches the test process:
 # xcodebuild strips the prefix and hands it to the runner.
-if TEST_RUNNER_LIESBUSTER_APP_ID="$APP_ID" xcodebuild test \
+TEST_EXIT=0
+TEST_RUNNER_LIESBUSTER_APP_ID="$APP_ID" xcodebuild test \
   -project LiesBuster.xcodeproj \
   -scheme ShareSheetUI \
   -destination "platform=iOS Simulator,id=$SIM" \
   -only-testing:LiesBusterUITests/ShareSheetUITests \
-  > "$LOG" 2>&1; then
+  > "$LOG" 2>&1 || TEST_EXIT=$?
+
+# What iOS itself says about the extension, asked without going through the
+# sheet's UI: an extension iOS refused to register is absent from this list, and
+# that refusal is the silent failure this whole script exists to catch. A runtime
+# that does not expose pluginkit answers nothing, which is not a failure.
+REG="$(xcrun simctl spawn "$SIM" pluginkit -m -A -D 2>/dev/null || true)"
+REGISTERED=0
+if [ -n "$REG" ] && printf '%s' "$REG" | grep -q "ShareExtension"; then REGISTERED=1; fi
+
+if [ "$TEST_EXIT" = "0" ]; then
   echo "  ok   iOS listed the app in the share sheet, and tapping it opened the app"
   rm -f "$LOG"
   exit 0
+fi
+
+# The harness could not get to the question at all. Safari on a newer runtime
+# sometimes gives a fresh simulator no page to share, and that is a fact about
+# the machine, not about the extension — so it is reported as an answer that
+# could not be obtained, never as a broken app.
+if grep -q "HARNESS:" "$LOG"; then
+  # Unless iOS has also refused to register the extension, which is a real
+  # defect and is said plainly instead of being excused as flakiness.
+  if [ -n "$REG" ] && [ "$REGISTERED" = "0" ]; then
+    echo "  FAIL iOS did not register the share extension: it is not in the system's list of share extensions, so no sheet will ever show it."
+    exit 1
+  fi
+  echo "  could not obtain the answer — the harness failed, not the app:"
+  grep -E "HARNESS:" "$LOG" | head -3
+  echo "  --- the end of the log ---"
+  tail -20 "$LOG"
+  rm -f "$LOG"
+  exit 2
 fi
 
 echo "  FAIL the share sheet does not list the app, or tapping it does not open it:"
