@@ -74,9 +74,10 @@ the extension is embedded with `embed: true` and `codeSign: true`.
 ## Notes
 
 - Bundle id `com.liesbuster.app`; extension `com.liesbuster.app.ShareExtension`.
-- The page it loads is `https://liesbuster.com/?native=1`. That flag tells the
-  web app it is inside the store build, so it shows the store paywall and never
-  a web checkout.
+- The page it loads is `https://liesbuster.com/analyze?native=1` — the analyser
+  itself, not the landing page, because someone who installed the app has
+  already been sold. That flag tells the web app it is inside the store build, so
+  it shows the store paywall and never a web checkout.
 - In-app purchase ids: `com.liesbuster.premium.weekly`, `.monthly`, `.yearly` —
   one auto-renewable subscription group in App Store Connect.
 - The App Store Connect API key, key id, issuer id and team id are on the
