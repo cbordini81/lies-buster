@@ -285,10 +285,10 @@ struct ShareHandoffTests {
             try expect(!text.isEmpty, "the test file is empty")
         }
         let teeth: [(String, String)] = [
-            ("it hunts for the app by the name the sheet shows", "let displayName = \"Lies Buster\""),
-            ("it presses Safari's real share button", "\"ShareButton\""),
+            ("it hunts for the app by the name the sheet shows", "label == %@\", \"Lies Buster\""),
+            ("it presses the share harness's own share button", "harness.buttons[\"shareMessage\"]"),
             ("it waits for the real share sheet", "\"ActivityListView\""),
-            ("a sheet that does not list the app fails it", "XCTAssertTrue(entry.exists"),
+            ("a sheet that does not list the app fails it", "XCTAssertTrue(shown"),
             ("it taps the entry", "entry.tap()"),
             ("the app must reach the foreground, not merely launch", ".runningForeground"),
             ("it waits instead of passing on an instant look", "waitForExistence(timeout:"),
