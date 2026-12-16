@@ -59,7 +59,7 @@ on:
       runner:
         description: "Apple runner image. macos-26 is the modern image (Xcode 26+). macos-latest tracks the newest."
         required: false
-        default: macos-26
+        default: xcode-27
         type: string
       # Internal. Counts how many times this build has already been re-queued
       # because GitHub had no free machine, so the retry cannot loop forever.
@@ -82,7 +82,7 @@ jobs:
     # and jobs labelled with it stopped acquiring a machine at all on 15 December
     # — they sat queued and were dropped after fifteen minutes. macos-26 is the
     # published label for the same modern toolchain.
-    runs-on: ${{ inputs.runner || 'macos-26' }}
+    runs-on: ${{ inputs.runner || 'xcode-27' }}
     # Raised from 60. The last stage now waits for Apple to finish processing
     # the build instead of walking away the moment the bytes are handed over, and
     # that wait can run twenty minutes on its own.
