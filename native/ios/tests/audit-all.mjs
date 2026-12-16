@@ -506,10 +506,9 @@ for (const file of files) {
   const ext = extname(file);
   const name = basename(file);
 
-  if (name === 'LiesBuster-Info.plist' || name === 'ShareExtension-Info.plist' ||
-      name === 'Keyboard-Info.plist' || name === 'ExportOptions.plist') {
-    extension[r] = auditPlist(file);
-  } else if (name === 'LiesBuster.entitlements' || name === 'ShareExtension.entitlements') {
+  // By type, not by name: the harness's own Info.plist arrived with the
+  // simulator test and a name list can only ever be one file behind it.
+  if (ext === '.plist' || ext === '.entitlements') {
     extension[r] = auditPlist(file);
   } else if (ext === '.sh') {
     auditShell(file);
