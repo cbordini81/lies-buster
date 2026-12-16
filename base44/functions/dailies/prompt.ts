@@ -158,9 +158,9 @@ export function returnHourMissing(text: string, at: string): boolean {
 // from the start with every other note kept, and the turning is given its own
 // paragraph with the hour in it.
 export const RETURN_RETRY: Record<Lang, string> = {
-  en: `The brief treats today as an ordinary day, and today is not one: this is the one morning a month the member's own cycle comes back to the exact place it started, and the hour it turns belongs on the page. Write the WHOLE brief again, in English, from the first line to the last, keeping every rule above and every note it carried, and give that turning its own paragraph of two or three sentences that opens with it: the month closing, what the last four weeks taught them that is worth keeping, what they would set down before it starts again, and the one thing they want the coming month to hold. Name the hour the note above gives, in the same plain form as every other hour in the brief, inside that paragraph. Never a name for it and never a chart term: say the thing itself.`,
-  it: `Il brief tratta oggi come un giorno qualunque, e oggi non lo è: è l'unica mattina al mese in cui il suo ciclo personale torna esattamente dove era cominciato, e l'ora in cui gira deve stare sulla pagina. Scrivi di nuovo l'INTERO brief, in italiano, dalla prima all'ultima riga, rispettando tutte le regole e tutte le note che portava, e dai a quel ritorno un paragrafo suo di due o tre frasi che comincia con esso: il mese che si chiude, ciò che le ultime quattro settimane gli hanno insegnato e vale la pena tenere, ciò che vorrebbe posare prima che ricominci, e la cosa che vuole che il mese che arriva contenga. Nomina l'ora che la nota qui sopra dà, nella stessa forma semplice di ogni altra ora del brief, dentro quel paragrafo. Mai un nome per questo e mai un termine dell'astrologia: dì la cosa stessa.`,
-  es: `El informe trata hoy como un día cualquiera, y hoy no lo es: es la única mañana al mes en que su ciclo personal vuelve exactamente a donde empezó, y la hora en que gira debe estar en la página. Escribe de nuevo el INFORME ENTERO, en español, de la primera a la última línea, respetando todas las reglas y todas las notas que llevaba, y dale a ese retorno su propio párrafo de dos o tres frases que empiece con él: el mes que se cierra, lo que las últimas cuatro semanas le enseñaron y merece conservarse, lo que querría soltar antes de que empiece otra vez, y lo que quiere que contenga el mes que llega. Nombra la hora que da la nota de arriba, en la misma forma sencilla que cualquier otra hora del informe, dentro de ese párrafo. Nunca un nombre para esto y nunca un término de astrología: di la cosa misma.`,
+  en: `The brief treats today as an ordinary day, and today is not one: this is the one morning a month the member's own cycle comes back to the exact place it started, and the hour it turns belongs on the page. Write the WHOLE brief again, in English, from the first line to the last, keeping every rule above and every note it carried, and give that turning its own paragraph of two or three sentences that opens with it: the month closing, what the last four weeks taught them that is worth keeping, what they would set down before it starts again, and the one thing they want the coming month to hold. Name the hour the note above gives, in the same plain form as every other hour in the brief, inside that paragraph, and call it by its name — the Lunar Return — before saying it plainly as their own month coming back round to where it started. No degree, no orb, no house number.`,
+  it: `Il brief tratta oggi come un giorno qualunque, e oggi non lo è: è l'unica mattina al mese in cui il suo ciclo personale torna esattamente dove era cominciato, e l'ora in cui gira deve stare sulla pagina. Scrivi di nuovo l'INTERO brief, in italiano, dalla prima all'ultima riga, rispettando tutte le regole e tutte le note che portava, e dai a quel ritorno un paragrafo suo di due o tre frasi che comincia con esso: il mese che si chiude, ciò che le ultime quattro settimane gli hanno insegnato e vale la pena tenere, ciò che vorrebbe posare prima che ricominci, e la cosa che vuole che il mese che arriva contenga. Nomina l'ora che la nota qui sopra dà, nella stessa forma semplice di ogni altra ora del brief, dentro quel paragrafo, e chiamalo per nome — il Ritorno Lunare — prima di dirlo semplicemente come il suo mese che torna al punto di partenza. Niente gradi, niente orbi, niente numeri di casa.`,
+  es: `El informe trata hoy como un día cualquiera, y hoy no lo es: es la única mañana al mes en que su ciclo personal vuelve exactamente a donde empezó, y la hora en que gira debe estar en la página. Escribe de nuevo el INFORME ENTERO, en español, de la primera a la última línea, respetando todas las reglas y todas las notas que llevaba, y dale a ese retorno su propio párrafo de dos o tres frases que empiece con él: el mes que se cierra, lo que las últimas cuatro semanas le enseñaron y merece conservarse, lo que querría soltar antes de que empiece otra vez, y lo que quiere que contenga el mes que llega. Nombra la hora que da la nota de arriba, en la misma forma sencilla que cualquier otra hora del informe, dentro de ese párrafo, y llámalo por su nombre — el Retorno Lunar — antes de decirlo llanamente como su mes que vuelve a donde empezó. Sin grados, sin orbes, sin números de casa.`,
 };
 
 export const MONEY_RETRY: Record<Lang, string> = {
@@ -715,7 +715,7 @@ export const BANNED_RETRY: Record<Lang, (words: string[]) => string> = {
 // words: the rules above hold the brief at about 185-200, and one that comes back
 // slightly over that is still the brief the member is owed. What the guard is for
 // is the day a model adds the notes up instead of fitting them in.
-export const MAX_WORDS = 345;
+export const MAX_WORDS = 400;
 
 // The names each point of a birth chart goes by in the three languages the brief
 // is written in.
@@ -755,6 +755,21 @@ export function unnamedMoonPoints(text: string, targets: string[]): string[] {
     if (!names) return false;
     return !names.some((n) => new RegExp(`\\b${n.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(lower));
   });
+}
+
+// The name the return goes by in each language. The member asked for it by name,
+// so the brief has to carry it: the hour alone says when something happens
+// without ever saying what it is, and a cycle nobody names is a cycle nobody can
+// look up again.
+const LUNAR_RETURN_NAMES: Record<Lang, string[]> = {
+  en: ['lunar return'],
+  it: ['ritorno lunare'],
+  es: ['retorno lunar'],
+};
+
+export function lunarReturnUnnamed(text: string, lang: Lang): boolean {
+  const lower = text.toLowerCase();
+  return !LUNAR_RETURN_NAMES[lang].some((n) => lower.includes(n));
 }
 
 export const MOON_CONTACT_RETRY: Record<Lang, (missing: string[]) => string> = {
@@ -892,6 +907,24 @@ export function buildDailyPrompt(params: {
       asks: string;
       trap: string;
     }[];
+    // Every personal planet, with the contact the Moon is nearest to making to
+    // it — building, exact or just past — or the plain fact that the Moon is
+    // nowhere near it today. This is what lets the brief go round all five.
+    personals?: {
+      planet: string;
+      aspect: string;
+      orb: number;
+      inOrb: boolean;
+      applying: boolean;
+      hours: number | null;
+      at: string;
+      natalSign: string;
+      natalRoom: string;
+      field: string;
+      asks: string;
+      hard: string;
+      soft: string;
+    }[];
   } | null;
   previousBriefs?: string[];
   // The day's work and income, read from real aspects to the natal Venus and to
@@ -940,13 +973,17 @@ export function buildDailyPrompt(params: {
     // them, and an explanation needs the mechanism: what the point carries, where
     // that point lives in their chart, and what the contact is stirring.
     moonToday
-      ? `THE MOON TODAY — THE ONE PART OF THE SKY THAT IS DIFFERENT EVERY SINGLE MORNING, AND THE HEART OF THIS READING. It crosses one room of their own chart every two or three days and meets a different point of that chart every few hours, so its contacts are the only weather that turns over overnight: what it is doing today is what makes today's brief today's brief, and it is where this reading owes its detail.
+      ? `THE MOON TODAY — THE ONE PART OF THE SKY THAT IS DIFFERENT EVERY SINGLE MORNING, AND THE HEART OF THIS READING. It crosses one room of their own chart every two or three days and meets a different planet of that chart every few hours: what it is doing to those planets today is what makes today's brief today's brief, and it is where this reading owes its detail.
 The Moon is crossing ${moonToday.sign} ${moonToday.degree}° today${moonToday.room ? `, in the room of ${moonToday.room} of their own chart${moonToday.scene ? ` — ${moonToday.scene}` : ''}` : ''}${moonToday.natalRoom ? `, and their own Moon was cast in the room of ${moonToday.natalRoom}` : ''}.
 ${moonToday.lunarReturn ? `THIS IS THE RETURN — THE ONE MORNING A MONTH IT COMES BACK TO WHERE IT STARTED, AND THE STRONGEST THING THE MOON DOES TO THIS CHART ALL MONTH: it is standing on the exact degree it held at their birth (${moonToday.lunarReturn.sign} ${moonToday.lunarReturn.degree}°, exact ${moonToday.lunarReturn.at}${moonToday.lunarReturn.room ? `), the degree that sits in the room of ${moonToday.lunarReturn.room} of their own chart` : ')'}. Read the whole brief around it: a cycle of their own is closing and the next one is opening, so today is the day to say what the last four weeks taught them and what they want the coming one to hold. It is called by its name — the Lunar Return, in the member's own language — and then said plainly as their own month coming back round to where it started, with no degrees, orbs or house numbers anywhere near it. It gets a full paragraph of the brief of its own, with the hour named inside it.` : ''}
 ${moonToday.aspects.length
   ? `What it meets in their own chart today, tightest first. Every line below is a fact about THIS member and THIS day and nobody else's:
 ${moonToday.aspects.map((a) => `  • ${a.aspect} to their natal ${a.target} (within ${a.orb}°, ${a.applying ? 'still building, not yet exact' : 'just past exact'}${a.exact ? ` — ${a.exact}` : ''}). What that point of their chart carries: ${a.mood || a.field}. It was cast in ${a.natalSign}${a.natalRoom ? ` and lives in the room of ${a.natalRoom}` : ''}. What this contact stirs: ${a.asks}.${a.trap ? ` What it gives them, or what it can catch them on: ${a.trap}.` : ''}`).join('\n')}`
-  : `It meets no point of their chart exactly today: it is only crossing that room, so the room itself is the whole of what it is doing — what that room of their life is asking of them while it passes through.`}`
+  : `It meets no point of their chart exactly today: it is only crossing that room, so the room itself is the whole of what it is doing — what that room of their life is asking of them while it passes through.`}
+${(moonToday.personals || []).length
+  ? `EACH PERSONAL PLANET, AND WHAT THE MOON IS DOING TO IT — this is the list the brief goes round, planet by planet, and every one of them is named whether or not the Moon is on it:
+${(moonToday.personals || []).map((p) => `  • natal ${p.planet} (cast in ${p.natalSign}${p.natalRoom ? `, in the room of ${p.natalRoom}` : ''}) — the Moon is ${p.aspect} to it, ${p.orb}° from exact${p.applying ? ', still building towards it' : ', just gone past it'}${p.at ? `, exact at ${p.at} on their own clock` : ', not exact inside their day'}. ${p.inOrb ? 'IN ORB NOW — one of today’s live contacts, and one to be explained properly.' : 'WIDE — the Moon is nowhere near it today: say plainly that it is not touching it, and invent nothing for it.'} What that planet carries in them: ${p.field}. What this contact asks of them: ${p.asks}${p.hard ? ` What it can catch them on: ${p.hard}.` : ''}${p.soft ? ` What it gives them: ${p.soft}.` : ''}`).join('\n')}`
+  : ''}`
       : '',
     `What the day is asking of their closeness with someone (private background — never name or hint at where this comes from, and never report on their heart or on how it is doing): ${love.note}`,
     bodyCare.active
@@ -1041,10 +1078,15 @@ ${moonToday.aspects.map((a) => `  • ${a.aspect} to their natal ${a.target} (wi
     // theirs alone and new today.
     moonToday
       ? `EXPLAIN WHAT THE MOON IS DOING TODAY — THIS IS THE PART THAT MUST BE SAID PROPERLY, AND IT IS NOT OPTIONAL ON ANY DAY AT ALL. Three things are required of today's brief here, and a brief that leaves any of them out has failed:
-(1) WHERE IT IS. The first sentence of the Moon paragraph names the room of their own life this weather is moving through — today that is ${moonToday.room ? `${moonToday.room}${moonToday.scene ? ` (${moonToday.scene})` : ''}` : 'the room the note above names'} — in your own words, with something concrete happening in it, so the member can point at the part of their day it is talking about. Say it as where today's weather is passing through their life, plainly, as the thing itself. Not a general remark about their mood: it is the mention this brief exists to carry.
-(2) THE MOON'S OWN PARAGRAPH — THE PARAGRAPH THIS BRIEF IS READ FOR, AND IT STANDS ALONE. This is the one place in the whole brief that looks straight at the sky and says what the Moon is doing to their own chart, and it must not be blended into the advice around it: it is set apart as a paragraph of its own, near the top of the brief, straight after the opening sentence or two that carry the day's good news. In it, EVERY contact listed under THE MOON TODAY is named, one after another, as the thing it actually is — the Moon, the shape of the contact it is making, and the point of their birth chart it is making it to, all three in the member's own language: the Moon square their natal Mars, the Moon on their natal Venus, the Moon opposite their natal Saturn. Name the body, the contact and the natal point every single time, and never a glyph, a degree, an orb, a house number, or the bare word "aspect". Give each one two or three warm, empathetic sentences: what that part of them is, in ordinary words; what the Moon is stirring in it today; and how it is likely to show up in their own day. Say it the way someone who knows them well and is entirely on their side would say it — with the tenderness in it, and never a diagnosis, a warning, a lecture or a verdict on them. This paragraph is where the brief is at its kindest and most personal: it should read as someone sitting down beside them and explaining their own weather, never as a list, a report, or a chart read out loud. Nothing else in the brief may swallow it: it is a paragraph, not a clause, and a brief without it has failed today.
+(1) WHERE IT IS — ONE CLAUSE, NOT THE READING. The Moon is crossing the room of ${moonToday.room ? `${moonToday.room}${moonToday.scene ? ` (${moonToday.scene})` : ''}` : 'the room the note above names'} of their own chart today: say that once, plainly, inside the paragraph below, and let it be the setting rather than the subject. This brief is not about the room — it is about the planets.
+(2) THE MOON AND THEIR OWN PLANETS — THE PARAGRAPH THE BRIEF IS READ FOR, AND IT STANDS ALONE. This is the paragraph the member opens the brief for. It is set apart as its own paragraph, near the top of the brief, straight after the opening sentence or two that carry the day's good news, and in it the Moon goes round their personal planets one at a time, in this order — the Sun, the Moon, Mercury, Venus, Mars — with EVERY one of the five named, whether or not the Moon is on it:
+  — NAME IT AS THEIRS, every time: your natal Mars, your Venus, the Mercury you were born with. Never a glyph, a degree, an orb, a house number, and never the bare word "aspect".
+  — NAME THE CONTACT: the Moon square your natal Mars, the Moon trine your Venus, the Moon on your natal Moon. The Moon, the contact and the planet, all three, every time.
+  — SAY WHAT IT DOES TO THEM: what that planet carries in them, what the Moon is stirring in it today, and how it is likely to show up in their own day — two or three warm, empathetic sentences for each of the ones in orb, said the way someone who knows them well and is entirely on their side would say it, with the tenderness in it and never a diagnosis, a warning, a lecture or a verdict on them.
+  — THE ONES IN ORB ARE TODAY'S: they take the room on the page, the hour when there is one, and the explanation. The ones the Moon has just gone past get a line on what has already moved through them. The ones it is nowhere near get one plain clause — the Moon is not touching it today — and are left alone: never invent a contact for one of them, and never leave one of the five out.
+This paragraph is where the brief is at its kindest and most personal: it should read as someone sitting beside them and explaining their own planets, never as a list, a report, or a chart read out loud. It is there every single day, and a brief without it has failed today.
 (3) WHAT IT MEANS. Hand them the one move that takes it, inside a real moment from the parts above and inside the hour it peaks.
-On a morning whose list of contacts is empty, (1) is the whole of it: name the room and what it is asking of them while it passes through, and let that sentence carry it. A member should be able to finish the brief and say what today is actually doing to them, in their own life, and why. Outside that one paragraph, never name the Moon, the point, the shape of the contact or the room as a chart term — everywhere else the reading says the thing itself. The Moon paragraph is the exception, and the only one: there the sky is named, and named properly.`
+A member should be able to finish the brief and say what the Moon is doing to their own Sun, Moon, Mercury, Venus and Mars today, and why. Outside that one paragraph, never name the Moon, the planet, the shape of the contact or the room as a chart term — everywhere else the reading says the thing itself. That paragraph is the exception, and the only one: there the sky is named, and named properly.`
       : '',
 
     // The one morning a month the Moon is back on its own birth degree. It is the
@@ -1167,6 +1209,6 @@ On a morning whose list of contacts is empty, (1) is the whole of it: name the r
     '',
     rules.join('\n\n'),
     '',
-    `Write the brief now, at about 310 words and never more than 330, in ${LANGUAGE_LABEL[lang]}. Follow the day's own movements, and where the timeline gives hours, follow those hours in the order they arrive and name them; hand them the new opportunities this day is making and the few things worth watching out for, in a compassionate, practical voice, and write five or six real-life moments out in full — the person, the object, the room, the hour, and the words they would use — all of it taken from the notes above, so they finish the brief feeling that today was read for them and glad of the day in front of them. ${LANGUAGE_DIRECTIVE[lang]}`,
+    `Write the brief now, at about 370 words and never more than 395, in ${LANGUAGE_LABEL[lang]}. Follow the day's own movements, and where the timeline gives hours, follow those hours in the order they arrive and name them; hand them the new opportunities this day is making and the few things worth watching out for, in a compassionate, practical voice, and write five or six real-life moments out in full — the person, the object, the room, the hour, and the words they would use — all of it taken from the notes above, so they finish the brief feeling that today was read for them and glad of the day in front of them. ${LANGUAGE_DIRECTIVE[lang]}`,
   ].join('\n');
 }

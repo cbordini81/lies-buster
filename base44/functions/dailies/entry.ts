@@ -3,7 +3,7 @@ import { DateTime } from 'npm:luxon@3.5.0';
 import { computeNatal, computeDailyTransits } from '../../shared/dailyTransits.ts';
 import { hasFullAccess } from '../../shared/entitlement.ts';
 import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
-import { buildDailyPrompt, LANGUAGE_RETRY, BANNED_RETRY, TONE_RETRY, STOCK_RETRY, ECHO_RETRY, LENGTH_RETRY, LENGTH_CUT, MAX_WORDS, countWords, looksWrongLanguage, bannedWordsIn, toneWordsIn, stockLinesIn, sharedRuns, heartStateIn, HEART_STATE_RETRY, closingMaximIn, CLOSING_MAXIM_RETRY, moneyNoteMissing, MONEY_RETRY, careerCloseMissing, CAREER_CLOSE_RETRY, returnHourMissing, RETURN_RETRY, unnamedMoonPoints, MOON_CONTACT_RETRY, ALL_STOCK_LINES } from './prompt.ts';
+import { buildDailyPrompt, LANGUAGE_RETRY, BANNED_RETRY, TONE_RETRY, STOCK_RETRY, ECHO_RETRY, LENGTH_RETRY, LENGTH_CUT, MAX_WORDS, countWords, looksWrongLanguage, bannedWordsIn, toneWordsIn, stockLinesIn, sharedRuns, heartStateIn, HEART_STATE_RETRY, closingMaximIn, CLOSING_MAXIM_RETRY, moneyNoteMissing, MONEY_RETRY, careerCloseMissing, CAREER_CLOSE_RETRY, returnHourMissing, RETURN_RETRY, unnamedMoonPoints, MOON_CONTACT_RETRY, lunarReturnUnnamed, ALL_STOCK_LINES } from './prompt.ts';
 
 // Dailies — the daily practical brief.
 //
@@ -41,7 +41,7 @@ const rateLimitOk = createRateLimiter(20);
 // filed under an older wording, so a correction reaches the members who already
 // read that day's brief instead of them reading yesterday's version of it until
 // their midnight turns the page.
-const BRIEF_VINTAGE = 'v39';
+const BRIEF_VINTAGE = 'v40';
 
 export default async function (req) {
   try {
@@ -300,14 +300,27 @@ export default async function (req) {
       // The one morning a month the Moon is back on its own birth degree: whether
       // the brief actually names the hour it turns, rather than saying a cycle is
       // turning and leaving them nothing to hold on to.
-      moonReturn: !!transits.moonToday?.lunarReturn && returnHourMissing(text, transits.moonToday.lunarReturn.at),
+      // The return: the hour it turns AND the name it goes by. A paragraph that
+      // describes a cycle turning without ever calling it the Lunar Return is the
+      // paragraph the member cannot look up again, so both are read off the page.
+      moonReturn:
+        !!transits.moonToday?.lunarReturn &&
+        (returnHourMissing(text, transits.moonToday.lunarReturn.at) || lunarReturnUnnamed(text, lang)),
       // The Moon's own paragraph: whether the brief actually names the parts of
       // their chart the Moon is touching today. Read back off the page rather
       // than taken on trust, because a paragraph that explains the day without
       // ever naming what the Moon is touching is the exact fault this guards —
       // and it reads perfectly well, which is why the words have to be checked.
       // The two tightest contacts are the floor; the prompt asks for every one.
-      moon: unnamedMoonPoints(text, (transits.moonToday?.aspects || []).slice(0, 2).map((a: any) => a.target)),
+      // Every personal planet has to be named, not merely the ones in orb: the
+      // brief goes round the Sun, the Moon, Mercury, Venus and Mars, and one left
+      // out is one the member asked for and did not get.
+      moon: unnamedMoonPoints(
+        text,
+        (transits.moonToday?.personals || []).length
+          ? transits.moonToday.personals.map((p: any) => p.planet)
+          : (transits.moonToday?.aspects || []).map((a: any) => a.target),
+      ),
       echoes: echoesIn(text),
       words: countWords(text),
     });

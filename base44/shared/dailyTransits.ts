@@ -1107,6 +1107,82 @@ export function computeDailyTransits(natal: any, when: DateTime) {
       };
     });
 
+  // THE MOON TO EACH PERSONAL PLANET — one line per planet, every morning.
+  //
+  // The Moon meets the whole chart inside a month, so on any one morning it is in
+  // orb of one or two personal planets and wide of the rest. Handing the writer
+  // only the contacts that happen to be in orb is what left the brief describing
+  // the room the Moon was crossing instead of the planets it was touching: on a
+  // morning with one contact, there was one planet to talk about and no way to
+  // say anything about the other four. So every personal planet is handed over
+  // here, with the contact nearest to it in time — building, exact, or just past,
+  // with the hour — or, when the Moon is nowhere near it today, the plain fact of
+  // that. The writer is then able to go round all five and say what the Moon is
+  // doing to each of them, which is the reading an astrologer actually gives.
+  const PERSONAL_POINTS = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars'];
+  const PERSONAL_ORB = 8;
+
+  // How long until the Moon is exactly on one of the five aspects to a given
+  // point, in hours: negative once it has gone past, and null when it is further
+  // off than a day and a half either way. Walked onto the same way every other
+  // peak in the brief is, so the hour can be checked against the member's clock.
+  const hoursToExact = (targetLon: number, angle: number): number | null => {
+    const offAt = (jd: number) => signedOffset(lonAt('Moon', jd), targetLon, angle);
+    let at = JD;
+    for (let pass = 0; pass < 3; pass++) {
+      const here = offAt(at);
+      const next = offAt(at + 1 / 24);
+      let rate = next - here;
+      if (rate > 180) rate -= 360;
+      if (rate < -180) rate += 360;
+      if (Math.abs(rate) < 1e-5) return null;
+      const step = -here / rate;
+      if (!isFinite(step) || Math.abs(step) > 60) return null;
+      at += step / 24;
+    }
+    const hours = (at - JD) * 24;
+    return isFinite(hours) && Math.abs(hours) <= 36 ? hours : null;
+  };
+
+  const moonToPersonals = !moonRow
+    ? []
+    : PERSONAL_POINTS.map((target) => {
+        const natalPos = natal.planets?.[target];
+        if (!natalPos || typeof natalPos.longitude !== 'number') return null;
+        const praxis: any = (MOON_TO_NATAL as any)[target];
+        const room = natalRoom(target);
+        // The shape the Moon is meeting this planet in: the aspect it is closest
+        // to, and how far it still is from exact.
+        let near: { aspect: string; angle: number; orb: number } | null = null;
+        for (const a of ASPECTS) {
+          const orb = Math.abs(signedOffset(moonRow.longitude, natalPos.longitude, a.angle));
+          if (!near || orb < near.orb) near = { aspect: a.name, angle: a.angle, orb };
+        }
+        if (!near) return null;
+        const off = signedOffset(moonRow.longitude, natalPos.longitude, near.angle);
+        const offLater = signedOffset(lonAt('Moon', JD + 1 / 24), natalPos.longitude, near.angle);
+        const hours = hoursToExact(natalPos.longitude, near.angle);
+        return {
+          planet: target,
+          aspect: near.aspect,
+          orb: Math.round(near.orb * 10) / 10,
+          // In orb is what makes it today's: the Moon crosses about thirteen
+          // degrees a day, so eight degrees either side is roughly a day of its
+          // approach and a day of its going.
+          inOrb: near.orb <= PERSONAL_ORB,
+          applying: Math.abs(offLater) < Math.abs(off),
+          hours: hours == null ? null : Math.round(hours * 10) / 10,
+          at: hours == null ? '' : when.plus({ minutes: Math.round(hours * 60) }).toFormat('HH:mm'),
+          natalSign: room ? room.sign : '',
+          natalRoom: room && room.house ? (HOUSE_FIELD as any)[room.house] || '' : '',
+          field: praxis ? praxis.field : '',
+          asks: praxis ? praxis.byAspect[near.aspect as MoonAspect] || '' : '',
+          hard: praxis && HARD.has(near.aspect) ? praxis.hard : '',
+          soft: praxis && (near.aspect === 'trine' || near.aspect === 'sextile') ? praxis.soft : '',
+        };
+      })
+        .filter(Boolean);
+
   const moonToday = moonRow
     ? {
         sign: moonRow.sign,
@@ -1125,6 +1201,7 @@ export function computeDailyTransits(natal: any, when: DateTime) {
         // month it is not: the writer is told to build the brief around it.
         lunarReturn,
         aspects: moonAspects,
+        personals: moonToPersonals,
       }
     : null;
 
