@@ -59,6 +59,19 @@ func lbCaptureSharedText(from url: URL) {
 // mandatory under the iOS 27 SDK, so the Info.plist declares a scene manifest
 // and names this class as the scene it configures. The window is made in
 // scene(_:willConnectTo:), which is the path every build now takes.
+// The one window the app has, whichever of the two AppDelegate instances asks
+// for it.
+//
+// UIKit does NOT reuse the app delegate as the scene delegate: naming a class in
+// configurationForConnecting (and in the plist) makes it allocate a SECOND
+// instance of this very class for the scene. That instance's `window` property is
+// nil, so it could not see the window made at launch and made another one — the
+// site was loaded twice on every launch, the first copy was retained for ever by
+// the app delegate and kept running unseen, and that invisible copy was also a
+// live observer of a shared message, so it could take a share before the visible
+// page ever saw it. One window, shared by both instances, is the whole fix.
+private var lbSharedWindow: UIWindow?
+
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate, UISceneDelegate {
 
@@ -76,12 +89,16 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UISceneDelegate {
         // delegate class cannot be loaded is created with no delegate at all, so
         // nothing ever makes a window and the black launch image simply stays
         // there. Build 4.7 shipped exactly that and was black on the phone.
-        // scene(_:willConnectTo:) adopts this window when it does run, so the
-        // site is still loaded once.
-        if window == nil {
-            window = UIWindow(frame: UIScreen.main.bounds)
-            window?.rootViewController = WebViewController()
-            window?.makeKeyAndVisible()
+        // It is made ONCE, and the scene adopts it (see lbSharedWindow). Held
+        // only in this instance's `window`, it was invisible to the scene
+        // delegate — a different instance of this same class — which then made a
+        // second window and loaded the site a second time.
+        if lbSharedWindow == nil {
+            let made = UIWindow(frame: UIScreen.main.bounds)
+            made.rootViewController = WebViewController()
+            lbSharedWindow = made
+            window = made
+            made.makeKeyAndVisible()
         }
 
         // A cold launch from the share extension carries the URL here, not in
@@ -128,15 +145,17 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UISceneDelegate {
                options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = scene as? UIWindowScene else { return }
         // Adopt the window made at launch instead of building a second one: two
-        // windows would be two web views and the site loaded twice, with the
-        // first thrown away unseen.
-        if let existing = window {
+        // windows are two web views and the site loaded twice, with the first
+        // one thrown away unseen but still running.
+        if let existing = lbSharedWindow ?? window {
             existing.windowScene = windowScene
             existing.makeKeyAndVisible()
         } else {
-            window = UIWindow(windowScene: windowScene)
-            window?.rootViewController = WebViewController()
-            window?.makeKeyAndVisible()
+            let made = UIWindow(windowScene: windowScene)
+            made.rootViewController = WebViewController()
+            lbSharedWindow = made
+            window = made
+            made.makeKeyAndVisible()
         }
 
         // Opened by the share extension while the app was not running: the URL
@@ -160,7 +179,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UISceneDelegate {
 // page loads. The address carries ?native=1 on purpose — that is the app telling
 // itself, before any user-agent guessing, that it is the store build, so no web
 // checkout can be reached from inside the app.
-final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavigationDelegate {
+final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate {
 
     private var webView: WKWebView!
     // A promotion tapped in the App Store can arrive before the page exists, so
@@ -175,6 +194,9 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     // never open onto a blank white screen during review.
     private let fallbackURL = URL(string: "https://realistic-verify-truth-pulse.base44.app/?native=1")!
     private var loadedFallback = false
+
+    // Shown when neither address can be reached. Nil while the page is up.
+    private var failedView: UIView?
 
     // Set while a staged share is being handed over, so the app becoming active
     // again mid-delivery never hands the same message over twice.
@@ -306,6 +328,11 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         webView.allowsBackForwardNavigationGestures = true
         webView.navigationDelegate = self
+        // Without a UI delegate a web view drops every target="_blank" link and
+        // every window.open on the floor: the store badge, "manage membership",
+        // the redeem-code page, the share-image links and the delete-account
+        // mail link were dead buttons inside the app while working on the site.
+        webView.uiDelegate = self
         view.addSubview(webView)
 
         // A promoted purchase tapped in the App Store is handed to the page, which
@@ -463,17 +490,147 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     }
 
     // If the custom domain refuses the connection, the platform address is
-    // loaded instead: the build shows the current app either way.
+    // loaded instead: the build shows the current app either way. If THAT is
+    // refused too — no signal, a captive portal, both hosts down — the screen
+    // used to stay an empty web view with nothing said on it at all, which on a
+    // phone is indistinguishable from the app being broken.
     func webView(_ webView: WKWebView,
                  didFailProvisionalNavigation navigation: WKNavigation!,
                  withError error: Error) {
         let cancelled = (error as NSError).code == NSURLErrorCancelled
-        guard !cancelled, !loadedFallback else { return }
-        loadedFallback = true
-        webView.load(URLRequest(url: fallbackURL))
+        guard !cancelled else { return }
+        if !loadedFallback {
+            loadedFallback = true
+            webView.load(URLRequest(url: fallbackURL))
+            return
+        }
+        showUnreachable()
+    }
+
+    // iOS kills the process that runs the page when memory runs out. The app
+    // keeps running, the web view goes white and stays white for ever, because
+    // nothing was ever told to load again. Unhandled, that is a blank screen
+    // with no crash and no message — the same face as every other failure here.
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        webView.reload()
+    }
+
+    // --------------------------------------------------- links and new windows
+
+    // The hosts this app serves itself from. Anything else belongs to the phone.
+    private func isOwnHost(_ url: URL) -> Bool {
+        let host = (url.host ?? "").lowercased()
+        return host == "liesbuster.com"
+            || host == "www.liesbuster.com"
+            || host == "realistic-verify-truth-pulse.base44.app"
+    }
+
+    // A link the page wants in a new window, or one that points somewhere else,
+    // is handed to the phone instead of being dropped.
+    func webView(_ webView: WKWebView,
+                 decidePolicyFor navigationAction: WKNavigationAction,
+                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        guard let url = navigationAction.request.url else {
+            decisionHandler(.allow)
+            return
+        }
+        let scheme = (url.scheme ?? "").lowercased()
+        // mailto:, tel:, itms-apps: — the phone owns these, a web view cannot.
+        if scheme != "http" && scheme != "https" {
+            UIApplication.shared.open(url, options: [:], completionHandler: nil)
+            decisionHandler(.cancel)
+            return
+        }
+        // A new window this shell does not have, or another site: opened outside.
+        if navigationAction.targetFrame == nil || !isOwnHost(url) {
+            UIApplication.shared.open(url, options: [:], completionHandler: nil)
+            decisionHandler(.cancel)
+            return
+        }
+        decisionHandler(.allow)
+    }
+
+    // window.open from the page: the same hand-off. Returning nil is required —
+    // this shell has one screen and never makes a second web view.
+    func webView(_ webView: WKWebView,
+                 createWebViewWith configuration: WKWebViewConfiguration,
+                 for navigationAction: WKNavigationAction,
+                 windowFeatures: WKWindowFeatures) -> WKWebView? {
+        if let url = navigationAction.request.url {
+            let scheme = (url.scheme ?? "").lowercased()
+            if scheme == "http" || scheme == "https" {
+                UIApplication.shared.open(url, options: [:], completionHandler: nil)
+            }
+        }
+        return nil
+    }
+
+    // ------------------------------------------------------------ no connection
+
+    // Both addresses refused, or the phone is offline. A web view says nothing at
+    // all, so this says it and offers the one thing that helps.
+    private func showUnreachable() {
+        guard failedView == nil else { return }
+        let panel = UIView(frame: view.bounds)
+        panel.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        panel.backgroundColor = UIColor(red: 0.04, green: 0.04, blue: 0.04, alpha: 1)
+
+        let title = UILabel()
+        title.text = "Can't reach Lies Buster"
+        title.font = UIFont.systemFont(ofSize: 20, weight: .semibold)
+        title.textColor = .white
+        title.textAlignment = .center
+        title.numberOfLines = 0
+
+        let detail = UILabel()
+        detail.text = "Check your connection, then try again."
+        detail.font = UIFont.systemFont(ofSize: 15)
+        detail.textColor = UIColor(white: 0.65, alpha: 1)
+        detail.textAlignment = .center
+        detail.numberOfLines = 0
+
+        let retry = UIButton(type: .system)
+        retry.setTitle("Try again", for: .normal)
+        retry.titleLabel?.font = UIFont.systemFont(ofSize: 17, weight: .semibold)
+        retry.setTitleColor(.black, for: .normal)
+        retry.backgroundColor = UIColor(red: 0.76, green: 0.60, blue: 0.28, alpha: 1)
+        retry.layer.cornerRadius = 12
+        retry.addTarget(self, action: #selector(retryLoad), for: .touchUpInside)
+        retry.translatesAutoresizingMaskIntoConstraints = false
+        retry.heightAnchor.constraint(equalToConstant: 48).isActive = true
+        retry.widthAnchor.constraint(equalToConstant: 170).isActive = true
+
+        let stack = UIStackView(arrangedSubviews: [title, detail, retry])
+        stack.axis = .vertical
+        stack.alignment = .center
+        stack.spacing = 12
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        panel.addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.centerXAnchor.constraint(equalTo: panel.centerXAnchor),
+            stack.centerYAnchor.constraint(equalTo: panel.centerYAnchor),
+            stack.leadingAnchor.constraint(greaterThanOrEqualTo: panel.leadingAnchor, constant: 32),
+            stack.trailingAnchor.constraint(lessThanOrEqualTo: panel.trailingAnchor, constant: -32)
+        ])
+        view.addSubview(panel)
+        failedView = panel
+    }
+
+    @objc private func retryLoad() {
+        failedView?.removeFromSuperview()
+        failedView = nil
+        loadedFallback = false
+        webView.load(URLRequest(url: liveURL))
+    }
+
+    private func clearUnreachable() {
+        guard failedView != nil else { return }
+        failedView?.removeFromSuperview()
+        failedView = nil
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        clearUnreachable()
         deliverPendingPromo()
         deliverSharedText()
         offerClipboard()

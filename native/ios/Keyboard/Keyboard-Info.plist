@@ -4,6 +4,20 @@
 <dict>
 	<key>CFBundleDisplayName</key>
 	<string>Lies Buster</string>
+	<!-- The identity this bundle never declared. XcodeGen writes this file from
+	     project.yml alone, and a keyboard with no bundle identifier of its own is
+	     one iOS never registers — no error, no keyboard in Settings, nothing in
+	     the build that would have noticed. -->
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
 	<key>CFBundleShortVersionString</key>
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>

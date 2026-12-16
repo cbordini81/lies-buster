@@ -123,7 +123,13 @@ targets:
                 # did exactly that on the phone. PRODUCT_NAME is LiesBuster, so
                 # the module is LiesBuster and the class is LiesBuster.AppDelegate.
                 UISceneDelegateClassName: "LiesBuster.AppDelegate"
-        UILaunchScreen: {}
+        # Not blank any more. An empty launch screen is the brand's black, which
+        # is also what a failed launch looks like — the exact ambiguity that made
+        # 4.7 impossible to read from the phone. The mark on that black says the
+        # app is up and fetching, so "black" can only mean "still loading".
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+          UIImageName: LaunchMark
         # All four, on both device families: iPad multitasking requires them,
         # and the app is responsive so it fills either screen.
         UISupportedInterfaceOrientations:
@@ -292,6 +298,18 @@ targets:
       path: Keyboard/Keyboard-Info.plist
       properties:
         CFBundleDisplayName: Lies Buster
+        # This is the only one of the three bundles that never named itself.
+        # XcodeGen writes this file from exactly these properties, so anything
+        # not listed here is not in the built plist — and a keyboard without its
+        # own bundle identifier and executable name is one iOS never registers,
+        # silently: the app installs, runs, and no keyboard ever appears under
+        # Settings → General → Keyboard. Nothing in the build looked at the
+        # keyboard's plist, so nothing would have said so.
+        CFBundleIdentifier: $(PRODUCT_BUNDLE_IDENTIFIER)
+        CFBundleExecutable: $(EXECUTABLE_NAME)
+        CFBundleName: $(PRODUCT_NAME)
+        CFBundleDevelopmentRegion: $(DEVELOPMENT_LANGUAGE)
+        CFBundleInfoDictionaryVersion: "6.0"
         # Same keys as the other two bundles, from the same build settings: iOS
         # ignores an extension whose version differs from its app's.
         CFBundleShortVersionString: $(MARKETING_VERSION)
