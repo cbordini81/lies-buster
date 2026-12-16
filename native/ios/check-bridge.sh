@@ -379,6 +379,11 @@ fi
 if [ -f LiesBuster.xcodeproj/project.pbxproj ]; then
   MISSING_TARGETS=""
   for declared in $(awk '/^targets:/{f=1;next} f&&/^[^ ]/{f=0} f&&/^  [A-Za-z][A-Za-z0-9_]*:/{gsub(/[: ]/,"");print}' project.yml); do
+    # The share host is exempt on purpose. It exists only for the simulator run,
+    # which regenerates the project before it builds, and it sits in no archiving
+    # scheme — so a committed project without it can never archive the wrong app,
+    # which is the drift this check exists to catch.
+    if [ "$declared" = "ShareHarness" ]; then continue; fi
     grep -q "name = $declared;" LiesBuster.xcodeproj/project.pbxproj || MISSING_TARGETS="$MISSING_TARGETS $declared"
   done
   if [ -n "$MISSING_TARGETS" ]; then
