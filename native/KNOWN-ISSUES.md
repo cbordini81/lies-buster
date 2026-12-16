@@ -296,17 +296,31 @@ other is still caught.
 
 ## N11 — "Bust this" cannot be given a button or a Siri phrase
 
-**Status: OPEN.**
+**Status: FIXED — in the next build.**
 
-`BustMessageIntent` exists so the Action Button, Back Tap, the Lock Screen and
-Siri can read a message, but there is no `AppShortcutsProvider`. Without one the
-intent has no spoken phrase and is never suggested; it can only be reached by
-building a Shortcut by hand in the Shortcuts app first. The gesture this file
-exists for is exactly the one nobody can find.
+`BustMessageIntent` existed so the Action Button, Back Tap, the Lock Screen and
+Siri could read a message, but there was no `AppShortcutsProvider`. Without one
+the intent has no spoken phrase and is never suggested: it could only be reached
+by building a Shortcut by hand in the Shortcuts app first, which is the gesture
+nobody can find.
 
-**The fix, when it is taken.** A small `AppShortcutsProvider` naming
-`BustMessageIntent` with one phrase, so it appears in the Action Button and Back
-Tap lists the moment the app is installed.
+**What was done.** `LiesBusterShortcuts` in `BustIntent.swift`: one `AppShortcut`
+for `BustMessageIntent()`, three phrases — "Bust this with …", "Read this message
+with …", "Check this message with …" (every phrase must contain the app name or
+iOS ignores it), the title "Bust this", and the shield image. Guarded to iOS 16,
+because the app still deploys to 15 and an unguarded `AppShortcutsProvider` fails
+the compile for the older target.
+
+**What holds it.** The pre-flight parses the file and fails if the provider goes
+missing, if it publishes a different intent, if it loses the `appShortcuts`
+property, if the iOS 16 guard is dropped, or if the file stops being a compiled
+source of the app target in either `project.yml` or the checked-in project.
+
+**What only a device can prove.** That iOS lists "Bust this" under the Action
+Button, Back Tap and in Siri, and answers to the phrase. The metadata is generated
+at build time and linked into the binary, so an archive carries it; whether iOS
+surfaces it is a question about the installed app, checked on the phone after the
+next install.
 
 ---
 

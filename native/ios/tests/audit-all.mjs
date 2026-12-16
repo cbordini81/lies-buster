@@ -20,6 +20,9 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, dirname, basename, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+// The App Intent's checks live in their own file: they are one subject, and this
+// script was growing past the length a file can still be edited in.
+import auditIntent from './audits/intent.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const IOS = join(HERE, '..');
@@ -885,34 +888,9 @@ for (const [name, data] of [['keyboard', kbPlist]]) {
 
 // The App Intent: "Bust this" on the Action Button, Back Tap, the Lock Screen,
 // Siri and in Shortcuts. It is the only entry point iOS lets a person bind to a
-// gesture, so it is the one that reaches a screen with no share button.
-start('(cross-file) iOS App Intent', 'swift + yml');
-const intentSource = readFileSync(join(IOS, 'BustIntent.swift'), 'utf8');
-const intentCode = stripCode(intentSource, { single: false });
-
-check(/struct BustMessageIntent: AppIntent/.test(intentCode), 'it is an App Intent');
-check(/@available\(iOS 16\.0, \*\)/.test(intentSource),
-  'guarded to iOS 16, so the iOS 15 deployment target still builds');
-check(/openAppWhenRun: Bool = true/.test(intentCode), 'it brings the app forward to show the reading');
-// The words, when the intent is spoken to or filled in by a Shortcut.
-// Read off the source, not the stripped code: the parameter's name is a string
-// literal, and stripping removes exactly that.
-check(/@Parameter\(title: "Message"/.test(intentSource), 'it takes a message as a parameter');
-// The gesture people actually have: long-press, Copy, run this.
-check(/UIPasteboard\.general\.string/.test(intentCode), 'it reads what the person copied');
-check(/ShareLink\.overLimit/.test(intentCode), 'it asks ShareLink whether the message is over the limit');
-check(/ShareLink\.url\(for:/.test(intentCode), 'it builds the same link the share sheet and keyboard build');
-check(/throw BustIntentError\.nothingToRead/.test(intentCode) && /throw BustIntentError\.tooLong/.test(intentCode),
-  'both failures are reported instead of doing nothing');
-// Every Siri phrase must contain the app name, or iOS ignores it.
-const phrases = [...intentSource.matchAll(/"([^"]*\\\(\.applicationName\)[^"]*)"/g)].map((m) => m[1]);
-check(phrases.length >= 3, `${phrases.length} Siri phrases, each naming the app`);
-check(/struct LiesBusterShortcuts: AppShortcutsProvider/.test(intentCode), 'it is published to Shortcuts and Siri');
-check(/shortTitle: "Bust this"/.test(intentSource), 'it lists as "Bust this"');
-// The rule the whole app is built on.
-check(!/deceptionAnalyze|Analysis\.create|URLSession|fetch\(/.test(intentCode),
-  'it never analyses and never reaches the network');
-check(/path: BustIntent\.swift/.test(projectYml), 'project.yml compiles it into the app');
+// gesture, so it is the one that reaches a screen with no share button. Its
+// checks — the provider above all — are in tests/audits/intent.mjs.
+auditIntent({ IOS, projectYml, pbx, start, check, stripCode });
 
 // Android: the same share contract, on the other platform.
 start('(cross-file) Android contracts', 'manifest + kotlin');
