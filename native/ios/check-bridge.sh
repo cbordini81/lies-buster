@@ -259,6 +259,73 @@ if [ -n "$SWIFTC" ]; then
     fi
   done
   [ "$PARSE_FAIL" -eq 0 ] && ok "every Swift file parses ($(ls *.swift | wc -l | tr -d ' ') files)"
+
+  # 10b. The watchdog's own guard, compiled and run.
+  #
+  # N16 was a guard that asked one question where it needed three, so a sheet
+  # already dismissing itself could have its button rewritten. The line is lifted
+  # OUT of the shipped file and compiled as written, so what runs is the shipped
+  # characters rather than a second copy of them: change the guard in
+  # ShareViewController.swift and this compiles the change.
+  GUARD_LINE="$(sed -n 's/^\( *guard let self = self, self\.isOpening.*\)$/\1/p' ShareViewController.swift | head -n 1)"
+  if [ -z "$GUARD_LINE" ]; then
+    fail "the watchdog's three-part guard (N16) is not in ShareViewController.swift"
+  else
+    HARNESS_DIR="$(mktemp -d)"
+    cat > "$HARNESS_DIR/probe.swift" <<PROBE
+import Foundation
+
+// The only surface the guard touches, declared so the shipped line compiles
+// unchanged. Everything the guard asks about is a real property of this probe.
+final class Probe {
+    var isOpening = true
+    var onScreen = true
+    var finished = false
+    var isOnScreen: Bool { onScreen }
+    var hasFinished: Bool { finished }
+    var spoke = false
+    func tick() {
+        { [weak self] in
+            $GUARD_LINE
+            self.spoke = true
+        }()
+    }
+}
+
+// The five states a share can be in when the five-second timer fires, and what
+// each one must do. The last two are the faults N16 fixed.
+let states: [(String, Bool, Bool, Bool, Bool)] = [
+    ("still opening, on screen", true, true, false, true),
+    ("handed over", true, true, true, false),
+    ("dismissed by the host", true, false, false, false),
+    ("nothing in flight", false, true, false, false),
+    ("cancelled and dismissed", false, false, true, false),
+]
+
+var wrong = 0
+for (name, opening, onScreen, finished, expected) in states {
+    let p = Probe()
+    p.isOpening = opening
+    p.onScreen = onScreen
+    p.finished = finished
+    p.tick()
+    let good = p.spoke == expected
+    if !good { wrong += 1 }
+    print("  " + (good ? "PASS" : "FAIL") + "  " + name + ": speaks=" + String(p.spoke) + " expected=" + String(expected))
+}
+print(wrong == 0 ? "the shipped guard behaves in all " + String(states.count) + " states"
+                 : String(wrong) + " state(s) wrong")
+exit(wrong == 0 ? 0 : 1)
+PROBE
+    if "$SWIFTC" "$HARNESS_DIR/probe.swift" -o "$HARNESS_DIR/probe" >"$HARNESS_DIR/build.log" 2>&1 &&
+       "$HARNESS_DIR/probe" >"$HARNESS_DIR/run.log" 2>&1; then
+      ok "the shipped watchdog guard compiles and behaves — $(grep -c PASS "$HARNESS_DIR/run.log") of $(grep -cE 'PASS|FAIL' "$HARNESS_DIR/run.log") states"
+    else
+      cat "$HARNESS_DIR/build.log" "$HARNESS_DIR/run.log" 2>/dev/null
+      fail "the shipped watchdog guard does not behave (N16)"
+    fi
+    rm -rf "$HARNESS_DIR"
+  fi
 fi
 
 # 11. Every path that produces a build stamps a fresh build number, and the CI
