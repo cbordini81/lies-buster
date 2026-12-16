@@ -1,7 +1,7 @@
 import AppIntents
 import UIKit
 
-// "Bust this" from anywhere on the phone.
+// "Check a message" from anywhere on the phone.
 //
 // The share sheet needs the app's own sheet, the keyboard needs installing and a
 // text field, and neither can be reached from a screen that has no share button.
@@ -20,7 +20,7 @@ import UIKit
 @available(iOS 16.0, *)
 struct BustMessageIntent: AppIntent {
 
-    static var title: LocalizedStringResource = "Bust a message"
+    static var title: LocalizedStringResource = "Check a message"
 
     static var description = IntentDescription(
         "Reads a message for deception in Lies Buster. Leave the message empty to use what you copied."
@@ -99,12 +99,18 @@ struct LiesBusterShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
             intent: BustMessageIntent(),
+            // A plain instruction with a real noun in it: what to do, and to
+            // what. "Bust this" was the brand's verb and it gave Siri nothing to
+            // match — no verb the system knows, and "this" pointing at nothing
+            // once the words left the screen. Every phrase must still contain
+            // the app name, or iOS ignores it entirely.
             phrases: [
-                "Bust this with \(.applicationName)",
-                "Read this message with \(.applicationName)",
-                "Check this message with \(.applicationName)"
+                "Check a message with \(.applicationName)",
+                "Check this message with \(.applicationName)",
+                "Read a message with \(.applicationName)",
+                "Check a message in \(.applicationName)"
             ],
-            shortTitle: "Bust this",
+            shortTitle: "Check message",
             systemImageName: "checkmark.shield"
         )
     }
