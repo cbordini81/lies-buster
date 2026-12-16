@@ -44,10 +44,16 @@ settings:
     # a build that no version record can ever accept.
     # The share extension inherits these, which it must — an appex whose version
     # differs from its host app is rejected on upload.
-    # 4.6 is already in App Store Connect waiting for review, and Apple refuses
-    # a second binary carrying a version that is in review. Everything that
-    # carries the Xcode 27 / scene-lifecycle fix ships as 4.7.
-    MARKETING_VERSION: "4.7"
+    # 5.1, and it has to outrank 5.0.
+    #
+    # This was 4.7, chosen to step around a version that was in review at the
+    # time. Version 5 then went through review and was approved, and it is the
+    # version installed on the phone. TestFlight will not put an older version
+    # over a newer one, so the 4.7 build sat in App Store Connect marked
+    # "Testing" — visible on the website, never offered on the device. A build
+    # can only move forward: the number here must always be higher than the
+    # highest version Apple has already approved.
+    MARKETING_VERSION: "5.1"
     # Apple already holds build number 9, and it refuses an upload that reuses
     # a number it has seen ("must be higher than the previously uploaded
     # version"). An archive made in Xcode takes this number as-is, so every
