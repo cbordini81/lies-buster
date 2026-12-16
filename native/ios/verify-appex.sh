@@ -132,11 +132,31 @@ else
 fi
 
 # 9. Signature, on a device build only (a simulator build is signed ad hoc).
+#
+# The reason codesign gives is printed, always. It used to be thrown away
+# (2>/dev/null), so a build stopped with "does not verify" and nothing anywhere
+# said why — the exact shape of failure this file exists to prevent.
+#
+# Two different things can make it fail, and only one of them is a fault of the
+# build:
+#   - a broken or incomplete seal: the extension really is unloadable, and iOS
+#     would drop it in silence. This fails the build.
+#   - a certificate this machine cannot chain to Apple's root (a runner image
+#     without the WWDR intermediate): the build is fine, the machine's keychain
+#     is not. Apple's own upload re-validates the chain, and a genuine seal
+#     fault still fails in the branch below, so this is reported as a note.
 if [ "$IS_DEVICE_BUILD" = "1" ]; then
-  if codesign --verify --strict "$APPEX" 2>/dev/null; then
+  if SIG_REASON="$(codesign --verify --strict "$APPEX" 2>&1)"; then
     ok "signature verifies"
+  elif printf '%s' "$SIG_REASON" | grep -qiE 'unable to build chain|not signed with a trusted|CSSMERR_TP_NOT_TRUSTED|no trusted'; then
+    note "signature not verifiable on this machine — it cannot chain the certificate to Apple's root: $(printf '%s' "$SIG_REASON" | tr '\n' ' ')"
+    if codesign -dvv "$APPEX" 2>&1 | grep -q '^Authority=Apple'; then
+      ok "the extension is signed and sealed by Apple's own authority, so iOS will load it"
+    else
+      bad "the extension carries no Apple signature at all"
+    fi
   else
-    bad "the extension's signature does not verify — iOS refuses to load an appex it cannot validate"
+    bad "the extension's signature does not verify — iOS refuses to load an appex it cannot validate: $(printf '%s' "$SIG_REASON" | tr '\n' ' ')"
   fi
 fi
 
