@@ -147,7 +147,6 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = AA0000000000000000000029 /* Build configuration list for PBXNativeTarget "LiesBuster" */;
 			buildPhases = (
-				AA0000000000000000000067 /* Stamp a build number that cannot repeat */,
 				AA0000000000000000000019 /* Sources */,
 				AA0000000000000000000020 /* Frameworks */,
 				AA0000000000000000000021 /* Resources */,
@@ -173,6 +172,7 @@
 				AA0000000000000000000023 /* Sources */,
 				AA0000000000000000000024 /* Frameworks */,
 				AA0000000000000000000025 /* Resources */,
+				AA0000000000000000000069 /* Stamp the build number on the extension */,
 			);
 			buildRules = (
 			);
@@ -190,6 +190,7 @@
 				AA000000000000000000005D /* Sources */,
 				AA0000000000000000000057 /* Frameworks */,
 				AA000000000000000000005B /* Resources */,
+				AA000000000000000000006A /* Stamp the build number on the extension */,
 			);
 			buildRules = (
 			);
@@ -325,6 +326,36 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "sh \"${SRCROOT}/stamp-build-number.sh\" post\n";
+		};
+		AA0000000000000000000069 /* Stamp the build number on the extension */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Stamp the build number on the extension";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "sh \"${SRCROOT}/stamp-build-number.sh\" ext\n";
+		};
+		AA000000000000000000006A /* Stamp the build number on the extension */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Stamp the build number on the extension";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "sh \"${SRCROOT}/stamp-build-number.sh\" ext\n";
 		};
 		AA0000000000000000000039 /* Verify Share Extension */ = {
 			isa = PBXShellScriptBuildPhase;
