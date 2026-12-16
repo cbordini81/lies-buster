@@ -68,12 +68,26 @@ TEST_RUNNER_LIESBUSTER_APP_ID="$APP_ID" xcodebuild test \
   > "$LOG" 2>&1 || TEST_EXIT=$?
 
 # What iOS itself says about the extension, asked without going through the
-# sheet's UI: an extension iOS refused to register is absent from this list, and
-# that refusal is the silent failure this whole script exists to catch. A runtime
-# that does not expose pluginkit answers nothing, which is not a failure.
-REG="$(xcrun simctl spawn "$SIM" pluginkit -m -A -D 2>/dev/null || true)"
+# sheet's UI. This is the question that can be answered on every runtime: an
+# extension iOS refused to register never appears in the system's own list of
+# share extensions, and that refusal is the silent failure this whole script
+# exists to catch. Safari's sheet, by contrast, no longer exposes a share control
+# to automation on iOS 26 at all — its toolbar reports only the page menu and
+# reload, everything else disabled and a fraction of a pixel wide — so the sheet
+# is walked as a bonus and the registration is what is read as fact.
+echo "  asking iOS which share extensions it registered"
+REG_SHARE="$(xcrun simctl spawn "$SIM" pluginkit -m -p com.apple.share-services 2>&1 || true)"
+REG="$(xcrun simctl spawn "$SIM" pluginkit -m -A -D 2>&1 || true)"
 REGISTERED=0
-if [ -n "$REG" ] && printf '%s' "$REG" | grep -q "ShareExtension"; then REGISTERED=1; fi
+if printf '%s' "$REG" | grep -q "ShareExtension"; then REGISTERED=1; fi
+if [ -n "$REG_SHARE" ]; then
+  printf '%s\n' "$REG_SHARE" | head -12
+else
+  echo "  (pluginkit answered nothing on this runtime)"
+fi
+if [ "$REGISTERED" = "1" ]; then
+  echo "  ok   iOS registered the share extension with the system"
+fi
 
 if [ "$TEST_EXIT" = "0" ]; then
   echo "  ok   iOS listed the app in the share sheet, and tapping it opened the app"
