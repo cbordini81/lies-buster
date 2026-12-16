@@ -203,12 +203,20 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     private var pendingPromo: String?
 
     // The public address of the app. Change it here if the domain changes.
-    private let liveURL = URL(string: "https://liesbuster.com/?native=1")!
+    //
+    // It opens on the analyser, not on the front door: someone who has just
+    // installed this from the App Store has already been sold. Landing them on
+    // the headline, the pricing and a "one way in" button is one more tap before
+    // the thing they installed, and it is the shape App Review's 4.2 (minimum
+    // functionality) is aimed at — an app that is a wrapper around a marketing
+    // site. The landing page is still reachable from inside the app.
+    private let liveURL = URL(string: "https://liesbuster.com/analyze?native=1")!
 
     // The platform address behind that domain, serving the same published app.
     // Used only if the custom domain cannot be reached, so the store build can
-    // never open onto a blank white screen during review.
-    private let fallbackURL = URL(string: "https://realistic-verify-truth-pulse.base44.app/?native=1")!
+    // never open onto a blank white screen during review. It opens on the same
+    // screen as the live address, so a fallback is not a different app.
+    private let fallbackURL = URL(string: "https://realistic-verify-truth-pulse.base44.app/analyze?native=1")!
     private var loadedFallback = false
 
     // Shown when neither address can be reached. Nil while the page is up.
