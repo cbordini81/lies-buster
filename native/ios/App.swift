@@ -541,8 +541,13 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             decisionHandler(.cancel)
             return
         }
-        // A new window this shell does not have, or another site: opened outside.
-        if navigationAction.targetFrame == nil || !isOwnHost(url) {
+        // A link TAPPED in the page that asks for a new window, or one that
+        // points at another site, is opened outside. Checked on the action and
+        // not on the frame alone: the app's own first load is a programmatic
+        // navigation with no target frame either, and cancelling that would open
+        // the whole app in Safari on launch.
+        let tapped = navigationAction.navigationType == .linkActivated
+        if tapped && (navigationAction.targetFrame == nil || !isOwnHost(url)) {
             UIApplication.shared.open(url, options: [:], completionHandler: nil)
             decisionHandler(.cancel)
             return

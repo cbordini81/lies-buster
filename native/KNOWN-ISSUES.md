@@ -89,3 +89,223 @@ needs a fresh archive to TestFlight — 4.7 can't be repaired on the phone.
 (window made at launch, scene adopts it), and the two checks that asserted the old
 build-variable string, `tests/share-failure-modes.test.mjs` and
 `tests/share-flow.test.mjs`.
+
+---
+
+## N3 — The frame built the screen twice, and the hidden copy could steal a share
+
+**Status: FIXED. Found by reading the launch path, not by guessing.**
+
+**Why it happens.** `application(_:configurationForConnecting:)` sets
+`configuration.delegateClass = AppDelegate.self`. UIKit does not hand back the
+app delegate you already have: naming a class makes it allocate a **second
+instance of the same class** to be the scene delegate. That instance's `window`
+property is nil, so the check in `scene(_:willConnectTo:)` — "adopt the window
+made at launch" — could never be true. It took the other branch and made a second
+window with a second `WebViewController`.
+
+**What that cost, every single launch:**
+
+1. The site was downloaded and run **twice**. The first copy was never shown,
+   but the app delegate holds it for the life of the app, so it kept running:
+   timers, animations, analytics, and its own `track-visit` call — a second
+   visitor and a second page view for one launch.
+2. Both copies observe `.lbSharedTextReady`. The invisible one is registered
+   first, so it can take a shared message, answer the page's handoff, and leave
+   the visible page with nothing. A share that "did nothing" had a real cause.
+3. The clipboard offer was made twice (two reads of the board on a launch).
+
+**The fix.** One file-scope `lbSharedWindow`. Whoever asks first makes it; the
+scene adopts that same window. One window, one web view, one page load — and the
+launch-time window is still built unconditionally, so the 4.7 safety net stays.
+
+---
+
+## N4 — A page iOS kills was never brought back: white screen, forever
+
+**Status: FIXED.**
+
+**What the person sees.** The app is open, the phone gets low on memory, the
+screen goes blank white and stays that way. The app has not crashed, so tapping
+the icon brings back the same white screen.
+
+**Why.** iOS runs a web view's page in its own process and kills it under memory
+pressure. `WKWebView` reports that through
+`webViewWebContentProcessDidTerminate(_:)`, and the frame did not implement it,
+so nothing ever loaded the page again.
+
+**The fix.** That delegate method now reloads. This is the most common cause of
+"the app went blank" on a heavy page, and this app is heavy (charts, wheels,
+confetti, tarot art).
+
+---
+
+## N5 — No connection had no face at all
+
+**Status: FIXED.**
+
+**What the person sees.** The app opens with no signal, or on a hotel wi-fi that
+has not been signed into: a blank web view, no words, no spinner, nothing. It
+looks exactly like a broken build.
+
+**Why.** `didFailProvisionalNavigation` tried the fallback host once and then
+returned. If the fallback also failed, the screen stayed empty for ever with no
+message and no way to try again.
+
+**The fix.** When the second address fails too, the frame draws its own screen:
+"Can't reach Lies Buster — check your connection, then try again", with a **Try
+again** button. It clears itself the moment a page loads.
+
+---
+
+## N6 — The launch screen was blank, so "loading" and "broken" looked the same
+
+**Status: FIXED.**
+
+**Why it matters.** `UILaunchScreen` was an empty dictionary, so the launch image
+was a plain black screen. That is precisely why 4.7 could not be read from the
+phone: "black" meant *still loading* and *dead* at the same time, and there was
+no way to tell which one you were looking at.
+
+**The fix.** A branded launch screen: the mark on the app's own near-black
+(`#191715`, taken from the logo's own background so the square is invisible),
+declared as `LaunchBackground` + `LaunchMark` in the asset catalog and named in
+`UILaunchScreen`. Black now only ever means "loading".
+
+---
+
+## N7 — Every new-window link and every mail link was a dead button in the app
+
+**Status: FIXED.**
+
+**What the person sees.** On the website a link works; inside the app the same
+link does nothing at all. The affected buttons, all real: the App Store badge,
+"manage membership" (`MembershipCancel`), the redeem-code page, the share-image
+links, the owner's proof-of-use links, and the `mailto:` on the delete-account
+page.
+
+**Why.** A `WKWebView` with no **UI delegate** silently drops `target="_blank"`
+and every `window.open` — there is no second window to put them in — and it has
+no idea what to do with `mailto:`. The frame set `navigationDelegate` and never
+set `uiDelegate`.
+
+**The fix.** `uiDelegate` is set, and the frame now decides:
+
+- a tapped link that asks for a new window, or that points at another site →
+  handed to the phone (opens in Safari);
+- `mailto:`, `tel:`, `itms-apps:` → handed to the phone;
+- anything on the app's own hosts → stays in the app.
+
+The guard is on `navigationType == .linkActivated`, not on the target frame
+alone: the app's own first load is a programmatic navigation with no target frame
+either, and cancelling that would have opened the whole app in Safari on launch.
+
+---
+
+## N8 — Printing is dead inside the app
+
+**Status: OPEN — not fixed, because the fix has to change the page, not the frame.**
+
+**What the person sees.** Tapping print on a natal chart, a full-moon reading, a
+synastry or a twin-flames reading inside the app shows: *"Please allow popups to
+print your reading."* There is no popup setting in an app. The advice cannot be
+followed, so the feature simply does not exist in the store build.
+
+**Why.** All four print modules (`natalPrint`, `fullMoonPrint`, `synastryPrint`,
+`twinFlamesPrint`) build the page in a popup via `window.open("", "_blank")`.
+Inside a web view that returns null.
+
+**The fix, when it is taken.** Add a `LiesBusterPrint.printHtml(html)` bridge to
+the shell (render the HTML in an off-screen `WKWebView`, then
+`UIPrintInteractionController`), and have the four modules call it when it
+exists, falling back to today's popup on the web. Four small page edits plus one
+shell method.
+
+---
+
+## N9 — The keyboard never declared its own identity
+
+**Status: FIXED (declared explicitly; see the note on what could not be verified).**
+
+**Why it matters.** Of the three bundles, the keyboard's `Info.plist` was the only
+one that named nothing about itself: no `CFBundleIdentifier`, no
+`CFBundleExecutable`, no `CFBundleName`, no `CFBundleInfoDictionaryVersion`, no
+`CFBundleDevelopmentRegion`. XcodeGen writes that file from exactly the
+properties in `project.yml`, so anything not listed there is not in the built
+plist. A keyboard with no bundle identifier of its own is one iOS never
+registers — silently: the app installs, launches and pays, and no keyboard ever
+appears under Settings → General → Keyboard → Keyboards. The archive check only
+looks for the `.appex` in `PlugIns`, so it would have said nothing.
+
+**What was done.** All five keys are now declared in `project.yml` and in
+`Keyboard/Keyboard-Info.plist`.
+
+**What could not be verified without a Mac.** Whether Xcode's own plist
+processing would have injected them anyway. Declaring them costs nothing and
+removes the only silent failure mode left in that bundle.
+
+---
+
+## N10 — The bridge file shipped in the bundle is not the bridge that runs
+
+**Status: OPEN — drift, not a visible fault.**
+
+`project.yml` embeds `native/ios/bridge.js` as an app resource. Nothing ever
+reads it: the JavaScript that actually runs is the inline copy in `App.swift`.
+The two have already diverged — the inline copy carries `LiesBusterOneTap`, the
+file does not — while both files claim to be the one source kept in step.
+
+**The fix, when it is taken.** Either inject the file from the bundle and delete
+the inline copy, or drop the resource from the target and let the Android copy be
+the only file. One of them has to go, because a second copy that nobody reads is
+a copy that will be wrong the next time the bridge changes.
+
+---
+
+## N11 — "Bust this" cannot be given a button or a Siri phrase
+
+**Status: OPEN.**
+
+`BustMessageIntent` exists so the Action Button, Back Tap, the Lock Screen and
+Siri can read a message, but there is no `AppShortcutsProvider`. Without one the
+intent has no spoken phrase and is never suggested; it can only be reached by
+building a Shortcut by hand in the Shortcuts app first. The gesture this file
+exists for is exactly the one nobody can find.
+
+**The fix, when it is taken.** A small `AppShortcutsProvider` naming
+`BustMessageIntent` with one phrase, so it appears in the Action Button and Back
+Tap lists the moment the app is installed.
+
+---
+
+## N12 — The store build opens on the marketing page, not the tool
+
+**Status: OPEN — the owner's call, one line to change.**
+
+`liveURL` is `https://liesbuster.com/?native=1`, and `/` is the landing page:
+headline, pricing, one way in. Someone who just installed the app from the App
+Store lands on a sales page and has to find the tool. It is also the shape App
+Review's 4.2 (minimum functionality) is aimed at — a wrapper around a marketing
+site.
+
+**The change, if wanted.** Point `liveURL` at
+`https://liesbuster.com/analyze?native=1`. The landing page stays reachable from
+the About link.
+
+---
+
+## N13 — Archiving from Xcode produces a build Apple refuses at the last step
+
+**Status: OPEN — a trap, already written down in `project.yml`; listed here so it
+is not rediscovered.**
+
+`CURRENT_PROJECT_VERSION` is a fixed `17`. `archive-and-upload.sh` overrides it
+with a timestamp on every run, so the script is safe — but a person who opens the
+project on a Mac and hits Archive ships build 17, and Apple refuses the upload
+because that number has been used ("must be higher than the previously uploaded
+version"). The failure lands at the very end, after a successful archive and
+export, which reads like a signing or Apple problem and is neither.
+
+**The fix, when it is taken.** Make the build number derived (a timestamp) in the
+project itself, so no path can produce a duplicate.
+
