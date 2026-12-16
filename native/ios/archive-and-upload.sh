@@ -147,13 +147,13 @@ bash check-bridge.sh
 # register the extension without a word. project.yml asks for it; this makes
 # certain of it, because a generator that ignores the request would otherwise
 # fail the build check three minutes later with no way to tell why.
-if ! grep -q 'in Embed App Extensions \*/ = {isa = PBXBuildFile[^}]*CodeSignOnCopy' LiesBuster.xcodeproj/project.pbxproj; then
+if ! grep -qE 'in Embed (App|Foundation) Extensions \*/ = \{isa = PBXBuildFile[^}]*CodeSignOnCopy' LiesBuster.xcodeproj/project.pbxproj; then
   python3 - <<'PY'
 import pathlib, re
 p = pathlib.Path("LiesBuster.xcodeproj/project.pbxproj")
 s = p.read_text()
 fixed = re.sub(
-    r'(in Embed App Extensions \*/ = \{isa = PBXBuildFile; fileRef = [^;]+;)( \};)',
+    r'(in Embed (?:App|Foundation) Extensions \*/ = \{isa = PBXBuildFile; fileRef = [^;]+;)( \};)',
     r'\1 settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); };\2',
     s, count=1)
 if fixed == s:
