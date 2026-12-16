@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Smartphone, Zap } from "lucide-react";
+import { Settings, Smartphone, Zap } from "lucide-react";
 import { isNativeMobileApp } from "@/lib/nativeApp";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
@@ -34,6 +34,8 @@ const COPY = {
       "Long-press the message in the other app and tap Copy.",
       "Tap the message field so the keyboard appears, then tap the gold Bust button.",
     ],
+    keyboardBtn: "Open Settings",
+    keyboardNote: "Settings opens on this app's page. From there: General → Keyboard → Keyboards → Add New Keyboard → Lies Buster.",
     web: "Tap-to-bust lives in the phone app. Here, tap Paste above and the message goes straight in.",
   },
   it: {
@@ -55,6 +57,8 @@ const COPY = {
       "Tieni premuto il messaggio nell'altra app e tocca Copia.",
       "Tocca il campo del messaggio così compare la tastiera, poi tocca il pulsante dorato Bust.",
     ],
+    keyboardBtn: "Apri Impostazioni",
+    keyboardNote: "Le Impostazioni si aprono sulla pagina di questa app. Da lì: Generali → Tastiera → Tastiere → Aggiungi nuova tastiera → Lies Buster.",
     web: "Il tocco diretto è nell'app del telefono. Qui tocca Incolla qui sopra e il messaggio entra subito.",
   },
   es: {
@@ -76,6 +80,8 @@ const COPY = {
       "Mantén pulsado el mensaje en la otra app y toca Copiar.",
       "Toca el campo del mensaje para que aparezca el teclado y toca el botón dorado Bust.",
     ],
+    keyboardBtn: "Abrir Ajustes",
+    keyboardNote: "Ajustes se abre en la página de esta app. Desde ahí: General → Teclado → Teclados → Añadir teclado nuevo → Lies Buster.",
     web: "El toque directo está en la app del teléfono. Aquí toca Pegar arriba y el mensaje entra al instante.",
   },
 };
@@ -93,6 +99,8 @@ export default function OneTapPanel() {
   // switch could not do anything, so it is not shown: the app says to update
   // instead of offering a button that leads nowhere.
   const bridgePresent = typeof window !== "undefined" && !!window.LiesBusterOneTap;
+  // The keyboard switch is iOS only: the shell opens Settings for it.
+  const keyboardBridge = typeof window !== "undefined" && !!window.LiesBusterKeyboard;
   const [chipOn, setChipOn] = useState(false);
   const readChip = () => {
     try {
@@ -169,6 +177,19 @@ export default function OneTapPanel() {
           </p>
           <p className="mt-1.5 text-[12px] leading-relaxed text-neutral-400">{text.iphone}</p>
           {stepList(text.iphoneSteps, "text-[12px]")}
+          {keyboardBridge && (
+            <>
+              <button
+                type="button"
+                onClick={() => { try { window.LiesBusterKeyboard?.openSettings(); } catch (e) {} }}
+                className="mt-3 inline-flex items-center gap-2 rounded-lg bg-gradient-to-b from-gold-light via-gold to-gold-deep px-3 py-2 text-[13px] font-semibold text-neutral-950 active:scale-95"
+              >
+                <Settings className="h-3.5 w-3.5" />
+                {text.keyboardBtn}
+              </button>
+              <p className="mt-2 text-[11px] leading-relaxed text-neutral-500">{text.keyboardNote}</p>
+            </>
+          )}
         </div>
       )}
 

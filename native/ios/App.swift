@@ -283,6 +283,21 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         }
       };
 
+      // The keyboard switch.
+      //
+      // The keyboard is the only route that reaches a message inside WhatsApp,
+      // Messenger, Instagram or Messages on iOS, and a keyboard is switched on
+      // in the phone's own Settings. The public API opens Settings and nothing
+      // else: iOS has no public link to the keyboard list, so the analyser
+      // writes the exact path beside the button instead of pretending the page
+      // it lands on is the right one. Android needs nothing here — its chip is
+      // switched on from the page itself.
+      window.LiesBusterKeyboard = {
+        openSettings: function () {
+          try { window.webkit.messageHandlers.lbKeyboard.postMessage("open"); } catch (e) {}
+        }
+      };
+
       if (window.LiesBusterStore) return;
 
       var pending = {};
@@ -357,6 +372,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         controller.add(self, name: "lbStore")
         controller.add(self, name: "lbShare")
         controller.add(self, name: "lbPrint")
+        controller.add(self, name: "lbKeyboard")
         controller.addUserScript(
             WKUserScript(source: bridgeScript, injectionTime: .atDocumentStart, forMainFrameOnly: false)
         )
@@ -483,6 +499,16 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         if message.name == "lbPrint" {
             guard let html = message.body as? String, !html.isEmpty else { return }
             printBridge.print(html, from: self)
+            return
+        }
+
+        // The keyboard's switch lives in the phone's own Settings. Opening that
+        // page is all a public API allows — the keyboard list itself has no
+        // link — so the analyser shows the path beside the button.
+        if message.name == "lbKeyboard" {
+            if let settings = URL(string: UIApplication.openSettingsURLString) {
+                UIApplication.shared.open(settings, options: [:], completionHandler: nil)
+            }
             return
         }
 

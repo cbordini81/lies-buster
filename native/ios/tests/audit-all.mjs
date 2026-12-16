@@ -229,6 +229,11 @@ function auditAppSwift(file) {
     const sharedOnly = shared.filter((l) => !injected.includes(l));
     const expectedInjectedOnly = [
       'platform: "ios",',
+      // The keyboard switch: iOS only. Android's chip is switched on from the
+      // page itself, so its bridge has nothing to answer here.
+      'window.LiesBusterKeyboard = {',
+      'openSettings: function () {',
+      'try { window.webkit.messageHandlers.lbKeyboard.postMessage("open"); } catch (e) {}',
       // The print transport, which is the same shape as the store's: a message
       // handler on iOS, the JavascriptInterface on Android.
       'if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.lbPrint) {',
@@ -269,10 +274,13 @@ function auditShareController(file) {
 
   // Over the cap, the message must be kept and copied by an explicit tap: the
   // only clipboard write in the whole extension, and never on the automatic path.
+  // Two writes, both deliberate: a message too long for the link, and a message
+  // the app could not be opened with. The second is the rescue that stops a
+  // failed launch from leaving the person told to paste something that was
+  // never put anywhere.
   const pastes = [...text.matchAll(/UIPasteboard\.general\.string\s*=/g)];
-  const overLimit = text.indexOf('if isOverLimit {');
-  const firstPaste = pastes.length ? text.indexOf('UIPasteboard.general.string =') : -1;
-  check(pastes.length === 1 && firstPaste > overLimit, 'one clipboard write, inside the over-limit branch only');
+  check(pastes.length === 2, `two clipboard writes, both on a path the person took (${pastes.length})`);
+  check(/private func copyAndExplain/.test(text), 'a failed launch copies the message instead of stranding it');
   check(/analyzeButton\.setTitle\("Copy message"/.test(text), 'an over-limit message offers Copy message');
 
   // The launch. extensionContext.open is documented for Today widgets and

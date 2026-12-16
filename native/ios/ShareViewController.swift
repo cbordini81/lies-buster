@@ -318,12 +318,7 @@ final class ShareViewController: UIViewController {
         // different coat. Five seconds, then treat it as the failure it is.
         DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in
             guard let self = self, self.isOpening else { return }
-            self.isOpening = false
-            self.analyzeButton.isEnabled = true
-            self.analyzeButton.alpha = 1
-            self.analyzeButton.setTitle("Try again", for: .normal)
-            self.statusLabel.text = "Lies Buster did not come forward. Your message is above — open the app and paste it."
-            self.statusLabel.isHidden = false
+            self.copyAndExplain("Lies Buster did not come forward.")
         }
 
         openHostApp(ShareLink.url(for: text)) { [weak self] opened in
@@ -334,22 +329,32 @@ final class ShareViewController: UIViewController {
                     return
                 }
                 // The failure that used to be silent: nothing opened, the sheet
-                // closed, and the message was gone. It now stays on screen, with
-                // the text selectable, and says what to do.
-                self.isOpening = false
-                self.analyzeButton.isEnabled = true
-                self.analyzeButton.alpha = 1
-                self.analyzeButton.setTitle("Try again", for: .normal)
-                // The message is NOT on the clipboard here: this extension never
-                // writes one on the automatic path, because a write the person
-                // did not ask for is what raises iOS's paste question. So the
-                // advice has to be the true one — select it above and copy it —
-                // instead of telling them to paste something that was never put
-                // there.
-                self.statusLabel.text = "Lies Buster could not be opened. Select the message above, copy it, then paste it in the app."
-                self.statusLabel.isHidden = false
+                // closed, and the message was gone. The message now goes on the
+                // clipboard, so the advice that follows is true.
+                self.copyAndExplain("Lies Buster could not be opened.")
             }
         }
+    }
+
+    // The message could not be opened in the app: put it on the clipboard, so
+    // "open the app and paste it" is true instead of a guess, and leave the
+    // button live for another try.
+    //
+    // Writing the board is not what raises iOS's paste question — reading it is
+    // — and the message stays on screen as well, selectable by hand, so nothing
+    // is lost whichever route the person takes.
+    private func copyAndExplain(_ why: String) {
+        isOpening = false
+        if let text = sharedText {
+            UIPasteboard.general.string = text
+            statusLabel.text = "\(why) The message is copied — open Lies Buster and paste it in."
+        } else {
+            statusLabel.text = "\(why) Select the message above, copy it, then paste it in the app."
+        }
+        analyzeButton.isEnabled = true
+        analyzeButton.alpha = 1
+        analyzeButton.setTitle("Try again", for: .normal)
+        statusLabel.isHidden = false
     }
 
     // Opening the app from a share extension.
