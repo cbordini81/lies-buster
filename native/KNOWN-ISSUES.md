@@ -209,7 +209,10 @@ either, and cancelling that would have opened the whole app in Safari on launch.
 ## N8 — Printing is dead inside the app
 
 **Status: FIXED — in the next build of both apps. Needs a fresh archive and a
-fresh Android build to reach a phone.**
+fresh Android build to reach a phone — AND the site published.** The print code
+lives in the website's JavaScript (the modules that build the page) and the app
+loads that site live, so a new build on its own still opens the old popup path.
+Both halves have to ship: publish the site, then install the new build.
 
 **What the person sees.** Tapping print on a natal chart, a full-moon reading, a
 synastry or a twin-flames reading inside the app shows: *"Please allow popups to
