@@ -705,19 +705,28 @@ const stampScript = readFileSync(join(IOS, 'stamp-build-number.sh'), 'utf8');
 check(/date -u \+%Y%m%d%H%M%S/.test(stampScript), 'the number is the moment of the build, not a fixed setting');
 check(/plutil -replace CFBundleVersion -string/.test(stampScript),
   'it is written as a string, so Apple reads it as a number and not as something else');
-check(/ShareExtension\.appex/.test(stampScript) && /LiesBusterKeyboard\.appex/.test(stampScript),
-  'both extensions are stamped, not only the app');
-check(/printf 'skip'/.test(stampScript),
-  'all three bundles or none: a stamped app beside an unstamped extension is refused too');
-check(!/codesign/.test(stampScript),
-  'it never re-signs by hand — the embed phase signs the stamped extension');
-check(/preBuildScripts:/.test(projectYml) && /stamp-build-number\.sh" pre/.test(projectYml),
-  'project.yml stamps the extensions before they are embedded');
-check(/stamp-build-number\.sh" post/.test(projectYml), 'and the app in the same build');
+// Each bundle stamps its own processed plist, in its own target, before that
+// target is signed. The first design stamped both extensions from the app's
+// phases — which run after their signatures exist, and before an embed that
+// copies a signed .appex without re-signing it. Apple's hardware answered with
+// "invalid Info.plist (plist or signature have been modified)", which is an
+// extension iOS will not load. That is the shape held shut here.
+check(/\$\{TARGET_BUILD_DIR:-\}.*\$\{INFOPLIST_PATH:-\}/.test(stampScript),
+  "it stamps the plist of the target it runs in, never another bundle's");
+check(!/ShareExtension\.appex|LiesBusterKeyboard\.appex/.test(stampScript),
+  'no bundle is stamped from outside its own target');
+check(/ext\)/.test(stampScript) && /app\)/.test(stampScript), 'it has a step for an extension and one for the app');
+// The word may appear in the explanation; the command may not.
+check(!/^\s*codesign\b/m.test(stampScript), 'it never re-signs by hand');
+check(!/stamp-build-number\.sh" pre/.test(projectYml),
+  'nothing stamps an extension from the app target, which runs after that extension is signed');
+check((projectYml.match(/stamp-build-number\.sh" ext/g) || []).length === 2,
+  'project.yml stamps both extensions from their own targets');
+check(/stamp-build-number\.sh" app/.test(projectYml), 'and the app from its own');
 {
-  const stampPost = projectYml.indexOf('stamp-build-number.sh" post');
-  check(stampPost > 0 && stampPost < projectYml.indexOf('name: Verify Share Extension'),
-    'the stamp runs before the check that compares the numbers');
+  const stampApp = projectYml.indexOf('stamp-build-number.sh" app');
+  check(stampApp > 0 && stampApp < projectYml.indexOf('name: Verify Share Extension'),
+    'the app is stamped before the check that compares the three numbers');
 }
 // The committed project is what a person archiving from Xcode opens. project.yml
 // alone would leave that path in exactly the trap this fixes.
@@ -727,17 +736,23 @@ check(/stamp-build-number\.sh" post/.test(projectYml), 'and the app in the same 
   // id-based read passed on a machine that keeps the committed file and failed
   // on the one machine that regenerates the project first, which is the only
   // machine that builds. The names survive both.
-  const start = pbx.search(/[0-9A-F]{24} \/\* LiesBuster \*\/ = \{\s*isa = PBXNativeTarget;/);
-  const from = start >= 0 ? pbx.slice(start) : '';
-  const list = (from.match(/buildPhases = \(([\s\S]*?)\);/) || [, ''])[1];
-  const phases = [...list.matchAll(/\/\* (.+?) \*\//g)].map((m) => m[1]);
-  const pre = phases.indexOf('Stamp a build number that cannot repeat');
-  const post = phases.indexOf('Stamp the same build number on the app');
-  const embed = phases.findIndex((p) => /^Embed (App|Foundation) Extensions$/.test(p));
-  const verify = phases.indexOf('Verify Share Extension');
-  check(pre >= 0 && embed > pre,
-    `the committed project stamps the extensions before the embed phase (${phases.join(' → ')})`);
-  check(post > embed && verify > post, 'and the app after it, before the numbers are compared');
+  const phasesOf = (target) => {
+    const at = pbx.search(new RegExp(`[0-9A-F]{24} \\/\\* ${target} \\*\\/ = \\{\\s*isa = PBXNativeTarget;`));
+    const from = at >= 0 ? pbx.slice(at) : '';
+    const list = (from.match(/buildPhases = \(([\s\S]*?)\);/) || [, ''])[1];
+    return [...list.matchAll(/\/\* (.+?) \*\//g)].map((m) => m[1]);
+  };
+  const appPhases = phasesOf('LiesBuster');
+  const embed = appPhases.findIndex((p) => /^Embed (App|Foundation) Extensions$/.test(p));
+  const appStamp = appPhases.indexOf('Stamp the same build number on the app');
+  check(embed >= 0 && appStamp > embed && appPhases.indexOf('Verify Share Extension') > appStamp,
+    `the committed project stamps the app after the embed and before the numbers are compared (${appPhases.join(' → ')})`);
+  check(!appPhases.includes('Stamp a build number that cannot repeat'),
+    'the committed project carries no phase that stamps an extension from the app target');
+  for (const ext of ['ShareExtension', 'LiesBusterKeyboard']) {
+    check(phasesOf(ext).includes('Stamp the build number on the extension'),
+      `${ext} stamps itself in the committed project, before its own signature`);
+  }
 }
 
 // ExportOptions must be an App Store export, signed automatically, for this team.
