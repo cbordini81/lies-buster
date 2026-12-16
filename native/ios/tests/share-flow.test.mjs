@@ -508,7 +508,11 @@ group('7. The extension launches the app (control flow traced in order)');
     // running app is handed the link through the scene handler; the delegate
     // handler still answers a system that has no scene.
     includes(appPlist, 'UIApplicationSceneManifest', 'LiesBuster-Info.plist');
-    includes(appPlist, '$(PRODUCT_MODULE_NAME).AppDelegate', 'LiesBuster-Info.plist');
+    // The class name is spelled out, never left as a build variable: written as
+    // $(PRODUCT_MODULE_NAME) it shipped as literal text, iOS could not load the
+    // class, the scene came up with no delegate, no window was made, and 4.7 was
+    // a black screen on the phone.
+    includes(appPlist, 'LiesBuster.AppDelegate', 'LiesBuster-Info.plist');
     includes(app, 'func scene(_ scene: UIScene, openURLContexts', 'App.swift');
     includes(app, 'func application(_ app: UIApplication,', 'AppDelegate');
     includes(app, 'open url: URL,', 'AppDelegate');
