@@ -886,7 +886,7 @@ for (const [name, data] of [['keyboard', kbPlist]]) {
     `${name} takes its version from the build`);
 }
 
-// The App Intent: "Bust this" on the Action Button, Back Tap, the Lock Screen,
+// The App Intent: "Check a message" on the Action Button, Back Tap, the Lock Screen,
 // Siri and in Shortcuts. It is the only entry point iOS lets a person bind to a
 // gesture, so it is the one that reaches a screen with no share button. Its
 // checks — the provider above all — are in tests/audits/intent.mjs.

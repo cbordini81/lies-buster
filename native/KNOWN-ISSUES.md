@@ -305,9 +305,14 @@ by building a Shortcut by hand in the Shortcuts app first, which is the gesture
 nobody can find.
 
 **What was done.** `LiesBusterShortcuts` in `BustIntent.swift`: one `AppShortcut`
-for `BustMessageIntent()`, three phrases — "Bust this with …", "Read this message
-with …", "Check this message with …" (every phrase must contain the app name or
-iOS ignores it), the title "Bust this", and the shield image. Guarded to iOS 16,
+for `BustMessageIntent()`, the title "Check a message", the short title "Check
+message", the shield image, and four phrases — "Check a message with …", "Check
+this message with …", "Read a message with …", "Check a message in …" (every
+phrase must contain the app name or iOS ignores it). The wording was "Bust this",
+the brand's own verb, and it was the second half of this fault: Siri has no verb
+"bust" to match and "this" refers to nothing once the words are spoken, so even
+with a provider the phrase could not have been recognised. A plain instruction
+with a real noun is what the system can match. Guarded to iOS 16,
 because the app still deploys to 15 and an unguarded `AppShortcutsProvider` fails
 the compile for the older target.
 
@@ -316,7 +321,7 @@ missing, if it publishes a different intent, if it loses the `appShortcuts`
 property, if the iOS 16 guard is dropped, or if the file stops being a compiled
 source of the app target in either `project.yml` or the checked-in project.
 
-**What only a device can prove.** That iOS lists "Bust this" under the Action
+**What only a device can prove.** That iOS lists "Check message" under the Action
 Button, Back Tap and in Siri, and answers to the phrase. The metadata is generated
 at build time and linked into the binary, so an archive carries it; whether iOS
 surfaces it is a question about the installed app, checked on the phone after the

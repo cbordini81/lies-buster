@@ -78,7 +78,7 @@ targets:
       # The link and the activation rule, shared with the extension: one
       # definition of what a share carries, compiled into both bundles.
       - path: ShareHandoff.swift
-      # "Bust this" on the Action Button, Back Tap, the Lock Screen, Siri and in
+      # "Check a message" on the Action Button, Back Tap, the Lock Screen, Siri and in
       # Shortcuts: the only entry point iOS lets a person bind to a physical
       # gesture, and the one that works from a screen with no share button.
       - path: BustIntent.swift
