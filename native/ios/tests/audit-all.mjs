@@ -692,6 +692,47 @@ if (pbx) {
     `the checked-in Xcode project builds ${declaredVersion}, not ${pbxVersions.join(' / ') || 'nothing'}`);
 }
 
+// N13 — a build number no archive can repeat.
+//
+// A fixed CURRENT_PROJECT_VERSION meant an archive made in Xcode shipped the
+// same number every time, and Apple refused the second one at the very last
+// step, after a successful archive and export. No build phase can change a build
+// setting, and the extensions are signed before the app's own phases run, so the
+// number is stamped into the finished plists instead: the extensions before the
+// embed phase, the app after it, one number for all three.
+start('(cross-file) iOS build number', 'yml + sh + pbxproj');
+const stampScript = readFileSync(join(IOS, 'stamp-build-number.sh'), 'utf8');
+check(/date -u \+%Y%m%d%H%M%S/.test(stampScript), 'the number is the moment of the build, not a fixed setting');
+check(/plutil -replace CFBundleVersion -string/.test(stampScript),
+  'it is written as a string, so Apple reads it as a number and not as something else');
+check(/ShareExtension\.appex/.test(stampScript) && /LiesBusterKeyboard\.appex/.test(stampScript),
+  'both extensions are stamped, not only the app');
+check(/printf 'skip'/.test(stampScript),
+  'all three bundles or none: a stamped app beside an unstamped extension is refused too');
+check(!/codesign/.test(stampScript),
+  'it never re-signs by hand — the embed phase signs the stamped extension');
+check(/preBuildScripts:/.test(projectYml) && /stamp-build-number\.sh" pre/.test(projectYml),
+  'project.yml stamps the extensions before they are embedded');
+check(/stamp-build-number\.sh" post/.test(projectYml), 'and the app in the same build');
+{
+  const stampPost = projectYml.indexOf('stamp-build-number.sh" post');
+  check(stampPost > 0 && stampPost < projectYml.indexOf('name: Verify Share Extension'),
+    'the stamp runs before the check that compares the numbers');
+}
+// The committed project is what a person archiving from Xcode opens. project.yml
+// alone would leave that path in exactly the trap this fixes.
+{
+  const target = (pbx.match(/AA0000000000000000000004 \/\* LiesBuster \*\/ = \{[\s\S]*?productType/) || [''])[0];
+  const phases = [...target.matchAll(/\/\* ([A-Za-z0-9 ,.'-]+) \*\/,/g)].map((m) => m[1]);
+  const pre = phases.indexOf('Stamp a build number that cannot repeat');
+  const post = phases.indexOf('Stamp the same build number on the app');
+  const embed = phases.findIndex((p) => /^Embed (App|Foundation) Extensions$/.test(p));
+  const verify = phases.indexOf('Verify Share Extension');
+  check(pre >= 0 && embed > pre,
+    `the committed project stamps the extensions before the embed phase (${phases.join(' → ')})`);
+  check(post > embed && verify > post, 'and the app after it, before the numbers are compared');
+}
+
 // ExportOptions must be an App Store export, signed automatically, for this team.
 const exportOptions = extension['native/ios/ExportOptions.plist'];
 check(['app-store', 'app-store-connect'].includes(exportOptions?.method),
