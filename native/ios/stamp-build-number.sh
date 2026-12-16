@@ -28,9 +28,10 @@
 #     sh stamp-build-number.sh pre     (before the embed phase)
 #     sh stamp-build-number.sh post    (after it)
 
-set -uo pipefail
+set -euo pipefail
 
 MARK="${TARGET_TEMP_DIR:-/tmp}/liesbuster-build-number"
+BUILT="${BUILT_PRODUCTS_DIR:-}"
 EXTS="ShareExtension.appex LiesBusterKeyboard.appex"
 
 skip() {
@@ -44,11 +45,12 @@ case "${1:-}" in
     # Seconds since the epoch would do; the calendar form is readable in a
     # TestFlight build list, and it only ever grows.
     STAMP="$(date -u +%Y%m%d%H%M%S)"
+    [ -n "$BUILT" ] || skip "the build has no products directory"
     for ext in $EXTS; do
-      [ -f "${BUILT_PRODUCTS_DIR}/${ext}/Info.plist" ] || skip "${ext} is not in this build"
+      [ -f "${BUILT}/${ext}/Info.plist" ] || skip "${ext} is not in this build"
     done
     for ext in $EXTS; do
-      plutil -replace CFBundleVersion -string "$STAMP" "${BUILT_PRODUCTS_DIR}/${ext}/Info.plist" \
+      plutil -replace CFBundleVersion -string "$STAMP" "${BUILT}/${ext}/Info.plist" \
         || skip "${ext} could not be stamped"
     done
     printf '%s' "$STAMP" > "$MARK"
@@ -65,6 +67,6 @@ case "${1:-}" in
     ;;
   *)
     echo "usage: stamp-build-number.sh pre|post" >&2
-    exit 2
+    exit 1
     ;;
 esac
