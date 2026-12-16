@@ -57,9 +57,9 @@ on:
   workflow_dispatch:
     inputs:
       runner:
-        description: "Apple runner image. macos-26 is the modern image (Xcode 26+). macos-latest tracks the newest."
+        description: "Apple runner image. macos-15 and macos-14 are the images GitHub actually starts for this repository; macos-26 and macos-latest queue forever."
         required: false
-        default: macos-26
+        default: macos-15
         type: string
       # Internal. Counts how many times this build has already been re-queued
       # because GitHub had no free machine, so the retry cannot loop forever.
@@ -72,7 +72,7 @@ on:
 
 jobs:
   testflight:
-    runs-on: ${{ inputs.runner || 'macos-26' }}
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     # Raised from 60. The last stage now waits for Apple to finish processing
     # the build instead of walking away the moment the bytes are handed over, and
     # that wait can run twenty minutes on its own.
@@ -394,10 +394,10 @@ jobs:
           NEXT=$(( ${HOP:-0} + 1 ))
           # Alternate the two modern images: whichever had capacity last time may
           # not have it now, so the retry must not ask the same pool again.
-          if [ "${{ inputs.runner }}" = "macos-latest" ]; then
-            NEXT_RUNNER=macos-26
+          if [ "${{ inputs.runner }}" = "macos-15" ]; then
+            NEXT_RUNNER=macos-14
           else
-            NEXT_RUNNER=macos-latest
+            NEXT_RUNNER=macos-15
           fi
           echo "No machine was free. Re-queueing on $NEXT_RUNNER, attempt $NEXT of 3."
           gh workflow run ios.yml --repo "${{ github.repository }}" --ref main -f runner=$NEXT_RUNNER -f hop=$NEXT
