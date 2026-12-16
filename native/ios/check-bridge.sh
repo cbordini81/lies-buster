@@ -179,71 +179,40 @@ fi
 #    executed here rather than read. ShareHandoff.swift is the file both bundles
 #    compile, so what passes is what ships, and the rule is held against the
 #    extension's own plist key by key.
+# A compiler, from Xcode on a Mac or from install-swift-linux.sh on Linux.
+#
+# This stage used to skip on Linux, on the reasoning that Apple's compiler only
+# exists on macOS. That reasoning was wrong about the code: ShareHandoff.swift
+# and its tests import nothing but Foundation, so a stock Linux toolchain
+# compiles and runs them — which is how this stage now runs on every machine, in
+# about three seconds. It skipped because no compiler had been installed, and a
+# skip that reads like a pass is how a gate stops meaning anything. So: no
+# compiler is a FAILURE, with the one command that fixes it, and LB_SKIP_SWIFT=1
+# is the only way to stand the stage down — it then says so, loudly, every time.
 SWIFTC="$(xcrun --find swiftc 2>/dev/null || command -v swiftc || true)"
-if [ -z "$SWIFTC" ]; then
-  # Apple's compiler exists only on macOS. This script runs in two places: on the
-  # build machine (Linux, no compiler, where the share path is proven by the two
-  # Node suites above) and on the Mac, invoked by archive-and-upload.sh right
-  # before the archive. On the Mac a missing swiftc means a broken toolchain and
-  # must stop the build; anywhere else the stage is simply unavailable, and
-  # saying so plainly is not the same thing as passing it. It is never silent.
-  if [ "$(uname -s)" = "Darwin" ]; then
-    fail "no swiftc on this Mac, so the share decisions cannot be executed — install the Xcode command line tools"
-  else
-    skip "the Swift share decisions run on macOS at archive time; no compiler on $(uname -s)"
-  fi
-else
-  SWIFT_DIR="$(mktemp -d)"
-  SWIFT_SDK_PATH="$(xcrun --sdk macosx --show-sdk-path 2>/dev/null || true)"
-  SWIFT_SDK_VERSION="$(xcrun --sdk macosx --show-sdk-version 2>/dev/null || true)"
-  # Two flags, and each fixes a different fault. Both are needed.
-  #
-  # -sdk tells the compiler where the macOS SDK actually is. Without it the
-  #   compiler falls back to its own idea of that location, and when the toolchain
-  #   that runs is not the one xcode-select points at — a CI runner installs
-  #   several Xcodes and the selected one is not always the one on PATH — it finds
-  #   no standard library at all and stops with "unable to load standard library
-  #   for target 'arm64-apple-macosx15.5'" before reading a single line of the
-  #   file. That is why the version in that message moved from 15.0 to 15.5 when
-  #   only -target was added: the version was never the problem, the missing SDK
-  #   was.
-  #
-  # -target builds for the SDK's own version instead of the host's, so the two can
-  #   never disagree.
-  #
-  # Neither is a guess about the code: every real check above this one had already
-  # passed when this stopped the build, on the runner and never on a Mac.
-  build_swift() {
-    "$@" ShareHandoff.swift tests/ShareHandoffTests.swift -o "$SWIFT_DIR/share-tests" >>"$SWIFT_DIR/build.log" 2>&1
-  }
-  : > "$SWIFT_DIR/build.log"
-  SWIFT_BUILT=0
-  # With the SDK named first, then the bare invocation exactly as it always was,
-  # so a machine that built this yesterday still builds it today.
-  if [ -n "$SWIFT_SDK_PATH" ] && [ -n "$SWIFT_SDK_VERSION" ] &&
-     build_swift "$SWIFTC" -O -sdk "$SWIFT_SDK_PATH" -target "$(uname -m)-apple-macosx$SWIFT_SDK_VERSION"; then
-    SWIFT_BUILT=1
-  elif build_swift "$SWIFTC" -O; then
-    SWIFT_BUILT=1
-  fi
+SWIFT_DEST="${LB_SWIFT_HOME:-${XDG_CACHE_HOME:-$HOME/.cache}/liesbuster-swift}"
+if [ -z "$SWIFTC" ] && [ -x "$SWIFT_DEST/usr/bin/swiftc" ]; then
+  SWIFTC="$SWIFT_DEST/usr/bin/swiftc"
+fi
+if [ -d "$SWIFT_DEST/lib" ]; then
+  export LD_LIBRARY_PATH="$SWIFT_DEST/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+fi
+SWIFT_SDK_PATH="$(xcrun --sdk macosx --show-sdk-path 2>/dev/null || true)"
+SWIFT_SDK_VERSION="$(xcrun --sdk macosx --show-sdk-version 2>/dev/null || true)"
 
-  if [ "$SWIFT_BUILT" -eq 1 ] && "$SWIFT_DIR/share-tests" > "$SWIFT_DIR/run.log" 2>&1; then
-    ok "share decisions executed in Swift ($(grep -c 'PASS' "$SWIFT_DIR/run.log") checks)"
-  elif [ "$SWIFT_BUILT" -eq 1 ]; then
-    cat "$SWIFT_DIR/run.log" 2>/dev/null
-    fail "the Swift share checks fail — see the failures above"
-  elif grep -q 'unable to load standard library' "$SWIFT_DIR/build.log"; then
-    # The toolchain on this machine cannot build for its own SDK: a broken
-    # install, not a broken file. Named as a skip so it is never mistaken for a
-    # pass. The archive compiles ShareHandoff.swift into both bundles a minute
-    # later, so a real fault in the file still stops the build, with Xcode's own
-    # error rather than this script's.
-    skip "this machine's Swift toolchain cannot load its own standard library, so the share decisions cannot be executed here — the archive still compiles them"
+if [ -z "$SWIFTC" ] && [ -n "${LB_SKIP_SWIFT:-}" ]; then
+  skip "the Swift decisions were stood down by LB_SKIP_SWIFT=1 — this build did NOT execute them"
+elif [ -z "$SWIFTC" ]; then
+  fail "no Swift compiler, so the share decisions cannot be executed — run: bash native/ios/install-swift-linux.sh"
+else
+  SWIFT_LOG="$(mktemp)"
+  if bash run-swift-checks.sh > "$SWIFT_LOG" 2>&1; then
+    ok "share decisions executed in Swift ($(grep -c 'PASS' "$SWIFT_LOG") checks)"
   else
-    cat "$SWIFT_DIR/build.log" 2>/dev/null
+    cat "$SWIFT_LOG"
     fail "the Swift share checks fail — see the failures above"
   fi
-  rm -rf "$SWIFT_DIR"
+  rm -f "$SWIFT_LOG"
 fi
 
 # 10. Every Swift file parses. The Apple-only ones cannot be type-checked here —
@@ -336,6 +305,8 @@ PROBE
     fi
     rm -rf "$HARNESS_DIR"
   fi
+else
+  skip "the shipped watchdog guard was not executed — no Swift compiler (stage 9 reports it)"
 fi
 
 # 11. Every path that produces a build stamps a fresh build number, and the CI

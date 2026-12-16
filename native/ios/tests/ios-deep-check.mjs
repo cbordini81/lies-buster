@@ -613,7 +613,17 @@ section('10. Every .swift file is compiled by a target, or is a test');
   }
   ok(tests.length >= 1, `${tests.length} Swift test file(s) live outside the targets: ${tests.join(', ')}`);
   const preflight = read(join(IOS, 'check-bridge.sh'));
-  for (const t of tests) ok(preflight.includes(t), `check-bridge.sh compiles ${t}`);
+  // The compile itself lives in run-swift-checks.sh, so that the same command
+  // runs on Linux and on the Mac instead of only where Xcode is. What this holds
+  // is the chain: the pre-flight must reach the runner, and the runner must
+  // compile every test file. A file compiled by neither is the fault.
+  const runner = read(join(IOS, 'run-swift-checks.sh'));
+  for (const t of tests) {
+    ok(
+      preflight.includes(t) || (preflight.includes('run-swift-checks.sh') && runner.includes(t)),
+      `the pre-flight compiles ${t}`,
+    );
+  }
 }
 
 // ---------------------------------------------------------------- report -----

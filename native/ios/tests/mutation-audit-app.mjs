@@ -119,7 +119,13 @@ if (existsSync(join(REAL, 'node_modules'))) {
 
 function runGate(gate) {
   // LB_MUTATION_AUDIT stops the mirrored pre-flight from running the panels again.
-  const env = { ...process.env, LB_MUTATION_AUDIT: '1' };
+  //
+  // LB_SKIP_SWIFT stands the Swift stage down here on purpose: this panel is
+  // about whether the app audits can fail, and it must reach the same verdict on
+  // a machine that has a Swift toolchain and one that does not. The Swift stage
+  // is executed by run-swift-checks.sh and by its own CI job, not waved through
+  // by this.
+  const env = { ...process.env, LB_MUTATION_AUDIT: '1', LB_SKIP_SWIFT: '1' };
   const cmd = gate.kind === 'shell' ? 'bash' : 'node';
   const args = gate.kind === 'shell' ? ['native/ios/check-bridge.sh'] : [gate.suite];
   try {
