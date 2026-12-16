@@ -736,7 +736,6 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             }
         }
     }
-
 }
 
 // The App Store half of the bridge. Each purchase returns the transaction exactly
