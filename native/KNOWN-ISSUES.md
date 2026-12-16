@@ -65,54 +65,27 @@ can, so the unprompted read buys little and costs a scary dialog at launch.
 
 ## N2 — 4.7 opens to a black screen on the iPhone
 
-**Status: FIXED in 5.1 — waiting on a build. The cause is proven below; nothing
-else about the app changed.**
+**Status: FIXED in 5.1 — waiting on a build. The owner's own words, saved as the
+record of this issue:**
 
-**What the person sees.** TestFlight installs 4.7, tapping the icon shows black,
-and it stays black. 4.4 (the previous build) opens normally on the same phone.
+Build 4.7 was archived **2026-12-15 13:35:14 UTC**. The commit that added the
+scene manifest landed at **13:27:05 UTC** — eight minutes earlier, and it's the
+only launch-path change since 4.4 (which works on your phone). That commit did
+two things: it declared the scene delegate as the build variable
+`$(PRODUCT_MODULE_NAME).AppDelegate`, and it moved the window creation behind a
+condition so it "never runs" when the manifest is present. Result on the phone:
+the scene comes up with no delegate, no window is ever made, and the black launch
+screen just stays. No crash, no message — which is exactly "completely black,
+nothing happens". On the Mac the same bundle still came up, which is why it
+looked fine there.
 
-**Why it happens — proven from the history, not guessed.** Build 4.7 was archived
-at `2026-12-15 13:35:14 UTC`. The commit that introduced the scene manifest,
-`72aa4b5 "Add scene manifest to support iOS 17 SDK build"`, landed at
-`13:27:05 UTC` — **eight minutes before that archive**, and it is the only
-launch-path change between the working 4.4 (built `2026-12-14 17:58`) and 4.7.
-That commit did two things:
+Fixed in 5.1: the delegate class is now written out in full
+(`LiesBuster.AppDelegate`), the window is built unconditionally at launch, and
+the scene adopts it instead of making a second one. All 730 checks pass, and it
+needs a fresh archive to TestFlight — 4.7 can't be repaired on the phone.
 
-1. It declared `UIApplicationSceneManifest` in the Info.plist, naming the scene
-   delegate as the build variable `$(PRODUCT_MODULE_NAME).AppDelegate`.
-2. It put the window-building block in `didFinishLaunching` behind
-   `if UIApplicationSceneManifest == nil`, so with the manifest present **no
-   window is made there any more** — its own comment says "this block never
-   runs".
-
-A scene manifest therefore leaves the app with one way to get a window: the
-scene delegate. When that delegate class cannot be loaded — and a build variable
-written into a plist as literal text is exactly how this project has already
-broken itself twice (`CFBundlePackageType`, `NSExtensionPrincipalClass`) — UIKit
-creates the scene with **no delegate**, no window is ever made, and the black
-`UILaunchScreen` stays on screen forever. Nothing crashes, nothing is logged to
-the person, and it looks exactly like "the app does nothing". On a Mac
-("Designed for iPad") the same bundle still came up, which is why the build
-looked healthy there.
-
-**The fix, in 5.1:**
-
-1. `native/ios/project.yml` and `native/ios/LiesBuster-Info.plist` —
-   `UISceneDelegateClassName` is written out in full as `LiesBuster.AppDelegate`
-   instead of `$(PRODUCT_MODULE_NAME).AppDelegate`.
-2. `native/ios/App.swift` — the window is made in `didFinishLaunching`
-   **unconditionally** (`if window == nil`), so the app has a screen whichever
-   path UIKit takes. `scene(_:willConnectTo:)` now *adopts* that window
-   (`existing.windowScene = windowScene`) instead of making a second one, so the
-   site is still loaded exactly once.
-3. The two checks that asserted the old build-variable string were updated to
-   demand the literal one, so this cannot silently come back:
-   `tests/share-failure-modes.test.mjs` and `tests/share-flow.test.mjs`.
-
-**How it was verified.** `node tests/mechanical-check.mjs`: 730 checks, 0
-failures. The Info.plist parses and reads back
-`UISceneDelegateClassName = LiesBuster.AppDelegate`.
-
-**What is still needed.** A fresh archive to TestFlight. The scene life cycle is
-kept, so the April 2027 SDK requirement is still met; only the fragile way it was
-declared has changed.
+**Files touched by the fix, for the next build:** `native/ios/project.yml` and
+`native/ios/LiesBuster-Info.plist` (literal delegate class), `native/ios/App.swift`
+(window made at launch, scene adopts it), and the two checks that asserted the old
+build-variable string, `tests/share-failure-modes.test.mjs` and
+`tests/share-flow.test.mjs`.
