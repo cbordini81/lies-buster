@@ -317,9 +317,19 @@ print(wrong == 0 ? "the shipped guard behaves in all " + String(states.count) + 
                  : String(wrong) + " state(s) wrong")
 exit(wrong == 0 ? 0 : 1)
 PROBE
-    if "$SWIFTC" "$HARNESS_DIR/probe.swift" -o "$HARNESS_DIR/probe" >"$HARNESS_DIR/build.log" 2>&1 &&
+    # The same two flags check 9 uses, for the same reason: a toolchain that is
+    # not the one xcode-select points at finds no standard library and stops
+    # before reading the line. And a machine whose toolchain cannot build for its
+    # own SDK is named as a skip, never counted as a pass.
+    PROBE_FLAGS=""
+    if [ -n "${SWIFT_SDK_PATH:-}" ] && [ -n "${SWIFT_SDK_VERSION:-}" ]; then
+      PROBE_FLAGS="-sdk $SWIFT_SDK_PATH -target $(uname -m)-apple-macosx$SWIFT_SDK_VERSION"
+    fi
+    if "$SWIFTC" $PROBE_FLAGS "$HARNESS_DIR/probe.swift" -o "$HARNESS_DIR/probe" >"$HARNESS_DIR/build.log" 2>&1 &&
        "$HARNESS_DIR/probe" >"$HARNESS_DIR/run.log" 2>&1; then
       ok "the shipped watchdog guard compiles and behaves — $(grep -c PASS "$HARNESS_DIR/run.log") of $(grep -cE 'PASS|FAIL' "$HARNESS_DIR/run.log") states"
+    elif grep -q 'unable to load standard library' "$HARNESS_DIR/build.log"; then
+      skip "this machine's Swift toolchain cannot load its own standard library, so the shipped guard cannot be executed here — the archive still compiles it"
     else
       cat "$HARNESS_DIR/build.log" "$HARNESS_DIR/run.log" 2>/dev/null
       fail "the shipped watchdog guard does not behave (N16)"
