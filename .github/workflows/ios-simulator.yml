@@ -16,11 +16,13 @@ name: iOS simulator proof
 # annotation "The job was not acquired by Runner of type hosted even after
 # multiple attempts", beside GitHub's own notice about "capacity constraints on
 # macOS arm64 runners". A single-label job turns that shortage into a red build,
-# and the shortage is not something this repository can fix. So three pools are
-# asked at the same time, and the verdict job below is the only thing that decides
-# the colour: green when a machine actually proved the sheet, red when none did.
-# A leg that never got a machine is not a failure of the app, and it no longer
-# reads as one.
+# and the shortage is not something this repository can fix. Two things follow.
+# The pool is named by the input and defaults to macos-15, which handed over a
+# machine within seconds while macos-26 sat queued for half an hour and an Intel
+# leg spent ten minutes inside brew. And the verdict job below is the only thing
+# that decides the colour: green when a machine actually proved the sheet, red
+# when none did. A leg that never got a machine is not a failure of the app, and
+# it no longer reads as one.
 
 on:
   workflow_dispatch:
@@ -28,7 +30,7 @@ on:
       runner:
         description: "Apple runner image to ask first. The other pools are asked at the same time."
         required: false
-        default: macos-26
+        default: macos-15
         type: string
 
 jobs:
@@ -39,7 +41,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: ${{ fromJSON(format('["{0}","macos-15","macos-15-intel"]', inputs.runner)) }}
+        runner: ${{ fromJSON(format('["{0}"]', inputs.runner)) }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 50
     steps:
