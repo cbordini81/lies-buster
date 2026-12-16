@@ -53,7 +53,7 @@ settings:
     # "Testing" — visible on the website, never offered on the device. A build
     # can only move forward: the number here must always be higher than the
     # highest version Apple has already approved.
-    MARKETING_VERSION: "5.1"
+    MARKETING_VERSION: "5.2"
     # N13 — NOT the number that ships. Apple refuses an upload that reuses a
     # build number it has seen ("must be higher than the previously uploaded
     # version"), and this is a fixed setting: an archive made in Xcode used to
