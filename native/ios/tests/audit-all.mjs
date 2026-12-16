@@ -224,13 +224,23 @@ function auditAppSwift(file) {
     const shared = norm(readFileSync(join(NATIVE, 'bridge.js'), 'utf8'));
     const injectedOnly = injected.filter((l) => !shared.includes(l));
     const sharedOnly = shared.filter((l) => !injected.includes(l));
-    const expectedInjectedOnly = ['platform: "ios",'];
+    const expectedInjectedOnly = [
+      'platform: "ios",',
+      // The print transport, which is the same shape as the store's: a message
+      // handler on iOS, the JavascriptInterface on Android.
+      'if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.lbPrint) {',
+      'window.webkit.messageHandlers.lbPrint.postMessage(String(html || ""));',
+    ];
     // The Android transport branch and the platform ternary. `return;` is in
     // both copies, so it is not part of the difference.
     const expectedSharedOnly = [
       'if (window.LiesBusterNative && window.LiesBusterNative.post) {',
       'window.LiesBusterNative.post(message);',
       'platform: /Android/i.test(navigator.userAgent) ? "android" : "ios",',
+      // The print transport, which is the same shape as the store's: a message
+      // handler on iOS, the JavascriptInterface on Android.
+      'if (window.LiesBusterNative && window.LiesBusterNative.printHtml) {',
+      'window.LiesBusterNative.printHtml(String(html || ""));',
     ];
     check(
       injectedOnly.length === expectedInjectedOnly.length &&
@@ -1133,12 +1143,19 @@ for (const needed of ['typeViewLongClicked', 'typeViewTextSelectionChanged', 'ty
 // A rename on one side is a pill that opens the app with nothing in it; a
 // function declared twice is a compile error nothing else here could see.
 const declaredFns = new Map();
+// Names that cannot be shared. `override fun` belongs to the class or object
+// literal it sits in, so two of them never collide — the page's own web view
+// client and the one the print bridge builds each answer onPageFinished, which
+// is correct Kotlin. They still count as declared, because the lifecycle check
+// below looks for them.
+const collisions = new Map();
 for (const file of ktFiles) {
-  for (const [, name] of readFileSync(file, 'utf8').matchAll(/fun\s+(?:@\w+\s+)?(\w+)\s*\(/g)) {
+  for (const [, override, name] of readFileSync(file, 'utf8').matchAll(/\b(override\s+)?fun\s+(?:@\w+\s+)?(\w+)\s*\(/g)) {
     declaredFns.set(name, (declaredFns.get(name) || 0) + 1);
+    if (!override) collisions.set(name, (collisions.get(name) || 0) + 1);
   }
 }
-const doubled = [...declaredFns].filter(([, count]) => count > 1).map(([name]) => name);
+const doubled = [...collisions].filter(([, count]) => count > 1).map(([name]) => name);
 check(doubled.length === 0, `no function is declared twice (${declaredFns.size} declared)`);
 if (doubled.length) current.failures.push(`declared twice: ${doubled.join(', ')}`);
 

@@ -459,22 +459,41 @@ check(7, 'run', 'negative control: the old rule would have thrown the first load
   })(),
   'the unguarded rule cancels the first load; the shipped one allows it');
 
-// ================================================ N8 — still open, on purpose
+// ================================================ N8 — fixed
 //
-// Not fixed, and the report says so rather than leaving it out of a range that
-// ends at N9. Proving the gap rather than the fix.
+// Printing used to be dead in the app: all four modules built their page in a
+// popup, which a web view refuses, so the person was told to allow popups in an
+// app that has no such setting. Each module now hands the finished page to the
+// shell first and keeps the popup as the website's path.
 
-lines.push('', 'N8 — printing (OPEN: not fixed, gap confirmed)', '');
+lines.push('', 'N8 — printing (FIXED)', '');
 
-const printModules = ['natalPrint.js', 'fullMoonPrint.js', 'synastryPrint.js', 'twinFlamesPrint.js'];
-const stillPopups = printModules.filter((f) => {
+// The four the report named, plus the Soul reading, which prints the same way.
+const printModules = ['natalPrint.js', 'fullMoonPrint.js', 'synastryPrint.js', 'twinFlamesPrint.js', 'soulPrint.js'];
+const handedOver = printModules.filter((f) => {
   const p = path.join(REPO, 'src', 'lib', f);
-  return fs.existsSync(p) && /window\.open\(/.test(fs.readFileSync(p, 'utf8'));
+  if (!fs.existsSync(p)) return false;
+  const text = fs.readFileSync(p, 'utf8');
+  // The bridge is asked before the popup, and the popup is still there for the
+  // browser — losing it would break printing on the website.
+  return /import \{ printHtml \} from "@\/lib\/nativePrint"/.test(text)
+    && /if \(printHtml\(html\)\) return;/.test(text)
+    && /window\.open\(/.test(text);
 });
-check(8, 'file', 'all four print modules still build their page in a popup',
-  stillPopups.length === printModules.length, stillPopups.join(', '));
-check(8, 'file', 'and the frame still has no print bridge for them to use',
-  !/LiesBusterPrint/.test(app), 'no LiesBusterPrint anywhere in the shell — the gap is real, not fixed');
+check(8, 'file', 'all four print modules hand the page to the shell, and keep the popup for the web',
+  handedOver.length === printModules.length, printModules.filter((f) => !handedOver.includes(f)).join(', '));
+
+const androidShell = path.join(REPO, 'native', 'android', 'app', 'src', 'main', 'java', 'com', 'liesbuster', 'app', 'MainActivity.kt');
+const androidPrint = fs.existsSync(androidShell) ? fs.readFileSync(androidShell, 'utf8') : '';
+const bridgeFile = path.join(REPO, 'native', 'bridge.js');
+const sharedBridge = fs.existsSync(bridgeFile) ? fs.readFileSync(bridgeFile, 'utf8') : '';
+check(8, 'file', 'both shells answer it: the iOS print controller, and the Android print service',
+  /window\.LiesBusterPrint/.test(app) && /message\.name == "lbPrint"/.test(app)
+    && /UIPrintInteractionController/.test(app)
+    && /fun printHtml\(html: String\)/.test(androidPrint)
+    && /PrintManager/.test(androidPrint)
+    && /window\.LiesBusterPrint/.test(sharedBridge),
+  'a shell is missing its half of the print bridge');
 
 // ========================================= N9 — the keyboard names itself
 //
@@ -523,4 +542,4 @@ if (failures.length) {
   for (const f of failures) console.log(`  FAILED — ${f}`);
   process.exit(1);
 }
-console.log('  N3, N4, N5, N6, N7 and N9 hold. N8 is confirmed still open.');
+console.log('  N3, N4, N5, N6, N7, N8 and N9 hold.');

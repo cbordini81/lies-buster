@@ -208,7 +208,8 @@ either, and cancelling that would have opened the whole app in Safari on launch.
 
 ## N8 — Printing is dead inside the app
 
-**Status: OPEN — not fixed, because the fix has to change the page, not the frame.**
+**Status: FIXED — in the next build of both apps. Needs a fresh archive and a
+fresh Android build to reach a phone.**
 
 **What the person sees.** Tapping print on a natal chart, a full-moon reading, a
 synastry or a twin-flames reading inside the app shows: *"Please allow popups to
@@ -219,11 +220,31 @@ followed, so the feature simply does not exist in the store build.
 `twinFlamesPrint`) build the page in a popup via `window.open("", "_blank")`.
 Inside a web view that returns null.
 
-**The fix, when it is taken.** Add a `LiesBusterPrint.printHtml(html)` bridge to
-the shell (render the HTML in an off-screen `WKWebView`, then
-`UIPrintInteractionController`), and have the four modules call it when it
-exists, falling back to today's popup on the web. Four small page edits plus one
-shell method.
+**The fix, as built.** Each module now asks the app first and keeps its popup as
+the web fallback:
+
+- `src/lib/nativePrint.js` (new) — `printHtml(html)` calls
+  `window.LiesBusterPrint.html(html)` and answers `false` when nothing is there,
+  which is what the website sees.
+- `src/lib/natalPrint.js`, `fullMoonPrint.js`, `synastryPrint.js`,
+  `twinFlamesPrint.js`, `soulPrint.js` — the four in the report, plus the Soul
+  reading, which printed the same way. One import and one line at the top of the print step:
+  `if (printHtml(html)) return;` before the popup. The popup and its "allow
+  popups" alert stay for the browser.
+- `native/ios/App.swift` — the injected bridge defines `window.LiesBusterPrint`
+  (posting to the `lbPrint` message handler), and `PrintBridge` lays the HTML out
+  in an off-screen `WKWebView` and hands it to `UIPrintInteractionController`.
+  Presented from a rect, not from the controller alone, so the popover on an iPad
+  has something to point at.
+- `native/android/.../MainActivity.kt` — `Bridge.printHtml(html)` loads the page
+  in a web view of its own and starts a `PrintManager` job, which gives the phone's
+  printers and Save as PDF.
+- `native/bridge.js` — the same `window.LiesBusterPrint` object for Android, built
+  on the `LiesBusterNative` interface (kept in step with the inline iOS copy, per
+  N10).
+
+What is not proven here: the sheets themselves only appear on a device or a
+simulator, so printing a natal chart on the phone is the check that settles it.
 
 ---
 

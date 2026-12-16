@@ -45,6 +45,25 @@
     }
   };
 
+  // Printing from inside the app.
+  //
+  // A web view refuses window.open, so the page's four print modules could not
+  // open the document they build and told the person to "allow popups" in an app
+  // with no such setting. They hand the finished page here instead, and the
+  // shell prints it with the phone's own print service: a printer, or Save as
+  // PDF. The website has no such object and keeps its popup.
+  window.LiesBusterPrint = {
+    html: function (html) {
+      try {
+        if (window.LiesBusterNative && window.LiesBusterNative.printHtml) {
+          window.LiesBusterNative.printHtml(String(html || ""));
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+  };
+
   if (window.LiesBusterStore) return;
 
   var pending = {};

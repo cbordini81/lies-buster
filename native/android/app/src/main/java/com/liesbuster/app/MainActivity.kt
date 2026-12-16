@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.os.Bundle
+import android.print.PrintManager
 import android.provider.Settings
 import android.util.Log
 import android.webkit.JavascriptInterface
@@ -353,6 +354,16 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun chipSettings() = runOnUiThread { openChipSettings() }
 
+        // Printing from inside the app. The page's four print modules hand their
+        // finished document here, because a web view refuses window.open — which
+        // is what made them tell the person to allow popups in an app that has
+        // no such setting.
+        @JavascriptInterface
+        fun printHtml(html: String) {
+            if (html.isBlank()) return
+            runOnUiThread { printPage(html) }
+        }
+
         @JavascriptInterface
         fun post(message: String) {
             var id = 0
@@ -376,6 +387,35 @@ class MainActivity : AppCompatActivity() {
                 Log.e(TAG, "A page call could not be read", e)
                 reply(id, false, "{\"message\":\"The store could not read that request\"}")
             }
+        }
+    }
+
+    // Held while the phone's print job runs: the adapter prints a live web view,
+    // so the view has to outlive the call that started the job.
+    private var printView: WebView? = null
+
+    // The phone's own print service: a printer on the network, or Save as PDF.
+    // The document is laid out in a web view of its own first, because the print
+    // adapter prints a loaded page, not a string of HTML.
+    private fun printPage(html: String) {
+        try {
+            val page = WebView(this)
+            page.settings.javaScriptEnabled = false
+            page.webViewClient = object : WebViewClient() {
+                override fun onPageFinished(view: WebView?, url: String?) {
+                    if (view == null) return
+                    val manager = getSystemService(Context.PRINT_SERVICE) as? PrintManager ?: return
+                    try {
+                        manager.print("Lies Buster", view.createPrintDocumentAdapter("Lies Buster"), null)
+                    } catch (e: Throwable) {
+                        Log.e(TAG, "The reading could not be printed", e)
+                    }
+                }
+            }
+            printView = page
+            page.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null)
+        } catch (e: Throwable) {
+            Log.e(TAG, "The print view could not be built", e)
         }
     }
 

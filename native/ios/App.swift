@@ -192,6 +192,8 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UISceneDelegate {
 final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate {
 
     private var webView: WKWebView!
+    // Prints a document the app built for paper (see PrintBridge below).
+    private let printBridge = PrintBridge()
     // A promotion tapped in the App Store can arrive before the page exists, so
     // it waits here until the page reports that it has loaded.
     private var pendingPromo: String?
@@ -246,6 +248,26 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
               window.LiesBusterNative.chipSettings();
             }
           } catch (e) {}
+        }
+      };
+
+      // Printing from inside the app.
+      //
+      // A web view refuses window.open, so the page's four print modules could
+      // not open the document they build and told the person to "allow popups"
+      // in an app that has no such setting. They hand the finished page here
+      // instead, and the shell prints it with the system print sheet: AirPrint,
+      // a printer on the network, or Save as PDF. The website has no such object
+      // and keeps its popup.
+      window.LiesBusterPrint = {
+        html: function (html) {
+          try {
+            if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.lbPrint) {
+              window.webkit.messageHandlers.lbPrint.postMessage(String(html || ""));
+              return true;
+            }
+          } catch (e) {}
+          return false;
         }
       };
 
@@ -322,6 +344,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         let controller = configuration.userContentController
         controller.add(self, name: "lbStore")
         controller.add(self, name: "lbShare")
+        controller.add(self, name: "lbPrint")
         controller.addUserScript(
             WKUserScript(source: bridgeScript, injectionTime: .atDocumentStart, forMainFrameOnly: false)
         )
@@ -441,6 +464,13 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         if message.name == "lbShare" {
             guard let text = message.body as? String, !text.isEmpty else { return }
             presentShareSheet(text)
+            return
+        }
+
+        // A reading the page built for paper: printed by the phone itself.
+        if message.name == "lbPrint" {
+            guard let html = message.body as? String, !html.isEmpty else { return }
+            printBridge.print(html, from: self)
             return
         }
 
@@ -897,5 +927,61 @@ final class StoreBridge {
         } catch {
             done(true, NSNull())
         }
+    }
+}
+
+// Prints a document the app itself built.
+//
+// The four print modules — a natal chart, a full moon, a synastry, a twin flames
+// reading — compose a complete print-ready page and hand it here. A web view has
+// no window.open, so that page had nowhere to go and the person was told to
+// allow popups in an app with no such setting.
+//
+// The HTML is laid out in an off-screen web view first: the print controller
+// prints a laid-out page, not a string. The view is held until the sheet closes,
+// because the controller only borrows the view it is handed.
+final class PrintBridge: NSObject, WKNavigationDelegate {
+
+    private var sheetView: WKWebView?
+    private var host: UIViewController?
+    private var printed = false
+
+    func print(_ html: String, from host: UIViewController) {
+        self.host = host
+        printed = false
+        // A4 at 72 dpi, which is the shape the print sheet lays out against.
+        let view = WKWebView(frame: CGRect(x: 0, y: 0, width: 595, height: 842))
+        view.navigationDelegate = self
+        sheetView = view
+        view.loadHTMLString(html, baseURL: nil)
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        guard !printed, let host = host else { return }
+        printed = true
+        let info = UIPrintInfo.printInfo()
+        info.outputType = .general
+        info.jobName = "Lies Buster"
+        let controller = UIPrintInteractionController.shared
+        controller.printInfo = info
+        controller.printFormatter = webView.viewPrintFormatter()
+        // Presented from a rect rather than from the controller alone: on an iPad
+        // the print sheet is a popover and needs something to point at, and
+        // without a source it does not appear at all.
+        controller.present(
+            from: CGRect(x: host.view.bounds.midX, y: host.view.bounds.maxY - 60, width: 1, height: 1),
+            in: host.view,
+            animated: true
+        ) { [weak self] _, _, _ in
+            self?.sheetView = nil
+            self?.host = nil
+        }
+    }
+
+    // A page that cannot be laid out must not leave the bridge holding a view
+    // for ever: the next reading would then be printed from the broken one.
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        sheetView = nil
+        host = nil
     }
 }

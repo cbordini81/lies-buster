@@ -1,6 +1,7 @@
 import { ASPECT_TYPE_MEANINGS, explainNatalAspect } from "@/lib/natalAspectMeanings";
 import { planetHouseMeaning } from "@/lib/planetHouseMeanings";
 import { risingSignMeaning } from "@/lib/risingSignMeanings";
+import { printHtml } from "@/lib/nativePrint";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 
@@ -326,6 +327,9 @@ export function printNatalReading({ name, birthDate, birthTime, birthPlace, read
   </div>
 </body>
 </html>`;
+
+  // Inside the store app there is no popup to open: the shell prints the page.
+  if (printHtml(html)) return;
 
   const printWindow = window.open("", "_blank", "width=800,height=600");
   if (!printWindow) {

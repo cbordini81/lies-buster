@@ -1,4 +1,5 @@
 import { generateMysticalSummary } from "@/lib/synastryInterpretations";
+import { printHtml } from "@/lib/nativePrint";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 
@@ -282,6 +283,9 @@ export function printSynastryReading({
   </div>
 </body>
 </html>`;
+
+  // Inside the store app there is no popup to open: the shell prints the page.
+  if (printHtml(html)) return;
 
   const printWindow = window.open("", "_blank", "width=800,height=600");
   if (!printWindow) {

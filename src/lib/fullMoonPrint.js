@@ -2,6 +2,7 @@ import { fullMoonHouseMeaning } from "@/lib/fullMoonHouses";
 import { cuspReading } from "@/lib/fullMoonCusp";
 import { describeFullMoonAspect } from "@/lib/fullMoonAspects";
 import { signName, bodyName, aspectName } from "@/lib/astroLabels";
+import { printHtml } from "@/lib/nativePrint";
 
 // Lays the selected full moon out for paper: the same cards the reader sees,
 // rebuilt as a print-ready document rather than captured from the live DOM, so
@@ -144,6 +145,9 @@ export function printFullMoonReading({ name, birthDate, birthTime, birthPlace, f
   <div class="footer">Lies Buster &middot; ${L("Solo a scopo di intrattenimento", "Solo con fines de entretenimiento", "For entertainment purposes only")}</div>
 </body>
 </html>`;
+
+  // Inside the store app there is no popup to open: the shell prints the page.
+  if (printHtml(html)) return;
 
   const printWindow = window.open("", "_blank", "width=820,height=620");
   if (!printWindow) {

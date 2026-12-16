@@ -211,6 +211,14 @@ for (const [file, { code }] of loaded) {
   // parameters are overloads, which Swift allows and this app uses — the app
   // delegate answers application(_:open:options:) beside
   // application(_:didFinishLaunchingWithOptions:), and both are correct.
+  // Scoped to the type a function belongs to. Two classes in one file may each
+  // implement the same protocol method — the screen and the print bridge both
+  // answer webView(_:didFinish:) — and that is correct Swift, not a duplicate.
+  const ownerOf = (index) => {
+    const before = code.slice(0, index);
+    const types = [...before.matchAll(/\b(?:final\s+)?(?:class|struct|enum|extension)\s+(\w+)/g)];
+    return types.length ? types[types.length - 1][1] : '';
+  };
   const sigs = new Map();
   for (const m of code.matchAll(/\bfunc\s+(\w+)\s*(?:<[^>]*>)?\s*\(/g)) {
     let depth = 0;
@@ -219,7 +227,7 @@ for (const [file, { code }] of loaded) {
       if (code[j] === '(') depth++;
       else if (code[j] === ')' && --depth === 0) break;
     }
-    const key = `${m[1]}${code.slice(m.index + m[0].length - 1, j + 1).replace(/\s+/g, '')}`;
+    const key = `${ownerOf(m.index)}.${m[1]}${code.slice(m.index + m[0].length - 1, j + 1).replace(/\s+/g, '')}`;
     sigs.set(key, (sigs.get(key) || 0) + 1);
   }
   const doubled = [...sigs].filter(([, n]) => n > 1).map(([k]) => k);
