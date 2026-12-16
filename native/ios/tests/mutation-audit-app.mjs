@@ -103,6 +103,37 @@ const MUTATIONS = [
     replace: '"/privacy-policy"',
     gate: COPY,
   },
+  // --- the five conditions that used to only warn ------------------------
+  {
+    id: 'enum-colours-mismatch',
+    label: 'an enum loses one of its badge colours',
+    file: 'base44/entities/Notification.jsonc',
+    find: '      "enumColors": [\n        "blue",\n        "purple"\n      ],',
+    replace: '      "enumColors": [\n        "blue"\n      ],',
+    gate: APP,
+  },
+  {
+    id: 'unknown-secret',
+    label: 'a function reads a secret nobody ever configured',
+    file: 'base44/functions/public-stats/entry.ts',
+    append: '\nconst __probe = Deno.env.get("NOT_A_REAL_SECRET");\n',
+    gate: APP,
+  },
+  {
+    id: 'page-orphaned',
+    label: 'a page file stays on disk and nothing imports it',
+    file: 'src/App.jsx',
+    find: "lazyWithRetry(() => import('@/pages/Faq'))",
+    replace: "lazyWithRetry(() => import('@/pages/Features'))",
+    gate: APP,
+  },
+  {
+    id: 'create-page-url-nav',
+    label: 'navigation built from a page name instead of a route',
+    file: 'src/components/LegalLinks.jsx',
+    append: '\nexport const __probe = () => createPageUrl("Home");\n',
+    gate: APP,
+  },
 ];
 
 // ------------------------------------------------------------------ mirror --

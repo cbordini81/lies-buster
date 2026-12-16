@@ -226,7 +226,11 @@ section('4. Every lucide icon exists in the installed package');
   try {
     lucide = await import(path.join(APP, 'node_modules/lucide-react/dist/esm/lucide-react.js'));
   } catch (e) {
-    warn('the icon package could not be loaded here; skipped');
+    // A check that could not run has proved nothing, and "skipped" is how a gate
+    // stops meaning anything: every icon in the app could be missing and this
+    // section would still print green. If the package cannot be read here, the
+    // audit says so and the build stops.
+    fail('the icon package could not be loaded here — the icon check could not run');
   }
   if (lucide) {
     const used = new Map();
@@ -379,9 +383,14 @@ section('6. The build breakers: ESM only, no JSX in .js, no wrong cn import');
       wrongCn++;
       fail(`${path.relative(APP, file)} imports cn from @/utils (must be @/lib/utils)`);
     }
-    if (/\bcreatePageUrl\s*\(/.test(code)) {
+    // src/utils/index.ts is the helper's own module: it is where createPageUrl
+    // is defined, not a place where navigation is built.
+    if (/\bcreatePageUrl\s*\(/.test(code) && !file.endsWith('utils/index.ts')) {
       createPageUrl++;
-      warn(`${path.relative(APP, file)} uses createPageUrl`);
+      // Navigation built from a page name is a string the link audit cannot see:
+      // it checks every literal path against the router, and createPageUrl hides
+      // its destination inside a helper call. A renamed route then 404s silently.
+      fail(`${path.relative(APP, file)} uses createPageUrl — navigation must be <Link to="/route">, which the link audit can verify`);
     }
   }
   if (!requireCalls && !moduleExports && !jsxInJs && !wrongCn) {
@@ -477,7 +486,9 @@ section('8. Every entity schema is valid and carries its access rules');
     }
     for (const [field, def] of Object.entries(schema.properties)) {
       if (def.enum && (!Array.isArray(def.enumColors) || def.enumColors.length !== def.enum.length)) {
-        warn(`${name}.${field} enum has ${def.enum.length} options but ${(def.enumColors || []).length} colours`);
+        fail(
+          `${name}.${field} enum has ${def.enum.length} options but ${(def.enumColors || []).length} colours — the option without one renders uncoloured`,
+        );
       }
     }
   }
@@ -548,7 +559,10 @@ section('9. Every backend function is well formed');
     );
   }
   if (empty.length) warn(`${empty.length} empty directories left in base44/functions: ${empty.join(', ')}`);
-  if (unknownEnv.size) for (const u of [...unknownEnv].slice(0, 15)) warn(`reads an env var that is not in the secret list: ${u}`);
+  // A function reading a secret that was never configured does not throw: it
+  // gets undefined and fails later, at runtime, on a real request — the feature
+  // simply stops working with nothing in the build to say why.
+  if (unknownEnv.size) for (const u of [...unknownEnv].slice(0, 15)) fail(`reads an env var that is not in the secret list, so it is undefined at runtime: ${u}`);
   else pass('every secret a function reads is configured');
 }
 
@@ -617,10 +631,11 @@ section('12. Every page is reachable from the router');
     .filter((f) => f.endsWith('.jsx'))
     .map((f) => f.replace(/\.jsx$/, ''));
   const unreachable = pages.filter((p) => !new RegExp(`['"]@/pages/${p}['"]`).test(code));
-  // A page the router does not import is dead weight, not a build fault: the
-  // build only compiles what is imported. Reported, never counted as a failure.
+  // A page the router does not import cannot be reached by anyone: whatever it
+  // does, it does for nobody. To the person looking for that screen it is a
+  // feature that does not exist, so this fails rather than noting it.
   pass(`${pages.length - unreachable.length} of ${pages.length} pages are imported by App.jsx`);
-  for (const p of unreachable) warn(`page ${p}.jsx is not imported by App.jsx`);
+  for (const p of unreachable) fail(`page ${p}.jsx is not imported by App.jsx — nothing can reach it`);
 
   // Imported is not the same as reachable. Deleting one <Route> line leaves the
   // import in place, the page compiling and every check above still green, while
@@ -677,9 +692,11 @@ console.log('');
 
 let assertions = 0;
 let failures = 0;
+let advisories = 0;
 for (const r of results) {
   assertions += r.pass.length + r.fail.length;
   failures += r.fail.length;
+  advisories += r.warn.length;
   const bad = r.fail.length > 0;
   console.log(`${bad ? 'FAIL' : 'PASS'}  ${r.name}`);
   for (const m of r.pass) console.log(`        · ${m}`);
@@ -688,7 +705,9 @@ for (const r of results) {
 }
 
 console.log('');
-console.log(`${results.length} sections, ${assertions} assertions, ${failures} failed`);
+console.log(
+  `${results.length} sections, ${assertions} assertions, ${failures} failed, ${advisories} advisory`,
+);
 if (failures > 0) {
   console.log('');
   console.log('The app does not pass its own audit.');
