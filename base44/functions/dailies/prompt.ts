@@ -720,7 +720,7 @@ export const BANNED_RETRY: Record<Lang, (words: string[]) => string> = {
 // words: the rules above hold the brief at about 185-200, and one that comes back
 // slightly over that is still the brief the member is owed. What the guard is for
 // is the day a model adds the notes up instead of fitting them in.
-export const MAX_WORDS = 480;
+export const MAX_WORDS = 540;
 
 // The names each point of a birth chart goes by in the three languages the brief
 // is written in.
