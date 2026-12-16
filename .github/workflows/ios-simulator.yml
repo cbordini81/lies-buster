@@ -91,10 +91,22 @@ jobs:
           # The exact link the share sheet opens, so what is photographed is the
           # real route and not a hand-made state.
           LINK="liesbuster://share?text=$(python3 -c 'import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))' "Hey, I will be there at 8, promise. Sorry I could not make it last time, something came up.")"
+          # Safari is closed first. With it in front, iOS stops the link behind an
+          # "Open in Lies Buster?" alert and waits for a tap no machine gives — which
+          # is why the screenshot taken here showed that alert instead of the app.
+          xcrun simctl terminate "$SIM" com.apple.mobilesafari >/dev/null 2>&1 || true
+          sleep 2
           xcrun simctl openurl "$SIM" "$LINK" || true
-          sleep 10
+          sleep 12
           mkdir -p build/shots
           xcrun simctl io "$SIM" screenshot build/shots/3-app-arrived-with-message.png || true
+          # The app's own log is the machine-readable answer to the question the
+          # screenshot only hints at: did the message actually reach the box?
+          if xcrun simctl spawn "$SIM" log show --last 90s --style compact 2>/dev/null | grep -q 'LiesBuster] share captured'; then
+            echo "  ok   the app received the shared message from the link (simulator)"
+          else
+            echo "::warning::The deep link did not deliver the message to the app on this run."
+          fi
 
       - name: Keep the app screenshot
         if: always()
