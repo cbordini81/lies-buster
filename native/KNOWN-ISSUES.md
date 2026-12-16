@@ -354,16 +354,52 @@ the address is compiled into each shell, so no website change is involved.
 
 ## N13 — Archiving from Xcode produces a build Apple refuses at the last step
 
-**Status: OPEN — a trap, already written down in `project.yml`; listed here so it
-is not rediscovered.**
+**Status: FIXED — every archive carries a fresh number, whether it is made in
+Xcode or by the script.**
 
-`CURRENT_PROJECT_VERSION` is a fixed `17`. `archive-and-upload.sh` overrides it
-with a timestamp on every run, so the script is safe — but a person who opens the
-project on a Mac and hits Archive ships build 17, and Apple refuses the upload
-because that number has been used ("must be higher than the previously uploaded
-version"). The failure lands at the very end, after a successful archive and
-export, which reads like a signing or Apple problem and is neither.
+`CURRENT_PROJECT_VERSION` was a fixed `17`. `archive-and-upload.sh` overrode it
+with a timestamp on every run, so the script was safe — but a person who opened
+the project on a Mac and hit Archive shipped build 17, and Apple refused the
+upload because that number had been used ("must be higher than the previously
+uploaded version"). The failure landed at the very end, after a successful
+archive and export, which reads like a signing or Apple problem and is neither.
 
-**The fix, when it is taken.** Make the build number derived (a timestamp) in the
-project itself, so no path can produce a duplicate.
+**Why the number could not simply be "made a timestamp".** Xcode resolves build
+settings before a build starts, so no build phase can change one; and the two
+extensions are built and signed before the app's own phases run, so no phase of
+the app can change their number either. There is also no pre-archive hook to be
+had: XcodeGen's scheme `archive` action takes no preActions, so anything declared
+there would be dropped by the next `xcodegen generate` — which every script runs
+before it archives.
+
+**What was done.** A build phase *can* change a built product, so the number is
+stamped into the finished plists, in two steps of one build
+(`native/ios/stamp-build-number.sh`, wired in `project.yml` and in the committed
+project):
+
+- **pre** — before the embed phase copies the extensions into the app, stamp the
+  same number on both extension products. The embed phase re-signs them
+  afterwards, so the signature covers the stamped plist. Nothing is signed by
+  hand: that is the fault that once shipped an extension iOS refused to register
+  (see the note above the embed phase in `project.yml`).
+- **post** — stamp the app with the number the pre step chose, before Xcode
+  signs it, so the app and both extensions carry the same build number.
+
+The number is the moment of the build (`date -u +%Y%m%d%H%M%S`), written as a
+string with `plutil -replace CFBundleVersion -string`. It is all three or none:
+if either extension is not where it should be, every number is left exactly as it
+was, because a stamped app beside an unstamped extension is a mismatch Apple
+refuses as well. The build still succeeds in that case — only the number stays as
+before.
+
+**What holds it.** The audit parses `stamp-build-number.sh`, `project.yml` and
+the committed `project.pbxproj`, and fails if the stamping phase goes missing
+from either, if it stops running before the embed phase, if it stops running
+before the check that compares the numbers, if either extension stops being
+stamped, if the value stops being written as a string, or if anything re-signs by
+hand.
+
+**What only a real archive can prove.** That both phases run and the log shows
+the stamped number — the archive script prints it, and `verify-appex.sh` then
+compares the three. The first archive after this change is the check.
 
