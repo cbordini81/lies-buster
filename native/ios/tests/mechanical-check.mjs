@@ -291,6 +291,13 @@ const SUITES = [
   // launch image and the keyboard bundle's identity. Added after six real
   // faults were found in parts of the shell no suite had ever looked at.
   'native/ios/tests/frame-fixes.test.mjs',
+  // The share harness and the test that drives it: the id, the button name and
+  // the words, pinned across the three files, so a simulator run cannot fail and
+  // read like the app missing from the sheet.
+  'native/ios/tests/share-harness.test.mjs',
+  // The native-app detector, executed rather than read: seven screens hide
+  // checkout on its answer, and nothing ran it before this.
+  'native/ios/tests/native-app.test.mjs',
   'scripts/audit-copy-and-links.mjs',
   'scripts/audit-app.mjs',
 ];

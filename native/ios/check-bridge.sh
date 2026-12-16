@@ -152,7 +152,7 @@ else
   # message, the step nobody was told, and the share sheet's constraint order and
   # its watchdog after a dismissal. Each one read perfectly in the source and
   # failed on the phone, so it is executed here like the rest.
-  for suite in tests/entry-routes.test.mjs tests/ios-deep-check.mjs tests/share-coverage.test.mjs tests/project-graph.test.mjs tests/share-flow.test.mjs tests/share-e2e.test.mjs tests/end-to-end-transcript.mjs tests/share-failure-modes.test.mjs tests/selection-chip.test.mjs tests/keyboard-and-dismiss.test.mjs; do
+  for suite in tests/entry-routes.test.mjs tests/ios-deep-check.mjs tests/share-coverage.test.mjs tests/project-graph.test.mjs tests/share-flow.test.mjs tests/share-e2e.test.mjs tests/end-to-end-transcript.mjs tests/share-failure-modes.test.mjs tests/selection-chip.test.mjs tests/keyboard-and-dismiss.test.mjs tests/share-harness.test.mjs tests/native-app.test.mjs; do
     if node "$suite" > "$SHARE_LOG" 2>&1; then
       # A suite marks a check PASS or ok; both are a check that ran.
       RAN="$(grep -cE '(PASS|ok  )' "$SHARE_LOG")"
