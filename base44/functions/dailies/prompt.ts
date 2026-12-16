@@ -720,7 +720,7 @@ export const BANNED_RETRY: Record<Lang, (words: string[]) => string> = {
 // words: the rules above hold the brief at about 185-200, and one that comes back
 // slightly over that is still the brief the member is owed. What the guard is for
 // is the day a model adds the notes up instead of fitting them in.
-export const MAX_WORDS = 400;
+export const MAX_WORDS = 425;
 
 // The names each point of a birth chart goes by in the three languages the brief
 // is written in.
@@ -987,7 +987,7 @@ ${moonToday.aspects.map((a) => `  • ${a.aspect} to their natal ${a.target} (wi
   : `It meets no point of their chart exactly today: it is only crossing that room, so the room itself is the whole of what it is doing — what that room of their life is asking of them while it passes through.`}
 ${(moonToday.personals || []).length
   ? `EACH PERSONAL PLANET, AND WHAT THE MOON IS DOING TO IT — this is the list the brief goes round, planet by planet, and every one of them is named whether or not the Moon is on it:
-${(moonToday.personals || []).map((p) => `  • natal ${p.planet} (cast in ${p.natalSign}${p.natalRoom ? `, in the room of ${p.natalRoom}` : ''}) — the Moon is ${p.aspect} to it, ${p.orb}° from exact${p.applying ? ', still building towards it' : ', just gone past it'}${p.at ? `, exact at ${p.at} on their own clock` : ', not exact inside their day'}. ${p.inOrb ? 'IN ORB NOW — one of today’s live contacts, and one to be explained properly.' : 'WIDE — the Moon is nowhere near it today: say plainly that it is not touching it, and invent nothing for it.'} What that planet carries in them: ${p.field}. What this contact asks of them: ${p.asks}${p.hard ? ` What it can catch them on: ${p.hard}.` : ''}${p.soft ? ` What it gives them: ${p.soft}.` : ''}`).join('\n')}`
+${(moonToday.personals || []).map((p) => `  • natal ${p.planet} (cast in ${p.natalSign}${p.natalRoom ? `, in the room of ${p.natalRoom}` : ''}) — the Moon is ${p.aspect} to it, ${p.orb}° from exact${p.applying ? ', still building towards it' : ', just gone past it'}${p.at ? `, exact ${p.at} on their own clock` : ', not exact inside their day'}. ${p.inOrb ? 'IN ORB NOW — one of today’s live contacts, and one to be explained properly.' : 'WIDE — the Moon is nowhere near it today: say plainly that it is not touching it, and invent nothing for it.'} What that planet carries in them: ${p.field}. What this contact asks of them: ${p.asks}${p.hard ? ` What it can catch them on: ${p.hard}.` : ''}${p.soft ? ` What it gives them: ${p.soft}.` : ''}`).join('\n')}`
   : ''}`
       : '',
     `What the day is asking of their closeness with someone (private background — never name or hint at where this comes from, and never report on their heart or on how it is doing): ${love.note}`,
@@ -1215,6 +1215,6 @@ A member should be able to finish the brief and say what the Moon is doing to th
     '',
     rules.join('\n\n'),
     '',
-    `Write the brief now, at about 370 words and never more than 395, in ${LANGUAGE_LABEL[lang]}. Follow the day's own movements, and where the timeline gives hours, follow those hours in the order they arrive and name them; hand them the new opportunities this day is making and the few things worth watching out for, in a compassionate, practical voice, and write five or six real-life moments out in full — the person, the object, the room, the hour, and the words they would use — all of it taken from the notes above, so they finish the brief feeling that today was read for them and glad of the day in front of them. ${LANGUAGE_DIRECTIVE[lang]}`,
+    `Write the brief now, at about 385 words and never more than 410, in ${LANGUAGE_LABEL[lang]}. Follow the day's own movements, and where the timeline gives hours, follow those hours in the order they arrive and name them; hand them the new opportunities this day is making and the few things worth watching out for, in a compassionate, practical voice, and write five or six real-life moments out in full — the person, the object, the room, the hour, and the words they would use — all of it taken from the notes above, so they finish the brief feeling that today was read for them and glad of the day in front of them. ${LANGUAGE_DIRECTIVE[lang]}`,
   ].join('\n');
 }

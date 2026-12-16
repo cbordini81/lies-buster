@@ -1172,7 +1172,21 @@ export function computeDailyTransits(natal: any, when: DateTime) {
           inOrb: near.orb <= PERSONAL_ORB,
           applying: Math.abs(offLater) < Math.abs(off),
           hours: hours == null ? null : Math.round(hours * 10) / 10,
-          at: hours == null ? '' : when.plus({ minutes: Math.round(hours * 60) }).toFormat('HH:mm'),
+          // The hour it is exact, and which side of midnight it falls on. A
+          // contact the Moon has just left was exact YESTERDAY evening, and a
+          // bare clock time reads as tonight: the member checks the hour against
+          // their own day in a second, so the day is said as well as the time.
+          at: hours == null
+            ? ''
+            : (() => {
+                const moment = when.plus({ minutes: Math.round(hours * 60) });
+                const day = moment.toISODate() === when.toISODate()
+                  ? 'today'
+                  : moment < when
+                    ? 'yesterday'
+                    : 'tomorrow';
+                return `at ${moment.toFormat('HH:mm')} ${day}`;
+              })(),
           natalSign: room ? room.sign : '',
           natalRoom: room && room.house ? (HOUSE_FIELD as any)[room.house] || '' : '',
           field: praxis ? praxis.field : '',
