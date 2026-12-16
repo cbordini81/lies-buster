@@ -451,6 +451,10 @@ class MainActivity : AppCompatActivity() {
         private const val SHARE_SHORTCUT_ID = "share-to-lies-buster"
 
         // The public address of the app. Change it here if the domain changes.
-        private const val LIVE_URL = "https://liesbuster.com/?native=1"
+        // The analyser, not the front door: someone who installed this from Play
+        // has already been sold, so the app opens on the tool itself. The
+        // landing page is still reachable from inside the app. iOS opens on the
+        // same screen, so the two store builds are one product.
+        private const val LIVE_URL = "https://liesbuster.com/analyze?native=1"
     }
 }
