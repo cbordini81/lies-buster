@@ -399,7 +399,7 @@ group('5. A message longer than the handover limit is never lost silently');
     eq(EXT_CAP, APP_MAX, 'ShareLink.maxText vs src/lib/shareHandoff.js MAX_CHARS');
   });
 
-  check('a message over the limit takes the copy path instead of opening an empty box', () => {
+  check('every share is handed over, whatever its length, and never copied', () => {
     // A share is a share: the message is handed over whatever its length, and it
     // is never copied instead. The clipboard is not part of this path at all.
     ok(!/UIPasteboard/.test(svc), 'the sheet must never copy the message');

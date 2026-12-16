@@ -272,8 +272,6 @@ function auditShareController(file) {
   check(/ShareLink\.url\(for: text\)/.test(text), 'builds the link with ShareLink.url(for:)');
   check(/autoOpenFired = true/.test(text), 'the handoff fires on its own as soon as the message is known');
 
-  // Over the cap, the message must be kept and copied by an explicit tap: the
-  // only clipboard write in the whole extension, and never on the automatic path.
   // A share is a share. The message travels in the link and nowhere else, so the
   // extension never touches the clipboard at all: a share can never replace what
   // the person had copied, and nothing they did not ask for is put on the board.

@@ -32,7 +32,6 @@ final class ShareViewController: UIViewController {
 
     private var sharedText: String?
     private var isOpening = false
-    // Set when the message is too long to hand over inside the link.
     // There is no copy state and no length state: a share is handed over to the
     // app, whole, every time.
     // The handoff fires itself, once, as soon as the message is in hand. This
@@ -316,17 +315,13 @@ final class ShareViewController: UIViewController {
         }
     }
 
-    // The message could not be opened in the app: put it on the clipboard, so
-    // "open the app and paste it" is true instead of a guess, and leave the
-    // button live for another try.
-    //
-    // Writing the board is not what raises iOS's paste question — reading it is
-    // — and the message stays on screen as well, selectable by hand, so nothing
-    // is lost whichever route the person takes.
     // The app did not come forward. The message stays on this screen and the
     // button hands it over again. Nothing is copied: the share is a share, and
     // the message is never taken out of it and put somewhere else.
     private func handoffFailed(_ why: String) {
+        // The sheet has already handed over and dismissed itself. A late answer
+        // from the system must not paint a failure over a share that worked.
+        guard !hasFinished else { return }
         isOpening = false
         statusLabel.text = "\(why) Tap Try again."
         analyzeButton.isEnabled = true
@@ -375,6 +370,11 @@ final class ShareViewController: UIViewController {
     private func finish() {
         guard !hasFinished else { return }
         hasFinished = true
+        // The handover is done. Clearing this stops the five-second watchdog,
+        // which is already scheduled, from firing at a sheet that has gone: it
+        // checked isOpening, and left true it reported a failure over a share
+        // that had worked.
+        isOpening = false
         extensionContext?.completeRequest(returningItems: [], completionHandler: nil)
     }
 
