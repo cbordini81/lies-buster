@@ -340,7 +340,13 @@ final class ShareViewController: UIViewController {
                 self.analyzeButton.isEnabled = true
                 self.analyzeButton.alpha = 1
                 self.analyzeButton.setTitle("Try again", for: .normal)
-                self.statusLabel.text = "Lies Buster could not be opened. Your message is above — open the app and paste it."
+                // The message is NOT on the clipboard here: this extension never
+                // writes one on the automatic path, because a write the person
+                // did not ask for is what raises iOS's paste question. So the
+                // advice has to be the true one — select it above and copy it —
+                // instead of telling them to paste something that was never put
+                // there.
+                self.statusLabel.text = "Lies Buster could not be opened. Select the message above, copy it, then paste it in the app."
                 self.statusLabel.isHidden = false
             }
         }
