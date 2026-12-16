@@ -398,6 +398,44 @@ targets:
         script: |
           sh "${SRCROOT}/stamp-build-number.sh" ext
 
+  # The share sheet, opened by a machine.
+  #
+  # A share sheet is only ever presented by an app, and Safari stopped offering one
+  # to automation on iOS 26: its toolbar exposes only the page menu and reload, so
+  # a test going through Safari never reaches the sheet. This app exists to open
+  # it — one button, one UIActivityViewController, the same sheet every app shows.
+  #
+  # It is never embedded in the app, never in an archiving scheme and never
+  # uploaded: only the share-sheet scheme builds it, and nothing copies it into
+  # the bundle.
+  ShareHarness:
+    type: application
+    platform: iOS
+    sources:
+      - path: ShareHarness/HarnessApp.swift
+    info:
+      path: ShareHarness/ShareHarness-Info.plist
+      properties:
+        CFBundleDisplayName: Share Harness
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        CFBundlePackageType: APPL
+        UILaunchScreen: {}
+        # The scene life cycle, for the same reason the app declares it: a bundle
+        # built with a recent SDK and no scene manifest does not launch at all.
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: "Default Configuration"
+                UISceneDelegateClassName: "ShareHarness.HarnessSceneDelegate"
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.liesbuster.shareharness
+        PRODUCT_MODULE_NAME: ShareHarness
+
   # The share sheet, driven as a UI test.
   #
   # Not part of the app and not in the archive: this target exists so iOS itself
@@ -445,6 +483,9 @@ schemes:
     build:
       targets:
         LiesBuster: all
+        # Built so it can be installed beside the app and open the sheet. It is
+        # not a dependency of the app and never reaches the archive.
+        ShareHarness: all
         LiesBusterUITests: [test]
     test:
       config: Debug
