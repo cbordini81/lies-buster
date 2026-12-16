@@ -321,6 +321,21 @@ jobs:
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID"
 
+      # The .ipa itself, attached to the run.
+      #
+      # The upload is off by default and that is the point: a build is proven on
+      # Apple's hardware before anything reaches Apple's store. But without this
+      # step the exported file is thrown away with the machine, and a build
+      # nobody can install proves nothing about the app on a phone. This
+      # attaches the file to the run's own page and sends it nowhere.
+      - name: Attach the .ipa to this run
+        uses: actions/upload-artifact@v4
+        with:
+          name: LiesBuster-ipa-run-${{ github.run_number }}
+          path: ${{ env.EXPORT_DIR }}/*.ipa
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Install fastlane
         run: |
           set -euo pipefail
