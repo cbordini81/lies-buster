@@ -46,6 +46,13 @@ export const BODY_PRAXIS: Record<string, { field: string; do: string; watch: str
     hard: "tempers shorten quickly — do not pick the fight, do not answer the bait, and slow down at every tool and every wheel",
     soft: "clean, confident action: start the hard task, keep the appointment, make the physical effort pay",
   },
+  Jupiter: {
+    field: "what is being offered to you more generously than you asked for — the door that is already a little open, the help that has been on the table for a while",
+    do: "take the offer that is actually in front of you, at the size it is: the introduction, the second conversation, the thing you were about to talk yourself out of",
+    watch: "overreach — the plan that grows faster than the ground under it, and the yes given to three things when one was enough",
+    hard: "the stretch is bigger than the step: cut the plan down to the one piece that can genuinely be delivered, and deliver that before promising the rest",
+    soft: "the door is open: say yes while the yes is still cheap, and ask for the thing you assumed was too much",
+  },
   Saturn: {
     field: "duty, limits, and the things that have to hold for years rather than for a day",
     do: "do the responsible thing first and properly — the form, the payment, the appointment, the promise you would rather postpone — and let the rest of the day follow it",
@@ -124,6 +131,9 @@ export const RETROGRADE_NOTE: Record<string, string> = {
   Venus: "an old affection or an old price comes back around: give it a careful second look today, and settle nothing about money or love that you would not settle tomorrow",
   Mars: "the drive turns inward and the engine sputters: do not force progress, do not corner anyone, and give the frustration somewhere physical to go",
   Fast: "the pace drops and doubles back, so one step will have to be done twice: leave room for it and do not berate yourself for it",
+  // Jupiter doubles back for about four months at a time: the offer is being
+  // re-examined rather than withdrawn, and the second look is the whole point.
+  Jupiter: "an offer or a belief is being re-examined rather than withdrawn: go back over the chance you turned down or the promise you made too quickly, and take the second look before committing again",
   // Saturn is doubling back over the chart for months at a time: this is the one
   // passage where the revisiting is the whole point rather than a delay.
   Saturn: "a duty or a structure is being reworked rather than replaced: revisit the commitment, redo the paperwork properly, renegotiate the terms you agreed to when you were tired, and do not tear down what only needs repairing",
@@ -892,6 +902,13 @@ export const MONEY_PRAXIS: Record<string, { field: string; do: string; watch: st
     watch: "heat in a money conversation: the demand that arrives sharper than it was meant, and the message about money sent while cross",
     hard: "do not chase the money in temper: make the one clean request in writing today and leave it there",
     soft: "clean, confident earning: the hard task, the pitch and the ask all better done in one go than negotiated at length",
+  },
+  Jupiter: {
+    field: "what is being offered to them in work and income that they have not asked for yet, and whether they are willing to be seen wanting it",
+    do: "put the finished thing in front of the person who can say yes, and name the arrangement they actually want rather than the one they think is safe to ask for",
+    watch: "counting an offer as income before it is agreed, and growing the plan faster than the work underneath it",
+    hard: "the opportunity is real but larger than the step they can take today: ask for the smaller version that can start now, and let the bigger one be earned",
+    soft: "a good day to ask for more — the introduction, the bigger piece of work, the clearer arrangement — plainly, once, and to the person who decides",
   },
   Saturn: {
     field: "what the work has to hold for years rather than for a day: the rate they will live on, the commitment, the structure under the income",

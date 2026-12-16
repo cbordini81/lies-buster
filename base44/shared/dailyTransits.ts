@@ -42,22 +42,26 @@ import { FAST_TO_NATAL, FAST_VOICE } from './fastPraxis.ts';
 import { isBirthDateInRange, MIN_BIRTH_YEAR, MAX_BIRTH_YEAR } from './birthDate.ts';
 
 // The bodies the daily brief watches: the luminaries, the personal planets,
-// asteroid 27719 Fast — the body of speed and hurry — and the two slow ones, Saturn
-// for duty and the nodal axis for direction. Each stands at its own real longitude:
-// the node from its standard mean formula, everything else from its orbital
-// elements, so every contact below is a true angular measurement against the chart.
-export const TRANSIT_BODIES = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Saturn', 'NorthNode', 'Fast'];
+// asteroid 27719 Fast — the body of speed and hurry — and the slow ones: Saturn for
+// duty, the nodal axis for direction, and Jupiter for what is being offered. Each
+// stands at its own real longitude: the node from its standard mean formula,
+// everything else from its orbital elements, so every contact below is a true
+// angular measurement against the chart.
+export const TRANSIT_BODIES = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Saturn', 'NorthNode', 'Jupiter', 'Fast'];
 
-// The two that move too slowly to be today's news. A contact from either stands for
-// weeks rather than hours, so it never leads the day: it is kept out of the
-// day-sized notes entirely and carried separately as the season they are in.
-const SLOW_BODIES = new Set(['Saturn', 'NorthNode']);
+// The three that move too slowly to be today's news. A contact from any of them
+// stands for weeks rather than hours, so it never leads the day: it is kept out of
+// the day-sized notes entirely and carried separately as the season they are in.
+// Jupiter belongs here rather than with the day: it crosses one sign a year, so a
+// contact from it is an open door for months, and reporting it as this morning's
+// weather would be a lie about the sky.
+const SLOW_BODIES = new Set(['Saturn', 'NorthNode', 'Jupiter']);
 
 // Only these can ever appear retrograde. The Sun and the Moon never do, and
 // neither does the node: the mean node regresses every day of its life, which is
 // its nature rather than a turning, so reading it as retrograde would be a mistake
 // of the arithmetic rather than a fact about the sky.
-const CAN_RETROGRADE = new Set(['Mercury', 'Venus', 'Mars', 'Saturn', 'Fast']);
+const CAN_RETROGRADE = new Set(['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Fast']);
 
 // Fast-transit orbs. Wide enough to catch the day's live contacts, tight enough
 // that a Moon contact still means "today" rather than "this week".
@@ -79,7 +83,7 @@ const TARGETS = [
   'NorthNode', 'SouthNode', 'Lilith', 'Chiron', 'Ascendant', 'Descendant', 'Midheaven', 'IC',
 ];
 
-const BODY_WEIGHT: Record<string, number> = { Sun: 1.2, Moon: 1.15, Mercury: 1.1, Venus: 1.0, Mars: 1.3, Fast: 1.15, Saturn: 0.95, NorthNode: 0.85 };
+const BODY_WEIGHT: Record<string, number> = { Sun: 1.2, Moon: 1.15, Mercury: 1.1, Venus: 1.0, Mars: 1.3, Fast: 1.15, Saturn: 0.95, Jupiter: 0.9, NorthNode: 0.85 };
 const ASPECT_WEIGHT: Record<string, number> = { conjunction: 1.15, square: 1.1, opposition: 1.0, trine: 0.85, sextile: 0.75 };
 
 const HARD = new Set(['square', 'opposition']);
@@ -978,12 +982,12 @@ export function computeDailyTransits(natal: any, when: DateTime) {
       : '',
   };
 
-  // The season they are in. Saturn and the node cross a chart slowly: a contact
-  // from either stands for weeks, so it is not the day's weather and is never
-  // reported as such. It is carried separately, as the longer arc the day falls
-  // inside — because a member living through one should be able to recognise it on
-  // the page, and because the two bodies that speak of duty and of direction are
-  // exactly the two the day-sized notes above would otherwise leave out.
+  // The season they are in. Saturn, the node and Jupiter cross a chart slowly: a
+  // contact from any of them stands for weeks, so it is not the day's weather and is
+  // never reported as such. It is carried separately, as the longer arc the day
+  // falls inside — because a member living through one should be able to recognise
+  // it on the page, and because duty, direction and the door that is standing open
+  // are exactly what the day-sized notes above would otherwise leave out.
   const standingHits = contacts.filter((c) => SLOW_BODIES.has(c.body)).slice(0, 2);
   const standing = {
     active: standingHits.length > 0,

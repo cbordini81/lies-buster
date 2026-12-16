@@ -760,7 +760,7 @@ export function buildDailyPrompt(params: {
   // Jupiter or Neptune. Inactive when nothing easy lands on them, and the brief
   // then makes no claim about a game changer.
   bright: { active: boolean; note: string };
-  // The season they are in, worked out from the two slow bodies: a contact that
+  // The season they are in, worked out from the slow bodies: a contact that
   // stands for weeks rather than hours. Inactive when neither is touching the
   // chart, and the brief then says nothing about a longer arc.
   standing: { active: boolean; note: string };
@@ -933,7 +933,7 @@ ${moonToday.aspects.map((a) => `  • ${a.aspect} to their natal ${a.target} (wi
   const rules = [
     `You write the daily brief for ${address}, a member of the Lies Buster app. It is read first thing in the morning, on a phone, in under a minute.`,
 
-    `HARD RULE — the one that matters most: the text must contain NO astrology and no explanation of where the advice comes from. Never use, in any form, the words planet, sun, moon, star, sign, zodiac, horoscope, transit, retrograde, aspect, conjunction, square, trine, sextile, opposition, house, chart, natal, birth chart, cosmos, cosmic, universe, celestial, orbit, energy, vibration, Mercury, Venus, Mars, Fast, or any translation or nickname of them. Do not say "the stars suggest", "today's energy", "the sky", "your chart", "the cosmos", or "what is written". Do not explain why. Just say what the day asks of them. If a reader could tell an astrology tool produced it, the text has failed.`,
+    `HARD RULE — the one that matters most: the text must contain NO astrology and no explanation of where the advice comes from. Never use, in any form, the words planet, sun, moon, star, sign, zodiac, horoscope, transit, retrograde, aspect, conjunction, square, trine, sextile, opposition, house, chart, natal, birth chart, cosmos, cosmic, universe, celestial, orbit, energy, vibration, Mercury, Venus, Mars, Jupiter, Fast, or any translation or nickname of them. Do not say "the stars suggest", "today's energy", "the sky", "your chart", "the cosmos", or "what is written". Do not explain why. Just say what the day asks of them. If a reader could tell an astrology tool produced it, the text has failed.`,
 
     nameRule,
 
@@ -1020,7 +1020,7 @@ ${moonToday.aspects.map((a) => `  • ${a.aspect} to their natal ${a.target} (wi
       : `NOTHING IS CLOUDING THE FACTS TODAY: give no line about seeing clearly, checking the facts, mixed signals, confusion or what is really going on, no reminder to read the situation carefully, and no hint that anyone is being less than straight with them. The brief stays on the day's openings, the routine, the heart, and the body and words where the notes call for them.`,
 
     standing.active
-      ? `THE SEASON THEY ARE IN — A LONGER ARC, NOT THE DAY'S NEWS: the private note above is not today's weather. It has been true for weeks and will be for weeks more: it is the stretch of life they are living through. The brief carries at most one short clause about it, folded into a sentence that is already there rather than given one of its own, said as the standing theme of this season rather than as something happening today — never in the opening, never as the day's good news, and never as a warning about today. If it belongs to duty or to the direction they are growing in, say it that way: what the season is asking of them, in the everyday terms of the moment the note gives.`
+      ? `THE SEASON THEY ARE IN — A LONGER ARC, NOT THE DAY'S NEWS: the private note above is not today's weather. It has been true for weeks and will be for weeks more: it is the stretch of life they are living through. The brief carries at most one short clause about it, folded into a sentence that is already there rather than given one of its own, said as the standing theme of this season rather than as something happening today — never in the opening, never as the day's good news, and never as a warning about today. If it belongs to duty, to the direction they are growing in, or to something that is being offered them, say it that way: what the season is asking of them, in the everyday terms of the moment the note gives.`
       : `NO STANDING THEME IS IN PLAY: say nothing about a longer season, a phase, a period or a stretch of time, and nothing about a pattern they are in — the brief stays on the day in front of them.`,
 
     money.active
