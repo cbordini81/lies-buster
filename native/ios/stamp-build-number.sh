@@ -1,80 +1,91 @@
 #!/bin/bash
 #
-# N13 — the build number Apple sees, stamped fresh on every build.
+# N13 — the build number Apple sees, chosen once per build and carried by all
+# three bundles.
 #
-# Xcode has no way to derive one. CURRENT_PROJECT_VERSION is a fixed setting,
-# and no build phase can change a build setting: the extensions are built and
-# signed before the app's phases ever run. So a project that carries a fixed
-# number ships that same number on every archive, and Apple refuses the second
-# one at the very last step — "must be higher than the previously uploaded
-# version" — after a successful archive and export. That reads like a signing or
-# an Apple problem and is neither.
+# Xcode has no way to derive one. CURRENT_PROJECT_VERSION is a fixed setting, so
+# a project that carries a fixed number ships that same number on every archive
+# from Xcode, and Apple refuses the second one at the very last step — "must be
+# higher than the previously uploaded version" — after a successful archive and
+# export. That reads like a signing or an Apple problem and is neither.
 #
-# The number is stamped into the finished plists instead, in two steps of one
-# build, because a build phase CAN change a built product:
+# A build phase cannot change a build setting either, so the number is stamped
+# into the finished plists. WHERE it is stamped decides whether the build is
+# valid, and a build on Apple's own hardware is what settled that:
 #
-#   pre   before the embed phase copies the extensions into the app, stamp both
-#         extension products. The embed phase re-signs them afterwards, so the
-#         signature covers the stamped plist — nothing is re-signed by hand,
-#         which is the trap that once shipped an extension iOS refused to
-#         register.
-#   post  stamp the app itself with the number the pre step chose, so the app
-#         and both extensions carry the same build number.
+#   The first design stamped both extensions from the app target's own early
+#   phase. That phase runs AFTER the extensions have been built and signed, and
+#   the embed phase copies a signed .appex into the app without re-signing it.
+#   So the finished app carried an extension whose Info.plist no longer matched
+#   its seal, and codesign said so exactly: "invalid Info.plist (plist or
+#   signature have been modified)". iOS refuses to load an appex it cannot
+#   validate, and it refuses in silence — the entry would simply never appear in
+#   a share sheet.
 #
-# All three or none. A stamped app beside an unstamped extension is a mismatch
-# iOS refuses, so any surprise at all leaves every number exactly as it was:
-# the build still succeeds, and it is only the number that stays as before.
+# So each extension stamps ITSELF, from its own target, where script phases run
+# before that target's CodeSign. The signature then covers the stamped plist,
+# and the embed copy carries both.
 #
-#     sh stamp-build-number.sh pre     (before the embed phase)
-#     sh stamp-build-number.sh post    (after it)
+# One number for all three bundles, because a stamped app beside a differently
+# numbered extension is refused as well. The first extension of the build picks
+# it and records it; the second extension and the app read that record; the app
+# clears it, so the next build picks a fresh number.
+#
+#     sh stamp-build-number.sh ext     (inside each extension target)
+#     sh stamp-build-number.sh app     (inside the app target)
+#
+# A surprise at any point leaves the number exactly as it was and lets the build
+# continue: the number is not worth failing a build over, and verify-appex.sh
+# compares all three afterwards and says so if they disagree.
 
 set -euo pipefail
 
-MARK="${TARGET_TEMP_DIR:-/tmp}/liesbuster-build-number"
-BUILT="${BUILT_PRODUCTS_DIR:-}"
-EXTS="ShareExtension.appex LiesBusterKeyboard.appex"
+# Shared by every target of one build (OBJROOT is a project-level setting) and
+# outside the repository, so nothing here can be committed by accident.
+MARK="${OBJROOT:-${TARGET_TEMP_DIR:-/tmp}}/.liesbuster-build-number"
 
 skip() {
-  # The write must never be the thing that fails: this is the "carry on" path,
-  # and a redirect into a directory that is not there aborts the script under
-  # set -e, turning it into a broken build.
-  printf 'skip' >"$MARK" 2>/dev/null || true
+  # The "carry on" path, so it must never be the thing that fails: a redirect
+  # into a directory that is not there aborts the script under set -e.
   echo "note: $1, so the build number is left as it is."
   exit 0
 }
 
+stamp_plist() {
+  plutil -replace CFBundleVersion -string "$2" "$1" || skip "$3 could not be stamped"
+}
+
 case "${1:-}" in
-  pre)
-    # Seconds since the epoch would do; the calendar form is readable in a
-    # TestFlight build list, and it only ever grows.
-    STAMP="$(date -u +%Y%m%d%H%M%S)"
-    [ -n "$BUILT" ] || skip "the build has no products directory"
-    # The note the second step reads lives in the target's own intermediates
-    # directory. Xcode normally makes that before the first phase, but nothing
-    # here may depend on it: the directory is made, or the step stands down
-    # rather than failing a build that would otherwise succeed.
-    mkdir -p "$(dirname "$MARK")" 2>/dev/null || skip "no place to record the number"
-    for ext in $EXTS; do
-      [ -f "${BUILT}/${ext}/Info.plist" ] || skip "${ext} is not in this build"
-    done
-    for ext in $EXTS; do
-      plutil -replace CFBundleVersion -string "$STAMP" "${BUILT}/${ext}/Info.plist" \
-        || skip "${ext} could not be stamped"
-    done
-    printf '%s' "$STAMP" > "$MARK"
-    echo "Build number ${STAMP}, stamped on both extensions."
+  ext)
+    # The first extension of the build chooses; the second one reads. A record
+    # left behind by a build that never finished is older than an hour, and its
+    # number has already been spent, so it is replaced rather than reused.
+    if [ -f "$MARK" ] && [ -n "$(find "$MARK" -mmin -60 2>/dev/null)" ]; then
+      STAMP="$(cat "$MARK")"
+    else
+      STAMP="$(date -u +%Y%m%d%H%M%S)"
+      mkdir -p "$(dirname "$MARK")" 2>/dev/null || skip "there is no place to record the number"
+      printf '%s' "$STAMP" >"$MARK" || skip "the number could not be recorded"
+    fi
+    PLIST="${TARGET_BUILD_DIR:-}/${INFOPLIST_PATH:-}"
+    [ -f "$PLIST" ] || skip "the extension has no processed Info.plist"
+    stamp_plist "$PLIST" "$STAMP" "the extension"
+    echo "Extension build number ${STAMP}."
     ;;
-  post)
-    [ -s "$MARK" ] || skip "the pre step left no number"
-    STAMP="$(cat "$MARK")"
-    [ "$STAMP" != "skip" ] || exit 0
+  app)
+    if [ -f "$MARK" ]; then
+      STAMP="$(cat "$MARK")"
+    else
+      STAMP="$(date -u +%Y%m%d%H%M%S)"
+    fi
     PLIST="${TARGET_BUILD_DIR:-}/${INFOPLIST_PATH:-}"
     [ -f "$PLIST" ] || skip "the app has no processed Info.plist"
-    plutil -replace CFBundleVersion -string "$STAMP" "$PLIST" || skip "the app's Info.plist could not be stamped"
+    stamp_plist "$PLIST" "$STAMP" "the app"
+    rm -f "$MARK" 2>/dev/null || true
     echo "The app carries build number ${STAMP}."
     ;;
   *)
-    echo "usage: stamp-build-number.sh pre|post" >&2
+    echo "usage: stamp-build-number.sh ext|app" >&2
     exit 1
     ;;
 esac
