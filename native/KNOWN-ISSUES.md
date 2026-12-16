@@ -331,17 +331,24 @@ next install.
 
 ## N12 — The store build opens on the marketing page, not the tool
 
-**Status: OPEN — the owner's call, one line to change.**
+**Status: FIXED — in the next build of both apps. The owner's call, taken
+2026-12-16: the store must open on the tool.**
 
-`liveURL` is `https://liesbuster.com/?native=1`, and `/` is the landing page:
+`liveURL` was `https://liesbuster.com/?native=1`, and `/` is the landing page:
 headline, pricing, one way in. Someone who just installed the app from the App
-Store lands on a sales page and has to find the tool. It is also the shape App
+Store landed on a sales page and had to find the tool. It was also the shape App
 Review's 4.2 (minimum functionality) is aimed at — a wrapper around a marketing
 site.
 
-**The change, if wanted.** Point `liveURL` at
-`https://liesbuster.com/analyze?native=1`. The landing page stays reachable from
-the About link.
+**What was done.** `liveURL` is `https://liesbuster.com/analyze?native=1` in
+`App.swift`, the fallback address behind it opens on the same screen
+(`…base44.app/analyze?native=1`) so an unreachable domain is not a different
+app, and Android's `LIVE_URL` in `MainActivity.kt` points at the same address so
+the two store builds are one product. The landing page stays reachable from
+inside the app. A share still lands on the analyser, as it always did.
+
+**What it needs to reach a phone.** A fresh archive and a fresh Android build —
+the address is compiled into each shell, so no website change is involved.
 
 ---
 
