@@ -3,7 +3,7 @@ import { DateTime } from 'npm:luxon@3.5.0';
 import { computeNatal, computeDailyTransits } from '../../shared/dailyTransits.ts';
 import { hasFullAccess } from '../../shared/entitlement.ts';
 import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
-import { buildDailyPrompt, LANGUAGE_RETRY, BANNED_RETRY, TONE_RETRY, STOCK_RETRY, ECHO_RETRY, LENGTH_RETRY, LENGTH_CUT, MAX_WORDS, countWords, looksWrongLanguage, bannedWordsIn, toneWordsIn, stockLinesIn, sharedRuns, heartStateIn, HEART_STATE_RETRY, closingMaximIn, CLOSING_MAXIM_RETRY, moneyNoteMissing, MONEY_RETRY, careerCloseMissing, CAREER_CLOSE_RETRY, returnHourMissing, RETURN_RETRY, ALL_STOCK_LINES } from './prompt.ts';
+import { buildDailyPrompt, LANGUAGE_RETRY, BANNED_RETRY, TONE_RETRY, STOCK_RETRY, ECHO_RETRY, LENGTH_RETRY, LENGTH_CUT, MAX_WORDS, countWords, looksWrongLanguage, bannedWordsIn, toneWordsIn, stockLinesIn, sharedRuns, heartStateIn, HEART_STATE_RETRY, closingMaximIn, CLOSING_MAXIM_RETRY, moneyNoteMissing, MONEY_RETRY, careerCloseMissing, CAREER_CLOSE_RETRY, returnHourMissing, RETURN_RETRY, unnamedMoonPoints, MOON_CONTACT_RETRY, ALL_STOCK_LINES } from './prompt.ts';
 
 // Dailies — the daily practical brief.
 //
@@ -41,7 +41,7 @@ const rateLimitOk = createRateLimiter(20);
 // filed under an older wording, so a correction reaches the members who already
 // read that day's brief instead of them reading yesterday's version of it until
 // their midnight turns the page.
-const BRIEF_VINTAGE = 'v38';
+const BRIEF_VINTAGE = 'v39';
 
 export default async function (req) {
   try {
@@ -301,6 +301,13 @@ export default async function (req) {
       // the brief actually names the hour it turns, rather than saying a cycle is
       // turning and leaving them nothing to hold on to.
       moonReturn: !!transits.moonToday?.lunarReturn && returnHourMissing(text, transits.moonToday.lunarReturn.at),
+      // The Moon's own paragraph: whether the brief actually names the parts of
+      // their chart the Moon is touching today. Read back off the page rather
+      // than taken on trust, because a paragraph that explains the day without
+      // ever naming what the Moon is touching is the exact fault this guards —
+      // and it reads perfectly well, which is why the words have to be checked.
+      // The two tightest contacts are the floor; the prompt asks for every one.
+      moon: unnamedMoonPoints(text, (transits.moonToday?.aspects || []).slice(0, 2).map((a: any) => a.target)),
       echoes: echoesIn(text),
       words: countWords(text),
     });
@@ -310,7 +317,7 @@ export default async function (req) {
     // counted here — each is a condition in its own right below, because a rewrite
     // may hold one of them where it was without being the worse draft for it.
     const problemCount = (p: any) =>
-      p.banned.length + p.tone.length + p.stock.length + p.heart.length + p.maxim.length + (p.money ? 1 : 0) + (p.career ? 1 : 0) + (p.moonReturn ? 1 : 0);
+      p.banned.length + p.tone.length + p.stock.length + p.heart.length + p.maxim.length + (p.money ? 1 : 0) + (p.career ? 1 : 0) + (p.moonReturn ? 1 : 0) + (p.moon.length ? 1 : 0);
 
     // A draft with nothing left to correct: right language, no forbidden word, no
     // clinical word, none of the family's lines, no sentence reporting on the
@@ -342,6 +349,7 @@ export default async function (req) {
         p.money ? MONEY_RETRY[lang] : '',
         p.career ? CAREER_CLOSE_RETRY[lang] : '',
         p.moonReturn ? RETURN_RETRY[lang] : '',
+        p.moon.length ? MOON_CONTACT_RETRY[lang](p.moon) : '',
         p.echoes.length ? ECHO_RETRY[lang](p.echoes) : '',
         p.stock.length ? STOCK_RETRY[lang](p.stock) : '',
       ].filter(Boolean);
@@ -414,7 +422,7 @@ export default async function (req) {
       // clinical word, a line from the house style, a closing reflection, a repeated
       // phrase — is a style fault, and the ceiling may be traded against those; never
       // against these.
-      const hardProblems = (p: any) => p.banned.length + p.heart.length + (p.money ? 1 : 0) + (p.career ? 1 : 0);
+      const hardProblems = (p: any) => p.banned.length + p.heart.length + (p.money ? 1 : 0) + (p.career ? 1 : 0) + (p.moon.length ? 1 : 0);
       const noWorseOnRules = problemCount(after) <= problemCount(found);
       const fewerEchoes = after.echoes.length < found.echoes.length;
       const overlong = found.words > MAX_WORDS;
