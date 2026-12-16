@@ -114,7 +114,15 @@ targets:
           UISceneConfigurations:
             UIWindowSceneSessionRoleApplication:
               - UISceneConfigurationName: "Default Configuration"
-                UISceneDelegateClassName: "$(PRODUCT_MODULE_NAME).AppDelegate"
+                # Written out in full, never as $(PRODUCT_MODULE_NAME). This
+                # project has already shipped a build variable as literal text
+                # twice (CFBundlePackageType, NSExtensionPrincipalClass), and here
+                # the cost is the entire screen: a scene whose delegate class
+                # cannot be loaded is created with NO delegate, so no window is
+                # ever made and the black launch image stays forever. Build 4.7
+                # did exactly that on the phone. PRODUCT_NAME is LiesBuster, so
+                # the module is LiesBuster and the class is LiesBuster.AppDelegate.
+                UISceneDelegateClassName: "LiesBuster.AppDelegate"
         UILaunchScreen: {}
         # All four, on both device families: iPad multitasking requires them,
         # and the app is responsive so it fills either screen.

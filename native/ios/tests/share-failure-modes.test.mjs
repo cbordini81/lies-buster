@@ -135,8 +135,13 @@ const sceneConfigs = (sceneManifest.UISceneConfigurations || {}).UIWindowSceneSe
 must(sceneConfigs.length === 1,
   'the app declares the scene configuration the iOS 27 SDK requires, or it will not launch',
   String(sceneConfigs.length));
-must(sceneConfigs[0] && sceneConfigs[0].UISceneDelegateClassName === '$(PRODUCT_MODULE_NAME).AppDelegate',
-  'and names the class that actually makes the window',
+// Spelled out in full, never as $(PRODUCT_MODULE_NAME): a build variable that
+// resolves to nothing is written into the plist as its own literal text, iOS
+// then cannot load the class, the scene is created with no delegate, no window
+// is ever made, and the app shows the black launch image forever. Build 4.7
+// shipped that and was black on the phone.
+must(sceneConfigs[0] && sceneConfigs[0].UISceneDelegateClassName === 'LiesBuster.AppDelegate',
+  'and names the class that actually makes the window, written out in full',
   sceneConfigs[0] && sceneConfigs[0].UISceneDelegateClassName);
 must(sceneManifest.UIApplicationSupportsMultipleScenes === false,
   'one scene only, which is all a single web view needs');

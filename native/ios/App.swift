@@ -71,23 +71,27 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UISceneDelegate {
             StoreBridge.shared.start()
         }
 
-        // Belt and braces. With the scene manifest present UIKit builds the
-        // window through the scene methods below and this block never runs; it
-        // stays so a system that has no scene still shows a screen.
-        if Bundle.main.object(forInfoDictionaryKey: "UIApplicationSceneManifest") == nil {
+        // The window is made here, ALWAYS — this is the difference between a
+        // screen and a black one. With a scene manifest declared, a scene whose
+        // delegate class cannot be loaded is created with no delegate at all, so
+        // nothing ever makes a window and the black launch image simply stays
+        // there. Build 4.7 shipped exactly that and was black on the phone.
+        // scene(_:willConnectTo:) adopts this window when it does run, so the
+        // site is still loaded once.
+        if window == nil {
             window = UIWindow(frame: UIScreen.main.bounds)
             window?.rootViewController = WebViewController()
             window?.makeKeyAndVisible()
+        }
 
-            // A cold launch from the share extension carries the URL here, not in
-            // openURLContexts: that only fires for a scene that already exists.
-            // The text is already staged, so this only says it is waiting — and
-            // the app also picks it up on becoming active, which is why a share
-            // survives even if this is never reached.
-            if let url = launchOptions?[.url] as? URL, url.scheme == "liesbuster" {
-                lbCaptureSharedText(from: url)
-                NotificationCenter.default.post(name: .lbSharedTextReady, object: nil)
-            }
+        // A cold launch from the share extension carries the URL here, not in
+        // openURLContexts: that only fires for a scene that already exists.
+        // The text is already staged, so this only says it is waiting — and
+        // the app also picks it up on becoming active, which is why a share
+        // survives even if this is never reached.
+        if let url = launchOptions?[.url] as? URL, url.scheme == "liesbuster" {
+            lbCaptureSharedText(from: url)
+            NotificationCenter.default.post(name: .lbSharedTextReady, object: nil)
         }
         return true
     }
@@ -123,9 +127,17 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UISceneDelegate {
                willConnectTo session: UISceneSession,
                options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = scene as? UIWindowScene else { return }
-        window = UIWindow(windowScene: windowScene)
-        window?.rootViewController = WebViewController()
-        window?.makeKeyAndVisible()
+        // Adopt the window made at launch instead of building a second one: two
+        // windows would be two web views and the site loaded twice, with the
+        // first thrown away unseen.
+        if let existing = window {
+            existing.windowScene = windowScene
+            existing.makeKeyAndVisible()
+        } else {
+            window = UIWindow(windowScene: windowScene)
+            window?.rootViewController = WebViewController()
+            window?.makeKeyAndVisible()
+        }
 
         // Opened by the share extension while the app was not running: the URL
         // arrives here rather than in openURLContexts.
