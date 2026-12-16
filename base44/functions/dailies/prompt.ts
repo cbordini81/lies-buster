@@ -720,7 +720,7 @@ export const BANNED_RETRY: Record<Lang, (words: string[]) => string> = {
 // words: the rules above hold the brief at about 185-200, and one that comes back
 // slightly over that is still the brief the member is owed. What the guard is for
 // is the day a model adds the notes up instead of fitting them in.
-export const MAX_WORDS = 425;
+export const MAX_WORDS = 450;
 
 // The names each point of a birth chart goes by in the three languages the brief
 // is written in.
@@ -1215,6 +1215,6 @@ A member should be able to finish the brief and say what the Moon is doing to th
     '',
     rules.join('\n\n'),
     '',
-    `Write the brief now, at about 385 words and never more than 410, in ${LANGUAGE_LABEL[lang]}. Follow the day's own movements, and where the timeline gives hours, follow those hours in the order they arrive and name them; hand them the new opportunities this day is making and the few things worth watching out for, in a compassionate, practical voice, and write five or six real-life moments out in full — the person, the object, the room, the hour, and the words they would use — all of it taken from the notes above, so they finish the brief feeling that today was read for them and glad of the day in front of them. ${LANGUAGE_DIRECTIVE[lang]}`,
+    `Write the brief now, at about 400 words and never more than 430, in ${LANGUAGE_LABEL[lang]}. Follow the day's own movements, and where the timeline gives hours, follow those hours in the order they arrive and name them; hand them the new opportunities this day is making and the few things worth watching out for, in a compassionate, practical voice, and write five or six real-life moments out in full — the person, the object, the room, the hour, and the words they would use — all of it taken from the notes above, so they finish the brief feeling that today was read for them and glad of the day in front of them. ${LANGUAGE_DIRECTIVE[lang]}`,
   ].join('\n');
 }
