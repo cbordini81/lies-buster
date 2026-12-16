@@ -466,6 +466,19 @@ for f in ios-workflow.yml ../../.github/workflows/ios.yml archive-and-upload.sh;
   else
     fail "$f never resolves fastlane by path before uploading"
   fi
+  # A file-wide grep is not enough. This workflow resolves fastlane twice — once
+  # in the archive job, once in the upload job — so one resolution anywhere in
+  # the file satisfied the check above even after the other job's line was gone.
+  # That job then invoked a name PATH decides, which is the run-25 fault again in
+  # half the file, and the pre-flight stayed green through it. Each call site is
+  # held to its own resolution here.
+  if grep -qF '"$FL_BIN/fastlane"' "$f" && ! grep -qF 'FL_BIN="$(brew --prefix fastlane' "$f"; then
+    fail "$f invokes \$FL_BIN/fastlane but never resolves FL_BIN from brew's own prefix"
+  elif grep -qF '"$FL"' "$f" && ! grep -qF 'FL="$(brew --prefix fastlane' "$f"; then
+    fail "$f invokes \$FL but never resolves FL from brew's own prefix"
+  else
+    ok "$f resolves each fastlane call site by path, not by name"
+  fi
 done
 for f in ios-workflow.yml ../../.github/workflows/ios.yml; do
   [ -f "$f" ] || continue
@@ -477,6 +490,30 @@ for f in ios-workflow.yml ../../.github/workflows/ios.yml; do
     fail "$f has no retry that survives a job cancelled while queued"
   fi
 done
+
+# 8b. The gates must be able to fail. Every check above is a reading of the
+#     source, and a reading that asserts the wrong thing — or nothing at all,
+#     because its search came back empty — still prints "ok". This takes the real
+#     tree, puts one fault this app has actually shipped into it at a time, and
+#     requires a gate to go red. Two holes were found the first time it ran: a
+#     fastlane call site whose path resolution could be deleted while the file
+#     still passed, and a page left imported but mounted by no route. Both are
+#     closed above and in scripts/audit-app.mjs, and both are re-proved here.
+#     LB_MUTATION_AUDIT stops the mirrored pre-flight from running this again.
+if [ -z "$LB_MUTATION_AUDIT" ]; then
+  if ! command -v node >/dev/null 2>&1; then
+    fail "node is not installed, so the gates cannot be proved able to fail"
+  else
+    MUT_LOG="$(mktemp)"
+    if node tests/mutation-audit.mjs > "$MUT_LOG" 2>&1; then
+      ok "the gates catch every injected fault — $(grep -E 'faults injected' "$MUT_LOG" | tail -1 | sed 's/^ *//')"
+    else
+      grep -E 'MISSED|NOT CAUGHT|BROKEN|CONTROL|faults injected|survived' "$MUT_LOG" || cat "$MUT_LOG"
+      fail "a real fault passed every gate — the suite has a hole, see native/ios/tests/mutation-audit.mjs"
+    fi
+    rm -f "$MUT_LOG"
+  fi
+fi
 
 echo
 if [ "$FAIL" -gt 0 ]; then

@@ -621,6 +621,23 @@ section('12. Every page is reachable from the router');
   // build only compiles what is imported. Reported, never counted as a failure.
   pass(`${pages.length - unreachable.length} of ${pages.length} pages are imported by App.jsx`);
   for (const p of unreachable) warn(`page ${p}.jsx is not imported by App.jsx`);
+
+  // Imported is not the same as reachable. Deleting one <Route> line leaves the
+  // import in place, the page compiling and every check above still green, while
+  // the page has no address at all — a working screen gone from the app with
+  // nothing said. Every imported page must be mounted by a route.
+  const bound = [
+    ...code.matchAll(/import\s+([A-Za-z0-9_]+)\s+from\s+['"]@\/pages\/([A-Za-z0-9_]+)['"]/g),
+    ...code.matchAll(/const\s+([A-Za-z0-9_]+)\s*=\s*lazyWithRetry\(\s*\(\)\s*=>\s*import\(\s*['"]@\/pages\/([A-Za-z0-9_]+)['"]/g),
+  ].map((m) => ({ component: m[1], page: m[2] }));
+  const unmounted = bound.filter(({ component }) => !new RegExp(`<${component}[\\s/>]`).test(code));
+  if (unmounted.length === 0) {
+    pass(`${bound.length} imported pages are each mounted by a route`);
+  } else {
+    for (const { component, page } of unmounted) {
+      fail(`page ${page}.jsx is imported as ${component} but no <Route> mounts it`);
+    }
+  }
 }
 
 // ---------------------------------------------------------- 13. translations --
