@@ -407,6 +407,18 @@ if grep -q 'bash check-bridge.sh' ios-workflow.yml; then
 else
   fail "the CI workflow archives without running the pre-flight, so the Swift is never executed there"
 fi
+
+# 11b. A gate that cannot stop the build is not a gate.
+#
+# The Mac archive path calls this script and then carries on to archive. Without
+# `set -e`, a failed check prints "Nothing was built" and the archive proceeds
+# anyway — every check above becomes a comment. It is one line, and it is the
+# line that decides whether anything else here means anything.
+if grep -q '^set -euo pipefail' archive-and-upload.sh && grep -q 'bash check-bridge.sh' archive-and-upload.sh; then
+  ok "the archive stops when the pre-flight fails (set -euo pipefail)"
+else
+  fail "archive-and-upload.sh runs the pre-flight without set -e, so a failed check would not stop the archive"
+fi
 if grep -q 'NSExtensionActivationSupportsText' ios-workflow.yml; then
   fail "the CI workflow still demands the dictionary rule that hides the entry from every share sheet"
 else
@@ -445,6 +457,88 @@ if command -v node >/dev/null 2>&1; then
     fail "a frame check failed — the archive would ship it (see native/KNOWN-ISSUES.md)"
   fi
   rm -f "$FRAME_LOG"
+fi
+
+# 8c. The whole app, audited here and not only in CI.
+#
+# This script grew up around the share path, so it read the Swift and the
+# extension and never once looked at the web app they wrap. The app audit parses
+# every frontend file, every backend function, every entity and every workflow;
+# the copy audit checks that every string the code asks for exists and every link
+# lands on a route. Both were green when run by hand, and the Mac archive path —
+# archive-and-upload.sh, which calls this script and nothing else — never invoked
+# either of them. A build could be archived with a broken import, a page reachable
+# from nowhere or an entity open to the world while this script printed "All
+# native checks passed". They run here now, and an audit that reports nothing is
+# a failure, not a pass.
+if ! command -v node >/dev/null 2>&1; then
+  fail "node is not installed, so the app cannot be audited before building"
+else
+  APP_LOG="$(mktemp)"
+  if node ../../scripts/audit-app.mjs > "$APP_LOG" 2>&1; then
+    APP_N="$(sed -n 's/.*, \([0-9][0-9]*\) assertions.*/\1/p' "$APP_LOG" | tail -1)"
+    if [ -z "$APP_N" ] || [ "$APP_N" -eq 0 ] || ! grep -q 'The whole app passes' "$APP_LOG"; then
+      cat "$APP_LOG"
+      fail "the app audit ran but proved nothing — it reported ${APP_N:-no} assertions"
+    else
+      ok "the whole app passes its audit ($APP_N assertions across $(grep -c '^PASS' "$APP_LOG") sections)"
+    fi
+  else
+    grep -E '^FAIL|✗|sections,' "$APP_LOG" || cat "$APP_LOG"
+    fail "the app audit fails — see the failures above"
+  fi
+  rm -f "$APP_LOG"
+
+  COPY_LOG="$(mktemp)"
+  if node ../../scripts/audit-copy-and-links.mjs > "$COPY_LOG" 2>&1; then
+    COPY_N="$(sed -n 's/^ *\([0-9][0-9]*\) source files read.*/\1/p' "$COPY_LOG" | tail -1)"
+    if [ -z "$COPY_N" ] || [ "$COPY_N" -eq 0 ] || ! grep -q 'every link lands on a route' "$COPY_LOG"; then
+      cat "$COPY_LOG"
+      fail "the copy audit ran but read ${COPY_N:-no} files — it proved nothing"
+    else
+      ok "every string the code asks for exists and every link lands ($(grep -E '^ +[0-9]+ t\(' "$COPY_LOG" | tail -1 | sed 's/^ *//'))"
+    fi
+  else
+    grep -E '✗|problem' "$COPY_LOG" || cat "$COPY_LOG"
+    fail "the copy and link audit fails — see the failures above"
+  fi
+  rm -f "$COPY_LOG"
+fi
+
+# 8d. Nothing may sit on disk that no build ever runs.
+#
+# A suite or an audit that is never invoked is worse than none at all: it reads
+# like coverage and proves nothing. Each file must be named by one of the three
+# things that actually run tests — this script, the CI workflow, or the runner
+# that walks every suite — or be a module imported by a suite that is. The same
+# rule holds for the audits under scripts/.
+ORPHANS=0
+for f in tests/*.mjs; do
+  base="$(basename "$f")"
+  grep -qF "$base" check-bridge.sh && continue
+  grep -qF "$base" tests/mechanical-check.mjs && continue
+  grep -rqF "$base" ios-workflow.yml ../../.github/workflows/ 2>/dev/null && continue
+  grep -lF "from './$base'" tests/*.mjs >/dev/null 2>&1 && continue
+  fail "tests/$base is on disk but no build runs it — it proves nothing"
+  ORPHANS=$((ORPHANS + 1))
+done
+for f in ../../scripts/audit-*.mjs; do
+  base="$(basename "$f")"
+  grep -qF "$base" check-bridge.sh && continue
+  fail "scripts/$base is never run before a build"
+  ORPHANS=$((ORPHANS + 1))
+done
+if [ "$ORPHANS" -eq 0 ]; then
+  ok "every suite and every audit on disk is run by a build"
+fi
+
+# Two checks sharing one label make the log ambiguous: a reader cannot tell which
+# of them the line came from, and a later edit can silently overwrite one.
+DUPES="$(grep -o 'ok "[^"]*"' check-bridge.sh | sort | uniq -d)"
+if [ -n "$DUPES" ]; then
+  fail "two checks share one label, so the log cannot say which passed: $DUPES"
+else
+  ok "every check label is unique"
 fi
 
 # 12. The upload must name fastlane by its installed path, and the retry must
@@ -504,14 +598,18 @@ if [ -z "$LB_MUTATION_AUDIT" ]; then
   if ! command -v node >/dev/null 2>&1; then
     fail "node is not installed, so the gates cannot be proved able to fail"
   else
-    MUT_LOG="$(mktemp)"
-    if node tests/mutation-audit.mjs > "$MUT_LOG" 2>&1; then
-      ok "the gates catch every injected fault — $(grep -E 'faults injected' "$MUT_LOG" | tail -1 | sed 's/^ *//')"
-    else
-      grep -E 'MISSED|NOT CAUGHT|BROKEN|CONTROL|faults injected|survived' "$MUT_LOG" || cat "$MUT_LOG"
-      fail "a real fault passed every gate — the suite has a hole, see native/ios/tests/mutation-audit.mjs"
-    fi
-    rm -f "$MUT_LOG"
+    # Two panels, because the app and the shell fail for different reasons and
+    # a fault in one must never be able to hide a fault in the other.
+    for panel in tests/mutation-audit.mjs tests/mutation-audit-app.mjs; do
+      MUT_LOG="$(mktemp)"
+      if node "$panel" > "$MUT_LOG" 2>&1; then
+        ok "$panel: the gates catch every injected fault — $(grep -E 'faults injected' "$MUT_LOG" | tail -1 | sed 's/^ *//')"
+      else
+        grep -E 'MISSED|NOT CAUGHT|BROKEN|CONTROL|faults injected|survived' "$MUT_LOG" || cat "$MUT_LOG"
+        fail "a real fault passed every gate — the suite has a hole, see native/ios/$panel"
+      fi
+      rm -f "$MUT_LOG"
+    done
   fi
 fi
 
