@@ -1,5 +1,5 @@
 Lies Buster — mechanical proof
-Wed Dec 16 09:46:25 UTC 2026
+Wed Dec 16 10:48:52 UTC 2026
 
 ===== 1. Source cross-checks (handlers, bridge, scheme, bundle ids, rule, versions, share path, Swift decisions, parse, file audit) =====
 Native cross-checks
@@ -37,7 +37,7 @@ Native cross-checks
   ok   the Xcode project carries every target project.yml declares
   ok   the CI workflow runs the pre-flight before it archives
   ok   the CI workflow checks for the predicate, not the dictionary
-  ok   every file parses and every contract holds — 70 files, 391 assertions, 0 failed
+  ok   every file parses and every contract holds — 73 files, 415 assertions, 0 failed
   ok   the frame holds — 47 checks, 0 failed
   ok   ios-workflow.yml names fastlane by its installed path
   ok   ../../.github/workflows/ios.yml names fastlane by its installed path
