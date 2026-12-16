@@ -373,17 +373,25 @@ there would be dropped by the next `xcodegen generate` — which every script ru
 before it archives.
 
 **What was done.** A build phase *can* change a built product, so the number is
-stamped into the finished plists, in two steps of one build
-(`native/ios/stamp-build-number.sh`, wired in `project.yml` and in the committed
-project):
+stamped into the finished plists (`native/ios/stamp-build-number.sh`, wired in
+`project.yml` and in the committed project) — but *where* it is stamped decides
+whether the build is even valid, and Apple's hardware is what settled that:
 
-- **pre** — before the embed phase copies the extensions into the app, stamp the
-  same number on both extension products. The embed phase re-signs them
-  afterwards, so the signature covers the stamped plist. Nothing is signed by
-  hand: that is the fault that once shipped an extension iOS refused to register
-  (see the note above the embed phase in `project.yml`).
-- **post** — stamp the app with the number the pre step chose, before Xcode
-  signs it, so the app and both extensions carry the same build number.
+- **First attempt, and it failed on the runner.** The extensions were stamped
+  from the app target's early phase. That phase runs **after** the extensions
+  have been built and signed, and the embed phase copies a signed `.appex` into
+  the app **without re-signing it**. The archive therefore carried an extension
+  whose `Info.plist` no longer matched its seal, and `codesign` said exactly
+  that: *"invalid Info.plist (plist or signature have been modified)"*. iOS
+  refuses to load an appex it cannot validate, silently — the share sheet would
+  simply have been empty. `verify-appex.sh` caught it and stopped the archive,
+  which is the whole reason it runs as a build phase.
+- **As built now:** each extension stamps **itself**, in its own target, where
+  script phases run before that target's `CodeSign` — so the signature covers
+  the stamped plist and the embed copy carries both. The first extension of the
+  build chooses the number and records it; the second reads it; the app adopts
+  the same number and clears the record. One number for all three bundles,
+  because a stamped app beside a differently numbered extension is refused too.
 
 The number is the moment of the build (`date -u +%Y%m%d%H%M%S`), written as a
 string with `plutil -replace CFBundleVersion -string`. It is all three or none:
