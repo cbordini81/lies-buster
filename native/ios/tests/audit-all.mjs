@@ -722,8 +722,15 @@ check(/stamp-build-number\.sh" post/.test(projectYml), 'and the app in the same 
 // The committed project is what a person archiving from Xcode opens. project.yml
 // alone would leave that path in exactly the trap this fixes.
 {
-  const target = (pbx.match(/AA0000000000000000000004 \/\* LiesBuster \*\/ = \{[\s\S]*?productType/) || [''])[0];
-  const phases = [...target.matchAll(/\/\* ([A-Za-z0-9 ,.'-]+) \*\/,/g)].map((m) => m[1]);
+  // Read by NAME, never by object id. `xcodegen generate` rewrites this file
+  // with its own ids on every CI run, before this audit reads it — so an
+  // id-based read passed on a machine that keeps the committed file and failed
+  // on the one machine that regenerates the project first, which is the only
+  // machine that builds. The names survive both.
+  const start = pbx.search(/[0-9A-F]{24} \/\* LiesBuster \*\/ = \{\s*isa = PBXNativeTarget;/);
+  const from = start >= 0 ? pbx.slice(start) : '';
+  const list = (from.match(/buildPhases = \(([\s\S]*?)\);/) || [, ''])[1];
+  const phases = [...list.matchAll(/\/\* (.+?) \*\//g)].map((m) => m[1]);
   const pre = phases.indexOf('Stamp a build number that cannot repeat');
   const post = phases.indexOf('Stamp the same build number on the app');
   const embed = phases.findIndex((p) => /^Embed (App|Foundation) Extensions$/.test(p));
