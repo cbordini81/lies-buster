@@ -22,7 +22,7 @@ iPhone with two things the website cannot do:
 | `ShareViewController.swift` | The share extension: previews the shared text, hands it to the app through the `liesbuster://` link. | Complete |
 | `project.yml` | The Xcode project, declared. Both targets, the `liesbuster` URL scheme, the extension's `NSExtension` keys, a shared scheme. No capability on either target. | Complete |
 | `ExportOptions.plist` | App Store export settings. | Complete |
-| `../bridge.js` | The purchase bridge the page calls; bundled as a resource. | Complete |
+| `../bridge.js` | The purchase bridge the page calls — Android's copy, read from assets. iOS carries its own inside `App.swift`. | Complete |
 
 Do not rewrite these. Run `xcodegen` and they become a project.
 

@@ -85,10 +85,12 @@ targets:
       # The app icon, as an asset catalog so Xcode generates every size the
       # store checks for.
       - path: Assets.xcassets
-      # The purchase bridge the page calls (window.LiesBusterStore). A bundle
-      # resource, not compiled: the app reads it and injects it.
-      - path: bridge.js
-        buildPhase: resources
+      # NO bridge.js here on purpose. The purchase bridge the page calls
+      # (window.LiesBusterStore) is written inside App.swift and compiled in, so
+      # it cannot be missing from a bundle. A bridge.js was shipped here as a
+      # resource that nothing ever read, and it had already drifted from the copy
+      # that runs (N10). native/bridge.js belongs to the Android target, which
+      # reads it from assets.
     info:
       path: LiesBuster-Info.plist
       properties:

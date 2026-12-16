@@ -6,9 +6,13 @@ import StoreKit
 // plus the App Store bridge the web app already waits for (window.LiesBusterStore,
 // see src/lib/iap.js).
 //
-// Deliberately ONE file. It is copied into the Xcode project by hand, so there is
-// no bundle resource to add and no file to forget. The JavaScript it injects is
-// the iOS copy of native/bridge.js — keep the two in step if either changes.
+// Deliberately ONE file, and the JavaScript it injects is written here in full.
+// It used to be described as a copy of native/bridge.js, and a bridge.js was
+// shipped as a bundle resource beside it: nothing ever read that file, and the
+// two had already drifted (N10). iOS's copy is this literal — compiled in, so it
+// cannot be missing from a bundle. native/bridge.js is Android's, read from
+// assets; tests/audit-all.mjs compares the two live copies, so a change made to
+// one and not the other is still caught.
 //
 // Nothing here can grant a membership on its own: every purchase is a JWS that
 // the server checks with Apple before anything is unlocked.

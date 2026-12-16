@@ -10,7 +10,7 @@
 //      cap is applied rather than thrown, that an empty share stages nothing,
 //      and that the link route strips the message out of the address bar.
 //
-//   2. native/bridge.js — the one file both shells inject, executed against a
+//   2. native/bridge.js — Android's copy of the bridge, executed against a
 //      fake transport. It proves a purchase reaches the store with the right
 //      shape, that a reply settles the right call, that a refusal rejects with
 //      the store's own message, and that no transport fails loudly.
@@ -197,7 +197,7 @@ for (const payload of PAYLOADS) {
 // ---------------------------------------------- 2. the store bridge, executed --
 
 console.log('');
-console.log('2. STORE BRIDGE — native/bridge.js, executed against a fake transport');
+console.log('2. STORE BRIDGE — native/bridge.js (Android\'s copy), executed against a fake transport');
 
 function loadBridge(userAgent) {
   installWindow();

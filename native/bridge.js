@@ -6,9 +6,13 @@
 // WKScriptMessageHandler named "lbStore" on iOS, or the JavascriptInterface
 // named "LiesBusterNative" on Android.
 //
-// Both shells inject this file at document start, before the page's own scripts
-// run, so the app finds the bridge the first time it asks whether a purchase can
-// be made. Copy it verbatim: it is the only shared piece between the two builds.
+// This file is ANDROID'S copy. MainActivity reads it from assets and injects it
+// before the page's own scripts run, so the app finds the bridge the first time
+// it asks whether a purchase can be made. iOS does NOT read it: the iOS shell
+// carries its own copy as a literal inside App.swift, compiled in. Never bundle
+// this file into the iOS target — a second copy that nothing reads is exactly
+// what drifted before (N10). tests/audit-all.mjs compares the two live copies, so
+// a change made to one and not the other is still caught.
 (function () {
   // A promoted purchase tapped in the store names the product it stands for.
   // It is remembered first, then announced, so the app takes it up whether it is

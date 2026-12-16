@@ -276,17 +276,21 @@ removes the only silent failure mode left in that bundle.
 
 ## N10 — The bridge file shipped in the bundle is not the bridge that runs
 
-**Status: OPEN — drift, not a visible fault.**
+**Status: FIXED — the dead copy is gone, and three copies became two live ones.**
 
-`project.yml` embeds `native/ios/bridge.js` as an app resource. Nothing ever
-reads it: the JavaScript that actually runs is the inline copy in `App.swift`.
-The two have already diverged — the inline copy carries `LiesBusterOneTap`, the
-file does not — while both files claim to be the one source kept in step.
+`project.yml` embedded `native/ios/bridge.js` as an app resource, and nothing
+ever read it: the JavaScript that runs is the inline copy in `App.swift`. The two
+had already diverged — the inline copy carried `LiesBusterOneTap`, the file did
+not — while both claimed to be the one source kept in step.
 
-**The fix, when it is taken.** Either inject the file from the bundle and delete
-the inline copy, or drop the resource from the target and let the Android copy be
-the only file. One of them has to go, because a second copy that nobody reads is
-a copy that will be wrong the next time the bridge changes.
+**What was done.** The resource was dropped from the target, `native/ios/bridge.js`
+was deleted, and the checked-in pbxproj no longer lists it. iOS now has exactly one
+copy: the literal inside `App.swift`, compiled into the binary, so it cannot be
+missing from a bundle. Android keeps exactly one: `native/bridge.js`, which
+`MainActivity` reads from assets. `tests/project-graph.test.mjs` now fails if a
+`bridge.js` is ever bundled into the app again, and `tests/audit-all.mjs` still
+compares the two live copies line by line, so a change made to one and not the
+other is still caught.
 
 ---
 

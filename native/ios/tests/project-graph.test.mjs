@@ -202,9 +202,12 @@ check('the extension is embedded in the app, re-signed', () => {
   if (!item.flags.includes('CodeSignOnCopy')) throw new Error(`${item.path} is copied without CodeSignOnCopy`);
 });
 
-check('the app bundles the page bridge and the icon', () => {
+check('the app bundles the icon and no second copy of the page bridge', () => {
   const resources = filesIn(app, 'PBXResourcesBuildPhase');
-  if (!resources.includes('bridge.js')) throw new Error(`resources are ${resources.join(', ') || 'empty'}`);
+  // The page bridge is a literal inside App.swift, compiled into the binary, so
+  // it cannot go missing. A bridge.js shipped as a resource was a second copy
+  // nothing ever read, and it had already drifted from the copy that runs (N10).
+  if (resources.includes('bridge.js')) throw new Error('a bridge.js is bundled again, and nothing reads it');
   if (!resources.some((r) => r.includes('Assets.xcassets'))) throw new Error('no asset catalog, so no app icon');
 });
 
