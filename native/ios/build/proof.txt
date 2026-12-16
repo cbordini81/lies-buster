@@ -1,8 +1,9 @@
 Lies Buster — mechanical proof
-Tue Dec 15 07:26:55 UTC 2026
+Wed Dec 16 09:46:25 UTC 2026
 
 ===== 1. Source cross-checks (handlers, bridge, scheme, bundle ids, rule, versions, share path, Swift decisions, parse, file audit) =====
 Native cross-checks
+  ok   handler 'lbPrint' is registered
   ok   handler 'lbShare' is registered
   ok   handler 'lbStore' is registered
   ok   window.LiesBusterStore is defined for the page
@@ -17,14 +18,14 @@ Native cross-checks
   ok   store product ids match the web app
   ok   LiesBuster-Info.plist takes its version from the build
   ok   ShareExtension-Info.plist takes its version from the build
-  ok   tests/entry-routes.test.mjs passes (66 executed checks)
-  ok   tests/ios-deep-check.mjs passes (120 executed checks)
+  ok   tests/entry-routes.test.mjs passes (61 executed checks)
+  ok   tests/ios-deep-check.mjs passes (122 executed checks)
   ok   tests/share-coverage.test.mjs passes (51 executed checks)
-  ok   tests/project-graph.test.mjs passes (12 executed checks)
+  ok   tests/project-graph.test.mjs passes (15 executed checks)
   ok   tests/share-flow.test.mjs passes (46 executed checks)
   ok   tests/share-e2e.test.mjs passes (62 executed checks)
   ok   tests/end-to-end-transcript.mjs passes (35 executed checks)
-  ok   tests/share-failure-modes.test.mjs passes (140 executed checks)
+  ok   tests/share-failure-modes.test.mjs passes (142 executed checks)
   ok   tests/selection-chip.test.mjs passes (91 executed checks)
   skip the Swift share decisions run on macOS at archive time; no compiler on Linux
   ok   archive-and-upload.sh stamps a build number unique to the second
@@ -32,9 +33,17 @@ Native cross-checks
   ok   run-in-simulator.sh stamps a build number unique to the second
   ok   the CI workflow stamps a build number unique to the second
   ok   the CI workflow archives the version project.yml declares
+  ok   archive-and-upload.sh archives the version project.yml declares
+  ok   the Xcode project carries every target project.yml declares
   ok   the CI workflow runs the pre-flight before it archives
   ok   the CI workflow checks for the predicate, not the dictionary
-  ok   every file parses and every contract holds — 65 files, 384 assertions, 0 failed
+  ok   every file parses and every contract holds — 70 files, 391 assertions, 0 failed
+  ok   the frame holds — 47 checks, 0 failed
+  ok   ios-workflow.yml names fastlane by its installed path
+  ok   ../../.github/workflows/ios.yml names fastlane by its installed path
+  ok   archive-and-upload.sh names fastlane by its installed path
+  ok   ios-workflow.yml retries whenever the build did not succeed
+  ok   ../../.github/workflows/ios.yml retries whenever the build did not succeed
 
 All native checks passed.
 

@@ -146,6 +146,18 @@ jobs:
             echo "Paste the whole file, including the BEGIN and END lines." >&2
             exit 1
           fi
+          # Having the BEGIN and END lines is not the same as being a key. A
+          # truncated or masked paste keeps its shape, passes the check above,
+          # and is then refused by Apple as an opaque authentication error — after
+          # a full archive. It is parsed here, so the run stops at the first
+          # minute with the real reason named. Both parsers are tried: `pkey` on
+          # OpenSSL 3, `ec` on the LibreSSL that macOS ships.
+          if ! openssl pkey -in "$KEY_PATH" -noout >/dev/null 2>&1 \
+             && ! openssl ec -in "$KEY_PATH" -noout >/dev/null 2>&1; then
+            echo "APPLE_ASC_KEY has its BEGIN and END lines but is not a usable private key." >&2
+            echo "It is truncated or altered. Replace the secret with the whole .p8 file from App Store Connect." >&2
+            exit 1
+          fi
           chmod 600 "$KEY_PATH"
           # Xcode finds the key here by name; xcodebuild is given the path.
           cp "$KEY_PATH" "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"

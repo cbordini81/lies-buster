@@ -97,6 +97,16 @@ fi
 grep -q 'BEGIN PRIVATE KEY' "$KEY_PATH" \
   || die "That was not a .p8 key — it must include the BEGIN PRIVATE KEY and END PRIVATE KEY lines. Delete $KEY_PATH and run this again."
 
+# The BEGIN line alone proves nothing: a truncated or altered paste keeps its
+# shape, passes the check above, and is then refused by Apple as an opaque
+# authentication error — after a full archive, which is the worst possible place
+# to learn it. The key is parsed here instead, so the run stops before it spends
+# the time. Both parsers are tried: `pkey` on OpenSSL 3, `ec` on macOS's LibreSSL.
+if ! openssl pkey -in "$KEY_PATH" -noout >/dev/null 2>&1 \
+   && ! openssl ec -in "$KEY_PATH" -noout >/dev/null 2>&1; then
+  die "The key at $KEY_PATH has its BEGIN line but is not a usable private key — it is truncated or altered. Delete it and run this again, pasting the whole .p8."
+fi
+
 # ---------------------------------------------------------------- tools ----
 # Homebrew is only the installer. A Mac that already has both tools is never
 # asked for it, and one that has neither is told exactly what to install.
