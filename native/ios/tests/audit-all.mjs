@@ -1181,22 +1181,18 @@ check(/window\.__lbSharedText = function/.test(handoff), 'the page exposes __lbS
 check(/window\.__lbClipboard = function/.test(handoff), 'the page accepts the copied message as an offer');
 check(/slice\(0, MAX_CHARS\)/.test(handoff), 'it truncates rather than throwing on an oversized message');
 
-// The one door that reaches every app on an iPhone. WhatsApp, Messenger,
-// Instagram, Telegram, Facebook, Messages and every mail app put Copy in their
-// own long-press menu, and not one of them lets another app into that menu — so
-// a copy read when the app comes to the front is the only route that works from
-// inside all of them. Android has had it; the iPhone shell did not.
-check(/UIPasteboard\.general/.test(appSwift), 'the iPhone shell reads what was copied in another app');
-check(/window\.__lbClipboard/.test(appSwift), 'it hands the copy to the page as an offer');
-check(/board\.hasStrings/.test(appSwift), 'the board is asked whether it holds text before it is read');
-check(/changeCount != lastClipboardChange/.test(appSwift), 'a copy is offered once, not on every foreground');
-check(/text\.count >= 20/.test(appSwift), 'a copied word or code is not offered as a message');
-check(/didBecomeActiveNotification[\s\S]{0,400}offerClipboard/.test(appSwift),
-  'the copy is picked up when the app comes to the front');
-// An offer, never an action: nothing is put in the box and nothing is analysed
-// until the person taps.
-check(!/deliverClipboard\([\s\S]{0,600}message-text/.test(appSwift),
-  'the copied message is offered, never typed into the box');
+// The iPhone shell reads nothing on its own, and must not.
+//
+// It used to read the board at launch and again whenever the app came to the
+// front, to offer "use what you copied". Touching the board when the person has
+// not just tapped something is what makes iOS raise its own "would like to
+// paste from …" dialog, and that dialog met every launch. No guard can avoid it:
+// a guard decides whether to USE the text, the read is what asks permission.
+// Every route that matters still works — the share sheet, the keyboard, and the
+// analyser's own Paste button, which reads the board on a tap. Android keeps its
+// own offer, checked above.
+check(!/UIPasteboard/.test(appSwift), 'the iPhone shell never reads the board on its own');
+check(!/offerClipboard/.test(appSwift), 'so opening the app asks nothing about the clipboard');
 
 // The Android chip's switch, answered by the phone rather than assumed. A
 // service can be installed and still switched off, and until it is on nothing

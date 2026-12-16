@@ -42,6 +42,7 @@ const webHandoff = read(join(APP, 'src/lib/shareHandoff.js'));
 const home = read(join(APP, 'src/pages/Home.jsx'));
 const desktop = read(join(APP, 'src/components/analyze/AnalyzeDesktop.jsx'));
 const offer = read(join(APP, 'src/components/ClipboardOffer.jsx'));
+const pasteButton = read(join(APP, 'src/components/PasteMessageButton.jsx'));
 
 let passed = 0;
 const failures = [];
@@ -185,36 +186,36 @@ const routes = [];
   });
 }
 
-// ─────────────────────────────── 3. copy, then open the app ─────────────────
+// ───────────────────────────────── 3. copy, then paste ─────────────────────
 {
-  const name = 'Copy → open app';
-  section('3. Copy, then open the app — the message is offered, one tap');
+  const name = 'Copy → paste';
+  section('3. Copy, then paste — the app never reads the board on its own');
   const before = passed;
 
-  has(app, 'didBecomeActiveNotification', 'picks the copy up when the app comes to the front');
-  has(app, 'board.hasStrings', 'asks whether there is text before reading it');
-  has(app, 'text.count >= 20', 'a copied word or code is not a message');
-  has(app, 'window.__lbClipboard', 'hands it to the page as an offer');
-  has(webHandoff, 'window.__lbClipboard', 'which the page defines');
-  has(home, '<ClipboardOffer', 'the phone layout shows the offer');
+  // It used to be read at launch and on every return to the front, which is
+  // what raised iOS's own "would like to paste from …" dialog before the person
+  // had done anything at all. Touching the board is the prompt; a guard on
+  // changeCount cannot avoid it. So the shell reads nothing, and the one read
+  // left is a tap: the analyser's own Paste button.
+  lacks(app, 'UIPasteboard', 'the shell never touches the board on its own');
+  lacks(app, 'offerClipboard', 'so no paste prompt at launch, and none on return');
+
+  // The page's side is unchanged: Android still hands its offer over this way,
+  // and both layouts still show it.
+  has(webHandoff, 'window.__lbClipboard', 'the page still takes a copy as an offer');
+  has(home, '<ClipboardOffer', 'the phone layout shows that offer');
   has(desktop, '<ClipboardOffer', 'the desktop layout shows it too');
   has(offer, 'takeClipboardText', 'the offer is taken once');
 
-  // A refused read returns nil. The guard is what turns that into "nothing
-  // offered" instead of a crash or an empty box.
-  has(app, 'board.string ?? ""', 'a refused read is treated as no text');
-
-  // The offer is never typed into the box: that is the person's tap.
-  const clipboardPath = body(app, 'private func deliverClipboard');
-  ok(clipboardPath.length > 0, 'the clipboard path is readable');
-  lacks(clipboardPath, 'message-text', 'the copied message is offered, never written into the box');
-  lacks(clipboardPath, 'value', 'and never assigned to the field');
+  // And the route that reaches a copy on an iPhone: a button, whose tap is the
+  // permission iOS asks for.
+  has(pasteButton, 'navigator.clipboard.readText', 'the Paste button reads the board on a tap');
 
   routes.push({
     name,
     carrier: 'the clipboard',
-    prompt: 'yes, on iOS 16+',
-    taps: '3 + Allow Paste',
+    prompt: 'only on the Paste tap',
+    taps: '3',
     ok: passed - before,
   });
 }

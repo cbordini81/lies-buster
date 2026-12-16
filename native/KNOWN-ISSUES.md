@@ -7,8 +7,12 @@ sees, what actually causes it, and exactly what to change when it is fixed.
 
 ## N1 — iPhone asks "would like to paste from …" every time the app opens
 
-**Status: OPEN — deferred on purpose. The owner does not want another build for
-this right now. Do not fix it until they say so.**
+**Status: FIXED — in the next build. Approved by the owner on 2026-12-16, so it
+ships with the same archive as N2.**
+
+Steps 1, 4 and 5 of the fix below are done. Steps 2 and 3 stayed exactly as they
+were, as they must: the keyboard's own offer, and the page's `__lbClipboard` and
+`ClipboardOffer`, which Android still uses.
 
 **What the person sees.** On the iPhone, opening Lies Buster (or coming back to
 it) puts up the system dialog:
