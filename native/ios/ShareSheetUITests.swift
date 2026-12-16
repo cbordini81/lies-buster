@@ -72,6 +72,11 @@ final class ShareSheetUITests: XCTestCase {
 
         guard let share = shareControl(in: safari) else {
             attach(safari.screenshot(), named: "0-harness-safari")
+            // The whole tree, in the log. A screenshot alone made this fault
+            // unreadable once already: what Safari calls its controls is the one
+            // fact needed to find them, and it cannot be guessed from a picture.
+            print(harnessMark + " Safari's element tree follows, so the control can be found by name")
+            print(safari.debugDescription)
             XCTFail(harnessMark + " Safari offered no share control on this runtime, so the sheet was never opened. This is the harness, not the app.")
             return
         }
@@ -126,6 +131,11 @@ final class ShareSheetUITests: XCTestCase {
             .firstMatch
         if byName.waitForExistence(timeout: 10) { return byName }
 
+        // Newer Safari keeps sharing behind the page menu, and inside that menu
+        // behind its own "…". The frame this test saved when it failed shows the
+        // menu open with Hide Distracting Items, Translate to English and Show
+        // Reader, and the "…" that the share row lives under — so that is the
+        // route taken here rather than a guess.
         let menu = safari.buttons
             .matching(NSPredicate(format: "identifier CONTAINS[c] 'menu' OR label ==[c] 'Page Menu'"))
             .firstMatch
@@ -134,7 +144,18 @@ final class ShareSheetUITests: XCTestCase {
             let inside = safari.buttons
                 .matching(NSPredicate(format: "label ==[c] 'Share' OR identifier ==[c] 'share'"))
                 .firstMatch
-            if inside.waitForExistence(timeout: 5) { return inside }
+            if inside.waitForExistence(timeout: 4) { return inside }
+
+            let more = safari.buttons
+                .matching(NSPredicate(format: "label ==[c] 'More' OR identifier ==[c] 'more' OR identifier CONTAINS[c] 'ellipsis'"))
+                .firstMatch
+            if more.waitForExistence(timeout: 4) {
+                more.tap()
+                let row = safari.buttons
+                    .matching(NSPredicate(format: "label ==[c] 'Share' OR label ==[c] 'Share…' OR identifier ==[c] 'share'"))
+                    .firstMatch
+                if row.waitForExistence(timeout: 6) { return row }
+            }
         }
         return nil
     }
