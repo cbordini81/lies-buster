@@ -1,0 +1,31 @@
+# The Swift decisions, compiled and executed on Linux.
+#
+# These assertions used to run only inside the Mac archive, and every workflow in
+# this repository is manual dispatch — so nothing told a push whether they still
+# held, and a Linux pre-flight could only say "skip". Nothing under test imports
+# more than Foundation, so a stock Linux toolchain runs it: this job installs one
+# and runs the very script the archive runs.
+name: Swift decisions
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: swift-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  swift:
+    name: compile and run the shipped Swift
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the Swift toolchain
+        run: bash native/ios/install-swift-linux.sh
+
+      - name: Compile and run the share decisions
+        run: bash native/ios/run-swift-checks.sh
