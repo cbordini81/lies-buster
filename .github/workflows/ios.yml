@@ -57,9 +57,9 @@ on:
   workflow_dispatch:
     inputs:
       runner:
-        description: "Apple runner image. macos-15 and macos-14 are the images GitHub actually starts for this repository; macos-26 and macos-latest queue forever."
+        description: "Apple runner image. macos-26 is the modern image (Xcode 26+). macos-latest tracks the newest."
         required: false
-        default: macos-15
+        default: macos-26
         type: string
       # Internal. Counts how many times this build has already been re-queued
       # because GitHub had no free machine, so the retry cannot loop forever.
@@ -72,7 +72,17 @@ on:
 
 jobs:
   testflight:
-    runs-on: ${{ inputs.runner || 'macos-15' }}
+    # macos-26 (macOS 26 arm64, Xcode 26+) and NOT macos-15: App Store Connect
+    # refuses any build made with an older SDK, with Apple's own words — "This
+    # app was built with the iOS 18.5 SDK. iOS and iPadOS apps must be built with
+    # the iOS 26 SDK or later". macos-15 carries Xcode 16.4, so a build made there
+    # compiles, archives, exports and is then rejected at upload (409).
+    #
+    # "xcode-27" is not one of the labels GitHub's runner-images list publishes,
+    # and jobs labelled with it stopped acquiring a machine at all on 15 December
+    # — they sat queued and were dropped after fifteen minutes. macos-26 is the
+    # published label for the same modern toolchain.
+    runs-on: ${{ inputs.runner || 'macos-26' }}
     # Raised from 60. The last stage now waits for Apple to finish processing
     # the build instead of walking away the moment the bytes are handed over, and
     # that wait can run twenty minutes on its own.
@@ -82,6 +92,10 @@ jobs:
       ASC_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
       TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      # These four were built from the runner context, which GitHub refuses at
+      # this level — the whole file was rejected as an invalid workflow, and
+      # nothing could run. The workspace is the one directory a job may name
+      # here, so the build's working files go inside it.
       ASC_DIR: ${{ github.workspace }}/.ci/asc
       KEY_PATH: ${{ github.workspace }}/.ci/asc/AuthKey.p8
       ARCHIVE: ${{ github.workspace }}/.ci/LiesBuster.xcarchive
@@ -157,11 +171,9 @@ jobs:
 
       # The project is generated FIRST, from project.yml, because it is a build
       # artifact and not a source file: the copy committed in the repository had
-      # drifted (it still had two targets after project.yml grew the keyboard), and
-      # the checks below read the project to decide whether the extension and the
-      # keyboard are embedded. Run against a stale copy they inspect a build nobody
-      # will ship — pass it, and the archive made a minute later is the one that
-      # differs.
+      # drifted (two targets where project.yml declares four), and the checks
+      # below read the project to decide whether the extension and the keyboard
+      # are embedded. Run against a stale copy they inspect a build nobody ships.
       - name: Generate the Xcode project
         working-directory: native/ios
         run: |
@@ -188,13 +200,7 @@ jobs:
         working-directory: native/ios
         run: |
           set -euo pipefail
-          # The summary names which suite failed. When it does, the audit is run
-          # once more on its own so its own words — the exact check and the file —
-          # are in this log instead of a one-line verdict nobody can act on.
-          if ! node tests/mechanical-check.mjs; then
-            node ../../scripts/audit-app.mjs || true
-            exit 1
-          fi
+          node tests/mechanical-check.mjs
 
       # The only check in this repository that asks iOS itself.
       #
@@ -349,15 +355,13 @@ jobs:
             --ipa "$IPA" \
             --api_key_path "$ASC_DIR/api_key.json"
 
-  # The rescue: xcode-27 is the image with the current SDK, and it is also the
-  # image GitHub sometimes has no machine for. On 15 December two dispatched
-  # runs sat queued with no runner and were dropped after fifteen minutes
-  # ("The job was not acquired by Runner of type hosted even after multiple
-  # attempts") while a macos-15 job started in the same second. A run that
-  # never starts compiles nothing, so this job exists only for that case: when
-  # the build job ends CANCELLED, no code was built, and the same workflow is
-  # re-dispatched once on macos-15. A genuine build failure ends "failure", not
-  # "cancelled", so this never fires for a problem in the app.
+  # The rescue: macos-26 is the image with the current SDK, and it is also the
+  # image GitHub sometimes has no machine for. A run that is dropped before a
+  # runner is assigned compiles nothing, so this job exists only for that case:
+  # when the build job ends CANCELLED, no code was built, and the same workflow
+  # is re-dispatched once on macos-latest — the same modern toolchain under the
+  # label that tracks the newest image. A genuine build failure ends "failure",
+  # not "cancelled", so this never fires for a problem in the app.
   rescue:
     needs: testflight
     # The retry chain. A job dropped while queued runs zero steps and concludes
@@ -394,10 +398,10 @@ jobs:
           NEXT=$(( ${HOP:-0} + 1 ))
           # Alternate the two modern images: whichever had capacity last time may
           # not have it now, so the retry must not ask the same pool again.
-          if [ "${{ inputs.runner }}" = "macos-15" ]; then
-            NEXT_RUNNER=macos-14
+          if [ "${{ inputs.runner }}" = "macos-latest" ]; then
+            NEXT_RUNNER=macos-26
           else
-            NEXT_RUNNER=macos-15
+            NEXT_RUNNER=macos-latest
           fi
           echo "No machine was free. Re-queueing on $NEXT_RUNNER, attempt $NEXT of 3."
           gh workflow run ios.yml --repo "${{ github.repository }}" --ref main -f runner=$NEXT_RUNNER -f hop=$NEXT
