@@ -411,3 +411,90 @@ hand.
 the stamped number — the archive script prints it, and `verify-appex.sh` then
 compares the three. The first archive after this change is the check.
 
+---
+
+## N14 — The keyboard's main button does nothing on a received message
+
+**Status: FIXED — the button reads the copied message when the box is empty.**
+
+The primary button was "Read what I'm typing", and it read exactly that: the
+compose field, through `textDocumentProxy`. On the scenario the whole keyboard
+route exists for — a message *received* in WhatsApp, Messenger, Instagram or
+Messages — that field is empty, because the person is reading and not writing.
+The button therefore answered "Nothing in the box yet. Paste or type the message,
+then tap again." to the one case it was built for. A received message is never in
+that field: those apps offer Copy and nothing else.
+
+**What was done.** The field is tried first (a selection, then both sides of the
+caret), and the copied message second. Both are the message the person is looking
+at; only the order changed. With neither, the screen names the exact step —
+long-press the message, tap Copy, then tap the button — and, when Full Access is
+off, it names the switch instead of implying nothing was copied. The label is now
+"Bust the message", which is what it does for either source; the second button
+stays "Read what I copied" for the explicit case.
+
+**What holds it.** `tests/keyboard-and-dismiss.test.mjs` asserts the branch order
+inside that one function, the label on the call that sets it, the absence of the
+dead end, and then executes the decision over five states a person is actually in
+— received message with an empty box, draft in progress, a selection, nothing
+anywhere with access on, nothing anywhere with access off — with a negative
+control that reproduces the old behaviour on the received message.
+
+---
+
+## N15 — Nothing said the keyboard has to be open
+
+**Status: FIXED — the keyboard states it, and so do the app's instructions.**
+
+The copied-message chip is drawn by the keyboard, so it can only exist while the
+keyboard is up. After tapping Copy in WhatsApp the keyboard is almost always
+down, so the person copied a message, looked for a button that was not there, and
+was told nothing anywhere. The step that brings it back — tap the message box —
+was in the app's instructions, but without the reason, which is the part people
+skip.
+
+**What was done.** The keyboard's own status line, shown the moment it appears,
+now reads: "Tap the message box first so this keyboard is open — a copied message
+is offered here." That is the only place a keyboard can speak, since it cannot
+say anything while it is not on screen. The app's three languages now give the
+reason inside the step: the Bust button only exists while this keyboard is open.
+
+**What holds it.** The same suite asserts the keyboard's line and the reason in
+en, it and es, and executes the rule that makes the reason true (no keyboard up,
+no chip).
+
+---
+
+## N16 — A constraint before the opt-out, and a watchdog on a leaving screen
+
+**Status: FIXED — both.**
+
+Two separate faults in `ShareViewController.swift`.
+
+The share sheet's button had its height constraint activated *before*
+`translatesAutoresizingMaskIntoConstraints = false`. UIKit had therefore already
+generated that button's own autoresizing constraints, and the fixed height fought
+them: an "Unable to simultaneously satisfy constraints" warning on every
+appearance, and a layout UIKit then broke for itself. The opt-out now comes
+first, stated once.
+
+The five-second handover watchdog asked one question — "is a handover in
+flight?" — and that stays true after a cancel, because cancelling never marked
+the share finished. So a sheet the person had already dismissed could have its
+button rewritten underneath it: "Try again" painted on a screen on its way out.
+The watchdog now asks three: still opening, still on screen (`view.window != nil`),
+and not finished. `cancel()` marks the share finished, and the failure path itself
+refuses to paint on a screen no longer in a window.
+
+**What holds it.** The same suite asserts the line order of the constraint and the
+opt-out (and that no constraint on that button precedes it), the three conditions
+inside the watchdog's own block, the guard on the failure path, and the flag in
+`cancel()`. Then it executes the repaint decision over five states — still
+opening, handed over, cancelled, dismissed by the host, nothing in flight — with
+two negative controls that reproduce the old guard on the cancelled and dismissed
+screens.
+
+**What only a phone can prove.** That the constraint warning is gone from the
+device console on a share, and that a cancelled sheet closes without a repaint.
+Both are visible in one share and one cancel on a real build.
+

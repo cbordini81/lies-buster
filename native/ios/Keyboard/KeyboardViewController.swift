@@ -79,13 +79,23 @@ final class KeyboardViewController: UIInputViewController {
         titleLabel.font = .systemFont(ofSize: 15, weight: .semibold)
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
 
-        statusLabel.text = "Read the message you're typing, or one you copied."
+        // N15 — the one step nobody was told.
+        //
+        // The chip can only exist while this keyboard is on screen, and after
+        // tapping Copy in WhatsApp the keyboard is almost always down: the person
+        // taps Copy, looks for a button that is not there, and nothing anywhere
+        // said the keyboard has to be open first. A keyboard cannot speak while it
+        // is not shown, so the rule is stated here, the moment it is shown.
+        statusLabel.text = "Tap the message box first so this keyboard is open — a copied message is offered here."
         statusLabel.textColor = quiet
         statusLabel.font = .systemFont(ofSize: 12)
         statusLabel.numberOfLines = 2
         statusLabel.translatesAutoresizingMaskIntoConstraints = false
 
-        style(typedButton, title: "Read what I'm typing", filled: true)
+        // N14 — named for what it does, not for one of the two things it reads.
+        // It was "Read what I'm typing", which is the one case it could not serve
+        // on a received message: that message is not in the compose field.
+        style(typedButton, title: "Bust the message", filled: true)
         typedButton.addTarget(self, action: #selector(readTyped), for: .touchUpInside)
 
         style(copiedButton, title: "Read what I copied", filled: false)
@@ -318,12 +328,33 @@ final class KeyboardViewController: UIInputViewController {
         return text
     }
 
+    // N14 — the primary button, made to work in the case it was built for.
+    //
+    // It read the field and nothing else, so on the one scenario it exists for —
+    // a message *received* in WhatsApp, with the compose box empty because the
+    // person is reading and not writing — it answered "nothing in the box yet"
+    // and did nothing. A received message is not in that field and never will be;
+    // it is on the clipboard, because Copy is the only control those apps offer.
+    //
+    // So the field is tried first (a draft, or a selection), and the copied
+    // message second. Both are the message the person is looking at; only the
+    // order changes. When neither is there, the screen names the exact step and,
+    // when the switch is the reason, names the switch.
     @objc private func readTyped() {
-        guard let text = typedMessage() else {
-            say("Nothing in the box yet. Paste or type the message, then tap again.")
+        if let typed = typedMessage() {
+            hand(typed)
             return
         }
-        hand(text)
+        if let copied = copiedMessage() {
+            say("Reading the message you copied.")
+            hand(copied)
+            return
+        }
+        guard hasOpenAccess else {
+            say("Nothing in the box, and Full Access is off — so a copied message cannot be read either. Turn it on in Settings → General → Keyboard.")
+            return
+        }
+        say("Nothing to read yet. Long-press the message in the chat, tap Copy, then tap Bust the message.")
     }
 
     @objc private func readCopied() {

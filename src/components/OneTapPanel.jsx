@@ -32,7 +32,7 @@ const COPY = {
     iphoneSteps: [
       "Add the keyboard once: Settings → General → Keyboard → Keyboards → Add New Keyboard → Lies Buster, then allow Full Access.",
       "Long-press the message in the other app and tap Copy.",
-      "Tap the message field so the keyboard appears, then tap the gold Bust button.",
+      "Tap the message field so the keyboard appears — the Bust button only exists while this keyboard is open — then tap the gold Bust button.",
     ],
     keyboardBtn: "Open Settings",
     keyboardNote: "Settings opens on this app's page. From there: General → Keyboard → Keyboards → Add New Keyboard → Lies Buster.",
@@ -55,7 +55,7 @@ const COPY = {
     iphoneSteps: [
       "Aggiungi la tastiera una volta: Impostazioni → Generali → Tastiera → Tastiere → Aggiungi nuova tastiera → Lies Buster, poi consenti Accesso completo.",
       "Tieni premuto il messaggio nell'altra app e tocca Copia.",
-      "Tocca il campo del messaggio così compare la tastiera, poi tocca il pulsante dorato Bust.",
+      "Tocca il campo del messaggio così compare la tastiera — il pulsante Bust esiste solo mentre la tastiera è aperta — poi tocca il pulsante dorato Bust.",
     ],
     keyboardBtn: "Apri Impostazioni",
     keyboardNote: "Le Impostazioni si aprono sulla pagina di questa app. Da lì: Generali → Tastiera → Tastiere → Aggiungi nuova tastiera → Lies Buster.",
@@ -78,7 +78,7 @@ const COPY = {
     iphoneSteps: [
       "Añade el teclado una vez: Ajustes → General → Teclado → Teclados → Añadir teclado nuevo → Lies Buster, y permite Acceso completo.",
       "Mantén pulsado el mensaje en la otra app y toca Copiar.",
-      "Toca el campo del mensaje para que aparezca el teclado y toca el botón dorado Bust.",
+      "Toca el campo del mensaje para que aparezca el teclado — el botón Bust solo existe mientras el teclado está abierto — y toca el botón dorado Bust.",
     ],
     keyboardBtn: "Abrir Ajustes",
     keyboardNote: "Ajustes se abre en la página de esta app. Desde ahí: General → Teclado → Teclados → Añadir teclado nuevo → Lies Buster.",

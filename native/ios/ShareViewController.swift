@@ -44,6 +44,11 @@ final class ShareViewController: UIViewController {
     // the watchdogs below and a late provider answer can otherwise both decide
     // it is time to finish.
     private var hasFinished = false
+    // N16 — whether this screen is still on screen at all. A watchdog that fires
+    // after the sheet has gone — handed over, cancelled, or dismissed by the host
+    // app — must write nothing: it would repaint a button on a view that is
+    // already leaving.
+    private var isOnScreen: Bool { view.window != nil }
 
     private let titleLabel = UILabel()
     private let preview = UITextView()
@@ -104,12 +109,17 @@ final class ShareViewController: UIViewController {
         analyzeButton.titleLabel?.font = .systemFont(ofSize: 17, weight: .semibold)
         analyzeButton.backgroundColor = UIColor(red: 0.99, green: 0.75, blue: 0.29, alpha: 1)
         analyzeButton.layer.cornerRadius = 14
+        // N16 — opted out of autoresizing BEFORE a constraint is activated.
+        // The other way round, UIKit has already generated the button's own
+        // autoresizing constraints and the fixed height below fights them: a
+        // "Unable to simultaneously satisfy constraints" warning on every
+        // appearance, and a layout it then breaks for you.
+        analyzeButton.translatesAutoresizingMaskIntoConstraints = false
         analyzeButton.heightAnchor.constraint(equalToConstant: 52).isActive = true
         // Nothing to hand over yet: a live button here would open an empty box.
         analyzeButton.isEnabled = false
         analyzeButton.alpha = 0.5
         analyzeButton.addTarget(self, action: #selector(openApp), for: .touchUpInside)
-        analyzeButton.translatesAutoresizingMaskIntoConstraints = false
 
         cancelButton.setTitle("Cancel", for: .normal)
         cancelButton.setTitleColor(UIColor(white: 0.6, alpha: 1), for: .normal)
@@ -295,7 +305,11 @@ final class ShareViewController: UIViewController {
         // sheet left saying "Opening…" for ever is the same silent dead end in a
         // different coat. Five seconds, then treat it as the failure it is.
         DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in
-            guard let self = self, self.isOpening else { return }
+            // N16 — three questions, not one. Still opening, still on screen, and
+            // not already finished. A sheet that has handed over or been
+            // cancelled is dismissing itself, and rewriting its button over that
+            // dismissal is the fault this guard exists for.
+            guard let self = self, self.isOpening, self.isOnScreen, !self.hasFinished else { return }
             self.handoffFailed("Lies Buster did not come forward.")
         }
 
@@ -320,8 +334,9 @@ final class ShareViewController: UIViewController {
     // the message is never taken out of it and put somewhere else.
     private func handoffFailed(_ why: String) {
         // The sheet has already handed over and dismissed itself. A late answer
-        // from the system must not paint a failure over a share that worked.
-        guard !hasFinished else { return }
+        // from the system must not paint a failure over a share that worked — and
+        // a screen no longer in a window must not be repainted at all.
+        guard !hasFinished, isOnScreen else { return }
         isOpening = false
         statusLabel.text = "\(why) Tap Try again."
         analyzeButton.isEnabled = true
@@ -379,6 +394,12 @@ final class ShareViewController: UIViewController {
     }
 
     @objc private func cancel() {
+        // N16 — cancelling is an ending too. Without this the five-second watchdog
+        // still believed a handover was in flight, and rewrote the button on a
+        // screen that was already on its way out.
+        guard !hasFinished else { return }
+        hasFinished = true
+        isOpening = false
         extensionContext?.cancelRequest(withError: NSError(domain: "LiesBuster", code: 0))
     }
 }
