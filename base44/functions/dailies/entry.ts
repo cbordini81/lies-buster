@@ -3,7 +3,7 @@ import { DateTime } from 'npm:luxon@3.5.0';
 import { computeNatal, computeDailyTransits } from '../../shared/dailyTransits.ts';
 import { hasFullAccess } from '../../shared/entitlement.ts';
 import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
-import { buildDailyPrompt, LANGUAGE_RETRY, BANNED_RETRY, TONE_RETRY, STOCK_RETRY, ECHO_RETRY, LENGTH_RETRY, LENGTH_CUT, MAX_WORDS, countWords, looksWrongLanguage, bannedWordsIn, toneWordsIn, stockLinesIn, sharedRuns, heartStateIn, HEART_STATE_RETRY, closingMaximIn, CLOSING_MAXIM_RETRY, moneyNoteMissing, MONEY_RETRY, careerCloseMissing, CAREER_CLOSE_RETRY, ALL_STOCK_LINES } from './prompt.ts';
+import { buildDailyPrompt, LANGUAGE_RETRY, BANNED_RETRY, TONE_RETRY, STOCK_RETRY, ECHO_RETRY, LENGTH_RETRY, LENGTH_CUT, MAX_WORDS, countWords, looksWrongLanguage, bannedWordsIn, toneWordsIn, stockLinesIn, sharedRuns, heartStateIn, HEART_STATE_RETRY, closingMaximIn, CLOSING_MAXIM_RETRY, moneyNoteMissing, MONEY_RETRY, careerCloseMissing, CAREER_CLOSE_RETRY, returnHourMissing, RETURN_RETRY, ALL_STOCK_LINES } from './prompt.ts';
 
 // Dailies — the daily practical brief.
 //
@@ -297,6 +297,10 @@ export default async function (req) {
       // or the money ahead: whether the brief's last paragraph actually carries it.
       // Read back from the page rather than taken on trust, for the same reason.
       career: transits.careerOutlook.active && careerCloseMissing(text, lang),
+      // The one morning a month the Moon is back on its own birth degree: whether
+      // the brief actually names the hour it turns, rather than saying a cycle is
+      // turning and leaving them nothing to hold on to.
+      moonReturn: !!transits.moonToday?.lunarReturn && returnHourMissing(text, transits.moonToday.lunarReturn.at),
       echoes: echoesIn(text),
       words: countWords(text),
     });
@@ -306,7 +310,7 @@ export default async function (req) {
     // counted here — each is a condition in its own right below, because a rewrite
     // may hold one of them where it was without being the worse draft for it.
     const problemCount = (p: any) =>
-      p.banned.length + p.tone.length + p.stock.length + p.heart.length + p.maxim.length + (p.money ? 1 : 0) + (p.career ? 1 : 0);
+      p.banned.length + p.tone.length + p.stock.length + p.heart.length + p.maxim.length + (p.money ? 1 : 0) + (p.career ? 1 : 0) + (p.moonReturn ? 1 : 0);
 
     // A draft with nothing left to correct: right language, no forbidden word, no
     // clinical word, none of the family's lines, no sentence reporting on the
@@ -337,6 +341,7 @@ export default async function (req) {
         p.maxim.length ? CLOSING_MAXIM_RETRY[lang](p.maxim) : '',
         p.money ? MONEY_RETRY[lang] : '',
         p.career ? CAREER_CLOSE_RETRY[lang] : '',
+        p.moonReturn ? RETURN_RETRY[lang] : '',
         p.echoes.length ? ECHO_RETRY[lang](p.echoes) : '',
         p.stock.length ? STOCK_RETRY[lang](p.stock) : '',
       ].filter(Boolean);
@@ -526,6 +531,11 @@ export default async function (req) {
       // easy aspects the two closings were read from. "no opening today" means the
       // sky opened nothing of the kind and the brief was right to say nothing of it.
       careerClose: transits.careerOutlook.active ? (careerCloseMissing(guidance, lang) ? 'missing' : 'on the page') : 'no opening today',
+      // The one morning a month the Moon comes back to its own birth degree: whether
+      // the hour it turns reached the page.
+      moonReturn: transits.moonToday?.lunarReturn
+        ? (returnHourMissing(guidance, transits.moonToday.lunarReturn.at) ? 'missing' : 'on the page')
+        : 'not today',
       loveOutlook: transits.loveOutlook.contacts.map((c) => `${c.body} ${c.aspect} natal ${c.target} ${c.orb}°`),
       careerOutlook: transits.careerOutlook.contacts.map((c) => `${c.body} ${c.aspect} natal ${c.target} ${c.orb}°`),
       // The hours the brief was handed, in the order the day arrives: a reading
