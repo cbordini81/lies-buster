@@ -276,6 +276,11 @@ targets:
         # than ShareExtension, iOS would find no such class and never list the
         # entry.
         PRODUCT_MODULE_NAME: ShareExtension
+        # What every app extension must declare. Xcode writes both into its own
+        # template; XcodeGen does not, and a project regenerated without them is
+        # archived as a product of its own. project-graph.test.mjs asserts both.
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
 
   # The keyboard: the one way an app can be present inside another app's own
   # screen on iOS.
@@ -347,6 +352,9 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.base6aafd5c24c489833c29eef62.app.Keyboard
         PRODUCT_MODULE_NAME: LiesBusterKeyboard
+        # The same two, for the same reason: a keyboard is an app extension too.
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
 
   # The share sheet, driven as a UI test.
   #
