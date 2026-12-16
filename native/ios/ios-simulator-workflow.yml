@@ -1,0 +1,91 @@
+name: iOS simulator proof
+
+# Proves the pixels, and ships nothing.
+#
+# This is the pipeline that answers the one question no reading of the source can
+# settle: does iOS actually draw the share sheet with Lies Buster in it, and does
+# tapping it bring the app to the front with the message in the box? It builds
+# the app for the simulator on Apple's own hardware, drives the real share sheet
+# with XCUITest, and keeps the screenshots as artifacts.
+#
+# It never archives, never exports and never reaches TestFlight. The upload lives
+# in ios.yml, which stays disabled until it is asked for. Nothing here can put a
+# version on Apple's servers: the only things it produces are a test result and
+# some PNGs.
+
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: "Apple runner image."
+        required: false
+        default: macos-26
+        type: string
+
+jobs:
+  simulator:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Ask iOS whether the share sheet lists the app
+        env:
+          # On CI a stage that cannot run is not a pass: without this the script
+          # exits 0 having asked nothing, and the build looks proven.
+          SHARE_SHEET_REQUIRED: "1"
+        run: |
+          set -euo pipefail
+          bash native/ios/run-share-sheet-test.sh
+
+      - name: Keep the screenshots the test took
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p native/ios/build/shots
+          # The newest result bundle is the one the test just wrote.
+          RESULT="$(find ~/Library/Developer/Xcode/DerivedData -name '*.xcresult' -maxdepth 4 2>/dev/null | xargs -r ls -dt 2>/dev/null | head -1)"
+          if [ -z "${RESULT:-}" ]; then
+            echo "no result bundle was written, so the test never ran"
+            exit 0
+          fi
+          echo "result bundle: $RESULT"
+          xcrun xcresulttool export attachments --path "$RESULT" --output-path native/ios/build/shots || true
+          find native/ios/build/shots -type f | head -20
+
+      - name: Put a shared message in the app, and photograph that too
+        if: always()
+        run: |
+          set -euo pipefail
+          cd native/ios
+          xcodegen generate
+          SIM="$(xcrun simctl list devices available | grep -m1 'iPhone' | sed -n 's/.*(\([0-9A-F-]\{36\}\)).*/\1/p')"
+          if [ -z "$SIM" ]; then
+            echo "no simulator runtime available"
+            exit 0
+          fi
+          xcrun simctl boot "$SIM" >/dev/null 2>&1 || true
+          xcrun simctl bootstatus "$SIM" -b >/dev/null 2>&1 || true
+          xcodebuild -project LiesBuster.xcodeproj -scheme LiesBuster \
+            -sdk iphonesimulator -destination "platform=iOS Simulator,id=$SIM" \
+            -derivedDataPath build/dd build
+          APP="$(find build/dd/Build/Products -name 'LiesBuster.app' -maxdepth 3 | head -1)"
+          xcrun simctl install "$SIM" "$APP"
+          # The exact link the share sheet opens, so what is photographed is the
+          # real route and not a hand-made state.
+          LINK="liesbuster://share?text=$(python3 -c 'import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))' "Hey, I will be there at 8, promise. Sorry I could not make it last time, something came up.")"
+          xcrun simctl openurl "$SIM" "$LINK" || true
+          sleep 10
+          mkdir -p build/shots
+          xcrun simctl io "$SIM" screenshot build/shots/3-app-arrived-with-message.png || true
+
+      - name: Keep the app screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: simulator-proof
+          path: native/ios/build/shots
+          if-no-files-found: warn
