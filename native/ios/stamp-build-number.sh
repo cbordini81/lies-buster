@@ -35,7 +35,10 @@ BUILT="${BUILT_PRODUCTS_DIR:-}"
 EXTS="ShareExtension.appex LiesBusterKeyboard.appex"
 
 skip() {
-  printf 'skip' > "$MARK"
+  # The write must never be the thing that fails: this is the "carry on" path,
+  # and a redirect into a directory that is not there aborts the script under
+  # set -e, turning it into a broken build.
+  printf 'skip' >"$MARK" 2>/dev/null || true
   echo "note: $1, so the build number is left as it is."
   exit 0
 }
@@ -46,6 +49,11 @@ case "${1:-}" in
     # TestFlight build list, and it only ever grows.
     STAMP="$(date -u +%Y%m%d%H%M%S)"
     [ -n "$BUILT" ] || skip "the build has no products directory"
+    # The note the second step reads lives in the target's own intermediates
+    # directory. Xcode normally makes that before the first phase, but nothing
+    # here may depend on it: the directory is made, or the step stands down
+    # rather than failing a build that would otherwise succeed.
+    mkdir -p "$(dirname "$MARK")" 2>/dev/null || skip "no place to record the number"
     for ext in $EXTS; do
       [ -f "${BUILT}/${ext}/Info.plist" ] || skip "${ext} is not in this build"
     done
