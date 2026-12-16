@@ -61,7 +61,7 @@ settings:
     # last step, after a successful archive and export, and never appeared in
     # TestFlight. No build phase can change a build setting either, so the
     # number that actually ships is stamped into the finished plists on every
-    # build by stamp-build-number.sh (see preBuildScripts below). The build
+    # build by stamp-build-number.sh (see the build phases below). The build
     # scripts also pass their own timestamp on the command line. This value is
     # only what a bundle would carry if neither step ran at all.
     CURRENT_PROJECT_VERSION: "17"
@@ -198,24 +198,29 @@ targets:
     # the thing it checks, so this one stays.
     # N13 — the build number Apple sees.
     #
-    # This runs before the embed phase, so the two extension products are
-    # stamped while they are still in the build directory, and the embed phase
-    # signs them afterwards: the signature covers the stamped plist. It is the
-    # only place a number can be derived, because a build phase cannot change a
-    # build setting and the extensions are signed before the app's own phases.
-    preBuildScripts:
-      - name: Stamp a build number that cannot repeat
-        basedOnDependencyAnalysis: false
-        script: |
-          sh "${SRCROOT}/stamp-build-number.sh" pre
+    # Each extension stamps ITSELF, inside its own target, and the app adopts the
+    # number the first extension chose. The order is the whole point, and a build
+    # on Apple's hardware is what proved it: the first design stamped both
+    # extensions from the app target's early phase, which runs AFTER they have
+    # been signed — and the embed phase copies a signed .appex into the app
+    # without re-signing it. The finished app therefore carried an extension
+    # whose Info.plist no longer matched its seal, and codesign said exactly that:
+    # "invalid Info.plist (plist or signature have been modified)". iOS refuses
+    # to load an appex it cannot validate, silently.
+    #
+    # A build phase cannot change a build setting, so a stamped plist is still
+    # the only way to derive the number. It just has to be stamped before the
+    # bundle is signed, which is what each extension's own postBuildScript does:
+    # a target's script phases run before that target's CodeSign.
     postBuildScripts:
-      # The app is stamped after the embed phase and before Xcode signs it, with
-      # the same number the step above chose, so all three bundles match. It must
-      # stay ahead of the check below, which compares the numbers.
+      # The app reads the number the first extension recorded, stamps its own
+      # Info.plist before Xcode signs it, and clears the record so the next build
+      # picks a new one. It must stay ahead of the check below, which compares all
+      # three bundles.
       - name: Stamp the same build number on the app
         basedOnDependencyAnalysis: false
         script: |
-          sh "${SRCROOT}/stamp-build-number.sh" post
+          sh "${SRCROOT}/stamp-build-number.sh" app
       - name: Verify Share Extension
         basedOnDependencyAnalysis: false
         script: |
@@ -304,6 +309,14 @@ targets:
         # archived as a product of its own. project-graph.test.mjs asserts both.
         APPLICATION_EXTENSION_API_ONLY: YES
         SKIP_INSTALL: YES
+    # N13: stamped here, in its own target, so the number is in the plist before
+    # this bundle is signed. Stamping it from the app's phases instead broke the
+    # signature, because that runs after this target's CodeSign.
+    postBuildScripts:
+      - name: Stamp the build number on the extension
+        basedOnDependencyAnalysis: false
+        script: |
+          sh "${SRCROOT}/stamp-build-number.sh" ext
 
   # The keyboard: the one way an app can be present inside another app's own
   # screen on iOS.
@@ -378,6 +391,12 @@ targets:
         # The same two, for the same reason: a keyboard is an app extension too.
         APPLICATION_EXTENSION_API_ONLY: YES
         SKIP_INSTALL: YES
+    # N13: the same stamp, in its own target, before its own signature.
+    postBuildScripts:
+      - name: Stamp the build number on the extension
+        basedOnDependencyAnalysis: false
+        script: |
+          sh "${SRCROOT}/stamp-build-number.sh" ext
 
   # The share sheet, driven as a UI test.
   #
