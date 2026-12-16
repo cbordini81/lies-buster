@@ -9,60 +9,82 @@ name: iOS simulator proof
 # with XCUITest, and keeps the screenshots as artifacts.
 #
 # It never archives, never exports and never reaches TestFlight. The upload lives
-# in ios.yml, which stays disabled until it is asked for. Nothing here can put a
-# version on Apple's servers: the only things it produces are a test result and
-# some PNGs.
+# in ios.yml, which stays disabled until it is asked for.
+#
+# WHY THERE ARE THREE RUNNERS. This workflow used to ask for one image, and died
+# when GitHub had none free: the run ended with no steps at all and the
+# annotation "The job was not acquired by Runner of type hosted even after
+# multiple attempts", beside GitHub's own notice about "capacity constraints on
+# macOS arm64 runners". A single-label job turns that shortage into a red build,
+# and the shortage is not something this repository can fix. So three pools are
+# asked at the same time, and the verdict job below is the only thing that decides
+# the colour: green when a machine actually proved the sheet, red when none did.
+# A leg that never got a machine is not a failure of the app, and it no longer
+# reads as one.
 
 on:
   workflow_dispatch:
     inputs:
       runner:
-        description: "Apple runner image."
+        description: "Apple runner image to ask first. The other pools are asked at the same time."
         required: false
         default: macos-26
         type: string
 
 jobs:
   simulator:
-    runs-on: ${{ inputs.runner }}
+    # A leg that loses the race, or never gets a machine, must not colour the run:
+    # the verdict job below decides, from the proof a leg left behind.
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: ${{ fromJSON(format('["{0}","macos-15","macos-15-intel"]', inputs.runner)) }}
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
+
+      - name: Say which machine and which Xcode answered
+        run: |
+          sw_vers
+          xcodebuild -version
+          xcrun simctl list runtimes | tail -5
 
       - name: Install XcodeGen
         run: brew install xcodegen
 
       - name: Ask iOS whether the share sheet lists the app
         env:
-          # On CI a stage that cannot run is not a pass: without this the script
-          # exits 0 having asked nothing, and the build looks proven.
           SHARE_SHEET_REQUIRED: "1"
         run: |
           set -uo pipefail
-          # Three outcomes, kept apart on purpose. 1 is the app: the sheet was
-          # opened and the entry was missing, or tapping it did not open the app,
-          # and that blocks. 2 is the machine: Safari gave the harness no page to
-          # share, so the question was never reached — reported loudly, retried by
-          # re-running, and never read as a broken extension.
           code=0
           bash native/ios/run-share-sheet-test.sh || code=$?
-          if [ "$code" = "1" ]; then
-            echo "::error::The share sheet does not list the app, or tapping it does not open it."
-            exit 1
+          if [ "$code" = "0" ]; then
+            echo "PROVED on ${{ matrix.runner }}" > proof.txt
+            cat proof.txt
+            exit 0
           fi
           if [ "$code" = "2" ]; then
-            echo "::warning::The share host could not run, so the sheet was never asked. That is the machine, not the app; re-run the workflow."
+            echo "::warning::The share host could not run on ${{ matrix.runner }}, so this machine never asked the question."
+          else
+            echo "::error::On ${{ matrix.runner }}: the sheet does not list the app, tapping it does not open it, or the message is not in it."
           fi
-          exit 0
+          exit 1
+
+      - name: Leave the proof behind
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: proof-${{ matrix.runner }}
+          path: proof.txt
 
       - name: Keep the screenshots the test took
         if: always()
         run: |
           set -euo pipefail
           mkdir -p native/ios/build/shots
-          # The newest result bundle is the one the test just wrote.
-          # The run builds into native/ios/build/sim, so that is where the result
-          # bundle is; DerivedData stays as the fallback.
           RESULT="$(find native/ios/build/sim -name '*.xcresult' -maxdepth 4 2>/dev/null | xargs -r ls -dt 2>/dev/null | head -1)"
           if [ -z "${RESULT:-}" ]; then
             RESULT="$(find ~/Library/Developer/Xcode/DerivedData -name '*.xcresult' -maxdepth 4 2>/dev/null | xargs -r ls -dt 2>/dev/null | head -1)"
@@ -79,6 +101,29 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: simulator-proof
+          name: shots-${{ matrix.runner }}
           path: native/ios/build/shots
           if-no-files-found: warn
+
+  verdict:
+    needs: simulator
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Collect whatever proof was left
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: proof-*
+          merge-multiple: true
+          path: proof
+
+      - name: Green only when a machine actually proved the sheet
+        run: |
+          if grep -rqs PROVED proof/ 2>/dev/null; then
+            echo "iOS listed Lies Buster in the share sheet, tapping it opened the app, and the message was in the box:"
+            cat proof/* 2>/dev/null || true
+            exit 0
+          fi
+          echo "::error::No runner proved the share sheet. Every pool either had no machine free or the proof failed, so this run is not green."
+          exit 1
