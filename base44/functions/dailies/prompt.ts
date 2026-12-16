@@ -219,6 +219,15 @@ export function looksWrongLanguage(text: string, lang: Lang): boolean {
 // Deliberately absent: the plain words "sign" and "signo", "segno", and Italian
 // "natale", which are ordinary language far more often than they are astrology,
 // and would cost a rewrite for nothing.
+//
+// Also absent, and for a reason worth writing down: the names of the planets and
+// the word "natal". They were on this list, and that is why the brief never named
+// what the Moon was touching — the one paragraph the member asked for by name was
+// being rewritten out of every brief by the check that guards the house style. The
+// Moon paragraph says "the Moon square your natal Mars" and means it, so the
+// vocabulary it needs to say that is allowed. Everything that gives away where the
+// reading came from — the transits, the horoscope, the zodiac, the retrogrades —
+// is still banned.
 const BANNED: Record<Lang, RegExp[]> = {
   en: [
     /\benerg(y|ies|etic|etically)\b/i,
@@ -228,14 +237,12 @@ const BANNED: Record<Lang, RegExp[]> = {
     /\buniverse\b/i,
     /\bcosmos\b|\bcosmic\b/i,
     /\bcelestial\b/i,
-    /\bplanets?\b/i,
     /\bstars?\b/i,
     /\bzodiac(al)?\b/i,
     /\bhoroscopes?\b/i,
     /\bastrolog(y|ical)\b/i,
     /\btransits?\b/i,
     /\bretrograde\b/i,
-    /\bnatal\b/i,
   ],
   it: [
     /\benergi(a|e|co|ca|ci|che)\b/i,
@@ -244,7 +251,6 @@ const BANNED: Record<Lang, RegExp[]> = {
     /\buniverso\b/i,
     /\bcosmo\b|\bcosmic[oa]\b/i,
     /\bcelest[ei]\b/i,
-    /\bpianet(a|i)\b/i,
     /\bstell(a|e)\b/i,
     /\bzodiaco\b/i,
     /\boroscopo\b/i,
@@ -261,14 +267,13 @@ const BANNED: Record<Lang, RegExp[]> = {
     /\buniverso\b/i,
     /\bcosmos\b|\bc[oó]smic[oa]s?\b/i,
     /\bceleste(s)?\b/i,
-    /\bplanetas?\b/i,
     /\bestrellas?\b/i,
     /\bzodiaco\b/i,
     /\bhor[oó]scopo\b/i,
     /\bastrolog[ií]a\b|\bastrol[oó]gic[oa]s?\b/i,
     /\btr[aá]nsitos?\b/i,
     /\bretr[oó]grad[oa]\b/i,
-    /\bcarta natal\b|\bnatal\b/i,
+    /\bcarta natal\b/i,
   ],
 };
 
