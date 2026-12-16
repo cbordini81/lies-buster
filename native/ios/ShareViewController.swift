@@ -360,7 +360,20 @@ final class ShareViewController: UIViewController {
         var responder: UIResponder? = self
         while let current = responder {
             if let application = current as? UIApplication {
-                application.open(url, options: [:]) { opened in completion(opened) }
+                application.open(url, options: [:]) { opened in
+                    if opened {
+                        completion(true)
+                        return
+                    }
+                    // Asked again, once. The system can refuse the first request
+                    // while the share sheet is still dismissing itself, and the
+                    // second one — a third of a second later, sheet gone — lands.
+                    // Without this the person saw "could not be opened" on a
+                    // share that would have worked a moment later.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                        application.open(url, options: [:]) { second in completion(second) }
+                    }
+                }
                 return
             }
             responder = current.next

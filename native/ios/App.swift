@@ -30,6 +30,13 @@ var lbDiagnosticRequested = false
 // Written where the URL arrives and read once by the screen.
 var lbPendingShareText: String?
 
+// Where the same message waits on the app's own storage until the page has
+// actually taken it. These are the app's own defaults, not a container shared
+// with the extension, so this needs no capability. Without it a share was gone
+// for good whenever iOS killed or suspended the app between the link arriving
+// and the page being ready — which, on a cold start, is the whole first load.
+let lbPendingShareKey = "lbPendingShareText"
+
 func lbCaptureSharedText(from url: URL) {
     guard url.scheme == "liesbuster" else { return }
 
@@ -48,6 +55,9 @@ func lbCaptureSharedText(from url: URL) {
     // of the link are one definition instead of two that can disagree.
     guard let text = ShareLink.text(from: url) else { return }
     lbPendingShareText = text
+    // Written down as well, so the message survives the app being killed or
+    // suspended before the page has taken it. Cleared the moment it has.
+    UserDefaults.standard.set(text, forKey: lbPendingShareKey)
     // Read back by archive-and-upload.sh: the simulator opens a share link and
     // greps the device log for this line, which is what proves the link the
     // extension builds actually arrives in the app.
@@ -639,6 +649,16 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     private func deliverSharedText() {
         guard !shareInFlight else { return }
 
+        // A share the page never took is still on the device: the app was killed
+        // mid-handoff, or the first load outlasted the retries. It is taken up
+        // again here rather than lost, and only ever cleared once the page has
+        // answered that it has the text.
+        if lbPendingShareText == nil,
+           let kept = UserDefaults.standard.string(forKey: lbPendingShareKey),
+           !kept.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            lbPendingShareText = kept
+        }
+
         // 1. The text the share link itself carried. This is the path that needs
         //    nothing granted in the developer portal: the message travels in the
         //    URL, so there is no shared container and no capability to get wrong.
@@ -648,6 +668,10 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             deliverShared(text, attempt: 0) { [weak self] taken in
                 guard let self = self else { return }
                 self.shareInFlight = false
+                // The page has it now, so the copy kept on the device is
+                // cleared. A share it never took stays there and is offered
+                // again on the next launch instead of being lost.
+                if taken { UserDefaults.standard.removeObject(forKey: lbPendingShareKey) }
                 // A slow first load: kept for the next attempt, not lost — but
                 // only when nothing newer has arrived. A second share that landed
                 // during this handover was held by the in-flight guard, and
