@@ -14,6 +14,16 @@ import XCTest
 // run-share-sheet-test.sh runs this against a simulator, and
 // archive-and-upload.sh calls that script before it uploads: a build whose entry
 // is missing from the sheet stops there instead of shipping.
+//
+// One fault ran here and cost a whole build. Safari on a newer runtime did not
+// answer to the one name this test knew for its share control, so the harness
+// never got as far as opening the sheet — and the failure it printed ("Safari
+// never offered the share button") read exactly like an app missing from the
+// sheet, which is the one thing this test exists to tell apart. Two changes:
+// the control is now hunted for by identifier, by label, and behind the page
+// menu; and when the harness still cannot get to the question, it says so with
+// HARNESS: at the front of its own words, so the runner can report an answer it
+// could not get instead of a product that is broken.
 final class ShareSheetUITests: XCTestCase {
 
     // The app's bundle id, handed in by run-share-sheet-test.sh from the built
@@ -23,6 +33,10 @@ final class ShareSheetUITests: XCTestCase {
     }
 
     private let displayName = "Lies Buster"
+
+    // Printed at the front of every failure that is the machine's fault, not the
+    // app's. The runner greps for it and reports a different outcome.
+    private let harnessMark = "HARNESS:"
 
     override func setUp() {
         super.setUp()
@@ -36,35 +50,39 @@ final class ShareSheetUITests: XCTestCase {
         // A fresh simulator opens Safari on one welcome screen or another, and
         // each iOS version names its button differently. Every tap after it would
         // land on the wrong thing, so whatever is offered is got past first.
-        for label in ["Start Browsing", "Continue", "Not Now", "Done", "Close"] {
+        for label in ["Start Browsing", "Continue", "Not Now", "Done", "Close", "Allow", "Cancel"] {
             let button = safari.buttons[label]
             if button.waitForExistence(timeout: 3) { button.tap() }
         }
 
-        // Waiting on the share button is waiting on the page: Safari shows it
-        // once it has something to share.
-        let share = safari.buttons["ShareButton"]
-
-        // The page is normally already open: run-share-sheet-test.sh asks the
-        // simulator to open it before this test starts, so the address bar is
-        // never typed into. Typing is only the fallback — on a fresh simulator
-        // that field behaves differently between iOS versions, and an address
-        // that never got typed looks exactly like an app whose entry is missing.
-        if !share.waitForExistence(timeout: 25) {
+        // A page has to be loaded before Safari offers anything to share.
+        // run-share-sheet-test.sh opens one before this test starts, so the
+        // address bar is normally never touched; typing is only the fallback,
+        // because on a fresh simulator that field behaves differently between
+        // iOS versions.
+        let page = safari.staticTexts["Example Domain"]
+        if !page.waitForExistence(timeout: 30) {
             let addressBar = safari.textFields["Address"]
-            if addressBar.waitForExistence(timeout: 15) {
+            if addressBar.waitForExistence(timeout: 10) {
                 addressBar.tap()
-                safari.typeText("example.com")
-                let go = safari.buttons["Go"]
-                if go.waitForExistence(timeout: 3) { go.tap() } else { safari.typeText("\n") }
+                safari.typeText("example.com\n")
             }
+            _ = page.waitForExistence(timeout: 30)
         }
 
-        XCTAssertTrue(share.waitForExistence(timeout: 60), "Safari never offered the share button, so no page was loaded to share")
+        guard let share = shareControl(in: safari) else {
+            attach(safari.screenshot(), named: "0-harness-safari")
+            XCTFail(harnessMark + " Safari offered no share control on this runtime, so the sheet was never opened. This is the harness, not the app.")
+            return
+        }
         share.tap()
 
         let sheet = safari.otherElements["ActivityListView"]
-        XCTAssertTrue(sheet.waitForExistence(timeout: 25), "The share sheet never appeared")
+        guard sheet.waitForExistence(timeout: 25) else {
+            attach(safari.screenshot(), named: "0-harness-no-sheet")
+            XCTFail(harnessMark + " tapping Safari's share control opened no sheet. This is the harness, not the app.")
+            return
+        }
 
         // The app entries sit in a row that scrolls on a narrow screen, so the
         // entry is looked for and swiped for rather than assumed to be on the
@@ -91,6 +109,34 @@ final class ShareSheetUITests: XCTestCase {
 
         // And the other end: the app, in front, with the shared message in it.
         attach(app.screenshot(), named: "2-app-with-shared-message")
+    }
+
+    // Safari's share control, found the way the runtime actually names it.
+    //
+    // The identifier is stable on most versions and is tried first; when it is
+    // not there, the label is looked for; and when neither answers, the page
+    // menu is opened, because a newer Safari keeps sharing behind it. Returning
+    // nil is what makes the caller say "the harness", not "the app".
+    private func shareControl(in safari: XCUIApplication) -> XCUIElement? {
+        let direct = safari.buttons["ShareButton"]
+        if direct.waitForExistence(timeout: 20) { return direct }
+
+        let byName = safari.buttons
+            .matching(NSPredicate(format: "label ==[c] 'Share' OR label ==[c] 'Share…' OR identifier ==[c] 'share'"))
+            .firstMatch
+        if byName.waitForExistence(timeout: 10) { return byName }
+
+        let menu = safari.buttons
+            .matching(NSPredicate(format: "identifier CONTAINS[c] 'menu' OR label ==[c] 'Page Menu'"))
+            .firstMatch
+        if menu.waitForExistence(timeout: 5) {
+            menu.tap()
+            let inside = safari.buttons
+                .matching(NSPredicate(format: "label ==[c] 'Share' OR identifier ==[c] 'share'"))
+                .firstMatch
+            if inside.waitForExistence(timeout: 5) { return inside }
+        }
+        return nil
     }
 
     // A screenshot is an XCTAttachment. That is how a UI test keeps the pixels it
