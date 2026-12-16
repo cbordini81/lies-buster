@@ -179,7 +179,7 @@ fi
 #     unsigned can never reach an archive in the first place.
 PROJ="$SRCROOT/LiesBuster.xcodeproj/project.pbxproj"
 if [ -f "$PROJ" ]; then
-  EMBED_LINE="$(grep 'ShareExtension.appex in Embed App Extensions \*/ = {isa = PBXBuildFile' "$PROJ" | head -1)"
+  EMBED_LINE="$(grep -E 'ShareExtension\.appex in Embed (App|Foundation) Extensions \*/ = \{isa = PBXBuildFile' "$PROJ" | head -1)"
   case "$EMBED_LINE" in
     *CodeSignOnCopy*) ok "the extension is embedded with CodeSignOnCopy" ;;
     # Not fatal. Whether the generator writes this flag into the project file is
