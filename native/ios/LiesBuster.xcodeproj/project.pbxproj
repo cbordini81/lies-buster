@@ -147,10 +147,12 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = AA0000000000000000000029 /* Build configuration list for PBXNativeTarget "LiesBuster" */;
 			buildPhases = (
+				AA0000000000000000000067 /* Stamp a build number that cannot repeat */,
 				AA0000000000000000000019 /* Sources */,
 				AA0000000000000000000020 /* Frameworks */,
 				AA0000000000000000000021 /* Resources */,
 				AA0000000000000000000022 /* Embed App Extensions */,
+				AA0000000000000000000068 /* Stamp the same build number on the app */,
 				AA0000000000000000000039 /* Verify Share Extension */,
 			);
 			buildRules = (
@@ -294,6 +296,36 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
+		AA0000000000000000000067 /* Stamp a build number that cannot repeat */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Stamp a build number that cannot repeat";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "sh \"${SRCROOT}/stamp-build-number.sh\" pre\n";
+		};
+		AA0000000000000000000068 /* Stamp the same build number on the app */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Stamp the same build number on the app";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "sh \"${SRCROOT}/stamp-build-number.sh\" post\n";
+		};
 		AA0000000000000000000039 /* Verify Share Extension */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;

@@ -54,12 +54,16 @@ settings:
     # can only move forward: the number here must always be higher than the
     # highest version Apple has already approved.
     MARKETING_VERSION: "5.1"
-    # Apple already holds build number 9, and it refuses an upload that reuses
-    # a number it has seen ("must be higher than the previously uploaded
-    # version"). An archive made in Xcode takes this number as-is, so every
-    # attempt after 9 was refused at the very last step and never appeared in
-    # TestFlight. The build scripts override this with a timestamp, so this
-    # value only matters when archiving from Xcode: raise it before each run.
+    # N13 — NOT the number that ships. Apple refuses an upload that reuses a
+    # build number it has seen ("must be higher than the previously uploaded
+    # version"), and this is a fixed setting: an archive made in Xcode used to
+    # take it as-is, so every attempt after the first was refused at the very
+    # last step, after a successful archive and export, and never appeared in
+    # TestFlight. No build phase can change a build setting either, so the
+    # number that actually ships is stamped into the finished plists on every
+    # build by stamp-build-number.sh (see preBuildScripts below). The build
+    # scripts also pass their own timestamp on the command line. This value is
+    # only what a bundle would carry if neither step ran at all.
     CURRENT_PROJECT_VERSION: "17"
     # Keep this an iOS-only target. Left on, Xcode also offers "Mac (Designed
     # for iPad)", and Signing & Capabilities then shows a macOS section that
@@ -192,7 +196,26 @@ targets:
     #
     # The phase below only LOOKS at the finished bundle. A check cannot corrupt
     # the thing it checks, so this one stays.
+    # N13 — the build number Apple sees.
+    #
+    # This runs before the embed phase, so the two extension products are
+    # stamped while they are still in the build directory, and the embed phase
+    # signs them afterwards: the signature covers the stamped plist. It is the
+    # only place a number can be derived, because a build phase cannot change a
+    # build setting and the extensions are signed before the app's own phases.
+    preBuildScripts:
+      - name: Stamp a build number that cannot repeat
+        basedOnDependencyAnalysis: false
+        script: |
+          sh "${SRCROOT}/stamp-build-number.sh" pre
     postBuildScripts:
+      # The app is stamped after the embed phase and before Xcode signs it, with
+      # the same number the step above chose, so all three bundles match. It must
+      # stay ahead of the check below, which compares the numbers.
+      - name: Stamp the same build number on the app
+        basedOnDependencyAnalysis: false
+        script: |
+          sh "${SRCROOT}/stamp-build-number.sh" post
       - name: Verify Share Extension
         basedOnDependencyAnalysis: false
         script: |
