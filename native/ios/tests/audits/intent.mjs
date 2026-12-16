@@ -1,4 +1,4 @@
-// The App Intent audit — "Bust this" on the Action Button, Back Tap, the Lock
+// The App Intent audit — "Check a message" on the Action Button, Back Tap, the Lock
 // Screen, Siri and in Shortcuts.
 //
 // It was the fourth way into the app and the only one iOS lets a person bind to a
@@ -35,7 +35,14 @@ export default function auditIntent({ IOS, projectYml, pbx, start, check, stripC
   const phrases = [...intentSource.matchAll(/"([^"]*\\\(\.applicationName\)[^"]*)"/g)].map((m) => m[1]);
   check(phrases.length >= 3, `${phrases.length} Siri phrases, each naming the app`);
   check(/struct LiesBusterShortcuts: AppShortcutsProvider/.test(intentCode), 'it is published to Shortcuts and Siri');
-  check(/shortTitle: "Bust this"/.test(intentSource), 'it lists as "Bust this"');
+  // The wording has to be a plain instruction. "Bust this" was the brand's verb:
+  // no verb Siri knows, and "this" referring to nothing once it is spoken, so the
+  // phrase could not be matched. Held here so the working wording cannot quietly
+  // go back to the one that did not.
+  check(/static var title: LocalizedStringResource = "Check a message"/.test(intentSource),
+    'it is listed as "Check a message"');
+  check(/shortTitle: "Check message"/.test(intentSource), 'it lists as "Check message"');
+  check(phrases.every((p) => !/bust this/i.test(p)), 'no phrase is the one Siri could not match');
   // The rule the whole app is built on.
   check(!/deceptionAnalyze|Analysis\.create|URLSession|fetch\(/.test(intentCode),
     'it never analyses and never reaches the network');
