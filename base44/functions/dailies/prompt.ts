@@ -798,6 +798,15 @@ export function buildDailyPrompt(params: {
     scene: string;
     natalSign: string;
     natalRoom: string;
+    lunarReturn?: {
+      at: string;
+      time: string;
+      minutes: number | null;
+      sign: string;
+      degree: number;
+      house: number | null;
+      room: string;
+    } | null;
     aspects: {
       target: string;
       field: string;
@@ -860,11 +869,14 @@ export function buildDailyPrompt(params: {
     // writer is asked to explain one of them properly rather than mention all of
     // them, and an explanation needs the mechanism: what the point carries, where
     // that point lives in their chart, and what the contact is stirring.
-    moonToday && moonToday.aspects.length
+    moonToday
       ? `THE MOON TODAY — THE ONE PART OF THE SKY THAT IS DIFFERENT EVERY SINGLE MORNING, AND THE HEART OF THIS READING. It crosses one room of their own chart every two or three days and meets a different point of that chart every few hours, so its contacts are the only weather that turns over overnight: what it is doing today is what makes today's brief today's brief, and it is where this reading owes its detail.
 The Moon is crossing ${moonToday.sign} ${moonToday.degree}° today${moonToday.room ? `, in the room of ${moonToday.room} of their own chart${moonToday.scene ? ` — ${moonToday.scene}` : ''}` : ''}${moonToday.natalRoom ? `, and their own Moon was cast in the room of ${moonToday.natalRoom}` : ''}.
-What it meets in their own chart today, tightest first. Every line below is a fact about THIS member and THIS day and nobody else's:
+${moonToday.lunarReturn ? `THIS IS THE RETURN — THE ONE MORNING A MONTH IT COMES BACK TO WHERE IT STARTED, AND THE STRONGEST THING THE MOON DOES TO THIS CHART ALL MONTH: it is standing on the exact degree it held at their birth (${moonToday.lunarReturn.sign} ${moonToday.lunarReturn.degree}°, exact ${moonToday.lunarReturn.at}${moonToday.lunarReturn.room ? `), the degree that sits in the room of ${moonToday.lunarReturn.room} of their own chart` : ')'}. Read the whole brief around it: a cycle of their own is closing and the next one is opening, so today is the day to say what the last four weeks taught them and what they want the coming one to hold. It is said plainly as their own month coming back round to where it started, never in chart terms and never with a name for it, and it gets a full paragraph of the brief with the hour named inside it.` : ''}
+${moonToday.aspects.length
+  ? `What it meets in their own chart today, tightest first. Every line below is a fact about THIS member and THIS day and nobody else's:
 ${moonToday.aspects.map((a) => `  • ${a.aspect} to their natal ${a.target} (within ${a.orb}°, ${a.applying ? 'still building, not yet exact' : 'just past exact'}${a.exact ? ` — ${a.exact}` : ''}). What that point of their chart carries: ${a.mood || a.field}. It was cast in ${a.natalSign}${a.natalRoom ? ` and lives in the room of ${a.natalRoom}` : ''}. What this contact stirs: ${a.asks}.${a.trap ? ` What it gives them, or what it can catch them on: ${a.trap}.` : ''}`).join('\n')}`
+  : `It meets no point of their chart exactly today: it is only crossing that room, so the room itself is the whole of what it is doing — what that room of their life is asking of them while it passes through.`}`
       : '',
     `What the day is asking of their closeness with someone (private background — never name or hint at where this comes from, and never report on their heart or on how it is doing): ${love.note}`,
     bodyCare.active
@@ -957,8 +969,20 @@ ${moonToday.aspects.map((a) => `  • ${a.aspect} to their natal ${a.target} (wi
     // this one has to say what is happening to them, where in their life it is
     // happening, and why — because it is the only thing in the reading that is
     // theirs alone and new today.
-    moonToday && moonToday.aspects.length
-      ? `EXPLAIN WHAT THE MOON IS DOING TODAY — THIS IS THE PART THAT MUST BE SAID PROPERLY, AND IT IS NOT OPTIONAL ON A DAY THAT CARRIES IT: take the tightest one of the contacts listed under THE MOON TODAY, or two at the very most, and give it two or three full sentences of real explanation rather than a mention. First say what the day is stirring in them and what it is stirring it in — what that point of their own chart is and what it carries, in ordinary words, so they can see the mechanism and not only the mood. Then say where in their life it plays out: that is the room of their own chart the day is crossing, named in your own words and with something real in it. Then hand them the one move that takes it, inside a real moment from the parts above and inside the hour it peaks. A member should be able to finish the brief and say what today is actually doing to them, in their own life, and why. Do not list the contacts, do not count them, and never name the Moon, the point, the shape of the contact or the room as a chart term — the reading names none of it, it says the thing itself. One contact explained through beats four mentioned, and the explanation is the brief's spine, not a sentence to be traded away for an extra tip.`
+    moonToday
+      ? `EXPLAIN WHAT THE MOON IS DOING TODAY — THIS IS THE PART THAT MUST BE SAID PROPERLY, AND IT IS NOT OPTIONAL ON ANY DAY AT ALL. Three things are required of today's brief here, and a brief that leaves any of them out has failed:
+(1) WHERE IT IS. One sentence of the brief names the room of their own life this weather is moving through — today that is ${moonToday.room ? `${moonToday.room}${moonToday.scene ? ` (${moonToday.scene})` : ''}` : 'the room the note above names'} — in your own words, with something concrete happening in it, so the member can point at the part of their day it is talking about. Not a general remark about their mood, and not a clause folded into another subject: it is the mention this brief exists to carry.
+(2) WHAT IT MEETS. Take the tightest one of the contacts listed under THE MOON TODAY, or two at the very most, and give it two or three full sentences of real explanation rather than a mention: what the day is stirring in them, and what it is stirring it in — what that point of their own chart is and what it carries, in ordinary words, so they can see the mechanism and not only the mood.
+(3) WHAT IT MEANS. Hand them the one move that takes it, inside a real moment from the parts above and inside the hour it peaks.
+On a morning whose list of contacts is empty, (1) is the whole of it: name the room and what it is asking of them while it passes through, and let that sentence carry it. A member should be able to finish the brief and say what today is actually doing to them, in their own life, and why. Do not list the contacts, do not count them, and never name the Moon, the point, the shape of the contact or the room as a chart term — the reading names none of it, it says the thing itself. One contact explained through beats four mentioned, and the explanation is the brief's spine, not a sentence to be traded away for an extra tip.`
+      : '',
+
+    // The one morning a month the Moon is back on its own birth degree. It is the
+    // strongest thing the Moon does to a chart all month, so the brief is built
+    // around it rather than given one more line: a month closing, a month opening,
+    // and the hour it turns.
+    moonToday && moonToday.lunarReturn
+      ? `TODAY IS THE RETURN — THE ONE MORNING A MONTH IT HAPPENS, AND IT OUTRANKS EVERY OTHER NOTE IN THIS BRIEF: their own inner weather has come back to the exact place it stood when they were born (exact ${moonToday.lunarReturn.at} on their own clock). This is their own month beginning again, and the brief must carry it as exactly that: a cycle closing and the next one opening, what the last four weeks taught them that is worth keeping, what they would set down before it starts again, and the one thing they want the coming month to hold. The paragraph that carries it is its own paragraph and opens with it — two or three sentences, never a clause tucked inside another subject — and the hour is named on the page, and let the other notes sit inside it rather than beside it — and if the closing paragraph belongs to something else, this still gets its own paragraph earlier in the brief. Never use a name for it and never say it in chart terms: say the thing itself, their month coming back round to where it started and them standing at the beginning of a new one.`
       : '',
 
     `THE MOMENT IS THE ADVICE — LEAVE THE GENERAL LINE OUT: the notes carry both a general line about a part of life — work, money, words, the body, the heart — and the moment that line belongs to. Where a note says what today asks of them in their own chart — the shape the day arrives in, the room of their own life it lands in, how it goes best for them — that IS the substance of the advice: write it out for this member, inside that room and inside the hour the day gives it. Every advice line in the notes is private shorthand written for you, and none of it is wording for the page: put the instruction on the page inside the moment, in sentences of your own built from the member's own room, the parts of the moment and the hour, and leave the general line out. A sentence about a whole area of life with no moment attached is the padding this brief must not contain, and it is what makes two briefs written for two different people sound like the same brief. Never write any of the example sentences printed on this page, here or above: they illustrate a kind of sentence, they are not lines to use.`,

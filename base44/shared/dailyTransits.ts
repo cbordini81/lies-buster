@@ -1041,6 +1041,40 @@ export function computeDailyTransits(natal: any, when: DateTime) {
   // contact, whether it is still building, and the hour it is exact.
   const moonRow = sky.find((s) => s.body === 'Moon') || null;
   const natalMoonRoom = natalRoom('Moon');
+
+  // THE LUNAR RETURN — the one morning a month the Moon comes back to the exact
+  // degree it held when the member was born. It is the strongest thing the Moon
+  // does to a chart all month, and it is invisible unless it is looked for: the
+  // contact itself can be out of orb when the member wakes (the return can land at
+  // eleven at night), so it is not read off the contact list at all. It is read
+  // from the sky's own path across the member's day: the Moon runs forward without
+  // ever turning back, so if the distance to that degree changes sign between their
+  // midnight and the next one, the exact degree is met inside the day they are
+  // living. Without a birth time the natal Moon is a noon cast and can be most of a
+  // sign out, so the day itself would be a guess and nothing is claimed.
+  const lunarReturn = (() => {
+    const natalMoon = natal.planets?.Moon;
+    if (!timeKnown || !natalMoon || typeof natalMoon.longitude !== 'number') return null;
+    const dayStart = when.startOf('day');
+    const offStart = signedOffset(lonAt('Moon', julianDay(dayStart)), natalMoon.longitude, 0);
+    const offEnd = signedOffset(lonAt('Moon', julianDay(dayStart.plus({ days: 1 }))), natalMoon.longitude, 0);
+    const met = (offStart <= 0 && offEnd >= 0) || (offStart >= 0 && offEnd <= 0);
+    if (!met) return null;
+    // The hour it comes exact, walked onto the same way every other peak in the
+    // brief is, so the member can check it against their own clock.
+    const moment = timing({ body: 'Moon', targetLon: natalMoon.longitude, angle: 0 });
+    const room = natalRoom('Moon');
+    return {
+      at: moment ? moment.label : '',
+      time: moment ? moment.time : '',
+      minutes: moment ? moment.minutes : null,
+      sign: signOf(natalMoon.longitude),
+      degree: Math.round((natalMoon.longitude % 30) * 100) / 100,
+      house: room ? room.house : null,
+      room: room && room.house ? (HOUSE_FIELD as any)[room.house] || '' : '',
+    };
+  })();
+
   const moonAspects = contacts
     .filter((c) => c.body === 'Moon')
     // By orb, so "tightest first" is literally true: the contact the writer is
@@ -1087,6 +1121,9 @@ export function computeDailyTransits(natal: any, when: DateTime) {
           natalMoonRoom && natalMoonRoom.house
             ? (HOUSE_FIELD as any)[natalMoonRoom.house] || ''
             : '',
+        // Null on every ordinary morning, and the whole day on the one morning a
+        // month it is not: the writer is told to build the brief around it.
+        lunarReturn,
         aspects: moonAspects,
       }
     : null;
