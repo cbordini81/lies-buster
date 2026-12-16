@@ -267,7 +267,7 @@ final class ShareViewController: UIViewController {
     // over: a share with no text stays on this screen so it can say so rather
     // than opening the app on an empty box.
     private func autoOpenIfReady() {
-        guard !autoOpenFired, let text = sharedText, !isOpening else { return }
+        guard !autoOpenFired, sharedText != nil, !isOpening else { return }
         autoOpenFired = true
         // Whatever was shared, however long, it is handed over by opening the
         // app. Nothing waits here to be copied and nothing is put on the board.

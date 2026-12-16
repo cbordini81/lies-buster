@@ -112,8 +112,8 @@ const routes = [];
   has(shareVC, 'autoOpenIfReady()', 'opens the app without a second tap');
   has(shareVC, 'ShareLink.url(for: text)', 'carries the message in the link');
   ok(
-    (shareVC.match(/UIPasteboard\.general\.string\s*=/g) || []).length === 1,
-    'the extension writes the clipboard exactly once, and only over the cap'
+    !/UIPasteboard/.test(shareVC),
+    'the extension never touches the clipboard: the share is the only carrier'
   );
   has(shareVC, 'application.open(url, options: [:])', 'launches through UIApplication, the only call that answers');
 

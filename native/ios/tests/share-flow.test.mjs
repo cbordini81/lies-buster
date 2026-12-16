@@ -456,7 +456,7 @@ group('7. The extension launches the app (control flow traced in order)');
   };
 
   check('the share hands over by itself, once, and only when there is text', () => {
-    const guard = at('guard !autoOpenFired, let text = sharedText, !isOpening else { return }');
+    const guard = at('guard !autoOpenFired, sharedText != nil, !isOpening else { return }');
     const fired = at('autoOpenFired = true');
     const open = at('openApp()');
     ok(guard < fired && fired < open, 'guard must come before the flag and the launch');
