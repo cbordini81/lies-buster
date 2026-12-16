@@ -200,6 +200,19 @@ fi
 SWIFT_SDK_PATH="$(xcrun --sdk macosx --show-sdk-path 2>/dev/null || true)"
 SWIFT_SDK_VERSION="$(xcrun --sdk macosx --show-sdk-version 2>/dev/null || true)"
 
+# No compiler: on Linux it is a one-time download, not a decision to hand to a
+# person, so this fetches it and carries on. LB_NO_SWIFT_FETCH=1 stops that (an
+# offline or air-gapped machine), and then the stage fails with the command that
+# would fix it — never a skip.
+if [ -z "$SWIFTC" ] && [ "$(uname -s)" = "Linux" ] && [ -z "${LB_NO_SWIFT_FETCH:-}" ]; then
+  printf '  .... no Swift compiler — fetching one (one time, about 1 GB)\n'
+  if bash install-swift-linux.sh >/tmp/lb-swift-install.log 2>&1 && [ -x "$SWIFT_DEST/usr/bin/swiftc" ]; then
+    SWIFTC="$SWIFT_DEST/usr/bin/swiftc"
+  else
+    tail -3 /tmp/lb-swift-install.log 2>/dev/null
+  fi
+fi
+
 if [ -z "$SWIFTC" ] && [ -n "${LB_SKIP_SWIFT:-}" ]; then
   skip "the Swift decisions were stood down by LB_SKIP_SWIFT=1 — this build did NOT execute them"
 elif [ -z "$SWIFTC" ]; then
