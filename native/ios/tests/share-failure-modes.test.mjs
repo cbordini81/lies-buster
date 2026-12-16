@@ -98,7 +98,7 @@ must(String(ns.NSExtensionPrincipalClass).startsWith('ShareExtension.'),
 must(/^\s{2}ShareExtension:/m.test(yml), 'project.yml declares the extension as its own target');
 must(/type:\s*app-extension/.test(yml), 'that target is an app extension');
 must(/embed:\s*true/.test(yml) && /codeSign:\s*true/.test(yml), 'project.yml embeds it and re-signs it');
-must(/Embed App Extensions \*\/ = \{isa = PBXBuildFile;[^}]*CodeSignOnCopy/s.test(pbx),
+must(/Embed (?:App|Foundation) Extensions \*\/ = \{isa = PBXBuildFile;[^}]*CodeSignOnCopy/s.test(pbx),
   'the generated project copies it into PlugIns and signs it');
 must(/ShareExtension-Info\.plist/.test(pbx), 'the extension plist is in the build');
 
