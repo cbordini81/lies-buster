@@ -2,11 +2,16 @@ name: Runner probe
 on:
   workflow_dispatch:
 jobs:
-  linux:
-    runs-on: ubuntu-latest
-    steps:
-      - run: uname -a
   apple:
-    runs-on: macos-26
+    runs-on: macos-15
     steps:
-      - run: sw_vers
+      - name: Which Xcodes are on this image
+        run: |
+          sw_vers
+          echo "--- default developer dir ---"
+          xcode-select -p
+          xcodebuild -version
+          echo "--- installed Xcodes ---"
+          ls -d /Applications/Xcode*.app 2>/dev/null || true
+          echo "--- SDKs ---"
+          xcodebuild -showsdks 2>/dev/null | grep -i ios || true
