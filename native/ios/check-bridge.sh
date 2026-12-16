@@ -345,6 +345,22 @@ else
   rm -f "$AUDIT_LOG"
 fi
 
+# The frame itself, as its own gate: how it launches, what it does with a link,
+# what it does when iOS kills the page, the offline screen, the launch image and
+# the keyboard bundle's own identity. These were the parts of the shell no suite
+# had ever looked at, and six real faults were found in them (N3–N7, N9 in
+# native/KNOWN-ISSUES.md). It fails the archive rather than shipping them again.
+if command -v node >/dev/null 2>&1; then
+  FRAME_LOG="$(mktemp)"
+  if node tests/frame-fixes.test.mjs > "$FRAME_LOG" 2>&1; then
+    ok "the frame holds — $(grep -E '^  [0-9]+ checks' "$FRAME_LOG" | tail -1 | sed 's/^ *//')"
+  else
+    grep -E '^FAIL|^  FAILED' "$FRAME_LOG" || cat "$FRAME_LOG"
+    fail "a frame check failed — the archive would ship it (see native/KNOWN-ISSUES.md)"
+  fi
+  rm -f "$FRAME_LOG"
+fi
+
 # 12. The upload must name fastlane by its installed path, and the retry must
 #     fire for a job that was dropped before it ever started.
 #

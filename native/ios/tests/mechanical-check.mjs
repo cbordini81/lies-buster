@@ -287,6 +287,10 @@ const SUITES = [
   'native/ios/tests/selection-chip.test.mjs',
   'native/ios/tests/entry-routes.test.mjs',
   'native/ios/tests/project-graph.test.mjs',
+  // The frame itself: launch, links, a killed page, the offline screen, the
+  // launch image and the keyboard bundle's identity. Added after six real
+  // faults were found in parts of the shell no suite had ever looked at.
+  'native/ios/tests/frame-fixes.test.mjs',
   'scripts/audit-copy-and-links.mjs',
   'scripts/audit-app.mjs',
 ];
