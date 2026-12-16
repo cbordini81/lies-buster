@@ -34,6 +34,10 @@ final class ShareViewController: UIViewController {
     private var isOpening = false
     // Set when the message is too long to hand over inside the link.
     private var isOverLimit = false
+    // Set when the app could not be opened. The message is then offered for
+    // copying, and the next tap copies it — the board is never written on the
+    // extension's own initiative. See copyAndExplain.
+    private var isCopyOnTap = false
     // The handoff fires itself, once, as soon as the message is in hand. This
     // screen is then only a fallback for the rare case where iOS declines to
     // launch the app — and a silent failure is exactly the thing that must
@@ -288,9 +292,10 @@ final class ShareViewController: UIViewController {
     @objc private func openApp() {
         guard let text = sharedText, !isOpening else { return }
 
-        // Over the handover limit: copied by an explicit tap, which is what makes
-        // the system's paste question expected instead of intrusive.
-        if isOverLimit {
+        // Over the handover limit, or the app could not be opened: copied by an
+        // explicit tap, which is what makes the system's paste question expected
+        // instead of intrusive.
+        if isOverLimit || isCopyOnTap {
             UIPasteboard.general.string = text
             analyzeButton.setTitle("Copied — open the app", for: .normal)
             analyzeButton.isEnabled = false
@@ -345,15 +350,16 @@ final class ShareViewController: UIViewController {
     // is lost whichever route the person takes.
     private func copyAndExplain(_ why: String) {
         isOpening = false
-        if let text = sharedText {
-            UIPasteboard.general.string = text
-            statusLabel.text = "\(why) The message is copied — open Lies Buster and paste it in."
-        } else {
-            statusLabel.text = "\(why) Select the message above, copy it, then paste it in the app."
-        }
+        // Nothing is written to the board here. This runs on the automatic path
+        // as well as after a tap, and a share that quietly replaced what the
+        // person had copied — a password, an address — would be a worse failure
+        // than the one it is rescuing. The message is offered instead: one tap
+        // copies it, and that tap is what makes the paste expected.
+        isCopyOnTap = true
+        statusLabel.text = "\(why) Tap Copy message, then paste it in the app."
         analyzeButton.isEnabled = true
         analyzeButton.alpha = 1
-        analyzeButton.setTitle("Try again", for: .normal)
+        analyzeButton.setTitle("Copy message", for: .normal)
         statusLabel.isHidden = false
     }
 

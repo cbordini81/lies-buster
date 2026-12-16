@@ -274,13 +274,15 @@ function auditShareController(file) {
 
   // Over the cap, the message must be kept and copied by an explicit tap: the
   // only clipboard write in the whole extension, and never on the automatic path.
-  // Two writes, both deliberate: a message too long for the link, and a message
-  // the app could not be opened with. The second is the rescue that stops a
-  // failed launch from leaving the person told to paste something that was
-  // never put anywhere.
+  // One write, and it sits behind a tap the person made for it: the over-long
+  // message, and the message the app could not be opened with, both reach the
+  // clipboard only when they press the button that says so. A failed launch no
+  // longer strands the message, and nothing overwrites the board on its own.
   const pastes = [...text.matchAll(/UIPasteboard\.general\.string\s*=/g)];
-  check(pastes.length === 2, `two clipboard writes, both on a path the person took (${pastes.length})`);
-  check(/private func copyAndExplain/.test(text), 'a failed launch copies the message instead of stranding it');
+  const overLimit = text.indexOf('if isOverLimit {');
+  const firstPaste = pastes.length ? text.indexOf('UIPasteboard.general.string =') : -1;
+  check(pastes.length === 1 && firstPaste > overLimit, 'one clipboard write, and only after a tap that asks for it');
+  check(/private func copyAndExplain/.test(text), 'a failed launch offers the message instead of stranding it');
   check(/analyzeButton\.setTitle\("Copy message"/.test(text), 'an over-limit message offers Copy message');
 
   // The launch. extensionContext.open is documented for Today widgets and
