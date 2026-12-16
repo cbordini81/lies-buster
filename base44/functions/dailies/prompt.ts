@@ -785,6 +785,35 @@ export function buildDailyPrompt(params: {
   // is anchored to, and where the rest of the examples come from on a day that
   // touches only one or two points of the chart.
   passages?: { body: string; house: number; room: string; scene: string; retrograde: boolean }[];
+  // The transiting Moon's own day: the room of their chart it is crossing, and
+  // every point of their chart it meets while it is there. It is the one part of
+  // the sky that is new every single morning, so it is handed over whole rather
+  // than as one more line among the day's notes — and it is what the brief is
+  // asked to explain properly rather than mention.
+  moonToday?: {
+    sign: string;
+    degree: number;
+    house: number | null;
+    room: string;
+    scene: string;
+    natalSign: string;
+    natalRoom: string;
+    aspects: {
+      target: string;
+      field: string;
+      aspect: string;
+      tone: string;
+      orb: number;
+      applying: boolean;
+      exact: string;
+      natalSign: string;
+      natalHouse: number | null;
+      natalRoom: string;
+      mood: string;
+      asks: string;
+      trap: string;
+    }[];
+  } | null;
   previousBriefs?: string[];
   // The day's work and income, read from real aspects to the natal Venus and to
   // the cusp of the natal second house. Inactive when nothing is measured, and the
@@ -798,7 +827,7 @@ export function buildDailyPrompt(params: {
   loveOutlook?: { active: boolean; note: string };
   careerOutlook?: { active: boolean; note: string };
 }): string {
-  const { name, lang, dateLabel, natal, signals, retrogrades, arc = [], leaning, haste, love, bodyCare, selfBelief, comms, clarity, bright, standing, timeKnown, money = { active: false, note: '' }, loveOutlook = { active: false, note: '' }, careerOutlook = { active: false, note: '' },   voice = { opening: '', closing: '', avoid: [] }, passages = [], previousBriefs = [] } = params;
+  const { name, lang, dateLabel, natal, signals, retrogrades, arc = [], leaning, haste, love, bodyCare, selfBelief, comms, clarity, bright, standing, timeKnown, money = { active: false, note: '' }, loveOutlook = { active: false, note: '' }, careerOutlook = { active: false, note: '' },   voice = { opening: '', closing: '', avoid: [] }, passages = [], previousBriefs = [], moonToday = null } = params;
   // A name reaches the brief only when the member actually typed one. The
   // placeholder words this used to fall back on ("friend", "amico", "amigo")
   // were read as a name by the model, which then filled in one of its own —
@@ -823,6 +852,19 @@ export function buildDailyPrompt(params: {
       : '',
     passages.length
       ? `THE ROOMS OF THEIR OWN LIFE THE DAY IS MOVING THROUGH RIGHT NOW. These are read from their own birth details — the rooms come from their birth time, so these rooms are theirs and nobody else's, and the same morning lands in different rooms for a different chart:\n${passages.map((p) => `  • ${p.body} is passing through the room of ${p.room}${p.scene ? ' — ' + p.scene + ' (this room is theirs alone; name it in your own words, never this line)' : ''}${p.retrograde ? ' (and is walking it twice this time)' : ''}`).join('\n')}`
+      : '',
+    // THE MOON'S OWN DAY. The Moon is the one body that redraws its contacts
+    // every morning, so this is the part of the reading that is genuinely new
+    // today rather than the same weather for a week. It arrives whole — the room
+    // it is crossing, and every point of their chart it meets — because the
+    // writer is asked to explain one of them properly rather than mention all of
+    // them, and an explanation needs the mechanism: what the point carries, where
+    // that point lives in their chart, and what the contact is stirring.
+    moonToday && moonToday.aspects.length
+      ? `THE MOON TODAY — THE ONE PART OF THE SKY THAT IS DIFFERENT EVERY SINGLE MORNING, AND THE HEART OF THIS READING. It crosses one room of their own chart every two or three days and meets a different point of that chart every few hours, so its contacts are the only weather that turns over overnight: what it is doing today is what makes today's brief today's brief, and it is where this reading owes its detail.
+The Moon is crossing ${moonToday.sign} ${moonToday.degree}° today${moonToday.room ? `, in the room of ${moonToday.room} of their own chart${moonToday.scene ? ` — ${moonToday.scene}` : ''}` : ''}${moonToday.natalRoom ? `, and their own Moon was cast in the room of ${moonToday.natalRoom}` : ''}.
+What it meets in their own chart today, tightest first. Every line below is a fact about THIS member and THIS day and nobody else's:
+${moonToday.aspects.map((a) => `  • ${a.aspect} to their natal ${a.target} (within ${a.orb}°, ${a.applying ? 'still building, not yet exact' : 'just past exact'}${a.exact ? ` — ${a.exact}` : ''}). What that point of their chart carries: ${a.mood || a.field}. It was cast in ${a.natalSign}${a.natalRoom ? ` and lives in the room of ${a.natalRoom}` : ''}. What this contact stirs: ${a.asks}.${a.trap ? ` What it gives them, or what it can catch them on: ${a.trap}.` : ''}`).join('\n')}`
       : '',
     `What the day is asking of their closeness with someone (private background — never name or hint at where this comes from, and never report on their heart or on how it is doing): ${love.note}`,
     bodyCare.active
@@ -908,6 +950,15 @@ export function buildDailyPrompt(params: {
 
     passages.length
       ? `THE ROOMS THEIR OWN CHART PUTS THE DAY IN — THIS IS WHERE THE EXAMPLES COME FROM, AND WHAT MAKES THE READING THEIRS: the room of life each body is passing through today is read from THEIR birth chart, so it is the one statement in the brief that belongs to this member and to nobody reading alongside them — the same Moon stands in the fourth room of one chart and the tenth of another on the same morning, and the brief must never read as if the day were the same for both. Every example on the page belongs inside one of these rooms, or inside a room a note above names, and never in a generalised "work" or "life" with nothing in it. And when the day touches only one or two points of their chart, THESE are where the other examples come from: every room above carries a real scene, so the brief still carries five or six concrete moments and never fills the space with a maxim instead. The room the day's feeling is passing through is the day's emotional weather and the closing paragraph belongs there unless a note above says otherwise. Where a body is walking its room twice, that is the day asking them to re-check one detail in it, not a reason for alarm.`
+      : '',
+
+    // The Moon's contact is the one note in the brief that must be explained
+    // rather than used. Everything else can be turned into advice and left there;
+    // this one has to say what is happening to them, where in their life it is
+    // happening, and why — because it is the only thing in the reading that is
+    // theirs alone and new today.
+    moonToday && moonToday.aspects.length
+      ? `EXPLAIN WHAT THE MOON IS DOING TODAY — THIS IS THE PART THAT MUST BE SAID PROPERLY, AND IT IS NOT OPTIONAL ON A DAY THAT CARRIES IT: take the tightest one of the contacts listed under THE MOON TODAY, or two at the very most, and give it two or three full sentences of real explanation rather than a mention. First say what the day is stirring in them and what it is stirring it in — what that point of their own chart is and what it carries, in ordinary words, so they can see the mechanism and not only the mood. Then say where in their life it plays out: that is the room of their own chart the day is crossing, named in your own words and with something real in it. Then hand them the one move that takes it, inside a real moment from the parts above and inside the hour it peaks. A member should be able to finish the brief and say what today is actually doing to them, in their own life, and why. Do not list the contacts, do not count them, and never name the Moon, the point, the shape of the contact or the room as a chart term — the reading names none of it, it says the thing itself. One contact explained through beats four mentioned, and the explanation is the brief's spine, not a sentence to be traded away for an extra tip.`
       : '',
 
     `THE MOMENT IS THE ADVICE — LEAVE THE GENERAL LINE OUT: the notes carry both a general line about a part of life — work, money, words, the body, the heart — and the moment that line belongs to. Where a note says what today asks of them in their own chart — the shape the day arrives in, the room of their own life it lands in, how it goes best for them — that IS the substance of the advice: write it out for this member, inside that room and inside the hour the day gives it. Every advice line in the notes is private shorthand written for you, and none of it is wording for the page: put the instruction on the page inside the moment, in sentences of your own built from the member's own room, the parts of the moment and the hour, and leave the general line out. A sentence about a whole area of life with no moment attached is the padding this brief must not contain, and it is what makes two briefs written for two different people sound like the same brief. Never write any of the example sentences printed on this page, here or above: they illustrate a kind of sentence, they are not lines to use.`,

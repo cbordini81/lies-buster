@@ -212,6 +212,11 @@ export default async function (req) {
       // examples are anchored to, so the reading is this person's day and not a
       // description of the sky.
       passages: transits.passages,
+      // The Moon's own day, handed over whole: the room of their chart it is
+      // crossing and every point of that chart it meets today. It is the only
+      // part of the sky that is new every morning, and the brief is asked to
+      // explain it rather than mention it.
+      moonToday: transits.moonToday,
       previousBriefs,
     });
 

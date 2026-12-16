@@ -1023,6 +1023,70 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     avoid: pick(STOCK_PHRASES, seed, 7) || [],
   };
 
+  // THE MOON TODAY — the one body in the sky that is different every morning.
+  //
+  // The Moon moves about thirteen degrees a day and meets a different point of a
+  // chart every few hours, so its contacts are the only part of the sky that
+  // turns over between one reading and the next. Folded in among every other
+  // body's notes, though, the Moon arrived as one more line of advice: the note
+  // said what to do about it, and nothing said what the Moon was actually doing
+  // there, in which room of the member's own life it was doing it, or what the
+  // point it touched carries in their chart. That is the half a member can feel
+  // and cannot name, so it is handed over here whole, tightest first: the room
+  // the Moon is crossing, the room each natal point lives in, the shape of the
+  // contact, whether it is still building, and the hour it is exact.
+  const moonRow = sky.find((s) => s.body === 'Moon') || null;
+  const natalMoonRoom = natalRoom('Moon');
+  const moonAspects = contacts
+    .filter((c) => c.body === 'Moon')
+    // By orb, so "tightest first" is literally true: the contact the writer is
+    // told to explain is the one closest to exact, not merely the heaviest.
+    .sort((a, b) => a.orb - b.orb)
+    .slice(0, 4)
+    .map((c) => {
+      const room = natalRoom(c.target);
+      const praxis: any = (MOON_TO_NATAL as any)[c.target];
+      const moment = timing(c);
+      // Whether the Moon is still walking towards the point or has just gone
+      // past it. A contact that is building and one that has just broken are
+      // different days, and the brief reads differently for each.
+      const nowOff = Math.abs(signedOffset(lonAt('Moon', JD), c.targetLon, c.angle));
+      const laterOff = Math.abs(signedOffset(lonAt('Moon', JD + 1 / 24), c.targetLon, c.angle));
+      return {
+        target: c.target,
+        field: (TARGET_FIELD as any)[c.target] || '',
+        aspect: c.aspect,
+        tone: (ASPECT_TONE as any)[c.aspect] || '',
+        orb: c.orb,
+        applying: laterOff < nowOff,
+        exact: moment ? moment.label : '',
+        natalSign: room ? room.sign : '',
+        natalHouse: room && room.house ? room.house : null,
+        natalRoom: room && room.house ? (HOUSE_FIELD as any)[room.house] || '' : '',
+        mood: praxis ? praxis.field : '',
+        asks: praxis ? praxis.byAspect[c.aspect as MoonAspect] || '' : '',
+        trap: praxis ? (HARD.has(c.aspect) ? praxis.hard : praxis.soft) || '' : '',
+      };
+    });
+
+  const moonToday = moonRow
+    ? {
+        sign: moonRow.sign,
+        degree: moonRow.degree,
+        // Where the Moon is crossing in THEIR chart. Without a birth time the
+        // houses come from a noon cast, so the room is not claimed at all.
+        house: timeKnown ? moonRow.house : null,
+        room: timeKnown ? (HOUSE_FIELD as any)[moonRow.house] || '' : '',
+        scene: timeKnown ? (HOUSE_SCENES as any)[moonRow.house] || '' : '',
+        natalSign: natalMoonRoom ? natalMoonRoom.sign : '',
+        natalRoom:
+          natalMoonRoom && natalMoonRoom.house
+            ? (HOUSE_FIELD as any)[natalMoonRoom.house] || ''
+            : '',
+        aspects: moonAspects,
+      }
+    : null;
+
   return {
     date: when.toISODate(),
     sky,
@@ -1053,6 +1117,10 @@ export function computeDailyTransits(natal: any, when: DateTime) {
     // floor under the examples, and the part of the reading that belongs to this
     // chart alone.
     passages,
+    // The transiting Moon's own day: the room of their chart it is crossing and
+    // every point of that chart it meets while it is there. Handed over whole
+    // because it is the only part of the sky that is new every morning.
+    moonToday,
     voice,
     hardCount,
     softCount,
