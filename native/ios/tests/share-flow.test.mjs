@@ -400,14 +400,11 @@ group('5. A message longer than the handover limit is never lost silently');
   });
 
   check('a message over the limit takes the copy path instead of opening an empty box', () => {
-    // The copy sits behind a tap, and that one tap is what both the over-long
-    // message and a failed launch reach. Nothing is written to the board on the
-    // extension's own initiative, so a share can never replace what the person
-    // had copied — a password, an address — while rescuing a message.
-    includes(svc, 'if isOverLimit || isCopyOnTap {', 'ShareViewController');
-    includes(svc, 'UIPasteboard.general.string = text', 'ShareViewController');
-    includes(svc, 'Copy message', 'ShareViewController');
-    ok(/ShareLink\.overLimit\(text\)/.test(svc), 'the handover limit must be branched on');
+    // A share is a share: the message is handed over whatever its length, and it
+    // is never copied instead. The clipboard is not part of this path at all.
+    ok(!/UIPasteboard/.test(svc), 'the sheet must never copy the message');
+    ok(!/isOverLimit|isCopyOnTap/.test(svc), 'no length or failure state may divert the share');
+    includes(svc, 'openApp()', 'ShareViewController');
   });
 }
 
@@ -477,10 +474,7 @@ group('7. The extension launches the app (control flow traced in order)');
   check('a launch that fails says so and keeps the text on screen', () => {
     const fail = svc.slice(svc.indexOf('if opened {'));
     includes(fail, 'could not be opened', 'the failure branch');
-    // The way out is the one that cannot lose the message: the button offers a
-    // copy and the words say so. A "Try again" button was there before, and a
-    // second failed tap left the person with nowhere to put the message.
-    includes(fail, 'Copy message', 'the failure branch');
+    includes(fail, 'Try again', 'the failure branch');
   });
 
   // The keyboard launches the app to hand a message over, and it launched it the

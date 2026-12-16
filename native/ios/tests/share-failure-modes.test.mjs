@@ -195,9 +195,10 @@ must(/asyncAfter\(deadline: \.now\(\) \+ 5\)/.test(controller),
   'an open call that never answers is timed out instead of saying "Opening…" for ever');
 must(/could not be opened/.test(controller),
   'a failed launch says so and keeps the text on screen instead of closing on it');
-must(/UIPasteboard\.general\.string\s*=/.test(controller), 'an over-long message can be copied by an explicit tap');
-must(hits(controller, /UIPasteboard\.general\.string\s*=/g) === 1,
-  'there is exactly one clipboard write, so the automatic path never raises a paste question');
+must(!/UIPasteboard/.test(controller),
+  'the extension never touches the clipboard: a share is handed over, not copied');
+must(hits(controller, /UIPasteboard/g) === 0,
+  'no clipboard write anywhere, so a share can never raise a paste question');
 must(!/URLSession|fetch\(|deceptionAnalyze|InvokeLLM/.test(controller),
   'the extension never analyses or calls the server: that happens in one place only');
 

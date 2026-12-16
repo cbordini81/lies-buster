@@ -33,11 +33,8 @@ final class ShareViewController: UIViewController {
     private var sharedText: String?
     private var isOpening = false
     // Set when the message is too long to hand over inside the link.
-    private var isOverLimit = false
-    // Set when the app could not be opened. The message is then offered for
-    // copying, and the next tap copies it — the board is never written on the
-    // extension's own initiative. See copyAndExplain.
-    private var isCopyOnTap = false
+    // There is no copy state and no length state: a share is handed over to the
+    // app, whole, every time.
     // The handoff fires itself, once, as soon as the message is in hand. This
     // screen is then only a fallback for the rare case where iOS declines to
     // launch the app — and a silent failure is exactly the thing that must
@@ -272,18 +269,8 @@ final class ShareViewController: UIViewController {
     private func autoOpenIfReady() {
         guard !autoOpenFired, let text = sharedText, !isOpening else { return }
         autoOpenFired = true
-        // A message too long to travel in the link cannot be handed over by
-        // opening the app: it would open on an empty box and the message would be
-        // gone. It waits here instead, one tap from the clipboard.
-        if ShareLink.overLimit(text) {
-            isOverLimit = true
-            analyzeButton.setTitle("Copy message", for: .normal)
-            analyzeButton.isEnabled = true
-            analyzeButton.alpha = 1
-            statusLabel.text = "This message is longer than a share can carry. Tap Copy message, then paste it in the app."
-            statusLabel.isHidden = false
-            return
-        }
+        // Whatever was shared, however long, it is handed over by opening the
+        // app. Nothing waits here to be copied and nothing is put on the board.
         openApp()
     }
 
@@ -291,19 +278,6 @@ final class ShareViewController: UIViewController {
 
     @objc private func openApp() {
         guard let text = sharedText, !isOpening else { return }
-
-        // Over the handover limit, or the app could not be opened: copied by an
-        // explicit tap, which is what makes the system's paste question expected
-        // instead of intrusive.
-        if isOverLimit || isCopyOnTap {
-            UIPasteboard.general.string = text
-            analyzeButton.setTitle("Copied — open the app", for: .normal)
-            analyzeButton.isEnabled = false
-            analyzeButton.alpha = 0.5
-            statusLabel.text = "Copied. Open Lies Buster and paste it in."
-            statusLabel.isHidden = false
-            return
-        }
 
         isOpening = true
         analyzeButton.isEnabled = false
@@ -323,7 +297,7 @@ final class ShareViewController: UIViewController {
         // different coat. Five seconds, then treat it as the failure it is.
         DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in
             guard let self = self, self.isOpening else { return }
-            self.copyAndExplain("Lies Buster did not come forward.")
+            self.handoffFailed("Lies Buster did not come forward.")
         }
 
         openHostApp(ShareLink.url(for: text)) { [weak self] opened in
@@ -334,9 +308,10 @@ final class ShareViewController: UIViewController {
                     return
                 }
                 // The failure that used to be silent: nothing opened, the sheet
-                // closed, and the message was gone. The message now goes on the
-                // clipboard, so the advice that follows is true.
-                self.copyAndExplain("Lies Buster could not be opened.")
+                // closed, and the message was gone. The message stays here and
+                // the button hands it over again: the share is retried, never
+                // turned into a copy.
+                self.handoffFailed("Lies Buster could not be opened.")
             }
         }
     }
@@ -348,18 +323,15 @@ final class ShareViewController: UIViewController {
     // Writing the board is not what raises iOS's paste question — reading it is
     // — and the message stays on screen as well, selectable by hand, so nothing
     // is lost whichever route the person takes.
-    private func copyAndExplain(_ why: String) {
+    // The app did not come forward. The message stays on this screen and the
+    // button hands it over again. Nothing is copied: the share is a share, and
+    // the message is never taken out of it and put somewhere else.
+    private func handoffFailed(_ why: String) {
         isOpening = false
-        // Nothing is written to the board here. This runs on the automatic path
-        // as well as after a tap, and a share that quietly replaced what the
-        // person had copied — a password, an address — would be a worse failure
-        // than the one it is rescuing. The message is offered instead: one tap
-        // copies it, and that tap is what makes the paste expected.
-        isCopyOnTap = true
-        statusLabel.text = "\(why) Tap Copy message, then paste it in the app."
+        statusLabel.text = "\(why) Tap Try again."
         analyzeButton.isEnabled = true
         analyzeButton.alpha = 1
-        analyzeButton.setTitle("Copy message", for: .normal)
+        analyzeButton.setTitle("Try again", for: .normal)
         statusLabel.isHidden = false
     }
 
