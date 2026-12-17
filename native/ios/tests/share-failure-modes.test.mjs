@@ -91,10 +91,16 @@ must(ext.CFBundlePackageType === 'XPC!', 'the extension declares itself an XPC b
 must(!('NSExtensionMainStoryboard' in ns), 'no storyboard is named, so the programmatic controller is used');
 must(/final class ShareViewController: UIViewController/.test(controller),
   'the class the plist names exists in the source');
-must(String(ns.NSExtensionPrincipalClass).endsWith('.ShareViewController'),
-  'the principal class names that controller', String(ns.NSExtensionPrincipalClass));
-must(String(ns.NSExtensionPrincipalClass).startsWith('ShareExtension.'),
-  'it is module-qualified, so iOS resolves it', String(ns.NSExtensionPrincipalClass));
+// The name iOS looks the class up by. Either form resolves: the module-qualified
+// one, or the bare name the class pins itself with @objc(...). A bare name is
+// only safe when that attribute is present — without it the class's ObjC name
+// depends on the product module, and a module rename would leave iOS with
+// nothing to launch, silently.
+const principal = String(ns.NSExtensionPrincipalClass);
+must(principal.endsWith('.ShareViewController'),
+  'the principal class names that controller', principal);
+must(principal.startsWith('ShareExtension.') || /@objc\(ShareViewController\)/.test(controller),
+  'it resolves without depending on the module name', principal);
 must(/^\s{2}ShareExtension:/m.test(yml), 'project.yml declares the extension as its own target');
 must(/type:\s*app-extension/.test(yml), 'that target is an app extension');
 must(/embed:\s*true/.test(yml) && /codeSign:\s*true/.test(yml), 'project.yml embeds it and re-signs it');

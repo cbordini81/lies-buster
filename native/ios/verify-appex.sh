@@ -74,7 +74,16 @@ case "$PRINCIPAL" in
        # word. The old check passed it, because that text contains a dot.
        bad "principal class still carries an unresolved build variable ('$PRINCIPAL') — iOS will never find that class" ;;
   *.*) ok "principal class is $PRINCIPAL" ;;
-  *)   bad "principal class '$PRINCIPAL' is not module-qualified" ;;
+  *)
+       # A bare name is resolved through the class's ObjC name, which the class
+       # states itself with @objc(...). That name no longer depends on the
+       # product module, so renaming the module can never leave iOS looking for
+       # a class that does not exist.
+       if grep -q "@objc($PRINCIPAL)" "${SRCROOT}/ShareViewController.swift" 2>/dev/null; then
+         ok "principal class is $PRINCIPAL, pinned in the class with @objc"
+       else
+         bad "principal class '$PRINCIPAL' is neither module-qualified nor declared with @objc($PRINCIPAL) on the class — iOS would find nothing to launch"
+       fi ;;
 esac
 
 # 4. The rule that decides whether the entry is shown for a shared message.
