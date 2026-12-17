@@ -9,6 +9,8 @@ import PullToRefresh from "@/components/PullToRefresh";
 import ReadingShare from "@/components/ReadingShare";
 import useSaveBirthDetails from "@/hooks/useSaveBirthDetails";
 import { getAccessStatus, hasAccess } from "@/lib/accessCheck";
+import { saveGuestBirthDetails } from "@/lib/birthDetails";
+import { visitorId, deviceKey } from "@/lib/visitorTracking";
 import { useAuth } from "@/lib/AuthContext";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
@@ -181,26 +183,37 @@ export default function Dailies() {
     // fails never costs the brief.
     // Saved optimistically: the profile carries the new details at once, so
     // the scroll and the next cast read them without a re-fetch.
-    saveBirth.mutate({
-      date: person.date,
-      time: person.time,
-      place: person.place,
-      lat: person.lat,
-      lon: person.lon,
-      timezone: person.timezone,
-    });
+    if (isAuthenticated) {
+      saveBirth.mutate({
+        date: person.date,
+        time: person.time,
+        place: person.place,
+        lat: person.lat,
+        lon: person.lon,
+        timezone: person.timezone,
+      });
+    } else {
+      // A visitor has no profile to keep their details on, so their own browser
+      // keeps them: the second and third briefs open already written.
+      saveGuestBirthDetails(person);
+    }
     try {
       const res = await base44.functions.invoke("dailies", {
         person,
         lang,
         // The member's own day: the brief turns over at their midnight, not UTC's.
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        // A visitor is metered on the device that asked, so the three free
+        // briefs follow the person rather than the network they are on.
+        visitor_key: visitorId(),
+        device_key: deviceKey(),
       });
       const data = res?.data || {};
       if (data.error) {
         // A refused cast is a state of access, not a fault of the day: the gate
         // says it in the member's own language instead of the server's English.
         if (data.errorCode === "sign_in_required") setRefusedGate("signin");
+        else if (data.errorCode === "guest_limit_reached") setRefusedGate("guestLimit");
         else if (data.errorCode === "subscription_required") setRefusedGate("expired");
         else setError(ERROR_KEYS[data.errorCode] ? t(ERROR_KEYS[data.errorCode]) : t("dailies.failed"));
       } else if (!formSigRef.current || formSigRef.current === castSig.current) {
@@ -215,7 +228,9 @@ export default function Dailies() {
     } catch (e) {
       const status = e?.response?.status || e?.status;
       if (status === 401) setRefusedGate("signin");
-      else if (status === 403) setRefusedGate("expired");
+      // A 403 is a visitor whose three are spent, or a member whose access has
+      // ended: the screen answers with the one that matches who is reading.
+      else if (status === 403) setRefusedGate(isAuthenticated ? "expired" : "guestLimit");
       else setError(t("dailies.failed"));
     }
     setLoading(false);
@@ -250,12 +265,13 @@ export default function Dailies() {
     return () => clearInterval(id);
   }, [guidance, readingDate]);
 
-  // An account is the only thing asked for up front: a member who has not
-  // subscribed still reads one brief a day, and it is the server that says when
+  // A visitor is no longer sent to sign in up front: they read three briefs
+  // first, and it is the server that says when those three are spent. A member
+  // who has not subscribed still reads one brief a day, and the server says when
   // that one has been read.
   const gate =
     refusedGate ||
-    (!isAuthenticated ? "signin" : entitled === null ? "checking" : null);
+    (isAuthenticated && entitled === null ? "checking" : null);
 
   return (
     <PullToRefresh onRefresh={refresh}>

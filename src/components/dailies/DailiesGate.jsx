@@ -1,13 +1,13 @@
 import React from "react";
-import { Loader2, Lock, LogIn } from "lucide-react";
+import { Loader2, Lock, LogIn, Sparkles } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { CANDY, CANDY_CSS, CANDY_STRIP, CANDY_SURFACE } from "@/components/dailies/candyTheme";
 
-// What the Dailies screen shows when the day's brief is not open to the member
-// reading it: a signed-out visitor is sent to sign in, an expired member is
-// shown the road to the plans, and neither is asked to fill in a form that
-// cannot be cast. Same Candy Confetti surface as the scroll, so the gate reads
-// as part of Dailies rather than as an error.
+// What the Dailies screen shows when the day's brief is not open to the person
+// reading it: a visitor who has read their three free briefs is invited to open
+// an account, an expired member is shown the road to the plans, and neither is
+// asked to fill in a form that cannot be cast. Same Candy Confetti surface as
+// the scroll, so the gate reads as part of Dailies rather than as an error.
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 
@@ -17,10 +17,12 @@ export default function DailiesGate({ mode, onSignIn, onUpgrade }) {
   const copy =
     mode === "signin"
       ? { title: t("dailies.gateSignInTitle"), body: t("dailies.gateSignInBody"), cta: t("dailies.gateSignInCta") }
-      : { title: t("dailies.gateExpiredTitle"), body: t("dailies.gateExpiredBody"), cta: t("dailies.gateExpiredCta") };
+      : mode === "guestLimit"
+        ? { title: t("dailies.gateGuestLimitTitle"), body: t("dailies.gateGuestLimitBody"), cta: t("dailies.gateGuestLimitCta") }
+        : { title: t("dailies.gateExpiredTitle"), body: t("dailies.gateExpiredBody"), cta: t("dailies.gateExpiredCta") };
 
-  const Icon = mode === "signin" ? LogIn : Lock;
-  const act = mode === "signin" ? onSignIn : onUpgrade;
+  const Icon = mode === "signin" ? LogIn : mode === "guestLimit" ? Sparkles : Lock;
+  const act = mode === "signin" || mode === "guestLimit" ? onSignIn : onUpgrade;
 
   return (
     <div className="dailies-candy relative rounded-[24px] p-2 sm:rounded-[30px] sm:p-[10px]" style={CANDY_SURFACE}>

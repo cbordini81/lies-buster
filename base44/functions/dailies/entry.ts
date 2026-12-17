@@ -37,6 +37,30 @@ import { buildDailyPrompt, LANGUAGE_RETRY, BANNED_RETRY, TONE_RETRY, STOCK_RETRY
 // brief.
 const rateLimitOk = createRateLimiter(20);
 
+// A visitor with no account reads three briefs in total: the free look at what
+// the day's reading actually is. An account keeps their details and their
+// briefs, and a membership keeps the brief opening every morning. Each brief is
+// kept as its own record so the count survives a restart — and it never resets.
+// Three means three.
+const GUEST_FREE_LIMIT = 3;
+
+// The three belong to the person, not to the address they came from: a carrier,
+// an office or public wi-fi puts dozens of strangers behind one address. The
+// count follows the device behind the browser, and the address keeps a daily
+// ceiling of its own so a script cannot take unlimited briefs.
+const GUEST_IP_DAILY_CEILING = 60;
+
+// A visitor's briefs are counted together without keeping anything about them:
+// the seed is hashed and only the hash is stored.
+async function hashKey(seed: string): Promise<string> {
+  const bytes = new TextEncoder().encode(seed);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest))
+    .slice(0, 16)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
 // The vintage of the briefs this reader writes. Bumping it retires the briefs
 // filed under an older wording, so a correction reaches the members who already
 // read that day's brief instead of them reading yesterday's version of it until
@@ -54,15 +78,39 @@ export default async function (req) {
 
     let user = null;
     try { user = await base44.auth.me(); } catch {}
+
+    const body = await req.json().catch(() => ({}));
+
+    // Who is asking. A member is identified by their session. A visitor with no
+    // account is metered instead — three briefs in total — and the count follows
+    // the device behind the browser, so clearing the browser earns nothing new.
+    // A caller that says nothing at all about itself is refused, so this endpoint
+    // cannot be used as a free model.
+    const visitorKey =
+      typeof body?.visitor_key === 'string' && /^[a-z0-9]{8,64}$/i.test(body.visitor_key.trim())
+        ? body.visitor_key.trim()
+        : '';
+    const deviceKey =
+      typeof body?.device_key === 'string' && /^[a-z0-9]{8,64}$/i.test(body.device_key.trim())
+        ? body.device_key.trim()
+        : '';
+    let guest: { key: string; ipKey: string } | null = null;
     if (!user?.id) {
-      return Response.json({ errorCode: 'sign_in_required', error: 'Sign in to receive your daily brief.' }, { status: 401 });
+      const guestKey = deviceKey
+        ? await hashKey(`guest-device:${deviceKey}`)
+        : visitorKey
+          ? await hashKey(`guest-browser:${visitorKey}`)
+          : '';
+      if (!guestKey) {
+        return Response.json({ errorCode: 'sign_in_required', error: 'Sign in to receive your daily brief.' }, { status: 401 });
+      }
+      guest = { key: guestKey, ipKey: await hashKey(`guest-ip:${getClientIP(req)}`) };
     }
 
     // Subscribed, or inside the one-time free week. A member with neither still
     // reads one brief a day — see below — so access is read, not enforced, here.
-    const fullAccess = await hasFullAccess(base44, user);
+    const fullAccess = user?.id ? await hasFullAccess(base44, user) : false;
 
-    const body = await req.json().catch(() => ({}));
     const person = body?.person;
     if (!person?.date) {
       return Response.json({ error: 'Date and place of birth are required' }, { status: 400 });
@@ -85,8 +133,8 @@ export default async function (req) {
     // account's own name is used, so a brief is never cast without one.
     const memberName =
       (typeof person.name === 'string' ? person.name : '').trim() ||
-      (user.display_name || '').trim() ||
-      (user.full_name || '').trim();
+      (user?.display_name || '').trim() ||
+      (user?.full_name || '').trim();
 
     // The details this brief is read from, handed back with it. The screen shows
     // them under the brief, so the chart behind the words is never a mystery and
@@ -126,21 +174,55 @@ export default async function (req) {
     // written before a correction was made — and a correction nobody can see is
     // no correction at all.
     const chartKey = [person.date, person.time || '', natal.latitude, natal.longitude, BRIEF_VINTAGE].join('|');
-    const filed = await base44.asServiceRole.entities.DailyBrief.filter({
-      user_id: user.id,
-      date: readingDate,
-      lang,
-      chart_key: chartKey,
-    });
+    // A visitor's brief is filed against their own browser and their own day, so
+    // opening the app again the same day reads it back without spending another
+    // of the three: only a new day costs one.
+    const filed = guest
+      ? await base44.asServiceRole.entities.GuestDaily.filter({
+          key: guest.key,
+          date: readingDate,
+          lang,
+          chart_key: chartKey,
+        })
+      : await base44.asServiceRole.entities.DailyBrief.filter({
+          user_id: user.id,
+          date: readingDate,
+          lang,
+          chart_key: chartKey,
+        });
     if (filed?.length) {
       return Response.json({ guidance: filed[0].guidance, date: readingDate, chart: readFor });
+    }
+
+    // The visitor's three. Counted from the records themselves rather than from
+    // an aggregate, which can lag a write that has just landed. The address
+    // carries a daily ceiling on top, so a script cannot take the allowance
+    // without end.
+    if (guest) {
+      const spentPage = await base44.asServiceRole.entities.GuestDaily.filter(
+        { key: guest.key },
+        { limit: GUEST_FREE_LIMIT + 2 },
+      );
+      const spent = spentPage?.items?.length ?? 0;
+      const dayAgo = new Date(Date.now() - 864e5).toISOString();
+      const fromAddress = await base44.asServiceRole.entities.GuestDaily.filter(
+        { ip_key: guest.ipKey, created_date: { $gte: dayAgo } },
+        { limit: GUEST_IP_DAILY_CEILING + 2 },
+      );
+      const ipUsed = fromAddress?.items?.length ?? 0;
+      if (spent >= GUEST_FREE_LIMIT || ipUsed > GUEST_IP_DAILY_CEILING) {
+        return Response.json(
+          { errorCode: 'guest_limit_reached', error: 'You have used your three free daily briefs.' },
+          { status: 403 },
+        );
+      }
     }
 
     // One brief a day, until they subscribe. The one written for this member's
     // own day is theirs for the rest of it, but asking for another — in the other
     // language, or after correcting the details — is where a subscription is what
     // opens a second reading, because for this member one day holds one brief.
-    if (!fullAccess) {
+    if (!fullAccess && !guest) {
       const filedToday = await base44.asServiceRole.entities.DailyBrief.filter({
         user_id: user.id,
         date: readingDate,
@@ -168,10 +250,17 @@ export default async function (req) {
       // briefs rather than fetching the newest rows and sorting them out here, or
       // a member who has read a couple of charts in the same day would push
       // yesterday out of the page and be sent yesterday's wording again.
-      const recent = await base44.asServiceRole.entities.DailyBrief.filter(
-        { user_id: user.id, lang, date: { $lt: readingDate } },
-        { sort: '-date', limit: 2 },
-      );
+      const recent = guest
+        ? await base44.asServiceRole.entities.GuestDaily.filter(
+            { key: guest.key, lang, date: { $lt: readingDate } },
+            { sort: '-date', limit: 2 },
+          )
+        : user?.id
+          ? await base44.asServiceRole.entities.DailyBrief.filter(
+              { user_id: user.id, lang, date: { $lt: readingDate } },
+              { sort: '-date', limit: 2 },
+            )
+          : { items: [] };
       const list = Array.isArray(recent) ? recent : (recent?.items || []);
       previousBriefs = list
         .filter((b: any) => b?.guidance)
@@ -573,14 +662,27 @@ export default async function (req) {
     // costs the member nothing: the brief is written and is returned all the same,
     // and the next visit writes that day's brief again.
     try {
-      await base44.asServiceRole.entities.DailyBrief.create({
-        user_id: user.id,
-        date: readingDate,
-        lang,
-        chart_key: chartKey,
-        timezone: zone || 'UTC',
-        guidance,
-      });
+      if (guest) {
+        // The visitor's brief is kept as the record of one of their three, and as
+        // the brief they read back when they return to the same day.
+        await base44.asServiceRole.entities.GuestDaily.create({
+          key: guest.key,
+          ip_key: guest.ipKey,
+          date: readingDate,
+          lang,
+          chart_key: chartKey,
+          guidance,
+        });
+      } else {
+        await base44.asServiceRole.entities.DailyBrief.create({
+          user_id: user.id,
+          date: readingDate,
+          lang,
+          chart_key: chartKey,
+          timezone: zone || 'UTC',
+          guidance,
+        });
+      }
     } catch (err) {
       console.warn('dailies: could not file the day\'s brief', { message: (err as any)?.message });
     }

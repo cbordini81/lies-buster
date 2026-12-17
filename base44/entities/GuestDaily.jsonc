@@ -1,0 +1,71 @@
+{
+  "name": "GuestDaily",
+  "type": "object",
+  "properties": {
+    "key": {
+      "type": "string",
+      "description": "A hashed fingerprint of the device behind the browser that asked, so one visitor's three free briefs are counted together without keeping anything about them. A browser that sends no device key is counted by the hash of its own browser key instead"
+    },
+    "ip_key": {
+      "type": "string",
+      "description": "A hashed fingerprint of the connection this free brief came from, kept beside the device's own key so one crowded network cannot be used to take unlimited free briefs. Never the address itself"
+    },
+    "date": {
+      "type": "string",
+      "description": "The visitor's own calendar date (YYYY-MM-DD) the brief belongs to, so opening the app again the same day reads the brief back instead of spending another of the three"
+    },
+    "lang": {
+      "type": "string",
+      "enum": [
+        "en",
+        "it",
+        "es"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "purple"
+      ],
+      "description": "The language the brief was written in"
+    },
+    "chart_key": {
+      "type": "string",
+      "description": "The birth details the brief was read from, so corrected details are never answered with the old chart's brief"
+    },
+    "guidance": {
+      "type": "string",
+      "description": "The brief itself, exactly as the visitor read it"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "An optional note about this visitor's free brief, kept for the owner's own record"
+    }
+  },
+  "required": [
+    "key",
+    "date"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

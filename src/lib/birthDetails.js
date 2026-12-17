@@ -42,6 +42,49 @@ export async function saveBirthDetails(details) {
   await base44.auth.updateMe(birthDetailFields(details));
 }
 
+// A visitor with no account has no profile to keep their details on, so their
+// own browser keeps them. It is what makes the free briefs usable: the second
+// and third open with the scroll already written instead of asking for the same
+// date of birth again.
+const GUEST_BIRTH_KEY = "lb_guest_birth";
+
+export function readGuestBirthDetails() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(GUEST_BIRTH_KEY) || "null");
+    if (!saved?.date) return null;
+    const lat = num(saved.lat);
+    const lon = num(saved.lon);
+    return {
+      date: saved.date || "",
+      time: saved.time || "",
+      place: saved.place || "",
+      coords: lat !== null && lon !== null ? { lat, lon, timezone: saved.timezone || "" } : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function saveGuestBirthDetails(details) {
+  if (!details?.date) return;
+  try {
+    localStorage.setItem(
+      GUEST_BIRTH_KEY,
+      JSON.stringify({
+        date: details.date,
+        time: details.time || "",
+        place: details.place || "",
+        lat: num(details.lat),
+        lon: num(details.lon),
+        timezone: details.timezone || "",
+      })
+    );
+  } catch {
+    // A browser that refuses storage costs the visitor nothing: the scroll is
+    // simply empty next time.
+  }
+}
+
 /**
  * The other person in a two-chart reading — the synastry partner, the twin
  * flame — kept on the member's own profile beside their own details, so a

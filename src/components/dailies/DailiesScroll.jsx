@@ -7,7 +7,7 @@ import PlaceInput from "@/components/PlaceInput";
 import CityScroll from "@/components/CityScroll";
 import AmbientMusic from "@/components/AmbientMusic";
 import { CANDY, CANDY_CSS, CANDY_STRIP, CANDY_SURFACE } from "@/components/dailies/candyTheme";
-import { readBirthDetails } from "@/lib/birthDetails";
+import { readBirthDetails, readGuestBirthDetails } from "@/lib/birthDetails";
 import { isValidBirthDate, MIN_BIRTH_DATE, MAX_BIRTH_DATE } from "@/lib/birthDate";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
@@ -48,7 +48,7 @@ function FieldRow({ letter, label, tone = "orange", children }) {
 
 export default function DailiesScroll({ onCast, loading, onDetailsChange }) {
   const { t } = useLanguage();
-  const { user } = useAuth();
+  const { user, isAuthenticated, isLoadingAuth } = useAuth();
   const [name, setName] = useState("");
   // A name the member has typed is theirs to keep — the profile never overwrites it.
   const nameTouched = useRef(false);
@@ -70,11 +70,7 @@ export default function DailiesScroll({ onCast, loading, onDetailsChange }) {
     // with the member's own details — the name they go by, and the birth
     // details they kept the last time they cast a reading. me() only covers
     // the moment before the profile arrives. Everything stays editable.
-    const writeScroll = (u) => {
-      if (!u || written.current) return;
-      written.current = true;
-      if (!nameTouched.current) setName(displayName(u));
-      const saved = readBirthDetails(u);
+    const writeSaved = (saved) => {
       if (!saved) return;
       setBirthDate(saved.date);
       if (saved.time) setBirthTime(saved.time);
@@ -84,12 +80,28 @@ export default function DailiesScroll({ onCast, loading, onDetailsChange }) {
       setBirthPlace(saved.place);
       if (saved.coords) setCoords(saved.coords);
     };
+    const writeScroll = (u) => {
+      if (!u || written.current) return;
+      written.current = true;
+      if (!nameTouched.current) setName(displayName(u));
+      writeSaved(readBirthDetails(u));
+    };
+    // Nothing is written until the session has answered, or a member's own
+    // details would be replaced by an empty visitor scroll.
+    if (isLoadingAuth) return;
     if (user) {
       writeScroll(user);
       return;
     }
-    base44.auth.me().then(writeScroll).catch(() => {});
-  }, [user?.id]);
+    if (isAuthenticated) {
+      base44.auth.me().then(writeScroll).catch(() => {});
+      return;
+    }
+    // A visitor's details are kept in their own browser, so the second and third
+    // briefs open with the scroll already written instead of asking again.
+    written.current = true;
+    writeSaved(readGuestBirthDetails());
+  }, [user?.id, isLoadingAuth, isAuthenticated]);
 
   // The details as they stand in the form, reported up as they change: the brief
   // on the screen belongs to the details it was read from, and is taken down when
