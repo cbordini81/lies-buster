@@ -79,8 +79,19 @@ on:
         default: "false"
         type: string
 
+  # The retry loop. GitHub has no Mac free for this repository for long
+  # stretches, and a run that waits for one is dropped after about twenty
+  # minutes without compiling anything. This fires every fifteen minutes and
+  # dispatches a fresh attempt, so the build keeps trying whether or not anyone
+  # is watching. It stops by itself the moment one build succeeds, and it never
+  # adds an attempt while another is already waiting or running.
+  schedule:
+    - cron: '*/15 * * * *'
+
 jobs:
   testflight:
+    # A scheduled run only drives the retry job below; it never builds itself.
+    if: github.event_name == 'workflow_dispatch'
     # macos-26 (macOS 26 arm64, Xcode 26+) and NOT macos-15: App Store Connect
     # refuses any build made with an older SDK, with Apple's own words — "This
     # app was built with the iOS 18.5 SDK. iOS and iPadOS apps must be built with
@@ -432,7 +443,7 @@ jobs:
     # 26 was the fallback, and its rescue was skipped). The hop counter replaces
     # that: three re-queues, alternating the two modern images, so a shortage on
     # one is never inherited by the retry.
-    if: always() && needs.testflight.result != 'success' && inputs.hop != '3'
+    if: always() && github.event_name == 'workflow_dispatch' && needs.testflight.result != 'success' && inputs.hop != '3'
     runs-on: ubuntu-latest
     permissions:
       actions: write
@@ -463,3 +474,42 @@ jobs:
           fi
           echo "No machine was free. Re-queueing on $NEXT_RUNNER, attempt $NEXT of 3."
           gh workflow run ios.yml --repo "${{ github.repository }}" --ref main -f runner=$NEXT_RUNNER -f hop=$NEXT -f upload=${{ inputs.upload }}
+
+  # Every fifteen minutes, until a build lands.
+  #
+  # Three things are asked first, in order, and any of them ends the run without
+  # dispatching: has a build already succeeded in the last twelve hours (then the
+  # job is done and this must not flood TestFlight with builds nobody asked for),
+  # is one already waiting or running (then it will do), and only then does it
+  # start a fresh attempt. The two modern images alternate, because capacity that
+  # is missing on one is often present on the other.
+  retry:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Dispatch another attempt if none is waiting
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          SINCE="$(date -u -d '12 hours ago' +%Y-%m-%dT%H:%M:%SZ)"
+          RUNS="$(gh api "repos/${{ github.repository }}/actions/runs?per_page=100" \
+            --jq '[.workflow_runs[] | select(.name == "iOS build to TestFlight")]')"
+          WON="$(printf '%s' "$RUNS" | jq -r --arg s "$SINCE" \
+            '[.[] | select(.conclusion == "success" and .created_at > $s)] | length')"
+          if [ "${WON:-0}" -gt 0 ]; then
+            echo "A build has already landed in TestFlight. Nothing more to retry."
+            exit 0
+          fi
+          BUSY="$(printf '%s' "$RUNS" | jq -r \
+            '[.[] | select(.status == "queued" or .status == "in_progress")] | length')"
+          if [ "${BUSY:-0}" -gt 0 ]; then
+            echo "$BUSY attempt(s) already waiting or running. Leaving them to it."
+            exit 0
+          fi
+          if [ $(( 10#$(date +%M) / 15 % 2 )) -eq 0 ]; then RUNNER=macos-15; else RUNNER=macos-26; fi
+          echo "No attempt in flight. Dispatching one on $RUNNER."
+          gh workflow run ios.yml --repo "${{ github.repository }}" --ref main \
+            -f runner="$RUNNER" -f upload=true -f hop=0
