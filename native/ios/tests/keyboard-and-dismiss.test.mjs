@@ -153,13 +153,15 @@ has(keyboard, 'Copied in the other app. Tap the gold button.', 'and, once a copy
 
 // The app's own instructions: the same rule, in every language it ships. A step
 // that says "tap the field" without saying why is the step people skip.
-const whyItMatters = {
+// Every instructional line was removed on purpose, so none of them may come back
+// in any language.
+const removedInstructions = {
   en: 'the Bust button only exists while this keyboard is open',
   it: 'il pulsante Bust esiste solo mentre la tastiera è aperta',
   es: 'el botón Bust solo existe mientras el teclado está abierto',
 };
-for (const [lang, sentence] of Object.entries(whyItMatters)) {
-  ok(oneTap.includes(sentence), `the ${lang} instructions say the keyboard has to be open`, `missing: ${sentence}`);
+for (const [lang, sentence] of Object.entries(removedInstructions)) {
+  ok(!oneTap.includes(sentence), `the ${lang} instructions carry no keyboard step`, `still present: ${sentence}`);
 }
 
 // The reason it matters, as a fact rather than a sentence: the chip is drawn by

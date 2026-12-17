@@ -251,7 +251,9 @@ for (const [file, { code }] of loaded) {
     ...parameterNames(code),
     ...INHERITED,
   ]);
-  const calls = [...code.matchAll(/(?<![.\w])([a-z][A-Za-z0-9_]*)\s*\(/g)].map((m) => m[1]);
+  // An attribute is not a call: `@objc(ShareViewController)` names the class for
+  // the runtime, and there is nothing in the file for it to resolve to.
+  const calls = [...code.matchAll(/(?<![.@\w])([a-z][A-Za-z0-9_]*)\s*\(/g)].map((m) => m[1]);
   const unresolved = [...new Set(calls)].filter((c) => !declared.has(c));
   ok(unresolved.length === 0,
     `${basename(file)}: all ${new Set(calls).size} bare calls resolve${unresolved.length ? ` — missing: ${unresolved.join(', ')}` : ''}`);

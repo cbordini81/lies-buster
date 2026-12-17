@@ -203,10 +203,13 @@ const routes = [];
 
   // The page's side is unchanged: Android still hands its offer over this way,
   // and both layouts still show it.
+  // The offer is no longer drawn as a card — it was removed from both layouts on
+  // purpose — and the one-tap Paste button is the route that replaced it, so that
+  // is what both layouts have to carry.
   has(webHandoff, 'window.__lbClipboard', 'the page still takes a copy as an offer');
-  has(home, '<ReturnPasteOffer', 'the phone layout shows that offer');
-  has(desktop, '<ReturnPasteOffer', 'the desktop layout shows it too');
-  has(offer, 'takeClipboardText', 'the offer is taken once');
+  has(home, '<PasteMessageButton', 'the phone layout carries the one-tap paste');
+  has(desktop, '<PasteMessageButton', 'the desktop layout carries it too');
+  has(pasteButton, 'readCopiedText', 'the paste button reads the copy inside the tap');
 
   // And the route that reaches a copy on an iPhone: a button, whose tap is the
   // permission iOS asks for. The read itself lives in one module, so the two

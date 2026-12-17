@@ -352,10 +352,11 @@ function auditShareHandoff(file) {
 
   // Both bundles must compile it, or one side keeps a stale copy of the rule.
   const project = readUtf8(join(IOS, 'project.yml')).text;
-  // App, share sheet and keyboard. A bundle that hands a message over without
-  // this file would carry a second, drifting idea of what a link may contain.
+  // App, share card, action entry and keyboard. A bundle that hands a message
+  // over without this file would carry a second, drifting idea of what a link
+  // may contain.
   const listed = (project.match(/path: ShareHandoff\.swift/g) || []).length;
-  check(listed === 3, `ShareHandoff.swift is a source of ${listed} target(s), must be all three`);
+  check(listed === 4, `ShareHandoff.swift is a source of ${listed} target(s), must be all four`);
   return text;
 }
 
@@ -628,8 +629,13 @@ const principal = schemePlist.NSExtensionPrincipalClass || '';
 // The module is spelled out rather than left to $(PRODUCT_MODULE_NAME), so the
 // name is checked against the target's own product name instead of trusted.
 const module = (projectYml.match(/\n\s{2}(\w+):\s*\n\s+type:\s*app-extension/) || [])[1];
-check(principal === `${module}.${controller.cls}`,
-  `principal class ${principal} names the ${module} module and the class that exists in the source`);
+// Either form resolves: the module-qualified name, or the bare class name the
+// class pins itself with @objc(...). A bare name without that attribute would
+// depend on the product module, which is what made this worth pinning.
+const controllerSource = readFileSync(controllerPath, 'utf8');
+const pinnedInSource = principal === controller.cls && controllerSource.includes(`@objc(${controller.cls})`);
+check(principal === `${module}.${controller.cls}` || pinnedInSource,
+  `principal class ${principal} names the class that exists in the source`);
 // A dictionary here is the fault itself: Apple ANDs its keys, so no share could
 // ever satisfy the rule and the entry was missing from every share sheet while
 // the keys all read back correctly.
@@ -739,8 +745,8 @@ check(/ext\)/.test(stampScript) && /app\)/.test(stampScript), 'it has a step for
 check(!/^\s*codesign\b/m.test(stampScript), 'it never re-signs by hand');
 check(!/stamp-build-number\.sh" pre/.test(projectYml),
   'nothing stamps an extension from the app target, which runs after that extension is signed');
-check((projectYml.match(/stamp-build-number\.sh" ext/g) || []).length === 2,
-  'project.yml stamps both extensions from their own targets');
+check((projectYml.match(/stamp-build-number\.sh" ext/g) || []).length === 3,
+  'project.yml stamps each extension from its own target');
 check(/stamp-build-number\.sh" app/.test(projectYml), 'and the app from its own');
 {
   const stampApp = projectYml.indexOf('stamp-build-number.sh" app');
@@ -1321,9 +1327,11 @@ check(/navigate\("\/analyze"/.test(receiver), 'an arriving share moves the app t
 const home = readFileSync(join(APP, 'src/pages/Home.jsx'), 'utf8');
 check(/<Textarea[\s\S]{0,200}?id="message-text"/.test(home), 'the message box carries id="message-text"');
 // The copy route ends on screen: a message copied in an app with its own
-// long-press menu is offered in the analyser as one tap, never filled in.
-check(/<ReturnPasteOffer/.test(home) && /<ReturnPasteOffer/.test(readFileSync(join(APP, 'src/components/analyze/AnalyzeDesktop.jsx'), 'utf8')),
-  'the analyser shows the copied message as one tap');
+// long-press menu is pasted into the analyser in one tap. The offer card was
+// removed from both layouts on purpose, so the Paste button is what both carry.
+check(/<PasteMessageButton/.test(home)
+  && /<PasteMessageButton/.test(readFileSync(join(APP, 'src/components/analyze/AnalyzeDesktop.jsx'), 'utf8')),
+  'the analyser takes the copied message in one tap');
 const buttons = readFileSync(join(APP, 'src/components/sharing/AnalysisShareButtons.jsx'), 'utf8');
 check(/window\.LiesBusterShare/.test(buttons), 'the page uses the shell share sheet when present');
 const iap = readFileSync(join(APP, 'src/lib/iap.js'), 'utf8');
