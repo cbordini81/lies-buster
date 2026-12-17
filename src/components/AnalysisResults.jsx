@@ -83,7 +83,14 @@ export default function AnalysisResults({ result, text, subjectName }) {
         </div>
       </Card>
 
-      <ExpertOpinion opinion={expert.opinion} loading={expert.loading} failed={expert.failed} />
+      <ExpertOpinion
+        opinion={expert.opinion}
+        loading={expert.loading}
+        failed={expert.failed}
+        locked={expert.locked}
+        empty={expert.empty}
+        onRetry={expert.retry}
+      />
 
       <AnalysisShareButtons result={fullResult} subjectName={subjectName} expert={expert} />
 

@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { getAccessStatus, hasAccess } from "@/lib/accessCheck";
+import { getAccessStatus } from "@/lib/accessCheck";
 import { useAuth } from "@/lib/AuthContext";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { visitorId } from "@/lib/visitorTracking";
@@ -10,15 +10,31 @@ import { visitorId } from "@/lib/visitorTracking";
 // A visitor gets the opinion for each of the three free analyses they are allowed,
 // a member gets it while their trial or subscription runs, and it is the model's
 // text or nothing at all: a member past their trial gets no opinion, and no
-// locally written substitute ever stands in for the model. A refused or failed
-// call leaves the card empty rather than filling it with prewritten text.
+// locally written substitute ever stands in for the model.
+//
+// Every outcome is reported, because the opinion is the thing this app is for and
+// a section that simply disappears reads as a broken app rather than as a locked
+// one. So the screen is told which of these happened:
+//   loading — the request is on its way
+//   ready   — the model wrote it
+//   empty   — there was nothing in the message to explain
+//   locked  — this member has no plan that carries it
+//   failed  — the request was refused or broke, and can be asked again
+const LOADING = "loading";
+const READY = "ready";
+const EMPTY = "empty";
+const LOCKED = "locked";
+const FAILED = "failed";
+
 export default function useExpertOpinion(result, subjectName) {
   const { lang } = useLanguage();
   const { isAuthenticated, isLoadingAuth } = useAuth();
 
   const [opinion, setOpinion] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [failed, setFailed] = useState(false);
+  const [state, setState] = useState(LOADING);
+  // Asking again after a failure is the person's own act, so it re-runs the
+  // request deliberately; the analysis itself is what keeps it to one call.
+  const [attempt, setAttempt] = useState(0);
 
   // The name is read through a ref so typing it after a result is on screen
   // does not re-run the request: the opinion belongs to the analysis, and one
@@ -29,8 +45,7 @@ export default function useExpertOpinion(result, subjectName) {
   useEffect(() => {
     let cancelled = false;
     setOpinion(null);
-    setLoading(true);
-    setFailed(false);
+    setState(LOADING);
     // The session decides who is asked to pay for the call, so nothing is
     // requested until it has answered.
     if (isLoadingAuth) return;
@@ -50,15 +65,17 @@ export default function useExpertOpinion(result, subjectName) {
         })
         .then((res) => {
           if (cancelled) return;
-          setOpinion(res?.data?.opinion || res?.opinion || null);
+          const text = res?.data?.opinion || res?.opinion || null;
+          setOpinion(text);
+          setState(text ? READY : EMPTY);
         })
         .catch((e) => {
           if (cancelled) return;
           console.error("expert-opinion LLM call failed:", e);
-          setFailed(true);
-        })
-        .finally(() => {
-          if (!cancelled) setLoading(false);
+          // The backend says why it refused: a member with no running plan is
+          // shown the door to the plans, and anything else can be asked again.
+          const code = e?.response?.data?.errorCode;
+          setState(code === "subscription_required" ? LOCKED : FAILED);
         });
 
     // A visitor's three free analyses each come with their opinion: it is the
@@ -73,8 +90,11 @@ export default function useExpertOpinion(result, subjectName) {
 
     getAccessStatus().then((status) => {
       if (cancelled) return;
-      if (!hasAccess(status)) {
-        setLoading(false);
+      // Only a member we know has no access is answered here without a request.
+      // An unreadable access status still asks: the server is the gate, and it
+      // answers with its own code, so a failed read never hides the opinion.
+      if (status?.access === "expired" || status?.access === "trial_required") {
+        setState(LOCKED);
         return;
       }
       request();
@@ -83,7 +103,16 @@ export default function useExpertOpinion(result, subjectName) {
     return () => {
       cancelled = true;
     };
-  }, [result, lang, isAuthenticated, isLoadingAuth]);
+  }, [result, lang, isAuthenticated, isLoadingAuth, attempt]);
 
-  return { opinion, loading, failed };
+  const retry = useCallback(() => setAttempt((n) => n + 1), []);
+
+  return {
+    opinion,
+    loading: state === LOADING,
+    failed: state === FAILED,
+    locked: state === LOCKED,
+    empty: state === EMPTY,
+    retry,
+  };
 }
