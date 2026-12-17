@@ -10,7 +10,7 @@ import { isPremiumUser } from "@/lib/premiumCheck";
 
 function WhyVerdictImpl({ result }) {
   const { lang, t } = useLanguage();
-  const { user } = useAuth();
+  const { user, isAuthenticated } = useAuth();
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [locked, setLocked] = useState(false);
@@ -42,10 +42,15 @@ function WhyVerdictImpl({ result }) {
       return;
     }
     // First open: verify premium (cached, one lightweight query).
+    //
+    // A visitor with no account reads the detailed analysis on their free
+    // readings too. It is composed on the device and costs nothing, and it is
+    // half of what the app actually does: a visitor who never sees it has been
+    // shown a score and nothing behind it, which is no reason to sign up.
     if (!data) {
       setLoading(true);
       try {
-        const premium = await isPremiumUser(user);
+        const premium = !isAuthenticated || (await isPremiumUser(user));
         if (!premium) {
           setLocked(true);
           setLoading(false);
