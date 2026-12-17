@@ -357,6 +357,13 @@ jobs:
           retention-days: 14
 
       - name: Install fastlane
+        # The update check is off for every fastlane call in this job. When
+        # fastlane finds a newer release it prints that banner and exits 1, and
+        # `set -e` then kills the step over a banner: the build on 17 December
+        # archived, exported and passed its own checks, then stopped here with
+        # "fastlane 2.243.0 is available" and never handed anything to Apple.
+        env:
+          FASTLANE_SKIP_UPDATE_CHECK: "1"
         run: |
           set -euo pipefail
           brew install fastlane
@@ -378,6 +385,8 @@ jobs:
         # Only when the run asks for it: the build is proven by archiving and
         # exporting, and the upload is a separate, deliberate act.
         if: inputs.upload == 'true'
+        env:
+          FASTLANE_SKIP_UPDATE_CHECK: "1"
         run: |
           set -euo pipefail
           IPA=$(find "$EXPORT_DIR" -name '*.ipa' | head -n 1)
@@ -388,7 +397,9 @@ jobs:
           FL="$(brew --prefix fastlane)/bin/fastlane"
           [ -x "$FL" ] || FL="$(command -v fastlane || true)"
           [ -x "${FL:-}" ] || { echo "fastlane is not installed, so nothing can be uploaded." >&2; exit 1; }
-          "$FL" --version
+          # Never fatal: the probe is here to put the version on screen, not to
+          # decide whether the upload happens.
+          "$FL" --version || true
           # Waiting, not skipping.
           #
           # This step used to pass --skip_waiting_for_build_processing, so
