@@ -183,6 +183,9 @@ targets:
         # fault that kept the share sheet empty. The build check reads this line
         # out of the generated project and refuses to archive without it.
         codeSign: true
+      - target: ShareAction
+        embed: true
+        codeSign: true
     # The extension is embedded by Xcode's own embed phase above, and by nothing
     # else.
     #
@@ -232,6 +235,16 @@ targets:
           sh "${SRCROOT}/verify-appex.sh" \
             "${TARGET_BUILD_DIR}/${PLUGINS_FOLDER_PATH}/ShareExtension.appex" \
             "${TARGET_BUILD_DIR}/${WRAPPER_NAME}"
+      # The action entry, held to the same standard: it is the one that needs no
+      # "More" list, so a build that shipped it broken would be the same silent
+      # failure in a second place.
+      - name: Verify Share Action Extension
+        basedOnDependencyAnalysis: false
+        script: |
+          sh "${SRCROOT}/verify-appex.sh" \
+            "${TARGET_BUILD_DIR}/${PLUGINS_FOLDER_PATH}/ShareAction.appex" \
+            "${TARGET_BUILD_DIR}/${WRAPPER_NAME}" \
+            "com.apple.ui-services"
 
   # The share sheet entry itself.
   #
@@ -320,6 +333,47 @@ targets:
     # N13: stamped here, in its own target, so the number is in the plist before
     # this bundle is signed. Stamping it from the app's phases instead broke the
     # signature, because that runs after this target's CodeSign.
+    postBuildScripts:
+      - name: Stamp the build number on the extension
+        basedOnDependencyAnalysis: false
+        script: |
+          sh "${SRCROOT}/stamp-build-number.sh" ext
+
+  # The share sheet's action list: the entry that needs nothing from the person
+  # using it.
+  #
+  # iOS keeps share extensions in the app row, which holds a handful of icons
+  # and hides every other app behind "More". An action extension is listed in
+  # the sheet's own action list — beside "Copy" and "Print" — so it is there the
+  # moment the app is installed, with no row to fill and nothing to switch on.
+  # It hands the message to the app exactly as the share card does: same rule,
+  # same link, no analysis.
+  ShareAction:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ShareActionViewController.swift
+      # The same encoder, for the third time: one definition of what a message
+      # can travel in, compiled into every bundle that hands one over.
+      - path: ShareHandoff.swift
+    info:
+      path: ShareAction-Info.plist
+      properties:
+        CFBundleDisplayName: Lies Buster
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundlePackageType: XPC!
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.ui-services
+          NSExtensionPrincipalClass: ShareActionViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule: 'SUBQUERY(extensionItems, $item, SUBQUERY($item.attachments, $attachment, ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.text" OR ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.url" OR ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.image" OR ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.data" OR ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.item").@count > 0 OR $item.attributedContentText.string != nil).@count > 0'
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.base6aafd5c24c489833c29eef62.app.ShareAction
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+    # Stamped in its own target, before its own CodeSign, like the other two.
     postBuildScripts:
       - name: Stamp the build number on the extension
         basedOnDependencyAnalysis: false

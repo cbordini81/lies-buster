@@ -97,7 +97,7 @@ must(/final class ShareViewController: UIViewController/.test(controller),
 // depends on the product module, and a module rename would leave iOS with
 // nothing to launch, silently.
 const principal = String(ns.NSExtensionPrincipalClass);
-must(principal.endsWith('.ShareViewController'),
+must(/ShareViewController$/.test(principal),
   'the principal class names that controller', principal);
 must(principal.startsWith('ShareExtension.') || /@objc\(ShareViewController\)/.test(controller),
   'it resolves without depending on the module name', principal);

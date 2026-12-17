@@ -57,9 +57,12 @@ APP_PLIST="$APP/Info.plist"
 PKG="$(value "$APPEX_PLIST" ':CFBundlePackageType')"
 [ "$PKG" = "XPC!" ] && ok "bundle type is XPC!" || bad "bundle type is '${PKG:-<nothing>}', must be XPC! — iOS will not load this extension"
 
-# 2. It must be a share-sheet extension.
+# 2. It must be the extension point it claims. The share card is a
+#    share-services extension; the action entry is a ui-services one, listed in
+#    the sheet's action list instead of the app row.
+EXPECTED_POINT="${3:-com.apple.share-services}"
 POINT="$(value "$APPEX_PLIST" ':NSExtension:NSExtensionPointIdentifier')"
-[ "$POINT" = "com.apple.share-services" ] && ok "extension point is share-services" || bad "extension point is '${POINT:-<nothing>}'"
+[ "$POINT" = "$EXPECTED_POINT" ] && ok "extension point is $EXPECTED_POINT" || bad "extension point is '${POINT:-<nothing>}', must be $EXPECTED_POINT"
 
 # 3. Something for iOS to launch. A Swift class needs its module prefix.
 PRINCIPAL="$(value "$APPEX_PLIST" ':NSExtension:NSExtensionPrincipalClass')"
@@ -79,7 +82,8 @@ case "$PRINCIPAL" in
        # states itself with @objc(...). That name no longer depends on the
        # product module, so renaming the module can never leave iOS looking for
        # a class that does not exist.
-       if grep -q "@objc($PRINCIPAL)" "${SRCROOT}/ShareViewController.swift" 2>/dev/null; then
+       CLASS_SRC="${SRCROOT}/${PRINCIPAL##*.}.swift"
+       if grep -q "@objc($PRINCIPAL)" "$CLASS_SRC" 2>/dev/null; then
          ok "principal class is $PRINCIPAL, pinned in the class with @objc"
        else
          bad "principal class '$PRINCIPAL' is neither module-qualified nor declared with @objc($PRINCIPAL) on the class — iOS would find nothing to launch"
