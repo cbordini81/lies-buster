@@ -60,6 +60,8 @@ const Blog = lazyWithRetry(() => import('@/pages/Blog'));
 const BlogPost = lazyWithRetry(() => import('@/pages/BlogPost'));
 // The public tour of everything the app does.
 const Features = lazyWithRetry(() => import('@/pages/Features'));
+// How to bind the side button, Back Tap and Siri to the analyser.
+const CheckAMessage = lazyWithRetry(() => import('@/pages/CheckAMessage'));
 // The public deletion page the stores require a URL for: it must open without
 // an account and without the app installed.
 const DeleteAccount = lazyWithRetry(() => import('@/pages/DeleteAccount'));
@@ -202,6 +204,8 @@ const AuthenticatedApp = () => {
           paid and must never be asked for anything to see their thank you. */}
       <Route path="/thank-you" element={<ThankYou />} />
       <Route path="/features" element={<Features />} />
+      {/* The phone's own buttons, explained: nothing here needs an account. */}
+      <Route path="/check-a-message" element={<CheckAMessage />} />
       {/* The blog, open like the FAQ: a list, and one article per slug. */}
       <Route path="/blog" element={<Blog />} />
       <Route path="/blog/:slug" element={<BlogPost />} />

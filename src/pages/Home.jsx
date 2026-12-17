@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import localize from "@/lib/i18n/localize";
@@ -281,7 +281,10 @@ export default function Home() {
   // A message shared into the app from the phone's own share sheet. It is put
   // in the box and nothing else happens: the person reads it and taps Analyze
   // themselves, so a share never spends one of the free analyses on its own.
-  useEffect(() => {
+  // Before the first paint, not after it: a share used to land one frame late,
+  // so the analyser flashed empty and then filled — which read as the app
+  // swallowing the message and spitting it back.
+  useLayoutEffect(() => {
     const applyShared = () => {
       const shared = takeSharedText();
       if (!shared || !shared.trim()) return;

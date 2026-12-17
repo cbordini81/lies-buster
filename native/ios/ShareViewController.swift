@@ -34,11 +34,8 @@ final class ShareViewController: UIViewController {
     private var isOpening = false
     // There is no copy state and no length state: a share is handed over to the
     // app, whole, every time.
-    // The handoff fires itself, once, as soon as the message is in hand. This
-    // screen is then only a fallback for the rare case where iOS declines to
-    // launch the app — and a silent failure is exactly the thing that must
-    // never be left unexplained, so the screen stays, and stays out of the way.
-    private var autoOpenFired = false
+    // Nothing opens itself any more. The sheet answers here and leaves when it
+    // is told to, so there is no "already fired" flag to keep.
     // A share request can be completed once and only once. iOS raises on the
     // second call, so every path that ends this screen goes through one guard:
     // the watchdogs below and a late provider answer can otherwise both decide
@@ -52,6 +49,12 @@ final class ShareViewController: UIViewController {
 
     private let titleLabel = UILabel()
     private let preview = UITextView()
+    // The reading, drawn here in the sheet. A share that bounces the person into
+    // another app before telling them anything is two transitions and no answer;
+    // these three lines are the answer, shown before they decide to leave.
+    private let bandLabel = UILabel()
+    private let checksLabel = UILabel()
+    private let summaryLabel = UILabel()
     private let statusLabel = UILabel()
     private let analyzeButton = UIButton(type: .system)
     private let cancelButton = UIButton(type: .system)
@@ -62,7 +65,10 @@ final class ShareViewController: UIViewController {
         // On iPad a share sheet is a popover, and this is the size it opens at.
         // Left at zero the popover opened as a sliver and the message could not
         // be read before confirming it.
-        preferredContentSize = CGSize(width: 380, height: 470)
+        // A card, not a page. 470 was a full screen that drew itself and then
+        // vanished into the app; the sheet now opens at the size of the answer
+        // it carries, so nothing jumps and nothing is half-drawn.
+        preferredContentSize = CGSize(width: 380, height: 344)
         buildLayout()
         loadSharedText()
     }
@@ -76,25 +82,49 @@ final class ShareViewController: UIViewController {
     // the app — where it then says plainly what to do.
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        autoOpenIfReady()
+        // Nothing fires itself any more. The sheet used to open the app the
+        // instant it had the text, so the person watched a panel draw itself and
+        // vanish into a second app before being told anything. It now answers
+        // here and waits to be asked to leave.
     }
 
     private func buildLayout() {
         titleLabel.text = "Read this with Lies Buster"
         titleLabel.textColor = UIColor(red: 0.99, green: 0.75, blue: 0.29, alpha: 1)
-        titleLabel.font = .systemFont(ofSize: 20, weight: .semibold)
-        titleLabel.numberOfLines = 2
+        titleLabel.font = .systemFont(ofSize: 18, weight: .semibold)
+        titleLabel.numberOfLines = 1
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
 
         preview.isEditable = false
         preview.isSelectable = true
         preview.backgroundColor = UIColor(white: 0.11, alpha: 1)
         preview.textColor = UIColor(white: 0.92, alpha: 1)
-        preview.font = .systemFont(ofSize: 15)
-        preview.layer.cornerRadius = 14
-        preview.textContainerInset = UIEdgeInsets(top: 14, left: 12, bottom: 14, right: 12)
+        preview.font = .systemFont(ofSize: 14)
+        preview.layer.cornerRadius = 12
+        preview.textContainerInset = UIEdgeInsets(top: 10, left: 10, bottom: 10, right: 10)
         preview.text = "Reading the shared text…"
         preview.translatesAutoresizingMaskIntoConstraints = false
+
+        // The band. Hidden until there is an answer, so the card never shows a
+        // placeholder where the verdict will be.
+        bandLabel.font = .systemFont(ofSize: 15, weight: .semibold)
+        bandLabel.numberOfLines = 1
+        bandLabel.isHidden = true
+        bandLabel.translatesAutoresizingMaskIntoConstraints = false
+
+        // What the message did, in the words a person can act on — never the
+        // grammar markers the score is built from.
+        checksLabel.font = .systemFont(ofSize: 13)
+        checksLabel.textColor = UIColor(white: 0.78, alpha: 1)
+        checksLabel.numberOfLines = 2
+        checksLabel.isHidden = true
+        checksLabel.translatesAutoresizingMaskIntoConstraints = false
+
+        summaryLabel.font = .systemFont(ofSize: 13)
+        summaryLabel.textColor = UIColor(white: 0.62, alpha: 1)
+        summaryLabel.numberOfLines = 3
+        summaryLabel.isHidden = true
+        summaryLabel.translatesAutoresizingMaskIntoConstraints = false
 
         // Says what actually happened, so the person is never guessing. Hidden
         // until there is something true to say.
@@ -104,41 +134,43 @@ final class ShareViewController: UIViewController {
         statusLabel.isHidden = true
         statusLabel.translatesAutoresizingMaskIntoConstraints = false
 
-        analyzeButton.setTitle("Open Lies Buster", for: .normal)
+        analyzeButton.setTitle("Open in Lies Buster", for: .normal)
         analyzeButton.setTitleColor(.black, for: .normal)
-        analyzeButton.titleLabel?.font = .systemFont(ofSize: 17, weight: .semibold)
+        analyzeButton.titleLabel?.font = .systemFont(ofSize: 16, weight: .semibold)
         analyzeButton.backgroundColor = UIColor(red: 0.99, green: 0.75, blue: 0.29, alpha: 1)
-        analyzeButton.layer.cornerRadius = 14
+        analyzeButton.layer.cornerRadius = 12
         // N16 — opted out of autoresizing BEFORE a constraint is activated.
-        // The other way round, UIKit has already generated the button's own
-        // autoresizing constraints and the fixed height below fights them: a
-        // "Unable to simultaneously satisfy constraints" warning on every
-        // appearance, and a layout it then breaks for you.
         analyzeButton.translatesAutoresizingMaskIntoConstraints = false
-        analyzeButton.heightAnchor.constraint(equalToConstant: 52).isActive = true
+        analyzeButton.heightAnchor.constraint(equalToConstant: 46).isActive = true
         // Nothing to hand over yet: a live button here would open an empty box.
         analyzeButton.isEnabled = false
         analyzeButton.alpha = 0.5
         analyzeButton.addTarget(self, action: #selector(openApp), for: .touchUpInside)
 
-        cancelButton.setTitle("Cancel", for: .normal)
+        cancelButton.setTitle("Done", for: .normal)
         cancelButton.setTitleColor(UIColor(white: 0.6, alpha: 1), for: .normal)
-        cancelButton.titleLabel?.font = .systemFont(ofSize: 16)
-        cancelButton.addTarget(self, action: #selector(cancel), for: .touchUpInside)
+        cancelButton.titleLabel?.font = .systemFont(ofSize: 15)
+        cancelButton.addTarget(self, action: #selector(done), for: .touchUpInside)
         cancelButton.translatesAutoresizingMaskIntoConstraints = false
 
-        let stack = UIStackView(arrangedSubviews: [titleLabel, preview, statusLabel, analyzeButton, cancelButton])
+        let stack = UIStackView(arrangedSubviews: [
+            titleLabel, preview, bandLabel, checksLabel, summaryLabel, statusLabel, analyzeButton, cancelButton
+        ])
         stack.axis = .vertical
-        stack.spacing = 16
+        stack.spacing = 10
+        stack.setCustomSpacing(14, after: preview)
+        stack.setCustomSpacing(14, after: summaryLabel)
         stack.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(stack)
 
         NSLayoutConstraint.activate([
-            stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-            stack.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 24),
-            stack.bottomAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -20),
-            preview.heightAnchor.constraint(greaterThanOrEqualToConstant: 160)
+            stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 18),
+            stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -18),
+            stack.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 16),
+            stack.bottomAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -14),
+            // The message is shown so it can be recognised, not read again:
+            // three lines of it, and the room goes to the answer.
+            preview.heightAnchor.constraint(equalToConstant: 74)
         ])
     }
 
@@ -267,20 +299,80 @@ final class ShareViewController: UIViewController {
         preview.text = found
         analyzeButton.isEnabled = true
         analyzeButton.alpha = 1
-        // The text can arrive after the screen has already appeared, so the
-        // handoff is fired here too. It fires once either way.
-        autoOpenIfReady()
+        // The answer is asked for here, in the sheet, so the person reads the
+        // verdict without ever leaving the app they shared from.
+        readTeaser(found)
     }
 
-    // Fires the handoff exactly once, and only when there is a message to hand
-    // over: a share with no text stays on this screen so it can say so rather
-    // than opening the app on an empty box.
-    private func autoOpenIfReady() {
-        guard !autoOpenFired, sharedText != nil, !isOpening else { return }
-        autoOpenFired = true
-        // Whatever was shared, however long, it is handed over by opening the
-        // app. Nothing waits here to be copied and nothing is put on the board.
-        openApp()
+    // ---------------------------------------------------------------- the answer
+
+    // The one endpoint a stranger may call. It runs the same engine the app runs
+    // and answers with the band, the behaviour checks and one line of summary —
+    // no session, no record written, no model call. That is what lets this sheet
+    // answer at all: before it existed, the extension had nothing to show and
+    // could only hand the text over and disappear.
+    private static let teaserURL = URL(string: "https://realistic-verify-truth-pulse.base44.app/functions/share-teaser")!
+
+    private func readTeaser(_ text: String) {
+        bandLabel.text = "Reading…"
+        bandLabel.textColor = UIColor(white: 0.65, alpha: 1)
+        bandLabel.isHidden = false
+        statusLabel.isHidden = true
+
+        var request = URLRequest(url: Self.teaserURL)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        // A share extension has a fraction of the app's memory and no guaranteed
+        // network. Three seconds, then it says what it can and offers the app. A
+        // sheet that sits spinning is the worst answer of all.
+        request.timeoutInterval = 3
+        request.httpBody = try? JSONSerialization.data(withJSONObject: ["text": text])
+
+        URLSession.shared.dataTask(with: request) { [weak self] data, _, _ in
+            DispatchQueue.main.async {
+                guard let self = self, !self.hasFinished else { return }
+                guard let data = data,
+                      let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                      let teaser = json["teaser"] as? [String: Any] else {
+                    self.showFallback()
+                    return
+                }
+                self.showTeaser(teaser)
+            }
+        }.resume()
+    }
+
+    private func showTeaser(_ teaser: [String: Any]) {
+        let band = (teaser["band"] as? String) ?? "moderate"
+        let checks = (teaser["checks"] as? [String]) ?? []
+        let summary = (teaser["summary"] as? String) ?? ""
+
+        switch band {
+        case "high":
+            bandLabel.text = "High risk"
+            bandLabel.textColor = UIColor(red: 0.98, green: 0.36, blue: 0.36, alpha: 1)
+        case "low":
+            bandLabel.text = "Low risk"
+            bandLabel.textColor = UIColor(red: 0.36, green: 0.85, blue: 0.60, alpha: 1)
+        default:
+            bandLabel.text = "Worth a closer look"
+            bandLabel.textColor = UIColor(red: 0.99, green: 0.75, blue: 0.29, alpha: 1)
+        }
+        bandLabel.isHidden = false
+
+        checksLabel.text = checks.joined(separator: " · ")
+        checksLabel.isHidden = checks.isEmpty
+        summaryLabel.text = summary
+        summaryLabel.isHidden = summary.isEmpty
+    }
+
+    // No network, a refused answer, or the three seconds ran out. The share is
+    // still good — the message goes to the app exactly as it always did — so the
+    // sheet says that in one line instead of leaving a spinner behind.
+    private func showFallback() {
+        bandLabel.isHidden = true
+        statusLabel.text = "Open Lies Buster to read this."
+        statusLabel.isHidden = false
     }
 
     // ------------------------------------------------------------- handing over
@@ -391,6 +483,12 @@ final class ShareViewController: UIViewController {
         // that had worked.
         isOpening = false
         extensionContext?.completeRequest(returningItems: [], completionHandler: nil)
+    }
+
+    // "Done" is not a failure. The person read the answer and is finished with
+    // the sheet, so the request completes rather than being cancelled.
+    @objc private func done() {
+        finish()
     }
 
     @objc private func cancel() {
