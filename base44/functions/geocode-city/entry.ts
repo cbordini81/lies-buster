@@ -1,5 +1,3 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.49';
-import { requireUser } from '../../shared/auth.ts';
 import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
 
 // OpenStreetMap's usage policy is per-application, so one runaway account can
@@ -28,10 +26,10 @@ async function timezoneFor(lat, lon) {
 
 export default async function(req) {
   try {
-    const base44 = createClientFromRequest(req);
-    const user = await requireUser(base44);
-    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
-
+    // Open to visitors on purpose: a person with no account still fills in their
+    // place of birth for the free readings, and asking them to sign in first was
+    // what left them able to pick a city from the atlas but unable to type one.
+    // The per-connection limiter below is what keeps the lookup honest.
     if (!lookupLimitOk(getClientIP(req))) {
       return Response.json({ error: 'Too many lookups. Please try again later.' }, { status: 429 });
     }
@@ -40,7 +38,10 @@ export default async function(req) {
     const query = (body.query || "").trim();
     if (query.length < 2) return Response.json({ results: [] });
 
-    const url = `${NOMINATIM}?format=json&addressdetails=1&limit=8&q=${encodeURIComponent(query)}`;
+    // Six places is more than the list ever shows, and every result costs a
+    // second request for its timezone, so the list is kept short enough to answer
+    // while the person is still typing.
+    const url = `${NOMINATIM}?format=json&addressdetails=1&limit=6&q=${encodeURIComponent(query)}`;
     const r = await fetch(url, {
       headers: { "User-Agent": "VeriText/1.0 (birth-place atlas)" }
     });

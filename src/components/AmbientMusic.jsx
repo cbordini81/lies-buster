@@ -41,7 +41,6 @@ const TRACKS = {
 export default function AmbientMusic({ track = "tarot", tone = "dark" }) {
   const audioRef = useRef(null);
   const [playing, setPlaying] = useState(false);
-  const [ready, setReady] = useState(false);
 
   const def = TRACKS[track] || TRACKS.tarot;
 
@@ -49,9 +48,11 @@ export default function AmbientMusic({ track = "tarot", tone = "dark" }) {
     const audio = new Audio(def.src);
     audio.loop = true;
     audio.volume = 0.35;
-    audio.preload = "auto";
-    audio.addEventListener("canplaythrough", () => setReady(true), { once: true });
-    audio.addEventListener("error", () => setReady(false), { once: true });
+    // Nothing is fetched until the toggle is used. Preloading the track meant
+    // every screen carrying this widget pulled megabytes of music over the
+    // phone's own connection before the page could settle, for music that is
+    // off by default and that most people never start.
+    audio.preload = "none";
     audioRef.current = audio;
 
     // Respect saved preference — default to off (browsers block autoplay anyway).
@@ -91,7 +92,6 @@ export default function AmbientMusic({ track = "tarot", tone = "dark" }) {
   return (
     <button
       onClick={toggle}
-      disabled={!ready}
       title={playing ? `Pause ambient music — ${def.label}` : `Play ambient music — ${def.label}`}
       className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition disabled:opacity-40 ${colors}`}
     >

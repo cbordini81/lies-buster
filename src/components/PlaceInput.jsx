@@ -5,6 +5,10 @@ import { Loader2 } from "lucide-react";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 
+// What the atlas has already answered for each query, so going back over letters
+// already typed is instant instead of another trip to the server.
+const CACHE = new Map();
+
 function formatCoord(lat, lon) {
   const ns = lat >= 0 ? "N" : "S";
   const ew = lon >= 0 ? "E" : "W";
@@ -31,11 +35,30 @@ export default function PlaceInput({
   const [loading, setLoading] = useState(false);
   const [focused, setFocused] = useState(false);
   const wrapRef = useRef(null);
+  // The label whose coordinates are already in the form, so a place that has
+  // been confirmed is never looked up again when the field is left.
+  const resolved = useRef("");
+  // The lookup that runs once the field is left. A tap on a suggestion cancels
+  // it, so choosing a place by hand is never overridden by the first match for
+  // what was typed.
+  const settle = useRef(null);
+  // The text the list on screen was fetched for, so a place is never confirmed
+  // from matches that belong to letters already changed.
+  const resultsFor = useRef("");
 
   useEffect(() => {
     const q = value.trim();
-    if (q.length < 3) {
+    // A place that is already confirmed needs no second lookup.
+    if (q.length < 3 || q === resolved.current) {
       setResults([]);
+      resultsFor.current = "";
+      setLoading(false);
+      return;
+    }
+    const known = CACHE.get(q.toLowerCase());
+    if (known) {
+      resultsFor.current = q;
+      setResults(known);
       setLoading(false);
       return;
     }
@@ -43,12 +66,15 @@ export default function PlaceInput({
     const t = setTimeout(async () => {
       try {
         const res = await base44.functions.invoke("geocode-city", { query: q });
-        setResults(res.data?.results || []);
+        const found = res.data?.results || [];
+        if (found.length && CACHE.size < 80) CACHE.set(q.toLowerCase(), found);
+        resultsFor.current = q;
+        setResults(found);
       } catch {
         setResults([]);
       }
       setLoading(false);
-    }, 600);
+    }, 250);
     return () => clearTimeout(t);
   }, [value]);
 
@@ -60,6 +86,7 @@ export default function PlaceInput({
     // A tap on a phone fires no mousedown, so the suggestions would never close.
     document.addEventListener("touchstart", h);
     return () => {
+      clearTimeout(settle.current);
       document.removeEventListener("mousedown", h);
       document.removeEventListener("touchstart", h);
     };
@@ -69,10 +96,39 @@ export default function PlaceInput({
 
   const pick = (c) => {
     const label = `${c.city}, ${c.country}`;
+    clearTimeout(settle.current);
+    resolved.current = label;
     onChange(label);
     onCoords({ lat: c.lat, lon: c.lon, timezone: c.timezone });
     setResults([]);
     setFocused(false);
+  };
+
+  // Leaving the field with a place typed and nothing chosen looks that place up
+  // as it stands and takes its first match, so spelling a town is enough to go
+  // on with: nobody has to find it in the world atlas to be allowed a reading.
+  // A place already confirmed, or a tap on a suggestion, is left alone.
+  const confirmTyped = async () => {
+    const q = value.trim();
+    if (q.length < 2 || q === resolved.current) return;
+    if (results.length && resultsFor.current === q) {
+      pick(results[0]);
+      return;
+    }
+    const known = CACHE.get(q.toLowerCase());
+    if (known?.length) {
+      pick(known[0]);
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await base44.functions.invoke("geocode-city", { query: q });
+      const first = (res.data?.results || [])[0];
+      if (first) pick(first);
+    } catch {
+      // The field keeps what was typed, and the atlas is still there to choose from.
+    }
+    setLoading(false);
   };
 
   return localize(
@@ -84,6 +140,12 @@ export default function PlaceInput({
           onCoords(null);
         }}
         onFocus={() => setFocused(true)}
+        onBlur={() => {
+          clearTimeout(settle.current);
+          // A moment's grace, so a tap on a suggestion in the list is the pick
+          // and not the first match for the letters typed before it.
+          settle.current = setTimeout(confirmTyped, 200);
+        }}
         placeholder={placeholder}
         className={inputClass}
         style={inputStyle}
