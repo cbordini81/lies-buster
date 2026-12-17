@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Settings, Smartphone, Zap } from "lucide-react";
+import { Smartphone, Zap } from "lucide-react";
 import { isNativeMobileApp } from "@/lib/nativeApp";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
@@ -21,7 +21,7 @@ const COPY = {
     // below would be a lie. It was rendered to every visitor regardless of
     // phone: an iPhone and a desktop browser were both told to long-press a
     // message and tap a chip that does not exist on them.
-    iphoneSub: "Long-press a message, tap Share…, then choose Read in Lies Buster. The steps are below.",
+    iphoneSub: "Copy the message in the other app, then come back here.",
     webSub: "Paste a message above and it goes straight into the box.",
     // Everything the chip itself says. Android only: iOS has no accessibility
     // service, so an iPhone is never shown a word of it. It sits under a key
@@ -38,28 +38,20 @@ const COPY = {
       offHint: "Android asks once, in Accessibility. It reads only the words you select.",
       stale: "This copy of the app is older than tap-to-bust. Update it from the store and the switch appears here.",
     },
-    iphoneTitle: "Put it in the share sheet",
-    // Two dead ends came before this. First the panel said WhatsApp has no
-    // Share button, which is false. Then it said to tap Share and choose Lies
-    // Buster, which is only true of a build that carries the fixed extension —
-    // and the build on the phone does not. So the Shortcut is first: it is the
-    // one entry that can be added today, on the app already installed, and the
-    // link it opens (liesbuster://share?text=) is the one the app has always
-    // read.
-    iphone: "The app's own entry may be switched off: tap Share…, then More, and turn Lies Buster on. If it is not there, add the Shortcut below — it appears in every share sheet and works with the app you already have.",
-    iphoneSteps: [
-      "Open Shortcuts, tap +, then Add Action and choose URL Encode.",
-      "Add a Text action. Type liesbuster://share?text= and insert the URL Encoded Text variable straight after it.",
-      "Add Open URLs and point it at that Text.",
-      "Name it Read in Lies Buster, tap the ⓘ, turn on Show in Share Sheet and choose Text.",
-    ],
-    keyboardBtn: "Open Settings",
-    keyboardNote: "Keep the keyboard as a backup: Settings → General → Keyboard → Keyboards → Add New Keyboard → Lies Buster.",
+    iphoneTitle: "One tap, from any app",
+    // Three drafts came before this, and every one of them asked the person to
+    // do something they could not do: find a share entry the installed build
+    // does not carry, or build a four-action Shortcut by hand. Both were work
+    // dressed up as a feature. What is left is the one thing true on every
+    // build — Copy sits in every app's long-press menu, and the analyser offers
+    // what was copied the moment the person comes back.
+    iphone: "Long-press the message in WhatsApp, Messenger, Instagram, Messages or your mail, tap Copy, then come back to Lies Buster. It is already waiting in the box.",
+    iphoneSteps: [],
     web: "Tap-to-bust lives in the phone app. Here, tap Paste above and the message goes straight in.",
   },
   it: {
     title: "Tocca un messaggio, aprilo qui",
-    iphoneSub: "Tieni premuto un messaggio, tocca Condividi…, poi scegli Leggi in Lies Buster. I passaggi sono qui sotto.",
+    iphoneSub: "Copia il messaggio nell'altra app, poi torna qui.",
     webSub: "Incolla un messaggio qui sopra ed entra subito nel riquadro.",
     // Solo Android: iOS non ha un servizio di accessibilità, quindi su iPhone
     // niente di questo viene mai mostrato.
@@ -75,21 +67,14 @@ const COPY = {
       offHint: "Android lo chiede una volta, in Accessibilità. Legge solo le parole che selezioni.",
       stale: "Questa copia dell'app è più vecchia del tocco diretto. Aggiornala dallo store e il pulsante compare qui.",
     },
-    iphoneTitle: "Mettilo nel menu Condividi",
-    iphone: "La voce dell'app può essere disattivata: tocca Condividi…, poi Altro, e attiva Lies Buster. Se non c'è, aggiungi il Comando qui sotto: compare in ogni menu Condividi e funziona con l'app che hai già.",
-    iphoneSteps: [
-      "Apri Comandi, tocca +, poi Aggiungi azione e scegli Codifica URL.",
-      "Aggiungi un'azione Testo. Scrivi liesbuster://share?text= e inserisci subito dopo la variabile Testo codificato URL.",
-      "Aggiungi Apri URL e impostala su quel Testo.",
-      "Chiamalo Leggi in Lies Buster, tocca la ⓘ, attiva Mostra nel menu Condividi e scegli Testo.",
-    ],
-    keyboardBtn: "Apri Impostazioni",
-    keyboardNote: "Tieni la tastiera come riserva: Impostazioni → Generali → Tastiera → Tastiere → Aggiungi nuova tastiera → Lies Buster.",
+    iphoneTitle: "Un tocco, da qualsiasi app",
+    iphone: "Tieni premuto il messaggio in WhatsApp, Messenger, Instagram, Messaggi o nella posta, tocca Copia e torna in Lies Buster. È già nel riquadro.",
+    iphoneSteps: [],
     web: "Il tocco diretto è nell'app del telefono. Qui tocca Incolla qui sopra e il messaggio entra subito.",
   },
   es: {
     title: "Toca un mensaje, ábrelo aquí",
-    iphoneSub: "Mantén pulsado un mensaje, toca Compartir… y elige Leer en Lies Buster. Los pasos están abajo.",
+    iphoneSub: "Copia el mensaje en la otra app y vuelve aquí.",
     webSub: "Pega un mensaje arriba y entra directo en el cuadro.",
     // Solo Android: iOS no tiene servicio de accesibilidad, así que en un
     // iPhone no se muestra nada de esto.
@@ -105,16 +90,9 @@ const COPY = {
       offHint: "Android lo pide una vez, en Accesibilidad. Solo lee las palabras que seleccionas.",
       stale: "Esta copia de la app es anterior al toque directo. Actualízala desde la tienda y el interruptor aparece aquí.",
     },
-    iphoneTitle: "Ponlo en el menú Compartir",
-    iphone: "La entrada de la app puede estar desactivada: toca Compartir…, luego Más, y activa Lies Buster. Si no está, añade el Atajo de abajo: aparece en todos los menús Compartir y funciona con la app que ya tienes.",
-    iphoneSteps: [
-      "Abre Atajos, toca +, luego Añadir acción y elige Codificar URL.",
-      "Añade una acción Texto. Escribe liesbuster://share?text= e inserta justo después la variable Texto codificado como URL.",
-      "Añade Abrir URLs y apúntala a ese Texto.",
-      "Llámalo Leer en Lies Buster, toca la ⓘ, activa Mostrar en hoja de compartir y elige Texto.",
-    ],
-    keyboardBtn: "Abrir Ajustes",
-    keyboardNote: "Guarda el teclado como respaldo: Ajustes → General → Teclado → Teclados → Añadir teclado nuevo → Lies Buster.",
+    iphoneTitle: "Un toque, desde cualquier app",
+    iphone: "Mantén pulsado el mensaje en WhatsApp, Messenger, Instagram, Mensajes o tu correo, toca Copiar y vuelve a Lies Buster. Ya está en el cuadro.",
+    iphoneSteps: [],
     web: "El toque directo está en la app del teléfono. Aquí toca Pegar arriba y el mensaje entra al instante.",
   },
 };
@@ -132,8 +110,6 @@ export default function OneTapPanel() {
   // switch could not do anything, so it is not shown: the app says to update
   // instead of offering a button that leads nowhere.
   const bridgePresent = typeof window !== "undefined" && !!window.LiesBusterOneTap;
-  // The keyboard switch is iOS only: the shell opens Settings for it.
-  const keyboardBridge = typeof window !== "undefined" && !!window.LiesBusterKeyboard;
   const [chipOn, setChipOn] = useState(false);
   const readChip = () => {
     try {
@@ -213,20 +189,6 @@ export default function OneTapPanel() {
             {text.iphoneTitle}
           </p>
           <p className="mt-1.5 text-[12px] leading-relaxed text-neutral-400">{text.iphone}</p>
-          {stepList(text.iphoneSteps, "text-[12px]")}
-          {keyboardBridge && (
-            <>
-              <button
-                type="button"
-                onClick={() => { try { window.LiesBusterKeyboard?.openSettings(); } catch (e) {} }}
-                className="mt-3 inline-flex items-center gap-2 rounded-lg bg-gradient-to-b from-gold-light via-gold to-gold-deep px-3 py-2 text-[13px] font-semibold text-neutral-950 active:scale-95"
-              >
-                <Settings className="h-3.5 w-3.5" />
-                {text.keyboardBtn}
-              </button>
-              <p className="mt-2 text-[11px] leading-relaxed text-neutral-500">{text.keyboardNote}</p>
-            </>
-          )}
         </div>
       )}
 
