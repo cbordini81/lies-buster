@@ -42,6 +42,7 @@ const COPY = {
     iphone: "A received message in WhatsApp, Messenger, Instagram or Messages offers only Copy — there is no Share button there. The Lies Buster keyboard turns that copy into one tap. Mail, Safari, photos and social posts do have Share: choose Lies Buster there.",
     iphoneSteps: [
       "Add the keyboard once: Settings → General → Keyboard → Keyboards → Add New Keyboard → Lies Buster, then allow Full Access.",
+      "To reach it: press and hold the globe key at the bottom left of the keyboard, then pick Lies Buster. After that, tapping the globe switches straight to it.",
       "Long-press the message in the other app and tap Copy.",
       "Tap the message field so the keyboard appears — the Bust button only exists while this keyboard is open — then tap the gold Bust button.",
     ],
@@ -71,6 +72,7 @@ const COPY = {
     iphone: "Un messaggio ricevuto su WhatsApp, Messenger, Instagram o Messaggi offre solo Copia: non c'è un pulsante Condividi. La tastiera Lies Buster trasforma quella copia in un tocco. Mail, Safari, le foto e i post hanno Condividi: scegli Lies Buster lì.",
     iphoneSteps: [
       "Aggiungi la tastiera una volta: Impostazioni → Generali → Tastiera → Tastiere → Aggiungi nuova tastiera → Lies Buster, poi consenti Accesso completo.",
+      "Per raggiungerla: tieni premuto il tasto del globo in basso a sinistra sulla tastiera, poi scegli Lies Buster. Dopo, toccando il globo si passa subito a quella.",
       "Tieni premuto il messaggio nell'altra app e tocca Copia.",
       "Tocca il campo del messaggio così compare la tastiera — il pulsante Bust esiste solo mentre la tastiera è aperta — poi tocca il pulsante dorato Bust.",
     ],
@@ -100,6 +102,7 @@ const COPY = {
     iphone: "Un mensaje recibido en WhatsApp, Messenger, Instagram o Mensajes solo ofrece Copiar: no hay botón Compartir. El teclado de Lies Buster convierte esa copia en un toque. Mail, Safari, las fotos y las publicaciones sí tienen Compartir: elige Lies Buster allí.",
     iphoneSteps: [
       "Añade el teclado una vez: Ajustes → General → Teclado → Teclados → Añadir teclado nuevo → Lies Buster, y permite Acceso completo.",
+      "Para llegar a él: mantén pulsada la tecla del globo abajo a la izquierda del teclado y elige Lies Buster. Después, tocar el globo cambia directamente a ese teclado.",
       "Mantén pulsado el mensaje en la otra app y toca Copiar.",
       "Toca el campo del mensaje para que aparezca el teclado — el botón Bust solo existe mientras el teclado está abierto — y toca el botón dorado Bust.",
     ],
