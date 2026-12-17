@@ -41,3 +41,8 @@ export function registerHandset() {
 export function removeHandset(id) {
   return call({ action: "remove", id });
 }
+
+/** The member's own handsets, read without registering a new one. */
+export function listHandsets() {
+  return call({ action: "list" });
+}

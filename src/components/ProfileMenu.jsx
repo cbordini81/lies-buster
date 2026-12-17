@@ -17,6 +17,8 @@ import Medallion from "@/components/Medallion";
 import UserBadge from "@/components/UserBadge";
 import { displayName } from "@/lib/userName";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
+import { isHandset, listHandsets } from "@/lib/deviceSessions";
+import ManageDevices from "@/components/ManageDevices";
 
 export default function ProfileMenu({ onNavigate, onShowIntro }) {
   const { user: authUser, refreshUser } = useAuth();
@@ -32,6 +34,8 @@ export default function ProfileMenu({ onNavigate, onShowIntro }) {
   const [grantOpen, setGrantOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [artworkOpen, setArtworkOpen] = useState(false);
+  const [phonesOpen, setPhonesOpen] = useState(false);
+  const [phoneState, setPhoneState] = useState(null);
   const fileRef = useRef(null);
   const menuRef = useRef(null);
 
@@ -87,6 +91,21 @@ export default function ProfileMenu({ onNavigate, onShowIntro }) {
   const handleManageSubscription = () => {
     setOpen(false);
     setSubDialogOpen(true);
+  };
+
+  // 17-2: the member opens their own handsets on demand, not only when the
+  // fourth phone is already locked out. Without this there was no way to free a
+  // slot voluntarily — which is the only way a wrongly-registered phone leaves
+  // the list.
+  const openPhones = async () => {
+    setOpen(false);
+    try {
+      const res = await listHandsets();
+      setPhoneState(res);
+      setPhonesOpen(true);
+    } catch (e) {
+      // A handset that cannot be read says nothing rather than opening empty.
+    }
   };
 
   const startEditName = () => {
@@ -358,6 +377,14 @@ export default function ProfileMenu({ onNavigate, onShowIntro }) {
               <Smartphone className="w-4 h-4" />
               Check a message with the side button
             </a>
+            {isHandset() && (
+              <button
+                onClick={openPhones}
+                className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-neutral-300 hover:bg-neutral-800 transition"
+              >
+                <Smartphone className="w-4 h-4" /> Your phones
+              </button>
+            )}
             <button
               onClick={handleManageSubscription}
               className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-neutral-300 hover:bg-neutral-800 transition"
@@ -385,6 +412,16 @@ export default function ProfileMenu({ onNavigate, onShowIntro }) {
       <DeleteAccountDialog open={deleteOpen} onOpenChange={setDeleteOpen} />
 
       <StoreArtworkDialog open={artworkOpen} onOpenChange={setArtworkOpen} />
+
+      <ManageDevices
+        open={phonesOpen}
+        onOpenChange={setPhonesOpen}
+        devices={phoneState?.devices}
+        current={phoneState?.current}
+        onChanged={(res) =>
+          setPhoneState((s) => ({ ...(s || {}), devices: res?.devices || s?.devices || [] }))
+        }
+      />
     </div>
   );
 }
