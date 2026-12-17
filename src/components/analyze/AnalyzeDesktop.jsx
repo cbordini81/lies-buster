@@ -6,7 +6,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { selectUnderCaret } from "@/lib/textSelection";
 import { ShieldCheck, RotateCcw, Sparkles, Quote } from "lucide-react";
 import GuestLimitNote from "@/components/GuestLimitNote";
-import ClipboardOffer from "@/components/ClipboardOffer";
 import ReturnPasteOffer from "@/components/ReturnPasteOffer";
 import PasteMessageButton from "@/components/PasteMessageButton";
 import SocialProof from "@/components/SocialProof";
@@ -104,7 +103,6 @@ export default function AnalyzeDesktop({
 
             {/* The message just copied in another app, offered as one tap. */}
             <ReturnPasteOffer onUse={setText} hasText={!!text.trim()} />
-            <ClipboardOffer onUse={setText} />
 
             <Textarea
               id="message-text"
@@ -142,14 +140,16 @@ export default function AnalyzeDesktop({
                     <RotateCcw className="h-4 w-4" /> {t("analyze.clear")}
                   </button>
                 ) : null}
-                {/* What was copied in another app, taken in one tap: the door
-                    that works from WhatsApp, Messenger, Instagram, Telegram,
-                    Facebook, Messages and email on the website too. */}
-                <PasteMessageButton
-                  onPaste={setText}
-                  disabled={analyzing}
-                  className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[13px] font-medium text-neutral-400 transition hover:text-white active:scale-95 disabled:opacity-60"
-                />
+                {/* Only while the box holds something: an empty box already
+                    carries the paste card above it, and two paste doors on one
+                    screen is the clutter this replaced. */}
+                {text.trim() ? (
+                  <PasteMessageButton
+                    onPaste={setText}
+                    disabled={analyzing}
+                    className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[13px] font-medium text-neutral-400 transition hover:text-white active:scale-95 disabled:opacity-60"
+                  />
+                ) : null}
               </div>
               <button type="button" onClick={onSample} disabled={analyzing} className={QUIET}>
                 <Sparkles className="h-3.5 w-3.5" />

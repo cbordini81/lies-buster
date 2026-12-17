@@ -19,7 +19,6 @@ import AstroSubNav from "@/components/AstroSubNav";
 import LanguageSelector from "@/components/LanguageSelector";
 import GuestInvite from "@/components/GuestInvite";
 import GuestLimitNote from "@/components/GuestLimitNote";
-import ClipboardOffer from "@/components/ClipboardOffer";
 import ReturnPasteOffer from "@/components/ReturnPasteOffer";
 import OneTapPanel from "@/components/OneTapPanel";
 import PasteMessageButton from "@/components/PasteMessageButton";
@@ -912,7 +911,6 @@ export default function Home() {
               </label>
               {/* A message just copied in another app, offered as one tap. */}
               <ReturnPasteOffer onUse={changeText} hasText={!!text.trim()} />
-              <ClipboardOffer onUse={changeText} />
               <div className="relative">
                 <Textarea
                 id="message-text"
@@ -957,14 +955,16 @@ export default function Home() {
                       <RotateCcw className="h-4 w-4" /> {t("analyze.clear")}
                     </button>
                   ) : null}
-                  {/* What was copied in another app, taken in one tap: the door
-                      that works from WhatsApp, Messenger, Instagram, Telegram,
-                      Facebook, Messages and email on the website too. */}
-                  <PasteMessageButton
-                    onPaste={changeText}
-                    disabled={analyzing}
-                    className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[13px] font-medium text-neutral-400 transition hover:text-white active:scale-95 disabled:opacity-60"
-                  />
+                  {/* Only while the box holds something: an empty box already
+                      carries the paste card above it, and two paste doors on
+                      one screen is the clutter this replaced. */}
+                  {text.trim() ? (
+                    <PasteMessageButton
+                      onPaste={changeText}
+                      disabled={analyzing}
+                      className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[13px] font-medium text-neutral-400 transition hover:text-white active:scale-95 disabled:opacity-60"
+                    />
+                  ) : null}
                 </div>
                 <button
                   type="button"
