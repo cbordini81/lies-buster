@@ -3,13 +3,10 @@ import { Zap } from "lucide-react";
 import { isNativeMobileApp } from "@/lib/nativeApp";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
-// Getting a message from another app into the analyser.
-//
-// One direction, and the app does the rest. On iPhone no app can be installed
-// into another app's menu and none can read another app's screen, so the only
-// true route is Copy — which every app already offers — and Paste, which reads
-// the clipboard inside the person's own tap and fills the box. Nothing is asked
-// of the person beyond those two taps, and nothing about keyboards.
+// What the app can do with a message from another app — said as a statement,
+// never as a set of steps. The person is not told what to press: Paste sits on
+// the analyser and reads the clipboard inside their own tap, and a message
+// shared into the app lands in the box by itself.
 //
 // Android has the chip: an accessibility overlay drawn over a long-pressed
 // message, which is the only way an app can appear inside WhatsApp, Messenger,
@@ -17,33 +14,33 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 // by the phone rather than assumed.
 const COPY = {
   en: {
-    title: "Tap a message, open it here",
-    one: "Long-press the message, tap Copy, then tap Paste above.",
+    title: "Any message, from any app",
+    one: "Lies Buster reads whatever you copy: WhatsApp, Messenger, Instagram, Telegram, Facebook, Messages, or your mail.",
     android: {
-      sub: "Long-press any message, then tap Bust this — it opens here, already in the box.",
-      on: "On. Long-press a message and tap Bust this.",
+      sub: "Bust this sits over the message you select, in any app.",
+      on: "On. Bust this is ready over any message.",
       off: "Turn on tap-to-bust",
       offHint: "Android asks once, in Accessibility. It reads only the words you select.",
       stale: "This copy of the app is older than tap-to-bust. Update it from the store and the switch appears here.",
     },
   },
   it: {
-    title: "Tocca un messaggio, aprilo qui",
-    one: "Tieni premuto il messaggio, tocca Copia, poi tocca Incolla qui sopra.",
+    title: "Qualsiasi messaggio, da qualsiasi app",
+    one: "Lies Buster legge ciò che copi: WhatsApp, Messenger, Instagram, Telegram, Facebook, Messaggi o la posta.",
     android: {
-      sub: "Tieni premuto un messaggio, poi tocca Bust this: si apre qui, già nel riquadro.",
-      on: "Attivo. Tieni premuto un messaggio e tocca Bust this.",
+      sub: "Bust this compare sopra il messaggio che selezioni, in qualsiasi app.",
+      on: "Attivo. Bust this è pronto su ogni messaggio.",
       off: "Attiva il tocco diretto",
       offHint: "Android lo chiede una volta, in Accessibilità. Legge solo le parole che selezioni.",
       stale: "Questa copia dell'app è più vecchia del tocco diretto. Aggiornala dallo store e il pulsante compare qui.",
     },
   },
   es: {
-    title: "Toca un mensaje, ábrelo aquí",
-    one: "Mantén pulsado el mensaje, toca Copiar y luego toca Pegar arriba.",
+    title: "Cualquier mensaje, desde cualquier app",
+    one: "Lies Buster lee lo que copias: WhatsApp, Messenger, Instagram, Telegram, Facebook, Mensajes o tu correo.",
     android: {
-      sub: "Mantén pulsado un mensaje y toca Bust this: se abre aquí, ya en el cuadro.",
-      on: "Activado. Mantén pulsado un mensaje y toca Bust this.",
+      sub: "Bust this aparece sobre el mensaje que seleccionas, en cualquier app.",
+      on: "Activado. Bust this está listo sobre cualquier mensaje.",
       off: "Activar el toque directo",
       offHint: "Android lo pide una vez, en Accesibilidad. Solo lee las palabras que seleccionas.",
       stale: "Esta copia de la app es anterior al toque directo. Actualízala desde la tienda y el interruptor aparece aquí.",
