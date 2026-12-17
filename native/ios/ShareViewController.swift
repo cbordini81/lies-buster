@@ -34,8 +34,11 @@ final class ShareViewController: UIViewController {
     private var isOpening = false
     // There is no copy state and no length state: a share is handed over to the
     // app, whole, every time.
-    // Nothing opens itself any more. The sheet answers here and leaves when it
-    // is told to, so there is no "already fired" flag to keep.
+    // The handoff fires itself, once, as soon as the message is in hand. This
+    // screen is then only a fallback for the rare case where iOS declines to
+    // launch the app — and a silent failure is exactly the thing that must
+    // never be left unexplained, so the screen stays, and stays out of the way.
+    private var autoOpenFired = false
     // A share request can be completed once and only once. iOS raises on the
     // second call, so every path that ends this screen goes through one guard:
     // the watchdogs below and a late provider answer can otherwise both decide
@@ -49,12 +52,6 @@ final class ShareViewController: UIViewController {
 
     private let titleLabel = UILabel()
     private let preview = UITextView()
-    // The reading, drawn here in the sheet. A share that bounces the person into
-    // another app before telling them anything is two transitions and no answer;
-    // these three lines are the answer, shown before they decide to leave.
-    private let bandLabel = UILabel()
-    private let checksLabel = UILabel()
-    private let summaryLabel = UILabel()
     private let statusLabel = UILabel()
     private let analyzeButton = UIButton(type: .system)
     private let cancelButton = UIButton(type: .system)
@@ -82,10 +79,7 @@ final class ShareViewController: UIViewController {
     // the app — where it then says plainly what to do.
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        // Nothing fires itself any more. The sheet used to open the app the
-        // instant it had the text, so the person watched a panel draw itself and
-        // vanish into a second app before being told anything. It now answers
-        // here and waits to be asked to leave.
+        autoOpenIfReady()
     }
 
     private func buildLayout() {
@@ -105,27 +99,8 @@ final class ShareViewController: UIViewController {
         preview.text = "Reading the shared text…"
         preview.translatesAutoresizingMaskIntoConstraints = false
 
-        // The band. Hidden until there is an answer, so the card never shows a
-        // placeholder where the verdict will be.
-        bandLabel.font = .systemFont(ofSize: 15, weight: .semibold)
-        bandLabel.numberOfLines = 1
-        bandLabel.isHidden = true
-        bandLabel.translatesAutoresizingMaskIntoConstraints = false
-
-        // What the message did, in the words a person can act on — never the
-        // grammar markers the score is built from.
-        checksLabel.font = .systemFont(ofSize: 13)
-        checksLabel.textColor = UIColor(white: 0.78, alpha: 1)
-        checksLabel.numberOfLines = 2
-        checksLabel.isHidden = true
-        checksLabel.translatesAutoresizingMaskIntoConstraints = false
-
-        summaryLabel.font = .systemFont(ofSize: 13)
-        summaryLabel.textColor = UIColor(white: 0.62, alpha: 1)
-        summaryLabel.numberOfLines = 3
-        summaryLabel.isHidden = true
-        summaryLabel.translatesAutoresizingMaskIntoConstraints = false
-
+        // No verdict is drawn here. The extension hands the message over; it
+        // never reads it, never asks a server, and never scores anything.
         // Says what actually happened, so the person is never guessing. Hidden
         // until there is something true to say.
         statusLabel.textColor = UIColor(white: 0.65, alpha: 1)
@@ -141,25 +116,24 @@ final class ShareViewController: UIViewController {
         analyzeButton.layer.cornerRadius = 12
         // N16 — opted out of autoresizing BEFORE a constraint is activated.
         analyzeButton.translatesAutoresizingMaskIntoConstraints = false
-        analyzeButton.heightAnchor.constraint(equalToConstant: 46).isActive = true
+        analyzeButton.heightAnchor.constraint(equalToConstant: 52).isActive = true
         // Nothing to hand over yet: a live button here would open an empty box.
         analyzeButton.isEnabled = false
         analyzeButton.alpha = 0.5
         analyzeButton.addTarget(self, action: #selector(openApp), for: .touchUpInside)
 
-        cancelButton.setTitle("Done", for: .normal)
+        cancelButton.setTitle("Cancel", for: .normal)
         cancelButton.setTitleColor(UIColor(white: 0.6, alpha: 1), for: .normal)
         cancelButton.titleLabel?.font = .systemFont(ofSize: 15)
-        cancelButton.addTarget(self, action: #selector(done), for: .touchUpInside)
+        cancelButton.addTarget(self, action: #selector(cancel), for: .touchUpInside)
         cancelButton.translatesAutoresizingMaskIntoConstraints = false
 
         let stack = UIStackView(arrangedSubviews: [
-            titleLabel, preview, bandLabel, checksLabel, summaryLabel, statusLabel, analyzeButton, cancelButton
+            titleLabel, preview, statusLabel, analyzeButton, cancelButton
         ])
         stack.axis = .vertical
         stack.spacing = 10
         stack.setCustomSpacing(14, after: preview)
-        stack.setCustomSpacing(14, after: summaryLabel)
         stack.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(stack)
 
@@ -299,80 +273,25 @@ final class ShareViewController: UIViewController {
         preview.text = found
         analyzeButton.isEnabled = true
         analyzeButton.alpha = 1
-        // The answer is asked for here, in the sheet, so the person reads the
-        // verdict without ever leaving the app they shared from.
-        readTeaser(found)
+        // The text can arrive after the screen has already appeared, so the
+        // handoff is fired here too. It fires once either way.
+        autoOpenIfReady()
     }
 
-    // ---------------------------------------------------------------- the answer
-
-    // The one endpoint a stranger may call. It runs the same engine the app runs
-    // and answers with the band, the behaviour checks and one line of summary —
-    // no session, no record written, no model call. That is what lets this sheet
-    // answer at all: before it existed, the extension had nothing to show and
-    // could only hand the text over and disappear.
-    private static let teaserURL = URL(string: "https://realistic-verify-truth-pulse.base44.app/functions/share-teaser")!
-
-    private func readTeaser(_ text: String) {
-        bandLabel.text = "Reading…"
-        bandLabel.textColor = UIColor(white: 0.65, alpha: 1)
-        bandLabel.isHidden = false
-        statusLabel.isHidden = true
-
-        var request = URLRequest(url: Self.teaserURL)
-        request.httpMethod = "POST"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        // A share extension has a fraction of the app's memory and no guaranteed
-        // network. Three seconds, then it says what it can and offers the app. A
-        // sheet that sits spinning is the worst answer of all.
-        request.timeoutInterval = 3
-        request.httpBody = try? JSONSerialization.data(withJSONObject: ["text": text])
-
-        URLSession.shared.dataTask(with: request) { [weak self] data, _, _ in
-            DispatchQueue.main.async {
-                guard let self = self, !self.hasFinished else { return }
-                guard let data = data,
-                      let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                      let teaser = json["teaser"] as? [String: Any] else {
-                    self.showFallback()
-                    return
-                }
-                self.showTeaser(teaser)
-            }
-        }.resume()
-    }
-
-    private func showTeaser(_ teaser: [String: Any]) {
-        let band = (teaser["band"] as? String) ?? "moderate"
-        let checks = (teaser["checks"] as? [String]) ?? []
-        let summary = (teaser["summary"] as? String) ?? ""
-
-        switch band {
-        case "high":
-            bandLabel.text = "High risk"
-            bandLabel.textColor = UIColor(red: 0.98, green: 0.36, blue: 0.36, alpha: 1)
-        case "low":
-            bandLabel.text = "Low risk"
-            bandLabel.textColor = UIColor(red: 0.36, green: 0.85, blue: 0.60, alpha: 1)
-        default:
-            bandLabel.text = "Worth a closer look"
-            bandLabel.textColor = UIColor(red: 0.99, green: 0.75, blue: 0.29, alpha: 1)
-        }
-        bandLabel.isHidden = false
-
-        checksLabel.text = checks.joined(separator: " · ")
-        checksLabel.isHidden = checks.isEmpty
-        summaryLabel.text = summary
-        summaryLabel.isHidden = summary.isEmpty
-    }
-
-    // No network, a refused answer, or the three seconds ran out. The share is
-    // still good — the message goes to the app exactly as it always did — so the
-    // sheet says that in one line instead of leaving a spinner behind.
-    private func showFallback() {
-        bandLabel.isHidden = true
-        statusLabel.text = "Open Lies Buster to read this."
-        statusLabel.isHidden = false
+    // Fires the handoff exactly once, and only when there is a message to hand
+    // over: a share with no text stays on this screen so it can say so rather
+    // than opening the app on an empty box.
+    //
+    // It does NOT read the message. An earlier draft posted the text to the
+    // server and drew a verdict here, which broke the app's own promise — the
+    // one the analyser screen makes in so many words: nothing leaves the device
+    // until Analyze is tapped. The extension hands over and nothing else.
+    private func autoOpenIfReady() {
+        guard !autoOpenFired, sharedText != nil, !isOpening else { return }
+        autoOpenFired = true
+        // Whatever was shared, however long, it is handed over by opening the
+        // app. Nothing waits here to be copied and nothing is put on the board.
+        openApp()
     }
 
     // ------------------------------------------------------------- handing over
@@ -483,12 +402,6 @@ final class ShareViewController: UIViewController {
         // that had worked.
         isOpening = false
         extensionContext?.completeRequest(returningItems: [], completionHandler: nil)
-    }
-
-    // "Done" is not a failure. The person read the answer and is finished with
-    // the sheet, so the request completes rather than being cancelled.
-    @objc private func done() {
-        finish()
     }
 
     @objc private func cancel() {
