@@ -20,6 +20,7 @@ import LanguageSelector from "@/components/LanguageSelector";
 import GuestInvite from "@/components/GuestInvite";
 import GuestLimitNote from "@/components/GuestLimitNote";
 import ClipboardOffer from "@/components/ClipboardOffer";
+import ReturnPasteOffer from "@/components/ReturnPasteOffer";
 import OneTapPanel from "@/components/OneTapPanel";
 import PasteMessageButton from "@/components/PasteMessageButton";
 import SocialProof from "@/components/SocialProof";
@@ -910,6 +911,7 @@ export default function Home() {
                 {lang === "it" ? "Il messaggio da analizzare" : lang === "es" ? "El mensaje que quieres analizar" : "The message to analyze"}
               </label>
               {/* A message just copied in another app, offered as one tap. */}
+              <ReturnPasteOffer onUse={changeText} hasText={!!text.trim()} />
               <ClipboardOffer onUse={changeText} />
               <div className="relative">
                 <Textarea
