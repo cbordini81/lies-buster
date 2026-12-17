@@ -1,0 +1,13 @@
+name: Mac probe
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - name: Say where we are
+        run: |
+          sw_vers
+          xcodebuild -version || true
+          echo "a Mac answered"
