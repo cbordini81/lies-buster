@@ -4,7 +4,7 @@
 // and passed every check in the job — and was then expired in TestFlight, so
 // nothing could install it while the run still read "success". A run that says
 // success must mean a phone can install what it produced. This asks Apple, and
-// fails the run in plain words when the answer is no.
+// fails in plain words when the answer is no.
 //
 // It is deliberately short and reads only: it never uploads, expires or changes
 // anything.
@@ -55,7 +55,7 @@ const groups = await get(`/v1/builds/${build.id}/betaGroups?limit=20&fields[beta
 const internal = (groups.data || []).filter((group) => group.attributes.isInternalGroup);
 if (!internal.length) fail(`build ${version} is not offered to any internal tester group.`);
 
-let offeredTo = [];
+const offeredTo = [];
 for (const group of internal) {
   const testers = await get(`/v1/betaGroups/${group.id}/betaTesters?limit=1`);
   if ((testers.data || []).length) offeredTo.push(group.attributes.name);
