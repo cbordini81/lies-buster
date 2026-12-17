@@ -89,6 +89,8 @@ export default function AnalysisResults({ result, text, subjectName }) {
         failed={expert.failed}
         locked={expert.locked}
         empty={expert.empty}
+        limited={expert.limited}
+        orphan={expert.orphan}
         onRetry={expert.retry}
       />
 

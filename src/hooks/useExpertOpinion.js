@@ -3,7 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { getAccessStatus } from "@/lib/accessCheck";
 import { useAuth } from "@/lib/AuthContext";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { visitorId } from "@/lib/visitorTracking";
+import { deviceKey, visitorId } from "@/lib/visitorTracking";
 
 // One Expert Opinion request per analysis.
 //
@@ -19,11 +19,15 @@ import { visitorId } from "@/lib/visitorTracking";
 //   ready   — the model wrote it
 //   empty   — there was nothing in the message to explain
 //   locked  — this member has no plan that carries it
-//   failed  — the request was refused or broke, and can be asked again
+//   limited — too many asked for in the last hour, so it is a wait, not a fault
+//   orphan  — there is no reading on record for it to be written about
+//   failed  — the request broke, and can be asked again
 const LOADING = "loading";
 const READY = "ready";
 const EMPTY = "empty";
 const LOCKED = "locked";
+const LIMITED = "limited";
+const ORPHAN = "orphan";
 const FAILED = "failed";
 
 export default function useExpertOpinion(result, subjectName) {
@@ -61,7 +65,10 @@ export default function useExpertOpinion(result, subjectName) {
           // the opinion was then refused as though no analysis had been run.
           analysis_id: result?.analysis_id || "",
           // So a visitor's own analysis is the one the opinion is written for.
+          // The device is how the analyser files that analysis, so it travels
+          // with the request: the opinion is read back against the same name.
           visitor_key: visitorId(),
+          device_key: deviceKey(),
         })
         .then((res) => {
           if (cancelled) return;
@@ -71,11 +78,17 @@ export default function useExpertOpinion(result, subjectName) {
         })
         .catch((e) => {
           if (cancelled) return;
-          console.error("expert-opinion LLM call failed:", e);
-          // The backend says why it refused: a member with no running plan is
-          // shown the door to the plans, and anything else can be asked again.
+          console.error("expert-opinion call failed:", e);
+          // The backend says why it refused, and each reason is a different
+          // thing to the person reading it: a plan to buy, a wait, a reading to
+          // run again, or a fault worth retrying. Saying "try again in a moment"
+          // to all four is what made a refusal look like a broken app.
+          const status = e?.response?.status || e?.status;
           const code = e?.response?.data?.errorCode;
-          setState(code === "subscription_required" ? LOCKED : FAILED);
+          if (code === "subscription_required") setState(LOCKED);
+          else if (code === "rate_limited" || status === 429) setState(LIMITED);
+          else if (code === "no_analysis" || status === 401) setState(ORPHAN);
+          else setState(FAILED);
         });
 
     // A visitor's three free analyses each come with their opinion: it is the
@@ -113,6 +126,8 @@ export default function useExpertOpinion(result, subjectName) {
     failed: state === FAILED,
     locked: state === LOCKED,
     empty: state === EMPTY,
+    limited: state === LIMITED,
+    orphan: state === ORPHAN,
     retry,
   };
 }

@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { hasFullAccess } from '../../shared/entitlement.ts';
 import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
+import { hashKey, guestSeeds } from '../../shared/guestKeys.ts';
 import { THEMES, topThemes, type Lang } from '../../shared/deceptionThemes.ts';
 import { openingFor } from '../../shared/expertOpenings.ts';
 import { compassionRule } from '../../shared/compassion.ts';
@@ -173,7 +174,10 @@ export default async function(req) {
     // Rate limit — applies to everyone, before any work.
     const clientIP = getClientIP(req);
     if (!rateLimitOk(clientIP)) {
-      return Response.json({ error: 'Too many requests. Please try again later.' }, { status: 429 });
+      return Response.json(
+        { errorCode: 'rate_limited', error: 'Too many requests. Please try again later.' },
+        { status: 429 },
+      );
     }
 
     const body = await req.json().catch(() => ({}));
@@ -208,13 +212,28 @@ export default async function(req) {
     let user = null;
     try { user = await base44.auth.me(); } catch {}
     if (!user?.id) {
-      // The analysis itself is the proof: the id of a guest analysis filed in
-      // the last ten minutes is asked for first, because it cannot drift from
-      // the analysis it belongs to. The browser key is the fallback, for a
-      // request that arrives without an id.
+      // A visitor is allowed the opinion for a reading they actually ran, and the
+      // reading is the proof. Three ways of proving it, in order of precision:
+      //
+      //  1. the id of the analysis itself, which cannot drift from it;
+      //  2. the record the free allowance is counted from, which is filed for
+      //     every finished guest analysis whether or not the analysis itself
+      //     could be kept — so a visitor whose reading could not be filed still
+      //     reads its opinion;
+      //  3. that record under the browser's own name, for a caller that sends no
+      //     device key.
+      //
+      // A day, not ten minutes. The opinion used to be refused unless the
+      // analysis was under ten minutes old, which turned the card's own "try
+      // again" into a promise that could never come true: a reading is read,
+      // scrolled, shared and come back to, and the person asking for their own
+      // reading's opinion was refused for the crime of reading slowly. The id is
+      // an unguessable record key and a day is bounded, so this is still not a
+      // free model.
       const analysisId = String(body?.analysis_id || "").trim();
       const visitorKey = String(body?.visitor_key || "").trim();
-      const since = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+      const deviceKey = String(body?.device_key || "").trim();
+      const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
       let allowed = false;
       if (/^[a-z0-9-]{6,64}$/i.test(analysisId)) {
         const filed = await base44.asServiceRole.entities.GuestAnalysis.filter(
@@ -223,15 +242,27 @@ export default async function(req) {
         );
         allowed = !!(filed?.items?.length);
       }
-      if (!allowed && /^[a-z0-9]{8,64}$/i.test(visitorKey)) {
-        const ran = await base44.asServiceRole.entities.GuestAnalysis.filter(
-          { visitor_key: visitorKey, created_date: { $gte: since } },
+      for (const seed of guestSeeds(deviceKey, visitorKey)) {
+        if (allowed) break;
+        const claim = await base44.asServiceRole.entities.GuestUsage.filter(
+          { key: await hashKey(seed), created_date: { $gte: since } },
           { limit: 1 }
         );
-        allowed = !!(ran?.items?.length);
+        allowed = !!(claim?.items?.length);
       }
       if (!allowed) {
-        return Response.json({ error: 'Unauthorized' }, { status: 401 });
+        // Logged with what the caller did send, never with the keys themselves:
+        // a visitor refused here has to be traceable to the proof that was
+        // missing, or the next report of this is another guess.
+        console.warn('expert-opinion: no guest reading to write for', {
+          sentAnalysisId: !!analysisId,
+          sentVisitorKey: !!visitorKey,
+          sentDeviceKey: !!deviceKey,
+        });
+        return Response.json(
+          { errorCode: 'no_analysis', error: 'No reading to write this opinion for' },
+          { status: 401 },
+        );
       }
     }
 
@@ -289,6 +320,9 @@ export default async function(req) {
     return Response.json({ opinion: `${opening}\n\n${narrative}` });
   } catch (error) {
     console.error('expert-opinion error:', error.message);
-    return Response.json({ error: error.message }, { status: 500 });
+    return Response.json(
+      { errorCode: 'opinion_failed', error: error.message },
+      { status: 500 },
+    );
   }
 }
