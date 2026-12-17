@@ -12,6 +12,7 @@ import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import ScrollToTop from './components/ScrollToTop';
 import GoogleAnalytics from '@/components/GoogleAnalytics';
 import VisitorTracking from '@/components/VisitorTracking';
+import BuildFreshness from '@/components/BuildFreshness';
 import DeviceGuard from '@/components/DeviceGuard';
 import ShareIntentReceiver from '@/components/ShareIntentReceiver';
 import CanonicalPath from '@/components/CanonicalPath';
@@ -269,6 +270,8 @@ function App() {
       <LanguageProvider>
         <QueryClientProvider client={queryClientInstance}>
           <Router>
+            {/* A republish must reach the phone that is already open. */}
+            <BuildFreshness />
             <GoogleAnalytics />
             {/* One record per screen a visitor opens, kept for the owner. */}
             <VisitorTracking />
