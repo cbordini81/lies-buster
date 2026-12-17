@@ -68,6 +68,20 @@
     }
   };
 
+  // 17-1: the handset's own name, handed to the page the way iOS hands over its
+  // Keychain name, so the free analyses follow the phone and not the install.
+  // Android had no equivalent at all before this, so a reinstall earned three
+  // more. Read once, at document start, before any page script can ask.
+  if (!window.__lbDeviceId) {
+    try {
+      var nativeId =
+        window.LiesBusterNative && window.LiesBusterNative.deviceId
+          ? window.LiesBusterNative.deviceId()
+          : "";
+      if (nativeId) window.__lbDeviceId = String(nativeId);
+    } catch (e) {}
+  }
+
   if (window.LiesBusterStore) return;
 
   var pending = {};

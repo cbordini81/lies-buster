@@ -16,7 +16,11 @@ export default async function (req) {
     const body = await req.json().catch(() => ({}));
     const action = String(body?.action || 'register');
     const raw = String(body?.device_key || '').trim();
-    if (!raw || !/^[a-z0-9]{8,64}$/i.test(raw)) {
+    // The hyphen is part of the key. iOS hands over a lowercased UUID, and
+    // refusing that character is what kept the whole three-phone cap from ever
+    // working on a phone: every call answered 400 and the app said nothing. The
+    // value is hashed below, so the raw key is never stored.
+    if (!raw || !/^[a-z0-9-]{8,64}$/i.test(raw)) {
       return Response.json({ error: 'device_key is required' }, { status: 400 });
     }
     const key = await hashDevice(raw);

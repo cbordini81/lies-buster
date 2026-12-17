@@ -354,6 +354,21 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun chipSettings() = runOnUiThread { openChipSettings() }
 
+        // 17-1: the handset's own name, so the free analyses follow the phone
+        // rather than the install. Android keeps this value for the app's
+        // signing key across uninstall and reinstall, which is the nearest thing
+        // it has to the iOS Keychain. Without it the three free analyses were
+        // earned again on every reinstall.
+        @JavascriptInterface
+        fun deviceId(): String {
+            return try {
+                Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID).orEmpty()
+            } catch (e: Throwable) {
+                Log.e(TAG, "The device name could not be read", e)
+                ""
+            }
+        }
+
         // Printing from inside the app. The page's four print modules hand their
         // finished document here, because a web view refuses window.open — which
         // is what made them tell the person to allow popups in an app that has
