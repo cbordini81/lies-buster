@@ -86,7 +86,7 @@ on:
   # is watching. It stops by itself the moment one build succeeds, and it never
   # adds an attempt while another is already waiting or running.
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '*/5 * * * *'
 
 jobs:
   testflight:
@@ -495,6 +495,7 @@ jobs:
         run: |
           set -euo pipefail
           SINCE="$(date -u -d '12 hours ago' +%Y-%m-%dT%H:%M:%SZ)"
+          FRESH="$(date -u -d '10 minutes ago' +%Y-%m-%dT%H:%M:%SZ)"
           RUNS="$(gh api "repos/${{ github.repository }}/actions/runs?per_page=100" \
             --jq '[.workflow_runs[] | select(.name == "iOS build to TestFlight")]')"
           WON="$(printf '%s' "$RUNS" | jq -r --arg s "$SINCE" \
@@ -503,13 +504,13 @@ jobs:
             echo "A build has already landed in TestFlight. Nothing more to retry."
             exit 0
           fi
-          BUSY="$(printf '%s' "$RUNS" | jq -r \
-            '[.[] | select(.status == "queued" or .status == "in_progress")] | length')"
+          BUSY="$(printf '%s' "$RUNS" | jq -r --arg f "$FRESH" \
+            '[.[] | select((.status == "queued" or .status == "in_progress") and .created_at > $f)] | length')"
           if [ "${BUSY:-0}" -gt 0 ]; then
             echo "$BUSY attempt(s) already waiting or running. Leaving them to it."
             exit 0
           fi
-          if [ $(( 10#$(date +%M) / 15 % 2 )) -eq 0 ]; then RUNNER=macos-15; else RUNNER=macos-26; fi
+          if [ $(( 10#$(date +%M) / 10 % 2 )) -eq 0 ]; then RUNNER=macos-15; else RUNNER=macos-26; fi
           echo "No attempt in flight. Dispatching one on $RUNNER."
           gh workflow run ios.yml --repo "${{ github.repository }}" --ref main \
             -f runner="$RUNNER" -f upload=true -f hop=0
