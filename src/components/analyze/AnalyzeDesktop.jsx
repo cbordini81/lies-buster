@@ -6,7 +6,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { selectUnderCaret } from "@/lib/textSelection";
 import { ShieldCheck, RotateCcw, Sparkles, Quote } from "lucide-react";
 import GuestLimitNote from "@/components/GuestLimitNote";
-import ReturnPasteOffer from "@/components/ReturnPasteOffer";
 import PasteMessageButton from "@/components/PasteMessageButton";
 import SocialProof from "@/components/SocialProof";
 import AppStoreBadge from "@/components/AppStoreBadge";
@@ -101,8 +100,6 @@ export default function AnalyzeDesktop({
               </span>
             </div>
 
-            {/* The message just copied in another app, offered as one tap. */}
-            <ReturnPasteOffer onUse={setText} hasText={!!text.trim()} />
 
             <Textarea
               id="message-text"

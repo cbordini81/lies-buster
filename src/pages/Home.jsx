@@ -19,7 +19,6 @@ import AstroSubNav from "@/components/AstroSubNav";
 import LanguageSelector from "@/components/LanguageSelector";
 import GuestInvite from "@/components/GuestInvite";
 import GuestLimitNote from "@/components/GuestLimitNote";
-import ReturnPasteOffer from "@/components/ReturnPasteOffer";
 import OneTapPanel from "@/components/OneTapPanel";
 import PasteMessageButton from "@/components/PasteMessageButton";
 import SocialProof from "@/components/SocialProof";
@@ -909,8 +908,6 @@ export default function Home() {
               <label htmlFor="message-text" className="mb-1.5 block text-sm font-medium text-neutral-200">
                 {lang === "it" ? "Il messaggio da analizzare" : lang === "es" ? "El mensaje que quieres analizar" : "The message to analyze"}
               </label>
-              {/* A message just copied in another app, offered as one tap. */}
-              <ReturnPasteOffer onUse={changeText} hasText={!!text.trim()} />
               <div className="relative">
                 <Textarea
                 id="message-text"
