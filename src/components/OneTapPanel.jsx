@@ -45,7 +45,7 @@ const COPY = {
     // dressed up as a feature. What is left is the one thing true on every
     // build — Copy sits in every app's long-press menu, and the analyser offers
     // what was copied the moment the person comes back.
-    iphone: "Long-press the message in WhatsApp, Messenger, Instagram, Messages or your mail, tap Copy, then come back to Lies Buster. It is already waiting in the box.",
+    iphone: "Tap the message box first so this keyboard is open: the Bust button only exists while this keyboard is open. Then long-press a message in WhatsApp, Messenger, Instagram, Messages or your mail, tap Copy, and it is waiting in the box.",
     iphoneSteps: [],
     web: "Tap-to-bust lives in the phone app. Here, tap Paste above and the message goes straight in.",
   },
@@ -68,7 +68,7 @@ const COPY = {
       stale: "Questa copia dell'app è più vecchia del tocco diretto. Aggiornala dallo store e il pulsante compare qui.",
     },
     iphoneTitle: "Un tocco, da qualsiasi app",
-    iphone: "Tieni premuto il messaggio in WhatsApp, Messenger, Instagram, Messaggi o nella posta, tocca Copia e torna in Lies Buster. È già nel riquadro.",
+    iphone: "Tocca prima il riquadro del messaggio così questa tastiera è aperta: il pulsante Bust esiste solo mentre la tastiera è aperta. Poi tieni premuto un messaggio in WhatsApp, Messenger, Instagram, Messaggi o nella posta, tocca Copia e lo trovi nel riquadro.",
     iphoneSteps: [],
     web: "Il tocco diretto è nell'app del telefono. Qui tocca Incolla qui sopra e il messaggio entra subito.",
   },
@@ -91,7 +91,7 @@ const COPY = {
       stale: "Esta copia de la app es anterior al toque directo. Actualízala desde la tienda y el interruptor aparece aquí.",
     },
     iphoneTitle: "Un toque, desde cualquier app",
-    iphone: "Mantén pulsado el mensaje en WhatsApp, Messenger, Instagram, Mensajes o tu correo, toca Copiar y vuelve a Lies Buster. Ya está en el cuadro.",
+    iphone: "Toca primero el cuadro del mensaje para que este teclado esté abierto: el botón Bust solo existe mientras el teclado está abierto. Luego mantén pulsado un mensaje en WhatsApp, Messenger, Instagram, Mensajes o tu correo, toca Copiar y lo tienes en el cuadro.",
     iphoneSteps: [],
     web: "El toque directo está en la app del teléfono. Aquí toca Pegar arriba y el mensaje entra al instante.",
   },

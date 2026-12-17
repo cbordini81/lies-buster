@@ -249,6 +249,17 @@ function auditAppSwift(file) {
       // handler on iOS, the JavascriptInterface on Android.
       'if (window.LiesBusterNative && window.LiesBusterNative.printHtml) {',
       'window.LiesBusterNative.printHtml(String(html || ""));',
+      // 17-1: the handset's own name. Android asks its JavascriptInterface for
+      // it at document start; iOS has no call to make, because its shell injects
+      // window.__lbDeviceId as a user script before any page code runs. The same
+      // value reaches the page on both — only the route differs, so this is
+      // transport, not drift. The check below proves the iOS route still exists.
+      'if (!window.__lbDeviceId) {',
+      'var nativeId =',
+      'window.LiesBusterNative && window.LiesBusterNative.deviceId',
+      '? window.LiesBusterNative.deviceId()',
+      ': "";',
+      'if (nativeId) window.__lbDeviceId = String(nativeId);',
     ];
     check(
       injectedOnly.length === expectedInjectedOnly.length &&
@@ -257,6 +268,11 @@ function auditAppSwift(file) {
         sharedOnly.every((l) => expectedSharedOnly.includes(l)),
       `differs from native/bridge.js only in the Android transport and the platform label (+${injectedOnly.length} / -${sharedOnly.length} lines)`
     );
+    // The other half of the parity above: the name Android asks for must be the
+    // one iOS simply injects, or the free analyses would follow the install on
+    // one platform and the phone on the other.
+    check(/window\.__lbDeviceId = /.test(text),
+      'the iOS shell hands the same device name over by its own script');
     if (injectedOnly.length !== expectedInjectedOnly.length || sharedOnly.length !== expectedSharedOnly.length) {
       current.failures.push(`unexpected bridge drift: +${JSON.stringify(injectedOnly)} -${JSON.stringify(sharedOnly)}`);
     }
@@ -1281,8 +1297,19 @@ check(/<OneTapPanel/.test(readFileSync(join(APP, 'src/pages/Home.jsx'), 'utf8'))
 // Messenger, Instagram, Telegram, Facebook, Messages and email without a store
 // build.
 const pasteButton = readFileSync(join(APP, 'src/components/PasteMessageButton.jsx'), 'utf8');
-check(/navigator\.clipboard\.readText\(\)/.test(pasteButton), 'the analyser can take what was copied in another app');
+const iosPaste = readFileSync(join(APP, 'src/lib/iosPaste.js'), 'utf8');
+const pasteOffer = readFileSync(join(APP, 'src/components/ReturnPasteOffer.jsx'), 'utf8');
+check(/navigator\.clipboard\.readText\(\)/.test(iosPaste), 'the analyser can take what was copied in another app');
+check(/readCopiedText/.test(pasteButton) && /readCopiedText/.test(pasteOffer),
+  'both paste controls go through that one read');
 check(/onClick=\{read\}/.test(pasteButton), "the clipboard is read inside the person's own tap, never on its own");
+check(/onClick=\{\(\) => paste\(handed\)\}/.test(pasteOffer), 'and the card is one tap as well');
+// iOS is allowed to refuse the read outright. The answer is the phone's own
+// Paste menu, opened by focusing the field inside the same tap — never a dead
+// end that tells the person nothing was copied.
+check(/isIOSDevice\(\) && focusMessageBox\(\)/.test(pasteOffer)
+  && /isIOSDevice\(\) && focusMessageBox\(\)/.test(pasteButton),
+  'a refused read on an iPhone opens the phone menu instead of stopping');
 check(/<PasteMessageButton/.test(readFileSync(join(APP, 'src/pages/Home.jsx'), 'utf8')) &&
   /<PasteMessageButton/.test(readFileSync(join(APP, 'src/components/analyze/AnalyzeDesktop.jsx'), 'utf8')),
   'it sits on both compositions of the analyser');
@@ -1295,7 +1322,8 @@ const home = readFileSync(join(APP, 'src/pages/Home.jsx'), 'utf8');
 check(/<Textarea[\s\S]{0,200}?id="message-text"/.test(home), 'the message box carries id="message-text"');
 // The copy route ends on screen: a message copied in an app with its own
 // long-press menu is offered in the analyser as one tap, never filled in.
-check(/<ClipboardOffer/.test(home), 'the analyser shows the copied message as one tap');
+check(/<ReturnPasteOffer/.test(home) && /<ReturnPasteOffer/.test(readFileSync(join(APP, 'src/components/analyze/AnalyzeDesktop.jsx'), 'utf8')),
+  'the analyser shows the copied message as one tap');
 const buttons = readFileSync(join(APP, 'src/components/sharing/AnalysisShareButtons.jsx'), 'utf8');
 check(/window\.LiesBusterShare/.test(buttons), 'the page uses the shell share sheet when present');
 const iap = readFileSync(join(APP, 'src/lib/iap.js'), 'utf8');

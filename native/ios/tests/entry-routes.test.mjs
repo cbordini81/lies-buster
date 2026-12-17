@@ -41,8 +41,9 @@ const project = read(join(IOS, 'project.yml'));
 const webHandoff = read(join(APP, 'src/lib/shareHandoff.js'));
 const home = read(join(APP, 'src/pages/Home.jsx'));
 const desktop = read(join(APP, 'src/components/analyze/AnalyzeDesktop.jsx'));
-const offer = read(join(APP, 'src/components/ClipboardOffer.jsx'));
+const offer = read(join(APP, 'src/components/ReturnPasteOffer.jsx'));
 const pasteButton = read(join(APP, 'src/components/PasteMessageButton.jsx'));
+const iosPaste = read(join(APP, 'src/lib/iosPaste.js'));
 
 let passed = 0;
 const failures = [];
@@ -203,13 +204,22 @@ const routes = [];
   // The page's side is unchanged: Android still hands its offer over this way,
   // and both layouts still show it.
   has(webHandoff, 'window.__lbClipboard', 'the page still takes a copy as an offer');
-  has(home, '<ClipboardOffer', 'the phone layout shows that offer');
-  has(desktop, '<ClipboardOffer', 'the desktop layout shows it too');
+  has(home, '<ReturnPasteOffer', 'the phone layout shows that offer');
+  has(desktop, '<ReturnPasteOffer', 'the desktop layout shows it too');
   has(offer, 'takeClipboardText', 'the offer is taken once');
 
   // And the route that reaches a copy on an iPhone: a button, whose tap is the
-  // permission iOS asks for.
-  has(pasteButton, 'navigator.clipboard.readText', 'the Paste button reads the board on a tap');
+  // permission iOS asks for. The read itself lives in one module, so the two
+  // controls cannot drift into behaving differently on the same phone.
+  has(pasteButton, 'readCopiedText', 'the Paste button reads the board on a tap');
+  has(offer, 'readCopiedText', 'and so does the card above the box');
+  has(iosPaste, 'navigator.clipboard.readText', 'the read itself lives in one place');
+
+  // The iPhone's own Paste menu, which iOS always allows. A read the phone
+  // refuses must open that menu rather than leave the person at a dead end.
+  has(iosPaste, 'focusMessageBox', 'and the field can be opened for the phone menu');
+  has(offer, 'isIOSDevice() && focusMessageBox()', 'a refused read opens the phone menu, not a dead end');
+  has(pasteButton, 'isIOSDevice() && focusMessageBox()', 'the same on the button');
 
   routes.push({
     name,
