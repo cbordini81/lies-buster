@@ -5,6 +5,7 @@ import { Image } from "@/components/ui/image";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { LOGO_URL } from "@/components/BrandMark";
 import { playClickSound } from "@/lib/clickSound";
+import ReturnPasteOffer from "@/components/ReturnPasteOffer";
 import { applyHead } from "@/lib/blogHead";
 
 // The front door. Three things only: the mark, why this is different, and one
@@ -80,6 +81,22 @@ export default function Landing() {
         <p className="mt-3 max-w-md text-sm leading-relaxed text-neutral-400 sm:text-base">
           {t("app.tagline")}
         </p>
+
+        {/* This page is the app's front door, so it is also where a person
+            arrives after copying a message somewhere else. The card was on the
+            analyser only, two screens further in, which is why it was seen
+            nowhere: the copy, open the app, look — and the first screen said
+            nothing about it. Here it is one tap, and the analyser opens with the
+            message already in the box. */}
+        <div className="mt-6 w-full max-w-md text-left">
+          <ReturnPasteOffer
+            onUse={(copied) => {
+              try { window.__lbSharedText?.(copied); } catch (e) { /* the analyser still opens */ }
+              navigate("/analyze");
+            }}
+            hasText={false}
+          />
+        </div>
 
         {/* The section that used to sit on top of the analyser, given a page of
             its own where it can be read without pushing the tool down. */}
