@@ -22,11 +22,12 @@ export default function MobileTabBar({ tab, onSelect, onPlay }) {
   const aboutActive = pathname === "/features";
   const aboutLabel = lang === "it" ? "Chi siamo" : lang === "es" ? "Nosotros" : "About";
 
-  // No backdrop blur on the bar: it is 95% black, so the blur was almost
-  // invisible and cost a repaint of everything behind it on every scroll and
-  // every screen change.
+  // No backdrop blur on the bar, and no transparency either: at 95% black the
+  // words scrolling underneath showed through it, so a form's last field and
+  // the bar's own labels read on top of each other. It is solid, so whatever
+  // passes behind it is simply hidden.
   return (
-    <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-black/95 border-t border-amber-500/15 pb-safe">
+    <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-black border-t border-amber-500/15 pb-safe">
       <div className="flex items-stretch">
         {TABS.map(({ key, Icon, labelKey, color }) => {
           const active = key === "trends" ? TRENDS_TABS.includes(tab) : tab === key;

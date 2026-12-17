@@ -26,7 +26,15 @@ export const CANDY_STRIP = `linear-gradient(90deg, ${CANDY.orange}, ${CANDY.pink
 // Every hover, active, focus and motion the confetti theme is built on, scoped
 // under .dailies-candy so nothing outside the Dailies surface is touched.
 export const CANDY_CSS = `
-.dailies-candy .candy-input{width:100%;height:50px;padding:0 14px;border:1.5px solid #f3a3ba;border-radius:14px;background:#fff;color:#55263c;font:500 16px system-ui,sans-serif;box-shadow:inset 0 2px 4px #a93b5810;transition:border-color .18s,box-shadow .18s}
+.dailies-candy .candy-input{box-sizing:border-box;display:block;width:100%;max-width:100%;min-width:0;height:50px;padding:0 14px;border:1.5px solid #f3a3ba;border-radius:14px;background:#fff;color:#55263c;font:500 16px system-ui,sans-serif;box-shadow:inset 0 2px 4px #a93b5810;transition:border-color .18s,box-shadow .18s}
+/* iOS draws a date or time field at its own intrinsic size: taller than the
+   fields around it, in its own centred type, and wider than the card it sits
+   in, so the date of birth ran off the right edge of the scroll and could be
+   dragged sideways. The native widget is switched off, so the field obeys the
+   same box as every other one; the picker still opens on tap. */
+.dailies-candy input[type="date"],.dailies-candy input[type="time"]{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:100%;max-width:100%;min-width:0;text-align:left;font-family:system-ui,sans-serif;line-height:normal}
+.dailies-candy input[type="date"]::-webkit-date-and-time-value,.dailies-candy input[type="time"]::-webkit-date-and-time-value{text-align:left;margin:0}
+.dailies-candy input[type="date"]::-webkit-calendar-picker-indicator,.dailies-candy input[type="time"]::-webkit-calendar-picker-indicator{margin-left:auto;opacity:.45}
 .dailies-candy .candy-input::placeholder{color:#b98b9c}
 .dailies-candy .candy-input:focus-visible{border-color:#ff5a8a;box-shadow:0 0 0 3px #ff5a8a24;outline:3px solid #6fe3b4;outline-offset:3px}
 .dailies-candy .candy-unknown{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #f1a0b8;border-radius:12px;background:#fff8fa;color:#97506a;font:italic 12px Georgia,serif;cursor:pointer;transition:background .18s,transform .18s}
