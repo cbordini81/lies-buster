@@ -141,16 +141,17 @@ export default function AnalyzeDesktop({
                     <RotateCcw className="h-4 w-4" /> {t("analyze.clear")}
                   </button>
                 ) : null}
-                {/* Only while the box holds something: an empty box already
-                    carries the paste card above it, and two paste doors on one
-                    screen is the clutter this replaced. */}
-                {text.trim() ? (
-                  <PasteMessageButton
-                    onPaste={setText}
-                    disabled={analyzing}
-                    className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[13px] font-medium text-neutral-400 transition hover:text-white active:scale-95 disabled:opacity-60"
-                  />
-                ) : null}
+                {/* Always here, never only once the box holds something: an
+                    empty box is exactly when someone needs to paste. */}
+                <PasteMessageButton
+                  onPaste={setText}
+                  disabled={analyzing}
+                  className={
+                    text.trim()
+                      ? "inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[13px] font-medium text-neutral-400 transition hover:text-white active:scale-95 disabled:opacity-60"
+                      : "inline-flex items-center gap-1.5 rounded-full border border-gold/50 px-3.5 py-1.5 text-[13px] font-semibold text-gold-light transition hover:border-gold/80 hover:bg-neutral-800/60 active:scale-95 disabled:opacity-60"
+                  }
+                />
               </div>
               <button type="button" onClick={onSample} disabled={analyzing} className={QUIET}>
                 <Sparkles className="h-3.5 w-3.5" />
