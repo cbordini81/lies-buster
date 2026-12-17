@@ -21,7 +21,7 @@ const COPY = {
     // below would be a lie. It was rendered to every visitor regardless of
     // phone: an iPhone and a desktop browser were both told to long-press a
     // message and tap a chip that does not exist on them.
-    iphoneSub: "Long-press the message, tap Share…, then choose Lies Buster. The steps are below.",
+    iphoneSub: "Long-press a message, tap Share…, then choose Read in Lies Buster. The steps are below.",
     webSub: "Paste a message above and it goes straight into the box.",
     // Everything the chip itself says. Android only: iOS has no accessibility
     // service, so an iPhone is never shown a word of it. It sits under a key
@@ -38,24 +38,28 @@ const COPY = {
       offHint: "Android asks once, in Accessibility. It reads only the words you select.",
       stale: "This copy of the app is older than tap-to-bust. Update it from the store and the switch appears here.",
     },
-    iphoneTitle: "Share with Lies Buster",
-    // This block used to say a received message in WhatsApp "offers only Copy —
-    // there is no Share button there". That was wrong, and a long-press in
-    // WhatsApp shows it: Copy, Look Up, Share…. The app was sending people down
-    // a keyboard route to solve a problem they did not have.
-    iphone: "Long-press any message, tap Share…, then choose Lies Buster. The analyser opens with the message already in the box.",
+    iphoneTitle: "Put it in the share sheet",
+    // Two dead ends came before this. First the panel said WhatsApp has no
+    // Share button, which is false. Then it said to tap Share and choose Lies
+    // Buster, which is only true of a build that carries the fixed extension —
+    // and the build on the phone does not. So the Shortcut is first: it is the
+    // one entry that can be added today, on the app already installed, and the
+    // link it opens (liesbuster://share?text=) is the one the app has always
+    // read.
+    iphone: "The app's own entry may be switched off: tap Share…, then More, and turn Lies Buster on. If it is not there, add the Shortcut below — it appears in every share sheet and works with the app you already have.",
     iphoneSteps: [
-      "Long-press the message and tap Share…",
-      "Choose Lies Buster. If it is not in that row, tap More, switch Lies Buster on and move it to the top.",
-      "The analyser opens with the message already in the box — tap Analyze.",
+      "Open Shortcuts, tap +, then Add Action and choose URL Encode.",
+      "Add a Text action. Type liesbuster://share?text= and insert the URL Encoded Text variable straight after it.",
+      "Add Open URLs and point it at that Text.",
+      "Name it Read in Lies Buster, tap the ⓘ, turn on Show in Share Sheet and choose Text.",
     ],
     keyboardBtn: "Open Settings",
-    keyboardNote: "No Share in that app? Copy the message instead, then tap Bust on the Lies Buster keyboard: Settings → General → Keyboard → Keyboards → Add New Keyboard → Lies Buster.",
+    keyboardNote: "Keep the keyboard as a backup: Settings → General → Keyboard → Keyboards → Add New Keyboard → Lies Buster.",
     web: "Tap-to-bust lives in the phone app. Here, tap Paste above and the message goes straight in.",
   },
   it: {
     title: "Tocca un messaggio, aprilo qui",
-    iphoneSub: "Tieni premuto il messaggio, tocca Condividi…, poi scegli Lies Buster. I passaggi sono qui sotto.",
+    iphoneSub: "Tieni premuto un messaggio, tocca Condividi…, poi scegli Leggi in Lies Buster. I passaggi sono qui sotto.",
     webSub: "Incolla un messaggio qui sopra ed entra subito nel riquadro.",
     // Solo Android: iOS non ha un servizio di accessibilità, quindi su iPhone
     // niente di questo viene mai mostrato.
@@ -71,20 +75,21 @@ const COPY = {
       offHint: "Android lo chiede una volta, in Accessibilità. Legge solo le parole che selezioni.",
       stale: "Questa copia dell'app è più vecchia del tocco diretto. Aggiornala dallo store e il pulsante compare qui.",
     },
-    iphoneTitle: "Condividi con Lies Buster",
-    iphone: "Tieni premuto un messaggio, tocca Condividi…, poi scegli Lies Buster. L'analizzatore si apre con il messaggio già nel riquadro.",
+    iphoneTitle: "Mettilo nel menu Condividi",
+    iphone: "La voce dell'app può essere disattivata: tocca Condividi…, poi Altro, e attiva Lies Buster. Se non c'è, aggiungi il Comando qui sotto: compare in ogni menu Condividi e funziona con l'app che hai già.",
     iphoneSteps: [
-      "Tieni premuto il messaggio e tocca Condividi…",
-      "Scegli Lies Buster. Se non è in quella riga, tocca Altro, attiva Lies Buster e spostalo in alto.",
-      "L'analizzatore si apre con il messaggio già nel riquadro: tocca Analizza.",
+      "Apri Comandi, tocca +, poi Aggiungi azione e scegli Codifica URL.",
+      "Aggiungi un'azione Testo. Scrivi liesbuster://share?text= e inserisci subito dopo la variabile Testo codificato URL.",
+      "Aggiungi Apri URL e impostala su quel Testo.",
+      "Chiamalo Leggi in Lies Buster, tocca la ⓘ, attiva Mostra nel menu Condividi e scegli Testo.",
     ],
     keyboardBtn: "Apri Impostazioni",
-    keyboardNote: "Nessun Condividi in quell'app? Copia il messaggio, poi tocca Bust sulla tastiera Lies Buster: Impostazioni → Generali → Tastiera → Tastiere → Aggiungi nuova tastiera → Lies Buster.",
+    keyboardNote: "Tieni la tastiera come riserva: Impostazioni → Generali → Tastiera → Tastiere → Aggiungi nuova tastiera → Lies Buster.",
     web: "Il tocco diretto è nell'app del telefono. Qui tocca Incolla qui sopra e il messaggio entra subito.",
   },
   es: {
     title: "Toca un mensaje, ábrelo aquí",
-    iphoneSub: "Mantén pulsado el mensaje, toca Compartir… y elige Lies Buster. Los pasos están abajo.",
+    iphoneSub: "Mantén pulsado un mensaje, toca Compartir… y elige Leer en Lies Buster. Los pasos están abajo.",
     webSub: "Pega un mensaje arriba y entra directo en el cuadro.",
     // Solo Android: iOS no tiene servicio de accesibilidad, así que en un
     // iPhone no se muestra nada de esto.
@@ -100,15 +105,16 @@ const COPY = {
       offHint: "Android lo pide una vez, en Accesibilidad. Solo lee las palabras que seleccionas.",
       stale: "Esta copia de la app es anterior al toque directo. Actualízala desde la tienda y el interruptor aparece aquí.",
     },
-    iphoneTitle: "Compartir con Lies Buster",
-    iphone: "Mantén pulsado un mensaje, toca Compartir… y elige Lies Buster. El analizador se abre con el mensaje ya en el cuadro.",
+    iphoneTitle: "Ponlo en el menú Compartir",
+    iphone: "La entrada de la app puede estar desactivada: toca Compartir…, luego Más, y activa Lies Buster. Si no está, añade el Atajo de abajo: aparece en todos los menús Compartir y funciona con la app que ya tienes.",
     iphoneSteps: [
-      "Mantén pulsado el mensaje y toca Compartir…",
-      "Elige Lies Buster. Si no está en esa fila, toca Más, activa Lies Buster y súbelo arriba.",
-      "El analizador se abre con el mensaje ya en el cuadro: toca Analizar.",
+      "Abre Atajos, toca +, luego Añadir acción y elige Codificar URL.",
+      "Añade una acción Texto. Escribe liesbuster://share?text= e inserta justo después la variable Texto codificado como URL.",
+      "Añade Abrir URLs y apúntala a ese Texto.",
+      "Llámalo Leer en Lies Buster, toca la ⓘ, activa Mostrar en hoja de compartir y elige Texto.",
     ],
     keyboardBtn: "Abrir Ajustes",
-    keyboardNote: "¿No hay Compartir en esa app? Copia el mensaje y toca Bust en el teclado de Lies Buster: Ajustes → General → Teclado → Teclados → Añadir teclado nuevo → Lies Buster.",
+    keyboardNote: "Guarda el teclado como respaldo: Ajustes → General → Teclado → Teclados → Añadir teclado nuevo → Lies Buster.",
     web: "El toque directo está en la app del teléfono. Aquí toca Pegar arriba y el mensaje entra al instante.",
   },
 };
