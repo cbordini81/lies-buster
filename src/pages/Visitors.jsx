@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Loader2, Users } from "lucide-react";
 import VisitorRow from "@/components/owner/VisitorRow";
+import GuestAllowanceReset from "@/components/owner/GuestAllowanceReset";
 
 const LIMIT = 200;
 
@@ -107,6 +108,10 @@ export default function Visitors() {
             {showPreview ? "Preview visits shown" : "Preview visits hidden"}
           </button>
         </div>
+
+        {/* The owner's own way back to a fresh visitor, for walking through what
+            a first-time visitor sees. */}
+        <GuestAllowanceReset />
 
         <Input
           placeholder="Search an email, a country, a page or a visitor id"
