@@ -18,6 +18,12 @@ const COPY = {
   en: {
     title: "Tap a message, open it here",
     sub: "Long-press any message in WhatsApp, Messenger, Instagram, Telegram, Facebook, Messages or your mail, then tap Bust this.",
+    // The same sentence, told truthfully, for the two places the line above is a
+    // lie. It was rendered to every visitor regardless of phone: an iPhone and a
+    // desktop browser were both told to long-press a message and tap a chip that
+    // does not exist on them.
+    iphoneSub: "Copy the message, then tap Bust on the Lies Buster keyboard. The steps are below.",
+    webSub: "Paste a message above and it goes straight into the box.",
     steps: [
       "Switch it on once, below.",
       "Long-press any message in the other app.",
@@ -41,6 +47,8 @@ const COPY = {
   it: {
     title: "Tocca un messaggio, aprilo qui",
     sub: "Tieni premuto un messaggio in WhatsApp, Messenger, Instagram, Telegram, Facebook, Messaggi o nella posta, poi tocca Bust this.",
+    iphoneSub: "Copia il messaggio, poi tocca Bust sulla tastiera Lies Buster. I passaggi sono qui sotto.",
+    webSub: "Incolla un messaggio qui sopra ed entra subito nel riquadro.",
     steps: [
       "Attivalo una volta, qui sotto.",
       "Tieni premuto un messaggio nell'altra app.",
@@ -64,6 +72,8 @@ const COPY = {
   es: {
     title: "Toca un mensaje, ábrelo aquí",
     sub: "Mantén pulsado un mensaje en WhatsApp, Messenger, Instagram, Telegram, Facebook, Mensajes o tu correo, y toca Bust this.",
+    iphoneSub: "Copia el mensaje y toca Bust en el teclado de Lies Buster. Los pasos están abajo.",
+    webSub: "Pega un mensaje arriba y entra directo en el cuadro.",
     steps: [
       "Actívalo una vez, abajo.",
       "Mantén pulsado un mensaje en la otra app.",
@@ -138,7 +148,11 @@ export default function OneTapPanel() {
         <Zap className="mt-0.5 h-4 w-4 shrink-0 text-gold-light" />
         <div className="min-w-0">
           <h2 className="text-base font-semibold tracking-tight text-white">{text.title}</h2>
-          <p className="mt-1 text-[13px] text-neutral-400">{text.sub}</p>
+          {/* Each platform is told the thing that is true on it. This line used
+              to be the Android instruction for everyone. */}
+          <p className="mt-1 text-[13px] text-neutral-400">
+            {!native ? text.webSub : android ? text.sub : text.iphoneSub}
+          </p>
         </div>
       </div>
 
