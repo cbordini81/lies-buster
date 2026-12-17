@@ -24,6 +24,12 @@ import UniformTypeIdentifiers
 // like to paste from …" the moment a share arrived, and the alert shown when the
 // app took a moment to come forward looked like a second failure on top of it.
 // The link is the only carrier, and the handoff is silent.
+// The ObjC name is stated here, not left to the module. iOS looks the class up
+// by the name in NSExtensionPrincipalClass; a name that depends on the module
+// resolves to nothing the moment the product module is renamed or rewritten,
+// and an extension whose principal class cannot be found is dropped from every
+// share sheet with no error anywhere. This name is now fixed in the code.
+@objc(ShareViewController)
 final class ShareViewController: UIViewController {
 
     // The cap, the link and the activation rule live in ShareHandoff.swift, which

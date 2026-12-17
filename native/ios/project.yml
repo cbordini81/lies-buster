@@ -272,7 +272,10 @@ targets:
           # exact fault once, with CFBundlePackageType. iOS would look for a
           # class literally named "$(PRODUCT_MODULE_NAME).ShareViewController",
           # find none, and drop the extension from every share sheet in silence.
-          NSExtensionPrincipalClass: ShareExtension.ShareViewController
+          # The bare class name, matching the @objc(ShareViewController) on the
+          # class itself. iOS resolves this name at load time; if it does not
+          # resolve, the extension is dropped from the share sheet silently.
+          NSExtensionPrincipalClass: ShareViewController
           NSExtensionAttributes:
             # A predicate, not a dictionary. This is the fault that kept the
             # entry out of every share sheet, from every app.
