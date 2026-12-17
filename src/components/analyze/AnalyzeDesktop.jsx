@@ -113,6 +113,10 @@ export default function AnalyzeDesktop({
               // left alone. A return that cannot send — an empty box, or a
               // reading already running — is left to do its ordinary job and
               // break the line, so the key never goes dead.
+              // The same key label the phone composer uses: an iPad in
+              // landscape reaches this layout, and there the return key should
+              // read Send exactly as it does on the phone.
+              enterKeyHint="send"
               onKeyDown={(e) => {
                 if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
                 if (analyzing || (guest && guestLimited) || !text.trim()) return;

@@ -1,6 +1,7 @@
 import { ClipboardPaste } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { focusMessageBox, isIOSDevice, readCopiedText } from "@/lib/iosPaste";
 
 // One tap on what was just copied in another app.
 //
@@ -24,18 +25,24 @@ export default function PasteMessageButton({ onPaste, disabled, className }) {
       : lang === "es"
         ? "Mantén pulsado el mensaje en la otra app, toca Copiar y reintenta."
         : "Long-press the message in the other app, tap Copy, then try again.";
-    try {
-      const text = await navigator.clipboard.readText();
-      if (!text || !text.trim()) {
-        toast({ title, description });
-        return;
-      }
+    const text = await readCopiedText();
+    if (text && text.trim()) {
       onPaste(text.slice(0, 20000));
-    } catch (e) {
-      // A browser that refuses the read, or a permission declined: the field's
-      // own long-press → Paste still works, so say which and stop there.
-      toast({ title, description });
+      return;
     }
+    // An iPhone may refuse the read every time. Rather than only saying nothing
+    // was found, open the field: the keyboard brings the phone's own Paste menu
+    // with it, which is the route the system always allows.
+    if (isIOSDevice() && focusMessageBox()) {
+      const iosNote = lang === "it"
+        ? "La tastiera è aperta: tieni premuto il riquadro e tocca Incolla."
+        : lang === "es"
+          ? "El teclado está abierto: mantén pulsado el cuadro y toca Pegar."
+          : "The keyboard is up: touch and hold the box, then tap Paste.";
+      toast({ title: iosNote });
+      return;
+    }
+    toast({ title, description });
   };
 
   return (
