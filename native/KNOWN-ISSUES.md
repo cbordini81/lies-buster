@@ -498,3 +498,46 @@ screens.
 device console on a share, and that a cancelled sheet closes without a repaint.
 Both are visible in one share and one cancel on a real build.
 
+---
+
+## 17-3 — One tap from any app: copy, come back, read
+
+**Status: NOT APPROVED — held. Nothing further is to be built, extended or
+changed on this until the owner says so. Logged 2026-12-18 at their instruction,
+under the name they gave it: 17-3.**
+
+**The problem it answers.** The share-sheet row needs the share extension inside
+a build, and the build on the owner's phone predates the fixed activation rule.
+So the share sheet is not a door the owner can walk through today — and the panel
+that tried to talk them through a four-action Shortcut made it worse. It asked
+for three jobs to get one result, and it was the third wrong version of that
+panel in a week.
+
+**What 17-3 is.** One path, one sentence, one tap:
+
+1. In the other app — WhatsApp, Messenger, Instagram, Telegram, Messages, mail —
+   long-press the message and tap **Copy**.
+2. Come back to Lies Buster. A gold card is already waiting: *"Read what you
+   copied"*, with the first line of the message and a **Use it** button.
+3. One tap puts it in the box. Nothing is analysed until **Analyze** is pressed.
+
+**What it touches.**
+
+- `src/components/ReturnPasteOffer.jsx` — the card. Drawn when the app returns to
+  the front after being away, and on a cold start on the phone. The clipboard is
+  read **inside the tap only**, never on its own: a silent read can pick up a
+  password, and every browser refuses one anyway.
+- `src/pages/Home.jsx` — the card, above the analyser box.
+- `src/components/OneTapPanel.jsx` — the iPhone block cut down to one sentence.
+  The Share… instructions, the four Shortcut steps, the "Open Settings" button
+  and the keyboard note are gone.
+
+**State of the tree.** Those three files were written on 2026-12-18 **before**
+the owner set the rule that nothing is built without their word, so the edit is
+already in the code. It is held there: no further work, no widening, no new
+surfaces. If the owner wants it pulled back out, it reverts cleanly — the three
+files are the whole of it.
+
+**What it does not do.** It does not put Lies Buster in the share sheet, and it
+must not be presented as if it does. Only a build can add that row; code cannot.
+
