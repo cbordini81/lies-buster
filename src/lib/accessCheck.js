@@ -3,6 +3,7 @@
 // subscription or active 7-day trial) or is expired (read-only history).
 
 import { base44 } from "@/api/base44Client";
+import { handsetName } from "@/lib/deviceSessions";
 
 let _cache = null;
 let _promise = null;
@@ -17,7 +18,7 @@ export async function getAccessStatus({ force = false } = {}) {
   if (_cache !== null) return _cache;
   if (!_promise) {
     _promise = base44.functions
-      .invoke("get-access")
+      .invoke("get-access", { device_key: handsetName() })
       .then((res) => {
         _cache = res?.data || res || { access: "expired", premium: false, trial_end_date: null };
         return _cache;

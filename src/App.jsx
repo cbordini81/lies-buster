@@ -12,6 +12,7 @@ import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import ScrollToTop from './components/ScrollToTop';
 import GoogleAnalytics from '@/components/GoogleAnalytics';
 import VisitorTracking from '@/components/VisitorTracking';
+import DeviceGuard from '@/components/DeviceGuard';
 import ShareIntentReceiver from '@/components/ShareIntentReceiver';
 import CanonicalPath from '@/components/CanonicalPath';
 import ProtectedRoute from '@/components/ProtectedRoute';
@@ -267,6 +268,9 @@ function App() {
             <GoogleAnalytics />
             {/* One record per screen a visitor opens, kept for the owner. */}
             <VisitorTracking />
+            {/* 17-2: the member's three handsets, and the fourth that must
+                free a slot before it can use the membership. */}
+            <DeviceGuard />
             {/* A message shared into the app opens on the analyser, wherever the
                 app happened to be when it arrived. */}
             <ShareIntentReceiver />

@@ -2,6 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { requireUser } from '../../shared/auth.ts';
 import { findLedger } from '../../shared/trialLedger.ts';
 import { paidAccessEnd } from '../../shared/entitlement.ts';
+import { DEVICE_CAP, hashDevice, listDevices } from '../../shared/deviceSessions.ts';
 
 // Returns the caller's current access status.
 //
@@ -87,6 +88,19 @@ export default async function (req) {
           ? 'expired'
           : 'trial_required';
 
+    // 17-2: a handset past the member's three may not use the paid features
+    // until one is removed. Only the installed app sends a stable handset name;
+    // a browser never does, so a shifting fingerprint can never lock a paying
+    // member out of their own account.
+    let deviceLimited = false;
+    const body = await req.json().catch(() => ({}));
+    const rawDevice = String(body?.device_key || '').trim();
+    if (subActive && rawDevice && /^[a-z0-9]{8,64}$/i.test(rawDevice)) {
+      const key = await hashDevice(rawDevice);
+      const devices = await listDevices(base44, user.id);
+      deviceLimited = devices.length >= DEVICE_CAP && !devices.some((d) => d.device_key === key);
+    }
+
     return Response.json({
       access,
       trial_end_date: ent?.trial_end_date || null,
@@ -96,7 +110,10 @@ export default async function (req) {
         access === 'trial_required'
           ? new Date(Date.now() + TRIAL_MS).toISOString()
           : null,
-      premium: subActive,
+      premium: subActive && !deviceLimited,
+      // True when this handset is the one over the three-phone ceiling, so the
+      // screen can say why and offer the list to free a slot.
+      device_limited: deviceLimited,
       // When a 7-day pass runs out, so the app can show the days that remain
       // instead of implying a membership that will bill again.
       pass_expires_date: ent?.pass_expires_date || null,
