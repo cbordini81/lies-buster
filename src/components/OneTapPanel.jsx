@@ -17,22 +17,27 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 const COPY = {
   en: {
     title: "Tap a message, open it here",
-    sub: "Long-press any message in WhatsApp, Messenger, Instagram, Telegram, Facebook, Messages or your mail, then tap Bust this.",
-    // The same sentence, told truthfully, for the two places the line above is a
-    // lie. It was rendered to every visitor regardless of phone: an iPhone and a
-    // desktop browser were both told to long-press a message and tap a chip that
-    // does not exist on them.
+    // The same sentence, told truthfully, for the two places the Android copy
+    // below would be a lie. It was rendered to every visitor regardless of
+    // phone: an iPhone and a desktop browser were both told to long-press a
+    // message and tap a chip that does not exist on them.
     iphoneSub: "Copy the message, then tap Bust on the Lies Buster keyboard. The steps are below.",
     webSub: "Paste a message above and it goes straight into the box.",
-    steps: [
-      "Switch it on once, below.",
-      "Long-press any message in the other app.",
-      "Tap Bust this — it opens here, already in the box.",
-    ],
-    on: "On. Long-press a message and tap Bust this.",
-    off: "Turn on tap-to-bust",
-    offHint: "Android asks once, in Accessibility. It reads only the words you select.",
-    stale: "This copy of the app is older than tap-to-bust. Update it from the store and the switch appears here.",
+    // Everything the chip itself says. Android only: iOS has no accessibility
+    // service, so an iPhone is never shown a word of it. It sits under a key
+    // that says so instead of beside the copy every platform reads.
+    android: {
+      sub: "Long-press any message in WhatsApp, Messenger, Instagram, Telegram, Facebook, Messages or your mail, then tap Bust this.",
+      steps: [
+        "Switch it on once, below.",
+        "Long-press any message in the other app.",
+        "Tap Bust this — it opens here, already in the box.",
+      ],
+      on: "On. Long-press a message and tap Bust this.",
+      off: "Turn on tap-to-bust",
+      offHint: "Android asks once, in Accessibility. It reads only the words you select.",
+      stale: "This copy of the app is older than tap-to-bust. Update it from the store and the switch appears here.",
+    },
     iphoneTitle: "Share with Lies Buster",
     iphone: "A received message in WhatsApp, Messenger, Instagram or Messages offers only Copy — there is no Share button there. The Lies Buster keyboard turns that copy into one tap. Mail, Safari, photos and social posts do have Share: choose Lies Buster there.",
     iphoneSteps: [
@@ -46,18 +51,22 @@ const COPY = {
   },
   it: {
     title: "Tocca un messaggio, aprilo qui",
-    sub: "Tieni premuto un messaggio in WhatsApp, Messenger, Instagram, Telegram, Facebook, Messaggi o nella posta, poi tocca Bust this.",
     iphoneSub: "Copia il messaggio, poi tocca Bust sulla tastiera Lies Buster. I passaggi sono qui sotto.",
     webSub: "Incolla un messaggio qui sopra ed entra subito nel riquadro.",
-    steps: [
-      "Attivalo una volta, qui sotto.",
-      "Tieni premuto un messaggio nell'altra app.",
-      "Tocca Bust this: si apre qui, già nel riquadro.",
-    ],
-    on: "Attivo. Tieni premuto un messaggio e tocca Bust this.",
-    off: "Attiva il tocco diretto",
-    offHint: "Android lo chiede una volta, in Accessibilità. Legge solo le parole che selezioni.",
-    stale: "Questa copia dell'app è più vecchia del tocco diretto. Aggiornala dallo store e il pulsante compare qui.",
+    // Solo Android: iOS non ha un servizio di accessibilità, quindi su iPhone
+    // niente di questo viene mai mostrato.
+    android: {
+      sub: "Tieni premuto un messaggio in WhatsApp, Messenger, Instagram, Telegram, Facebook, Messaggi o nella posta, poi tocca Bust this.",
+      steps: [
+        "Attivalo una volta, qui sotto.",
+        "Tieni premuto un messaggio nell'altra app.",
+        "Tocca Bust this: si apre qui, già nel riquadro.",
+      ],
+      on: "Attivo. Tieni premuto un messaggio e tocca Bust this.",
+      off: "Attiva il tocco diretto",
+      offHint: "Android lo chiede una volta, in Accessibilità. Legge solo le parole che selezioni.",
+      stale: "Questa copia dell'app è più vecchia del tocco diretto. Aggiornala dallo store e il pulsante compare qui.",
+    },
     iphoneTitle: "Condividi con Lies Buster",
     iphone: "Un messaggio ricevuto su WhatsApp, Messenger, Instagram o Messaggi offre solo Copia: non c'è un pulsante Condividi. La tastiera Lies Buster trasforma quella copia in un tocco. Mail, Safari, le foto e i post hanno Condividi: scegli Lies Buster lì.",
     iphoneSteps: [
@@ -71,18 +80,22 @@ const COPY = {
   },
   es: {
     title: "Toca un mensaje, ábrelo aquí",
-    sub: "Mantén pulsado un mensaje en WhatsApp, Messenger, Instagram, Telegram, Facebook, Mensajes o tu correo, y toca Bust this.",
     iphoneSub: "Copia el mensaje y toca Bust en el teclado de Lies Buster. Los pasos están abajo.",
     webSub: "Pega un mensaje arriba y entra directo en el cuadro.",
-    steps: [
-      "Actívalo una vez, abajo.",
-      "Mantén pulsado un mensaje en la otra app.",
-      "Toca Bust this: se abre aquí, ya en el cuadro.",
-    ],
-    on: "Activado. Mantén pulsado un mensaje y toca Bust this.",
-    off: "Activar el toque directo",
-    offHint: "Android lo pide una vez, en Accesibilidad. Solo lee las palabras que seleccionas.",
-    stale: "Esta copia de la app es anterior al toque directo. Actualízala desde la tienda y el interruptor aparece aquí.",
+    // Solo Android: iOS no tiene servicio de accesibilidad, así que en un
+    // iPhone no se muestra nada de esto.
+    android: {
+      sub: "Mantén pulsado un mensaje en WhatsApp, Messenger, Instagram, Telegram, Facebook, Mensajes o tu correo, y toca Bust this.",
+      steps: [
+        "Actívalo una vez, abajo.",
+        "Mantén pulsado un mensaje en la otra app.",
+        "Toca Bust this: se abre aquí, ya en el cuadro.",
+      ],
+      on: "Activado. Mantén pulsado un mensaje y toca Bust this.",
+      off: "Activar el toque directo",
+      offHint: "Android lo pide una vez, en Accesibilidad. Solo lee las palabras que seleccionas.",
+      stale: "Esta copia de la app es anterior al toque directo. Actualízala desde la tienda y el interruptor aparece aquí.",
+    },
     iphoneTitle: "Compartir con Lies Buster",
     iphone: "Un mensaje recibido en WhatsApp, Messenger, Instagram o Mensajes solo ofrece Copiar: no hay botón Compartir. El teclado de Lies Buster convierte esa copia en un toque. Mail, Safari, las fotos y las publicaciones sí tienen Compartir: elige Lies Buster allí.",
     iphoneSteps: [
@@ -151,21 +164,21 @@ export default function OneTapPanel() {
           {/* Each platform is told the thing that is true on it. This line used
               to be the Android instruction for everyone. */}
           <p className="mt-1 text-[13px] text-neutral-400">
-            {!native ? text.webSub : android ? text.sub : text.iphoneSub}
+            {!native ? text.webSub : android ? text.android.sub : text.iphoneSub}
           </p>
         </div>
       </div>
 
       {native && android && (
         <>
-          {stepList(text.steps, "text-[13px]")}
+          {stepList(text.android.steps, "text-[13px]")}
           <div className="mt-4 rounded-xl border border-neutral-800 bg-neutral-950/60 p-3">
             {!bridgePresent ? (
-              <p className="text-[12px] leading-relaxed text-neutral-400">{text.stale}</p>
+              <p className="text-[12px] leading-relaxed text-neutral-400">{text.android.stale}</p>
             ) : chipOn ? (
               <p className="flex items-center gap-2 text-[13px] font-medium text-emerald-400">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                {text.on}
+                {text.android.on}
               </p>
             ) : (
               <>
@@ -175,9 +188,9 @@ export default function OneTapPanel() {
                   className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-b from-gold-light via-gold to-gold-deep px-3 py-2 text-[13px] font-semibold text-neutral-950 active:scale-95"
                 >
                   <Zap className="h-3.5 w-3.5" />
-                  {text.off}
+                  {text.android.off}
                 </button>
-                <p className="mt-2 text-[12px] text-neutral-500">{text.offHint}</p>
+                <p className="mt-2 text-[12px] text-neutral-500">{text.android.offHint}</p>
               </>
             )}
           </div>

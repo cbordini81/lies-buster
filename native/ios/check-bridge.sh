@@ -489,7 +489,27 @@ else
   rm -f "$COPY_LOG"
 fi
 
-# 8d. Nothing may sit on disk that no build ever runs.
+# 8d. No string may offer a platform something that platform cannot do.
+#
+# The shell loads the same web bundle the website does, so every string in src/
+# can reach an iPhone. This feature has already shipped copy telling an iPhone to
+# long-press a message and tap a chip only Android has, and it read perfectly in
+# the source. The audit names every line that does it without an Android gate.
+# Run from the repository root, because it resolves src/ from where it starts.
+if ! command -v node >/dev/null 2>&1; then
+  fail "node is not installed, so the promise audit cannot run before building — run: brew install node"
+else
+  PROMISE_LOG="$(mktemp)"
+  if ( cd ../.. && node scripts/audit-ios-promises.mjs ) > "$PROMISE_LOG" 2>&1; then
+    ok "no string offers a platform a feature it does not have"
+  else
+    grep -E 'FAIL|promise something' "$PROMISE_LOG" || cat "$PROMISE_LOG"
+    fail "a string offers a feature its platform does not have — see the lines above"
+  fi
+  rm -f "$PROMISE_LOG"
+fi
+
+# 8e. Nothing may sit on disk that no build ever runs.
 #
 # A suite or an audit that is never invoked is worse than none at all: it reads
 # like coverage and proves nothing. Each file must be named by one of the three
