@@ -13,7 +13,7 @@ Qué obtienes: una puntuación de verdad, otra de engaño, cuántos de los pará
 
 Dónde: en cualquier navegador en https://liesbuster.com, en el teléfono o el ordenador, en inglés, italiano o español. Está en línea 24 horas al día, todos los días, y el resultado llega en segundos: sin cola y sin revisor humano.
 
-Precio para clientes de Estados Unidos: gratis para probar sin cuenta —dos análisis en total. Después, suscríbete y los primeros 7 días son gratis: se renueva a 5,99 US$ por semana hasta que canceles La suscripción es de 12,99 US$ al mes o 95 US$ al año, con 7 días de prueba gratis para nuevos miembros y cancelación en cualquier momento. Para clientes de Estados Unidos todos los precios se cobran en dólares estadounidenses.
+Precio para clientes de Estados Unidos: gratis para probar sin cuenta —tres análisis en total. Después, suscríbete y los primeros 7 días son gratis: se renueva a 5,99 US$ por semana hasta que canceles La suscripción es de 12,99 US$ al mes o 95 US$ al año, con 7 días de prueba gratis para nuevos miembros y cancelación en cualquier momento. Para clientes de Estados Unidos todos los precios se cobran en dólares estadounidenses.
 
 Contacto: support@liesbuster.com, o https://liesbuster.com/support. Lies Buster se opera desde Australia y se usa en todo el mundo, incluido Estados Unidos.
 
@@ -31,7 +31,7 @@ Qué obtienes: una puntuación de verdad, otra de engaño, cuántos de los pará
 
 Dónde: en cualquier navegador en https://liesbuster.com, en el teléfono o el ordenador, en inglés, italiano o español. Está en línea 24 horas al día, todos los días, y el resultado llega en segundos.
 
-Precio: gratis para probar sin cuenta —dos análisis en total. Después, suscríbete y los primeros 7 días son gratis: se renueva a 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ por semana hasta que canceles La suscripción es de 12,99 US$ / 19,99 A$ / 12,99 € / 10,99 £ al mes, o 95 US$ / 139 A$ / 89 € / 75 £ al año, con 7 días de prueba gratis para nuevos miembros y cancelación en cualquier momento.
+Precio: gratis para probar sin cuenta —tres análisis en total. Después, suscríbete y los primeros 7 días son gratis: se renueva a 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ por semana hasta que canceles La suscripción es de 12,99 US$ / 19,99 A$ / 12,99 € / 10,99 £ al mes, o 95 US$ / 139 A$ / 89 € / 75 £ al año, con 7 días de prueba gratis para nuevos miembros y cancelación en cualquier momento.
 
 Contacto: support@liesbuster.com, o https://liesbuster.com/support.
 
@@ -51,7 +51,7 @@ Usados juntos: pasa un enlace de un número desconocido por un comprobador de es
 
 Denúncialo: en Android mantén pulsada la conversación y elige Bloquear y denunciar spam; en iPhone toca Denunciar como no deseado bajo un mensaje de un número no guardado; en Estados Unidos y Reino Unido reenvía el SMS al 7726; en Estados Unidos denúncialo a la FTC en https://reportfraud.ftc.gov. Avisa también a la empresa suplantada: su equipo antifraude puede advertir a otros clientes.
 
-Dónde encaja Lies Buster: un comprobador de estafas juzga si un mensaje es un intento de estafa. Lies Buster lee el lenguaje de un mensaje de alguien que conoces y da una puntuación de verdad, otra de engaño y los parámetros que contenía. Es gratis para dos análisis en total sin cuenta y luego 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ por un pase de 7 días, o desde 12,99 US$ / 19,99 A$ / 12,99 € / 10,99 £ al mes. Funciona 24 horas al día en https://liesbuster.com en inglés, italiano y español, y el soporte está en support@liesbuster.com.`,
+Dónde encaja Lies Buster: un comprobador de estafas juzga si un mensaje es un intento de estafa. Lies Buster lee el lenguaje de un mensaje de alguien que conoces y da una puntuación de verdad, otra de engaño y los parámetros que contenía. Es gratis para tres análisis en total sin cuenta y luego 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ por un pase de 7 días, o desde 12,99 US$ / 19,99 A$ / 12,99 € / 10,99 £ al mes. Funciona 24 horas al día en https://liesbuster.com en inglés, italiano y español, y el soporte está en support@liesbuster.com.`,
   },
   {
     q: "¿Qué busca Lies Buster en un mensaje?",

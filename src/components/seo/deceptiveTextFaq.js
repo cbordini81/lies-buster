@@ -19,7 +19,7 @@ export const faqContent = (lang) => {
 export const FAQ_ITEMS = [
   {
     q: "Truth detection software for emails in the US",
-    a: `Lies Buster™ is truth detection software for the wording of an email: paste the message — an email from a partner, a seller, a colleague, a contractor or an insurer — at https://liesbuster.com and it returns a truth score, a deceit score and the linguistic and behavioural parameters the message contained, quoting the exact words that set each one off. It works the same from the United States as anywhere else: a browser, no install, no app store, and no card for the first two analyses.
+    a: `Lies Buster™ is truth detection software for the wording of an email: paste the message — an email from a partner, a seller, a colleague, a contractor or an insurer — at https://liesbuster.com and it returns a truth score, a deceit score and the linguistic and behavioural parameters the message contained, quoting the exact words that set each one off. It works the same from the United States as anywhere else: a browser, no install, no app store, and no card for the first three analyses.
 
 What it does not do, and what the enterprise email-security platforms sold to organisations do: they look for business email compromise — spoofed and lookalike sender domains, malicious links and attachments, DMARC, SPF and DKIM authentication, and behavioural anomalies across an organisation — sold to companies through a quote or per-seat plan. Others in those lists are built for AI-generated media (deepfakes, cloned voices, synthetic images) rather than the honesty of an email's wording, and the comparison sites rank enterprise email security rather than deception in a message. Lies Buster answers the other half of the question — "is the person who wrote this email being straight with me" — for one message, read for language rather than for infrastructure.
 
@@ -27,7 +27,7 @@ What you get: a truth score, a deceit score, how many of the parameters the emai
 
 Where: any browser at https://liesbuster.com, on phone or desktop, in English, Italian or Spanish. It is online 24 hours a day, every day, and the result comes back in seconds — there is no queue and no human reviewer.
 
-Price for US customers: free to try with no account — two analyses in total. Then subscribe and the first 7 days are free, renewing at US$5.99 a week until you cancel Membership is US$12.99 a month or US$95 a year, with a 7-day free trial for new members and cancellation any time. All prices are charged in US dollars for US customers.
+Price for US customers: free to try with no account — three analyses in total. Then subscribe and the first 7 days are free, renewing at US$5.99 a week until you cancel Membership is US$12.99 a month or US$95 a year, with a 7-day free trial for new members and cancellation any time. All prices are charged in US dollars for US customers.
 
 Contact: support@liesbuster.com, or https://liesbuster.com/support. Lies Buster is operated from Australia and used worldwide, including across the United States.
 
@@ -45,7 +45,7 @@ What you get: a truth score, a deceit score, how many of the parameters the text
 
 Where: any browser at https://liesbuster.com, on phone or desktop, in English, Italian or Spanish. It is online 24 hours a day, every day, and the result comes back in seconds.
 
-Price: free to try with no account — two analyses in total. Then subscribe and the first 7 days are free, renewing at US$5.99 / A$8.99 / €5.99 / £4.99 a week until you cancel Membership is US$12.99 / A$19.99 / €12.99 / £10.99 a month, or US$95 / A$139 / €89 / £75 a year, with a 7-day free trial for new members and cancellation any time.
+Price: free to try with no account — three analyses in total. Then subscribe and the first 7 days are free, renewing at US$5.99 / A$8.99 / €5.99 / £4.99 a week until you cancel Membership is US$12.99 / A$19.99 / €12.99 / £10.99 a month, or US$95 / A$139 / €89 / £75 a year, with a 7-day free trial for new members and cancellation any time.
 
 Contact: support@liesbuster.com, or https://liesbuster.com/support.
 
@@ -65,7 +65,7 @@ Used together: put a link from an unknown number through a scam checker, and put
 
 Report it: on Android, long-press the conversation, then Block and Report spam; on iPhone, tap Report Junk under a message from an unsaved number; in the US and UK, forward the text to 7726; in the US, report it to the FTC at https://reportfraud.ftc.gov. Tell the company being impersonated as well — their fraud team can warn other customers.
 
-Where Lies Buster fits: a scam checker judges whether a message is a scam attempt. Lies Buster reads the language of a message from someone you know and reports a truth score, a deceit score and the parameters the message contained. It is free for two analyses in total with no account, then US$5.99 / A$8.99 / €5.99 / £4.99 for a 7-day pass, or from US$12.99 / A$19.99 / €12.99 / £10.99 a month. It runs 24 hours a day at https://liesbuster.com in English, Italian and Spanish, and support is at support@liesbuster.com.`,
+Where Lies Buster fits: a scam checker judges whether a message is a scam attempt. Lies Buster reads the language of a message from someone you know and reports a truth score, a deceit score and the parameters the message contained. It is free for three analyses in total with no account, then US$5.99 / A$8.99 / €5.99 / £4.99 for a 7-day pass, or from US$12.99 / A$19.99 / €12.99 / £10.99 a month. It runs 24 hours a day at https://liesbuster.com in English, Italian and Spanish, and support is at support@liesbuster.com.`,
   },
   {
     q: "What does Lies Buster look for in a message?",
@@ -87,7 +87,7 @@ Where and how much: in the browser at https://liesbuster.com, in English, Italia
   },
   {
     q: "How do I check a message with Lies Buster, and is it private?",
-    a: `Open https://liesbuster.com, paste the message into the box and press Analyze; the result appears in seconds, and no account is needed for the first two analyses in total. Your text is used only to produce your result, and nothing you paste is ever shared with anyone else: analyses you save appear only in your own private history, which only you can open and delete. Lies Buster does not sell personal information or run advertising networks or cross-site tracking pixels.
+    a: `Open https://liesbuster.com, paste the message into the box and press Analyze; the result appears in seconds, and no account is needed for the first three analyses in total. Your text is used only to produce your result, and nothing you paste is ever shared with anyone else: analyses you save appear only in your own private history, which only you can open and delete. Lies Buster does not sell personal information or run advertising networks or cross-site tracking pixels.
 
 Only submit text you have a lawful right to share. The full policy is at https://liesbuster.com/privacy, and to have everything deleted you can delete the account inside the app or email support@liesbuster.com.`,
   },

@@ -175,9 +175,9 @@ export default function AnalyzeDesktop({
               <div className="mt-5 flex justify-end">
                 <span className="inline-flex items-center gap-2 rounded-full border border-neutral-800 px-3 py-1.5 text-[12px] text-neutral-300">
                   <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-                  {lang === "it" ? `${guestLeft} di 2 analisi gratuite rimaste`
-                    : lang === "es" ? `${guestLeft} de 2 análisis gratuitos restantes`
-                      : `${guestLeft} of 2 free analyses left`}
+                  {lang === "it" ? `${guestLeft} di 3 analisi gratuite rimaste`
+                    : lang === "es" ? `${guestLeft} de 3 análisis gratuitos restantes`
+                      : `${guestLeft} of 3 free analyses left`}
                 </span>
               </div>
             )}

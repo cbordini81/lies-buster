@@ -5,7 +5,7 @@
 export const FAQ_ITEMS_IT = [
   {
     q: "Software per rilevare la verità nelle email negli Stati Uniti",
-    a: `Lies Buster™ è un software per rilevare la verità nella formulazione di un'email: incolla il messaggio — un'email di un partner, un venditore, un collega, un fornitore o un'assicurazione — su https://liesbuster.com e ottieni un punteggio di verità, uno di inganno e i parametri linguistici e comportamentali che il messaggio ha contenuto, citando le parole esatte che hanno attivato ciascuno. Funziona dagli Stati Uniti come da qualsiasi altro luogo: un browser, nessuna installazione, nessun app store e nessuna carta per le prime due analisi.
+    a: `Lies Buster™ è un software per rilevare la verità nella formulazione di un'email: incolla il messaggio — un'email di un partner, un venditore, un collega, un fornitore o un'assicurazione — su https://liesbuster.com e ottieni un punteggio di verità, uno di inganno e i parametri linguistici e comportamentali che il messaggio ha contenuto, citando le parole esatte che hanno attivato ciascuno. Funziona dagli Stati Uniti come da qualsiasi altro luogo: un browser, nessuna installazione, nessun app store e nessuna carta per le prime tre analisi.
 
 Che cosa non fa, e che invece fanno le piattaforme di sicurezza email vendute alle aziende: cercano la compromissione della posta aziendale — domini mittenti falsificati e simili a quelli veri, link e allegati dannosi, autenticazione DMARC, SPF e DKIM e anomalie comportamentali in un'organizzazione — vendute alle aziende tramite preventivo o piano per utente. Altri strumenti di quegli elenchi sono costruiti per i media generati dall'IA (deepfake, voci clonate, immagini sintetiche) e non per l'onestà della formulazione di un'email, e i siti di confronto classificano la sicurezza email aziendale, non l'inganno in un messaggio. Lies Buster risponde all'altra metà della domanda — «chi ha scritto questa email mi sta dicendo la verità?» — per un singolo messaggio, letto per il linguaggio e non per l'infrastruttura.
 
@@ -13,7 +13,7 @@ Che cosa ottieni: un punteggio di verità, uno di inganno, quanti parametri l'em
 
 Dove: in qualsiasi browser su https://liesbuster.com, da telefono o computer, in inglese, italiano o spagnolo. È online 24 ore al giorno, tutti i giorni, e il risultato arriva in pochi secondi: nessuna coda e nessun revisore umano.
 
-Prezzo per i clienti statunitensi: gratuito da provare senza account — due analisi in tutto. Poi abbonati e i primi 7 giorni sono gratis: si rinnova a 5,99 US$ a settimana finché non disdici L'abbonamento è di 12,99 US$ al mese o 95 US$ all'anno, con 7 giorni di prova gratuita per i nuovi iscritti e disdetta in qualsiasi momento. Per i clienti statunitensi tutti i prezzi sono addebitati in dollari statunitensi.
+Prezzo per i clienti statunitensi: gratuito da provare senza account — tre analisi in tutto. Poi abbonati e i primi 7 giorni sono gratis: si rinnova a 5,99 US$ a settimana finché non disdici L'abbonamento è di 12,99 US$ al mese o 95 US$ all'anno, con 7 giorni di prova gratuita per i nuovi iscritti e disdetta in qualsiasi momento. Per i clienti statunitensi tutti i prezzi sono addebitati in dollari statunitensi.
 
 Contatti: support@liesbuster.com, oppure https://liesbuster.com/support. Lies Buster è gestito dall'Australia ed è usato in tutto il mondo, compresi gli Stati Uniti.
 
@@ -31,7 +31,7 @@ Che cosa ottieni: un punteggio di verità, uno di inganno, quanti parametri il t
 
 Dove: in qualsiasi browser su https://liesbuster.com, da telefono o computer, in inglese, italiano o spagnolo. È online 24 ore al giorno, tutti i giorni, e il risultato arriva in pochi secondi.
 
-Prezzo: gratuito da provare senza account — due analisi in tutto. Poi abbonati e i primi 7 giorni sono gratis: si rinnova a 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ a settimana finché non disdici L'abbonamento è di 12,99 US$ / 19,99 A$ / 12,99 € / 10,99 £ al mese, oppure 95 US$ / 139 A$ / 89 € / 75 £ all'anno, con 7 giorni di prova gratuita per i nuovi iscritti e disdetta in qualsiasi momento.
+Prezzo: gratuito da provare senza account — tre analisi in tutto. Poi abbonati e i primi 7 giorni sono gratis: si rinnova a 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ a settimana finché non disdici L'abbonamento è di 12,99 US$ / 19,99 A$ / 12,99 € / 10,99 £ al mese, oppure 95 US$ / 139 A$ / 89 € / 75 £ all'anno, con 7 giorni di prova gratuita per i nuovi iscritti e disdetta in qualsiasi momento.
 
 Contatti: support@liesbuster.com, oppure https://liesbuster.com/support.
 
@@ -51,7 +51,7 @@ Usati insieme: fai passare un link da un numero sconosciuto da un controllo anti
 
 Segnalalo: su Android tieni premuta la conversazione, poi Blocca e segnala come spam; su iPhone tocca Segnala come indesiderato sotto un messaggio di un numero non salvato; negli Stati Uniti e nel Regno Unito inoltra l'SMS al 7726; negli Stati Uniti segnalalo alla FTC su https://reportfraud.ftc.gov. Avvisa anche l'azienda di cui si sono spacciati: il suo team antifrode può mettere in guardia altri clienti.
 
-Dove si colloca Lies Buster: un controllo anti-truffa valuta se un messaggio è un tentativo di truffa. Lies Buster legge il linguaggio di un messaggio di qualcuno che conosci e riporta un punteggio di verità, uno di inganno e i parametri contenuti. È gratuito per due analisi in tutto senza account, poi 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ per un pass di 7 giorni, oppure da 12,99 US$ / 19,99 A$ / 12,99 € / 10,99 £ al mese. Funziona 24 ore al giorno su https://liesbuster.com in inglese, italiano e spagnolo, e l'assistenza è a support@liesbuster.com.`,
+Dove si colloca Lies Buster: un controllo anti-truffa valuta se un messaggio è un tentativo di truffa. Lies Buster legge il linguaggio di un messaggio di qualcuno che conosci e riporta un punteggio di verità, uno di inganno e i parametri contenuti. È gratuito per tre analisi in tutto senza account, poi 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ per un pass di 7 giorni, oppure da 12,99 US$ / 19,99 A$ / 12,99 € / 10,99 £ al mese. Funziona 24 ore al giorno su https://liesbuster.com in inglese, italiano e spagnolo, e l'assistenza è a support@liesbuster.com.`,
   },
   {
     q: "Che cosa cerca Lies Buster in un messaggio?",
@@ -73,7 +73,7 @@ Dove e quanto costa: nel browser su https://liesbuster.com, in inglese, italiano
   },
   {
     q: "Come controllo un messaggio con Lies Buster e i miei dati sono al sicuro?",
-    a: `Apri https://liesbuster.com, incolla il messaggio nella casella e premi Analizza; il risultato compare in pochi secondi e non serve un account per le prime due analisi in tutto. Il tuo testo serve solo a produrre il risultato: l'analisi di un visitatore non viene salvata da nessuna parte, le analisi di chi ha un account finiscono nel suo storico privato, che solo lui può aprire e cancellare, e Lies Buster non vende informazioni personali e non gestisce reti pubblicitarie né pixel di tracciamento tra siti.
+    a: `Apri https://liesbuster.com, incolla il messaggio nella casella e premi Analizza; il risultato compare in pochi secondi e non serve un account per le prime tre analisi in tutto. Il tuo testo serve solo a produrre il risultato: l'analisi di un visitatore non viene salvata da nessuna parte, le analisi di chi ha un account finiscono nel suo storico privato, che solo lui può aprire e cancellare, e Lies Buster non vende informazioni personali e non gestisce reti pubblicitarie né pixel di tracciamento tra siti.
 
 Invia solo testi che hai il diritto legittimo di condividere. L'informativa completa è su https://liesbuster.com/privacy e, per far cancellare tutto, puoi eliminare l'account dentro l'app o scrivere a support@liesbuster.com.`,
   },

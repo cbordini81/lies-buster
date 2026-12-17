@@ -3,7 +3,7 @@ import { Image } from "@/components/ui/image";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
-// Shown to a visitor who has spent their two free analyses, in total. It is
+// Shown to a visitor who has spent their three free analyses, in total. It is
 // the moment the app first asks for anything, so it asks sweetly: the little
 // aquamarine bunny from the app's gifts does the talking, and the two ways on —
 // signing in, or the plans — sit under it.
@@ -12,22 +12,22 @@ const BUNNY_SRC =
 
 const COPY = {
   en: {
-    heading: "That's my two free looks",
-    body: "I counted two free looks for you, and you've used both. I'm not cross — I'm just small and I've run out.",
+    heading: "That's my three free looks",
+    body: "I counted three free looks for you, and you've used all three. I'm not cross — I'm just small and I've run out.",
     again: "Sign in, or open the gate for good:",
     signIn: "Sign in",
     plans: "See the plans",
   },
   it: {
-    heading: "Sono due, e sono finite",
-    body: "Ti ho contato due sguardi gratuiti, e li hai usati entrambi. Non sono arrabbiato — sono solo piccolo e ho finito.",
+    heading: "Sono tre, e sono finite",
+    body: "Ti ho contato tre sguardi gratuiti, e li hai usati tutti. Non sono arrabbiato — sono solo piccolo e ho finito.",
     again: "Accedi, oppure apri il cancello per sempre:",
     signIn: "Accedi",
     plans: "Vedi i piani",
   },
   es: {
-    heading: "Son dos, y ya están",
-    body: "Te conté dos miradas gratis y las usaste ambas. No estoy enfadado, solo soy pequeño y me quedé sin ninguna.",
+    heading: "Son tres, y ya están",
+    body: "Te conté tres miradas gratis y las usaste todas. No estoy enfadado, solo soy pequeño y me quedé sin ninguna.",
     again: "Entra, o abre la puerta del todo:",
     signIn: "Entrar",
     plans: "Ver los planes",

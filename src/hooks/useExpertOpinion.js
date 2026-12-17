@@ -7,7 +7,7 @@ import { visitorId } from "@/lib/visitorTracking";
 
 // One Expert Opinion request per analysis.
 //
-// A visitor gets the opinion for each of the two free analyses they are allowed,
+// A visitor gets the opinion for each of the three free analyses they are allowed,
 // a member gets it while their trial or subscription runs, and it is the model's
 // text or nothing at all: a member past their trial gets no opinion, and no
 // locally written substitute ever stands in for the model. A refused or failed
@@ -61,7 +61,7 @@ export default function useExpertOpinion(result, subjectName) {
           if (!cancelled) setLoading(false);
         });
 
-    // A visitor's two free analyses each come with their opinion: it is the
+    // A visitor's three free analyses each come with their opinion: it is the
     // heart of what the app does, and they see it before being asked for
     // anything.
     if (!isAuthenticated) {
