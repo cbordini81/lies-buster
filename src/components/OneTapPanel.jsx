@@ -21,7 +21,7 @@ const COPY = {
     // below would be a lie. It was rendered to every visitor regardless of
     // phone: an iPhone and a desktop browser were both told to long-press a
     // message and tap a chip that does not exist on them.
-    iphoneSub: "Copy the message, then tap Bust on the Lies Buster keyboard. The steps are below.",
+    iphoneSub: "Long-press the message, tap Share…, then choose Lies Buster. The steps are below.",
     webSub: "Paste a message above and it goes straight into the box.",
     // Everything the chip itself says. Android only: iOS has no accessibility
     // service, so an iPhone is never shown a word of it. It sits under a key
@@ -39,20 +39,23 @@ const COPY = {
       stale: "This copy of the app is older than tap-to-bust. Update it from the store and the switch appears here.",
     },
     iphoneTitle: "Share with Lies Buster",
-    iphone: "A received message in WhatsApp, Messenger, Instagram or Messages offers only Copy — there is no Share button there. The Lies Buster keyboard turns that copy into one tap. Mail, Safari, photos and social posts do have Share: choose Lies Buster there.",
+    // This block used to say a received message in WhatsApp "offers only Copy —
+    // there is no Share button there". That was wrong, and a long-press in
+    // WhatsApp shows it: Copy, Look Up, Share…. The app was sending people down
+    // a keyboard route to solve a problem they did not have.
+    iphone: "Long-press any message, tap Share…, then choose Lies Buster. The analyser opens with the message already in the box.",
     iphoneSteps: [
-      "Add the keyboard once: Settings → General → Keyboard → Keyboards → Add New Keyboard → Lies Buster, then allow Full Access.",
-      "To reach it: press and hold the globe key at the bottom left of the keyboard, then pick Lies Buster. After that, tapping the globe switches straight to it.",
-      "Long-press the message in the other app and tap Copy.",
-      "Tap the message field so the keyboard appears — the Bust button only exists while this keyboard is open — then tap the gold Bust button.",
+      "Long-press the message and tap Share…",
+      "Choose Lies Buster. If it is not in that row, tap More, switch Lies Buster on and move it to the top.",
+      "The analyser opens with the message already in the box — tap Analyze.",
     ],
     keyboardBtn: "Open Settings",
-    keyboardNote: "Settings opens on this app's page. From there: General → Keyboard → Keyboards → Add New Keyboard → Lies Buster.",
+    keyboardNote: "No Share in that app? Copy the message instead, then tap Bust on the Lies Buster keyboard: Settings → General → Keyboard → Keyboards → Add New Keyboard → Lies Buster.",
     web: "Tap-to-bust lives in the phone app. Here, tap Paste above and the message goes straight in.",
   },
   it: {
     title: "Tocca un messaggio, aprilo qui",
-    iphoneSub: "Copia il messaggio, poi tocca Bust sulla tastiera Lies Buster. I passaggi sono qui sotto.",
+    iphoneSub: "Tieni premuto il messaggio, tocca Condividi…, poi scegli Lies Buster. I passaggi sono qui sotto.",
     webSub: "Incolla un messaggio qui sopra ed entra subito nel riquadro.",
     // Solo Android: iOS non ha un servizio di accessibilità, quindi su iPhone
     // niente di questo viene mai mostrato.
@@ -69,20 +72,19 @@ const COPY = {
       stale: "Questa copia dell'app è più vecchia del tocco diretto. Aggiornala dallo store e il pulsante compare qui.",
     },
     iphoneTitle: "Condividi con Lies Buster",
-    iphone: "Un messaggio ricevuto su WhatsApp, Messenger, Instagram o Messaggi offre solo Copia: non c'è un pulsante Condividi. La tastiera Lies Buster trasforma quella copia in un tocco. Mail, Safari, le foto e i post hanno Condividi: scegli Lies Buster lì.",
+    iphone: "Tieni premuto un messaggio, tocca Condividi…, poi scegli Lies Buster. L'analizzatore si apre con il messaggio già nel riquadro.",
     iphoneSteps: [
-      "Aggiungi la tastiera una volta: Impostazioni → Generali → Tastiera → Tastiere → Aggiungi nuova tastiera → Lies Buster, poi consenti Accesso completo.",
-      "Per raggiungerla: tieni premuto il tasto del globo in basso a sinistra sulla tastiera, poi scegli Lies Buster. Dopo, toccando il globo si passa subito a quella.",
-      "Tieni premuto il messaggio nell'altra app e tocca Copia.",
-      "Tocca il campo del messaggio così compare la tastiera — il pulsante Bust esiste solo mentre la tastiera è aperta — poi tocca il pulsante dorato Bust.",
+      "Tieni premuto il messaggio e tocca Condividi…",
+      "Scegli Lies Buster. Se non è in quella riga, tocca Altro, attiva Lies Buster e spostalo in alto.",
+      "L'analizzatore si apre con il messaggio già nel riquadro: tocca Analizza.",
     ],
     keyboardBtn: "Apri Impostazioni",
-    keyboardNote: "Le Impostazioni si aprono sulla pagina di questa app. Da lì: Generali → Tastiera → Tastiere → Aggiungi nuova tastiera → Lies Buster.",
+    keyboardNote: "Nessun Condividi in quell'app? Copia il messaggio, poi tocca Bust sulla tastiera Lies Buster: Impostazioni → Generali → Tastiera → Tastiere → Aggiungi nuova tastiera → Lies Buster.",
     web: "Il tocco diretto è nell'app del telefono. Qui tocca Incolla qui sopra e il messaggio entra subito.",
   },
   es: {
     title: "Toca un mensaje, ábrelo aquí",
-    iphoneSub: "Copia el mensaje y toca Bust en el teclado de Lies Buster. Los pasos están abajo.",
+    iphoneSub: "Mantén pulsado el mensaje, toca Compartir… y elige Lies Buster. Los pasos están abajo.",
     webSub: "Pega un mensaje arriba y entra directo en el cuadro.",
     // Solo Android: iOS no tiene servicio de accesibilidad, así que en un
     // iPhone no se muestra nada de esto.
@@ -99,15 +101,14 @@ const COPY = {
       stale: "Esta copia de la app es anterior al toque directo. Actualízala desde la tienda y el interruptor aparece aquí.",
     },
     iphoneTitle: "Compartir con Lies Buster",
-    iphone: "Un mensaje recibido en WhatsApp, Messenger, Instagram o Mensajes solo ofrece Copiar: no hay botón Compartir. El teclado de Lies Buster convierte esa copia en un toque. Mail, Safari, las fotos y las publicaciones sí tienen Compartir: elige Lies Buster allí.",
+    iphone: "Mantén pulsado un mensaje, toca Compartir… y elige Lies Buster. El analizador se abre con el mensaje ya en el cuadro.",
     iphoneSteps: [
-      "Añade el teclado una vez: Ajustes → General → Teclado → Teclados → Añadir teclado nuevo → Lies Buster, y permite Acceso completo.",
-      "Para llegar a él: mantén pulsada la tecla del globo abajo a la izquierda del teclado y elige Lies Buster. Después, tocar el globo cambia directamente a ese teclado.",
-      "Mantén pulsado el mensaje en la otra app y toca Copiar.",
-      "Toca el campo del mensaje para que aparezca el teclado — el botón Bust solo existe mientras el teclado está abierto — y toca el botón dorado Bust.",
+      "Mantén pulsado el mensaje y toca Compartir…",
+      "Elige Lies Buster. Si no está en esa fila, toca Más, activa Lies Buster y súbelo arriba.",
+      "El analizador se abre con el mensaje ya en el cuadro: toca Analizar.",
     ],
     keyboardBtn: "Abrir Ajustes",
-    keyboardNote: "Ajustes se abre en la página de esta app. Desde ahí: General → Teclado → Teclados → Añadir teclado nuevo → Lies Buster.",
+    keyboardNote: "¿No hay Compartir en esa app? Copia el mensaje y toca Bust en el teclado de Lies Buster: Ajustes → General → Teclado → Teclados → Añadir teclado nuevo → Lies Buster.",
     web: "El toque directo está en la app del teléfono. Aquí toca Pegar arriba y el mensaje entra al instante.",
   },
 };
