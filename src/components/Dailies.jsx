@@ -74,10 +74,6 @@ export default function Dailies() {
   const [formSig, setFormSig] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  // Whether the access reading has arrived. null means still being checked: the
-  // brief itself is one a day for a member who is not subscribed, so access is
-  // what the server decides when the day is cast, not what this screen guesses.
-  const [entitled, setEntitled] = useState(null);
   // Set when the function itself refuses a cast, so the screen matches what the
   // server just said instead of what it assumed.
   const [refusedGate, setRefusedGate] = useState(null);
@@ -97,22 +93,16 @@ export default function Dailies() {
   const suppressScroll = useRef(false);
 
   useEffect(() => {
-    if (!isAuthenticated) {
-      setEntitled(false);
-      return;
-    }
+    if (!isAuthenticated) return;
     let active = true;
     const read = (force) =>
       getAccessStatus({ force })
         .then((status) => {
-          if (!active) return;
-          const open = hasAccess(status);
-          setEntitled(open);
           // Access granted a moment ago — a plan taken in another tab or window
           // — clears the refusal this screen was still holding.
-          if (open) setRefusedGate(null);
+          if (active && hasAccess(status)) setRefusedGate(null);
         })
-        .catch(() => { if (active) setEntitled(false); });
+        .catch(() => {});
     read(false);
     // Coming back to the app is exactly when a member who has just subscribed
     // expects the brief to open, so the status is re-read rather than cached.
@@ -241,11 +231,7 @@ export default function Dailies() {
   // is answered in place without leaving the screen.
   const refresh = async () => {
     const status = await getAccessStatus({ force: true }).catch(() => null);
-    if (status) {
-      const open = hasAccess(status);
-      setEntitled(open);
-      if (open) setRefusedGate(null);
-    }
+    if (status && hasAccess(status)) setRefusedGate(null);
     if (!lastCast.current) return;
     suppressScroll.current = true;
     await read(lastCast.current);
@@ -269,9 +255,12 @@ export default function Dailies() {
   // first, and it is the server that says when those three are spent. A member
   // who has not subscribed still reads one brief a day, and the server says when
   // that one has been read.
-  const gate =
-    refusedGate ||
-    (isAuthenticated && entitled === null ? "checking" : null);
+  // The brief's own server decides who may read it, so the scroll is drawn at
+  // once rather than behind a round trip to the access check: the screen used to
+  // hold a spinner until get-access answered, which was a whole network call
+  // before the member saw the form they came for. A refusal still lands here,
+  // from the function itself, exactly as before.
+  const gate = refusedGate;
 
   return (
     <PullToRefresh onRefresh={refresh}>

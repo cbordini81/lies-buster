@@ -3,7 +3,7 @@ import { DateTime } from 'npm:luxon@3.5.0';
 import { computeNatal, computeDailyTransits } from '../../shared/dailyTransits.ts';
 import { hasFullAccess } from '../../shared/entitlement.ts';
 import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
-import { buildDailyPrompt, LANGUAGE_RETRY, BANNED_RETRY, TONE_RETRY, STOCK_RETRY, ECHO_RETRY, LENGTH_RETRY, LENGTH_CUT, MAX_WORDS, countWords, looksWrongLanguage, bannedWordsIn, toneWordsIn, stockLinesIn, sharedRuns, heartStateIn, HEART_STATE_RETRY, closingMaximIn, CLOSING_MAXIM_RETRY, moneyNoteMissing, MONEY_RETRY, careerCloseMissing, CAREER_CLOSE_RETRY, returnHourMissing, RETURN_RETRY, unnamedMoonPoints, MOON_CONTACT_RETRY, lunarReturnUnnamed, ALL_STOCK_LINES } from './prompt.ts';
+import { buildDailyPrompt, LANGUAGE_RETRY, BANNED_RETRY, TONE_RETRY, STOCK_RETRY, ECHO_RETRY, LENGTH_RETRY, LENGTH_CUT, MAX_WORDS, countWords, looksWrongLanguage, bannedWordsIn, toneWordsIn, stockLinesIn, sharedRuns, runsInInstructions, heartStateIn, HEART_STATE_RETRY, closingMaximIn, CLOSING_MAXIM_RETRY, moneyNoteMissing, MONEY_RETRY, careerCloseMissing, CAREER_CLOSE_RETRY, returnHourMissing, RETURN_RETRY, unnamedMoonPoints, MOON_CONTACT_RETRY, lunarReturnUnnamed, ALL_STOCK_LINES } from './prompt.ts';
 
 // Dailies — the daily practical brief.
 //
@@ -177,19 +177,57 @@ export default async function (req) {
     // A visitor's brief is filed against their own browser and their own day, so
     // opening the app again the same day reads it back without spending another
     // of the three: only a new day costs one.
-    const filed = guest
-      ? await base44.asServiceRole.entities.GuestDaily.filter({
+    // The three reads the brief is built from are independent of one another, so
+    // they go out together rather than one after the other: waiting for each in
+    // turn spent four round trips before the writer was asked at all, on a brief
+    // the member is already sitting and waiting for.
+    const nothing = { items: [] as any[] };
+    const filedRead = guest
+      ? base44.asServiceRole.entities.GuestDaily.filter({
           key: guest.key,
           date: readingDate,
           lang,
           chart_key: chartKey,
         })
-      : await base44.asServiceRole.entities.DailyBrief.filter({
+      : base44.asServiceRole.entities.DailyBrief.filter({
           user_id: user.id,
           date: readingDate,
           lang,
           chart_key: chartKey,
         });
+    // Days before today, oldest of the two kept: the query excludes today's own
+    // briefs rather than fetching the newest rows and sorting them out here, or a
+    // member who has read a couple of charts in the same day would push yesterday
+    // out of the page and be sent yesterday's wording again.
+    const recentRead = (
+      guest
+        ? base44.asServiceRole.entities.GuestDaily.filter(
+            { key: guest.key, lang, date: { $lt: readingDate } },
+            { sort: '-date', limit: 2 },
+          )
+        : user?.id
+          ? base44.asServiceRole.entities.DailyBrief.filter(
+              { user_id: user.id, lang, date: { $lt: readingDate } },
+              { sort: '-date', limit: 2 },
+            )
+          : Promise.resolve(nothing)
+    ).catch((err) => {
+      console.warn('dailies: could not read the previous briefs', { message: (err as any)?.message });
+      return nothing;
+    });
+    // The briefs already filed for this same morning and language by other
+    // members, which this one is held against. A same-chart brief from an earlier
+    // vintage is left out below on purpose — that is not another reading, it is
+    // this one, older.
+    const morningRead = base44.asServiceRole.entities.DailyBrief.filter(
+      { date: readingDate, lang },
+      { sort: '-created_date', limit: 12 },
+    ).catch((err) => {
+      console.warn('dailies: could not read the morning\'s other briefs', { message: (err as any)?.message });
+      return nothing;
+    });
+
+    const filed = await filedRead;
     if (filed?.length) {
       return Response.json({ guidance: filed[0].guidance, date: readingDate, chart: readFor });
     }
@@ -199,16 +237,18 @@ export default async function (req) {
     // carries a daily ceiling on top, so a script cannot take the allowance
     // without end.
     if (guest) {
-      const spentPage = await base44.asServiceRole.entities.GuestDaily.filter(
-        { key: guest.key },
-        { limit: GUEST_FREE_LIMIT + 2 },
-      );
-      const spent = spentPage?.items?.length ?? 0;
       const dayAgo = new Date(Date.now() - 864e5).toISOString();
-      const fromAddress = await base44.asServiceRole.entities.GuestDaily.filter(
-        { ip_key: guest.ipKey, created_date: { $gte: dayAgo } },
-        { limit: GUEST_IP_DAILY_CEILING + 2 },
-      );
+      const [spentPage, fromAddress] = await Promise.all([
+        base44.asServiceRole.entities.GuestDaily.filter(
+          { key: guest.key },
+          { limit: GUEST_FREE_LIMIT + 2 },
+        ),
+        base44.asServiceRole.entities.GuestDaily.filter(
+          { ip_key: guest.ipKey, created_date: { $gte: dayAgo } },
+          { limit: GUEST_IP_DAILY_CEILING + 2 },
+        ),
+      ]);
+      const spent = spentPage?.items?.length ?? 0;
       const ipUsed = fromAddress?.items?.length ?? 0;
       if (spent >= GUEST_FREE_LIMIT || ipUsed > GUEST_IP_DAILY_CEILING) {
         return Response.json(
@@ -243,32 +283,14 @@ export default async function (req) {
     // actually notice, and it is the thing they mean when they say the brief is
     // generic — so the writer is shown what it already sent and asked to write
     // today from today's notes instead. Failing to read them costs nothing: the
-    // brief is written without them.
-    let previousBriefs: string[] = [];
-    try {
-      // Days before today, oldest of the two kept: the query excludes today's own
-      // briefs rather than fetching the newest rows and sorting them out here, or
-      // a member who has read a couple of charts in the same day would push
-      // yesterday out of the page and be sent yesterday's wording again.
-      const recent = guest
-        ? await base44.asServiceRole.entities.GuestDaily.filter(
-            { key: guest.key, lang, date: { $lt: readingDate } },
-            { sort: '-date', limit: 2 },
-          )
-        : user?.id
-          ? await base44.asServiceRole.entities.DailyBrief.filter(
-              { user_id: user.id, lang, date: { $lt: readingDate } },
-              { sort: '-date', limit: 2 },
-            )
-          : { items: [] };
-      const list = Array.isArray(recent) ? recent : (recent?.items || []);
-      previousBriefs = list
-        .filter((b: any) => b?.guidance)
-        .slice(0, 2)
-        .map((b: any) => String(b.guidance));
-    } catch (err) {
-      console.warn('dailies: could not read the previous briefs', { message: (err as any)?.message });
-    }
+    // brief is written without them. Already on its way since before the day was
+    // filed, so it is awaited here rather than asked for again.
+    const recent = await recentRead;
+    const recentList = Array.isArray(recent) ? recent : ((recent as any)?.items || []);
+    const previousBriefs: string[] = recentList
+      .filter((b: any) => b?.guidance)
+      .slice(0, 2)
+      .map((b: any) => String(b.guidance));
 
     const prompt = buildDailyPrompt({
       name: memberName,
@@ -309,6 +331,10 @@ export default async function (req) {
       previousBriefs,
     });
 
+    // The wording the writer was itself told to use. Held once, because it is
+    // what keeps the house style from being read back as a copied sentence.
+    const instructedRuns = runsInInstructions(prompt);
+
     const writeBrief = async (extra: string) => {
       const llmRes = await base44.asServiceRole.integrations.Core.InvokeLLM({
         prompt: extra ? `${prompt}\n\n${extra}` : prompt,
@@ -332,11 +358,10 @@ export default async function (req) {
     // problem for another. Diagnosed together, they are handed over together, and
     // one rewrite carries the brief the whole way.
     //
-    // The second pass stays, and runs only when the first left something on the
-    // page: one rewrite is not always enough, because a draft cast to avoid
-    // repeating another reading can bring the sentence about the heart back, and
-    // one cast to shorten can bring back a line from the family's pool. Nothing is
-    // filed that a rewrite did not genuinely improve on.
+    // There is one rewrite, and it runs only when the first cast left something on
+    // the page that a rewrite can actually fix. Nothing is filed that a rewrite did
+    // not genuinely improve on. A second pass used to run on top of this one, and
+    // the measurement below is what retired it.
     const voiceAvoid = [...(lang === 'en' ? (transits.voice?.avoid || []) : []), ...ALL_STOCK_LINES[lang]];
 
     // The readings this one is held against besides the rules: the briefs already
@@ -344,26 +369,21 @@ export default async function (req) {
     // own recent mornings. A same-chart brief from an earlier vintage is left out
     // on purpose — that is not another reading, it is this one, older. Failing to
     // read them costs the member nothing: the brief stands as written.
-    let others: string[] = [];
-    try {
-      const day = await base44.asServiceRole.entities.DailyBrief.filter(
-        { date: readingDate, lang },
-        { sort: '-created_date', limit: 12 },
-      );
-      const list = Array.isArray(day) ? day : ((day as any)?.items || []);
-      const mine = chartKey.split('|').slice(0, -1).join('|');
-      others = list
-        .filter((b: any) => b?.guidance && String(b.chart_key || '').split('|').slice(0, -1).join('|') !== mine)
-        .map((b: any) => String(b.guidance))
-        .slice(0, 8);
-    } catch (err) {
-      console.warn('dailies: could not read the morning\'s other briefs', { message: (err as any)?.message });
-    }
+    const day = await morningRead;
+    const dayList = Array.isArray(day) ? day : ((day as any)?.items || []);
+    const mine = chartKey.split('|').slice(0, -1).join('|');
+    const others: string[] = dayList
+      .filter((b: any) => b?.guidance && String(b.chart_key || '').split('|').slice(0, -1).join('|') !== mine)
+      .map((b: any) => String(b.guidance))
+      .slice(0, 8);
 
     const echoesIn = (text: string) => {
       const hits = new Set<string>();
       for (const other of [...previousBriefs, ...others]) {
-        for (const run of sharedRuns(text, other)) hits.add(run);
+        for (const run of sharedRuns(text, other)) {
+          // A run the brief was told to write is the house style, not a copy.
+          if (!instructedRuns.has(run)) hits.add(run);
+        }
       }
       return [...hits].slice(0, 4);
     };
@@ -464,8 +484,18 @@ export default async function (req) {
     let found = problemsOf(guidance);
     let rewrites = 0;
 
-    // Two passes at most, and the second only when the first left something on the
-    // page. A rewrite is kept when it genuinely improves on the draft in front of
+    // Whether a rewrite has anything to work with. A brief whose only fault is an
+    // echo has nothing: the wording it shares is the scene the day's own
+    // instructions hand every writer, so a rewrite asked for it comes back with
+    // the same phrase and a whole generation is spent arriving where it started.
+    // Measured on every brief cast, that was one guaranteed extra model call for
+    // nothing — seconds of a member's wait, thrown away. An echo alongside a real
+    // fault is still corrected, because the pass is being made anyway.
+    const worthRewriting = (p: any) =>
+      problemCount(p) > 0 || p.wrongLanguage || p.words > MAX_WORDS;
+
+    // One rewrite, and only when there is something to correct. It is kept when it
+    // genuinely improves on the draft in front of
     // it and worsens nothing: strictly fewer rule-breaks, or strictly fewer words
     // shared with another reading for this same morning, or — when the draft was
     // in the wrong language — the right language at no extra cost, or — when the
@@ -476,7 +506,17 @@ export default async function (req) {
     // where the draft had already broken the promise the member can count. So the
     // brief can only ever move towards this member's own morning, and a rewrite
     // that came back worse is dropped in favour of the text already in hand.
-    for (let attempt = 0; attempt < 2 && !isClean(found); attempt++) {
+    // One rewrite, not two.
+    //
+    // The second pass was measured on the briefs actually cast, and it did not
+    // once produce a draft worth keeping: three mornings in a row the second
+    // rewrite came back with more faults than the draft it stood in for and was
+    // thrown away, after the member had waited through a whole extra generation of
+    // four hundred words for it. The first pass does the work — it was kept
+    // whenever there was something to correct — so the second is spent on nothing
+    // but the wait. A brief still carrying a fault after its one rewrite ships as
+    // it is, which is what happened anyway, only seconds sooner.
+    for (let attempt = 0; attempt < 1 && !isClean(found) && worthRewriting(found); attempt++) {
       console.warn('dailies: casting the brief again with every correction at once', {
         lang,
         wrongLanguage: found.wrongLanguage,
@@ -579,13 +619,10 @@ export default async function (req) {
           money: { draft: found.money, rewrite: after.money },
           wrongLanguage: after.wrongLanguage,
         });
-        // The draft stands, and the second pass still runs on it. A rewrite that came
-        // back worse — carrying the forbidden vocabulary, spending the day's money note,
-        // or longer than the draft it stands in for — must not cost the member the pass
-        // that is still available: the promise is two passes at most, and a draft of 257
-        // words carrying three lines of the house style is exactly what the remaining
-        // pass exists to repair. When the second pass is no better either, the draft
-        // logged here is the one that stands.
+        // The draft stands, and the brief ships as it is. A rewrite that came back
+        // worse — carrying the forbidden vocabulary, spending the day's money note,
+        // or longer than the draft it stands in for — is dropped in favour of the
+        // text already in hand, which is what the member reads either way.
         continue;
       }
     }

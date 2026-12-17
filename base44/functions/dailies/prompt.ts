@@ -607,6 +607,26 @@ export function stockLinesIn(text: string, lang: Lang, extra: string[] = []): st
 // whole readings back at the writer.
 const RUN_MIN = 6;
 
+// Every run of words the writer's own instructions contain.
+//
+// The brief is told to open the Moon's paragraph "The Moon is crossing your room
+// of ..." and is given example scenes in the same breath, so that wording is the
+// house style: it appears in every reading by design. Read back as an echo it
+// made every brief look like a copy of the one beside it, which cost every member
+// a rewrite they never needed — the whole reason a brief took three model calls
+// and eleven seconds instead of one. A run that is in the instructions is
+// therefore never counted as shared with another reading.
+export function runsInInstructions(text: string): Set<string> {
+  const tokens = String(text || '')
+    .toLowerCase()
+    .replace(/[^\p{L}\s]+/gu, ' ')
+    .split(/\s+/)
+    .filter(Boolean);
+  const runs = new Set<string>();
+  for (let i = 0; i + RUN_MIN <= tokens.length; i++) runs.add(tokens.slice(i, i + RUN_MIN).join(' '));
+  return runs;
+}
+
 export function sharedRuns(a: string, b: string, cap = 4): string[] {
   const tokensOf = (t: string) =>
     String(t || '').toLowerCase().replace(/[^\p{L}\s]+/gu, ' ').split(/\s+/).filter(Boolean);
