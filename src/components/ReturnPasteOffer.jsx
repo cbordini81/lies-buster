@@ -1,20 +1,19 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { ClipboardPaste, X } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { isNativeMobileApp } from "@/lib/nativeApp";
+import { takeClipboardText } from "@/lib/shareHandoff";
 
 // The message just copied in WhatsApp, Messenger, Facebook, Instagram, Telegram,
 // Messages or mail, taken in one tap.
 //
-// The share sheet needs an entry inside the app bundle, and only a store build
-// can add one. This needs nothing at all: "Copy" already sits in every one of
-// those apps' long-press menus, so the only missing piece was a place to put it.
-// The card is waiting the moment the person comes back with it — it is drawn
-// when the app returns to the front after being away, and on a cold start on the
-// phone, which is the same moment in a different wrapper.
+// The card is drawn whenever the box is empty. That is the whole condition —
+// no waiting for the app to come back to the front, no two-second timer, no
+// "was it away long enough". Those conditions are why it appeared nowhere: the
+// phone's web view reports the app's return late or not at all, and a copy and
+// return that took under two seconds showed nothing at all.
 //
-// The clipboard is read inside the tap and nowhere else. A read made on its own
+// The clipboard is read inside the tap and nowhere else: a read made on its own
 // could pick up a password, and every browser refuses one anyway.
 const COPY = {
   en: {
@@ -44,50 +43,36 @@ export default function ReturnPasteOffer({ onUse, hasText }) {
   const { lang } = useLanguage();
   const { toast } = useToast();
   const text = COPY[lang] || COPY.en;
-  const [show, setShow] = useState(false);
-  const awayAt = useRef(0);
-  const dismissed = useRef(false);
-  // Read inside the listener without making the effect re-run on every keystroke.
-  const filled = useRef(hasText);
-  filled.current = hasText;
+  const [dismissed, setDismissed] = useState(false);
 
+  // Leaving the app forgets a dismissal: coming back with something copied is
+  // exactly the moment the card is wanted again.
   useEffect(() => {
     const onVisibility = () => {
-      if (document.visibilityState === "hidden") {
-        awayAt.current = Date.now();
-        return;
-      }
-      if (dismissed.current || filled.current) return;
-      // Back from another app, not from a glance at the home screen.
-      if (awayAt.current && Date.now() - awayAt.current > 2000) setShow(true);
+      if (document.visibilityState === "hidden") setDismissed(false);
     };
     document.addEventListener("visibilitychange", onVisibility);
-    // A cold start on the phone is the same moment: the app was opened to read
-    // something that was just copied somewhere else.
-    if (isNativeMobileApp() && !filled.current) setShow(true);
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, []);
 
-  if (!show) return null;
-
-  const close = () => {
-    dismissed.current = true;
-    setShow(false);
-  };
+  if (hasText || dismissed) return null;
 
   const read = async () => {
+    let copied = "";
     try {
-      const copied = await navigator.clipboard.readText();
-      if (!copied || !copied.trim()) {
-        toast({ title: text.empty, description: text.emptyHint });
-        return;
-      }
-      onUse(copied.slice(0, 20000));
-      close();
+      if (navigator.clipboard?.readText) copied = await navigator.clipboard.readText();
     } catch (e) {
-      // A refused read is the field's own long-press → Paste, so say so and stop.
-      toast({ title: text.empty, description: text.emptyHint });
+      copied = "";
     }
+    // The phone's own shell can hand over what it saw copied, which is the route
+    // left when the web view refuses the read.
+    if (!copied || !copied.trim()) copied = takeClipboardText();
+    if (!copied || !copied.trim()) {
+      toast({ title: text.empty, description: text.emptyHint });
+      return;
+    }
+    onUse(copied.slice(0, 20000));
+    setDismissed(true);
   };
 
   return (
@@ -107,7 +92,7 @@ export default function ReturnPasteOffer({ onUse, hasText }) {
       </div>
       <button
         type="button"
-        onClick={close}
+        onClick={() => setDismissed(true)}
         aria-label={lang === "it" ? "Chiudi" : lang === "es" ? "Cerrar" : "Dismiss"}
         className="rounded-md p-1 text-neutral-500 transition hover:text-neutral-200 active:scale-95"
       >
