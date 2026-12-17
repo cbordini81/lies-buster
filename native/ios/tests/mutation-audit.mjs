@@ -194,7 +194,7 @@ const MUTATIONS = [
   {
     id: 'import-points-nowhere',
     label: 'an import points at a file that does not exist',
-    file: 'src/components/ClipboardOffer.jsx',
+    file: 'src/components/ReturnPasteOffer.jsx',
     find: '"@/lib/shareHandoff"',
     replace: '"@/lib/shareHandoffNope"',
     gate: { kind: 'node', label: 'audit-app.mjs', suite: 'scripts/audit-app.mjs' },
@@ -202,9 +202,9 @@ const MUTATIONS = [
   {
     id: 'import-name-missing',
     label: 'a file is asked for a name it never exports',
-    file: 'src/components/ClipboardOffer.jsx',
-    find: 'import { takeClipboardText, onClipboardText } from',
-    replace: 'import { takeClipboardText, notAThing } from',
+    file: 'src/components/ReturnPasteOffer.jsx',
+    find: 'import { onClipboardText, takeClipboardText } from',
+    replace: 'import { onClipboardText, notAThing } from',
     gate: { kind: 'node', label: 'audit-app.mjs', suite: 'scripts/audit-app.mjs' },
   },
   {
