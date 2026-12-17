@@ -158,7 +158,9 @@ function hashParts(parts) {
 function nativeDeviceId() {
   try {
     const id = window.__lbDeviceId;
-    return typeof id === "string" && /^[a-z0-9-]{8,64}$/i.test(id) ? id : "";
+    // Lowercased before it is hashed: the hash is case-sensitive, and one
+    // capital letter in the same id would count as a different phone.
+    return typeof id === "string" && /^[a-z0-9-]{8,64}$/i.test(id) ? id.toLowerCase() : "";
   } catch (e) {
     return "";
   }
