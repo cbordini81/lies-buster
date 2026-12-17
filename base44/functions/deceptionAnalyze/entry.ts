@@ -13,13 +13,13 @@ import { hasFullAccess } from "../../shared/entitlement.ts";
 const LANGS = new Set(["en", "it", "es"]);
 const MAX_CHARS = 20000;
 
-// A visitor with no account gets two analyses in total: the free look at what
+// A visitor with no account gets three analyses in total: the free look at what
 // the app does. Signing in starts the app's own 7-day trial, and a membership
 // lifts the cap entirely. Each use is kept as its own record so the count
-// survives a restart — and it never resets. Two means two.
-const GUEST_FREE_LIMIT = 2;
+// survives a restart — and it never resets. Three means three.
+const GUEST_FREE_LIMIT = 3;
 
-// The two free analyses belong to the person, not to the address they came
+// The three free analyses belong to the person, not to the address they came
 // from. A mobile carrier, an office or a public wi-fi puts dozens of strangers
 // behind one address, and counting per address meant the first two people on
 // that network spent everyone else's free look: the rest were refused before
@@ -179,7 +179,7 @@ export default async function (req: Request): Promise<Response> {
       // What the visitor asked to be read is kept for the owner's own record,
       // so a visitor's analysis can be reviewed exactly like a member's. The
       // fingerprint is the hashed one — no address is stored.
-      await base44.asServiceRole.entities.GuestAnalysis.create({
+      const filed = await base44.asServiceRole.entities.GuestAnalysis.create({
         guest_key: usage.key,
         visitor_key: visitorKey,
         lang,
@@ -192,8 +192,21 @@ export default async function (req: Request): Promise<Response> {
         confidence: result.confidence,
         summary: result.summary,
         parameters: result.parameters,
-      }).catch((e) => console.error("guest analysis not recorded", e?.message));
-      return Response.json({ ...result, guest_remaining: Math.max(0, GUEST_FREE_LIMIT - after.used) });
+      }).catch((e) => {
+        console.error("guest analysis not recorded", e?.message);
+        return null;
+      });
+      // The id of the analysis that was just filed travels back with the
+      // result, and the expert opinion is asked for by that id. The browser key
+      // is not enough on its own: a browser that cannot keep one (private mode,
+      // a blocked store, a web view that clears it) sends a fresh key on every
+      // call, so the opinion was refused as though no analysis had been run —
+      // and the visitor got a score with nothing behind it.
+      return Response.json({
+        ...result,
+        analysis_id: filed?.id || null,
+        guest_remaining: Math.max(0, GUEST_FREE_LIMIT - after.used),
+      });
     }
 
     return Response.json(result);

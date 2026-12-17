@@ -41,6 +41,10 @@ export default function useExpertOpinion(result, subjectName) {
           result,
           subjectName: nameRef.current,
           lang,
+          // The analysis this opinion belongs to, by its own id: a browser that
+          // cannot keep a visitor key sends a different one on every call, and
+          // the opinion was then refused as though no analysis had been run.
+          analysis_id: result?.analysis_id || "",
           // So a visitor's own analysis is the one the opinion is written for.
           visitor_key: visitorId(),
         })

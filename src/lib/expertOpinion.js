@@ -14,7 +14,10 @@ export async function fetchExpertOpinion(result, subjectName, lang) {
       result,
       subjectName,
       lang,
-      // A visitor's free analysis carries its opinion into the report too.
+      // A visitor's free analysis carries its opinion into the report too, and
+      // it is asked for by the analysis id so it can never be refused for a key
+      // the browser did not keep.
+      analysis_id: result?.analysis_id || "",
       visitor_key: visitorId(),
     });
     return res?.data?.opinion || res?.opinion || "";

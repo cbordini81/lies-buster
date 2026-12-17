@@ -208,16 +208,29 @@ export default async function(req) {
     let user = null;
     try { user = await base44.auth.me(); } catch {}
     if (!user?.id) {
+      // The analysis itself is the proof: the id of a guest analysis filed in
+      // the last ten minutes is asked for first, because it cannot drift from
+      // the analysis it belongs to. The browser key is the fallback, for a
+      // request that arrives without an id.
+      const analysisId = String(body?.analysis_id || "").trim();
       const visitorKey = String(body?.visitor_key || "").trim();
-      if (!/^[a-z0-9]{8,64}$/i.test(visitorKey)) {
-        return Response.json({ error: 'Unauthorized' }, { status: 401 });
-      }
       const since = new Date(Date.now() - 10 * 60 * 1000).toISOString();
-      const ran = await base44.asServiceRole.entities.GuestAnalysis.filter(
-        { visitor_key: visitorKey, created_date: { $gte: since } },
-        { limit: 1 }
-      );
-      if (!(ran?.items?.length)) {
+      let allowed = false;
+      if (/^[a-z0-9-]{6,64}$/i.test(analysisId)) {
+        const filed = await base44.asServiceRole.entities.GuestAnalysis.filter(
+          { id: analysisId, created_date: { $gte: since } },
+          { limit: 1 }
+        );
+        allowed = !!(filed?.items?.length);
+      }
+      if (!allowed && /^[a-z0-9]{8,64}$/i.test(visitorKey)) {
+        const ran = await base44.asServiceRole.entities.GuestAnalysis.filter(
+          { visitor_key: visitorKey, created_date: { $gte: since } },
+          { limit: 1 }
+        );
+        allowed = !!(ran?.items?.length);
+      }
+      if (!allowed) {
         return Response.json({ error: 'Unauthorized' }, { status: 401 });
       }
     }
