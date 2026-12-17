@@ -1,6 +1,7 @@
 import UIKit
 import WebKit
 import StoreKit
+import Security
 
 // The iOS shell for Lies Buster: a full-screen WKWebView showing the live app,
 // plus the App Store bridge the web app already waits for (window.LiesBusterStore,
@@ -23,6 +24,72 @@ extension Notification.Name {
     static let lbSharedTextReady = Notification.Name("lbSharedTextReady")
     // Posted by liesbuster://diag, the app's own self-check.
     static let lbDiagnosticRequested = Notification.Name("lbDiagnosticRequested")
+}
+
+// The handset's own name, kept where deleting the app cannot reach it.
+//
+// The free three analyses are counted on the server against a device the page
+// recognises from what the phone reports, and a reinstall can shift that
+// recognition — which handed the same person three more. The Keychain is the one
+// place iOS keeps an app's own item after the app is deleted, so the name minted
+// here survives a reinstall and the server keeps seeing the same phone.
+//
+// It is not the advertising identifier, it asks the person for nothing, and it
+// is only ever sent hashed. ThisDeviceOnly on purpose: it names one handset, so
+// a backup restored onto another phone does not carry the old three with it.
+enum DeviceIdentity {
+    private static let account = "device_id"
+
+    static let id: String = {
+        if let kept = read() { return kept }
+        // Kept in the app's own defaults as well, so a Keychain that refuses the
+        // write costs nothing worse than today's behaviour: the name still holds
+        // for every launch until the app is deleted, instead of a fresh one each
+        // time — which would have been unlimited free analyses rather than three.
+        if let cached = UserDefaults.standard.string(forKey: account) {
+            keep(cached)
+            return cached
+        }
+        let minted = UUID().uuidString.lowercased()
+        UserDefaults.standard.set(minted, forKey: account)
+        keep(minted)
+        return minted
+    }()
+
+    private static var service: String {
+        (Bundle.main.bundleIdentifier ?? "liesbuster") + ".device"
+    }
+
+    private static func read() -> String? {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: account,
+            kSecReturnData as String: true,
+            kSecMatchLimit as String: kSecMatchLimitOne,
+        ]
+        var found: CFTypeRef?
+        guard SecItemCopyMatching(query as CFDictionary, &found) == errSecSuccess,
+              let data = found as? Data,
+              let value = String(data: data, encoding: .utf8),
+              !value.isEmpty
+        else { return nil }
+        return value
+    }
+
+    private static func keep(_ value: String) {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: account,
+        ]
+        // An item left by an earlier install would block the add.
+        SecItemDelete(query as CFDictionary)
+        var item = query
+        item[kSecValueData as String] = Data(value.utf8)
+        item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        SecItemAdd(item as CFDictionary, nil)
+    }
 }
 
 // Set when the person asks the app to report on its own installed bundle.
@@ -378,6 +445,15 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         )
         controller.addUserScript(
             WKUserScript(source: shareScript, injectionTime: .atDocumentStart, forMainFrameOnly: false)
+        )
+        // The handset's name, handed to the page before its own scripts run, so
+        // the free analyses follow the phone rather than the install.
+        controller.addUserScript(
+            WKUserScript(
+                source: "window.__lbDeviceId = \"\(DeviceIdentity.id)\";",
+                injectionTime: .atDocumentStart,
+                forMainFrameOnly: false
+            )
         )
 
         webView = WKWebView(frame: view.bounds, configuration: configuration)

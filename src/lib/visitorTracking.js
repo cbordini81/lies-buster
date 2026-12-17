@@ -150,6 +150,31 @@ function hashParts(parts) {
   return fnv(0x811c9dc5) + fnv(0x9e3779b1);
 }
 
+// The name the app's own shell keeps for this handset, when it has one. iOS
+// holds it in the Keychain, where deleting the app does not reach, so a
+// reinstall comes back as the same device and cannot earn three more free
+// analyses. It is hashed like every other device key, so the server sees the
+// same shape and nothing identifying ever leaves the phone.
+function nativeDeviceId() {
+  try {
+    const id = window.__lbDeviceId;
+    return typeof id === "string" && /^[a-z0-9-]{8,64}$/i.test(id) ? id : "";
+  } catch (e) {
+    return "";
+  }
+}
+
+// The device the free analyses are counted against. The shell's own name when
+// there is one, because that is the only one a reinstall cannot change; the
+// fingerprint below otherwise.
+export function deviceKey() {
+  const named = nativeDeviceId();
+  // hashParts reads a string, so the shell's name goes in as one, namespaced so
+  // it can never collide with a fingerprint.
+  if (named) return hashParts(`shell:${named}`);
+  return fingerprint();
+}
+
 // The device this browser runs on, as far as the page can see it: the same
 // phone reports the same handful of facts after the app is deleted and
 // installed again, so a fresh install cannot earn a fresh free allowance. Only
@@ -162,7 +187,7 @@ function hashParts(parts) {
 // phone before and after a reinstall reported a different one again. What is
 // kept is the device itself — its family, the system it runs, the screen, the
 // language it speaks and the time zone it sits in.
-export function deviceKey() {
+function fingerprint() {
   try {
     const ua = navigator.userAgent || "";
     const family = /iPad/.test(ua) ? "iPad"
@@ -195,24 +220,12 @@ export function deviceKey() {
   }
 }
 
-// How the device was recognised before the browser's own name was taken out of
-// it. Kept for one reason: the free analyses a phone has already spent were
-// filed under this, and correcting the way it is recognised must not hand that
-// phone two more.
+// How this device was recognised before the shell could name it: the same
+// fingerprint as above. It still travels with every analysis, because the free
+// ones a phone has already spent were filed under it, and the shell's name
+// arriving must not hand that phone three more.
 export function deviceKeyLegacy() {
-  try {
-    return hashParts([
-      navigator.userAgent,
-      `${screen.width}x${screen.height}x${screen.availWidth}x${screen.availHeight}x${screen.colorDepth}`,
-      String(window.devicePixelRatio || 1),
-      Intl.DateTimeFormat().resolvedOptions().timeZone || "",
-      navigator.language || "",
-      String(navigator.maxTouchPoints || 0),
-      String(navigator.hardwareConcurrency || 0),
-    ].join("|"));
-  } catch (e) {
-    return "";
-  }
+  return fingerprint();
 }
 
 // The id this browser is known by, so what it types can be attached to the
