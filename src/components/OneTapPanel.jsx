@@ -16,6 +16,8 @@ const COPY = {
   en: {
     title: "Any message, from any app",
     one: "Lies Buster reads whatever you copy: WhatsApp, Messenger, Instagram, Telegram, Facebook, Messages, or your mail.",
+    share: "Or share it straight in: in any app tap Share, then choose Lies Buster.",
+    keyboard: "The Lies Buster keyboard puts a Bust this button on any chat. Turn it on in Settings, General, Keyboard, Keyboards.",
     android: {
       sub: "Bust this sits over the message you select, in any app.",
       on: "On. Bust this is ready over any message.",
@@ -27,6 +29,8 @@ const COPY = {
   it: {
     title: "Qualsiasi messaggio, da qualsiasi app",
     one: "Lies Buster legge ciò che copi: WhatsApp, Messenger, Instagram, Telegram, Facebook, Messaggi o la posta.",
+    share: "Oppure condividilo direttamente: in qualsiasi app tocca Condividi, poi scegli Lies Buster.",
+    keyboard: "La tastiera Lies Buster aggiunge un pulsante Bust this a ogni chat. Attivala in Impostazioni, Generali, Tastiera, Tastiere.",
     android: {
       sub: "Bust this compare sopra il messaggio che selezioni, in qualsiasi app.",
       on: "Attivo. Bust this è pronto su ogni messaggio.",
@@ -38,6 +42,8 @@ const COPY = {
   es: {
     title: "Cualquier mensaje, desde cualquier app",
     one: "Lies Buster lee lo que copias: WhatsApp, Messenger, Instagram, Telegram, Facebook, Mensajes o tu correo.",
+    share: "O compártelo directamente: en cualquier app toca Compartir y elige Lies Buster.",
+    keyboard: "El teclado de Lies Buster añade un botón Bust this a cualquier chat. Actívalo en Ajustes, General, Teclado, Teclados.",
     android: {
       sub: "Bust this aparece sobre el mensaje que seleccionas, en cualquier app.",
       on: "Activado. Bust this está listo sobre cualquier mensaje.",
@@ -88,6 +94,16 @@ export default function OneTapPanel() {
           <p className="mt-1 text-[13px] leading-relaxed text-neutral-400">
             {native && android ? text.android.sub : text.one}
           </p>
+          {/* The other two doors, in the app's own words. The card used to
+              describe copying only, so a person on the phone was never told the
+              share sheet or the keyboard existed — the app offered one route
+              and looked like it had no sharing at all. */}
+          {native && (
+            <p className="mt-2 text-[13px] leading-relaxed text-neutral-400">{text.share}</p>
+          )}
+          {native && !android && (
+            <p className="mt-2 text-[12px] leading-relaxed text-neutral-500">{text.keyboard}</p>
+          )}
         </div>
       </div>
 
