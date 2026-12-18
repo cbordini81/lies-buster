@@ -3,14 +3,22 @@ import UniformTypeIdentifiers
 
 // The iOS share sheet entry: "Share to Lies Buster".
 //
-// iOS gives an extension a small screen and no way to run the app's own code, so
-// this screen does two things and nothing else: it shows the text that would be
-// read, and, when the person confirms, it stages that text where the app can
-// find it and asks the app to open.
+// It used to be a doorway. The message was read out of the share, and the app was
+// opened with it in the box: two taps, a change of app, and the reading happened
+// somewhere else.
 //
-// It never analyses anything. The app opens with the message already in the box
-// and the person taps Analyze there, so the analysis, the free allowance and a
-// membership are all decided in exactly one place.
+// Now the sheet is the reading. The moment the message is in hand the sheet asks
+// the app's own teaser endpoint — the deterministic engine, nothing written, no
+// model called, nothing returned but the shape of the reading — and shows the
+// score, the band in words, the checks it tripped, and the message itself with
+// those phrases lit in gold. The answer arrives where the message is, and the
+// conversation is never left.
+//
+// The app is still one tap away, and it is still the only place a reading is
+// recorded: the allowance, the history and the expert opinion live there. If the
+// reading cannot be had — no connection, a rate limit, an answer that is not an
+// answer — the sheet falls back to exactly what it did before and hands the
+// message over in one tap. It is never a dead end.
 //
 // The message travels to the app inside the link this screen opens. Nothing is
 // written to a container the two bundles share, on purpose: a shared container
@@ -32,9 +40,10 @@ import UniformTypeIdentifiers
 @objc(ShareViewController)
 final class ShareViewController: UIViewController {
 
-    // The cap, the link and the activation rule live in ShareHandoff.swift, which
-    // the app compiles as well. What a share can carry is defined once, and
-    // tests/ShareHandoffTests.swift executes it rather than reading it.
+    // The cap, the link, the activation rule and the reading live in
+    // ShareHandoff.swift, which the app compiles as well. What a share can carry
+    // is defined once, and tests/ShareHandoffTests.swift executes it rather than
+    // reading it.
 
     private var sharedText: String?
     private var isOpening = false
@@ -43,12 +52,15 @@ final class ShareViewController: UIViewController {
     // app regardless showed an empty box with the message gone — the exact
     // silent loss this screen exists to prevent.
     private var overLimit = false
-    // There is no copy state and no length state: a share is handed over to the
-    // app, whole, every time.
-    // The handoff fires itself, once, as soon as the message is in hand. This
+    // The reading, once it is in hand. Nil while it is being asked for, and nil
+    // for ever if the answer never comes — in which case this screen does what it
+    // did before there was a reading at all.
+    private var verdict: ShareVerdict?
+    private var reading = false
+    // The handoff fires itself, once, when there is no reading to show. This
     // screen is then only a fallback for the rare case where iOS declines to
-    // launch the app — and a silent failure is exactly the thing that must
-    // never be left unexplained, so the screen stays, and stays out of the way.
+    // launch the app — and a silent failure is exactly the thing that must never
+    // be left unexplained, so the screen stays, and stays out of the way.
     private var autoOpenFired = false
     // A share request can be completed once and only once. iOS raises on the
     // second call, so every path that ends this screen goes through one guard:
@@ -62,9 +74,13 @@ final class ShareViewController: UIViewController {
     private var isOnScreen: Bool { view.window != nil }
 
     private let titleLabel = UILabel()
+    private let scoreLabel = UILabel()
+    private let bandLabel = UILabel()
+    private let checksLabel = UILabel()
     private let preview = UITextView()
     private let statusLabel = UILabel()
     private let analyzeButton = UIButton(type: .system)
+    private let receiptButton = UIButton(type: .system)
     private let cancelButton = UIButton(type: .system)
 
     override func viewDidLoad() {
@@ -72,25 +88,20 @@ final class ShareViewController: UIViewController {
         view.backgroundColor = UIColor(red: 0.04, green: 0.04, blue: 0.04, alpha: 1)
         // On iPad a share sheet is a popover, and this is the size it opens at.
         // Left at zero the popover opened as a sliver and the message could not
-        // be read before confirming it.
-        // A card, not a page. 470 was a full screen that drew itself and then
-        // vanished into the app; the sheet now opens at the size of the answer
-        // it carries, so nothing jumps and nothing is half-drawn.
-        preferredContentSize = CGSize(width: 380, height: 344)
+        // be read before confirming it. It grows to fit the reading when the
+        // reading lands.
+        preferredContentSize = CGSize(width: 380, height: 430)
         buildLayout()
         loadSharedText()
     }
 
-    // One tap is the whole point of a share-sheet entry: share, pick Lies
-    // Buster, and the message is already in the app. This used to stop on a
-    // screen asking for a second tap on "Open Lies Buster", which turned a
-    // one-step action into a two-step form and made the extension look like it
-    // was still doing something. The handoff now fires by itself the moment the
-    // text is read, and this screen is only ever seen when iOS refuses to launch
-    // the app — where it then says plainly what to do.
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        autoOpenIfReady()
+        // The reading has the first claim on this screen. The handoff only fires
+        // by itself when there is no reading and none being asked for.
+        if verdict == nil && !reading {
+            autoOpenIfReady()
+        }
     }
 
     private func buildLayout() {
@@ -99,6 +110,32 @@ final class ShareViewController: UIViewController {
         titleLabel.font = .systemFont(ofSize: 18, weight: .semibold)
         titleLabel.numberOfLines = 1
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
+
+        // The score, big enough to read at arm's length and gold, because it is
+        // the one number this sheet exists to say.
+        scoreLabel.textColor = UIColor(red: 0.99, green: 0.75, blue: 0.29, alpha: 1)
+        scoreLabel.font = .systemFont(ofSize: 46, weight: .heavy)
+        scoreLabel.textAlignment = .center
+        scoreLabel.numberOfLines = 1
+        scoreLabel.isHidden = true
+        scoreLabel.translatesAutoresizingMaskIntoConstraints = false
+
+        // The band, in words. A number alone is a puzzle; "Some strain" is an
+        // answer.
+        bandLabel.textColor = UIColor(white: 0.85, alpha: 1)
+        bandLabel.font = .systemFont(ofSize: 15, weight: .semibold)
+        bandLabel.textAlignment = .center
+        bandLabel.numberOfLines = 1
+        bandLabel.isHidden = true
+        bandLabel.translatesAutoresizingMaskIntoConstraints = false
+
+        // What the message did, named — the behaviour, never the grammar.
+        checksLabel.textColor = UIColor(white: 0.68, alpha: 1)
+        checksLabel.font = .systemFont(ofSize: 13)
+        checksLabel.textAlignment = .center
+        checksLabel.numberOfLines = 3
+        checksLabel.isHidden = true
+        checksLabel.translatesAutoresizingMaskIntoConstraints = false
 
         preview.isEditable = false
         preview.isSelectable = true
@@ -110,8 +147,6 @@ final class ShareViewController: UIViewController {
         preview.text = ShareText.t("Reading the shared text…")
         preview.translatesAutoresizingMaskIntoConstraints = false
 
-        // No verdict is drawn here. The extension hands the message over; it
-        // never reads it, never asks a server, and never scores anything.
         // Says what actually happened, so the person is never guessing. Hidden
         // until there is something true to say.
         statusLabel.textColor = UIColor(white: 0.65, alpha: 1)
@@ -119,6 +154,20 @@ final class ShareViewController: UIViewController {
         statusLabel.numberOfLines = 0
         statusLabel.isHidden = true
         statusLabel.translatesAutoresizingMaskIntoConstraints = false
+
+        // The receipt: the reading as one picture, sent back into the chat the
+        // message came from through the system sheet — which is the only way a
+        // share extension may hand anything to another app.
+        receiptButton.setTitle(ShareText.t("Send the receipt"), for: .normal)
+        receiptButton.setTitleColor(UIColor(red: 0.99, green: 0.75, blue: 0.29, alpha: 1), for: .normal)
+        receiptButton.titleLabel?.font = .systemFont(ofSize: 16, weight: .semibold)
+        receiptButton.layer.cornerRadius = 12
+        receiptButton.layer.borderWidth = 1
+        receiptButton.layer.borderColor = UIColor(red: 0.99, green: 0.75, blue: 0.29, alpha: 0.55).cgColor
+        receiptButton.isHidden = true
+        receiptButton.translatesAutoresizingMaskIntoConstraints = false
+        receiptButton.heightAnchor.constraint(equalToConstant: 48).isActive = true
+        receiptButton.addTarget(self, action: #selector(sendReceipt), for: .touchUpInside)
 
         analyzeButton.setTitle(ShareText.t("Open in Lies Buster"), for: .normal)
         analyzeButton.setTitleColor(.black, for: .normal)
@@ -140,10 +189,13 @@ final class ShareViewController: UIViewController {
         cancelButton.translatesAutoresizingMaskIntoConstraints = false
 
         let stack = UIStackView(arrangedSubviews: [
-            titleLabel, preview, statusLabel, analyzeButton, cancelButton
+            titleLabel, scoreLabel, bandLabel, checksLabel, preview, statusLabel,
+            receiptButton, analyzeButton, cancelButton
         ])
         stack.axis = .vertical
         stack.spacing = 10
+        stack.setCustomSpacing(6, after: scoreLabel)
+        stack.setCustomSpacing(14, after: checksLabel)
         stack.setCustomSpacing(14, after: preview)
         stack.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(stack)
@@ -153,9 +205,9 @@ final class ShareViewController: UIViewController {
             stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -18),
             stack.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 16),
             stack.bottomAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -14),
-            // The message is shown so it can be recognised, not read again:
-            // three lines of it, and the room goes to the answer.
-            preview.heightAnchor.constraint(equalToConstant: 74)
+            // The message is shown so it can be recognised, not read again: a
+            // few lines of it, and the room goes to the answer.
+            preview.heightAnchor.constraint(equalToConstant: 110)
         ])
     }
 
@@ -294,29 +346,179 @@ final class ShareViewController: UIViewController {
             analyzeButton.setTitle(ShareText.t("Copy message"), for: .normal)
         }
         // The text can arrive after the screen has already appeared, so the
-        // handoff is fired here too. It fires once either way.
-        autoOpenIfReady()
+        // reading starts here. A share with no text never reaches this line.
+        startReading(found)
     }
+
+    // ------------------------------------------------------------- the reading
+
+    // The answer, asked for the moment the message is in hand.
+    //
+    // Sharing a message to Lies Buster IS the request: the person picked this app
+    // out of the share sheet and pressed it. What comes back is the teaser — the
+    // same deterministic engine the app runs, with nothing written, no model
+    // called, and nothing returned but the shape of the reading. The full
+    // reading, the history and the allowance are untouched.
+    //
+    // If the answer never comes, this screen hands the message to the app exactly
+    // as it always did. The one thing it must never be is a spinner that ends in
+    // nothing.
+    private func startReading(_ text: String) {
+        guard !reading, verdict == nil, let request = ShareReading.request(text) else {
+            autoOpenIfReady()
+            return
+        }
+        reading = true
+        statusLabel.text = ShareText.t("Reading the message…")
+        statusLabel.isHidden = false
+        URLSession.shared.dataTask(with: request) { [weak self] data, _, error in
+            var answer: ShareVerdict?
+            if let data = data, error == nil,
+               let json = try? JSONSerialization.jsonObject(with: data) {
+                answer = ShareVerdict.from(json: json)
+            }
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                self.reading = false
+                guard !self.hasFinished else { return }
+                if let answer = answer {
+                    self.show(answer, in: text)
+                } else {
+                    // No answer is not a dead end: the share is handed over the
+                    // way it was before there was a reading at all.
+                    self.statusLabel.isHidden = true
+                    self.autoOpenIfReady()
+                }
+            }
+        }.resume()
+    }
+
+    // The reading, drawn on the message.
+    private func show(_ verdict: ShareVerdict, in text: String) {
+        guard !hasFinished else { return }
+        self.verdict = verdict
+        scoreLabel.text = "\(verdict.deceit)"
+        scoreLabel.isHidden = false
+        bandLabel.text = verdict.bandLabel
+        bandLabel.isHidden = false
+        // The behaviour the message showed, named. When the engine named nothing,
+        // the summary says it in its own words rather than leaving the line blank.
+        let named = verdict.checks.prefix(3).joined(separator: " · ")
+        checksLabel.text = named.isEmpty ? verdict.summary : named
+        checksLabel.isHidden = false
+        preview.attributedText = lit(text, verdict: verdict)
+        statusLabel.isHidden = true
+        receiptButton.isHidden = false
+        preferredContentSize = CGSize(width: 380, height: 560)
+        UIView.animate(withDuration: 0.22) { self.view.layoutIfNeeded() }
+    }
+
+    // The message with the words that gave it away in gold.
+    //
+    // This is the reason the reading is worth showing here at all: not a number
+    // beside the words, but the words themselves, marked where they slipped.
+    private func lit(_ text: String, verdict: ShareVerdict) -> NSAttributedString {
+        let plain: [NSAttributedString.Key: Any] = [
+            .foregroundColor: UIColor(white: 0.92, alpha: 1),
+            .font: UIFont.systemFont(ofSize: 14)
+        ]
+        let gold: [NSAttributedString.Key: Any] = [
+            .foregroundColor: UIColor(red: 0.99, green: 0.75, blue: 0.29, alpha: 1),
+            .font: UIFont.systemFont(ofSize: 14, weight: .semibold),
+            .backgroundColor: UIColor(red: 0.99, green: 0.75, blue: 0.29, alpha: 0.16)
+        ]
+        let out = NSMutableAttributedString()
+        for piece in verdict.segments(in: text) {
+            out.append(NSAttributedString(string: piece.text, attributes: piece.lit ? gold : plain))
+        }
+        return out
+    }
+
+    // --------------------------------------------------------------- the receipt
+
+    // The reading as one picture, handed to the system sheet so it can go back
+    // into the chat the message came from. A share extension cannot post into
+    // another app itself; the share sheet is the one door it has, and this is
+    // the shortest way through it.
+    @objc private func sendReceipt() {
+        guard let verdict = verdict, let text = sharedText else { return }
+        let sheet = UIActivityViewController(
+            activityItems: [receiptImage(verdict, text: text)],
+            applicationActivities: nil
+        )
+        sheet.popoverPresentationController?.sourceView = receiptButton
+        sheet.popoverPresentationController?.sourceRect = receiptButton.bounds
+        present(sheet, animated: true)
+    }
+
+    // The card itself: the score, the band, the message, the markers, the mark.
+    // Drawn rather than laid out on screen, so it leaves as a picture and not as
+    // a screenshot of this sheet with its buttons on it.
+    private func receiptImage(_ verdict: ShareVerdict, text: String) -> UIImage {
+        let size = CGSize(width: 380, height: 520)
+        let card = UIView(frame: CGRect(origin: .zero, size: size))
+        card.backgroundColor = UIColor(red: 0.04, green: 0.04, blue: 0.04, alpha: 1)
+        let gold = UIColor(red: 0.99, green: 0.75, blue: 0.29, alpha: 1)
+
+        let score = UILabel(frame: CGRect(x: 24, y: 36, width: 200, height: 74))
+        score.text = "\(verdict.deceit)"
+        score.font = .systemFont(ofSize: 64, weight: .heavy)
+        score.textColor = gold
+        card.addSubview(score)
+
+        let of = UILabel(frame: CGRect(x: 24, y: 108, width: 200, height: 20))
+        of.text = "of 100"
+        of.font = .systemFont(ofSize: 12, weight: .semibold)
+        of.textColor = UIColor(white: 0.55, alpha: 1)
+        card.addSubview(of)
+
+        let band = UILabel(frame: CGRect(x: 24, y: 134, width: 332, height: 24))
+        band.text = verdict.bandLabel
+        band.font = .systemFont(ofSize: 16, weight: .semibold)
+        band.textColor = UIColor(white: 0.88, alpha: 1)
+        card.addSubview(band)
+
+        let quote = UILabel(frame: CGRect(x: 24, y: 176, width: 332, height: 210))
+        quote.numberOfLines = 0
+        quote.font = .systemFont(ofSize: 16)
+        quote.textColor = UIColor(white: 0.95, alpha: 1)
+        quote.text = "“" + String(text.prefix(260)) + "”"
+        card.addSubview(quote)
+
+        let markers = UILabel(frame: CGRect(x: 24, y: 396, width: 332, height: 56))
+        markers.numberOfLines = 2
+        markers.font = .systemFont(ofSize: 13, weight: .medium)
+        markers.textColor = gold
+        markers.text = verdict.checks.prefix(3).joined(separator: " · ")
+        card.addSubview(markers)
+
+        let brand = UILabel(frame: CGRect(x: 24, y: 470, width: 332, height: 24))
+        brand.text = "Lies Buster"
+        brand.font = .systemFont(ofSize: 13, weight: .semibold)
+        brand.textColor = UIColor(white: 0.5, alpha: 1)
+        card.addSubview(brand)
+
+        let renderer = UIGraphicsImageRenderer(size: size)
+        return renderer.image { context in
+            card.layer.render(in: context.cgContext)
+        }
+    }
+
+    // ------------------------------------------------------------- handing over
 
     // Fires the handoff exactly once, and only when there is a message to hand
     // over: a share with no text stays on this screen so it can say so rather
     // than opening the app on an empty box.
     //
-    // It does NOT read the message. An earlier draft posted the text to the
-    // server and drew a verdict here, which broke the app's own promise — the
-    // one the analyser screen makes in so many words: nothing leaves the device
-    // until Analyze is tapped. The extension hands over and nothing else.
+    // This is the fallback path now. When a reading was shown, the app is a
+    // choice the person makes, not a step they are pushed through.
     private func autoOpenIfReady() {
         // Not when the link cannot carry it. That share needs one more tap, and
         // it is asked for on this screen rather than taken without being said.
         guard !autoOpenFired, sharedText != nil, !isOpening, !overLimit else { return }
         autoOpenFired = true
-        // Whatever was shared, however long, it is handed over by opening the
-        // app. Nothing waits here to be copied and nothing is put on the board.
         openApp()
     }
-
-    // ------------------------------------------------------------- handing over
 
     @objc private func openApp() {
         guard let text = sharedText, !isOpening else { return }

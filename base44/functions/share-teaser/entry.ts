@@ -32,6 +32,41 @@ function bandOf(deceit: number): "low" | "moderate" | "high" {
   return "high";
 }
 
+// The words that gave the message away, and where they sit.
+//
+// The share sheet draws the message with these phrases lit in gold, so the
+// answer is on the person's own words instead of a number floating beside them.
+// Positions are indices into the text this call actually read, in UTF-16 units
+// (what both JavaScript and iOS count in), so the sheet must send at most
+// MAX_CHARS and highlight inside the same slice — which is what it does.
+//
+// Only a phrase the engine actually flagged is named, and only where it appears
+// verbatim: a marker that matched on a shape rather than a phrase has nothing to
+// point at, and pointing at the wrong words is worse than pointing at none.
+function marksOf(parameters: any[], text: string): { at: number; len: number; label: string }[] {
+  const found: { at: number; len: number; label: string }[] = [];
+  const lower = text.toLowerCase();
+  for (const parameter of parameters) {
+    if (!parameter || !parameter.triggered || !Array.isArray(parameter.matches)) continue;
+    for (const match of parameter.matches) {
+      if (typeof match !== "string") continue;
+      const phrase = match.trim();
+      if (phrase.length < 2) continue;
+      const at = lower.indexOf(phrase.toLowerCase());
+      if (at < 0) continue;
+      found.push({ at, len: phrase.length, label: String(parameter.name || "") });
+    }
+  }
+  found.sort((a, b) => a.at - b.at || b.len - a.len);
+  const kept: { at: number; len: number; label: string }[] = [];
+  for (const mark of found) {
+    if (kept.length >= 6) break;
+    if (kept.some((k) => mark.at < k.at + k.len && k.at < mark.at + mark.len)) continue;
+    kept.push(mark);
+  }
+  return kept;
+}
+
 export default async function (req: Request): Promise<Response> {
   if (req.method !== "POST") {
     return Response.json({ error: "method not allowed" }, { status: 405 });
@@ -87,6 +122,8 @@ export default async function (req: Request): Promise<Response> {
       total: parameters.length,
       checks,
       summary,
+      // The phrases to light up, in the order they appear in the message.
+      marks: marksOf(parameters, text),
       scam: { band: scam.band, score: scam.score },
     },
   });

@@ -205,8 +205,12 @@ must(!/UIPasteboard\.general\.string\s*(?!\s*=)/.test(controller),
   'the extension never reads the clipboard: a share is handed over, not read back');
 must(/ShareLink\.overLimit/.test(controller),
   'a message the link cannot carry is asked about, not opened onto an empty box');
-must(!/URLSession|fetch\(|deceptionAnalyze|InvokeLLM/.test(controller),
-  'the extension never analyses or calls the server: that happens in one place only');
+must(/ShareReading\.request\(/.test(controller),
+  'the sheet asks the teaser for the reading, and the teaser writes nothing');
+must(!/deceptionAnalyze|InvokeLLM|Analysis\.create/.test(controller),
+  'the extension never runs the analyser: the allowance, the record and the opinion live in the app');
+must(/self\.autoOpenIfReady\(\)\n\s*\}\n\s*\}\n\s*\}\.resume\(\)/.test(controller),
+  'no answer hands the message to the app instead of leaving the sheet a spinner');
 
 // ============================================================ 4. THE SIZE ====
 // Why a message can be refused, truncated, or corrupted on the way.

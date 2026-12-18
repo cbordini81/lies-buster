@@ -1,4 +1,11 @@
 import Foundation
+// A Linux toolchain keeps URLRequest and URLSession here rather than in
+// Foundation, and this file is compiled on Linux on every push so the reading
+// the sheet makes is executed rather than described. Apple platforms never take
+// this branch.
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 // The two decisions that decide whether a share works at all, kept free of
 // UIKit so a real compiler can run them anywhere — including a build machine
@@ -206,6 +213,11 @@ enum ShareText {
             "Copy message": "Copia messaggio",
             "Copied. Tap Paste in Lies Buster.": "Copiato. Tocca Incolla in Lies Buster.",
             "Long message copied. Tap Paste in Lies Buster.": "Messaggio lungo copiato. Tocca Incolla in Lies Buster.",
+            "Reading the message…": "Sto leggendo il messaggio…",
+            "Reads as deceptive": "Sembra menzognero",
+            "Some strain": "Qualche incrinatura",
+            "Reads as straightforward": "Sembra schietto",
+            "Send the receipt": "Invia la ricevuta",
         ],
         "es": [
             "Read this with Lies Buster": "Lee esto con Lies Buster",
@@ -224,10 +236,178 @@ enum ShareText {
             "Copy message": "Copiar mensaje",
             "Copied. Tap Paste in Lies Buster.": "Copiado. Toca Pegar en Lies Buster.",
             "Long message copied. Tap Paste in Lies Buster.": "Mensaje largo copiado. Toca Pegar en Lies Buster.",
+            "Reading the message…": "Leyendo el mensaje…",
+            "Reads as deceptive": "Parece engañoso",
+            "Some strain": "Algo de tensión",
+            "Reads as straightforward": "Parece sincero",
+            "Send the receipt": "Enviar el recibo",
         ],
     ]
 
     static func t(_ english: String) -> String {
         tables[language]?[english] ?? english
+    }
+}
+
+// ── The reading, shown in the sheet ──────────────────────────────────────────
+//
+// Everything below this line exists for one idea: the answer arrives where the
+// message is. Share a message to Lies Buster and the sheet itself shows the
+// score, the checks it tripped, and the message with those phrases lit in gold.
+// No app launch, no second tap, no leaving the conversation.
+//
+// It is the teaser endpoint that answers, and only the teaser: the same
+// deterministic engine the app runs, with nothing written, no model called and
+// nothing returned but the shape of the reading. The full reading, the history,
+// the expert opinion and the allowance all still live in the app, behind the
+// button on this sheet.
+//
+// None of this imports UIKit, so a Linux toolchain compiles and runs it — which
+// is what tests/ShareHandoffTests.swift does on every push, and what makes "the
+// sheet reads the message" a test rather than a hope.
+
+/// One phrase the reading named, and where it sits in the message.
+///
+/// `at` and `len` are UTF-16 offsets, because that is what the endpoint counts
+/// in: a message of emoji must not shift the highlight onto the wrong words.
+struct ShareMark: Equatable {
+    let at: Int
+    let len: Int
+    let label: String
+}
+
+/// The reading the sheet shows.
+struct ShareVerdict: Equatable {
+    let deceit: Int
+    let band: String
+    let triggered: Int
+    let total: Int
+    let checks: [String]
+    let summary: String
+    let marks: [ShareMark]
+
+    /// The answer the teaser sends, or nil for anything else — an error, a rate
+    /// limit, a page that is not JSON. Nil is not a failure to report: it is the
+    /// sheet falling back to handing the message to the app, which is what it
+    /// did before there was a reading at all.
+    static func from(json: Any) -> ShareVerdict? {
+        guard let root = json as? [String: Any],
+              let teaser = root["teaser"] as? [String: Any] else { return nil }
+        let checks = (teaser["checks"] as? [Any])?.compactMap { $0 as? String } ?? []
+        let rawMarks = teaser["marks"] as? [Any] ?? []
+        let marks: [ShareMark] = rawMarks.compactMap { entry in
+            guard let mark = entry as? [String: Any] else { return nil }
+            return ShareMark(
+                at: number(mark["at"]),
+                len: number(mark["len"]),
+                label: (mark["label"] as? String) ?? ""
+            )
+        }
+        return ShareVerdict(
+            deceit: number(teaser["deceit"]),
+            band: (teaser["band"] as? String) ?? "low",
+            triggered: number(teaser["triggered"]),
+            total: number(teaser["total"]),
+            checks: checks,
+            summary: (teaser["summary"] as? String) ?? "",
+            marks: marks
+        )
+    }
+
+    /// JSON numbers arrive as NSNumber; nothing here may be assumed to be an Int
+    /// already, because a decimal score is exactly what the engine returns.
+    private static func number(_ value: Any?) -> Int {
+        if let value = value as? NSNumber { return value.intValue }
+        if let value = value as? Double { return Int(value) }
+        if let value = value as? Int { return value }
+        return 0
+    }
+
+    /// The band in words, in the person's language. Never the key.
+    var bandLabel: String {
+        switch band {
+        case "high": return ShareText.t("Reads as deceptive")
+        case "moderate": return ShareText.t("Some strain")
+        default: return ShareText.t("Reads as straightforward")
+        }
+    }
+
+    /// The message cut into plain and lit runs, in order.
+    ///
+    /// This is the whole point of the reading being shown here: the answer is
+    /// read on the message, not beside it. Every mark is clamped to the text and
+    /// an overlapping one is dropped, because a range outside a string crashes
+    /// the renderer instead of skipping a highlight — and a mark past the end is
+    /// what a message cut to the ceiling produces every time.
+    func segments(in text: String) -> [(text: String, lit: Bool)] {
+        let units = Array(text.utf16)
+        var cuts: [(Int, Int)] = []
+        for mark in marks {
+            // Clamped by hand rather than with max/min, so this file needs
+            // nothing but Foundation to compile on a bare Linux toolchain.
+            var start = mark.at
+            var end = mark.at + mark.len
+            if start < 0 { start = 0 }
+            if start > units.count { start = units.count }
+            if end < start { end = start }
+            if end > units.count { end = units.count }
+            if end <= start { continue }
+            if cuts.contains(where: { start < $0.1 && $0.0 < end }) { continue }
+            cuts.append((start, end))
+        }
+        cuts.sort { $0.0 < $1.0 }
+        var out: [(text: String, lit: Bool)] = []
+        var cursor = 0
+        for cut in cuts {
+            let start = cut.0
+            let end = cut.1
+            if start > cursor {
+                out.append((String(decoding: units[cursor..<start], as: UTF16.self), false))
+            }
+            out.append((String(decoding: units[start..<end], as: UTF16.self), true))
+            cursor = end
+        }
+        if cursor < units.count {
+            out.append((String(decoding: units[cursor...], as: UTF16.self), false))
+        }
+        return out
+    }
+}
+
+/// The request the sheet makes, and the ceiling on what it sends.
+enum ShareReading {
+    /// The published app's own teaser. A share extension cannot reach the app's
+    /// SDK, so the address is stated here — the published host, not a preview,
+    /// because the phone in someone's hand is not the builder.
+    static let endpoint = "https://realistic-verify-truth-pulse.base44.app/functions/share-teaser"
+
+    /// What one share may send. The endpoint slices to the same number, and the
+    /// sheet highlights inside the same slice, so an offset can never point at
+    /// words the sheet is not showing.
+    static let maxChars = 3000
+
+    static func language() -> String { ShareText.language }
+
+    /// The message as the endpoint will read it: cut in UTF-16 units, the unit
+    /// its own slice uses, so the offsets it returns land on the right words.
+    static func payloadText(_ text: String) -> String {
+        String(decoding: Array(text.utf16).prefix(maxChars), as: UTF16.self)
+    }
+
+    static func body(_ text: String) -> Data? {
+        let payload: [String: Any] = ["text": payloadText(text), "lang": language()]
+        return try? JSONSerialization.data(withJSONObject: payload)
+    }
+
+    static func request(_ text: String) -> URLRequest? {
+        guard let url = URL(string: endpoint), let body = body(text) else { return nil }
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = body
+        // Long enough for a slow connection, short enough that the sheet is never
+        // a spinner: past it the share is handed to the app as it always was.
+        request.timeoutInterval = 8
+        return request
     }
 }

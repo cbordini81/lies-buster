@@ -253,7 +253,12 @@ for (const [file, { code }] of loaded) {
   ]);
   // An attribute is not a call: `@objc(ShareViewController)` names the class for
   // the runtime, and there is nothing in the file for it to resolve to.
-  const calls = [...code.matchAll(/(?<![.@\w])([a-z][A-Za-z0-9_]*)\s*\(/g)].map((m) => m[1]);
+  // A keyword is never a call: `for (a, b) in cuts`, `if (x)`, and the
+  // `canImport` a conditional import asks about all look like one to a regex,
+  // and none of them resolves to a declaration in the file.
+  const calls = [...code.matchAll(
+    /(?<![.@\w])(?!(?:if|for|while|switch|guard|return|canImport|in|is|as)\b)([a-z][A-Za-z0-9_]*)\s*\(/g
+  )].map((m) => m[1]);
   const unresolved = [...new Set(calls)].filter((c) => !declared.has(c));
   ok(unresolved.length === 0,
     `${basename(file)}: all ${new Set(calls).size} bare calls resolve${unresolved.length ? ` — missing: ${unresolved.join(', ')}` : ''}`);

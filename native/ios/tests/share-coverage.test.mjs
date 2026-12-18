@@ -360,9 +360,16 @@ for (const [label, pattern] of chain) {
   });
 }
 
-check('the extension still never analyses anything', () => {
-  if (/URLSession|deceptionAnalyze|InvokeLLM/.test(controller)) {
-    throw new Error('the extension makes a network call or runs an analysis');
+// The sheet now asks for the reading itself, and it may only ask the teaser: the
+// engine with nothing written, no model called, nothing returned but the shape
+// of the reading. The analyser, the allowance, the history and the expert
+// opinion stay in the app, behind the button.
+check('the extension reads through the teaser only, never the analyser', () => {
+  if (/deceptionAnalyze|InvokeLLM|Analysis\.create/.test(controller)) {
+    throw new Error('the extension runs an analysis or a model: that happens in the app only');
+  }
+  if (!/ShareReading\.request\(/.test(controller)) {
+    throw new Error('the sheet never asks for a reading');
   }
 });
 

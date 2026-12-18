@@ -47,6 +47,8 @@ struct ShareHandoffTests {
         ruleMatchesTheShippedPlist()
         linkSurvivesEveryCharacter()
         linkRefusesWhatItCannotCarry()
+        verdictIsReadFromTheAnswer()
+        theWordsThatGaveItAwayAreLit()
         shareSheetTestCanActuallyFail()
 
         print("")
@@ -312,6 +314,108 @@ struct ShareHandoffTests {
         }
         check("a sheet that lists it and opens the app passes it") {
             try expect(verdict(listed: true, opened: true), "the real case would fail")
+        }
+    }
+
+    // MARK: - the reading in the sheet
+
+    // The sheet shows a reading now. Three things can be wrong there without
+    // anybody seeing it: the answer not being read at all, the wrong words being
+    // lit, and a mark past the end of a truncated message taking the renderer
+    // down with it.
+    static func verdictIsReadFromTheAnswer() {
+        print("\n7. The sheet reads the answer it is given")
+        let answer: [String: Any] = [
+            "teaser": [
+                "deceit": 72.6,
+                "band": "high",
+                "triggered": 6,
+                "total": 25,
+                "checks": ["Over-justifying", "Passive voice", "Distancing"],
+                "summary": "It leans on defence.",
+                "marks": [
+                    ["at": 9, "len": 7, "label": "Distancing"],
+                    ["at": 40, "len": 11, "label": "Over-justifying"]
+                ]
+            ]
+        ]
+        var read: ShareVerdict?
+        check("an answer becomes a reading") {
+            read = ShareVerdict.from(json: answer)
+            try expect(read != nil, "the answer was refused")
+        }
+        check("the score, band and checks survive the trip") {
+            try expectEqual(read?.deceit ?? -1, 72, "deceit")
+            try expectEqual(read?.band ?? "", "high", "band")
+            try expectEqual(read?.checks.count ?? 0, 3, "checks")
+            try expectEqual(read?.marks.count ?? 0, 2, "marks")
+            try expectEqual(read?.total ?? 0, 25, "total")
+        }
+        check("an answer with no reading in it is refused, so the share falls back") {
+            try expect(ShareVerdict.from(json: ["error": "rate_limited"]) == nil,
+                       "a refusal was read as a reading")
+            try expect(ShareVerdict.from(json: "not json") == nil,
+                       "a bare string was read as a reading")
+            try expect(ShareVerdict.from(json: ["teaser": [String: Any]()]) != nil,
+                       "an empty teaser should still be a reading")
+        }
+        check("the band is said in words, not as a key") {
+            try expect((read?.bandLabel ?? "").contains("deceptive"),
+                       "the band was not named: \(read?.bandLabel ?? "")")
+        }
+        check("the request names the published teaser, not a preview") {
+            try expect(ShareReading.endpoint.hasPrefix("https://realistic-verify-truth-pulse.base44.app/functions/share-teaser"),
+                       "endpoint: \(ShareReading.endpoint)")
+            try expect(ShareReading.request("hello")?.httpMethod == "POST", "the request is not a POST")
+        }
+    }
+
+    static func theWordsThatGaveItAwayAreLit() {
+        print("\n8. The words that gave it away are lit")
+        let text = "Look, I would never do that, honestly."
+        func reading(_ marks: [[String: Any]]) -> ShareVerdict? {
+            ShareVerdict.from(json: ["teaser": ["deceit": 40, "band": "moderate", "marks": marks]])
+        }
+        check("the lit run is the phrase the reading named") {
+            let pieces = reading([["at": 0, "len": 4, "label": "Distancing"]])?.segments(in: text) ?? []
+            try expectEqual(pieces.map { $0.text }.joined(), text, "the pieces rejoin the message")
+            try expectEqual(pieces.count, 2, "pieces")
+            try expectEqual(pieces.first?.text ?? "", "Look", "the lit run")
+            try expectEqual(pieces.first?.lit ?? false, true, "the first run is lit")
+        }
+        check("a mark outside the message is dropped, not crashed on") {
+            let pieces = reading([["at": 500, "len": 40, "label": "x"], ["at": -3, "len": 2, "label": "y"]])?
+                .segments(in: text) ?? []
+            try expectEqual(pieces.count, 1, "a stray mark drew a highlight")
+            try expectEqual(pieces.first?.lit ?? true, false, "the whole message is plain")
+        }
+        check("two marks that overlap light the words once") {
+            let pieces = reading([["at": 0, "len": 8, "label": "a"], ["at": 4, "len": 8, "label": "b"]])?
+                .segments(in: text) ?? []
+            try expectEqual(pieces.map { $0.text }.joined(), text, "the pieces rejoin the message")
+            try expectEqual(pieces.first?.text ?? "", "Look, I ", "the first lit run")
+        }
+        check("a mark that runs past the end is clipped, never fatal") {
+            let pieces = reading([["at": 20, "len": 400, "label": "x"]])?.segments(in: text) ?? []
+            try expectEqual(pieces.map { $0.text }.joined(), text, "the pieces rejoin the message")
+            try expectEqual(pieces.last?.lit ?? false, true, "the tail is lit")
+        }
+        check("the message is cut to the ceiling the endpoint reads") {
+            let long = String(repeating: "a", count: 5000)
+            try expectEqual(ShareReading.payloadText(long).count, ShareReading.maxChars, "payload")
+            let pieces = reading([["at": 2990, "len": 40, "label": "x"]])?
+                .segments(in: ShareReading.payloadText(long)) ?? []
+            try expectEqual(pieces.map { $0.text }.joined().count, ShareReading.maxChars, "rejoined")
+            try expectEqual(pieces.last?.text.count ?? 0, 10, "the clipped tail")
+        }
+        check("an emoji does not shift the highlight") {
+            // The offsets are UTF-16, which is what both the endpoint and this
+            // file count in. Counted in characters instead, every highlight after
+            // the first emoji lands on the wrong words.
+            let withEmoji = "🙂 okay I promise"
+            let pieces = reading([["at": 8, "len": 9, "label": "x"]])?.segments(in: withEmoji) ?? []
+            try expectEqual(pieces.map { $0.text }.joined(), withEmoji, "the pieces rejoin the message")
+            try expectEqual(pieces.last?.text ?? "", "I promise", "the lit run")
         }
     }
 }

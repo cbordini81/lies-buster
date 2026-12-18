@@ -295,6 +295,7 @@ const SUITES = [
   // the words, pinned across the three files, so a simulator run cannot fail and
   // read like the app missing from the sheet.
   'native/ios/tests/share-harness.test.mjs',
+  'native/ios/tests/share-verdict.test.mjs',
   // The native-app detector, executed rather than read: seven screens hide
   // checkout on its answer, and nothing ran it before this.
   'native/ios/tests/native-app.test.mjs',

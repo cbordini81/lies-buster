@@ -310,10 +310,15 @@ function auditShareController(file) {
   check(/could not be opened/.test(text), 'a failed launch says so and keeps the text on screen');
   check(/completeRequest|finish\(\)/.test(text), 'finishes the request on success');
 
-  // The extension reads and hands over. It must not analyse, fetch, or talk to
-  // the server: the analysis, the allowance and the membership are decided in
-  // exactly one place, inside the app.
-  check(!/URLSession|fetch\(|deceptionAnalyze|InvokeLLM/.test(text), 'no network call and no analysis in the extension');
+  // The sheet now asks for the reading itself, and it may ask the teaser only:
+  // the deterministic engine with nothing written, no model called, and nothing
+  // returned but the shape of the reading. The analyser, the allowance, the
+  // record and the expert opinion are still decided in exactly one place —
+  // inside the app, behind the button.
+  check(!/deceptionAnalyze|InvokeLLM|Analysis\.create/.test(text),
+    'the extension never runs the analyser or a model');
+  check(/ShareReading\.request\(/.test(text),
+    'it asks the teaser for the reading, which writes nothing');
   check(/no text to read|has no text/i.test(text), 'a share with no text says so instead of opening an empty box');
   // A photo post carries the words someone wrote in the caption and the post's
   // address beside it. Reading the address handed the analyser a web link and
