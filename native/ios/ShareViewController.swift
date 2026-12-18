@@ -38,6 +38,11 @@ final class ShareViewController: UIViewController {
 
     private var sharedText: String?
     private var isOpening = false
+    // Whether the message is longer than the link can carry. ShareLink.url(for:)
+    // hands back the bare link for anything over that ceiling, so opening the
+    // app regardless showed an empty box with the message gone — the exact
+    // silent loss this screen exists to prevent.
+    private var overLimit = false
     // There is no copy state and no length state: a share is handed over to the
     // app, whole, every time.
     // The handoff fires itself, once, as soon as the message is in hand. This
@@ -279,6 +284,15 @@ final class ShareViewController: UIViewController {
         preview.text = found
         analyzeButton.isEnabled = true
         analyzeButton.alpha = 1
+        // Over the ceiling the message cannot travel inside the link. It stays
+        // here, whole and selectable, and the button says what it will do with
+        // it — the rule the keyboard and the intent already follow.
+        overLimit = ShareLink.overLimit(found)
+        if overLimit {
+            statusLabel.text = "This message is too long to open in one tap."
+            statusLabel.isHidden = false
+            analyzeButton.setTitle("Copy message", for: .normal)
+        }
         // The text can arrive after the screen has already appeared, so the
         // handoff is fired here too. It fires once either way.
         autoOpenIfReady()
@@ -293,7 +307,9 @@ final class ShareViewController: UIViewController {
     // one the analyser screen makes in so many words: nothing leaves the device
     // until Analyze is tapped. The extension hands over and nothing else.
     private func autoOpenIfReady() {
-        guard !autoOpenFired, sharedText != nil, !isOpening else { return }
+        // Not when the link cannot carry it. That share needs one more tap, and
+        // it is asked for on this screen rather than taken without being said.
+        guard !autoOpenFired, sharedText != nil, !isOpening, !overLimit else { return }
         autoOpenFired = true
         // Whatever was shared, however long, it is handed over by opening the
         // app. Nothing waits here to be copied and nothing is put on the board.
@@ -312,6 +328,13 @@ final class ShareViewController: UIViewController {
         // what is happening while the app comes forward.
         statusLabel.text = "Opening Lies Buster…"
         statusLabel.isHidden = false
+        // Copied only because the button on this screen was tapped, never on
+        // arrival: writing the board by itself is what made iOS ask to paste the
+        // moment a share came in. Nothing here ever reads it back.
+        if overLimit {
+            UIPasteboard.general.string = text
+            statusLabel.text = "Copied. Tap Paste in Lies Buster."
+        }
 
         // The link is the only carrier: no pasteboard, so no paste question.
         guard extensionContext != nil else {
