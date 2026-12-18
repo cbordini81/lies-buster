@@ -307,3 +307,30 @@ state exactly what was and was not tested.
     Two limits on this: the list must be real and minimal — never invented
     requirements to look thorough — and it is a list of needs, never a promise
     of the outcome. If the list has one item, say the one item and its cost.
+
+51. OBSERVE THE FEATURE ONCE BEFORE IMPROVING IT. Cost: a day of the owner's
+    life, real money, and her trust.
+    For four builds the share entry was never once seen in a share sheet on a
+    real phone, and every build after the first was spent improving a feature
+    whose existence had never been observed. The artifacts were real — a parsed
+    .ipa with the extension inside, a green archive, a plist read byte by byte —
+    and every one of them proved packaging, never behaviour. The day produced
+    four small true things and not the one thing that was asked for, and the
+    owner paid for all of it.
+    The order is fixed from now on:
+      · Observe first. A feature that has never once worked on a real device is
+        not "in progress", it is unproven, and nothing may be built on top of it.
+      · An artifact proves bytes, never registration. A parsed bundle says the
+        extension is inside the build; only the phone says iOS lists it, and
+        only a real share says a message arrives.
+      · Before spending any paid build, name the free check that could decide
+        the same question, and run it. If that check exists and has not been
+        run, the build is waste dressed as diligence.
+      · "Built, not observed" is a state as unusable as "written, not built",
+        and it may never be reported as progress.
+      · When my artifact and the owner's report disagree, the owner is right
+        about the behaviour; I am only right about the bytes.
+      · Ask for the one observation that decides everything once, at the start —
+        before the first build, not after the fourth.
+    A day of activity is not work if the owner's problem is exactly where it
+    was when the day began.
