@@ -166,7 +166,9 @@ class SelectionService : AccessibilityService() {
         return whole.substring(from, to).trim().ifEmpty { null }
     }
 
-    // The one message the finger is on.
+    // The one message the finger is on — the single answer for a tap, a long
+    // press and a selection alike, so the three can never disagree about what
+    // the message is.
     //
     // A tap almost never lands on the bubble itself. It lands on a word inside
     // the words, an emoji, a link, or the time beside them — and each of those is

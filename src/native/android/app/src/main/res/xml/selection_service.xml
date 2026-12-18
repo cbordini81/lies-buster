@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the selection service is allowed to see.
+
+     No packageNames, on purpose. A curated list can only ever name the apps that
+     existed the day it was written: WhatsApp, Messenger, Instagram, Telegram,
+     the phone's Messages and mail were on it, and Snapchat, TikTok, X, Discord,
+     LinkedIn, Viber, WeChat, Reddit, Slack, Teams and every dating app — Tinder,
+     Bumble, Hinge — were not. Those are the places a message is most likely to
+     be a lie, and they all had no chip at all.
+
+     Android hands this service events from every app when the list is left out,
+     so the chip is there for an app installed tomorrow, with nothing to update.
+     What keeps that honest is in the service itself, not here: it offers only
+     the message the person tapped, selected or long-pressed — never the screen
+     around it, never its own app, and never a field they can type in.
+
+     flagRetrieveInteractiveWindows is what lets the service read the words of the
+     message under the person's finger; without it the selection arrives empty. -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeViewTextSelectionChanged|typeViewLongClicked|typeViewClicked"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagDefault|flagRetrieveInteractiveWindows"
+    android:canRetrieveWindowContent="true"
+    android:description="@string/selection_service_description"
+    android:notificationTimeout="100" />
