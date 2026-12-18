@@ -288,9 +288,12 @@ class MainActivity : AppCompatActivity() {
         // Android has no such page, and falls back to the list.
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
             try {
+                // The page's own action, spelled out: it is the value the
+                // platform constant carries, and naming it here keeps the shell
+                // building against every SDK level the app supports.
                 val name = android.content.ComponentName(this, SelectionService::class.java).flattenToString()
                 startActivity(
-                    Intent(Settings.ACTION_ACCESSIBILITY_DETAILS_SETTINGS)
+                    Intent("android.settings.ACCESSIBILITY_DETAILS_SETTINGS")
                         .putExtra(Intent.EXTRA_COMPONENT_NAME, name)
                 )
                 return
