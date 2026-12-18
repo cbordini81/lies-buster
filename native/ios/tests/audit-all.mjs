@@ -876,6 +876,22 @@ const archiver = readFileSync(join(IOS, 'archive-and-upload.sh'), 'utf8');
 check(/bash check-bridge\.sh/.test(archiver), 'the archive script runs the pre-flight before building');
 check(/codesign -d --entitlements/.test(archiver), 'the archive script reads the signature off the built product');
 
+// The verifier that runs INSIDE the archive. It is the last thing that can stop
+// a build, and on 18 December it stopped two of them: it asked every extension's
+// binary for the share card's class by name, so the action entry — whose class is
+// ShareActionViewController — failed an archive that was otherwise perfect, and
+// no build came out of it. The name has to come from the extension's own plist.
+// Nothing in this repository noticed, because nothing read this file at all.
+const verifier = readFileSync(join(IOS, 'verify-appex.sh'), 'utf8');
+check(verifier.includes('CLASS_NAME="${PRINCIPAL##*.}"'),
+  'the verifier asks each extension which class to launch instead of naming one');
+check(!verifier.includes('bad "the binary carries no ShareViewController'),
+  'so the action entry is never asked for the share card\'s class');
+check(verifier.includes('grep -aq "$CLASS_NAME" "$BIN"'),
+  'the class is looked for in the whole binary, not only its string sections');
+check(verifier.includes('if [ "$fail" -ne 0 ]; then') && verifier.includes('exit 1'),
+  'and a fault stops the archive instead of printing a warning');
+
 // The keyboard: the only entry point that reaches inside another app's own
 // screen on iOS. Everything here is the difference between "the pill appears in
 // WhatsApp" and "nothing happens and nobody knows why".
