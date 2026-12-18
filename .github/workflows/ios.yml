@@ -498,14 +498,21 @@ jobs:
           FRESH="$(date -u -d '10 minutes ago' +%Y-%m-%dT%H:%M:%SZ)"
           RUNS="$(gh api "repos/${{ github.repository }}/actions/runs?per_page=100" \
             --jq '[.workflow_runs[] | select(.name == "iOS build to TestFlight")]')"
+          # Only a DISPATCHED run can build. A scheduled run compiles nothing: it
+          # dispatches, then concludes "success" because its own dispatcher job
+          # succeeded. Counting those as landed builds is what stopped this loop
+          # dead — the first tick after any quiet spell looked like a successful
+          # build, and the guard then refused to dispatch for twelve hours. That
+          # is why fifteen "successes" sat in the history with no build behind
+          # them. Every selector below therefore reads dispatched runs only.
           WON="$(printf '%s' "$RUNS" | jq -r --arg s "$SINCE" \
-            '[.[] | select(.conclusion == "success" and .created_at > $s)] | length')"
+            '[.[] | select(.event == "workflow_dispatch" and .conclusion == "success" and .created_at > $s)] | length')"
           if [ "${WON:-0}" -gt 0 ]; then
             echo "A build has already landed in TestFlight. Nothing more to retry."
             exit 0
           fi
           BUSY="$(printf '%s' "$RUNS" | jq -r --arg f "$FRESH" \
-            '[.[] | select((.status == "queued" or .status == "in_progress") and .created_at > $f)] | length')"
+            '[.[] | select(.event == "workflow_dispatch" and (.status == "queued" or .status == "in_progress") and .created_at > $f)] | length')"
           if [ "${BUSY:-0}" -gt 0 ]; then
             echo "$BUSY attempt(s) already waiting or running. Leaving them to it."
             exit 0
