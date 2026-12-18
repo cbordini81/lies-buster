@@ -348,3 +348,38 @@ state exactly what was and was not tested.
     she was trying to protect: a day, real money, and trust that does not come
     back. When the ask is ambiguous about how much to build, build the smallest
     version and ask about the rest — never the other way round.
+
+53. ASK THE STORE WHAT IS INSIDE THE PACKAGE, BEFORE SAYING ANYTHING ABOUT THE
+    PHONE. Cost: two weeks, six uploads, and every answer given in that time was
+    worthless.
+
+    Six builds went to Apple, 4.7 through 5.3. Each was reported as carrying the
+    share extension, because the source in this repository had one, the build
+    script's own checks passed, and a locally built archive contained a .appex.
+    None of it was in the package that was uploaded. Apple's own record of every
+    one of those builds — asked once, in a single request, in seconds — shows one
+    bundle of type APP and no extension at all. The extension has never been on
+    any phone, from any build, ever. Two weeks were spent fixing code that was
+    never in the parcel.
+
+    Reading the source, running a local build and reading a green run log all
+    answer one question: "does this code exist here?" Not one of them answers
+    "is it in the thing that reached the phone?" Those are different questions,
+    and only the second one is the product.
+
+    The rule:
+      · No claim that a native feature is included, works, or will appear, until
+        the SHIPPED artifact has been read: the store's own record of the build,
+        or the .ipa/.aab that was actually uploaded. Never the source, the
+        project file, the script, or the build log.
+      · For iOS that record is App Store Connect: the build's bundles, their
+        types and identifiers. If the bundle that feature needs is not listed
+        there, the feature is not on any phone, and no rebuild will put it there.
+      · Ask it FIRST — on day one of a native feature, before its first build,
+        and again after every upload. It costs one request and settles what a
+        week of reading code cannot.
+      · When the packaging step drops a bundle, the fault is in the packaging.
+        Say so plainly, name the packer, and stop writing fixes for code that was
+        never shipped.
+      · A feature that is not in the artifact does not exist, whatever the
+        repository says about it.
