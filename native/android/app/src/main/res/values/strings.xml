@@ -15,6 +15,8 @@
     <string name="selection_service_description">The chip that appears over a message you tap in any app — WhatsApp, Messenger, Instagram, Telegram, your messages, your mail, the dating apps. Nothing is read until you tap or select it, and nothing is analysed without you.</string>
     <!-- The pill itself, with the first words of the whole message. -->
     <string name="selection_chip">Bust it: %1$s</string>
+    <!-- The pill the instant it is tapped, before the app comes forward. -->
+    <string name="selection_chip_opening">Opening Lies Buster…</string>
 
     <!-- Shown when the phone cannot build a web view at all, which is the one
          launch fault that used to close the app with nothing said. -->

@@ -69,9 +69,9 @@ ok(PREVIEW_CHARS === 60, 'PREVIEW_CHARS is read out of the Kotlin', `${PREVIEW_C
 ok(MAX_DEPTH === 12, 'MAX_DEPTH is read out of the Kotlin', `${MAX_DEPTH}`);
 ok(MAX_NODE_CHARS === 2000, 'a pressed block is a message, not a thread', `${MAX_NODE_CHARS} chars`);
 ok(MAX_PARTS === 4, 'one bubble holds at most this many message-sized blocks', `${MAX_PARTS}`);
-ok(MAX_CLIMB === 4, 'the search climbs at most this far up from the pressed node', `${MAX_CLIMB}`);
+ok(MAX_CLIMB === 6, 'the search climbs at most this far up from the pressed node', `${MAX_CLIMB}`);
 ok(TALL_FRACTION === 0.75, 'a press above this share of the screen is a conversation', `${TALL_FRACTION}`);
-ok(VISIBLE_FOR_MS === 8000, 'the pill stays up for 8 seconds', `${VISIBLE_FOR_MS} ms`);
+ok(VISIBLE_FOR_MS === 12000, 'the pill stays up long enough to read, reach and tap', `${VISIBLE_FOR_MS} ms`);
 
 const constCount = notes.length;
 
@@ -130,7 +130,9 @@ function isTall(node) {
 function collectMessages(node, depth, out) {
   if (!node || depth > MAX_DEPTH || out.length > MAX_PARTS) return out;
   if (node.password || node.editable) return out;
-  const own = (node.text || '').trim();
+  // Flutter, React Native and Compose publish the message as the content
+  // description and leave the text empty; a node that has text describes itself.
+  const own = (node.text || node.contentDescription || '').trim();
   if (own.length >= MIN_CHARS && own.length <= MAX_NODE_CHARS) out.push(own);
   const children = node.children || [];
   if (children.length === 0) return out;
@@ -225,6 +227,28 @@ const scenarios = [
   {
     name: 'a tap on a Messenger message, nothing selected',
     input: { whole: '', start: -1, end: -1, longPress: { eventType: 'clicked', children: [], text: MESSENGER } },
+    expect: { offer: true, text: MESSENGER },
+  },
+  {
+    // Flutter, React Native and Compose hand a message over as a content
+    // description with no text at all. Reading only the text found nothing in
+    // any of them, which is why the pill never came up in half the apps it was
+    // built for.
+    name: 'a tap on a message published as a content description',
+    input: {
+      whole: '', start: -1, end: -1,
+      longPress: { eventType: 'clicked', children: [], contentDescription: WHATSAPP },
+    },
+    expect: { offer: true, text: WHATSAPP },
+  },
+  {
+    // A node that has both is describing itself in its text; the description is
+    // the accessibility label, not the message.
+    name: 'a node with both, where the text is the message',
+    input: {
+      whole: '', start: -1, end: -1,
+      longPress: { eventType: 'clicked', children: [], text: MESSENGER, contentDescription: 'Message from Sam' },
+    },
     expect: { offer: true, text: MESSENGER },
   },
   {
@@ -489,8 +513,10 @@ const pins = [
     'the whole message under the finger is asked first, the web view\'s range second'],
   [/private fun messageUnderFinger\(event: AccessibilityEvent\): String\? \{[\s\S]*?return messageIn\(node, 0\)/,
     'a tap, a long press and a selection are all answered from the node under the finger'],
-  [/val own = node\.text\?\.toString\(\)\?\.trim\(\)\.orEmpty\(\)/,
+  [/val own = wordsOf\(node\)/,
     'a block\'s own words count whether or not it has children'],
+  [/return node\.contentDescription\?\.toString\(\)\?\.trim\(\)\.orEmpty\(\)/,
+    'a message published as a content description is read too — the only way into Flutter, React Native and Compose'],
   [/if \(depth > MAX_DEPTH \|\| out\.size > MAX_PARTS\) return/,
     'the walk stops as soon as it holds more blocks than a bubble can'],
   [/if \(text == lastOffered\) return/, 'the same range is offered once'],
@@ -538,7 +564,7 @@ const pins = [
   [/TYPE_ACCESSIBILITY_OVERLAY/, 'the pill is an accessibility overlay, the only window that can sit over another app'],
   [/FLAG_NOT_FOCUSABLE/, 'the pill never takes the keyboard from the app underneath'],
   [/postDelayed\(hideChipLater, VISIBLE_FOR_MS\)/, 'the pill takes itself down'],
-  [/if \(view\.isAttachedToWindow\) manager\.updateViewLayout\(view, params\)/, 'one pill is reused, not stacked'],
+  [/manager\.updateViewLayout\(view, params\)/, 'one pill is reused, not stacked'],
   [/params\.y = if \(anchor\.bottom \+ dp\(56\) < screen\)/,
     'the pill lands beside the pressed message, and above it near the bottom edge'],
   [/showChip\(text, anchorFor\(event\)\)/, 'the pill is given where the pressed words are'],
