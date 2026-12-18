@@ -1025,7 +1025,12 @@ check(/\.MainActivity/.test(manifest), 'MainActivity is the entry');
 // video/*; with only text/plain and text/html declared the entry was absent
 // from every one of those share sheets.
 const declaredMimes = new Set([...manifest.matchAll(/mimeType="([^"]+)"/g)].map((m) => m[1]));
-for (const mime of ['text/plain', 'text/html', 'image/*', 'video/*']) {
+// */* is the one that cannot be left out. Every app that names its own type — a
+// voice note, a contact, a document, a story, a link it invented — sends a type
+// no list here would have guessed, and an entry that names only the common ones
+// is missing from exactly those share sheets. Declared, the app is in every sheet
+// on the phone; a share with no words in it is answered by the toast, not a crash.
+for (const mime of ['text/plain', 'text/html', 'image/*', 'video/*', '*/*']) {
   check(declaredMimes.has(mime), `a share of ${mime} is accepted`);
 }
 check(/android\.intent\.action\.SEND_MULTIPLE/.test(manifest), 'a post with several pictures is accepted');
@@ -1113,9 +1118,18 @@ check(/android\.accessibilityservice\.AccessibilityService/.test(manifest),
 check(/@xml\/selection_service/.test(manifest) && /<accessibility-service/.test(serviceConfig),
   'the config it is declared with is the file that exists');
 check(/canRetrieveWindowContent="true"/.test(serviceConfig), 'it may read the window it is drawn over');
-for (const pkg of ['com.whatsapp', 'com.facebook.orca', 'com.google.android.apps.messaging', 'com.google.android.gm']) {
-  check(serviceConfig.includes(pkg), `it watches ${pkg}`);
-}
+// It watches every app, not a list. A curated list can only ever name the apps
+// that existed the day it was written: WhatsApp, Messenger, Instagram, Telegram,
+// Messages and mail were on it, and Snapchat, TikTok, X, Discord, LinkedIn,
+// Viber, WeChat and the dating apps — Tinder, Bumble, Hinge — were not, which is
+// exactly where a lie detector is wanted most. The config names no packages now,
+// and the two exclusions that make an unfiltered service safe live in the service.
+check(!/packageNames=/.test(serviceConfig),
+  'the chip is not limited to a list of apps, so an app installed tomorrow is covered');
+check(/event\.packageName\?\.toString\(\) == packageName/.test(selectionService),
+  'the service ignores its own app, where a selection is an edit and never a message');
+check(/node\.isEditable/.test(selectionService),
+  'a search box or a message composer is never offered as a message');
 check(/TYPE_ACCESSIBILITY_OVERLAY/.test(selectionService), 'the chip is drawn as an accessibility overlay');
 check(!/HttpURLConnection|OkHttp|URL\(|Socket/.test(selectionService), 'the service never reaches the network');
 check(!/ClipboardManager|setPrimaryClip/.test(selectionService), 'the service never touches the clipboard');
@@ -1256,26 +1270,12 @@ const unknownAttrs = serviceAttrs.filter((a) => !VALID_SERVICE_ATTRS.has(a));
 check(unknownAttrs.length === 0, `all ${serviceAttrs.length} attributes of the selection config are real`);
 if (unknownAttrs.length) current.failures.push(`not an accessibility attribute: ${unknownAttrs.join(', ')}`);
 
-// Every platform the owner named, with the package(s) that carry it. A missing
-// id is a platform where the pill silently never appears — and this config is
-// the only place that decides which apps the service may see at all.
-const PLATFORMS = {
-  WhatsApp: ['com.whatsapp', 'com.whatsapp.w4b'],
-  Messenger: ['com.facebook.orca', 'com.facebook.orca.lite'],
-  Facebook: ['com.facebook.katana', 'com.facebook.lite'],
-  Instagram: ['com.instagram.android'],
-  Telegram: ['org.telegram.messenger', 'org.thunderdog.challegram'],
-  'text messages': ['com.google.android.apps.messaging', 'com.android.mms', 'com.samsung.android.messaging'],
-  email: ['com.google.android.gm', 'com.microsoft.office.outlook', 'com.yahoo.mobile.client.android.mail'],
-};
-const watchedPackages = new Set(
-  (selConfig.match(/packageNames="([^"]+)"/) || [, ''])[1].split(',').map((p) => p.trim()).filter(Boolean));
-for (const [platform, packages] of Object.entries(PLATFORMS)) {
-  const notWatched = packages.filter((id) => !watchedPackages.has(id));
-  check(notWatched.length === 0, `${platform} is watched (${packages.length} app${packages.length > 1 ? 's' : ''})`);
-  if (notWatched.length) current.failures.push(`${platform} is not watched: ${notWatched.join(', ')}`);
-}
-check(watchedPackages.size >= 17, `${watchedPackages.size} apps in total may be read`);
+// No list at all. There is no set of ids to keep in step with the apps people
+// actually install, and therefore no platform that silently has no pill because
+// it was released after this file was last edited. What replaces the list is a
+// rule the service enforces itself, asserted above: its own app and every field
+// the person can type in are refused.
+check(!/packageNames=/.test(selConfig), 'the config names no apps: every app on the phone is covered');
 
 // The events the pill depends on are subscribed. A long press fires this first.
 const eventTypes = (selConfig.match(/accessibilityEventTypes="([^"]+)"/) || [, ''])[1];
@@ -1340,6 +1340,13 @@ check(/window\.__lbSharedText = function/.test(handoff), 'the page exposes __lbS
 // The clipboard route is an offer the page shows, never a filled box: a password
 // copied earlier must not become a message on its own.
 check(/window\.__lbClipboard = function/.test(handoff), 'the page accepts the copied message as an offer');
+// And something has to take it. The offer had no listener at all: the shell read
+// the board, handed the words to the page, and the page dropped them — so the
+// copy route only worked when the browser's own read happened to succeed, which
+// is the one thing a web view may refuse. The Paste button is the single control
+// on both layouts, so it is what takes the hand-off.
+check(/takeClipboardText/.test(readFileSync(join(APP, 'src/components/PasteMessageButton.jsx'), 'utf8')),
+  'the Paste button takes the phone hand-off, so a refused read is not a dead end');
 check(/slice\(0, MAX_CHARS\)/.test(handoff), 'it truncates rather than throwing on an oversized message');
 
 // The iPhone shell reads nothing on its own, and must not.

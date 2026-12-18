@@ -65,6 +65,10 @@ class SelectionService : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event == null) return
+        // The service is offered in every app now, so the one place a selection
+        // is never a message is excluded here: Lies Buster itself, where
+        // selecting words is how a message is written, edited and corrected.
+        if (event.packageName?.toString() == packageName) return
         when (event.eventType) {
             // A long press that selects words reports the range as it grows; a
             // few apps only report the press or the click that set it. All three
@@ -163,8 +167,11 @@ class SelectionService : AccessibilityService() {
 
     private fun collectMessages(node: AccessibilityNodeInfo, depth: Int, out: MutableList<String>) {
         if (depth > MAX_DEPTH) return
-        // A password field is never a message and is never offered.
-        if (node.isPassword) return
+        // A password field is never a message, and neither is a field the person
+        // can type in: a composer or a search box holds words that were never
+        // sent to anyone. Watching every app makes this the rule that matters
+        // most — without it, half-typed drafts would be offered as messages.
+        if (node.isPassword || node.isEditable) return
         if (node.childCount == 0) {
             val text = node.text?.toString()?.trim().orEmpty()
             if (text.length in MIN_CHARS..MAX_NODE_CHARS) out.add(text)
@@ -181,7 +188,7 @@ class SelectionService : AccessibilityService() {
     // guessed out of the rest of the screen, so a chat list row, a subject line
     // or a whole conversation can never become "the message".
     private fun selectedRange(node: AccessibilityNodeInfo?): String? {
-        if (node == null || node.isPassword) return null
+        if (node == null || node.isPassword || node.isEditable) return null
         val whole = node.text?.toString().orEmpty()
         if (whole.isEmpty()) return null
         val start = node.textSelectionStart

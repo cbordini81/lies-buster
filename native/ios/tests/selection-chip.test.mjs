@@ -419,7 +419,10 @@ const pins = [
     'a screen-tall press holding several messages is a conversation, and is refused'],
   [/if \(found\.size > MAX_PARTS\) return null/,
     'a press holding more blocks than a bubble can is refused'],
-  [/if \(node\.isPassword\) return/, 'a password field is never read, and never offered'],
+  [/if \(node\.isPassword \|\| node\.isEditable\) return/,
+    'a password field, or a field the person can type in, is never read and never offered'],
+  [/event\.packageName\?\.toString\(\) == packageName/,
+    'the service ignores its own app, where a selection is an edit and not a message'],
 
   // Where the selection is looked for.
   [/AccessibilityEvent\.TYPE_VIEW_TEXT_SELECTION_CHANGED/, 'selection changes are watched'],
@@ -474,22 +477,15 @@ const filePins = [
 ];
 for (const [source, pattern, label] of filePins) ok(pattern.test(source), label);
 
-// The apps the owner named: WhatsApp, Messenger, Instagram, the phone's own
-// messages, and mail — plus the ones that carry the same conversations.
-for (const pkg of [
-  'com.whatsapp',
-  'com.whatsapp.w4b',
-  'com.facebook.orca',
-  'com.instagram.android',
-  'com.google.android.apps.messaging',
-  'com.android.mms',
-  'com.google.android.gm',
-  'com.microsoft.office.outlook',
-  'org.telegram.messenger',
-  'org.thoughtcrime.securesms',
-]) {
-  ok(config.includes(pkg), `the service sees ${pkg} and nothing outside its list`);
-}
+// No list of apps. A curated list can only name what existed when it was
+// written: Snapchat, TikTok, X, Discord, LinkedIn, Viber, WeChat and every dating
+// app — Tinder, Bumble, Hinge — were all outside the one that used to be here,
+// and those are where a lie detector is wanted most. So the config names no
+// packages, and what makes that safe is in the service itself.
+ok(!/packageNames=/.test(config), 'the chip is offered in every app, not a list of ids');
+ok(/event\.packageName\?\.toString\(\) == packageName/.test(service),
+  'it ignores its own app, where a selection is an edit, not a message');
+ok(/node\.isEditable/.test(service), 'a search box or a composer is never offered as a message');
 
 // ---------------------------------------------------------------- report ----
 

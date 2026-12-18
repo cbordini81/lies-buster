@@ -53,6 +53,13 @@
                      the app with an empty box rather than an error. -->
                 <data android:mimeType="image/*" />
                 <data android:mimeType="video/*" />
+                <!-- Every other type as well. An app sharing a voice note, a
+                     contact, a document, a story or a link names a type no list
+                     here could have predicted, and an entry that names only the
+                     common ones is missing from exactly those share sheets. The
+                     words are still the only thing read: a share that carries
+                     none says so, instead of opening an empty box. -->
+                <data android:mimeType="*/*" />
             </intent-filter>
             <!-- The text-selection menu of every other app: select a message in
                  WhatsApp, Gmail, Messages or Chrome and "Lies Buster" is one of

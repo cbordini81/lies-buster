@@ -2,6 +2,7 @@ import { ClipboardPaste } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { focusMessageBox, isIOSDevice, readCopiedText } from "@/lib/iosPaste";
+import { takeClipboardText } from "@/lib/shareHandoff";
 
 // One tap on what was just copied in another app.
 //
@@ -25,7 +26,14 @@ export default function PasteMessageButton({ onPaste, disabled, className }) {
       : lang === "es"
         ? "Mantén pulsado el mensaje en la otra app, toca Copiar y reintenta."
         : "Long-press the message in the other app, tap Copy, then try again.";
-    const text = await readCopiedText();
+    // The live read first, so a message copied a second ago is the one that
+    // lands. The phone's own shell is the fallback: it read the board when the
+    // app came to the front, and a web view is allowed to refuse the read
+    // outright — that hand-off is the copy that still arrives when the browser
+    // says no. Until now nothing on the page took it, so the shell's work was
+    // dropped and a refused read was a dead end.
+    const live = await readCopiedText();
+    const text = live && live.trim() ? live : takeClipboardText();
     if (text && text.trim()) {
       onPaste(text.slice(0, 20000));
       return;

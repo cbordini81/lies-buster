@@ -65,6 +65,9 @@ class MainActivity : AppCompatActivity() {
     private var pendingClipboard: String? = null
     private var clipboardAttempts = 0
     private var lastClipboardOffered: String? = null
+    // When the board last changed, as the system stamps it. Compared before the
+    // clip itself is read, so a message already offered is never read again.
+    private var lastClipboardTimestamp = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -205,8 +208,18 @@ class MainActivity : AppCompatActivity() {
     private fun offerClipboard() {
         try {
             val manager = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
+            // Asked without reading. hasPrimaryClip and the description cost
+            // nothing, while reading the clip itself makes Android 12 and later
+            // raise "Lies Buster pasted from WhatsApp" — on every single return
+            // to the app, for a copy the person had already used. The stamp says
+            // whether anything has been copied since the last look, so coming
+            // back with the same message on the board says nothing at all.
+            if (!manager.hasPrimaryClip()) return
+            val stamp = manager.primaryClipDescription?.timestamp ?: 0L
+            if (stamp != 0L && stamp == lastClipboardTimestamp) return
             val clip = manager.primaryClip ?: return
             if (clip.itemCount == 0) return
+            lastClipboardTimestamp = stamp
             val text = clip.getItemAt(0).coerceToText(this)?.toString()?.trim().orEmpty()
             if (text.length < 20 || text == lastClipboardOffered) return
             lastClipboardOffered = text
@@ -338,6 +351,11 @@ class MainActivity : AppCompatActivity() {
         // now give a share the same generous window.
         if (shareAttempts++ > 100) {
             pendingShare = null
+            // Forty seconds of asking and the page never took it. Saying so is
+            // the difference between a share that failed and a share that
+            // vanished: until this line the message was dropped in silence and
+            // the box simply stayed empty, which reads as the app losing it.
+            Toast.makeText(this, R.string.share_not_delivered, Toast.LENGTH_LONG).show()
             return
         }
         val quoted = JSONObject.quote(text)
