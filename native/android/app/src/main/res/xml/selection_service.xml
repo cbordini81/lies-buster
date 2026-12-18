@@ -15,11 +15,18 @@
      around it, never its own app, and never a field they can type in.
 
      flagRetrieveInteractiveWindows is what lets the service read the words of the
-     message under the person's finger; without it the selection arrives empty. -->
+     message under the person's finger; without it the selection arrives empty.
+
+     flagIncludeNotImportantViews is the one that makes the chip appear in the apps
+     built with Flutter, React Native and Compose. Those toolkits mark the frames
+     around a message bubble as "not important for accessibility", and Android
+     hides such nodes from a service that has not asked for them — so the words
+     were there on screen and the service walked a tree that did not contain them.
+     It showed a chip in the plain-Android chats and nothing at all in the rest. -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     android:accessibilityEventTypes="typeViewTextSelectionChanged|typeViewLongClicked|typeViewClicked"
     android:accessibilityFeedbackType="feedbackGeneric"
-    android:accessibilityFlags="flagDefault|flagRetrieveInteractiveWindows"
+    android:accessibilityFlags="flagDefault|flagRetrieveInteractiveWindows|flagIncludeNotImportantViews"
     android:canRetrieveWindowContent="true"
     android:description="@string/selection_service_description"
     android:notificationTimeout="100" />
