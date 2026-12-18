@@ -521,13 +521,39 @@ jobs:
             echo "A build has already landed in TestFlight. Nothing more to retry."
             exit 0
           fi
+
+          # A build that COMPILED and failed is a fault in the code, not a
+          # shortage of machines. Re-dispatching it every five minutes burns a
+          # Mac and repeats the same failure — which is what happened on
+          # 18 December: two runs failed the same archive check at 04:31 and the
+          # loop started two more on the same commit. Only a run that never got
+          # a machine (cancelled, no steps) is worth retrying; anything else
+          # waits for a new commit on main.
+          MAIN_SHA="$(gh api "repos/${{ github.repository }}/commits/main" --jq .sha)"
+          LAST="$(printf '%s' "$RUNS" | jq -r --arg sha "$MAIN_SHA" \
+            '[.[] | select(.event == "workflow_dispatch" and .head_sha == $sha)] | sort_by(.created_at) | last | "\(.id) \(.conclusion)"')"
+          LAST_ID="${LAST%% *}"
+          LAST_RESULT="${LAST##* }"
+          if [ -n "${LAST_ID:-}" ] && [ "$LAST_RESULT" = "failure" ]; then
+            BUILT_STEPS="$(gh api "repos/${{ github.repository }}/actions/runs/$LAST_ID/jobs" \
+              --jq '[.jobs[] | select(.name == "testflight") | (.steps | length)] | add // 0')"
+            if [ "${BUILT_STEPS:-0}" -gt 0 ]; then
+              echo "The last build on this commit compiled and failed ($BUILT_STEPS steps). That is a fault in the code, not a missing machine — fix it and push. Not re-dispatching."
+              exit 0
+            fi
+          fi
           BUSY="$(printf '%s' "$RUNS" | jq -r --arg f "$FRESH" \
             '[.[] | select(.event == "workflow_dispatch" and (.status == "queued" or .status == "in_progress") and .created_at > $f)] | length')"
           if [ "${BUSY:-0}" -gt 0 ]; then
             echo "$BUSY attempt(s) already waiting or running. Leaving them to it."
             exit 0
           fi
-          if [ $(( 10#$(date +%M) / 10 % 2 )) -eq 0 ]; then RUNNER=macos-15; else RUNNER=macos-26; fi
+          # The two MODERN images only. This used to alternate macos-15, which
+          # carries Xcode 16.4 and the iOS 18.5 SDK — App Store Connect refuses
+          # every build made with it at upload, so half of this loop's attempts
+          # could compile, archive, export and then be rejected, twenty-five
+          # minutes at a time. macos-26 and macos-latest both carry Xcode 26+.
+          if [ $(( 10#$(date +%M) / 10 % 2 )) -eq 0 ]; then RUNNER=macos-26; else RUNNER=macos-latest; fi
           echo "No attempt in flight. Dispatching one on $RUNNER."
           gh workflow run ios.yml --repo "${{ github.repository }}" --ref main \
             -f runner="$RUNNER" -f upload=true -f hop=0
