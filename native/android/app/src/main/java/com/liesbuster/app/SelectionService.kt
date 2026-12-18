@@ -34,7 +34,7 @@ import android.widget.TextView
 //      in, because half a paragraph is not the message. Never the screen around
 //      it, never a conversation, never anything while the person is not
 //      touching the app;
-//   2. draws one pill — the app's own mark beside "Bust this: …" — which opens
+//   2. draws one pill — the app's own mark beside "Bust it: …" — which opens
 //      Lies Buster with that whole message in its box.
 //
 // It never analyses, never reaches the network and never writes the clipboard.
