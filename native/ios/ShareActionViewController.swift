@@ -30,7 +30,7 @@ final class ShareActionViewController: UIViewController {
         // forward, or when there was nothing to read.
         preferredContentSize = CGSize(width: 320, height: 132)
 
-        status.text = "Opening Lies Buster…"
+        status.text = ShareText.t("Opening Lies Buster…")
         status.textColor = UIColor(white: 0.9, alpha: 1)
         status.font = .systemFont(ofSize: 15)
         status.numberOfLines = 0
@@ -131,7 +131,7 @@ final class ShareActionViewController: UIViewController {
 
     // Nothing to read: say so, then leave. The app is not opened on an empty box.
     private func refuse() {
-        status.text = "Lies Buster reads messages, not pictures or files."
+        status.text = ShareText.t("Lies Buster reads messages, not pictures or files.")
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { [weak self] in
             self?.finish()
         }
@@ -147,7 +147,7 @@ final class ShareActionViewController: UIViewController {
         // read.
         if ShareLink.overLimit(text) {
             UIPasteboard.general.string = text
-            status.text = "Long message copied. Tap Paste in Lies Buster."
+            status.text = ShareText.t("Long message copied. Tap Paste in Lies Buster.")
         }
         openHostApp(ShareLink.url(for: text)) { [weak self] didOpen in
             DispatchQueue.main.async {
@@ -156,7 +156,7 @@ final class ShareActionViewController: UIViewController {
                     self.finish()
                     return
                 }
-                self.status.text = "Lies Buster could not be opened."
+                self.status.text = ShareText.t("Lies Buster could not be opened.")
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { self.finish() }
             }
         }
