@@ -94,7 +94,7 @@ final class ShareViewController: UIViewController {
     }
 
     private func buildLayout() {
-        titleLabel.text = "Read this with Lies Buster"
+        titleLabel.text = ShareText.t("Read this with Lies Buster")
         titleLabel.textColor = UIColor(red: 0.99, green: 0.75, blue: 0.29, alpha: 1)
         titleLabel.font = .systemFont(ofSize: 18, weight: .semibold)
         titleLabel.numberOfLines = 1
@@ -107,7 +107,7 @@ final class ShareViewController: UIViewController {
         preview.font = .systemFont(ofSize: 14)
         preview.layer.cornerRadius = 12
         preview.textContainerInset = UIEdgeInsets(top: 10, left: 10, bottom: 10, right: 10)
-        preview.text = "Reading the shared text…"
+        preview.text = ShareText.t("Reading the shared text…")
         preview.translatesAutoresizingMaskIntoConstraints = false
 
         // No verdict is drawn here. The extension hands the message over; it
@@ -120,7 +120,7 @@ final class ShareViewController: UIViewController {
         statusLabel.isHidden = true
         statusLabel.translatesAutoresizingMaskIntoConstraints = false
 
-        analyzeButton.setTitle("Open in Lies Buster", for: .normal)
+        analyzeButton.setTitle(ShareText.t("Open in Lies Buster"), for: .normal)
         analyzeButton.setTitleColor(.black, for: .normal)
         analyzeButton.titleLabel?.font = .systemFont(ofSize: 16, weight: .semibold)
         analyzeButton.backgroundColor = UIColor(red: 0.99, green: 0.75, blue: 0.29, alpha: 1)
@@ -133,7 +133,7 @@ final class ShareViewController: UIViewController {
         analyzeButton.alpha = 0.5
         analyzeButton.addTarget(self, action: #selector(openApp), for: .touchUpInside)
 
-        cancelButton.setTitle("Cancel", for: .normal)
+        cancelButton.setTitle(ShareText.t("Cancel"), for: .normal)
         cancelButton.setTitleColor(UIColor(white: 0.6, alpha: 1), for: .normal)
         cancelButton.titleLabel?.font = .systemFont(ofSize: 15)
         cancelButton.addTarget(self, action: #selector(cancel), for: .touchUpInside)
@@ -273,8 +273,8 @@ final class ShareViewController: UIViewController {
 
     private func accept(_ text: String?) {
         guard let found = text, !found.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            preview.text = "This item has no text to read."
-            statusLabel.text = "Lies Buster reads messages, not pictures or files."
+            preview.text = ShareText.t("This item has no text to read.")
+            statusLabel.text = ShareText.t("Lies Buster reads messages, not pictures or files.")
             statusLabel.isHidden = false
             analyzeButton.isEnabled = false
             analyzeButton.alpha = 0.5
@@ -289,9 +289,9 @@ final class ShareViewController: UIViewController {
         // it — the rule the keyboard and the intent already follow.
         overLimit = ShareLink.overLimit(found)
         if overLimit {
-            statusLabel.text = "This message is too long to open in one tap."
+            statusLabel.text = ShareText.t("This message is too long to open in one tap.")
             statusLabel.isHidden = false
-            analyzeButton.setTitle("Copy message", for: .normal)
+            analyzeButton.setTitle(ShareText.t("Copy message"), for: .normal)
         }
         // The text can arrive after the screen has already appeared, so the
         // handoff is fired here too. It fires once either way.
@@ -323,17 +323,17 @@ final class ShareViewController: UIViewController {
 
         isOpening = true
         analyzeButton.isEnabled = false
-        analyzeButton.setTitle("Opening…", for: .normal)
+        analyzeButton.setTitle(ShareText.t("Opening…"), for: .normal)
         // A moment of black screen with nothing said reads as a hang. This says
         // what is happening while the app comes forward.
-        statusLabel.text = "Opening Lies Buster…"
+        statusLabel.text = ShareText.t("Opening Lies Buster…")
         statusLabel.isHidden = false
         // Copied only because the button on this screen was tapped, never on
         // arrival: writing the board by itself is what made iOS ask to paste the
         // moment a share came in. Nothing here ever reads it back.
         if overLimit {
             UIPasteboard.general.string = text
-            statusLabel.text = "Copied. Tap Paste in Lies Buster."
+            statusLabel.text = ShareText.t("Copied. Tap Paste in Lies Buster.")
         }
 
         // The link is the only carrier: no pasteboard, so no paste question.
@@ -378,10 +378,10 @@ final class ShareViewController: UIViewController {
         // a screen no longer in a window must not be repainted at all.
         guard !hasFinished, isOnScreen else { return }
         isOpening = false
-        statusLabel.text = "\(why) Tap Try again."
+        statusLabel.text = ShareText.t(why) + ShareText.t(" Tap Try again.")
         analyzeButton.isEnabled = true
         analyzeButton.alpha = 1
-        analyzeButton.setTitle("Try again", for: .normal)
+        analyzeButton.setTitle(ShareText.t("Try again"), for: .normal)
         statusLabel.isHidden = false
     }
 
