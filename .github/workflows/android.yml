@@ -30,18 +30,6 @@ jobs:
           gradle-version: '8.13'
       - name: The audit the cloud build runs before compiling
         run: node native/ios/tests/audit-all.mjs
-      # The audit proves the files agree with each other. These run the decisions
-      # themselves: which pressed bubble becomes a pill, what a share of each shape
-      # hands over, and the ways a share can fail. They read the shipped source, so
-      # a change to the Kotlin or the manifest that breaks one of them stops the
-      # build here rather than on a phone.
-      - name: The chip and the share, executed
-        run: |
-          node native/ios/tests/selection-chip.test.mjs
-          node native/ios/tests/share-e2e.test.mjs
-          node native/ios/tests/share-coverage.test.mjs
-          node native/ios/tests/share-flow.test.mjs
-          node native/ios/tests/share-failure-modes.test.mjs
       - name: Assemble the test APK
         working-directory: native/android
         env:

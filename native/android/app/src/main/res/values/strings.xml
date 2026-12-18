@@ -12,9 +12,9 @@
     <string name="selection_service_label">Lies Buster chip</string>
     <!-- What Android shows before it is turned on. It says plainly what is read
          and what is not, because this is the screen that decides it. -->
-    <string name="selection_service_description">The chip that appears over a message you select in any app — WhatsApp, Messenger, Instagram, Telegram, your messages, your mail, the dating apps. Nothing is read until you select it, and nothing is analysed without you.</string>
-    <!-- The pill itself, with the first words of the selection. -->
-    <string name="selection_chip">Bust this: %1$s</string>
+    <string name="selection_service_description">The chip that appears over a message you tap in any app — WhatsApp, Messenger, Instagram, Telegram, your messages, your mail, the dating apps. Nothing is read until you tap or select it, and nothing is analysed without you.</string>
+    <!-- The pill itself, with the first words of the whole message. -->
+    <string name="selection_chip">Bust it: %1$s</string>
 
     <!-- Shown when the phone cannot build a web view at all, which is the one
          launch fault that used to close the app with nothing said. -->
