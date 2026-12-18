@@ -60,6 +60,7 @@ const PREVIEW_CHARS = constant('PREVIEW_CHARS');
 const MAX_DEPTH = constant('MAX_DEPTH');
 const MAX_NODE_CHARS = constant('MAX_NODE_CHARS');
 const MAX_PARTS = constant('MAX_PARTS');
+const MAX_NODES = constant('MAX_NODES');
 const MAX_CLIMB = constant('MAX_CLIMB');
 const VISIBLE_FOR_MS = constant('VISIBLE_FOR_MS');
 const TALL_FRACTION = Number((service.match(/const val TALL_FRACTION = ([\d.]+)f/) || [])[1]);
@@ -69,6 +70,7 @@ ok(PREVIEW_CHARS === 60, 'PREVIEW_CHARS is read out of the Kotlin', `${PREVIEW_C
 ok(MAX_DEPTH === 12, 'MAX_DEPTH is read out of the Kotlin', `${MAX_DEPTH}`);
 ok(MAX_NODE_CHARS === 2000, 'a pressed block is a message, not a thread', `${MAX_NODE_CHARS} chars`);
 ok(MAX_PARTS === 4, 'one bubble holds at most this many message-sized blocks', `${MAX_PARTS}`);
+ok(MAX_NODES === 400, 'one answer looks at no more nodes than this', `${MAX_NODES}`);
 ok(MAX_CLIMB === 6, 'the search climbs at most this far up from the pressed node', `${MAX_CLIMB}`);
 ok(TALL_FRACTION === 0.75, 'a press above this share of the screen is a conversation', `${TALL_FRACTION}`);
 ok(VISIBLE_FOR_MS === 12000, 'the pill stays up long enough to read, reach and tap', `${VISIBLE_FOR_MS} ms`);
@@ -127,16 +129,21 @@ function isTall(node) {
 // and is never offered. A block's own words count whether or not it has
 // children, because some apps wrap the body in spans — reading only childless
 // nodes threw the whole message away.
-function collectMessages(node, depth, out) {
-  if (!node || depth > MAX_DEPTH || out.length > MAX_PARTS) return out;
+function collectMessages(node, depth, out, budget = { visited: 0 }) {
+  // Bounded three ways at once: depth, how many blocks are kept, and how many
+  // nodes are looked at — so a heavy screen answers as fast as a light one.
+  if (!node || depth > MAX_DEPTH || out.length > MAX_PARTS || budget.visited++ > MAX_NODES) return out;
   if (node.password || node.editable) return out;
   // Flutter, React Native and Compose publish the message as the content
   // description and leave the text empty; a node that has text describes itself.
   const own = (node.text || node.contentDescription || '').trim();
-  if (own.length >= MIN_CHARS && own.length <= MAX_NODE_CHARS) out.push(own);
+  // A node that cannot say whether it is on screen is taken as visible: on some
+  // versions the answer is wrong in the false direction.
+  const visible = node.visible === false ? false : true;
+  if (own.length >= MIN_CHARS && own.length <= MAX_NODE_CHARS) out.push({ text: own, visible });
   const children = node.children || [];
   if (children.length === 0) return out;
-  for (const child of children) collectMessages(child, depth + 1, out);
+  for (const child of children) collectMessages(child, depth + 1, out, budget);
   return out;
 }
 
@@ -147,7 +154,11 @@ function bestIn(node) {
   if (!found.length) return null;
   if (isTall(node) && found.length > 1) return null;
   if (found.length > MAX_PARTS) return null;
-  return found.reduce((a, b) => (b.length > a.length ? b : a));
+  // What the person can see wins: a chat may keep a longer, invisible copy of
+  // the same message for search and for screen readers.
+  const visible = found.filter((b) => b.visible).map((b) => b.text);
+  const pool = visible.length ? visible : found.map((b) => b.text);
+  return pool.reduce((a, b) => (b.length > a.length ? b : a));
 }
 
 // The whole message under the finger, whatever the event was. A tap carries no
@@ -250,6 +261,25 @@ const scenarios = [
       longPress: { eventType: 'clicked', children: [], text: MESSENGER, contentDescription: 'Message from Sam' },
     },
     expect: { offer: true, text: MESSENGER },
+  },
+  {
+    // Chats keep a second, invisible copy of a message for search and for screen
+    // readers, and it is often the longer of the two. Offering it would hand
+    // over words that are nowhere on the screen.
+    name: 'a bubble that keeps a longer, hidden copy',
+    input: {
+      whole: '', start: -1, end: -1,
+      longPress: bubble([
+        { text: WHATSAPP, visible: true },
+        { text: `${WHATSAPP} and a much longer hidden copy of the same words`, visible: false },
+      ]),
+    },
+    expect: { offer: true, text: WHATSAPP },
+  },
+  {
+    name: 'a bubble where nothing reports whether it is on screen',
+    input: { whole: '', start: -1, end: -1, longPress: bubble([{ text: WHATSAPP }, { text: '12:04' }]) },
+    expect: { offer: true, text: WHATSAPP },
   },
   {
     // The wrapper around the bubble is what a tap actually lands on.
@@ -515,9 +545,9 @@ const pins = [
     'a tap, a long press and a selection are all answered from the node under the finger'],
   [/val own = wordsOf\(node\)/,
     'a block\'s own words count whether or not it has children'],
-  [/return node\.contentDescription\?\.toString\(\)\?\.trim\(\)\.orEmpty\(\)/,
+  [/node\.contentDescription\?\.toString\(\)\?\.trim\(\)\.orEmpty\(\)/,
     'a message published as a content description is read too — the only way into Flutter, React Native and Compose'],
-  [/if \(depth > MAX_DEPTH \|\| out\.size > MAX_PARTS\) return/,
+  [/if \(depth > MAX_DEPTH \|\| out\.size > MAX_PARTS \|\| visited\+\+ > MAX_NODES\) return/,
     'the walk stops as soon as it holds more blocks than a bubble can'],
   [/if \(text == lastOffered\) return/, 'the same range is offered once'],
   [/private fun hideChip\(\) \{[\s\S]*?lastOffered = null/,
@@ -536,17 +566,17 @@ const pins = [
 
   // The tap route: the pressed bubble itself, with no range needed at all.
   [/return messageIn\(node, 0\)/, 'the node under the finger is read for the message inside it'],
-  [/var parent = node\.parent/, 'the search climbs from the node the finger landed on'],
+  [/var parent = parentOf\(node\)/, 'the search climbs from the node the finger landed on'],
   [/climbed < MAX_CLIMB/, 'the climb is bounded'],
-  [/return found\.maxByOrNull \{ it\.length \}/,
+  [/return pool\.maxByOrNull \{ it\.length \}/,
     'the longest block in the pressed bubble is the message body, so a quote and a time are skipped'],
-  [/if \(own\.length in MIN_CHARS\.\.MAX_NODE_CHARS\) out\.add\(own\)/,
+  [/if \(own\.length in MIN_CHARS\.\.MAX_NODE_CHARS\) out\.add\(own to isVisible\(node\)\)/,
     'a block is a message only within the length a message has, so a thread is refused'],
   [/if \(isTall\(node\) && found\.size > 1\) return null/,
     'a screen-tall press holding several messages is a conversation, and is refused'],
   [/if \(found\.size > MAX_PARTS\) return null/,
     'a press holding more blocks than a bubble can is refused'],
-  [/if \(node\.isPassword \|\| node\.isEditable\) return/,
+  [/if \(isSecret\(node\)\) return/,
     'a password field, or a field the person can type in, is never read and never offered'],
   [/event\.packageName\?\.toString\(\) == packageName/,
     'the service ignores its own app, where a selection is an edit and not a message'],
@@ -567,7 +597,23 @@ const pins = [
   [/manager\.updateViewLayout\(view, params\)/, 'one pill is reused, not stacked'],
   [/params\.y = if \(anchor\.bottom \+ dp\(56\) < screen\)/,
     'the pill lands beside the pressed message, and above it near the bottom edge'],
-  [/showChip\(text, anchorFor\(event\)\)/, 'the pill is given where the pressed words are'],
+  [/showChip\(text, anchorFor\(event\), event\.packageName/, 'the pill is given where the pressed words are, and which app they came from'],
+  [/private fun actionLine\(pkg: String\?\): String/, 'the pill names the app the message came from'],
+  [/private fun appLabel\(pkg: String\?\): String/, 'that name is read from the system, never guessed'],
+  [/R\.string\.selection_chip_action/, 'the pill has its own action word'],
+
+  // The guards: one stale snapshot must never silence the service.
+  [/node\.refresh\(\)/, 'the snapshot the system hands over is refreshed before it is read'],
+  [/private fun childAt\(node: AccessibilityNodeInfo, index: Int\): AccessibilityNodeInfo\?/, 'every child is read through a guard'],
+  [/try \{ node\.getChild\(index\) \} catch/, 'a recycled child answers null instead of throwing'],
+  [/private fun isVisible\(node: AccessibilityNodeInfo\): Boolean/, 'visibility is read through a guard too'],
+  [/visited\+\+ > MAX_NODES/, 'the walk is bounded by how many nodes it may look at'],
+  [/out\.add\(own to isVisible\(node\)\)/, 'each block records whether it is on the screen'],
+  [/val visible = found\.filter \{ it\.second \}/, 'the visible copy wins over a longer hidden one'],
+
+  // What the pill does when the world moves under it.
+  [/TYPE_VIEW_SCROLLED -> hideChip\(\)/, 'the pill goes when the chat scrolls beneath it'],
+  [/TYPE_WINDOW_STATE_CHANGED -> \{/, 'a new screen clears the last offered text'],
 
   // The hand-over.
   [/action = MainActivity\.ACTION_ANALYSE_SELECTION/, 'the tap starts the app with its own action'],
@@ -596,7 +642,7 @@ const filePins = [
   [config, /android:canRetrieveWindowContent="true"/, 'it may read the window it is drawn over'],
   [config, /typeViewLongClicked/, 'the config subscribes to the long press'],
   [config, /@string\/selection_service_description/, 'the settings screen explains what it reads'],
-  [strings, /name="selection_chip">Bust it: %1\$s</, 'the pill has its words'],
+  [strings, /name="selection_chip_action">Bust it</, 'the pill has its words'],
   [activity, /const val ACTION_ANALYSE_SELECTION/, 'the activity publishes the action'],
   [activity, /const val EXTRA_SELECTION_TEXT/, 'the activity publishes the extra'],
   [activity, /ACTION_ANALYSE_SELECTION -> intent\.getStringExtra\(EXTRA_SELECTION_TEXT\)/,

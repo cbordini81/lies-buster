@@ -59,12 +59,17 @@ class SelectionService : AccessibilityService() {
     // One pill, reused. Kept after it is removed from the window so the next
     // selection does not rebuild it.
     private var chip: LinearLayout? = null
+    private var chipAction: TextView? = null
     private var chipLabel: TextView? = null
 
     // The words the pill currently carries, and the last words it was shown for,
     // so dragging a selection handle does not re-offer the same range twice.
     private var pending: String? = null
     private var lastOffered: String? = null
+
+    // How many nodes this one answer has looked at, so a tap in a heavy screen
+    // is answered as fast as a tap in a light one.
+    private var visited = 0
 
     private val hideChipLater = Runnable { hideChip() }
 
@@ -86,6 +91,16 @@ class SelectionService : AccessibilityService() {
             AccessibilityEvent.TYPE_VIEW_TEXT_SELECTION_CHANGED,
             AccessibilityEvent.TYPE_VIEW_LONG_CLICKED,
             AccessibilityEvent.TYPE_VIEW_CLICKED -> offerSelection(event)
+            // The chat moved under the pill: it is no longer beside the message
+            // it was drawn for, and a pill left behind by a scroll points at a
+            // stranger's words. It goes instead.
+            AccessibilityEvent.TYPE_VIEW_SCROLLED -> hideChip()
+            // A new screen is a new conversation: the same words in a different
+            // chat must be offered again rather than held back as a repeat.
+            AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> {
+                lastOffered = null
+                hideChip()
+            }
             else -> Unit
         }
     }
@@ -107,7 +122,7 @@ class SelectionService : AccessibilityService() {
         if (text == lastOffered) return
         lastOffered = text
         pending = text
-        showChip(text, anchorFor(event))
+        showChip(text, anchorFor(event), event.packageName?.toString())
     }
 
     // The WHOLE message under the finger — the bubble, never the fragment of it
@@ -121,6 +136,17 @@ class SelectionService : AccessibilityService() {
     // whole conversation from ever being offered as one message.
     private fun messageUnderFinger(event: AccessibilityEvent): String? {
         val node = event.source ?: return null
+        // What the system hands over is an immutable snapshot of a view, and by
+        // the time it is read that view may already have been recycled. A single
+        // stale read throws, and an exception here costs the pill with nothing
+        // said — which is exactly how a feature looks broken in one app and
+        // perfect in another. The snapshot is refreshed first, and every read
+        // below goes through a guard.
+        try {
+            node.refresh()
+        } catch (e: Throwable) {
+            // A snapshot that will not refresh is still worth reading.
+        }
         return messageIn(node, 0)
     }
 
@@ -181,11 +207,11 @@ class SelectionService : AccessibilityService() {
     // it is the whole message.
     private fun messageIn(node: AccessibilityNodeInfo, depth: Int): String? {
         bestIn(node, depth)?.let { return it }
-        var parent = node.parent
+        var parent = parentOf(node)
         var climbed = 0
         while (parent != null && climbed < MAX_CLIMB) {
             bestIn(parent, depth)?.let { return it }
-            parent = parent.parent
+            parent = parentOf(parent)
             climbed++
         }
         return null
@@ -205,13 +231,69 @@ class SelectionService : AccessibilityService() {
     // only when it holds a single message, and a press holding more blocks than a
     // bubble can is refused outright.
     private fun bestIn(node: AccessibilityNodeInfo, depth: Int): String? {
-        val found = ArrayList<String>(4)
+        val found = ArrayList<Pair<String, Boolean>>(4)
+        visited = 0
         collectMessages(node, depth, found)
         if (found.isEmpty()) return null
         if (isTall(node) && found.size > 1) return null
         if (found.size > MAX_PARTS) return null
-        return found.maxByOrNull { it.length }
+        // What the person can actually see wins. Chats routinely keep a second,
+        // invisible copy of a message for search and for screen readers, and it
+        // is often the longer of the two — offering it would hand over words
+        // that are nowhere on the screen. A hidden copy is passed over whenever
+        // a visible one exists, and used only when nothing reports itself.
+        val visible = found.filter { it.second }.map { it.first }
+        val pool = if (visible.isNotEmpty()) visible else found.map { it.first }
+        return pool.maxByOrNull { it.length }
     }
+
+    // Every read of a node goes through one of these.
+    //
+    // The system hands a service immutable snapshots of views, and a view that
+    // has been recycled since leaves a snapshot that throws when it is read.
+    // Unguarded, one such read ends the whole handler: no pill, no message, no
+    // explanation — the app simply appears not to work, in that app only. A
+    // guard per read is what keeps one awkward app from silencing the service.
+    private fun rawTextOf(node: AccessibilityNodeInfo): String =
+        try { node.text?.toString().orEmpty() } catch (e: Throwable) { "" }
+
+    private fun descriptionOf(node: AccessibilityNodeInfo): String =
+        try { node.contentDescription?.toString()?.trim().orEmpty() } catch (e: Throwable) { "" }
+
+    private fun childCountOf(node: AccessibilityNodeInfo): Int =
+        try { node.childCount } catch (e: Throwable) { 0 }
+
+    private fun childAt(node: AccessibilityNodeInfo, index: Int): AccessibilityNodeInfo? =
+        try { node.getChild(index) } catch (e: Throwable) { null }
+
+    private fun parentOf(node: AccessibilityNodeInfo): AccessibilityNodeInfo? =
+        try { node.parent } catch (e: Throwable) { null }
+
+    private fun boundsOf(node: AccessibilityNodeInfo): Rect? =
+        try { Rect().also { node.getBoundsInScreen(it) } } catch (e: Throwable) { null }
+
+    private fun isPasswordNode(node: AccessibilityNodeInfo): Boolean =
+        try { node.isPassword } catch (e: Throwable) { false }
+
+    private fun isEditableNode(node: AccessibilityNodeInfo): Boolean =
+        try { node.isEditable } catch (e: Throwable) { false }
+
+    // Never read and never offered: a password, or a field the person can type
+    // in — a composer, a search box — holds words that were never sent to anyone.
+    private fun isSecret(node: AccessibilityNodeInfo): Boolean =
+        isPasswordNode(node) || isEditableNode(node)
+
+    // Whether the block is on the screen. A node that cannot answer is taken as
+    // visible: on some versions the answer is wrong in the false direction, and
+    // a wrong "false" must never cost the message.
+    private fun isVisible(node: AccessibilityNodeInfo): Boolean =
+        try { node.isVisibleToUser } catch (e: Throwable) { true }
+
+    private fun selectionStartOf(node: AccessibilityNodeInfo): Int =
+        try { node.textSelectionStart } catch (e: Throwable) { -1 }
+
+    private fun selectionEndOf(node: AccessibilityNodeInfo): Int =
+        try { node.textSelectionEnd } catch (e: Throwable) { -1 }
 
     // The words a node carries.
     //
@@ -222,28 +304,29 @@ class SelectionService : AccessibilityService() {
     // holds the same words in the same place; it is a fallback and never a
     // preference, because a node that has text is describing itself.
     private fun wordsOf(node: AccessibilityNodeInfo): String {
-        val text = node.text?.toString()?.trim().orEmpty()
+        val text = rawTextOf(node).trim()
         if (text.isNotEmpty()) return text
-        return node.contentDescription?.toString()?.trim().orEmpty()
+        return descriptionOf(node)
     }
 
-    private fun collectMessages(node: AccessibilityNodeInfo, depth: Int, out: MutableList<String>) {
+    private fun collectMessages(node: AccessibilityNodeInfo, depth: Int, out: MutableList<Pair<String, Boolean>>) {
         // The bound is also the early way out: a tree holding more blocks than a
         // bubble can is a list, and there is nothing further down worth the walk.
-        if (depth > MAX_DEPTH || out.size > MAX_PARTS) return
+        if (depth > MAX_DEPTH || out.size > MAX_PARTS || visited++ > MAX_NODES) return
         // A password field is never a message, and neither is a field the person
         // can type in: a composer or a search box holds words that were never
         // sent to anyone. Watching every app makes this the rule that matters
         // most — without it, half-typed drafts would be offered as messages.
-        if (node.isPassword || node.isEditable) return
+        if (isSecret(node)) return
         // A block's own words count whether or not it has children. Some apps
         // wrap the body in spans, and reading only childless nodes threw the
         // whole message away and offered nothing.
         val own = wordsOf(node)
-        if (own.length in MIN_CHARS..MAX_NODE_CHARS) out.add(own)
-        if (node.childCount == 0) return
-        for (index in 0 until node.childCount) {
-            val child = node.getChild(index) ?: continue
+        if (own.length in MIN_CHARS..MAX_NODE_CHARS) out.add(own to isVisible(node))
+        val children = childCountOf(node)
+        if (children == 0) return
+        for (index in 0 until children) {
+            val child = childAt(node, index) ?: continue
             collectMessages(child, depth + 1, out)
         }
     }
@@ -253,11 +336,11 @@ class SelectionService : AccessibilityService() {
     // guessed out of the rest of the screen, so a chat list row, a subject line
     // or a whole conversation can never become "the message".
     private fun selectedRange(node: AccessibilityNodeInfo?): String? {
-        if (node == null || node.isPassword || node.isEditable) return null
-        val whole = node.text?.toString().orEmpty()
+        if (node == null || isSecret(node)) return null
+        val whole = rawTextOf(node)
         if (whole.isEmpty()) return null
-        val start = node.textSelectionStart
-        val end = node.textSelectionEnd
+        val start = selectionStartOf(node)
+        val end = selectionEndOf(node)
         if (start < 0 || end <= start || end > whole.length) return null
         return whole.substring(start, end).trim().ifEmpty { null }
     }
@@ -265,8 +348,9 @@ class SelectionService : AccessibilityService() {
     private fun deepestSelection(node: AccessibilityNodeInfo, depth: Int): String? {
         if (depth > MAX_DEPTH) return null
         selectedRange(node)?.let { return it }
-        for (index in 0 until node.childCount) {
-            val child = node.getChild(index) ?: continue
+        val children = childCountOf(node)
+        for (index in 0 until children) {
+            val child = childAt(node, index) ?: continue
             deepestSelection(child, depth + 1)?.let { return it }
         }
         return null
@@ -274,8 +358,7 @@ class SelectionService : AccessibilityService() {
 
     // A node that fills most of the screen is a list of messages, not one bubble.
     private fun isTall(node: AccessibilityNodeInfo): Boolean {
-        val bounds = Rect()
-        node.getBoundsInScreen(bounds)
+        val bounds = boundsOf(node) ?: return false
         val screen = resources.displayMetrics.heightPixels
         return screen > 0 && bounds.height() > screen * TALL_FRACTION
     }
@@ -284,15 +367,19 @@ class SelectionService : AccessibilityService() {
     // instead of over the message the person is about to have read.
     private fun anchorFor(event: AccessibilityEvent): Rect? {
         val node = event.source ?: return null
-        val bounds = Rect()
-        node.getBoundsInScreen(bounds)
+        val bounds = boundsOf(node) ?: return null
         return if (bounds.width() > 0 && bounds.height() > 0) bounds else null
     }
 
-    private fun showChip(text: String, anchor: Rect?) {
+    private fun showChip(text: String, anchor: Rect?, pkg: String?) {
         val manager = windowManager ?: return
         val view = chip ?: buildChip().also { chip = it }
-        chipLabel?.text = getString(R.string.selection_chip, preview(text))
+        // Two lines, the way a message looks: what the pill will do and the app
+        // it came from, then the words themselves in quotation marks. A single
+        // flat "Bust it" could be any app's button; this is unmistakably the
+        // message that was just tapped, and it says where it came from.
+        chipAction?.text = actionLine(pkg)
+        chipLabel?.text = "“" + preview(text) + "”"
         val params = buildParams(anchor)
         val fresh = !view.isAttachedToWindow
         // It arrives instead of appearing: a short lift into place, which is what
@@ -353,7 +440,7 @@ class SelectionService : AccessibilityService() {
             // Answered before the app opens: a tick, and the words changing, so
             // the tap never feels like it missed.
             row.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
-            chipLabel?.text = getString(R.string.selection_chip_opening)
+            chipAction?.text = getString(R.string.selection_chip_opening)
             openAnalyser()
         }
 
@@ -364,15 +451,48 @@ class SelectionService : AccessibilityService() {
         }
         row.addView(mark)
 
+        val column = LinearLayout(this)
+        column.orientation = LinearLayout.VERTICAL
+        row.addView(column)
+
+        val action = TextView(this)
+        action.setTextColor(Color.parseColor("#0a0a0a"))
+        action.textSize = 13f
+        action.setTypeface(null, Typeface.BOLD)
+        action.maxLines = 1
+        action.maxWidth = dp(230)
+        action.ellipsize = TextUtils.TruncateAt.END
+        column.addView(action)
+        chipAction = action
+
         val label = TextView(this)
-        label.setTextColor(Color.parseColor("#0a0a0a"))
-        label.textSize = 14f
-        label.setTypeface(null, Typeface.BOLD)
-        label.maxLines = 2
+        label.setTextColor(Color.parseColor("#3d2c10"))
+        label.textSize = 12f
+        label.maxLines = 1
+        label.maxWidth = dp(230)
         label.ellipsize = TextUtils.TruncateAt.END
-        row.addView(label)
+        column.addView(label)
         chipLabel = label
         return row
+    }
+
+    // What the pill offers, and where the message came from: "Bust it ·
+    // WhatsApp". The app's own name is read from the system, so the pill can
+    // never name the wrong app.
+    private fun actionLine(pkg: String?): String {
+        val action = getString(R.string.selection_chip_action)
+        val name = appLabel(pkg)
+        return if (name.isEmpty()) action else "$action · $name"
+    }
+
+    private fun appLabel(pkg: String?): String {
+        if (pkg.isNullOrEmpty()) return ""
+        return try {
+            val info = packageManager.getApplicationInfo(pkg, 0)
+            packageManager.getApplicationLabel(info).toString()
+        } catch (e: Throwable) {
+            ""
+        }
     }
 
     private fun buildParams(anchor: Rect?): WindowManager.LayoutParams {
@@ -459,6 +579,8 @@ class SelectionService : AccessibilityService() {
     override fun onDestroy() {
         hideChip()
         chip = null
+        chipAction = null
+        chipLabel = null
         super.onDestroy()
     }
 
@@ -490,6 +612,11 @@ class SelectionService : AccessibilityService() {
         // How many message-sized blocks one bubble can hold: the body, a quoted
         // reply, a sender's name, a subject line. More than this is a list.
         private const val MAX_PARTS = 4
+
+        // How many nodes one answer may look at. A screen can hold thousands,
+        // and a walk that follows all of them makes the pill arrive late — or
+        // not at all, once the system gives up on the handler. Held by the suite.
+        private const val MAX_NODES = 400
 
         // Above this share of the screen, a pressed node is a conversation.
         private const val TALL_FRACTION = 0.75f
