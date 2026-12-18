@@ -140,6 +140,15 @@ final class ShareActionViewController: UIViewController {
     private func handOverIfReady() {
         guard let text = sharedText, !isOpening else { return }
         isOpening = true
+        // Over the link's ceiling the message cannot travel inside it, and
+        // opening the app anyway showed an empty box with the message gone.
+        // Choosing this action from the sheet is the tap that consents to the
+        // copy, exactly as on the keyboard's chip. The board is written, never
+        // read.
+        if ShareLink.overLimit(text) {
+            UIPasteboard.general.string = text
+            status.text = "Long message copied. Tap Paste in Lies Buster."
+        }
         openHostApp(ShareLink.url(for: text)) { [weak self] didOpen in
             DispatchQueue.main.async {
                 guard let self = self else { return }
