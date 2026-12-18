@@ -1281,7 +1281,7 @@ check(!/packageNames=/.test(selConfig), 'the config names no apps: every app on 
 
 // The events the pill depends on are subscribed. A long press fires this first.
 const eventTypes = (selConfig.match(/accessibilityEventTypes="([^"]+)"/) || [, ''])[1];
-for (const needed of ['typeViewLongClicked', 'typeViewTextSelectionChanged', 'typeViewClicked']) {
+for (const needed of ['typeViewLongClicked', 'typeViewTextSelectionChanged', 'typeViewClicked', 'typeViewScrolled', 'typeWindowStateChanged']) {
   check(eventTypes.includes(needed), `the config subscribes ${needed}`);
 }
 
