@@ -260,7 +260,8 @@ const pins = [
   [/let units = Array\(text\.utf16\)/, 'the offsets are counted in UTF-16, the unit the endpoint returns'],
   [/if cuts\.contains\(where: \{ start < \$0\.1 && \$0\.0 < end \}\) \{ continue \}/,
     'two marks that overlap light the words once'],
-  [/let start = max\(0, min\(mark\.at, units\.count\)\)/, 'a mark outside the message is clamped, never fatal'],
+  [/if start < 0 \{ start = 0 \}\n\s*if start > units\.count \{ start = units\.count \}/,
+    'a mark outside the message is clamped, never fatal'],
   [/out\.append\(\(String\(decoding: units\[start\.\.<end\], as: UTF16\.self\), true\)\)/,
     'the lit run is the words themselves'],
 
