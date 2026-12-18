@@ -1024,12 +1024,12 @@ check(/\.MainActivity/.test(manifest), 'MainActivity is the entry');
 // a captioned photo as image/* with the words in EXTRA_TEXT, and a reel as
 // video/*; with only text/plain and text/html declared the entry was absent
 // from every one of those share sheets.
-const declaredMimes = new Set([...manifest.matchAll(/mimeType="([^"]+)"/g)].map((m) => m[1]));
 // */* is the one that cannot be left out. Every app that names its own type — a
 // voice note, a contact, a document, a story, a link it invented — sends a type
 // no list here would have guessed, and an entry that names only the common ones
 // is missing from exactly those share sheets. Declared, the app is in every sheet
 // on the phone; a share with no words in it is answered by the toast, not a crash.
+const declaredMimes = new Set([...manifest.matchAll(/mimeType="([^"]+)"/g)].map((m) => m[1]));
 for (const mime of ['text/plain', 'text/html', 'image/*', 'video/*', '*/*']) {
   check(declaredMimes.has(mime), `a share of ${mime} is accepted`);
 }
