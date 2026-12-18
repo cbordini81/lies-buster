@@ -110,10 +110,16 @@ fi
 # ---------------------------------------------------------------- tools ----
 # Homebrew is only the installer. A Mac that already has both tools is never
 # asked for it, and one that has neither is told exactly what to install.
-if ! command -v xcodegen >/dev/null 2>&1 || ! command -v fastlane >/dev/null 2>&1; then
+if ! command -v node >/dev/null 2>&1 || ! command -v xcodegen >/dev/null 2>&1 || ! command -v fastlane >/dev/null 2>&1; then
   command -v brew >/dev/null 2>&1 \
-    || die "Homebrew is missing, and it is what installs xcodegen and fastlane. Install it from https://brew.sh, then run this again."
+    || die "Homebrew is missing, and it is what installs node, xcodegen and fastlane. Install it from https://brew.sh, then run this again."
 fi
+# node is not decoration: the pre-flight runs the share path, the file audit, the
+# app audit, the promise audit and the mutation panels through it. Without it all
+# five report a failure and the build stops before it starts — which is exactly
+# what happened on the first run of this script on the owner's Mac, after every
+# other check had passed.
+command -v node >/dev/null 2>&1     || { say "Installing node";      brew install node; }
 command -v xcodegen >/dev/null 2>&1 || { say "Installing xcodegen";  brew install xcodegen; }
 command -v fastlane >/dev/null 2>&1 || { say "Installing fastlane";  brew install fastlane; }
 
