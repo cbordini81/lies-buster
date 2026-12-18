@@ -1221,7 +1221,10 @@ if (unknownConstants.length) current.failures.push(`undeclared constants: ${unkn
 const cloudBuild = readFileSync(join(NATIVE, 'android/build-in-cloud.sh'), 'utf8');
 check(/cp "\$HERE\/\.\.\/bridge\.js" "\$HERE\/app\/src\/main\/assets\/bridge\.js"/.test(cloudBuild),
   'the cloud build copies the shared bridge into assets');
-check(/grep -q '\^base\/assets\/bridge\.js\$'/.test(cloudBuild),
+// The proof moved from grep to the script's own zip reader: the finished
+// bundle is opened and the asset looked for by name. The assertion follows the
+// mechanism that is actually there, so a script that stopped proving it fails.
+check(/base\/assets\/bridge\.js' not in names/.test(cloudBuild),
   'the cloud build proves the bridge is inside the bundle');
 // The one question an upload to a track cannot answer is whether the app opens
 // and a shared message reaches the box. The cloud build therefore also produces
