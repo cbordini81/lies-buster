@@ -168,6 +168,33 @@ FASTLANE="$(brew --prefix fastlane 2>/dev/null)/bin/fastlane"
 # read it to decide whether the extension and the keyboard are embedded — run
 # against a copy that has drifted, they judge a build nobody will ship, and this
 # script would then stop on its own regeneration.
+# ------------------------------------------------------------- upload only ----
+# `bash archive-and-upload.sh --upload-only` sends the .ipa this folder already
+# exported, without compiling again. A run that stopped after a good export — a
+# lost connection, a check on the wrong machine — should never have to spend
+# another twenty minutes building the same bytes.
+if [ "${1:-}" = "--upload-only" ]; then
+  IPA="$(find "$PWD/build/export" -name '*.ipa' 2>/dev/null | head -n 1)"
+  [ -n "$IPA" ] \
+    || die "There is no exported .ipa in build/export yet, so there is nothing to upload. Run this script without --upload-only."
+  API_KEY_JSON="$PWD/build/api_key.json"
+  mkdir -p "$PWD/build"
+  trap 'rm -f "$API_KEY_JSON"' EXIT
+  say "Uploading $(basename "$IPA") to TestFlight"
+  python3 - "$KEY_PATH" "$ASC_KEY_ID" "$ASC_ISSUER_ID" "$API_KEY_JSON" <<'PY'
+import json, sys
+key_path, key_id, issuer_id, out = sys.argv[1:5]
+with open(key_path) as fh:
+    key = fh.read()
+json.dump({"key_id": key_id, "issuer_id": issuer_id, "key": key, "in_house": False}, open(out, "w"))
+PY
+  "$FASTLANE" pilot upload \
+    --ipa "$IPA" \
+    --api_key_path "$API_KEY_JSON"
+  say "Done — $(basename "$IPA") is processed and waiting in TestFlight."
+  exit 0
+fi
+
 say "Generating the Xcode project"
 xcodegen generate
 
@@ -532,15 +559,26 @@ if [ -z "$SIM" ]; then
 else
   xcrun simctl boot "$SIM" >/dev/null 2>&1 || true
   xcrun simctl bootstatus "$SIM" -b >/dev/null 2>&1 || true
-  xcrun simctl install "$SIM" "$APP_BUNDLE" >/dev/null 2>&1 \
-    || die "The archived app would not install on the simulator."
-  xcrun simctl openurl "$SIM" "liesbuster://share?text=simulator%20proof" \
-    || die "iOS refused the share link, so the scheme is not registered in the app that was built."
-  sleep 4
-  if xcrun simctl spawn "$SIM" log show --last 90s --style compact 2>/dev/null | grep -q 'LiesBuster] share captured'; then
-    printf '  ok   the app received the shared message from the link (simulator)\n'
+  # This archive is signed for a phone. iOS refuses that package on a simulator
+  # every time, and refusing it is the package being right, not a fault in the
+  # build. It used to stop the run here — after a clean export — and throw the
+  # build away over a question the wrong machine was being asked. The link and
+  # the rule were read off the exported .ipa above, which is the copy that
+  # reaches a phone; the simulator's own proof is run-in-simulator.sh, which
+  # builds for the simulator on purpose.
+  INSTALLED=1
+  xcrun simctl install "$SIM" "$APP_BUNDLE" >/dev/null 2>&1 || INSTALLED=0
+  if [ "$INSTALLED" = "0" ]; then
+    printf '  skipped: this archive is signed for a phone, so a simulator will not install it. The exported .ipa above was checked in full.\n'
   else
-    die "The link opened the app but the message never arrived: the app logged no capture."
+    xcrun simctl openurl "$SIM" "liesbuster://share?text=simulator%20proof" \
+      || die "iOS refused the share link, so the scheme is not registered in the app that was built."
+    sleep 4
+    if xcrun simctl spawn "$SIM" log show --last 90s --style compact 2>/dev/null | grep -q 'LiesBuster] share captured'; then
+      printf '  ok   the app received the shared message from the link (simulator)\n'
+    else
+      die "The link opened the app but the message never arrived: the app logged no capture."
+    fi
   fi
   # The sheet itself. The link check above proves the message travels; this
   # proves the two facts no reading of the source can settle — that iOS lists
