@@ -58,7 +58,7 @@ settings:
     # refused with "Invalid Pre-Release Train. The train version '5.2' is closed
     # for new build submissions (90186)" and "must contain a higher version than
     # that of the previously approved version [5.2]" (90062).
-    MARKETING_VERSION: "5.3"
+    MARKETING_VERSION: "5.4"
     # N13 — NOT the number that ships. Apple refuses an upload that reuses a
     # build number it has seen ("must be higher than the previously uploaded
     # version"), and this is a fixed setting: an archive made in Xcode used to
