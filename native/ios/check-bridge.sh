@@ -457,6 +457,15 @@ fi
 # a failure, not a pass.
 if ! command -v node >/dev/null 2>&1; then
   fail "node is not installed, so the app cannot be audited before building"
+elif [ ! -d ../../node_modules ]; then
+  # The whole-app audit parses every frontend file with @babel/parser and checks
+  # each package import against node_modules. On a fresh download of this
+  # repository neither exists, so the audit cannot run at all and used to report
+  # the app broken — "Cannot find module '@babel/parser'" — over a build that had
+  # nothing wrong with it. It is the WEB app's audit, not the shell's: every
+  # native check above and below still runs, and the archive still reads the
+  # finished .ipa. Named here, never silent, and one command away.
+  skip "the whole-app audit needs the web app's packages — run: npm install (in the folder above native/)"
 else
   APP_LOG="$(mktemp)"
   if node ../../scripts/audit-app.mjs > "$APP_LOG" 2>&1; then
@@ -605,6 +614,13 @@ if [ -z "$LB_MUTATION_AUDIT" ]; then
     # Two panels, because the app and the shell fail for different reasons and
     # a fault in one must never be able to hide a fault in the other.
     for panel in tests/mutation-audit.mjs tests/mutation-audit-app.mjs; do
+      # The app panel mirrors audit-app.mjs, which cannot run without
+      # node_modules: its control would be red for that reason alone and it would
+      # report a hole in the gates that is not there.
+      if [ "$panel" = "tests/mutation-audit-app.mjs" ] && [ ! -d ../../node_modules ]; then
+        skip "$panel needs the web app's packages — run: npm install"
+        continue
+      fi
       MUT_LOG="$(mktemp)"
       if node "$panel" > "$MUT_LOG" 2>&1; then
         ok "$panel: the gates catch every injected fault — $(grep -E 'faults injected' "$MUT_LOG" | tail -1 | sed 's/^ *//')"

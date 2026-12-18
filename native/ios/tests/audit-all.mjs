@@ -495,9 +495,18 @@ function auditText(file) {
 // and the archive's own log made the next archive fail its pre-flight.
 const GENERATED = new Set(['build', 'DerivedData', '.git', 'node_modules']);
 
+// A file this machine made, not a file the build ships. macOS writes .DS_Store
+// into every folder Finder has been shown, and ._name beside anything unpacked
+// from a downloaded zip; archive-and-upload.sh writes .asc.env to remember the
+// App Store Connect values it was told once. None of them is source, and this
+// audit used to fail on all three — a build that was otherwise perfect went red
+// because a folder had been opened in Finder, which says nothing about the app.
+const LOCAL_ONLY = new Set(['.DS_Store', '.asc.env']);
+const isLocalOnly = (name) => LOCAL_ONLY.has(name) || name.startsWith('._');
+
 function walk(dir, out = []) {
   for (const name of readdirSync(dir).sort()) {
-    if (GENERATED.has(name)) continue;
+    if (GENERATED.has(name) || isLocalOnly(name)) continue;
     const p = join(dir, name);
     if (statSync(p).isDirectory()) walk(p, out);
     else out.push(p);
