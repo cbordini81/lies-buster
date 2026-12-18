@@ -38,3 +38,10 @@ base44/.app.jsonc
 
 # The App Store Connect ids this Mac remembers between builds.
 native/ios/.asc.env
+
+# Android build output. Every Gradle run rewrites every file under here, and
+# committing it is what put 545 generated files on one side of the branch and
+# none on the other — a diff no reviewer can read and no merge can reconcile.
+native/android/.gradle/
+native/android/build/
+native/android/app/build/
