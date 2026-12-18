@@ -296,7 +296,11 @@ function auditShareController(file) {
   check(!/UIPasteboard\.general\.string\s*(?!\s*=)/.test(text), 'the extension never reads the clipboard');
   check(/ShareLink\.overLimit/.test(text), 'a message too long for the link is asked about, not dropped');
   check(/private func handoffFailed/.test(text), 'a failed launch says so and keeps the message on screen');
-  check(/analyzeButton\.setTitle\("Try again"/.test(text), 'the way out is a second attempt, not a copy');
+  check(/analyzeButton\.setTitle\(ShareText\.t\("Try again"\)/.test(text), 'the way out is a second attempt, not a copy');
+  // The screen speaks the person's language. English is the fallback, so a
+  // string with no translation still says something true.
+  check(/ShareText\.t\("Open in Lies Buster"\)/.test(text), 'the card is worded through the shared table');
+  check(/titleLabel\.text = ShareText\.t\(/.test(text), 'including its title');
 
   // The launch. extensionContext.open is documented for Today widgets and
   // returns false in a share extension, which is the dead end this kept hitting.
