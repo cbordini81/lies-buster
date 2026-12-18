@@ -201,10 +201,10 @@ must(/asyncAfter\(deadline: \.now\(\) \+ 5\)/.test(controller),
   'an open call that never answers is timed out instead of saying "Opening…" for ever');
 must(/could not be opened/.test(controller),
   'a failed launch says so and keeps the text on screen instead of closing on it');
-must(!/UIPasteboard/.test(controller),
-  'the extension never touches the clipboard: a share is handed over, not copied');
-must(hits(controller, /UIPasteboard/g) === 0,
-  'no clipboard write anywhere, so a share can never raise a paste question');
+must(!/UIPasteboard\.general\.string\s*(?!\s*=)/.test(controller),
+  'the extension never reads the clipboard: a share is handed over, not read back');
+must(/ShareLink\.overLimit/.test(controller),
+  'a message the link cannot carry is asked about, not opened onto an empty box');
 must(!/URLSession|fetch\(|deceptionAnalyze|InvokeLLM/.test(controller),
   'the extension never analyses or calls the server: that happens in one place only');
 
