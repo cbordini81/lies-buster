@@ -2,6 +2,7 @@ package com.liesbuster.app
 
 import android.content.Context
 import java.security.MessageDigest
+import java.util.Locale
 import java.util.UUID
 
 // What the app keeps about a message it has read.
