@@ -171,3 +171,63 @@ enum ShareLink {
         return value
     }
 }
+
+/// What the share screens say, in the person's own language.
+///
+/// The app is written in three languages and these two screens were the last
+/// English left in it. The words live here because this file is already
+/// compiled into every bundle that hands a share over, so there is no resource
+/// folder to add to three targets and nothing to keep in step with the project
+/// file. The English string is the key, so a line added in one language and not
+/// another still says something true.
+enum ShareText {
+    /// The person's own language, narrowed to the three the app speaks.
+    static let language: String = {
+        let tag = Locale.preferredLanguages.first ?? "en"
+        let base = tag.split(separator: "-").first.map(String.init)?.lowercased() ?? "en"
+        return tables[base] == nil ? "en" : base
+    }()
+
+    private static let tables: [String: [String: String]] = [
+        "it": [
+            "Read this with Lies Buster": "Leggi questo con Lies Buster",
+            "Reading the shared text…": "Sto leggendo il testo condiviso…",
+            "Open in Lies Buster": "Apri in Lies Buster",
+            "Cancel": "Annulla",
+            "This item has no text to read.": "Questo elemento non ha testo da leggere.",
+            "Lies Buster reads messages, not pictures or files.": "Lies Buster legge messaggi, non immagini o file.",
+            "Opening Lies Buster…": "Apro Lies Buster…",
+            "Opening…": "Apro…",
+            "Lies Buster did not come forward.": "Lies Buster non si è aperto.",
+            "Lies Buster could not be opened.": "Non sono riuscito ad aprire Lies Buster.",
+            " Tap Try again.": " Tocca Riprova.",
+            "Try again": "Riprova",
+            "This message is too long to open in one tap.": "Questo messaggio è troppo lungo per aprirlo con un tocco.",
+            "Copy message": "Copia messaggio",
+            "Copied. Tap Paste in Lies Buster.": "Copiato. Tocca Incolla in Lies Buster.",
+            "Long message copied. Tap Paste in Lies Buster.": "Messaggio lungo copiato. Tocca Incolla in Lies Buster.",
+        ],
+        "es": [
+            "Read this with Lies Buster": "Lee esto con Lies Buster",
+            "Reading the shared text…": "Leyendo el texto compartido…",
+            "Open in Lies Buster": "Abrir en Lies Buster",
+            "Cancel": "Cancelar",
+            "This item has no text to read.": "Este elemento no tiene texto que leer.",
+            "Lies Buster reads messages, not pictures or files.": "Lies Buster lee mensajes, no imágenes ni archivos.",
+            "Opening Lies Buster…": "Abriendo Lies Buster…",
+            "Opening…": "Abriendo…",
+            "Lies Buster did not come forward.": "Lies Buster no se abrió.",
+            "Lies Buster could not be opened.": "No se pudo abrir Lies Buster.",
+            " Tap Try again.": " Toca Reintentar.",
+            "Try again": "Reintentar",
+            "This message is too long to open in one tap.": "Este mensaje es demasiado largo para abrirlo con un toque.",
+            "Copy message": "Copiar mensaje",
+            "Copied. Tap Paste in Lies Buster.": "Copiado. Toca Pegar en Lies Buster.",
+            "Long message copied. Tap Paste in Lies Buster.": "Mensaje largo copiado. Toca Pegar en Lies Buster.",
+        ],
+    ]
+
+    static func t(_ english: String) -> String {
+        tables[language]?[english] ?? english
+    }
+}
