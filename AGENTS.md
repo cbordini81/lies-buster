@@ -6,6 +6,10 @@ This is a Base44 app repository. Treat it as user-owned application code, keep c
 
 Start with `README.md` for local setup, environment variables, and publish workflow.
 
+**Read `PLAYBOOK.md` before any build, fix or report in this repo.** It holds the fifty rules this
+project was taught the hard way — the build rules, the evidence rules and the honesty rules. Rule 49
+is the full definition of SUPERNOVA, and rule 38 says the playbook itself is never the work.
+
 ## Why this app exists (founding principle — do not soften)
 
 The owner's note, kept in `base44/shared/compassion.ts` and sent with every expert opinion as a
@@ -189,6 +193,9 @@ When the owner writes **SUPERNOVA**, it means: go all in, do the whole job end t
 and test it all — cross every barrier to get there. No negotiating, no clarifying questions, no
 half-finished work, no asking permission mid-run. Work the root cause, verify the result end to end,
 and report back in one line when it is done. It is a standing instruction, not a one-off mood.
+
+The obligations behind the word are written out in `PLAYBOOK.md` rule 49 — that list is the
+authority, so it stays in one place and cannot drift from this summary.
 
 ## Working Notes
 
