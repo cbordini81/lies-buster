@@ -21,6 +21,85 @@ GRADLE_DIR="$HOME/gradle-$GRADLE_VERSION"
 
 say() { printf '\n\033[1;33m== %s\033[0m\n' "$1"; }
 
+# unzip unpacks the SDK archive, so it has to exist before anything else runs.
+# It is asked for unconditionally: the Java step below installs it too, but that
+# step is skipped whenever Java 17 is already on the machine — which is exactly
+# the case in a Cloud Shell that has built once before.
+if ! command -v unzip >/dev/null 2>&1; then
+  say "Installing unzip"
+  sudo apt-get update -qq
+  sudo apt-get install -y -qq unzip >/dev/null
+fi
+
+# Reads a finished .aab and answers the only question that matters about it:
+# does the code that opens the app actually travel inside it? Python's own zip
+# reader is used rather than unzip, so the answer is always about the bundle and
+# never about a tool the reading happened to need.
+inspect_bundle() {
+  python3 - "$1" <<'PY'
+import sys, zipfile
+path = sys.argv[1]
+try:
+    z = zipfile.ZipFile(path)
+except Exception as e:
+    print("  FAIL the bundle could not be opened: %s" % e)
+    sys.exit(1)
+names = z.namelist()
+dex = [n for n in names if n.startswith('base/dex/') and n.endswith('.dex')]
+print("  %d entries, %d compiled-code file(s)" % (len(names), len(dex)))
+for n in dex:
+    print("    %s  %d KB" % (n, len(z.read(n)) // 1024))
+if not dex:
+    print("  FAIL the bundle carries no compiled code at all")
+    sys.exit(1)
+found = False
+for n in dex:
+    if b'com/liesbuster/app/MainActivity' in z.read(n):
+        found = True
+        print("  ok   %s carries com.liesbuster.app.MainActivity" % n)
+if not found:
+    print("  FAIL no compiled file carries com.liesbuster.app.MainActivity")
+    sys.exit(1)
+if 'base/assets/bridge.js' not in names:
+    print("  FAIL the bundle carries no base/assets/bridge.js, so nothing could be bought in the app")
+    sys.exit(1)
+print("  ok   base/assets/bridge.js is inside the bundle")
+PY
+}
+
+# --------------------------------------------- read a bundle already made ----
+# The build ends by reading the bundle it just made. When that read says
+# something is wrong, it has to be answerable in five seconds rather than by
+# compiling for ten minutes again:
+#
+#     bash native/android/build-in-cloud.sh --check-only
+if [ "${1:-}" = "--check-only" ]; then
+  AAB="$HERE/app/build/outputs/bundle/release/app-release.aab"
+  if [ ! -f "$AAB" ]; then
+    echo "There is no bundle at $AAB yet, so there is nothing to read. Run this script without --check-only to build one." >&2
+    exit 1
+  fi
+  say "Reading the bundle already on disk"
+  if ! inspect_bundle "$AAB"; then
+    echo "" >&2
+    echo "The bundle on disk is not shippable. The reason is printed above." >&2
+    exit 1
+  fi
+  OUT="$HOME/liesbuster-$(date +%Y%m%d-%H%M)-checked.aab"
+  cp "$AAB" "$OUT"
+  say "Done"
+  echo "Bundle: $OUT"
+  echo "Size:   $(du -h "$OUT" | cut -f1)"
+  echo "SHA256: $(sha256sum "$OUT" | cut -d' ' -f1)"
+  if command -v cloudshell >/dev/null 2>&1; then
+    cloudshell download "$OUT" || echo "If nothing downloaded, open the Cloud Shell menu (⋮) → Download."
+  else
+    echo "Download with the Cloud Shell menu (⋮) → Download, choosing:"
+    echo "  $OUT"
+  fi
+  exit 0
+fi
+
 # ---------------------------------------------------------------- toolchain
 # The Android plugin needs Java 17 or newer, so an older Java counts as none.
 NEEDS_JAVA=true
@@ -198,28 +277,18 @@ say "Building the release bundle"
 mkdir -p "$HERE/app/src/main/assets"
 cp "$HERE/../bridge.js" "$HERE/app/src/main/assets/bridge.js"
 cd "$HERE"
-gradle --no-daemon bundleRelease -q
+gradle --no-daemon clean bundleRelease -q
 
 AAB="$HERE/app/build/outputs/bundle/release/app-release.aab"
 
 # A bundle whose activity was never compiled still installs, then closes the
 # instant it is launched — exactly the "crashes on launch" a store tester
-# reports. The bundle itself is checked here, so a broken one is never shipped.
-ACTIVITY_FOUND=false
-for DEX in $(unzip -Z1 "$AAB" | grep '^base/dex/.*\.dex$' || true); do
-  if unzip -p "$AAB" "$DEX" | grep -aq "com/liesbuster/app/MainActivity"; then
-    ACTIVITY_FOUND=true
-  fi
-done
-if [ "$ACTIVITY_FOUND" != true ]; then
-  echo "ERROR: the bundle contains no MainActivity." >&2
-  echo "       The Kotlin sources must be under app/src/main/java/com/liesbuster/app/," >&2
-  echo "       because Gradle only compiles what is inside the module's source set." >&2
-  exit 1
-fi
-
-if ! unzip -Z1 "$AAB" | grep -q '^base/assets/bridge.js$'; then
-  echo "ERROR: the bundle has no bridge.js, so nothing could be bought in the app." >&2
+# reports. The bundle itself is read here, so a broken one is never shipped, and
+# the reading prints what it found rather than a verdict about a tool.
+say "Reading the bundle that was built"
+if ! inspect_bundle "$AAB"; then
+  echo "" >&2
+  echo "ERROR: the bundle is not shippable — the reason is printed above." >&2
   exit 1
 fi
 
