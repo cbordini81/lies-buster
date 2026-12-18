@@ -726,6 +726,34 @@ ok(/if \(from == packageName\) return/.test(service),
   'it ignores its own app, where a selection is an edit, not a message');
 ok(/node\.isEditable/.test(service), 'a search box or a composer is never offered as a message');
 
+// ------------------------------------------------- the verdict, in the chat --
+// The reading now happens where the message was tapped. These pins hold the two
+// things that could quietly lie: a score shown without the engine, and the words
+// being kept on the phone so a seal can be redrawn.
+
+const verdictClient = read('app/src/main/java/com/liesbuster/app/VerdictClient.kt');
+const sealStore = read('app/src/main/java/com/liesbuster/app/SealStore.kt');
+
+const verdictPins = [
+  [verdictClient, /functions\/deceptionAnalyze/, "the pill asks the app's own engine, never a guess"],
+  [verdictClient, /put\("text", text\)/, 'the words the person touched are what travel'],
+  [verdictClient, /if \(code == 429\) return Verdict\(0, 0, 0, "", true\)/,
+    'a spent free allowance is a limit, never a score'],
+  [verdictClient, /json\.optDouble\("deceit_score", 0\.0\)/, "the number is the engine's own"],
+  [verdictClient, /optBoolean\("triggered"\)/, 'only a marker the engine flagged can be named'],
+  [verdictClient, /work\.isDaemon = true/, 'the request never holds the process open'],
+  [sealStore, /MessageDigest\.getInstance\("SHA-256"\)/, "a seal is remembered by the message's hash"],
+  [sealStore, /MAX_SEALS/, 'the store is bounded'],
+  [sealStore, /putInt\(PREFIX \+ key, score\)/, 'only a number is kept, never the words'],
+  [service, /askVerdict\(text\)/, 'the reading starts with the pill, not after it'],
+  [service, /VerdictClient\.read\(text, SealStore\.deviceKey\(this\)\)/,
+    "the service calls the engine with the phone's own key"],
+  [service, /if \(verdictFor != text\) return@read/, 'an answer for a message that has gone is dropped'],
+  [service, /if \(v == null \|\| v\.limited\) return@read/, 'a refusal leaves the pill as it was'],
+  [service, /count\(KEY_VERDICTS\)/, 'every verdict is counted for the phone to report'],
+];
+for (const [fileText, pattern, label] of verdictPins) ok(pattern.test(fileText), label);
+
 // ---------------------------------------------------------------- report ----
 
 const source = join('native', 'android', 'app', 'src', 'main', 'java', 'com', 'liesbuster', 'app', 'SelectionService.kt');
