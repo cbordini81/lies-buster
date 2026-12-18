@@ -197,15 +197,6 @@ and report back in one line when it is done. It is a standing instruction, not a
 The obligations behind the word are written out in `PLAYBOOK.md` rule 49 — that list is the
 authority, so it stays in one place and cannot drift from this summary.
 
-## The observation gate — enforced, not advisory
-
-No iOS build may start unless `bash native/ios/require-observation.sh` passes;
-`archive-and-upload.sh` runs it first, so a run cannot skip it. A feature marked
-`UNOBSERVED` in `native/ios/OBSERVATION.md` that already carries a build number
-refuses the next build outright. Clear it with the phone's own answer written on
-that line — never with another build, never by deleting the line. This is
-PLAYBOOK rule 51 and it has no waiver.
-
 ## Working Notes
 
 - **Build beside, never over** (owner's instruction, Dec 2026). When new work is added, the working

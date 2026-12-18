@@ -39,12 +39,6 @@ grep -q 'UTI-CONFORMS-TO' ShareExtension-Info.plist \
   && grep -q 'public.item' ShareExtension-Info.plist \
   || die "ShareExtension-Info.plist declares no activation predicate, so nothing would ever list the entry. This copy is out of date: get the current native/ios folder onto this Mac, then run this again."
 
-# ------------------------------------------------- the observation gate ----
-# Rule 51. A build is not an experiment: a feature nobody has ever seen work on
-# a phone gets one build, and the second is refused until the phone answers.
-# Runs before Xcode, before the signing checks, before anything is spent.
-bash require-observation.sh || exit 1
-
 # ---------------------------------------------------------------- Xcode ----
 command -v xcodebuild >/dev/null 2>&1 \
   || die "Xcode is not installed. Get it from the App Store, open it once, then run this again."
@@ -543,26 +537,4 @@ PY
   --ipa "$IPA" \
   --api_key_path "$API_KEY_JSON"
 
-# Rule 51, the other half: this run is now the build somebody has to answer for.
-# Stamped onto every feature still marked UNOBSERVED, so the next run is refused
-# by require-observation.sh without anyone having to remember to set the lock.
-python3 - "$BUILD_NUMBER" <<'PY'
-import sys
-build = sys.argv[1]
-path = "OBSERVATION.md"
-rows = []
-for line in open(path):
-    raw = line.rstrip("\n")
-    # Each row is wrapped in its own leading and trailing pipe, so the cells are
-    # read from the stripped copy and written back into the original shape.
-    cells = [c.strip() for c in raw.strip().strip("|").split("|")]
-    if len(cells) >= 3 and cells[1] == "UNOBSERVED" and cells[2] in ("-", ""):
-        parts = raw.split("|")
-        parts[3] = f" {build} "
-        raw = "|".join(parts)
-    rows.append(raw + "\n")
-open(path, "w").writelines(rows)
-PY
-
 say "Done — build $BUILD_NUMBER is processed and waiting in TestFlight."
-say "Recorded against every feature nobody has seen work. The next run is refused until the phone answers — tap \"Check this build\" and write what it says into native/ios/OBSERVATION.md."

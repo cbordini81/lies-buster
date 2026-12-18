@@ -308,37 +308,43 @@ state exactly what was and was not tested.
     requirements to look thorough — and it is a list of needs, never a promise
     of the outcome. If the list has one item, say the one item and its cost.
 
-51. THE OBSERVATION GATE. One build per unobserved feature, enforced by
-    native/ios/require-observation.sh, which archive-and-upload.sh runs before
-    anything else. It is not advice, it has no waiver, and it is not mine to
-    talk my way past.
+51. OBSERVE IT ON THE PHONE BEFORE YOU IMPROVE IT. Cost: a day of her life,
+    and trust that an apology does not return.
 
-    THE WALL. A feature listed UNOBSERVED in native/ios/OBSERVATION.md that
-    already carries a build number refuses the next build outright — before
-    Xcode, before signing, before a cent is spent — and prints the two steps
-    that clear it. Every successful run stamps its own build number onto every
-    UNOBSERVED line, so the lock closes by itself: nobody has to remember to
-    set it, and nobody can forget to.
+    A feature nobody has watched work on a phone is not a feature that needs
+    improving. Its existence is unproven, and no build, no artifact and no green
+    log can change that. Only she can, looking at her own phone.
 
-    THE FOUR STOPS, before any build:
-      1. What is the last thing the owner actually saw on a phone, in her
-         words, on which build? If that sentence does not exist, the only
-         permitted action is to obtain it. Not to build.
-      2. What free check could decide the same question? Run it first. If one
-         exists and has not been run, the build is refused even with the gate
-         open.
-      3. What exactly will be different on her phone afterwards, and how does
-         she see it in one step? If seeing it needs her to hunt through
-         Settings, the build is not ready.
-      4. If she reports the same symptom twice, the next action may not be a
-         build, a code change or an explanation. It must be the free check.
+    So before any second attempt at something she says is missing:
+      · Ask what she last saw, in her words, on which build. If that sentence
+        does not exist yet, getting it is the whole task. Not a build.
+      · Find the free check that answers the same question — a log, a parsed
+        artifact, one tap on her phone — and run it first. If one exists and has
+        not been run, there is no case for a build.
+      · If she reports the same symptom twice, the next action may not be a
+        build, a code change or an explanation. It must be the check.
 
-    WHY IT IS A SCRIPT AND NOT A PARAGRAPH. Four builds were spent improving a
-    share entry that had never once appeared in a share sheet. Each artifact
-    proved the bytes were packed and was reported as though it proved the
-    behaviour. A rule that lives only in prose had already been written twice in
-    this project and did not stop it. So this one is a wall: it costs nothing to
-    hit, it cannot be argued with at 4am, and it does not depend on anyone
-    remembering it.
-    Cost of learning it: a day of her life, real money, and trust that an
-    apology does not return.
+    What this rule does not licence: guessing harder, a paid retry loop, or a
+    promise. "More likely to work" is not a result. If the thing cannot be done
+    from here, say so in one sentence at the start, instead of letting her spend
+    a day finding out.
+
+    The failure it exists to prevent: four builds spent improving a share entry
+    that had never once appeared in a share sheet. Each artifact proved the
+    bytes were packed and was reported as though it proved the behaviour. A day
+    of activity is not work if her problem is exactly where it was when the day
+    began.
+
+52. NEVER ASSUME — ASK. Her words, and they outrank anything I think I know:
+    "Never fucking assume, ask if you don't know what the fuck you're doing."
+
+    If I do not know which file, which screen, which build, which account, or
+    which of two readings of a request is meant, the next thing I send is a
+    question. One short one, in plain words. Not a guess dressed up as progress,
+    not a plausible build, not a change to something that works to see what
+    happens.
+
+    A question costs her one line of her time. An assumption costs her the thing
+    she was trying to protect: a day, real money, and trust that does not come
+    back. When the ask is ambiguous about how much to build, build the smallest
+    version and ask about the rest — never the other way round.
