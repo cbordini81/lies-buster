@@ -595,9 +595,9 @@ const pins = [
   [/FLAG_NOT_FOCUSABLE/, 'the pill never takes the keyboard from the app underneath'],
   [/postDelayed\(hideChipLater, VISIBLE_FOR_MS\)/, 'the pill takes itself down'],
   [/manager\.updateViewLayout\(view, params\)/, 'one pill is reused, not stacked'],
-  [/params\.y = if \(anchor\.bottom \+ dp\(56\) < screen\)/,
+  [/params\.y = if \(bottom \+ dp\(56\) < screen\)/,
     'the pill lands beside the pressed message, and above it near the bottom edge'],
-  [/showChip\(text, anchorFor\(event\), event\.packageName/, 'the pill is given where the pressed words are, and which app they came from'],
+  [/showChip\(text, anchor, pkg\)/, 'the pill is given where the pressed words are, and which app they came from'],
   [/private fun actionLine\(pkg: String\?\): String/, 'the pill names the app the message came from'],
   [/private fun appLabel\(pkg: String\?\): String/, 'that name is read from the system, never guessed'],
   [/R\.string\.selection_chip_action/, 'the pill has its own action word'],
@@ -612,7 +612,7 @@ const pins = [
   [/val visible = found\.filter \{ it\.second \}/, 'the visible copy wins over a longer hidden one'],
 
   // What the pill does when the world moves under it.
-  [/TYPE_VIEW_SCROLLED -> hideChip\(\)/, 'the pill goes when the chat scrolls beneath it'],
+  [/TYPE_VIEW_SCROLLED -> \{/, 'the pill goes when the chat scrolls beneath it'],
   [/TYPE_WINDOW_STATE_CHANGED -> \{/, 'a new screen clears the last offered text'],
 
   // The hand-over.
@@ -644,19 +644,44 @@ const coinPins = [
   [/setOnTouchListener\(coinTouch\)/, 'the coin answers the finger itself'],
   [/MotionEvent\.ACTION_UP, MotionEvent\.ACTION_CANCEL ->/, 'letting go of the coin is what reads'],
   [/if \(!coinMoved && \(abs\(dx\) > coinSlop/, 'a movement under the system slop is a tap, so a coin already on the message reads with one tap'],
-  [/private fun messageAt\(x: Int, y: Int\): String\? \{/, 'the message is found from a point on the screen, with no event at all'],
+  [/private fun caughtAt\(x: Int, y: Int\): Caught\? \{/, 'the message is found from a point on the screen, with no event at all'],
   [/private fun nodeAt\(node: AccessibilityNodeInfo, x: Int, y: Int, depth: Int\): AccessibilityNodeInfo\?/, 'the point is followed down the tree to the word under it'],
   [/private fun holds\(node: AccessibilityNodeInfo, x: Int, y: Int\): Boolean/, 'a box is matched to the point by its own bounds'],
   [/if \(depth > MAX_HIT_DEPTH\) return null/, 'the hit-test is bounded'],
-  [/private fun windowRoot\(\): AccessibilityNodeInfo\? \{/, 'the window behind the coin is the one read'],
-  [/if \(pkg != null && pkg != packageName\) return candidate/, 'the coin never reads itself'],
-  [/if \(from == packageName\) hideCoin\(\) else showCoin\(\)/, 'the coin steps aside inside Lies Buster and returns in every other app'],
+  [/private fun rootAt\(x: Int, y: Int\): AccessibilityNodeInfo\? \{/, 'the window the point falls in is the one read'],
+  [/if \(pkg == null \|\| pkg == packageName\) continue/, 'the service never reads its own overlays, which hold no message'],
+  [/if \(isOurScreen\(event\)\) hideCoin\(\)/, 'the coin steps aside inside Lies Buster and returns in every other app'],
   [/private fun previewUnderCoin\(\)/, 'the message under a moving coin is shown before it is taken'],
   [/now - lastPreviewAt < PREVIEW_EVERY_MS/, 'that preview is throttled, so a slide never outruns the screen'],
   [/prefs\(\)\.edit\(\)\.putInt\(KEY_COIN_X, params\.x\)/, 'the coin stays where it was left'],
   [/R\.string\.selection_coin_hint/, 'a coin let go over nothing says so'],
 ];
 for (const [pattern, label] of coinPins) ok(pattern.test(service), label);
+
+// ------------------------------------------------------------- the tap ------
+// The reason the chip could never work from inside the event handler, answered
+// at the root: a plain tap on message text sends no accessibility event at all,
+// because the view is not clickable. So the service keeps one almost invisible
+// window in the corner with FLAG_WATCH_OUTSIDE_TOUCH, and Android reports every
+// touch that lands anywhere ELSE on the display — the touch still reaching the
+// app underneath, untouched. One tap on a message, in any app, is heard.
+
+const tapPins = [
+  [/FLAG_WATCH_OUTSIDE_TOUCH/, 'the listener is told about every touch that lands elsewhere on the screen'],
+  [/MotionEvent\.ACTION_OUTSIDE/, 'and that is what a tap in another app arrives as'],
+  [/private val listenTouch = View\.OnTouchListener/, 'the listener answers the touch itself'],
+  [/val x = if \(event\.rawX != 0f \|\| event\.rawY != 0f\) event\.rawX else event\.x \+ loc\[0\]/,
+    'the point is taken in screen coordinates, so no inset can shift it onto another message'],
+  [/private fun onTapAt\(x: Int, y: Int\)/, 'a tap is read the moment the finger goes down, before the app redraws'],
+  [/main\.postDelayed\(settleTap, TAP_SETTLE_MS\)/, 'and offered a moment later, once it has proved to be a tap'],
+  [/private fun cancelPendingTap\(\)/, 'a swipe takes the offer away'],
+  [/TAP_SETTLE_MS = 220L/, 'the settle window is held'],
+  [/private fun flash\(rect: Rect\?\)/, 'the caught message itself is lit where it sits on the screen'],
+  [/private fun overlayTop\(\): Int/, 'the offset between the tree and the overlay is measured, never assumed'],
+  [/val shift = overlayTop\(\)/, 'and both the light and the pill are placed through it'],
+  [/view\.getLocationOnScreen\(loc\)/, 'the coin centre is asked of the view, not worked out from the window'],
+];
+for (const [pattern, label] of tapPins) ok(pattern.test(service), label);
 
 // ------------------------------------------------- the files it depends on --
 

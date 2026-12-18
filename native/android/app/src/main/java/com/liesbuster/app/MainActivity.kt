@@ -282,6 +282,22 @@ class MainActivity : AppCompatActivity() {
     // The phone's own accessibility switch, opened where it lives, so turning the
     // chip on is one tap instead of a hunt through the settings app.
     private fun openChipSettings() {
+        // Straight to the switch itself, not to a list of every service on the
+        // phone: one tap, and "Lies Buster chip" is in front of the person with
+        // its own toggle. A list is where a feature goes to be abandoned. Older
+        // Android has no such page, and falls back to the list.
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            try {
+                val name = android.content.ComponentName(this, SelectionService::class.java).flattenToString()
+                startActivity(
+                    Intent(Settings.ACTION_ACCESSIBILITY_DETAILS_SETTINGS)
+                        .putExtra(Intent.EXTRA_COMPONENT_NAME, name)
+                )
+                return
+            } catch (e: Throwable) {
+                Log.e(TAG, "The chip's own settings page could not be opened", e)
+            }
+        }
         try {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         } catch (e: Throwable) {

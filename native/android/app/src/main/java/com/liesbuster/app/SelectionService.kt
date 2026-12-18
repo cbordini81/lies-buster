@@ -26,32 +26,54 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import kotlin.math.abs
 
-// The chip that appears over a message the person has just tapped or pressed
-// inside another app: WhatsApp, Messenger, Instagram, Telegram, LinkedIn,
-// Snapchat, the phone's own Messages, Gmail, Outlook.
+// The gold pill that appears over a message the person has just touched inside
+// another app: WhatsApp, Messenger, Instagram, Telegram, LinkedIn, Snapchat, the
+// phone's own Messages, Gmail, Outlook — every app, because no app is named.
 //
 // Android gives no app a way to add a row to another app's own long-press menu.
 // The one thing that can be drawn on top of another app is an accessibility
 // overlay, and the one thing that can read what is under the finger there is an
-// accessibility service. So this is that service, and it does exactly two
+// accessibility service. So this is that service, and it does exactly three
 // things:
 //
-//   1. reads the WHOLE message under the finger. One tap is enough — nothing has
-//      to be selected first — and a selection is widened to the message it sits
-//      in, because half a paragraph is not the message. Never the screen around
-//      it, never a conversation, never anything while the person is not
-//      touching the app;
-//   2. draws one pill — the app's own mark beside "Bust it: …" — which opens
-//      Lies Buster with that whole message in its box.
+//   1. it hears the touch itself, anywhere on the screen, and reads the WHOLE
+//      message under that point — never the screen around it, never a
+//      conversation, never anything while the person is not touching the app;
+//   2. it lights that message gold for a moment, so the person can see exactly
+//      which words were caught before trusting them to anything;
+//   3. it draws one pill — the app's own mark beside "Bust it · WhatsApp" and the
+//      first words of the message — which opens Lies Buster with those words in
+//      its box.
 //
 // It never analyses, never reaches the network and never writes the clipboard.
 // The text lands in the box and the person taps Analyze there, exactly as with a
-// share or a copy. That second tap is deliberate: a long press to select a word
-// must never spend one of a visitor's two free analyses on its own.
+// share or a copy. That second tap is deliberate: a tap in a chat must never
+// spend one of a visitor's two free analyses on its own.
 //
 // Nothing here runs until the person turns it on themselves, in
-// Settings → Accessibility → Lies Buster. Android will not let an app do this
-// quietly, and it should not.
+// Settings → Accessibility → Lies Buster chip. Android will not let an app do
+// this quietly, and it should not.
+//
+// ── Why the tap is heard by a window, and not by an event ────────────────────
+//
+// The service used to wait to be TOLD that something was pressed. On Android that
+// call only ever comes for a view that says it can be clicked. A plain line of
+// message text in WhatsApp, Instagram, TikTok, LinkedIn, Discord or a dating app
+// is not clickable, so a tap on it sends NOTHING — no event, no callback, no
+// error — and no amount of care inside a handler can answer a call that was never
+// made. That is why the pill appeared in some apps and stayed silent in the rest,
+// and why it could not be repaired from inside the handler however it was written.
+//
+// So the service no longer waits to be told. It keeps one almost invisible window
+// the size of a crumb in the corner of the screen, with FLAG_WATCH_OUTSIDE_TOUCH:
+// Android then reports every touch that lands anywhere ELSE on the display, with
+// its coordinates, and the touch still reaches the app underneath, untouched. One
+// tap on a message in any app is therefore heard — with no event from that app, no
+// selection, no menu, and nothing taken away from it.
+//
+// The point is then followed down the screen's own tree of boxes to the word under
+// it, and the block that word sits in is the message. Every app on Android is such
+// a tree, which is the one thing they all have in common.
 //
 // The decision this class makes — is this a message worth offering, and which
 // one? — is held against the shipped source by tests/selection-chip.test.mjs,
@@ -61,26 +83,46 @@ class SelectionService : AccessibilityService() {
 
     private val main = Handler(Looper.getMainLooper())
 
-    // One pill, reused. Kept after it is removed from the window so the next
-    // selection does not rebuild it.
-    private var chip: LinearLayout? = null
-    private var chipAction: TextView? = null
-    private var chipLabel: TextView? = null
+    // What was caught: the words, where they sit on the screen, and the app they
+    // came from. The rect is what gets lit gold, so the pill can never be about a
+    // message the person did not touch.
+    private data class Caught(val text: String, val bounds: Rect?, val pkg: String?)
 
-    // The words the pill currently carries, and the last words it was shown for,
+    // The message the pill currently carries, and the last words it was shown for,
     // so dragging a selection handle does not re-offer the same range twice.
-    private var pending: String? = null
+    private var pending: Caught? = null
     private var lastOffered: String? = null
 
     // How many nodes this one answer has looked at, so a tap in a heavy screen
     // is answered as fast as a tap in a light one.
     private var visited = 0
 
+    // One pill, reused. Kept after it is removed from the window so the next
+    // selection does not rebuild it.
+    private var chip: LinearLayout? = null
+    private var chipAction: TextView? = null
+    private var chipLabel: TextView? = null
     private val hideChipLater = Runnable { hideChip() }
 
-    // The coin that floats over every other app, the window it lives in, and
-    // where the finger first touched it. See the coin section below: it is the
-    // only way into an app whose text cannot be clicked, which is most of them.
+    // The gold light over the caught message itself. It is the proof of what was
+    // read: the words on the screen are outlined, in the brand's own gold, for as
+    // long as the pill is up.
+    private var glow: View? = null
+    private val fadeGlow = Runnable { detachGlow() }
+
+    // ── The tap listener ──────────────────────────────────────────────────────
+    //
+    // A crumb of a window in the corner of the screen. It is never touched itself;
+    // its whole job is to make Android say where every other touch landed. See the
+    // note above: this is the only way to hear a tap that the app underneath never
+    // reports.
+    private var listener: View? = null
+    private var tapCaught: Caught? = null
+    private val settleTap = Runnable { showPendingTap() }
+
+    // The coin that floats over every other app: the visible handle for the whole
+    // feature, and the way in for a screen whose touches a ROM refuses to report
+    // through the listener. See the coin section below.
     private var coin: View? = null
     private var coinParams: WindowManager.LayoutParams? = null
     private var coinDownX = 0f
@@ -108,7 +150,11 @@ class SelectionService : AccessibilityService() {
         // before the own-app return below, because that return is exactly the
         // case the coin has to be taken down for.
         if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
-            if (from == packageName) hideCoin() else showCoin()
+            if (from == packageName) {
+                if (isOurScreen(event)) hideCoin()
+            } else {
+                showCoin()
+            }
         }
         // The service is offered in every app now, so the one place a selection
         // is never a message is excluded here: Lies Buster itself, where
@@ -118,18 +164,23 @@ class SelectionService : AccessibilityService() {
             // Every tap, every long press and every selection change is asked,
             // because which of the three an app sends differs by app — and a tap
             // that selects nothing at all still carries the message under the
-            // finger. A tap is the commonest thing a person does in a chat, and
-            // it used to raise nothing.
+            // finger. This is the second way in: the listener below hears the
+            // touches that raise none of these.
             AccessibilityEvent.TYPE_VIEW_TEXT_SELECTION_CHANGED,
             AccessibilityEvent.TYPE_VIEW_LONG_CLICKED,
             AccessibilityEvent.TYPE_VIEW_CLICKED -> offerSelection(event)
             // The chat moved under the pill: it is no longer beside the message
             // it was drawn for, and a pill left behind by a scroll points at a
-            // stranger's words. It goes instead.
-            AccessibilityEvent.TYPE_VIEW_SCROLLED -> hideChip()
+            // stranger's words. It goes instead — and a touch that turns out to
+            // be a swipe is never offered at all.
+            AccessibilityEvent.TYPE_VIEW_SCROLLED -> {
+                cancelPendingTap()
+                hideChip()
+            }
             // A new screen is a new conversation: the same words in a different
             // chat must be offered again rather than held back as a repeat.
             AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> {
+                cancelPendingTap()
                 lastOffered = null
                 hideChip()
             }
@@ -137,35 +188,294 @@ class SelectionService : AccessibilityService() {
         }
     }
 
-    // ── The coin ──────────────────────────────────────────────────────────────
-    //
-    // Everything above waits to be told that something was pressed. On Android
-    // that call only ever comes for a view that says it can be clicked. A plain
-    // line of message text in WhatsApp, Instagram, TikTok, LinkedIn, Discord or
-    // a dating app is not clickable, so a tap on it sends NOTHING — no event, no
-    // callback, no error — and no amount of care in a handler can answer a call
-    // that was never made. That is why the pill appeared in some apps and stayed
-    // silent in the rest, and why it could not be repaired from inside the
-    // handler however it was written.
-    //
-    // So the service no longer waits to be told. It floats one small gold coin
-    // over the screen and reads the message UNDER THE COIN the moment the person
-    // lets go of it. No event, no selection, no menu: slide the coin onto the
-    // words, lift the finger, and the words are read. Every app's screen is a
-    // tree of boxes, and a box can be found from a point on the screen alone —
-    // that is the one thing every app on Android has in common.
-    //
-    // The gesture is the one everyone already knows from a magnifying glass: you
-    // move the glass over the page, not the page under the glass. While it moves,
-    // the message under it is shown, so the person can see what they have caught
-    // before they let go.
+    // Whether the window in front is Lies Buster's own screen, as opposed to one
+    // of this service's own overlays reporting a change. Answered generously: an
+    // event that cannot say is taken as ours, so the coin is never left floating
+    // over the app's own message box.
+    private fun isOurScreen(event: AccessibilityEvent): Boolean =
+        try {
+            event.className?.toString()?.contains("MainActivity") == true
+        } catch (e: Throwable) {
+            true
+        }
+
+    // ── One tap, anywhere ─────────────────────────────────────────────────────
+
     override fun onServiceConnected() {
         super.onServiceConnected()
-        // The coin is the way in, so it is there the instant the service is
-        // switched on. No second permission, no second switch, nothing to find.
+        // Both ways in are ready the instant the service is switched on. No second
+        // permission, no second switch, nothing to find.
+        showListener()
         showCoin()
     }
 
+    private fun showListener() {
+        if (listener?.isAttachedToWindow == true) return
+        val manager = windowManager ?: return
+        val view = listener ?: View(this).also {
+            // A crumb, not a cover: it must never sit over anything the person
+            // wants to touch, and it must be visible enough for the system to
+            // report the touches that fall outside it.
+            it.setBackgroundColor(Color.argb(1, 0, 0, 0))
+            it.setOnTouchListener(listenTouch)
+            listener = it
+        }
+        val params = WindowManager.LayoutParams(
+            dp(LISTENER_SIZE),
+            dp(LISTENER_SIZE),
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
+                WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT
+        )
+        params.gravity = Gravity.TOP or Gravity.START
+        params.x = 0
+        params.y = 0
+        try {
+            if (!view.isAttachedToWindow) manager.addView(view, params)
+        } catch (e: Throwable) {
+            // A window the system refuses must cost the listener, never the
+            // service: the coin is still there.
+            Log.e(TAG, "The tap listener could not be shown", e)
+            listener = null
+        }
+    }
+
+    // Every touch that lands anywhere but on the crumb. Android reports only where
+    // the finger went down, which is exactly what is needed: the app underneath
+    // still receives the whole gesture, untouched, so nothing about the chat
+    // changes because Lies Buster is watching.
+    private val listenTouch = View.OnTouchListener { view, event ->
+        if (event.actionMasked != MotionEvent.ACTION_OUTSIDE) return@OnTouchListener false
+        val loc = IntArray(2)
+        try {
+            view.getLocationOnScreen(loc)
+        } catch (e: Throwable) {
+            // A window that cannot say where it is: the raw point still stands.
+        }
+        // The point in the screen's own coordinates — the same space the
+        // accessibility tree reports its boxes in. No window maths, so no status
+        // bar and no inset can ever shift it onto the wrong message.
+        val x = if (event.rawX != 0f || event.rawY != 0f) event.rawX else event.x + loc[0]
+        val y = if (event.rawX != 0f || event.rawY != 0f) event.rawY else event.y + loc[1]
+        onTapAt(x.toInt(), y.toInt())
+        true
+    }
+
+    // A finger went down somewhere. The message is read NOW, while the screen is
+    // exactly as the person saw it — before the app underneath reacts to the tap
+    // and redraws. It is then offered a moment later, so a touch that turns into a
+    // swipe is dropped instead of flashing a pill mid-scroll.
+    private fun onTapAt(x: Int, y: Int) {
+        val caught = caughtAt(x, y)
+        if (caught == null) {
+            cancelPendingTap()
+            return
+        }
+        tapCaught = caught
+        main.removeCallbacks(settleTap)
+        main.postDelayed(settleTap, TAP_SETTLE_MS)
+    }
+
+    private fun cancelPendingTap() {
+        main.removeCallbacks(settleTap)
+        tapCaught = null
+    }
+
+    // The touch was a tap, not a swipe: the message it landed on is offered.
+    private fun showPendingTap() {
+        val caught = tapCaught ?: return
+        tapCaught = null
+        if (caught.text == lastOffered) return
+        lastOffered = caught.text
+        pending = caught
+        lastPackage = caught.pkg
+        flash(caught.bounds)
+        showChip(caught.text, caught.bounds, caught.pkg)
+    }
+
+    // The one message under a point on the screen.
+    //
+    // This is the whole point of hearing the touch: no event, no selection, no
+    // range. The screen is a tree of boxes; the deepest box holding the point is
+    // the word the finger landed on, and the message is the block that word sits
+    // in.
+    private fun caughtAt(x: Int, y: Int): Caught? {
+        val root = rootAt(x, y) ?: return null
+        val pkg = try {
+            root.packageName?.toString()
+        } catch (e: Throwable) {
+            null
+        }
+        if (pkg == packageName) return null
+        val node = nodeAt(root, x, y, 0) ?: return null
+        val hit = caughtIn(node, 0) ?: return null
+        return Caught(hit.first, hit.second ?: boundsOf(node), pkg)
+    }
+
+    // Kept as the coin's own way of asking, so the coin and the tap can never
+    // disagree about what is under them.
+    private fun messageAt(x: Int, y: Int): String? = caughtAt(x, y)?.text
+
+    // The window the point falls in.
+    //
+    // The service can see its own overlays, and asking for the active window can
+    // answer with one of them — which holds no message and would make every read
+    // come back empty. So the windows are asked in turn, and the one whose own
+    // box contains the point, and which belongs to another app, is the screen the
+    // person is actually looking at. The largest such box wins, so a keyboard or a
+    // system bar laid over the chat never answers instead of it.
+    private fun rootAt(x: Int, y: Int): AccessibilityNodeInfo? {
+        var best: AccessibilityNodeInfo? = null
+        var bestArea = 0L
+        try {
+            val all = windows
+            if (all != null) {
+                for (window in all) {
+                    val candidate = try {
+                        window.root
+                    } catch (e: Throwable) {
+                        null
+                    } ?: continue
+                    val pkg = try {
+                        candidate.packageName?.toString()
+                    } catch (e: Throwable) {
+                        null
+                    }
+                    if (pkg == null || pkg == packageName) continue
+                    val box = try {
+                        Rect().also { window.getBoundsInScreen(it) }
+                    } catch (e: Throwable) {
+                        null
+                    }
+                    val area = if (box != null && box.contains(x, y)) {
+                        box.width().toLong() * box.height().toLong()
+                    } else {
+                        0L
+                    }
+                    if (area > bestArea) {
+                        bestArea = area
+                        best = candidate
+                    }
+                }
+            }
+        } catch (e: Throwable) {
+            // Fall through to the active window.
+        }
+        if (best != null) return best
+        val active = rootInActiveWindow ?: return null
+        return try {
+            if (active.packageName?.toString() == packageName) null else active
+        } catch (e: Throwable) {
+            active
+        }
+    }
+
+    // The deepest box holding the point — the word, the emoji, the time, or the
+    // bubble itself when the whole message is a single view.
+    private fun nodeAt(node: AccessibilityNodeInfo, x: Int, y: Int, depth: Int): AccessibilityNodeInfo? {
+        if (depth > MAX_HIT_DEPTH) return null
+        val children = childCountOf(node)
+        for (index in 0 until children) {
+            val child = childAt(node, index) ?: continue
+            if (!holds(child, x, y)) continue
+            if (!isVisible(child)) continue
+            return nodeAt(child, x, y, depth + 1) ?: child
+        }
+        return null
+    }
+
+    private fun holds(node: AccessibilityNodeInfo, x: Int, y: Int): Boolean {
+        val bounds = boundsOf(node) ?: return false
+        if (bounds.width() <= 0 || bounds.height() <= 0) return false
+        return bounds.contains(x, y)
+    }
+
+    // ── The gold light over the message itself ────────────────────────────────
+    //
+    // The pill says what was caught; this shows WHERE. The block the words were
+    // read from is outlined in the brand's gold and left glowing while the pill is
+    // up, so the person can check the app read the message they meant — not the
+    // one above it, not the whole conversation — before trusting it with a tap.
+    private fun flash(rect: Rect?) {
+        val manager = windowManager ?: return
+        if (rect == null || rect.width() <= 0 || rect.height() <= 0) return
+        val view = glow ?: View(this).also { glow = it }
+        view.background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = dp(16).toFloat()
+            setColor(Color.parseColor("#2Ef0c96a"))
+            setStroke(dp(2), Color.parseColor("#E6f9e7ae"))
+        }
+        val shift = overlayTop()
+        val params = WindowManager.LayoutParams(
+            rect.width() + dp(10),
+            rect.height() + dp(10),
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT
+        )
+        params.gravity = Gravity.TOP or Gravity.START
+        params.x = rect.left - dp(5)
+        params.y = rect.top - dp(5) - shift
+        main.removeCallbacks(fadeGlow)
+        try {
+            if (!view.isAttachedToWindow) manager.addView(view, params) else manager.updateViewLayout(view, params)
+        } catch (e: Throwable) {
+            Log.e(TAG, "The caught message could not be lit", e)
+            glow = null
+            return
+        }
+        view.alpha = 0f
+        view.scaleX = 0.97f
+        view.scaleY = 0.97f
+        view.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(140)
+            .setInterpolator(DecelerateInterpolator()).start()
+        main.postDelayed(fadeGlow, GLOW_FOR_MS)
+    }
+
+    private fun detachGlow() {
+        val manager = windowManager ?: return
+        val view = glow ?: return
+        view.animate().alpha(0f).setDuration(220).withEndAction {
+            try {
+                if (view.isAttachedToWindow) manager.removeView(view)
+            } catch (e: Throwable) {
+                // A window that has already gone needs nothing.
+            }
+        }.start()
+    }
+
+    // Where this service's own overlay windows begin on the display, measured from
+    // a window that sits at its own origin. Everything drawn from a box the
+    // accessibility tree reports is shifted by it, so a pill and a glow land on the
+    // message on every phone and every ROM — including the ones that place an
+    // overlay below the status bar and the ones that place it over it.
+    private fun overlayTop(): Int {
+        val view = listener ?: return 0
+        val loc = IntArray(2)
+        return try {
+            view.getLocationOnScreen(loc)
+            loc[1]
+        } catch (e: Throwable) {
+            0
+        }
+    }
+
+    // ── The coin ──────────────────────────────────────────────────────────────
+    //
+    // The tap listener hears the touches every app reports; the coin is the handle
+    // the person can see, the thing that tells them the feature is on, and the way
+    // in on a screen whose touches a ROM refuses to report. It floats over the
+    // screen, and the message UNDER IT is read the moment the finger is lifted: no
+    // event, no selection, no menu. Slide the coin onto the words, lift, and the
+    // words are read. The gesture everyone already knows from a magnifying glass:
+    // you move the glass over the page, not the page under the glass.
     private fun prefs() = getSharedPreferences(PREF_COIN, Context.MODE_PRIVATE)
 
     private fun showCoin() {
@@ -299,15 +609,31 @@ class SelectionService : AccessibilityService() {
         prefs().edit().putInt(KEY_COIN_X, params.x).putInt(KEY_COIN_Y, params.y).apply()
     }
 
-    // The centre of the coin, in the screen's own coordinates.
+    // The centre of the coin, in the screen's own coordinates — asked of the view
+    // rather than worked out from the window's position, so no status bar, inset
+    // or ROM can ever shift the read onto a different message.
     private fun coinCentre(): Pair<Int, Int>? {
-        val params = coinParams ?: return null
-        return (params.x + dp(COIN_SIZE) / 2) to (params.y + dp(COIN_SIZE) / 2)
+        val view = coin ?: return null
+        val loc = IntArray(2)
+        return try {
+            view.getLocationOnScreen(loc)
+            val size = maxOf(view.width, dp(COIN_SIZE))
+            (loc[0] + size / 2) to (loc[1] + size / 2)
+        } catch (e: Throwable) {
+            null
+        }
     }
 
     private fun coinRect(): Rect? {
-        val params = coinParams ?: return null
-        return Rect(params.x, params.y, params.x + dp(COIN_SIZE), params.y + dp(COIN_SIZE))
+        val view = coin ?: return null
+        val loc = IntArray(2)
+        return try {
+            view.getLocationOnScreen(loc)
+            val size = maxOf(view.width, dp(COIN_SIZE))
+            Rect(loc[0], loc[1], loc[0] + size, loc[1] + size)
+        } catch (e: Throwable) {
+            null
+        }
     }
 
     // The glass moving over the page: what is under it, shown before it is taken.
@@ -319,94 +645,24 @@ class SelectionService : AccessibilityService() {
         val text = messageAt(centre.first, centre.second) ?: return
         if (text == lastOffered) return
         lastOffered = text
-        pending = text
+        pending = Caught(text, coinRect(), lastPackage)
         showChip(text, coinRect(), lastPackage)
     }
 
     // Let go, and the words under the coin are read.
     private fun captureUnderCoin() {
         val centre = coinCentre() ?: return
-        val text = messageAt(centre.first, centre.second)
-        if (text == null) {
+        val caught = caughtAt(centre.first, centre.second)
+        if (caught == null) {
             // Nothing under it: said plainly, because a silent coin looks broken.
             showHint(coinRect())
             return
         }
-        pending = text
-        lastOffered = text
-        showChip(text, coinRect(), lastPackage)
-    }
-
-    // The one message under a point on the screen.
-    //
-    // This is the whole point of the coin: no event, no selection, no range. The
-    // screen is a tree of boxes; the deepest box holding the point is the word
-    // the coin is resting on, and the message is the block that word sits in.
-    private fun messageAt(x: Int, y: Int): String? {
-        val root = windowRoot() ?: return null
-        lastPackage = try {
-            root.packageName?.toString()
-        } catch (e: Throwable) {
-            null
-        }
-        val node = nodeAt(root, x, y, 0) ?: return null
-        return messageIn(node, 0)
-    }
-
-    // The window to read.
-    //
-    // The coin is a window too, and the service can see it: asking for the active
-    // window can answer with the coin itself, which holds no message and would
-    // make every read come back empty. So the windows are asked in turn and the
-    // first one belonging to another app is read — that is the chat behind the
-    // coin, which is exactly the screen the person is looking at.
-    private fun windowRoot(): AccessibilityNodeInfo? {
-        try {
-            val all = windows
-            if (all != null) {
-                for (window in all) {
-                    val candidate = try {
-                        window.root
-                    } catch (e: Throwable) {
-                        null
-                    } ?: continue
-                    val pkg = try {
-                        candidate.packageName?.toString()
-                    } catch (e: Throwable) {
-                        null
-                    }
-                    if (pkg != null && pkg != packageName) return candidate
-                }
-            }
-        } catch (e: Throwable) {
-            // Fall through to the active window.
-        }
-        val active = rootInActiveWindow ?: return null
-        return try {
-            if (active.packageName?.toString() == packageName) null else active
-        } catch (e: Throwable) {
-            active
-        }
-    }
-
-    // The deepest box holding the point — the word, the emoji, the time, or the
-    // bubble itself when the whole message is a single view.
-    private fun nodeAt(node: AccessibilityNodeInfo, x: Int, y: Int, depth: Int): AccessibilityNodeInfo? {
-        if (depth > MAX_HIT_DEPTH) return null
-        val children = childCountOf(node)
-        for (index in 0 until children) {
-            val child = childAt(node, index) ?: continue
-            if (!holds(child, x, y)) continue
-            if (!isVisible(child)) continue
-            return nodeAt(child, x, y, depth + 1) ?: child
-        }
-        return null
-    }
-
-    private fun holds(node: AccessibilityNodeInfo, x: Int, y: Int): Boolean {
-        val bounds = boundsOf(node) ?: return false
-        if (bounds.width() <= 0 || bounds.height() <= 0) return false
-        return bounds.contains(x, y)
+        pending = caught
+        lastOffered = caught.text
+        lastPackage = caught.pkg
+        flash(caught.bounds)
+        showChip(caught.text, caught.bounds ?: coinRect(), caught.pkg)
     }
 
     // Nothing under the coin. Said in the pill, once, in the app's own words.
@@ -436,6 +692,8 @@ class SelectionService : AccessibilityService() {
         main.postDelayed(hideChipLater, VISIBLE_FOR_MS)
     }
 
+    // ── The pill ──────────────────────────────────────────────────────────────
+
     private fun offerSelection(event: AccessibilityEvent) {
         // The whole message under the finger is asked FIRST, whatever the event
         // was — a tap, a long press, a selection. That order is the whole point:
@@ -449,11 +707,19 @@ class SelectionService : AccessibilityService() {
         // node the service can walk.
         val text = listOfNotNull(messageUnderFinger(event), selectionFrom(event))
             .firstOrNull { it.length >= MIN_CHARS }
+            // Nothing in this event: the touch listener answers it instead, with
+            // the message under the point. Cancelling here would silence a tap on
+            // a clickable control that carries no words of its own.
             ?: return
+        cancelPendingTap()
         if (text == lastOffered) return
         lastOffered = text
-        pending = text
-        showChip(text, anchorFor(event), event.packageName?.toString())
+        val anchor = messageBoundsUnderFinger(event) ?: anchorFor(event)
+        val pkg = event.packageName?.toString()
+        pending = Caught(text, anchor, pkg)
+        lastPackage = pkg
+        flash(anchor)
+        showChip(text, anchor, pkg)
     }
 
     // The WHOLE message under the finger — the bubble, never the fragment of it
@@ -479,6 +745,18 @@ class SelectionService : AccessibilityService() {
             // A snapshot that will not refresh is still worth reading.
         }
         return messageIn(node, 0)
+    }
+
+    // Where the words that were just offered actually sit, so the gold light can
+    // be drawn over the message itself rather than over the word that was pressed.
+    private fun messageBoundsUnderFinger(event: AccessibilityEvent): Rect? {
+        val node = event.source ?: return null
+        try {
+            node.refresh()
+        } catch (e: Throwable) {
+            // A snapshot that will not refresh is still worth reading.
+        }
+        return caughtIn(node, 0)?.second ?: boundsOf(node)
     }
 
     // The words the person selected, asked in three places because the three
@@ -536,12 +814,16 @@ class SelectionService : AccessibilityService() {
     // where the finger landed and then climbs the tree: the first node that holds
     // a block long enough to be a message is the bubble, and the longest block in
     // it is the whole message.
-    private fun messageIn(node: AccessibilityNodeInfo, depth: Int): String? {
-        bestIn(node, depth)?.let { return it }
+    private fun messageIn(node: AccessibilityNodeInfo, depth: Int): String? =
+        caughtIn(node, depth)?.first
+
+    // The message, and the box it was read from, in one walk.
+    private fun caughtIn(node: AccessibilityNodeInfo, depth: Int): Pair<String, Rect?>? {
+        bestIn(node, depth)?.let { return it to boundsOf(node) }
         var parent = parentOf(node)
         var climbed = 0
         while (parent != null && climbed < MAX_CLIMB) {
-            bestIn(parent, depth)?.let { return it }
+            bestIn(parent, depth)?.let { return it to boundsOf(parent) }
             parent = parentOf(parent)
             climbed++
         }
@@ -834,18 +1116,24 @@ class SelectionService : AccessibilityService() {
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
         )
         val screen = resources.displayMetrics.heightPixels
         if (anchor != null) {
             // Just under the message, and above it when the message sits low
-            // enough that the pill would otherwise fall off the screen.
+            // enough that the pill would otherwise fall off the screen. The box
+            // comes from the accessibility tree and the window from the display,
+            // so it is shifted by the one offset measured above.
+            val shift = overlayTop()
+            val top = anchor.top - shift
+            val bottom = anchor.bottom - shift
             params.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-            params.y = if (anchor.bottom + dp(56) < screen) {
-                anchor.bottom + dp(8)
+            params.y = if (bottom + dp(56) < screen) {
+                bottom + dp(8)
             } else {
-                maxOf(dp(8), anchor.top - dp(56))
+                maxOf(dp(8), top - dp(56))
             }
         } else {
             // No words to sit beside: clear of the gesture bar, in reach.
@@ -862,7 +1150,7 @@ class SelectionService : AccessibilityService() {
     // on. Without it every tap pushed another copy of the activity, and the back
     // gesture then walked through stale screens.
     private fun openAnalyser() {
-        val text = pending ?: return
+        val text = pending?.text ?: return
         hideChip()
         val launch = Intent(this, MainActivity::class.java).apply {
             action = MainActivity.ACTION_ANALYSE_SELECTION
@@ -886,6 +1174,9 @@ class SelectionService : AccessibilityService() {
         // the second long press on the same message offered nothing at all — the
         // person pressed again, and the app looked broken.
         lastOffered = null
+        // The light over the message belongs to the pill: both go, together.
+        main.removeCallbacks(fadeGlow)
+        detachGlow()
         val manager = windowManager ?: return
         val view = chip ?: return
         try {
@@ -906,15 +1197,27 @@ class SelectionService : AccessibilityService() {
 
     // Another service or the system took the screen: the pill goes with it.
     override fun onInterrupt() {
+        cancelPendingTap()
         hideChip()
     }
 
     override fun onDestroy() {
+        val manager = windowManager
+        val watch = listener
+        if (manager != null && watch != null) {
+            try {
+                if (watch.isAttachedToWindow) manager.removeView(watch)
+            } catch (e: Throwable) {
+                // A window that has already gone needs nothing.
+            }
+        }
+        listener = null
         hideCoin()
         hideChip()
         chip = null
         chipAction = null
         chipLabel = null
+        glow = null
         super.onDestroy()
     }
 
@@ -927,6 +1230,20 @@ class SelectionService : AccessibilityService() {
         private const val PREF_COIN = "liesbuster_coin"
         private const val KEY_COIN_X = "coin_x"
         private const val KEY_COIN_Y = "coin_y"
+
+        // The crumb of a window that hears every touch. Small enough never to be
+        // in the way, present enough for the system to report the touches that
+        // fall outside it.
+        private const val LISTENER_SIZE = 4
+
+        // How long a touch is left to prove it was a tap and not a swipe before
+        // the message under it is offered. A drag reports a scroll inside this
+        // window, and a scroll cancels the offer — so a thumb flicking through a
+        // chat never raises a pill.
+        private const val TAP_SETTLE_MS = 220L
+
+        // How long the caught message is left glowing after the pill arrives.
+        private const val GLOW_FOR_MS = 2400L
 
         // How far into the tree a point on the screen is followed to find the
         // word under it. A message bubble is shallow; a deep list of frames is
