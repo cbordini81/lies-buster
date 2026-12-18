@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Zap } from "lucide-react";
+import { Zap, Keyboard } from "lucide-react";
 import { isNativeMobileApp } from "@/lib/nativeApp";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
@@ -16,8 +16,9 @@ const COPY = {
   en: {
     title: "Any message, from any app",
     one: "Lies Buster reads whatever you copy: WhatsApp, Messenger, Instagram, Telegram, Facebook, Messages, or your mail.",
-    share: "Or share it straight in: in any app tap Share, then choose Lies Buster.",
-    keyboard: "The Lies Buster keyboard puts a Bust this button on any chat. Turn it on in Settings, General, Keyboard, Keyboards.",
+    share: "You can share any message straight in from any app, and it lands here.",
+    keyboard: "You can type with the Lies Buster keyboard in any chat, and the message comes here ready to read.",
+    keyboardBtn: "Turn on the keyboard",
     android: {
       sub: "Bust this sits over the message you select, in any app.",
       on: "On. Bust this is ready over any message.",
@@ -29,8 +30,9 @@ const COPY = {
   it: {
     title: "Qualsiasi messaggio, da qualsiasi app",
     one: "Lies Buster legge ciò che copi: WhatsApp, Messenger, Instagram, Telegram, Facebook, Messaggi o la posta.",
-    share: "Oppure condividilo direttamente: in qualsiasi app tocca Condividi, poi scegli Lies Buster.",
-    keyboard: "La tastiera Lies Buster aggiunge un pulsante Bust this a ogni chat. Attivala in Impostazioni, Generali, Tastiera, Tastiere.",
+    share: "Puoi condividere qualsiasi messaggio direttamente da qualsiasi app: arriva qui.",
+    keyboard: "Puoi scrivere con la tastiera Lies Buster in ogni chat: il messaggio arriva qui, pronto da leggere.",
+    keyboardBtn: "Attiva la tastiera",
     android: {
       sub: "Bust this compare sopra il messaggio che selezioni, in qualsiasi app.",
       on: "Attivo. Bust this è pronto su ogni messaggio.",
@@ -42,8 +44,9 @@ const COPY = {
   es: {
     title: "Cualquier mensaje, desde cualquier app",
     one: "Lies Buster lee lo que copias: WhatsApp, Messenger, Instagram, Telegram, Facebook, Mensajes o tu correo.",
-    share: "O compártelo directamente: en cualquier app toca Compartir y elige Lies Buster.",
-    keyboard: "El teclado de Lies Buster añade un botón Bust this a cualquier chat. Actívalo en Ajustes, General, Teclado, Teclados.",
+    share: "Puedes compartir cualquier mensaje directamente desde cualquier app: llega aquí.",
+    keyboard: "Puedes escribir con el teclado de Lies Buster en cualquier chat: el mensaje llega aquí, listo para leer.",
+    keyboardBtn: "Activar el teclado",
     android: {
       sub: "Bust this aparece sobre el mensaje que seleccionas, en cualquier app.",
       on: "Activado. Bust this está listo sobre cualquier mensaje.",
@@ -67,6 +70,10 @@ export default function OneTapPanel() {
   // switch could not do anything, so it is not shown: the app says to update
   // instead of offering a button that leads nowhere.
   const bridgePresent = typeof window !== "undefined" && !!window.LiesBusterOneTap;
+  // The keyboard is switched on in the phone's own Settings, and the shell
+  // exposes the one call that opens it. So the card offers a button that goes
+  // there, instead of a path for the person to follow by hand.
+  const keyboardBridge = typeof window !== "undefined" && !!window.LiesBusterKeyboard;
   const [chipOn, setChipOn] = useState(false);
   const readChip = () => {
     try {
@@ -102,7 +109,17 @@ export default function OneTapPanel() {
             <p className="mt-2 text-[13px] leading-relaxed text-neutral-400">{text.share}</p>
           )}
           {native && !android && (
-            <p className="mt-2 text-[12px] leading-relaxed text-neutral-500">{text.keyboard}</p>
+            <p className="mt-2 text-[13px] leading-relaxed text-neutral-400">{text.keyboard}</p>
+          )}
+          {native && !android && keyboardBridge && (
+            <button
+              type="button"
+              onClick={() => { try { window.LiesBusterKeyboard.openSettings(); } catch (e) {} }}
+              className="mt-3 inline-flex items-center gap-2 rounded-lg bg-gradient-to-b from-gold-light via-gold to-gold-deep px-3 py-2 text-[13px] font-semibold text-neutral-950 active:scale-95"
+            >
+              <Keyboard className="h-3.5 w-3.5" />
+              {text.keyboardBtn}
+            </button>
           )}
         </div>
       </div>
