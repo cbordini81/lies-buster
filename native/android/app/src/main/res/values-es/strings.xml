@@ -4,11 +4,13 @@
     <string name="selection_service_label">Chip de Lies Buster</string>
     <!-- What Android shows before the person turns it on. It says plainly what
          is read and what is not. -->
-    <string name="selection_service_description">El botón que aparece sobre el mensaje que seleccionas en WhatsApp, Messenger, Mensajes o Gmail, para que Lies Buster pueda leerlo. No se lee nada hasta que seleccionas, y nada se analiza sin ti.</string>
+    <string name="selection_service_description">El botón que aparece sobre el mensaje que seleccionas en cualquier app — WhatsApp, Messenger, Instagram, Telegram, tus mensajes, tu correo, las apps de citas. No se lee nada hasta que seleccionas, y nada se analiza sin ti.</string>
     <!-- The pill itself, with the first words of the selection. -->
     <string name="selection_chip">Analizar: %1$s</string>
     <!-- Said when a picture or a file is shared with no words beside it. -->
     <string name="no_text_to_read">Esa compartición no tiene texto que leer</string>
     <!-- Shown when the phone cannot build a web view at all. -->
     <string name="webview_missing">Lies Buster necesita Android System WebView. Actualízalo en Play Store y vuelve a abrir la app.</string>
+    <!-- Said when the page never took a shared message. -->
+    <string name="share_not_delivered">Lies Buster no pudo llegar a la página. Abre la app y comparte el mensaje otra vez.</string>
 </resources>
