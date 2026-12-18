@@ -1411,7 +1411,11 @@ const appJsx = readFileSync(join(APP, 'src/App.jsx'), 'utf8');
 check(/<Route path="\/analyze" element=\{<Home \/>\} \/>/.test(appJsx), 'the /analyze route exists');
 check(/<ShareIntentReceiver \/>/.test(appJsx), 'ShareIntentReceiver is mounted');
 const receiver = readFileSync(join(APP, 'src/components/ShareIntentReceiver.jsx'), 'utf8');
-check(/navigate\("\/analyze"/.test(receiver), 'an arriving share moves the app to the analyser');
+// A share now lands on the receipt: the reading starts on its own, and the
+// answer can be sent straight back into the chat it came from. The analyser is
+// still one tap away from there.
+check(/navigate\("\/share"/.test(receiver), 'an arriving share moves the app to the receipt');
+check(/<Route path="\/share" element=\{<ShareReceipt \/>\} \/>/.test(appJsx), 'the receipt route exists');
 const home = readFileSync(join(APP, 'src/pages/Home.jsx'), 'utf8');
 check(/<Textarea[\s\S]{0,200}?id="message-text"/.test(home), 'the message box carries id="message-text"');
 // The copy route ends on screen: a message copied in an app with its own
