@@ -353,14 +353,17 @@ state exactly what was and was not tested.
     PHONE. Cost: two weeks, six uploads, and every answer given in that time was
     worthless.
 
-    Six builds went to Apple, 4.7 through 5.3. Each was reported as carrying the
-    share extension, because the source in this repository had one, the build
-    script's own checks passed, and a locally built archive contained a .appex.
-    None of it was in the package that was uploaded. Apple's own record of every
-    one of those builds — asked once, in a single request, in seconds — shows one
-    bundle of type APP and no extension at all. The extension has never been on
-    any phone, from any build, ever. Two weeks were spent fixing code that was
-    never in the parcel.
+    Six builds went to Apple, 4.7 through 5.3, and each was reported as carrying
+    the share extension. Then the same record was read again and declared to
+    show no extension at all — "one bundle of type APP and nothing else" — and
+    that reading was written down here as proof the extension had never left
+    this repository. IT WAS THE READING THAT WAS WRONG. Asked properly, Apple's
+    record of every one of those builds lists, inside the app bundle, the signed
+    paths `LiesBuster.app/PlugIns/ShareExtension.appex` and
+    `LiesBuster.app/PlugIns/LiesBusterKeyboard.appex`. The extensions were in
+    every package. An extension does not appear as its own bundle entry in this
+    API; it appears in the main bundle's entitlements map, and counting entries
+    instead of reading that map produced a confident, wrong, two-week answer.
 
     Reading the source, running a local build and reading a green run log all
     answer one question: "does this code exist here?" Not one of them answers
@@ -372,9 +375,12 @@ state exactly what was and was not tested.
         the SHIPPED artifact has been read: the store's own record of the build,
         or the .ipa/.aab that was actually uploaded. Never the source, the
         project file, the script, or the build log.
-      · For iOS that record is App Store Connect: the build's bundles, their
-        types and identifiers. If the bundle that feature needs is not listed
-        there, the feature is not on any phone, and no rebuild will put it there.
+      · For iOS that record is App Store Connect, read as
+        `GET /v1/builds/{id}?include=buildBundles` and then the bundle's
+        `attributes.entitlements` keys — those are the signed paths inside the
+        uploaded package. Read the MAP, never the count: one entry of type APP
+        that contains three `.appex` paths is a package with three extensions,
+        and counting entries reports it as a package with none.
       · Ask it FIRST — on day one of a native feature, before its first build,
         and again after every upload. It costs one request and settles what a
         week of reading code cannot.
