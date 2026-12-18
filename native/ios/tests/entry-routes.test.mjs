@@ -31,6 +31,7 @@ const read = (path) => readFileSync(path, 'utf8');
 
 const app = read(join(IOS, 'App.swift'));
 const shareVC = read(join(IOS, 'ShareViewController.swift'));
+const actionVC = read(join(IOS, 'ShareActionViewController.swift'));
 const keyboard = read(join(IOS, 'Keyboard/KeyboardViewController.swift'));
 const intent = read(join(IOS, 'BustIntent.swift'));
 const handoff = read(join(IOS, 'ShareHandoff.swift'));
@@ -112,9 +113,19 @@ const routes = [];
   // It hands over by itself, once, and never through the clipboard.
   has(shareVC, 'autoOpenIfReady()', 'opens the app without a second tap');
   has(shareVC, 'ShareLink.url(for: text)', 'carries the message in the link');
+  // A message longer than the link can carry has to be asked about, not dropped.
+  // ShareLink.url(for:) hands back the bare link for anything over the ceiling,
+  // so opening the app regardless shows an empty box with the message gone. The
+  // keyboard and the intent both ask; neither share screen did, and no check
+  // read them, so a long message was lost in silence.
+  has(shareVC, 'ShareLink.overLimit', 'asks whether the message fits the link');
+  has(shareVC, '!overLimit', 'and does not open the app on one it cannot carry');
+  has(actionVC, 'ShareLink.overLimit', 'the action entry asks the same question');
+  // It never READS the board — that is what raised iOS's paste question on
+  // arrival. A write behind an explicit tap is the Copy the button promises.
   ok(
-    !/UIPasteboard/.test(shareVC),
-    'the extension never touches the clipboard: the share is the only carrier'
+    !/UIPasteboard\.general\.string\s*(?!\s*=)/.test(shareVC),
+    'the extension never reads the clipboard: the share is the only carrier'
   );
   has(shareVC, 'application.open(url, options: [:])', 'launches through UIApplication, the only call that answers');
 
