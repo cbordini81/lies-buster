@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_text_to_read">Quella condivisione non ha testo da leggere</string>
+    <string name="selection_chip">Analizza: %1$s</string>
+    <string name="selection_service_description">Il pulsante che appare sopra il messaggio che selezioni in qualsiasi app — WhatsApp, Messenger, Instagram, Telegram, i tuoi messaggi, la posta, le app di incontri. Nulla viene letto finché non selezioni, e nulla viene analizzato senza di te.</string>
+    <string name="selection_service_label">Chip di Lies Buster</string>
+    <string name="share_not_delivered">Lies Buster non ha raggiunto la pagina. Apri l\'app e condividi di nuovo il messaggio.</string>
+    <string name="webview_missing">Lies Buster richiede Android System WebView. Aggiornalo dal Play Store, poi riapri l\'app.</string>
+</resources>

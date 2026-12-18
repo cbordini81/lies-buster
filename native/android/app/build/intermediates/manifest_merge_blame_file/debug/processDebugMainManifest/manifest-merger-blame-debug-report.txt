@@ -1,0 +1,351 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.liesbuster.app"
+4    android:versionCode="1797607354"
+5    android:versionName="1.0.1797607354" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="24"
+9        android:targetSdkVersion="36" />
+10
+11    <uses-permission android:name="android.permission.INTERNET" />
+11-->/app/native/android/app/src/main/AndroidManifest.xml:4:5-67
+11-->/app/native/android/app/src/main/AndroidManifest.xml:4:22-64
+12    <!-- Required to sell the subscriptions through Google Play Billing. -->
+13    <uses-permission android:name="com.android.vending.BILLING" />
+13-->/app/native/android/app/src/main/AndroidManifest.xml:6:5-67
+13-->/app/native/android/app/src/main/AndroidManifest.xml:6:22-64
+14
+15    <queries>
+15-->[com.android.billingclient:billing:8.0.0] /root/.gradle/caches/8.13/transforms/90a6d39ee3e4ec53a717fb2e5e206384/transformed/billing-8.0.0/AndroidManifest.xml:12:5-19:15
+16        <intent>
+16-->[com.android.billingclient:billing:8.0.0] /root/.gradle/caches/8.13/transforms/90a6d39ee3e4ec53a717fb2e5e206384/transformed/billing-8.0.0/AndroidManifest.xml:13:9-15:18
+17            <action android:name="com.android.vending.billing.InAppBillingService.BIND" />
+17-->[com.android.billingclient:billing:8.0.0] /root/.gradle/caches/8.13/transforms/90a6d39ee3e4ec53a717fb2e5e206384/transformed/billing-8.0.0/AndroidManifest.xml:14:13-91
+17-->[com.android.billingclient:billing:8.0.0] /root/.gradle/caches/8.13/transforms/90a6d39ee3e4ec53a717fb2e5e206384/transformed/billing-8.0.0/AndroidManifest.xml:14:21-88
+18        </intent>
+19        <intent>
+19-->[com.android.billingclient:billing:8.0.0] /root/.gradle/caches/8.13/transforms/90a6d39ee3e4ec53a717fb2e5e206384/transformed/billing-8.0.0/AndroidManifest.xml:16:9-18:18
+20            <action android:name="com.google.android.apps.play.billingtestcompanion.BillingOverrideService.BIND" />
+20-->[com.android.billingclient:billing:8.0.0] /root/.gradle/caches/8.13/transforms/90a6d39ee3e4ec53a717fb2e5e206384/transformed/billing-8.0.0/AndroidManifest.xml:17:13-116
+20-->[com.android.billingclient:billing:8.0.0] /root/.gradle/caches/8.13/transforms/90a6d39ee3e4ec53a717fb2e5e206384/transformed/billing-8.0.0/AndroidManifest.xml:17:21-113
+21        </intent>
+22    </queries>
+23
+24    <permission
+24-->[androidx.core:core:1.13.0] /root/.gradle/caches/8.13/transforms/c330cb85f40bf48cf92929a44c770aff/transformed/core-1.13.0/AndroidManifest.xml:22:5-24:47
+25        android:name="com.liesbuster.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+25-->[androidx.core:core:1.13.0] /root/.gradle/caches/8.13/transforms/c330cb85f40bf48cf92929a44c770aff/transformed/core-1.13.0/AndroidManifest.xml:23:9-81
+26        android:protectionLevel="signature" />
+26-->[androidx.core:core:1.13.0] /root/.gradle/caches/8.13/transforms/c330cb85f40bf48cf92929a44c770aff/transformed/core-1.13.0/AndroidManifest.xml:24:9-44
+27
+28    <uses-permission android:name="com.liesbuster.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" /> <!-- Although the *SdkVersion is captured in gradle build files, this is required for non gradle builds -->
+28-->[androidx.core:core:1.13.0] /root/.gradle/caches/8.13/transforms/c330cb85f40bf48cf92929a44c770aff/transformed/core-1.13.0/AndroidManifest.xml:26:5-97
+28-->[androidx.core:core:1.13.0] /root/.gradle/caches/8.13/transforms/c330cb85f40bf48cf92929a44c770aff/transformed/core-1.13.0/AndroidManifest.xml:26:22-94
+29    <!-- <uses-sdk android:minSdkVersion="14"/> -->
+30    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+30-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /root/.gradle/caches/8.13/transforms/ae66b6c7cfda1dc2651dd6a659c1f864/transformed/transport-backend-cct-3.1.8/AndroidManifest.xml:24:5-79
+30-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /root/.gradle/caches/8.13/transforms/ae66b6c7cfda1dc2651dd6a659c1f864/transformed/transport-backend-cct-3.1.8/AndroidManifest.xml:24:22-76
+31
+32    <application
+32-->/app/native/android/app/src/main/AndroidManifest.xml:8:5-94:19
+33        android:allowBackup="false"
+33-->/app/native/android/app/src/main/AndroidManifest.xml:9:9-36
+34        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+34-->[androidx.core:core:1.13.0] /root/.gradle/caches/8.13/transforms/c330cb85f40bf48cf92929a44c770aff/transformed/core-1.13.0/AndroidManifest.xml:28:18-86
+35        android:debuggable="true"
+36        android:enableOnBackInvokedCallback="true"
+36-->/app/native/android/app/src/main/AndroidManifest.xml:15:9-51
+37        android:extractNativeLibs="false"
+38        android:icon="@drawable/ic_launcher"
+38-->/app/native/android/app/src/main/AndroidManifest.xml:10:9-45
+39        android:label="@string/app_name"
+39-->/app/native/android/app/src/main/AndroidManifest.xml:11:9-41
+40        android:supportsRtl="true"
+40-->/app/native/android/app/src/main/AndroidManifest.xml:12:9-35
+41        android:theme="@style/Theme.LiesBuster"
+41-->/app/native/android/app/src/main/AndroidManifest.xml:14:9-48
+42        android:usesCleartextTraffic="false" >
+42-->/app/native/android/app/src/main/AndroidManifest.xml:13:9-45
+43        <activity
+43-->/app/native/android/app/src/main/AndroidManifest.xml:17:9-74:20
+44            android:name="com.liesbuster.app.MainActivity"
+44-->/app/native/android/app/src/main/AndroidManifest.xml:18:13-41
+45            android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
+45-->/app/native/android/app/src/main/AndroidManifest.xml:20:13-81
+46            android:exported="true"
+46-->/app/native/android/app/src/main/AndroidManifest.xml:19:13-36
+47            android:launchMode="singleTop"
+47-->/app/native/android/app/src/main/AndroidManifest.xml:21:13-43
+48            android:theme="@style/Theme.LiesBuster"
+48-->/app/native/android/app/src/main/AndroidManifest.xml:23:13-52
+49            android:windowSoftInputMode="adjustResize" >
+49-->/app/native/android/app/src/main/AndroidManifest.xml:22:13-55
+50            <intent-filter>
+50-->/app/native/android/app/src/main/AndroidManifest.xml:24:13-27:29
+51                <action android:name="android.intent.action.MAIN" />
+51-->/app/native/android/app/src/main/AndroidManifest.xml:25:17-69
+51-->/app/native/android/app/src/main/AndroidManifest.xml:25:25-66
+52
+53                <category android:name="android.intent.category.LAUNCHER" />
+53-->/app/native/android/app/src/main/AndroidManifest.xml:26:17-77
+53-->/app/native/android/app/src/main/AndroidManifest.xml:26:27-74
+54            </intent-filter>
+55            <!--
+56                 "Share to Lies Buster" in the phone's own share sheet. The text
+57                 is never analysed here — the app opens with it already in the
+58                 box and the person taps Analyze there.
+59
+60                 text/html is listed beside text/plain because a share from a
+61                 browser, Mail or a rich-text app arrives as text/html, and with
+62                 only text/plain declared the entry is missing from those share
+63                 sheets — the Android version of the fault that hid the iOS entry
+64                 from every app. EXTRA_TEXT carries the words in both cases.
+65            -->
+66            <intent-filter>
+66-->/app/native/android/app/src/main/AndroidManifest.xml:37:13-63:29
+67                <action android:name="android.intent.action.SEND" />
+67-->/app/native/android/app/src/main/AndroidManifest.xml:38:17-69
+67-->/app/native/android/app/src/main/AndroidManifest.xml:38:25-66
+68                <action android:name="android.intent.action.SEND_MULTIPLE" />
+68-->/app/native/android/app/src/main/AndroidManifest.xml:39:17-78
+68-->/app/native/android/app/src/main/AndroidManifest.xml:39:25-75
+69
+70                <category android:name="android.intent.category.DEFAULT" />
+70-->/app/native/android/app/src/main/AndroidManifest.xml:40:17-76
+70-->/app/native/android/app/src/main/AndroidManifest.xml:40:27-73
+71
+72                <data android:mimeType="text/plain" />
+72-->/app/native/android/app/src/main/AndroidManifest.xml:41:17-55
+72-->/app/native/android/app/src/main/AndroidManifest.xml:41:23-52
+73                <data android:mimeType="text/html" />
+73-->/app/native/android/app/src/main/AndroidManifest.xml:41:17-55
+73-->/app/native/android/app/src/main/AndroidManifest.xml:41:23-52
+74                <!--
+75                     Instagram, WhatsApp, Telegram and Facebook never send a
+76                     photo post as text. They send the picture as the item and
+77                     the caption beside it, in EXTRA_TEXT, under image/* — and a
+78                     reel under video/*. With only text/plain declared the entry
+79                     was missing from those share sheets entirely, which is the
+80                     same fault that hid the iOS entry: a rule that covered the
+81                     one thing those apps never send.
+82
+83                     The caption is what is read; the picture itself is ignored,
+84                     because the app reads words. A share with no caption opens
+85                     the app with an empty box rather than an error.
+86                -->
+87                <data android:mimeType="image/*" />
+87-->/app/native/android/app/src/main/AndroidManifest.xml:41:17-55
+87-->/app/native/android/app/src/main/AndroidManifest.xml:41:23-52
+88                <data android:mimeType="video/*" />
+88-->/app/native/android/app/src/main/AndroidManifest.xml:41:17-55
+88-->/app/native/android/app/src/main/AndroidManifest.xml:41:23-52
+89                <!--
+90                     Every other type as well. An app sharing a voice note, a
+91                     contact, a document, a story or a link names a type no list
+92                     here could have predicted, and an entry that names only the
+93                     common ones is missing from exactly those share sheets. The
+94                     words are still the only thing read: a share that carries
+95                     none says so, instead of opening an empty box.
+96                -->
+97                <data android:mimeType="*/*" />
+97-->/app/native/android/app/src/main/AndroidManifest.xml:41:17-55
+97-->/app/native/android/app/src/main/AndroidManifest.xml:41:23-52
+98            </intent-filter>
+99            <!--
+100                 The text-selection menu of every other app: select a message in
+101                 WhatsApp, Gmail, Messages or Chrome and "Lies Buster" is one of
+102                 the options on the selection bar. That is the entry the owner
+103                 asked for — no copy, no switching apps by hand. Same rule as the
+104                 share sheet: the text only lands in the box.
+105            -->
+106            <intent-filter>
+106-->/app/native/android/app/src/main/AndroidManifest.xml:69:13-73:29
+107                <action android:name="android.intent.action.PROCESS_TEXT" />
+107-->/app/native/android/app/src/main/AndroidManifest.xml:70:17-77
+107-->/app/native/android/app/src/main/AndroidManifest.xml:70:25-74
+108
+109                <category android:name="android.intent.category.DEFAULT" />
+109-->/app/native/android/app/src/main/AndroidManifest.xml:40:17-76
+109-->/app/native/android/app/src/main/AndroidManifest.xml:40:27-73
+110
+111                <data android:mimeType="text/plain" />
+111-->/app/native/android/app/src/main/AndroidManifest.xml:41:17-55
+111-->/app/native/android/app/src/main/AndroidManifest.xml:41:23-52
+112            </intent-filter>
+113        </activity>
+114
+115        <!--
+116             The chip over a message selected inside another app: the one way an
+117             app can be present on another app's own screen on Android.
+118
+119             Android starts nothing here until the person turns it on themselves,
+120             in Settings → Accessibility, and it is bound to the system alone. The
+121             config it is declared with names the only apps it may see.
+122        -->
+123        <service
+123-->/app/native/android/app/src/main/AndroidManifest.xml:82:9-93:19
+124            android:name="com.liesbuster.app.SelectionService"
+124-->/app/native/android/app/src/main/AndroidManifest.xml:83:13-45
+125            android:exported="true"
+125-->/app/native/android/app/src/main/AndroidManifest.xml:84:13-36
+126            android:label="@string/selection_service_label"
+126-->/app/native/android/app/src/main/AndroidManifest.xml:85:13-60
+127            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE" >
+127-->/app/native/android/app/src/main/AndroidManifest.xml:86:13-79
+128            <intent-filter>
+128-->/app/native/android/app/src/main/AndroidManifest.xml:87:13-89:29
+129                <action android:name="android.accessibilityservice.AccessibilityService" />
+129-->/app/native/android/app/src/main/AndroidManifest.xml:88:17-92
+129-->/app/native/android/app/src/main/AndroidManifest.xml:88:25-89
+130            </intent-filter>
+131
+132            <meta-data
+132-->/app/native/android/app/src/main/AndroidManifest.xml:90:13-92:61
+133                android:name="android.accessibilityservice"
+133-->/app/native/android/app/src/main/AndroidManifest.xml:91:17-60
+134                android:resource="@xml/selection_service" />
+134-->/app/native/android/app/src/main/AndroidManifest.xml:92:17-58
+135        </service>
+136
+137        <meta-data
+137-->[com.android.billingclient:billing:8.0.0] /root/.gradle/caches/8.13/transforms/90a6d39ee3e4ec53a717fb2e5e206384/transformed/billing-8.0.0/AndroidManifest.xml:22:9-24:37
+138            android:name="com.google.android.play.billingclient.version"
+138-->[com.android.billingclient:billing:8.0.0] /root/.gradle/caches/8.13/transforms/90a6d39ee3e4ec53a717fb2e5e206384/transformed/billing-8.0.0/AndroidManifest.xml:23:13-73
+139            android:value="8.0.0" />
+139-->[com.android.billingclient:billing:8.0.0] /root/.gradle/caches/8.13/transforms/90a6d39ee3e4ec53a717fb2e5e206384/transformed/billing-8.0.0/AndroidManifest.xml:24:13-34
+140
+141        <activity
+141-->[com.android.billingclient:billing:8.0.0] /root/.gradle/caches/8.13/transforms/90a6d39ee3e4ec53a717fb2e5e206384/transformed/billing-8.0.0/AndroidManifest.xml:26:9-30:75
+142            android:name="com.android.billingclient.api.ProxyBillingActivity"
+142-->[com.android.billingclient:billing:8.0.0] /root/.gradle/caches/8.13/transforms/90a6d39ee3e4ec53a717fb2e5e206384/transformed/billing-8.0.0/AndroidManifest.xml:27:13-78
+143            android:configChanges="keyboard|keyboardHidden|screenLayout|screenSize|orientation"
+143-->[com.android.billingclient:billing:8.0.0] /root/.gradle/caches/8.13/transforms/90a6d39ee3e4ec53a717fb2e5e206384/transformed/billing-8.0.0/AndroidManifest.xml:28:13-96
+144            android:exported="false"
+144-->[com.android.billingclient:billing:8.0.0] /root/.gradle/caches/8.13/transforms/90a6d39ee3e4ec53a717fb2e5e206384/transformed/billing-8.0.0/AndroidManifest.xml:29:13-37
+145            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+145-->[com.android.billingclient:billing:8.0.0] /root/.gradle/caches/8.13/transforms/90a6d39ee3e4ec53a717fb2e5e206384/transformed/billing-8.0.0/AndroidManifest.xml:30:13-72
+146        <activity
+146-->[com.android.billingclient:billing:8.0.0] /root/.gradle/caches/8.13/transforms/90a6d39ee3e4ec53a717fb2e5e206384/transformed/billing-8.0.0/AndroidManifest.xml:31:9-35:75
+147            android:name="com.android.billingclient.api.ProxyBillingActivityV2"
+147-->[com.android.billingclient:billing:8.0.0] /root/.gradle/caches/8.13/transforms/90a6d39ee3e4ec53a717fb2e5e206384/transformed/billing-8.0.0/AndroidManifest.xml:32:13-80
+148            android:configChanges="keyboard|keyboardHidden|screenLayout|screenSize|orientation"
+148-->[com.android.billingclient:billing:8.0.0] /root/.gradle/caches/8.13/transforms/90a6d39ee3e4ec53a717fb2e5e206384/transformed/billing-8.0.0/AndroidManifest.xml:33:13-96
+149            android:exported="false"
+149-->[com.android.billingclient:billing:8.0.0] /root/.gradle/caches/8.13/transforms/90a6d39ee3e4ec53a717fb2e5e206384/transformed/billing-8.0.0/AndroidManifest.xml:34:13-37
+150            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+150-->[com.android.billingclient:billing:8.0.0] /root/.gradle/caches/8.13/transforms/90a6d39ee3e4ec53a717fb2e5e206384/transformed/billing-8.0.0/AndroidManifest.xml:35:13-72
+151        <activity
+151-->[com.google.android.gms:play-services-base:18.5.0] /root/.gradle/caches/8.13/transforms/aaf6971f4842a2d8ce070c4690e04b99/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:9-173
+152            android:name="com.google.android.gms.common.api.GoogleApiActivity"
+152-->[com.google.android.gms:play-services-base:18.5.0] /root/.gradle/caches/8.13/transforms/aaf6971f4842a2d8ce070c4690e04b99/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:19-85
+153            android:exported="false"
+153-->[com.google.android.gms:play-services-base:18.5.0] /root/.gradle/caches/8.13/transforms/aaf6971f4842a2d8ce070c4690e04b99/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:146-170
+154            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+154-->[com.google.android.gms:play-services-base:18.5.0] /root/.gradle/caches/8.13/transforms/aaf6971f4842a2d8ce070c4690e04b99/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:86-145
+155
+156        <meta-data
+156-->[com.google.android.gms:play-services-basement:18.4.0] /root/.gradle/caches/8.13/transforms/458720883891829c222b8b6179a9e9b4/transformed/play-services-basement-18.4.0/AndroidManifest.xml:6:9-122
+157            android:name="com.google.android.gms.version"
+157-->[com.google.android.gms:play-services-basement:18.4.0] /root/.gradle/caches/8.13/transforms/458720883891829c222b8b6179a9e9b4/transformed/play-services-basement-18.4.0/AndroidManifest.xml:6:20-65
+158            android:value="@integer/google_play_services_version" />
+158-->[com.google.android.gms:play-services-basement:18.4.0] /root/.gradle/caches/8.13/transforms/458720883891829c222b8b6179a9e9b4/transformed/play-services-basement-18.4.0/AndroidManifest.xml:6:66-119
+159
+160        <provider
+160-->[androidx.emoji2:emoji2:1.3.0] /root/.gradle/caches/8.13/transforms/b85b0941617e5ed44eaccad5c44b8ad5/transformed/emoji2-1.3.0/AndroidManifest.xml:24:9-32:20
+161            android:name="androidx.startup.InitializationProvider"
+161-->[androidx.emoji2:emoji2:1.3.0] /root/.gradle/caches/8.13/transforms/b85b0941617e5ed44eaccad5c44b8ad5/transformed/emoji2-1.3.0/AndroidManifest.xml:25:13-67
+162            android:authorities="com.liesbuster.app.androidx-startup"
+162-->[androidx.emoji2:emoji2:1.3.0] /root/.gradle/caches/8.13/transforms/b85b0941617e5ed44eaccad5c44b8ad5/transformed/emoji2-1.3.0/AndroidManifest.xml:26:13-68
+163            android:exported="false" >
+163-->[androidx.emoji2:emoji2:1.3.0] /root/.gradle/caches/8.13/transforms/b85b0941617e5ed44eaccad5c44b8ad5/transformed/emoji2-1.3.0/AndroidManifest.xml:27:13-37
+164            <meta-data
+164-->[androidx.emoji2:emoji2:1.3.0] /root/.gradle/caches/8.13/transforms/b85b0941617e5ed44eaccad5c44b8ad5/transformed/emoji2-1.3.0/AndroidManifest.xml:29:13-31:52
+165                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+165-->[androidx.emoji2:emoji2:1.3.0] /root/.gradle/caches/8.13/transforms/b85b0941617e5ed44eaccad5c44b8ad5/transformed/emoji2-1.3.0/AndroidManifest.xml:30:17-75
+166                android:value="androidx.startup" />
+166-->[androidx.emoji2:emoji2:1.3.0] /root/.gradle/caches/8.13/transforms/b85b0941617e5ed44eaccad5c44b8ad5/transformed/emoji2-1.3.0/AndroidManifest.xml:31:17-49
+167            <meta-data
+167-->[androidx.lifecycle:lifecycle-process:2.6.2] /root/.gradle/caches/8.13/transforms/cd6ff9462f374f92c19455e9df7c166b/transformed/lifecycle-process-2.6.2/AndroidManifest.xml:29:13-31:52
+168                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+168-->[androidx.lifecycle:lifecycle-process:2.6.2] /root/.gradle/caches/8.13/transforms/cd6ff9462f374f92c19455e9df7c166b/transformed/lifecycle-process-2.6.2/AndroidManifest.xml:30:17-78
+169                android:value="androidx.startup" />
+169-->[androidx.lifecycle:lifecycle-process:2.6.2] /root/.gradle/caches/8.13/transforms/cd6ff9462f374f92c19455e9df7c166b/transformed/lifecycle-process-2.6.2/AndroidManifest.xml:31:17-49
+170            <meta-data
+170-->[androidx.profileinstaller:profileinstaller:1.3.1] /root/.gradle/caches/8.13/transforms/0b91a2224bae560258959971738396b5/transformed/profileinstaller-1.3.1/AndroidManifest.xml:29:13-31:52
+171                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+171-->[androidx.profileinstaller:profileinstaller:1.3.1] /root/.gradle/caches/8.13/transforms/0b91a2224bae560258959971738396b5/transformed/profileinstaller-1.3.1/AndroidManifest.xml:30:17-85
+172                android:value="androidx.startup" />
+172-->[androidx.profileinstaller:profileinstaller:1.3.1] /root/.gradle/caches/8.13/transforms/0b91a2224bae560258959971738396b5/transformed/profileinstaller-1.3.1/AndroidManifest.xml:31:17-49
+173        </provider>
+174
+175        <receiver
+175-->[androidx.profileinstaller:profileinstaller:1.3.1] /root/.gradle/caches/8.13/transforms/0b91a2224bae560258959971738396b5/transformed/profileinstaller-1.3.1/AndroidManifest.xml:34:9-52:20
+176            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+176-->[androidx.profileinstaller:profileinstaller:1.3.1] /root/.gradle/caches/8.13/transforms/0b91a2224bae560258959971738396b5/transformed/profileinstaller-1.3.1/AndroidManifest.xml:35:13-76
+177            android:directBootAware="false"
+177-->[androidx.profileinstaller:profileinstaller:1.3.1] /root/.gradle/caches/8.13/transforms/0b91a2224bae560258959971738396b5/transformed/profileinstaller-1.3.1/AndroidManifest.xml:36:13-44
+178            android:enabled="true"
+178-->[androidx.profileinstaller:profileinstaller:1.3.1] /root/.gradle/caches/8.13/transforms/0b91a2224bae560258959971738396b5/transformed/profileinstaller-1.3.1/AndroidManifest.xml:37:13-35
+179            android:exported="true"
+179-->[androidx.profileinstaller:profileinstaller:1.3.1] /root/.gradle/caches/8.13/transforms/0b91a2224bae560258959971738396b5/transformed/profileinstaller-1.3.1/AndroidManifest.xml:38:13-36
+180            android:permission="android.permission.DUMP" >
+180-->[androidx.profileinstaller:profileinstaller:1.3.1] /root/.gradle/caches/8.13/transforms/0b91a2224bae560258959971738396b5/transformed/profileinstaller-1.3.1/AndroidManifest.xml:39:13-57
+181            <intent-filter>
+181-->[androidx.profileinstaller:profileinstaller:1.3.1] /root/.gradle/caches/8.13/transforms/0b91a2224bae560258959971738396b5/transformed/profileinstaller-1.3.1/AndroidManifest.xml:40:13-42:29
+182                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+182-->[androidx.profileinstaller:profileinstaller:1.3.1] /root/.gradle/caches/8.13/transforms/0b91a2224bae560258959971738396b5/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:17-91
+182-->[androidx.profileinstaller:profileinstaller:1.3.1] /root/.gradle/caches/8.13/transforms/0b91a2224bae560258959971738396b5/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:25-88
+183            </intent-filter>
+184            <intent-filter>
+184-->[androidx.profileinstaller:profileinstaller:1.3.1] /root/.gradle/caches/8.13/transforms/0b91a2224bae560258959971738396b5/transformed/profileinstaller-1.3.1/AndroidManifest.xml:43:13-45:29
+185                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+185-->[androidx.profileinstaller:profileinstaller:1.3.1] /root/.gradle/caches/8.13/transforms/0b91a2224bae560258959971738396b5/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:17-85
+185-->[androidx.profileinstaller:profileinstaller:1.3.1] /root/.gradle/caches/8.13/transforms/0b91a2224bae560258959971738396b5/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:25-82
+186            </intent-filter>
+187            <intent-filter>
+187-->[androidx.profileinstaller:profileinstaller:1.3.1] /root/.gradle/caches/8.13/transforms/0b91a2224bae560258959971738396b5/transformed/profileinstaller-1.3.1/AndroidManifest.xml:46:13-48:29
+188                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+188-->[androidx.profileinstaller:profileinstaller:1.3.1] /root/.gradle/caches/8.13/transforms/0b91a2224bae560258959971738396b5/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:17-88
+188-->[androidx.profileinstaller:profileinstaller:1.3.1] /root/.gradle/caches/8.13/transforms/0b91a2224bae560258959971738396b5/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:25-85
+189            </intent-filter>
+190            <intent-filter>
+190-->[androidx.profileinstaller:profileinstaller:1.3.1] /root/.gradle/caches/8.13/transforms/0b91a2224bae560258959971738396b5/transformed/profileinstaller-1.3.1/AndroidManifest.xml:49:13-51:29
+191                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+191-->[androidx.profileinstaller:profileinstaller:1.3.1] /root/.gradle/caches/8.13/transforms/0b91a2224bae560258959971738396b5/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:17-95
+191-->[androidx.profileinstaller:profileinstaller:1.3.1] /root/.gradle/caches/8.13/transforms/0b91a2224bae560258959971738396b5/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:25-92
+192            </intent-filter>
+193        </receiver>
+194
+195        <service
+195-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /root/.gradle/caches/8.13/transforms/ae66b6c7cfda1dc2651dd6a659c1f864/transformed/transport-backend-cct-3.1.8/AndroidManifest.xml:28:9-34:19
+196            android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
+196-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /root/.gradle/caches/8.13/transforms/ae66b6c7cfda1dc2651dd6a659c1f864/transformed/transport-backend-cct-3.1.8/AndroidManifest.xml:29:13-103
+197            android:exported="false" >
+197-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /root/.gradle/caches/8.13/transforms/ae66b6c7cfda1dc2651dd6a659c1f864/transformed/transport-backend-cct-3.1.8/AndroidManifest.xml:30:13-37
+198            <meta-data
+198-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /root/.gradle/caches/8.13/transforms/ae66b6c7cfda1dc2651dd6a659c1f864/transformed/transport-backend-cct-3.1.8/AndroidManifest.xml:31:13-33:39
+199                android:name="backend:com.google.android.datatransport.cct.CctBackendFactory"
+199-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /root/.gradle/caches/8.13/transforms/ae66b6c7cfda1dc2651dd6a659c1f864/transformed/transport-backend-cct-3.1.8/AndroidManifest.xml:32:17-94
+200                android:value="cct" />
+200-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /root/.gradle/caches/8.13/transforms/ae66b6c7cfda1dc2651dd6a659c1f864/transformed/transport-backend-cct-3.1.8/AndroidManifest.xml:33:17-36
+201        </service>
+202        <service
+202-->[com.google.android.datatransport:transport-runtime:3.1.8] /root/.gradle/caches/8.13/transforms/47baa5b6ef406669289cc626162d34a1/transformed/transport-runtime-3.1.8/AndroidManifest.xml:26:9-30:19
+203            android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService"
+203-->[com.google.android.datatransport:transport-runtime:3.1.8] /root/.gradle/caches/8.13/transforms/47baa5b6ef406669289cc626162d34a1/transformed/transport-runtime-3.1.8/AndroidManifest.xml:27:13-117
+204            android:exported="false"
+204-->[com.google.android.datatransport:transport-runtime:3.1.8] /root/.gradle/caches/8.13/transforms/47baa5b6ef406669289cc626162d34a1/transformed/transport-runtime-3.1.8/AndroidManifest.xml:28:13-37
+205            android:permission="android.permission.BIND_JOB_SERVICE" >
+205-->[com.google.android.datatransport:transport-runtime:3.1.8] /root/.gradle/caches/8.13/transforms/47baa5b6ef406669289cc626162d34a1/transformed/transport-runtime-3.1.8/AndroidManifest.xml:29:13-69
+206        </service>
+207
+208        <receiver
+208-->[com.google.android.datatransport:transport-runtime:3.1.8] /root/.gradle/caches/8.13/transforms/47baa5b6ef406669289cc626162d34a1/transformed/transport-runtime-3.1.8/AndroidManifest.xml:32:9-34:40
+209            android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver"
+209-->[com.google.android.datatransport:transport-runtime:3.1.8] /root/.gradle/caches/8.13/transforms/47baa5b6ef406669289cc626162d34a1/transformed/transport-runtime-3.1.8/AndroidManifest.xml:33:13-132
+210            android:exported="false" />
+210-->[com.google.android.datatransport:transport-runtime:3.1.8] /root/.gradle/caches/8.13/transforms/47baa5b6ef406669289cc626162d34a1/transformed/transport-runtime-3.1.8/AndroidManifest.xml:34:13-37
+211    </application>
+212
+213</manifest>

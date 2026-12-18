@@ -1,0 +1,10 @@
+[
+    {
+        "merged": "com.liesbuster.app-debug-4:/xml_selection_service.xml.flat",
+        "source": "com.liesbuster.app-main-6:/xml/selection_service.xml"
+    },
+    {
+        "merged": "com.liesbuster.app-debug-4:/drawable_ic_launcher.xml.flat",
+        "source": "com.liesbuster.app-main-6:/drawable/ic_launcher.xml"
+    }
+]

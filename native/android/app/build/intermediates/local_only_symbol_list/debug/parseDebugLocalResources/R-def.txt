@@ -1,0 +1,12 @@
+R_DEF: Internal format may change without notice
+local
+drawable ic_launcher
+string app_name
+string no_text_to_read
+string selection_chip
+string selection_service_description
+string selection_service_label
+string share_not_delivered
+string webview_missing
+style Theme.LiesBuster
+xml selection_service
