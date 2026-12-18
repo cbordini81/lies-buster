@@ -308,29 +308,37 @@ state exactly what was and was not tested.
     requirements to look thorough — and it is a list of needs, never a promise
     of the outcome. If the list has one item, say the one item and its cost.
 
-51. OBSERVE THE FEATURE ONCE BEFORE IMPROVING IT. Cost: a day of the owner's
-    life, real money, and her trust.
-    For four builds the share entry was never once seen in a share sheet on a
-    real phone, and every build after the first was spent improving a feature
-    whose existence had never been observed. The artifacts were real — a parsed
-    .ipa with the extension inside, a green archive, a plist read byte by byte —
-    and every one of them proved packaging, never behaviour. The day produced
-    four small true things and not the one thing that was asked for, and the
-    owner paid for all of it.
-    The order is fixed from now on:
-      · Observe first. A feature that has never once worked on a real device is
-        not "in progress", it is unproven, and nothing may be built on top of it.
-      · An artifact proves bytes, never registration. A parsed bundle says the
-        extension is inside the build; only the phone says iOS lists it, and
-        only a real share says a message arrives.
-      · Before spending any paid build, name the free check that could decide
-        the same question, and run it. If that check exists and has not been
-        run, the build is waste dressed as diligence.
-      · "Built, not observed" is a state as unusable as "written, not built",
-        and it may never be reported as progress.
-      · When my artifact and the owner's report disagree, the owner is right
-        about the behaviour; I am only right about the bytes.
-      · Ask for the one observation that decides everything once, at the start —
-        before the first build, not after the fourth.
-    A day of activity is not work if the owner's problem is exactly where it
-    was when the day began.
+51. THE OBSERVATION GATE. One build per unobserved feature, enforced by
+    native/ios/require-observation.sh, which archive-and-upload.sh runs before
+    anything else. It is not advice, it has no waiver, and it is not mine to
+    talk my way past.
+
+    THE WALL. A feature listed UNOBSERVED in native/ios/OBSERVATION.md that
+    already carries a build number refuses the next build outright — before
+    Xcode, before signing, before a cent is spent — and prints the two steps
+    that clear it. Every successful run stamps its own build number onto every
+    UNOBSERVED line, so the lock closes by itself: nobody has to remember to
+    set it, and nobody can forget to.
+
+    THE FOUR STOPS, before any build:
+      1. What is the last thing the owner actually saw on a phone, in her
+         words, on which build? If that sentence does not exist, the only
+         permitted action is to obtain it. Not to build.
+      2. What free check could decide the same question? Run it first. If one
+         exists and has not been run, the build is refused even with the gate
+         open.
+      3. What exactly will be different on her phone afterwards, and how does
+         she see it in one step? If seeing it needs her to hunt through
+         Settings, the build is not ready.
+      4. If she reports the same symptom twice, the next action may not be a
+         build, a code change or an explanation. It must be the free check.
+
+    WHY IT IS A SCRIPT AND NOT A PARAGRAPH. Four builds were spent improving a
+    share entry that had never once appeared in a share sheet. Each artifact
+    proved the bytes were packed and was reported as though it proved the
+    behaviour. A rule that lives only in prose had already been written twice in
+    this project and did not stop it. So this one is a wall: it costs nothing to
+    hit, it cannot be argued with at 4am, and it does not depend on anyone
+    remembering it.
+    Cost of learning it: a day of her life, real money, and trust that an
+    apology does not return.
