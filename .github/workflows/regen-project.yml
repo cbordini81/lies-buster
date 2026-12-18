@@ -1,0 +1,40 @@
+name: Regenerate the Xcode project
+
+# One job, run by hand: rebuild the committed Xcode project from project.yml.
+#
+# The project in this repository is a build artifact. Both the CI build and the
+# local archive script regenerate it with xcodegen before anything is compiled,
+# so a stale copy cannot break a build — but the pre-flight compares the two, and
+# a committed copy missing a target makes that check red on a clean tree. It went
+# red when the ShareAction target was added to project.yml and the project was
+# never regenerated, which also made both blind audits report "the gates do not
+# cover this tree" and therefore worthless.
+on:
+  workflow_dispatch:
+
+jobs:
+  regen:
+    runs-on: macos-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Install xcodegen
+        run: brew install xcodegen
+      - name: Generate the project from project.yml
+        working-directory: native/ios
+        run: xcodegen generate
+      - name: Commit it if it changed
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add native/ios/LiesBuster.xcodeproj
+          if git diff --cached --quiet; then
+            echo "The committed project already matches project.yml."
+            exit 0
+          fi
+          git commit -m "chore(ios): regenerate the Xcode project from project.yml"
+          git push origin HEAD:main
