@@ -288,10 +288,13 @@ function auditShareController(file) {
   check(/ShareLink\.url\(for: text\)/.test(text), 'builds the link with ShareLink.url(for:)');
   check(/autoOpenFired = true/.test(text), 'the handoff fires on its own as soon as the message is known');
 
-  // A share is a share. The message travels in the link and nowhere else, so the
-  // extension never touches the clipboard at all: a share can never replace what
-  // the person had copied, and nothing they did not ask for is put on the board.
-  check(!/UIPasteboard/.test(text), 'the extension never writes the clipboard');
+  // A share is a share. The message travels in the link, so the extension never
+  // READS the clipboard — reading is what raised iOS's paste question the moment
+  // a share arrived. It writes the board only for a message too long for the
+  // link to carry, behind the button and never on arrival, because the
+  // alternative there is opening the app on an empty box with the message gone.
+  check(!/UIPasteboard\.general\.string\s*(?!\s*=)/.test(text), 'the extension never reads the clipboard');
+  check(/ShareLink\.overLimit/.test(text), 'a message too long for the link is asked about, not dropped');
   check(/private func handoffFailed/.test(text), 'a failed launch says so and keeps the message on screen');
   check(/analyzeButton\.setTitle\("Try again"/.test(text), 'the way out is a second attempt, not a copy');
 
