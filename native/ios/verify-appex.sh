@@ -241,12 +241,20 @@ if [ -f "$BIN" ]; then
   # binary alone answers it there, which is why this only ever failed on the
   # simulator. The plist is deliberately not searched: it names the class whether
   # or not the class exists, so a hit in it would prove nothing.
-  if strings "$BIN" 2>/dev/null | grep -q 'ShareViewController' \
-     || grep -aq 'ShareViewController' "$BIN" 2>/dev/null \
-     || grep -aq 'ShareViewController' "$APPEX"/*.dylib 2>/dev/null; then
-    ok "the principal class is compiled into the extension"
+  # The name searched for is the one this extension's own plist names, never a
+  # fixed string. This same check runs for the share card (ShareViewController)
+  # and for the action entry (ShareActionViewController), and the literal
+  # "ShareViewController" is not inside the action's binary at all — so a
+  # perfectly good action extension failed the archive twice on 18 December and
+  # no build came out of it.
+  CLASS_NAME="${PRINCIPAL##*.}"
+  [ -n "$CLASS_NAME" ] || CLASS_NAME="ShareViewController"
+  if strings "$BIN" 2>/dev/null | grep -q "$CLASS_NAME" \
+     || grep -aq "$CLASS_NAME" "$BIN" 2>/dev/null \
+     || grep -aq "$CLASS_NAME" "$APPEX"/*.dylib 2>/dev/null; then
+    ok "the principal class $CLASS_NAME is compiled into the extension"
   else
-    bad "the binary carries no ShareViewController — iOS cannot launch the extension, so it hides it"
+    bad "the binary carries no $CLASS_NAME — iOS cannot launch the extension, so it hides it"
   fi
 fi
 
