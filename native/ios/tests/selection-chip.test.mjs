@@ -60,6 +60,7 @@ const PREVIEW_CHARS = constant('PREVIEW_CHARS');
 const MAX_DEPTH = constant('MAX_DEPTH');
 const MAX_NODE_CHARS = constant('MAX_NODE_CHARS');
 const MAX_PARTS = constant('MAX_PARTS');
+const MAX_CLIMB = constant('MAX_CLIMB');
 const VISIBLE_FOR_MS = constant('VISIBLE_FOR_MS');
 const TALL_FRACTION = Number((service.match(/const val TALL_FRACTION = ([\d.]+)f/) || [])[1]);
 
@@ -68,6 +69,7 @@ ok(PREVIEW_CHARS === 60, 'PREVIEW_CHARS is read out of the Kotlin', `${PREVIEW_C
 ok(MAX_DEPTH === 12, 'MAX_DEPTH is read out of the Kotlin', `${MAX_DEPTH}`);
 ok(MAX_NODE_CHARS === 2000, 'a pressed block is a message, not a thread', `${MAX_NODE_CHARS} chars`);
 ok(MAX_PARTS === 4, 'one bubble holds at most this many message-sized blocks', `${MAX_PARTS}`);
+ok(MAX_CLIMB === 4, 'the search climbs at most this far up from the pressed node', `${MAX_CLIMB}`);
 ok(TALL_FRACTION === 0.75, 'a press above this share of the screen is a conversation', `${TALL_FRACTION}`);
 ok(VISIBLE_FOR_MS === 8000, 'the pill stays up for 8 seconds', `${VISIBLE_FOR_MS} ms`);
 
@@ -102,7 +104,12 @@ function preview(text) {
 function selectedFromEvent({ from = -1, to = -1, text = '' } = {}) {
   if (from < 0 || to <= from) return null;
   if (!text) return null;
-  if (to > text.length) return text.trim() || null;
+  const whole = text.trim();
+  if (!whole) return null;
+  // The block the range sits in is the message. Only a block too big to be one
+  // message falls back to the range itself.
+  if (whole.length <= MAX_NODE_CHARS) return whole;
+  if (to > text.length) return null;
   return text.substring(from, to).trim() || null;
 }
 
@@ -131,21 +138,33 @@ function collectMessages(node, depth, out) {
   return out;
 }
 
-// The one message inside the pressed node: the longest block in a bubble, and
-// nothing at all when the press landed on a conversation.
-function messageIn(node, depth = 0) {
-  const found = collectMessages(node, depth, []);
+// The longest message-sized block inside one node, and nothing at all when that
+// node holds a conversation.
+function bestIn(node) {
+  const found = collectMessages(node, 0, []);
   if (!found.length) return null;
   if (isTall(node) && found.length > 1) return null;
   if (found.length > MAX_PARTS) return null;
   return found.reduce((a, b) => (b.length > a.length ? b : a));
 }
 
-// The whole message under the finger, whatever the event was: a tap carries no
-// range at all, and a selection is widened to the message it sits in.
+// The whole message under the finger, whatever the event was. A tap carries no
+// range at all, and it almost never lands on the bubble: it lands on a word, an
+// emoji, a link or the time beside them. So the search starts where the finger
+// landed and climbs to the block those sit in.
 function messageUnderFinger(press) {
   if (!press) return null;
-  return messageIn(press, 0);
+  const here = bestIn(press);
+  if (here) return here;
+  let node = press.parent || null;
+  let climbed = 0;
+  while (node && climbed < MAX_CLIMB) {
+    const found = bestIn(node);
+    if (found) return found;
+    node = node.parent || null;
+    climbed++;
+  }
+  return null;
 }
 
 function decide({ whole = '', start = -1, end = -1, password = false, event = null, longPress = null, lastOffered = null }) {
@@ -158,7 +177,7 @@ function decide({ whole = '', start = -1, end = -1, password = false, event = nu
   const text = [pressed, selected].find((t) => t && t.length >= MIN_CHARS) || null;
   if (!text) return { offer: false, reason: `nothing ${MIN_CHARS}+ characters was pressed` };
   if (text === lastOffered) return { offer: false, reason: 'the same range again' };
-  return { offer: true, text, chip: `Bust this: ${preview(text)}` };
+  return { offer: true, text, chip: `Bust it: ${preview(text)}` };
 }
 
 const WHATSAPP = 'Hi, sorry I was asleep. I will call you tomorrow morning when I get to the office, I promise.';
@@ -225,13 +244,39 @@ const scenarios = [
     expect: { offer: true, text: WHATSAPP },
   },
   {
-    name: 'a tap on the time under a message',
-    input: { whole: '', start: -1, end: -1, longPress: { eventType: 'clicked', children: [], text: '12:04' } },
-    expect: { offer: false, reason: NOTHING },
+    // The finger lands on the time, not on the words. The time is too short to
+    // be a message, so the search climbs to the bubble it sits in and offers
+    // the whole message — this used to offer nothing at all.
+    name: 'a tap on the time beside a message',
+    input: {
+      whole: '', start: -1, end: -1,
+      longPress: { eventType: 'clicked', children: [], text: '12:04', parent: bubble([{ text: WHATSAPP }, { text: '12:04' }]) },
+    },
+    expect: { offer: true, text: WHATSAPP },
   },
   {
+    // One word tapped inside the words: the word is its own node, the message
+    // is the block above it.
+    name: 'a tap on one word inside a message',
+    input: {
+      whole: '', start: -1, end: -1,
+      longPress: { eventType: 'clicked', children: [], text: 'sorry', parent: { children: [], text: WHATSAPP } },
+    },
+    expect: { offer: true, text: WHATSAPP },
+  },
+  {
+    name: 'a tap on an emoji beside the words',
+    input: { whole: '', start: -1, end: -1, longPress: { eventType: 'clicked', children: [], text: '', parent: bubble([{ text: WHATSAPP }]) } },
+    expect: { offer: true, text: WHATSAPP },
+  },
+  {
+    // A button is a button all the way up: the toolbar above it holds no
+    // message, and the conversation above that is refused for being one.
     name: 'a tap on a button in the chat',
-    input: { whole: '', start: -1, end: -1, longPress: { eventType: 'clicked', children: [], text: 'Send' } },
+    input: {
+      whole: '', start: -1, end: -1,
+      longPress: { eventType: 'clicked', children: [], text: 'Send', parent: conversation([{ text: WHATSAPP }, { text: MESSENGER }]) },
+    },
     expect: { offer: false, reason: NOTHING },
   },
   {
@@ -258,9 +303,11 @@ const scenarios = [
     expect: { offer: true, text: GMAIL },
   },
   {
-    name: 'part of a Gmail message, the event carrying the whole body',
+    // Only part of the mail is ranged, but the block the range sits in is the
+    // mail. Handing back the range is what gave a fragment instead of the whole.
+    name: 'a Gmail message with only part of it ranged',
     input: { whole: '', event: { from: 10, to: 60, text: GMAIL } },
-    expect: { offer: true, text: GMAIL.slice(10, 60).trim() },
+    expect: { offer: true, text: GMAIL },
   },
   {
     name: 'an Outlook message selected in its web view',
@@ -457,12 +504,14 @@ const pins = [
     'the event\'s own range is asked first, which is the only place a web view reports it'],
   [/val from = event\.fromIndex/, 'the range is read off the event'],
   [/val to = event\.toIndex/, 'both ends are read off the event'],
-  [/if \(to > whole\.length\) return whole\.trim\(\)\.ifEmpty \{ null \}/,
-    'a web view whose indices run past the words it carries hands over those words'],
-  [/event\.text\.firstOrNull\(\)\?\.toString\(\)\.orEmpty\(\)/, 'the words are taken from the event'],
+  [/if \(whole\.length <= MAX_NODE_CHARS\) return whole/,
+    'the block the range sits in is the message, so the whole block is offered — never only the range'],
+  [/event\.text\.firstOrNull\(\)\?\.toString\(\)\?\.trim\(\)\.orEmpty\(\)/, 'the words are taken from the event'],
 
   // The tap route: the pressed bubble itself, with no range needed at all.
   [/return messageIn\(node, 0\)/, 'the node under the finger is read for the message inside it'],
+  [/var parent = node\.parent/, 'the search climbs from the node the finger landed on'],
+  [/climbed < MAX_CLIMB/, 'the climb is bounded'],
   [/return found\.maxByOrNull \{ it\.length \}/,
     'the longest block in the pressed bubble is the message body, so a quote and a time are skipped'],
   [/if \(own\.length in MIN_CHARS\.\.MAX_NODE_CHARS\) out\.add\(own\)/,
@@ -521,7 +570,7 @@ const filePins = [
   [config, /android:canRetrieveWindowContent="true"/, 'it may read the window it is drawn over'],
   [config, /typeViewLongClicked/, 'the config subscribes to the long press'],
   [config, /@string\/selection_service_description/, 'the settings screen explains what it reads'],
-  [strings, /name="selection_chip">Bust this: %1\$s</, 'the pill has its words'],
+  [strings, /name="selection_chip">Bust it: %1\$s</, 'the pill has its words'],
   [activity, /const val ACTION_ANALYSE_SELECTION/, 'the activity publishes the action'],
   [activity, /const val EXTRA_SELECTION_TEXT/, 'the activity publishes the extra'],
   [activity, /ACTION_ANALYSE_SELECTION -> intent\.getStringExtra\(EXTRA_SELECTION_TEXT\)/,

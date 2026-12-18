@@ -4,7 +4,7 @@
     <string name="selection_service_label">Chip de Lies Buster</string>
     <!-- What Android shows before the person turns it on. It says plainly what
          is read and what is not. -->
-    <string name="selection_service_description">El botón que aparece sobre el mensaje que seleccionas en cualquier app — WhatsApp, Messenger, Instagram, Telegram, tus mensajes, tu correo, las apps de citas. No se lee nada hasta que seleccionas, y nada se analiza sin ti.</string>
+    <string name="selection_service_description">El botón que aparece sobre el mensaje que tocas en cualquier app — WhatsApp, Messenger, Instagram, Telegram, tus mensajes, tu correo, las apps de citas. No se lee nada hasta que lo tocas o seleccionas, y nada se analiza sin ti.</string>
     <!-- The pill itself, with the first words of the selection. -->
     <string name="selection_chip">Analizar: %1$s</string>
     <!-- Said when a picture or a file is shared with no words beside it. -->

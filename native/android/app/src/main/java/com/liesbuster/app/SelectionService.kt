@@ -154,13 +154,40 @@ class SelectionService : AccessibilityService() {
         val from = event.fromIndex
         val to = event.toIndex
         if (from < 0 || to <= from) return null
-        val whole = event.text.firstOrNull()?.toString().orEmpty()
+        val whole = event.text.firstOrNull()?.toString()?.trim().orEmpty()
         if (whole.isEmpty()) return null
-        if (to > whole.length) return whole.trim().ifEmpty { null }
+        // The range says WHICH node the finger is on, never which words to keep.
+        // A web view hands over the block it holds, and that block is the
+        // message: taking only the range is what handed back a fragment of a mail
+        // instead of the mail itself. Only a block too big to be one message
+        // falls back to the range.
+        if (whole.length <= MAX_NODE_CHARS) return whole
+        if (to > whole.length) return null
         return whole.substring(from, to).trim().ifEmpty { null }
     }
 
-    // The one message inside the pressed node.
+    // The one message the finger is on.
+    //
+    // A tap almost never lands on the bubble itself. It lands on a word inside
+    // the words, an emoji, a link, or the time beside them — and each of those is
+    // its own node holding a few characters, so reading only what was pressed
+    // handed over a fragment, or nothing at all. The search therefore starts
+    // where the finger landed and then climbs the tree: the first node that holds
+    // a block long enough to be a message is the bubble, and the longest block in
+    // it is the whole message.
+    private fun messageIn(node: AccessibilityNodeInfo, depth: Int): String? {
+        bestIn(node, depth)?.let { return it }
+        var parent = node.parent
+        var climbed = 0
+        while (parent != null && climbed < MAX_CLIMB) {
+            bestIn(parent, depth)?.let { return it }
+            parent = parent.parent
+            climbed++
+        }
+        return null
+    }
+
+    // The longest message-sized block inside one node.
     //
     // A bubble is a frame holding a text view, and often the time, the sender's
     // name, and — when it is a reply — the message being quoted. Every block in
@@ -173,7 +200,7 @@ class SelectionService : AccessibilityService() {
     // the one the finger was on — so a press on a screen-tall node is answered
     // only when it holds a single message, and a press holding more blocks than a
     // bubble can is refused outright.
-    private fun messageIn(node: AccessibilityNodeInfo, depth: Int): String? {
+    private fun bestIn(node: AccessibilityNodeInfo, depth: Int): String? {
         val found = ArrayList<String>(4)
         collectMessages(node, depth, found)
         if (found.isEmpty()) return null
@@ -396,6 +423,12 @@ class SelectionService : AccessibilityService() {
 
         // How far into the tree the words are looked for before giving up.
         private const val MAX_DEPTH = 12
+
+        // How far UP the tree the search climbs from the node the finger landed
+        // on. A word, an emoji, a link and the time beside a message are each
+        // their own node; the message is the block they sit in, one or two levels
+        // up. Held by the chip suite.
+        private const val MAX_CLIMB = 4
 
         // The longest a single block may be and still be a message. Longer than
         // this is a thread or a document, not one bubble.

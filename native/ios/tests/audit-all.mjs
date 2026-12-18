@@ -493,7 +493,9 @@ function auditText(file) {
 // again. Walking them meant the audit failed on a file the proof itself had just
 // written — so the second run of prove.sh on a Mac could never come out green,
 // and the archive's own log made the next archive fail its pre-flight.
-const GENERATED = new Set(['build', 'DerivedData', '.git', 'node_modules']);
+// `.gradle` is the local build's own cache — lock files and checksum binaries
+// written by Gradle, not by anyone here — exactly like `build` beside it.
+const GENERATED = new Set(['build', 'DerivedData', '.git', 'node_modules', '.gradle']);
 
 // A file this machine made, not a file the build ships. macOS writes .DS_Store
 // into every folder Finder has been shown, and ._name beside anything unpacked
