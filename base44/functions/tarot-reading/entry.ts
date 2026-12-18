@@ -14,7 +14,11 @@ export default async function(req) {
     const base44 = createClientFromRequest(req);
 
     const user = await requireUser(base44);
-    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    // A visitor with no account reads the cards too. The interpretation is
+    // composed on their own device from the pre-written library, so there is no
+    // model call to protect and nothing to gate; this used to answer 401 and the
+    // screen told them to create an account for their first reading.
+    if (!user) return Response.json({ ok: true });
     const allowed = await hasFullAccess(base44, user);
     console.log('tarot-reading gate:', user.id, user.email, 'allowed=', allowed);
     if (!allowed) {

@@ -42,7 +42,7 @@ async function hashKey(seed: string): Promise<string> {
 
 const limitAnswer = () =>
   Response.json(
-    { error: "You have used your two free analyses.", code: "guest_limit" },
+    { error: "You have used your three free analyses.", code: "guest_limit" },
     { status: 429 }
   );
 
