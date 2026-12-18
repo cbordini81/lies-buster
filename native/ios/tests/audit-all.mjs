@@ -1128,7 +1128,7 @@ check(/canRetrieveWindowContent="true"/.test(serviceConfig), 'it may read the wi
 // and the two exclusions that make an unfiltered service safe live in the service.
 check(!/packageNames=/.test(serviceConfig),
   'the chip is not limited to a list of apps, so an app installed tomorrow is covered');
-check(/event\.packageName\?\.toString\(\) == packageName/.test(selectionService),
+check(/if \(from == packageName\) return/.test(selectionService),
   'the service ignores its own app, where a selection is an edit and never a message');
 check(/node\.isEditable/.test(selectionService),
   'a search box or a message composer is never offered as a message');

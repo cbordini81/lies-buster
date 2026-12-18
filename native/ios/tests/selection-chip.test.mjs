@@ -578,7 +578,7 @@ const pins = [
     'a press holding more blocks than a bubble can is refused'],
   [/if \(isSecret\(node\)\) return/,
     'a password field, or a field the person can type in, is never read and never offered'],
-  [/event\.packageName\?\.toString\(\) == packageName/,
+  [/if \(from == packageName\) return/,
     'the service ignores its own app, where a selection is an edit and not a message'],
 
   // Where the selection is looked for.
@@ -631,6 +631,33 @@ for (const [pattern, label] of pins) {
   ok(pattern.test(service), label);
 }
 
+// ------------------------------------------------------------ the coin ------
+// The reason the chip could never work from inside the event handler: a plain
+// tap on message text sends no accessibility event at all, because the view is
+// not clickable. So the service must not wait to be told — it reads the screen
+// from a point the person chose. These pins hold that in place.
+
+const coinPins = [
+  [/override fun onServiceConnected\(\)/, 'the coin is created the moment the service is switched on'],
+  [/showCoin\(\)\n    \}/, 'and it is shown, not merely built'],
+  [/TYPE_ACCESSIBILITY_OVERLAY/, 'the coin is an accessibility overlay: no second permission to draw over other apps'],
+  [/setOnTouchListener\(coinTouch\)/, 'the coin answers the finger itself'],
+  [/MotionEvent\.ACTION_UP, MotionEvent\.ACTION_CANCEL ->/, 'letting go of the coin is what reads'],
+  [/if \(!coinMoved && \(abs\(dx\) > coinSlop/, 'a movement under the system slop is a tap, so a coin already on the message reads with one tap'],
+  [/private fun messageAt\(x: Int, y: Int\): String\? \{/, 'the message is found from a point on the screen, with no event at all'],
+  [/private fun nodeAt\(node: AccessibilityNodeInfo, x: Int, y: Int, depth: Int\): AccessibilityNodeInfo\?/, 'the point is followed down the tree to the word under it'],
+  [/private fun holds\(node: AccessibilityNodeInfo, x: Int, y: Int\): Boolean/, 'a box is matched to the point by its own bounds'],
+  [/if \(depth > MAX_HIT_DEPTH\) return null/, 'the hit-test is bounded'],
+  [/private fun windowRoot\(\): AccessibilityNodeInfo\? \{/, 'the window behind the coin is the one read'],
+  [/if \(pkg != null && pkg != packageName\) return candidate/, 'the coin never reads itself'],
+  [/if \(from == packageName\) hideCoin\(\) else showCoin\(\)/, 'the coin steps aside inside Lies Buster and returns in every other app'],
+  [/private fun previewUnderCoin\(\)/, 'the message under a moving coin is shown before it is taken'],
+  [/now - lastPreviewAt < PREVIEW_EVERY_MS/, 'that preview is throttled, so a slide never outruns the screen'],
+  [/prefs\(\)\.edit\(\)\.putInt\(KEY_COIN_X, params\.x\)/, 'the coin stays where it was left'],
+  [/R\.string\.selection_coin_hint/, 'a coin let go over nothing says so'],
+];
+for (const [pattern, label] of coinPins) ok(pattern.test(service), label);
+
 // ------------------------------------------------- the files it depends on --
 
 const filePins = [
@@ -656,7 +683,7 @@ for (const [source, pattern, label] of filePins) ok(pattern.test(source), label)
 // and those are where a lie detector is wanted most. So the config names no
 // packages, and what makes that safe is in the service itself.
 ok(!/packageNames=/.test(config), 'the chip is offered in every app, not a list of ids');
-ok(/event\.packageName\?\.toString\(\) == packageName/.test(service),
+ok(/if \(from == packageName\) return/.test(service),
   'it ignores its own app, where a selection is an edit, not a message');
 ok(/node\.isEditable/.test(service), 'a search box or a composer is never offered as a message');
 
