@@ -22,7 +22,7 @@
 //
 // Exits non-zero if any assertion or any suite fails.
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
@@ -299,7 +299,12 @@ const SUITES = [
   // checkout on its answer, and nothing ran it before this.
   'native/ios/tests/native-app.test.mjs',
   'scripts/audit-copy-and-links.mjs',
-  'scripts/audit-app.mjs',
+  // The whole-app audit parses every frontend file with @babel/parser and checks
+  // each package import against node_modules. On a fresh download of this
+  // repository neither exists, so it cannot run — and a suite that cannot run
+  // must not be counted as a failure here, or this file reports the share path
+  // broken when nothing is wrong with it. check-bridge.sh applies the same rule.
+  ...(existsSync(join(APP, 'node_modules')) ? ['scripts/audit-app.mjs'] : []),
 ];
 
 for (const suite of SUITES) {

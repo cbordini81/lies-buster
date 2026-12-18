@@ -234,6 +234,14 @@ const MUTATIONS = [
   },
 ];
 
+// The whole-app audit needs the web app's packages, and a fresh download of this
+// repository has none. Without them its control is red for that reason alone, and
+// the five faults it is the gate for would each read as a hole that is not there.
+// They are named and skipped — never counted as caught, never counted as a pass.
+const HAS_MODULES = existsSync(join(REAL, 'node_modules'));
+const SKIPPED = HAS_MODULES ? [] : MUTATIONS.filter((m) => m.gate.suite === 'scripts/audit-app.mjs');
+const RUNNING = MUTATIONS.filter((m) => !SKIPPED.includes(m));
+
 // ------------------------------------------------------------------ mirror --
 
 const sandbox = mkdtempSync(join(tmpdir(), 'lb-mut-'));
@@ -283,7 +291,7 @@ let harnessError = 0;
 // The control: with nothing mutated, every gate must be green. A gate that is
 // already red would make every mutation below look caught.
 const controls = new Map();
-for (const gate of [SHELL, ...MUTATIONS.map((m) => m.gate)]) {
+for (const gate of [SHELL, ...RUNNING.map((m) => m.gate)]) {
   const key = gate.label;
   if (controls.has(key)) continue;
   controls.set(key, runGate(gate));
@@ -295,7 +303,7 @@ for (const [label, r] of controls) {
   }
 }
 
-for (const m of MUTATIONS) {
+for (const m of RUNNING) {
   const path = join(MIRROR, m.file);
   if (!existsSync(path)) {
     harnessError++;
@@ -353,6 +361,9 @@ for (const r of results) {
 
 console.log('');
 console.log(`  faults injected           ${results.length}`);
+if (SKIPPED.length) {
+  console.log(`  skipped, no packages      ${SKIPPED.length} — the whole-app audit cannot run without node_modules`);
+}
 console.log(`  caught by a gate          ${caught.length}`);
 console.log(`  survived (holes)          ${survived.length}`);
 console.log(`  stale or broken           ${broken.length}`);
