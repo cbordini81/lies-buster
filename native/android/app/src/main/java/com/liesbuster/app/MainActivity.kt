@@ -4,14 +4,18 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.Color
 import android.os.Bundle
 import android.print.PrintManager
 import android.provider.Settings
 import android.util.Log
+import android.view.Gravity
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
@@ -30,7 +34,11 @@ import org.json.JSONObject
 // the app crash the moment it is launched.
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var webView: WebView
+    // Null until the page view exists, and null again once the app is closing.
+    // A phone whose Android System WebView is missing, disabled or mid-update
+    // throws when one is built, and that throw used to leave this lateinit empty
+    // while the rest of the app went on using it.
+    private var webView: WebView? = null
     // Null when the store could not be prepared at all. The app still opens and
     // the plans screen says the store is unavailable, instead of the app dying.
     private var store: StoreBridge? = null
@@ -71,12 +79,24 @@ class MainActivity : AppCompatActivity() {
             null
         }
 
-        webView = WebView(this)
-        webView.settings.javaScriptEnabled = true
-        webView.settings.domStorageEnabled = true
-        webView.settings.databaseEnabled = true
-        webView.addJavascriptInterface(Bridge(), "LiesBusterNative")
-        webView.webViewClient = object : WebViewClient() {
+        // Building the view can fail on its own: a phone whose Android System
+        // WebView is missing, disabled or half-updated throws right here. Every
+        // other fault in this shell answers instead of dying; this one did not,
+        // and an unguarded throw in onCreate is the app closing the instant the
+        // icon is tapped — the report a store tester files as "crashes on launch".
+        val view = try {
+            WebView(this)
+        } catch (e: Throwable) {
+            Log.e(TAG, "The web view could not be built", e)
+            showShellUnavailable()
+            return
+        }
+        webView = view
+        view.settings.javaScriptEnabled = true
+        view.settings.domStorageEnabled = true
+        view.settings.databaseEnabled = true
+        view.addJavascriptInterface(Bridge(), "LiesBusterNative")
+        view.webViewClient = object : WebViewClient() {
             // Injected as the page starts, before its scripts run.
             override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
                 if (bridgeScript.isNotEmpty()) view.evaluateJavascript(bridgeScript, null)
@@ -98,11 +118,27 @@ class MainActivity : AppCompatActivity() {
         // Android 16 draws the app edge to edge, so the page would run under the
         // clock and the home bar. Letting the view honour those insets keeps the
         // header and the tab bar inside the visible screen.
-        webView.fitsSystemWindows = true
+        view.fitsSystemWindows = true
 
-        webView.loadUrl(LIVE_URL)
+        setContentView(view)
 
-        setContentView(webView)
+        view.loadUrl(LIVE_URL)
+
+        // Back walks the page's own history instead of closing the app.
+        // Android 16 hands the gesture to the system for an app that targets 36,
+        // and the old onBackPressed override is then never called at all — the
+        // back gesture closed the app from every screen.
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                val page = webView
+                if (page != null && page.canGoBack()) {
+                    page.goBack()
+                } else {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                }
+            }
+        })
 
         // Opened straight from the share sheet.
         handleShareIntent(intent)
@@ -187,6 +223,7 @@ class MainActivity : AppCompatActivity() {
     // cannot swallow it. It never fills the box: that is the person's tap.
     private fun deliverClipboard() {
         val text = pendingClipboard ?: return
+        val page = webView ?: return
         if (clipboardAttempts++ > 60) {
             pendingClipboard = null
             return
@@ -197,12 +234,18 @@ class MainActivity : AppCompatActivity() {
               return false;
             })()
         """.trimIndent()
-        webView.evaluateJavascript(clipScript) { result ->
-            if (result == "true") {
-                pendingClipboard = null
-            } else {
-                webView.postDelayed({ deliverClipboard() }, 500)
+        try {
+            page.evaluateJavascript(clipScript) { result ->
+                if (result == "true") {
+                    pendingClipboard = null
+                } else {
+                    page.postDelayed({ deliverClipboard() }, 500)
+                }
             }
+        } catch (e: Throwable) {
+            // The page went away mid-offer: the offer is dropped, never raised.
+            Log.e(TAG, "The copied message could not be offered", e)
+            pendingClipboard = null
         }
     }
 
@@ -252,7 +295,11 @@ class MainActivity : AppCompatActivity() {
         if (intent == null) return
         val text = when (intent.action) {
             Intent.ACTION_SEND, Intent.ACTION_SEND_MULTIPLE ->
-                intent.getStringExtra(Intent.EXTRA_TEXT)
+                // Asked as text, not as a String. A browser, Mail and any app
+                // that shares styled words hand them over as Spanned text, and
+                // getStringExtra answers null for those — the share then opened
+                // on an empty box with nothing said about it.
+                intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()
                     // A few apps put the words in the clip instead of the extra.
                     ?: intent.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text?.toString()
             Intent.ACTION_PROCESS_TEXT -> intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString()
@@ -281,6 +328,7 @@ class MainActivity : AppCompatActivity() {
     // lost to a slow first paint.
     private fun deliverShare() {
         val text = pendingShare ?: return
+        val page = webView ?: return
         // The same budget as the iOS shell: 100 tries, 400 ms apart, about 40
         // seconds. It used to be 25 tries — ten seconds — which was the iOS
         // budget before a cold start on mobile data proved too slow for it. The
@@ -328,12 +376,18 @@ class MainActivity : AppCompatActivity() {
               } catch(e) { return false; }
             })()
         """.trimIndent()
-        webView.evaluateJavascript(script) { result ->
-            if (result == "true") {
-                pendingShare = null
-            } else {
-                webView.postDelayed({ deliverShare() }, 400)
+        try {
+            page.evaluateJavascript(script) { result ->
+                if (result == "true") {
+                    pendingShare = null
+                } else {
+                    page.postDelayed({ deliverShare() }, 400)
+                }
             }
+        } catch (e: Throwable) {
+            // The page went away mid-handover: the share is dropped, never raised.
+            Log.e(TAG, "The shared message could not be handed over", e)
+            pendingShare = null
         }
     }
 
@@ -439,17 +493,36 @@ class MainActivity : AppCompatActivity() {
     private fun reply(id: Int, ok: Boolean, payload: String) {
         runOnUiThread {
             try {
+                val page = webView ?: return@runOnUiThread
                 val script = "window.__lbStoreReply($id, $ok, ${JSONObject.quote(payload)})"
-                webView.evaluateJavascript(script, null)
+                page.evaluateJavascript(script, null)
             } catch (e: Throwable) {
                 Log.e(TAG, "A store reply could not be delivered", e)
             }
         }
     }
 
-    @Deprecated("The back gesture should walk the web history, not close the app.")
-    override fun onBackPressed() {
-        if (webView.canGoBack()) webView.goBack() else super.onBackPressed()
+    // The phone cannot build a web view at all: the app says so in words instead
+    // of closing on the first tap. This is the one launch fault a store tester
+    // reports as "crashes on launch" and no crash report ever explains.
+    private fun showShellUnavailable() {
+        val message = TextView(this).apply {
+            text = getString(R.string.webview_missing)
+            setTextColor(Color.parseColor("#fcd34d"))
+            setBackgroundColor(Color.parseColor("#0B0B0F"))
+            textSize = 16f
+            gravity = Gravity.CENTER
+            setPadding(64, 64, 64, 64)
+        }
+        setContentView(message)
+    }
+
+    // Nothing may be handed to a page that no longer exists.
+    override fun onDestroy() {
+        pendingShare = null
+        pendingClipboard = null
+        webView = null
+        super.onDestroy()
     }
 
     companion object {

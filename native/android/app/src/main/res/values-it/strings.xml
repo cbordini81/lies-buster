@@ -9,4 +9,6 @@
     <string name="selection_chip">Analizza: %1$s</string>
     <!-- Said when a picture or a file is shared with no words beside it. -->
     <string name="no_text_to_read">Quella condivisione non ha testo da leggere</string>
+    <!-- Shown when the phone cannot build a web view at all. -->
+    <string name="webview_missing">Lies Buster richiede Android System WebView. Aggiornalo dal Play Store, poi riapri l\'app.</string>
 </resources>

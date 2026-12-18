@@ -15,4 +15,8 @@
     <string name="selection_service_description">The chip that appears over a message you select in WhatsApp, Messenger, Messages or Gmail, so Lies Buster can read it. Nothing is read until you select it, and nothing is analysed without you.</string>
     <!-- The pill itself, with the first words of the selection. -->
     <string name="selection_chip">Bust this: %1$s</string>
+
+    <!-- Shown when the phone cannot build a web view at all, which is the one
+         launch fault that used to close the app with nothing said. -->
+    <string name="webview_missing">Lies Buster needs Android System WebView. Update it in the Play Store, then open the app again.</string>
 </resources>

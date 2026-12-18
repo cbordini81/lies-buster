@@ -226,6 +226,24 @@ fi
 OUT="$HOME/liesbuster-$(date +%Y%m%d-%H%M).aab"
 cp "$AAB" "$OUT"
 
+# --------------------------------------------------------------- test APK ----
+# The same code, packaged to install straight on a phone: no Play review, no
+# track, no rollout. It answers the one question an upload cannot — does the app
+# open, and does a shared message reach the box — before another bundle is spent
+# on a track. Signed with a throwaway debug key, so the Play copy must be
+# uninstalled first (Android refuses a second app with the same name).
+say "Building the installable test APK"
+APK_OUT=""
+if gradle --no-daemon assembleDebug -q; then
+  APK_SRC="$HERE/app/build/outputs/apk/debug/app-debug.apk"
+  if [ -f "$APK_SRC" ]; then
+    APK_OUT="$HOME/liesbuster-$(date +%Y%m%d-%H%M)-test.apk"
+    cp "$APK_SRC" "$APK_OUT"
+  fi
+else
+  echo "WARNING: the test APK did not build. The release bundle above is unaffected." >&2
+fi
+
 say "Done"
 echo "Bundle: $OUT"
 echo "Size:   $(du -h "$OUT" | cut -f1)"
@@ -236,9 +254,20 @@ echo "  keystore: $KEYSTORE"
 echo "  password: saved in $PASSWORD_FILE (readable only by you, never printed)"
 echo
 
+if [ -n "$APK_OUT" ]; then
+  echo "Test APK (install this first, on the phone):"
+  echo "  $APK_OUT"
+  echo "  Uninstall the Play copy of Lies Buster before installing it — Android"
+  echo "  refuses two apps with the same name and a different signature."
+  echo
+fi
+
 if command -v cloudshell >/dev/null 2>&1; then
-  echo "Starting the download to your computer…"
+  echo "Starting the downloads to your computer…"
+  [ -n "$APK_OUT" ] && { cloudshell download "$APK_OUT" || echo "If the APK did not download, use the Cloud Shell menu (⋮) → Download."; }
   cloudshell download "$OUT" || echo "If nothing downloaded, open the Cloud Shell menu (⋮) → Download."
 else
-  echo "Download it with the Cloud Shell menu (⋮) → Download, choosing $OUT"
+  echo "Download with the Cloud Shell menu (⋮) → Download, choosing:"
+  [ -n "$APK_OUT" ] && echo "  $APK_OUT  (install on the phone first)"
+  echo "  $OUT  (the Play bundle)"
 fi
