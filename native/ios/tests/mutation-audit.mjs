@@ -37,6 +37,8 @@ const SKIP = new Set(['node_modules', '.git', 'dist', '.next', '.turbo', 'covera
 
 // A gate is either the whole shell pre-flight or one suite.
 const SHELL = { kind: 'shell', label: 'check-bridge.sh' };
+// The audit that reads the Android shell and the cloud build file by file.
+const AUDIT_ALL = { kind: 'node', label: 'audit-all.mjs', suite: 'native/ios/tests/audit-all.mjs' };
 
 const MUTATIONS = [
   // --- the share path ------------------------------------------------------
@@ -232,6 +234,58 @@ const MUTATIONS = [
     replace: '',
     gate: SHELL,
   },
+  // --- the Android launch --------------------------------------------------
+  // Every fault below is one this app shipped: the app closing the instant its
+  // icon is tapped, and a share that arrived as nothing. The gate is the audit
+  // that reads the shell, so a launch check that stops noticing is reported
+  // here rather than discovered on a phone.
+  {
+    id: 'android-webview-unguarded',
+    label: 'the page view is built with nothing around it (crashes on launch)',
+    file: 'native/android/app/src/main/java/com/liesbuster/app/MainActivity.kt',
+    find: `        val view = try {
+            WebView(this)
+        } catch (e: Throwable) {
+            Log.e(TAG, "The web view could not be built", e)
+            showShellUnavailable()
+            return
+        }
+`,
+    replace: '        val view = WebView(this)\n',
+    gate: AUDIT_ALL,
+  },
+  {
+    id: 'android-lateinit-view',
+    label: 'the page view is lateinit again, so a late hand-off throws',
+    file: 'native/android/app/src/main/java/com/liesbuster/app/MainActivity.kt',
+    find: 'private var webView: WebView? = null',
+    replace: 'private lateinit var webView: WebView',
+    gate: AUDIT_ALL,
+  },
+  {
+    id: 'android-back-override',
+    label: 'back goes through the override Android 16 never calls',
+    file: 'native/android/app/src/main/java/com/liesbuster/app/MainActivity.kt',
+    find: '    override fun onDestroy() {',
+    replace: '    override fun onBackPressed() {\n        super.onBackPressed()\n    }\n\n    override fun onDestroy() {',
+    gate: AUDIT_ALL,
+  },
+  {
+    id: 'android-share-as-string',
+    label: 'styled share text is read as a plain String, so it arrives as nothing',
+    file: 'native/android/app/src/main/java/com/liesbuster/app/MainActivity.kt',
+    find: 'intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()',
+    replace: 'intent.getStringExtra(Intent.EXTRA_TEXT)',
+    gate: AUDIT_ALL,
+  },
+  {
+    id: 'android-no-test-apk',
+    label: 'the cloud build stops producing the installable test APK',
+    file: 'native/android/build-in-cloud.sh',
+    find: 'gradle --no-daemon assembleDebug -q',
+    replace: 'gradle --no-daemon assemble -q',
+    gate: AUDIT_ALL,
+  },
 ];
 
 // The whole-app audit needs the web app's packages, and a fresh download of this
@@ -279,8 +333,13 @@ function firstFaultLine(output) {
   const lines = output.split('\n').map((l) => l.trim()).filter(Boolean);
   // The gate's own FAIL line is the evidence; a phrase search only fills in when
   // a suite states its failure in its own words.
+  // The gate's own failure line first, wherever it sits in the output. A note
+  // printed earlier can carry a word like "differs", and reporting that as the
+  // evidence names the wrong check — which is how a launch mutation came back
+  // quoting a bridge comparison instead of the assertion that caught it.
   const line =
     lines.find((l) => /^(FAIL|✗)|FAILED/.test(l)) ||
+    lines.find((l) => /^✗/.test(l)) ||
     lines.find((l) => /is not|does not|cannot|missing|differs|no longer/.test(l));
   return (line || '').slice(0, 96);
 }

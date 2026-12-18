@@ -1065,6 +1065,40 @@ check(/window\.__lbClipboard/.test(mainActivity) && /offerClipboard\(\)/.test(ma
 check(/text\.length < 20/.test(mainActivity),
   'a copied word or code is not offered as a message');
 
+// Launch. Everything above is the app working once it is open; this is it
+// opening at all — the fault a store tester files as "crashes on launch" and no
+// crash report ever explains.
+//
+// 1. Building the page view can throw on its own: a phone whose Android System
+//    WebView is missing, disabled or half-updated does exactly that. An
+//    unguarded throw in onCreate is the app closing the instant the icon is
+//    tapped, so the build must be wrapped and the wrapper must say so in words.
+const viewBuild = mainActivity.indexOf('WebView(this)');
+const viewGuarded = viewBuild > 0 &&
+  /try\s*\{\s*$/.test(mainActivity.slice(Math.max(0, viewBuild - 60), viewBuild));
+check(viewGuarded, 'building the page view is wrapped, so a broken WebView cannot close the app');
+// The call, not the declaration: the function existing while nothing reaches it
+// is the same silence the crash had.
+check(/^\s+showShellUnavailable\(\)\s*$/m.test(mainActivity),
+  'and that phone is told in words instead of the app dying');
+// 2. The view is held as nullable, so a hand-off after the app closed answers
+//    instead of throwing. `lateinit` made every late call an uncaught crash.
+check(!/lateinit var webView/.test(mainActivity),
+  'the page view is nullable, so a late hand-off cannot throw');
+// 3. Android 16 hands back to the system for an app targeting 36, so the
+//    deprecated override is never called at all: back closed the app from every
+//    screen. The dispatcher is the only route that still arrives.
+check(!/override fun onBackPressed\(\)/.test(mainActivity),
+  'back is not handled by the deprecated override, which Android 16 never calls');
+check(/onBackPressedDispatcher\.addCallback/.test(mainActivity) &&
+  /OnBackPressedCallback/.test(mainActivity),
+  'back goes through the dispatcher, so the gesture walks the app instead of closing it');
+// 4. Styled text. A browser, Mail or any app that shares formatted words hands
+//    them over as Spanned text, and getStringExtra answers null for those — the
+//    share opened on an empty box with nothing said.
+check(/getCharSequenceExtra\(Intent\.EXTRA_TEXT\)/.test(mainActivity),
+  'share text is read as text, so styled words are not dropped in silence');
+
 // The accessibility chip: the one way an app can be present on another app's own
 // screen. It may read the selection and nothing else, and it must hand the words
 // to the same activity the share sheet uses, so the box, the retry and the
@@ -1189,6 +1223,12 @@ check(/cp "\$HERE\/\.\.\/bridge\.js" "\$HERE\/app\/src\/main\/assets\/bridge\.js
   'the cloud build copies the shared bridge into assets');
 check(/grep -q '\^base\/assets\/bridge\.js\$'/.test(cloudBuild),
   'the cloud build proves the bridge is inside the bundle');
+// The one question an upload to a track cannot answer is whether the app opens
+// and a shared message reaches the box. The cloud build therefore also produces
+// an installable test APK, signed for nothing but a phone, so launch and share
+// are proven before another bundle is spent on Play.
+check(/assembleDebug/.test(cloudBuild) && /-test\.apk/.test(cloudBuild),
+  'the cloud build also produces an installable test APK, so launch is proven on a phone');
 
 // The accessibility config is read by the system, not by us: one wrong attribute
 // name is an AAPT failure at upload time, and nothing here would have noticed.
