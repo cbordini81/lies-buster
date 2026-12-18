@@ -12,11 +12,15 @@
     <string name="selection_service_label">Lies Buster chip</string>
     <!-- What Android shows before it is turned on. It says plainly what is read
          and what is not, because this is the screen that decides it. -->
-    <string name="selection_service_description">The chip that appears over a message you select in WhatsApp, Messenger, Messages or Gmail, so Lies Buster can read it. Nothing is read until you select it, and nothing is analysed without you.</string>
+    <string name="selection_service_description">The chip that appears over a message you select in any app — WhatsApp, Messenger, Instagram, Telegram, your messages, your mail, the dating apps. Nothing is read until you select it, and nothing is analysed without you.</string>
     <!-- The pill itself, with the first words of the selection. -->
     <string name="selection_chip">Bust this: %1$s</string>
 
     <!-- Shown when the phone cannot build a web view at all, which is the one
          launch fault that used to close the app with nothing said. -->
     <string name="webview_missing">Lies Buster needs Android System WebView. Update it in the Play Store, then open the app again.</string>
+    <!-- Said when the page never took a shared message, after the shell has asked
+         it for about forty seconds. Silence here is a share that vanished with
+         the box left empty and nothing said. -->
+    <string name="share_not_delivered">Lies Buster could not reach the page. Open the app, then share the message again.</string>
 </resources>
