@@ -49,10 +49,12 @@ import org.json.JSONObject
 //      first words of the message — which opens Lies Buster with those words in
 //      its box.
 //
-// It never analyses, never reaches the network and never writes the clipboard.
-// The text lands in the box and the person taps Analyze there, exactly as with a
-// share or a copy. That second tap is deliberate: a tap in a chat must never
-// spend one of a visitor's two free analyses on its own.
+// It asks the app's own engine for the reading: one request, carrying only the
+// words the person just touched, and the answer is written onto the pill — the
+// score, how many markers it took, and the strongest one by name. It never
+// writes the clipboard. A message that cannot be read — no connection, a spent
+// free allowance, an engine that says no — leaves the pill exactly as it was, so
+// the tap still opens the app with the words in the box and nothing is invented.
 //
 // Nothing here runs until the person turns it on themselves, in
 // Settings → Accessibility → Lies Buster chip. Android will not let an app do
@@ -140,6 +142,11 @@ class SelectionService : AccessibilityService() {
 
     // The app the message under the coin came from, so the pill can name it.
     private var lastPackage: String? = null
+
+    // The message the reading currently in flight belongs to, so an answer that
+    // arrives after the person has moved on is dropped instead of landing on a
+    // different message's pill.
+    private var verdictFor: String? = null
 
     private val windowManager: WindowManager?
         get() = getSystemService(WINDOW_SERVICE) as? WindowManager
@@ -1037,6 +1044,36 @@ class SelectionService : AccessibilityService() {
         if (fresh) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
         main.removeCallbacks(hideChipLater)
         main.postDelayed(hideChipLater, VISIBLE_FOR_MS)
+        // The reading starts with the pill, not after it: the answer is usually
+        // back before the person has finished reading the quotation.
+        askVerdict(text)
+    }
+
+    // The reading itself, asked the moment the message is caught.
+    //
+    // One request, carrying only the words the person just touched, and the
+    // answer written straight onto the pill: the score, how many markers it
+    // took, and the strongest one by name. Only the message's hash and its score
+    // are kept, so a seal can be redrawn later without the words ever being
+    // stored.
+    private fun askVerdict(text: String) {
+        verdictFor = text
+        VerdictClient.read(text, SealStore.deviceKey(this)) { v ->
+            if (verdictFor != text) return@read
+            if (v == null || v.limited) return@read
+            if (v.deceit <= 0 && v.triggered <= 0) return@read
+            val shown = pending?.text
+            if (shown != text) return@read
+            SealStore.remember(this, text, v.deceit)
+            count(KEY_VERDICTS)
+            val app = appLabel(pending?.pkg)
+            chipAction?.text = if (app.isEmpty()) {
+                "${v.deceit} · ${v.triggered}/${v.total}"
+            } else {
+                "${v.deceit} · ${v.triggered}/${v.total} · $app"
+            }
+            if (v.marker.isNotEmpty()) chipLabel?.text = v.marker
+        }
     }
 
     // The pill: the app's own mark, then the words. The mark is what makes it
@@ -1369,6 +1406,7 @@ class SelectionService : AccessibilityService() {
             out.put("taps", prefs?.getInt(KEY_TAPS, 0) ?: 0)
             out.put("reads", prefs?.getInt(KEY_READS, 0) ?: 0)
             out.put("pills", prefs?.getInt(KEY_PILLS, 0) ?: 0)
+            out.put("verdicts", prefs?.getInt(KEY_VERDICTS, 0) ?: 0)
             out.put("lastText", prefs?.getString(KEY_LAST_TEXT, "") ?: "")
             out.put("lastAt", prefs?.getLong(KEY_LAST_AT, 0L) ?: 0L)
             out.put("lastError", prefs?.getString(KEY_LAST_ERROR, "") ?: "")
@@ -1388,6 +1426,7 @@ class SelectionService : AccessibilityService() {
         private const val KEY_TAPS = "taps"
         private const val KEY_READS = "reads"
         private const val KEY_PILLS = "pills"
+        private const val KEY_VERDICTS = "verdicts"
         private const val KEY_LAST_TEXT = "last_text"
         private const val KEY_LAST_AT = "last_at"
         private const val KEY_LAST_ERROR = "last_error"
