@@ -338,6 +338,16 @@ jobs:
           printf '%s' "$RULE" | grep -q 'attributedContentText' \
             || { echo "The rule ignores attributedContentText, so a forwarded message with no attachment never appears." >&2; exit 1; }
           echo "Share sheet entry present and matches text, links, images and files."
+          # The action-list entry, held to the same proof. This is the one that
+          # needs no "More" list, so a build that shipped it broken would be the
+          # same silent failure in a second place.
+          ACTION="$ARCHIVE/Products/Applications/LiesBuster.app/PlugIns/ShareAction.appex/Info.plist"
+          test -f "$ACTION" || { echo "No share action extension in this archive." >&2; exit 1; }
+          ACTION_POINT="$(/usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionPointIdentifier' "$ACTION")"
+          [ "$ACTION_POINT" = "com.apple.ui-services" ] || { echo "The action extension is not a ui-services extension, so it is listed nowhere." >&2; exit 1; }
+          ACTION_CLASS="$(/usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionPrincipalClass' "$ACTION")"
+          [ "$ACTION_CLASS" = "ShareActionViewController" ] || { echo "The action extension names $ACTION_CLASS, which is not the class in the binary." >&2; exit 1; }
+          echo "Action-list entry present, ui-services, ShareActionViewController."
 
       - name: Export the .ipa
         working-directory: native/ios
