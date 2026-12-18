@@ -621,6 +621,16 @@ const pins = [
   [/FLAG_ACTIVITY_CLEAR_TOP/, 'the app the person already had is reused'],
   [/FLAG_ACTIVITY_SINGLE_TOP/, 'it answers onNewIntent instead of starting over'],
 
+  // The phone answering for itself. Every claim about this feature used to be
+  // made from reading the code, which is how a handler that was never called
+  // looked identical to one that worked.
+  [/fun selfTest\(\): String/, 'the service can run its own read on demand, for the app to show'],
+  [/fun report\(context: Context\): String/, 'and report what it has actually done'],
+  [/Settings\.Secure\.ENABLED_ACCESSIBILITY_SERVICES/, 'the switch is read from the phone\'s own list, never assumed'],
+  [/count\(KEY_TAPS\)/, 'every tap heard is counted'],
+  [/count\(KEY_READS\)/, 'every message read is counted'],
+  [/fun fault\(where: String, e: Throwable\)/, 'every fault is written where the app can show it'],
+
   // What it must never do.
   [/^(?![\s\S]*HttpURLConnection)(?![\s\S]*OkHttp)(?![\s\S]*Socket)/, 'no network client anywhere in the service'],
   [/^(?![\s\S]*ClipboardManager)(?![\s\S]*setPrimaryClip)/, 'the clipboard is never touched'],
@@ -701,6 +711,8 @@ const filePins = [
   [activity, /const val EXTRA_SELECTION_TEXT/, 'the activity publishes the extra'],
   [activity, /ACTION_ANALYSE_SELECTION -> intent\.getStringExtra\(EXTRA_SELECTION_TEXT\)/,
     'the activity reads the words the pill sends'],
+  [activity, /fun chipTest\(\)/, 'the app can run the read from its own screen, on demand'],
+  [activity, /fun chipReport\(\)/, 'and show what the chip has actually done'],
 ];
 for (const [source, pattern, label] of filePins) ok(pattern.test(source), label);
 

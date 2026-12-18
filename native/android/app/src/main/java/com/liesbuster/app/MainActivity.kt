@@ -445,6 +445,20 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun chipSettings() = runOnUiThread { openChipSettings() }
 
+        // What the chip has actually done on this phone: whether the switch is on,
+        // whether the service is running, how many taps it has heard, how many
+        // messages it has read, the last words it read, and the last fault. Read
+        // from the phone itself, never assumed.
+        @JavascriptInterface
+        fun chipReport(): String = SelectionService.report(this@MainActivity)
+
+        // A read, run now, on the screen in front of the person: the windows the
+        // service can see, and the message under the coin at this moment. This is
+        // the test the app offers, and the proof it shows.
+        @JavascriptInterface
+        fun chipTest(): String =
+            SelectionService.live?.selfTest() ?: SelectionService.report(this@MainActivity)
+
         // 17-1: the handset's own name, so the free analyses follow the phone
         // rather than the install. Android keeps this value for the app's
         // signing key across uninstall and reinstall, which is the nearest thing
