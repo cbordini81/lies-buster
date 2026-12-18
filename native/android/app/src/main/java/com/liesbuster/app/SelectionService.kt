@@ -1,6 +1,7 @@
 package com.liesbuster.app
 
 import android.accessibilityservice.AccessibilityService
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.PixelFormat
@@ -13,6 +14,9 @@ import android.text.TextUtils
 import android.util.Log
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
 import android.view.accessibility.AccessibilityEvent
@@ -20,6 +24,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import kotlin.math.abs
 
 // The chip that appears over a message the person has just tapped or pressed
 // inside another app: WhatsApp, Messenger, Instagram, Telegram, LinkedIn,
@@ -73,15 +78,42 @@ class SelectionService : AccessibilityService() {
 
     private val hideChipLater = Runnable { hideChip() }
 
+    // The coin that floats over every other app, the window it lives in, and
+    // where the finger first touched it. See the coin section below: it is the
+    // only way into an app whose text cannot be clicked, which is most of them.
+    private var coin: View? = null
+    private var coinParams: WindowManager.LayoutParams? = null
+    private var coinDownX = 0f
+    private var coinDownY = 0f
+    private var coinStartX = 0
+    private var coinStartY = 0
+    private var coinMoved = false
+    private var lastPreviewAt = 0L
+    // How far a finger may travel before the touch is a drag and not a tap.
+    private val coinSlop: Float by lazy { ViewConfiguration.get(this).scaledTouchSlop.toFloat() }
+
+    // The app the message under the coin came from, so the pill can name it.
+    private var lastPackage: String? = null
+
     private val windowManager: WindowManager?
         get() = getSystemService(WINDOW_SERVICE) as? WindowManager
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event == null) return
+        val from = event.packageName?.toString()
+        // The coin belongs to every app but this one. It is what reads a message
+        // in WhatsApp, Instagram or a dating app; inside Lies Buster it would sit
+        // on top of the message box the person is typing in, so it steps aside
+        // and comes back the moment another app is in front. This is asked
+        // before the own-app return below, because that return is exactly the
+        // case the coin has to be taken down for.
+        if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+            if (from == packageName) hideCoin() else showCoin()
+        }
         // The service is offered in every app now, so the one place a selection
         // is never a message is excluded here: Lies Buster itself, where
         // selecting words is how a message is written, edited and corrected.
-        if (event.packageName?.toString() == packageName) return
+        if (from == packageName) return
         when (event.eventType) {
             // Every tap, every long press and every selection change is asked,
             // because which of the three an app sends differs by app — and a tap
@@ -103,6 +135,305 @@ class SelectionService : AccessibilityService() {
             }
             else -> Unit
         }
+    }
+
+    // ── The coin ──────────────────────────────────────────────────────────────
+    //
+    // Everything above waits to be told that something was pressed. On Android
+    // that call only ever comes for a view that says it can be clicked. A plain
+    // line of message text in WhatsApp, Instagram, TikTok, LinkedIn, Discord or
+    // a dating app is not clickable, so a tap on it sends NOTHING — no event, no
+    // callback, no error — and no amount of care in a handler can answer a call
+    // that was never made. That is why the pill appeared in some apps and stayed
+    // silent in the rest, and why it could not be repaired from inside the
+    // handler however it was written.
+    //
+    // So the service no longer waits to be told. It floats one small gold coin
+    // over the screen and reads the message UNDER THE COIN the moment the person
+    // lets go of it. No event, no selection, no menu: slide the coin onto the
+    // words, lift the finger, and the words are read. Every app's screen is a
+    // tree of boxes, and a box can be found from a point on the screen alone —
+    // that is the one thing every app on Android has in common.
+    //
+    // The gesture is the one everyone already knows from a magnifying glass: you
+    // move the glass over the page, not the page under the glass. While it moves,
+    // the message under it is shown, so the person can see what they have caught
+    // before they let go.
+    override fun onServiceConnected() {
+        super.onServiceConnected()
+        // The coin is the way in, so it is there the instant the service is
+        // switched on. No second permission, no second switch, nothing to find.
+        showCoin()
+    }
+
+    private fun prefs() = getSharedPreferences(PREF_COIN, Context.MODE_PRIVATE)
+
+    private fun showCoin() {
+        if (coin?.isAttachedToWindow == true) return
+        val manager = windowManager ?: return
+        val view = coin ?: buildCoin().also { coin = it }
+        val params = coinParams ?: buildCoinParams().also { coinParams = it }
+        try {
+            if (!view.isAttachedToWindow) manager.addView(view, params)
+        } catch (e: Throwable) {
+            // A window the system refuses must cost the coin, never the service.
+            Log.e(TAG, "The coin could not be shown", e)
+            coin = null
+        }
+    }
+
+    private fun hideCoin() {
+        val manager = windowManager ?: return
+        val view = coin ?: return
+        try {
+            if (view.isAttachedToWindow) manager.removeView(view)
+        } catch (e: Throwable) {
+            Log.e(TAG, "The coin could not be removed", e)
+        }
+    }
+
+    // Where the coin was left last time, so it is always where the person put it
+    // and never somewhere new on every launch.
+    private fun buildCoinParams(): WindowManager.LayoutParams {
+        val params = WindowManager.LayoutParams(
+            dp(COIN_SIZE),
+            dp(COIN_SIZE),
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
+            PixelFormat.TRANSLUCENT
+        )
+        params.gravity = Gravity.TOP or Gravity.START
+        val screen = resources.displayMetrics
+        val maxX = maxOf(0, screen.widthPixels - dp(COIN_SIZE))
+        val maxY = maxOf(0, screen.heightPixels - dp(COIN_SIZE))
+        val savedX = prefs().getInt(KEY_COIN_X, -1)
+        val savedY = prefs().getInt(KEY_COIN_Y, -1)
+        params.x = if (savedX >= 0) savedX.coerceIn(0, maxX) else maxOf(0, maxX - dp(8))
+        params.y = if (savedY >= 0) savedY.coerceIn(0, maxY) else screen.heightPixels / 3
+        return params
+    }
+
+    // The coin itself: the app's own mark, struck in the gold of the mask, with a
+    // dark rim so it reads as an object laid on the screen rather than a smudge.
+    private fun buildCoin(): View {
+        val disc = ImageView(this)
+        disc.setImageDrawable(packageManager.getApplicationIcon(packageName))
+        disc.setPadding(dp(10), dp(10), dp(10), dp(10))
+        disc.background = GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            intArrayOf(
+                Color.parseColor("#f9e7ae"),
+                Color.parseColor("#dcb264"),
+                Color.parseColor("#b8832f")
+            )
+        ).apply {
+            shape = GradientDrawable.OVAL
+            setStroke(dp(2), Color.parseColor("#0a0a0a"))
+        }
+        disc.elevation = dp(10).toFloat()
+        disc.alpha = 0.94f
+        disc.contentDescription = getString(R.string.selection_coin_label)
+        disc.setOnTouchListener(coinTouch)
+        return disc
+    }
+
+    // One finger, two jobs: moving the coin, and letting go to read. A movement
+    // under the system's own touch slop is a tap, so a coin already resting on
+    // the message the person wants is read with a single tap.
+    private val coinTouch = View.OnTouchListener { view, event ->
+        val manager = windowManager
+        val params = coinParams
+        if (manager == null || params == null) return@OnTouchListener false
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                coinDownX = event.rawX
+                coinDownY = event.rawY
+                coinStartX = params.x
+                coinStartY = params.y
+                coinMoved = false
+                view.animate().scaleX(1.1f).scaleY(1.1f).setDuration(90).start()
+                true
+            }
+            MotionEvent.ACTION_MOVE -> {
+                val dx = event.rawX - coinDownX
+                val dy = event.rawY - coinDownY
+                if (!coinMoved && (abs(dx) > coinSlop || abs(dy) > coinSlop)) coinMoved = true
+                params.x = coinStartX + dx.toInt()
+                params.y = coinStartY + dy.toInt()
+                try {
+                    manager.updateViewLayout(view, params)
+                } catch (e: Throwable) {
+                    // A window that has gone cannot be moved.
+                }
+                // While the glass moves, the message under it is shown, so the
+                // person sees what they have caught before they let go.
+                if (coinMoved) previewUnderCoin()
+                true
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                view.animate().scaleX(1f).scaleY(1f).setDuration(90).start()
+                settleCoin()
+                captureUnderCoin()
+                true
+            }
+            else -> false
+        }
+    }
+
+    // The coin stays where it is put: reading the next message in the same place
+    // is then one tap, and a coin that jumped back to an edge would have to be
+    // dragged over the words again on every single message.
+    private fun settleCoin() {
+        val params = coinParams ?: return
+        val manager = windowManager ?: return
+        val view = coin ?: return
+        val screen = resources.displayMetrics
+        params.x = params.x.coerceIn(0, maxOf(0, screen.widthPixels - dp(COIN_SIZE)))
+        params.y = params.y.coerceIn(0, maxOf(0, screen.heightPixels - dp(COIN_SIZE)))
+        try {
+            manager.updateViewLayout(view, params)
+        } catch (e: Throwable) {
+            // The window has gone; the position is still remembered.
+        }
+        prefs().edit().putInt(KEY_COIN_X, params.x).putInt(KEY_COIN_Y, params.y).apply()
+    }
+
+    // The centre of the coin, in the screen's own coordinates.
+    private fun coinCentre(): Pair<Int, Int>? {
+        val params = coinParams ?: return null
+        return (params.x + dp(COIN_SIZE) / 2) to (params.y + dp(COIN_SIZE) / 2)
+    }
+
+    private fun coinRect(): Rect? {
+        val params = coinParams ?: return null
+        return Rect(params.x, params.y, params.x + dp(COIN_SIZE), params.y + dp(COIN_SIZE))
+    }
+
+    // The glass moving over the page: what is under it, shown before it is taken.
+    private fun previewUnderCoin() {
+        val now = System.currentTimeMillis()
+        if (now - lastPreviewAt < PREVIEW_EVERY_MS) return
+        lastPreviewAt = now
+        val centre = coinCentre() ?: return
+        val text = messageAt(centre.first, centre.second) ?: return
+        if (text == lastOffered) return
+        lastOffered = text
+        pending = text
+        showChip(text, coinRect(), lastPackage)
+    }
+
+    // Let go, and the words under the coin are read.
+    private fun captureUnderCoin() {
+        val centre = coinCentre() ?: return
+        val text = messageAt(centre.first, centre.second)
+        if (text == null) {
+            // Nothing under it: said plainly, because a silent coin looks broken.
+            showHint(coinRect())
+            return
+        }
+        pending = text
+        lastOffered = text
+        showChip(text, coinRect(), lastPackage)
+    }
+
+    // The one message under a point on the screen.
+    //
+    // This is the whole point of the coin: no event, no selection, no range. The
+    // screen is a tree of boxes; the deepest box holding the point is the word
+    // the coin is resting on, and the message is the block that word sits in.
+    private fun messageAt(x: Int, y: Int): String? {
+        val root = windowRoot() ?: return null
+        lastPackage = try {
+            root.packageName?.toString()
+        } catch (e: Throwable) {
+            null
+        }
+        val node = nodeAt(root, x, y, 0) ?: return null
+        return messageIn(node, 0)
+    }
+
+    // The window to read.
+    //
+    // The coin is a window too, and the service can see it: asking for the active
+    // window can answer with the coin itself, which holds no message and would
+    // make every read come back empty. So the windows are asked in turn and the
+    // first one belonging to another app is read — that is the chat behind the
+    // coin, which is exactly the screen the person is looking at.
+    private fun windowRoot(): AccessibilityNodeInfo? {
+        try {
+            val all = windows
+            if (all != null) {
+                for (window in all) {
+                    val candidate = try {
+                        window.root
+                    } catch (e: Throwable) {
+                        null
+                    } ?: continue
+                    val pkg = try {
+                        candidate.packageName?.toString()
+                    } catch (e: Throwable) {
+                        null
+                    }
+                    if (pkg != null && pkg != packageName) return candidate
+                }
+            }
+        } catch (e: Throwable) {
+            // Fall through to the active window.
+        }
+        val active = rootInActiveWindow ?: return null
+        return try {
+            if (active.packageName?.toString() == packageName) null else active
+        } catch (e: Throwable) {
+            active
+        }
+    }
+
+    // The deepest box holding the point — the word, the emoji, the time, or the
+    // bubble itself when the whole message is a single view.
+    private fun nodeAt(node: AccessibilityNodeInfo, x: Int, y: Int, depth: Int): AccessibilityNodeInfo? {
+        if (depth > MAX_HIT_DEPTH) return null
+        val children = childCountOf(node)
+        for (index in 0 until children) {
+            val child = childAt(node, index) ?: continue
+            if (!holds(child, x, y)) continue
+            if (!isVisible(child)) continue
+            return nodeAt(child, x, y, depth + 1) ?: child
+        }
+        return null
+    }
+
+    private fun holds(node: AccessibilityNodeInfo, x: Int, y: Int): Boolean {
+        val bounds = boundsOf(node) ?: return false
+        if (bounds.width() <= 0 || bounds.height() <= 0) return false
+        return bounds.contains(x, y)
+    }
+
+    // Nothing under the coin. Said in the pill, once, in the app's own words.
+    private fun showHint(anchor: Rect?) {
+        val manager = windowManager ?: return
+        val view = chip ?: buildChip().also { chip = it }
+        chipAction?.text = getString(R.string.selection_coin_hint)
+        chipLabel?.text = ""
+        val params = buildParams(anchor)
+        val fresh = !view.isAttachedToWindow
+        if (fresh) {
+            view.alpha = 0f
+            view.scaleX = 0.88f
+            view.scaleY = 0.88f
+        }
+        try {
+            if (fresh) manager.addView(view, params) else manager.updateViewLayout(view, params)
+        } catch (e: Throwable) {
+            Log.e(TAG, "The hint could not be shown", e)
+            chip = null
+            return
+        }
+        view.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(150)
+            .setInterpolator(DecelerateInterpolator()).start()
+        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        main.removeCallbacks(hideChipLater)
+        main.postDelayed(hideChipLater, VISIBLE_FOR_MS)
     }
 
     private fun offerSelection(event: AccessibilityEvent) {
@@ -406,9 +737,11 @@ class SelectionService : AccessibilityService() {
             .setDuration(150)
             .setInterpolator(DecelerateInterpolator())
             .start()
-        // A tick under the finger the moment the pill is there, so the person
-        // knows the message was taken without having to look.
-        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        // A tick under the finger the moment the pill arrives, so the person
+        // knows the message was taken without having to look. Only on arrival:
+        // the pill's words change on every step of a slide, and a tick per step
+        // would turn the gesture into a rattle.
+        if (fresh) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
         main.removeCallbacks(hideChipLater)
         main.postDelayed(hideChipLater, VISIBLE_FOR_MS)
     }
@@ -577,6 +910,7 @@ class SelectionService : AccessibilityService() {
     }
 
     override fun onDestroy() {
+        hideCoin()
         hideChip()
         chip = null
         chipAction = null
@@ -586,6 +920,23 @@ class SelectionService : AccessibilityService() {
 
     companion object {
         private const val TAG = "LiesBuster"
+
+        // The coin: how big it is drawn, where it was left, and the file that
+        // remembers it.
+        private const val COIN_SIZE = 54
+        private const val PREF_COIN = "liesbuster_coin"
+        private const val KEY_COIN_X = "coin_x"
+        private const val KEY_COIN_Y = "coin_y"
+
+        // How far into the tree a point on the screen is followed to find the
+        // word under it. A message bubble is shallow; a deep list of frames is
+        // not worth following past this.
+        private const val MAX_HIT_DEPTH = 24
+
+        // While the coin is being moved, the message under it is refreshed at
+        // most this often, so a slide never queues work faster than the screen
+        // can answer. Held by the chip suite.
+        private const val PREVIEW_EVERY_MS = 160L
 
         // A word, a code or an address is not a message, but "Ok see you at 8"
         // is one. Twelve characters refuses a code and keeps a short message.

@@ -4,11 +4,15 @@
     <string name="selection_service_label">Chip de Lies Buster</string>
     <!-- What Android shows before the person turns it on. It says plainly what
          is read and what is not. -->
-    <string name="selection_service_description">El botón que aparece sobre el mensaje que tocas en cualquier app — WhatsApp, Messenger, Instagram, Telegram, tus mensajes, tu correo, las apps de citas. No se lee nada hasta que lo tocas o seleccionas, y nada se analiza sin ti.</string>
+    <string name="selection_service_description">Una pequeña moneda de oro que flota sobre cualquier app. Desliza la moneda sobre un mensaje y suelta: se lee ese mensaje, y solo ese. No se lee nada hasta que mueves la moneda, y nada se analiza sin ti.</string>
     <!-- The pill itself, with the first words of the whole message. -->
     <string name="selection_chip_action">Analizar</string>
     <!-- The pill the instant it is tapped, before the app comes forward. -->
     <string name="selection_chip_opening">Abriendo Lies Buster…</string>
+    <!-- La moneda: cómo la llama un lector de pantalla, y qué dice cuando la
+         sueltas sobre algo que no es un mensaje. -->
+    <string name="selection_coin_label">Moneda de Lies Buster</string>
+    <string name="selection_coin_hint">Desliza la moneda sobre un mensaje</string>
     <!-- Said when a picture or a file is shared with no words beside it. -->
     <string name="no_text_to_read">Esa compartición no tiene texto que leer</string>
     <!-- Shown when the phone cannot build a web view at all. -->
