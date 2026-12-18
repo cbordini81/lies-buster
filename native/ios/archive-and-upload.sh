@@ -57,10 +57,25 @@ fi
 # The key id is the name of the .p8 already sitting on this Mac
 # (AuthKey_<KEY_ID>.p8), so it is read from there instead of typed.
 if [ -z "${ASC_KEY_ID:-}" ]; then
-  FOUND_KEY="$(ls -1t "$HOME"/.appstoreconnect/private_keys/AuthKey_*.p8 2>/dev/null | head -n 1 || true)"
+  # Any name is accepted. Safari adds " (1)" to a second download and Finder
+  # copies read "AuthKey_XXXX copy.p8"; neither changes the key inside, so the id
+  # is taken from the letters and digits of the name and the file is put where
+  # the build expects it. A key still sitting in Downloads is found there too.
+  FOUND_KEY="$(ls -1t \
+    "$HOME"/.appstoreconnect/private_keys/*.p8 \
+    "$HOME"/Downloads/AuthKey*.p8 \
+    "$HOME"/Downloads/*.p8 \
+    ./AuthKey*.p8 2>/dev/null | head -n 1 || true)"
   if [ -n "$FOUND_KEY" ]; then
     ASC_KEY_ID="$(basename "$FOUND_KEY" .p8)"
     ASC_KEY_ID="${ASC_KEY_ID#AuthKey_}"
+    ASC_KEY_ID="$(printf '%s' "$ASC_KEY_ID" | tr -cd 'A-Za-z0-9' | cut -c1-10)"
+    CANON_KEY="$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+    if [ "$FOUND_KEY" != "$CANON_KEY" ]; then
+      mkdir -p "$HOME/.appstoreconnect/private_keys"
+      cp "$FOUND_KEY" "$CANON_KEY"
+    fi
+    printf '  key %s read from %s\n' "$ASC_KEY_ID" "$FOUND_KEY"
   fi
 fi
 
