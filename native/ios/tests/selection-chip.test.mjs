@@ -693,6 +693,8 @@ const filePins = [
   [manifest, /@xml\/selection_service/, 'its config is declared'],
   [config, /android:canRetrieveWindowContent="true"/, 'it may read the window it is drawn over'],
   [config, /typeViewLongClicked/, 'the config subscribes to the long press'],
+  [config, /typeViewScrolled/, 'and to the scroll that proves a touch was a swipe, not a tap'],
+  [config, /typeWindowStateChanged/, 'and to the new screen that clears the last offer and moves the coin'],
   [config, /@string\/selection_service_description/, 'the settings screen explains what it reads'],
   [strings, /name="selection_chip_action">Bust it</, 'the pill has its words'],
   [activity, /const val ACTION_ANALYSE_SELECTION/, 'the activity publishes the action'],

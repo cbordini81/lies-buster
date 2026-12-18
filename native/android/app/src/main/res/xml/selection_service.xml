@@ -22,9 +22,16 @@
      around a message bubble as "not important for accessibility", and Android
      hides such nodes from a service that has not asked for them — so the words
      were there on screen and the service walked a tree that did not contain them.
-     It showed a chip in the plain-Android chats and nothing at all in the rest. -->
+     It showed a chip in the plain-Android chats and nothing at all in the rest.
+
+     typeViewScrolled and typeWindowStateChanged are the two the pill's manners
+     depend on, and neither was subscribed before: a scroll is how a touch proves
+     it was a swipe and not a tap, so the offer is withdrawn; a new screen is a
+     new conversation, so the same words in another chat are offered again, and
+     the coin steps aside inside Lies Buster and comes back in every other app.
+     Without them the service was blind to both. -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
-    android:accessibilityEventTypes="typeViewTextSelectionChanged|typeViewLongClicked|typeViewClicked"
+    android:accessibilityEventTypes="typeViewTextSelectionChanged|typeViewLongClicked|typeViewClicked|typeViewScrolled|typeWindowStateChanged"
     android:accessibilityFeedbackType="feedbackGeneric"
     android:accessibilityFlags="flagDefault|flagRetrieveInteractiveWindows|flagIncludeNotImportantViews"
     android:canRetrieveWindowContent="true"
