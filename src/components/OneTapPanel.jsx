@@ -26,6 +26,19 @@ const COPY = {
       off: "Turn on tap-to-bust",
       offHint: "Android asks once, in Accessibility. It reads only the message you touch.",
       stale: "This copy of the app is older than tap-to-bust. Update it from the store and the switch appears here.",
+      testBtn: "Test it now",
+      testing: "Reading this screen…",
+      yes: "on",
+      no: "off",
+      lSwitch: "Switch",
+      lService: "Service",
+      lCoin: "Coin",
+      lWindows: "windows visible",
+      lCounts: "taps heard",
+      lReads: "messages read",
+      lRead: "Just read",
+      lNothing: "Nothing under the coin right now — drag it onto a message, then test again.",
+      lError: "Last error",
     },
   },
   it: {
@@ -41,6 +54,19 @@ const COPY = {
       off: "Attiva il tocco diretto",
       offHint: "Android lo chiede una volta, in Accessibilità. Legge solo il messaggio che tocchi.",
       stale: "Questa copia dell'app è più vecchia del tocco diretto. Aggiornala dallo store e il pulsante compare qui.",
+      testBtn: "Prova ora",
+      testing: "Leggo questa schermata…",
+      yes: "sì",
+      no: "no",
+      lSwitch: "Interruttore",
+      lService: "Servizio",
+      lCoin: "Moneta",
+      lWindows: "finestre visibili",
+      lCounts: "tocchi sentiti",
+      lReads: "messaggi letti",
+      lRead: "Letto ora",
+      lNothing: "Niente sotto la moneta in questo momento: trascinala su un messaggio e riprova.",
+      lError: "Ultimo errore",
     },
   },
   es: {
@@ -56,6 +82,19 @@ const COPY = {
       off: "Activar el toque directo",
       offHint: "Android lo pide una vez, en Accesibilidad. Solo lee el mensaje que tocas.",
       stale: "Esta copia de la app es anterior al toque directo. Actualízala desde la tienda y el interruptor aparece aquí.",
+      testBtn: "Probar ahora",
+      testing: "Leyendo esta pantalla…",
+      yes: "sí",
+      no: "no",
+      lSwitch: "Interruptor",
+      lService: "Servicio",
+      lCoin: "Moneda",
+      lWindows: "ventanas visibles",
+      lCounts: "toques oídos",
+      lReads: "mensajes leídos",
+      lRead: "Leído ahora",
+      lNothing: "Ahora no hay nada bajo la moneda: arrástrala sobre un mensaje y vuelve a probar.",
+      lError: "Último error",
     },
   },
 };
@@ -86,6 +125,25 @@ export default function OneTapPanel() {
     }
   };
 
+  // The proof, asked of the phone rather than described here: a real read of the
+  // screen in front, and the counts of what the chip has actually done. Nothing
+  // in this card is inferred from the code any more.
+  const [report, setReport] = useState(null);
+  const [testing, setTesting] = useState(false);
+  const runTest = () => {
+    setTesting(true);
+    let next = null;
+    try {
+      const raw = window.LiesBusterNative?.chipTest?.();
+      next = raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      next = null;
+    }
+    setReport(next);
+    setTesting(false);
+    readChip();
+  };
+
   useEffect(() => {
     if (!native || !android) return undefined;
     readChip();
@@ -94,6 +152,19 @@ export default function OneTapPanel() {
     document.addEventListener("visibilitychange", onVisible);
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, [native, android]);
+
+  const a = text.android;
+  const lines = report
+    ? [
+        `${a.lSwitch}: ${report.enabled ? a.yes : a.no}`,
+        `${a.lService}: ${report.running ? a.yes : a.no}`,
+        `${a.lCoin}: ${report.coin ? a.yes : a.no}`,
+        `${a.lWindows}: ${report.windows ?? 0}`,
+        `${report.taps ?? 0} ${a.lCounts} · ${report.reads ?? 0} ${a.lReads}`,
+        report.read ? `${a.lRead}: “${report.read}”` : a.lNothing,
+        ...(report.lastError ? [`${a.lError}: ${report.lastError}`] : []),
+      ]
+    : [];
 
   return (
     <div className="mt-8 rounded-2xl border border-neutral-800 bg-neutral-900 p-5">
@@ -145,10 +216,27 @@ export default function OneTapPanel() {
           {!bridgePresent ? (
             <p className="text-[12px] leading-relaxed text-neutral-400">{text.android.stale}</p>
           ) : chipOn ? (
-            <p className="flex items-center gap-2 text-[13px] font-medium text-emerald-400">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              {text.android.on}
-            </p>
+            <div>
+              <p className="flex items-center gap-2 text-[13px] font-medium text-emerald-400">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                {text.android.on}
+              </p>
+              <button
+                type="button"
+                onClick={runTest}
+                className="mt-3 inline-flex items-center gap-2 rounded-lg border border-gold/50 px-3 py-2 text-[12px] font-semibold text-gold-light active:scale-95"
+              >
+                <Zap className="h-3.5 w-3.5" />
+                {testing ? text.android.testing : text.android.testBtn}
+              </button>
+              {lines.length > 0 && (
+                <ul className="mt-3 space-y-1 text-[12px] leading-relaxed text-neutral-400">
+                  {lines.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
           ) : (
             <>
               <button

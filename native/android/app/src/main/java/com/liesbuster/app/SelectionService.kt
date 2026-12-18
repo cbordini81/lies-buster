@@ -1,8 +1,10 @@
 package com.liesbuster.app
 
 import android.accessibilityservice.AccessibilityService
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.provider.Settings
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Rect
@@ -25,6 +27,8 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import kotlin.math.abs
+import org.json.JSONArray
+import org.json.JSONObject
 
 // The gold pill that appears over a message the person has just touched inside
 // another app: WhatsApp, Messenger, Instagram, Telegram, LinkedIn, Snapchat, the
@@ -203,6 +207,9 @@ class SelectionService : AccessibilityService() {
 
     override fun onServiceConnected() {
         super.onServiceConnected()
+        // The app can ask this service for a read while it is running, so the test
+        // it offers is the real read and not a description of one.
+        live = this
         // Both ways in are ready the instant the service is switched on. No second
         // permission, no second switch, nothing to find.
         showListener()
@@ -238,7 +245,7 @@ class SelectionService : AccessibilityService() {
         } catch (e: Throwable) {
             // A window the system refuses must cost the listener, never the
             // service: the coin is still there.
-            Log.e(TAG, "The tap listener could not be shown", e)
+            fault("The tap listener could not be shown", e)
             listener = null
         }
     }
@@ -269,6 +276,7 @@ class SelectionService : AccessibilityService() {
     // and redraws. It is then offered a moment later, so a touch that turns into a
     // swipe is dropped instead of flashing a pill mid-scroll.
     private fun onTapAt(x: Int, y: Int) {
+        count(KEY_TAPS)
         val caught = caughtAt(x, y)
         if (caught == null) {
             cancelPendingTap()
@@ -487,7 +495,7 @@ class SelectionService : AccessibilityService() {
             if (!view.isAttachedToWindow) manager.addView(view, params)
         } catch (e: Throwable) {
             // A window the system refuses must cost the coin, never the service.
-            Log.e(TAG, "The coin could not be shown", e)
+            fault("The coin could not be shown", e)
             coin = null
         }
     }
@@ -661,6 +669,8 @@ class SelectionService : AccessibilityService() {
         pending = caught
         lastOffered = caught.text
         lastPackage = caught.pkg
+        count(KEY_READS)
+        note(caught.text)
         flash(caught.bounds)
         showChip(caught.text, caught.bounds ?: coinRect(), caught.pkg)
     }
@@ -986,6 +996,7 @@ class SelectionService : AccessibilityService() {
 
     private fun showChip(text: String, anchor: Rect?, pkg: String?) {
         val manager = windowManager ?: return
+        count(KEY_PILLS)
         val view = chip ?: buildChip().also { chip = it }
         // Two lines, the way a message looks: what the pill will do and the app
         // it came from, then the words themselves in quotation marks. A single
@@ -1008,7 +1019,7 @@ class SelectionService : AccessibilityService() {
             else manager.updateViewLayout(view, params)
         } catch (e: Throwable) {
             // A window the system refuses must cost the pill, never the service.
-            Log.e(TAG, "The chip could not be shown", e)
+            fault("The chip could not be shown", e)
             chip = null
             return
         }
@@ -1195,6 +1206,102 @@ class SelectionService : AccessibilityService() {
     private fun dp(value: Int): Int =
         (value * resources.displayMetrics.density).toInt()
 
+    // ── The journal ───────────────────────────────────────────────────────────
+    //
+    // Every claim made about this feature until now was made from reading the
+    // code, because nothing on the phone ever said what it had actually done —
+    // and that is exactly how a handler that was never called looked identical to
+    // one that worked. These counters are the phone answering for itself: how
+    // many taps were heard, how many messages were read, how many pills were
+    // drawn, the last words read, and the last fault if there was one. The app's
+    // own card shows them, and the test below runs the read again on demand.
+    private fun journal() = getSharedPreferences(PREF_CHIP, Context.MODE_PRIVATE)
+
+    private fun count(key: String) {
+        try {
+            val prefs = journal()
+            prefs.edit()
+                .putInt(key, prefs.getInt(key, 0) + 1)
+                .putLong(KEY_LAST_AT, System.currentTimeMillis())
+                .apply()
+        } catch (e: Throwable) {
+            // A journal that cannot be written must never cost the feature.
+        }
+    }
+
+    private fun note(text: String) {
+        try {
+            journal().edit()
+                .putString(KEY_LAST_TEXT, text.take(160))
+                .putLong(KEY_LAST_AT, System.currentTimeMillis())
+                .apply()
+        } catch (e: Throwable) {
+            // As above.
+        }
+    }
+
+    private fun fault(where: String, e: Throwable) {
+        Log.e(TAG, where, e)
+        try {
+            journal().edit()
+                .putString(KEY_LAST_ERROR, where + " — " + (e.message ?: e.javaClass.simpleName))
+                .putLong(KEY_LAST_ERROR_AT, System.currentTimeMillis())
+                .apply()
+        } catch (t: Throwable) {
+            // The log line above still stands.
+        }
+    }
+
+    // A read, run now, on the screen in front — the proof the app shows.
+    //
+    // It answers the three things nothing else on the phone answers: can the
+    // service see other apps' windows at all, what is under the coin at this
+    // moment, and what came back when it was read. When it finds nothing it says
+    // which of the two it was — no window visible, or a window with no message
+    // under the coin — instead of leaving the person to guess.
+    fun selfTest(): String {
+        val out = JSONObject()
+        out.put("service", true)
+        out.put("listener", listener?.isAttachedToWindow == true)
+        out.put("coin", coin?.isAttachedToWindow == true)
+        val seen = JSONArray()
+        var seenCount = 0
+        try {
+            val all = windows
+            if (all != null) {
+                for (window in all) {
+                    val name = try {
+                        window.root?.packageName?.toString()
+                    } catch (e: Throwable) {
+                        null
+                    }
+                    seen.put(name ?: "?")
+                    seenCount++
+                }
+            }
+        } catch (e: Throwable) {
+            fault("The window list could not be read", e)
+        }
+        out.put("windows", seenCount)
+        out.put("packages", seen)
+        val centre = coinCentre()
+        if (centre != null) {
+            out.put("point", centre.first.toString() + "," + centre.second)
+            val caught = try {
+                caughtAt(centre.first, centre.second)
+            } catch (e: Throwable) {
+                fault("The test read failed", e)
+                null
+            }
+            if (caught != null) {
+                out.put("read", caught.text.take(160))
+                out.put("readApp", caught.pkg ?: "")
+                out.put("readLength", caught.text.length)
+            }
+        }
+        return out.toString()
+    }
+
     // Another service or the system took the screen: the pill goes with it.
     override fun onInterrupt() {
         cancelPendingTap()
@@ -1202,6 +1309,7 @@ class SelectionService : AccessibilityService() {
     }
 
     override fun onDestroy() {
+        live = null
         val manager = windowManager
         val watch = listener
         if (manager != null && watch != null) {
@@ -1224,12 +1332,66 @@ class SelectionService : AccessibilityService() {
     companion object {
         private const val TAG = "LiesBuster"
 
+        // The running service, so the app can ask it for a real read instead of
+        // describing what a read would do.
+        @Volatile
+        var live: SelectionService? = null
+
+        // Whether the person has switched the chip on, read from the phone's own
+        // list of enabled services — the same list Android's Settings writes.
+        fun enabled(context: Context): Boolean {
+            val expected = ComponentName(context, SelectionService::class.java)
+            return try {
+                val list = Settings.Secure.getString(
+                    context.contentResolver,
+                    Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+                ).orEmpty()
+                list.split(':').any {
+                    it.equals(expected.flattenToString(), true) ||
+                        it.equals(expected.flattenToShortString(), true)
+                }
+            } catch (e: Throwable) {
+                false
+            }
+        }
+
+        // What this phone says the chip has actually done, as JSON the app shows.
+        fun report(context: Context): String {
+            val out = JSONObject()
+            out.put("installed", true)
+            out.put("enabled", enabled(context))
+            out.put("running", live != null)
+            val prefs = try {
+                context.getSharedPreferences(PREF_CHIP, Context.MODE_PRIVATE)
+            } catch (e: Throwable) {
+                null
+            }
+            out.put("taps", prefs?.getInt(KEY_TAPS, 0) ?: 0)
+            out.put("reads", prefs?.getInt(KEY_READS, 0) ?: 0)
+            out.put("pills", prefs?.getInt(KEY_PILLS, 0) ?: 0)
+            out.put("lastText", prefs?.getString(KEY_LAST_TEXT, "") ?: "")
+            out.put("lastAt", prefs?.getLong(KEY_LAST_AT, 0L) ?: 0L)
+            out.put("lastError", prefs?.getString(KEY_LAST_ERROR, "") ?: "")
+            out.put("lastErrorAt", prefs?.getLong(KEY_LAST_ERROR_AT, 0L) ?: 0L)
+            return out.toString()
+        }
+
         // The coin: how big it is drawn, where it was left, and the file that
         // remembers it.
         private const val COIN_SIZE = 54
         private const val PREF_COIN = "liesbuster_coin"
         private const val KEY_COIN_X = "coin_x"
         private const val KEY_COIN_Y = "coin_y"
+
+        // The journal the app reads: one file, five numbers and the last fault.
+        private const val PREF_CHIP = "liesbuster_chip"
+        private const val KEY_TAPS = "taps"
+        private const val KEY_READS = "reads"
+        private const val KEY_PILLS = "pills"
+        private const val KEY_LAST_TEXT = "last_text"
+        private const val KEY_LAST_AT = "last_at"
+        private const val KEY_LAST_ERROR = "last_error"
+        private const val KEY_LAST_ERROR_AT = "last_error_at"
 
         // The crumb of a window that hears every touch. Small enough never to be
         // in the way, present enough for the system to report the touches that
