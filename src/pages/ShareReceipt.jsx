@@ -5,6 +5,7 @@ import { base44 } from "@/api/base44Client";
 import { takeSharedText } from "@/lib/shareHandoff";
 import { buildShareImage, canSendToShareSheet, shareImageCard } from "@/lib/buildShareImage";
 import ReceiptCard from "@/components/share/ReceiptCard";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Loader2, Share2 } from "lucide-react";
 
@@ -21,6 +22,14 @@ import { ArrowRight, Loader2, Share2 } from "lucide-react";
 
 export default function ShareReceipt() {
   const navigate = useNavigate();
+  // The reading is asked for in the language the app is in, so an Italian or
+  // Spanish member gets their markers named in their own words. Read once, at
+  // mount: the reading is spent once, so a later change of language must never
+  // ask again.
+  const { lang } = useLanguage();
+  // The reading is spent once, so it is asked for in the language the app was in
+  // when the receipt opened, and a later change of language never asks again.
+  const readingLang = useRef(lang).current;
   const [text, setText] = useState("");
   const [phase, setPhase] = useState("idle");
   const [result, setResult] = useState(null);
@@ -38,7 +47,7 @@ export default function ShareReceipt() {
     setText(staged);
     setPhase("reading");
     base44.functions
-      .invoke("deceptionAnalyze", { text: staged, lang: "en" })
+      .invoke("deceptionAnalyze", { text: staged, lang: readingLang })
       .then((res) => {
         const d = res?.data || res;
         if (d?.error) {

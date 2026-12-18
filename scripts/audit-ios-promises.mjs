@@ -152,8 +152,28 @@ for (const kind of ["android-only", "ios-only"]) {
   console.log("");
 }
 
+// One bridge is the Android shell's own, and its absence on an iPhone is the
+// point rather than a fault: the chip it reports cannot exist on iOS. It is
+// listed here by name, and the Android activity is read to prove the methods it
+// answers really are there — so the exception is checked, not excused.
+const ANDROID_SHELL = join(ROOT, "native/android/app/src/main/java/com/liesbuster/app/MainActivity.kt");
+const ANDROID_BRIDGES = new Set(["LiesBusterNative"]);
+const androidShell = readFileSync(ANDROID_SHELL, "utf8");
+
 console.log(`Bridges: the iOS shell provides ${[...provided].join(", ") || "none"}`);
 for (const [name, sites] of [...called].sort()) {
+  if (ANDROID_BRIDGES.has(name)) {
+    // The methods the page actually asks for must be declared on the Android
+    // side, or the exception would be hiding a real dead call.
+    const asked = [...new Set(sites.map((s) => {
+      const [rel, at] = s.split(":");
+      const line = readFileSync(join(ROOT, rel), "utf8").split("\n")[Number(at) - 1] || "";
+      return (line.match(/\.(\w+)\?\.?\(/) || [])[1];
+    }).filter(Boolean))];
+    const missing = asked.filter((m) => !new RegExp(`fun ${m}\\(`).test(androidShell));
+    console.log(`  ${missing.length ? "FAIL" : "ok  "}  ${name.padEnd(24)} called at ${sites.length} site(s) — the Android shell's own${missing.length ? `, MISSING ${missing.join(", ")}` : ` (${asked.join(", ") || "no method"} declared there)`}`);
+    continue;
+  }
   const ok = provided.has(name);
   console.log(`  ${ok ? "ok  " : "FAIL"}  ${name.padEnd(24)} called at ${sites.length} site(s)${ok ? "" : " — NOT PROVIDED BY THE SHELL"}`);
 }

@@ -313,7 +313,9 @@ must(/window\.__lbSharedText = function/.test(page), 'the page exposes the hando
 must(/const MAX_CHARS = 20000/.test(page), 'the page accepts the same characters the extension hands over');
 must(/slice\(0, MAX_CHARS\)/.test(page), 'an oversized message is cut, not thrown away');
 must(/pending = ""/.test(page) && /return text;/.test(page), 'the staged text is handed over once and then forgotten');
-must(/navigate\("\/analyze"/.test(receiver), 'an arriving share moves the app to the analyser');
+// A share lands on the receipt now: the reading starts by itself, and the answer
+// can be sent back into the chat it came from.
+must(/navigate\("\/share"/.test(receiver), 'an arriving share moves the app to the receipt');
 must(/<Route path="\/analyze" element=\{<Home \/>\} \/>/.test(router), 'the /analyze route exists in the router');
 must(/<ShareIntentReceiver \/>/.test(router), 'the receiver is mounted for every screen');
 must(/window\.LiesBusterShare/.test(read(join(APP, 'src/components/sharing/AnalysisShareButtons.jsx'))),
