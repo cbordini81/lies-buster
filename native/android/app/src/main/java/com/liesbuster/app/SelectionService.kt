@@ -12,7 +12,9 @@ import android.os.Looper
 import android.text.TextUtils
 import android.util.Log
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.WindowManager
+import android.view.animation.DecelerateInterpolator
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.ImageView
@@ -211,6 +213,20 @@ class SelectionService : AccessibilityService() {
         return found.maxByOrNull { it.length }
     }
 
+    // The words a node carries.
+    //
+    // Not every app publishes a message as text. Flutter, React Native and
+    // Compose hand it over as the node's content description and leave the text
+    // empty — so reading only the text found nothing at all in exactly the apps
+    // people message in most, and no pill ever appeared there. The description
+    // holds the same words in the same place; it is a fallback and never a
+    // preference, because a node that has text is describing itself.
+    private fun wordsOf(node: AccessibilityNodeInfo): String {
+        val text = node.text?.toString()?.trim().orEmpty()
+        if (text.isNotEmpty()) return text
+        return node.contentDescription?.toString()?.trim().orEmpty()
+    }
+
     private fun collectMessages(node: AccessibilityNodeInfo, depth: Int, out: MutableList<String>) {
         // The bound is also the early way out: a tree holding more blocks than a
         // bubble can is a list, and there is nothing further down worth the walk.
@@ -223,7 +239,7 @@ class SelectionService : AccessibilityService() {
         // A block's own words count whether or not it has children. Some apps
         // wrap the body in spans, and reading only childless nodes threw the
         // whole message away and offered nothing.
-        val own = node.text?.toString()?.trim().orEmpty()
+        val own = wordsOf(node)
         if (own.length in MIN_CHARS..MAX_NODE_CHARS) out.add(own)
         if (node.childCount == 0) return
         for (index in 0 until node.childCount) {
@@ -278,15 +294,34 @@ class SelectionService : AccessibilityService() {
         val view = chip ?: buildChip().also { chip = it }
         chipLabel?.text = getString(R.string.selection_chip, preview(text))
         val params = buildParams(anchor)
+        val fresh = !view.isAttachedToWindow
+        // It arrives instead of appearing: a short lift into place, which is what
+        // makes it read as part of the message rather than a system box dropped
+        // over it.
+        if (fresh) {
+            view.alpha = 0f
+            view.scaleX = 0.88f
+            view.scaleY = 0.88f
+        }
         try {
-            if (view.isAttachedToWindow) manager.updateViewLayout(view, params)
-            else manager.addView(view, params)
+            if (fresh) manager.addView(view, params)
+            else manager.updateViewLayout(view, params)
         } catch (e: Throwable) {
             // A window the system refuses must cost the pill, never the service.
             Log.e(TAG, "The chip could not be shown", e)
             chip = null
             return
         }
+        view.animate()
+            .alpha(1f)
+            .scaleX(1f)
+            .scaleY(1f)
+            .setDuration(150)
+            .setInterpolator(DecelerateInterpolator())
+            .start()
+        // A tick under the finger the moment the pill is there, so the person
+        // knows the message was taken without having to look.
+        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
         main.removeCallbacks(hideChipLater)
         main.postDelayed(hideChipLater, VISIBLE_FOR_MS)
     }
@@ -300,12 +335,27 @@ class SelectionService : AccessibilityService() {
         row.gravity = Gravity.CENTER_VERTICAL
         row.setPadding(dp(13), dp(9), dp(18), dp(9))
         row.elevation = dp(8).toFloat()
-        row.background = GradientDrawable().apply {
+        // The gold of the brand mark itself, lit at the top and falling into
+        // shadow at the bottom, so the pill reads as the same metal as the mask
+        // in a chat full of flat grey system buttons.
+        row.background = GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(
+                Color.parseColor("#f9e7ae"),
+                Color.parseColor("#dcb264"),
+                Color.parseColor("#b8832f")
+            )
+        ).apply {
             shape = GradientDrawable.RECTANGLE
             cornerRadius = dp(24).toFloat()
-            setColor(Color.parseColor("#f5d78e"))
         }
-        row.setOnClickListener { openAnalyser() }
+        row.setOnClickListener {
+            // Answered before the app opens: a tick, and the words changing, so
+            // the tap never feels like it missed.
+            row.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+            chipLabel?.text = getString(R.string.selection_chip_opening)
+            openAnalyser()
+        }
 
         val mark = ImageView(this)
         mark.setImageDrawable(packageManager.getApplicationIcon(packageName))
@@ -429,8 +479,9 @@ class SelectionService : AccessibilityService() {
         // How far UP the tree the search climbs from the node the finger landed
         // on. A word, an emoji, a link and the time beside a message are each
         // their own node; the message is the block they sit in, one or two levels
-        // up. Held by the chip suite.
-        private const val MAX_CLIMB = 4
+        // up — and in the toolkits that wrap a bubble three or four frames deep,
+        // four was not enough to reach it. Held by the chip suite.
+        private const val MAX_CLIMB = 6
 
         // The longest a single block may be and still be a message. Longer than
         // this is a thread or a document, not one bubble.
@@ -443,7 +494,8 @@ class SelectionService : AccessibilityService() {
         // Above this share of the screen, a pressed node is a conversation.
         private const val TALL_FRACTION = 0.75f
 
-        // Long enough to read and tap, short enough not to sit over the app.
-        private const val VISIBLE_FOR_MS = 8000L
+        // Long enough to read, reach and tap. Eight seconds was gone while the
+        // person was still deciding whether the message was the one they meant.
+        private const val VISIBLE_FOR_MS = 12000L
     }
 }
