@@ -119,9 +119,20 @@ fi
 # five report a failure and the build stops before it starts — which is exactly
 # what happened on the first run of this script on the owner's Mac, after every
 # other check had passed.
-command -v node >/dev/null 2>&1     || { say "Installing node";      brew install node; }
+command -v node >/dev/null 2>&1     || { say "Installing node — this one takes a few minutes"; brew install node; }
 command -v xcodegen >/dev/null 2>&1 || { say "Installing xcodegen";  brew install xcodegen; }
 command -v fastlane >/dev/null 2>&1 || { say "Installing fastlane";  brew install fastlane; }
+
+# An install that did not take must say so here, in words that name the tool and
+# the reason. Left to run on, the pre-flight reports five identical "node is not
+# installed" failures far down the window, which reads like the app is broken when
+# the truth is that one installer refused.
+command -v node >/dev/null 2>&1 \
+  || die "node is still not installed, so the checks before the build cannot run. Homebrew refused the install — the reason is in the lines above it. Copy them and send them back."
+command -v xcodegen >/dev/null 2>&1 \
+  || die "xcodegen is still not installed. Homebrew refused the install — the reason is in the lines above it."
+command -v fastlane >/dev/null 2>&1 \
+  || die "fastlane is still not installed. Homebrew refused the install — the reason is in the lines above it."
 
 # fastlane is named by its installed path, never by bare name. Homebrew installs
 # it under its own ruby and warns that an older fastlane earlier on PATH shadows
