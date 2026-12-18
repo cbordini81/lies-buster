@@ -298,7 +298,19 @@ case "$PRINCIPAL" in
        # word. The old check passed it, because that text contains a dot.
        die "The principal class still carries an unresolved build variable ('$PRINCIPAL'), so iOS will never find that class." ;;
   *.*) : ;;
-  *) die "The principal class '$PRINCIPAL' is not module-qualified. iOS cannot find a Swift class without its module, so the entry would appear and then fail to open." ;;
+  *)
+       # A bare name is resolved through the class's own ObjC name, which the
+       # class states with @objc(...). That name does not depend on the product
+       # module, so it is safe — but only while the attribute is on the class:
+       # without it the class is only reachable as "Module.Class", and a bare
+       # name would leave iOS with nothing to launch. This is how
+       # ShareViewController and ShareActionViewController name themselves, and
+       # it is read from the Swift file rather than assumed.
+       if grep -q "@objc($PRINCIPAL)" "${PRINCIPAL##*.}.swift" 2>/dev/null; then
+         printf '  principal class %s is pinned in the class with @objc\n' "$PRINCIPAL"
+       else
+         die "The principal class '$PRINCIPAL' is neither module-qualified nor declared with @objc($PRINCIPAL) on the class, so iOS would find nothing to launch. Nothing was uploaded."
+       fi ;;
 esac
 
 # The rule must be the OR predicate. It is what makes a plain message, a message
