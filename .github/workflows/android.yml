@@ -1,0 +1,41 @@
+# Builds the Android shell on GitHub's Linux runners, so a phone-installable
+# APK exists without a Cloud Shell session. The Cloud Shell script is still the
+# only route that signs a bundle for Play: the upload key never leaves that machine.
+name: Android build
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install the SDK platform Play requires
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0" > /dev/null
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - name: The audit the cloud build runs before compiling
+        run: node native/ios/tests/audit-all.mjs
+      - name: Assemble the test APK
+        working-directory: native/android
+        env:
+          LB_VERSION_NAME: "1.0.ci"
+          LB_VERSION_CODE: "1"
+        run: |
+          mkdir -p app/src/main/assets
+          cp ../bridge.js app/src/main/assets/bridge.js
+          gradle --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lies-buster-test-apk
+          path: native/android/app/build/outputs/apk/debug/app-debug.apk
