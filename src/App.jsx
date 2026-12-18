@@ -63,6 +63,8 @@ const BlogPost = lazyWithRetry(() => import('@/pages/BlogPost'));
 const Features = lazyWithRetry(() => import('@/pages/Features'));
 // The verdict-in-the-chat idea, working live: the real engine, the real plate.
 const VerdictLens = lazyWithRetry(() => import('@/pages/VerdictLens'));
+// What a share does: the message arrives already read, and leaves as a receipt.
+const ShareReceipt = lazyWithRetry(() => import('@/pages/ShareReceipt'));
 // How to bind the side button, Back Tap and Siri to the analyser.
 const CheckAMessage = lazyWithRetry(() => import('@/pages/CheckAMessage'));
 // The public deletion page the stores require a URL for: it must open without
@@ -208,6 +210,7 @@ const AuthenticatedApp = () => {
       <Route path="/thank-you" element={<ThankYou />} />
       <Route path="/features" element={<Features />} />
       <Route path="/verdict-lens" element={<VerdictLens />} />
+      <Route path="/share" element={<ShareReceipt />} />
       {/* The phone's own buttons, explained: nothing here needs an account. */}
       <Route path="/check-a-message" element={<CheckAMessage />} />
       {/* The blog, open like the FAQ: a list, and one article per slug. */}
