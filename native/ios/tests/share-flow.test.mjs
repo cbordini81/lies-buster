@@ -399,12 +399,19 @@ group('5. A message longer than the handover limit is never lost silently');
     eq(EXT_CAP, APP_MAX, 'ShareLink.maxText vs src/lib/shareHandoff.js MAX_CHARS');
   });
 
-  check('every share is handed over, whatever its length, and never copied', () => {
-    // A share is a share: the message is handed over whatever its length, and it
-    // is never copied instead. The clipboard is not part of this path at all.
-    ok(!/UIPasteboard/.test(svc), 'the sheet must never copy the message');
-    ok(!/isOverLimit|isCopyOnTap/.test(svc), 'no length or failure state may divert the share');
+  check('every share that fits the link is handed over, never copied', () => {
+    // A share is a share: while the message fits the link it is handed over and
+    // the clipboard is not part of this path at all.
     includes(svc, 'openApp()', 'ShareViewController');
+    ok(/ShareLink\.url\(for: text\)/.test(svc), 'the message travels in the link');
+    // Over the ceiling the link cannot carry it — ShareLink.url(for:) hands back
+    // the bare link — so the sheet has to ask, and must not open the app on a
+    // message it cannot carry. That question was missing here and the message
+    // was lost into an empty box in silence.
+    ok(/ShareLink\.overLimit/.test(svc), 'the sheet asks whether the message fits the link');
+    ok(/!isOpening, !overLimit/.test(svc), 'and does not hand over one it cannot carry');
+    // Never read back: reading the board is what raised iOS's paste question.
+    ok(!/UIPasteboard\.general\.string\s*(?!\s*=)/.test(svc), 'the sheet never reads the board');
   });
 }
 
@@ -456,7 +463,7 @@ group('7. The extension launches the app (control flow traced in order)');
   };
 
   check('the share hands over by itself, once, and only when there is text', () => {
-    const guard = at('guard !autoOpenFired, sharedText != nil, !isOpening else { return }');
+    const guard = at('guard !autoOpenFired, sharedText != nil, !isOpening, !overLimit else { return }');
     const fired = at('autoOpenFired = true');
     const open = at('openApp()');
     ok(guard < fired && fired < open, 'guard must come before the flag and the launch');
