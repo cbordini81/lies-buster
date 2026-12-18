@@ -1304,7 +1304,7 @@ check(doubled.length === 0, `no function is declared twice (${declaredFns.size} 
 if (doubled.length) current.failures.push(`declared twice: ${doubled.join(', ')}`);
 
 const CHAIN = [
-  'offerSelection', 'selectionFrom', 'selectedFromEvent', 'longPressedMessage',
+  'offerSelection', 'messageUnderFinger', 'selectionFrom', 'selectedFromEvent',
   'selectedRange', 'deepestSelection', 'showChip', 'hideChip',
   'handleShareIntent', 'deliverShare', 'deliverClipboard', 'offerClipboard',
   'publishShareShortcut',
@@ -1326,9 +1326,13 @@ const missingLifecycle = LIFECYCLE.filter((name) => !declaredFns.has(name));
 check(missingLifecycle.length === 0, `the service and shell lifecycle is complete (${LIFECYCLE.length} callbacks)`);
 if (missingLifecycle.length) current.failures.push(`missing callback: ${missingLifecycle.join(', ')}`);
 
-// A long press is handled where the pill is decided, not only subscribed.
-check(/TYPE_VIEW_LONG_CLICKED/.test(ktSource) && /longPressedMessage\(event\)/.test(ktSource),
-  'a long press reaches the pill, not only the config');
+// A tap is handled where the pill is decided, not only subscribed. This is the
+// route the app is built on: one tap on a message, nothing selected, the whole
+// message offered. A long press is still asked for, and so is a selection.
+check(/TYPE_VIEW_CLICKED/.test(ktSource) && /messageUnderFinger\(event\)/.test(ktSource),
+  'a tap on a message reaches the pill, with nothing selected first');
+check(/TYPE_VIEW_LONG_CLICKED/.test(ktSource) && /TYPE_VIEW_TEXT_SELECTION_CHANGED/.test(ktSource),
+  'a long press and a selection reach it too');
 
 // The web app the shells load must accept what they send.
 start('(cross-file) web app contracts', 'source');

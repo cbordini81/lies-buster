@@ -75,7 +75,7 @@ const constCount = notes.length;
 
 // ------------------------------------------------------------ the decision --
 // A line-for-line mirror of selectedFromEvent(), selectedRange(),
-// longPressedMessage(), messageIn(), collectMessages(), offerSelection() and
+// messageUnderFinger(), messageIn(), collectMessages(), offerSelection() and
 // preview() in SelectionService.kt. The constants come from the file above, and
 // the rules themselves are pinned to their exact source lines further down.
 
@@ -116,16 +116,17 @@ function isTall(node) {
 }
 
 // Every block in the pressed node long enough to be a message. A password field
-// contributes nothing: it is never a message and is never offered.
+// or a field the person can type in contributes nothing: it is never a message
+// and is never offered. A block's own words count whether or not it has
+// children, because some apps wrap the body in spans — reading only childless
+// nodes threw the whole message away.
 function collectMessages(node, depth, out) {
-  if (!node || depth > MAX_DEPTH) return out;
-  if (node.password) return out;
+  if (!node || depth > MAX_DEPTH || out.length > MAX_PARTS) return out;
+  if (node.password || node.editable) return out;
+  const own = (node.text || '').trim();
+  if (own.length >= MIN_CHARS && own.length <= MAX_NODE_CHARS) out.push(own);
   const children = node.children || [];
-  if (children.length === 0) {
-    const text = (node.text || '').trim();
-    if (text.length >= MIN_CHARS && text.length <= MAX_NODE_CHARS) out.push(text);
-    return out;
-  }
+  if (children.length === 0) return out;
   for (const child of children) collectMessages(child, depth + 1, out);
   return out;
 }
@@ -140,19 +141,21 @@ function messageIn(node, depth = 0) {
   return found.reduce((a, b) => (b.length > a.length ? b : a));
 }
 
-function longPressedMessage(press) {
-  if (!press || press.eventType !== 'longClicked') return null;
+// The whole message under the finger, whatever the event was: a tap carries no
+// range at all, and a selection is widened to the message it sits in.
+function messageUnderFinger(press) {
+  if (!press) return null;
   return messageIn(press, 0);
 }
 
 function decide({ whole = '', start = -1, end = -1, password = false, event = null, longPress = null, lastOffered = null }) {
-  // selectionFrom(), then the pressed bubble — and the first answer long enough
-  // to be a message wins. A long press in WhatsApp selects the word under the
-  // finger too, so asking only the selection offered one word, refused it for
-  // being short, and never read the bubble.
+  // The message under the finger FIRST, then the web view's own range — and the
+  // first answer long enough to be a message wins. That order is the point: a
+  // tap carries no range, and a long press in WhatsApp selects one word, which
+  // used to bury the bubble it sat in.
+  const pressed = messageUnderFinger(longPress);
   const selected = (event && selectedFromEvent(event)) || selectedRange(whole, start, end, password);
-  const pressed = longPressedMessage(longPress);
-  const text = [selected, pressed].find((t) => t && t.length >= MIN_CHARS) || null;
+  const text = [pressed, selected].find((t) => t && t.length >= MIN_CHARS) || null;
   if (!text) return { offer: false, reason: `nothing ${MIN_CHARS}+ characters was pressed` };
   if (text === lastOffered) return { offer: false, reason: 'the same range again' };
   return { offer: true, text, chip: `Bust this: ${preview(text)}` };
@@ -189,8 +192,53 @@ const scenarios = [
     expect: { offer: true, text: WHATSAPP.slice(0, 40).trim() },
   },
   {
-    name: 'one word selected',
+    name: 'one word selected, with no bubble to widen it',
     input: { whole: WHATSAPP, start: 0, end: 5 },
+    expect: { offer: false, reason: NOTHING },
+  },
+  {
+    // The thing the app is built on: one tap, nothing selected, the whole
+    // message offered. A tap used to raise no pill at all.
+    name: 'a tap on a WhatsApp message, nothing selected',
+    input: { whole: '', start: -1, end: -1, longPress: { eventType: 'clicked', children: [], text: WHATSAPP } },
+    expect: { offer: true, text: WHATSAPP },
+  },
+  {
+    name: 'a tap on a Messenger message, nothing selected',
+    input: { whole: '', start: -1, end: -1, longPress: { eventType: 'clicked', children: [], text: MESSENGER } },
+    expect: { offer: true, text: MESSENGER },
+  },
+  {
+    // The wrapper around the bubble is what a tap actually lands on.
+    name: 'a tap on the wrapper around a message',
+    input: { whole: '', start: -1, end: -1, longPress: { eventType: 'clicked', bounds: { top: 700, bottom: 820 }, children: [{ text: WHATSAPP }, { text: '12:04' }] } },
+    expect: { offer: true, text: WHATSAPP },
+  },
+  {
+    // Three words selected, the bubble carrying the whole message: the whole
+    // message is offered, not the three words.
+    name: 'a selection widened to the message it sits in',
+    input: {
+      whole: WHATSAPP, start: 0, end: 5,
+      longPress: { eventType: 'selected', children: [], text: WHATSAPP },
+    },
+    expect: { offer: true, text: WHATSAPP },
+  },
+  {
+    name: 'a tap on the time under a message',
+    input: { whole: '', start: -1, end: -1, longPress: { eventType: 'clicked', children: [], text: '12:04' } },
+    expect: { offer: false, reason: NOTHING },
+  },
+  {
+    name: 'a tap on a button in the chat',
+    input: { whole: '', start: -1, end: -1, longPress: { eventType: 'clicked', children: [], text: 'Send' } },
+    expect: { offer: false, reason: NOTHING },
+  },
+  {
+    // A composer is a field the person types in, and what is in it was never
+    // sent to anyone.
+    name: 'a tap on the message box',
+    input: { whole: '', start: -1, end: -1, longPress: { eventType: 'clicked', children: [], text: 'half a sentence I am still writing', editable: true } },
     expect: { offer: false, reason: NOTHING },
   },
   {
@@ -390,8 +438,14 @@ const pins = [
     'the words are the selected range, trimmed — never the whole node'],
   [/\.firstOrNull \{ it\.length >= MIN_CHARS \}/,
     'the first answer long enough to be a message wins, so a short selection never buries the bubble'],
-  [/listOfNotNull\(selectionFrom\(event\), longPressedMessage\(event\)\)/,
-    'the selection and the pressed bubble are both asked, in that order'],
+  [/listOfNotNull\(messageUnderFinger\(event\), selectionFrom\(event\)\)/,
+    'the whole message under the finger is asked first, the web view\'s range second'],
+  [/private fun messageUnderFinger\(event: AccessibilityEvent\): String\? \{[\s\S]*?return messageIn\(node, 0\)/,
+    'a tap, a long press and a selection are all answered from the node under the finger'],
+  [/val own = node\.text\?\.toString\(\)\?\.trim\(\)\.orEmpty\(\)/,
+    'a block\'s own words count whether or not it has children'],
+  [/if \(depth > MAX_DEPTH \|\| out\.size > MAX_PARTS\) return/,
+    'the walk stops as soon as it holds more blocks than a bubble can'],
   [/if \(text == lastOffered\) return/, 'the same range is offered once'],
   [/private fun hideChip\(\) \{[\s\S]*?lastOffered = null/,
     'the pill clearing itself lets the same message be offered again'],
@@ -407,13 +461,11 @@ const pins = [
     'a web view whose indices run past the words it carries hands over those words'],
   [/event\.text\.firstOrNull\(\)\?\.toString\(\)\.orEmpty\(\)/, 'the words are taken from the event'],
 
-  // The long-press route: the pressed bubble itself, in an app with no range.
-  [/if \(event\.eventType != AccessibilityEvent\.TYPE_VIEW_LONG_CLICKED\) return null/,
-    'only a long press takes the pressed node'],
-  [/return messageIn\(node, 0\)/, 'a long press is read from the pressed node and from the message inside it'],
+  // The tap route: the pressed bubble itself, with no range needed at all.
+  [/return messageIn\(node, 0\)/, 'the node under the finger is read for the message inside it'],
   [/return found\.maxByOrNull \{ it\.length \}/,
     'the longest block in the pressed bubble is the message body, so a quote and a time are skipped'],
-  [/if \(text\.length in MIN_CHARS\.\.MAX_NODE_CHARS\) out\.add\(text\)/,
+  [/if \(own\.length in MIN_CHARS\.\.MAX_NODE_CHARS\) out\.add\(own\)/,
     'a block is a message only within the length a message has, so a thread is refused'],
   [/if \(isTall\(node\) && found\.size > 1\) return null/,
     'a screen-tall press holding several messages is a conversation, and is refused'],
