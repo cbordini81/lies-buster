@@ -1,5 +1,7 @@
 import React, { forwardRef } from "react";
 import { LOGO_URL } from "@/components/BrandMark";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { moveQuestion, moveTitle, pickMove } from "@/lib/moveQuestions";
 
 // The receipt: the card that goes back into the chat.
 //
@@ -15,6 +17,14 @@ const ReceiptCard = forwardRef(function ReceiptCard({ text, result }, ref) {
     .sort((a, b) => (b.count || 0) - (a.count || 0))
     .slice(0, 3);
   const quote = String(text || "").replace(/\s+/g, " ").trim().slice(0, 220);
+  // The move and its question travel with the picture. This is the part that
+  // has never been handed to anyone: the person who wrote the message receives
+  // their own words with the move named on them, and the one question the
+  // message cannot answer.
+  const { lang } = useLanguage();
+  const move = pickMove(result?.parameters);
+  const moveName = moveTitle(move, lang);
+  const moveAsk = moveQuestion(move, lang);
 
   return (
     <div
@@ -34,6 +44,22 @@ const ReceiptCard = forwardRef(function ReceiptCard({ text, result }, ref) {
         <p style={{ marginTop: 74, fontSize: 40, lineHeight: 1.42, color: "#e8e8e8", fontStyle: "italic" }}>
           “{quote}{String(text || "").trim().length > 220 ? "…" : ""}”
         </p>
+
+        {moveName && (
+          <div style={{ marginTop: 40, borderLeft: "5px solid #dcb264", paddingLeft: 28 }}>
+            <p style={{ fontSize: 20, letterSpacing: "0.26em", color: "rgba(249,231,174,0.85)" }}>
+              {lang === "it" ? "LA MOSSA" : lang === "es" ? "LA JUGADA" : "THE MOVE"}
+            </p>
+            <p style={{ marginTop: 10, fontSize: 44, fontWeight: 700, lineHeight: 1.16, color: "#f9e7ae" }}>
+              {moveName}
+            </p>
+            {moveAsk && (
+              <p style={{ marginTop: 16, fontSize: 26, lineHeight: 1.38, color: "#ededed" }}>
+                “{moveAsk}”
+              </p>
+            )}
+          </div>
+        )}
 
         <div style={{ marginTop: "auto", display: "flex", alignItems: "center", gap: 44 }}>
           <div style={{ position: "relative", width: 250, height: 250, flexShrink: 0 }}>

@@ -5,6 +5,7 @@ import { base44 } from "@/api/base44Client";
 import { takeSharedText } from "@/lib/shareHandoff";
 import { buildShareImage, canSendToShareSheet, shareImageCard } from "@/lib/buildShareImage";
 import ReceiptCard from "@/components/share/ReceiptCard";
+import MoveReading from "@/components/share/MoveReading";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Loader2, Share2 } from "lucide-react";
@@ -180,6 +181,15 @@ export default function ShareReceipt() {
                 </>
               )}
             </div>
+
+            {/* What the message is doing, named in plain words, and the one
+                question it cannot answer. Deterministic: it comes back with the
+                reading, so nothing here waits for anything. */}
+            {phase === "done" && (
+              <div className="mt-6">
+                <MoveReading result={result} />
+              </div>
+            )}
 
             {phase === "done" && (
               <div className="mt-7 space-y-2.5">
