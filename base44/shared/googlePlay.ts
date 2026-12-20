@@ -89,6 +89,14 @@ export function readSubscription(subscription: Record<string, unknown>) {
   return {
     state,
     allowedState: ALLOWED_STATES.has(state),
+    // Play reports a purchase that is still being paid for — a slow card, a
+    // bank confirmation, cash in some countries — as PENDING. It is not a
+    // failed purchase and must not be reported as one.
+    pending: state === 'SUBSCRIPTION_STATE_PENDING',
+    // A licence-tester purchase is not money: it must never open a membership
+    // to anybody but the owner checking the shop.
+    purchaseType: String((subscription as any)?.purchaseType || ''),
+    orderId: String((subscription as any)?.latestOrderId || ''),
     productId: ours.length ? String(ours[0].productId) : '',
     plan: ours.length ? PLAY_PRODUCTS[String(ours[0].productId)] : '',
     expiresAt,

@@ -5,6 +5,7 @@ import { stampLedger } from '../../shared/trialLedger.ts';
 import {
   getSubscription,
   acknowledgeSubscription,
+  findVoidedPurchase,
   playConfigured,
   readSubscription,
 } from '../../shared/googlePlay.ts';
@@ -62,6 +63,27 @@ export default async function (req) {
     // The subscription's line items name the plans on it. Only ours count, and
     // the latest expiry among them is the one that matters.
     const read = readSubscription(subscription);
+
+    // A payment Google has not finished taking is neither a membership nor a
+    // failure: the app says the store is still confirming it, and the same
+    // purchase is checked again when Play says it has gone through.
+    if (read.pending) {
+      return Response.json({
+        active: false,
+        pending: true,
+        error: 'Google is still confirming this payment',
+      });
+    }
+
+    // A licence-tester purchase costs nothing, so it buys nothing — except for
+    // the owner, who needs it to see the shop working before it goes on sale.
+    if (read.purchaseType === 'TEST' && user.role !== 'admin') {
+      return Response.json(
+        { active: false, error: 'That is a test purchase, not a paid one' },
+        { status: 400 }
+      );
+    }
+
     if (!read.allowedState) {
       return Response.json({ active: false, error: 'That subscription is no longer active' }, { status: 400 });
     }
@@ -91,11 +113,40 @@ export default async function (req) {
       );
     }
 
+    // A purchase that was refunded must not be able to buy its way back in by
+    // being checked again: Google's own voided-purchase log is asked before
+    // anything is granted, not only when a refund notice happens to arrive.
+    // If Google cannot be asked, the purchase is not refused over an outage —
+    // the notice path still takes the access back when it can.
+    const voided = await findVoidedPurchase(purchaseToken);
+    if (voided.error) {
+      console.error('Play purchase check: refund log unreachable —', voided.error);
+    } else if (voided.voided) {
+      return Response.json(
+        { active: false, error: 'That purchase was refunded' },
+        { status: 400 }
+      );
+    }
+
+    // A membership already running on this same purchase is never shortened: an
+    // older token replayed later carries an earlier expiry than the one on file,
+    // and access must not move backwards because of it.
+    const mine = await base44.asServiceRole.entities.Entitlement.filter(
+      { user_id: user.id },
+      { limit: 1 }
+    );
+    const current = mine?.items?.[0];
+    const keptUntil =
+      current?.google_purchase_token === purchaseToken && current?.google_expires_date
+        ? Date.parse(current.google_expires_date) || 0
+        : 0;
+    const paidUntil = Math.max(expiresAt, keptUntil);
+
     // The token and the paid period's end are recorded with the membership: the
     // expiry ends access if a cancellation or refund notice never arrives.
     await grantAccess(base44, user.id, {
       google_purchase_token: purchaseToken,
-      google_expires_date: new Date(expiresAt).toISOString(),
+      google_expires_date: new Date(paidUntil).toISOString(),
       // Play's own free week is this account's one free week, marked for the
       // same reason as the App Store path: no second week on the website.
       trial_used: true,
@@ -123,7 +174,7 @@ export default async function (req) {
       active: true,
       access: 'subscription',
       plan,
-      expires_date: new Date(expiresAt).toISOString(),
+      expires_date: new Date(paidUntil).toISOString(),
     });
   } catch (error) {
     console.error('verify-google-purchase failed:', error.message);

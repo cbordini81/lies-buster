@@ -100,6 +100,9 @@ async function verify(transaction) {
   const fn = payload.jws ? "verify-apple-purchase" : "verify-google-purchase";
   const response = await base44.functions.invoke(fn, payload);
   const data = response?.data || {};
+  // The store is still taking the money: nothing has failed, so nothing is
+  // shown as an error. The purchase is checked again once it has gone through.
+  if (data.pending) return { pending: true };
   if (!data.active) throw new Error(data.error || "The purchase could not be verified");
   return data;
 }
