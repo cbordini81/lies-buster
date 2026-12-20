@@ -44,6 +44,9 @@ export default async function (req) {
     await purge('dailies', store.DailyBrief, { user_id: userId }, removed);
     await purge('notifications', store.Notification, { user_id: userId }, removed);
     await purge('entitlement', store.Entitlement, { user_id: userId }, removed);
+    // The handsets registered against the membership: their labels and last
+    // seen times belong to the member, so they go with the account.
+    await purge('devices', store.DeviceSession, { user_id: userId }, removed);
     await purge('threads', store.Thread, { created_by_id: userId }, removed);
     await purge('replies', store.Reply, { created_by_id: userId }, removed);
     await purge('messages_sent', store.DirectMessage, { created_by_id: userId }, removed);
