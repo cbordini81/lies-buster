@@ -96,8 +96,11 @@ export default async function (req) {
       const trialSpentBefore = !!ledger?.trial_used || !!ledger?.ledgerUnavailable;
       trialOwed = !ent?.trial_start_date && !ent?.trial_used && !trialSpentBefore;
     }
+    // Exactly one map, never a fall back to the other: falling back to the
+    // trial plan when the direct one is missing would hand a second free week
+    // to an address that has already spent it.
     const planIds = trialOwed ? PAYPAL_PLAN_IDS : PAYPAL_NO_TRIAL_PLAN_IDS;
-    const planId = planIds[planSlug] || PAYPAL_PLAN_IDS[planSlug];
+    const planId = planIds[planSlug];
     if (!planId) return Response.json({ error: "Invalid plan" }, { status: 400 });
     console.log(`PayPal checkout: user ${user.id} plan=${planSlug} trial=${trialOwed}`);
 
