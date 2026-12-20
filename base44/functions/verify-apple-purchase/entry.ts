@@ -3,7 +3,7 @@ import { secrets } from 'base44:runtime';
 import { requireUser } from '../../shared/auth.ts';
 import { grantAccess } from '../../shared/entitlement.ts';
 import { stampLedger } from '../../shared/trialLedger.ts';
-import { verifyAppleJws, appleAccountToken } from '../../shared/appleReceipt.ts';
+import { verifyAppleJws } from '../../shared/appleReceipt.ts';
 
 // Turns one App Store purchase into a membership.
 //
@@ -84,21 +84,6 @@ export default async function (req) {
     }
 
     const originalId = String(transaction.originalTransactionId || transaction.transactionId || '');
-
-    // The token the app stamped on the purchase as the App Store sheet opened.
-    // Apple signed it into the receipt, so it cannot be swapped out afterwards:
-    // a receipt copied from somebody else's phone carries their token and opens
-    // nothing here, whether or not they ever claimed it themselves. A purchase
-    // made by a build that predates the token carries none, and falls back to
-    // the claim check below.
-    const receiptToken = String(transaction.appAccountToken || '').toLowerCase();
-    if (receiptToken && receiptToken !== appleAccountToken(user.id)) {
-      console.error('App Store purchase was made under another account');
-      return Response.json(
-        { active: false, error: 'This purchase belongs to another account' },
-        { status: 400 }
-      );
-    }
 
     // One purchase belongs to one member. The original transaction id is what
     // identifies it, so when another account already claimed it this receipt is

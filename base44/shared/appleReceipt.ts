@@ -19,27 +19,6 @@ import { createHash, X509Certificate } from 'node:crypto';
 export const APPLE_ROOT_G3_SHA256 =
   '63343abfb89a6a03ebb57e9b3f5fa7be7c4f5c756f3017b3a8c488c3653e9179';
 
-// The token that ties an App Store purchase to the member who made it.
-//
-// StoreKit stamps `appAccountToken` onto a transaction when the app passes one
-// as the sheet opens, and Apple signs it into the receipt that comes back. The
-// value is derived from the member's own id — the same way the Play path
-// derives its hash — so nothing has to be stored and it is identical on every
-// device that member signs in on. src/lib/iap.js builds the very same value
-// from the very same id.
-export function appleAccountToken(userId: string): string {
-  const chars = createHash('sha256')
-    .update(String(userId))
-    .digest('hex')
-    .slice(0, 32)
-    .split('');
-  // A UUID, which is what StoreKit accepts: version 4 and the RFC 4122 variant.
-  chars[12] = '4';
-  chars[16] = '8';
-  const joined = chars.join('');
-  return `${joined.slice(0, 8)}-${joined.slice(8, 12)}-${joined.slice(12, 16)}-${joined.slice(16, 20)}-${joined.slice(20, 32)}`;
-}
-
 function decodeSegment(segment: string): any {
   const padded = String(segment || '').replace(/-/g, '+').replace(/_/g, '/');
   const binary = atob(padded + '='.repeat((4 - (padded.length % 4)) % 4));

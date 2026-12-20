@@ -111,19 +111,6 @@ async function verify(transaction) {
 // who paid for it: a one-way hash of the account id, because Play forbids
 // anything personal in it. The server computes the same hash from the signed-in
 // account (base44/shared/googlePlay.ts) — the two must stay identical.
-// The Apple token for the same member, in the shape StoreKit accepts: a UUID
-// built from the very hash above. The server derives it the same way, so a
-// receipt copied from another phone carries somebody else's token and opens
-// nothing here — even before anybody has claimed it.
-function appleAccountToken(hex) {
-  const chars = String(hex || "").slice(0, 32).split("");
-  if (chars.length < 32) return "";
-  chars[12] = "4";
-  chars[16] = "8";
-  const joined = chars.join("");
-  return `${joined.slice(0, 8)}-${joined.slice(8, 12)}-${joined.slice(12, 16)}-${joined.slice(16, 20)}-${joined.slice(20, 32)}`;
-}
-
 async function purchaseAccountId() {
   try {
     const me = await base44.auth.me();
@@ -142,10 +129,8 @@ export async function purchasePlan(plan) {
   if (!shell) throw new Error("In-app purchase is not available in this build");
   const productId = STORE_PRODUCTS[plan];
   if (!productId) throw new Error("Unknown plan");
-  // The member this purchase is being made for, in the two shapes the stores
-  // take: the hash Play stores on the subscription, and the token StoreKit
-  // signs into the Apple receipt. Both come from the same id, so the server can
-  // always tell whose money it was.
+  // The member this purchase is being made for: the hash Play stores on the
+  // subscription, so the server can always tell whose money it was.
   const accountId = await purchaseAccountId();
   // Told to the shell before the sheet opens, so the purchase is recorded
   // against this member. Always sent, even when empty: a member whose id could
@@ -159,7 +144,7 @@ export async function purchasePlan(plan) {
       // Never stop a purchase over this: the token is still checked below.
     }
   }
-  const answer = await shell.purchase(productId, appleAccountToken(accountId));
+  const answer = await shell.purchase(productId);
   // A cancelled sheet and a payment the store has yet to confirm carry no
   // transaction to check, and neither is a failure worth an error on screen.
   if (answer?.cancelled) return { cancelled: true };

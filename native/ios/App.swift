@@ -406,7 +406,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
       window.LiesBusterStore = {
         platform: "ios",
         products: function () { return call("products"); },
-        purchase: function (productId, accountToken) { return call("purchase", [productId, accountToken || ""]); },
+        purchase: function (productId) { return call("purchase", [productId]); },
         restore: function () { return call("restore"); },
         introOfferEligible: function (productId) { return call("introOfferEligible", [productId]); }
       };
@@ -964,10 +964,7 @@ final class StoreBridge {
                 done(false, ["message": "No plan was named"])
                 return
             }
-            // The member's own token, handed to StoreKit so Apple signs it into
-            // the receipt. A build that sends none still buys.
-            let accountToken = args.count > 1 ? (args[1] as? String ?? "") : ""
-            Task { await purchase(productId, accountToken, done) }
+            Task { await purchase(productId, done) }
         case "restore":
             Task { await restore(done) }
         case "introOfferEligible":
@@ -991,20 +988,13 @@ final class StoreBridge {
         }
     }
 
-    private func purchase(_ productId: String, _ accountToken: String, _ done: @escaping (Bool, Any) -> Void) async {
+    private func purchase(_ productId: String, _ done: @escaping (Bool, Any) -> Void) async {
         do {
             guard let product = try await Product.products(for: [productId]).first else {
                 done(false, ["message": "That plan is not available in the store"])
                 return
             }
-            // Ties the transaction to the member buying it: Apple signs this
-            // token into the receipt, and the server refuses a receipt that
-            // carries somebody else's.
-            var options: Set<Product.PurchaseOption> = []
-            if let uuid = UUID(uuidString: accountToken) {
-                options.insert(.appAccountToken(uuid))
-            }
-            let result = try await product.purchase(options: options)
+            let result = try await product.purchase()
             switch result {
             case .success(let verification):
                 switch verification {
