@@ -40,6 +40,13 @@ function preview(text) {
 export default function VerdictPlate({ quote, phase, result, error, onClose }) {
   const score = typeof result?.deceit_score === "number" ? result.deceit_score : null;
   const shown = useCountUp(score, phase === "verdict");
+  // How many markers were weighed at all. It comes from the response and is
+  // never guessed: the engine pushes every one of its markers into the result,
+  // so its own list is the count, and a response that carries neither says
+  // nothing rather than inventing a denominator.
+  const total = result?.total
+    ?? (Array.isArray(result?.parameters) && result.parameters.length ? result.parameters.length : null);
+
   const markers = (result?.parameters || [])
     .filter((p) => p.triggered && p.name)
     .sort((a, b) => (b.count || 0) - (a.count || 0))
@@ -66,7 +73,7 @@ export default function VerdictPlate({ quote, phase, result, error, onClose }) {
           <p className="mt-1 text-[13px] leading-snug text-foreground">“{preview(quote)}”</p>
           {phase === "verdict" && (
             <p className="mt-1.5 text-[11px] text-muted-foreground">
-              {result?.triggeredCount ?? 0} of {result?.total ?? 25} markers
+              {result?.triggeredCount ?? 0}{total ? ` of ${total}` : ""} markers
               {result?.confidence ? ` · ${result.confidence}% contained` : ""}
             </p>
           )}

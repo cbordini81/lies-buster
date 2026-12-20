@@ -21,7 +21,7 @@ Not a pill that opens the app. The app's real engine answers where the lie was t
 
 3. **The verdict.** The ring fills while the app's own engine answers (measured: 554 ms
    warm, 1366 ms cold). It then snaps to the number: the real deceit score, 0–100, with
-   `9 of 25 markers` beneath it. The number counts up to itself in 260 ms, so the eye
+   `9 of 90 markers` beneath it. The number counts up to itself in 260 ms, so the eye
    catches it arriving.
 
 4. **The proof.** The plate then names the two strongest markers *in the app's own

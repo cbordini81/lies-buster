@@ -79,7 +79,8 @@ const ReceiptCard = forwardRef(function ReceiptCard({ text, result }, ref) {
 
           <div style={{ flex: 1 }}>
             <p style={{ fontSize: 24, letterSpacing: "0.18em", color: "rgba(249,231,174,0.8)" }}>
-              {result?.triggeredCount ?? 0} OF {result?.total ?? 25} MARKERS
+              {result?.triggeredCount ?? 0}{" "}
+              {result?.total ?? result?.parameters?.length ? `OF ${result?.total ?? result?.parameters?.length} ` : ""}MARKERS
             </p>
             <div style={{ marginTop: 22, display: "flex", flexDirection: "column", gap: 16 }}>
               {markers.map((m) => (

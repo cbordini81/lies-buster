@@ -169,7 +169,8 @@ export default function ShareReceipt() {
               {phase === "done" && (
                 <>
                   <p className="mt-5 text-center text-sm text-muted-foreground">
-                    {result?.triggeredCount ?? 0} of {result?.total ?? 25} markers
+                    {result?.triggeredCount ?? 0}
+                    {(result?.total ?? result?.parameters?.length) ? ` of ${result?.total ?? result?.parameters?.length}` : ""} markers
                   </p>
                   <div className="mt-4 w-full space-y-1.5">
                     {markers.map((m) => (
