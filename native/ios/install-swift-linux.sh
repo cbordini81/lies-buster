@@ -17,7 +17,12 @@
 #   bash native/ios/install-swift-linux.sh
 set -euo pipefail
 
-VERSION="${SWIFT_VERSION:-6.4.4}"
+# Named SWIFT_VER, not VERSION: /etc/os-release is sourced below and defines its
+# own VERSION="13 (trixie)". That overwrote this one, and the download URL was
+# built with a space and a bracket in it — curl rejected it, so the toolchain
+# never installed and the two stages that actually execute the share decisions
+# reported "no compiler" on every Linux run.
+SWIFT_VER="${SWIFT_VERSION:-6.4.4}"
 DEST="${LB_SWIFT_HOME:-${XDG_CACHE_HOME:-$HOME/.cache}/liesbuster-swift}"
 
 say() { printf '  %s\n' "$1"; }
@@ -60,10 +65,10 @@ case "$ID $VER" in
 esac
 ARCH=""
 if [ "$(uname -m)" = "aarch64" ]; then ARCH="-aarch64"; fi
-TARBALL="swift-$VERSION-RELEASE-$SLUG$ARCH.tar.gz"
-URL="https://download.swift.org/swift-$VERSION-release/$SLUG/swift-$VERSION-RELEASE/$TARBALL"
+TARBALL="swift-$SWIFT_VER-RELEASE-$SLUG$ARCH.tar.gz"
+URL="https://download.swift.org/swift-$SWIFT_VER-release/$SLUG/swift-$SWIFT_VER-RELEASE/$TARBALL"
 
-say "installing Swift $VERSION ($SLUG$ARCH) into $DEST"
+say "installing Swift $SWIFT_VER ($SLUG$ARCH) into $DEST"
 mkdir -p "$DEST/dl"
 if [ ! -s "$DEST/dl/$TARBALL" ]; then
   curl -fL --retry 2 -o "$DEST/dl/$TARBALL" "$URL" || {
@@ -73,7 +78,7 @@ if [ ! -s "$DEST/dl/$TARBALL" ]; then
 fi
 tar xzf "$DEST/dl/$TARBALL" -C "$DEST/dl"
 rm -rf "$DEST/usr"
-mv "$DEST/dl/swift-$VERSION-RELEASE-$SLUG$ARCH/usr" "$DEST/usr"
+mv "$DEST/dl/swift-$SWIFT_VER-RELEASE-$SLUG$ARCH/usr" "$DEST/usr"
 rm -rf "$DEST/dl"
 
 # Debian and Ubuntu split ncurses into libncurses and libtinfo, and the images

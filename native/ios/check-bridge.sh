@@ -194,9 +194,11 @@ SWIFT_DEST="${LB_SWIFT_HOME:-${XDG_CACHE_HOME:-$HOME/.cache}/liesbuster-swift}"
 if [ -z "$SWIFTC" ] && [ -x "$SWIFT_DEST/usr/bin/swiftc" ]; then
   SWIFTC="$SWIFT_DEST/usr/bin/swiftc"
 fi
-if [ -d "$SWIFT_DEST/lib" ]; then
-  export LD_LIBRARY_PATH="$SWIFT_DEST/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-fi
+# The library path is exported further down, AFTER any fetch. Set here it was
+# read before a toolchain installed by this very run had a lib directory, so
+# stages 10 and 10b started a compiler that could not load libncurses — which
+# surfaces as "every Swift file does not parse" on the one run that had just
+# installed the compiler successfully.
 SWIFT_SDK_PATH="$(xcrun --sdk macosx --show-sdk-path 2>/dev/null || true)"
 SWIFT_SDK_VERSION="$(xcrun --sdk macosx --show-sdk-version 2>/dev/null || true)"
 
@@ -211,6 +213,13 @@ if [ -z "$SWIFTC" ] && [ "$(uname -s)" = "Linux" ] && [ -z "${LB_NO_SWIFT_FETCH:
   else
     tail -3 /tmp/lb-swift-install.log 2>/dev/null
   fi
+fi
+
+# The Linux toolchain keeps its own libraries outside the system's, and the
+# driver needs them to start at all. Resolved here so a compiler that was just
+# fetched is as usable as one that was already installed.
+if [ -d "$SWIFT_DEST/lib" ]; then
+  export LD_LIBRARY_PATH="$SWIFT_DEST/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 fi
 
 if [ -z "$SWIFTC" ] && [ -n "${LB_SKIP_SWIFT:-}" ]; then

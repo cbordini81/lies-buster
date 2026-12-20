@@ -485,11 +485,19 @@ final class ShareViewController: UIViewController {
         quote.text = "“" + String(text.prefix(260)) + "”"
         card.addSubview(quote)
 
-        let markers = UILabel(frame: CGRect(x: 24, y: 396, width: 332, height: 56))
-        markers.numberOfLines = 2
-        markers.font = .systemFont(ofSize: 13, weight: .medium)
+        // The behaviour the reading named, or the summary in its own words when
+        // it named none. `checks` is empty for a message that tripped only
+        // grammar markers, which is most ordinary messages — and this line was
+        // drawn straight from it, so the receipt went out with a blank band under
+        // the quote and nothing saying what the message had done. The sheet above
+        // already falls back to the summary; the picture now does too.
+        let markers = UILabel(frame: CGRect(x: 24, y: 392, width: 332, height: 64))
+        markers.numberOfLines = 3
+        markers.font = .systemFont(ofSize: 12, weight: .medium)
         markers.textColor = gold
-        markers.text = verdict.checks.prefix(3).joined(separator: " · ")
+        markers.text = verdict.checks.isEmpty
+            ? String(verdict.summary.prefix(150))
+            : verdict.checks.prefix(3).joined(separator: " · ")
         card.addSubview(markers)
 
         let brand = UILabel(frame: CGRect(x: 24, y: 470, width: 332, height: 24))
