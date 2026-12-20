@@ -162,14 +162,30 @@ export default async function (req) {
         customerEmail = event.resource?.subscriber?.email_address;
         premiumValue = false;
         break;
-      case "BILLING.SUBSCRIPTION.RE-ACTIVATED":
+      case "BILLING.SUBSCRIPTION.RE-ACTIVATED": {
         // Billing resumed after a suspension — restore access. The recorded
         // subscription id is still on the record (a suspension does not clear
         // it), so the member resolves exactly as on activation.
         subscriptionId = event.resource?.id || null;
         customerEmail = event.resource?.subscriber?.email_address;
+        // A trial plan that resumes while its free week is still running must
+        // not become a paid membership: nothing has been charged yet, and a
+        // premium grant here has no end date to stop it. The week it already
+        // holds stays exactly as it was.
+        if (PAYPAL_TRIAL_PLAN_IDS.includes(event.resource?.plan_id)) {
+          const member = await resolvePayingUser(base44, { subscriptionId, email: customerEmail });
+          const record = member
+            ? (await base44.asServiceRole.entities.Entitlement.filter({ user_id: member.id }, { limit: 1 }))?.items?.[0]
+            : null;
+          const weekEnd = record?.trial_end_date ? new Date(record.trial_end_date).getTime() : 0;
+          if (weekEnd > Date.now()) {
+            console.log(`PayPal re-activated inside the free week for user ${member.id} — nothing granted`);
+            return Response.json({ received: true });
+          }
+        }
         premiumValue = true;
         break;
+      }
       case "PAYMENT.SALE.COMPLETED": {
         subscriptionId = event.resource?.billing_agreement_id || null;
         if (subscriptionId) {

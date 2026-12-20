@@ -68,11 +68,12 @@ export default async function(req) {
       console.log("Stripe checkout refused: member already has an active subscription");
       return Response.json({ error: "Already subscribed", error_code: "already_subscribed" }, { status: 409 });
     }
-    // A free week that is already running is a live Stripe subscription: the
-    // card is on file and Stripe will charge it when the week ends. Selling a
-    // second one would bill twice on the same day.
+    // A free week that is already running is a live subscription on either
+    // provider: the agreement is signed and it will be charged when the week
+    // ends. Selling a second one would bill twice on the same day — a member
+    // inside a PayPal week starting a card subscription is exactly that case.
     if (
-      accessEnt?.stripe_subscription_id &&
+      (accessEnt?.stripe_subscription_id || accessEnt?.paypal_subscription_id) &&
       accessEnt?.trial_end_date &&
       new Date(accessEnt.trial_end_date).getTime() > Date.now()
     ) {
