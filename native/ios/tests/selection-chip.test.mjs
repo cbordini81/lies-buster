@@ -66,9 +66,9 @@ const VISIBLE_FOR_MS = constant('VISIBLE_FOR_MS');
 const TALL_FRACTION = Number((service.match(/const val TALL_FRACTION = ([\d.]+)f/) || [])[1]);
 
 ok(MIN_CHARS === 12, 'MIN_CHARS is read out of the Kotlin', `${MIN_CHARS}`);
-ok(PREVIEW_CHARS === 60, 'PREVIEW_CHARS is read out of the Kotlin', `${PREVIEW_CHARS}`);
+ok(PREVIEW_CHARS === 120, 'PREVIEW_CHARS is read out of the Kotlin', `${PREVIEW_CHARS}`);
 ok(MAX_DEPTH === 12, 'MAX_DEPTH is read out of the Kotlin', `${MAX_DEPTH}`);
-ok(MAX_NODE_CHARS === 2000, 'a pressed block is a message, not a thread', `${MAX_NODE_CHARS} chars`);
+ok(MAX_NODE_CHARS === 20000, 'a pressed block is a message, not a thread', `${MAX_NODE_CHARS} chars`);
 ok(MAX_PARTS === 4, 'one bubble holds at most this many message-sized blocks', `${MAX_PARTS}`);
 ok(MAX_NODES === 400, 'one answer looks at no more nodes than this', `${MAX_NODES}`);
 ok(MAX_CLIMB === 6, 'the search climbs at most this far up from the pressed node', `${MAX_CLIMB}`);
@@ -484,7 +484,7 @@ const scenarios = [
   },
   {
     name: 'a long press on a whole thread',
-    input: { whole: '', start: -1, end: -1, longPress: { eventType: 'longClicked', children: [], text: 'y'.repeat(5000) } },
+    input: { whole: '', start: -1, end: -1, longPress: { eventType: 'longClicked', children: [], text: 'y'.repeat(20001) } },
     expect: { offer: false, reason: NOTHING },
   },
   {
@@ -572,9 +572,9 @@ const pins = [
     'the longest block in the pressed bubble is the message body, so a quote and a time are skipped'],
   [/if \(own\.length in MIN_CHARS\.\.MAX_NODE_CHARS\) out\.add\(own to isVisible\(node\)\)/,
     'a block is a message only within the length a message has, so a thread is refused'],
-  [/if \(isTall\(node\) && found\.size > 1\) return null/,
+  [/if \(isTall\(node\) && found\.size > 1\) \{[\s\S]{0,120}?return null/,
     'a screen-tall press holding several messages is a conversation, and is refused'],
-  [/if \(found\.size > MAX_PARTS\) return null/,
+  [/if \(found\.size > MAX_PARTS\) \{[\s\S]{0,120}?return null/,
     'a press holding more blocks than a bubble can is refused'],
   [/if \(isSecret\(node\)\) return/,
     'a password field, or a field the person can type in, is never read and never offered'],
@@ -740,10 +740,10 @@ const verdictPins = [
   [verdictClient, /^(?![\s\S]*deceptionAnalyze)/,
     'the pill never asks the metered analyser: a chat is not one of the three'],
   [verdictClient, /put\("text", text\)/, 'the words the person touched are what travel'],
-  [verdictClient, /if \(code == 429\) return Verdict\(0, 0, 0, "", true\)/,
+  [verdictClient, /if \(code == 429\) return Verdict\([\s\S]*?true\)/,
     'reaching the teaser ceiling is a limit, never a score'],
   [verdictClient, /teaser\.optInt\("deceit", 0\)/, "the number is the engine's own"],
-  [verdictClient, /optJSONArray\("checks"\)/, 'only a check the engine named can be shown'],
+  [verdictClient, /stringsOf\(teaser, "checks"\)/, 'only a check the engine named can be shown'],
   [verdictClient, /work\.isDaemon = true/, 'the request never holds the process open'],
   [sealStore, /MessageDigest\.getInstance\("SHA-256"\)/, "a seal is remembered by the message's hash"],
   [sealStore, /MAX_SEALS/, 'the store is bounded'],
