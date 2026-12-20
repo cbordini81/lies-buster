@@ -2,8 +2,6 @@ package com.liesbuster.app
 
 import android.content.Context
 import java.security.MessageDigest
-import java.util.Locale
-import java.util.UUID
 
 // What the app keeps about a message it has read.
 //
@@ -15,7 +13,6 @@ import java.util.UUID
 object SealStore {
 
     private const val PREFS = "liesbuster_seals"
-    private const val KEY_DEVICE = "device_key"
     private const val PREFIX = "seal:"
     private const val MAX_SEALS = 200
 
@@ -33,17 +30,6 @@ object SealStore {
         } catch (e: Throwable) {
             ""
         }
-    }
-
-    // The phone's own key for the free allowance: made once, kept, and shaped so
-    // the engine's own meter accepts it.
-    fun deviceKey(context: Context): String {
-        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val saved = prefs.getString(KEY_DEVICE, "") ?: ""
-        if (saved.length >= 8) return saved
-        val fresh = UUID.randomUUID().toString().replace("-", "").lowercase(Locale.US).take(32)
-        prefs.edit().putString(KEY_DEVICE, fresh).apply()
-        return fresh
     }
 
     fun remember(context: Context, text: String, score: Int) {

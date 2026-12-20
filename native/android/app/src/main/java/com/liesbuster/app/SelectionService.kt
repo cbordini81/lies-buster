@@ -1052,16 +1052,20 @@ class SelectionService : AccessibilityService() {
     // The reading itself, asked the moment the message is caught.
     //
     // One request, carrying only the words the person just touched, and the
-    // answer written straight onto the pill: the score, how many markers it
-    // took, and the strongest one by name. Only the message's hash and its score
-    // are kept, so a seal can be redrawn later without the words ever being
-    // stored.
+    // answer written straight onto the pill: the score, how many checks it took,
+    // and the first of them by name. Only the message's hash and its score are
+    // kept, so a seal can be redrawn later without the words ever being stored.
+    //
+    // Nothing is spent here. The pill asks the teaser, which writes no record and
+    // draws nothing from the three free readings — so a visitor can look at a
+    // message in a chat as often as they like, and a member's chip can never run
+    // out. The full reading, with the expert opinion, is what the three are for,
+    // and it happens in the app when the pill is tapped.
     private fun askVerdict(text: String) {
         verdictFor = text
-        VerdictClient.read(text, SealStore.deviceKey(this)) { v ->
+        VerdictClient.read(text) { v ->
             if (verdictFor != text) return@read
             if (v == null || v.limited) return@read
-            if (v.deceit <= 0 && v.triggered <= 0) return@read
             val shown = pending?.text
             if (shown != text) return@read
             SealStore.remember(this, text, v.deceit)
@@ -1072,7 +1076,7 @@ class SelectionService : AccessibilityService() {
             } else {
                 "${v.deceit} · ${v.triggered}/${v.total} · $app"
             }
-            if (v.marker.isNotEmpty()) chipLabel?.text = v.marker
+            if (v.check.isNotEmpty()) chipLabel?.text = v.check
         }
     }
 

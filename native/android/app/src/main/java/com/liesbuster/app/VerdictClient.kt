@@ -12,12 +12,34 @@ import java.util.Locale
 // This is the one thing the service was missing: the ability to answer where the
 // question was asked. One request carries the words the person just touched —
 // nothing else, no screen, no conversation — and the engine's own answer comes
-// back: the score, how many of the markers it took, and the strongest one by
-// name. No score is ever invented here: a refusal, a spent allowance or a lost
-// connection all answer nothing at all, and the pill stays as it was.
+// back: the score, how many checks it took, and the first one by name.
+//
+// ── Why this asks the teaser, and not the analyser ───────────────────────────
+//
+// It used to ask the analyser's own endpoint — the metered one the app uses for a
+// real reading — and that is what made the chip die. That endpoint meters: a
+// visitor gets three analyses, and every one of them is spent from the same
+// allowance as the app's own. The
+// chip was metered too, under a key of its own, so it had three messages of its
+// own and then went silent for good — and a paying member's chip was metered as
+// a stranger, because a service drawing over another app has no session to
+// carry. Nothing about that could be repaired by counting differently: the
+// allowance belongs to the three free FULL readings, with the expert opinion and
+// the history, and the pill in a chat is not one of them.
+//
+// So the pill asks what the iPhone share sheet asks: share-teaser. It runs the
+// same engine, answers the same shape — the score, the band, how many checks the
+// message carried, the first of them by name, and the one-line summary — and
+// writes nothing down: no record, no allowance spent, no model call. That is
+// what keeps the pill a look rather than a reading. The full reading, with the
+// expert opinion, still happens in the app when the pill is tapped, and it is
+// still the thing three of which a visitor gets and a member never runs out of.
+//
+// No score is ever invented here: a refusal or a lost connection answers nothing
+// at all, and the pill stays as it was.
 object VerdictClient {
 
-    private const val ENDPOINT = "https://realistic-verify-truth-pulse.base44.app/functions/deceptionAnalyze"
+    private const val ENDPOINT = "https://realistic-verify-truth-pulse.base44.app/functions/share-teaser"
     private const val CONNECT_MS = 4000
     private const val READ_MS = 6000
 
@@ -27,21 +49,21 @@ object VerdictClient {
         val deceit: Int,
         val triggered: Int,
         val total: Int,
-        val marker: String,
+        val check: String,
         val limited: Boolean
     )
 
     // The language the engine answers in, taken from the phone itself, so the
-    // marker names come back in the words the person actually reads.
+    // check names come back in the words the person actually reads.
     fun language(): String {
         val code = Locale.getDefault().language.lowercase(Locale.US)
         return if (code == "it" || code == "es") code else "en"
     }
 
-    fun read(text: String, deviceKey: String, onDone: (Verdict?) -> Unit) {
+    fun read(text: String, onDone: (Verdict?) -> Unit) {
         val work = Thread {
             val answer = try {
-                ask(text, deviceKey)
+                ask(text)
             } catch (e: Throwable) {
                 null
             }
@@ -51,7 +73,10 @@ object VerdictClient {
         work.start()
     }
 
-    private fun ask(text: String, deviceKey: String): Verdict {
+    // Null is "no answer": a connection that failed, a body that could not be
+    // read, a reply with no reading in it. It is never a zero — a message that
+    // genuinely carries no markers is a real 0, and the pill says so.
+    private fun ask(text: String): Verdict? {
         val conn = URL(ENDPOINT).openConnection() as HttpURLConnection
         try {
             conn.requestMethod = "POST"
@@ -62,21 +87,21 @@ object VerdictClient {
             val body = JSONObject()
                 .put("text", text)
                 .put("lang", language())
-                .put("device_key", deviceKey)
                 .toString()
             conn.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
             val code = conn.responseCode
             val stream = if (code in 200..299) conn.inputStream else conn.errorStream
             val raw = stream?.bufferedReader()?.use { it.readText() } ?: ""
-            // A spent free allowance is a limit, never a score.
+            // The teaser carries a per-connection ceiling so a script cannot run
+            // it without end. Reaching it is a limit, never a score.
             if (code == 429) return Verdict(0, 0, 0, "", true)
-            if (code !in 200..299) return Verdict(0, 0, 0, "", false)
-            val json = JSONObject(raw)
+            if (code !in 200..299) return null
+            val teaser = JSONObject(raw).optJSONObject("teaser") ?: return null
             return Verdict(
-                json.optDouble("deceit_score", 0.0).toInt(),
-                json.optInt("triggeredCount", 0),
-                json.optInt("total", 25),
-                topMarker(json),
+                teaser.optInt("deceit", 0),
+                teaser.optInt("triggered", 0),
+                teaser.optInt("total", 25),
+                firstCheck(teaser),
                 false
             )
         } finally {
@@ -88,22 +113,15 @@ object VerdictClient {
         }
     }
 
-    // The strongest marker by its own count, in the engine's words: the line that
-    // turns a number into a reason.
-    private fun topMarker(json: JSONObject): String {
-        val list = json.optJSONArray("parameters") ?: return ""
-        var best = ""
-        var bestCount = -1
+    // The first check the engine named, in its own words: the line that turns a
+    // number into a reason. A scam is named by its shapes — the payment, the
+    // deadline, the threat — because those are what the reader can act on.
+    private fun firstCheck(teaser: JSONObject): String {
+        val list = teaser.optJSONArray("checks") ?: return ""
         for (index in 0 until list.length()) {
-            val p = list.optJSONObject(index) ?: continue
-            if (!p.optBoolean("triggered")) continue
-            val count = p.optInt("count", 1)
-            if (count <= bestCount) continue
-            val name = p.optString("name")
-            if (name.isEmpty()) continue
-            bestCount = count
-            best = "#" + p.optInt("number") + " " + name
+            val name = list.optString(index)
+            if (name.isNotBlank()) return name
         }
-        return best
+        return ""
     }
 }
