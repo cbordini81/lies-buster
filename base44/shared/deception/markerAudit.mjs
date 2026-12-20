@@ -243,7 +243,7 @@ const WEIGHTS = {
   4: 0.7, 9: 0.7, 31: 0.7, // double negation, name dropped early, deflection
   7: 0.6, 27: 0.6, 34: 0.6, // heavy topic, hedging, evasive opening
   2: 0.5, 3: 0.5, 17: 0.5, 28: 0.5, 43: 0.5, 63: 0.5, // pure speech habits
-  88: 1.5, 90: 1.5, 91: 1.5, 92: 1.2, 93: 2, 94: 2, // the seven written last
+  88: 1, 90: 1.5, 91: 1, 92: 1.2, 93: 1, 94: 1.5, // the seven written last
 };
 for (const n of all) {
   const want = WEIGHTS[n] ?? 1;
