@@ -70,6 +70,9 @@ const CheckAMessage = lazyWithRetry(() => import('@/pages/CheckAMessage'));
 // The public deletion page the stores require a URL for: it must open without
 // an account and without the app installed.
 const DeleteAccount = lazyWithRetry(() => import('@/pages/DeleteAccount'));
+// The Accessibility disclosure on its own address, so Play's review video can
+// be recorded from it in one take.
+const AccessibilityDisclosure = lazyWithRetry(() => import('@/pages/AccessibilityDisclosure'));
 // The trade mark filing pack is a printable document, so it loads on its own.
 const TradeMarkPack = lazyWithRetry(() => import('@/pages/TradeMarkPack'));
 // The takedown pack: complaint texts, the letter, and the proof-of-use log.
@@ -209,6 +212,8 @@ const AuthenticatedApp = () => {
           paid and must never be asked for anything to see their thank you. */}
       <Route path="/thank-you" element={<ThankYou />} />
       <Route path="/features" element={<Features />} />
+      {/* Open to anyone: the disclosure Play reviews, recordable on its own. */}
+      <Route path="/accessibility-disclosure" element={<AccessibilityDisclosure />} />
       <Route path="/verdict-lens" element={<VerdictLens />} />
       <Route path="/share" element={<ShareReceipt />} />
       {/* The phone's own buttons, explained: nothing here needs an account. */}
