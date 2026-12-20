@@ -51,6 +51,8 @@ export default async function (req) {
     await purge('replies', store.Reply, { created_by_id: userId }, removed);
     await purge('messages_sent', store.DirectMessage, { created_by_id: userId }, removed);
     await purge('messages_received', store.DirectMessage, { recipient_id: userId }, removed);
+    // The people this member blocked: their own list, kept in their own name.
+    await purge('blocks', store.UserBlock, { created_by_id: userId }, removed);
 
     try {
       await base44.asServiceRole.entities.User.delete(userId);

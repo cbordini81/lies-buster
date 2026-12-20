@@ -36,22 +36,23 @@ export default function DeleteAccountDialog({ open, onOpenChange }) {
   };
 
   const removeAccount = async () => {
-    // The platform's own deletion call when the SDK offers it, and the app's
-    // server-side deletion otherwise. Both resolve the member from the session,
-    // so the account removed is always the signed-in one — and if the platform
-    // call is missing or refuses, the server call still runs instead of the
-    // member simply seeing an error.
-    if (typeof base44.auth.deleteMe === "function") {
-      try {
-        await base44.auth.deleteMe();
-        return;
-      } catch (e) {
-        // fall through to the app's own deletion
-      }
+    // The app's own deletion runs first, because it is the one that removes the
+    // member's records — every analysis, reading, brief, notification, post,
+    // reply, message, device and block — and only then the account itself.
+    // The platform's plain delete call is the fallback, for a session it refuses;
+    // it removes the account record alone, so it must never be the first route.
+    let purged = false;
+    try {
+      const res = await base44.functions.invoke("delete-account", {});
+      if (res?.data?.error) throw new Error(res.data.error);
+      if (res?.data?.deleted !== true) throw new Error("The account was not deleted");
+      purged = true;
+    } catch (e) {
+      if (typeof base44.auth.deleteMe !== "function") throw e;
     }
-    const res = await base44.functions.invoke("delete-account", {});
-    if (res?.data?.error) throw new Error(res.data.error);
-    if (res?.data?.deleted !== true) throw new Error("The account was not deleted");
+    if (!purged) {
+      await base44.auth.deleteMe();
+    }
   };
 
   const confirm = async () => {
