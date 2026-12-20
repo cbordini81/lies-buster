@@ -295,11 +295,18 @@ for (const [catalog, label] of [[PARAM_META_IT, "it"], [PARAM_META_ES, "es"]]) {
 // rather than take a total on trust. This is what the marker-audit function
 // returns: one row per marker, whether it fires on its own sample, and its
 // weight.
+// Each marker's own sample travels with it, so the owner can read the sentence
+// that is supposed to make it fire instead of trusting a count. A marker whose
+// sample is written in Italian or Spanish carries that one.
+const SAMPLE_BY_NUMBER = new Map(SAMPLES);
+for (const [, n, text] of LANG_SAMPLES) if (!SAMPLE_BY_NUMBER.has(n)) SAMPLE_BY_NUMBER.set(n, text);
+
 const inventory = plain.map((p) => ({
   number: p.number,
   name: p.name,
   weight: WEIGHTS[p.number] ?? 1,
   firesOnItsSample: fired.has(p.number),
+  sample: SAMPLE_BY_NUMBER.get(p.number) || "",
 }));
 
 // The numbering has gaps because numbers were reserved for markers that were
