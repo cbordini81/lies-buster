@@ -215,7 +215,7 @@ export default async function(req) {
     try { user = await base44.auth.me(); } catch {}
     if (!user?.id) {
       // A visitor is allowed the opinion for a reading they actually ran, and the
-      // reading is the proof. Three ways of proving it, in order of precision:
+      // reading is the proof. Four ways of proving it, in order of precision:
       //
       //  1. the id of the analysis itself, which cannot drift from it;
       //  2. the record the free allowance is counted from, which is filed for
@@ -223,7 +223,9 @@ export default async function(req) {
       //     could be kept — so a visitor whose reading could not be filed still
       //     reads its opinion;
       //  3. that record under the browser's own name, for a caller that sends no
-      //     device key.
+      //     device key;
+      //  4. that record under the address it was filed from, for a browser that
+      //     keeps no name of its own at all.
       //
       // A day, not ten minutes. The opinion used to be refused unless the
       // analysis was under ten minutes old, which turned the card's own "try
@@ -236,21 +238,42 @@ export default async function(req) {
       const visitorKey = String(body?.visitor_key || "").trim();
       const deviceKey = String(body?.device_key || "").trim();
       const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+      // The address the reading was filed from. The analyser writes it beside
+      // the device's own name, and a browser that keeps neither of its own names
+      // (private mode, a web view that clears its storage) is filed under it
+      // alone — so it is the last name a keyless caller can still be met by.
+      const ipKey = await hashKey(`guest-ip:${getClientIP(req)}`);
+      const proof = async (): Promise<boolean> => {
+        if (/^[a-z0-9-]{6,64}$/i.test(analysisId)) {
+          const filed = await base44.asServiceRole.entities.GuestAnalysis.filter(
+            { id: analysisId, created_date: { $gte: since } },
+            { limit: 1 }
+          );
+          if (filed?.items?.length) return true;
+        }
+        for (const seed of guestSeeds(deviceKey, visitorKey)) {
+          const claim = await base44.asServiceRole.entities.GuestUsage.filter(
+            { key: await hashKey(seed), created_date: { $gte: since } },
+            { limit: 1 }
+          );
+          if (claim?.items?.length) return true;
+        }
+        const fromAddress = await base44.asServiceRole.entities.GuestUsage.filter(
+          { ip_key: ipKey, created_date: { $gte: since } },
+          { limit: 1 }
+        );
+        return !!(fromAddress?.items?.length);
+      };
+      // The reading is filed by the analyser a heartbeat before this is asked
+      // for, because the opinion is wanted the instant the verdict lands. A
+      // first reading is the one with nothing older behind it, so a single look
+      // that arrived before that write was readable refused it: the visitor got
+      // their score and a card saying the reading was gone. Three short looks,
+      // exactly as a member's own reading is looked for below.
       let allowed = false;
-      if (/^[a-z0-9-]{6,64}$/i.test(analysisId)) {
-        const filed = await base44.asServiceRole.entities.GuestAnalysis.filter(
-          { id: analysisId, created_date: { $gte: since } },
-          { limit: 1 }
-        );
-        allowed = !!(filed?.items?.length);
-      }
-      for (const seed of guestSeeds(deviceKey, visitorKey)) {
-        if (allowed) break;
-        const claim = await base44.asServiceRole.entities.GuestUsage.filter(
-          { key: await hashKey(seed), created_date: { $gte: since } },
-          { limit: 1 }
-        );
-        allowed = !!(claim?.items?.length);
+      for (let look = 0; look < 3 && !allowed; look++) {
+        if (look) await new Promise((resolve) => setTimeout(resolve, 400));
+        allowed = await proof();
       }
       if (!allowed) {
         // Logged with what the caller did send, never with the keys themselves:
