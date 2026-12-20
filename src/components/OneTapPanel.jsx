@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Zap, Keyboard } from "lucide-react";
 import { isNativeMobileApp } from "@/lib/nativeApp";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import OneTapDisclosure from "@/components/OneTapDisclosure";
 
 // What the app can do with a message from another app — said as a statement,
 // never as a set of steps. The person is not told what to press: Paste sits on
@@ -120,6 +121,9 @@ export default function OneTapPanel() {
   // there, instead of a path for the person to follow by hand.
   const keyboardBridge = typeof window !== "undefined" && !!window.LiesBusterKeyboard;
   const [chipOn, setChipOn] = useState(false);
+  // The disclosure is read before the phone's Accessibility screen is opened:
+  // Play requires it in the app, before the switch, not after it.
+  const [disclosing, setDisclosing] = useState(false);
   const readChip = () => {
     try {
       setChipOn(!!window.LiesBusterOneTap?.chipEnabled());
@@ -245,7 +249,7 @@ export default function OneTapPanel() {
             <>
               <button
                 type="button"
-                onClick={() => { try { window.LiesBusterOneTap?.openChipSettings(); } catch (e) {} }}
+                onClick={() => setDisclosing(true)}
                 className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-b from-gold-light via-gold to-gold-deep px-3 py-2 text-[13px] font-semibold text-neutral-950 active:scale-95"
               >
                 <Zap className="h-3.5 w-3.5" />
@@ -255,6 +259,16 @@ export default function OneTapPanel() {
             </>
           )}
         </div>
+      )}
+
+      {disclosing && (
+        <OneTapDisclosure
+          onCancel={() => setDisclosing(false)}
+          onAgree={() => {
+            setDisclosing(false);
+            try { window.LiesBusterOneTap?.openChipSettings(); } catch (e) {}
+          }}
+        />
       )}
     </div>
   );
