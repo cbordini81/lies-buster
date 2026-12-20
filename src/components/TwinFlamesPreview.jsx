@@ -1,6 +1,7 @@
 import React from "react";
 import localize from "@/lib/i18n/localize";
 import { Lock } from "lucide-react";
+import PreviewSubscribeButton from "@/components/PreviewSubscribeButton";
 import FireFlame from "@/components/FireFlame";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
@@ -13,7 +14,7 @@ const PARCHMENT_SHADOW = "#d3c8e0";
 const SEAL = "#5a2a6b";
 const THRESHOLD = 250;
 
-export default function TwinFlamesPreview({ analysisTotalCount }) {
+export default function TwinFlamesPreview({ analysisTotalCount, onSubscribe }) {
   const { t } = useLanguage();
   const progress = Math.min(THRESHOLD, analysisTotalCount || 0);
   const remaining = Math.max(0, THRESHOLD - progress);
@@ -65,6 +66,11 @@ export default function TwinFlamesPreview({ analysisTotalCount }) {
             <div className="h-2.5 rounded-full overflow-hidden" style={{ background: "rgba(90,42,107,0.15)" }}>
               <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: `linear-gradient(90deg, ${GOLD}, #a8843e)` }} />
             </div>
+          </div>
+
+          {/* The way out of the preview: the plans screen, one tap. */}
+          <div className="flex justify-center">
+            <PreviewSubscribeButton onClick={onSubscribe} />
           </div>
         </div>
 

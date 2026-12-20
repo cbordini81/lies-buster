@@ -8,6 +8,7 @@ import useSaveBirthDetails from "@/hooks/useSaveBirthDetails";
 import FullMoonWheel from "@/components/FullMoonWheel";
 import FullMoonGlossary from "@/components/FullMoonGlossary";
 import PlaceInput from "@/components/PlaceInput";
+import PreviewSubscribeButton from "@/components/PreviewSubscribeButton";
 import CityScroll from "@/components/CityScroll";
 import { describeFullMoonAspect } from "@/lib/fullMoonAspects";
 import { fullMoonHouseMeaning } from "@/lib/fullMoonHouses";
@@ -143,7 +144,7 @@ const inputStyle = {
   borderColor: EDGE,
 };
 
-export default function FullMoonTransit({ analysisTotalCount, allFeaturesUnlocked }) {
+export default function FullMoonTransit({ analysisTotalCount, allFeaturesUnlocked, onSubscribe }) {
   const { lang, t } = useLanguage();
   const [name, setName] = useState("");
   const [birthDate, setBirthDate] = useState("");
@@ -246,6 +247,10 @@ export default function FullMoonTransit({ analysisTotalCount, allFeaturesUnlocke
           <p className="text-[11.5px] mt-6" style={{ fontFamily: SERIF, color: MUTE }}>
             {t("fullmoon.lockedProgress1")}<strong style={{ color: GOLD }}>{analysisTotalCount ?? 0}</strong>{t("fullmoon.lockedProgress2")}
           </p>
+          {/* The way out of the preview: the plans screen, one tap. */}
+          <div className="mt-6 flex justify-center">
+            <PreviewSubscribeButton onClick={onSubscribe} />
+          </div>
         </FullMoonCard>
       </div>
     );

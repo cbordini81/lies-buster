@@ -1134,7 +1134,7 @@ export default function Home() {
         <PullToRefresh onRefresh={refreshTab}>
         <div>
           <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} analysisTotalCount={analysisTotalCount} />
-          {astroUnlocked ? <AstroReading /> : <AstroPreview analysisTotalCount={analysisTotalCount} />}
+          {astroUnlocked ? <AstroReading /> : <AstroPreview analysisTotalCount={analysisTotalCount} onSubscribe={() => { playClick(); setTab("plans"); }} />}
           <FeatureBottomBar setTab={setTab} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisTotalCount={analysisTotalCount} />
         </div>
         </PullToRefresh> :
@@ -1142,7 +1142,7 @@ export default function Home() {
         <PullToRefresh onRefresh={refreshTab}>
         <div>
           <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} analysisTotalCount={analysisTotalCount} />
-          <FullMoonTransit analysisTotalCount={analysisTotalCount} allFeaturesUnlocked={allFeatures} />
+          <FullMoonTransit analysisTotalCount={analysisTotalCount} allFeaturesUnlocked={allFeatures} onSubscribe={() => { playClick(); setTab("plans"); }} />
           <FeatureBottomBar setTab={setTab} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisTotalCount={analysisTotalCount} />
         </div>
         </PullToRefresh> :
@@ -1156,7 +1156,7 @@ export default function Home() {
         <PullToRefresh onRefresh={refreshTab}>
         <div>
           <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} analysisTotalCount={analysisTotalCount} />
-          {twinFlamesUnlocked ? <TwinFlames /> : <TwinFlamesPreview analysisTotalCount={analysisTotalCount} />}
+          {twinFlamesUnlocked ? <TwinFlames /> : <TwinFlamesPreview analysisTotalCount={analysisTotalCount} onSubscribe={() => { playClick(); setTab("plans"); }} />}
           <FeatureBottomBar setTab={setTab} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisTotalCount={analysisTotalCount} />
         </div>
         </PullToRefresh> :
@@ -1164,7 +1164,7 @@ export default function Home() {
         <PullToRefresh onRefresh={refreshTab}>
         <div>
           <AstroSubNav tab={tab} setTab={setTab} astroUnlocked={astroUnlocked} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisCycleCount={analysisCycleCount} analysisTotalCount={analysisTotalCount} />
-          {soulUnlocked ? <Soul /> : <SoulPreview analysisTotalCount={analysisTotalCount} />}
+          {soulUnlocked ? <Soul /> : <SoulPreview analysisTotalCount={analysisTotalCount} onSubscribe={() => { playClick(); setTab("plans"); }} />}
           <FeatureBottomBar setTab={setTab} twinFlamesUnlocked={twinFlamesUnlocked} soulUnlocked={soulUnlocked} analysisTotalCount={analysisTotalCount} />
         </div>
         </PullToRefresh> :

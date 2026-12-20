@@ -1,6 +1,7 @@
 import React from "react";
 import localize from "@/lib/i18n/localize";
 import { Lock } from "lucide-react";
+import PreviewSubscribeButton from "@/components/PreviewSubscribeButton";
 import AngelIcon from "@/components/AngelIcon";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
@@ -13,7 +14,7 @@ const PARCHMENT_SHADOW = "#d8d4e8";
 const SEAL = "#5a4a7a";
 const THRESHOLD = 400;
 
-export default function SoulPreview({ analysisTotalCount }) {
+export default function SoulPreview({ analysisTotalCount, onSubscribe }) {
   const { t } = useLanguage();
   const progress = Math.min(THRESHOLD, analysisTotalCount || 0);
   const remaining = Math.max(0, THRESHOLD - progress);
@@ -69,6 +70,11 @@ export default function SoulPreview({ analysisTotalCount }) {
             <div className="h-2.5 rounded-full overflow-hidden" style={{ background: "rgba(90,74,122,0.15)" }}>
               <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: `linear-gradient(90deg, ${SILVER}, #9a93b0)` }} />
             </div>
+          </div>
+
+          {/* The way out of the preview: the plans screen, one tap. */}
+          <div className="flex justify-center">
+            <PreviewSubscribeButton onClick={onSubscribe} />
           </div>
         </div>
 

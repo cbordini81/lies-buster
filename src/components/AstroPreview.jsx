@@ -1,6 +1,7 @@
 import React from "react";
 import localize from "@/lib/i18n/localize";
 import { Star, Lock, Sparkles } from "lucide-react";
+import PreviewSubscribeButton from "@/components/PreviewSubscribeButton";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
@@ -24,7 +25,7 @@ const SAMPLE_READING_ES = `Alex, nacido bajo la mano firme de Tauro, llevas una 
 
 Tu Venus y su Marte trazan un trígono a través de las cartas — un dono que fluye. El afecto se mueve fácilmente entre ustedes, incluso cuando las palabras no. Sin embargo, Saturno pesa sobre tu séptima casa, pidiendo a ambos una paciencia que debe ganarse, nunca exigirse. El camino por delante no está sin piedras, pero las estrellas recuerdan cada bondad que extiendes primero a ti mismo. Camina con dulzura, y deja que tu discernimiento ganado con esfuerzo sea la linterna que llevas.`;
 
-export default function AstroPreview({ analysisTotalCount }) {
+export default function AstroPreview({ analysisTotalCount, onSubscribe }) {
   const { lang, t } = useTranslation();
   const progress = Math.min(20, analysisTotalCount || 0);
   const pct = Math.round((progress / 20) * 100);
@@ -100,6 +101,11 @@ export default function AstroPreview({ analysisTotalCount }) {
                 }}
               />
             </div>
+          </div>
+
+          {/* The way out of the preview: the plans screen, one tap. */}
+          <div className="flex justify-center mb-7">
+            <PreviewSubscribeButton onClick={onSubscribe} />
           </div>
 
           {/* Sample reading behind a veil */}
