@@ -59,6 +59,13 @@ export default function DeleteAccountDialog({ open, onOpenChange }) {
     setError("");
     try {
       await removeAccount();
+      // What the browser kept for this person goes with the account: the birth
+      // details cached on the handset, so nothing of theirs is left on it.
+      try {
+        window.localStorage.removeItem("lb_guest_birth");
+      } catch (e) {
+        // A browser that refuses storage has nothing cached to clear.
+      }
       setDeleted(true);
       setDeleting(false);
       // Let the confirmation be read before the session ends.
