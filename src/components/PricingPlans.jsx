@@ -242,10 +242,10 @@ export default function PricingPlans({ headingAs: Heading = "h2" }) {
           </p>
           <p className="mt-1 text-[13px] leading-relaxed text-emerald-100/80">
             {lang === "it"
-              ? "Salviamo la carta e parte la tua settimana gratis. Il primo addebito arriva solo alla fine dei 7 giorni."
+              ? "Salviamo i tuoi dati di pagamento e parte la tua settimana gratis. Il primo addebito arriva solo alla fine dei 7 giorni."
               : lang === "es"
-                ? "Guardamos tu tarjeta y empieza tu semana gratis. El primer cobro solo llega al terminar los 7 días."
-                : "We save your card and your free week starts. The first charge only lands when the 7 days end."}
+                ? "Guardamos tus datos de pago y empieza tu semana gratis. El primer cobro solo llega al terminar los 7 días."
+                : "We save your payment details and your free week starts. The first charge only lands when the 7 days end."}
           </p>
         </div>
       }
@@ -304,8 +304,12 @@ export default function PricingPlans({ headingAs: Heading = "h2" }) {
               </Button>
               {/* PayPal bills a repeating subscription, so the one-off pass is
                   not offered there — it would quietly renew a payment sold as
-                  single. Only the memberships carry it. */}
-              {currency === "usd" && plan.paypal && accessKind !== "trial_required" && accessKind !== "trial" &&
+                  single. Only the memberships carry it, and they carry the free
+                  week too: the server sends a member who still has one to the
+                  plan that opens with seven $0 days, and everyone else to the
+                  plan that bills today. It is hidden only while a week is
+                  already running, so no one is billed for a week they hold. */}
+              {currency === "usd" && plan.paypal && accessKind !== "trial" &&
               <Button
                 onClick={() => handlePayPalSubscribe(plan)}
                 disabled={loadingId === plan.id || loadingId === `paypal-${plan.id}`}

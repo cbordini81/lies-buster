@@ -2,7 +2,8 @@ import { secrets } from "base44:runtime";
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.52";
 import { getClientIP, createRateLimiter } from "../../shared/rateLimit.ts";
 import { requireUser } from "../../shared/auth.ts";
-import { PAYPAL_PLAN_IDS } from "../../shared/paypalPlans.ts";
+import { PAYPAL_PLAN_IDS, PAYPAL_NO_TRIAL_PLAN_IDS } from "../../shared/paypalPlans.ts";
+import { findLedger } from "../../shared/trialLedger.ts";
 
 // Bound PayPal subscription creation per IP per hour.
 const checkoutLimiter = createRateLimiter(10);
@@ -66,11 +67,12 @@ export default async function (req) {
       console.log("PayPal checkout refused: member already has an active subscription");
       return Response.json({ error: "Already subscribed", error_code: "already_subscribed" }, { status: 409 });
     }
-    // A free week already running has a card behind it that Stripe will charge
-    // when it ends. A PayPal subscription started now would be charged today as
-    // well, so the member would pay twice for the same week.
+    // A free week already running has an agreement behind it that will be
+    // charged when it ends, on either provider. A second subscription started
+    // now would be charged as well, so the member would pay twice for the same
+    // week.
     if (
-      ent?.stripe_subscription_id &&
+      (ent?.stripe_subscription_id || ent?.paypal_subscription_id) &&
       ent?.trial_end_date &&
       new Date(ent.trial_end_date).getTime() > Date.now()
     ) {
@@ -81,8 +83,23 @@ export default async function (req) {
     const body = await req.json();
     const { plan } = body;
     const planSlug = String(plan || "").toLowerCase();
-    const planId = PAYPAL_PLAN_IDS[planSlug];
+
+    // The free week lives inside the plan on PayPal, so which plan the buyer is
+    // sent to has to be decided before anything is created. The same two rules
+    // the Stripe path uses decide it: the member's own record, and the ledger
+    // that outlives a deleted account — so an address can never collect the
+    // week twice by closing the account and opening another.
+    const runningTrialEnd = ent?.trial_end_date ? new Date(ent.trial_end_date).getTime() : 0;
+    let trialOwed = false;
+    if (runningTrialEnd <= Date.now()) {
+      const ledger = await findLedger(base44, user.email);
+      const trialSpentBefore = !!ledger?.trial_used || !!ledger?.ledgerUnavailable;
+      trialOwed = !ent?.trial_start_date && !ent?.trial_used && !trialSpentBefore;
+    }
+    const planIds = trialOwed ? PAYPAL_PLAN_IDS : PAYPAL_NO_TRIAL_PLAN_IDS;
+    const planId = planIds[planSlug] || PAYPAL_PLAN_IDS[planSlug];
     if (!planId) return Response.json({ error: "Invalid plan" }, { status: 400 });
+    console.log(`PayPal checkout: user ${user.id} plan=${planSlug} trial=${trialOwed}`);
 
     const appId = secrets.get("BASE44_APP_ID");
     const accessToken = await getAccessToken();

@@ -1,6 +1,8 @@
 import { createClientFromRequest } from "npm:@base44/sdk@0.8.52";
 import { secrets } from "base44:runtime";
-import { revokeAccess, grantAccess, resolvePayingUser, sendThankYouOnce } from "../../shared/entitlement.ts";
+import { revokeAccess, grantAccess, resolvePayingUser, sendThankYouOnce, sendWelcomeOnce } from "../../shared/entitlement.ts";
+import { PAYPAL_TRIAL_PLAN_IDS } from "../../shared/paypalPlans.ts";
+import { stampLedger } from "../../shared/trialLedger.ts";
 
 async function getAccessToken() {
   const clientId = secrets.get("PAYPAL_CLIENT_ID");
@@ -103,11 +105,53 @@ export default async function (req) {
     let premiumValue = null;
 
     switch (event.event_type) {
-      case "BILLING.SUBSCRIPTION.ACTIVATED":
+      case "BILLING.SUBSCRIPTION.ACTIVATED": {
         subscriptionId = event.resource?.id || null;
         customerEmail = event.resource?.subscriber?.email_address;
+        // A plan that opens with the $0 trial week is not a payment: the
+        // agreement is signed, the week is recorded, and access comes from the
+        // trial window until PayPal reports the first real charge. Granting
+        // premium here instead would hand out a membership nobody has paid for,
+        // with no end date to stop it.
+        if (PAYPAL_TRIAL_PLAN_IDS.includes(event.resource?.plan_id)) {
+          const member = await resolvePayingUser(base44, { subscriptionId, email: customerEmail });
+          if (!member) {
+            console.error(`No app user matched the PayPal free week (${subscriptionId || "-"})`);
+            return Response.json({ error: "Access could not be applied" }, { status: 500 });
+          }
+          const startedAt = new Date().toISOString();
+          const weekEnd = new Date(Date.now() + 7 * 86400000).toISOString();
+          await base44.asServiceRole.entities.Entitlement.upsert(
+            [
+              {
+                user_id: member.id,
+                // No paid grant: the week is the access.
+                premium_unlocked: false,
+                // The free week is a membership, so the welcome gift travels
+                // with it, exactly as it does on the Stripe path.
+                astro_gift: true,
+                trial_used: true,
+                trial_start_date: startedAt,
+                trial_end_date: weekEnd,
+                paypal_subscription_id: subscriptionId,
+              },
+            ],
+            { key: "user_id" }
+          );
+          // The week belongs to the address, so deleting the account cannot
+          // earn another one.
+          await stampLedger(base44, member.email, {
+            trial_used: true,
+            trial_start_date: startedAt,
+            trial_end_date: weekEnd,
+          });
+          await sendWelcomeOnce(base44, member.id);
+          console.log(`PayPal free week recorded for user ${member.id}, first charge ${weekEnd}`);
+          return Response.json({ received: true });
+        }
         premiumValue = true;
         break;
+      }
       case "BILLING.SUBSCRIPTION.CANCELLED":
       case "BILLING.SUBSCRIPTION.EXPIRED":
       // PayPal suspends a subscription once it stops collecting the payment.

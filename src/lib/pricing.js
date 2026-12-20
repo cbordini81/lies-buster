@@ -21,9 +21,12 @@ export const CURRENCY_LABELS = {
 // PayPal billing plan IDs (USD only — PayPal is offered to USA users).
 // A 7-day pass is a single payment, not a subscription, so it has no PayPal
 // plan: PayPal is offered on the monthly and yearly memberships only.
+// These are the plans that open with the free first week. The server holds the
+// matching pair without it and picks between them from the member's own record,
+// so a spent week is never handed out again.
 export const PAYPAL_PLAN_IDS = {
-  monthly: "P-22W272307P302004VNK7G7YQ",
-  yearly: "P-92906676MB695900YNK7G7YY"
+  monthly: "P-1MB4309501827003BNMTW2VY",
+  yearly: "P-9JS05249UB454684UNMTW2VY"
 };
 
 // plan id -> currency -> { priceId, amount (smallest unit), display }
