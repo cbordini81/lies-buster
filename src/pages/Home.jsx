@@ -67,9 +67,6 @@ const MilestoneRewardPopup = lazyWithRetry(() => import("@/components/MilestoneR
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { useAuth } from "@/lib/AuthContext";
 import { getAccessStatus, allFeaturesUnlocked, hasAccess, astroGiftUnlocked } from "@/lib/accessCheck";
-import AnalyzeGate from "@/components/AnalyzeGate";
-import StartFreeWeek from "@/components/StartFreeWeek";
-import NativeTrialEnded from "@/components/NativeTrialEnded";
 import { isNativeMobileApp } from "@/lib/nativeApp";
 import { onPromoIntent, readPromoPlan } from "@/lib/promoPurchase";
 import { onSharedText, takeSharedText } from "@/lib/shareHandoff";
@@ -701,20 +698,10 @@ export default function Home() {
 
   const selectedAnalyses = selectedIds.map((id) => analyses.find((a) => a.id === id)).filter(Boolean);
   const canCompare = selectedAnalyses.length === 2;
-  // Only an answer that has actually arrived closes the analysis: a failed or
-  // pending read must never lock out a member who is paying or inside a trial.
-  const analysisLocked = accessStatus?.access === "expired";
-  // Signed in, but the free week has not begun: it begins at checkout, where
-  // the card is saved and nothing is charged until the seven days are up.
-  const needsCard = accessStatus?.access === "trial_required";
-  // What the free tier is, for a signed-in member as much as for a visitor: the
-  // three readings, the cards, the daily briefs, and the record of what they
-  // read. The wall belongs in front of the rest — the membership's own features —
-  // and not in front of these. It used to stand in front of every tab including
-  // the analyser, so the three readings the server grants a member could never be
-  // reached: the form was replaced by the subscription screen before they could
-  // type anything.
-  const FREE_TABS = new Set(["analyze", "history", "tarot", "dailies"]);
+  // There is no whole-app wall here any more. The free tier is open to a member
+  // exactly as it is to a visitor, and every other feature shows its own preview
+  // rather than being replaced by a subscription card, so no access flag is
+  // needed to decide what the body renders.
 
   return localize(
     <div className="min-h-screen bg-neutral-950">
@@ -822,29 +809,16 @@ export default function Home() {
             screens behind it still wait for the answer. */}
         {accessStatus === null && tab !== "analyze" ?
         <div className="flex items-center justify-center py-20"><div className="w-7 h-7 border-4 border-neutral-700 border-t-amber-400 rounded-full animate-spin" /></div> :
-        // An ended trial closes every feature, not only the analysis: the same
-        // note stands in place of each tab so nothing is left running for free.
-        // Plans (where the subscription is taken), Support and the Community
-        // stay open, so the app itself is still there to look at.
-        // The free week needs a card: it is started at checkout, so the promise
-        // about when the first charge lands is on screen before any card is
-        // entered. Inside the store build there is no web checkout, so the
-        // store's own sheet is the only way in and the trial-ended screen leads
-        // there.
-        needsCard && !native && !FREE_TABS.has(tab) && tab !== "plans" && tab !== "contact" && tab !== "community" ?
-        <StartFreeWeek
-          firstChargeDate={accessStatus?.first_charge_date}
-          onStart={() => { playClick(); setTab("plans"); }}
-          onSupport={() => setTab("contact")} /> :
-        (analysisLocked || (needsCard && native)) && !FREE_TABS.has(tab) && tab !== "plans" && tab !== "contact" && tab !== "community" ?
-        // Inside the store build there is nothing to buy, so the ended trial
-        // offers the only allowed action: pull down a membership bought on the
-        // website. On the web the usual route to the plans screen still stands.
-        native ?
-        // A member who has not started the free week yet meets the start of it,
-        // not the end of one: the store sheet is where the card is saved.
-        <NativeTrialEnded firstWeek={needsCard} onRestored={(status) => { setAccessStatus(status); setAllFeatures(allFeaturesUnlocked(status)); }} /> :
-        <AnalyzeGate onSeePlans={() => setTab("plans")} onSupport={() => setTab("contact")} /> :
+        // A member without a plan is not walled out of a feature. Every tab
+        // opens on its own preview — the glimpse, the sealed cards, the road to
+        // it — so the thing being sold is on screen instead of a card that only
+        // says to buy it. Replacing the whole app with one subscription note hid
+        // the very features that make the membership worth having, and left a
+        // member looking at the same grey box on all six tabs.
+        //
+        // The plans screen is one tap away in the profile menu, and the free week
+        // is started there, where the promise about the first charge sits beside
+        // the card that is entered.
         // Their own records are the only screens that ask: a visitor is invited
         // to create an account exactly where those records would be.
         guest && (tab === "history" || tab === "community") ?
