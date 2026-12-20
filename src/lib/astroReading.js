@@ -66,6 +66,9 @@ function composeNatal(chartData, lang, youName) {
   const sun = you?.planets?.Sun;
   const moon = you?.planets?.Moon;
   const rising = you?.risingSign;
+  // The sign as Italian prints it, so a chart with no Sun sign falls back to
+  // "nel cielo" rather than the ungrammatical "in cieli".
+  const sunSignIt = signName(sun?.sign, "it");
 
   const lines = [];
 
@@ -81,13 +84,13 @@ function composeNatal(chartData, lang, youName) {
           ? `Beneath both, tu Luna en ${signName(moon.sign, "es")} lleva tu naturaleza emocional — la marea interior del sentimiento, el instinto, y lo que necesitas para sentirte seguro y nutrido.`
           : "")
       : l === "it"
-        ? `${seeker}, le stelle erano allineate in un disegno unico nel momento in cui sei arrivato, e quel disegno è la mappa di un'unica anima. ` +
-          `Il tuo Sole in ${signName(sun?.sign, "it") || "cieli"} è il nucleo radiante di chi sei — la scintilla cosciente, la vitalità, l'essenza che sei venuto a esprimere. ` +
+        ? `${seeker}, le stelle erano allineate in un disegno irripetibile nel momento del tuo arrivo, e quel disegno è la mappa di un'unica anima. ` +
+          `Il tuo Sole ${sunSignIt ? `in ${sunSignIt}` : "nel cielo"} è il nucleo radiante di chi sei — la scintilla cosciente, la vitalità, l'essenza che sei qui per esprimere. ` +
           (rising
-            ? `Il tuo Ascendente in ${signName(rising, "it")} è la lente attraverso cui incontri il mondo — la prima impressione che dai e l'approccio che porti a ogni nuovo capitolo. `
+            ? `Il tuo Ascendente in ${signName(rising, "it")} è la lente attraverso cui incontri il mondo — la prima impressione che dai e l'approccio che porti in ogni nuovo capitolo. `
             : "") +
           (moon
-            ? `Sotto entrambi, la tua Luna in ${signName(moon.sign, "it")} porta la tua natura emotiva — la marea interiore del sentimento, l'istinto, e ciò di cui hai bisogno per sentirti al sicuro e nutrito.`
+            ? `Sotto entrambi, la tua Luna in ${signName(moon.sign, "it")} custodisce la tua natura emotiva — la marea interiore delle emozioni, l'istinto, e ciò di cui hai bisogno per sentirti al sicuro e nutrito.`
             : "")
         : `${seeker}, the stars were aligned in a singular pattern the moment you arrived, and that pattern is the map of a single soul. ` +
           `Your Sun in ${sun?.sign || "the heavens"} is the radiant core of who you are — the conscious spark, the vitality, the essence you came here to express. ` +
@@ -119,7 +122,7 @@ function composeNatal(chartData, lang, youName) {
     lines.push(l === "es"
       ? "Dentro de tu propia carta, estas son las conversaciones que los planetas tienen entre sí:"
       : l === "it"
-        ? "Dentro della tua stessa carta, queste sono le conversazioni che i pianeti hanno tra loro:"
+        ? "Nella tua carta, queste sono le conversazioni che i pianeti intrecciano tra loro:"
         : "Within your own chart, these are the conversations the planets are having with each other:");
     for (const a of planetAspects) {
       const text = explainNatalAspect(a, l);
@@ -131,7 +134,7 @@ function composeNatal(chartData, lang, youName) {
     lines.push(l === "es"
       ? "Los puntos del destino también tejen tu carta:"
       : l === "it"
-        ? "I punti del destino tessono anche la tua carta:"
+        ? "Anche i punti del destino tessono la tua carta:"
         : "The points of destiny weave through your chart as well:");
     for (const a of nodeVertex) {
       const text = explainNatalAspect(a, l);
@@ -162,8 +165,8 @@ function composeNatal(chartData, lang, youName) {
         `Las estrellas muestran el terreno; tú eres quien lo camina.`
       : l === "it"
         ? `Questo è il ritratto che le stelle hanno disegnato di te, ${seeker} — non una predizione ma uno specchio, ` +
-          `una mappa dei doni che porti e dei confini che danno forma al tuo divenire. ` +
-          `Percorri con gentilezza, sii onesto con te stesso, e lascia che la carta illumini ciò che il tuo discernimento ha già cominciato a vedere. ` +
+          `una mappa dei doni che porti e dei margini che danno forma al tuo divenire. ` +
+          `Percorrilo con gentilezza, sii sincero con te stesso, e lascia che la carta illumini ciò che il tuo discernimento ha già cominciato a vedere. ` +
           `Le stelle mostrano il terreno; sei tu che lo cammini.`
         : `This is the portrait the stars drew of you, ${seeker} — not a prediction but a mirror, ` +
           `a map of the gifts you carry and the edges that shape your becoming. ` +
@@ -188,6 +191,10 @@ function composeSynastry(chartData, lang, youName, themName) {
   const themMoon = them?.planets?.Moon;
   const youRising = you?.risingSign;
   const themRising = them?.risingSign;
+  // The two Sun signs as Italian prints them, so a missing sign falls back to
+  // "nel cielo" instead of the ungrammatical "in cieli".
+  const youSunIt = signName(youSun?.sign, "it");
+  const themSunIt = signName(themSun?.sign, "it");
 
   const lines = [];
 
@@ -204,14 +211,14 @@ function composeSynastry(chartData, lang, youName, themName) {
           ? `Bajo esas luces, tu Luna en ${signName(youMoon.sign, "es")} y su Luna en ${signName(themMoon.sign, "es")} llevan la memoria emocional de cada orilla que vuestras almas han bañado antes.`
           : "")
       : l === "it"
-        ? `${seeker}, due carte si incontrano attraverso la ruota, e le stelle ricordano ciò che la mente ha dimenticato. ` +
-          `Il tuo Sole in ${signName(youSun?.sign, "it") || "cieli"} e il Sole di ${other} in ${signName(themSun?.sign, "it") || "cieli"} ` +
+        ? `${seeker}, due carte si incontrano lungo la ruota, e le stelle ricordano ciò che la mente ha dimenticato. ` +
+          `Il tuo Sole ${youSunIt ? `in ${youSunIt}` : "nel cielo"} e il Sole di ${other} ${themSunIt ? `in ${themSunIt}` : "nel cielo"} ` +
           `sono le prime luci che i vecchi astrologi leggevano — l'essenza che ogni anima ha scelto di indossare in questa vita. ` +
           (youRising && themRising
-            ? `Il tuo Ascendente in ${signName(youRising, "it")} incontra il loro Ascendente in ${signName(themRising, "it")} — le due lenti attraverso cui ciascuno entra nel mondo, e la prima impressione che ciascuno lascia sull'altro. `
+            ? `Il tuo Ascendente in ${signName(youRising, "it")} incontra il suo Ascendente in ${signName(themRising, "it")} — le due lenti attraverso cui ciascuno entra nel mondo, e la prima impressione che ciascuno lascia sull'altro. `
             : "") +
           (youMoon && themMoon
-            ? `Sotto quelle luci, la tua Luna in ${signName(youMoon.sign, "it")} e la loro Luna in ${signName(themMoon.sign, "it")} portano la memoria emotiva di ogni spiaggia che le vostre anime hanno lambito prima.`
+            ? `Sotto quelle luci, la tua Luna in ${signName(youMoon.sign, "it")} e la sua Luna in ${signName(themMoon.sign, "it")} portano la memoria emotiva di ogni riva che le vostre anime hanno già sfiorato.`
             : "")
         : `${seeker}, two charts meet across the wheel, and the stars remember what the mind has forgotten. ` +
           `Your Sun in ${signName(youSun?.sign, "en") || "the heavens"} and ${other}'s Sun in ${signName(themSun?.sign, "en") || "the heavens"} ` +
@@ -236,7 +243,7 @@ function composeSynastry(chartData, lang, youName, themName) {
     lines.push(l === "es"
       ? "Los hilos entre vosotros se tejen de estos encuentros:"
       : l === "it"
-        ? "I fili tra voi si tessono da questi incontri:"
+        ? "I fili tra voi si tessono in questi incontri:"
         : "The threads between you are woven from these encounters:");
     for (const a of planetAspects) {
       const text = interpretAspect(a, l);
@@ -264,7 +271,7 @@ function composeSynastry(chartData, lang, youName, themName) {
     lines.push(l === "es"
       ? "Tu luz cae en sus casas de estas maneras:"
       : l === "it"
-        ? "La tua luce cade nelle loro case in questi modi:"
+        ? "La tua luce cade nelle sue case, così:"
         : "Your light falls into their houses in these ways:");
     for (const o of yourOverlays) {
       lines.push(interpretOverlay(o, "youToThem", l));
@@ -274,7 +281,7 @@ function composeSynastry(chartData, lang, youName, themName) {
     lines.push(l === "es"
       ? "Y su luz cae en las tuyas:"
       : l === "it"
-        ? "E la loro luce cade nelle tue:"
+        ? "E la sua luce cade nelle tue:"
         : "And their light falls into yours:");
     for (const o of theirOverlays) {
       lines.push(interpretOverlay(o, "themToYou", l));
@@ -289,8 +296,8 @@ function composeSynastry(chartData, lang, youName, themName) {
         `La carta muestra el terreno de la conexión; vosotros dos sois quienes lo camináis.`
       : l === "it"
         ? `Questo è il dialogo celeste tra voi, ${seeker} — non un verdetto ma un ritratto di come le vostre due energie si incontrano, si scontrano e si completano. ` +
-          `Percorri il legame con gentilezza, sii onesto, e lascia che le stelle illuminino ciò che il tuo discernimento ha già cominciato a vedere. ` +
-          `La carta mostra il terreno della connessione; siete voi due che lo camminate.`
+          `Percorri il legame con gentilezza, sii sincero, e lascia che le stelle illuminino ciò che il tuo discernimento ha già cominciato a vedere. ` +
+          `La carta mostra il terreno della connessione; siete voi due a camminarlo.`
         : `This is the celestial dialogue between you, ${seeker} — not a verdict but a portrait of how your two energies meet, clash, and complement. ` +
           `Walk the bond gently, stay honest, and let the stars illuminate what your own discernment has already begun to see. ` +
           `The chart shows the terrain of the connection; the two of you are the ones who walk it.`

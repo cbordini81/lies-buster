@@ -1,3 +1,5 @@
+import { bodyName } from "@/lib/astroLabels";
+
 const ordinal = (n) => {
   const s = ["th", "st", "nd", "rd"];
   const v = n % 100;
@@ -400,10 +402,15 @@ export function interpretOverlay(overlay, direction = "youToThem", lang = "en") 
   if (lang === "it") {
     const houseIt = HOUSES_IT[overlay.house] || `la ${overlay.house}ª casa`;
     const pIt = PLANET_OVERLAY_IT[overlay.planet];
-    if (!pIt) return `Il tuo ${overlay.planet} entra nella loro ${overlay.house}ª casa, ${houseIt}.`;
-    const subject = direction === "youToThem" ? "Il tuo" : "Il loro";
-    const possessor = direction === "youToThem" ? "loro" : "tua";
-    return `${subject} ${overlay.planet} ${pIt.verb} ${possessor} ${overlay.house}ª casa, ${houseIt}. ${pIt.gift}`;
+    // The partner is one person, so Italian takes the singular "suo"/"sua",
+    // never the plural "loro". The planet is named in Italian too, and the
+    // house is carried by its own article so a verb like "si posa dentro"
+    // never collides with it.
+    const planetIt = bodyName(overlay.planet, "it");
+    if (!pIt) return `Il tuo ${planetIt} entra nella sua ${overlay.house}ª casa, ${houseIt}.`;
+    const subject = direction === "youToThem" ? "Il tuo" : "Il suo";
+    const possessor = direction === "youToThem" ? "la sua" : "la tua";
+    return `${subject} ${planetIt} ${pIt.verb} ${possessor} ${overlay.house}ª casa, ${houseIt}. ${pIt.gift}`;
   }
   const p = PLANET_OVERLAY[overlay.planet];
   const house = HOUSES[overlay.house] || `the ${overlay.house}th realm`;
@@ -421,8 +428,8 @@ const HOUSES_IT = {
   3:  "la comunicazione e la via vicina, le parole tra vicini",
   4:  "la casa, le radici e il focolare, il suolo ancestrale",
   5:  "la gioia, la creazione e il gioco del cuore, il campo dell'amore",
-  6:  "il servizio, la salute e il ritmo quotidiano, la devozione dell'ognigiorno",
-  7:  "la partnership e lo specchio dell'altro, il legame di due",
+  6:  "il servizio, la salute e il ritmo quotidiano, la devozione del quotidiano",
+  7:  "la coppia e lo specchio dell'altro, il legame a due",
   8:  "la trasformazione e le profondità condivise, le acque profonde del destino",
   9:  "il significato, il viaggio e la via lontana, la ricerca della verità",
   10: "la vocazione, la carriera e la vetta pubblica, la corona dello scopo",
@@ -431,12 +438,12 @@ const HOUSES_IT = {
 };
 
 const PLANET_OVERLAY_IT = {
-  Sun:     { verb: "illumina",   gift: "La tua luce brilla ovunque questo regno tocchi — la tua essenza diventa una lampada per la loro casa." },
-  Moon:    { verb: "si posa in", gift: "La tua marea interiore plasma le acque di questa casa — le correnti emotive scorrono sotto il suo pavimento." },
-  Mercury: { verb: "sussurra attraverso", gift: "Le tue parole e i tuoi pensieri colorano questa parte del loro mondo — il messaggero cammina libero in queste sale." },
+  Sun:     { verb: "illumina",   gift: "La tua luce brilla ovunque questo regno tocchi — la tua essenza diventa una lampada per la sua casa." },
+  Moon:    { verb: "si posa dentro", gift: "La tua marea interiore plasma le acque di questa casa — le correnti emotive scorrono sotto il suo pavimento." },
+  Mercury: { verb: "sussurra attraverso", gift: "Le tue parole e i tuoi pensieri colorano questa parte del suo mondo — il messaggero cammina libero in queste sale." },
   Venus:   { verb: "adorna",     gift: "Il tuo affetto e la tua bellezza portano grazia in questo regno — l'amore addolcisce tutto ciò che vi dimora." },
   Mars:    { verb: "accende",    gift: "La tua passione e il tuo impulso risvegliano i fuochi di questa casa — il desiderio smuove le braci di questo regno." },
-  Jupiter: { verb: "benedice",   gift: "La tua generosità e la tua crescita espandono quest'area della loro vita — la fortuna spalanca le porte." },
+  Jupiter: { verb: "benedice",   gift: "La tua generosità e la tua crescita espandono quest'area della sua vita — la fortuna spalanca le porte." },
   Saturn:  { verb: "ancora",     gift: "La tua pazienza e la tua saggezza portano struttura in questo regno — il guardiano pianta il suo bastone su questo suolo." },
   Uranus:  { verb: "elettrizza",  gift: "La tua libertà e la tua originalità risvegliano questo regno — cambi improvvisi e visioni fresche spezzano le vecchie forme di questa casa." },
   Neptune: { verb: "sogna attraverso", gift: "I tuoi sogni e il tuo anelito colorano questo regno — le correnti invisibili scorrono sotto il suo pavimento, e l'immaginazione addolcisce tutto ciò che vi dimora." },

@@ -78,13 +78,13 @@ export function composeFullMoonInterpretation(fm, lang) {
   // examples. The house placement is the heart of the reading, so it is
   // written out here in full rather than summarised.
   const chapterClose = l === "it"
-    ? `Questo plenilunio culmina ciò che fu seminato al novilunio in questa stessa casa circa sei mesi fa; il prossimo plenilunio in questo stesso segno, tra circa un anno, riaprirà il capitolo, mentre tra circa sei mesi il plenilunio nel segno opposto illuminerà la casa opposta e chiuderà questo asse.`
+    ? `Questo plenilunio porta a compimento ciò che fu seminato alla luna nuova in questa stessa casa circa sei mesi fa; il prossimo plenilunio in questo stesso segno, tra circa un anno, riaprirà il capitolo, mentre tra circa sei mesi il plenilunio nel segno opposto illuminerà la casa opposta e chiuderà questo asse.`
     : l === "es"
       ? `Este plenilunio culmina lo que se sembró en la luna nueva en esta misma casa hace unos seis meses; el próximo plenilunio en este mismo signo, dentro de aproximadamente un año, reabrirá el capítulo, mientras que dentro de unos seis meses el plenilunio en el signo opuesto iluminará la casa opuesta y cerrará este eje.`
       : `This full moon culminates what was seeded at the new moon in this same house roughly six months ago; the next full moon in this same sign, about a year from now, will reopen the chapter, while in roughly six months the full moon in the opposite sign will light the opposite house and close this axis.`;
   lines.push(
     l === "it"
-      ? `Cade nella tua ${ord} ${houseNoun}${cuspClause}, la casa di ${houseInfo.name}, che governa ${houseInfo.desc}. ${houseInfo.essence} ${houseInfo.fullMoon} ${chapterClose}`
+      ? `Cade nella tua ${ord} ${houseNoun}${cuspClause}: ${houseInfo.name}, la casa che governa ${houseInfo.desc}. ${houseInfo.essence} ${houseInfo.fullMoon} ${chapterClose}`
       : l === "es"
         ? `Cae en tu ${ord} ${houseNoun}${cuspClause}, la casa de ${houseInfo.name}, que rige ${houseInfo.desc}. ${houseInfo.essence} ${houseInfo.fullMoon} ${chapterClose}`
         : `It falls in your ${ord} ${houseNoun}${cuspClause}, the house of ${houseInfo.name}, which governs ${houseInfo.desc}. ${houseInfo.essence} ${houseInfo.fullMoon} ${chapterClose}`
@@ -96,9 +96,9 @@ export function composeFullMoonInterpretation(fm, lang) {
     const top = aspects.slice(0, 4);
     if (l === "it") {
       lines.push(
-        `In pieno plenilunio, la luce lunare forma ${top.length === 1 ? "un aspetto" : "aspetti"} ai tuoi punti natali: ` +
+        `Nel pieno del plenilunio, la luce lunare forma ${top.length === 1 ? "un aspetto" : "aspetti"} con i tuoi punti natali: ` +
         top.map((a) => describeFullMoonAspect(a.aspect, a.planet, "it")).join(" ") +
-        ` Osserva ciò che emerge mentre questo capitolo si avvia verso il plenilunio che lo chiuderà.`
+        ` Osserva ciò che emerge mentre questo capitolo si svolge verso il plenilunio che lo chiuderà.`
       );
     } else if (l === "es") {
       lines.push(
@@ -116,7 +116,7 @@ export function composeFullMoonInterpretation(fm, lang) {
   } else {
     lines.push(
       l === "it"
-        ? `Non ci sono aspetti maggiori entro orbite strette questo plenilunio — il capitolo si apre in modo più sommesso, e chiede di essere osservato piuttosto che agito.`
+        ? `Nessun aspetto maggiore entro un orbe stretto accompagna questo plenilunio — il capitolo si apre in modo più sommesso, e chiede di essere osservato più che agito.`
         : l === "es"
           ? `No hay aspectos mayores dentro de orbe estrecho este plenilunio — el capítulo se abre de forma más silenciosa, pidiendo ser observado en lugar de actuado.`
           : `There are no major aspects within tight orb this full moon — the chapter opens more quietly, asking to be observed rather than acted upon.`
