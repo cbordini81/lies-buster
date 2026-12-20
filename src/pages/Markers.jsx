@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import { Loader2 } from "lucide-react";
+import { ArrowLeft, Loader2 } from "lucide-react";
 
 // Every marker the engine weighs, with the weight it carries.
 //
@@ -34,9 +35,21 @@ export default function Markers() {
     return () => { alive = false; };
   }, []);
 
+  // The page is reached from the profile menu, so it must always offer the way
+  // back: an owner who lands here is otherwise on a dead end.
+  const back = (
+    <Link
+      to="/"
+      className="mb-6 inline-flex items-center gap-1.5 text-xs text-muted-foreground transition hover:text-foreground"
+    >
+      <ArrowLeft className="h-3.5 w-3.5" /> Back to the app
+    </Link>
+  );
+
   if (error) {
     return (
       <div className="mx-auto max-w-3xl px-5 py-20 text-center">
+        {back}
         <p className="text-sm text-muted-foreground">{error}</p>
       </div>
     );
@@ -55,6 +68,7 @@ export default function Markers() {
 
   return (
     <div className="mx-auto max-w-6xl px-5 pb-24 pt-12">
+      {back}
       <p className="text-[11px] uppercase tracking-[0.22em] text-gold/70">The engine</p>
       <h1 className="mt-2 font-heading text-3xl font-semibold text-foreground">
         {markers.length} markers

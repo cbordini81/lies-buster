@@ -273,6 +273,23 @@ export default function ProfileMenu({ onNavigate, onShowIntro }) {
               >
                 <Heart className="w-4 h-4" /> {t("tab.support")}
               </button>
+              {/* The owner's own tools, gathered under one heading so the
+                  marker grid is found in one look instead of being buried
+                  among them. */}
+              {user?.role === "admin" && (
+                <p className="px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500">
+                  Owner
+                </p>
+              )}
+              {user?.role === "admin" && (
+                <Link
+                  to="/markers"
+                  onClick={() => setOpen(false)}
+                  className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-neutral-300 hover:bg-neutral-800 transition"
+                >
+                  <ListChecks className="w-4 h-4" /> Every marker and its weight
+                </Link>
+              )}
               {user?.role === "admin" && (
                 <Link
                   to="/support-inbox"
@@ -321,15 +338,6 @@ export default function ProfileMenu({ onNavigate, onShowIntro }) {
                   className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-neutral-300 hover:bg-neutral-800 transition"
                 >
                   <Users className="w-4 h-4" /> Who visited
-                </Link>
-              )}
-              {user?.role === "admin" && (
-                <Link
-                  to="/markers"
-                  onClick={() => setOpen(false)}
-                  className="w-full flex items-center gap-2.5 px-3 py-3 rounded-xl text-sm text-neutral-300 hover:bg-neutral-800 transition"
-                >
-                  <ListChecks className="w-4 h-4" /> Every marker and its weight
                 </Link>
               )}
               {user?.role === "admin" && (
