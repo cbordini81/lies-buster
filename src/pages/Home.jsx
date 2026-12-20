@@ -707,6 +707,14 @@ export default function Home() {
   // Signed in, but the free week has not begun: it begins at checkout, where
   // the card is saved and nothing is charged until the seven days are up.
   const needsCard = accessStatus?.access === "trial_required";
+  // What the free tier is, for a signed-in member as much as for a visitor: the
+  // three readings, the cards, the daily briefs, and the record of what they
+  // read. The wall belongs in front of the rest — the membership's own features —
+  // and not in front of these. It used to stand in front of every tab including
+  // the analyser, so the three readings the server grants a member could never be
+  // reached: the form was replaced by the subscription screen before they could
+  // type anything.
+  const FREE_TABS = new Set(["analyze", "history", "tarot", "dailies"]);
 
   return localize(
     <div className="min-h-screen bg-neutral-950">
@@ -823,12 +831,12 @@ export default function Home() {
         // entered. Inside the store build there is no web checkout, so the
         // store's own sheet is the only way in and the trial-ended screen leads
         // there.
-        needsCard && !native && tab !== "plans" && tab !== "contact" && tab !== "community" ?
+        needsCard && !native && !FREE_TABS.has(tab) && tab !== "plans" && tab !== "contact" && tab !== "community" ?
         <StartFreeWeek
           firstChargeDate={accessStatus?.first_charge_date}
           onStart={() => { playClick(); setTab("plans"); }}
           onSupport={() => setTab("contact")} /> :
-        (analysisLocked || (needsCard && native)) && tab !== "plans" && tab !== "contact" && tab !== "community" ?
+        (analysisLocked || (needsCard && native)) && !FREE_TABS.has(tab) && tab !== "plans" && tab !== "contact" && tab !== "community" ?
         // Inside the store build there is nothing to buy, so the ended trial
         // offers the only allowed action: pull down a membership bought on the
         // website. On the web the usual route to the plans screen still stands.
