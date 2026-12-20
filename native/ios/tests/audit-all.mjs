@@ -518,7 +518,7 @@ const isLocalOnly = (name) => LOCAL_ONLY.has(name) || name.startsWith('._');
 
 function walk(dir, out = []) {
   for (const name of readdirSync(dir).sort()) {
-    if (GENERATED.has(name) || isLocalOnly(name)) continue;
+    if (GENERATED.has(name) || isLocalOnly(name) || name.startsWith('.')) continue;
     const p = join(dir, name);
     if (statSync(p).isDirectory()) walk(p, out);
     else out.push(p);
