@@ -25,7 +25,7 @@ class ScoreRing(context: Context) : View(context) {
     // The groove the metal runs in: a shadow of the pill's own gold.
     private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = dp(3.5f)
+        strokeWidth = px(3.5f)
         color = Color.parseColor("#5c3f12")
         strokeCap = Paint.Cap.ROUND
     }
@@ -33,7 +33,7 @@ class ScoreRing(context: Context) : View(context) {
     // The metal itself, dark against the gold so the fill is unmistakable.
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = dp(3.5f)
+        strokeWidth = px(3.5f)
         color = Color.parseColor("#0a0a0a")
         strokeCap = Paint.Cap.ROUND
     }
@@ -41,7 +41,7 @@ class ScoreRing(context: Context) : View(context) {
     private val number = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.parseColor("#0a0a0a")
         textAlign = Paint.Align.CENTER
-        textSize = dp(12.5f)
+        textSize = px(12.5f)
         typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
     }
 
@@ -92,7 +92,7 @@ class ScoreRing(context: Context) : View(context) {
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val size = dp(42f).toInt()
+        val size = px(42f).toInt()
         setMeasuredDimension(size, size)
     }
 
@@ -111,5 +111,5 @@ class ScoreRing(context: Context) : View(context) {
         super.onDetachedFromWindow()
     }
 
-    private fun dp(value: Float): Float = value * resources.displayMetrics.density
+    private fun px(value: Float): Float = value * resources.displayMetrics.density
 }
