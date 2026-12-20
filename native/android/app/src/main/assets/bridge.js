@@ -130,6 +130,9 @@
     platform: /Android/i.test(navigator.userAgent) ? "android" : "ios",
     products: function () { return call("products"); },
     purchase: function (productId) { return call("purchase", [productId]); },
+    // Names the member the purchase belongs to before the sheet opens, so the
+    // token can only ever unlock the account that paid for it. Android only.
+    setPurchaseAccount: function (accountId) { return call("setPurchaseAccount", [accountId]); },
     restore: function () { return call("restore"); },
     introOfferEligible: function (productId) { return call("introOfferEligible", [productId]); }
   };

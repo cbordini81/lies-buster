@@ -52,18 +52,69 @@ for n in dex:
 if not dex:
     print("  FAIL the bundle carries no compiled code at all")
     sys.exit(1)
-found = False
-for n in dex:
-    if b'com/liesbuster/app/MainActivity' in z.read(n):
-        found = True
-        print("  ok   %s carries com.liesbuster.app.MainActivity" % n)
-if not found:
-    print("  FAIL no compiled file carries com.liesbuster.app.MainActivity")
-    sys.exit(1)
+blobs = [z.read(n) for n in dex]
+
+# Every class the four jobs of this app depend on, not only the one that opens
+# it. A class that was never compiled in is not an error anywhere: the build
+# succeeds, the bundle installs, and the job it does is simply missing on the
+# phone — an accessibility service that is not in the dex never appears in the
+# phone's accessibility list, and a store that is not in the dex opens a screen
+# that sells nothing. That is the failure this check exists for, and until now
+# it named one class of five: the one whose absence is the only one that would
+# have been noticed immediately.
+needed = [
+    ('MainActivity', 'nothing would open the app'),
+    ('SelectionService', 'the one-tap chip would never appear in any app'),
+    ('StoreBridge', 'nothing could be bought in the app'),
+    ('SealStore', 'a seal could never be redrawn after a scroll'),
+    ('VerdictClient', 'the chip could never show a score'),
+]
+missing = []
+for cls, cost in needed:
+    hit = next((n for n, b in zip(dex, blobs) if ('com/liesbuster/app/' + cls).encode() in b), None)
+    if hit:
+        print("  ok   %-16s compiled in (%s)" % (cls, hit))
+    else:
+        print("  FAIL %-16s is NOT compiled in: %s" % (cls, cost))
+        missing.append(cls)
+
+# The manifest is what puts the app in other apps' share sheets and in the
+# phone's accessibility list. It is read out of the bundle itself, so this
+# answers about the manifest that shipped rather than the one in the source tree
+# we hoped was included. A string is stored as UTF-8 in a bundle's manifest and
+# as UTF-16 in a built APK's, so both are asked: a check that only knew one
+# would report six failures on a manifest that is perfectly correct.
+manifest = b''.join(z.read(n) for n in names if n.endswith('AndroidManifest.xml'))
+declared = [
+    (b'android.intent.action.SEND', 'the share sheet would have no entry'),
+    (b'android.intent.action.SEND_MULTIPLE', 'a multi-item share would have no entry'),
+    (b'android.intent.action.PROCESS_TEXT', 'the text-selection menu would have no entry'),
+    (b'android.accessibilityservice.AccessibilityService', 'the chip service would never be bound'),
+    (b'android.permission.BIND_ACCESSIBILITY_SERVICE', 'the chip service could be bound by anything'),
+    (b'com.android.vending.BILLING', 'nothing could be bought in the app'),
+]
+if not manifest:
+    print("  FAIL the bundle carries no manifest at all")
+    missing.append('AndroidManifest.xml')
+else:
+    for needle, cost in declared:
+        if needle in manifest or needle.decode().encode('utf-16-le') in manifest:
+            print("  ok   manifest declares %s" % needle.decode())
+        else:
+            print("  FAIL manifest does not declare %s: %s" % (needle.decode(), cost))
+            missing.append(needle.decode())
+
 if 'base/assets/bridge.js' not in names:
     print("  FAIL the bundle carries no base/assets/bridge.js, so nothing could be bought in the app")
+    missing.append('base/assets/bridge.js')
+else:
+    print("  ok   base/assets/bridge.js is inside the bundle")
+
+# Every miss is printed before the build stops, so one build answers every
+# question it can rather than the first one it happened to reach.
+if missing:
+    print("  %d thing(s) missing from this bundle" % len(missing))
     sys.exit(1)
-print("  ok   base/assets/bridge.js is inside the bundle")
 PY
 }
 
