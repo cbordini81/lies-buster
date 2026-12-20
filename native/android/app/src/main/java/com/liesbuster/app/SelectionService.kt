@@ -12,7 +12,11 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.Looper
+import android.text.SpannableString
+import android.text.Spanned
 import android.text.TextUtils
+import android.text.style.ForegroundColorSpan
+import android.text.style.StyleSpan
 import android.util.Log
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
@@ -849,7 +853,17 @@ class SelectionService : AccessibilityService() {
         if (text == lastOffered) return
         lastOffered = text
         pending = Caught(text, coinRect(), lastPackage)
-        showChip(text, coinRect(), lastPackage)
+        // Nothing is asked while the glass is moving. A long slide crosses dozens
+        // of messages, and a request per message was what reached the engine's own
+        // ceiling and left the pill silent for the rest of the hour. The one
+        // request is spent when the finger lets go — and a message read before
+        // shows the number it already has, from this phone, with nothing asked.
+        showChip(text, coinRect(), lastPackage, ask = false)
+        val known = SealStore.scoreOf(this, text)
+        if (known >= 0) {
+            chipRing?.visibility = View.VISIBLE
+            chipRing?.settleNow(known)
+        }
     }
 
     // Let go, and the words under the coin are read.
@@ -876,6 +890,9 @@ class SelectionService : AccessibilityService() {
         val view = chip ?: buildChip().also { chip = it }
         chipAction?.text = message ?: getString(R.string.selection_coin_hint)
         chipLabel?.text = ""
+        chipRing?.visibility = View.GONE
+        chipChecks?.visibility = View.GONE
+        chipSummary?.visibility = View.GONE
         val params = buildParams(anchor)
         val fresh = !view.isAttachedToWindow
         if (fresh) {
@@ -1206,10 +1223,16 @@ class SelectionService : AccessibilityService() {
         return if (bounds.width() > 0 && bounds.height() > 0) bounds else null
     }
 
-    private fun showChip(text: String, anchor: Rect?, pkg: String?) {
+    private fun showChip(text: String, anchor: Rect?, pkg: String?, ask: Boolean = true) {
         val manager = windowManager ?: return
         count(KEY_PILLS)
         val view = chip ?: buildChip().also { chip = it }
+        // A pill that is offering a message carries no plate: the ring, the checks
+        // and the summary belong to an answer, and an answer that has not arrived
+        // yet must never be implied.
+        chipRing?.visibility = View.GONE
+        chipChecks?.visibility = View.GONE
+        chipSummary?.visibility = View.GONE
         // Two lines, the way a message looks: what the pill will do and the app
         // it came from, then the words themselves in quotation marks. A single
         // flat "Bust it" could be any app's button; this is unmistakably the
@@ -1250,8 +1273,10 @@ class SelectionService : AccessibilityService() {
         main.removeCallbacks(hideChipLater)
         main.postDelayed(hideChipLater, VISIBLE_FOR_MS)
         // The reading starts with the pill, not after it: the answer is usually
-        // back before the person has finished reading the quotation.
-        askVerdict(text)
+        // back before the person has finished reading the quotation. A pill shown
+        // mid-drag asks nothing — the one request is spent when the finger lets
+        // go, not one for every message the coin crosses.
+        if (ask) askVerdict(text)
     }
 
     // The reading itself, asked the moment the message is caught.
@@ -1279,15 +1304,67 @@ class SelectionService : AccessibilityService() {
             // pill has gone.
             scheduleSeals(SEAL_AFTER_READ_MS)
             count(KEY_VERDICTS)
-            val app = appLabel(pending?.pkg)
-            chipAction?.text = if (app.isEmpty()) {
-                "${v.deceit} · ${v.triggered}/${v.total}"
-            } else {
-                "${v.deceit} · ${v.triggered}/${v.total} · $app"
-            }
-            if (v.check.isNotEmpty()) chipLabel?.text = v.check
+            // The plate, filled from the answer already in hand: the ring fills to
+            // the score and counts up with it, the band names it, the message keeps
+            // its own words with the flagged phrases struck in gold, and the checks
+            // and summary sit under them. Every field here came back on the same
+            // request that produced the number — nothing extra is asked for.
+            chipRing?.visibility = View.VISIBLE
+            chipRing?.settle(v.deceit)
+            chipAction?.text = bandLine(v.band, v.triggered, v.total, appLabel(pending?.pkg))
+            chipLabel?.text = marked(preview(text), v.marks)
+            val checks = v.checks.joinToString(" · ")
+            chipChecks?.text = checks
+            chipChecks?.visibility = if (checks.isBlank()) View.GONE else View.VISIBLE
+            chipSummary?.text = v.summary
+            chipSummary?.visibility = if (v.summary.isBlank()) View.GONE else View.VISIBLE
         }
     }
+
+    // The band in the person's own words, then how many checks the message
+    // carried, then the app it came from.
+    private fun bandLine(band: String, triggered: Int, total: Int, app: String): String {
+        val name = when (band) {
+            "high" -> getString(R.string.selection_band_high)
+            "moderate" -> getString(R.string.selection_band_moderate)
+            else -> getString(R.string.selection_band_low)
+        }
+        val base = "$name · $triggered/$total"
+        return if (app.isEmpty()) base else "$base · $app"
+    }
+
+    // The message as it was written, with the phrases the engine flagged struck in
+    // a deeper gold. Nothing is rewritten, reordered or corrected: the words stay
+    // exactly as the person's app shows them, so the highlight points at the line
+    // it belongs to and can be checked against it at a glance.
+    private fun marked(text: String, marks: List<String>): CharSequence {
+        if (marks.isEmpty()) return text
+        val span = SpannableString(text)
+        for (mark in marks) {
+            if (mark.isBlank()) continue
+            var from = text.indexOf(mark, ignoreCase = true)
+            var guard = 0
+            while (from >= 0 && guard++ < 8) {
+                span.setSpan(
+                    ForegroundColorSpan(Color.parseColor("#5a3200")),
+                    from, from + mark.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+                span.setSpan(
+                    StyleSpan(Typeface.BOLD),
+                    from, from + mark.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+                from = text.indexOf(mark, from + mark.length, ignoreCase = true)
+            }
+        }
+        return span
+    }
+
+    // The plate, drawn inside the pill: the ring that fills to the score, the band
+    // beside it, the checks the message carried, the summary, and the message
+    // itself with its flagged phrases struck in gold. Nil until the pill is built.
+    private var chipRing: ScoreRing? = null
+    private var chipChecks: TextView? = null
+    private var chipSummary: TextView? = null
 
     // The pill: the app's own mark, then the words. The mark is what makes it
     // unmistakable in a chat full of other apps' buttons — a gold pill alone
@@ -1327,6 +1404,16 @@ class SelectionService : AccessibilityService() {
         }
         row.addView(mark)
 
+        // The ring sits where a score would be stamped: left of the words, the
+        // first thing the eye finds. Hidden until there is a number to show.
+        val ring = ScoreRing(this)
+        ring.layoutParams = LinearLayout.LayoutParams(dp(42), dp(42)).apply {
+            marginEnd = dp(10)
+        }
+        ring.visibility = View.GONE
+        row.addView(ring)
+        chipRing = ring
+
         val column = LinearLayout(this)
         column.orientation = LinearLayout.VERTICAL
         row.addView(column)
@@ -1344,11 +1431,33 @@ class SelectionService : AccessibilityService() {
         val label = TextView(this)
         label.setTextColor(Color.parseColor("#3d2c10"))
         label.textSize = 12f
-        label.maxLines = 1
+        label.maxLines = 2
         label.maxWidth = dp(230)
         label.ellipsize = TextUtils.TruncateAt.END
         column.addView(label)
         chipLabel = label
+
+        // The checks the message carried, and the engine's one-line summary.
+        // Both appear only with an answer: an offer carries no verdict.
+        val checks = TextView(this)
+        checks.setTextColor(Color.parseColor("#4a3413"))
+        checks.textSize = 11f
+        checks.maxLines = 2
+        checks.maxWidth = dp(230)
+        checks.ellipsize = TextUtils.TruncateAt.END
+        checks.visibility = View.GONE
+        column.addView(checks)
+        chipChecks = checks
+
+        val summary = TextView(this)
+        summary.setTextColor(Color.parseColor("#5a3f14"))
+        summary.textSize = 11f
+        summary.maxLines = 2
+        summary.maxWidth = dp(230)
+        summary.ellipsize = TextUtils.TruncateAt.END
+        summary.visibility = View.GONE
+        column.addView(summary)
+        chipSummary = summary
         return row
     }
 
@@ -1479,10 +1588,15 @@ class SelectionService : AccessibilityService() {
         }
     }
 
+    // What was read, kept as its fingerprint and its length — never the words. The
+    // card used to show the last 160 characters, which quietly broke the one
+    // promise the feature makes: nothing of the message stays on the phone. A hash
+    // says which message it was and the length says how much of it there was;
+    // neither can be read back as a sentence.
     private fun note(text: String) {
         try {
             journal().edit()
-                .putString(KEY_LAST_TEXT, text.take(160))
+                .putString(KEY_LAST_TEXT, SealStore.hash(text).take(8) + " · " + text.length + " chars")
                 .putLong(KEY_LAST_AT, System.currentTimeMillis())
                 .apply()
         } catch (e: Throwable) {
@@ -1685,8 +1799,9 @@ class SelectionService : AccessibilityService() {
         // Held by the chip suite.
         private const val MIN_CHARS = 12
 
-        // How much of the message the pill shows before it is cut. Held too.
-        private const val PREVIEW_CHARS = 60
+        // How much of the message the plate shows before it is cut. Long enough
+        // that the flagged phrases are actually on the pill when they are struck.
+        private const val PREVIEW_CHARS = 120
 
         // How far into the tree the words are looked for before giving up.
         private const val MAX_DEPTH = 12

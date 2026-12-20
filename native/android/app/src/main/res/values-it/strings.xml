@@ -15,6 +15,9 @@
     <string name="selection_coin_label">Moneta di Lies Buster</string>
     <string name="selection_coin_hint">Fai scorrere la moneta su un messaggio</string>
     <string name="selection_press_one_hint">Un messaggio alla volta: tocca una sola bolla</string>
+    <string name="selection_band_low">Pochi segnali</string>
+    <string name="selection_band_moderate">Alcuni segnali</string>
+    <string name="selection_band_high">Molti segnali</string>
     <!-- Said when a picture or a file is shared with no words beside it. -->
     <string name="no_text_to_read">Quella condivisione non ha testo da leggere</string>
     <!-- Shown when the phone cannot build a web view at all. -->

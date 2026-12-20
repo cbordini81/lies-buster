@@ -26,6 +26,10 @@
     <string name="selection_coin_hint">Slide the coin onto a message</string>
     <!-- Shown when a press landed on a whole conversation instead of one message. -->
     <string name="selection_press_one_hint">One message at a time — press a single bubble</string>
+    <!-- The plate's band: how many markers the message carried. -->
+    <string name="selection_band_low">Few markers</string>
+    <string name="selection_band_moderate">Some markers</string>
+    <string name="selection_band_high">Many markers</string>
 
     <!-- Shown when the phone cannot build a web view at all, which is the one
          launch fault that used to close the app with nothing said. -->

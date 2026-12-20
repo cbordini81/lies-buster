@@ -12,7 +12,8 @@ import java.util.Locale
 // This is the one thing the service was missing: the ability to answer where the
 // question was asked. One request carries the words the person just touched —
 // nothing else, no screen, no conversation — and the engine's own answer comes
-// back: the score, how many checks it took, and the first one by name.
+// back whole: the score, the band, the checks the message carried, the one-line
+// summary, and the phrases to strike in gold. That is the plate, in one request.
 //
 // ── Why this asks the teaser, and not the analyser ───────────────────────────
 //
@@ -45,11 +46,18 @@ object VerdictClient {
 
     private val main = Handler(Looper.getMainLooper())
 
+    // Everything the plate draws, and nothing more. The teaser already answers
+    // with all of it — the band, the three checks the message carried, the
+    // one-line summary and the phrases to light in gold — so the plate costs no
+    // second request and no extra allowance.
     data class Verdict(
         val deceit: Int,
+        val band: String,
         val triggered: Int,
         val total: Int,
-        val check: String,
+        val checks: List<String>,
+        val summary: String,
+        val marks: List<String>,
         val limited: Boolean
     )
 
@@ -94,14 +102,17 @@ object VerdictClient {
             val raw = stream?.bufferedReader()?.use { it.readText() } ?: ""
             // The teaser carries a per-connection ceiling so a script cannot run
             // it without end. Reaching it is a limit, never a score.
-            if (code == 429) return Verdict(0, 0, 0, "", true)
+            if (code == 429) return Verdict(0, "", 0, 0, emptyList(), "", emptyList(), true)
             if (code !in 200..299) return null
             val teaser = JSONObject(raw).optJSONObject("teaser") ?: return null
             return Verdict(
                 teaser.optInt("deceit", 0),
+                teaser.optString("band", ""),
                 teaser.optInt("triggered", 0),
                 teaser.optInt("total", 25),
-                firstCheck(teaser),
+                stringsOf(teaser, "checks"),
+                teaser.optString("summary", ""),
+                stringsOf(teaser, "marks"),
                 false
             )
         } finally {
@@ -113,15 +124,16 @@ object VerdictClient {
         }
     }
 
-    // The first check the engine named, in its own words: the line that turns a
-    // number into a reason. A scam is named by its shapes — the payment, the
-    // deadline, the threat — because those are what the reader can act on.
-    private fun firstCheck(teaser: JSONObject): String {
-        val list = teaser.optJSONArray("checks") ?: return ""
+    // The checks the engine named, in its own words: the lines that turn a number
+    // into a reason. A scam is named by its shapes — the payment, the deadline,
+    // the threat — because those are what the reader can act on.
+    private fun stringsOf(teaser: JSONObject, field: String): List<String> {
+        val list = teaser.optJSONArray(field) ?: return emptyList()
+        val out = ArrayList<String>(list.length())
         for (index in 0 until list.length()) {
-            val name = list.optString(index)
-            if (name.isNotBlank()) return name
+            val value = list.optString(index)
+            if (value.isNotBlank()) out.add(value)
         }
-        return ""
+        return out
     }
 }
