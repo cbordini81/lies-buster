@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { getAccessStatus } from "@/lib/accessCheck";
 import { useAuth } from "@/lib/AuthContext";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { deviceKey, visitorId } from "@/lib/visitorTracking";
@@ -8,9 +7,11 @@ import { deviceKey, visitorId } from "@/lib/visitorTracking";
 // One Expert Opinion request per analysis.
 //
 // A visitor gets the opinion for each of the three free analyses they are allowed,
-// a member gets it while their trial or subscription runs, and it is the model's
-// text or nothing at all: a member past their trial gets no opinion, and no
-// locally written substitute ever stands in for the model.
+// a member gets it while their trial or subscription runs — and, without a plan,
+// for each of their three free readings, which the server counts and checks
+// against their own saved reading. It is the model's text or nothing at all: a
+// reading that is not theirs gets no opinion, and no locally written substitute
+// ever stands in for the model.
 //
 // Every outcome is reported, because the opinion is the thing this app is for and
 // a section that simply disappears reads as a broken app rather than as a locked
@@ -32,7 +33,7 @@ const FAILED = "failed";
 
 export default function useExpertOpinion(result, subjectName) {
   const { lang } = useLanguage();
-  const { isAuthenticated, isLoadingAuth } = useAuth();
+  const { isLoadingAuth } = useAuth();
 
   const [opinion, setOpinion] = useState(null);
   const [state, setState] = useState(LOADING);
@@ -91,32 +92,16 @@ export default function useExpertOpinion(result, subjectName) {
           else setState(FAILED);
         });
 
-    // A visitor's three free analyses each come with their opinion: it is the
-    // heart of what the app does, and they see it before being asked for
-    // anything.
-    if (!isAuthenticated) {
-      request();
-      return () => {
-        cancelled = true;
-      };
-    }
-
-    getAccessStatus().then((status) => {
-      if (cancelled) return;
-      // Only a member we know has no access is answered here without a request.
-      // An unreadable access status still asks: the server is the gate, and it
-      // answers with its own code, so a failed read never hides the opinion.
-      if (status?.access === "expired" || status?.access === "trial_required") {
-        setState(LOCKED);
-        return;
-      }
-      request();
-    });
-
+    // Every reading comes with its opinion: a visitor's three free ones, and a
+    // member's three. The screen no longer decides from a cached access read — a
+    // member without a plan was locked out here before the server was ever asked,
+    // which is exactly what took the opinion away from the three readings they are
+    // entitled to. The server answers, and its answer is the one shown.
+    request();
     return () => {
       cancelled = true;
     };
-  }, [result, lang, isAuthenticated, isLoadingAuth, attempt]);
+  }, [result, lang, isLoadingAuth, attempt]);
 
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
 

@@ -369,24 +369,11 @@ export default function Home() {
     if (!guest) {
       const access = await getAccessStatus({ force: true });
       setAccessStatus(access);
-      // Only an answer that says the free week has actually ended sends the
-      // member to the subscribe screen. A read that failed answers "unknown",
-      // and that is not the same thing: opening the payment screen because one
-      // request went unanswered is what made it appear days before day eight.
-      if (!hasAccess(access)) {
-        setAnalyzing(false);
-        // An ended week, or one that has not been started yet: both are answered
-        // on the plans screen, where a card starts the free week.
-        if (access?.access === "expired" || access?.access === "trial_required") { setTab("plans"); return; }
-        toast({
-          title: lang === "it" ? "Analisi non disponibile" : lang === "es" ? "Análisis no disponible" : "Analysis unavailable",
-          description:
-            lang === "it" ? "Non siamo riusciti a controllare il tuo accesso. Riprova tra un momento."
-              : lang === "es" ? "No pudimos comprobar tu acceso. Vuelve a intentarlo en un momento."
-                : "We couldn't check your access just now. Please try again in a moment.",
-        });
-        return;
-      }
+      // The access read still refreshes what the screen shows, but it no longer
+      // stands in front of the analyser. A member without a plan is metered by the
+      // server to the same three free readings a visitor gets, so the server's own
+      // answer — never a cached grant — is what sends them to the plans. Signing in
+      // must never cost someone the three.
     }
     let res;
     try {
@@ -409,6 +396,9 @@ export default function Home() {
       // 429 is the visitor's three free analyses being spent.
       const status = e?.response?.status || e?.status;
       if (status === 429) {
+        // A member's three free readings are spent: the plans page is where that
+        // is answered, with the card that lifts the cap.
+        if (!guest) { setTab("plans"); return; }
         setGuestLimited(true);
         setGuestLeft(0);
         return;

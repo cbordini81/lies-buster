@@ -46,6 +46,37 @@ const limitAnswer = () =>
     { status: 429 }
   );
 
+// A member who is signed in but not paying is metered to the same three free
+// readings a visitor gets, counted in the same ledger — keyed by their account
+// instead of their device, so the three follow the person rather than the phone
+// and cannot be renewed by reinstalling. Signing in must never cost someone the
+// three, which is what a flat refusal did: the person who had made an account
+// got less than a stranger.
+const MEMBER_FREE_LIMIT = 3;
+
+const memberLimitAnswer = () =>
+  Response.json(
+    { error: "You have used your three free readings.", code: "free_limit" },
+    { status: 429 }
+  );
+
+async function memberUsage(base44, user) {
+  const key = await hashKey(`free-member:${user.id}`);
+  // Read, not counted: the aggregate can lag a write that has just landed, and a
+  // member firing several analyses at once was getting more than three through
+  // that gap.
+  const page = await base44.asServiceRole.entities.GuestUsage.filter({ key }, { limit: 10 });
+  const used = page?.items?.length ?? 0;
+  return {
+    key,
+    ipKey: "",
+    used,
+    ipUsed: 0,
+    remaining: Math.max(0, MEMBER_FREE_LIMIT - used),
+    member: true,
+  };
+}
+
 async function guestUsage(
   base44,
   req: Request,
@@ -137,10 +168,11 @@ export default async function (req: Request): Promise<Response> {
       usage = await guestUsage(base44, req, visitorKey, deviceKey, legacyKey);
       if (usage.remaining <= 0 || usage.ipUsed >= GUEST_IP_DAILY_CEILING) return limitAnswer();
     } else if (!(await hasFullAccess(base44, user))) {
-      return Response.json(
-        { error: "Subscription required", code: "subscription_required" },
-        { status: 403 }
-      );
+      // A member with no plan running: the same three free readings, on their own
+      // account. No address ceiling here — their account is already the bound, and
+      // a crowded network must never be able to refuse a member their three.
+      usage = await memberUsage(base44, user);
+      if (usage.remaining <= 0) return memberLimitAnswer();
     }
 
     if (!text.trim()) return Response.json({ error: "text is required" }, { status: 400 });
@@ -162,20 +194,29 @@ export default async function (req: Request): Promise<Response> {
       ...scoreAnalysis(parameters, lang),
     };
 
-    // Only a finished analysis spends one of the visitor's two.
+    // Only a finished analysis spends one of the allowance.
     if (usage) {
       // The use is claimed before it is answered: the record goes in first, then
-      // the visitor's total is read back. A claim that pushes them past their two
-      // is withdrawn and refused, so "two means two" holds even when several
-      // analyses are fired at once and the first read had not caught up yet.
+      // the total is read back. A claim that pushes past the limit is withdrawn
+      // and refused, so "three means three" holds even when several analyses are
+      // fired at once and the first read had not caught up yet.
       const claim = await base44.asServiceRole.entities.GuestUsage
         .create({ key: usage.key, ip_key: usage.ipKey, lang })
         .catch(() => null);
-      const after = await guestUsage(base44, req, visitorKey, deviceKey, legacyKey);
-      if (after.used > GUEST_FREE_LIMIT || after.ipUsed > GUEST_IP_DAILY_CEILING) {
+      const after = usage.member
+        ? await memberUsage(base44, user)
+        : await guestUsage(base44, req, visitorKey, deviceKey, legacyKey);
+      const over = usage.member
+        ? after.used > MEMBER_FREE_LIMIT
+        : after.used > GUEST_FREE_LIMIT || after.ipUsed > GUEST_IP_DAILY_CEILING;
+      if (over) {
         if (claim?.id) await base44.asServiceRole.entities.GuestUsage.delete(claim.id).catch(() => {});
-        return limitAnswer();
+        return usage.member ? memberLimitAnswer() : limitAnswer();
       }
+      // A member's reading is their own saved Analysis, kept by the screen, so it
+      // is not filed a second time here. What comes back is how many of their
+      // three are left.
+      if (usage.member) return Response.json({ ...result, free_remaining: after.remaining });
       // What the visitor asked to be read is kept for the owner's own record,
       // so a visitor's analysis can be reviewed exactly like a member's. The
       // fingerprint is the hashed one — no address is stored.

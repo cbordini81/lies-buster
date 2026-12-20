@@ -16,9 +16,11 @@ import { compassionRule } from '../../shared/compassion.ts';
 // Protections:
 //  - Rate limited: 10 requests/hour per IP (shared limiter).
 //  - Auth required: anonymous callers are refused outright.
-//  - Access required: only subscribed members and running trials reach the LLM.
-//    Anyone else — expired trial, no subscription — is refused with a 403 and
-//    served no opinion at all: no model call and no local substitute.
+//  - Access required: a subscribed member and a running trial reach the LLM
+//    freely. A member with neither — and a visitor — reaches it only for a reading
+//    they actually have: a member's own saved reading from the last day, or a
+//    visitor's filed free analysis. Anything else is refused with a 403 and served
+//    no opinion at all: no model call and no local substitute.
 //  - Input caps: text 3000 chars, subjectName 200, userName 100.
 //  - The prompt never includes raw marker names, indicator labels, or
 //    per-marker scores, but it does carry the message text and the wordings
@@ -281,10 +283,35 @@ export default async function(req) {
     // either. A visitor has already passed the check above: the two free
     // analyses they are allowed are the two that include this opinion.
     if (user?.id && !(await hasFullAccess(base44, user))) {
-      return Response.json(
-        { errorCode: 'subscription_required', error: 'Subscription required' },
-        { status: 403 }
-      );
+      // A member with no plan running gets the opinion for each of the three free
+      // readings they are allowed, and for nothing else. The reading is the proof,
+      // exactly as it is for a visitor: one of their own saved readings, from the
+      // last day, carrying this message. Without it the answer is the same refusal
+      // as before, so this is still not a free model.
+      const asked = String(result?.text || "").trim();
+      const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+      const ownsReading = async () => {
+        if (!asked) return false;
+        const mine = await base44.asServiceRole.entities.Analysis
+          .filter({ created_by_id: user.id, created_date: { $gte: since } }, { limit: 20, sort: '-created_date' })
+          .catch(() => null);
+        return (mine?.items || []).some((a) => String(a?.text || "").trim() === asked);
+      };
+      // The screen saves the reading the moment the verdict is on it, and the
+      // opinion is asked for at that same instant: a few short looks cover the
+      // save landing a moment after the question, so a member's own reading is
+      // never refused for having been saved a heartbeat late.
+      let owns = false;
+      for (let look = 0; look < 3 && !owns; look++) {
+        if (look) await new Promise((resolve) => setTimeout(resolve, 400));
+        owns = await ownsReading();
+      }
+      if (!owns) {
+        return Response.json(
+          { errorCode: 'subscription_required', error: 'Subscription required' },
+          { status: 403 }
+        );
+      }
     }
 
     // Premium user — invoke the LLM with a secured, sanitized prompt.
