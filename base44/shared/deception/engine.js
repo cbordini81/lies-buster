@@ -20,6 +20,9 @@ import {
   PARAM_META_IT,
 } from "./it.js";
 import { QUESTION_BACK_32, VICTIM_39_EXTRA, MINIMIZATION_40_EXTRA, CREDIBILITY_ATTACK_74_EXTRA, CONTROL_64_EXTRA, RESPONSIBILITY_59_EXTRA, NARRATIVE_EDITS_67_EXTRA, GUILT_37_FULL, VICTIM_39_FULL, VAGUE_CLOSURE_76_FULL, CHARACTER_CLAIM_85_EXTRA, MINIMIZATION_40_EXTRA2, MINIMIZATION_40_DISMISSAL, REASSURANCE_38_VOUCH, PRECISION_97_BEFORE, PRECISION_97_AFTER, UNNAMED_OFFENSE_87, NAMED_ACT_87, VICTIM_SCRIPT_89, CLOSURE_96, PERMANENCE_96, deflectionHits, narrativeEditLater } from "./extras.js";
+// Markers 88 and 90–95: seven behaviours, kept in their own module so this file
+// stays inside its size ceiling.
+import { lateMarkers } from "./markersExtra.js";
 import { COUNT_CAP } from "./severity.js";
 // The finished score, from its one implementation.
 import { scoreAnalysis } from "./score.js";
@@ -2460,6 +2463,11 @@ export function analyzeText(rawText, lang = "en") {
         ? `An exact figure is offered unasked ("${found[0]}") — the precision is there to be believed rather than to answer anything, which reads as a rehearsed detail.`
         : "No unrequested exact figures detected."));
   }
+
+  // 88 and 90–95 — the seven numbers that were reserved but never written. The
+  // engine hands their module its own matcher and its own mk(), so they are
+  // named, translated and scored exactly like the ninety above.
+  lateMarkers({ params, mk, squashed, raw, splitSentences, normalize, collectMatches });
 
   // ─── Scoring (language-agnostic) ─────────────────────────────
   // The score is computed in exactly one place — score.js — and the weights in

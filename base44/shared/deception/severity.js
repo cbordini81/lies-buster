@@ -23,6 +23,11 @@ export const SEVERITY = {
   // farewell that refuses to end.
   87: 3, 89: 3, 96: 3,
   78: 2, 86: 2,
+  // The seven written last: the behaviours the first ninety did not name. A
+  // decoy confession and a redefined act are manipulations rather than nerves,
+  // so they weigh with the covert trio above them; a denial in the conditional
+  // and a defended character are the same move at lower volume.
+  88: 1.5, 90: 1.5, 91: 1.5, 92: 1.2, 93: 2, 94: 2,
 
   // ── Soft: speech habits that say nothing about intent ───────────────────
   // Held below 1 so ordinary casual speech cannot accumulate its way into a

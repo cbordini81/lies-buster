@@ -49,7 +49,14 @@ const LABELS = {
   85: "Turning this into a character verdict",
   86: "Circling the same ground",
   87: "Admitting wrong without naming it",
+  88: "Asking to be trusted instead of answering",
   89: "Scripting your feelings",
+  90: "Defending who they are instead of what they did",
+  91: "Denying what they would have done",
+  92: "Attacking where it came from",
+  93: "Conceding something small with a flourish",
+  94: "Redefining what lying is",
+  95: "Offering other people as proof",
   96: "A goodbye that keeps a hook",
   97: "An exact figure offered unasked",
 };
@@ -57,7 +64,7 @@ const LABELS = {
 // Most damning first. Reality denial and credibility attacks outrank a vague
 // timeline, so the three a reader is shown are the three that matter most.
 const PRIORITY = [
-  74, 65, 40, 75, 71, 64, 72, 78, 87, 89, 37, 39, 38, 85, 76, 80, 79, 81, 82,
+  74, 65, 40, 75, 71, 64, 72, 78, 87, 89, 90, 92, 93, 94, 88, 91, 95, 37, 39, 38, 85, 76, 80, 79, 81, 82,
   83, 84, 86, 96, 97, 73, 77, 69, 70, 66, 59, 58, 56, 53, 54, 51, 49, 36, 13,
   11, 1,
 ];

@@ -793,6 +793,48 @@ export const PARAM_META_IT = {
       ? `Una cifra esatta viene offerta senza che nessuno l'abbia chiesta ("${hit.phrase}") — la precisione serve a farsi credere più che a rispondere, e si legge come un dettaglio provato a memoria.`
       : "Nessuna precisione non richiesta rilevata.",
       },
+      88: {
+      name: "Fiducia richiesta al posto di un resoconto",
+      detail: (hit) => hit.triggered
+      ? `La fiducia viene chiesta invece di un resoconto ("${hit.phrase}") — si domanda di credere anziché dire cosa è successo, così la questione diventa se ti fidi di lui, non cosa ha fatto.`
+      : "Nessuna richiesta di fiducia al posto di un resoconto.",
+      },
+      90: {
+      name: "Carattere difeso invece del fatto spiegato",
+      detail: (hit) => hit.triggered
+      ? `La difesa riguarda chi è ("${hit.phrase}"), non ciò che è stato chiesto — il carattere finisce sotto processo al posto del fatto, e una buona indole viene offerta dove era dovuto un resoconto.`
+      : "Nessuna difesa del carattere al posto di una risposta.",
+      },
+      91: {
+      name: "Negazione al condizionale (cosa avrebbe fatto, non cosa ha fatto)",
+      detail: (hit) => hit.triggered
+      ? `La negazione si regge su un'ipotesi ("${hit.phrase}") — nega ciò che una persona come lui avrebbe fatto in una storia che ha scritto, che non è negare ciò che è successo.`
+      : "Nessuna negazione al condizionale.",
+      },
+      92: {
+      name: "Attacco alla fonte invece che alla richiesta",
+      detail: (hit) => hit.triggered
+      ? `La domanda si sposta su chi l'ha detto ("${hit.phrase}") invece che sulla verità — chi l'ha riferito finisce sotto processo, così la richiesta non va mai affrontata.`
+      : "Nessun attacco alla fonte della richiesta.",
+      },
+      93: {
+      name: "Confessione civetta (una piccola cosa concessa con enfasi)",
+      detail: (hit) => hit.triggered
+      ? `Un punto minore viene concesso e l'argomento chiuso nello stesso respiro ("${hit.phrase}") — l'ammissione è vera, quindi sembra onestà, mentre ciò che era davvero in questione non viene mai toccato.`
+      : "Nessuna confessione civetta rilevata.",
+      },
+      94: {
+      name: "Il fatto ridefinito invece che spiegato",
+      detail: (hit) => hit.triggered
+      ? `Si discute il significato del fatto ("${hit.phrase}") invece del fatto stesso — se non è mentire per definizione, non c'è nulla da spiegare.`
+      : "Nessuna ridefinizione del fatto.",
+      },
+      95: {
+      name: "Garanzia per interposta persona (altri offerti come prova)",
+      detail: (hit) => hit.triggered
+      ? `Altre persone vengono offerte come prova ("${hit.phrase}") — si schierano testimoni al posto di un resoconto, anche se nessuno di loro era presente nel punto in discussione.`
+      : "Nessuna garanzia per interposta persona.",
+      },
       };
 
 // Italian summary opinions + prefixes (mirror the English ones in analyzeText)

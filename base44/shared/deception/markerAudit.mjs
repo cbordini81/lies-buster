@@ -118,6 +118,13 @@ const SAMPLES = [
   [89, "You'll never speak to me again, I know you hate me now."],
   [96, "Goodbye, I will not bother you again, but I will always be watching over you."],
   [97, "I stepped out for ten minutes at most."],
+  [88, "Just trust me, nothing happened at all."],
+  [90, "I'm not that kind of person, that's not who I am."],
+  [91, "If I had done that I would have told you straight away."],
+  [92, "Who told you that? Where did you hear that?"],
+  [93, "Fine, I was late, are you happy now?"],
+  [94, "That's not lying, it's just not telling you everything."],
+  [95, "Ask anyone, ask my brother about it."],
 ];
 
 // The same canonical phrasings in Italian and Spanish, for the markers whose
@@ -236,6 +243,7 @@ const WEIGHTS = {
   4: 0.7, 9: 0.7, 31: 0.7, // double negation, name dropped early, deflection
   7: 0.6, 27: 0.6, 34: 0.6, // heavy topic, hedging, evasive opening
   2: 0.5, 3: 0.5, 17: 0.5, 28: 0.5, 43: 0.5, 63: 0.5, // pure speech habits
+  88: 1.5, 90: 1.5, 91: 1.5, 92: 1.2, 93: 2, 94: 2, // the seven written last
 };
 for (const n of all) {
   const want = WEIGHTS[n] ?? 1;

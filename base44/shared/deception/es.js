@@ -796,6 +796,48 @@ export const PARAM_META_ES = {
       ? `Una cifra exacta se ofrece sin que nadie la haya pedido ("${hit.phrase}") — la precision sirve para que se le crea mas que para responder, y se lee como un detalle ensayado.`
       : "Ninguna precision no pedida detectada.",
       },
+      88: {
+      name: "Confianza exigida en lugar de una explicación",
+      detail: (hit) => hit.triggered
+      ? `Se pide confianza en lugar de una explicación ("${hit.phrase}") — se pide que se le crea en vez de decir qué pasó, así que la cuestión pasa a ser si confías en él, no qué hizo.`
+      : "Ninguna exigencia de confianza en lugar de una explicación.",
+      },
+      90: {
+      name: "Se defiende el carácter en lugar de explicar el hecho",
+      detail: (hit) => hit.triggered
+      ? `La defensa trata de quién es ("${hit.phrase}"), no de lo que se le preguntó — el carácter queda en el banquillo en lugar del hecho, y se ofrece buen carácter donde se debía una explicación.`
+      : "Ninguna defensa del carácter en lugar de una respuesta.",
+      },
+      91: {
+      name: "Negación en condicional (lo que habría hecho, no lo que hizo)",
+      detail: (hit) => hit.triggered
+      ? `La negación se apoya en una hipótesis ("${hit.phrase}") — niega lo que alguien así habría hecho en una historia que él mismo escribió, que no es negar lo que pasó.`
+      : "Ninguna negación en condicional.",
+      },
+      92: {
+      name: "Se ataca la fuente en lugar de responder",
+      detail: (hit) => hit.triggered
+      ? `La pregunta se desvía a quién lo dijo ("${hit.phrase}") en lugar de a si es cierto — se juzga a quien lo contó, así que la acusación nunca se responde.`
+      : "Ningún ataque a la fuente de la acusación.",
+      },
+      93: {
+      name: "Confesión señuelo (algo pequeño concedido con énfasis)",
+      detail: (hit) => hit.triggered
+      ? `Se concede un punto menor y se cierra el tema en la misma frase ("${hit.phrase}") — la admisión es real, así que parece honestidad, mientras lo que de verdad se preguntaba nunca se toca.`
+      : "Ninguna confesión señuelo detectada.",
+      },
+      94: {
+      name: "El hecho redefinido en lugar de explicado",
+      detail: (hit) => hit.triggered
+      ? `Se discute qué significa el hecho ("${hit.phrase}") en lugar del hecho mismo — si no es mentir por definición, no hay nada que explicar.`
+      : "Ninguna redefinición del hecho.",
+      },
+      95: {
+      name: "Aval por interpuesta persona (otros ofrecidos como prueba)",
+      detail: (hit) => hit.triggered
+      ? `Se ofrece a otras personas como prueba ("${hit.phrase}") — se alinean testigos en lugar de una explicación, aunque ninguno estaba en el momento que se discute.`
+      : "Ningún aval por interpuesta persona.",
+      },
       };
 
 // Spanish summary opinions + prefixes (mirror the English/Italian ones)
