@@ -126,7 +126,7 @@ export default function VerdictLens() {
                 Reading the words…
               </>
             ) : (
-              <>Reads only the message you touch</>
+              <>One message, or the whole thread. Nothing else.</>
             )}
           </div>
         </div>

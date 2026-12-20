@@ -12,7 +12,7 @@
     <string name="selection_service_label">Lies Buster chip</string>
     <!-- What Android shows before it is turned on. It says plainly what is read
          and what is not, because this is the screen that decides it. -->
-    <string name="selection_service_description">A small gold coin floats over every app. Touch any message and it lights up gold: that message, and only that message, is read. Nothing is read until you touch a message, and nothing is analysed without you. A message you have already read keeps its score when you scroll back.</string>
+    <string name="selection_service_description">A small gold coin floats over every app. Tap any message and it lights up gold: that message is read. Hold the coin and it reads the conversation on the screen as one. Nothing is read until you touch the coin or a message, and nothing is analysed without you. A message you have already read keeps its score when you scroll back.</string>
     <!-- The seal pinned beside a message already read: the number, for a screen
          reader, since the disc itself is only a number. -->
     <string name="selection_seal_label">Lies Buster seal: %1$d</string>
@@ -40,6 +40,7 @@
     <string name="selection_thread_reading">Reading the whole thread…</string>
     <string name="selection_thread_action">Whole thread · %1$d messages</string>
     <string name="selection_thread_short">Too few messages to read as a thread</string>
+    <string name="selection_thread_failed">The thread could not be read just now</string>
 
     <!-- Shown when the phone cannot build a web view at all, which is the one
          launch fault that used to close the app with nothing said. -->

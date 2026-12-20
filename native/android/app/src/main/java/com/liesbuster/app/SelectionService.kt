@@ -891,6 +891,9 @@ class SelectionService : AccessibilityService() {
 
     // The glass moving over the page: what is under it, shown before it is taken.
     private fun previewUnderCoin() {
+        // A hold that is already reading the thread must not be turned back into a
+        // one-message offer by a finger that drifts across the coin.
+        if (coinHeld) return
         val now = System.currentTimeMillis()
         if (now - lastPreviewAt < PREVIEW_EVERY_MS) return
         lastPreviewAt = now
@@ -966,7 +969,10 @@ class SelectionService : AccessibilityService() {
         VerdictClient.readThread(messages) { read ->
             if (pending?.text != joined) return@readThread
             if (read == null) {
-                chipAction?.text = getString(R.string.selection_thread_short)
+                // Nothing came back — a connection that failed, a spent ceiling.
+                // That is not a thread too short to read, and saying so would be a
+                // lie about the person's own chat.
+                chipAction?.text = getString(R.string.selection_thread_failed)
                 return@readThread
             }
             chipRing?.visibility = View.VISIBLE

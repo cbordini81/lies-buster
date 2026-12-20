@@ -4,7 +4,7 @@
     <string name="selection_service_label">Chip di Lies Buster</string>
     <!-- What Android shows before the person turns it on. It says plainly what
          is read and what is not. -->
-    <string name="selection_service_description">Una piccola moneta d\'oro resta sopra ogni app. Tocca un messaggio qualsiasi: si illumina d\'oro, e viene letto quel messaggio e solo quello. Nulla viene letto finché non tocchi un messaggio, e nulla viene analizzato senza di te. Un messaggio che hai già letto conserva il suo punteggio quando torni indietro.</string>
+    <string name="selection_service_description">Una piccola moneta d\'oro resta sopra ogni app. Tocca un messaggio qualsiasi: si illumina d\'oro e viene letto quel messaggio. Tieni premuta la moneta e legge la conversazione sullo schermo come un tutt\'uno. Nulla viene letto finché non tocchi la moneta o un messaggio, e nulla viene analizzato senza di te. Un messaggio che hai già letto conserva il suo punteggio quando torni indietro.</string>
     <string name="selection_seal_label">Sigillo Lies Buster: %1$d</string>
     <!-- The pill itself, with the first words of the whole message. -->
     <string name="selection_chip_action">Analizza</string>
@@ -26,6 +26,7 @@
     <string name="selection_thread_reading">Leggo tutta la conversazione…</string>
     <string name="selection_thread_action">Tutta la conversazione · %1$d messaggi</string>
     <string name="selection_thread_short">Troppi pochi messaggi per una lettura d\'insieme</string>
+    <string name="selection_thread_failed">Non sono riuscito a leggere la conversazione</string>
     <!-- Said when a picture or a file is shared with no words beside it. -->
     <string name="no_text_to_read">Quella condivisione non ha testo da leggere</string>
     <!-- Shown when the phone cannot build a web view at all. -->
