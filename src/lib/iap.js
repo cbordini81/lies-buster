@@ -148,10 +148,13 @@ export async function purchasePlan(plan) {
   // always tell whose money it was.
   const accountId = await purchaseAccountId();
   // Told to the shell before the sheet opens, so the purchase is recorded
-  // against this member. Builds without the method still buy, untied.
-  if (accountId && typeof shell.setPurchaseAccount === "function") {
+  // against this member. Always sent, even when empty: a member whose id could
+  // not be read must not leave the previous member's hash behind, or the
+  // purchase would be stamped with somebody else's id and refused by the server
+  // after they had already paid.
+  if (typeof shell.setPurchaseAccount === "function") {
     try {
-      await shell.setPurchaseAccount(accountId);
+      await shell.setPurchaseAccount(accountId || "");
     } catch (e) {
       // Never stop a purchase over this: the token is still checked below.
     }
