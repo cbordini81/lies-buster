@@ -30,6 +30,7 @@ const COPY = {
       testing: "Reading this screen…",
       yes: "on",
       no: "off",
+      lBuild: "Build",
       lSwitch: "Switch",
       lService: "Service",
       lCoin: "Coin",
@@ -58,6 +59,7 @@ const COPY = {
       testing: "Leggo questa schermata…",
       yes: "sì",
       no: "no",
+      lBuild: "Versione",
       lSwitch: "Interruttore",
       lService: "Servizio",
       lCoin: "Moneta",
@@ -86,6 +88,7 @@ const COPY = {
       testing: "Leyendo esta pantalla…",
       yes: "sí",
       no: "no",
+      lBuild: "Versión",
       lSwitch: "Interruptor",
       lService: "Servicio",
       lCoin: "Moneda",
@@ -156,6 +159,7 @@ export default function OneTapPanel() {
   const a = text.android;
   const lines = report
     ? [
+        `${a.lBuild}: ${report.build || "?"}`,
         `${a.lSwitch}: ${report.enabled ? a.yes : a.no}`,
         `${a.lService}: ${report.running ? a.yes : a.no}`,
         `${a.lCoin}: ${report.coin ? a.yes : a.no}`,

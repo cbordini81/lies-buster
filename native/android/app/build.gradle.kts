@@ -29,6 +29,23 @@ android {
     // The upload key is supplied by the build script through environment
     // variables, so no keystore or password is ever stored in the repository.
     signingConfigs {
+        // The test key, kept in the repository on purpose. A CI runner makes a
+        // fresh debug key on every build, and Android refuses to install a build
+        // signed by a different key over the one already on the phone: every
+        // "fixed" APK was rejected as an update and the phone kept running the
+        // first build it ever received. One stable key makes an install an update
+        // again. It is a test key only — it cannot publish anything, and release
+        // builds still use the upload key from the Cloud Shell.
+        create("testkey") {
+            val store = rootProject.file("test-key.p12")
+            if (store.exists()) {
+                storeFile = store
+                storePassword = "liesbuster"
+                keyAlias = "liesbuster"
+                keyPassword = "liesbuster"
+                storeType = "PKCS12"
+            }
+        }
         create("release") {
             val keystore = System.getenv("LB_KEYSTORE")
             if (!keystore.isNullOrBlank()) {
@@ -43,6 +60,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            if (rootProject.file("test-key.p12").exists()) {
+                signingConfig = signingConfigs.getByName("testkey")
+            }
+        }
         release {
             isMinifyEnabled = false
             if (!System.getenv("LB_KEYSTORE").isNullOrBlank()) {

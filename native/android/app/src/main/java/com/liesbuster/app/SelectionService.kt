@@ -1950,6 +1950,22 @@ class SelectionService : AccessibilityService() {
         fun report(context: Context): String {
             val out = JSONObject()
             out.put("installed", true)
+            // Which build this phone is actually running. Without it a report
+            // from an old copy and one from the newest build read identically —
+            // and every fix then looks like "still broken" when it was never
+            // installed at all.
+            out.put(
+                "build",
+                try {
+                    val info = context.packageManager.getPackageInfo(context.packageName, 0)
+                    val at = info?.lastUpdateTime ?: 0L
+                    val when_ = java.text.SimpleDateFormat("d MMM HH:mm", java.util.Locale.getDefault())
+                        .format(java.util.Date(at))
+                    (info?.versionName ?: "") + " · " + when_
+                } catch (e: Throwable) {
+                    ""
+                }
+            )
             out.put("enabled", enabled(context))
             out.put("running", live != null)
             val prefs = try {
