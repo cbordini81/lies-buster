@@ -596,6 +596,14 @@ for (const file of files) {
       'the share extension is embedded with CodeSignOnCopy');
     check(/ShareExtension-Info\.plist/.test(text) && /LiesBuster-Info\.plist/.test(text),
       'both Info.plists are in the project');
+  } else if (ext === '.p12') {
+    // The test signing key the Android build uses, kept in the repository on
+    // purpose. It is binary, so nothing here parses it: what matters is that a
+    // keystore is actually present and is a keystore, not an empty file a build
+    // would then sign with and fail on.
+    start(file, 'keystore');
+    const bytes = readFileSync(file);
+    check(bytes.length > 500, 'a signing keystore is present');
   } else if (ext === '.md') {
     auditText(file);
     check(readFileSync(file, 'utf8').length > 200, 'has content');
