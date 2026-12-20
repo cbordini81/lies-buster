@@ -119,8 +119,29 @@ export default async function (req) {
             console.error(`No app user matched the PayPal free week (${subscriptionId || "-"})`);
             return Response.json({ error: "Access could not be applied" }, { status: 500 });
           }
-          const startedAt = new Date().toISOString();
-          const weekEnd = new Date(Date.now() + 7 * 86400000).toISOString();
+          // The week is measured from the subscription's own start, not from
+          // when this notice happened to arrive: PayPal redelivers events, and
+          // a duplicate handled on day six used to restart the clock and hand
+          // out a second week. A window that is already running is kept as it
+          // is, so handling the same event twice changes nothing.
+          const existing = await base44.asServiceRole.entities.Entitlement.filter(
+            { user_id: member.id },
+            { limit: 1 }
+          );
+          const running = existing?.items?.[0]?.trial_end_date;
+          const runningEnd =
+            running && new Date(running).getTime() > Date.now()
+              ? new Date(running).toISOString()
+              : null;
+          const startMs = event.resource?.start_time
+            ? new Date(event.resource.start_time).getTime()
+            : Date.now();
+          const startedAt =
+            existing?.items?.[0]?.trial_start_date ||
+            new Date(Number.isFinite(startMs) ? startMs : Date.now()).toISOString();
+          const weekEnd =
+            runningEnd ||
+            new Date((Number.isFinite(startMs) ? startMs : Date.now()) + 7 * 86400000).toISOString();
           await base44.asServiceRole.entities.Entitlement.upsert(
             [
               {

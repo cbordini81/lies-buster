@@ -61,7 +61,11 @@ export default async function (req) {
     const accessEnd = Math.max(
       ent?.apple_expires_date ? new Date(ent.apple_expires_date).getTime() : 0,
       ent?.google_expires_date ? new Date(ent.google_expires_date).getTime() : 0,
-      ent?.pass_expires_date ? new Date(ent.pass_expires_date).getTime() : 0
+      ent?.pass_expires_date ? new Date(ent.pass_expires_date).getTime() : 0,
+      // The period Stripe last reported paying for. Without it, a card that
+      // stopped being charged kept the member reading as "already subscribed"
+      // and refused them a purchase they were entitled to make.
+      ent?.stripe_expires_date ? new Date(ent.stripe_expires_date).getTime() : 0
     );
     if (ent?.premium_unlocked && (!accessEnd || accessEnd > Date.now())) {
       console.log("PayPal checkout refused: member already has an active subscription");
@@ -83,6 +87,12 @@ export default async function (req) {
     const body = await req.json();
     const { plan } = body;
     const planSlug = String(plan || "").toLowerCase();
+    // Only the two memberships the app actually sells. The shared map also
+    // carries a weekly id, so without this a crafted request could put someone
+    // on a plan the app never offers and never shows a price for.
+    if (!["monthly", "yearly"].includes(planSlug)) {
+      return Response.json({ error: "Invalid plan" }, { status: 400 });
+    }
 
     // The free week lives inside the plan on PayPal, so which plan the buyer is
     // sent to has to be decided before anything is created. The same two rules
