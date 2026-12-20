@@ -61,8 +61,8 @@ async function getSubscriptionEmail(accessToken, subscriptionId) {
 // returns that member so the caller can record anything else about the purchase.
 // Returns null when no account matched, so the handler can answer 5xx and let
 // PayPal retry — a payment that granted nothing must not be acknowledged.
-async function updateUserPremium(base44, { email, subscriptionId }, premiumValue) {
-  const user = await resolvePayingUser(base44, { subscriptionId, email });
+async function updateUserPremium(base44, { email, subscriptionId, userId }, premiumValue) {
+  const user = await resolvePayingUser(base44, { userId, subscriptionId, email });
   if (!user) {
     console.error(`No app user matched subscription ${subscriptionId || "-"} / ${email || "-"}`);
     return null;
@@ -103,6 +103,12 @@ export default async function (req) {
     let customerEmail = null;
     let subscriptionId = null;
     let premiumValue = null;
+    // The member's id, stamped on the subscription by the checkout that created
+    // it. The record lookup below finds the subscription anyway; this is the
+    // second thread back to the buyer if that write ever failed. Subscriptions
+    // created before it carried the app id instead, which matches no member and
+    // is simply skipped.
+    const stampedUserId = event.resource?.custom_id || null;
 
     switch (event.event_type) {
       case "BILLING.SUBSCRIPTION.ACTIVATED": {
@@ -114,7 +120,11 @@ export default async function (req) {
         // premium here instead would hand out a membership nobody has paid for,
         // with no end date to stop it.
         if (PAYPAL_TRIAL_PLAN_IDS.includes(event.resource?.plan_id)) {
-          const member = await resolvePayingUser(base44, { subscriptionId, email: customerEmail });
+          const member = await resolvePayingUser(base44, {
+            userId: stampedUserId,
+            subscriptionId,
+            email: customerEmail,
+          });
           if (!member) {
             console.error(`No app user matched the PayPal free week (${subscriptionId || "-"})`);
             return Response.json({ error: "Access could not be applied" }, { status: 500 });
@@ -194,7 +204,11 @@ export default async function (req) {
         // premium grant here has no end date to stop it. The week it already
         // holds stays exactly as it was.
         if (PAYPAL_TRIAL_PLAN_IDS.includes(event.resource?.plan_id)) {
-          const member = await resolvePayingUser(base44, { subscriptionId, email: customerEmail });
+          const member = await resolvePayingUser(base44, {
+            userId: stampedUserId,
+            subscriptionId,
+            email: customerEmail,
+          });
           const record = member
             ? (await base44.asServiceRole.entities.Entitlement.filter({ user_id: member.id }, { limit: 1 }))?.items?.[0]
             : null;
@@ -221,7 +235,11 @@ export default async function (req) {
     }
 
     if (premiumValue !== null) {
-      const applied = await updateUserPremium(base44, { email: customerEmail, subscriptionId }, premiumValue);
+      const applied = await updateUserPremium(
+        base44,
+        { email: customerEmail, subscriptionId, userId: stampedUserId },
+        premiumValue
+      );
       if (!applied) {
         // 5xx asks PayPal to redeliver, rather than acknowledging an event that
         // changed nothing.

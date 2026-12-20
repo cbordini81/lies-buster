@@ -114,7 +114,6 @@ export default async function (req) {
     if (!planId) return Response.json({ error: "Invalid plan" }, { status: 400 });
     console.log(`PayPal checkout: user ${user.id} plan=${planSlug} trial=${trialOwed}`);
 
-    const appId = secrets.get("BASE44_APP_ID");
     const accessToken = await getAccessToken();
     if (!accessToken) return Response.json({ error: "PayPal authentication failed" }, { status: 502 });
 
@@ -168,7 +167,10 @@ export default async function (req) {
           cancel_url: `${appUrl}/`,
           user_action: "SUBSCRIBE_NOW",
         },
-        custom_id: appId || "",
+        // The member's own id, carried on the subscription itself. The record
+        // written below is what the webhook resolves first, but this is the
+        // second thread back to the buyer if that write ever failed.
+        custom_id: user.id,
       }),
     });
 
