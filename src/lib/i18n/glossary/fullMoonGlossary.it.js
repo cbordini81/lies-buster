@@ -27,7 +27,7 @@ export const FULL_MOON_GLOSSARY_IT = {
     Vertex: "la porta del destino — incontri fatidici e incontri elettrici che arrivano senza essere cercati. Segna il punto in cui il destino entra in scena, spesso attraverso altre persone.",
     Chiron: "il guaritore ferito — la tua ferita centrale e la medicina nata dall'averla attraversata. Governa dove fa male e come quel dolore, una volta curato, diventa il tuo dono agli altri.",
     Pallas: "la saggezza e la strategia — il riconoscimento degli schemi, l'intelligenza creativa e il consiglio. Governa come vedi il quadro d'insieme, risolvi i problemi e offri guida.",
-    Juno: "l'impegno e la fedeltà — i contratti d'anima, il matrimonio e la partnership devota. Governa i legami che prometti e la fedeltà che onori, nell'amore e nel lavoro.",
+    Juno: "l'impegno e la fedeltà — i contratti d'anima, il matrimonio e la relazione devota. Governa i legami che prometti e la fedeltà che onori, nell'amore e nel lavoro.",
     Eros: "il desiderio primordiale — la passione, la forza creativa della vita e il desiderio dell'anima. Governa ciò che ti trafigge e ti commuove, corpo e anima, e la fame che fa sentire viva la vita.",
     Amor: "il vero anelito del cuore — l'amore che vede l'anima invece della superficie. Governa ciò che ami al livello più profondo, sotto ogni condizionamento e aspettativa.",
     Destiny: "il proposito più vasto — il fato condiviso e il significato in cui la tua anima è intrecciata. Segna l'opera che sei venuta a servire e il filo che la tua vita è destinata a seguire.",
@@ -37,7 +37,7 @@ export const FULL_MOON_GLOSSARY_IT = {
     Valentine: "l'amore e la devozione — il cuore donato e ricevuto, il romanticismo e l'impegno sentito. Governa la tua capacità di amare pienamente, di essere amata in cambio e di onorare i legami del cuore.",
     Ascendant: "il segno ascendente e il volto che mostri — la tua persona, il tuo corpo, la prima impressione e il modo in cui incontri il mondo. Governa come inizi le cose e come gli altri ti vedono al primo sguardo.",
     Midheaven: "il punto più alto del tema — la tua vocazione, la tua posizione pubblica, la tua reputazione e la direzione in cui sei destinata a crescere nel mondo. Governa la tua vocazione e la tua visibilità.",
-    Descendant: "l'orizzonte occidentale — il luogo dell'altro, della partnership, dell'incontro e dell'unione. Governa i tuoi legami, i tuoi impegni e ciò che cerchi o attrai in un'altra persona.",
+    Descendant: "l'orizzonte occidentale — il luogo dell'altro, della relazione, dell'incontro e dell'unione. Governa i tuoi legami, i tuoi impegni e ciò che cerchi o attrai in un'altra persona.",
     ImumCoeli: "il punto di mezzanotte — le tue fondamenta, la casa, le radici familiari e il sé privato sotto tutto ciò che mostri al mondo. Governa da dove vieni e ciò che ti sostiene.",
   },
 };
