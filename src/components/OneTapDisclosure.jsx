@@ -18,7 +18,7 @@ const COPY = {
     points: [
       ["What it reads", "The one message you tap, in whichever app it is in. Nothing else on the screen."],
       ["What it never reads", "Passwords, and anything you are typing in a text field. A screen with no message on it is left alone."],
-      ["What stays on this phone", "A short fingerprint of a message you have already read, and its score. Never the words themselves."],
+      ["What leaves the phone", "The message you tap is sent to Lies Buster to be scored, and is not kept. On this phone, only a short fingerprint and the score remain, never the words."],
       ["You stay in control", "It can be switched off at any time in Android's Accessibility settings. Paste and share keep working without it."],
     ],
     agree: "Agree and open Accessibility settings",
@@ -30,7 +30,7 @@ const COPY = {
     points: [
       ["Cosa legge", "Il solo messaggio che tocchi, in qualunque app si trovi. Nient'altro sullo schermo."],
       ["Cosa non legge mai", "Le password e tutto ciò che stai scrivendo in un campo di testo. Una schermata senza messaggi resta intatta."],
-      ["Cosa resta su questo telefono", "Un'impronta breve di un messaggio già letto e il suo punteggio. Mai le parole."],
+      ["Cosa esce dal telefono", "Il messaggio che tocchi viene inviato a Lies Buster per essere valutato e non viene conservato. Su questo telefono restano solo un'impronta breve e il punteggio, mai le parole."],
       ["Resti tu al comando", "Si disattiva in qualsiasi momento nelle Impostazioni Accessibilità di Android. Incolla e condividi continuano a funzionare senza."],
     ],
     agree: "Accetto e apro le Impostazioni Accessibilità",
@@ -42,7 +42,7 @@ const COPY = {
     points: [
       ["Qué lee", "Solo el mensaje que tocas, en la app en la que esté. Nada más de la pantalla."],
       ["Qué no lee nunca", "Las contraseñas y todo lo que escribes en un campo de texto. Una pantalla sin mensajes se deja intacta."],
-      ["Qué queda en este teléfono", "Una huella corta de un mensaje ya leído y su puntuación. Nunca las palabras."],
+      ["Qué sale del teléfono", "El mensaje que tocas se envía a Lies Buster para puntuarlo y no se conserva. En este teléfono solo quedan una huella corta y la puntuación, nunca las palabras."],
       ["Tú sigues al mando", "Se puede desactivar en cualquier momento en los Ajustes de Accesibilidad de Android. Pegar y compartir siguen funcionando sin él."],
     ],
     agree: "Acepto y abro los Ajustes de Accesibilidad",
