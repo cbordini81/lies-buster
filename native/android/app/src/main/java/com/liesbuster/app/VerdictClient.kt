@@ -2,6 +2,7 @@ package com.liesbuster.app
 
 import android.os.Handler
 import android.os.Looper
+import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -41,6 +42,9 @@ import java.util.Locale
 object VerdictClient {
 
     private const val ENDPOINT = "https://realistic-verify-truth-pulse.base44.app/functions/share-teaser"
+    // The whole conversation, read as one: the long press on the coin. Same
+    // engine, same arithmetic, applied to a list instead of a line.
+    private const val THREAD_ENDPOINT = "https://realistic-verify-truth-pulse.base44.app/functions/thread-teaser"
     private const val CONNECT_MS = 4000
     private const val READ_MS = 6000
 
@@ -58,7 +62,10 @@ object VerdictClient {
         val checks: List<String>,
         val summary: String,
         val marks: List<String>,
-        val limited: Boolean
+        val limited: Boolean,
+        // "high", "moderate" or "none". A message carrying the shapes of fraud is
+        // not a score to weigh — it is an alarm, and the plate says so.
+        val scamBand: String = "none"
     )
 
     // The language the engine answers in, taken from the phone itself, so the
@@ -105,6 +112,7 @@ object VerdictClient {
             if (code == 429) return Verdict(0, "", 0, 0, emptyList(), "", emptyList(), true)
             if (code !in 200..299) return null
             val teaser = JSONObject(raw).optJSONObject("teaser") ?: return null
+            val scam = teaser.optJSONObject("scam")
             return Verdict(
                 teaser.optInt("deceit", 0),
                 teaser.optString("band", ""),
@@ -113,7 +121,8 @@ object VerdictClient {
                 stringsOf(teaser, "checks"),
                 teaser.optString("summary", ""),
                 stringsOf(teaser, "marks"),
-                false
+                false,
+                scam?.optString("band", "none") ?: "none"
             )
         } finally {
             try {
@@ -135,5 +144,74 @@ object VerdictClient {
             if (value.isNotBlank()) out.add(value)
         }
         return out
+    }
+
+    // ── The whole conversation ────────────────────────────────────────────────
+
+    // What a thread says as one: how many messages were in it, how many carried
+    // markers, the average the engine gave them, which behaviour kept coming
+    // back, and whether any of it reads like a scam.
+    data class ThreadRead(
+        val messages: Int,
+        val marked: Int,
+        val deceit: Int,
+        val band: String,
+        val scams: Int,
+        val checks: List<String>,
+        val summary: String
+    )
+
+    // The messages are sent in the order they sit on the screen. Nothing else is
+    // sent — no app name, no account, no screen — and nothing is written down on
+    // the way back.
+    fun readThread(messages: List<String>, onDone: (ThreadRead?) -> Unit) {
+        val work = Thread {
+            val answer = try {
+                askThread(messages)
+            } catch (e: Throwable) {
+                null
+            }
+            main.post { onDone(answer) }
+        }
+        work.isDaemon = true
+        work.start()
+    }
+
+    private fun askThread(messages: List<String>): ThreadRead? {
+        val conn = URL(THREAD_ENDPOINT).openConnection() as HttpURLConnection
+        try {
+            conn.requestMethod = "POST"
+            conn.connectTimeout = CONNECT_MS
+            conn.readTimeout = READ_MS
+            conn.doOutput = true
+            conn.setRequestProperty("Content-Type", "application/json")
+            val list = JSONArray()
+            for (message in messages) list.put(message)
+            val body = JSONObject()
+                .put("messages", list)
+                .put("lang", language())
+                .toString()
+            conn.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+            val code = conn.responseCode
+            val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+            val raw = stream?.bufferedReader()?.use { it.readText() } ?: ""
+            if (code !in 200..299) return null
+            val thread = JSONObject(raw).optJSONObject("thread") ?: return null
+            return ThreadRead(
+                thread.optInt("messages", 0),
+                thread.optInt("marked", 0),
+                thread.optInt("deceit", 0),
+                thread.optString("band", ""),
+                thread.optInt("scams", 0),
+                stringsOf(thread, "checks"),
+                thread.optString("summary", "")
+            )
+        } finally {
+            try {
+                conn.disconnect()
+            } catch (e: Throwable) {
+                // A connection that has already gone needs nothing.
+            }
+        }
     }
 }

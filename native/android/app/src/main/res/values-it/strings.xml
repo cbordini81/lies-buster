@@ -18,6 +18,14 @@
     <string name="selection_band_low">Pochi segnali</string>
     <string name="selection_band_moderate">Alcuni segnali</string>
     <string name="selection_band_high">Molti segnali</string>
+    <!-- L\'allarme: un messaggio che porta le forme della truffa non viene
+         valutato, viene nominato. -->
+    <string name="selection_scam_high">Schema truffa · non pagare</string>
+    <string name="selection_scam_moderate">Sembra una truffa</string>
+    <string name="selection_seal_tap_label">Sigillo Lies Buster %1$d. Tocca due volte per aprire questo messaggio nell\'app.</string>
+    <string name="selection_thread_reading">Leggo tutta la conversazione…</string>
+    <string name="selection_thread_action">Tutta la conversazione · %1$d messaggi</string>
+    <string name="selection_thread_short">Troppi pochi messaggi per una lettura d\'insieme</string>
     <!-- Said when a picture or a file is shared with no words beside it. -->
     <string name="no_text_to_read">Quella condivisione non ha testo da leggere</string>
     <!-- Shown when the phone cannot build a web view at all. -->

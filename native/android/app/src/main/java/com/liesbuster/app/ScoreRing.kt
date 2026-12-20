@@ -81,6 +81,16 @@ class ScoreRing(context: Context) : View(context) {
         invalidate()
     }
 
+    // The alarm. A fraud message is not weighed on how it behaves — it is named
+    // for what it is. The groove stays the pill's own gold and the metal runs red,
+    // so the plate is read as a warning before a word of it is.
+    fun alarm(on: Boolean) {
+        val colour = Color.parseColor(if (on) "#8c1d1d" else "#0a0a0a")
+        fill.color = colour
+        number.color = colour
+        invalidate()
+    }
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val size = dp(42f).toInt()
         setMeasuredDimension(size, size)

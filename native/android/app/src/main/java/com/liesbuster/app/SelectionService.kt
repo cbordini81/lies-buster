@@ -141,6 +141,11 @@ class SelectionService : AccessibilityService() {
     private var coinStartY = 0
     private var coinMoved = false
     private var lastPreviewAt = 0L
+    // A long press on the coin asks for the whole conversation instead of the
+    // bubble: held long enough to be deliberate, and never while the coin moves.
+    private val threadHold = Runnable { beginThreadRead() }
+    private var coinHeld = false
+    private var threadNodes = 0
     // How far a finger may travel before the touch is a drag and not a tap.
     private val coinSlop: Float by lazy { ViewConfiguration.get(this).scaledTouchSlop.toFloat() }
 
@@ -298,6 +303,9 @@ class SelectionService : AccessibilityService() {
     // and redraws. It is then offered a moment later, so a touch that turns into a
     // swipe is dropped instead of flashing a pill mid-scroll.
     private fun onTapAt(x: Int, y: Int) {
+        // A tap on a seal belongs to the seal: it opens that message, and must not
+        // also be read as a tap on the chat beside it.
+        if (sealWindows.values.any { it.contains(x, y) }) return
         count(KEY_TAPS)
         val caught = caughtAt(x, y)
         if (caught == null) {
@@ -517,6 +525,11 @@ class SelectionService : AccessibilityService() {
     // the permission's own description says so. What is kept is a fingerprint and
     // a number — never the words.
     private val seals = HashMap<String, View>()
+    // Where each seal sits, and the message it is stamped on. Held in memory only,
+    // and only so a tap on a seal can find those words again on the screen —
+    // nothing of the message is ever stored.
+    private val sealAnchors = HashMap<String, Rect>()
+    private val sealWindows = HashMap<String, Rect>()
     private val sealPass = Runnable { drawSeals() }
     private var sealNodes = 0
 
@@ -527,6 +540,8 @@ class SelectionService : AccessibilityService() {
 
     private fun clearSeals() {
         main.removeCallbacks(sealPass)
+        sealAnchors.clear()
+        sealWindows.clear()
         val manager = windowManager
         if (manager == null) {
             seals.clear()
@@ -614,9 +629,10 @@ class SelectionService : AccessibilityService() {
     }
 
     // One seal, pinned beside the message it belongs to — outside its right edge,
-    // or outside its left when that edge is off the screen. It takes no touches:
-    // it is an annotation on the chat, not a control over it, so a tap beside a
-    // sealed message still reaches the app underneath and the coin still reads it.
+    // or outside its left when that edge is off the screen. It is a stamp and a
+    // door at once: a tap on the seal opens that message in the app with its words
+    // already in the box, while a tap anywhere else beside it still reaches the
+    // chat underneath and the coin still reads it.
     private fun pinSeal(key: String, score: Int, bounds: Rect?) {
         if (bounds == null || bounds.width() <= 0 || bounds.height() <= 0) return
         if (seals.containsKey(key) || seals.size >= SEAL_MAX_SHOWN) return
@@ -634,7 +650,6 @@ class SelectionService : AccessibilityService() {
             size,
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
                 WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
@@ -642,12 +657,27 @@ class SelectionService : AccessibilityService() {
         params.gravity = Gravity.TOP or Gravity.START
         params.x = x
         params.y = y - overlayTop()
+        // The one overlay here that takes a touch: a seal opens the message it is
+        // stamped on. Everything else beside it still belongs to the chat.
+        view.setOnClickListener { openSeal(key) }
         try {
             manager.addView(view, params)
             seals[key] = view
+            sealAnchors[key] = Rect(bounds)
+            sealWindows[key] = Rect(x, y, x + size, y + size)
         } catch (e: Throwable) {
             fault("A seal could not be shown", e)
         }
+    }
+
+    // Tapping a seal opens what it is stamped on. The words are read again from
+    // the screen, at the point the seal was drawn beside — never from anything
+    // kept — so a chat that has moved on opens nothing rather than the wrong
+    // message.
+    private fun openSeal(key: String) {
+        val anchor = sealAnchors[key] ?: return
+        val caught = caughtAt(anchor.centerX(), anchor.centerY()) ?: return
+        openAnalyser(caught.text)
     }
 
     // The number, struck in the brand's own metal: the same gold as the coin and
@@ -670,7 +700,7 @@ class SelectionService : AccessibilityService() {
             shape = GradientDrawable.OVAL
             setStroke(dp(1), Color.parseColor("#0a0a0a"))
         }
-        disc.contentDescription = getString(R.string.selection_seal_label, score)
+        disc.contentDescription = getString(R.string.selection_seal_tap_label, score)
         return disc
     }
 
@@ -769,13 +799,21 @@ class SelectionService : AccessibilityService() {
                 coinStartX = params.x
                 coinStartY = params.y
                 coinMoved = false
+                coinHeld = false
+                main.removeCallbacks(threadHold)
+                main.postDelayed(threadHold, HOLD_MS)
                 view.animate().scaleX(1.1f).scaleY(1.1f).setDuration(90).start()
                 true
             }
             MotionEvent.ACTION_MOVE -> {
                 val dx = event.rawX - coinDownX
                 val dy = event.rawY - coinDownY
-                if (!coinMoved && (abs(dx) > coinSlop || abs(dy) > coinSlop)) coinMoved = true
+                if (!coinMoved && (abs(dx) > coinSlop || abs(dy) > coinSlop)) {
+                    coinMoved = true
+                    // A slide is a read of the message under it, never of the
+                    // thread: the hold is cancelled the moment the coin moves.
+                    main.removeCallbacks(threadHold)
+                }
                 params.x = coinStartX + dx.toInt()
                 params.y = coinStartY + dy.toInt()
                 try {
@@ -789,10 +827,18 @@ class SelectionService : AccessibilityService() {
                 true
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                main.removeCallbacks(threadHold)
                 view.animate().scaleX(1f).scaleY(1f).setDuration(90).start()
                 settleCoin()
-                captureUnderCoin()
-                true
+                if (coinHeld) {
+                    // The hold already asked for the whole thread: letting go must
+                    // not also read the one bubble under the coin.
+                    coinHeld = false
+                    true
+                } else {
+                    captureUnderCoin()
+                    true
+                }
             }
             else -> false
         }
@@ -882,6 +928,103 @@ class SelectionService : AccessibilityService() {
         note(caught.text)
         flash(caught.bounds)
         showChip(caught.text, caught.bounds ?: coinRect(), caught.pkg)
+    }
+
+    // ── The whole conversation ────────────────────────────────────────────────
+    //
+    // Held, not tapped: the coin reads the chat instead of the bubble. A long
+    // press is the one gesture a message bubble does not use, so it can mean the
+    // thread without taking anything from the chat — and a pattern is only ever
+    // visible across messages, never inside one.
+    private fun beginThreadRead() {
+        if (coinHeld) return
+        coinHeld = true
+        coin?.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        readWholeThread()
+    }
+
+    private fun readWholeThread() {
+        val messages = threadMessages()
+        if (messages.size < THREAD_MIN_MESSAGES) {
+            showHint(coinRect(), getString(R.string.selection_thread_short))
+            return
+        }
+        val joined = messages.joinToString("\n")
+        val pkg = try {
+            frontRoot()?.packageName?.toString()
+        } catch (e: Throwable) {
+            null
+        } ?: lastPackage
+        pending = Caught(joined, coinRect(), pkg)
+        lastPackage = pkg
+        count(KEY_THREADS)
+        // The plate is up before the answer is, saying what it is doing: a long
+        // press that shows nothing for a second looks like a gesture that missed.
+        showChip(joined, coinRect(), pkg, ask = false)
+        chipAction?.text = getString(R.string.selection_thread_reading)
+        chipRing?.visibility = View.GONE
+        VerdictClient.readThread(messages) { read ->
+            if (pending?.text != joined) return@readThread
+            if (read == null) {
+                chipAction?.text = getString(R.string.selection_thread_short)
+                return@readThread
+            }
+            chipRing?.visibility = View.VISIBLE
+            chipRing?.alarm(read.scams > 0)
+            chipRing?.settle(read.deceit)
+            chipAction?.text =
+                line(getString(R.string.selection_thread_action, read.messages), appLabel(pkg))
+            val checks = read.checks.joinToString(" · ")
+            chipChecks?.text = checks
+            chipChecks?.visibility = if (checks.isBlank()) View.GONE else View.VISIBLE
+            chipSummary?.text = read.summary
+            chipSummary?.visibility = if (read.summary.isBlank()) View.GONE else View.VISIBLE
+        }
+    }
+
+    // The message blocks of the screen in front, in the order they are shown. The
+    // same guards as a single read apply — a password field, a box the person can
+    // type in, an oversized list are never messages — and a block that appears
+    // twice on screen (a quoted reply repeating its parent) is taken once.
+    private fun threadMessages(): List<String> {
+        val root = frontRoot() ?: return emptyList()
+        val found = ArrayList<Pair<Int, String>>()
+        threadNodes = 0
+        try {
+            collectThread(root, 0, found)
+        } catch (e: Throwable) {
+            fault("The thread could not be read", e)
+        }
+        val seen = HashSet<String>()
+        val kept = ArrayList<String>()
+        var chars = 0
+        for (entry in found.sortedBy { it.first }) {
+            val text = entry.second
+            if (!seen.add(text)) continue
+            if (kept.size >= THREAD_MAX_MESSAGES || chars + text.length > THREAD_MAX_CHARS) break
+            kept.add(text)
+            chars += text.length + 1
+        }
+        return kept
+    }
+
+    private fun collectThread(
+        node: AccessibilityNodeInfo,
+        depth: Int,
+        out: MutableList<Pair<Int, String>>
+    ) {
+        if (depth > MAX_DEPTH || threadNodes++ > THREAD_MAX_NODES) return
+        if (out.size >= THREAD_MAX_MESSAGES * 4) return
+        if (isSecret(node)) return
+        val words = wordsOf(node)
+        if (words.length in MIN_CHARS..MAX_NODE_CHARS) {
+            out.add((boundsOf(node)?.top ?: 0) to words)
+        }
+        val children = childCountOf(node)
+        for (index in 0 until children) {
+            val child = childAt(node, index) ?: continue
+            collectThread(child, depth + 1, out)
+        }
     }
 
     // Nothing under the coin. Said in the pill, once, in the app's own words.
@@ -1231,6 +1374,7 @@ class SelectionService : AccessibilityService() {
         // and the summary belong to an answer, and an answer that has not arrived
         // yet must never be implied.
         chipRing?.visibility = View.GONE
+        chipRing?.alarm(false)
         chipChecks?.visibility = View.GONE
         chipSummary?.visibility = View.GONE
         // Two lines, the way a message looks: what the pill will do and the app
@@ -1310,8 +1454,16 @@ class SelectionService : AccessibilityService() {
             // and summary sit under them. Every field here came back on the same
             // request that produced the number — nothing extra is asked for.
             chipRing?.visibility = View.VISIBLE
+            // A fraud message is not weighed, it is named: the ring runs red and
+            // the line says the only thing that matters — don't pay.
+            chipRing?.alarm(v.scamBand != "none")
             chipRing?.settle(v.deceit)
-            chipAction?.text = bandLine(v.band, v.triggered, v.total, appLabel(pending?.pkg))
+            val app = appLabel(pending?.pkg)
+            chipAction?.text = when (v.scamBand) {
+                "high" -> line(getString(R.string.selection_scam_high), app)
+                "moderate" -> line(getString(R.string.selection_scam_moderate), app)
+                else -> bandLine(v.band, v.triggered, v.total, app)
+            }
             chipLabel?.text = marked(preview(text), v.marks)
             val checks = v.checks.joinToString(" · ")
             chipChecks?.text = checks
@@ -1332,6 +1484,10 @@ class SelectionService : AccessibilityService() {
         val base = "$name · $triggered/$total"
         return if (app.isEmpty()) base else "$base · $app"
     }
+
+    // A line, and where it came from.
+    private fun line(text: String, app: String): String =
+        if (app.isEmpty()) text else "$text · $app"
 
     // The message as it was written, with the phrases the engine flagged struck in
     // a deeper gold. Nothing is rewritten, reordered or corrected: the words stay
@@ -1390,11 +1546,12 @@ class SelectionService : AccessibilityService() {
             cornerRadius = dp(24).toFloat()
         }
         row.setOnClickListener {
+            val text = pending?.text ?: return@setOnClickListener
             // Answered before the app opens: a tick, and the words changing, so
             // the tap never feels like it missed.
             row.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
             chipAction?.text = getString(R.string.selection_chip_opening)
-            openAnalyser()
+            openAnalyser(text)
         }
 
         val mark = ImageView(this)
@@ -1519,8 +1676,7 @@ class SelectionService : AccessibilityService() {
     // had: the shell answers onNewIntent, so the WebView keeps the page it was
     // on. Without it every tap pushed another copy of the activity, and the back
     // gesture then walked through stale screens.
-    private fun openAnalyser() {
-        val text = pending?.text ?: return
+    private fun openAnalyser(text: String) {
         hideChip()
         val launch = Intent(this, MainActivity::class.java).apply {
             action = MainActivity.ACTION_ANALYSE_SELECTION
@@ -1736,6 +1892,7 @@ class SelectionService : AccessibilityService() {
             out.put("reads", prefs?.getInt(KEY_READS, 0) ?: 0)
             out.put("pills", prefs?.getInt(KEY_PILLS, 0) ?: 0)
             out.put("verdicts", prefs?.getInt(KEY_VERDICTS, 0) ?: 0)
+            out.put("threads", prefs?.getInt(KEY_THREADS, 0) ?: 0)
             out.put("lastText", prefs?.getString(KEY_LAST_TEXT, "") ?: "")
             out.put("lastAt", prefs?.getLong(KEY_LAST_AT, 0L) ?: 0L)
             out.put("lastError", prefs?.getString(KEY_LAST_ERROR, "") ?: "")
@@ -1765,6 +1922,7 @@ class SelectionService : AccessibilityService() {
         private const val KEY_READS = "reads"
         private const val KEY_PILLS = "pills"
         private const val KEY_VERDICTS = "verdicts"
+        private const val KEY_THREADS = "threads"
         private const val KEY_LAST_TEXT = "last_text"
         private const val KEY_LAST_AT = "last_at"
         private const val KEY_LAST_ERROR = "last_error"
@@ -1830,6 +1988,15 @@ class SelectionService : AccessibilityService() {
 
         // Above this share of the screen, a pressed node is a conversation.
         private const val TALL_FRACTION = 0.75f
+
+        // How long the coin is held before it reads the whole conversation, and
+        // how much of that conversation is gathered: long enough to be a pattern,
+        // short enough to answer on a phone.
+        private const val HOLD_MS = 550L
+        private const val THREAD_MIN_MESSAGES = 2
+        private const val THREAD_MAX_MESSAGES = 40
+        private const val THREAD_MAX_CHARS = 8000
+        private const val THREAD_MAX_NODES = 900
 
         // Long enough to read, reach and tap. Eight seconds was gone while the
         // person was still deciding whether the message was the one they meant.

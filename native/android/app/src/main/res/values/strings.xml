@@ -30,6 +30,16 @@
     <string name="selection_band_low">Few markers</string>
     <string name="selection_band_moderate">Some markers</string>
     <string name="selection_band_high">Many markers</string>
+    <!-- The alarm. A message carrying the shapes of fraud is not scored on how it
+         behaves — it is named for what it is, and told not to be paid. -->
+    <string name="selection_scam_high">Scam pattern · don\'t pay</string>
+    <string name="selection_scam_moderate">Reads like a scam</string>
+    <!-- The seal, now that it can be tapped: what a screen reader says about it. -->
+    <string name="selection_seal_tap_label">Lies Buster seal %1$d. Double tap to open this message in the app.</string>
+    <!-- The whole conversation, read as one: the long press on the coin. -->
+    <string name="selection_thread_reading">Reading the whole thread…</string>
+    <string name="selection_thread_action">Whole thread · %1$d messages</string>
+    <string name="selection_thread_short">Too few messages to read as a thread</string>
 
     <!-- Shown when the phone cannot build a web view at all, which is the one
          launch fault that used to close the app with nothing said. -->
