@@ -7,6 +7,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { analyzeText } from "../../shared/deception/engine.js";
 import { applyMoves } from "../../shared/deception/moves.js";
 import { scoreAnalysis } from "../../shared/deception/score.js";
+import { detectScam } from "../../shared/deception/scam.js";
 import { getClientIP } from "../../shared/rateLimit.ts";
 import { hasFullAccess } from "../../shared/entitlement.ts";
 
@@ -187,11 +188,38 @@ export default async function (req: Request): Promise<Response> {
     // asymmetry — are decided over the finished list, then everything is scored
     // together.
     const parameters = applyMoves(analyzed.parameters, text, lang);
+    const scored = scoreAnalysis(parameters, lang);
+
+    // A fraud message is not somebody defending themselves: there is no self in
+    // it for the markers to read, which is why "pay by gift card or be
+    // arrested" came back as honest. The fraud shapes are read on their own and
+    // set the reading when they are present — the same rule the share sheet
+    // uses, so one message never gets two different verdicts depending on where
+    // it was read.
+    const scam = detectScam(text, lang);
+    const deceit =
+      scam.band === "high"
+        ? Math.max(scored.deceit_score, 80)
+        : scam.band === "moderate"
+          ? Math.max(scored.deceit_score, 48)
+          : scored.deceit_score;
+
     const result = {
       ...analyzed,
       parameters,
       triggeredCount: parameters.filter((p) => p.triggered).length,
-      ...scoreAnalysis(parameters, lang),
+      ...scored,
+      deceit_score: deceit,
+      truth_score: 100 - Math.round((deceit / 90) * 100),
+      confidence: Math.round(10 + (deceit / 90) * 90),
+      summary: scam.band === "none" ? scored.summary : scam.summary,
+      // The shapes that fired, named the way a person would name them, so the
+      // app can say what to refuse: the payment, the deadline, the link.
+      scam: {
+        band: scam.band,
+        score: scam.score,
+        signals: scam.signals.map((s: any) => ({ id: s.id, label: s.label })),
+      },
     };
 
     // Only a finished analysis spends one of the allowance.
