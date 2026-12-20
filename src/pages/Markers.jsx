@@ -75,8 +75,14 @@ export default function Markers() {
       </h1>
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
         Every marker the engine checks, and the weight each one carries when it fires.
-        An unweighted marker counts once; the rest count as shown. Numbered to 97, with
-        88 and 90–95 retired.
+        An unweighted marker counts once; the rest count as shown.
+      </p>
+      {/* The numbering runs to 97 but only 90 markers exist, so the gaps are
+          stated rather than left to look like missing rows. */}
+      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+        The numbers run to 97, but seven of them are no longer used: <span className="text-foreground">88 and 90–95</span>.
+        Those markers were removed, not hidden — this list is read from the engine itself, so a marker
+        that exists always appears here. Used: 1–87, 89, 96, 97.
       </p>
 
       <div className="mt-5 flex flex-wrap gap-2 text-[11px]">
