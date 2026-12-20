@@ -4,7 +4,8 @@
     <string name="selection_service_label">Chip di Lies Buster</string>
     <!-- What Android shows before the person turns it on. It says plainly what
          is read and what is not. -->
-    <string name="selection_service_description">Una piccola moneta d\'oro resta sopra ogni app. Tocca un messaggio qualsiasi: si illumina d\'oro, e viene letto quel messaggio e solo quello. Nulla viene letto finché non tocchi un messaggio, e nulla viene analizzato senza di te.</string>
+    <string name="selection_service_description">Una piccola moneta d\'oro resta sopra ogni app. Tocca un messaggio qualsiasi: si illumina d\'oro, e viene letto quel messaggio e solo quello. Nulla viene letto finché non tocchi un messaggio, e nulla viene analizzato senza di te. Un messaggio che hai già letto conserva il suo punteggio quando torni indietro.</string>
+    <string name="selection_seal_label">Sigillo Lies Buster: %1$d</string>
     <!-- The pill itself, with the first words of the whole message. -->
     <string name="selection_chip_action">Analizza</string>
     <!-- The pill the instant it is tapped, before the app comes forward. -->

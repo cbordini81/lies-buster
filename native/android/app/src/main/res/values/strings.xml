@@ -12,7 +12,10 @@
     <string name="selection_service_label">Lies Buster chip</string>
     <!-- What Android shows before it is turned on. It says plainly what is read
          and what is not, because this is the screen that decides it. -->
-    <string name="selection_service_description">A small gold coin floats over every app. Touch any message and it lights up gold: that message, and only that message, is read. Nothing is read until you touch a message, and nothing is analysed without you.</string>
+    <string name="selection_service_description">A small gold coin floats over every app. Touch any message and it lights up gold: that message, and only that message, is read. Nothing is read until you touch a message, and nothing is analysed without you. A message you have already read keeps its score when you scroll back.</string>
+    <!-- The seal pinned beside a message already read: the number, for a screen
+         reader, since the disc itself is only a number. -->
+    <string name="selection_seal_label">Lies Buster seal: %1$d</string>
     <!-- The pill itself, with the first words of the whole message. -->
     <string name="selection_chip_action">Bust it</string>
     <!-- The pill the instant it is tapped, before the app comes forward. -->

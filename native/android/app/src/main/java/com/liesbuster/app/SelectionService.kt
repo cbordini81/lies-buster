@@ -162,6 +162,9 @@ class SelectionService : AccessibilityService() {
         // case the coin has to be taken down for.
         if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
             if (from == packageName) {
+                // Nothing of another app stays over this one: the coin steps
+                // aside and the seals go with it.
+                clearSeals()
                 if (isOurScreen(event)) hideCoin()
             } else {
                 showCoin()
@@ -187,6 +190,11 @@ class SelectionService : AccessibilityService() {
             AccessibilityEvent.TYPE_VIEW_SCROLLED -> {
                 cancelPendingTap()
                 hideChip()
+                // The chat has come to rest somewhere else: what is under the
+                // finger now may be a message already read, and each of those
+                // keeps its number. Asked a moment later, so a scroll still in
+                // flight is answered once instead of a dozen times.
+                scheduleSeals()
             }
             // A new screen is a new conversation: the same words in a different
             // chat must be offered again rather than held back as a repeat.
@@ -194,6 +202,9 @@ class SelectionService : AccessibilityService() {
                 cancelPendingTap()
                 lastOffered = null
                 hideChip()
+                // Seals belong to the screen they were drawn on.
+                clearSeals()
+                scheduleSeals()
             }
             else -> Unit
         }
@@ -480,6 +491,183 @@ class SelectionService : AccessibilityService() {
         } catch (e: Throwable) {
             0
         }
+    }
+
+    // ── The seals ─────────────────────────────────────────────────────────────
+    //
+    // A message that has been read keeps its number. When the screen comes to
+    // rest — a scroll stopping, a chat opening — the boxes the app is already
+    // showing are read again, and every block whose fingerprint is already in
+    // the store gets its seal back: the score, struck small in the brand's gold,
+    // pinned beside the message it belongs to. Scroll away and return, and the
+    // chats you have read stay annotated with what you already learned.
+    //
+    // A seal is drawn only for words that have already been read, and only where
+    // the words match exactly — the fingerprint of the text on screen is compared
+    // with the store, so a message nobody touched can never be marked, and a
+    // bubble that redraws into a different row cannot carry a score that belongs
+    // to another. Nothing is offered and nothing is asked for: no pill, no
+    // request, no allowance.
+    //
+    // This is the one place the screen is read with no finger on it, which is why
+    // the permission's own description says so. What is kept is a fingerprint and
+    // a number — never the words.
+    private val seals = HashMap<String, View>()
+    private val sealPass = Runnable { drawSeals() }
+    private var sealNodes = 0
+
+    private fun scheduleSeals(delay: Long = SEAL_SETTLE_MS) {
+        main.removeCallbacks(sealPass)
+        main.postDelayed(sealPass, delay)
+    }
+
+    private fun clearSeals() {
+        main.removeCallbacks(sealPass)
+        val manager = windowManager
+        if (manager == null) {
+            seals.clear()
+            return
+        }
+        for (view in seals.values) {
+            try {
+                if (view.isAttachedToWindow) manager.removeView(view)
+            } catch (e: Throwable) {
+                // A window that has already gone needs nothing.
+            }
+        }
+        seals.clear()
+    }
+
+    // The screen in front, asked as a window rather than as a point: the largest
+    // window belonging to another app is the one the person is looking at.
+    private fun frontRoot(): AccessibilityNodeInfo? {
+        var best: AccessibilityNodeInfo? = null
+        var bestArea = 0L
+        try {
+            val all = windows
+            if (all != null) {
+                for (window in all) {
+                    val candidate = try {
+                        window.root
+                    } catch (e: Throwable) {
+                        null
+                    } ?: continue
+                    val pkg = try {
+                        candidate.packageName?.toString()
+                    } catch (e: Throwable) {
+                        null
+                    }
+                    if (pkg == null || pkg == packageName) continue
+                    val box = try {
+                        Rect().also { window.getBoundsInScreen(it) }
+                    } catch (e: Throwable) {
+                        null
+                    } ?: continue
+                    val area = box.width().toLong() * box.height().toLong()
+                    if (area > bestArea) {
+                        bestArea = area
+                        best = candidate
+                    }
+                }
+            }
+        } catch (e: Throwable) {
+            // Fall through to the active window.
+        }
+        if (best != null) return best
+        val active = rootInActiveWindow ?: return null
+        return try {
+            if (active.packageName?.toString() == packageName) null else active
+        } catch (e: Throwable) {
+            active
+        }
+    }
+
+    private fun drawSeals() {
+        clearSeals()
+        val root = frontRoot() ?: return
+        sealNodes = 0
+        try {
+            collectSeals(root, 0)
+        } catch (e: Throwable) {
+            fault("The seals could not be read", e)
+        }
+    }
+
+    private fun collectSeals(node: AccessibilityNodeInfo, depth: Int) {
+        if (depth > MAX_DEPTH || sealNodes++ > SEAL_MAX_NODES || seals.size >= SEAL_MAX_SHOWN) return
+        // A field the person can type in is never a message and never sealed.
+        if (isSecret(node)) return
+        val words = wordsOf(node)
+        if (words.length in MIN_CHARS..MAX_NODE_CHARS) {
+            val score = SealStore.scoreOf(this, words)
+            if (score >= 0) pinSeal(SealStore.hash(words), score, boundsOf(node))
+        }
+        val children = childCountOf(node)
+        for (index in 0 until children) {
+            val child = childAt(node, index) ?: continue
+            collectSeals(child, depth + 1)
+        }
+    }
+
+    // One seal, pinned beside the message it belongs to — outside its right edge,
+    // or outside its left when that edge is off the screen. It takes no touches:
+    // it is an annotation on the chat, not a control over it, so a tap beside a
+    // sealed message still reaches the app underneath and the coin still reads it.
+    private fun pinSeal(key: String, score: Int, bounds: Rect?) {
+        if (bounds == null || bounds.width() <= 0 || bounds.height() <= 0) return
+        if (seals.containsKey(key) || seals.size >= SEAL_MAX_SHOWN) return
+        val manager = windowManager ?: return
+        val size = dp(SEAL_SIZE)
+        val screen = resources.displayMetrics
+        var x = bounds.right + dp(3)
+        if (x + size > screen.widthPixels) x = bounds.left - size - dp(3)
+        if (x < 0 || x + size > screen.widthPixels) return
+        val y = (bounds.top + (bounds.height() - size) / 2)
+            .coerceIn(0, maxOf(0, screen.heightPixels - size))
+        val view = buildSeal(score)
+        val params = WindowManager.LayoutParams(
+            size,
+            size,
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT
+        )
+        params.gravity = Gravity.TOP or Gravity.START
+        params.x = x
+        params.y = y - overlayTop()
+        try {
+            manager.addView(view, params)
+            seals[key] = view
+        } catch (e: Throwable) {
+            fault("A seal could not be shown", e)
+        }
+    }
+
+    // The number, struck in the brand's own metal: the same gold as the coin and
+    // the pill, small enough to sit beside a bubble without covering a word.
+    private fun buildSeal(score: Int): View {
+        val disc = TextView(this)
+        disc.text = score.toString()
+        disc.setTextColor(Color.parseColor("#0a0a0a"))
+        disc.textSize = 10f
+        disc.setTypeface(null, Typeface.BOLD)
+        disc.gravity = Gravity.CENTER
+        disc.background = GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            intArrayOf(
+                Color.parseColor("#f9e7ae"),
+                Color.parseColor("#dcb264"),
+                Color.parseColor("#b8832f")
+            )
+        ).apply {
+            shape = GradientDrawable.OVAL
+            setStroke(dp(1), Color.parseColor("#0a0a0a"))
+        }
+        disc.contentDescription = getString(R.string.selection_seal_label, score)
+        return disc
     }
 
     // ── The coin ──────────────────────────────────────────────────────────────
@@ -1069,6 +1257,10 @@ class SelectionService : AccessibilityService() {
             val shown = pending?.text
             if (shown != text) return@read
             SealStore.remember(this, text, v.deceit)
+            // The seal is pinned the moment the score is known, so the message
+            // just read carries its number from now on — including after the
+            // pill has gone.
+            scheduleSeals(SEAL_AFTER_READ_MS)
             count(KEY_VERDICTS)
             val app = appLabel(pending?.pkg)
             chipAction?.text = if (app.isEmpty()) {
@@ -1347,6 +1539,7 @@ class SelectionService : AccessibilityService() {
     override fun onInterrupt() {
         cancelPendingTap()
         hideChip()
+        clearSeals()
     }
 
     override fun onDestroy() {
@@ -1363,6 +1556,7 @@ class SelectionService : AccessibilityService() {
         listener = null
         hideCoin()
         hideChip()
+        clearSeals()
         chip = null
         chipAction = null
         chipLabel = null
@@ -1417,6 +1611,15 @@ class SelectionService : AccessibilityService() {
             out.put("lastErrorAt", prefs?.getLong(KEY_LAST_ERROR_AT, 0L) ?: 0L)
             return out.toString()
         }
+
+        // The seals: how long the screen is left to come to rest before it is
+        // read again, how soon a seal follows a score, how big it is drawn, and
+        // how much of the screen one pass may look at.
+        private const val SEAL_SETTLE_MS = 400L
+        private const val SEAL_AFTER_READ_MS = 160L
+        private const val SEAL_SIZE = 22
+        private const val SEAL_MAX_NODES = 900
+        private const val SEAL_MAX_SHOWN = 24
 
         // The coin: how big it is drawn, where it was left, and the file that
         // remembers it.
