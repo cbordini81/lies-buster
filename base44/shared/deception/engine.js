@@ -17,10 +17,12 @@ import {
   IT_MINIMIZATION_40, IT_EVASIVE_OPENINGS, IT_QUESTION_STARTERS,
   IT_CONTRADICTION_PAIRS, IT_COMMON_WORDS, IT_INVALIDATING_55,
   IT_CREDIBILITY_ATTACK_74, IT_ABSOLUTE_DENIAL_75, IT_CHARACTER_CLAIM_85,
-  PARAM_META_IT, IT_OPINIONS, IT_PREFIXES,
+  PARAM_META_IT,
 } from "./it.js";
 import { QUESTION_BACK_32, VICTIM_39_EXTRA, MINIMIZATION_40_EXTRA, CREDIBILITY_ATTACK_74_EXTRA, CONTROL_64_EXTRA, RESPONSIBILITY_59_EXTRA, NARRATIVE_EDITS_67_EXTRA, GUILT_37_FULL, VICTIM_39_FULL, VAGUE_CLOSURE_76_FULL, CHARACTER_CLAIM_85_EXTRA, MINIMIZATION_40_EXTRA2, MINIMIZATION_40_DISMISSAL, REASSURANCE_38_VOUCH, PRECISION_97_BEFORE, PRECISION_97_AFTER, UNNAMED_OFFENSE_87, NAMED_ACT_87, VICTIM_SCRIPT_89, CLOSURE_96, PERMANENCE_96, deflectionHits, narrativeEditLater } from "./extras.js";
-import { SEVERITY, COUNT_CAP } from "./severity.js";
+import { COUNT_CAP } from "./severity.js";
+// The finished score, from its one implementation.
+import { scoreAnalysis } from "./score.js";
 import {
   ES_CURSE_WORDS, ES_NEGATIVE_WORDS, ES_PAST_TENSE_IRREGULAR, ES_PET_NAMES,
   ES_TOPIC_WORDS_7, ES_WORDS_14, ES_PHRASES_11, ES_WORDS_15, ES_WORDS_16,
@@ -29,7 +31,7 @@ import {
   ES_MINIMIZATION_40, ES_EVASIVE_OPENINGS, ES_QUESTION_STARTERS,
   ES_CONTRADICTION_PAIRS, ES_COMMON_WORDS, ES_INVALIDATING_55,
   ES_CREDIBILITY_ATTACK_74, ES_ABSOLUTE_DENIAL_75, ES_CHARACTER_CLAIM_85,
-  PARAM_META_ES, ES_OPINIONS, ES_PREFIXES,
+  PARAM_META_ES,
 } from "./es.js";
 
 // ─── Merged word lists (English + Italian + Spanish) ─────────────
@@ -2460,40 +2462,17 @@ export function analyzeText(rawText, lang = "en") {
   }
 
   // ─── Scoring (language-agnostic) ─────────────────────────────
+  // The score is computed in exactly one place — score.js — and the weights in
+  // one place before it, severity.js. This used to hold its own copy of the
+  // formula, its own weight table and its own summary bands, which had already
+  // drifted from the ones the app actually ships. Calling the same function the
+  // backend functions call means there is nothing left to drift.
   const triggeredCount = params.filter((p) => p.triggered).length;
-  const weightedCount = params.reduce((sum, p) => sum + (p.count || 0) * (SEVERITY[p.number] || 1), 0);
-  const deceit_score = Math.min(90, +(weightedCount * 4.18).toFixed(1));
-  const truth_score = 100 - Math.round((deceit_score / 90) * 100);
-  const confidence = Math.round(10 + (deceit_score / 90) * 90);
 
-  const opinions = it ? IT_OPINIONS : es ? ES_OPINIONS : [
-    "Nothing here raises a red flag — the language reads as straightforward and consistent.",
-    "Only a few markers surfaced — this leans truthful but stay observant.",
-    "A moderate cluster of markers appeared — worth paying closer attention to.",
-    "A notable concentration of markers showed up — caution is warranted.",
-    "A concerning density of markers was detected — take this message seriously.",
-    "A condemning volume of markers fired — deception looks likely.",
-    "An overwhelming number of markers triggered — this strongly signals deceit.",
-  ];
-  const opinionIdx = weightedCount === 0 ? 0
-    : weightedCount <= 3 ? 1
-    : weightedCount <= 9 ? 2
-    : weightedCount <= 16 ? 3
-    : weightedCount <= 25 ? 4
-    : weightedCount <= 32 ? 5
-    : 6;
-
-  const prefixes = it ? IT_PREFIXES : es ? ES_PREFIXES : [
-    "The message shows no flagged markers.",
-    "A couple of linguistic and behavioral markers surfaced in this message.",
-    "A few linguistic and behavioral markers were flagged in this message.",
-    "Several linguistic and behavioral markers were flagged in this message.",
-  ];
-  const prefixIdx = weightedCount === 0 ? 0
-    : weightedCount <= 3 ? 1
-    : weightedCount <= 9 ? 2
-    : 3;
-  const summary = `${prefixes[prefixIdx]} ${opinions[opinionIdx]}`;
-
-  return { parameters: params, triggeredCount, weightedCount, total: params.length, truth_score, deceit_score, summary, confidence };
+  return {
+    parameters: params,
+    triggeredCount,
+    total: params.length,
+    ...scoreAnalysis(params, lang),
+  };
 }
