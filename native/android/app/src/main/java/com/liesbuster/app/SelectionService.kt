@@ -27,6 +27,7 @@ import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -306,6 +307,16 @@ class SelectionService : AccessibilityService() {
         // A tap on a seal belongs to the seal: it opens that message, and must not
         // also be read as a tap on the chat beside it.
         if (sealWindows.values.any { it.contains(x, y) }) return
+        // So does a tap on the pill. Without this, tapping it to open a reading
+        // also read whatever message happened to lie under the pill, and that
+        // stranger's message flashed gold as the app came forward.
+        if (chipBounds()?.contains(x, y) == true) return
+        // And so does a touch on the coin. The coin has its own gesture, and it
+        // reads on release, at the place the coin was actually let go. Letting the
+        // listener answer that same touch as well meant a coin dragged across a
+        // chat still offered the message it had started on — a pill for the wrong
+        // message, a third of a second after the right one.
+        if (coinBounds()?.contains(x, y) == true) return
         count(KEY_TAPS)
         val caught = caughtAt(x, y)
         if (caught == null) {
@@ -315,6 +326,21 @@ class SelectionService : AccessibilityService() {
         tapCaught = caught
         main.removeCallbacks(settleTap)
         main.postDelayed(settleTap, TAP_SETTLE_MS)
+    }
+
+    // Where the pill is on the screen right now, measured from the live view
+    // rather than from the position it was given, so a pill that grew when its
+    // answer arrived is measured at the size it actually is.
+    private fun chipBounds(): Rect? {
+        val view = chip ?: return null
+        if (!view.isAttachedToWindow) return null
+        val loc = IntArray(2)
+        return try {
+            view.getLocationOnScreen(loc)
+            Rect(loc[0], loc[1], loc[0] + view.width, loc[1] + view.height)
+        } catch (e: Throwable) {
+            null
+        }
     }
 
     private fun cancelPendingTap() {
@@ -637,17 +663,26 @@ class SelectionService : AccessibilityService() {
         if (bounds == null || bounds.width() <= 0 || bounds.height() <= 0) return
         if (seals.containsKey(key) || seals.size >= SEAL_MAX_SHOWN) return
         val manager = windowManager ?: return
-        val size = dp(SEAL_SIZE)
+        val disc = dp(SEAL_SIZE)
+        val touch = dp(SEAL_TOUCH)
+        val inset = (touch - disc) / 2
         val screen = resources.displayMetrics
-        var x = bounds.right + dp(3)
-        if (x + size > screen.widthPixels) x = bounds.left - size - dp(3)
-        if (x < 0 || x + size > screen.widthPixels) return
-        val y = (bounds.top + (bounds.height() - size) / 2)
-            .coerceIn(0, maxOf(0, screen.heightPixels - size))
+        // Where the stamp sits: beside the message, right edge first.
+        var discX = bounds.right + dp(3)
+        if (discX + disc > screen.widthPixels) discX = bounds.left - disc - dp(3)
+        if (discX < 0 || discX + disc > screen.widthPixels) return
+        val discY = (bounds.top + (bounds.height() - disc) / 2)
+            .coerceIn(0, maxOf(0, screen.heightPixels - disc))
+        // The window is what the finger has to find; the stamp is what it sees.
+        // They are not the same size, because a 22dp disc beside a bubble cannot
+        // be hit with a thumb — and a seal nobody can hit is a seal that does
+        // nothing at all.
+        val x = discX - inset
+        val y = discY - inset
         val view = buildSeal(score)
         val params = WindowManager.LayoutParams(
-            size,
-            size,
+            touch,
+            touch,
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                 WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
@@ -664,7 +699,7 @@ class SelectionService : AccessibilityService() {
             manager.addView(view, params)
             seals[key] = view
             sealAnchors[key] = Rect(bounds)
-            sealWindows[key] = Rect(x, y, x + size, y + size)
+            sealWindows[key] = Rect(x, y, x + touch, y + touch)
         } catch (e: Throwable) {
             fault("A seal could not be shown", e)
         }
@@ -677,6 +712,11 @@ class SelectionService : AccessibilityService() {
     private fun openSeal(key: String) {
         val anchor = sealAnchors[key] ?: return
         val caught = caughtAt(anchor.centerX(), anchor.centerY()) ?: return
+        // The seal must open the message it is stamped on. A chat that scrolled
+        // under the stamp since it was drawn leaves somebody else's words at that
+        // point, and opening them would put a stranger's message in the box under
+        // a number that is not theirs. The fingerprint decides, not the position.
+        if (SealStore.hash(caught.text) != key) return
         openAnalyser(caught.text)
     }
 
@@ -700,8 +740,17 @@ class SelectionService : AccessibilityService() {
             shape = GradientDrawable.OVAL
             setStroke(dp(1), Color.parseColor("#0a0a0a"))
         }
-        disc.contentDescription = getString(R.string.selection_seal_tap_label, score)
-        return disc
+        // The stamp is small; the thing the finger must find is not. The disc sits
+        // centred inside a window the size of a thumb, so tapping the number is as
+        // easy as tapping a button while the chat keeps its quiet annotation.
+        val holder = FrameLayout(this)
+        holder.addView(
+            disc,
+            FrameLayout.LayoutParams(dp(SEAL_SIZE), dp(SEAL_SIZE), Gravity.CENTER)
+        )
+        holder.contentDescription = getString(R.string.selection_seal_tap_label, score)
+        holder.isClickable = true
+        return holder
     }
 
     // ── The coin ──────────────────────────────────────────────────────────────
@@ -865,6 +914,20 @@ class SelectionService : AccessibilityService() {
     // The centre of the coin, in the screen's own coordinates — asked of the view
     // rather than worked out from the window's position, so no status bar, inset
     // or ROM can ever shift the read onto a different message.
+    // Where the coin is on the screen right now, so the listener can leave a
+    // touch that belongs to the coin alone.
+    private fun coinBounds(): Rect? {
+        val view = coin ?: return null
+        if (!view.isAttachedToWindow) return null
+        val loc = IntArray(2)
+        return try {
+            view.getLocationOnScreen(loc)
+            Rect(loc[0], loc[1], loc[0] + view.width, loc[1] + view.height)
+        } catch (e: Throwable) {
+            null
+        }
+    }
+
     private fun coinCentre(): Pair<Int, Int>? {
         val view = coin ?: return null
         val loc = IntArray(2)
@@ -1911,7 +1974,10 @@ class SelectionService : AccessibilityService() {
         // how much of the screen one pass may look at.
         private const val SEAL_SETTLE_MS = 400L
         private const val SEAL_AFTER_READ_MS = 160L
+        // What the stamp looks like, and what the finger has to hit. A thumb is
+        // not a pointer: 44dp is the smallest thing a person can reliably tap.
         private const val SEAL_SIZE = 22
+        private const val SEAL_TOUCH = 44
         private const val SEAL_MAX_NODES = 900
         private const val SEAL_MAX_SHOWN = 24
 
