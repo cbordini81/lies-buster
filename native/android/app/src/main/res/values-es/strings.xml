@@ -14,6 +14,7 @@
          sueltas sobre algo que no es un mensaje. -->
     <string name="selection_coin_label">Moneda de Lies Buster</string>
     <string name="selection_coin_hint">Desliza la moneda sobre un mensaje</string>
+    <string name="selection_press_one_hint">Un mensaje a la vez: toca una sola burbuja</string>
     <!-- Said when a picture or a file is shared with no words beside it. -->
     <string name="no_text_to_read">Esa compartición no tiene texto que leer</string>
     <!-- Shown when the phone cannot build a web view at all. -->

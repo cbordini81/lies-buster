@@ -871,10 +871,10 @@ class SelectionService : AccessibilityService() {
     }
 
     // Nothing under the coin. Said in the pill, once, in the app's own words.
-    private fun showHint(anchor: Rect?) {
+    private fun showHint(anchor: Rect?, message: String? = null) {
         val manager = windowManager ?: return
         val view = chip ?: buildChip().also { chip = it }
-        chipAction?.text = getString(R.string.selection_coin_hint)
+        chipAction?.text = message ?: getString(R.string.selection_coin_hint)
         chipLabel?.text = ""
         val params = buildParams(anchor)
         val fresh = !view.isAttachedToWindow
@@ -899,7 +899,12 @@ class SelectionService : AccessibilityService() {
 
     // ── The pill ──────────────────────────────────────────────────────────────
 
+    // Set when a press was refused for being a whole conversation rather than
+    // one message, so the refusal can be explained instead of silent.
+    private var refusedAsChat = false
+
     private fun offerSelection(event: AccessibilityEvent) {
+        refusedAsChat = false
         // The whole message under the finger is asked FIRST, whatever the event
         // was — a tap, a long press, a selection. That order is the whole point:
         // a long press in WhatsApp and Instagram selects the word under the
@@ -910,12 +915,18 @@ class SelectionService : AccessibilityService() {
         // The web view's own range is asked second: Gmail and Outlook draw mail
         // in a WebView, which reports the words on the event rather than on a
         // node the service can walk.
-        val text = listOfNotNull(messageUnderFinger(event), selectionFrom(event))
+        val found = listOfNotNull(messageUnderFinger(event), selectionFrom(event))
             .firstOrNull { it.length >= MIN_CHARS }
-            // Nothing in this event: the touch listener answers it instead, with
-            // the message under the point. Cancelling here would silence a tap on
-            // a clickable control that carries no words of its own.
-            ?: return
+        if (found == null) {
+            // The press landed on a whole conversation rather than on one
+            // message. Saying so teaches the gesture in a second; staying silent
+            // made the coin look broken in exactly the apps people care about.
+            // Any other empty press is left to the touch listener, which answers
+            // it with the message under the point.
+            if (refusedAsChat) showHint(anchorFor(event), getString(R.string.selection_press_one_hint))
+            return
+        }
+        val text = found
         cancelPendingTap()
         if (text == lastOffered) return
         lastOffered = text
@@ -1053,8 +1064,14 @@ class SelectionService : AccessibilityService() {
         visited = 0
         collectMessages(node, depth, found)
         if (found.isEmpty()) return null
-        if (isTall(node) && found.size > 1) return null
-        if (found.size > MAX_PARTS) return null
+        if (isTall(node) && found.size > 1) {
+            refusedAsChat = true
+            return null
+        }
+        if (found.size > MAX_PARTS) {
+            refusedAsChat = true
+            return null
+        }
         // What the person can actually see wins. Chats routinely keep a second,
         // invisible copy of a message for search and for screen readers, and it
         // is often the longer of the two — offering it would hand over words
@@ -1681,9 +1698,11 @@ class SelectionService : AccessibilityService() {
         // four was not enough to reach it. Held by the chip suite.
         private const val MAX_CLIMB = 6
 
-        // The longest a single block may be and still be a message. Longer than
-        // this is a thread or a document, not one bubble.
-        private const val MAX_NODE_CHARS = 2000
+        // The longest a single block may be and still be a message — the same
+        // 20,000 the analyser on the website accepts, so a long email reads on
+        // the phone exactly as it does on the site. The old 2,000 refused a
+        // three-page mail that the website would have read without complaint.
+        private const val MAX_NODE_CHARS = 20000
 
         // How many message-sized blocks one bubble can hold: the body, a quoted
         // reply, a sender's name, a subject line. More than this is a list.

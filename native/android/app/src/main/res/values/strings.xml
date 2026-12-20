@@ -24,6 +24,8 @@
          what it says when it is let go over something that is not a message. -->
     <string name="selection_coin_label">Bust it coin</string>
     <string name="selection_coin_hint">Slide the coin onto a message</string>
+    <!-- Shown when a press landed on a whole conversation instead of one message. -->
+    <string name="selection_press_one_hint">One message at a time — press a single bubble</string>
 
     <!-- Shown when the phone cannot build a web view at all, which is the one
          launch fault that used to close the app with nothing said. -->
