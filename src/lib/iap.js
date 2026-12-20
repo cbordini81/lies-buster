@@ -107,11 +107,40 @@ async function verify(transaction) {
   return data;
 }
 
+// The value Play records on the purchase so the token can be tied to the member
+// who paid for it: a one-way hash of the account id, because Play forbids
+// anything personal in it. The server computes the same hash from the signed-in
+// account (base44/shared/googlePlay.ts) — the two must stay identical.
+async function purchaseAccountId() {
+  try {
+    const me = await base44.auth.me();
+    if (!me?.id) return "";
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(me.id)));
+    return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  } catch (e) {
+    // A member we cannot name buys an untied purchase; the server still checks
+    // that nobody else has claimed the token.
+    return "";
+  }
+}
+
 export async function purchasePlan(plan) {
   const shell = store();
   if (!shell) throw new Error("In-app purchase is not available in this build");
   const productId = STORE_PRODUCTS[plan];
   if (!productId) throw new Error("Unknown plan");
+  // Told to the shell before the sheet opens, so the purchase is recorded
+  // against this member. Builds without the method still buy, untied.
+  if (typeof shell.setPurchaseAccount === "function") {
+    const accountId = await purchaseAccountId();
+    if (accountId) {
+      try {
+        await shell.setPurchaseAccount(accountId);
+      } catch (e) {
+        // Never stop a purchase over this: the token is still checked below.
+      }
+    }
+  }
   const answer = await shell.purchase(productId);
   // A cancelled sheet and a payment the store has yet to confirm carry no
   // transaction to check, and neither is a failure worth an error on screen.

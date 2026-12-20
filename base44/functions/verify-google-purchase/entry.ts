@@ -6,6 +6,7 @@ import {
   getSubscription,
   acknowledgeSubscription,
   findVoidedPurchase,
+  playAccountId,
   playConfigured,
   readSubscription,
 } from '../../shared/googlePlay.ts';
@@ -94,6 +95,20 @@ export default async function (req) {
     const expiresAt = read.expiresAt;
     if (!expiresAt || expiresAt <= Date.now()) {
       return Response.json({ active: false, error: 'That subscription has expired' }, { status: 400 });
+    }
+
+    // The token must belong to the account that bought it. The Android shell
+    // writes a hash of the buyer's id onto the purchase, Google keeps it, and it
+    // is compared here — so a token copied from another phone opens nothing,
+    // even before anybody has claimed it. A purchase made before this was in
+    // place carries no id and falls back to the claim check below.
+    const buyer = await playAccountId(user.id);
+    if (read.obfuscatedAccountId && read.obfuscatedAccountId !== buyer) {
+      console.error('Play purchase was made under another account');
+      return Response.json(
+        { active: false, error: 'This purchase belongs to another account' },
+        { status: 400 }
+      );
     }
 
     // One purchase belongs to one member. A token another account already

@@ -97,10 +97,29 @@ export function readSubscription(subscription: Record<string, unknown>) {
     // to anybody but the owner checking the shop.
     purchaseType: String((subscription as any)?.purchaseType || ''),
     orderId: String((subscription as any)?.latestOrderId || ''),
+    // The account the purchase was made under, as Play recorded it. This is the
+    // only thing that ties a token to the person who paid for it.
+    obfuscatedAccountId: String(
+      (subscription as any)?.externalAccountIdentifiers?.obfuscatedExternalAccountId || ''
+    ),
     productId: ours.length ? String(ours[0].productId) : '',
     plan: ours.length ? PLAY_PRODUCTS[String(ours[0].productId)] : '',
     expiresAt,
   };
+}
+
+// The value the Android shell writes onto a purchase, so the token can be tied
+// to the member who paid for it. It is a one-way hash of the account id: Play
+// requires the id to be obfuscated and forbids anything personal in it, and a
+// hash can be checked without the account id ever leaving this app. The same
+// hash is computed in src/lib/iap.js — the two must stay identical, or every
+// purchase would look like somebody else's.
+export async function playAccountId(userId) {
+  const digest = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(String(userId))
+  );
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 function base64Url(input) {

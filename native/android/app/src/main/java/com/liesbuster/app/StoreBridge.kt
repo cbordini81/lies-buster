@@ -35,6 +35,12 @@ class StoreBridge(context: Context, private val activity: Activity) {
 
     private var pending: ((Boolean, String) -> Unit)? = null
 
+    // A one-way hash of the member who is buying, written onto the purchase so
+    // Google records who paid. The server compares it with the signed-in
+    // account and refuses a token that carries somebody else's. Blank until the
+    // page sets it, which simply leaves the purchase untied.
+    private var purchaseAccount = ""
+
     private val listener = PurchasesUpdatedListener { result, purchases ->
         val done = pending ?: return@PurchasesUpdatedListener
         pending = null
@@ -89,6 +95,10 @@ class StoreBridge(context: Context, private val activity: Activity) {
                     val productId = args.firstOrNull()
                     if (productId == null) done(false, error("No plan was named"))
                     else launch(productId, done)
+                }
+                "setPurchaseAccount" -> {
+                    purchaseAccount = args.firstOrNull().orEmpty().take(64)
+                    done(true, "true")
                 }
                 "restore" -> restore(done)
                 "introOfferEligible" -> {
@@ -225,7 +235,7 @@ class StoreBridge(context: Context, private val activity: Activity) {
         detail: ProductDetails,
         offer: ProductDetails.SubscriptionOfferDetails?
     ): BillingResult {
-        val flow = BillingFlowParams.newBuilder()
+        val builder = BillingFlowParams.newBuilder()
             .setProductDetailsParamsList(
                 listOf(
                     BillingFlowParams.ProductDetailsParams.newBuilder()
@@ -234,8 +244,11 @@ class StoreBridge(context: Context, private val activity: Activity) {
                         .build()
                 )
             )
-            .build()
-        return client.launchBillingFlow(activity, flow)
+        // Ties this purchase to the member making it. Play stores it on the
+        // subscription and hands it back with the token, so the server can tell
+        // whose money it was.
+        if (purchaseAccount.isNotBlank()) builder.setObfuscatedAccountId(purchaseAccount)
+        return client.launchBillingFlow(activity, builder.build())
     }
 
     // Everything this Google account already owns, so a membership bought on

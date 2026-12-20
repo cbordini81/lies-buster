@@ -260,6 +260,11 @@ function auditAppSwift(file) {
       '? window.LiesBusterNative.deviceId()',
       ': "";',
       'if (nativeId) window.__lbDeviceId = String(nativeId);',
+      // The Play purchase is tied to the buyer: Android records a hash of the
+      // member's id on the subscription so the server can refuse a token that
+      // carries somebody else's. iOS has no equivalent — StoreKit signs its own
+      // transaction and the App Store path uses appAccountToken instead.
+      'setPurchaseAccount: function (accountId) { return call("setPurchaseAccount", [accountId]); },',
     ];
     check(
       injectedOnly.length === expectedInjectedOnly.length &&
