@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Zap, Keyboard } from "lucide-react";
-import { APP_STORE_URL } from "@/components/AppStoreBadge";
 import { isNativeMobileApp } from "@/lib/nativeApp";
 import { oneTapAccessOn } from "@/lib/oneTapAccess";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -24,6 +23,10 @@ const COPY = {
     keyboardBtn: "Turn on the keyboard",
     check: "Check this build",
     allow: "Allow Lies Buster",
+    steps: [
+      "iPhone: Settings → General → Keyboard → Keyboards → Add New Keyboard → Lies Buster, then allow Full Access.",
+      "Android: Settings → Accessibility → Lies Buster → On.",
+    ],
     android: {
       sub: "Tap any message, in any app. It lights up gold, and a pill appears with it — one tap on that pill and the message is here, ready to read. Hold the coin instead and it reads the whole conversation.",
       on: "On. Tap any message, in any app.",
@@ -54,6 +57,10 @@ const COPY = {
     keyboardBtn: "Attiva la tastiera",
     check: "Controlla questa versione",
     allow: "Consenti Lies Buster",
+    steps: [
+      "iPhone: Impostazioni → Generali → Tastiera → Tastiere → Aggiungi nuova tastiera → Lies Buster, poi consenti Accesso completo.",
+      "Android: Impostazioni → Accessibilità → Lies Buster → Attiva.",
+    ],
     android: {
       sub: "Tocca un messaggio qualsiasi, in qualsiasi app. Si illumina d'oro e compare una pillola: un tocco sulla pillola e il messaggio è qui, pronto da leggere. Tieni premuta la moneta e legge invece tutta la conversazione.",
       on: "Attivo. Tocca un messaggio qualsiasi, in qualsiasi app.",
@@ -84,6 +91,10 @@ const COPY = {
     keyboardBtn: "Activar el teclado",
     check: "Comprobar esta versión",
     allow: "Permitir Lies Buster",
+    steps: [
+      "iPhone: Ajustes → General → Teclado → Teclados → Añadir nuevo teclado → Lies Buster, y luego permite Acceso completo.",
+      "Android: Ajustes → Accesibilidad → Lies Buster → Activar.",
+    ],
     android: {
       sub: "Toca cualquier mensaje, en cualquier app. Se ilumina en oro y aparece una píldora: un toque en la píldora y el mensaje está aquí, listo para leer. Mantén pulsada la moneda y lee toda la conversación.",
       on: "Activado. Toca cualquier mensaje, en cualquier app.",
@@ -113,11 +124,7 @@ export default function OneTapPanel() {
   const text = COPY[lang] || COPY.en;
   const native = isNativeMobileApp();
   const android = typeof navigator !== "undefined" && /Android/i.test(navigator.userAgent || "");
-  // Where the button on a computer leads: the store listing for the phone this
-  // visitor is most likely to carry, because that is where the permission is.
-  const storeUrl = android
-    ? "https://play.google.com/store/apps/details?id=com.liesbuster.app"
-    : APP_STORE_URL;
+
 
   // The chip's real state, asked of the phone. It is only meaningful on Android:
   // iOS has no accessibility service, so nothing there answers and nothing here
@@ -150,6 +157,10 @@ export default function OneTapPanel() {
   // The disclosure is read before the phone's Accessibility screen is opened:
   // Play requires it in the app, before the switch, not after it.
   const [disclosing, setDisclosing] = useState(false);
+  // On a computer there is no permission to switch on — the switch and the
+  // keyboard belong to the phone — so the same gold button opens the exact path
+  // to that switch instead of sending the person off to another page.
+  const [showSteps, setShowSteps] = useState(false);
   const readChip = () => {
     try {
       setChipOn(!!window.LiesBusterOneTap?.chipEnabled());
@@ -245,21 +256,27 @@ export default function OneTapPanel() {
             </button>
           )}
           {/* A computer has no permission of its own to grant — the switch and
-              the keyboard live in the phone app. So the button here is the door
-              that puts that app in the person's hands, and it is a real button,
-              pressed in one tap, not a sentence telling them to go and read
-              something. On the phone the same gold button opens the permission
-              screen itself. */}
+              the keyboard belong to the phone — so the same gold button opens
+              the exact path to that switch, right there in the card. On the
+              phone the button opens the permission screen itself. */}
           {!native && (
-            <a
-              href={storeUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-3 inline-flex items-center gap-2 rounded-lg bg-gradient-to-b from-gold-light via-gold to-gold-deep px-3 py-2 text-[13px] font-semibold text-neutral-950 active:scale-95"
-            >
-              <Zap className="h-3.5 w-3.5" />
-              {text.allow}
-            </a>
+            <>
+              <button
+                type="button"
+                onClick={() => setShowSteps((open) => !open)}
+                className="mt-3 inline-flex items-center gap-2 rounded-lg bg-gradient-to-b from-gold-light via-gold to-gold-deep px-3 py-2 text-[13px] font-semibold text-neutral-950 active:scale-95"
+              >
+                <Zap className="h-3.5 w-3.5" />
+                {text.allow}
+              </button>
+              {showSteps && (
+                <ul className="mt-3 space-y-1.5 rounded-xl border border-neutral-800 bg-neutral-950/60 p-3 text-[12px] leading-relaxed text-neutral-300">
+                  {text.steps.map((step) => (
+                    <li key={step}>{step}</li>
+                  ))}
+                </ul>
+              )}
+            </>
           )}
           {/* One tap, and the phone answers for itself: the shell reads its own
               installed bundle and says whether this build carries the share

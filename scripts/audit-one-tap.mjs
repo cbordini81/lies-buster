@@ -125,8 +125,10 @@ check('the analyser is the only screen that carries it',
 // The card must never be inert and must never send the person off to read
 // instructions: it carries the button that grants the access, on every platform.
 check('a computer gets the gold button itself, not a link to a page',
-  PANEL.includes('{text.allow}') && PANEL.includes('href={storeUrl}'));
-check('no instructions page is offered in place of the button',
+  PANEL.includes('{text.allow}') && PANEL.includes('setShowSteps((open) => !open)'));
+check('pressing it gives the exact path to the switch',
+  PANEL.includes('{text.steps.map('));
+check('no page is offered in place of the button',
   !PANEL.includes('/check-a-message'));
 
 console.log('\n4. Mutation: is the suite known to bite?\n');
