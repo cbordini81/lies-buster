@@ -12,6 +12,7 @@ import { useLanguage, useTranslation } from "@/lib/i18n/LanguageContext";
 import AmbientMusic from "@/components/AmbientMusic";
 import { positionLabel, orientationLabel } from "@/lib/tarotLabels";
 import { isGibberish } from "@/lib/tarotGibberish";
+import { playClickSound } from "@/lib/clickSound";
 
 // The panel the whole reading sits on is a pale silver marble with violet veins
 // running through it. The reader cards stay plain white on top of it, so the
@@ -210,6 +211,9 @@ export default function TarotReading() {
   // to the one who gave it. Choosing another takes it off the table: a new
   // question is asked of the new reader, never answered by the old reading.
   const chooseDeck = (key) => {
+    // Every press on a reader answers with the app's press sound, the same click
+    // the Analyze button plays — even when the reader is the one already chosen.
+    playClickSound();
     if (key === deck) return;
     setDeck(key);
     setDrawn(null);
