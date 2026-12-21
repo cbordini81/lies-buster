@@ -364,9 +364,14 @@ export default function TarotReading() {
           }
           {reading &&
         <>
-              <Card className="p-5 rounded-2xl border-violet-200/70 bg-violet-50/30 shadow-sm">
-                <p className="text-xs font-semibold uppercase tracking-wide text-violet-600 mb-2">{t("tarot.overview")}</p>
-                <p className="text-[15px] leading-relaxed text-violet-900">{reading.overview}</p>
+              {/* A solid violet panel, not a translucent one: violet-50 at 30%
+                  let the dark page straight through and turned this card into a
+                  grey box holding dark-violet text. The surface is fixed here and
+                  the words are set in the bright end of the same purple, so the
+                  overview reads at a glance in either theme. */}
+              <Card className="p-5 rounded-2xl border-violet-500/40 bg-violet-950 shadow-sm">
+                <p className="text-xs font-semibold uppercase tracking-wide text-violet-300 mb-2">{t("tarot.overview")}</p>
+                <p className="text-[15px] leading-relaxed text-violet-100">{reading.overview}</p>
               </Card>
 
               <div className="space-y-2.5">
