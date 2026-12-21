@@ -90,6 +90,7 @@ const cases = [
   ['Android, switch on and a message came in → card hidden', { native: true, android: true, chipOn: true, broughtIn: true }, true],
   ['iPhone, nothing brought in → card shown', { native: true, android: false, chipOn: false, broughtIn: false }, false],
   ['iPhone, a message came in → card hidden', { native: true, android: false, chipOn: false, broughtIn: true }, true],
+  ['iPhone, the keyboard button was pressed → card hidden', { native: true, android: false, chipOn: false, broughtIn: false, keyboardAsked: true }, true],
   ['iPhone never hides on the Android switch alone', { native: true, android: false, chipOn: true, broughtIn: false }, false],
 ];
 
@@ -101,9 +102,11 @@ for (const [label, input, expected] of cases) {
 console.log('\n3. The panel is wired to that rule, safely\n');
 
 check('the panel asks the rule that was just run',
-  PANEL.includes('oneTapAccessOn({ native, android, chipOn, broughtIn })'));
+  PANEL.includes('oneTapAccessOn({ native, android, chipOn, broughtIn, keyboardAsked })'));
 check('the panel reads the mark the hand-off writes',
   PANEL.includes('lb-brought-in'));
+check('the panel records the keyboard button being pressed, and hides on it',
+  PANEL.includes('lb-keyboard-asked') && PANEL.includes('setKeyboardAsked(true)'));
 check('the panel returns nothing when the access is on',
   PANEL.includes('if (accessOn) return null;'));
 
