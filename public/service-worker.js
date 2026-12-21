@@ -22,11 +22,13 @@
 // sentence saying the connection is gone. The app's own code is never served
 // from the cache, so this cannot make the app stale.
 
-const OFFLINE_CACHE = "lb-offline-v1";
+const OFFLINE_CACHE = "lb-offline-v2";
 const OFFLINE_URL = "/offline.html";
-// The mark is a local file on purpose: an offline screen that fetched its logo
-// from the media host would be a broken image precisely when it is needed.
-const OFFLINE_ASSETS = [OFFLINE_URL, "/offline-logo.png"];
+// One file, and one file only: the mark is drawn from inside the page itself,
+// so the screen needs no second request and nothing can arrive broken. An
+// offline screen that fetched its logo from the media host would be a broken
+// image precisely when it is needed.
+const OFFLINE_ASSETS = [OFFLINE_URL];
 
 // How long a navigation may wait for the network before the offline screen is
 // shown. A phone on a dying signal can leave a request hanging for half a
