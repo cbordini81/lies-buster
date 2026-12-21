@@ -88,7 +88,11 @@ export default function useExpertOpinion(result, subjectName) {
           const code = e?.response?.data?.errorCode;
           if (code === "subscription_required") setState(LOCKED);
           else if (code === "rate_limited" || status === 429) setState(LIMITED);
-          else if (code === "no_analysis" || status === 401) setState(ORPHAN);
+          // Only the backend's own "no reading on record" is an orphan. A bare
+          // 401 is a session the request never carried — the app resumed, the
+          // token expired — and calling that "the reading is gone" told people
+          // their reading had been deleted when asking again would have worked.
+          else if (code === "no_analysis") setState(ORPHAN);
           else setState(FAILED);
         });
 

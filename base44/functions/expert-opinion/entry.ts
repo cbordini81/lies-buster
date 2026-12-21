@@ -3,6 +3,7 @@ import { hasFullAccess } from '../../shared/entitlement.ts';
 import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
 import { hashKey, guestSeeds } from '../../shared/guestKeys.ts';
 import { THEMES, topThemes, type Lang } from '../../shared/deceptionThemes.ts';
+import { sampleCount, sampleAt } from '../../shared/deception/samples.js';
 import { openingFor } from '../../shared/expertOpenings.ts';
 import { compassionRule } from '../../shared/compassion.ts';
 
@@ -215,7 +216,7 @@ export default async function(req) {
     try { user = await base44.auth.me(); } catch {}
     if (!user?.id) {
       // A visitor is allowed the opinion for a reading they actually ran, and the
-      // reading is the proof. Four ways of proving it, in order of precision:
+      // reading is the proof. Five ways of proving it, in order of precision:
       //
       //  1. the id of the analysis itself, which cannot drift from it;
       //  2. the record the free allowance is counted from, which is filed for
@@ -225,7 +226,11 @@ export default async function(req) {
       //  3. that record under the browser's own name, for a caller that sends no
       //     device key;
       //  4. that record under the address it was filed from, for a browser that
-      //     keeps no name of its own at all.
+      //     keeps no name of its own at all;
+      //  5. the reading itself, by the words in it, for a member whose session
+      //     dropped before this request;
+      //  6. one of the app's own sample messages, which is a reading the visitor
+      //     was shown before they had anything to paste.
       //
       // A day, not ten minutes. The opinion used to be refused unless the
       // analysis was under ten minutes old, which turned the card's own "try
@@ -262,7 +267,41 @@ export default async function(req) {
           { ip_key: ipKey, created_date: { $gte: since } },
           { limit: 1 }
         );
-        return !!(fromAddress?.items?.length);
+        if (fromAddress?.items?.length) return true;
+        //  5. the reading itself, by the words in it. A member whose session
+        //     dropped between the analysis and this request — the app resumed, a
+        //     web view that lost its token, a phone that cleared its storage —
+        //     ran a reading that is on record under the account that ran it, and
+        //     a browser that keeps neither of its own names leaves no other trace
+        //     at all. The words are what the opinion is written about, so a
+        //     reading that really was run and filed in the last day is proof
+        //     enough. Without this the person got their score and a card saying
+        //     the reading was gone, which is the one answer this app must never
+        //     give.
+        const words = text.trim();
+        if (words) {
+          const filedGuest = await base44.asServiceRole.entities.GuestAnalysis.filter(
+            { text: words, created_date: { $gte: since } },
+            { limit: 1 }
+          );
+          if (filedGuest?.items?.length) return true;
+          const filedMember = await base44.asServiceRole.entities.Analysis.filter(
+            { text: words, created_date: { $gte: since } },
+            { limit: 1 }
+          );
+          if (filedMember?.items?.length) return true;
+          //  6. one of the app's own sample messages. The sample is what a
+          //     visitor with nothing to paste is shown, and it is the app's own
+          //     text, not theirs: nothing is filed for it, so it had no proof at
+          //     all and its opinion was refused as a reading that no longer
+          //     existed — on the very first thing a new visitor taps. The set is
+          //     fixed and small, and the hourly limit still bounds it.
+          const count = sampleCount(lang);
+          for (let i = 0; i < count; i++) {
+            if (sampleAt(lang, i) === words) return true;
+          }
+        }
+        return false;
       };
       // The reading is filed by the analyser a heartbeat before this is asked
       // for, because the opinion is wanted the instant the verdict lands. A
