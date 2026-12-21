@@ -9,14 +9,20 @@
 //     until the phone itself says the switch is on.
 //   - The iPhone carries the share sheet and the keyboard. Neither can be read
 //     from inside the app, so the card stays until the proof arrives: a message
-//     that actually came in from another app, or the person being taken to the
-//     screen that turns the keyboard on.
+//     that actually came in from another app, which is the only sign that Full
+//     Access was really granted. Being taken to the settings screen is not that
+//     sign — the switch there can be left off — so the words stay until the
+//     access has been used.
 //   - A computer grants nothing and can never grant anything, so the card never
 //     leaves it. There the card IS the feature: the only place that says a
 //     message can be shared straight in. Hiding it there takes the share route
 //     away from the person who needs it most.
-export function oneTapAccessOn({ native, android, chipOn, broughtIn, keyboardAsked }) {
+export function oneTapAccessOn({ native, android, chipOn, broughtIn }) {
   if (native && android) return !!chipOn;
-  if (native) return !!(broughtIn || keyboardAsked);
+  // On the iPhone only a message that actually came through the keyboard or the
+  // share sheet proves Full Access. Being taken to the settings screen proves
+  // nothing: the switch there can be left off, so the card stays until the
+  // access has been used. Once it has, every word of it goes.
+  if (native) return !!broughtIn;
   return false;
 }

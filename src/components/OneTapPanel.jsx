@@ -151,9 +151,7 @@ export default function OneTapPanel() {
   // the keyboard on. iOS does not let an app read whether a keyboard extension
   // is enabled, so the tap itself is the answer — and it is remembered, so the
   // card never comes back to ask the same thing again.
-  const [keyboardAsked, setKeyboardAsked] = useState(() => {
-    try { return window.localStorage.getItem("lb-keyboard-asked") === "1"; } catch (e) { return false; }
-  });
+
   // The disclosure is read before the phone's Accessibility screen is opened:
   // Play requires it in the app, before the switch, not after it.
   const [disclosing, setDisclosing] = useState(false);
@@ -215,7 +213,7 @@ export default function OneTapPanel() {
   // itself, and on the iPhone the hand-off is the proof. A computer is never part
   // of that question — the card stays there, because it is the only place that
   // says a message can be shared straight in.
-  const accessOn = oneTapAccessOn({ native, android, chipOn, broughtIn, keyboardAsked });
+  const accessOn = oneTapAccessOn({ native, android, chipOn, broughtIn });
   if (accessOn) return null;
 
   return (
@@ -241,12 +239,9 @@ export default function OneTapPanel() {
             <button
               type="button"
               onClick={() => {
-                // The button has done its job the moment it is pressed: the
-                // phone is going to the screen that turns the keyboard on.
-                // Recorded before the jump, and the card leaves at once, so a
-                // person who has done what it asked is never asked again.
-                try { window.localStorage.setItem("lb-keyboard-asked", "1"); } catch (e) {}
-                setKeyboardAsked(true);
+                // The phone goes to the screen that turns the keyboard on. The
+                // card does not leave on that alone: only Full Access, proven by
+                // a message that actually came in, takes its words away.
                 try { window.LiesBusterKeyboard.openSettings(); } catch (e) {}
               }}
               className="mt-3 inline-flex items-center gap-2 rounded-lg bg-gradient-to-b from-gold-light via-gold to-gold-deep px-3 py-2 text-[13px] font-semibold text-neutral-950 active:scale-95"
