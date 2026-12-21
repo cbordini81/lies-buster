@@ -120,6 +120,7 @@ const es = {
   // Tarot
   "tarot.heading": "Lectura de Tarot",
   "tarot.subheading": "Saca las cartas y deja que hablen a tu pregunta.",
+  "tarot.fool.overview": "Las cartas tienen sentido del humor. Has sacado El Loco: las cartas piden una pregunta de verdad antes de responder.",
   "tarot.questionLabel": "Tu pregunta",
   "tarot.questionPlaceholder": "No tengas miedo... respira y solo pregunta. Estamos aquí para ti.",
   "tarot.deckLabel": "Elige una baraja",

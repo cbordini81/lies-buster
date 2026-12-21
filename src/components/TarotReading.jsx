@@ -11,6 +11,7 @@ import TarotCardFace from "@/components/tarot/TarotCardFace";
 import { useLanguage, useTranslation } from "@/lib/i18n/LanguageContext";
 import AmbientMusic from "@/components/AmbientMusic";
 import { positionLabel, orientationLabel } from "@/lib/tarotLabels";
+import { isGibberish } from "@/lib/tarotGibberish";
 
 // The panel the whole reading sits on is a pale silver marble with violet veins
 // running through it. The reader cards stay plain white on top of it, so the
@@ -126,6 +127,21 @@ export default function TarotReading() {
     setFollowUpLoading(false);
     setFollowUpResult(null);
     setFollowUpError("");
+
+    // Keyboard mashing is not a question. The cards answer it with The Fool and
+    // nothing is spent, gated or saved.
+    if (isGibberish(question)) {
+      const deckCards = DECKS[deck]?.cards || [];
+      const fool = deckCards.find((c) => /fool|mat\b/i.test(c.name)) || deckCards[0];
+      setDrawn({
+        spread,
+        deck,
+        cards: [{ ...fool, orientation: "upright", position: SPREADS[spread].positions[0] }]
+      });
+      setReading({ overview: t("tarot.fool.overview"), cards: [], guidance: "" });
+      setLoading(false);
+      return;
+    }
 
     const def = SPREADS[spread];
     const cards = drawCards(deck, def.count).map((c, i) => ({

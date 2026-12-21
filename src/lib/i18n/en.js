@@ -120,6 +120,7 @@ const en = {
   // Tarot
   "tarot.heading": "Tarot Reading",
   "tarot.subheading": "Annuit cœptis",
+  "tarot.fool.overview": "The cards have a sense of humour. You have drawn The Fool: the cards ask for a real question before they answer one.",
   "tarot.questionLabel": "Your question",
   "tarot.questionPlaceholder": "Don't be afraid... breathe and just ask. We're right here for you.",
   "tarot.deckLabel": "Choose a deck",
