@@ -206,6 +206,21 @@ export default function TarotReading() {
     setFollowUpError("");
   };
 
+  // Each reader has their own voice, so the reading in front of the user belongs
+  // to the one who gave it. Choosing another takes it off the table: a new
+  // question is asked of the new reader, never answered by the old reading.
+  const chooseDeck = (key) => {
+    if (key === deck) return;
+    setDeck(key);
+    setDrawn(null);
+    setReading(null);
+    setError("");
+    setFollowUpQuestion("");
+    setFollowUpLoading(false);
+    setFollowUpResult(null);
+    setFollowUpError("");
+  };
+
   const askFollowUp = async () => {
     if (!followUpQuestion.trim() || !drawn) return;
     setFollowUpLoading(true);
@@ -311,7 +326,7 @@ export default function TarotReading() {
             {DECK_OPTIONS.map((opt) =>
             <button
               key={opt.key}
-              onClick={() => setDeck(opt.key)}
+              onClick={() => chooseDeck(opt.key)}
               className={`text-left rounded-xl border overflow-hidden transition bg-white ${deck === opt.key ? "border-violet-500 ring-2 ring-violet-300/60" : "border-[#cdc7de] hover:border-violet-400"}`}>
               
                 <div className="relative h-16 sm:h-24 w-full bg-slate-100">
