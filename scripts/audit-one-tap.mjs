@@ -13,8 +13,9 @@
 //   3. the wiring — that the panel calls that predicate, returns nothing when it
 //      answers yes, and does so after every hook (a return above a hook is the
 //      crash React gives no second chance for);
-//   4. a mutation, so the suite is known to bite: with the Android rule removed
-//      the same case fails.
+//   4. two mutations, so the suite is known to bite: with the Android rule
+//      removed the Android case fails, and with the computer rule removed the
+//      computer case fails — the regression that took the card off a Mac screen.
 //
 //     node scripts/audit-one-tap.mjs
 
@@ -83,16 +84,16 @@ console.log('\n2. The rule, run against every case that occurs\n');
 const { oneTapAccessOn } = await import(RULE_URL);
 
 const cases = [
-  ['a first visit, nothing granted → card shown', { native: false, android: false, chipOn: false, broughtIn: false, beenHereBefore: false }, false],
-  ['a returning visitor → card gone', { native: false, android: false, chipOn: false, broughtIn: false, beenHereBefore: true }, true],
-  ['Android, switch off → card shown, because it carries the switch', { native: true, android: true, chipOn: false, broughtIn: false, beenHereBefore: true }, false],
-  ['Android, switch on → card hidden', { native: true, android: true, chipOn: true, broughtIn: false, beenHereBefore: false }, true],
-  ['Android, switch on and a message came in → card hidden', { native: true, android: true, chipOn: true, broughtIn: true, beenHereBefore: false }, true],
-  ['iPhone, first visit, nothing brought in → card shown', { native: true, android: false, chipOn: false, broughtIn: false, beenHereBefore: false }, false],
-  ['iPhone, a message came in → card hidden', { native: true, android: false, chipOn: false, broughtIn: true, beenHereBefore: false }, true],
-  ['iPhone, the keyboard button was pressed → card hidden', { native: true, android: false, chipOn: false, broughtIn: false, keyboardAsked: true, beenHereBefore: false }, true],
-  ['iPhone, already been here → card hidden', { native: true, android: false, chipOn: false, broughtIn: false, beenHereBefore: true }, true],
-  ['iPhone never hides on the Android switch alone', { native: true, android: false, chipOn: true, broughtIn: false, beenHereBefore: false }, false],
+  ['a computer, nothing shared in → card shown', { native: false, android: false, chipOn: false, broughtIn: false }, false],
+  ['a computer that has been here a hundred times → card still shown', { native: false, android: false, chipOn: false, broughtIn: false, keyboardAsked: false }, false],
+  ['a computer never loses the card to the phone\'s own marks', { native: false, android: false, chipOn: true, broughtIn: true, keyboardAsked: true }, false],
+  ['Android, switch off → card shown, because it carries the switch', { native: true, android: true, chipOn: false, broughtIn: false }, false],
+  ['Android, switch on → card hidden', { native: true, android: true, chipOn: true, broughtIn: false }, true],
+  ['Android, switch on and a message came in → card hidden', { native: true, android: true, chipOn: true, broughtIn: true }, true],
+  ['iPhone, first visit, nothing brought in → card shown', { native: true, android: false, chipOn: false, broughtIn: false }, false],
+  ['iPhone, a message came in → card hidden', { native: true, android: false, chipOn: false, broughtIn: true }, true],
+  ['iPhone, the keyboard button was pressed → card hidden', { native: true, android: false, chipOn: false, broughtIn: false, keyboardAsked: true }, true],
+  ['iPhone never hides on the Android switch alone', { native: true, android: false, chipOn: true, broughtIn: false }, false],
 ];
 
 for (const [label, input, expected] of cases) {
@@ -103,13 +104,13 @@ for (const [label, input, expected] of cases) {
 console.log('\n3. The panel is wired to that rule, safely\n');
 
 check('the panel asks the rule that was just run',
-  PANEL.includes('oneTapAccessOn({ native, android, chipOn, broughtIn, keyboardAsked, beenHereBefore: beenHere })'));
+  PANEL.includes('oneTapAccessOn({ native, android, chipOn, broughtIn, keyboardAsked })'));
 check('the panel reads the mark the hand-off writes',
   PANEL.includes('lb-brought-in'));
 check('the panel records the keyboard button being pressed, and hides on it',
   PANEL.includes('lb-keyboard-asked') && PANEL.includes('setKeyboardAsked(true)'));
-check('the panel reads whether this browser has been here before',
-  PANEL.includes('hasVisitedBefore'));
+check('the panel no longer hides itself from a computer for having been here before',
+  !PANEL.includes('hasVisitedBefore') && !PANEL.includes('beenHereBefore'));
 check('the panel returns nothing when the access is on',
   PANEL.includes('if (accessOn) return null;'));
 
@@ -128,6 +129,14 @@ const mutated = await import(`data:text/javascript,${encodeURIComponent(doctored
 const mutatedAnswer = mutated.oneTapAccessOn({ native: true, android: true, chipOn: true });
 check('with the Android rule removed, the Android case fails', mutatedAnswer === false,
   `doctored answer = ${mutatedAnswer}`);
+
+// The regression that actually happened: a rule that let a computer lose the
+// card for having been here before took the share route off the Mac screen.
+const doctoredComputer = RULE_SRC.replace('  return false;', '  return !!broughtIn;');
+const mutatedComputer = await import(`data:text/javascript,${encodeURIComponent(doctoredComputer)}`);
+check('with the computer rule removed, the computer case fails',
+  mutatedComputer.oneTapAccessOn({ native: false, android: false, broughtIn: true }) === true,
+  'doctored rule hides the card on a computer');
 
 console.log(`\n${failed === 0 ? 'ALL CHECKS PASSED' : `${failed} CHECK(S) FAILED`}\n`);
 process.exit(failed === 0 ? 0 : 1);

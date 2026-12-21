@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Zap, Keyboard } from "lucide-react";
 import { isNativeMobileApp } from "@/lib/nativeApp";
 import { oneTapAccessOn } from "@/lib/oneTapAccess";
-import { hasVisitedBefore } from "@/lib/visitorTracking";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import OneTapDisclosure from "@/components/OneTapDisclosure";
 
@@ -105,8 +104,6 @@ const COPY = {
   },
 };
 
-const BEEN_HERE = hasVisitedBefore();
-
 export default function OneTapPanel() {
   const { lang } = useLanguage();
   const text = COPY[lang] || COPY.en;
@@ -141,12 +138,6 @@ export default function OneTapPanel() {
   const [keyboardAsked, setKeyboardAsked] = useState(() => {
     try { return window.localStorage.getItem("lb-keyboard-asked") === "1"; } catch (e) { return false; }
   });
-  // And the plainest answer of all: this browser has already been to the app.
-  // The card is a notice, so a person who has read it is never shown it again.
-  // Asked once as this code loads — before this visit is recorded — so a brand
-  // new visitor keeps the card for their whole first visit instead of losing it
-  // the moment the visit is written.
-  const beenHere = BEEN_HERE;
   // The disclosure is read before the phone's Accessibility screen is opened:
   // Play requires it in the app, before the switch, not after it.
   const [disclosing, setDisclosing] = useState(false);
@@ -201,9 +192,10 @@ export default function OneTapPanel() {
     : [];
 
   // The access this card asks for is already granted: Android's phone answers for
-  // itself, and on iOS the hand-off is the proof. The card is then gone rather
-  // than meeting the same person on every single visit.
-  const accessOn = oneTapAccessOn({ native, android, chipOn, broughtIn, keyboardAsked, beenHereBefore: beenHere });
+  // itself, and on the iPhone the hand-off is the proof. A computer is never part
+  // of that question — the card stays there, because it is the only place that
+  // says a message can be shared straight in.
+  const accessOn = oneTapAccessOn({ native, android, chipOn, broughtIn, keyboardAsked });
   if (accessOn) return null;
 
   return (

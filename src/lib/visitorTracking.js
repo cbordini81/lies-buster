@@ -33,14 +33,6 @@ function randomKey() {
     .join("");
 }
 
-// Whether this browser has been to the app before. The id is written on the
-// first visit and kept, so its presence is the answer — and the first-run
-// notices read it while the first screen is being built, before anything has
-// been written, so a new visitor is never taken for a returning one.
-export function hasVisitedBefore() {
-  return !!read(localStorage, VISITOR_KEY);
-}
-
 function visitorKey() {
   let key = read(localStorage, VISITOR_KEY);
   if (!key) {
