@@ -121,7 +121,7 @@ const en = {
   "tarot.heading": "Tarot Reading",
   "tarot.subheading": "Annuit cœptis",
   "tarot.fool.overview": "The cards have a sense of humour. You have drawn The Fool: the cards ask for a real question before they answer one.",
-  "tarot.wheel.tag": "how much time to waste have you got",
+  "tarot.wheel.tag": "Come on darling... do you really have time to waste...",
   "tarot.questionLabel": "Your question",
   "tarot.questionPlaceholder": "Don't be afraid... breathe and just ask. We're right here for you.",
   "tarot.deckLabel": "Choose a deck",

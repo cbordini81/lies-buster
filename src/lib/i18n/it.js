@@ -121,7 +121,7 @@ const it = {
   "tarot.heading": "Lettura dei Tarocchi",
   "tarot.subheading": "Pesca le carte e lascia che parlino alla tua domanda.",
   "tarot.fool.overview": "Le carte hanno senso dell'umorismo. Hai pescato Il Matto: le carte chiedono una domanda vera prima di rispondere.",
-  "tarot.wheel.tag": "quanto tempo hai da perdere?",
+  "tarot.wheel.tag": "Dai, tesoro... hai davvero tempo da perdere...",
   "tarot.questionLabel": "La tua domanda",
   "tarot.questionPlaceholder": "Non aver paura... respira e chiedi. Siamo qui per te.",
   "tarot.deckLabel": "Scegli un mazzo",

@@ -483,7 +483,7 @@ export default function TarotReading() {
                     </div>
                     <div className="flex-1">
                       {followUpResult.tag &&
-                        <p className="text-xs font-semibold uppercase tracking-wide text-violet-600 mb-1.5">{followUpResult.tag}</p>
+                        <p className="text-sm italic leading-relaxed text-violet-700">{followUpResult.tag}</p>
                       }
                       {followUpResult.interpretation &&
                         <p className="text-sm leading-relaxed text-slate-600">{followUpResult.interpretation}</p>
