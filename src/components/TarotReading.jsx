@@ -12,10 +12,10 @@ import { useLanguage, useTranslation } from "@/lib/i18n/LanguageContext";
 import AmbientMusic from "@/components/AmbientMusic";
 import { positionLabel, orientationLabel } from "@/lib/tarotLabels";
 
-// The four reader cards are laid on a pale silver marble with violet veins, so
-// the row of faces reads as polished stone rather than four white boxes. One
-// texture for all four, sized to each card.
-const READER_STONE = "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/84604c8f83b7151a57df9c06f4490776_generated_image.png";
+// The panel the whole reading sits on is a pale silver marble with violet veins
+// running through it. The reader cards stay plain white on top of it, so the
+// faces read cleanly against the stone.
+const PANEL_STONE = "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/84604c8f83b7151a57df9c06f4490776_generated_image.png";
 
 // The card meanings and the reader voices are the better part of a megabyte,
 // and nothing on this screen needs them until a card is actually drawn. They
@@ -257,7 +257,9 @@ export default function TarotReading() {
       {/* The reading is a card laid on the table, so its surfaces stay light in
           both themes — on a phone set to dark the dark-on-dark text was
           unreadable. */}
-      <Card className="p-5 shadow-sm border-slate-200/80 rounded-2xl bg-white">
+      <Card
+        style={{ backgroundImage: `url(${PANEL_STONE})`, backgroundSize: "cover", backgroundPosition: "center" }}
+        className="p-5 shadow-sm border-slate-200/80 rounded-2xl bg-[#e6e3ee]">
         <Textarea
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
@@ -274,10 +276,9 @@ export default function TarotReading() {
             <button
               key={opt.key}
               onClick={() => setDeck(opt.key)}
-              style={{ backgroundImage: `url(${READER_STONE})`, backgroundSize: "cover", backgroundPosition: "center" }}
-              className={`text-left rounded-xl border overflow-hidden transition bg-[#e6e3ee] ${deck === opt.key ? "border-violet-500 ring-2 ring-violet-300/60" : "border-[#cdc7de] hover:border-violet-400"}`}>
+              className={`text-left rounded-xl border overflow-hidden transition bg-white ${deck === opt.key ? "border-violet-500 ring-2 ring-violet-300/60" : "border-[#cdc7de] hover:border-violet-400"}`}>
               
-                <div className="relative h-16 sm:h-24 w-full bg-[#d9d4e5]">
+                <div className="relative h-16 sm:h-24 w-full bg-slate-100">
                   <Image
                     src={opt.key === "thoth" ? "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/deff76189_davinci_portrait_of_a_mystical_looking_woman_holding_tarot.png" : opt.key === "marseille" ? "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/6a717de0b_davinci_portrait_of_an_sweet_older_woman_holding_a_pedulum.png" : opt.key === "angel" ? "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/632d366ba_davinci_image_1791549852445.png" : "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/91027de54_davinci_portait_of_a_very_handsome_man_with_dark_features_.png"}
                     alt={opt.label}
