@@ -269,9 +269,9 @@ export default function TarotReading() {
             <button
               key={opt.key}
               onClick={() => setDeck(opt.key)}
-              className={`text-left rounded-xl border overflow-hidden transition bg-gradient-to-b from-slate-50 via-violet-50 to-violet-100 ${deck === opt.key ? "border-violet-400 ring-1 ring-violet-200" : "border-slate-200 hover:border-violet-200"}`}>
+              className={`text-left rounded-xl border overflow-hidden transition bg-gradient-to-b from-[#ece9f4] to-[#d8d3e6] ${deck === opt.key ? "border-violet-500 ring-2 ring-violet-300/60" : "border-[#cdc7de] hover:border-violet-400"}`}>
               
-                <div className="relative h-16 sm:h-24 w-full bg-gradient-to-br from-violet-100 via-slate-100 to-violet-50">
+                <div className="relative h-16 sm:h-24 w-full bg-gradient-to-br from-[#d5cfe4] via-[#e4e0ef] to-[#cbc4dd]">
                   <Image
                     src={opt.key === "thoth" ? "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/deff76189_davinci_portrait_of_a_mystical_looking_woman_holding_tarot.png" : opt.key === "marseille" ? "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/6a717de0b_davinci_portrait_of_an_sweet_older_woman_holding_a_pedulum.png" : opt.key === "angel" ? "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/632d366ba_davinci_image_1791549852445.png" : "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/91027de54_davinci_portait_of_a_very_handsome_man_with_dark_features_.png"}
                     alt={opt.label}
@@ -282,7 +282,7 @@ export default function TarotReading() {
                 </div>
                 <div className="p-1.5 sm:p-2.5">
                   <span className="text-[11px] sm:text-sm font-semibold text-slate-800 leading-tight block">{opt.label}</span>
-                  <p className="text-[10px] sm:text-xs text-slate-500 mt-0.5 leading-snug hidden sm:block">{t(`tarot.deck.${opt.key}`)}</p>
+                  <p className="text-[10px] sm:text-xs text-slate-600 mt-0.5 leading-snug hidden sm:block">{t(`tarot.deck.${opt.key}`)}</p>
                 </div>
               </button>
             )}
