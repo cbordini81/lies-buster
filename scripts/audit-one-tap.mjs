@@ -83,15 +83,16 @@ console.log('\n2. The rule, run against every case that occurs\n');
 const { oneTapAccessOn } = await import(RULE_URL);
 
 const cases = [
-  ['website, nothing granted → card shown', { native: false, android: false, chipOn: false, broughtIn: false }, false],
-  ['website, everything granted → card shown (nothing to grant there)', { native: false, android: true, chipOn: true, broughtIn: true }, false],
-  ['Android, switch off → card shown', { native: true, android: true, chipOn: false, broughtIn: false }, false],
-  ['Android, switch on → card hidden', { native: true, android: true, chipOn: true, broughtIn: false }, true],
-  ['Android, switch on and a message came in → card hidden', { native: true, android: true, chipOn: true, broughtIn: true }, true],
-  ['iPhone, nothing brought in → card shown', { native: true, android: false, chipOn: false, broughtIn: false }, false],
-  ['iPhone, a message came in → card hidden', { native: true, android: false, chipOn: false, broughtIn: true }, true],
-  ['iPhone, the keyboard button was pressed → card hidden', { native: true, android: false, chipOn: false, broughtIn: false, keyboardAsked: true }, true],
-  ['iPhone never hides on the Android switch alone', { native: true, android: false, chipOn: true, broughtIn: false }, false],
+  ['a first visit, nothing granted → card shown', { native: false, android: false, chipOn: false, broughtIn: false, beenHereBefore: false }, false],
+  ['a returning visitor → card gone', { native: false, android: false, chipOn: false, broughtIn: false, beenHereBefore: true }, true],
+  ['Android, switch off → card shown, because it carries the switch', { native: true, android: true, chipOn: false, broughtIn: false, beenHereBefore: true }, false],
+  ['Android, switch on → card hidden', { native: true, android: true, chipOn: true, broughtIn: false, beenHereBefore: false }, true],
+  ['Android, switch on and a message came in → card hidden', { native: true, android: true, chipOn: true, broughtIn: true, beenHereBefore: false }, true],
+  ['iPhone, first visit, nothing brought in → card shown', { native: true, android: false, chipOn: false, broughtIn: false, beenHereBefore: false }, false],
+  ['iPhone, a message came in → card hidden', { native: true, android: false, chipOn: false, broughtIn: true, beenHereBefore: false }, true],
+  ['iPhone, the keyboard button was pressed → card hidden', { native: true, android: false, chipOn: false, broughtIn: false, keyboardAsked: true, beenHereBefore: false }, true],
+  ['iPhone, already been here → card hidden', { native: true, android: false, chipOn: false, broughtIn: false, beenHereBefore: true }, true],
+  ['iPhone never hides on the Android switch alone', { native: true, android: false, chipOn: true, broughtIn: false, beenHereBefore: false }, false],
 ];
 
 for (const [label, input, expected] of cases) {
@@ -102,11 +103,13 @@ for (const [label, input, expected] of cases) {
 console.log('\n3. The panel is wired to that rule, safely\n');
 
 check('the panel asks the rule that was just run',
-  PANEL.includes('oneTapAccessOn({ native, android, chipOn, broughtIn, keyboardAsked })'));
+  PANEL.includes('oneTapAccessOn({ native, android, chipOn, broughtIn, keyboardAsked, beenHereBefore: beenHere })'));
 check('the panel reads the mark the hand-off writes',
   PANEL.includes('lb-brought-in'));
 check('the panel records the keyboard button being pressed, and hides on it',
   PANEL.includes('lb-keyboard-asked') && PANEL.includes('setKeyboardAsked(true)'));
+check('the panel reads whether this browser has been here before',
+  PANEL.includes('hasVisitedBefore'));
 check('the panel returns nothing when the access is on',
   PANEL.includes('if (accessOn) return null;'));
 
@@ -120,7 +123,7 @@ check('the analyser is the only screen that carries it',
 
 console.log('\n4. Mutation: is the suite known to bite?\n');
 
-const doctored = RULE_SRC.replace('if (android) return !!chipOn;', 'if (android) return false;');
+const doctored = RULE_SRC.replace('if (native && android) return !!chipOn;', 'if (native && android) return false;');
 const mutated = await import(`data:text/javascript,${encodeURIComponent(doctored)}`);
 const mutatedAnswer = mutated.oneTapAccessOn({ native: true, android: true, chipOn: true });
 check('with the Android rule removed, the Android case fails', mutatedAnswer === false,
