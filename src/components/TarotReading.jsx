@@ -13,6 +13,7 @@ import AmbientMusic from "@/components/AmbientMusic";
 import { positionLabel, orientationLabel } from "@/lib/tarotLabels";
 import { isGibberish } from "@/lib/tarotGibberish";
 import { playClickSound } from "@/lib/clickSound";
+import { playBreathSound } from "@/lib/breathSound";
 
 // The panel the whole reading sits on is a pale silver marble with violet veins
 // running through it. The reader cards stay plain white on top of it, so the
@@ -225,6 +226,13 @@ export default function TarotReading() {
     setFollowUpError("");
   };
 
+  // Choosing a spread answers with a breath of sound, far softer than the press
+  // sound — a visitor should almost wonder whether they heard anything at all.
+  const chooseSpread = (key) => {
+    playBreathSound();
+    setSpread(key);
+  };
+
   const askFollowUp = async () => {
     if (!followUpQuestion.trim() || !drawn) return;
     setFollowUpLoading(true);
@@ -359,7 +367,7 @@ export default function TarotReading() {
             {SPREAD_OPTIONS.map((opt) =>
             <button
               key={opt.key}
-              onClick={() => setSpread(opt.key)}
+              onClick={() => chooseSpread(opt.key)}
               className={`text-left rounded-xl border p-3.5 transition ${spread === opt.key ? "border-violet-400 bg-violet-50 ring-1 ring-violet-200" : "border-slate-200 bg-white hover:border-slate-300"}`}>
               
                 <div className="flex items-center justify-between">
