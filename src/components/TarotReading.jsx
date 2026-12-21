@@ -212,6 +212,26 @@ export default function TarotReading() {
     setFollowUpError("");
     setFollowUpResult(null);
 
+    // Keyboard mashing in the follow-up gets the same answer as in the first
+    // question: the Wheel of Fortune turns instead of a real card, and nothing
+    // is spent, gated or saved.
+    if (isGibberish(followUpQuestion)) {
+      const deckCards = DECKS[drawn.deck]?.cards || [];
+      // The angel deck has no Wheel of Fortune, so the joke card comes from the
+      // Rider-Waite deck there rather than turning into some other card.
+      const wheel =
+        deckCards.find((c) => /wheel|fortune|roue/i.test(c.name)) ||
+        DECKS.riderwaite.cards.find((c) => /wheel of fortune/i.test(c.name)) ||
+        deckCards[0];
+      setFollowUpResult({
+        card: { ...wheel, orientation: "upright" },
+        tag: t("tarot.wheel.tag"),
+        interpretation: "",
+      });
+      setFollowUpLoading(false);
+      return;
+    }
+
     const extra = drawCards(drawn.deck, 1)[0];
 
     try {
@@ -461,7 +481,14 @@ export default function TarotReading() {
                         {orientationLabel(followUpResult.card.orientation, lang)}
                       </p>
                     </div>
-                    <p className="text-sm leading-relaxed text-slate-600 flex-1">{followUpResult.interpretation}</p>
+                    <div className="flex-1">
+                      {followUpResult.tag &&
+                        <p className="text-xs font-semibold uppercase tracking-wide text-violet-600 mb-1.5">{followUpResult.tag}</p>
+                      }
+                      {followUpResult.interpretation &&
+                        <p className="text-sm leading-relaxed text-slate-600">{followUpResult.interpretation}</p>
+                      }
+                    </div>
                   </div>
                 </Card>
               }
