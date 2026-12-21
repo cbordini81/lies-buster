@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Zap, Keyboard } from "lucide-react";
 import { isNativeMobileApp } from "@/lib/nativeApp";
+import { oneTapAccessOn } from "@/lib/oneTapAccess";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import OneTapDisclosure from "@/components/OneTapDisclosure";
 
@@ -186,7 +187,7 @@ export default function OneTapPanel() {
   // The access this card asks for is already granted: Android's phone answers for
   // itself, and on iOS the hand-off is the proof. The card is then gone rather
   // than meeting the same person on every single visit.
-  const accessOn = native && ((android && chipOn) || (!android && broughtIn));
+  const accessOn = oneTapAccessOn({ native, android, chipOn, broughtIn });
   if (accessOn) return null;
 
   return (

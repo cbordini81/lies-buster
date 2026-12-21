@@ -1,0 +1,127 @@
+#!/usr/bin/env node
+// The "Any message, from any app" card, executed.
+//
+// The card is meant to disappear once Lies Buster already has the access it asks
+// for, and not a moment before. Both halves are things a comment cannot prove:
+//
+//   1. the hand-off — a message that arrives from another app really does mark
+//      the phone as having used the access, and a blank share or a clipboard
+//      offer does not;
+//   2. the rule — the shipped predicate, run against every combination of
+//      platform and access that actually occurs, including the ones that must
+//      keep the card on screen;
+//   3. the wiring — that the panel calls that predicate, returns nothing when it
+//      answers yes, and does so after every hook (a return above a hook is the
+//      crash React gives no second chance for);
+//   4. a mutation, so the suite is known to bite: with the Android rule removed
+//      the same case fails.
+//
+//     node scripts/audit-one-tap.mjs
+
+import { readFileSync } from 'node:fs';
+import { pathToFileURL, fileURLToPath } from 'node:url';
+import { join, dirname } from 'node:path';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const APP = join(HERE, '..');
+
+// A window, in place before anything is imported: the hand-off module wires
+// itself to it as it loads, exactly as the shell's page does.
+const store = new Map();
+globalThis.CustomEvent = class CustomEvent {
+  constructor(type) { this.type = type; }
+};
+globalThis.window = {
+  location: { href: 'https://liesbuster.com/analyze' },
+  localStorage: {
+    getItem: (key) => (store.has(key) ? store.get(key) : null),
+    setItem: (key, value) => { store.set(key, String(value)); },
+    removeItem: (key) => { store.delete(key); },
+  },
+  dispatchEvent: () => true,
+  addEventListener: () => {},
+  removeEventListener: () => {},
+};
+
+const HANDOFF_URL = pathToFileURL(join(APP, 'src', 'lib', 'shareHandoff.js')).href;
+const RULE_URL = pathToFileURL(join(APP, 'src', 'lib', 'oneTapAccess.js')).href;
+const RULE_SRC = readFileSync(join(APP, 'src', 'lib', 'oneTapAccess.js'), 'utf8');
+const PANEL = readFileSync(join(APP, 'src', 'components', 'OneTapPanel.jsx'), 'utf8');
+const HOME = readFileSync(join(APP, 'src', 'pages', 'Home.jsx'), 'utf8');
+
+let failed = 0;
+function check(label, condition, detail = '') {
+  if (!condition) failed += 1;
+  console.log(`${condition ? 'PASS' : 'FAIL'}  ${label}${detail ? `  — ${detail}` : ''}`);
+}
+
+console.log('\n1. The hand-off marks the access as in use\n');
+
+const handoff = await import(HANDOFF_URL);
+
+store.clear();
+const shared = window.__lbSharedText('I was home the whole night, I swear.');
+const handed = handoff.takeSharedText();
+check('a message from another app is staged for the analyser',
+  shared === true && handed === 'I was home the whole night, I swear.');
+check('and it marks the access as in use',
+  store.get('lb-brought-in') === '1',
+  `lb-brought-in = ${JSON.stringify(store.get('lb-brought-in'))}`);
+
+const handoffBlank = await import(`${HANDOFF_URL}?blank=1`);
+store.clear();
+window.__lbSharedText('   ');
+check('a blank share does not mark it', !store.has('lb-brought-in'),
+  `lb-brought-in = ${JSON.stringify(store.get('lb-brought-in'))}`);
+
+store.clear();
+window.__lbClipboard('some text copied from another app');
+check('a clipboard offer is not the access', !store.has('lb-brought-in'));
+
+console.log('\n2. The rule, run against every case that occurs\n');
+
+const { oneTapAccessOn } = await import(RULE_URL);
+
+const cases = [
+  ['website, nothing granted → card shown', { native: false, android: false, chipOn: false, broughtIn: false }, false],
+  ['website, everything granted → card shown (nothing to grant there)', { native: false, android: true, chipOn: true, broughtIn: true }, false],
+  ['Android, switch off → card shown', { native: true, android: true, chipOn: false, broughtIn: false }, false],
+  ['Android, switch on → card hidden', { native: true, android: true, chipOn: true, broughtIn: false }, true],
+  ['Android, switch on and a message came in → card hidden', { native: true, android: true, chipOn: true, broughtIn: true }, true],
+  ['iPhone, nothing brought in → card shown', { native: true, android: false, chipOn: false, broughtIn: false }, false],
+  ['iPhone, a message came in → card hidden', { native: true, android: false, chipOn: false, broughtIn: true }, true],
+  ['iPhone never hides on the Android switch alone', { native: true, android: false, chipOn: true, broughtIn: false }, false],
+];
+
+for (const [label, input, expected] of cases) {
+  const answer = oneTapAccessOn(input);
+  check(label, answer === expected, `answer = ${answer}, expected ${expected}`);
+}
+
+console.log('\n3. The panel is wired to that rule, safely\n');
+
+check('the panel asks the rule that was just run',
+  PANEL.includes('oneTapAccessOn({ native, android, chipOn, broughtIn })'));
+check('the panel reads the mark the hand-off writes',
+  PANEL.includes('lb-brought-in'));
+check('the panel returns nothing when the access is on',
+  PANEL.includes('if (accessOn) return null;'));
+
+const guardAt = PANEL.indexOf('if (accessOn) return null;');
+const lastHook = Math.max(PANEL.lastIndexOf('useState('), PANEL.lastIndexOf('useEffect('));
+check('every hook runs before that return', lastHook !== -1 && lastHook < guardAt,
+  `last hook at char ${lastHook}, return at char ${guardAt}`);
+
+check('the analyser is the only screen that carries it',
+  HOME.includes('{tab === "analyze" && <OneTapPanel />}'));
+
+console.log('\n4. Mutation: is the suite known to bite?\n');
+
+const doctored = RULE_SRC.replace('if (android) return !!chipOn;', 'if (android) return false;');
+const mutated = await import(`data:text/javascript,${encodeURIComponent(doctored)}`);
+const mutatedAnswer = mutated.oneTapAccessOn({ native: true, android: true, chipOn: true });
+check('with the Android rule removed, the Android case fails', mutatedAnswer === false,
+  `doctored answer = ${mutatedAnswer}`);
+
+console.log(`\n${failed === 0 ? 'ALL CHECKS PASSED' : `${failed} CHECK(S) FAILED`}\n`);
+process.exit(failed === 0 ? 0 : 1);
