@@ -23,9 +23,12 @@ import SignInGate from '@/components/SignInGate';
 import BootScreen from '@/components/BootScreen';
 import { Navigate } from 'react-router-dom';
 import { LanguageProvider } from '@/lib/i18n/LanguageContext';
+// The front door: the mark, why the app is different, and one way in. It ships
+// inside the entry bundle on purpose — as a lazy chunk it could only start
+// downloading after the entry had parsed and run, which put an extra round trip
+// in front of the very first screen most visitors ever see.
+import Landing from '@/pages/Landing';
 // Add page imports here
-// The front door: the mark, why the app is different, and one way in.
-const Landing = lazyWithRetry(() => import('@/pages/Landing'));
 
 // The analyser is loaded like every other page instead of with the entry bundle.
 // Imported eagerly it was the single largest thing in the entry chunk, so the

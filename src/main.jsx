@@ -7,10 +7,16 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   <App />
 )
 
-// The analyser is the screen every visitor lands on and it is a chunk of its
-// own. Fetching it here, beside the session check, means it is already in hand
-// when the app shows it instead of starting the download only afterwards.
-import('@/pages/Home').catch(() => {})
+// The analyser is a chunk of its own. It is fetched once the first screen has
+// settled rather than at this very line: started here it competed for the same
+// connection as the entry bundle and the landing page, and on a phone that
+// lengthened the wait for the screen actually being looked at.
+const warmAnalyser = () => import('@/pages/Home').catch(() => {});
+if ('requestIdleCallback' in window) {
+  window.requestIdleCallback(warmAnalyser, { timeout: 3000 });
+} else {
+  window.setTimeout(warmAnalyser, 1200);
+}
 
 // The share sheet needs a service worker before the browser will offer the app
 // in it at all — see public/service-worker.js. It is not at /sw.js because the

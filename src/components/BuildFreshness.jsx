@@ -67,11 +67,28 @@ export default function BuildFreshness() {
       }
     };
 
-    check();
+    // The check downloads this whole page again, uncached, so it waits until
+    // the screen on show has settled: run at mount it competed with the app's
+    // own code for the connection and slowed the first paint down for a job
+    // nothing on screen is waiting for.
+    let lastCheck = 0;
+    const run = () => {
+      lastCheck = Date.now();
+      check();
+    };
+    if ("requestIdleCallback" in window) {
+      window.requestIdleCallback(run, { timeout: 5000 });
+    } else {
+      setTimeout(run, 2500);
+    }
 
-    // Coming back to the app is the moment a republish should be picked up.
+    // Coming back to the app is the moment a republish should be picked up —
+    // but not on every glance at the screen: once every five minutes is enough
+    // to catch a publish without re-reading the page each time the app returns.
     const onVisible = () => {
-      if (document.visibilityState === "visible") check();
+      if (document.visibilityState !== "visible") return;
+      if (Date.now() - lastCheck < 5 * 60 * 1000) return;
+      run();
     };
     document.addEventListener("visibilitychange", onVisible);
 

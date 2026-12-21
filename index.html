@@ -52,6 +52,19 @@
       if (!__lbFramed) gtag("config", "G-VER2KX49XV", { send_page_view: false });
     </script>
     <link rel="manifest" href="/manifest.json" />
+    <!-- The tarot's whisper serif. Loaded without blocking the page: the
+         stylesheet is fetched as a "print" sheet and promoted to a screen sheet
+         the moment it arrives, so neither Google's CSS nor the font file can
+         stand between a visitor and the first screen. The two preconnects open
+         both connections early, so the swap lands quickly. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
     <title>Signs of Lying, Gaslighting &amp; Narcissist Abuse | Lies Buster</title>
     <meta name="description" content="Signs of lying, gaslighting and narcissist abuse read in a message by a professional's behavioural analysis. Plus real tarot online and twin flames readings. Two free." />
     <link rel="canonical" href="https://liesbuster.com/" />

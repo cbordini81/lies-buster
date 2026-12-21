@@ -23,13 +23,17 @@ export const AuthProvider = ({ children }) => {
       setAuthError(null);
       
       try {
-        const publicSettings = await base44.app.getPublicSettings();
+        // The app's own settings and the member's session are two independent
+        // reads, so they are asked for at the same time. Asking for the session
+        // only once the settings had arrived put two round trips one behind the
+        // other on every single open, and that wait was the boot ring.
+        const [publicSettings] = await Promise.all([
+          base44.app.getPublicSettings(),
+          appParams.token ? checkUserAuth() : Promise.resolve(null),
+        ]);
         setAppPublicSettings(publicSettings);
-        
-        // If we got the app public settings successfully, check if user is authenticated
-        if (appParams.token) {
-          await checkUserAuth();
-        } else {
+
+        if (!appParams.token) {
           setIsLoadingAuth(false);
           setIsAuthenticated(false);
           setAuthChecked(true);

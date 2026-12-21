@@ -1,4 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap');
+/* The whisper serif (Cormorant Garamond) is loaded from index.html without
+   blocking: an @import here is read only after this whole stylesheet has
+   downloaded, so the browser had to open a second connection to Google, wait
+   for its CSS and only then fetch the font — with the entire page held behind
+   it. The font is used by the tarot question box alone, so nothing needs it to
+   paint; until it lands a system serif stands in. */
 
 @tailwind base;
 @tailwind components;
