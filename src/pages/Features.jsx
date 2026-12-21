@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, HelpCircle } from "lucide-react";
 import { applyHead } from "@/lib/blogHead";
 import FeatureCard from "@/components/features/FeatureCard";
 import MethodologySection from "@/components/features/MethodologySection";
@@ -123,6 +123,17 @@ export default function Features() {
             >
               <BookOpen className="h-4 w-4" />
               Read the blog
+            </Link>
+            {/* The questions sit here, under About us, rather than under the
+                analyser: this is the page that explains the app, so it is where
+                someone looking for an explanation has already arrived, and the
+                crawler reaches it from the same place. */}
+            <Link
+              to="/faq"
+              className="inline-flex items-center gap-2 rounded-full border border-neutral-700 px-5 py-2.5 text-sm font-medium text-neutral-300 transition-colors hover:border-amber-400/60 hover:text-white"
+            >
+              <HelpCircle className="h-4 w-4" />
+              Frequently asked questions
             </Link>
           </div>
         </section>

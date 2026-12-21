@@ -4,11 +4,9 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { selectUnderCaret } from "@/lib/textSelection";
-import { ShieldCheck, RotateCcw, Sparkles, Quote } from "lucide-react";
+import { ShieldCheck, RotateCcw, Sparkles } from "lucide-react";
 import GuestLimitNote from "@/components/GuestLimitNote";
 import PasteMessageButton from "@/components/PasteMessageButton";
-import SocialProof from "@/components/SocialProof";
-import AppStoreBadge from "@/components/AppStoreBadge";
 import AppStorePrompt from "@/components/AppStorePrompt";
 import VerdictStage from "@/components/analyze/VerdictStage";
 
@@ -234,36 +232,20 @@ export default function AnalyzeDesktop({
         </div>
       </div>
 
-      {/* The band: proof, and the way further in. */}
-      <div className="mt-20 border-t border-neutral-800 bg-neutral-900/40 py-14">
-        <SocialProof layout="band">
-          <Link
-            to="/blog"
-            onClick={() => playClick()}
-            className="mt-8 inline-flex h-12 items-center rounded-full border border-gold/40 px-7 transition hover:border-gold/80 hover:bg-neutral-900 active:scale-95"
-          >
-            <span className="bg-gradient-to-b from-gold-light via-gold to-gold-deep bg-clip-text text-sm font-semibold tracking-tight text-transparent">
-              {lang === "it" ? "Leggi il blog" : lang === "es" ? "Leer el blog" : "Read the blog"}
-            </span>
-          </Link>
-          <div className="mt-5">
-            <AppStoreBadge />
-          </div>
-        </SocialProof>
-      </div>
-
-      {/* One closing row, so the page ends instead of trailing off. */}
-      <div className="flex items-center justify-center gap-6 py-14">
+      {/* One closing row, so the page ends on a way further in. The running
+          total of messages analysed and the line about the method behind it are
+          gone: neither said anything about the message just read, and both
+          pushed the page down to say it. The store badge moved to the footer,
+          where it no longer competes with the verdict. */}
+      <div className="mt-20 flex items-center justify-center border-t border-neutral-800 py-14">
         <Link
-          to="/faq"
-          className="inline-flex items-center gap-1.5 text-sm text-neutral-400 transition-colors hover:text-gold"
+          to="/blog"
+          onClick={() => playClick()}
+          className="inline-flex h-12 items-center rounded-full border border-gold/40 px-7 transition hover:border-gold/80 hover:bg-neutral-900 active:scale-95"
         >
-          <Quote className="w-4 h-4" />
-          {lang === "it"
-            ? "Domande frequenti sull'analisi dei messaggi"
-            : lang === "es"
-              ? "Preguntas frecuentes sobre el análisis de mensajes"
-              : "Frequently asked questions about message analysis"}
+          <span className="bg-gradient-to-b from-gold-light via-gold to-gold-deep bg-clip-text text-sm font-semibold tracking-tight text-transparent">
+            {lang === "it" ? "Leggi il blog" : lang === "es" ? "Leer el blog" : "Read the blog"}
+          </span>
         </Link>
       </div>
     </div>

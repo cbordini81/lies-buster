@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { selectUnderCaret } from "@/lib/textSelection";
-import { ShieldCheck, RotateCcw, History, Search, GitCompare, Check, Orbit, MessagesSquare, Quote, Sparkles } from "lucide-react";
+import { ShieldCheck, RotateCcw, History, Search, GitCompare, Check, Orbit, MessagesSquare, Sparkles } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
@@ -21,7 +21,6 @@ import GuestInvite from "@/components/GuestInvite";
 import GuestLimitNote from "@/components/GuestLimitNote";
 import OneTapPanel from "@/components/OneTapPanel";
 import PasteMessageButton from "@/components/PasteMessageButton";
-import SocialProof from "@/components/SocialProof";
 import AppStoreBadge from "@/components/AppStoreBadge";
 import AppStorePrompt from "@/components/AppStorePrompt";
 import CommunityAmbience from "@/components/CommunityAmbience";
@@ -1044,12 +1043,6 @@ export default function Home() {
               onSave={saveAnalysis}
               resultsRef={resultsRef} />
 
-            {/* The store listing: the phone app is the other way to use it,
-                never the only one. */}
-            <div className="mt-4 flex justify-center">
-              <AppStoreBadge />
-            </div>
-
             {/* The blog, given a button of its own under the analyser: it used to
                 be reachable only from the tour page, which nobody opens. */}
             <div className="mt-6 text-center">
@@ -1067,29 +1060,16 @@ export default function Home() {
               </Link>
             </div>
 
-            {/* The questions get their own page, one click away. */}
-            <div className="mt-3 text-center">
-              <Link
-                to="/faq"
-                className="inline-flex items-center gap-1.5 text-sm text-neutral-400 hover:text-amber-300 transition-colors"
-              >
-                <Quote className="w-4 h-4" />
-                {lang === "it"
-                  ? "Domande frequenti sull'analisi dei messaggi"
-                  : lang === "es"
-                  ? "Preguntas frecuentes sobre el análisis de mensajes"
-                  : "Frequently asked questions about message analysis"}
-              </Link>
-            </div>
           </div>
         </div>
 
-        {/* Below the stage: proof and the store listing. They used to sit
-            between the tool and its verdict on a phone, which pushed the answer
-            further down the page than the question. */}
+        {/* Below the stage: the invitation for someone browsing on an iPhone,
+            and nothing else. The running total of messages analysed used to sit
+            here too, with a line about the method behind it: it told the person
+            who had just read a message nothing about their message, and pushed
+            the page down to say it. */}
         <div className="mt-10 border-t border-neutral-800 pt-8">
           <AppStorePrompt />
-          <SocialProof />
         </div>
 
         </PullToRefresh>
@@ -1217,6 +1197,15 @@ export default function Home() {
         <p className="mt-3 text-[13px] text-neutral-300">
           © 2026 Lies Buster™. All rights reserved.
         </p>
+        {/* The store listing lives here, in the footer, instead of under the
+            verdict where it competed with the reading. Hidden inside the store
+            build itself: asking someone who just installed the app from the App
+            Store to download it again is what made this badge absurd. */}
+        {!native && (
+          <div className="mt-5 flex justify-center">
+            <AppStoreBadge />
+          </div>
+        )}
       </footer>
 
       {rewardQueue.length > 0 && !showBunny &&
