@@ -327,7 +327,7 @@ export default function TarotReading() {
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           placeholder={t("tarot.questionPlaceholder")}
-          className="min-h-[100px] resize-y border-0 focus-visible:ring-0 text-[15px] leading-relaxed text-slate-800 placeholder:text-slate-400" />
+          className="min-h-[50px] resize-y border-0 focus-visible:ring-0 font-quote text-[15px] leading-snug text-slate-800 placeholder:text-slate-400 placeholder:italic" />
         
 
         <div className="mt-4">
