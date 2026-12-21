@@ -69,8 +69,6 @@ export default function AnalyzeDesktop({
 
   return (
     <div>
-      <AppStorePrompt />
-
       {/* One column, one task, centred: the composer and the reading share the
           same width, so the answer arrives exactly where the question was
           asked instead of appearing in a second panel beside it. */}
@@ -237,7 +235,7 @@ export default function AnalyzeDesktop({
           gone: neither said anything about the message just read, and both
           pushed the page down to say it. The store badge moved to the footer,
           where it no longer competes with the verdict. */}
-      <div className="mt-20 flex items-center justify-center border-t border-neutral-800 py-14">
+      <div className="mt-20 flex flex-col items-center justify-center gap-7 border-t border-neutral-800 py-14">
         <Link
           to="/blog"
           onClick={() => playClick()}
@@ -247,6 +245,12 @@ export default function AnalyzeDesktop({
             {lang === "it" ? "Leggi il blog" : lang === "es" ? "Leer el blog" : "Read the blog"}
           </span>
         </Link>
+        {/* The store invitation, at the end of the page rather than above the
+            tool: on an iPhone browser it was the first thing on screen, pushing
+            the analyser down before the person had read a word. */}
+        <div className="w-full max-w-[430px]">
+          <AppStorePrompt />
+        </div>
       </div>
     </div>
   );

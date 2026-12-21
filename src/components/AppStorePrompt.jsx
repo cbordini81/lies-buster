@@ -39,7 +39,7 @@ function isIosBrowser() {
   return /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 }
 
-export default function AppStorePrompt() {
+export default function AppStorePrompt({ className = "" }) {
   const { lang } = useLanguage();
   const [dismissed, setDismissed] = useState(() => {
     try {
@@ -64,7 +64,7 @@ export default function AppStorePrompt() {
   };
 
   return (
-    <div className="mb-4 rounded-2xl border border-amber-500/25 bg-neutral-900 px-4 py-3.5 shadow-lg">
+    <div className={`mb-4 rounded-2xl border border-amber-500/25 bg-neutral-900 px-4 py-3.5 shadow-lg ${className}`}>
       <div className="flex items-start gap-3">
         <AppleIcon className="mt-0.5 w-5 h-5 shrink-0 text-white" />
         <div className="min-w-0 flex-1">

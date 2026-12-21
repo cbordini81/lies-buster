@@ -1065,12 +1065,12 @@ export default function Home() {
 
         {/* Below the stage: the invitation for someone browsing on an iPhone,
             and nothing else. The running total of messages analysed used to sit
-            here too, with a line about the method behind it: it told the person
-            who had just read a message nothing about their message, and pushed
-            the page down to say it. */}
-        <div className="mt-10 border-t border-neutral-800 pt-8">
-          <AppStorePrompt />
-        </div>
+            here too, with a line about the method behind it: neither said
+            anything about the message just read, and both pushed the page down
+            to say it. No wrapper around the prompt either — it draws nothing at
+            all outside an iPhone browser, and a border around nothing was a
+            stray line and a gap of empty page on every other device. */}
+        <AppStorePrompt className="mt-10" />
 
         </PullToRefresh>
         </>) :
