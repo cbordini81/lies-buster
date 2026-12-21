@@ -122,6 +122,11 @@ check('every hook runs before that return', lastHook !== -1 && lastHook < guardA
 check('the analyser is the only screen that carries it',
   HOME.includes('{tab === "analyze" && <OneTapPanel />}'));
 
+// The card must never be inert: a computer has no switch and no keyboard button,
+// so it needs a real link to the page that says what has to be done.
+check('a computer gets a real link on the card, not just text',
+  PANEL.includes('to="/check-a-message"') && PANEL.includes('{!native && ('));
+
 console.log('\n4. Mutation: is the suite known to bite?\n');
 
 const doctored = RULE_SRC.replace('if (native && android) return !!chipOn;', 'if (native && android) return false;');

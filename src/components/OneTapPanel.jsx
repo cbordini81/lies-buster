@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Zap, Keyboard } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Zap, Keyboard, ArrowUpRight } from "lucide-react";
 import { isNativeMobileApp } from "@/lib/nativeApp";
 import { oneTapAccessOn } from "@/lib/oneTapAccess";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -22,6 +23,7 @@ const COPY = {
     keyboard: "You can type with the Lies Buster keyboard in any chat, and the message comes here ready to read.",
     keyboardBtn: "Turn on the keyboard",
     check: "Check this build",
+    how: "How a message gets in",
     android: {
       sub: "Tap any message, in any app. It lights up gold, and a pill appears with it — one tap on that pill and the message is here, ready to read. Hold the coin instead and it reads the whole conversation.",
       on: "On. Tap any message, in any app.",
@@ -51,6 +53,7 @@ const COPY = {
     keyboard: "Puoi scrivere con la tastiera Lies Buster in ogni chat: il messaggio arriva qui, pronto da leggere.",
     keyboardBtn: "Attiva la tastiera",
     check: "Controlla questa versione",
+    how: "Come entra un messaggio",
     android: {
       sub: "Tocca un messaggio qualsiasi, in qualsiasi app. Si illumina d'oro e compare una pillola: un tocco sulla pillola e il messaggio è qui, pronto da leggere. Tieni premuta la moneta e legge invece tutta la conversazione.",
       on: "Attivo. Tocca un messaggio qualsiasi, in qualsiasi app.",
@@ -80,6 +83,7 @@ const COPY = {
     keyboard: "Puedes escribir con el teclado de Lies Buster en cualquier chat: el mensaje llega aquí, listo para leer.",
     keyboardBtn: "Activar el teclado",
     check: "Comprobar esta versión",
+    how: "Cómo entra un mensaje",
     android: {
       sub: "Toca cualquier mensaje, en cualquier app. Se ilumina en oro y aparece una píldora: un toque en la píldora y el mensaje está aquí, listo para leer. Mantén pulsada la moneda y lee toda la conversación.",
       on: "Activado. Toca cualquier mensaje, en cualquier app.",
@@ -234,6 +238,19 @@ export default function OneTapPanel() {
               <Keyboard className="h-3.5 w-3.5" />
               {text.keyboardBtn}
             </button>
+          )}
+          {/* A computer has no switch and no keyboard button, so without this the
+              card was pure text: it promised a message could come straight in and
+              gave the person nothing to press. This link goes to the app's own
+              page that says, per platform, what has to be done for that to work. */}
+          {!native && (
+            <Link
+              to="/check-a-message"
+              className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-neutral-700 px-3 py-1.5 text-[12px] font-medium text-neutral-300 transition hover:border-gold/60 hover:text-gold-light active:scale-95"
+            >
+              <ArrowUpRight className="h-3.5 w-3.5" />
+              {text.how}
+            </Link>
           )}
           {/* One tap, and the phone answers for itself: the shell reads its own
               installed bundle and says whether this build carries the share
