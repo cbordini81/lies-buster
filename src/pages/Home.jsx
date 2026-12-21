@@ -609,6 +609,29 @@ export default function Home() {
   }, [guest]);
 
   useEffect(() => {
+    // How many of the three free analyses are left, asked before the visitor has
+    // typed anything. The count belongs on screen from the first paint: read only
+    // from an analysis, it arrived after one had already been spent, so a new
+    // visitor saw no allowance at all and the three looked as though they had
+    // been taken away.
+    if (!guest) return;
+    let cancelled = false;
+    base44.functions
+      .invoke("deceptionAnalyze", { peek: true, visitor_key: visitorId() })
+      .then((res) => {
+        if (cancelled) return;
+        const left = res?.data?.guest_remaining;
+        if (typeof left !== "number") return;
+        setGuestLeft(left);
+        if (left <= 0) setGuestLimited(true);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [guest]);
+
+  useEffect(() => {
     // A granted override is recognised without a reload: when the member comes
     // back to the app, the access status is re-read once.
     const onVisible = () => {

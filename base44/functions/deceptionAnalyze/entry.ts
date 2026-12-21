@@ -132,6 +132,16 @@ export default async function (req: Request): Promise<Response> {
       typeof body.visitor_key === "string" && /^[a-z0-9]{8,64}$/i.test(body.visitor_key.trim())
         ? body.visitor_key.trim()
         : "";
+    // A visitor's screen asks how many of their three are left before they type
+    // anything. The count used to travel back only with an analysis, so it was
+    // on screen only once one had already been spent — and a visitor who had not
+    // analysed anything yet saw no allowance at all, as though the three had
+    // been taken away. This reads the count and spends nothing.
+    if (body.peek === true && !user) {
+      const peeked = await guestUsage(base44, req, visitorKey);
+      return Response.json({ guest_remaining: peeked.remaining });
+    }
+
     let usage = null;
     if (!user) {
       usage = await guestUsage(base44, req, visitorKey);

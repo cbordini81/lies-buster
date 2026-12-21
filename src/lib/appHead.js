@@ -14,12 +14,12 @@ export const APP_HEAD = {
   analyze: {
     title: "Signs of Lying, Gaslighting & Narcissist Abuse | Lies Buster",
     description:
-      "Signs of lying, gaslighting and narcissist abuse read in a message by a professional's behavioural analysis. Plus real tarot online and twin flames readings. Two free.",
+      "Signs of lying, gaslighting and narcissist abuse read in a message by a professional's behavioural analysis. Plus real tarot online and twin flames readings. Three free.",
   },
   plans: {
     title: "Lies Buster Plans and Pricing: Start a 7-Day Free Week",
     description:
-      "Compare the Lies Buster plans and start a 7-day free week. You are not charged until day 8, and you can cancel any time before then. Two free analyses first.",
+      "Compare the Lies Buster plans and start a 7-day free week. You are not charged until day 8, and you can cancel any time before then. Three free analyses first.",
   },
   history: {
     title: "Your saved readings — Lies Buster",

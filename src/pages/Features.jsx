@@ -18,7 +18,7 @@ export default function Features() {
       applyHead({
         title: "Twin Flames, Tarot Online & Text Analysis | Lies Buster",
         description:
-          "Everything Lies Buster does: message analysis, twin flames readings, real tarot online, natal and synastry charts, a daily brief and a community. Two free analyses, no account needed.",
+          "Everything Lies Buster does: message analysis, twin flames readings, real tarot online, natal and synastry charts, a daily brief and a community. Three free analyses, no account needed.",
         canonical: `${SITE}/features`,
         type: "website",
       }),
@@ -79,7 +79,7 @@ export default function Features() {
           <h2 className="font-heading text-xl font-semibold sm:text-2xl">How it starts</h2>
           <div className="mt-5 grid gap-6 sm:grid-cols-3">
             <div>
-              <p className="text-sm font-semibold text-amber-400">Two free analyses</p>
+              <p className="text-sm font-semibold text-amber-400">Three free analyses</p>
               <p className="mt-1.5 text-sm leading-relaxed text-neutral-400">
                 No account, no card. Paste a message and see exactly what the app does with it.
               </p>
