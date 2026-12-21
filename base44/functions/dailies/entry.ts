@@ -46,8 +46,8 @@ const GUEST_FREE_LIMIT = 3;
 
 // The three belong to the person, not to the address they came from: a carrier,
 // an office or public wi-fi puts dozens of strangers behind one address. The
-// count follows the device behind the browser, and the address keeps a daily
-// ceiling of its own so a script cannot take unlimited briefs.
+// count follows the browser, and the address keeps a daily ceiling of its own so
+// a script cannot take unlimited briefs.
 const GUEST_IP_DAILY_CEILING = 60;
 
 // A visitor's briefs are counted together without keeping anything about them:
@@ -83,9 +83,8 @@ export default async function (req) {
 
     // Who is asking. A member is identified by their session. A visitor with no
     // account is metered instead — three briefs in total — and the count follows
-    // the device behind the browser, so clearing the browser earns nothing new.
-    // A caller that says nothing at all about itself is refused, so this endpoint
-    // cannot be used as a free model.
+    // the browser that asked. A caller that says nothing at all about itself is
+    // refused, so this endpoint cannot be used as a free model.
     const visitorKey =
       typeof body?.visitor_key === 'string' && /^[a-z0-9]{8,64}$/i.test(body.visitor_key.trim())
         ? body.visitor_key.trim()
@@ -96,10 +95,17 @@ export default async function (req) {
         : '';
     let guest: { key: string; ipKey: string } | null = null;
     if (!user?.id) {
-      const guestKey = deviceKey
-        ? await hashKey(`guest-device:${deviceKey}`)
-        : visitorKey
-          ? await hashKey(`guest-browser:${visitorKey}`)
+      // The browser first, and only then the device. The device fingerprint is
+      // built from the phone's family, system, screen, language and time zone,
+      // so every phone of the same model in the same country produced the same
+      // key — and the first three of them spent the three free briefs for all
+      // the others, who were then refused a brief they had never read. The
+      // browser's own random key is unique to the browser, so each visitor gets
+      // their own three.
+      const guestKey = visitorKey
+        ? await hashKey(`guest-browser:${visitorKey}`)
+        : deviceKey
+          ? await hashKey(`guest-device:${deviceKey}`)
           : '';
       if (!guestKey) {
         return Response.json({ errorCode: 'sign_in_required', error: 'Sign in to receive your daily brief.' }, { status: 401 });

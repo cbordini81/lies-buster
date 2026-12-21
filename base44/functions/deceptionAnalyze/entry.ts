@@ -22,12 +22,10 @@ const GUEST_FREE_LIMIT = 3;
 
 // The three free analyses belong to the person, not to the address they came
 // from. A mobile carrier, an office or a public wi-fi puts dozens of strangers
-// behind one address, and counting per address meant the first two people on
-// that network spent everyone else's free look: the rest were refused before
-// they could try. So the count follows the device that asked — which reports
-// the same few facts after the app is deleted and installed again, so a fresh
-// install earns nothing new — and the address keeps a daily ceiling of its own
-// so a script cannot take unlimited free analyses.
+// behind one address, and counting per address meant the first people on that
+// network spent everyone else's free look: the rest were refused before they
+// could try. So the count follows the browser that asked, and the address keeps
+// a daily ceiling of its own so a script cannot take unlimited free analyses.
 const GUEST_IP_DAILY_CEILING = 200;
 
 // A visitor's uses are counted together without keeping anything about them:
@@ -78,40 +76,24 @@ async function memberUsage(base44, user) {
   };
 }
 
-async function guestUsage(
-  base44,
-  req: Request,
-  visitorKey: string,
-  deviceKey: string,
-  legacyKey: string
-) {
+async function guestUsage(base44, req: Request, visitorKey: string) {
   const ipKey = await hashKey(`guest-ip:${getClientIP(req)}`);
-  // The device is the person when it can be recognised: the same phone reports
-  // the same few facts after the app is deleted and installed again, so a fresh
-  // install cannot earn a fresh free allowance. A page that sends no device
-  // falls back to its own browser key, and one that sends nothing at all is
-  // metered by its address, as before.
-  const key = deviceKey
-    ? await hashKey(`guest-device:${deviceKey}`)
-    : visitorKey
-      ? await hashKey(`guest-browser:${visitorKey}`)
-      : ipKey;
-  // The same device as it was recognised before the browser's own name was
-  // taken out of it. What a phone spent under the earlier way of counting still
-  // counts, so correcting that way never hands the phone two more free ones.
-  const previous = legacyKey ? await hashKey(`guest-device:${legacyKey}`) : "";
+  // The browser is the person, and this is the fix for the fault that made
+  // visitors see "you have used your three free analyses" without ever having
+  // run one. It used to be counted on the device fingerprint, and that
+  // fingerprint is built from the phone's family, system, screen, language and
+  // time zone — so every iPhone of the same model in the same country produced
+  // the SAME key, and the first three of them spent the allowance for all the
+  // others. The browser's own random key is unique to the browser, so every
+  // visitor gets their own three. A page that sends nothing at all is metered
+  // by its address, as before.
+  const key = visitorKey ? await hashKey(`guest-browser:${visitorKey}`) : ipKey;
   // The records themselves are read rather than a filtered count: the count is
   // served from an aggregate that can lag a write that has just landed, and a
-  // visitor firing several analyses at once was getting more than two free ones
-  // through that gap.
+  // visitor firing several analyses at once was getting more than three free
+  // ones through that gap.
   const page = await base44.asServiceRole.entities.GuestUsage.filter({ key }, { limit: 10 });
-  const spent = page?.items?.length ?? 0;
-  const earlier =
-    previous && previous !== key
-      ? (await base44.asServiceRole.entities.GuestUsage.filter({ key: previous }, { limit: 10 }))
-          ?.items?.length ?? 0
-      : 0;
-  const used = Math.max(spent, earlier);
+  const used = page?.items?.length ?? 0;
   // How many free analyses this connection has taken in the last day, whoever
   // was behind it.
   const dayAgo = new Date(Date.now() - 864e5).toISOString();
@@ -150,23 +132,9 @@ export default async function (req: Request): Promise<Response> {
       typeof body.visitor_key === "string" && /^[a-z0-9]{8,64}$/i.test(body.visitor_key.trim())
         ? body.visitor_key.trim()
         : "";
-    // The device behind the browser, so the two free analyses belong to it and
-    // are not handed out again when the app is deleted and installed afresh.
-    const deviceKey =
-      typeof body.device_key === "string" && /^[a-z0-9]{8,64}$/i.test(body.device_key.trim())
-        ? body.device_key.trim()
-        : "";
-    // The same device under the way it was recognised before, so a phone that
-    // has already spent its two is still refused after the correction.
-    const legacyKey =
-      typeof body.device_key_legacy === "string" &&
-      /^[a-z0-9]{8,64}$/i.test(body.device_key_legacy.trim())
-        ? body.device_key_legacy.trim()
-        : "";
-
     let usage = null;
     if (!user) {
-      usage = await guestUsage(base44, req, visitorKey, deviceKey, legacyKey);
+      usage = await guestUsage(base44, req, visitorKey);
       if (usage.remaining <= 0 || usage.ipUsed >= GUEST_IP_DAILY_CEILING) return limitAnswer();
     } else if (!(await hasFullAccess(base44, user))) {
       // A member with no plan running: the same three free readings, on their own
@@ -233,7 +201,7 @@ export default async function (req: Request): Promise<Response> {
         .catch(() => null);
       const after = usage.member
         ? await memberUsage(base44, user)
-        : await guestUsage(base44, req, visitorKey, deviceKey, legacyKey);
+        : await guestUsage(base44, req, visitorKey);
       const over = usage.member
         ? after.used > MEMBER_FREE_LIMIT
         : after.used > GUEST_FREE_LIMIT || after.ipUsed > GUEST_IP_DAILY_CEILING;
