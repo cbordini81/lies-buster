@@ -119,7 +119,7 @@ const en = {
 
   // Tarot
   "tarot.heading": "Tarot Reading",
-  "tarot.subheading": "Draw the cards and let them speak to your question.",
+  "tarot.subheading": "Annuit cœptis",
   "tarot.questionLabel": "Your question",
   "tarot.questionPlaceholder": "Don't be afraid... breathe and just ask. We're right here for you.",
   "tarot.deckLabel": "Choose a deck",

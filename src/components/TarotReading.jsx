@@ -249,7 +249,7 @@ export default function TarotReading() {
           </h2>
           <AmbientMusic track="tarot" tone="dark" />
         </div>
-        <p className="mt-2 text-slate-500 dark:text-slate-400 text-[15px] leading-relaxed">
+        <p className="mt-2 text-slate-500 dark:text-slate-400 text-[15px] italic leading-relaxed">
           {t("tarot.subheading")}
         </p>
       </div>
