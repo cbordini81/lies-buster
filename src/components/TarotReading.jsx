@@ -337,7 +337,7 @@ export default function TarotReading() {
             </h4>
             <div className={`grid gap-3 ${drawn.cards.length <= 3 ? "sm:grid-cols-3" : "sm:grid-cols-2 lg:grid-cols-5"}`}>
               {drawn.cards.map((c, i) =>
-            <div key={i} className="rounded-xl border border-violet-100 bg-gradient-to-b from-violet-50/60 to-white p-3 text-center">
+            <div key={i} className="rounded-xl border border-violet-100 bg-white p-3 text-center">
                   <p className="text-[10px] uppercase tracking-wide text-violet-500 font-semibold leading-tight min-h-[28px]">{positionLabel(c.position, lang)}</p>
                   <TarotCardFace card={c} />
                   <p className="text-sm font-semibold text-slate-800 leading-tight">{c.name}</p>
@@ -351,7 +351,7 @@ export default function TarotReading() {
 
           {/* Interpretation */}
           {loading && !reading &&
-            <Card className="p-8 rounded-2xl border-violet-200/70 bg-gradient-to-b from-violet-50/50 to-indigo-50/30 shadow-sm">
+            <Card className="p-8 rounded-2xl border-violet-200/70 bg-white shadow-sm">
               <div className="flex flex-col items-center gap-4">
                 <div className="relative w-16 h-16 flex items-center justify-center">
                   <span className="absolute inset-0 rounded-full bg-violet-400/20 animate-ping" />
@@ -415,7 +415,7 @@ export default function TarotReading() {
               }
 
               {followUpLoading &&
-                <Card className="p-8 rounded-2xl border-violet-200/70 bg-gradient-to-b from-violet-50/50 to-indigo-50/30 shadow-sm">
+                <Card className="p-8 rounded-2xl border-violet-200/70 bg-white shadow-sm">
                   <div className="flex flex-col items-center gap-4">
                     <div className="relative w-16 h-16 flex items-center justify-center">
                       <span className="absolute inset-0 rounded-full bg-violet-400/20 animate-ping" />
@@ -428,7 +428,7 @@ export default function TarotReading() {
               }
 
               {followUpResult &&
-                <Card className="p-5 rounded-2xl border-violet-200/70 bg-violet-50/30 shadow-sm">
+                <Card className="p-5 rounded-2xl border-violet-200/70 bg-white shadow-sm">
                   <p className="text-xs font-semibold uppercase tracking-wide text-violet-600 mb-3">{t("tarot.followUpCard")}</p>
                   <div className="flex flex-col sm:flex-row gap-4">
                     <div className="flex flex-col items-center sm:w-32 shrink-0">
@@ -438,7 +438,7 @@ export default function TarotReading() {
                         {orientationLabel(followUpResult.card.orientation, lang)}
                       </p>
                     </div>
-                    <p className="text-sm leading-relaxed text-violet-900 flex-1">{followUpResult.interpretation}</p>
+                    <p className="text-sm leading-relaxed text-slate-600 flex-1">{followUpResult.interpretation}</p>
                   </div>
                 </Card>
               }
