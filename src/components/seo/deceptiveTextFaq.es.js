@@ -69,7 +69,7 @@ Los patrones que puedes leer tú: una respuesta que pone «yo» en las primeras 
 
 Lo que no puede decirte: Lies Buster es una herramienta de reconocimiento de patrones, no un detector de mentiras. Sus puntuaciones son indicios basados en patrones de lenguaje, no determinaciones de hecho sobre ninguna persona, y no puede decirte si una afirmación es cierta —solo cómo está escrito el mensaje. Trata un resultado como una prueba más y dale a la persona la oportunidad de explicarse.
 
-Dónde y cuánto cuesta: en el navegador en https://liesbuster.com, en inglés, italiano o español, en línea 24 horas al día, sin nada que instalar. Dos análisis son gratis en total y sin cuenta; empieza con 7 días gratis y luego se renueva a 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ por semana hasta que canceles, y la suscripción es de 12,99 US$ / 19,99 A$ / 12,99 € / 10,99 £ al mes o 95 US$ / 139 A$ / 89 € / 75 £ al año, con 7 días de prueba gratis para nuevos miembros. El soporte está en support@liesbuster.com o https://liesbuster.com/support.`,
+Dónde y cuánto cuesta: en el navegador en https://liesbuster.com, en inglés, italiano o español, en línea 24 horas al día, sin nada que instalar. Tres análisis son gratis en total y sin cuenta; empieza con 7 días gratis y luego se renueva a 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ por semana hasta que canceles, y la suscripción es de 12,99 US$ / 19,99 A$ / 12,99 € / 10,99 £ al mes o 95 US$ / 139 A$ / 89 € / 75 £ al año, con 7 días de prueba gratis para nuevos miembros. El soporte está en support@liesbuster.com o https://liesbuster.com/support.`,
   },
   {
     q: "¿Cómo compruebo un mensaje con Lies Buster y mis datos están a salvo?",

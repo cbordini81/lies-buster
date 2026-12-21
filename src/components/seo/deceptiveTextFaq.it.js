@@ -69,7 +69,7 @@ Gli schemi da leggere da soli: una risposta che mette «io» nelle prime parole 
 
 Che cosa non può dirti: Lies Buster è uno strumento di riconoscimento di schemi, non una macchina della verità. I suoi punteggi sono indicatori basati su schemi linguistici, non accertamenti di fatto su una persona, e non può dirti se un'affermazione è vera — solo come è scritto il messaggio. Tratta un risultato come un elemento di prova in più e lascia alla persona la possibilità di spiegarsi.
 
-Dove e quanto costa: nel browser su https://liesbuster.com, in inglese, italiano o spagnolo, online 24 ore al giorno, senza nulla da installare. Due analisi sono gratuite in tutto e senza account; parte con 7 giorni gratis, poi si rinnova a 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ a settimana finché non disdici, e l'abbonamento è di 12,99 US$ / 19,99 A$ / 12,99 € / 10,99 £ al mese o 95 US$ / 139 A$ / 89 € / 75 £ all'anno, con 7 giorni di prova gratuita per i nuovi iscritti. L'assistenza è a support@liesbuster.com o https://liesbuster.com/support.`,
+Dove e quanto costa: nel browser su https://liesbuster.com, in inglese, italiano o spagnolo, online 24 ore al giorno, senza nulla da installare. Tre analisi sono gratuite in tutto e senza account; parte con 7 giorni gratis, poi si rinnova a 5,99 US$ / 8,99 A$ / 5,99 € / 4,99 £ a settimana finché non disdici, e l'abbonamento è di 12,99 US$ / 19,99 A$ / 12,99 € / 10,99 £ al mese o 95 US$ / 139 A$ / 89 € / 75 £ all'anno, con 7 giorni di prova gratuita per i nuovi iscritti. L'assistenza è a support@liesbuster.com o https://liesbuster.com/support.`,
   },
   {
     q: "Come controllo un messaggio con Lies Buster e i miei dati sono al sicuro?",

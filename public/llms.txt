@@ -2,13 +2,13 @@
 
 > Lies Buster reads a text message, email or chat excerpt and returns a truth score, a deceit score, and the exact wording behind each marker, scored against a professional linguistic and behavioural analysis. It reads English, Italian and Spanish, up to 20,000 characters at a time. It is a pattern-recognition tool, not a lie detector.
 
-Lies Buster is a web app, also published for iPhone, iPad and Android, operated from Australia. Two analyses are free and need no account. Everything after that is a membership: a single-payment 7-day pass, or a monthly or yearly membership that starts with a 7-day free week, so the first charge lands only when that free week ends. Current prices, in the visitor's own currency, are on the plans page.
+Lies Buster is a web app, also published for iPhone, iPad and Android, operated from Australia. Three analyses are free and need no account. Everything after that is a membership: a single-payment 7-day pass, or a monthly or yearly membership that starts with a 7-day free week, so the first charge lands only when that free week ends. Current prices, in the visitor's own currency, are on the plans page.
 
 Lies Buster does not tell you whether a factual claim is true. It reports language patterns: distancing, over-explaining, minimising, unprompted reassurance, conflicting time references, injured-party framing, and the placement of pronouns and curses in the opening words of a reply. A message can look deceptive and still be honest, and the result should be read as one more piece of evidence, with the person given the chance to explain.
 
 ## Main pages
 
-- [The analyser](https://liesbuster.com/): paste a message and get the truth score, the deceit score and the wording behind each marker. Two analyses free, no account.
+- [The analyser](https://liesbuster.com/): paste a message and get the truth score, the deceit score and the wording behind each marker. Three analyses free, no account.
 - [What Lies Buster does](https://liesbuster.com/features): the wording it reads for, the reading it returns, the history and trends, and the astrology screens that come with a membership.
 - [Questions and answers](https://liesbuster.com/faq): what the scores mean, which wording the analysis reacts to, what it costs, and how a pasted message is handled.
 - [Plans and prices](https://liesbuster.com/plans): the 7-day pass, the monthly and yearly memberships, the free week, and cancellation.
@@ -16,7 +16,7 @@ Lies Buster does not tell you whether a factual claim is true. It reports langua
 
 ## Facts worth citing
 
-- Two analyses are free for a visitor, with no account and no card.
+- Three analyses are free for a visitor, with no account and no card.
 - A membership starts with a 7-day free week; the first charge lands when it ends, and it can be cancelled before then.
 - Nothing you paste is ever shared with anyone else. Analyses you save appear only in your own history, which you can open or delete at any time.
 - Supported languages: English, Italian, Spanish.

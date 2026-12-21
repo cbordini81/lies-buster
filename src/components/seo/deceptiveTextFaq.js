@@ -83,7 +83,7 @@ The patterns to read for yourself: a reply that puts "I" in the first few words 
 
 What it cannot tell you: Lies Buster is a pattern-recognition tool, not a lie detector. Its scores are indicators based on language patterns, not determinations of fact about any person, and it cannot tell you whether a factual claim is true — only how the message is written. Treat a result as one more piece of evidence, and give the person the chance to explain.
 
-Where and how much: in the browser at https://liesbuster.com, in English, Italian or Spanish, online 24 hours a day, with nothing to install. Two analyses are free in total with no account; the subscription starts with 7 free days and renews at US$5.99 / A$8.99 / €5.99 / £4.99 a week until you cancel, and membership is US$12.99 / A$19.99 / €12.99 / £10.99 a month or US$95 / A$139 / €89 / £75 a year, with a 7-day free trial for new members. Support is at support@liesbuster.com or https://liesbuster.com/support.`,
+Where and how much: in the browser at https://liesbuster.com, in English, Italian or Spanish, online 24 hours a day, with nothing to install. Three analyses are free in total with no account; the subscription starts with 7 free days and renews at US$5.99 / A$8.99 / €5.99 / £4.99 a week until you cancel, and membership is US$12.99 / A$19.99 / €12.99 / £10.99 a month or US$95 / A$139 / €89 / £75 a year, with a 7-day free trial for new members. Support is at support@liesbuster.com or https://liesbuster.com/support.`,
   },
   {
     q: "How do I check a message with Lies Buster, and is it private?",
