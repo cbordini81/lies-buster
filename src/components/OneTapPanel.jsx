@@ -120,7 +120,16 @@ export default function OneTapPanel() {
   // exposes the one call that opens it. So the card offers a button that goes
   // there, instead of a path for the person to follow by hand.
   const keyboardBridge = typeof window !== "undefined" && !!window.LiesBusterKeyboard;
-  const [chipOn, setChipOn] = useState(false);
+  // Read as the card is built, not a frame later: a phone that already has the
+  // switch on must never show the card at all, not even for one paint.
+  const [chipOn, setChipOn] = useState(() => {
+    try { return !!window.LiesBusterOneTap?.chipEnabled(); } catch (e) { return false; }
+  });
+  // The iPhone's proof: a message that came in from another app could only have
+  // come through the keyboard or the share sheet, so the access is in use.
+  const [broughtIn] = useState(() => {
+    try { return window.localStorage.getItem("lb-brought-in") === "1"; } catch (e) { return false; }
+  });
   // The disclosure is read before the phone's Accessibility screen is opened:
   // Play requires it in the app, before the switch, not after it.
   const [disclosing, setDisclosing] = useState(false);
@@ -173,6 +182,12 @@ export default function OneTapPanel() {
         ...(report.lastError ? [`${a.lError}: ${report.lastError}`] : []),
       ]
     : [];
+
+  // The access this card asks for is already granted: Android's phone answers for
+  // itself, and on iOS the hand-off is the proof. The card is then gone rather
+  // than meeting the same person on every single visit.
+  const accessOn = native && ((android && chipOn) || (!android && broughtIn));
+  if (accessOn) return null;
 
   return (
     <div className="mt-8 rounded-2xl border border-neutral-800 bg-neutral-900 p-5">

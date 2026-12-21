@@ -36,6 +36,10 @@ if (typeof window !== "undefined") {
     // Nothing to hand over: answered true so the shell stops retrying.
     if (!value.trim()) return true;
     pending = value;
+    // Proof for the one card that asks for the access: a message that arrived
+    // from another app can only have come through the share sheet or the
+    // keyboard, so that card never has to ask this person again.
+    try { window.localStorage.setItem("lb-brought-in", "1"); } catch (e) {}
     try {
       window.dispatchEvent(new CustomEvent(EVENT));
     } catch (e) {
