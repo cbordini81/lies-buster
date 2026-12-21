@@ -122,10 +122,12 @@ check('every hook runs before that return', lastHook !== -1 && lastHook < guardA
 check('the analyser is the only screen that carries it',
   HOME.includes('{tab === "analyze" && <OneTapPanel />}'));
 
-// The card must never be inert: a computer has no switch and no keyboard button,
-// so it needs a real link to the page that says what has to be done.
-check('a computer gets a real link on the card, not just text',
-  PANEL.includes('to="/check-a-message"') && PANEL.includes('{!native && ('));
+// The card must never be inert and must never send the person off to read
+// instructions: it carries the button that grants the access, on every platform.
+check('a computer gets the gold button itself, not a link to a page',
+  PANEL.includes('{text.allow}') && PANEL.includes('href={storeUrl}'));
+check('no instructions page is offered in place of the button',
+  !PANEL.includes('/check-a-message'));
 
 console.log('\n4. Mutation: is the suite known to bite?\n');
 
