@@ -1,8 +1,22 @@
-// A breath, not a click. Picking a spread answers with one soft, low-passed
-// note and a long fade — the tail is what makes it read as air instead of a
-// sound effect. It is deliberately quieter than the press sound, so the tap
-// still feels like the only thing that happened.
+// A breath of air, not a note. Filtered noise is what wind actually is: there is
+// no pitch in it at all, only a band of air moving. Two thin layers of noise are
+// swept downwards through a band-pass filter and faded out slowly, so what is
+// heard is an exhale — a wisp that is gone almost before it is noticed.
 let ctx = null;
+let noiseBuffer = null;
+
+function getNoise(ac) {
+  if (noiseBuffer) return noiseBuffer;
+  const length = Math.floor(ac.sampleRate * 1.5);
+  const buffer = ac.createBuffer(1, length, ac.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < length; i += 1) {
+    // White noise, softened a touch so it reads as air rather than static.
+    data[i] = (Math.random() * 2 - 1) * 0.9;
+  }
+  noiseBuffer = buffer;
+  return noiseBuffer;
+}
 
 export function playBreathSound() {
   try {
@@ -13,30 +27,45 @@ export function playBreathSound() {
 
     const now = ctx.currentTime;
     const master = ctx.createGain();
-    master.gain.value = 0.03;
+    master.gain.value = 0.16;
     master.connect(ctx.destination);
 
-    // A bare fifth, the second voice a hair behind the first: warm, unhurried,
-    // and gone before anyone is sure they heard it.
-    [[392, 0], [587.33, 0.06]].forEach(([freq, delay]) => {
-      const t = now + delay;
-      const osc = ctx.createOscillator();
+    const breath = (start, duration, fromHz, toHz, peak) => {
+      const source = ctx.createBufferSource();
+      source.buffer = getNoise(ctx);
+      // Each layer moves through the air at its own pace.
+      source.playbackRate.value = 0.85 + Math.random() * 0.3;
+
+      const band = ctx.createBiquadFilter();
+      band.type = "bandpass";
+      band.Q.value = 0.6;
+      band.frequency.setValueAtTime(fromHz, start);
+      band.frequency.exponentialRampToValueAtTime(toHz, start + duration);
+
+      // The rumble below the breath is cut away, and the hiss above it too.
+      const low = ctx.createBiquadFilter();
+      low.type = "highpass";
+      low.frequency.value = 350;
+      const high = ctx.createBiquadFilter();
+      high.type = "lowpass";
+      high.frequency.value = 4200;
+
       const gain = ctx.createGain();
-      const filter = ctx.createBiquadFilter();
+      gain.gain.setValueAtTime(0, start);
+      // Air arrives softly, holds for a moment, then thins away to nothing.
+      gain.gain.linearRampToValueAtTime(peak, start + 0.1);
+      gain.gain.linearRampToValueAtTime(peak * 0.85, start + duration * 0.35);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
 
-      osc.type = "sine";
-      osc.frequency.value = freq;
-      filter.type = "lowpass";
-      filter.frequency.value = 1300;
+      source.connect(low).connect(band).connect(high).connect(gain).connect(master);
+      source.start(start);
+      source.stop(start + duration + 0.05);
+    };
 
-      gain.gain.setValueAtTime(0, t);
-      gain.gain.linearRampToValueAtTime(1, t + 0.14);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
-
-      osc.connect(filter).connect(gain).connect(master);
-      osc.start(t);
-      osc.stop(t + 1.5);
-    });
+    // The exhale, and a fainter second wisp a heartbeat later — the way a breath
+    // never leaves the mouth as one even sheet of air.
+    breath(now, 0.95, 1500, 520, 0.5);
+    breath(now + 0.12, 0.7, 2400, 900, 0.22);
   } catch (e) {
     // ignore audio errors
   }
