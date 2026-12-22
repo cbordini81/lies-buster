@@ -8,6 +8,7 @@
 // address itself being stored.
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
+import { locate } from '../../shared/geo.ts';
 
 const allow = createRateLimiter(900);
 const KINDS = new Set(['page_view', 'analysis', 'signup', 'signin', 'checkout']);
@@ -35,17 +36,6 @@ function osOf(ua: string): string {
   if (/Windows/.test(ua)) return 'Windows';
   if (/Linux/.test(ua)) return 'Linux';
   return 'Other';
-}
-
-// The edge sets these itself; a value the visitor typed can never reach them.
-function edgeHeader(req: Request, name: string): string {
-  const raw = req.headers.get(name) || '';
-  if (!raw) return '';
-  try {
-    return decodeURIComponent(raw).slice(0, 80);
-  } catch {
-    return raw.slice(0, 80);
-  }
 }
 
 async function hashIp(ip: string): Promise<string> {
@@ -92,9 +82,13 @@ export default async function (req: Request): Promise<Response> {
     const device = deviceOf(ua);
     const browser = browserOf(ua);
     const os = osOf(ua);
-    const country = edgeHeader(req, 'cf-ipcountry');
-    const region = edgeHeader(req, 'cf-region');
-    const city = edgeHeader(req, 'cf-city') || edgeHeader(req, 'cf-ipcity');
+    // Where the visitor really is, read from the address the request came from.
+    // The edge's own country header describes the hop that reached the platform
+    // rather than the person, which is why everyone used to be filed in the US.
+    const geo = await locate(ip);
+    const country = geo?.country || '';
+    const region = geo?.region || '';
+    const city = geo?.city || '';
 
     const service = base44.asServiceRole.entities;
     const page = await service.Visitor.filter({ key }, { limit: 1 });
@@ -109,8 +103,11 @@ export default async function (req: Request): Promise<Response> {
         preview,
       };
       if (email && seen.user_email !== email) patch.user_email = email;
-      if (!seen.country && country) patch.country = country;
-      if (!seen.city && city) patch.city = city;
+      // Kept current rather than filled once: a visitor filed in the wrong place
+      // before the address lookup existed is put right on their next visit.
+      if (country && seen.country !== country) patch.country = country;
+      if (region && seen.region !== region) patch.region = region;
+      if (city && seen.city !== city) patch.city = city;
       await service.Visitor.update(seen.id, patch);
     } else {
       await service.Visitor.create({
