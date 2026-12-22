@@ -119,15 +119,9 @@ export default function OneTapDisclosure({ onAgree, onCancel }) {
           </div>
         </div>
 
-        <ul className="mt-4 space-y-3">
-          {text.points.map(([label, detail]) => (
-            <li key={label} className="text-[13px] leading-relaxed text-neutral-400">
-              <span className="font-semibold text-neutral-200">{label}. </span>
-              {detail}
-            </li>
-          ))}
-        </ul>
-
+        {/* The data declaration comes first, above the reading detail: Play's
+            review turns on these four lines, and a reviewer must meet them
+            without scrolling for them. */}
         <div className="mt-4 rounded-xl border border-neutral-800 bg-neutral-950/60 p-3">
           <p className="text-[12px] font-semibold uppercase tracking-wide text-neutral-300">
             {text.data.label}
@@ -148,6 +142,15 @@ export default function OneTapDisclosure({ onAgree, onCancel }) {
             {text.privacy}
           </a>
         </div>
+
+        <ul className="mt-4 space-y-3">
+          {text.points.map(([label, detail]) => (
+            <li key={label} className="text-[13px] leading-relaxed text-neutral-400">
+              <span className="font-semibold text-neutral-200">{label}. </span>
+              {detail}
+            </li>
+          ))}
+        </ul>
 
         <div className="mt-5 flex flex-col gap-2">
           <button

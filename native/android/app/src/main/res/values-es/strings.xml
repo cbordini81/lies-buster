@@ -4,7 +4,7 @@
     <string name="selection_service_label">Chip de Lies Buster</string>
     <!-- What Android shows before the person turns it on. It says plainly what
          is read and what is not. -->
-    <string name="selection_service_description">Una pequeña moneda de oro flota sobre cualquier app. Toca cualquier mensaje y se ilumina en oro: se lee ese mensaje. Mantén pulsada la moneda y lee la conversación en pantalla como una sola. No se lee nada hasta que tocas la moneda o un mensaje, y nada se analiza sin ti. Un mensaje que ya has leído conserva su puntuación cuando vuelves atrás.</string>
+    <string name="selection_service_description">Una pequeña moneda de oro flota sobre cualquier app. Toca cualquier mensaje y se ilumina en oro: solo se lee ese mensaje. Mantén pulsada la moneda y lee la conversación en pantalla como una sola. No se lee nada hasta que tocas la moneda o un mensaje, y nada se analiza sin ti. Las contraseñas y los campos de texto nunca se leen. El mensaje que tocas se envía a Lies Buster para puntuarlo y no se conserva. Si creas una cuenta, Lies Buster también guarda tu nombre, tu correo electrónico y un identificador de cuenta y de dispositivo, para iniciar sesión, mantener tus lecturas con tu cuenta y contar las lecturas gratuitas. Se desactiva en cualquier momento en los Ajustes de Accesibilidad de Android.</string>
     <string name="selection_seal_label">Sello de Lies Buster: %1$d</string>
     <!-- The pill itself, with the first words of the whole message. -->
     <string name="selection_chip_action">Analizar</string>
