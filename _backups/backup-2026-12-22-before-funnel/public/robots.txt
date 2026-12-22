@@ -1,0 +1,23 @@
+# Everyone may read the whole site, including the crawlers behind search
+# engines and AI assistants. Named explicitly below so that a future blanket
+# rule can never quietly cut an assistant off from the app.
+User-agent: *
+Allow: /
+
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: ClaudeBot
+User-agent: Claude-User
+User-agent: anthropic-ai
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+Allow: /
+
+Sitemap: https://liesbuster.com/sitemap.xml
+Sitemap: https://liesbuster.com/functions/articles-sitemap
+
+# A plain-text map of the site, written for language models: /llms.txt

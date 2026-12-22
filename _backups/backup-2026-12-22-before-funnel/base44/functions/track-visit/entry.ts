@@ -1,0 +1,161 @@
+// Records who comes to the site and what they do while they are here.
+//
+// Every screen a browser opens is one PageView row, and the browser itself is
+// one Visitor row that grows with each visit. The visitor is recognised by a
+// random id it keeps in its own storage — never by an account, because most
+// people here never make one. The connection's address is only ever kept as a
+// one-way hash, so two browsers on one network can be read together without the
+// address itself being stored.
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
+
+const allow = createRateLimiter(900);
+const KINDS = new Set(['page_view', 'analysis', 'signup', 'signin', 'checkout']);
+
+function deviceOf(ua: string): string {
+  if (/iPad|Tablet|PlayBook|Silk/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua))) return 'tablet';
+  if (/Mobi|iPhone|iPod|Android|Windows Phone/i.test(ua)) return 'mobile';
+  return 'desktop';
+}
+
+function browserOf(ua: string): string {
+  if (/Edg\//.test(ua)) return 'Edge';
+  if (/OPR\/|Opera/.test(ua)) return 'Opera';
+  if (/SamsungBrowser/.test(ua)) return 'Samsung Internet';
+  if (/Firefox\//.test(ua)) return 'Firefox';
+  if (/Chrome\//.test(ua)) return 'Chrome';
+  if (/Safari\//.test(ua)) return 'Safari';
+  return 'Other';
+}
+
+function osOf(ua: string): string {
+  if (/iPhone|iPad|iPod/.test(ua)) return 'iOS';
+  if (/Android/.test(ua)) return 'Android';
+  if (/Mac OS X/.test(ua)) return 'macOS';
+  if (/Windows/.test(ua)) return 'Windows';
+  if (/Linux/.test(ua)) return 'Linux';
+  return 'Other';
+}
+
+// The edge sets these itself; a value the visitor typed can never reach them.
+function edgeHeader(req: Request, name: string): string {
+  const raw = req.headers.get(name) || '';
+  if (!raw) return '';
+  try {
+    return decodeURIComponent(raw).slice(0, 80);
+  } catch {
+    return raw.slice(0, 80);
+  }
+}
+
+async function hashIp(ip: string): Promise<string> {
+  // The same recipe the analyser uses to file a visitor's free analyses, so the
+  // message a visitor typed attaches to the visit it belongs to.
+  const bytes = new TextEncoder().encode(`guest-analysis:${ip}`);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest))
+    .slice(0, 16)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+export default async function (req: Request): Promise<Response> {
+  try {
+    const ip = getClientIP(req);
+    if (!allow(ip)) return Response.json({ ok: false, error: 'Too many requests' }, { status: 429 });
+
+    const body = await req.json().catch(() => ({}));
+    const key = typeof body.key === 'string' ? body.key.trim() : '';
+    if (!/^[a-z0-9]{8,64}$/i.test(key)) {
+      return Response.json({ error: 'key is required' }, { status: 400 });
+    }
+
+    const base44 = createClientFromRequest(req);
+    const user = await base44.auth
+      .me()
+      .catch((e) => (e.status === 401 ? null : Promise.reject(e)));
+
+    const kindRaw = typeof body.kind === 'string' ? body.kind : 'page_view';
+    const kind = KINDS.has(kindRaw) ? kindRaw : 'page_view';
+    // The screen alone: an ad's query string is kept in its own campaign fields.
+    const rawPath = typeof body.path === 'string' && body.path.trim() ? body.path.trim() : '/';
+    const path = rawPath.split('?')[0].split('#')[0].slice(0, 300) || '/';
+    const title = typeof body.title === 'string' ? body.title.slice(0, 200) : '';
+    const referrer = typeof body.referrer === 'string' ? body.referrer.slice(0, 500) : '';
+    const sessionKey = typeof body.session === 'string' ? body.session.slice(0, 64) : '';
+    const preview = body.preview === true;
+    const email = user?.email || '';
+    const now = new Date().toISOString();
+
+    // The runtime strips the user-agent header, so the browser names itself.
+    const ua = ((typeof body.ua === 'string' && body.ua) || req.headers.get('user-agent') || '').slice(0, 300);
+    const device = deviceOf(ua);
+    const browser = browserOf(ua);
+    const os = osOf(ua);
+    const country = edgeHeader(req, 'cf-ipcountry');
+    const region = edgeHeader(req, 'cf-region');
+    const city = edgeHeader(req, 'cf-city') || edgeHeader(req, 'cf-ipcity');
+
+    const service = base44.asServiceRole.entities;
+    const page = await service.Visitor.filter({ key }, { limit: 1 });
+    const seen = page?.items?.[0] || null;
+
+    if (seen) {
+      const patch: Record<string, unknown> = {
+        last_seen: now,
+        last_path: path,
+        pageviews: (seen.pageviews || 0) + (kind === 'page_view' ? 1 : 0),
+        sessions: (seen.sessions || 0) + (body.newSession === true ? 1 : 0),
+        preview,
+      };
+      if (email && seen.user_email !== email) patch.user_email = email;
+      if (!seen.country && country) patch.country = country;
+      if (!seen.city && city) patch.city = city;
+      await service.Visitor.update(seen.id, patch);
+    } else {
+      await service.Visitor.create({
+        key,
+        ip_hash: await hashIp(ip),
+        first_seen: now,
+        last_seen: now,
+        pageviews: kind === 'page_view' ? 1 : 0,
+        sessions: 1,
+        country,
+        region,
+        city,
+        device,
+        browser,
+        os,
+        landing_path: path,
+        last_path: path,
+        referrer,
+        source: typeof body.source === 'string' ? body.source.slice(0, 120) : '',
+        medium: typeof body.medium === 'string' ? body.medium.slice(0, 120) : '',
+        campaign: typeof body.campaign === 'string' ? body.campaign.slice(0, 120) : '',
+        user_email: email,
+        preview,
+      });
+    }
+
+    await service.PageView.create({
+      visitor_key: key,
+      session_key: sessionKey,
+      kind,
+      path,
+      title,
+      referrer,
+      country,
+      city,
+      device,
+      browser,
+      os,
+      user_email: email,
+      preview,
+    });
+
+    return Response.json({ ok: true });
+  } catch (error) {
+    console.error('track-visit failed', error?.message);
+    return Response.json({ error: error.message }, { status: 500 });
+  }
+}

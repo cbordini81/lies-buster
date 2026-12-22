@@ -1,0 +1,406 @@
+/* The whisper serif (Cormorant Garamond) is loaded from index.html without
+   blocking: an @import here is read only after this whole stylesheet has
+   downloaded, so the browser had to open a second connection to Google, wait
+   for its CSS and only then fetch the font — with the entire page held behind
+   it. The font is used by the tarot question box alone, so nothing needs it to
+   paint; until it lands a system serif stands in. */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 0 0% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 3.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 3.9%;
+    --primary: 0 0% 9%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 0 0% 96.1%;
+    --secondary-foreground: 0 0% 9%;
+    --muted: 0 0% 96.1%;
+    --muted-foreground: 0 0% 45.1%;
+    --accent: 0 0% 96.1%;
+    --accent-foreground: 0 0% 9%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 89.8%;
+    --input: 0 0% 89.8%;
+    --ring: 0 0% 3.9%;
+    --chart-1: 12 76% 61%;
+    --chart-2: 173 58% 39%;
+    --chart-3: 197 37% 24%;
+    --chart-4: 43 74% 66%;
+    --chart-5: 27 87% 67%;
+    --radius: 0.5rem;
+    --journey-paper: 37.5 61.54% 94.9%;
+    --journey-border: 37.5 41.03% 84.71%;
+    --journey-ink: 27 29.82% 22.35%;
+    --journey-muted: 33.33 24.11% 43.92%;
+    --ledger-paper: 288 35.71% 94.51%;
+    --ledger-border: 276 30.3% 87.06%;
+    /* The gold of the brand mark itself, read off the logo's own pixels: the lit
+       metal (#f5e0a0), its body (#c39a48) and the shadow it falls into (#8a5a1c).
+       Controls that carry the brand use all three, so they read as the same
+       metal as the mask instead of a flat amber. */
+    --gold-light: 45 81% 79%;
+    --gold: 40 51% 52%;
+    --gold-deep: 34 66% 33%;
+    --font-heading: ui-sans-serif, system-ui, sans-serif;
+    --font-body: ui-sans-serif, system-ui, sans-serif;
+    --font-display: ui-sans-serif, system-ui, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    /* The tarot's own voice: a quiet old-style serif for the whispered line on
+       the table, so it reads as something spoken rather than typed. */
+    --font-quote: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  .dark {
+    --background: 0 0% 3.9%;
+    --foreground: 0 0% 98%;
+    --card: 0 0% 3.9%;
+    --card-foreground: 0 0% 98%;
+    --popover: 0 0% 3.9%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 0 0% 98%;
+    --primary-foreground: 0 0% 9%;
+    --secondary: 0 0% 14.9%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 0 0% 14.9%;
+    --muted-foreground: 0 0% 63.9%;
+    --accent: 0 0% 14.9%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 14.9%;
+    --input: 0 0% 14.9%;
+    --ring: 0 0% 83.1%;
+    --journey-paper: 37.5 61.54% 94.9%;
+    --journey-border: 37.5 41.03% 84.71%;
+    --journey-ink: 27 29.82% 22.35%;
+    --journey-muted: 33.33 24.11% 43.92%;
+    --ledger-paper: 288 35.71% 94.51%;
+    --ledger-border: 276 30.3% 87.06%;
+    /* The gold of the brand mark itself, read off the logo's own pixels: the lit
+       metal (#f5e0a0), its body (#c39a48) and the shadow it falls into (#8a5a1c).
+       Controls that carry the brand use all three, so they read as the same
+       metal as the mask instead of a flat amber. */
+    --gold-light: 45 81% 79%;
+    --gold: 40 51% 52%;
+    --gold-deep: 34 66% 33%;
+    --chart-1: 220 70% 50%;
+    --chart-2: 160 60% 45%;
+    --chart-3: 30 80% 55%;
+    --chart-4: 280 65% 60%;
+    --chart-5: 340 75% 55%;
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+}
+
+
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  /* The page scrolls on the root element, which is what the phone's web view
+     expects. Setting overflow-x on the body instead turned the body into the
+     scroll container, and inside the store build's web view the page then
+     refused to scroll at all. */
+  html {
+    overflow-x: hidden;
+    overscroll-behavior-y: none;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    /* The screen transitions translate a whole page sideways; this keeps the
+       movement from ever producing a sideways scrollbar. */
+    overflow-x: hidden;
+  }
+
+  /* Native-app feel: a tap on a control must never raise a text selection.
+     Typed text, messages and message bodies stay selectable. */
+  button,
+  [role="tab"],
+  [role="button"],
+  header,
+  nav {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* A field is never part of that rule: the rule above is for controls, and a
+     message pasted into the analyser must always be selectable — word by word
+     on a double click, the whole thing on a third. Stated on the field itself
+     so nothing around it can take the selection away. */
+  input,
+  textarea,
+  select,
+  [contenteditable="true"] {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
+
+  /* Safe-area insets for notched / home-indicator phones */
+  .pt-safe { padding-top: env(safe-area-inset-top); }
+  .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+  .px-safe { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+
+  /* The page itself is the feed, and it is the element that actually scrolls:
+     hide its scrollbar while leaving every pixel of scrolling intact. Without
+     viewport-fit=cover in index.html the safe-area insets below resolve to 0
+     and the notched-phone spacing does nothing. */
+  html,
+  body {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
+    width: 0;
+  }
+
+  /* Feed lists scroll normally but show no scrollbar — the iOS feel. */
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+}
+
+/* On a phone a Select opens as a sheet that rises from the bottom of the
+   screen instead of a popover floating by its trigger — the native picker
+   feel an iOS wrapper expects. The element Radix positions carries the
+   transform that pins the list under the trigger, so that wrapper is the one
+   released from its anchor; the list itself then rests on the bottom edge.
+   Wider screens never match this block and keep the floating popover as-is. */
+@media (max-width: 767px) {
+  [data-radix-popper-content-wrapper]:has(> .select-sheet) {
+    position: fixed !important;
+    top: auto !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    transform: none !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    z-index: 60 !important;
+  }
+
+  .select-sheet {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-height: none !important;
+    border-radius: 1.25rem 1.25rem 0 0 !important;
+    border-bottom-width: 0 !important;
+    padding-bottom: calc(0.35rem + env(safe-area-inset-bottom));
+    animation: select-sheet-up 0.24s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  /* The grabber every iOS sheet has, so it reads as one at a glance. */
+  .select-sheet::before {
+    content: "";
+    display: block;
+    width: 2.5rem;
+    height: 0.28rem;
+    margin: 0.5rem auto 0.15rem;
+    border-radius: 999px;
+    background-color: hsl(var(--muted-foreground) / 0.35);
+  }
+
+  .select-sheet [role="listbox"] {
+    height: auto !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    max-height: 55vh;
+  }
+
+  .select-sheet [role="option"] {
+    padding-top: 0.8rem !important;
+    padding-bottom: 0.8rem !important;
+    font-size: 0.95rem;
+  }
+}
+
+/* The blog's article body is HTML written by the publishing service, so it is
+   styled here rather than in the page: nothing in it can carry app classes. */
+.article-body {
+  color: rgb(212 212 212);
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  overflow-wrap: break-word;
+}
+
+.article-body > * + * {
+  margin-top: 1.15em;
+}
+
+.article-body h2,
+.article-body h3,
+.article-body h4 {
+  color: #ffffff;
+  font-weight: 600;
+  line-height: 1.3;
+  margin-top: 1.9em;
+}
+
+.article-body h2 { font-size: 1.5rem; }
+.article-body h3 { font-size: 1.25rem; }
+.article-body h4 { font-size: 1.0625rem; }
+
+.article-body a {
+  color: #fbbf24;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.article-body strong { color: #ffffff; font-weight: 600; }
+
+.article-body ul { list-style: disc; padding-left: 1.35rem; }
+.article-body ol { list-style: decimal; padding-left: 1.35rem; }
+.article-body li + li { margin-top: 0.4em; }
+
+.article-body blockquote {
+  border-left: 3px solid #fbbf24;
+  padding-left: 1rem;
+  color: #e5e5e5;
+  font-style: italic;
+}
+
+.article-body img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
+}
+
+.article-body figcaption {
+  margin-top: 0.6em;
+  font-size: 0.85rem;
+  color: #a3a3a3;
+}
+
+.article-body pre {
+  background: #171717;
+  border: 1px solid #262626;
+  border-radius: 0.6rem;
+  padding: 1rem;
+  overflow-x: auto;
+  font-size: 0.9rem;
+}
+
+.article-body code { font-family: var(--font-mono); font-size: 0.9em; }
+
+.article-body :not(pre) > code {
+  background: #262626;
+  padding: 0.15em 0.4em;
+  border-radius: 0.3rem;
+}
+
+.article-body table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.article-body th,
+.article-body td {
+  border: 1px solid #262626;
+  padding: 0.5rem 0.7rem;
+  text-align: left;
+}
+
+.article-body hr { border-color: #262626; }
+
+@keyframes select-sheet-up {
+  from {
+    translate: 0 100%;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
+/* The highlight that sweeps across the active tab. It used to be the button's
+   own background sliding along, which the browser redraws on every single frame
+   for as long as the app stays open — work that never stops competing with the
+   screen for the frame. Drawn as a highlight moved by transform instead, the
+   browser hands it to the compositor and the page does nothing per frame. The
+   colour comes from the button itself, so each tab keeps its own. */
+.tab-shimmer {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.tab-shimmer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 35%,
+    var(--shimmer, rgba(255, 255, 255, 0.35)) 50%,
+    transparent 65%
+  );
+  transform: translateX(-100%);
+  animation: tab-sweep 2.6s linear infinite;
+}
+
+@keyframes tab-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Each tab's sweep keeps its own colour. */
+.tab-shimmer-red {
+  --shimmer: rgba(239, 68, 68, 0.55);
+}
+
+.tab-shimmer-amber {
+  --shimmer: rgba(251, 191, 36, 0.5);
+}
+
+.tab-shimmer-teal {
+  --shimmer: rgba(45, 212, 191, 0.5);
+}

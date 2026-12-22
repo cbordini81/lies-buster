@@ -1,0 +1,48 @@
+{
+  "name": "BlockedEmail",
+  "type": "object",
+  "properties": {
+    "email": {
+      "type": "string",
+      "description": "The address, lowercased, that may never hold an account in this app again. It outlives the account record, so removing the member and blocking the address keeps them out even if they sign in again"
+    },
+    "reason": {
+      "type": "string",
+      "description": "Why the address was blocked, kept for the owner's own record"
+    },
+    "blocked_by": {
+      "type": "string",
+      "description": "The owner's address at the time of blocking"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "An optional note about this block, kept for the owner's own record"
+    }
+  },
+  "required": [
+    "email"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

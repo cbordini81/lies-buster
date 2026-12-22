@@ -23,11 +23,11 @@ import SignInGate from '@/components/SignInGate';
 import BootScreen from '@/components/BootScreen';
 import { Navigate } from 'react-router-dom';
 import { LanguageProvider } from '@/lib/i18n/LanguageContext';
-// The front door: the mark, why the app is different, and one way in. It ships
-// inside the entry bundle on purpose — as a lazy chunk it could only start
-// downloading after the entry had parsed and run, which put an extra round trip
-// in front of the very first screen most visitors ever see.
-import Landing from '@/pages/Landing';
+// The front door is the analyser itself. The splash that used to sit at "/" —
+// a mark, a paragraph and one gold button — was a second door in front of the
+// tool: of the traffic arriving from the ads, almost nobody tapped through it.
+// The introduction it carried still lives on the tour page and in the app's own
+// copy, so nothing was lost by taking the door away.
 // Add page imports here
 
 // The analyser is loaded like every other page instead of with the entry bundle.
@@ -191,11 +191,7 @@ const AuthenticatedApp = () => {
 
   // Render the main app
   return (
-    <Suspense fallback={
-      <div className="fixed inset-0 flex items-center justify-center">
-        <div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin"></div>
-      </div>
-    }>
+    <Suspense fallback={<BootScreen />}>
     {/* Records the Terms and Privacy acceptance for Google and Apple sign-ups,
         which return to the app from the provider. */}
     <ConsentReturnRecorder />
@@ -265,8 +261,8 @@ const AuthenticatedApp = () => {
       <Route path="/fullmoon" element={<Home />} />
       <Route path="/dailies" element={<Home />} />
       <Route path="/soul" element={<Home />} />
-      {/* The site opens on its front door; the app itself is one tap in. */}
-      <Route path="/" element={<Landing />} />
+      {/* The site opens on the tool itself: paste, read, done. */}
+      <Route path="/" element={<Home />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
     </RouteTransition>

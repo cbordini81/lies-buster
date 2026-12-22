@@ -1,0 +1,69 @@
+{
+  "name": "Notification",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "description": "The member who should be notified"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "reply",
+        "message"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ],
+      "description": "reply = someone answered a thread this member wrote; message = someone sent a private message"
+    },
+    "actor_name": {
+      "type": "string",
+      "description": "Display name of the member who replied or wrote"
+    },
+    "preview": {
+      "type": "string",
+      "description": "Short excerpt of what was written"
+    },
+    "thread_id": {
+      "type": "string"
+    },
+    "community_id": {
+      "type": "string"
+    },
+    "partner_id": {
+      "type": "string",
+      "description": "For private messages, the member the conversation is with"
+    },
+    "read": {
+      "type": "boolean",
+      "default": false
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "An optional note about this notification, up to 1000 characters"
+    }
+  },
+  "required": [
+    "user_id",
+    "kind"
+  ],
+  "rls": {
+    "read": {
+      "data.user_id": "{{user.id}}"
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "data.user_id": "{{user.id}}"
+    },
+    "delete": {
+      "data.user_id": "{{user.id}}"
+    }
+  }
+}

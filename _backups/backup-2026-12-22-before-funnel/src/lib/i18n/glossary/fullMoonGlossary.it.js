@@ -1,0 +1,43 @@
+// Italian meanings for the bodies the full Moon can aspect. The English
+// wording kept in FullMoonGlossary.jsx is the source and the fallback.
+export const FULL_MOON_GLOSSARY_IT = {
+  header: {
+    title: "Identità Celeste",
+    subtitle: "Il significato di ogni pianeta, punto e asteroide che il plenilunio può toccare nel tuo tema",
+  },
+  titles: {
+    "The Luminaries & Planets": "I Luminari e i Pianeti",
+    "The Four Angles": "I Quattro Angoli",
+    "The Nodes & Fated Points": "I Nodi e i Punti del Fato",
+    "The Asteroids of Soul, Wound & Fate": "Gli Asteroidi dell'Anima, della Ferita e del Fato",
+  },
+  meanings: {
+    Sun: "il nucleo vitale — la tua identità, la vitalità, l'ego e lo scopo consapevole. Governa il tuo senso di te e la forza vitale che ti spinge a esprimerti, creare e brillare.",
+    Moon: "il sé emotivo — i sentimenti, gli istinti, i bisogni e la memoria. Governa come nutri e cerchi conforto, e i ritmi delle tue maree interiori.",
+    Mercury: "la mente e il messaggero — il pensiero, la comunicazione, l'apprendimento e lo scambio di idee. Governa come pensi, parli, scrivi e dai senso al mondo.",
+    Venus: "il principio dell'amore e del valore — la bellezza, l'affetto, l'attrazione, il denaro e ciò che custodisci nel cuore. Governa come entri in relazione, ciò che trovi bello e come dai e ricevi amore.",
+    Mars: "la spinta e la volontà — il desiderio, l'azione, il coraggio, la rabbia e l'energia. Governa come persegui ciò che vuoi, come lotti per ottenerlo e come ti affermi nel mondo.",
+    Jupiter: "la crescita e il senso — la fede, l'ottimismo, l'abbondanza, la saggezza e l'espansione. Governa le tue convinzioni, la tua fortuna e i punti in cui cerchi più vita.",
+    Saturn: "la struttura e la responsabilità — la disciplina, il tempo, i limiti, l'impegno e l'autorità. Governa i tuoi doveri, le tue paure e ciò che costruisci per durare.",
+    Uranus: "il cambiamento e la libertà — la ribellione, l'originalità, il risveglio e l'improvvisa rottura. Governa dove infrangi le vecchie regole, cerchi il nuovo e ti risvegli tutto d'un tratto.",
+    Neptune: "l'oceanico — i sogni, l'illusione, il misticismo e la dissoluzione dei confini. Governa la tua immaginazione, il desiderio dell'invisibile e la sensibilità porosa che sente tutto.",
+    Pluto: "il trasformatore degli inferi — morte e rinascita, potere profondo e l'anima ridotta al suo nucleo. Governa le verità sepolte, la fame di controllo e le trasformazioni che ti rifanno.",
+    NorthNode: "il cammino dell'anima verso il futuro — la tua direzione karmica e la crescita che sei venuta ad abbracciare. Indica il futuro verso cui sei destinata a crescere, anche quando è scomodo.",
+    SouthNode: "il passato dell'anima — gli schemi familiari, i doni innati e ciò che hai già padroneggiato prima di questa vita. Segna ciò che è comodo ma non ti fa più crescere, e ciò che sei qui per lasciare andare.",
+    Vertex: "la porta del destino — incontri fatidici e incontri elettrici che arrivano senza essere cercati. Segna il punto in cui il destino entra in scena, spesso attraverso altre persone.",
+    Chiron: "il guaritore ferito — la tua ferita centrale e la medicina nata dall'averla attraversata. Governa dove fa male e come quel dolore, una volta curato, diventa il tuo dono agli altri.",
+    Pallas: "la saggezza e la strategia — il riconoscimento degli schemi, l'intelligenza creativa e il consiglio. Governa come vedi il quadro d'insieme, risolvi i problemi e offri guida.",
+    Juno: "l'impegno e la fedeltà — i contratti d'anima, il matrimonio e la relazione devota. Governa i legami che prometti e la fedeltà che onori, nell'amore e nel lavoro.",
+    Eros: "il desiderio primordiale — la passione, la forza creativa della vita e il desiderio dell'anima. Governa ciò che ti trafigge e ti commuove, corpo e anima, e la fame che fa sentire viva la vita.",
+    Amor: "il vero anelito del cuore — l'amore che vede l'anima invece della superficie. Governa ciò che ami al livello più profondo, sotto ogni condizionamento e aspettativa.",
+    Destiny: "il proposito più vasto — il fato condiviso e il significato in cui la tua anima è intrecciata. Segna l'opera che sei venuta a servire e il filo che la tua vita è destinata a seguire.",
+    Atlas: "la resistenza e il peso — colui che sostiene il mondo. Governa il carico che porti, la tua resistenza e la domanda su ciò che è davvero tuo da portare.",
+    Industria: "la devozione al lavoro — la cura del mestiere, la diligenza e la dignità della fatica. Governa la tua dedizione a ciò che fai e il senso che trovi nello sforzo costante.",
+    Fortuna: "la fortuna e l'abbondanza — la sorte e il luogo in cui la grazia tende a trovarti. Governa il tuo rapporto con la facilità, con il ricevere e con il fluire delle cose buone.",
+    Valentine: "l'amore e la devozione — il cuore donato e ricevuto, il romanticismo e l'impegno sentito. Governa la tua capacità di amare pienamente, di essere amata in cambio e di onorare i legami del cuore.",
+    Ascendant: "il segno ascendente e il volto che mostri — la tua persona, il tuo corpo, la prima impressione e il modo in cui incontri il mondo. Governa come inizi le cose e come gli altri ti vedono al primo sguardo.",
+    Midheaven: "il punto più alto del tema — la tua vocazione, la tua posizione pubblica, la tua reputazione e la direzione in cui sei destinata a crescere nel mondo. Governa la tua vocazione e la tua visibilità.",
+    Descendant: "l'orizzonte occidentale — il luogo dell'altro, della relazione, dell'incontro e dell'unione. Governa i tuoi legami, i tuoi impegni e ciò che cerchi o attrai in un'altra persona.",
+    ImumCoeli: "il punto di mezzanotte — le tue fondamenta, la casa, le radici familiari e il sé privato sotto tutto ciò che mostri al mondo. Governa da dove vieni e ciò che ti sostiene.",
+  },
+};

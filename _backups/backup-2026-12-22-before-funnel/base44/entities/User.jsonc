@@ -1,0 +1,158 @@
+{
+  "properties": {
+    "role": {
+      "type": "string",
+      "description": "The role of the user in the app",
+      "enum": [
+        "admin",
+        "user"
+      ]
+    },
+    "display_name": {
+      "type": "string",
+      "description": "The user's chosen display name; full_name is a built-in that cannot be edited, so the editable name lives here"
+    },
+    "terms_accepted_at": {
+      "type": "string",
+      "description": "When the member accepted the Terms of Use and Privacy Policy at sign-up, kept as the record of that acceptance"
+    },
+    "analysis_cycle_count": {
+      "type": "number",
+      "description": "Analyses in the current cycle; resets to 0 at 111"
+    },
+    "current_cycle_number": {
+      "type": "number",
+      "description": "The 111-cycle the member is currently in, so cycle milestone rewards reset and re-earn when a new cycle begins"
+    },
+    "cycle_milestones_reached": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "description": "Milestone thresholds reached in the current cycle"
+    },
+    "total_milestones_reached": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "description": "Cumulative Whirlpool milestone thresholds reached across all cycles (drives the druidic medallion badges)"
+    },
+    "has_gold_star": {
+      "type": "boolean"
+    },
+    "has_badge_of_honour": {
+      "type": "boolean"
+    },
+    "astro_unlocked": {
+      "type": "boolean"
+    },
+    "twin_flames_unlocked": {
+      "type": "boolean"
+    },
+    "soul_unlocked": {
+      "type": "boolean",
+      "description": "The Soul path (400 reckonings) has been reached"
+    },
+    "premium_unlocked": {
+      "type": "boolean",
+      "description": "True when the user has an active Premium subscription tracked via Stripe webhooks"
+    },
+    "profile_image_url": {
+      "type": "string",
+      "description": "User-uploaded profile image URL"
+    },
+    "birth_date": {
+      "type": "string",
+      "description": "The member's date of birth, kept from the last reading they cast so no screen asks for it twice"
+    },
+    "birth_time": {
+      "type": "string",
+      "description": "Time of birth, as entered on a reading scroll"
+    },
+    "birth_place": {
+      "type": "string",
+      "description": "Place of birth, as confirmed on a reading scroll"
+    },
+    "birth_lat": {
+      "type": "number",
+      "description": "Latitude of the birth place, so the place arrives already confirmed"
+    },
+    "birth_lon": {
+      "type": "number",
+      "description": "Longitude of the birth place"
+    },
+    "birth_timezone": {
+      "type": "string",
+      "description": "Time zone of the birth place, used when the chart is cast"
+    },
+    "partner_name": {
+      "type": "string",
+      "description": "The name the member gave the other person on their last two-person reading, so the scroll opens already written with it"
+    },
+    "partner_birth_date": {
+      "type": "string",
+      "description": "The other person's date of birth, kept from the member's last synastry or twin flames reading so it never has to be typed again"
+    },
+    "partner_birth_time": {
+      "type": "string",
+      "description": "The other person's time of birth, as entered on the member's last reading"
+    },
+    "partner_birth_place": {
+      "type": "string",
+      "description": "The other person's place of birth, as confirmed on the member's last reading"
+    },
+    "partner_birth_lat": {
+      "type": "number",
+      "description": "Latitude of the other person's birth place, so it arrives already confirmed"
+    },
+    "partner_birth_lon": {
+      "type": "number",
+      "description": "Longitude of the other person's birth place"
+    },
+    "partner_birth_timezone": {
+      "type": "string",
+      "description": "Time zone of the other person's birth place, used when their chart is cast"
+    },
+    "astro_seed": {
+      "type": "object",
+      "description": "Snapshot of the 111th analysis that seeds the Astro reading",
+      "properties": {
+        "truth_score": {
+          "type": "number"
+        },
+        "deceit_score": {
+          "type": "number"
+        },
+        "triggered_count": {
+          "type": "number"
+        },
+        "total": {
+          "type": "number"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "patterns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "detail": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "role"
+  ],
+  "name": "User",
+  "type": "object"
+}

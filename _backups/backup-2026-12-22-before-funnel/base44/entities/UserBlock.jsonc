@@ -1,0 +1,36 @@
+{
+  "name": "UserBlock",
+  "type": "object",
+  "properties": {
+    "blocked_user_id": {
+      "type": "string",
+      "description": "The member this person no longer wants to see or hear from"
+    },
+    "blocked_user_name": {
+      "type": "string",
+      "description": "Their name at the time of blocking, so the blocked list can be read without another lookup"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "An optional note about this block, up to 1000 characters"
+    }
+  },
+  "required": [
+    "blocked_user_id"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

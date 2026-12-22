@@ -1,0 +1,65 @@
+{
+  "name": "DailyBrief",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "description": "The member the brief was written for"
+    },
+    "date": {
+      "type": "string",
+      "description": "The member's own calendar date (YYYY-MM-DD) the brief belongs to. The brief turns over when this date does, at their local midnight"
+    },
+    "lang": {
+      "type": "string",
+      "enum": [
+        "en",
+        "it",
+        "es"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "purple"
+      ],
+      "description": "The language the brief was written in"
+    },
+    "chart_key": {
+      "type": "string",
+      "description": "The birth details the brief was read from, so a corrected chart is never answered with the old chart's brief"
+    },
+    "timezone": {
+      "type": "string",
+      "description": "The member's time zone when the brief was written"
+    },
+    "guidance": {
+      "type": "string",
+      "description": "The brief itself, about 190 words of practical guidance for that day"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "An optional note about this brief, kept for the owner's own record"
+    }
+  },
+  "required": [
+    "user_id",
+    "date",
+    "lang",
+    "guidance"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

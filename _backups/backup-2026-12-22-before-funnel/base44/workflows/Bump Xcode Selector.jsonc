@@ -1,0 +1,45 @@
+{
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "one_time",
+      "cron_expression": null,
+      "one_time_date": "2026-12-17T00:16:00Z",
+      "timezone": "UTC",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "bump_xcode_selector",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "bump_selector": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "bumpXcodeSelector",
+            "args": {}
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Pick the newest Xcode instead of pinning 26",
+            "description": "One line, one file, no build"
+          }
+        }
+      }
+    ]
+  },
+  "name": "Bump Xcode Selector",
+  "description": "One-time job, 8 hours after it was asked for: makes the iOS build pick the newest Xcode on the runner instead of the pinned Xcode 26, so the pipeline is ready for the iOS 27 SDK Apple requires from April 2027. Changes one line in .github/workflows/ios.yml and nothing else. It makes no App Store Connect call, so the build in review is not touched, and it cannot start a build."
+}

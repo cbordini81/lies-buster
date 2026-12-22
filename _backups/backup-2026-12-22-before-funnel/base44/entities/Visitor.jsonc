@@ -1,0 +1,121 @@
+{
+  "name": "Visitor",
+  "type": "object",
+  "properties": {
+    "key": {
+      "type": "string",
+      "description": "The random id this browser keeps in its own storage, so every visit from it is read together"
+    },
+    "ip_hash": {
+      "type": "string",
+      "description": "A one-way hash of the connection's address, so two browsers on one network can be recognised together without keeping the address itself"
+    },
+    "first_seen": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "last_seen": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "pageviews": {
+      "type": "number",
+      "default": 0,
+      "description": "How many screens this browser has opened in total"
+    },
+    "sessions": {
+      "type": "number",
+      "default": 0,
+      "description": "How many separate visits: a visit ends after half an hour without a page"
+    },
+    "country": {
+      "type": "string"
+    },
+    "region": {
+      "type": "string"
+    },
+    "city": {
+      "type": "string"
+    },
+    "device": {
+      "type": "string",
+      "enum": [
+        "desktop",
+        "mobile",
+        "tablet"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "purple"
+      ]
+    },
+    "browser": {
+      "type": "string"
+    },
+    "os": {
+      "type": "string"
+    },
+    "landing_path": {
+      "type": "string",
+      "description": "The first screen this browser opened"
+    },
+    "last_path": {
+      "type": "string",
+      "description": "The last screen this browser opened"
+    },
+    "referrer": {
+      "type": "string",
+      "description": "The page that sent the first visit here"
+    },
+    "source": {
+      "type": "string",
+      "description": "The campaign source the first visit carried, when it carried one"
+    },
+    "medium": {
+      "type": "string"
+    },
+    "campaign": {
+      "type": "string"
+    },
+    "user_email": {
+      "type": "string",
+      "description": "The address this browser has signed in with, once it has"
+    },
+    "preview": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the last visit came from the builder preview rather than the live site"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "An optional note about this visitor, kept for the owner's own record"
+    }
+  },
+  "required": [
+    "key"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

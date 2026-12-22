@@ -1,0 +1,80 @@
+{
+  "name": "SupportMessage",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "email": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "new",
+        "replied",
+        "archived"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "gray"
+      ],
+      "default": "new"
+    },
+    "reply_body": {
+      "type": "string"
+    },
+    "replied_date": {
+      "type": "string"
+    },
+    "email_message_id": {
+      "type": "string",
+      "description": "The Gmail message id a mailbox-imported message came from, so the same email is never filed twice"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "An optional internal note about this message, kept for the owner's own record"
+    }
+  },
+  "required": [
+    "name",
+    "email",
+    "message"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

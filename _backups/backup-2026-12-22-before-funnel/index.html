@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Small copies of the mark: the original artwork is a 460 KB PNG, and a
+         browser tab icon that size was being downloaded on every first visit. -->
+    <link rel="icon" type="image/png" sizes="32x32" href="https://media.base44.com/images/public/6aafd5c24c489833c29eef62/329eb67e322a4e1c6020bb1866602aa9_favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="192x192" href="https://media.base44.com/images/public/6aafd5c24c489833c29eef62/3c06b4f2a09775b204e480610e32c26d_app-icon-192.png" />
+    <!-- The mark is the first thing the page paints, so its host is opened
+         while the HTML is still being read. -->
+    <link rel="preconnect" href="https://media.base44.com" crossorigin />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- Marks the document before anything paints: a browser that runs scripts
+         is about to draw the app, so the crawler copy in #root is hidden at
+         once instead of being seen and then swapped out. The app's screens are
+         dark whatever the device is set to, so the dark token set is the one in
+         force from the very first paint: a phone in light mode used to draw a
+         white page and then swap it for the dark one, which read as a flash. -->
+    <script>
+      (function () {
+        var root = document.documentElement;
+        root.classList.add("js");
+        root.classList.add("dark");
+      })();
+    </script>
+    <!-- Google tag (gtag.js) for GA4. The queue and its configuration are set up
+         here, but the library itself is not fetched from this file: the app
+         downloads it once the first screen is idle (GoogleAnalytics.jsx), so the
+         tag, which is more than three times the weight of the app's own code,
+         can never stand between a visitor and the page. Anything pushed before
+         it arrives is queued and drained when it does, so no page view or
+         conversion is lost. The automatic first page view is switched off: the
+         app reports each screen it opens instead, so no screen is counted twice.
+
+         The link below carries the tag address and is not optional. The page
+         served to Google's own crawlers, which is what checks the tag when
+         Analytics is linked to Google Ads, comes back with every script element
+         removed — so a tag that exists only as a script is reported as "no
+         Google Analytics found", however correctly it runs in a browser. Links
+         survive that pass, so the address is there for the check to read.
+         It is a dns-prefetch rather than a preload on purpose: the address stays
+         in the HTML for the check, but the browser only opens the connection
+         instead of fetching the tag ahead of the app's own code. -->
+    <link rel="dns-prefetch" href="https://www.googletagmanager.com/gtag/js?id=G-VER2KX49XV" />
+    <meta name="google-analytics" content="G-VER2KX49XV" />
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { window.dataLayer.push(arguments); }
+      gtag("js", new Date());
+      var __lbFramed = false;
+      try { __lbFramed = window.self !== window.top; } catch (e) { __lbFramed = true; }
+      if (!__lbFramed) gtag("config", "G-VER2KX49XV", { send_page_view: false });
+    </script>
+    <link rel="manifest" href="/manifest.json" />
+    <!-- The tarot's whisper serif. Loaded without blocking the page: the
+         stylesheet is fetched as a "print" sheet and promoted to a screen sheet
+         the moment it arrives, so neither Google's CSS nor the font file can
+         stand between a visitor and the first screen. The two preconnects open
+         both connections early, so the swap lands quickly. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <title>Signs of Lying, Gaslighting &amp; Narcissist Abuse | Lies Buster</title>
+    <meta name="description" content="Signs of lying, gaslighting and narcissist abuse read in a message by a professional's behavioural analysis. Plus real tarot online and twin flames readings. Two free." />
+    <link rel="canonical" href="https://liesbuster.com/" />
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+    <!-- Bing Webmaster Tools site verification. -->
+    <meta name="msvalidate.01" content="91C1FCB423D9948730478CE864BF9DF2" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Lies Buster" />
+    <meta property="og:title" content="Signs of Lying, Gaslighting &amp; Narcissist Abuse | Lies Buster" />
+    <meta property="og:description" content="Signs of lying, gaslighting and narcissist abuse read in a message by a professional's behavioural analysis. Plus real tarot online and twin flames readings. Two free." />
+    <meta property="og:url" content="https://liesbuster.com/" />
+    <meta property="og:image" content="https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/121868eaf8196131beb434d274c9de01_LiesBuster_ShareCard.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Signs of Lying, Gaslighting &amp; Narcissist Abuse | Lies Buster" />
+    <meta name="twitter:description" content="Signs of lying, gaslighting and narcissist abuse read in a message by a professional's behavioural analysis. Plus real tarot online and twin flames readings. Two free." />
+    <meta name="twitter:image" content="https://base44.app/api/apps/6aafd5c24c489833c29eef62/files/mp/public/6aafd5c24c489833c29eef62/121868eaf8196131beb434d274c9de01_LiesBuster_ShareCard.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://liesbuster.com/#organization",
+            "name": "Lies Buster",
+            "url": "https://liesbuster.com/",
+            "logo": "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/efa7fb120_logo.png",
+            "email": "support@liesbuster.com",
+            "description": "Lies Buster is an online wellness and spiritual guidance service. It reads the wording of a message the way a professional reads it, and offers tarot, astrology, twin flames and daily guidance alongside it.",
+            "slogan": "Find the words for what the message was really saying",
+            "knowsAbout": [
+              "emotional wellness",
+              "relationship clarity",
+              "gaslighting",
+              "narcissistic abuse",
+              "deceptive language",
+              "behavioural analysis",
+              "tarot reading",
+              "astrology",
+              "twin flames",
+              "spiritual guidance",
+              "personal empowerment",
+              "self discovery",
+              "psychology",
+              "spirituality"
+            ],
+            "areaServed": "Worldwide",
+            "sameAs": ["https://apps.apple.com/us/app/lies-buster/id6826083571"],
+            "contactPoint": {
+              "@type": "ContactPoint",
+              "contactType": "customer support",
+              "email": "support@liesbuster.com",
+              "availableLanguage": ["English", "Italian", "Spanish"]
+            }
+          },
+          {
+            "@type": "Service",
+            "@id": "https://liesbuster.com/#service",
+            "name": "Lies Buster message reading",
+            "serviceType": "Online emotional wellness and spiritual guidance reading",
+            "category": ["Online Services", "Health and Wellness", "Lifestyle", "Spiritual Guidance"],
+            "provider": { "@id": "https://liesbuster.com/#organization" },
+            "areaServed": "Worldwide",
+            "audience": {
+              "@type": "Audience",
+              "audienceType": "People trying to understand a message from a partner, ex, family member or colleague"
+            },
+            "availableChannel": {
+              "@type": "ServiceChannel",
+              "serviceUrl": "https://liesbuster.com/",
+              "availableLanguage": ["English", "Italian", "Spanish"]
+            }
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://liesbuster.com/#website",
+            "url": "https://liesbuster.com/",
+            "name": "Lies Buster",
+            "publisher": { "@id": "https://liesbuster.com/#organization" },
+            "inLanguage": ["en", "it", "es"]
+          }
+        ]
+      }
+    </script>
+    <!-- There is deliberately no SoftwareApplication entry here. Google's app
+         rich result requires a rating or review, and there are no genuine ones
+         to declare; marking up invented ratings breaks its review policy. This
+         file is also served for every route, so the entry was being repeated on
+         the privacy page, the terms page and every blog post. Organization and
+         WebSite above need neither, and are what Search Console counted as valid. -->
+    <!-- Every rule below hangs off .static-shell, which exists only until the app
+         mounts and replaces it. Scoping it this way keeps the app's own headings,
+         colours and spacing untouched once React takes over the page. -->
+    <style>
+      #root > .static-shell { background: #0a0a0a; color: #e5e5e5; font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; min-height: 100vh; padding: 2.5rem 1.25rem 3rem; line-height: 1.7; box-sizing: border-box; }
+      /* A browser with scripts gets the app, so this copy is hidden the moment
+         the page loads — it is here for crawlers, never to be seen. */
+      html.js #root > .static-shell > * { display: none; }
+      /* The same ground the app itself draws on, so the changeover is invisible.
+         The app's screens are dark whatever the device setting is, so this ground
+         is always #0a0a0a: the white that used to sit here in light mode flashed
+         for a moment before the dark page appeared, which read as the page
+         jumping on load. */
+      html { background: #0a0a0a; }
+      html.js #root > .static-shell { background: #0a0a0a; }
+      #root > .static-shell > * { max-width: 46rem; margin-left: auto; margin-right: auto; }
+      #root > .static-shell h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 1rem; color: #fff; }
+      #root > .static-shell h2 { font-size: 1.1rem; margin: 2rem 0 0.5rem; color: #fbbf24; }
+      #root > .static-shell h3 { font-size: 0.98rem; margin: 1.25rem 0 0.25rem; color: #fff; }
+      #root > .static-shell ol { padding-left: 1.25rem; }
+      #root > .static-shell p, #root > .static-shell li { font-size: 0.95rem; color: #d4d4d4; }
+      #root > .static-shell ul { padding-left: 1.15rem; }
+      #root > .static-shell a { color: #fbbf24; }
+      #root > .static-shell .cta { display: inline-block; margin-top: 1.5rem; padding: 0.7rem 1.4rem; border-radius: 999px; background: #dc2626; color: #fff; text-decoration: none; font-weight: 600; }
+
+      /* The first paint. Until now the page was empty until React had loaded
+         and checked the session, so the first thing a visitor saw arrived a
+         second and a half in. This is the app's own mark, wordmark and ring on
+         its own black, drawn from the HTML itself: something is on screen at
+         once. React paints the identical screen while it loads (BootScreen), so
+         the handover cannot be seen, and it takes this copy away on mount. */
+      #boot { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; background: #0a0a0a; }
+      html:not(.js) #boot { display: none; }
+      #boot .boot-logo { display: block; width: 56px; height: 56px; border-radius: 1rem; overflow: hidden; box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.25), 0 10px 20px rgba(0, 0, 0, 0.4); }
+      #boot .boot-logo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+      #boot .boot-word { color: #ef4444; font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1; }
+      #boot .boot-ring { width: 22px; height: 22px; border-radius: 999px; border: 3px solid rgba(255, 255, 255, 0.15); border-top-color: #fbbf24; animation: boot-spin 1s linear infinite; }
+      @keyframes boot-spin { to { transform: rotate(360deg); } }
+    </style>
+  </head>
+  <body>
+    <!-- Painted before any script runs, so the page is never blank while the
+         app loads. Removed by the app on mount. -->
+    <div id="boot" aria-hidden="true">
+      <span class="boot-logo"><img src="https://media.base44.com/images/public/6aafd5c24c489833c29eef62/1be59fbf7_davinci__image1__i_want_actual_binary_code_to_show_through2.png/v1/fill/w_112,h_112,al_c,q_90,usm_0.66_1.00_0.01,enc_webp,quality_auto/1be59fbf7_davinci__image1__i_want_actual_binary_code_to_show_through2.webp" alt="Lies Buster logo" width="56" height="56" fetchpriority="high" /></span>
+      <span class="boot-word">Lies Buster™</span>
+      <span class="boot-ring"></span>
+    </div>
+    <!-- The text below is what a browser without JavaScript — a search or ad
+         crawler — reads. The app replaces it as soon as it loads. -->
+    <div id="root">
+      <main class="static-shell">
+        <h1>Never be the victim of gaslighting again — Lies Buster</h1>
+        <p>
+          Lies Buster is an online wellness and spiritual guidance service — not a shop and not a product catalogue. It is a
+          new generation neurolinguistic and behavioural reading, built on real-life professional expertise, for people trying to
+          understand a message they have been sent. Paste any
+          text — a message, an email, a chat excerpt, a letter — and it returns a deceit index with a professional
+          explanation of the wording behind it. It reads up to 20,000 characters at a time, in English, Italian or
+          Spanish, in any browser, on a phone or a computer.
+        </p>
+        <p>
+          Two analyses are free, straight from this page: nothing to download, no card, and the result appears as
+          soon as you press Analyse.
+        </p>
+        <h2>How it works</h2>
+        <ol>
+          <li>Paste the message, email or chat excerpt you want to read — up to 20,000 characters.</li>
+          <li>Press Analyse: the text is read with a neurolinguistic and behavioural analysis built on real-life professional expertise.</li>
+          <li>Read the deceit index and the exact wording behind it.</li>
+        </ol>
+        <h2>What it reads for</h2>
+        <p>
+          Among the checks: distancing language, over-explaining, minimising phrases such as "the usual stuff",
+          unprompted reassurance such as "I would never lie to you", conflicting time references, injured-party framing,
+          and the placement of curses or first-person pronouns in the opening words of a reply.
+        </p>
+        <h2>How to know if someone is lying from a text</h2>
+        <p>
+          There is no trick that turns a message into a verdict, and any tool that promises one is selling certainty it
+          does not have. What a message does give away is where the wording is working hardest: an answer that never
+          answers the question, reassurance nobody asked for, a story that shifts the second time it is told, or a
+          sentence that leaves the person out of their own actions. Those are signals worth reading — a reason to ask a
+          better question, never a verdict on anyone.
+        </p>
+        <p>
+          If you are trying to work out whether someone is lying to you, the honest order is this: read the wording,
+          compare it with what was said before, then ask once, plainly, and let the silence do the work. Lies Buster does
+          the first part for you and shows the exact phrases behind its reading, so you can judge the finding instead of
+          taking it on trust. It reads the same signals in English, Italian and Spanish.
+        </p>
+        <h2>Real tarot online and twin flames readings</h2>
+        <p>
+          Beyond reading messages, Lies Buster also draws real tarot online — a full reading for the question on your
+          mind, card by card, interpreted in plain language — and twin flames readings that set two birth charts side by
+          side to show where they pull together and where they strain. Natal and synastry astrology, a daily brief and a
+          community are inside as well.
+        </p>
+        <h2>What it costs after the free analyses</h2>
+        <ul>
+          <li>7-day pass: US$5.99 / A$8.99 / €5.99 / £4.99, a single payment for one week. It never renews.</li>
+          <li>Membership: US$12.99 / A$19.99 / €12.99 / £10.99 a month, or US$95 / A$139 / €89 / £75 a year, with a 7-day free trial for new members.</li>
+        </ul>
+        <h2>What it is, and what it is not</h2>
+        <p>
+          Lies Buster is a pattern-recognition tool, not a lie detector. Its scores are indicators based on language patterns, not
+          determinations of fact about any person, and it cannot tell you whether a factual claim is true. A message can
+          look deceptive and still be honest, or look clean and still be false. Treat a result as one more piece of
+          evidence, and give the person the chance to explain.
+        </p>
+        <p>
+          Support: <a href="mailto:support@liesbuster.com">support@liesbuster.com</a>.
+          Read the <a href="/privacy">privacy policy</a> or the <a href="/terms">terms of use</a>.
+        </p>
+        <h2>Common questions</h2>
+        <h3>Is it free to try?</h3>
+        <p>Yes. Two analyses are free, and the result appears as soon as you press Analyse.</p>
+        <p>After that you can buy a 7-day pass for US$5.99 / A$8.99 / €5.99 / £4.99: one payment for one week, and it never renews.</p>
+        <p>Membership is US$12.99 / A$19.99 / €12.99 / £10.99 a month, or US$95 / A$139 / €89 / £75 a year.</p>
+        <h3>Does it read emails, or only text messages?</h3>
+        <p>
+          It reads SMS and WhatsApp messages, emails, letters, chat excerpts and written statements — up to 20,000
+          characters at a time — in English, Italian and Spanish.
+        </p>
+        <h3>Will my message be shared with anyone?</h3>
+        <p>
+          No. Nothing you paste is ever shared with anyone else. Analyses you save appear only in your own history,
+          which you can open or delete at any time.
+        </p>
+        <h3>Who runs Lies Buster?</h3>
+        <p>
+          Lies Buster is operated from Australia. Support is at
+          <a href="mailto:support@liesbuster.com">support@liesbuster.com</a>.
+        </p>
+        <h2>Related reading</h2>
+        <ul>
+          <li><a href="/blog/how-to-know-if-someone-is-lying">Is he lying? How to know</a></li>
+          <li><a href="/blog/how-to-tell-if-someone-is-lying-in-text-messages">How to tell if someone is lying through text</a></li>
+          <li><a href="/blog/how-to-spot-lies-in-texts">How to spot lies in texts</a></li>
+          <li><a href="/blog/10-signs-of-gaslighting-in-text-messages">10 signs of gaslighting in text messages</a></li>
+          <li><a href="/blog/how-to-respond-to-a-suspicious-text">How to respond to a suspicious text</a></li>
+          <li><a href="/blog/how-to-ask-partner-about-suspicious-messages">How to ask your partner about a suspicious message</a></li>
+          <li><a href="/blog/how-to-spot-a-spoofed-text-message">How to spot a spoofed text message</a></li>
+          <li><a href="/blog/narcissistic-text-messages">Narcissistic text messages: 8 patterns to recognise</a></li>
+          <li><a href="/blog/obsessive-text-messages">Obsessive text messages: when attention becomes pressure</a></li>
+          <li><a href="/blog/surviving-a-narcissist-how-to-regain-clarity-one-message-at-a-time">Surviving a narcissist, one message at a time</a></li>
+          <li><a href="/blog/four-moves-manipulators-lean-on">Four moves manipulators lean on</a></li>
+          <li><a href="/blog/manipulation-or-a-bad-week">Manipulation, or just a bad week?</a></li>
+          <li><a href="/blog/why-a-vague-apology-is-a-red-flag">Why a vague apology is a red flag</a></li>
+          <li><a href="/blog/why-im-fine-rarely-means-fine">Why "I'm fine" rarely means fine</a></li>
+          <li><a href="/blog/how-an-honest-account-sounds">How an honest account sounds</a></li>
+          <li><a href="/blog/text-deception-analysis-tool-pricing">What the text analysis costs</a></li>
+          <li><a href="/blog/how-to-do-free-online-tarot-reading-for-love">Free online tarot reading for love</a></li>
+        </ul>
+        <a class="cta" href="/">Analyse a message</a>
+      </main>
+    </div>
+    <!-- The Soro blog embed. Soro verifies a site by loading it with ?soro_check=
+         in the address and waiting for the widget to report back, but the widget
+         only reports where #soro-blog exists — and this app builds that element
+         on the blog page alone, in the browser. So on a check visit the element
+         is created here, before the widget runs, wherever the check lands. -->
+    <script>
+      if (/[?&]soro_check=/.test(location.search) && !/^\/blog(\/|$)/.test(location.pathname)) {
+        var soroMount = document.createElement("div");
+        soroMount.id = "soro-blog";
+        document.body.appendChild(soroMount);
+        // The widget itself is only fetched for the check. The blog page adds
+        // its own copy when it opens, so a script here ran on every other screen
+        // as well, for a widget none of them show.
+        var soroScript = document.createElement("script");
+        soroScript.src = "https://app.trysoro.com/api/embed/452caadf-c398-45bb-8e6e-dc4b0d5a92ba";
+        soroScript.defer = true;
+        document.body.appendChild(soroScript);
+      }
+    </script>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

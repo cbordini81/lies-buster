@@ -1,0 +1,43 @@
+// Spanish meanings for the bodies the full Moon can aspect. The English
+// wording kept in FullMoonGlossary.jsx is the source and the fallback.
+export const FULL_MOON_GLOSSARY_ES = {
+  header: {
+    title: "Identidad Celeste",
+    subtitle: "El significado de cada planeta, punto y asteroide que la luna llena puede tocar en tu carta",
+  },
+  titles: {
+    "The Luminaries & Planets": "Los Luminarios y los Planetas",
+    "The Four Angles": "Los Cuatro Ángulos",
+    "The Nodes & Fated Points": "Los Nodos y los Puntos del Destino",
+    "The Asteroids of Soul, Wound & Fate": "Los Asteroides del Alma, la Herida y el Destino",
+  },
+  meanings: {
+    Sun: "el núcleo vital — tu identidad, tu vitalidad, tu ego y tu propósito consciente. Rige tu sentido de ti y la fuerza vital que te impulsa a expresarte, crear y brillar.",
+    Moon: "el yo emocional — tus sentimientos, instintos, necesidades y memoria. Rige cómo cuidas y buscas consuelo, y los ritmos de tus mareas interiores.",
+    Mercury: "la mente y el mensajero — el pensamiento, la comunicación, el aprendizaje y el intercambio de ideas. Rige cómo piensas, hablas, escribes y le das sentido al mundo.",
+    Venus: "el principio del amor y del valor — la belleza, el afecto, la atracción, el dinero y lo que atesoras. Rige cómo te relacionas, qué encuentras bello y cómo das y recibes amor.",
+    Mars: "el impulso y la voluntad — el deseo, la acción, el coraje, la ira y la energía. Rige cómo persigues lo que quieres, cómo luchas por conseguirlo y cómo te afirmas en el mundo.",
+    Jupiter: "el crecimiento y el sentido — la fe, el optimismo, la abundancia, la sabiduría y la expansión. Rige tus creencias, tu suerte y los puntos en los que buscas más vida.",
+    Saturn: "la estructura y la responsabilidad — la disciplina, el tiempo, los límites, el compromiso y la autoridad. Rige tus deberes, tus miedos y lo que construyes para durar.",
+    Uranus: "el cambio y la libertad — la rebeldía, la originalidad, el despertar y la irrupción repentina. Rige dónde rompes las viejas reglas, buscas lo nuevo y despiertas de golpe.",
+    Neptune: "lo oceánico — los sueños, la ilusión, el misticismo y la disolución de los límites. Rige tu imaginación, tu anhelo de lo invisible y la sensibilidad porosa que lo siente todo.",
+    Pluto: "el transformador del inframundo — muerte y renacimiento, poder profundo y el alma despojada hasta su núcleo. Rige tus verdades enterradas, tu hambre de control y las transformaciones que te rehacen.",
+    NorthNode: "el camino del alma hacia adelante — tu dirección kármica y el crecimiento que viniste a abrazar. Señala el futuro hacia el que estás destinada a crecer, incluso cuando resulta incómodo.",
+    SouthNode: "el pasado del alma — los patrones conocidos, los dones innatos y lo que ya dominaste antes de esta vida. Marca lo que resulta cómodo pero ya no te hace crecer, y lo que estás aquí para soltar.",
+    Vertex: "la puerta del destino — encuentros fatídicos y encuentros eléctricos que llegan sin ser llamados. Marca dónde entra el destino, a menudo a través de otras personas.",
+    Chiron: "el sanador herido — tu herida central y la medicina nacida de haberla atravesado. Rige dónde te duele y cómo ese dolor, una vez atendido, se convierte en tu regalo para los demás.",
+    Pallas: "la sabiduría y la estrategia — el reconocimiento de patrones, la inteligencia creativa y el consejo. Rige cómo ves el cuadro completo, resuelves problemas y ofreces orientación.",
+    Juno: "el compromiso y la fidelidad — los contratos del alma, el matrimonio y la pareja devota. Rige los vínculos que prometes y la fidelidad que honras, en el amor y en el trabajo.",
+    Eros: "el deseo primordial — la pasión, la fuerza creativa de la vida y el deseo del alma. Rige lo que te traspasa y te conmueve, cuerpo y alma, y el hambre que hace que la vida se sienta viva.",
+    Amor: "el verdadero anhelo del corazón — el amor que ve el alma en lugar de la superficie. Rige lo que amas en el nivel más profundo, por debajo de todo condicionamiento y expectativa.",
+    Destiny: "el propósito mayor — el destino compartido y el sentido en el que tu alma está tejida. Marca la obra que viniste a servir y el hilo que tu vida está destinada a seguir.",
+    Atlas: "la resistencia y la carga — quien sostiene el mundo. Rige el peso que llevas, tu aguante y la pregunta sobre qué es verdaderamente tuyo para cargar.",
+    Industria: "la devoción al trabajo — el cuidado del oficio, la diligencia y la dignidad del esfuerzo. Rige tu dedicación a lo que haces y el sentido que encuentras en el esfuerzo sostenido.",
+    Fortuna: "la fortuna y la abundancia — la suerte y el lugar donde tiende a encontrarte la gracia. Rige tu relación con la facilidad, con el recibir y con el fluir de las cosas buenas.",
+    Valentine: "el amor y la devoción — el corazón entregado y recibido, el romanticismo y el compromiso sentido. Rige tu capacidad de amar por completo, de ser amada a cambio y de honrar los lazos del corazón.",
+    Ascendant: "el signo ascendente y el rostro que muestras — tu persona, tu cuerpo, la primera impresión y la forma en que sales al mundo. Rige cómo empiezas las cosas y cómo te ven los demás al primer contacto.",
+    Midheaven: "el punto más alto de la carta — tu vocación, tu posición pública, tu reputación y la dirección en la que estás destinada a crecer en el mundo. Rige tu vocación y tu visibilidad.",
+    Descendant: "el horizonte occidental — el lugar del otro, de la pareja, del encuentro y de la unión. Rige tus vínculos, tus compromisos y lo que buscas o atraes en otra persona.",
+    ImumCoeli: "el punto de medianoche — tus cimientos, tu hogar, tus raíces familiares y el yo privado bajo todo lo que muestras al mundo. Rige de dónde vienes y lo que te sostiene.",
+  },
+};

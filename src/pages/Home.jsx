@@ -777,17 +777,17 @@ export default function Home() {
                 never see "Sign in" appear and then turn into their own avatar. */}
             {isLoadingAuth ? null : guest ? (
               <Button
-                onClick={() => { playClick(); navigate("/login"); }}
+                onClick={() => { playClick(); navigate("/register"); }}
                 className="h-9 px-4 rounded-full bg-amber-400 text-black hover:bg-amber-300 font-semibold"
               >
-                {lang === "it" ? "Accedi" : lang === "es" ? "Entrar" : "Sign in"}
+                {lang === "it" ? "Crea account" : lang === "es" ? "Crear cuenta" : "Create account"}
               </Button>
             ) : (
               <>
                 <NotificationBell onOpen={(item) => { setCommunityIntent(item); setTab("community"); }} />
                 {/* The introduction lives on the front door now, so the menu
                     opens that page rather than a card inside the analyser. */}
-                <ProfileMenu onNavigate={setTab} onShowIntro={() => navigate("/")} />
+                <ProfileMenu onNavigate={setTab} onShowIntro={() => navigate("/features")} />
               </>
             )}
           </div>
@@ -864,7 +864,7 @@ export default function Home() {
           guest={guest}
           guestLeft={guestLeft}
           guestLimited={guestLimited}
-          onSignIn={() => { playClick(); navigate("/login"); }}
+          onSignIn={() => { playClick(); navigate("/register"); }}
           onSeePlans={() => { playClick(); setTab("plans"); }}
           saving={saving}
           saved={saved}
@@ -999,7 +999,7 @@ export default function Home() {
 
               {guest && (guestLimited || guestLeft === 0) &&
               <GuestLimitNote
-                onSignIn={() => { playClick(); navigate("/login"); }}
+                onSignIn={() => { playClick(); navigate("/register"); }}
                 onSeePlans={() => { playClick(); setTab("plans"); }} />
               }
 

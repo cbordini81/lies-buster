@@ -1,0 +1,65 @@
+{
+  "name": "ExpertOpinionNote",
+  "type": "object",
+  "properties": {
+    "analysis_id": {
+      "type": "string",
+      "description": "The Analysis or GuestAnalysis record this opinion was written for, so each reading keeps its own opinion and is never written twice"
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "member",
+        "guest"
+      ],
+      "enumColors": [
+        "blue",
+        "yellow"
+      ],
+      "description": "Whether the reading came from a member's saved analysis or from a visitor with no account"
+    },
+    "lang": {
+      "type": "string",
+      "description": "The language the opinion was written in"
+    },
+    "deceit_score": {
+      "type": "number",
+      "description": "The deceit score of the reading the opinion belongs to, kept beside the text so the band can be recognised at a glance"
+    },
+    "opinion": {
+      "type": "string",
+      "description": "The expert opinion exactly as it was written, kept so the owner can read it again without paying for it twice"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "An optional note about this opinion, kept for the owner's own record"
+    }
+  },
+  "required": [
+    "analysis_id",
+    "opinion"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

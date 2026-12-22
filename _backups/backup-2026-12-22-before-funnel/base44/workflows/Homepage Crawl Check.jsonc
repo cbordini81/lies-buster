@@ -1,0 +1,69 @@
+{
+  "name": "Homepage Crawl Check",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "one_time",
+      "cron_expression": null,
+      "one_time_date": "2026-12-05T23:00:00Z",
+      "timezone": "UTC",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "homepage_crawl_check",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "crawl_check": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "seo-crawl-check",
+            "args": {}
+          },
+          "then": "send_result",
+          "x-base44": {
+            "title": "Read Google's crawl date",
+            "description": "Last crawl, verdict, and whether the quote is on the live page"
+          }
+        }
+      },
+      {
+        "send_result": {
+          "call": "send_email",
+          "with": {
+            "template_name": "CrawlCheck",
+            "to": "cbordini@gmail.com",
+            "category": "transactional",
+            "description": "Reports Google's last crawl of the homepage and whether the testimonial is gone",
+            "variables": {
+              "crawl_date": "${ .crawl_check.crawl_date }",
+              "verdict": "${ .crawl_check.verdict }",
+              "coverage_state": "${ .crawl_check.coverage_state }",
+              "quote_state": "${ .crawl_check.quote_state }",
+              "checked_at": "${ .crawl_check.checked_at }",
+              "app_url": "https://liesbuster.com"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Email the result",
+            "description": "One short letter with the crawl date"
+          }
+        }
+      }
+    ]
+  },
+  "description": "The morning after indexing was requested, reads what Google last stored for the homepage and emails the result."
+}

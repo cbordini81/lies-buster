@@ -1,0 +1,247 @@
+// Natal readings for the tender, karmic bodies: Chiron (the wound and its gift),
+// Juno (the contract of the heart), Amor (love that sees the soul) and Atlas
+// (the burden carried). These are the contacts the chart engine can emit that
+// previously had no written reading of their own.
+// Each array: conjunction, opposition, trine, square, sextile.
+const chironJunoPairs = {
+  // ── Chiron ──────────────────────────────────────────────────────────
+  "Chiron|Amor": [
+    "Love that sees your soul also finds the place where you feel unworthy of being seen. Tenderness reaches the wound directly, so intimacy can feel wanted and exposing at once. Let the affection land before you explain why it might be mistaken.",
+    "You may love another's soul wholeheartedly while quietly believing your own is damaged. The work is to let the love you give so freely fall on you as well. Ask, in plain words, to be loved as you are rather than as you cope.",
+    "Affection flows easily and reaches the tender places without frightening you. You can be loved in the exact shape of your wound and find it comforting rather than threatening. Use that safety to say the thing you usually keep quiet about.",
+    "The wound and the longing for soul-love rub against each other, so affection can arrive as proof of inadequacy rather than reassurance. Notice when you turn tenderness into a test you must pass. Receive first; interpret afterwards.",
+    "There is an opening here to be loved in a way that includes your history rather than despite it. It asks for one small act of honesty — naming something you usually hide — so the closeness has somewhere to grow.",
+  ],
+  "Atlas|Chiron": [
+    "You carry burdens as if putting them down were a betrayal, and the wound underneath is usually the fear of being unnecessary. The body keeps the account: shoulders, sleep, the illness that arrives after the effort. Practice setting one weight down where someone can see you do it.",
+    "Held tension and old injury sit at opposite ends of the same axis: you endure until something breaks, then call the breaking the problem. The real question is what you believe would happen if you admitted the load was too much. Let one person know the true weight.",
+    "You can carry heavy things and still attend to your wounds, which is rarer than it sounds. Your endurance and your sensitivity work together rather than against each other. Protect that balance: rest is part of the discipline, not a holiday from it.",
+    "The pressure to keep going grinds against the places that need tending, so pain becomes the only argument that gets your attention. Build a smaller, earlier signal — a nightly check, a weekly reckoning — so the body does not have to shout. Strength includes stopping.",
+    "There is a practical opening: a treatment, a boundary, a conversation about what you are carrying. It will feel like a small adjustment and work like a large one. Take it while it is offered rather than after the collapse.",
+  ],
+  "Chiron|Eros": [
+    "Desire carries the wound, so attraction can arrive tangled with shame, or burn hottest where you feel least allowed. The charge is real and it is information. Name what you want out loud, in a safe place, and watch how much of the heat is old rather than present.",
+    "You may pursue what you desire while feeling unworthy of having it, so longing and refusal alternate. The growth is in letting pleasure be simple rather than earned. Notice when you turn wanting into proof of something being wrong with you.",
+    "Desire flows without shame here, and the body can be trusted to know what it likes. This is a genuine gift: you can be sensual and undefended at the same time. Use it to heal the belief that appetite must be hidden.",
+    "The wound and the appetite collide, and the collision often shows up as desire that turns into self-criticism right after satisfaction. Treat the aftermath as gently as the wanting. Curiosity about your own body does more than judgement ever will.",
+    "An opening exists to reclaim a piece of your desire that was shamed early. It may come through a conversation, a creative project, or simply privacy enough to notice what you actually want. Take the invitation seriously.",
+  ],
+  "Chiron|Industria": [
+    "Your craft is where the wound goes to work. Devotion to the job can become the most respectable way to avoid the ache, and the exhaustion then looks like commitment. Ask what the work would look like if it were allowed to be good enough.",
+    "You want to build something that matters and you also carry a sense of not being skilled enough to deserve it. The tension is useful when it produces practice and corrosive when it produces paralysis. Judge the work by the next honest hour, not the imagined verdict.",
+    "Effort and healing reinforce each other: the discipline of the craft steadies you, and your sensitivity makes the work more careful. This is a strong pairing for any long apprenticeship. Guard it against overwork dressed as love of the work.",
+    "The drive to prove yourself through output rubs against a limit you cannot argue with. Perfectionism here is usually the wound talking in professional language. Set a finish line in advance and keep it.",
+    "There is an opening to be seen as competent exactly where you feel least qualified. Let the work be witnessed before you feel ready. The evidence of skill does more for the wound than reassurance does.",
+  ],
+  "Chiron|Juno": [
+    "The wound lives inside your idea of partnership, often as the fear of being left or the suspicion that you must earn your place. Commitment can feel like the place you will finally be healed and the place you will finally be hurt. Say the fear out loud early; it loses power in daylight.",
+    "You want a bond that holds and you half expect it to break, so you may test the very thing you are asking for. The work is to distinguish an old alarm from a present signal. Ask for reassurance plainly instead of arranging a situation that demands it.",
+    "Faithfulness comes naturally and so does repair: you can be hurt and stay, which is the ordinary miracle of long partnerships. Your wounds make you unusually careful with another person's tenderness. Keep that care reciprocal.",
+    "The longing for commitment collides with the belief that you will be too much or not enough inside it. Friction shows up as criticism, withdrawal, or choosing people who confirm the fear. Slow the story down and check it against what is actually happening.",
+    "An opening exists for a bond that does not require you to hide the wounded part. It begins with an honest conversation about what you need in order to feel safe staying. Have it earlier than feels comfortable.",
+  ],
+  "Chiron|Karma": [
+    "Some sensitivities feel older than your own history, as though you were handed a debt rather than a temperament. Whether or not you believe in past lives, the pattern is real: an old hurt shapes what you expect from the world now. Naming it as inheritance frees you from taking it personally.",
+    "Consequence and wound pull against each other, so you may read every difficulty as payment for something. That accounting keeps you braced and small. Ask instead what the situation is asking of you now, and let the ledger close.",
+    "You can learn from pain without being sentenced by it, which is a quiet form of freedom. Understanding comes relatively easily, and forgiveness — of yourself first — is within reach. Use the insight while it is warm.",
+    "A sense of owing runs through the way you handle hurt, and it can turn healing into a chore you must complete correctly. There is no correct way, only an honest one. Let some of the debt go unpaid and see that nothing collapses.",
+    "There is an opening to release an old account — a family pattern, a guilt, a grievance you inherited. It may come through a ritual, a letter, or a decision not to pass it on. Take it; the next generation is watching.",
+  ],
+  "Chiron|Lilith": [
+    "The wound and the exiled instinct are the same site. What was shamed in you is exactly what wants healing, and reclaiming the wild part is the treatment rather than the symptom. Start with one honest no.",
+    "You may swing between self-erasure and defiant anger, both of them ways of managing the same old exile. The middle path is a self that can be angry and still be loved. Practise stating a limit without apologising for having one.",
+    "Instinct and tenderness coexist here with unusual ease: you can be raw and kind at once, which makes you a safe person for other people's shame. Protect your own reserves; the gift is expensive.",
+    "The old shame flares whenever you want something openly, so desire and anger arrive together and frighten you. Treat both as legitimate weather rather than proof of a flaw. Breathe, name it, and stay in the room.",
+    "An opening exists to be accepted in the part of yourself you were taught to hide. It usually arrives through someone who is not shocked by you. Let them see a little more than you planned.",
+  ],
+  "Chiron|NorthNode": [
+    "Your wound points the direction you came here to grow. The area of life that hurts most is not a mistake in the design; it is the curriculum, and small brave steps there matter more than triumphs elsewhere. Choose the direction that stretches the scar rather than protects it.",
+    "You may be drawn toward healing as a destination while your habits keep returning to the familiar ache. Growth and comfort are arguing, and the argument is the point. Take one step that the old pattern cannot absorb.",
+    "Your sensitivity and your direction agree: the healing you do naturally also carries you forward. This supports any practice, therapy, or service that turns pain into usefulness. Keep following it even when it stops feeling dramatic.",
+    "The wound resists the direction the soul wants, so growth arrives through friction and repeated lessons in the same area. Frustration is a sign you are close, not that you are failing. Change the method rather than the destination.",
+    "There is a genuine opening toward a new way of carrying the old hurt — a teacher, a community, a craft. It will look unremarkable from outside. Say yes to the first small version.",
+  ],
+  "Chiron|Pallas": [
+    "You can see the pattern in your own wound, which is a gift and a trap: insight can become a way of never quite feeling it. Let the understanding serve the healing rather than replace it. Talk to someone who will not be impressed by your analysis.",
+    "Strategy and suffering face each other: you may plan your way around the pain or use your intelligence to explain why it is unfixable. The way through is smaller and less clever than the plan. Do the next plain thing.",
+    "Wisdom grows directly out of what hurt you, and you can help others see their own patterns without flinching. This is a strong placement for counselling, teaching, or any craft that turns experience into form. Keep your own counsel too.",
+    "The mind wants to solve what the heart needs to feel, and the friction shows up as restless overthinking. Notice when analysis is delaying grief. Give the feeling ten minutes before you consult the strategy.",
+    "An opening exists to translate a hard-won insight into something useful — a piece of writing, a method, a conversation. Start with the version only you could make.",
+  ],
+  "Chiron|SouthNode": [
+    "The wound is familiar, almost homely: you know how to suffer in this particular way, and the habit predates the current situation. Recognising the old groove is the first freedom. Ask what you would do if you were not loyal to that version of yourself.",
+    "You carry an inherited ache and a pull toward the future that keeps stalling on it. The past is comfortable in the way a known pain always is. Let one habit go without replacing it immediately.",
+    "Old injuries sit lightly on you: you have digested much of this, and your experience can steady other people without making you heavy. Use that ease to keep moving rather than to keep explaining.",
+    "The pull of the old pattern is strong enough to interrupt good intentions, often at the moment things start to change. Expect the regression and plan for it. Return to the new direction the same day, not the same month.",
+    "There is an opening to put down an identity built around surviving. It feels like loss and behaves like relief. Choose the version of yourself that no longer needs the wound as a credential.",
+  ],
+  "Chiron|Vertex": [
+    "Healing arrives through encounters that feel fated, and the people who matter most are often the ones who touch the wound. Let that be a feature rather than a threat. When someone arrives and the old hurt stirs, stay long enough to find out why.",
+    "You may seek out the very meetings that reopen the wound, or avoid them and miss the cure. Fate and fear are hard to tell apart here. Ask whether the encounter is asking you to grow or to repeat.",
+    "The right people seem to turn up exactly when the healing is ready, and you recognise them quickly. Trust that recognition without handing over your whole recovery. The meeting opens the door; you still walk through it.",
+    "Fated encounters press directly on the tender place, and the pressure can make you flee the person who could help. Notice the impulse to leave and name it before you act on it. Discomfort is not proof of danger.",
+    "There is a chance meeting or quiet introduction coming that matters more than it looks. Say yes to the ordinary version of it. The healing enters through the door that is actually open.",
+  ],
+
+  // ── Juno ────────────────────────────────────────────────────────────
+  "Juno|Karma": [
+    "Your partnerships carry a sense of consequence, as though the bond is settling something older. That gravity can make you loyal past the point of sense, or wary of commitment altogether. Ask what contract you believe you are honouring, and whether it was ever yours to sign.",
+    "You may feel that a relationship is both the reward and the reckoning, so you stay alert for the bill. The tension softens when you stop treating the bond as a verdict. Let the partnership be a practice rather than a sentence.",
+    "Commitment and consequence agree here: the promises you keep tend to build something durable rather than merely dutiful. This supports long partnerships, marriage, and any bond that grows through seasons. Keep the agreements small and honest and they will hold.",
+    "You can repeat a partnership pattern with real conviction, and the friction is the signal that the pattern, not the person, is the problem. Name the loop early. Choose the response your future self would recognise.",
+    "There is an opening to make a promise that is genuinely new rather than a repetition of an old debt. It may look modest from outside. Say it out loud so it has a date attached.",
+  ],
+  "Juno|Lilith": [
+    "The wild self lives inside your idea of partnership, so a bond that requires you to be tame will eventually fail. Honesty about desire is the maintenance this bond needs. Say what you want before resentment says it for you.",
+    "You may alternate between compliance and defiance in relationships, both of them ways of avoiding a plain request. The middle ground is a partnership where your appetite is welcome. Practise asking for something specific.",
+    "You can be both faithful and free, which is rarer than the culture suggests. Your honesty about what you need tends to deepen commitment rather than threaten it. Keep choosing partners who are not frightened by directness.",
+    "The demand to be acceptable fights the instinct to be whole, and the friction shows up as secrets, silences, or sudden exits. Treat the anger as information about a limit that was crossed. Say it while it is small.",
+    "An opening exists for a partnership that includes the part of you others have found inconvenient. It begins with you refusing to edit yourself in the first weeks. Notice who stays.",
+  ],
+  "Juno|SouthNode": [
+    "You know this kind of partnership before you enter it: the same dynamic, the same role, the same ending. Familiarity feels like destiny and is usually habit. Name the pattern out loud on the first date and watch what changes.",
+    "The past and the promise pull in different directions, so you may commit to what you have already outgrown. Ask whether you are choosing the person or the repetition. Choose the one that requires a new version of you.",
+    "You have learned a great deal about partnership, and the lessons sit easily enough that you can be generous with a partner's history. That is a real gift. Keep some of that generosity for your own future.",
+    "Old relational reflexes interrupt good intentions, often at the moment the bond starts to deepen. Expect the return of the familiar move and interrupt it deliberately. Say what you are doing rather than acting it out.",
+    "There is an opening to leave an inherited pattern of partnership behind — a family script, a role you were assigned. It starts with one honest refusal. Make it early rather than dramatically.",
+  ],
+
+  // ── Amor ────────────────────────────────────────────────────────────
+  "Amor|Atlas": [
+    "You may believe love must be earned by carrying more than your share, so devotion and exhaustion arrive together. The bond gets stronger when the load is divided out loud. Ask for help before you are owed it.",
+    "The weight you carry and the love you long for sit at opposite ends of the same axis: you give until you are too tired to receive. Notice which burden you could hand to someone who would be glad to take it. That is intimacy too.",
+    "Tenderness and endurance support each other here: you love in practical, load-bearing ways and people feel it. Just make sure the giving is chosen rather than compulsive. Let someone carry something for you this week.",
+    "Love that sees your soul collides with the habit of proving yourself through effort. The friction shows up as resentment towards people you are trying to impress. Put down one obligation and see who is still there.",
+    "There is an opening to be loved without having to be useful first. It arrives in small, ordinary offers. Accept one of them without deflecting.",
+  ],
+  "Amor|Eros": [
+    "Desire and soul-love run on the same current, so attraction quickly becomes something larger than appetite. That intensity is beautiful and it can overrun judgement. Let the body be a doorway rather than the whole room.",
+    "You may separate what you want from what you revere, and then feel split between two kinds of love. The work is to let one person be both. Say what you desire in the same breath as what you cherish.",
+    "Passion and affection flow together without contradiction, which makes you unusually undefended in love. This is a genuine gift for intimacy. Keep it honest and it will not become performance.",
+    "The erotic and the tender pull against each other, and the friction can make you choose one and starve the other. Notice which you have been neglecting. Bring the missing piece into the conversation.",
+    "An opening exists to let love and desire arrive in the same encounter rather than in separate compartments. It asks for a little courage and plain words. Take the invitation when it comes.",
+  ],
+  "Amor|Industria": [
+    "You express love through work, and the craft you devote yourself to becomes a way of caring for people. The risk is that the work swallows the relationship. Schedule the person, not just the project.",
+    "Devotion to the craft and devotion to a person compete for the same hours. The tension is workable once you stop pretending one of them does not need protecting. Decide what gets your best energy, and when.",
+    "Your love and your work reinforce each other: the care you bring to people makes the craft finer, and the discipline of the craft makes your love steadier. This is a strong pairing for any shared building project. Keep the balance conscious.",
+    "You may overwork as a way of being loved, and then feel unseen because nobody noticed the effort. The friction is between the giving and the receiving. Say what you actually want in return.",
+    "There is an opening to make something with someone — a home, a practice, a body of work — that carries your love in visible form. Begin with the smallest real version.",
+  ],
+  "Amor|Juno": [
+    "The love that sees your soul and the promise you want to make are the same impulse here, which is a deep well of loyalty. It can also make you commit faster than you know someone. Let the promise follow the knowledge rather than lead it.",
+    "You may long for a soulmate and fear the contract that would keep one, so you approach and withdraw. The growth is in letting commitment be a container rather than a cage. Ask what you would need in order to stay.",
+    "Affection, fidelity and the wish to build a life together flow naturally. This is one of the warmest pairings for long partnership. Protect it from becoming so comfortable that neither of you says what has changed.",
+    "The longing for soul-love collides with what commitment actually demands, and the friction shows up as disappointment or blame. Expect the ordinary work of partnership and stop reading it as a sign you chose wrong. Repair, don't replace.",
+    "There is an opening for a bond where the love and the promise finally match. It begins with an honest conversation about what each of you means by forever. Have it before the paperwork.",
+  ],
+  "Amor|Karma": [
+    "Your love life carries a sense of unfinished business, as though certain people arrive to settle something. That gravity makes encounters feel momentous. Enjoy the depth without assuming every pull is a debt to repay.",
+    "You may mistake intensity for destiny and stay in a bond because it feels like a reckoning. The work is to ask whether the relationship is actually good for you now. Consequence and compatibility are not the same thing.",
+    "Love here tends to teach gently rather than through punishment: the lessons arrive as insight and the bonds endure. This supports long friendships and partnerships that grow through phases. Keep the gratitude explicit.",
+    "The same person, the same lesson, the same disappointment — the loop is the message. Change your part of it rather than waiting for the other to change theirs. The exit and the repair are both legitimate choices.",
+    "There is an opening to close an old romantic account without bitterness. It may come as a conversation, an apology, or a private decision. Take it and let the ledger be finished.",
+  ],
+  "Amor|Lilith": [
+    "Love that sees your soul also sees the parts you exiled, and it will keep seeing them until they are welcomed. Attraction can carry a forbidden charge that is really a permission. Let yourself be known in the part you usually manage.",
+    "You may be drawn to people who embody what you have refused yourself, and then resent them for it. The shadow is yours to reclaim, not theirs to carry. Name the quality you envy and ask how you might live it.",
+    "Tenderness and wildness coexist here, which makes intimacy both honest and alive. You can love without editing yourself and be loved without being tamed. Keep the directness that makes this possible.",
+    "The wish to be loved and the refusal to be contained pull hard against each other, and the friction often shows up as provocation. Notice when you are testing love rather than receiving it. Say the fear instead of staging it.",
+    "An opening exists to be loved in the exact shape of your appetite. It arrives through someone who is not scandalised by you. Let them see one unedited thing.",
+  ],
+  "Amor|NorthNode": [
+    "Your idea of soul-love points in the direction you are meant to grow, so the relationships that matter most will ask you to become someone slightly new. Notice which bonds make you braver rather than smaller. Follow the one that stretches you.",
+    "You may chase a version of love that belongs to your past while your future asks for something different. The pull is familiar and the growth is elsewhere. Choose the person who makes the unfamiliar feel possible.",
+    "Affection and direction agree: the people you love tend to carry you toward your own becoming. This supports partnerships built around shared growth. Keep choosing them deliberately.",
+    "The longing for union resists the independence your path requires, so love and growth seem to compete for the same space. They do not have to. Ask for a bond that leaves room for both.",
+    "There is an opening toward a relationship that supports the direction you are actually heading. It may look less romantic and more steady than you expected. Say yes anyway.",
+  ],
+  "Amor|Pallas": [
+    "You love with your intelligence as much as your heart, and being understood matters more to you than being admired. That is a fine standard, though it can turn affection into a thesis. Let some of it stay unexplained.",
+    "You may analyse a bond instead of feeling it, or feel it and then argue yourself out of it. Wisdom and love are not rivals. Notice which one you reach for when you are frightened.",
+    "Understanding and affection reinforce each other: you tend to love people you can think alongside, and the thinking deepens the love. This is a strong pairing for partnership built on conversation. Keep the conversation honest rather than merely clever.",
+    "You can out-argue the person you love and win nothing worth having. The friction is between being right and being close. Choose closeness and see what the argument was really about.",
+    "There is an opening to be loved by someone who sees your mind clearly and is not intimidated by it. Let them finish a sentence of yours occasionally.",
+  ],
+  "Amor|SouthNode": [
+    "The kind of love you are drawn to is one you already know, which is why it feels so immediately right. Familiarity is not the same as fit. Ask whether this is a person or a pattern.",
+    "You may keep returning to a love that belongs to an earlier chapter of your life. The pull is real and the direction is backwards. Choose what you are growing toward, not what you are used to.",
+    "You love with the ease of long practice, and old lessons make you generous rather than guarded. That is a gift to the people close to you. Keep some of the generosity pointed forward.",
+    "An old romantic reflex interrupts your better judgement, usually at the moment a relationship starts to change. Expect the return of the familiar move and name it out loud. Repetition loses power when it is described.",
+    "There is an opening to love someone without re-enacting an old story. It asks for one deliberate difference in how you respond this time. Make it early.",
+  ],
+  "Amor|Vertex": [
+    "Love arrives through fated doors here, and the meeting often feels like recognition rather than introduction. That is worth taking seriously and worth checking slowly. Let the encounter matter without deciding its whole meaning on the first night.",
+    "You may wait for destiny to deliver love and then doubt it when it does, or pursue what fate seems to withhold. The tension is between surrender and agency. Ask for what you want while staying open to how it arrives.",
+    "Fated meetings and affection cooperate: the people who turn up tend to be the right ones for the chapter. This supports friendships that become love, and love that feels quietly destined. Say the appreciative thing while it is true.",
+    "The encounters that matter most press on your idea of love and can frighten you into flight. Notice the impulse to leave the room. Curiosity is the better response than retreat.",
+    "There is an opening in an ordinary meeting — a friend of a friend, a chance conversation. It will not announce itself. Pay attention to who you keep thinking about.",
+  ],
+
+  // ── Atlas ───────────────────────────────────────────────────────────
+  "Atlas|Eros": [
+    "Desire has to compete with everything you are carrying, so pleasure can feel like one more obligation. The body is not a luxury item. Put down one weight and notice what wanting feels like again.",
+    "You may carry the whole relationship and then find no energy left for desire, or use intensity to escape the load. The friction is between duty and appetite. Say what you need before resentment writes the script.",
+    "Endurance and appetite work together here: you can sustain intensity and enjoy it, which makes you a generous and steady lover. Just make sure the effort is shared. Ask for what you want as plainly as you offer.",
+    "The weight you carry crowds out the pleasure you need, and the result is irritability dressed as exhaustion. Treat desire as maintenance rather than indulgence. One unhurried hour does more than a week of resolve.",
+    "There is an opening to reclaim pleasure in a small, practical way. It might be a walk, a long bath, a conversation with no purpose. Take it as seriously as a meeting.",
+  ],
+  "Atlas|Industria": [
+    "You work as though the whole structure rests on you, and you may be right about the structure and wrong about the necessity. Delegation is the skill to learn here. Hand over one task that only you have been doing.",
+    "Devotion to the craft and the compulsion to hold everything up pull against each other, so the work gets done at the cost of the worker. The tension asks you to define what is actually yours to carry. Let the rest belong to someone else.",
+    "Your capacity for sustained effort is genuinely impressive, and it produces work that lasts. The risk is that you mistake endurance for identity. Build in pauses that are not rewards.",
+    "You take on more than any single person should, and the friction shows up as the quality slipping or the body objecting. The limit is not a moral failure. Reduce the load deliberately rather than waiting for a collapse to do it.",
+    "There is an opening to share the weight of a long project — a partner, a collaborator, a better system. Take it before the deadline decides for you.",
+  ],
+  "Atlas|Juno": [
+    "You may enter partnership as the one who holds everything together, and then feel unloved because nobody noticed the effort. Ask for help in plain words rather than proving you do not need it. The bond improves when the load is shared.",
+    "The burden you carry and the bond you want pull against each other, so commitment can feel like another duty. The growth is in letting partnership be a support rather than a responsibility. Say what you need from the person you chose.",
+    "You are the steady one in relationships, and people trust you with their weight. That reliability is a real gift. Make sure someone is carrying you too.",
+    "You may over-function in a partnership and then resent the person you are protecting from effort. The friction is a signal about an agreement that was never spoken. Renegotiate it out loud.",
+    "There is an opening for a bond where the weight is genuinely divided. It starts with one honest sentence about what you have been carrying alone. Say it soon.",
+  ],
+  "Atlas|Karma": [
+    "You carry a burden that feels inherited, as though the debt arrived before you did. Whether it is family history or an older pattern, the load is not proof of guilt. Put down what was never yours to hold.",
+    "You may believe that enduring is the price of being allowed to exist, and the ledger never balances. The tension is between consequence and mercy. Ask what would happen if you stopped paying.",
+    "You can carry heavy responsibility and still learn from it rather than be crushed by it. That is a mature and unusual capacity. Teach it to someone younger rather than bearing it silently.",
+    "The sense of owing turns every rest into negligence, and the friction shows up as exhaustion with a moral flavour. Notice the accounting and interrupt it. Some things simply do not need to be earned.",
+    "There is an opening to set down an obligation that came with your family rather than your life. It may require one uncomfortable conversation. Have it, and let the next generation start lighter.",
+  ],
+  "Atlas|Lilith": [
+    "The burden you carry is partly the effort of keeping the wild part contained, and the containment is more exhausting than the wildness would be. Let something unedited out. The relief is immediate and disproportionate.",
+    "You may oscillate between dutiful endurance and sudden rebellion that undoes months of work. Both are ways of managing the same pressure. Build one legitimate outlet rather than waiting for the explosion.",
+    "Endurance and instinct cooperate here: you can be strong and still be honest about what you want. That combination makes you unusually trustworthy. Keep it reciprocal.",
+    "The pressure to hold everything together collides with an appetite that will not be managed, and the friction shows up as resentment or secrecy. Name the appetite before it names you. Honesty is cheaper than containment.",
+    "There is an opening to stop apologising for the part of you that takes up space. It arrives as a small refusal. Make it without explanation.",
+  ],
+  "Atlas|NorthNode": [
+    "The burden you carry is the raw material of your direction: what you learn by bearing it becomes what you can offer. That does not mean you must keep carrying it. Take the lesson and set down the weight.",
+    "You may keep returning to the role of the one who holds everything up while your growth asks for something lighter. The pull of duty and the pull of becoming disagree. Choose the version of yourself that is not defined by endurance.",
+    "Your capacity to carry things serves your growth well when it is chosen. This supports long commitments, difficult vocations, and service that actually helps. Keep checking that the load is still the right one.",
+    "The weight resists the direction you are meant to move in, and the friction shows up as stalled progress justified by responsibility. Ask which duties are real and which are familiar. Move one real step anyway.",
+    "There is an opening to put something heavy down and walk forward lighter. It will feel irresponsible for about a week. Do it anyway.",
+  ],
+  "Atlas|Pallas": [
+    "You can strategise the carrying itself — designing systems so nothing falls — and forget to ask whether it should be carried at all. The clever solution is not always the right one. Let something go unsolved.",
+    "You may plan endlessly rather than admit the load is too heavy. Strategy and honesty are at odds here. Say the plain sentence: this is too much for me.",
+    "Your practical intelligence and your endurance make you formidably competent. That competence can quietly become a way of avoiding help. Delegate something you are good at, not just something you dislike.",
+    "The plan keeps expanding because the burden keeps growing, and the friction shows up as over-engineering. Simplify rather than optimise. Cut one commitment entirely.",
+    "There is an opening to redesign how you carry things — a system, a boundary, a schedule. Make the change structural rather than heroic.",
+  ],
+  "Atlas|SouthNode": [
+    "Being the one who copes is an old identity, comfortable as a worn coat. It has served you and it is now a habit. Ask what you would do with the energy if you were not the reliable one.",
+    "You may return to bearing the weight of everyone in the room because that is what you have always done. The past is pulling and the future is asking. Let someone else hold it this time.",
+    "You carry experience lightly enough to help others with theirs, which is a real gift. Just make sure the helping is chosen rather than automatic. Say no once this week and notice that nothing breaks.",
+    "An old reflex to shoulder everything interrupts your intentions, usually right when you had planned to rest. Expect it and plan around it. Rest is not a negotiation.",
+    "There is an opening to leave behind the role of the family's strong one. It begins with one small request for support. Make it before you need it.",
+  ],
+  "Atlas|Vertex": [
+    "Fated encounters tend to arrive as extra weight: a person who needs you, a task nobody else will take. Some of that is destiny and some is habit. Ask which. Say yes only to the one that changes you.",
+    "You may seek out people who need carrying, or avoid the encounters that would require you to put something down. The tension is between usefulness and freedom. Let one meeting be about you.",
+    "The right people arrive and the load feels lighter around them, which is how you know. Trust that ease rather than treating it as a debt. Spend more time with the people who do not need saving.",
+    "A meeting presses directly on the part of you that copes, and the pressure can make you take on more than you should. Notice the reflex to volunteer. Wait a day before agreeing.",
+    "There is an opening through an ordinary encounter to share a burden you have carried alone. Someone will offer. Let them.",
+  ],
+};
+
+export default chironJunoPairs;

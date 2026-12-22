@@ -14,22 +14,22 @@ const COPY = {
   en: {
     heading: "That's my three free looks",
     body: "I counted three free looks for you, and you've used all three. I'm not cross — I'm just small and I've run out.",
-    again: "Sign in, or open the gate for good:",
-    signIn: "Sign in",
+    again: "Create a free account, or open the gate for good:",
+    signIn: "Create an account",
     plans: "See the plans",
   },
   it: {
     heading: "Sono tre, e sono finite",
     body: "Ti ho contato tre sguardi gratuiti, e li hai usati tutti. Non sono arrabbiato — sono solo piccolo e ho finito.",
-    again: "Accedi, oppure apri il cancello per sempre:",
-    signIn: "Accedi",
+    again: "Crea un account gratuito, oppure apri il cancello per sempre:",
+    signIn: "Crea un account",
     plans: "Vedi i piani",
   },
   es: {
     heading: "Son tres, y ya están",
     body: "Te conté tres miradas gratis y las usaste todas. No estoy enfadado, solo soy pequeño y me quedé sin ninguna.",
-    again: "Entra, o abre la puerta del todo:",
-    signIn: "Entrar",
+    again: "Crea una cuenta gratis, o abre la puerta del todo:",
+    signIn: "Crear una cuenta",
     plans: "Ver los planes",
   },
 };

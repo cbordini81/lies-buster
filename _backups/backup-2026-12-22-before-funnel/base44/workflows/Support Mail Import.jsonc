@@ -1,0 +1,41 @@
+{
+  "trigger": {
+    "condition": "${ .trigger.data.has_new_non_draft_messages == true }",
+    "config": {
+      "trigger_type": "connector",
+      "events": [
+        "mailbox"
+      ],
+      "integration_type": "gmail",
+      "resource_id": null
+    }
+  },
+  "name": "Support Mail Import",
+  "description": "Files new mail sent to support@liesbuster.com into the admin Support Inbox as SupportMessage records.",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "support_mail_import",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "file_new_mail": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "support-mail-import",
+            "args": {
+              "data": "${ .trigger.data }"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "File new support mail",
+            "description": "Adds each new email to the Support Inbox"
+          }
+        }
+      }
+    ]
+  }
+}

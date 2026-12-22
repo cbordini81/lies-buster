@@ -1,0 +1,77 @@
+{
+  "name": "UseEvidence",
+  "type": "object",
+  "properties": {
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "The date the record shows the mark in use, as it appears on the item itself"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "store_listing",
+        "website",
+        "launch_post",
+        "invoice",
+        "screenshot",
+        "registration",
+        "other"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "purple",
+        "yellow",
+        "pink",
+        "green",
+        "gray"
+      ],
+      "default": "other"
+    },
+    "title": {
+      "type": "string",
+      "description": "What the item is, in a few words"
+    },
+    "detail": {
+      "type": "string",
+      "description": "What it proves: the name as it appeared, the channel, any context"
+    },
+    "url": {
+      "type": "string",
+      "description": "Where the item can be found again"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "An optional note about this evidence, kept for the owner's own record"
+    }
+  },
+  "required": [
+    "date",
+    "kind",
+    "title"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

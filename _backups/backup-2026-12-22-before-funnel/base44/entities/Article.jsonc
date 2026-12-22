@@ -1,0 +1,107 @@
+{
+  "name": "Article",
+  "type": "object",
+  "properties": {
+    "external_id": {
+      "type": "string",
+      "description": "The article id in the publishing service that sends it here. Every later update of the same article is matched on this, so it is what keeps one article to one row"
+    },
+    "title": {
+      "type": "string"
+    },
+    "slug": {
+      "type": "string",
+      "description": "The last segment of the article's public address: /blog/<slug>"
+    },
+    "content_html": {
+      "type": "string",
+      "description": "The article body as HTML, rendered as it was sent. When the body is longer than one field can hold it is cut into content_parts, and this holds the first part"
+    },
+    "content_parts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "A long article body cut on paragraph boundaries into parts that each fit one field. The blog joins them back into one body, in order"
+    },
+    "content_markdown": {
+      "type": "string",
+      "description": "The article body as Markdown, when the sender provides it. When it is longer than one field can hold it is cut into markdown_parts"
+    },
+    "markdown_parts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "A long Markdown body cut on paragraph boundaries into parts that each fit one field"
+    },
+    "meta_title": {
+      "type": "string",
+      "description": "The page title for search engines and AI answers; the article's own title is used when this is empty"
+    },
+    "meta_description": {
+      "type": "string"
+    },
+    "subtitle": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string"
+    },
+    "author_name": {
+      "type": "string"
+    },
+    "image_url": {
+      "type": "string"
+    },
+    "read_time": {
+      "type": "string"
+    },
+    "word_count": {
+      "type": "number"
+    },
+    "tags": {
+      "type": "array"
+    },
+    "faqs": {
+      "type": "array"
+    },
+    "json_ld_schema": {
+      "type": "object",
+      "description": "Structured data the publishing service prepared for this article, output in the page head as application/ld+json when present"
+    },
+    "language_code": {
+      "type": "string"
+    },
+    "published_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the article was published at the source. The blog lists newest first on this date"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "external_id"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
