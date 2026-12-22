@@ -21,6 +21,20 @@ const COPY = {
       ["What leaves the phone", "The message you tap is sent to Lies Buster to be scored, and is not kept. On this phone, only a short fingerprint and the score remain, never the words."],
       ["You stay in control", "It can be switched off at any time in Android's Accessibility settings. Paste and share keep working without it."],
     ],
+    // Play requires every data type the app collects to be named in this
+    // disclosure, not only the ones the Accessibility Service touches, and the
+    // purpose of each to be stated. These four are the whole of it.
+    data: {
+      label: "What the app collects, and why",
+      rows: [
+        ["Name", "If you create an account, so your readings stay yours and the app can greet you by name."],
+        ["Email address", "If you create an account, to sign you in and to send receipts and service messages. Never read by the Accessibility Service."],
+        ["Personal identifiers", "Your account ID and a device ID, so your history stays with your account, your free readings are counted, and you stay signed in."],
+        ["The message you tap", "Read by the Accessibility Service, sent to be scored, and not kept. Only the score and a short fingerprint stay on this phone."],
+      ],
+      note: "The Accessibility Service itself reads only the message you tap. Your name, email and identifiers come from the account you choose to create, and are never read from your screen.",
+    },
+    privacy: "Privacy policy",
     agree: "Agree and open Accessibility settings",
     cancel: "Not now",
   },
@@ -33,6 +47,17 @@ const COPY = {
       ["Cosa esce dal telefono", "Il messaggio che tocchi viene inviato a Lies Buster per essere valutato e non viene conservato. Su questo telefono restano solo un'impronta breve e il punteggio, mai le parole."],
       ["Resti tu al comando", "Si disattiva in qualsiasi momento nelle Impostazioni Accessibilità di Android. Incolla e condividi continuano a funzionare senza."],
     ],
+    data: {
+      label: "Quali dati raccoglie l'app, e perché",
+      rows: [
+        ["Nome", "Se crei un account, così le tue letture restano tue e l'app può chiamarti per nome."],
+        ["Indirizzo email", "Se crei un account, per farti accedere e per inviarti ricevute e messaggi di servizio. Mai letto dal Servizio Accessibilità."],
+        ["Identificativi personali", "L'ID del tuo account e un ID del dispositivo, per tenere la cronologia legata al tuo account, contare le letture gratuite e mantenerti connesso."],
+        ["Il messaggio che tocchi", "Letto dal Servizio Accessibilità, inviato per essere valutato e non conservato. Su questo telefono restano solo il punteggio e un'impronta breve."],
+      ],
+      note: "Il Servizio Accessibilità legge soltanto il messaggio che tocchi. Nome, email e identificativi derivano dall'account che scegli di creare e non vengono mai letti dallo schermo.",
+    },
+    privacy: "Informativa sulla privacy",
     agree: "Accetto e apro le Impostazioni Accessibilità",
     cancel: "Non ora",
   },
@@ -45,6 +70,17 @@ const COPY = {
       ["Qué sale del teléfono", "El mensaje que tocas se envía a Lies Buster para puntuarlo y no se conserva. En este teléfono solo quedan una huella corta y la puntuación, nunca las palabras."],
       ["Tú sigues al mando", "Se puede desactivar en cualquier momento en los Ajustes de Accesibilidad de Android. Pegar y compartir siguen funcionando sin él."],
     ],
+    data: {
+      label: "Qué datos recoge la app, y para qué",
+      rows: [
+        ["Nombre", "Si creas una cuenta, para que tus lecturas sean tuyas y la app pueda llamarte por tu nombre."],
+        ["Dirección de correo", "Si creas una cuenta, para iniciar sesión y enviarte recibos y mensajes de servicio. Nunca la lee el Servicio de Accesibilidad."],
+        ["Identificadores personales", "El ID de tu cuenta y un ID del dispositivo, para que tu historial siga con tu cuenta, contar tus lecturas gratuitas y mantener tu sesión."],
+        ["El mensaje que tocas", "Lo lee el Servicio de Accesibilidad, se envía para puntuarlo y no se conserva. En este teléfono solo quedan la puntuación y una huella corta."],
+      ],
+      note: "El Servicio de Accesibilidad solo lee el mensaje que tocas. Tu nombre, correo e identificadores vienen de la cuenta que decides crear y nunca se leen de tu pantalla.",
+    },
+    privacy: "Política de privacidad",
     agree: "Acepto y abro los Ajustes de Accesibilidad",
     cancel: "Ahora no",
   },
@@ -91,6 +127,27 @@ export default function OneTapDisclosure({ onAgree, onCancel }) {
             </li>
           ))}
         </ul>
+
+        <div className="mt-4 rounded-xl border border-neutral-800 bg-neutral-950/60 p-3">
+          <p className="text-[12px] font-semibold uppercase tracking-wide text-neutral-300">
+            {text.data.label}
+          </p>
+          <ul className="mt-2 space-y-2">
+            {text.data.rows.map(([label, detail]) => (
+              <li key={label} className="text-[12.5px] leading-relaxed text-neutral-400">
+                <span className="font-semibold text-neutral-200">{label}. </span>
+                {detail}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-[12px] leading-relaxed text-neutral-500">{text.data.note}</p>
+          <a
+            href="/privacy"
+            className="mt-2 inline-block text-[12px] font-medium text-gold-light underline underline-offset-2"
+          >
+            {text.privacy}
+          </a>
+        </div>
 
         <div className="mt-5 flex flex-col gap-2">
           <button
