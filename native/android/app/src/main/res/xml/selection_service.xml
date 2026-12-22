@@ -36,4 +36,9 @@
     android:accessibilityFlags="flagDefault|flagRetrieveInteractiveWindows|flagIncludeNotImportantViews"
     android:canRetrieveWindowContent="true"
     android:description="@string/selection_service_description"
-    android:notificationTimeout="100" />
+    android:notificationTimeout="100"
+    <!-- Stated, not left to the default: Lies Buster is not a disability tool, so
+         it may not claim the flag, and it must take the prominent-disclosure and
+         consent route instead. Saying so in the declaration is what tells the
+         review which route the app has taken. -->
+    android:isAccessibilityTool="false" />
