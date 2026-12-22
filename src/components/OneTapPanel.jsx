@@ -336,6 +336,11 @@ export default function OneTapPanel() {
           onCancel={() => setDisclosing(false)}
           onAgree={() => {
             setDisclosing(false);
+            // The tap is the consent Play asks for, and it is written down with
+            // its moment, so the agreement can be shown rather than assumed:
+            // the disclosure was read and accepted before the phone's
+            // Accessibility screen was ever opened. Nothing else is kept.
+            try { window.localStorage.setItem("lb-a11y-consent", new Date().toISOString()); } catch (e) {}
             try { window.LiesBusterOneTap?.openChipSettings(); } catch (e) {}
           }}
         />

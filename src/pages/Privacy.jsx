@@ -105,7 +105,16 @@ const SECTIONS = [
     ],
   },
   {
-    heading: "14. Contact",
+    heading: "14. The Android Accessibility Service (optional)",
+    paragraphs: [
+      "On Android, Lies Buster can show a small button over a message you select in another app, so that one message can be sent to Lies Buster to be read. This is the only feature that uses Android's Accessibility Service. It is switched off unless you turn it on yourself in Settings → Accessibility → Lies Buster, and you can switch it off there at any time. The rest of the app keeps working without it: you can paste a message, or share one into Lies Buster from any app.",
+      "When it is on, the service reads the text of the message you tap or select — and the conversation on screen only if you hold the on-screen button to read the whole thread. It does not read passwords, it does not read what you type into text fields, it does not read other screens, and it never changes your device settings or acts in other apps on your behalf.",
+      "The message you tap is sent over HTTPS to be scored. It is not stored on our servers, and no copy of the words is kept on your phone: only the score, and a short one-way fingerprint used to recognise the same message, stay on the device. Nothing read by the service is used for advertising, sold, or shared for any other purpose.",
+      "Before the switch is offered, the app shows in full what the service reads, what it never reads, and what leaves the phone. The phone's Accessibility settings are opened only after you agree, and declining leaves every other way of using the app in place.",
+    ],
+  },
+  {
+    heading: "15. Contact",
     paragraphs: [
       "Questions about privacy, or a request about your information: support@liesbuster.com.",
     ],
@@ -123,7 +132,7 @@ export default function Privacy() {
   return (
     <LegalPage
       title="Privacy Policy"
-      updated="19 November 2026"
+      updated="22 December 2026"
       intro="This policy explains what information Lies Buster collects, why, who it is shared with, and how you can get it deleted. It applies to the app and to liesbuster.com."
       sections={SECTIONS}
     />
