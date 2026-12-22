@@ -29,7 +29,16 @@
      it was a swipe and not a tap, so the offer is withdrawn; a new screen is a
      new conversation, so the same words in another chat are offered again, and
      the coin steps aside inside Lies Buster and comes back in every other app.
-     Without them the service was blind to both. -->
+     Without them the service was blind to both.
+
+     isAccessibilityTool is stated, not left to the default: Lies Buster is not a
+     disability tool, so it may not claim the flag, and it must take the
+     prominent-disclosure and consent route instead. Saying so in the declaration
+     is what tells the review which route the app has taken.
+
+     A comment may not sit between attributes inside a start tag — it makes the
+     resource unparseable and aapt refuses the whole build — so every note about
+     this element lives here, above it. -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     android:accessibilityEventTypes="typeViewTextSelectionChanged|typeViewLongClicked|typeViewClicked|typeViewScrolled|typeWindowStateChanged"
     android:accessibilityFeedbackType="feedbackGeneric"
@@ -37,8 +46,4 @@
     android:canRetrieveWindowContent="true"
     android:description="@string/selection_service_description"
     android:notificationTimeout="100"
-    <!-- Stated, not left to the default: Lies Buster is not a disability tool, so
-         it may not claim the flag, and it must take the prominent-disclosure and
-         consent route instead. Saying so in the declaration is what tells the
-         review which route the app has taken. -->
     android:isAccessibilityTool="false" />

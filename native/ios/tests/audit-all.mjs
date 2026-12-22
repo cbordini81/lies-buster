@@ -1273,6 +1273,9 @@ const VALID_SERVICE_ATTRS = new Set([
   'accessibilityEventTypes', 'accessibilityFeedbackType', 'accessibilityFlags',
   'canRequestEnhancedWebAccessibility', 'canRequestFilterKeyEvents',
   'canRequestTouchExplorationMode', 'canRetrieveWindowContent', 'description',
+  // API 31+. Real, and the one Play's policy turns on: false is what makes the
+  // prominent-disclosure route apply instead of the accessibility-tool route.
+  'isAccessibilityTool',
   'notificationTimeout', 'packageNames', 'settingsActivity', 'summary',
   'typeAllMask', 'typeAnnouncement', 'typeFocus', 'typeGestureDetectionEnd',
   'typeGestureDetectionStart', 'typeNotificationStateChanged',
