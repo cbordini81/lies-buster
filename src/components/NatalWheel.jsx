@@ -99,7 +99,7 @@ function pos(r, lon) {
 export default function NatalWheel({ natal, aspects, planetsLabel, variant = "natal" }) {
   const { lang } = useLanguage();
   if (!natal) return null;
-  const label = planetsLabel || (lang === "it" ? "Pianeti Natali" : "Natal planets");
+  const label = planetsLabel || (lang === "it" ? "Pianeti Natali" : lang === "es" ? "Planetas natales" : "Natal planets");
 
   const t = THEMES[variant] || THEMES.natal;
   const aspectColor = ASPECT_COLOR[variant] || ASPECT_COLOR.natal;
@@ -285,11 +285,11 @@ export default function NatalWheel({ natal, aspects, planetsLabel, variant = "na
         </span>
         <span className="flex items-center gap-1.5">
           <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: "rgba(184,179,204,0.4)", border: `1.5px solid ${t.gold}` }} />
-          {lang === "it" ? "Nodo Nord ☊" : "North Node ☊"}
+          {lang === "it" ? "Nodo Nord ☊" : lang === "es" ? "Nodo Norte ☊" : "North Node ☊"}
         </span>
         <span className="flex items-center gap-1.5">
           <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: "rgba(90,74,122,0.2)", border: `1.5px solid ${t.asc}` }} />
-          {lang === "it" ? "Vertice Vx" : "Vertex Vx"}
+          {lang === "it" ? "Vertice Vx" : lang === "es" ? "Vértice Vx" : "Vertex Vx"}
         </span>
         <span className="flex items-center gap-1.5">
           <span className="inline-block w-3 h-0.5" style={{ background: t.asc }} />

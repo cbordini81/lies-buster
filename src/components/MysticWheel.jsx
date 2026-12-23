@@ -133,7 +133,9 @@ export default function MysticWheel() {
       >
         {lang === "it"
           ? "Le stelle si allineano…"
-          : "The stars are aligning…"}
+          : lang === "es"
+            ? "Las estrellas se alinean…"
+            : "The stars are aligning…"}
       </p>
     </div>
   );

@@ -8,6 +8,8 @@ import { DRACONIC_BODY } from "@/lib/draconicAspectMeanings";
 import { SOUL_SIGN, NATAL_BODY } from "@/lib/soulSignMeanings";
 import { DRACONIC_BODY_IT } from "@/lib/soulBodies.it";
 import { SOUL_SIGN_IT, NATAL_BODY_IT } from "@/lib/soulSignMeanings.it";
+import { SOUL_SIGN_ES, NATAL_BODY_ES } from "@/lib/soulSignMeanings.es";
+import { DRACONIC_BODY_ES } from "@/lib/soulBodies.es";
 import { planetName, planetSubject, zodiacName } from "@/lib/soulI18n";
 
 // Lowercase the first letter of a sentence fragment so it reads naturally
@@ -51,10 +53,24 @@ function composePlanet(row, lang) {
   }
 
   if (l === "es") {
+    // Spanish is composed from Spanish sources throughout: the body essences,
+    // the sign essences and the names all come from the Spanish libraries. The
+    // body carries its own article ("el Sol", "la Luna", "Mercurio"), so the
+    // sentence opens correctly whichever body it is about.
+    const p = planetName(planet, "es");
+    const pSubj = planetSubject(planet, "es");
+    const pStart = pSubj.charAt(0).toUpperCase() + pSubj.slice(1);
+    const nsSign = zodiacName(natalSign, "es");
+    const dsSign = zodiacName(draconicSign, "es");
+    const natalBodyEs = NATAL_BODY_ES[planet] || `la expresión terrenal de ${p}`;
+    const soulBodyEs = DRACONIC_BODY_ES[planet] || `la memoria más profunda de ${p}`;
+    const nsEs = SOUL_SIGN_ES[natalSign] || `${nsSign} es una expresión del camino del alma`;
+    const dsEs = SOUL_SIGN_ES[draconicSign] || `${dsSign} es otra expresión del camino del alma`;
+
     if (!shifted) {
-      return `Tu ${planet} natal en ${natalSign} y tu ${planet} dracónico en ${draconicSign} están en el mismo signo — un raro alineamiento en que personalidad y alma ya hablan el mismo idioma. ${lc(natalBody)} ${lc(ns)} A nivel del alma, ${lc(soulBody)} ${lc(ds)} Como los dos temas concuerdan aquí, este es un lugar de integración, no de tensión: la expresión terrenal y el intento más profundo del alma ya están en armonía, y el trabajo es simplemente confiar y profundizar ese alineamiento.`;
+      return `${pStart} permanece en el mismo signo en las dos cartas: ${nsSign}, en la natal y en la dracónica. Un alineamiento poco común, en el que personalidad y alma ya hablan el mismo idioma. ${nsEs} En lo profundo, ${pSubj} lleva consigo ${soulBodyEs}. Aquí no hay nada que reconciliar: la expresión terrenal y el propósito más hondo ya están en armonía, y el trabajo es confiar y profundizar ese alineamiento.`;
     }
-    return `Tu ${planet} natal en ${natalSign} expresa ${lc(natalBody)} a través de ${lc(ns)} Pero tu ${planet} dracónico en ${draconicSign} significa que el alma lleva ${lc(soulBody)} a través de otra lente: ${lc(ds)} El paso de ${natalSign} a ${draconicSign} es la lección kármica aquí — tu personalidad aprendió una expresión en esta vida, pero el intento más profundo del alma tira hacia otra, e integrar las dos es el trabajo de esta vida para este planeta.`;
+    return `En la carta natal, ${pSubj} en ${nsSign} expresa ${natalBodyEs}. ${nsEs} En la carta dracónica, sin embargo, ${pSubj} se desplaza a ${dsSign}: lo que la esencia lleva consigo es ${soulBodyEs}. ${dsEs} El paso de ${nsSign} a ${dsSign} es la lección kármica de este punto de la carta: la personalidad aprendió una expresión en esta vida, pero el alma tiende a otra parte, y sostener las dos es el trabajo que te corresponde aquí.`;
   }
 
   if (!shifted) {
@@ -90,7 +106,11 @@ export function composeAscendantInterpretation(natalAsc, dracAsc, lang) {
   }
 
   if (l === "es") {
-    return `Tu Ascendente natal en ${natalAsc.sign} es la máscara que llevas en esta vida — ${lc(ns)} Pero tu Ascendente dracónico en ${dracAsc.sign} significa que la identidad original del alma, con el Nodo Norte anclado a 0° Aries, lleva una esencia distinta: ${lc(ds)} El paso de ${natalAsc.sign} a ${dracAsc.sign} es la invitación kármica — la personalidad proyecta una primera impresión, pero la esencia ascendente más profunda del alma pide ser honrada por debajo de ella. El trabajo es dejar que la máscara sirva al alma en lugar de sustituirla, y encontrar al mundo desde la identidad más profunda cuando la máscara haya hecho su trabajo.`;
+    const nsSign = zodiacName(natalAsc.sign, "es");
+    const dsSign = zodiacName(dracAsc.sign, "es");
+    const nsEs = SOUL_SIGN_ES[natalAsc.sign] || "";
+    const dsEs = SOUL_SIGN_ES[dracAsc.sign] || "";
+    return `El Ascendente natal en ${nsSign} es la máscara que llevas en esta vida. ${nsEs} El Ascendente dracónico, en cambio, cae en ${dsSign} y cuenta la identidad original del alma — la que llevabas cuando el Nodo Norte estaba anclado a 0° Aries. ${dsEs} El paso de ${nsSign} a ${dsSign} es la invitación kármica: la personalidad proyecta una primera impresión, mientras la esencia más profunda pide ser honrada por debajo de ella. El trabajo es dejar que la máscara sirva al alma en lugar de sustituirla, y encontrarte con el mundo desde la identidad más honda cuando la máscara haya hecho su trabajo.`;
   }
 
   return `Your natal Ascendant in ${natalAsc.sign} is the personality's rising mask in this lifetime — ${lc(ns)} But your draconic Ascendant in ${dracAsc.sign} means the soul's original rising identity, with the North Node anchored at 0° Aries, carries a different essence: ${lc(ds)} The shift from ${natalAsc.sign} to ${dracAsc.sign} is the karmic invitation — the personality projects one first impression, but the soul's deeper rising essence asks to be honored beneath it. The work is to let the mask serve the soul rather than replace it, and to meet the world from the deeper identity when the mask has done its work.`;

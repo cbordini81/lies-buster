@@ -246,7 +246,9 @@ export default function Soul() {
           >
             {lang === "it"
               ? "Confronta il tuo tema natale con il tema Draconico. Lo zodiaco Draconico sposta ogni pianeta in modo che il Nodo Nord cada a 0° Ariete, rivelando lo strato più profondo dell'anima."
-              : "Compare your natal chart with the Draconic chart. The Draconic zodiac shifts every planet so the North Node falls at 0° Aries, revealing the soul's deeper layer."}
+              : lang === "es"
+                ? "Compara tu carta natal con la carta dracónica. El zodíaco dracónico desplaza cada planeta para que el Nodo Norte caiga a 0° Aries, revelando la capa más profunda del alma."
+                : "Compare your natal chart with the Draconic chart. The Draconic zodiac shifts every planet so the North Node falls at 0° Aries, revealing the soul's deeper layer."}
           </p>
           <p
             className="text-xs text-center mb-6 max-w-2xl mx-auto leading-relaxed"
@@ -254,12 +256,14 @@ export default function Soul() {
           >
             {lang === "it"
               ? "Mentre il tema natale descrive la tua personalità terrena, le inclinazioni e le sfide di questa vita, il tema draconico risale allo strato karmico dell'anima: le memorie, i doni e i nodi che porti da vite precedenti. È la carta dell'essenza, al di sotto della personalità. I pianeti che non si spostano di segno tra i due temi indicano dove anima e personalità sono già allineate; quelli che cambiano segno mostrano dove la tua espressione terrena differisce dal proposito più profondo dell'anima, e dove c'è spazio per integrare."
-              : "While the natal chart describes your earthly personality, inclinations, and this life's challenges, the Draconic chart reaches into the soul's karmic layer: the memories, gifts, and knots you carry from past lives. It is the chart of essence, beneath the personality. Planets that do not shift sign between the two charts show where soul and personality are already aligned; those that change sign reveal where your worldly expression differs from the soul's deeper purpose, and where there is room to integrate."}
+              : lang === "es"
+                ? "Mientras la carta natal describe tu personalidad terrenal, tus inclinaciones y los retos de esta vida, la carta dracónica se remonta a la capa kármica del alma: las memorias, los dones y los nudos que traes de vidas anteriores. Es la carta de la esencia, por debajo de la personalidad. Los planetas que no cambian de signo entre las dos cartas indican dónde alma y personalidad ya están alineadas; los que cambian de signo muestran dónde tu expresión terrenal difiere del propósito más hondo del alma, y dónde hay espacio para integrar."
+                : "While the natal chart describes your earthly personality, inclinations, and this life's challenges, the Draconic chart reaches into the soul's karmic layer: the memories, gifts, and knots you carry from past lives. It is the chart of essence, beneath the personality. Planets that do not shift sign between the two charts show where soul and personality are already aligned; those that change sign reveal where your worldly expression differs from the soul's deeper purpose, and where there is room to integrate."}
           </p>
 
           {/* Birth details form */}
           <div className="max-w-md mx-auto space-y-5">
-            <FieldRow letter="N" label={lang === "it" ? "Il tuo nome" : "Thy name"}>
+            <FieldRow letter="N" label={lang === "it" ? "Il tuo nome" : lang === "es" ? "Tu nombre" : "Thy name"}>
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -268,7 +272,7 @@ export default function Soul() {
                 style={inputStyle}
               />
             </FieldRow>
-            <FieldRow letter="D" label={lang === "it" ? "Data di nascita" : "Date of birth"}>
+            <FieldRow letter="D" label={lang === "it" ? "Data di nascita" : lang === "es" ? "Fecha de nacimiento" : "Date of birth"}>
               <input
                 type="date"
                 min={MIN_BIRTH_DATE}
@@ -279,15 +283,15 @@ export default function Soul() {
                 style={inputStyle}
               />
               <p className="text-[10px] mt-1" style={{ fontFamily: SERIF, color: MUTE }}>
-                {lang === "it" ? "Giorno · Mese · Anno" : "Day · Month · Year"}
+                {lang === "it" ? "Giorno · Mese · Anno" : lang === "es" ? "Día · Mes · Año" : "Day · Month · Year"}
               </p>
               {birthDate && !isValidBirthDate(birthDate) && (
                 <p className="text-[10px] italic mt-1" style={{ fontFamily: SERIF, color: "#a04040" }}>
-                  {lang === "it" ? "Inserisci una data valida." : "Please enter a valid date of birth."}
+                  {lang === "it" ? "Inserisci una data valida." : lang === "es" ? "Introduce una fecha válida." : "Please enter a valid date of birth."}
                 </p>
               )}
             </FieldRow>
-            <FieldRow letter="T" label={lang === "it" ? "Ora di nascita" : "Time of birth"}>
+            <FieldRow letter="T" label={lang === "it" ? "Ora di nascita" : lang === "es" ? "Hora de nacimiento" : "Time of birth"}>
               <div className="flex items-center gap-2">
                 <input
                   type="time"
@@ -302,16 +306,16 @@ export default function Soul() {
                   className="shrink-0 text-[10px] italic px-2 py-0.5 rounded transition-opacity hover:opacity-70"
                   style={{ fontFamily: SERIF, color: MUTE, border: "1px solid #c9c0e0", background: "rgba(255,255,255,0.4)" }}
                 >
-                  {lang === "it" ? "Ora ignota" : "Time unknown"}
+                  {lang === "it" ? "Ora ignota" : lang === "es" ? "Hora desconocida" : "Time unknown"}
                 </button>
               </div>
             </FieldRow>
-            <FieldRow letter="P" label={lang === "it" ? "Luogo di nascita" : "Place of birth"}>
+            <FieldRow letter="P" label={lang === "it" ? "Luogo di nascita" : lang === "es" ? "Lugar de nacimiento" : "Place of birth"}>
               <PlaceInput
                 value={birthPlace}
                 onChange={setBirthPlace}
                 onCoords={setCoords}
-                placeholder={lang === "it" ? "es. Roma, Italia" : "e.g. Brisbane, Australia"}
+                placeholder={lang === "it" ? "es. Roma, Italia" : lang === "es" ? "p. ej. Madrid, España" : "e.g. Brisbane, Australia"}
                 inputClass={inputClass}
                 inputStyle={inputStyle}
               />
@@ -327,7 +331,9 @@ export default function Soul() {
               <p className="text-[10px] italic mt-1" style={{ fontFamily: SERIF, color: "#a04040" }}>
                 {lang === "it"
                   ? "Scegli questo luogo dall'atlante per confermare la posizione."
-                  : "Choose this place from the world atlas to confirm its location."}
+                  : lang === "es"
+                    ? "Elige este lugar del atlas para confirmar su ubicación."
+                    : "Choose this place from the world atlas to confirm its location."}
               </p>
             )}
           </div>
@@ -350,18 +356,20 @@ export default function Soul() {
               <Sparkles className="w-4 h-4" />
               <span className="text-sm font-semibold tracking-wide">
                 {loading
-                  ? (lang === "it" ? "Le stelle si allineano…" : "The stars are aligning…")
-                  : (lang === "it" ? "Rivela la mia anima" : "Reveal my soul")}
+                  ? (lang === "it" ? "Le stelle si allineano…" : lang === "es" ? "Las estrellas se alinean…" : "The stars are aligning…")
+                  : (lang === "it" ? "Rivela la mia anima" : lang === "es" ? "Revela mi alma" : "Reveal my soul")}
               </span>
             </button>
           </div>
           {!canSubmit && (
             <p className="text-center text-xs mt-3" style={{ fontFamily: SERIF, color: MUTE }}>
               {!isValidBirthDate(birthDate)
-                ? (lang === "it" ? "È necessaria una data di nascita valida." : "A valid date of birth is required.")
+                ? (lang === "it" ? "È necessaria una data di nascita valida." : lang === "es" ? "Se necesita una fecha de nacimiento válida." : "A valid date of birth is required.")
                 : (lang === "it"
                     ? "Scegli un luogo di nascita dall'atlante."
-                    : "Please choose a birth place from the world atlas.")}
+                    : lang === "es"
+                      ? "Elige un lugar de nacimiento del atlas."
+                      : "Please choose a birth place from the world atlas.")}
             </p>
           )}
         </div>
@@ -400,7 +408,7 @@ export default function Soul() {
             >
               <Printer className="w-4 h-4" />
               <span className="text-sm font-medium tracking-wide">
-                {lang === "it" ? "Stampa / Salva" : "Print / Save"}
+                {lang === "it" ? "Stampa / Salva" : lang === "es" ? "Imprimir / Guardar" : "Print / Save"}
               </span>
             </button>
           </div>
@@ -417,12 +425,12 @@ export default function Soul() {
               }}
             >
               <h3 className="text-sm font-semibold mb-1 text-center" style={{ fontFamily: SERIF, color: INK, textShadow: "0 1px 1px rgba(255,255,255,0.6)" }}>
-                {lang === "it" ? "Tema Natale" : "Natal Chart"}
+                {lang === "it" ? "Tema Natale" : lang === "es" ? "Carta natal" : "Natal Chart"}
               </h3>
               <p className="text-xs italic mb-3 text-center" style={{ fontFamily: SERIF, color: MUTE }}>
-                {lang === "it" ? "Le stelle alla tua nascita" : "The stars at your birth"}
+                {lang === "it" ? "Le stelle alla tua nascita" : lang === "es" ? "Las estrellas en tu nacimiento" : "The stars at your birth"}
               </p>
-              <NatalWheel natal={data.natal} aspects={natalAspects} planetsLabel={lang === "it" ? "Pianeti Natali" : "Natal planets"} />
+              <NatalWheel natal={data.natal} aspects={natalAspects} planetsLabel={lang === "it" ? "Pianeti Natali" : lang === "es" ? "Planetas natales" : "Natal planets"} />
             </div>
             <div
               className="p-5 rounded-2xl animate-soul-shimmer"
@@ -433,12 +441,12 @@ export default function Soul() {
               }}
             >
               <h3 className="text-sm font-semibold mb-1 text-center" style={{ fontFamily: SERIF, color: "#3a2e4a", textShadow: "0 1px 1px rgba(255,255,255,0.6)" }}>
-                {lang === "it" ? "Tema Draconico" : "Draconic Chart"}
+                {lang === "it" ? "Tema Draconico" : lang === "es" ? "Carta dracónica" : "Draconic Chart"}
               </h3>
               <p className="text-xs italic mb-3 text-center" style={{ fontFamily: SERIF, color: "#5a4e6a" }}>
-                {lang === "it" ? "Il Nodo Nord a 0° Ariete" : "North Node at 0° Aries"}
+                {lang === "it" ? "Il Nodo Nord a 0° Ariete" : lang === "es" ? "El Nodo Norte a 0° Aries" : "North Node at 0° Aries"}
               </p>
-              <NatalWheel natal={data.draconic} aspects={draconicAspects} planetsLabel={lang === "it" ? "Pianeti Draconici" : "Draconic planets"} variant="draconic" />
+              <NatalWheel natal={data.draconic} aspects={draconicAspects} planetsLabel={lang === "it" ? "Pianeti Draconici" : lang === "es" ? "Planetas dracónicos" : "Draconic planets"} variant="draconic" />
             </div>
           </div>
 
@@ -455,12 +463,14 @@ export default function Soul() {
             }}
           >
             <h3 className="text-sm font-semibold mb-1 text-center" style={{ fontFamily: SERIF, color: INK, textShadow: "0 1px 1px rgba(255,255,255,0.6)" }}>
-              {lang === "it" ? "Confronto dei Pianeti" : "Planetary Comparison"}
+              {lang === "it" ? "Confronto dei Pianeti" : lang === "es" ? "Comparación de planetas" : "Planetary Comparison"}
             </h3>
             <p className="text-xs italic mb-4 text-center" style={{ fontFamily: SERIF, color: MUTE }}>
               {lang === "it"
                 ? `Offset Draconico: ${data.nodeOffset}° — ogni pianeta ruota di questo valore`
-                : `Draconic offset: ${data.nodeOffset}° — every planet rotates by this amount`}
+                : lang === "es"
+                  ? `Desplazamiento dracónico: ${data.nodeOffset}° — cada planeta gira este valor`
+                  : `Draconic offset: ${data.nodeOffset}° — every planet rotates by this amount`}
             </p>
             <div className="overflow-x-auto">
               <table className="w-full text-sm" style={{ fontFamily: SERIF }}>
@@ -471,7 +481,7 @@ export default function Soul() {
                       {lang === "it" ? "Natale" : "Natal"}
                     </th>
                     <th className="text-center py-2 px-2 font-medium" style={{ color: "#3a2e4a" }}>
-                      {lang === "it" ? "Draconico" : "Draconic"}
+                      {lang === "it" ? "Draconico" : lang === "es" ? "Dracónica" : "Draconic"}
                     </th>
                     <th className="text-center py-2 px-2 font-medium" style={{ color: MUTE }}></th>
                   </tr>
@@ -493,7 +503,7 @@ export default function Soul() {
                       </td>
                       <td className="py-2 px-2 text-center">
                         {row.shifted ? (
-                          <span style={{ color: SEAL, fontSize: 11 }}>✦ {lang === "it" ? "spostato" : "shifted"}</span>
+                          <span style={{ color: SEAL, fontSize: 11 }}>✦ {lang === "it" ? "spostato" : lang === "es" ? "desplazado" : "shifted"}</span>
                         ) : (
                           <span style={{ color: MUTE, fontSize: 11 }}>—</span>
                         )}
@@ -511,10 +521,12 @@ export default function Soul() {
             {/* Draconic aspect interpretations — soul-level geometry */}
             <SoulAspects
               aspects={draconicAspects}
-              title={lang === "it" ? "Aspetti del Tema Draconico" : "Draconic Aspects"}
+              title={lang === "it" ? "Aspetti del Tema Draconico" : lang === "es" ? "Aspectos de la carta dracónica" : "Draconic Aspects"}
               subtitle={lang === "it"
                 ? "La geometria interiore dell'anima — come i pianeti si parlano nello strato karmico, al di sotto della personalità."
-                : "The soul's inner geometry — how the planets speak to one another in the karmic layer beneath the personality."}
+                : lang === "es"
+                  ? "La geometría interior del alma — cómo los planetas se hablan entre sí en la capa kármica, por debajo de la personalidad."
+                  : "The soul's inner geometry — how the planets speak to one another in the karmic layer beneath the personality."}
             />
           </div>
 
@@ -537,7 +549,7 @@ export default function Soul() {
             >
               <Printer className="w-4 h-4" />
               <span className="text-sm font-medium tracking-wide">
-                {lang === "it" ? "Stampa / Salva" : "Print / Save"}
+                {lang === "it" ? "Stampa / Salva" : lang === "es" ? "Imprimir / Guardar" : "Print / Save"}
               </span>
             </button>
           </div>
@@ -545,10 +557,12 @@ export default function Soul() {
           {/* Share buttons */}
           <div className="mt-5">
             <ReadingShare
-              title={lang === "it" ? "Anima — Tema Draconico" : "Soul — Draconic Chart"}
+              title={lang === "it" ? "Anima — Tema Draconico" : lang === "es" ? "Alma — Carta dracónica" : "Soul — Draconic Chart"}
               text={lang === "it"
                 ? `Confronto tra tema natale e tema draconico. Offset: ${data.nodeOffset}°. ${data.comparison.map((r) => `${planetName(r.planet, lang)}: ${zodiacName(r.natalSign, lang)} → ${zodiacName(r.draconicSign, lang)}`).join(", ")}.`
-                : `Natal vs draconic chart comparison. Offset: ${data.nodeOffset}°. ${data.comparison.map((r) => `${r.planet}: ${r.natalSign} → ${r.draconicSign}`).join(", ")}.`}
+                : lang === "es"
+                  ? `Comparación entre carta natal y carta dracónica. Desplazamiento: ${data.nodeOffset}°. ${data.comparison.map((r) => `${planetName(r.planet, lang)}: ${zodiacName(r.natalSign, lang)} → ${zodiacName(r.draconicSign, lang)}`).join(", ")}.`
+                  : `Natal vs draconic chart comparison. Offset: ${data.nodeOffset}°. ${data.comparison.map((r) => `${r.planet}: ${r.natalSign} → ${r.draconicSign}`).join(", ")}.`}
               theme="soul"
             />
           </div>

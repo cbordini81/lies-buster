@@ -39,12 +39,14 @@ export default function SoulComparison({ comparison, interpretations }) {
       }}
     >
       <h3 className="text-sm font-semibold mb-1 text-center" style={{ fontFamily: SERIF, color: INK, textShadow: "0 1px 1px rgba(255,255,255,0.6)" }}>
-        {lang === "it" ? "Dall'Anima alla Personalità" : "From Soul to Personality"}
+        {lang === "it" ? "Dall'Anima alla Personalità" : lang === "es" ? "Del alma a la personalidad" : "From Soul to Personality"}
       </h3>
       <p className="text-xs italic mb-4 text-center" style={{ fontFamily: SERIF, color: MUTE }}>
         {lang === "it"
           ? "Cosa rivela ogni pianeta quando lo specchio dell'anima si posa sulla tua nascita"
-          : "What each planet reveals when the soul's mirror falls upon your birth"}
+          : lang === "es"
+            ? "Lo que revela cada planeta cuando el espejo del alma se posa sobre tu nacimiento"
+            : "What each planet reveals when the soul's mirror falls upon your birth"}
       </p>
 
       <div className="space-y-3">

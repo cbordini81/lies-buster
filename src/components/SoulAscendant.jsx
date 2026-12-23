@@ -33,12 +33,14 @@ export default function SoulAscendant({ natal, draconic, interpretation }) {
       }}
     >
       <h3 className="text-sm font-semibold mb-1 text-center" style={{ fontFamily: SERIF, color: INK, textShadow: "0 1px 1px rgba(255,255,255,0.6)" }}>
-        {lang === "it" ? "I Due Ascendenti" : "The Two Ascendants"}
+        {lang === "it" ? "I Due Ascendenti" : lang === "es" ? "Los Dos Ascendentes" : "The Two Ascendants"}
       </h3>
       <p className="text-xs italic mb-4 text-center" style={{ fontFamily: SERIF, color: MUTE }}>
         {lang === "it"
           ? "La maschera che indossi e l'identità che la tua anima portava originariamente"
-          : "The mask you wear and the identity your soul originally carried"}
+          : lang === "es"
+            ? "La máscara que llevas y la identidad que tu alma portaba originalmente"
+            : "The mask you wear and the identity your soul originally carried"}
       </p>
 
       <div className="flex items-center justify-center gap-3 sm:gap-6 mb-4 flex-wrap">
@@ -55,7 +57,7 @@ export default function SoulAscendant({ natal, draconic, interpretation }) {
 
         <div className="text-center px-4 py-3 rounded-xl" style={{ background: "rgba(255,255,255,0.55)", border: `1px solid ${SILVER_DEEP}40` }}>
           <p className="text-[10px] uppercase tracking-wider mb-1" style={{ color: MUTE }}>
-            {lang === "it" ? "Draconico" : "Draconic"}
+            {lang === "it" ? "Draconico" : lang === "es" ? "Dracónica" : "Draconic"}
           </p>
           <p className="text-2xl mb-1" style={{ color: SEAL }}>{ZODIAC_GLYPH[dracAsc.sign] || ""}</p>
           <p className="text-sm font-semibold" style={{ fontFamily: SERIF, color: SEAL }}>{zodiacName(dracAsc.sign, lang)}</p>
