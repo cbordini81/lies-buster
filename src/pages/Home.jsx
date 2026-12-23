@@ -225,6 +225,11 @@ export default function Home() {
   // A reading made on arrival must not pull the page down to the verdict: the
   // visitor meets the message in the box and the analysis under it in order.
   const skipScroll = useRef(false);
+  // The message last read in this browser, and the reading it produced. A second
+  // tap on Analyze for the same message — because the answer came back below the
+  // fold and looked like nothing had happened — used to spend another of the
+  // three free looks. It now shows the reading that is already here.
+  const lastRun = useRef({ text: "", at: 0, result: null });
   useEffect(() => {
     if (!result || typeof window === "undefined" || window.innerWidth >= 768) return;
     if (skipScroll.current) {
@@ -360,6 +365,15 @@ export default function Home() {
       toast({ title: t("analyze.needRealMessage"), description: guard.message });
       return;
     }
+    // The same message, just read: the answer is already on screen, so it is
+    // shown again rather than paid for again.
+    const asked = source.trim();
+    if (lastRun.current.text === asked && Date.now() - lastRun.current.at < 30000 && lastRun.current.result) {
+      setResult(lastRun.current.result);
+      setAnalyzedText(asked);
+      resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
     playClick();
     setAnalyzing(true);
     if (!guest) {
@@ -429,6 +443,7 @@ export default function Home() {
     setResult(res);
     setAnalyzedText(source.trim());
     setSaved(false);
+    lastRun.current = { text: source.trim(), at: Date.now(), result: res };
     // The visit's record keeps what the visitor did, not only what they opened.
     trackEvent("analysis");
     // A visitor's result stays on their screen and is never stored — there is

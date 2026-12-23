@@ -200,6 +200,36 @@ export default async function (req: Request): Promise<Response> {
       },
     };
 
+    // One reading is one reading. The same message arriving again from the same
+    // browser within a few minutes — a second tap before the first answer landed,
+    // a retried request on a flaky connection — used to spend another of the
+    // three free looks and file another copy of the same analysis. Visitors were
+    // left with nothing after one message, which is the opposite of a free trial.
+    // The repeat is answered with the reading it already asked for, and costs
+    // nothing.
+    if (usage && !usage.member && visitorKey) {
+      const found = await base44.asServiceRole.entities.GuestAnalysis
+        .filter({ visitor_key: visitorKey })
+        .catch(() => []);
+      const rows = Array.isArray(found) ? found : [];
+      let match = null;
+      for (const r of rows) {
+        if (String(r.text || "").trim() !== text.trim()) continue;
+        const age = Date.now() - Date.parse(String(r.created_date));
+        if (age >= 0 && age < 5 * 60 * 1000) {
+          match = r;
+          break;
+        }
+      }
+      if (match) {
+        return Response.json({
+          ...result,
+          analysis_id: match.id || null,
+          guest_remaining: usage.remaining,
+        });
+      }
+    }
+
     // Only a finished analysis spends one of the allowance.
     if (usage) {
       // The use is claimed before it is answered: the record goes in first, then
