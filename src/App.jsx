@@ -14,6 +14,7 @@ import GoogleAnalytics from '@/components/GoogleAnalytics';
 import VisitorTracking from '@/components/VisitorTracking';
 import BuildFreshness from '@/components/BuildFreshness';
 import DeviceGuard from '@/components/DeviceGuard';
+import AccessibilityDisclosureGate from '@/components/AccessibilityDisclosureGate';
 import ShareIntentReceiver from '@/components/ShareIntentReceiver';
 import CanonicalPath from '@/components/CanonicalPath';
 import ProtectedRoute from '@/components/ProtectedRoute';
@@ -293,6 +294,9 @@ function App() {
             {/* 17-2: the member's three handsets, and the fourth that must
                 free a slot before it can use the membership. */}
             <DeviceGuard />
+            {/* The prominent disclosure Play reviews: shown once, on its own, the
+                first time the Android app opens. */}
+            <AccessibilityDisclosureGate />
             {/* A message shared into the app opens on the analyser, wherever the
                 app happened to be when it arrived. */}
             <ShareIntentReceiver />

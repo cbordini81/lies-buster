@@ -14,7 +14,7 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 const COPY = {
   en: {
     title: "Why Lies Buster uses Accessibility",
-    lead: "The pill that appears over a message in another app is drawn by Android's Accessibility Service. Android asks you to see this before you switch it on.",
+    lead: "The pill that appears over a message in another app is drawn by Android's Accessibility Service. Lies Buster uses it for one purpose only: to send a message you select in another app here, to be read. Before you switch it on, this is every kind of data the app collects, and why.",
     points: [
       ["What it reads", "The one message you tap, in whichever app it is in. Nothing else on the screen."],
       ["What it never reads", "Passwords, and anything you are typing in a text field. A screen with no message on it is left alone."],
@@ -25,14 +25,14 @@ const COPY = {
     // disclosure, not only the ones the Accessibility Service touches, and the
     // purpose of each to be stated. These four are the whole of it.
     data: {
-      label: "What the app collects, and why",
+      label: "What Lies Buster collects, and why",
       rows: [
-        ["Name", "If you create an account, so your readings stay yours and the app can greet you by name."],
-        ["Email address", "If you create an account, to sign you in and to send receipts and service messages. Never read by the Accessibility Service."],
-        ["Personal identifiers", "Your account ID and a device ID, so your history stays with your account, your free readings are counted, and you stay signed in."],
-        ["The message you tap", "Read by the Accessibility Service, sent to be scored, and not kept. Only the score and a short fingerprint stay on this phone."],
+        ["Name", "Collected when you create an account, so your readings stay yours and the app can greet you by name."],
+        ["Email address", "Collected when you create an account, to sign you in and to send receipts and service messages. Never read by the Accessibility Service."],
+        ["Personal identifiers", "Your account ID and a device ID, collected so your history stays with your account, your free readings are counted and you stay signed in."],
+        ["The message you tap", "Collected by the Accessibility Service, sent to Lies Buster to be scored, and not kept. Only the score and a short fingerprint stay on this phone."],
       ],
-      note: "The Accessibility Service itself reads only the message you tap. Your name, email and identifiers come from the account you choose to create, and are never read from your screen.",
+      note: "The Accessibility Service reads only the message you tap, and is used for one purpose only: to send that message here to be read. Your name, email address and personal identifiers come from the account you choose to create, and are never read from your screen. Nothing here is sold or used for advertising.",
     },
     privacy: "Privacy policy",
     agree: "Agree and open Accessibility settings",
@@ -40,7 +40,7 @@ const COPY = {
   },
   it: {
     title: "Perché Lies Buster usa l'Accessibilità",
-    lead: "La pillola che compare sopra un messaggio in un'altra app è disegnata dal Servizio Accessibilità di Android. Android chiede di mostrarti questo prima di attivarlo.",
+    lead: "La pillola che compare sopra un messaggio in un'altra app è disegnata dal Servizio Accessibilità di Android. Lies Buster lo usa per un solo scopo: inviare qui il messaggio che selezioni in un'altra app, per leggerlo. Prima di attivarlo, ecco ogni tipo di dato che l'app raccoglie, e perché.",
     points: [
       ["Cosa legge", "Il solo messaggio che tocchi, in qualunque app si trovi. Nient'altro sullo schermo."],
       ["Cosa non legge mai", "Le password e tutto ciò che stai scrivendo in un campo di testo. Una schermata senza messaggi resta intatta."],
@@ -48,14 +48,14 @@ const COPY = {
       ["Resti tu al comando", "Si disattiva in qualsiasi momento nelle Impostazioni Accessibilità di Android. Incolla e condividi continuano a funzionare senza."],
     ],
     data: {
-      label: "Quali dati raccoglie l'app, e perché",
+      label: "Quali dati raccoglie Lies Buster, e perché",
       rows: [
-        ["Nome", "Se crei un account, così le tue letture restano tue e l'app può chiamarti per nome."],
-        ["Indirizzo email", "Se crei un account, per farti accedere e per inviarti ricevute e messaggi di servizio. Mai letto dal Servizio Accessibilità."],
-        ["Identificativi personali", "L'ID del tuo account e un ID del dispositivo, per tenere la cronologia legata al tuo account, contare le letture gratuite e mantenerti connesso."],
-        ["Il messaggio che tocchi", "Letto dal Servizio Accessibilità, inviato per essere valutato e non conservato. Su questo telefono restano solo il punteggio e un'impronta breve."],
+        ["Nome", "Raccolto quando crei un account, così le tue letture restano tue e l'app può chiamarti per nome."],
+        ["Indirizzo email", "Raccolto quando crei un account, per farti accedere e per inviarti ricevute e messaggi di servizio. Mai letto dal Servizio Accessibilità."],
+        ["Identificativi personali", "L'ID del tuo account e un ID del dispositivo, raccolti per tenere la cronologia legata al tuo account, contare le letture gratuite e mantenerti connesso."],
+        ["Il messaggio che tocchi", "Raccolto dal Servizio Accessibilità, inviato a Lies Buster per essere valutato e non conservato. Su questo telefono restano solo il punteggio e un'impronta breve."],
       ],
-      note: "Il Servizio Accessibilità legge soltanto il messaggio che tocchi. Nome, email e identificativi derivano dall'account che scegli di creare e non vengono mai letti dallo schermo.",
+      note: "Il Servizio Accessibilità legge soltanto il messaggio che tocchi ed è usato per un solo scopo: inviare quel messaggio qui per leggerlo. Nome, indirizzo email e identificativi personali derivano dall'account che scegli di creare e non vengono mai letti dallo schermo. Nulla di tutto questo è venduto o usato per pubblicità.",
     },
     privacy: "Informativa sulla privacy",
     agree: "Accetto e apro le Impostazioni Accessibilità",
@@ -63,7 +63,7 @@ const COPY = {
   },
   es: {
     title: "Por qué Lies Buster usa Accesibilidad",
-    lead: "La píldora que aparece sobre un mensaje en otra app la dibuja el Servicio de Accesibilidad de Android. Android pide mostrarte esto antes de activarlo.",
+    lead: "La píldora que aparece sobre un mensaje en otra app la dibuja el Servicio de Accesibilidad de Android. Lies Buster lo usa para un solo propósito: enviar aquí el mensaje que seleccionas en otra app, para leerlo. Antes de activarlo, esto es cada tipo de dato que recoge la app, y para qué.",
     points: [
       ["Qué lee", "Solo el mensaje que tocas, en la app en la que esté. Nada más de la pantalla."],
       ["Qué no lee nunca", "Las contraseñas y todo lo que escribes en un campo de texto. Una pantalla sin mensajes se deja intacta."],
@@ -71,14 +71,14 @@ const COPY = {
       ["Tú sigues al mando", "Se puede desactivar en cualquier momento en los Ajustes de Accesibilidad de Android. Pegar y compartir siguen funcionando sin él."],
     ],
     data: {
-      label: "Qué datos recoge la app, y para qué",
+      label: "Qué datos recoge Lies Buster, y para qué",
       rows: [
-        ["Nombre", "Si creas una cuenta, para que tus lecturas sean tuyas y la app pueda llamarte por tu nombre."],
-        ["Dirección de correo", "Si creas una cuenta, para iniciar sesión y enviarte recibos y mensajes de servicio. Nunca la lee el Servicio de Accesibilidad."],
-        ["Identificadores personales", "El ID de tu cuenta y un ID del dispositivo, para que tu historial siga con tu cuenta, contar tus lecturas gratuitas y mantener tu sesión."],
-        ["El mensaje que tocas", "Lo lee el Servicio de Accesibilidad, se envía para puntuarlo y no se conserva. En este teléfono solo quedan la puntuación y una huella corta."],
+        ["Nombre", "Recogido cuando creas una cuenta, para que tus lecturas sean tuyas y la app pueda llamarte por tu nombre."],
+        ["Dirección de correo", "Recogida cuando creas una cuenta, para iniciar sesión y enviarte recibos y mensajes de servicio. Nunca la lee el Servicio de Accesibilidad."],
+        ["Identificadores personales", "El ID de tu cuenta y un ID del dispositivo, recogidos para que tu historial siga con tu cuenta, contar tus lecturas gratuitas y mantener tu sesión."],
+        ["El mensaje que tocas", "Recogido por el Servicio de Accesibilidad, enviado a Lies Buster para puntuarlo y no conservado. En este teléfono solo quedan la puntuación y una huella corta."],
       ],
-      note: "El Servicio de Accesibilidad solo lee el mensaje que tocas. Tu nombre, correo e identificadores vienen de la cuenta que decides crear y nunca se leen de tu pantalla.",
+      note: "El Servicio de Accesibilidad solo lee el mensaje que tocas y se usa para un solo propósito: enviar ese mensaje aquí para leerlo. Tu nombre, dirección de correo e identificadores personales vienen de la cuenta que decides crear y nunca se leen de tu pantalla. Nada de esto se vende ni se usa para publicidad.",
     },
     privacy: "Política de privacidad",
     agree: "Acepto y abro los Ajustes de Accesibilidad",
