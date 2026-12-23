@@ -118,7 +118,7 @@ function FieldRow({ letter, label, children }) {
           fontFamily: SERIF,
           color: GOLD,
           border: `1px solid ${EDGE}`,
-          background: "#fffdf8",
+          background: "#f9fbfd",
         }}
       >
         {letter}
@@ -315,7 +315,7 @@ export default function FullMoonTransit({ analysisTotalCount, allFeaturesUnlocke
                 type="button"
                 onClick={() => setBirthTime("12:00")}
                 className="shrink-0 text-[9.5px] uppercase tracking-[0.12em] px-2 py-1 rounded-full transition-opacity hover:opacity-70"
-                style={{ fontFamily: SERIF, color: MUTE, border: `1px solid ${EDGE}`, background: "#fffdf8" }}
+                style={{ fontFamily: SERIF, color: MUTE, border: `1px solid ${EDGE}`, background: "#f9fbfd" }}
               >
                 {lang === "it" ? "Ora ignota" : lang === "es" ? "Hora desconocida" : "Time unknown"}
               </button>
@@ -394,7 +394,7 @@ export default function FullMoonTransit({ analysisTotalCount, allFeaturesUnlocke
                     className="shrink-0 rounded-xl px-3 py-2 text-center transition border"
                     style={
                       active
-                        ? { borderColor: GOLD, background: "#fffdf8", boxShadow: "0 1px 2px rgba(42,35,28,0.05)" }
+                        ? { borderColor: GOLD, background: "#f9fbfd", boxShadow: "0 1px 2px rgba(42,35,28,0.05)" }
                         : { borderColor: "transparent", background: "transparent" }
                     }
                   >
@@ -519,7 +519,7 @@ export default function FullMoonTransit({ analysisTotalCount, allFeaturesUnlocke
               className="inline-flex items-center gap-2 px-6 py-2 rounded-full text-[12px] font-semibold tracking-wide transition-all hover:-translate-y-px active:translate-y-0"
               style={{
                 fontFamily: SERIF,
-                background: "#fffdf8",
+                background: "#f9fbfd",
                 color: "#8a6d2c",
                 border: `1px solid ${GOLD}`,
                 boxShadow: "0 1px 2px rgba(42,35,28,0.05)",

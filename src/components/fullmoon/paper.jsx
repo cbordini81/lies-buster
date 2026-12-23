@@ -1,23 +1,32 @@
 import React from "react";
 
-// One paper system for the whole lunar path: warm ivory surfaces, a hairline
-// edge and a single soft shadow, so the feature reads as one printed folio
+// One surface for the whole lunar path: brushed silver folio, a hairline cool
+// edge, and a single soft shadow, so the feature reads as one printed plate
 // rather than a stack of tinted boxes. Every panel of the Full Moon screen
 // draws its colours, type and dividers from here.
+//
+// The metal is not flat: `.silver-folio` in index.css carries a slow band of
+// light that crosses the surface, so the silver reads as moving — which is what
+// the plate was before it was flattened into warm paper.
 export const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
-export const INK = "#2a231c";
-export const MUTE = "#7a6a55";
+export const INK = "#232a33";
+export const MUTE = "#5d6874";
 export const GOLD = "#a8873f";
-export const EDGE = "#e7decd";
-export const PLUM = "#6d3f7d";
+export const EDGE = "#c2cad4";
+export const PLUM = "#63417f";
+
+// The face of the plate: light silver at the top, pewter through the middle,
+// and a lit edge at the foot where the metal turns.
+const FACE =
+  "linear-gradient(168deg, #f9fbfd 0%, #e7ecf1 34%, #d2d9e1 68%, #eff3f7 100%)";
+const FACE_TINT =
+  "linear-gradient(168deg, #f2f6f9 0%, #dfe5ec 38%, #c7cfd9 72%, #e7ecf1 100%)";
 
 export function FullMoonCard({ children, className = "", tint = false }) {
   return (
     <section
-      className={`rounded-2xl border shadow-[0_1px_2px_rgba(42,35,28,0.03),0_18px_36px_-30px_rgba(42,35,28,0.45)] ${
-        tint ? "bg-[#f7f2e8]" : "bg-[#fbf8f2]"
-      } ${className}`}
-      style={{ borderColor: EDGE }}
+      className={`silver-folio rounded-2xl border shadow-[0_1px_2px_rgba(40,48,58,0.05),0_18px_36px_-28px_rgba(40,48,58,0.55)] ${className}`}
+      style={{ borderColor: EDGE, background: tint ? FACE_TINT : FACE }}
     >
       {children}
     </section>

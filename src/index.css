@@ -355,6 +355,49 @@
   }
 }
 
+/* The lunar plate: brushed silver with one slow band of light crossing it, so
+   the metal reads as moving instead of as a flat grey card. The band is drawn
+   as a pseudo-element moved by transform, which the browser hands to the
+   compositor — the page does no work per frame while it travels. */
+.silver-folio {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.silver-folio::after {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 60%
+  );
+  animation: silver-wave 16s ease-in-out infinite;
+}
+
+@keyframes silver-wave {
+  0% {
+    transform: translateX(-65%) rotate(3deg);
+  }
+  50% {
+    transform: translateX(65%) rotate(-3deg);
+  }
+  100% {
+    transform: translateX(-65%) rotate(3deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .silver-folio::after {
+    animation: none;
+  }
+}
+
 /* The highlight that sweeps across the active tab. It used to be the button's
    own background sliding along, which the browser redraws on every single frame
    for as long as the app stays open — work that never stops competing with the
