@@ -24,11 +24,9 @@ import SignInGate from '@/components/SignInGate';
 import BootScreen from '@/components/BootScreen';
 import { Navigate } from 'react-router-dom';
 import { LanguageProvider } from '@/lib/i18n/LanguageContext';
-// The front door is the analyser itself. The splash that used to sit at "/" —
-// a mark, a paragraph and one gold button — was a second door in front of the
-// tool: of the traffic arriving from the ads, almost nobody tapped through it.
-// The introduction it carried still lives on the tour page and in the app's own
-// copy, so nothing was lost by taking the door away.
+// The front door says what the app does: the mark, why it is different, and one
+// button into the tool. The analyser itself is a tab of its own, so nothing here
+// stands between a visitor and it once they have read what it is for.
 // Add page imports here
 
 // The analyser is loaded like every other page instead of with the entry bundle.
@@ -36,6 +34,9 @@ import { LanguageProvider } from '@/lib/i18n/LanguageContext';
 // blog, the FAQ, the features page and the plans page each downloaded the whole
 // analyser and its component tree before they could paint.
 const Home = lazyWithRetry(() => import('@/pages/Home'));
+
+// The introduction at "/": what the app does, and the one button into it.
+const Landing = lazyWithRetry(() => import('@/pages/Landing'));
 
 // Auth and support screens load on navigation instead of with the first screen.
 const Login = lazyWithRetry(() => import('@/pages/Login'));
@@ -131,7 +132,6 @@ if (typeof document !== 'undefined' && !window.__gads_loaded) {
 // thread a notification asked for would both be lost. Other routes are screens
 // of their own and animate in and out on their own.
 const HOME_PATHS = new Set([
-  "/",
   "/analyze",
   "/history",
   "/plans",
@@ -262,8 +262,8 @@ const AuthenticatedApp = () => {
       <Route path="/fullmoon" element={<Home />} />
       <Route path="/dailies" element={<Home />} />
       <Route path="/soul" element={<Home />} />
-      {/* The site opens on the tool itself: paste, read, done. */}
-      <Route path="/" element={<Home />} />
+      {/* The site opens on the introduction; the tool is one tap behind it. */}
+      <Route path="/" element={<Landing />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
     </RouteTransition>
