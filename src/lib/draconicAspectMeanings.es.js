@@ -3,6 +3,7 @@
 // pueda ramificar por idioma sin duplicar la lógica de composición.
 import { SUPPLEMENT_PLANETS_ES } from "@/lib/draconicAspects/supplementPlanets.es";
 import { SUPPLEMENT_ANGLES_ES } from "@/lib/draconicAspects/supplementAngles.es";
+import { weaveDraconicAspect } from "@/lib/draconicAspects/weave";
 
 export const ASPECT_TYPE_MEANINGS_ES = {
   conjunction: { label: "Conjunción", glyph: "☌" },
@@ -219,12 +220,18 @@ export function explainDraconicAspectES({ planetA, planetB, aspect }) {
   const key = `${planetA}|${planetB}`;
   const reverse = `${planetB}|${planetA}`;
   const readings = KEY_ES[key] || KEY_ES[reverse];
+  const written = index >= 0 && readings ? readings[index] : null;
 
-  if (index >= 0 && readings && readings[index]) {
-    return readings[index];
-  }
-
-  // Cada pareja que puede aparecer en una carta dracónica tiene una lectura individual arriba.
-  // Este fallback solo se activa para un cuerpo o tipo de aspecto no reconocido.
-  return `En la carta dracónica, ${planetA} y ${planetB} se encuentran en una geometría que el alma custodia en silencio — una combinación que pertenece al libro de motivos privados de la esencia.`;
+  // La línea escrita para una pareja es una sola frase: el tejedor la coloca
+  // dentro de una lectura entera, que nombra las dos esencias y lee la geometría
+  // entre ellas. Así ningún aspecto queda sin una lectura extensa.
+  return weaveDraconicAspect({
+    planetA,
+    planetB,
+    aspect,
+    lang: "es",
+    written,
+    bodies: DRACONIC_BODY_ES,
+    geometry: DRACONIC_GEOMETRY_ES,
+  });
 }

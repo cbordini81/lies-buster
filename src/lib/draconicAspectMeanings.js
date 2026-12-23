@@ -5,6 +5,7 @@
 // reading; the weaver below composes specific soul-layer text for the rest.
 
 import { getPack } from "@/lib/languagePacks";
+import { weaveDraconicAspect } from "@/lib/draconicAspects/weave";
 
 // The four pair books are the better part of a megabyte of readings, so they are
 // fetched rather than carried into the tab: the chart opens at once and the
@@ -240,7 +241,14 @@ export function explainDraconicAspect({ planetA, planetB, aspect, lang } = {}) {
     return readings[index];
   }
 
-  // Every pair that can appear in a Draconic chart has an individual reading above.
-  // This fallback only fires for an unrecognised body or aspect type.
-  return `In the Draconic chart, ${planetA} and ${planetB} meet in a ${aspect} — a soul-level geometry that speaks to the karmic pattern between these two energies. This combination is uncommon enough that it has not been individually written, but it carries the same soul-level significance as every other Draconic aspect: the deeper pattern beneath the personality, asking to be understood and integrated.`;
+  // A pair with no written reading is woven in full rather than answered with a
+  // sentence that could belong to any other pair.
+  return weaveDraconicAspect({
+    planetA,
+    planetB,
+    aspect,
+    lang: "en",
+    bodies: DRACONIC_BODY,
+    geometry: DRACONIC_GEOMETRY,
+  });
 }

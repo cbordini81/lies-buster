@@ -4,6 +4,8 @@
 import { SUPPLEMENT_PLANETS_IT } from "@/lib/draconicAspects/supplementPlanets.it";
 import { SUPPLEMENT_ANGLES_IT } from "@/lib/draconicAspects/supplementAngles.it";
 import EXPANDED_OUTER_IT from "@/lib/draconicAspects/expandedJupiterSaturnNodeUranus.it";
+import { DRACONIC_BODY_IT } from "@/lib/soulBodies.it";
+import { weaveDraconicAspect } from "@/lib/draconicAspects/weave";
 
 export const ASPECT_TYPE_MEANINGS_IT = {
   conjunction: { label: "Congiunzione", glyph: "☌" },
@@ -15,7 +17,7 @@ export const ASPECT_TYPE_MEANINGS_IT = {
 
 // The body essences live in their own small module so the Soul screen can use
 // them without pulling these books into its chunk.
-export { DRACONIC_BODY_IT } from "@/lib/soulBodies.it";
+export { DRACONIC_BODY_IT };
 
 export const DRACONIC_GEOMETRY_IT = {
   conjunction: "Nel tema Draconico, una congiunzione fonde due forze dell'anima in un'unica corrente — si muovono insieme, inseparabili, come un solo filo dell'essenza.",
@@ -164,12 +166,18 @@ export function explainDraconicAspectIT({ planetA, planetB, aspect }) {
   const key = `${planetA}|${planetB}`;
   const reverse = `${planetB}|${planetA}`;
   const readings = KEY_IT[key] || KEY_IT[reverse];
+  const written = index >= 0 && readings ? readings[index] : null;
 
-  if (index >= 0 && readings && readings[index]) {
-    return readings[index];
-  }
-
-  // Ogni coppia che può apparire in un tema Draconico ha una lettura individuale sopra.
-  // Questo fallback si attiva solo per un corpo o un tipo di aspetto non riconosciuto.
-  return `Nel tema Draconico, ${planetA} e ${planetB} si incontrano in una geometria che l'anima custodisce in silenzio — una combinazione che appartiene al libro dei motivi privati dell'essenza.`;
+  // La riga scritta per una coppia è una frase sola: il tessitore la colloca
+  // dentro una lettura intera, che nomina le due essenze e legge la geometria
+  // tra loro. Così nessun aspetto resta senza una lettura distesa.
+  return weaveDraconicAspect({
+    planetA,
+    planetB,
+    aspect,
+    lang: "it",
+    written,
+    bodies: DRACONIC_BODY_IT,
+    geometry: DRACONIC_GEOMETRY_IT,
+  });
 }
