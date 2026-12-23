@@ -246,7 +246,7 @@ export default function Soul() {
             style={{ fontFamily: SERIF, color: MUTE }}
           >
             {lang === "it"
-              ? "Mentre il tema natale descrive la tua personalità terrena, le inclinazioni e le sfide di questa vita, il tema drago risale allo strato karmico dell'anima: le memorie, i doni e i nodi che porti da vite precedenti. È la carta dell'essenza, al di sotto della personalità. I pianeti che non si spostano di segno tra i due temi indicano dove anima e personalità sono già allineate; quelli che cambiano segno mostrano dove la tua espressione terrena differisce dal proposito più profondo dell'anima, e dove c'è spazio per integrare."
+              ? "Mentre il tema natale descrive la tua personalità terrena, le inclinazioni e le sfide di questa vita, il tema draconico risale allo strato karmico dell'anima: le memorie, i doni e i nodi che porti da vite precedenti. È la carta dell'essenza, al di sotto della personalità. I pianeti che non si spostano di segno tra i due temi indicano dove anima e personalità sono già allineate; quelli che cambiano segno mostrano dove la tua espressione terrena differisce dal proposito più profondo dell'anima, e dove c'è spazio per integrare."
               : "While the natal chart describes your earthly personality, inclinations, and this life's challenges, the Draconic chart reaches into the soul's karmic layer: the memories, gifts, and knots you carry from past lives. It is the chart of essence, beneath the personality. Planets that do not shift sign between the two charts show where soul and personality are already aligned; those that change sign reveal where your worldly expression differs from the soul's deeper purpose, and where there is room to integrate."}
           </p>
 
@@ -304,7 +304,7 @@ export default function Soul() {
                 value={birthPlace}
                 onChange={setBirthPlace}
                 onCoords={setCoords}
-                placeholder="e.g. Brisbane, Australia"
+                placeholder={lang === "it" ? "es. Roma, Italia" : "e.g. Brisbane, Australia"}
                 inputClass={inputClass}
                 inputStyle={inputStyle}
               />
