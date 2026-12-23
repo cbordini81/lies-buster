@@ -448,7 +448,7 @@ const PLANET_OVERLAY_IT = {
   Uranus:  { verb: "elettrizza",  gift: "La tua libertà e la tua originalità risvegliano questo regno — cambi improvvisi e visioni fresche spezzano le vecchie forme di questa casa." },
   Neptune: { verb: "sogna attraverso", gift: "I tuoi sogni e il tuo anelito colorano questo regno — le correnti invisibili scorrono sotto il suo pavimento, e l'immaginazione addolcisce tutto ciò che vi dimora." },
   Pluto:   { verb: "trasforma",   gift: "Il tuo potere profondo ridefinisce questo regno — ciò che era sepolto qui risorge, e la casa è rifatta dal fuoco della trasformazione." },
-  NorthNode: { verb: "indica verso", gift: "La testa del tuo drago si volge verso questo regno — il destino chiama attraverso questa casa, il cammino della crescita passa di qui." },
+  NorthNode: { verb: "indica verso", gift: "Il tuo Nodo Nord si volge verso questo regno — il destino chiama attraverso questa casa, il cammino della crescita passa di qui." },
   Vertex:    { verb: "elettrizza",  gift: "Il tuo vertice illumina questo regno — incontri fatidici arrivano attraverso questa casa, la porta del destino si trova qui." },
   Lilith:    { verb: "adombra",     gift: "La tua Luna Nera cade su questo regno — il sé esiliato affiora qui, l'istinto selvaggio che chiede di essere riconquistato anziché nascosto." },
 };

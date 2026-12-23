@@ -193,7 +193,14 @@ export default function Soul() {
       const res = await base44.functions.invoke("soul", { ...payload, lang });
       setData(res.data);
     } catch (e) {
-      setError(e?.message || "The stars are dim — try again when the night has cleared.");
+      setError(
+        e?.message ||
+          (lang === "it"
+            ? "Le stelle sono offuscate — riprova quando la notte si sarà schiarita."
+            : lang === "es"
+              ? "Las estrellas están veladas — vuelve a intentarlo cuando la noche se aclare."
+              : "The stars are dim — try again when the night has cleared.")
+      );
     }
     setLoading(false);
   };
@@ -226,7 +233,7 @@ export default function Soul() {
                   "0 0 1px rgba(255,255,255,0.9), 0 0 4px rgba(232,232,240,0.95), 0 0 10px rgba(200,200,220,0.85), 0 0 18px rgba(180,180,210,0.7), 0 0 28px rgba(160,160,200,0.5), 0.5px 0.5px 0.5px rgba(20,15,35,0.9), -0.5px -0.5px 0.5px rgba(20,15,35,0.9)",
               }}
             >
-              Soul
+              {lang === "it" ? "Anima" : lang === "es" ? "Alma" : "Soul"}
             </h2>
             <span className="animate-soul-glimmer" style={{ animationDelay: "1.75s", filter: "drop-shadow(0.5px 0.5px 0.8px rgba(20,15,35,0.9)) drop-shadow(0 0 4px rgba(208,208,220,0.95))" }}>
               <AngelIcon className="w-5 h-5" style={{ filter: "drop-shadow(0.5px 0.5px 0.8px rgba(20,15,35,0.9)) drop-shadow(0 0 4px rgba(208,208,220,0.95))" }} />
