@@ -273,6 +273,42 @@ export default async function (req: Request): Promise<Response> {
         console.error("guest analysis not recorded", e?.message);
         return null;
       });
+      // The same request can reach this function more than once: a proxy that
+      // retries a slow call, a second tap before the first answer landed. Those
+      // copies run at the same time, so the check above cannot see them yet —
+      // each one finds nothing filed and charges a look. So the last thing this
+      // does is look again: if an identical reading from this browser is already
+      // filed, this copy stands down. Its own row and its own look are
+      // withdrawn, and the visitor is answered with the reading that stands, so
+      // one message costs one look however many copies arrive.
+      if (filed?.id && visitorKey) {
+        const siblings = await base44.asServiceRole.entities.GuestAnalysis
+          .filter({ visitor_key: visitorKey })
+          .catch(() => []);
+        const rows = Array.isArray(siblings) ? siblings : [];
+        const same = rows.filter(
+          (r) =>
+            String(r.text || "").trim() === text.trim() &&
+            Math.abs(Date.now() - Date.parse(String(r.created_date))) < 5 * 60 * 1000
+        );
+        if (same.length > 1) {
+          const oldest = same.reduce((a, b) =>
+            Date.parse(String(a.created_date)) <= Date.parse(String(b.created_date)) ? a : b
+          );
+          if (oldest.id !== filed.id) {
+            await base44.asServiceRole.entities.GuestAnalysis.delete(filed.id).catch(() => {});
+            if (claim?.id) {
+              await base44.asServiceRole.entities.GuestUsage.delete(claim.id).catch(() => {});
+            }
+            const settled = await guestUsage(base44, req, visitorKey);
+            return Response.json({
+              ...result,
+              analysis_id: oldest.id,
+              guest_remaining: settled.remaining,
+            });
+          }
+        }
+      }
       // The id of the analysis that was just filed travels back with the
       // result, and the expert opinion is asked for by that id. The browser key
       // is not enough on its own: a browser that cannot keep one (private mode,
