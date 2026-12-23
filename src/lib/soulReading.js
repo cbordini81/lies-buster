@@ -12,13 +12,6 @@ import { SOUL_SIGN_ES, NATAL_BODY_ES } from "@/lib/soulSignMeanings.es";
 import { DRACONIC_BODY_ES } from "@/lib/soulBodies.es";
 import { planetName, planetSubject, zodiacName } from "@/lib/soulI18n";
 
-// Lowercase the first letter of a sentence fragment so it reads naturally
-// after a lead-in clause. Leaves the rest of the text intact.
-function lc(s) {
-  if (!s) return s;
-  return s.charAt(0).toLowerCase() + s.slice(1);
-}
-
 // Compose a single per-planet interpretation: what the natal planet in its
 // sign expresses at the personality level, what the draconic planet in its
 // sign expresses at the soul level, and the karmic meaning of the shift.
@@ -73,10 +66,14 @@ function composePlanet(row, lang) {
     return `En la carta natal, ${pSubj} en ${nsSign} expresa ${natalBodyEs}. ${nsEs} En la carta dracónica, sin embargo, ${pSubj} se desplaza a ${dsSign}: lo que la esencia lleva consigo es ${soulBodyEs}. ${dsEs} El paso de ${nsSign} a ${dsSign} es la lección kármica de este punto de la carta: la personalidad aprendió una expresión en esta vida, pero el alma tiende a otra parte, y sostener las dos es el trabajo que te corresponde aquí.`;
   }
 
+  // English is composed from English sources throughout: the body essences and
+  // the sign essences are full sentences of their own, so they are placed as
+  // sentences rather than spliced into a clause — which is what turned this
+  // reading into word salad before.
   if (!shifted) {
-    return `Your natal ${planet} in ${natalSign} and your draconic ${planet} in ${draconicSign} sit in the same sign — a rare alignment where personality and soul already speak the same language. ${natalBody} ${ns} At the soul level, ${lc(soulBody)} ${lc(ds)} Because the two charts agree here, this is a place of integration rather than tension: the worldly expression and the soul's deeper intent are already in harmony, and the work is simply to trust and deepen that alignment rather than bridge a gap.`;
+    return `Your natal ${planet} and your draconic ${planet} both sit in ${natalSign} — a rare alignment where personality and soul already speak the same language. ${natalBody} ${ns} In the depths, your ${planet} carries ${soulBody}. Because the two charts agree here, this is a place of integration rather than tension: the worldly expression and the soul's deeper intent are already in harmony, and the work is simply to trust and deepen that alignment rather than bridge a gap.`;
   }
-  return `Your natal ${planet} in ${natalSign} expresses ${lc(natalBody)} through ${lc(ns)} But your draconic ${planet} in ${draconicSign} means the soul carries ${lc(soulBody)} through a different lens: ${lc(ds)} The shift from ${natalSign} to ${draconicSign} is the karmic lesson here — your personality learned one expression in this life, but the soul's deeper intent pulls toward another, and integrating the two is the work of this lifetime for this planet.`;
+  return `${natalBody} ${ns} In the draconic chart, however, your ${planet} moves to ${draconicSign} and carries ${soulBody}. ${ds} The shift from ${natalSign} to ${draconicSign} is the karmic lesson of this point in the chart: your personality learned one expression in this life, while the soul's deeper intent pulls toward another, and holding the two together is the work that belongs to you here.`;
 }
 
 // Compose the per-planet comparison interpretations array.
@@ -113,5 +110,5 @@ export function composeAscendantInterpretation(natalAsc, dracAsc, lang) {
     return `El Ascendente natal en ${nsSign} es la máscara que llevas en esta vida. ${nsEs} El Ascendente dracónico, en cambio, cae en ${dsSign} y cuenta la identidad original del alma — la que llevabas cuando el Nodo Norte estaba anclado a 0° Aries. ${dsEs} El paso de ${nsSign} a ${dsSign} es la invitación kármica: la personalidad proyecta una primera impresión, mientras la esencia más profunda pide ser honrada por debajo de ella. El trabajo es dejar que la máscara sirva al alma en lugar de sustituirla, y encontrarte con el mundo desde la identidad más honda cuando la máscara haya hecho su trabajo.`;
   }
 
-  return `Your natal Ascendant in ${natalAsc.sign} is the personality's rising mask in this lifetime — ${lc(ns)} But your draconic Ascendant in ${dracAsc.sign} means the soul's original rising identity, with the North Node anchored at 0° Aries, carries a different essence: ${lc(ds)} The shift from ${natalAsc.sign} to ${dracAsc.sign} is the karmic invitation — the personality projects one first impression, but the soul's deeper rising essence asks to be honored beneath it. The work is to let the mask serve the soul rather than replace it, and to meet the world from the deeper identity when the mask has done its work.`;
+  return `Your natal Ascendant in ${natalAsc.sign} is the personality's rising mask in this lifetime. ${ns} Your draconic Ascendant, however, falls in ${dracAsc.sign} and tells the soul's original identity — the one you carried when the North Node was anchored at 0° Aries. ${ds} The shift from ${natalAsc.sign} to ${dracAsc.sign} is the karmic invitation: the personality projects one first impression, while the soul's deeper rising essence asks to be honored beneath it. The work is to let the mask serve the soul rather than replace it, and to meet the world from the deeper identity once the mask has done its work.`;
 }
