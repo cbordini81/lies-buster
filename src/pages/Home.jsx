@@ -656,6 +656,26 @@ export default function Home() {
     // or never asked for a member at all.
   }, [guest]);
 
+  // A grant made while the member already has the app open — the owner
+  // unlocking a tester, a membership confirmed elsewhere — landed on a session
+  // that had cached its answer at launch, so every feature stayed shut until the
+  // app was reopened. Opening a feature screen now asks the server again, which
+  // also refreshes the shared answer Dailies and Tarot read.
+  useEffect(() => {
+    if (guest || !FEATURE_TABS.includes(tab)) return;
+    let cancelled = false;
+    getAccessStatus({ force: true })
+      .then((status) => {
+        if (cancelled) return;
+        setAllFeatures(allFeaturesUnlocked(status));
+        setAccessStatus(status);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [tab, guest]);
+
   useEffect(() => {
     // Derive Astro (20), Twin Flames (250) and Soul (400) unlock state directly
     // from the user's actual analysis count, so access never depends on a flag.
