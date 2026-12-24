@@ -89,6 +89,8 @@ const OAuthConsent = lazyWithRetry(() => import('@/pages/OAuthConsent'));
 // Every marker the engine weighs, with its weight. Owner-only: the names and
 // weights are the asset and never travel in the public bundle.
 const Markers = lazyWithRetry(() => import('@/pages/Markers'));
+// The owner's social accounts, and the numbers each network reports for them.
+const SocialStats = lazyWithRetry(() => import('@/pages/SocialStats'));
 
 // Google Ads conversion tracking. Installed once, at module scope, so a
 // conversion fired as a page mounts (the return from a checkout, for example)
@@ -158,6 +160,7 @@ const OWNER_PATHS = new Set([
   "/ip-pack",
   "/release-upload",
   "/markers",
+  "/social-stats",
 ]);
 
 const AuthenticatedApp = () => {
@@ -242,6 +245,7 @@ const AuthenticatedApp = () => {
         <Route path="/ip-pack" element={<IPEnforcementPack />} />
         <Route path="/release-upload" element={<ReleaseUpload />} />
         <Route path="/markers" element={<Markers />} />
+        <Route path="/social-stats" element={<SocialStats />} />
       </Route>
       {/* One route per tab: switching tabs pushes a real history entry, so the
           WebView back gesture walks back through the app instead of closing it.

@@ -1,0 +1,112 @@
+{
+  "name": "SocialAccount",
+  "type": "object",
+  "properties": {
+    "platform": {
+      "type": "string",
+      "enum": [
+        "instagram",
+        "tiktok",
+        "youtube",
+        "twitter"
+      ],
+      "enumColors": [
+        "pink",
+        "purple",
+        "red",
+        "blue"
+      ],
+      "description": "Which network this account lives on"
+    },
+    "handle": {
+      "type": "string",
+      "description": "The public username without the @, exactly as it is typed into the network's own address"
+    },
+    "label": {
+      "type": "string",
+      "description": "An optional name for this account, so the owner can tell two of their own handles apart at a glance"
+    },
+    "display_name": {
+      "type": "string",
+      "description": "The name the network shows on the profile"
+    },
+    "avatar_url": {
+      "type": "string",
+      "description": "The profile picture the network serves, shown beside the handle"
+    },
+    "bio": {
+      "type": "string",
+      "description": "The profile's own description, as it stands on the network"
+    },
+    "followers": {
+      "type": "number",
+      "description": "The follower count the network reported at the last sync"
+    },
+    "following": {
+      "type": "number",
+      "description": "How many accounts this one follows, when the network reports it"
+    },
+    "posts": {
+      "type": "number",
+      "description": "How many posts, videos or tweets the network reported at the last sync"
+    },
+    "verified": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the network marks this account as verified"
+    },
+    "profile_url": {
+      "type": "string",
+      "description": "The public address of the profile, so the panel can open it"
+    },
+    "previous_followers": {
+      "type": "number",
+      "description": "The follower count from the sync before the last one, so the change since then can be shown"
+    },
+    "previous_synced": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When previous_followers was read, so a change is never shown without saying how old it is"
+    },
+    "last_synced": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When this account was last read from the network"
+    },
+    "last_error": {
+      "type": "string",
+      "description": "Why the last sync of this account failed, cleared on the next success"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "An optional note about this account, kept for the owner's own record"
+    }
+  },
+  "required": [
+    "platform",
+    "handle"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
