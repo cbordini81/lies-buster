@@ -22,6 +22,7 @@ import GuestLimitNote from "@/components/GuestLimitNote";
 import OneTapPanel from "@/components/OneTapPanel";
 import PasteMessageButton from "@/components/PasteMessageButton";
 import AppStoreBadge from "@/components/AppStoreBadge";
+import GooglePlayBadge from "@/components/GooglePlayBadge";
 import AppStorePrompt from "@/components/AppStorePrompt";
 import CommunityAmbience from "@/components/CommunityAmbience";
 import MobileTabBar from "@/components/MobileTabBar";
@@ -1213,8 +1214,9 @@ export default function Home() {
             build itself: asking someone who just installed the app from the App
             Store to download it again is what made this badge absurd. */}
         {!native && (
-          <div className="mt-5 flex justify-center">
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
             <AppStoreBadge />
+            <GooglePlayBadge />
           </div>
         )}
       </footer>
