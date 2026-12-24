@@ -10,7 +10,7 @@ import { SPREADS, DECKS, DECK_OPTIONS, drawCards } from "@/lib/tarotDeck";
 import TarotCardFace from "@/components/tarot/TarotCardFace";
 import { useLanguage, useTranslation } from "@/lib/i18n/LanguageContext";
 import AmbientMusic from "@/components/AmbientMusic";
-import { positionLabel, orientationLabel } from "@/lib/tarotLabels";
+import { positionLabel, orientationLabel, cardName } from "@/lib/tarotLabels";
 import { isGibberish } from "@/lib/tarotGibberish";
 import { playClickSound } from "@/lib/clickSound";
 import { playBreathSound } from "@/lib/breathSound";
@@ -410,7 +410,7 @@ export default function TarotReading() {
             <div key={i} className="rounded-xl border border-violet-100 bg-white p-3 text-center">
                   <p className="text-[10px] uppercase tracking-wide text-violet-500 font-semibold leading-tight min-h-[28px]">{positionLabel(c.position, lang)}</p>
                   <TarotCardFace card={c} />
-                  <p className="text-sm font-semibold text-slate-800 leading-tight">{c.name}</p>
+                  <p className="text-sm font-semibold text-slate-800 leading-tight">{cardName(c.name, lang)}</p>
                   <p className={`text-[11px] mt-0.5 font-medium ${c.orientation === "reversed" ? "text-rose-500" : "text-emerald-600"}`}>
                     {orientationLabel(c.orientation, lang)}
                   </p>
@@ -449,7 +449,7 @@ export default function TarotReading() {
             <Card key={i} className="p-4 rounded-xl border-slate-200/80 shadow-sm bg-white">
                     <div className="flex items-baseline gap-2 mb-1.5">
                       <span className="text-xs font-semibold text-violet-600">{positionLabel(c.position, lang)}</span>
-                      <span className="text-sm font-semibold text-slate-800">{c.name}</span>
+                      <span className="text-sm font-semibold text-slate-800">{cardName(c.name, lang)}</span>
                       <span className={`text-[11px] font-medium ${c.orientation === "reversed" ? "text-rose-500" : "text-emerald-600"}`}>({orientationLabel(c.orientation, lang)})</span>
                     </div>
                     <p className="text-sm leading-relaxed text-slate-600">{c.interpretation}</p>
@@ -503,7 +503,7 @@ export default function TarotReading() {
                   <div className="flex flex-col sm:flex-row gap-4">
                     <div className="flex flex-col items-center sm:w-32 shrink-0">
                       <TarotCardFace card={followUpResult.card} />
-                      <p className="text-sm font-semibold text-slate-800 leading-tight mt-1 text-center">{followUpResult.card.name}</p>
+                      <p className="text-sm font-semibold text-slate-800 leading-tight mt-1 text-center">{cardName(followUpResult.card.name, lang)}</p>
                       <p className={`text-[11px] mt-0.5 font-medium ${followUpResult.card.orientation === "reversed" ? "text-rose-500" : "text-emerald-600"}`}>
                         {orientationLabel(followUpResult.card.orientation, lang)}
                       </p>

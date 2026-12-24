@@ -1,6 +1,6 @@
 import React from "react";
 import localize from "@/lib/i18n/localize";
-import { interpretKarmicAspects } from "@/lib/karmicAspects";
+import { interpretKarmicAspects, bodyLabel } from "@/lib/karmicAspects";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2b1a3a";
@@ -32,10 +32,10 @@ export default function KarmicAspects({ aspects, youName = "You", themName = "Th
     <div className="mt-5">
       <div className="text-center mb-3">
         <h4 className="text-sm font-semibold" style={{ fontFamily: SERIF, color: INK }}>
-          The Druid's Reading of the Karmic Aspects
+          {lang === "it" ? "La Lettura Druidica degli Aspetti Karmici" : lang === "es" ? "La Lectura Druídica de los Aspectos Kármicos" : "The Druid's Reading of the Karmic Aspects"}
         </h4>
         <p className="text-xs italic mt-0.5" style={{ fontFamily: SERIF, color: MUTE }}>
-          How the two souls meet across the wheel — your planet to theirs
+          {lang === "it" ? "Come le due anime si incontrano sulla ruota — il tuo pianeta al suo" : lang === "es" ? "Cómo se encuentran las dos almas en la rueda — tu planeta al suyo" : "How the two souls meet across the wheel — your planet to theirs"}
         </p>
       </div>
 
@@ -60,16 +60,16 @@ export default function KarmicAspects({ aspects, youName = "You", themName = "Th
                   {it.label}
                   {it.priority && (
                     <span className="text-[9px] px-1.5 py-0.5 rounded-full" style={{ background: "rgba(197,160,89,0.18)", color: "#8a6a2a", border: "1px solid rgba(197,160,89,0.4)" }}>
-                      karmic
+                      {lang === "it" ? "karmico" : lang === "es" ? "kármico" : "karmic"}
                     </span>
                   )}
                 </span>
                 <span className="text-[10px]" style={{ fontFamily: SERIF, color: MUTE }}>
-                  orb {it.orb}°
+                  {lang === "it" || lang === "es" ? "orbe" : "orb"} {it.orb}°
                 </span>
               </div>
               <p className="text-[10px] italic mb-1.5" style={{ fontFamily: SERIF, color: MUTE }}>
-                ({youName}'s {it.planetA} → {themName}'s {it.planetB})
+                ({youName}'s {bodyLabel(it.planetA, lang)} → {themName}'s {bodyLabel(it.planetB, lang)})
               </p>
               <p className="text-xs leading-relaxed" style={{ fontFamily: SERIF, color: INK }}>
                 {it.text}

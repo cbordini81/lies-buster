@@ -31,10 +31,10 @@ export default function CompositeAspects({ aspects, lang }) {
     <div className="mt-5">
       <div className="text-center mb-3">
         <h4 className="text-sm font-semibold" style={{ fontFamily: SERIF, color: INK }}>
-          The Druid's Reading of the Aspects
+          {lang === "it" ? "La Lettura Druidica degli Aspetti" : lang === "es" ? "La Lectura Druídica de los Aspectos" : "The Druid's Reading of the Aspects"}
         </h4>
         <p className="text-xs italic mt-0.5" style={{ fontFamily: SERIF, color: MUTE }}>
-          How the planets shape the partnership itself
+          {lang === "it" ? "Come i pianeti danno forma al legame stesso" : lang === "es" ? "Cómo los planetas dan forma al vínculo mismo" : "How the planets shape the partnership itself"}
         </p>
       </div>
 
@@ -56,7 +56,7 @@ export default function CompositeAspects({ aspects, lang }) {
                   {it.label}
                 </span>
                 <span className="text-[10px]" style={{ fontFamily: SERIF, color: MUTE }}>
-                  orb {it.orb}°
+                  {lang === "it" || lang === "es" ? "orbe" : "orb"} {it.orb}°
                 </span>
               </div>
               <p className="text-xs leading-relaxed" style={{ fontFamily: SERIF, color: INK }}>

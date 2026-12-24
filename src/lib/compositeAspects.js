@@ -1,6 +1,10 @@
 // Druidic interpretations of composite-chart aspects — the relationship as a third entity.
 // Each interpretation speaks to how the two planets, joined by an aspect, shape the partnership itself.
 
+// The bodies and the aspect words are shared with the karmic book, so a reader
+// in Italian or Spanish sees "Sole trigono Luna", never the English keys.
+import { bodyLabel, ASPECT_WORDS } from "@/lib/karmicAspects";
+
 const PLANET_ESSENCE = {
   Sun: "the vital flame of the bond — its core identity and conscious purpose",
   Moon: "the flowing well of the bond — its emotional undercurrent and shared feeling",
@@ -191,8 +195,9 @@ const COMPOSITE_ASPECT_ORDER = ["conjunction", "opposition", "trine", "square", 
 export function interpretCompositeAspect(aspect, lang) {
   const isIT = lang === "it";
   const isES = lang === "es";
-  const aName = showName(aspect.planetA);
-  const bName = showName(aspect.planetB);
+  const aName = bodyLabel(aspect.planetA, lang);
+  const bName = bodyLabel(aspect.planetB, lang);
+  const aspectWord = (ASPECT_WORDS[lang] && ASPECT_WORDS[lang][aspect.aspect]) || aspect.aspect;
   const essenceMap = isES ? PLANET_ESSENCE_ES : (isIT ? PLANET_ESSENCE_IT : PLANET_ESSENCE);
   const frameMap = isES ? ASPECT_FRAME_ES : (isIT ? ASPECT_FRAME_IT : ASPECT_FRAME);
   const pairMap = (isES || isIT) ? (getPack(lang)?.composite || COMPOSITE_PAIR_ASPECTS) : COMPOSITE_PAIR_ASPECTS;
@@ -207,7 +212,7 @@ export function interpretCompositeAspect(aspect, lang) {
   const readings = pairMap[pairKey];
   if (readings && aspectIndex >= 0 && readings[aspectIndex]) {
     return {
-      label: `${aName} ${aspect.aspect} ${bName}`,
+      label: `${aName} ${aspectWord} ${bName}`,
       type: aspect.aspect,
       orb: aspect.orb,
       text: readings[aspectIndex],
@@ -216,7 +221,7 @@ export function interpretCompositeAspect(aspect, lang) {
 
   // Fallback: use the template-based reading for exotic bodies (asteroids, points, etc.)
   return {
-    label: `${aName} ${aspect.aspect} ${bName}`,
+    label: `${aName} ${aspectWord} ${bName}`,
     type: aspect.aspect,
     orb: aspect.orb,
     text: frame(aName, bName, a, b),

@@ -478,7 +478,7 @@ export default function Soul() {
                   <tr style={{ borderBottom: `1px solid ${SILVER_DEEP}` }}>
                     <th className="text-left py-2 px-2 font-medium" style={{ color: MUTE }}></th>
                     <th className="text-center py-2 px-2 font-medium" style={{ color: MUTE }}>
-                      {lang === "it" ? "Natale" : "Natal"}
+                      {lang === "it" ? "Tema natale" : lang === "es" ? "Carta natal" : "Natal"}
                     </th>
                     <th className="text-center py-2 px-2 font-medium" style={{ color: "#3a2e4a" }}>
                       {lang === "it" ? "Draconico" : lang === "es" ? "Dracónica" : "Draconic"}

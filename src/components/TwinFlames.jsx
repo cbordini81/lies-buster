@@ -211,7 +211,13 @@ export default function TwinFlames() {
         setReading(composeReading(chartData, readingMode, lang, name, theirName));
       }
     } catch (e) {
-      setReading("The veil grows thick and the stars are dim — return when the night has cleared, and ask again.");
+      setReading(
+        lang === "it"
+          ? "Il velo si fa denso e le stelle si spengono — torna quando la notte si sarà schiarita, e chiedi di nuovo."
+          : lang === "es"
+            ? "El velo se espesa y las estrellas se apagan — vuelve cuando la noche se haya despejado y pregunta de nuevo."
+            : "The veil grows thick and the stars are dim — return when the night has cleared, and ask again."
+      );
     }
     setLoading(false);
   };
@@ -398,7 +404,7 @@ export default function TwinFlames() {
                 border: `1px solid ${readingMode === "karmic" ? SEAL : "#c9b8d6"}`,
               }}
             >
-              Karmic Reading
+              {lang === "it" ? "Lettura Karmica" : lang === "es" ? "Lectura Kármica" : "Karmic Reading"}
             </button>
             <button
               onClick={() => setReadingMode("composite")}
@@ -410,14 +416,14 @@ export default function TwinFlames() {
                 border: `1px solid ${readingMode === "composite" ? SEAL : "#c9b8d6"}`,
               }}
             >
-              Composite Chart
+              {lang === "it" ? "Tema Composito" : lang === "es" ? "Carta Compuesta" : "Composite Chart"}
             </button>
             <button
               onClick={() => setShowCompositeInfo((v) => !v)}
               className="ml-0.5 shrink-0 transition"
               style={{ color: MUTE, lineHeight: 0 }}
-              aria-label="What is a composite chart?"
-              title="What is a composite chart?"
+              aria-label={lang === "it" ? "Che cos'è un tema composito?" : lang === "es" ? "¿Qué es una carta compuesta?" : "What is a composite chart?"}
+              title={lang === "it" ? "Che cos'è un tema composito?" : lang === "es" ? "¿Qué es una carta compuesta?" : "What is a composite chart?"}
             >
               <HelpCircle className="w-4 h-4" />
             </button>
@@ -432,8 +438,14 @@ export default function TwinFlames() {
                 border: `1px solid ${PARCHMENT_SHADOW}`,
               }}
             >
-              <span className="font-semibold not-italic" style={{ color: SEAL }}>The Third Entity — </span>
-              Instead of comparing two people side-by-side, the composite chart treats the relationship itself as a separate, independent entity with its own distinct character, purpose, and "personality". Ultimately it is the one and true description of what your partnership will evolve to be in time — this is your destiny as a couple.
+              <span className="font-semibold not-italic" style={{ color: SEAL }}>
+                {lang === "it" ? "Il Terzo Elemento — " : lang === "es" ? "El Tercer Elemento — " : "The Third Entity — "}
+              </span>
+              {lang === "it"
+                ? "Invece di confrontare due persone fianco a fianco, il tema composito tratta la relazione stessa come un'entità separata e indipendente, con un carattere, uno scopo e una «personalità» propri. In fondo è la descrizione unica e vera di ciò in cui il vostro legame diventerà col tempo: è il vostro destino come coppia."
+                : lang === "es"
+                  ? "En lugar de comparar a dos personas lado a lado, la carta compuesta trata la relación misma como una entidad separada e independiente, con su propio carácter, propósito y «personalidad». En definitiva, es la descripción única y verdadera de en qué se convertirá vuestro vínculo con el tiempo: es vuestro destino como pareja."
+                  : "Instead of comparing two people side-by-side, the composite chart treats the relationship itself as a separate, independent entity with its own distinct character, purpose, and \"personality\". Ultimately it is the one and true description of what your partnership will evolve to be in time — this is your destiny as a couple."}
             </div>
           )}
           <div className="flex justify-center mt-3">
@@ -539,7 +551,7 @@ export default function TwinFlames() {
           )}
 
           <Suspense fallback={null}>
-            <KarmicAspects aspects={chartData.karmicAspects} youName={name || "You"} themName={theirName || "Them"} lang={lang} />
+            <KarmicAspects aspects={chartData.karmicAspects} youName={name || t("twinflames.you")} themName={theirName || t("twinflames.them")} lang={lang} />
             <KarmicGlossary />
           </Suspense>
         </div>
@@ -632,7 +644,13 @@ export default function TwinFlames() {
             </button>
           </div>
           <ReadingShare
-            title={readingMode === "composite" ? "Twin Flames — Composite" : "Twin Flames — Karmic"}
+            title={
+              lang === "it"
+                ? (readingMode === "composite" ? "Fiamme Gemelle — Composito" : "Fiamme Gemelle — Karmico")
+                : lang === "es"
+                  ? (readingMode === "composite" ? "Llamas Gemelas — Compuesta" : "Llamas Gemelas — Kármica")
+                  : (readingMode === "composite" ? "Twin Flames — Composite" : "Twin Flames — Karmic")
+            }
             text={reading}
             theme="twinflames"
           />

@@ -46,7 +46,7 @@ export default function SoulAscendant({ natal, draconic, interpretation }) {
       <div className="flex items-center justify-center gap-3 sm:gap-6 mb-4 flex-wrap">
         <div className="text-center px-4 py-3 rounded-xl" style={{ background: "rgba(255,255,255,0.55)", border: `1px solid ${SILVER_DEEP}40` }}>
           <p className="text-[10px] uppercase tracking-wider mb-1" style={{ color: MUTE }}>
-            {lang === "it" ? "Natale" : "Natal"}
+            {lang === "it" ? "Tema natale" : lang === "es" ? "Carta natal" : "Natal"}
           </p>
           <p className="text-2xl mb-1" style={{ color: INK }}>{ZODIAC_GLYPH[natalAsc.sign] || ""}</p>
           <p className="text-sm font-semibold" style={{ fontFamily: SERIF, color: INK }}>{zodiacName(natalAsc.sign, lang)}</p>

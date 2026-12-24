@@ -49,6 +49,42 @@ export const PLANET_ESSENCE = {
 export const DISPLAY_NAME = {};
 export const showName = (n) => DISPLAY_NAME[n] || n;
 
+// The glossary is read in the member's own language: the bodies carry Italian
+// and Spanish names, and the essences below are already translated, so the
+// panel no longer falls back to English for a reader who chose Italian.
+const BODY_NAMES = {
+  it: {
+    Sun: "Sole", Moon: "Luna", Mercury: "Mercurio", Venus: "Venere", Mars: "Marte",
+    Jupiter: "Giove", Saturn: "Saturno", Uranus: "Urano", Neptune: "Nettuno", Pluto: "Plutone",
+    NorthNode: "Nodo Nord", SouthNode: "Nodo Sud", Vertex: "Vertice",
+    PartOfFortune: "Parte della Fortuna", Ascendant: "Ascendente", Midheaven: "Medio Cielo",
+    Descendant: "Discendente", ImumCoeli: "Fondo del Cielo", Ceres: "Cerere", Pallas: "Pallade",
+    Juno: "Giunone", Vesta: "Vesta", Karma: "Karma", Valentino: "Valentino", Destiny: "Destino",
+    Amor: "Amore", Psyche: "Psiche", Nessus: "Nesso", Apollo: "Apollo", Zeus: "Zeus",
+    Machiavelli: "Machiavelli", Maria: "Maria", Mary: "Maria", Eros: "Eros",
+    Atlantis: "Atlantide", Aura: "Aura", Chiron: "Chirone", Lust: "Lussuria", Isis: "Iside",
+    Destinn: "Destinn",
+  },
+  es: {
+    Sun: "Sol", Moon: "Luna", Mercury: "Mercurio", Venus: "Venus", Mars: "Marte",
+    Jupiter: "Júpiter", Saturn: "Saturno", Uranus: "Urano", Neptune: "Neptuno", Pluto: "Plutón",
+    NorthNode: "Nodo Norte", SouthNode: "Nodo Sur", Vertex: "Vértice",
+    PartOfFortune: "Parte de la Fortuna", Ascendant: "Ascendente", Midheaven: "Medio Cielo",
+    Descendant: "Descendente", ImumCoeli: "Fondo del Cielo", Ceres: "Ceres", Pallas: "Palas",
+    Juno: "Juno", Vesta: "Vesta", Karma: "Karma", Valentino: "Valentino", Destiny: "Destino",
+    Amor: "Amor", Psyche: "Psique", Nessus: "Neso", Apollo: "Apolo", Zeus: "Zeus",
+    Machiavelli: "Maquiavelo", Maria: "María", Mary: "María", Eros: "Eros",
+    Atlantis: "Atlántida", Aura: "Aura", Chiron: "Quirón", Lust: "Lujuria", Isis: "Isis",
+    Destinn: "Destinn",
+  },
+};
+
+export const planetEssence = (lang) =>
+  lang === "es" ? PLANET_ESSENCE_ES : lang === "it" ? PLANET_ESSENCE_IT : PLANET_ESSENCE;
+
+export const bodyLabel = (key, lang) =>
+  (lang && BODY_NAMES[lang] && BODY_NAMES[lang][key]) || showName(key);
+
 const ASPECT_FRAME = {
   conjunction: (a, b, ae, be) =>
     `Where your ${a} conjoins their ${b}, the energy melts together — ${ae} fusing with ${be}. This is a fusion of souls: what one carries, the other receives, and the bond is marked here as fated and inseparable. The meeting was written; now it must be lived.`,
@@ -188,11 +224,19 @@ const ASPECT_FRAME_ES = {
 
 const KARMIC_ASPECT_ORDER = ["conjunction", "opposition", "trine", "square", "sextile"];
 
+// The aspect itself, said in the reader's own language instead of leaving the
+// English key ("conjunction") inside an otherwise Italian sentence.
+export const ASPECT_WORDS = {
+  it: { conjunction: "congiunzione", opposition: "opposizione", trine: "trigono", square: "quadrato", sextile: "sestile" },
+  es: { conjunction: "conjunción", opposition: "oposición", trine: "trígono", square: "cuadratura", sextile: "sextil" },
+};
+
 export function interpretKarmicAspect(aspect, lang) {
   const isIT = lang === "it";
   const isES = lang === "es";
-  const aName = showName(aspect.planetA);
-  const bName = showName(aspect.planetB);
+  const aName = bodyLabel(aspect.planetA, lang);
+  const bName = bodyLabel(aspect.planetB, lang);
+  const aspectWord = (ASPECT_WORDS[lang] && ASPECT_WORDS[lang][aspect.aspect]) || aspect.aspect;
   const essenceMap = isES ? PLANET_ESSENCE_ES : (isIT ? PLANET_ESSENCE_IT : PLANET_ESSENCE);
   const frameMap = isES ? ASPECT_FRAME_ES : (isIT ? ASPECT_FRAME_IT : ASPECT_FRAME);
   // The translated books arrive as their own chunk; until one lands the English
@@ -209,7 +253,7 @@ export function interpretKarmicAspect(aspect, lang) {
   const readings = pairMap[pairKey];
   if (readings && aspectIndex >= 0 && readings[aspectIndex]) {
     return {
-      label: `${aName} ${aspect.aspect} ${bName}`,
+      label: `${aName} ${aspectWord} ${bName}`,
       planetA: aspect.planetA,
       planetB: aspect.planetB,
       type: aspect.aspect,
@@ -221,7 +265,7 @@ export function interpretKarmicAspect(aspect, lang) {
 
   // Fallback: use the template-based reading for exotic bodies (asteroids, points, etc.)
   return {
-    label: `${aName} ${aspect.aspect} ${bName}`,
+    label: `${aName} ${aspectWord} ${bName}`,
     planetA: aspect.planetA,
     planetB: aspect.planetB,
     type: aspect.aspect,
