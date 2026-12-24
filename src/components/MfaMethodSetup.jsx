@@ -3,16 +3,18 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Loader2 } from "lucide-react";
 import {
-  CodeField, CopyKeyButton, INVALID_PHONE, MfaNotice, PhoneField, ResendLine,
-  defaultDialCode, isPlausiblePhone, isTouchDevice, useCooldown,
+  CodeField, CopyKeyButton, MfaNotice, PhoneField, ResendLine,
+  defaultDialCode, invalidPhoneMessage, isPlausiblePhone, isTouchDevice, useCooldown,
 } from "@/components/MfaParts";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 const SMS_RESEND_SECONDS = 30;
-const FULL_CODE = "Enter the full 6-digit code";
 
 // Sets up one method: method is "totp" (authenticator app) or "sms" (text messages).
 // onDone receives the server's result once the code is confirmed; onBack leaves the setup.
 export default function MfaMethodSetup({ session, method, onDone, onBack, signInPath }) {
+  const { t } = useLanguage();
+  const invalidPhone = invalidPhoneMessage(t);
   const [setup, setSetup] = useState(null);
   const [step, setStep] = useState("start");
   const [countryCode, setCountryCode] = useState(defaultDialCode);
@@ -53,11 +55,11 @@ export default function MfaMethodSetup({ session, method, onDone, onBack, signIn
     setError(null);
     setResendError(null);
     if (!isPlausiblePhone(fullPhone)) {
-      setFieldError(INVALID_PHONE);
+      setFieldError(invalidPhone);
       return;
     }
     const sent = await run(() => session.sendPhoneCode(fullPhone), (err) => {
-      if (err.message?.toLowerCase().includes("phone")) setFieldError(INVALID_PHONE);
+      if (err.message?.toLowerCase().includes("phone")) setFieldError(invalidPhone);
       else setError(err);
     });
     if (sent) {
@@ -74,7 +76,7 @@ export default function MfaMethodSetup({ session, method, onDone, onBack, signIn
       await session.sendPhoneCode(fullPhone);
       setCooldown(SMS_RESEND_SECONDS);
     } catch (err) {
-      setResendError(err.message || "Failed to resend");
+      setResendError(err.message || t("mfa.failedResend"));
     }
   };
 
@@ -82,14 +84,14 @@ export default function MfaMethodSetup({ session, method, onDone, onBack, signIn
   const confirm = async (value = code) => {
     if (busy) return;
     if (value.length !== 6) {
-      setFieldError(FULL_CODE);
+      setFieldError(t("mfa.fullCode"));
       return;
     }
     setFieldError(null);
     setError(null);
     const result = await run(
       () => (method === "totp" ? session.confirmAuthenticator(value) : session.confirmPhone(value)),
-      (err) => (err.mustSignInAgain ? setError(err) : setFieldError(err.message || "Invalid code")),
+      (err) => (err.mustSignInAgain ? setError(err) : setFieldError(err.message || t("mfa.invalidCode"))),
     );
     if (result) onDone(result);
   };
@@ -115,15 +117,15 @@ export default function MfaMethodSetup({ session, method, onDone, onBack, signIn
   if (method === "totp" && step === "start") {
     return (
       <div className="space-y-4">
-        <h2 className="text-lg font-semibold text-center">Set up your authenticator app</h2>
+        <h2 className="text-lg font-semibold text-center">{t("mfa.setUpAuthenticator")}</h2>
         <MfaNotice error={error} signInPath={signInPath} />
         {!setup && !error && <Loader2 className="mx-auto w-6 h-6 animate-spin text-muted-foreground" />}
         {setup && (isTouchDevice() ? (
           <div className="space-y-3 text-sm">
             <ol className="list-decimal pl-5 space-y-1 text-muted-foreground">
-              <li>Copy the key below.</li>
-              <li>In your authenticator app, add an account and paste the key.</li>
-              <li>Come back here and enter the code the app shows.</li>
+              <li>{t("mfa.totpStep1")}</li>
+              <li>{t("mfa.totpStep2")}</li>
+              <li>{t("mfa.totpStep3")}</li>
             </ol>
             <code className="block rounded-lg border border-border px-3 py-3 text-center font-mono font-medium tracking-wider break-all">
               {setup.secret_formatted}
@@ -132,16 +134,16 @@ export default function MfaMethodSetup({ session, method, onDone, onBack, signIn
           </div>
         ) : (
           <div className="flex flex-col items-center gap-2 text-sm">
-            <p className="font-medium">Scan the QR code with your authenticator app</p>
-            <img src={setup.qr_code} alt="QR code for authenticator app setup" className="w-36 h-36 rounded-lg border border-border bg-white p-1" />
-            <p className="text-muted-foreground mt-3">Can't scan the code? Enter it manually:</p>
+            <p className="font-medium">{t("mfa.scanQr")}</p>
+            <img src={setup.qr_code} alt={t("mfa.qrAlt")} className="w-36 h-36 rounded-lg border border-border bg-white p-1" />
+            <p className="text-muted-foreground mt-3">{t("mfa.cantScan")}</p>
             <div className="flex flex-wrap items-center justify-center gap-1">
               <code className="font-mono font-medium tracking-wider break-all">{setup.secret_formatted}</code>
               <CopyKeyButton text={setup.secret_formatted} />
             </div>
           </div>
         ))}
-        {actions("Cancel", onBack, "Continue", () => setStep("code"), !setup)}
+        {actions(t("profile.cancel"), onBack, t("mfa.continue"), () => setStep("code"), !setup)}
       </div>
     );
   }
@@ -150,10 +152,10 @@ export default function MfaMethodSetup({ session, method, onDone, onBack, signIn
     const phoneError = fieldError ?? (error && !error.mustSignInAgain ? error.message : null);
     return (
       <div className="space-y-4">
-        <h2 className="text-lg font-semibold text-center">Enter your phone number</h2>
-        <p className="text-sm text-muted-foreground text-center">A verification code will be sent to this number to confirm it's yours.</p>
+        <h2 className="text-lg font-semibold text-center">{t("mfa.enterPhone")}</h2>
+        <p className="text-sm text-muted-foreground text-center">{t("mfa.phoneIntro")}</p>
         <div className="space-y-1.5">
-          <Label htmlFor="mfa-phone">Phone number</Label>
+          <Label htmlFor="mfa-phone">{t("mfa.phoneNumber")}</Label>
           <PhoneField
             countryCode={countryCode} onCountryCodeChange={setCountryCode}
             phoneNumber={phoneNumber} onPhoneNumberChange={(value) => { setPhoneNumber(value); setFieldError(null); }}
@@ -161,7 +163,7 @@ export default function MfaMethodSetup({ session, method, onDone, onBack, signIn
           />
         </div>
         {error?.mustSignInAgain && <MfaNotice error={error} signInPath={signInPath} />}
-        {actions("Cancel", onBack, "Send Code", sendCode, phoneNumber.length < 4)}
+        {actions(t("profile.cancel"), onBack, t("mfa.sendCode"), sendCode, phoneNumber.length < 4)}
       </div>
     );
   }
@@ -169,19 +171,23 @@ export default function MfaMethodSetup({ session, method, onDone, onBack, signIn
   return (
     <div className="space-y-4">
       <h2 className="text-lg font-semibold text-center">
-        {method === "totp" ? "Enter a code from your authenticator app" : "Verify your phone number"}
+        {method === "totp" ? t("mfa.enterAppCode") : t("mfa.verifyPhone")}
       </h2>
-      {method === "sms" && <p className="text-sm text-muted-foreground text-center">A 6-digit code sent to {countryCode} {phoneNumber}</p>}
+      {method === "sms" && (
+        <p className="text-sm text-muted-foreground text-center">
+          {t("mfa.codeSentTo", { code: countryCode, number: phoneNumber })}
+        </p>
+      )}
       <div className="flex flex-col items-center gap-2">
         <CodeField id="mfa-setup-code" value={code} onChange={(value) => { setCode(value); setFieldError(null); }}
           onComplete={confirm} hasError={Boolean(fieldError)} />
         {fieldError && <p className="text-sm text-destructive">{fieldError}</p>}
         {method === "totp"
-          ? <p className="text-xs text-muted-foreground">Codes refresh every 30 seconds.</p>
+          ? <p className="text-xs text-muted-foreground">{t("mfa.codesRefresh")}</p>
           : <ResendLine cooldown={cooldown} onResend={resend} error={resendError} />}
       </div>
       <MfaNotice error={error} signInPath={signInPath} />
-      {actions("Back", backToStart, "Verify", () => confirm())}
+      {actions(t("mfa.back"), backToStart, t("auth.verify"), () => confirm())}
     </div>
   );
 }

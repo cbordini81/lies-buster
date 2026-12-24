@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { loadSignInOptions } from "@/lib/authMfaFlow";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { safeReturnTo } from "@/lib/authReturnTo";
 
 // Building blocks shared by MfaFlow, MfaMethodSetup and MfaManage.
@@ -49,10 +50,12 @@ export function MfaHeader({ title, description }) {
 
 // Six digits. Like the built-in code box, any change that leaves six digits, a paste over a full code
 // included, and the Enter key both call onComplete with the code as it stands.
-export function CodeField({ id, label = "Enter the 6-digit code", value, onChange, onComplete, hasError = false }) {
+export function CodeField({ id, label, value, onChange, onComplete, hasError = false }) {
+  const { t } = useLanguage();
+  const shown = label ?? t("mfa.codeLabel");
   return (
     <div className="space-y-2">
-      <Label htmlFor={id} className="block text-center font-normal text-muted-foreground">{label}</Label>
+      <Label htmlFor={id} className="block text-center font-normal text-muted-foreground">{shown}</Label>
       <InputOTP id={id} maxLength={6} value={value} autoFocus autoComplete="one-time-code" containerClassName="justify-center"
         onChange={(next) => { onChange(next); if (next.length === 6) onComplete?.(next); }}
         onKeyDown={(e) => { if (e.key === "Enter" && onComplete) { e.preventDefault(); onComplete(value); } }}>
@@ -68,15 +71,16 @@ export function CodeField({ id, label = "Enter the 6-digit code", value, onChang
 
 // "Didn't receive a code? Resend", counting down while a resend isn't allowed yet.
 export function ResendLine({ cooldown, disabled, onResend, error }) {
+  const { t } = useLanguage();
   return (
     <div className="space-y-1 text-center">
       <p className="text-sm text-muted-foreground">
-        Didn't receive a code?{" "}
+        {t("mfa.didntReceive")}{" "}
         {cooldown > 0 ? (
-          <span>Resend in {cooldown}s</span>
+          <span>{t("mfa.resendIn", { n: cooldown })}</span>
         ) : (
           <button type="button" disabled={disabled} onClick={onResend} className="font-semibold text-foreground hover:underline disabled:opacity-50">
-            Resend
+            {t("auth.resend")}
           </button>
         )}
       </p>
@@ -87,7 +91,10 @@ export function ResendLine({ cooldown, disabled, onResend, error }) {
 
 // ---- Phone number entry: the built-in screen's country picker and checks, without a phone-number library.
 
-export const INVALID_PHONE = "Invalid phone number. Please check the number and try again.";
+// The same message the server answers with, in the reader's own language.
+export function invalidPhoneMessage(t) {
+  return t("mfa.invalidPhone");
+}
 
 // Dial code of every country (iso2 + digits), from country-telephone-data, which the built-in picker lists.
 const COUNTRY_DIAL_CODES = new Map(
@@ -117,6 +124,7 @@ const matchesSearch = (code, search) => {
 
 // A searchable list of dial codes. Typing narrows it, and closing it with one match left picks that one.
 function DialCodePicker({ value, onChange }) {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const visible = DIAL_CODES.filter((code) => matchesSearch(code, query));
@@ -133,7 +141,7 @@ function DialCodePicker({ value, onChange }) {
   return (
     <Popover open={open} onOpenChange={handleOpenChange} modal>
       <PopoverTrigger asChild>
-        <Button type="button" variant="outline" role="combobox" aria-expanded={open} aria-label="Country code"
+        <Button type="button" variant="outline" role="combobox" aria-expanded={open} aria-label={t("mfa.countryCode")}
           className="h-10 w-[100px] justify-between px-2.5 font-normal shadow-none">
           {value}
           <ChevronsUpDown className="ml-1 h-3.5 w-3.5 shrink-0 opacity-50" aria-hidden="true" />
@@ -143,7 +151,7 @@ function DialCodePicker({ value, onChange }) {
         <div className="p-2 pb-0">
           <Input
             autoFocus
-            placeholder="Search..."
+            placeholder={t("mfa.search")}
             className="h-9"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -151,7 +159,7 @@ function DialCodePicker({ value, onChange }) {
         </div>
         <div className="max-h-[220px] overflow-y-auto p-1">
           {visible.length === 0 ? (
-            <p className="px-2 py-3 text-center text-sm text-muted-foreground">No match</p>
+            <p className="px-2 py-3 text-center text-sm text-muted-foreground">{t("mfa.noMatch")}</p>
           ) : (
             visible.map((code) => (
               <button
@@ -174,9 +182,10 @@ function DialCodePicker({ value, onChange }) {
 // Dial code picker plus the number (digits only, 15 at most). Once 4 digits are in, a number that can't
 // be real is flagged as you type; `error` (from a failed send) takes the place of that message.
 export function PhoneField({ countryCode, onCountryCodeChange, phoneNumber, onPhoneNumberChange, error, onSubmit }) {
+  const { t } = useLanguage();
   const [touched, setTouched] = useState(false);
   const invalid = touched && phoneNumber.length >= 4 && !isPlausiblePhone(`${countryCode}${phoneNumber}`);
-  const message = error ?? (invalid ? INVALID_PHONE : null);
+  const message = error ?? (invalid ? invalidPhoneMessage(t) : null);
   return (
     <div className="space-y-1.5">
       <div className="flex gap-2">
@@ -189,13 +198,14 @@ export function PhoneField({ countryCode, onCountryCodeChange, phoneNumber, onPh
       </div>
       {message
         ? <p className="text-sm text-destructive">{message}</p>
-        : <p className="text-sm text-muted-foreground">Standard message and data rates may apply.</p>}
+        : <p className="text-sm text-muted-foreground">{t("mfa.rates")}</p>}
     </div>
   );
 }
 
 // Copies the setup key: an icon next to the key, or with `wide` the full-width "Copy key" button used on phones.
 export function CopyKeyButton({ text, wide = false }) {
+  const { t } = useLanguage();
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     await navigator.clipboard.writeText(text.replace(/\s/g, ""));
@@ -205,12 +215,12 @@ export function CopyKeyButton({ text, wide = false }) {
   if (wide) {
     return (
       <Button type="button" variant="outline" className="w-full h-11" onClick={copy}>
-        {copied ? "Copied" : "Copy key"}
+        {copied ? t("mfa.copied") : t("mfa.copyKey")}
       </Button>
     );
   }
   return (
-    <button type="button" onClick={copy} title="Copy to clipboard" aria-label="Copy to clipboard"
+    <button type="button" onClick={copy} title={t("mfa.copyToClipboard")} aria-label={t("mfa.copyToClipboard")}
       className="inline-flex items-center justify-center rounded-md p-2 text-muted-foreground hover:text-foreground hover:bg-muted">
       {copied ? <Check className="w-4 h-4" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
     </button>
@@ -221,27 +231,29 @@ export function CopyKeyButton({ text, wide = false }) {
 // (signInPath "/mfa" for factor management, whose sign-in lives on that page). The server's
 // wording for that case already says "sign in again", so it is replaced, not repeated.
 export function MfaNotice({ error, signInPath = "/login" }) {
+  const { t } = useLanguage();
   if (!error) return null;
   const returnTo = safeReturnTo();
   return (
     <div role="alert" className="mb-4 p-3 rounded-lg bg-destructive/10 text-destructive text-sm text-center">
       {error.mustSignInAgain ? (
         <>
-          Your sign-in expired.{" "}
+          {t("mfa.expired")}{" "}
           <a href={signInPath + (returnTo !== "/" ? "?returnTo=" + encodeURIComponent(returnTo) : "")} className="font-medium underline">
-            Sign in again
+            {t("mfa.signInAgain")}
           </a>
         </>
-      ) : (error.message || "Verification failed. Please try again.")}
+      ) : (error.message || t("mfa.verificationFailed"))}
     </div>
   );
 }
 
 export function RememberDevice({ checked, onChange }) {
+  const { t } = useLanguage();
   return (
     <label className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
       <input type="checkbox" className="h-4 w-4 accent-primary" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-      Remember this device for 30 days
+      {t("mfa.rememberDevice")}
     </label>
   );
 }
