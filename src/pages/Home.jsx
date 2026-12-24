@@ -269,14 +269,20 @@ export default function Home() {
   const [guestLimited, setGuestLimited] = useState(false);
   const { toast } = useToast();
   const { lang, t } = useLanguage();
-  const { user, refreshUser, isAuthenticated, isLoadingAuth, navigateToLogin } = useAuth();
+  const { user, refreshUser, isAuthenticated, isLoadingAuth, authChecked, navigateToLogin } = useAuth();
   const queryClient = useQueryClient();
   // Running inside the iOS / Android build: no checkout exists there.
   const native = isNativeMobileApp();
   // A visitor with no account. The whole app is theirs to use: the only things
   // that need an account are their own records — saved history, the community —
   // so the ask appears there and nowhere earlier.
-  const guest = !isAuthenticated;
+  //
+  // "Not signed in" is only true once the session has actually answered. Read
+  // as !isAuthenticated, every open started as a visitor and became a member a
+  // moment later: the free-analysis note, the invitation and the guest copy all
+  // painted first and were then replaced, which is the app appearing to change
+  // its mind about who is looking at it while it opens.
+  const guest = authChecked && !isAuthenticated;
 
   // A message shared into the app from the phone's own share sheet. It is put
   // in the box and nothing else happens: the person reads it and taps Analyze
@@ -657,7 +663,10 @@ export default function Home() {
     };
     document.addEventListener("visibilitychange", onVisible);
     return () => document.removeEventListener("visibilitychange", onVisible);
-  }, []);
+    // Read against the session as it now stands: bound once at mount it kept
+    // whatever the first render saw, so it either asked on behalf of a visitor
+    // or never asked for a member at all.
+  }, [guest]);
 
   useEffect(() => {
     // Derive Astro (20), Twin Flames (250) and Soul (400) unlock state directly
