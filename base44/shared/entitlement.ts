@@ -341,3 +341,25 @@ export async function setAllFeatures(base44, userId, enabled) {
     await base44.asServiceRole.entities.Entitlement.create({ user_id: userId, all_features: !!enabled });
   }
 }
+
+// The tester switch: opens every gate at once. The premium screens (Soul, Twin
+// Flames, Full Moon, Dailies, Tarot, the expert opinion) read premium_unlocked,
+// and the analysis-count screens read all_features — a grant that set only one
+// of them left half the app shut for whoever was meant to test it. Astro's
+// welcome gift travels with it, so nothing sits at a milestone. Revoking clears
+// all three and leaves no dated purchase behind, so access ends the moment it is
+// taken back.
+export async function setFullUnlock(base44, userId, enabled) {
+  const res = await base44.asServiceRole.entities.Entitlement.filter({ user_id: userId }, { limit: 1 });
+  const ent = res?.items?.[0];
+  const fields = {
+    premium_unlocked: !!enabled,
+    all_features: !!enabled,
+    astro_gift: !!enabled,
+  };
+  if (ent) {
+    await base44.asServiceRole.entities.Entitlement.update(ent.id, fields);
+  } else {
+    await base44.asServiceRole.entities.Entitlement.create({ user_id: userId, ...fields });
+  }
+}

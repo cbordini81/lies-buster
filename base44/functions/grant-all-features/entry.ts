@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
-import { resolveUserIdByEmail, setAllFeatures } from '../../shared/entitlement.ts';
+import { resolveUserIdByEmail, setFullUnlock } from '../../shared/entitlement.ts';
 import { requireUser } from '../../shared/auth.ts';
 
 // Owner-only switch for the analysis-count features. The caller must be an
@@ -25,8 +25,8 @@ export default async function (req) {
       return Response.json({ error: 'No signed-up member uses that email address.' }, { status: 404 });
     }
 
-    await setAllFeatures(base44, userId, grant);
-    console.log('all-features override', grant ? 'granted' : 'revoked', 'for', email);
+    await setFullUnlock(base44, userId, grant);
+    console.log('tester unlock', grant ? 'granted' : 'revoked', 'for', email);
 
     return Response.json({ ok: true, email, user_id: userId, all_features: grant });
   } catch (error) {
