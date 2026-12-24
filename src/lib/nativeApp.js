@@ -8,6 +8,24 @@
 // wrong "native" answer only hides the buy buttons from a real browser.
 const FORCED_KEY = "lb_native_app";
 
+// Whether this really is the installed store build. A browser — including the
+// one a social app opens a link in — has none of these bridges, however its
+// user agent is dressed up, so anything that must never be hidden from a
+// visitor (the store badges, for instance) is gated on this rather than on the
+// conservative answer above.
+export function isInstalledApp() {
+  if (typeof window === "undefined") return false;
+  if (window.Capacitor || window.cordova || window.ReactNativeWebView) return true;
+  if (window.LiesBusterStore || window.LiesBusterKeyboard || window.LiesBusterOneTap) return true;
+  if (window.base44App?.platform) return true;
+  try {
+    if (localStorage.getItem(FORCED_KEY) === "1") return true;
+  } catch (e) {
+    // Blocked storage: no flag, so it is a browser.
+  }
+  return false;
+}
+
 export function isNativeMobileApp() {
   if (typeof window === "undefined" || !navigator) return false;
 

@@ -67,7 +67,7 @@ const MilestoneRewardPopup = lazyWithRetry(() => import("@/components/MilestoneR
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { useAuth } from "@/lib/AuthContext";
 import { getAccessStatus, allFeaturesUnlocked, hasAccess, astroGiftUnlocked } from "@/lib/accessCheck";
-import { isNativeMobileApp } from "@/lib/nativeApp";
+import { isNativeMobileApp, isInstalledApp } from "@/lib/nativeApp";
 import { onPromoIntent, readPromoPlan } from "@/lib/promoPurchase";
 import { onSharedText, takeSharedText } from "@/lib/shareHandoff";
 import { playClickSound } from "@/lib/clickSound";
@@ -261,6 +261,10 @@ export default function Home() {
   const queryClient = useQueryClient();
   // Running inside the iOS / Android build: no checkout exists there.
   const native = isNativeMobileApp();
+  // A real shell, for the things a visitor must always be given: the store
+  // badges stay on the page in every browser, including the one a social app
+  // opens a link in.
+  const installed = isInstalledApp();
   // A visitor with no account. The whole app is theirs to use: the only things
   // that need an account are their own records — saved history, the community —
   // so the ask appears there and nowhere earlier.
@@ -1233,7 +1237,7 @@ export default function Home() {
             verdict where it competed with the reading. Hidden inside the store
             build itself: asking someone who just installed the app from the App
             Store to download it again is what made this badge absurd. */}
-        {!native && (
+        {!installed && (
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
             <AppStoreBadge />
             <GooglePlayBadge />
