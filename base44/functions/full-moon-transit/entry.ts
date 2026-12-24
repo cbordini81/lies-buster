@@ -183,7 +183,9 @@ export default async function(req) {
     // search starts a little over two lunations back so those two are always
     // found, whichever point of the cycle today falls on.
     const nowJD = julianDay(DateTime.utc());
-    const allJDs = findFullMoons(nowJD - 65, 18);
+    // 16 is enough for any alignment: the 65-day window holds at most three
+    // full moons, and twelve more are needed after today.
+    const allJDs = findFullMoons(nowJD - 65, 16);
     const pastJDs = allJDs.filter((jd) => jd < nowJD).slice(-2);
     const fmJDs = [...pastJDs, ...allJDs.filter((jd) => jd >= nowJD).slice(0, 12)];
 
@@ -229,7 +231,7 @@ export default async function(req) {
     // integration-credit cost. The backend returns chart data only.
     fullMoons.forEach((fm) => { fm.interpretation = ''; });
 
-    return Response.json({ natal, fullMoons });
+    return Response.json({ natal, fullMoons, upcomingStart: pastJDs.length });
   } catch (error) {
     console.error('full-moon-transit error:', error);
     return Response.json({ error: error.message }, { status: 500 });

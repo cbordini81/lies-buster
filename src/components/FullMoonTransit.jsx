@@ -69,7 +69,8 @@ const ordinal_es = (n) => {
 const TEXT = {
   en: {
     title: "The Lunar Path",
-    selector: "The Next Twelve Full Moons",
+    selector: "The Last Two Moons and the Next Twelve",
+    passed: "already passed",
     moonIn: "Full Moon in",
     housePlacement: "House Placement",
     aspects: "Aspects the full moon forms to your natal planets & angles",
@@ -82,7 +83,8 @@ const TEXT = {
   },
   it: {
     title: "Il Sentiero Lunare",
-    selector: "I Prossimi Dodici Pleniluni",
+    selector: "Gli Ultimi Due Pleniluni e i Prossimi Dodici",
+    passed: "già passato",
     moonIn: "Plenilunio in",
     housePlacement: "Posizione nella Casa",
     aspects: "Aspetti che il plenilunio forma ai tuoi pianeti e angoli natali",
@@ -95,7 +97,8 @@ const TEXT = {
   },
   es: {
     title: "El Sendero Lunar",
-    selector: "Las Próximas Doce Lunas Llenas",
+    selector: "Las Dos Últimas Lunas Llenas y las Próximas Doce",
+    passed: "ya pasada",
     moonIn: "Plenilunio en",
     housePlacement: "Posición en la Casa",
     aspects: "Aspectos que el plenilunio forma a tus planetas y ángulos natales",
@@ -208,6 +211,10 @@ export default function FullMoonTransit({ analysisTotalCount, allFeaturesUnlocke
         setError(refusalText(res.data.error, lang));
       } else {
         setData(res.data);
+        // The two moons that have already closed open the strip; the reading
+        // starts on the first one still to come.
+        const start = res.data?.upcomingStart ?? 0;
+        setSelectedIdx(start < (res.data?.fullMoons?.length || 0) ? start : 0);
       }
     } catch (e) {
       const status = e?.response?.status || e?.status;
@@ -381,30 +388,48 @@ export default function FullMoonTransit({ analysisTotalCount, allFeaturesUnlocke
 
       {!loading && data && (
         <div className="mt-6 space-y-5">
-          {/* Which of the next twelve moons is being read */}
+          {/* Which moon is being read: the two already passed, then those to come */}
           <FullMoonCard tint className="px-4 sm:px-5 py-5">
             <SectionLabel icon={Calendar}>{L.selector}</SectionLabel>
             <div className="flex gap-1.5 overflow-x-auto no-scrollbar -mx-1 px-1">
               {fullMoons.map((fm, i) => {
                 const active = selectedIdx === i;
+                // The two moons that have already closed stand first, and a
+                // hairline marks where "now" falls between them and the ones
+                // still to come.
+                const marksNow = !fm.past && i > 0 && fullMoons[i - 1]?.past;
                 return (
-                  <button
-                    key={i}
-                    onClick={() => setSelectedIdx(i)}
-                    className="shrink-0 rounded-xl px-3 py-2 text-center transition border"
-                    style={
-                      active
-                        ? { borderColor: GOLD, background: "#f9fbfd", boxShadow: "0 1px 2px rgba(42,35,28,0.05)" }
-                        : { borderColor: "transparent", background: "transparent" }
-                    }
-                  >
-                    <p className="text-[11px] font-semibold whitespace-nowrap" style={{ fontFamily: SERIF, color: active ? INK : MUTE }}>
-                      {fm.dateLabel}
-                    </p>
-                    <p className="text-[10px] mt-0.5 whitespace-nowrap" style={{ fontFamily: SERIF, color: active ? PLUM : MUTE }}>
-                      {ZODIAC_GLYPH[fm.moonSign]} {signName(fm.moonSign, lang)}
-                    </p>
-                  </button>
+                  <React.Fragment key={i}>
+                    {marksNow && (
+                      <span
+                        aria-hidden="true"
+                        className="shrink-0 self-stretch my-1 w-px"
+                        style={{ background: EDGE }}
+                      />
+                    )}
+                    <button
+                      onClick={() => setSelectedIdx(i)}
+                      className="shrink-0 rounded-xl px-3 py-2 text-center transition border"
+                      style={
+                        active
+                          ? { borderColor: GOLD, background: "#f9fbfd", boxShadow: "0 1px 2px rgba(42,35,28,0.05)" }
+                          : { borderColor: "transparent", background: "transparent" }
+                      }
+                    >
+                      <p
+                        className="text-[11px] font-semibold whitespace-nowrap"
+                        style={{ fontFamily: SERIF, color: active ? INK : MUTE, opacity: fm.past && !active ? 0.6 : 1 }}
+                      >
+                        {fm.dateLabel}
+                      </p>
+                      <p
+                        className="text-[10px] mt-0.5 whitespace-nowrap"
+                        style={{ fontFamily: SERIF, color: active ? PLUM : MUTE, opacity: fm.past && !active ? 0.6 : 1 }}
+                      >
+                        {ZODIAC_GLYPH[fm.moonSign]} {signName(fm.moonSign, lang)}
+                      </p>
+                    </button>
+                  </React.Fragment>
                 );
               })}
             </div>
@@ -420,6 +445,7 @@ export default function FullMoonTransit({ analysisTotalCount, allFeaturesUnlocke
                   </p>
                   <p className="text-[11px] italic mt-1" style={{ fontFamily: SERIF, color: MUTE }}>
                     {selected.dateLabel} — {L.illuminating(selected.house)}
+                    {selected.past && ` (${L.passed})`}
                   </p>
                 </div>
                 <FullMoonWheel natal={data.natal} fullMoon={selected} />
