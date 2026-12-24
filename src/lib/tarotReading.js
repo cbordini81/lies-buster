@@ -12,6 +12,11 @@ import { selectMagicLunaOverview } from "@/lib/magicLunaOverviews";
 import { selectAuntyJennyOverview } from "@/lib/auntyJennyOverviews";
 import { selectOrionOverview } from "@/lib/orionOverviews";
 import { positionLabel } from "@/lib/tarotLabels";
+import {
+  detectSubject,
+  composeThirdPartyReading,
+  composeThirdPartyFollowUp
+} from "@/lib/tarotThirdParty";
 import { ES_MAJOR } from "@/lib/i18n/tarot/esMajor";
 import { ES_ANGEL } from "@/lib/i18n/tarot/esAngel";
 import { ES_VOICES } from "@/lib/i18n/tarot/esVoices";
@@ -219,6 +224,26 @@ export function composeReading(question, deckKey, spreadType, cards, lang) {
   const voiceKey = VOICES[deckKey] ? deckKey : "riderwaite";
   const voice = VOICES[voiceKey];
 
+  // A question about someone else is answered about them. Everything below
+  // speaks to the person asking, so it is the wrong voice for "what is Jaz
+  // feeling" — that reading came back describing the querent.
+  const subject = detectSubject(question);
+  if (subject) {
+    return composeThirdPartyReading({
+      name: subject,
+      lang: resolveLang(lang),
+      cards: cards.map((c) => ({
+        name: c.name,
+        position: c.position || "",
+        // The position is an English key in the deck; the sentence around it
+        // is not.
+        positionLabel: positionLabel(c.position || "", resolveLang(lang)),
+        orientation: c.orientation || "upright",
+        essence: lookupCard(c, lang).essence
+      }))
+    });
+  }
+
   const overview = composeOverview(voice, question, cards, spreadType, lang);
   const cardInterps = cards.map((c) => ({
     position: c.position || "",
@@ -236,6 +261,19 @@ export function composeFollowUp(question, followUpQuestion, card, context, deckK
   const voice = VOICES[deckKey] || VOICES.riderwaite;
   const l = resolveLang(lang);
   const meaning = lookupCard(card, lang);
+
+  // Same rule as the full reading: a follow-up that names someone else, or
+  // follows a question that did, is answered about that person.
+  const subject = detectSubject(followUpQuestion) || detectSubject(question);
+  if (subject) {
+    return composeThirdPartyFollowUp({
+      name: subject,
+      card,
+      essence: meaning.essence,
+      followUpQuestion: followUpQuestion || question,
+      lang: l
+    });
+  }
   const isReversed = card.orientation === "reversed";
   const body = isReversed && meaning.reversed ? meaning.reversed : meaning.upright;
 
