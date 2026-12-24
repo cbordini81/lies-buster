@@ -21,7 +21,6 @@ const COPY = {
     share: "You can share any message straight in from any app, and it lands here.",
     keyboard: "You can type with the Lies Buster keyboard in any chat, and the message comes here ready to read.",
     keyboardBtn: "Turn on the keyboard",
-    check: "Check this build",
     allow: "Allow Lies Buster",
     steps: [
       "iPhone: Settings → General → Keyboard → Keyboards → Add New Keyboard → Lies Buster, then allow Full Access.",
@@ -55,7 +54,6 @@ const COPY = {
     share: "Puoi condividere qualsiasi messaggio direttamente da qualsiasi app: arriva qui.",
     keyboard: "Puoi scrivere con la tastiera Lies Buster in ogni chat: il messaggio arriva qui, pronto da leggere.",
     keyboardBtn: "Attiva la tastiera",
-    check: "Controlla questa versione",
     allow: "Consenti Lies Buster",
     steps: [
       "iPhone: Impostazioni → Generali → Tastiera → Tastiere → Aggiungi nuova tastiera → Lies Buster, poi consenti Accesso completo.",
@@ -89,7 +87,6 @@ const COPY = {
     share: "Puedes compartir cualquier mensaje directamente desde cualquier app: llega aquí.",
     keyboard: "Puedes escribir con el teclado de Lies Buster en cualquier chat: el mensaje llega aquí, listo para leer.",
     keyboardBtn: "Activar el teclado",
-    check: "Comprobar esta versión",
     allow: "Permitir Lies Buster",
     steps: [
       "iPhone: Ajustes → General → Teclado → Teclados → Añadir nuevo teclado → Lies Buster, y luego permite Acceso completo.",
@@ -272,19 +269,6 @@ export default function OneTapPanel() {
                 </ul>
               )}
             </>
-          )}
-          {/* One tap, and the phone answers for itself: the shell reads its own
-              installed bundle and says whether this build carries the share
-              entry, its rule, and which version is on the phone. Nothing in
-              Settings, Xcode or the developer portal shows that. The link is the
-              app's own scheme, so it comes straight back into the app. */}
-          {native && (
-            <a
-              href="liesbuster://diag"
-              className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-neutral-700 px-3 py-1.5 text-[12px] font-medium text-neutral-300 transition hover:border-gold/60 hover:text-gold-light active:scale-95"
-            >
-              {text.check}
-            </a>
           )}
         </div>
       </div>
