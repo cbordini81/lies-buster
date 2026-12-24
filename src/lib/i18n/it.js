@@ -22,7 +22,7 @@ const it = {
 
   // Analyze tab
   "analyze.heading": "La verità sta tra le righe",
-  "analyze.subheading": "5 team, 125 anni in totale. Lascia che lavorino per te.",
+  "analyze.subheading": "5 squadre, 125 anni in totale. Lascia che lavorino per te.",
   "analyze.whoWrote": "Chi ha scritto questo messaggio? (facoltativo)",
   "analyze.whoPlaceholder": "es. Marco, Giulia…",
   "analyze.textPlaceholder": "Incolla o scrivi qui il testo…",
@@ -54,7 +54,7 @@ const it = {
   "history.selected": "{n}/2 selezionate",
   "history.compareHeading": "Confronto fianco a fianco",
   "history.empty.title": "Nessuna analisi salvata",
-  "history.empty.body": "Esegui un'analizia dalla scheda Analizza e verrà salvata qui automaticamente.",
+  "history.empty.body": "Esegui un'analisi dalla scheda Analizza e verrà salvata qui automaticamente.",
 
   // Analysis results
   "results.assessment": "Valutazione",
@@ -70,8 +70,8 @@ const it = {
 
   // Why verdict
   "why.title": "Perché questo verdetto?",
-  "why.description": "Otteni una spiegazione chiara dei segnali d'inganno trovati.",
-  "why.descriptionIt": "Otteni una spiegazione chiara dei segnali d'inganno trovati.",
+  "why.description": "Ottieni una spiegazione chiara dei segnali d'inganno trovati.",
+  "why.descriptionIt": "Ottieni una spiegazione chiara, in italiano semplice, dei segnali d'inganno trovati.",
   "why.explain": "Spiega",
   "why.analyzing": "Analisi in corso…",
   "why.show": "Mostra",
@@ -127,7 +127,7 @@ const it = {
   "tarot.deckLabel": "Scegli un mazzo",
   "tarot.deck.riderwaite": "Lascia che la mia voce calda e concreta ti guidi verso intuizioni pratiche",
   "tarot.deck.thoth": "I miei poteri sono tuoi, guardiamo nei segreti più profondi dell'anima",
-  "tarot.deck.marseille": "Non importa quanto sembri brutto, troveremo insieme la luce",
+  "tarot.deck.marseille": "Non importa quanto sembri cupo: troveremo insieme la luce",
   "tarot.deck.angel": "Gli angeli e le stelle ti condurranno alla tua vera casa",
   "tarot.readerLabel": "Scegli un lettore",
   "tarot.spreadLabel": "Scegli una stesa",
@@ -147,7 +147,7 @@ const it = {
   // Astro
   "astro.heading": "Lettura Astro",
   "astro.subheading": "Le stelle hanno storie da raccontare su di te.",
-  "astro.mode.natal": "Natale",
+  "astro.mode.natal": "Tema natale",
   "astro.mode.synastry": "Sinastria",
   "astro.yourName": "Il tuo nome",
   "astro.yourDate": "La tua data di nascita",
@@ -186,7 +186,7 @@ const it = {
   "twinflames.generate": "Genera lettura",
   "twinflames.generating": "Lettura delle fiamme…",
   "twinflames.download": "Scarica",
-  "twinflames.sealed": "Twin Flames si apre a 250 analisi — continua ad analizzare e le fiamme si avvicinano.",
+  "twinflames.sealed": "Fiamme Gemelle si apre a 250 analisi — continua ad analizzare e le fiamme si avvicinano.",
   "twinflames.needDates": "Entrambe le date di nascita devono essere valide per leggere il legame.",
   "twinflames.needPlaces": "Tocca la città corrispondente nell'elenco sotto ogni Luogo di nascita: digitare il nome non conferma la posizione.",
   "twinflames.error": "Non è stato possibile leggere il legame ora. Riprova.",
@@ -222,7 +222,7 @@ const it = {
   "community.threadsEmpty": "Nessuna discussione ancora — inizia la conversazione.",
 
   // Plans
-  "plans.heading": "Piani",
+  "plans.heading": "Piani e prezzi",
   "plans.subheading": "Scegli il piano adatto al tuo percorso.",
   "plans.weekly": "Settimanale",
   "plans.monthly": "Mensile",
@@ -231,13 +231,13 @@ const it = {
   "plans.currentPlan": "Piano attuale",
   "plans.perWeek": "/settimana",
   "plans.perMonth": "/mese",
-  "plans.onePayment": " un unico pagamento",
+  "plans.onePayment": " in un unico pagamento",
   "plans.perYear": "/anno",
   "plans.trialConverts": "Gratis fino al {date}. Se ti abboni ora, paghi {price}{period} solo dopo quella data.",
   "plans.promo": "Codice promozionale",
   "plans.apply": "Applica",
   "plans.currency": "Valuta",
-  "plans.cancel": "Cancella in qualsiasi momento",
+  "plans.cancel": "Disdici quando vuoi",
 
   // Expert opinion
   "expert.label": "Parere dell'esperto",
@@ -275,7 +275,7 @@ const it = {
   "profile.deleteAccountDone": "Il tuo account è stato eliminato",
   "profile.deleteAccountSigningOut": "Disconnessione in corso…",
   "profile.accountSection": "Account",
-  "profile.signedInAs": "Connesso come",
+  "profile.signedInAs": "Accesso come",
   "profile.elevationsEarned": "Elevazioni ottenute",
   "profile.uploadPhoto": "Carica foto",
   "profile.chooseName": "Scegli il tuo nome",
@@ -322,7 +322,7 @@ const it = {
   "preview.title": "Il Calcolo dell'Astrologo",
   "preview.gift": "Un dono per chi ha percorso l'antica strada delle venti analisi.",
   "preview.unlocksAt": "Questa lettura si sblocca a 20 analisi — nessun credito, nessun costo aggiuntivo",
-  "preview.walkRoad": "Percorri l'antica strada — completa altri {n} {reckoning} — e le stelle specchieranno ciò che il tuo discernimento ha già svelato.",
+  "preview.walkRoad": "Percorri l'antica strada — completa altre {n} {reckoning} — e le stelle specchieranno ciò che il tuo discernimento ha già svelato.",
   "preview.reckoningSingular": "analisi",
   "preview.reckoningPlural": "analisi",
   "preview.yourJourney": "Il tuo percorso",
@@ -333,7 +333,7 @@ const it = {
   "twinflames.preview.title": "Fiamme Gemelle",
   "twinflames.preview.description": "La lettura astrologica karmica definitiva del contratto animico tra due fiamme — i vertici, i nodi, gli asteroidi del karma e del destino, gli angoli che legano e molto altro. Una vera mappa del vostro percorso divino congiunto.",
   "twinflames.preview.unlocksAt": "Questa lettura si sblocca a 250 analisi — nessun credito, nessun costo aggiuntivo",
-  "twinflames.preview.walkRoad": "Completa altri {n} {reckoning} e la fiamma si accenderà — il tema karmico tra te e la tua fiamma gemella sarà rivelato.",
+  "twinflames.preview.walkRoad": "Completa altre {n} {reckoning} e la fiamma si accenderà — il tema karmico tra te e la tua fiamma gemella sarà rivelato.",
   "twinflames.preview.yourJourney": "Il tuo percorso",
   "twinflames.preview.sealedUntil": "Sigillato fino a 250 analisi",
 
@@ -341,7 +341,7 @@ const it = {
   "soul.preview.title": "Anima",
   "soul.preview.description": "Il tema Draconico dello strato più profondo della tua anima — le memorie karmiche, i doni e i nodi che porti da vite precedenti. Confronta il tuo tema natale con il tema Draconico per vedere cosa la tua anima ha portato in questa vita.",
   "soul.preview.unlocksAt": "Questa lettura si sblocca a 400 analisi — nessun credito, nessun costo aggiuntivo",
-  "soul.preview.walkRoad": "Completa altri {n} {reckoning} e il cancello d'argento si aprirà — lo strato più profondo della tua anima sarà rivelato.",
+  "soul.preview.walkRoad": "Completa altre {n} {reckoning} e il cancello d'argento si aprirà — lo strato più profondo della tua anima sarà rivelato.",
   "soul.preview.yourJourney": "Il tuo percorso",
   "soul.preview.sealedUntil": "Sigillato fino a 400 analisi",
 
@@ -371,7 +371,7 @@ const it = {
 
   // Bunny companion
   "bunny.gift": "Ho un dono per te",
-  "bunny.relax": "lascia rilassare la mente...respira...a volte devi seguire i tuoi piedi e vedere dove ti portano, scegli una Runa",
+  "bunny.relax": "lascia che la mente si rilassi... respira... a volte devi seguire i tuoi piedi e vedere dove ti portano, scegli una Runa",
   "bunny.tapStone": "Tocca una pietra per girarla",
   "bunny.thankYou": "Grazie, piccolino",
 
@@ -429,13 +429,13 @@ const it = {
   // Notification bell
   "notif.title": "Notifiche",
   "notif.empty": "Nessuna notifica per ora.",
-  "notif.reply": "{name} ha risposto al tuo thread",
+  "notif.reply": "{name} ha risposto alla tua discussione",
   "notif.message": "{name} ti ha inviato un messaggio privato",
   "notif.markAll": "Segna tutte come lette",
 
   // Profile / activity
   "profile.backToCommunities": "Torna alle community",
-  "profile.activityHeading": "La tua attività nella community e letture salvate",
+  "profile.activityHeading": "La tua attività nella community e le letture salvate",
   "profile.recentThreads": "Discussioni recenti",
   "profile.noThreads": "Non hai ancora avviato nessuna discussione.",
   "profile.recentReplies": "Risposte recenti",
@@ -478,16 +478,16 @@ const it = {
   "plans.name.yearly": "Annuale",
   "plans.desc.weekly": "Più flessibile",
   "plans.desc.pass": "Un pagamento, una settimana",
-  "plans.desc.monthly": "Più popolare — miglior equilibrio",
-  "plans.desc.yearly": "Miglior valore — risparmia 39%",
+  "plans.desc.monthly": "Il più scelto — il miglior equilibrio",
+  "plans.desc.yearly": "Il miglior rapporto qualità-prezzo — risparmi il 39%",
   "plans.name.pass": "Pass 7 giorni",
   "plans.perPass": "/ 7 giorni",
   "plans.buyPass": "Acquista il pass",
   "plans.badge.popular": "Il più scelto",
   "plans.feature.passNoRenewal": "7 giorni di accesso, senza rinnovo automatico",
   "plans.trial.weekly": "Prima settimana gratis",
-  "plans.trial.billingStart": "Poi {price} a settimana, cancella quando vuoi",
-  "plans.trial.then": "Poi {price}, cancella quando vuoi",
+  "plans.trial.billingStart": "Poi {price} a settimana, disdici quando vuoi",
+  "plans.trial.then": "Poi {price}, disdici quando vuoi",
   "plans.trial.planSeparate": "La settimana gratuita del piano, separata dalla prova dell'app.",
   "plans.trial.repeat": "La settimana gratuita di questo piano è già stata usata, quindi l'addebito inizia oggi",
 
@@ -499,10 +499,10 @@ const it = {
   "trial.status.noCharge": "Alla scadenza non viene addebitato nulla e puoi abbonarti quando vuoi per continuare.",
   "trial.status.expiredTitle": "La tua prova gratuita è terminata",
   "trial.status.expiredOn": "Terminata il {date}, senza alcun addebito.",
-  "trial.status.expiredBody": "Scegli uno degli abbonamenti per continuare a usare le funzioni dell'app. Fino ad allora l'app resta aperta da consultare e la community è sempre lì per te.",
+  "trial.status.expiredBody": "Scegli uno degli abbonamenti per continuare a usare le funzioni dell'app. Fino ad allora l'app resta consultabile e la community è sempre lì per te.",
   "trial.status.passEndedTitle": "Il tuo pass di 7 giorni è terminato",
   "trial.status.passEndedOn": "È scaduto il {date}. Non si rinnova, quindi non è stato addebitato altro.",
-  "trial.status.passEndedBody": "Scegli un abbonamento per tenere aperte tutte le funzioni. Fino ad allora l'app resta aperta da consultare e la community è sempre lì per te.",
+  "trial.status.passEndedBody": "Scegli un abbonamento per tenere aperte tutte le funzioni. Fino ad allora l'app resta consultabile e la community è sempre lì per te.",
   "trial.status.seePlans": "Vedi i piani",
   "trial.status.support": "Serve ancora aiuto? Contatta l'assistenza",
   "plans.badge.50off": "50% di sconto",
@@ -513,13 +513,13 @@ const it = {
   "plans.feature.community": "Accesso completo alla bacheca della community",
   "plans.feature.weekTrial": "Paghi settimana per settimana",
   "plans.feature.save50": "Circa metà del costo dei pass settimanali",
-  "plans.feature.save58": "Risparmia 39% rispetto al mensile",
+  "plans.feature.save58": "Risparmi il 39% rispetto al mensile",
   "plans.feature.priority": "Supporto prioritario",
-  "plans.feature.cancel": "Cancella in qualsiasi momento",
+  "plans.feature.cancel": "Disdici quando vuoi",
 
   // Plans — additional
   "plans.choosePlan": "Scegli il tuo piano",
-  "plans.unlockUnlimited": "Sblocca analisi illimitate di inganno e comportamento. Cancella in qualsiasi momento.",
+  "plans.unlockUnlimited": "Sblocca analisi illimitate di inganno e comportamento. Disdici quando vuoi.",
   "plans.paypalOnly": "PayPal è disponibile solo per pagamenti in USD.",
   "plans.allowPopups": "Consenti i popup per continuare al checkout.",
   "plans.paypalError": "Impossibile aprire il checkout PayPal. Riprova.",
@@ -529,9 +529,9 @@ const it = {
   "plans.alreadySubscribed": "Hai già un abbonamento attivo.",
   "plans.paypal": "PayPal",
   "plans.paypalTrial": "Prima settimana gratis con PayPal, poi {price} a settimana.",
-  "plans.codeApplied": "Il codice \"{code}\" verrà applicato al checkout →",
-  "plans.allPrices": "Tutti i prezzi sono in {currency}. Checkout sicuro powered by Stripe.",
-  "plans.autoRenew": "Gli abbonamenti si rinnovano automaticamente se non cancellati. Gestisci o cancella il tuo abbonamento in qualsiasi momento dalle impostazioni del tuo account o tramite Stripe. Prezzi e disponibilità sono soggetti a cambiamenti. Lies Buster è fornito solo a scopo informativo e non costituisce consulenza legale, medica o professionale.",
+  "plans.codeApplied": "Il codice \"{code}\" verrà applicato al pagamento →",
+  "plans.allPrices": "Tutti i prezzi sono in {currency}. Pagamento sicuro con Stripe.",
+  "plans.autoRenew": "Gli abbonamenti si rinnovano automaticamente se non disdetti. Gestisci o disdici il tuo abbonamento in qualsiasi momento dalle impostazioni del tuo account o tramite Stripe. Prezzi e disponibilità sono soggetti a cambiamenti. Lies Buster è fornito solo a scopo informativo e non costituisce consulenza legale, medica o professionale.",
   "plans.feature.unlimitedFeatures": "Uso illimitato delle funzionalità di nuova generazione",
 
   // Tarot — additional
@@ -546,7 +546,7 @@ const it = {
   "tarot.followUpError": "La carta non può essere letta in questo momento.",
 
   // Profile — additional
-  "profile.supportInbox": "Posta supporto",
+  "profile.supportInbox": "Posta di supporto",
 
   // Soul tab
   "tab.soul": "Anima",
@@ -593,7 +593,7 @@ const it = {
   "paywall.feature5": "Accesso completo alla bacheca della community",
   "paywall.feature6": "Strumenti Astro, Fiamme Gemelle e Luna Piena",
   "paywall.continue": "Continua al sito web",
-  "paywall.opensInBrowser": "Si apre nel tuo browser. Cancella in qualsiasi momento.",
+  "paywall.opensInBrowser": "Si apre nel tuo browser. Disdici quando vuoi.",
   "nativeEnded.heading": "La tua prova è terminata",
   "nativeEnded.body": "La tua prova è terminata. Scegli un piano in questa schermata, oppure ripristina un abbonamento che hai già.",
   "nativeEnded.startHeading": "La tua settimana gratuita inizia qui",
