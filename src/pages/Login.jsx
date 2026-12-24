@@ -11,8 +11,13 @@ import GoogleIcon from "@/components/GoogleIcon";
 import AppleIcon from "@/components/AppleIcon";
 import { safeReturnTo } from "@/lib/authReturnTo";
 import { isNativeMobileApp } from "@/lib/nativeApp";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 export default function Login() {
+  // The door of the app speaks the language the visitor chose, like every
+  // screen behind it.
+  const { lang, t } = useLanguage();
+  const and = lang === "it" ? "e" : lang === "es" ? "y" : "and";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -33,7 +38,7 @@ export default function Login() {
       await base44.auth.loginViaEmailPassword(email, password);
       window.location.href = returnTo;
     } catch (err) {
-      setError(err.message || "Invalid email or password");
+      setError(err.message || t("auth.invalidCredentials"));
     } finally {
       setLoading(false);
     }
@@ -50,16 +55,16 @@ export default function Login() {
   return localize(
     <AuthLayout
       icon={LogIn}
-      title="Welcome back"
-      subtitle="Log in to your account"
+      title={t("auth.welcomeBack")}
+      subtitle={t("auth.welcomeBackSub")}
       footer={
         <>
-          Don't have an account?{" "}
+          {t("auth.noAccount")}{" "}
           <Link
             to={"/register" + (returnTo !== "/" ? "?returnTo=" + encodeURIComponent(returnTo) : "")}
             className="text-primary font-medium hover:underline"
           >
-            Create one
+            {t("auth.createOne")}
           </Link>
         </>
       }
@@ -73,7 +78,7 @@ export default function Login() {
               onClick={handleGoogle}
             >
               <GoogleIcon className="w-5 h-5 mr-2" />
-              Continue with Google
+              {t("auth.continueGoogle")}
             </Button>
             <Button
               variant="outline"
@@ -81,10 +86,10 @@ export default function Login() {
               onClick={handleApple}
             >
               <AppleIcon className="w-5 h-5 mr-2" />
-              Continue with Apple
+              {t("auth.continueApple")}
             </Button>
             <p className="text-[11px] leading-relaxed text-muted-foreground text-center px-1">
-              Apple may ask you to confirm on your iPhone. That step signs you in with your Apple ID.
+              {t("auth.appleNote")}
             </p>
           </div>
 
@@ -93,7 +98,7 @@ export default function Login() {
               <div className="w-full border-t border-border" />
             </div>
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-card px-3 text-muted-foreground">or</span>
+              <span className="bg-card px-3 text-muted-foreground">{t("auth.or")}</span>
             </div>
           </div>
         </>
@@ -107,7 +112,7 @@ export default function Login() {
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="email">Email</Label>
+          <Label htmlFor="email">{t("auth.email")}</Label>
           <div className="relative">
             <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
             <Input
@@ -124,9 +129,9 @@ export default function Login() {
         </div>
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <Label htmlFor="password">Password</Label>
+            <Label htmlFor="password">{t("auth.password")}</Label>
             <Link to="/forgot-password" className="text-xs text-primary hover:underline">
-              Forgot password?
+              {t("auth.forgot")}
             </Link>
           </div>
           <div className="relative">
@@ -147,10 +152,10 @@ export default function Login() {
           {loading ? (
             <>
               <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-              Logging in...
+              {t("auth.loggingIn")}
             </>
           ) : (
-            "Log in"
+            t("auth.logIn")
           )}
         </Button>
       </form>
@@ -160,13 +165,13 @@ export default function Login() {
           screen does. A new member must never reach the app with no record that
           the Terms and Privacy Policy were accepted. */}
       <p className="mt-5 text-[11px] leading-relaxed text-muted-foreground text-center px-1">
-        By continuing, you agree to our{" "}
+        {t("auth.termsIntro")}{" "}
         <Link to="/terms" className="text-primary hover:underline underline-offset-2">
-          Terms of Use
+          {t("auth.termsOfUse")}
         </Link>{" "}
-        and{" "}
+        {and}{" "}
         <Link to="/privacy" className="text-primary hover:underline underline-offset-2">
-          Privacy Policy
+          {t("auth.privacyPolicy")}
         </Link>
         .
       </p>
