@@ -69,7 +69,7 @@ const ordinal_es = (n) => {
 const TEXT = {
   en: {
     title: "The Lunar Path",
-    selector: "The Last Two Moons and the Next Twelve",
+    selector: "The Last Twelve Moons and the Next Twelve",
     passed: "already passed",
     moonIn: "Full Moon in",
     housePlacement: "House Placement",
@@ -83,7 +83,7 @@ const TEXT = {
   },
   it: {
     title: "Il Sentiero Lunare",
-    selector: "Gli Ultimi Due Pleniluni e i Prossimi Dodici",
+    selector: "Gli Ultimi Dodici Pleniluni e i Prossimi Dodici",
     passed: "già passato",
     moonIn: "Plenilunio in",
     housePlacement: "Posizione nella Casa",
@@ -97,7 +97,7 @@ const TEXT = {
   },
   es: {
     title: "El Sendero Lunar",
-    selector: "Las Dos Últimas Lunas Llenas y las Próximas Doce",
+    selector: "Las Doce Últimas Lunas Llenas y las Próximas Doce",
     passed: "ya pasada",
     moonIn: "Plenilunio en",
     housePlacement: "Posición en la Casa",
@@ -388,13 +388,13 @@ export default function FullMoonTransit({ analysisTotalCount, allFeaturesUnlocke
 
       {!loading && data && (
         <div className="mt-6 space-y-5">
-          {/* Which moon is being read: the two already passed, then those to come */}
+          {/* Which moon is being read: the year already passed, then those to come */}
           <FullMoonCard tint className="px-4 sm:px-5 py-5">
             <SectionLabel icon={Calendar}>{L.selector}</SectionLabel>
             <div className="flex gap-1.5 overflow-x-auto no-scrollbar -mx-1 px-1">
               {fullMoons.map((fm, i) => {
                 const active = selectedIdx === i;
-                // The two moons that have already closed stand first, and a
+                // The moons that have already closed stand first, and a
                 // hairline marks where "now" falls between them and the ones
                 // still to come.
                 const marksNow = !fm.past && i > 0 && fullMoons[i - 1]?.past;

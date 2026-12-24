@@ -119,7 +119,9 @@ function findFullMoons(startJD, count) {
   const step = 0.25; // 6-hour steps — elongation changes ~12°/day, so we won't skip 180°
   let jd = startJD;
   let prevElong = rev(planetLongitude('Moon', jd) - planetLongitude('Sun', jd));
-  let safety = 3000;
+  // The lunar path now reaches a full year back, so the walk covers about two
+  // and a half years of steps.
+  let safety = 6000;
 
   while (fullMoons.length < count && safety-- > 0) {
     jd += step;
@@ -176,17 +178,16 @@ export default async function(req) {
     // Compute the natal chart
     const natal = await computeChart(person);
 
-    // The two full moons that closed just before today, then the next twelve.
-    // Both are read exactly the same way — the Moon's sign, the natal house it
-    // lights up and the aspects it made — so a member can look back at what the
-    // last two moons were asking of them before reading what comes next. The
-    // search starts a little over two lunations back so those two are always
-    // found, whichever point of the cycle today falls on.
+    // The twelve full moons that closed before today, then the next twelve.
+    // All are read exactly the same way — the Moon's sign, the natal house it
+    // lights up and the aspects it made — so a member can look back over the
+    // whole year behind them before reading what comes next. The search starts
+    // a little over twelve lunations back so those twelve are always found,
+    // whichever point of the cycle today falls on.
     const nowJD = julianDay(DateTime.utc());
-    // 16 is enough for any alignment: the 65-day window holds at most three
-    // full moons, and twelve more are needed after today.
-    const allJDs = findFullMoons(nowJD - 65, 16);
-    const pastJDs = allJDs.filter((jd) => jd < nowJD).slice(-2);
+    // 27 covers the 13 the year-long window can hold plus the twelve to come.
+    const allJDs = findFullMoons(nowJD - 380, 27);
+    const pastJDs = allJDs.filter((jd) => jd < nowJD).slice(-12);
     const fmJDs = [...pastJDs, ...allJDs.filter((jd) => jd >= nowJD).slice(0, 12)];
 
     // For each full moon: position, house in the NATAL chart, aspects to natal planets.
