@@ -2,33 +2,19 @@ import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { Check, Loader2, Trash2 } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 // Part of the member's data, deleted on request, with the account left open.
 // Each category is deleted server-side, scoped to the signed-in member.
 const CATEGORIES = [
-  {
-    key: "analyses",
-    label: "Saved analyses",
-    detail: "Every message you submitted for analysis, and the result saved with it.",
-  },
-  {
-    key: "readings",
-    label: "Readings and daily briefs",
-    detail: "Your saved tarot readings and the daily guidance written for you.",
-  },
-  {
-    key: "birth_details",
-    label: "Birth details",
-    detail: "The date, time and place of birth kept on your profile.",
-  },
-  {
-    key: "community",
-    label: "Community posts and messages",
-    detail: "Threads you started, your replies, the private messages you sent, and your notifications.",
-  },
+  { key: "analyses", labelKey: "data.analyses", detailKey: "data.analysesDetail" },
+  { key: "readings", labelKey: "data.readings", detailKey: "data.readingsDetail" },
+  { key: "birth_details", labelKey: "data.birth", detailKey: "data.birthDetail" },
+  { key: "community", labelKey: "data.community", detailKey: "data.communityDetail" },
 ];
 
 export default function DeleteMyData() {
+  const { t } = useLanguage();
   const { refreshUser } = useAuth();
   const [picked, setPicked] = useState([]);
   const [confirming, setConfirming] = useState(false);
@@ -56,7 +42,7 @@ export default function DeleteMyData() {
       setConfirming(false);
       if (refreshUser) refreshUser();
     } catch (e) {
-      setError("Nothing was deleted. Please try again, or email us instead.");
+      setError(t("data.error"));
     }
     setWorking(false);
   };
@@ -67,11 +53,10 @@ export default function DeleteMyData() {
     <section className="rounded-2xl border border-neutral-800 bg-neutral-900/60 p-5">
       <div className="flex items-center gap-2">
         <Trash2 className="w-4 h-4 text-amber-400" aria-hidden="true" />
-        <h2 className="text-base font-semibold text-white">Delete some of your data</h2>
+        <h2 className="text-base font-semibold text-white">{t("data.heading")}</h2>
       </div>
       <p className="mt-2.5 text-sm leading-relaxed text-neutral-400">
-        You can remove part of what you have saved and keep your account. Choose what to delete —
-        this cannot be undone.
+        {t("data.intro")}
       </p>
 
       <div className="mt-4 space-y-2">
@@ -98,9 +83,9 @@ export default function DeleteMyData() {
                   {active && <Check className="w-3.5 h-3.5 text-neutral-900" />}
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-sm font-semibold text-white">{category.label}</span>
+                  <span className="block text-sm font-semibold text-white">{t(category.labelKey)}</span>
                   <span className="block text-xs leading-relaxed text-neutral-400 mt-0.5">
-                    {category.detail}
+                    {t(category.detailKey)}
                   </span>
                 </span>
               </div>
@@ -113,7 +98,11 @@ export default function DeleteMyData() {
 
       {done && (
         <p className="mt-3 text-sm text-emerald-400">
-          Deleted. {total > 0 ? `${total} item${total === 1 ? "" : "s"} removed` : "Your saved data was cleared"}.
+          {total > 1
+            ? t("data.doneMany", { n: total })
+            : total === 1
+              ? t("data.doneOne")
+              : t("data.doneCleared")}
         </p>
       )}
 
@@ -127,7 +116,7 @@ export default function DeleteMyData() {
               className="inline-flex items-center justify-center rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-500 transition disabled:opacity-60"
             >
               {working ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
-              {working ? "Deleting…" : "Yes, delete these"}
+              {working ? t("data.deleting") : t("data.confirmYes")}
             </button>
             <button
               type="button"
@@ -135,7 +124,7 @@ export default function DeleteMyData() {
               disabled={working}
               className="text-sm text-neutral-400 hover:text-white transition"
             >
-              Cancel
+              {t("profile.cancel")}
             </button>
           </>
         ) : (
@@ -145,7 +134,7 @@ export default function DeleteMyData() {
             disabled={!picked.length || working}
             className="inline-flex items-center justify-center rounded-full border border-neutral-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800 transition disabled:opacity-40"
           >
-            Delete selected data
+            {t("data.deleteSelected")}
           </button>
         )}
       </div>

@@ -392,6 +392,11 @@ const es = {
   "trends.analysisVolume": "Volumen de análisis",
   "trends.reach90": "✦ Alcanza 20 análisis para desbloquear tu lectura astrológica personal gratuita.",
 
+  // El camino (roble, calzada, hitos)
+  "journey.day": "Día {n} de tu camino",
+  "journey.powerStep": "paso de poder",
+  "journey.powerSteps": "pasos de poder",
+
   // Astro reading extras
   "astro.printReading": "Imprimir Lectura",
 
@@ -559,6 +564,25 @@ const es = {
   "support.emailPlaceholder": "tu@ejemplo.com",
   "tab.soul": "Alma",
   "profile.supportInbox": "Bandeja de soporte",
+
+  // Eliminar parte de los propios datos (página de Privacidad)
+  "data.heading": "Elimina parte de tus datos",
+  "data.intro": "Puedes quitar parte de lo que has guardado y mantener tu cuenta. Elige qué eliminar: no se puede deshacer.",
+  "data.analyses": "Análisis guardados",
+  "data.analysesDetail": "Cada mensaje que enviaste para analizar, con el resultado guardado junto a él.",
+  "data.readings": "Lecturas y textos del día",
+  "data.readingsDetail": "Tus lecturas de tarot guardadas y la guía diaria escrita para ti.",
+  "data.birth": "Datos de nacimiento",
+  "data.birthDetail": "La fecha, la hora y el lugar de nacimiento guardados en tu perfil.",
+  "data.community": "Publicaciones y mensajes de la comunidad",
+  "data.communityDetail": "Los hilos que abriste, tus respuestas, los mensajes privados que enviaste y tus notificaciones.",
+  "data.error": "No se eliminó nada. Vuelve a intentarlo o escríbenos.",
+  "data.doneOne": "Eliminado. 1 elemento quitado.",
+  "data.doneMany": "Eliminado. {n} elementos quitados.",
+  "data.doneCleared": "Eliminado. Tus datos guardados se han borrado.",
+  "data.confirmYes": "Sí, elimina estos",
+  "data.deleteSelected": "Eliminar los datos seleccionados",
+  "data.deleting": "Eliminando…",
   "gate.subscribeToContinue": "Suscríbete para continuar",
   "fullmoon.moonRising": "La luna está saliendo…",
   "fullmoon.needValidDate": "Se necesita una fecha de nacimiento válida para trazar el sendero lunar.",
@@ -677,6 +701,9 @@ const es = {
   "auth.createAccount": "Crear cuenta",
   "auth.consent": "He leído y acepto los Términos de uso y la Política de privacidad, incluido cómo se recopila y utiliza mi información.",
   "auth.consentAria": "Acepto los Términos de uso y la Política de privacidad",
+  "consent.lead": "He leído y acepto los",
+  "consent.and": "y la",
+  "consent.tail": ", incluido cómo se recopila y utiliza mi información.",
   "auth.resetTitle": "Restablecer contraseña",
   "auth.resetSub": "Te enviaremos un enlace para restablecerla",
   "auth.backToLogin": "Volver al inicio de sesión",

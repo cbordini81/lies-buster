@@ -384,6 +384,11 @@ const en = {
   "trends.analysisVolume": "Analysis volume",
   "trends.reach90": "✦ Reach 20 analyses to unlock your free personal astro reading.",
 
+  // The journey (oak, road, milestones)
+  "journey.day": "Day {n} of your journey",
+  "journey.powerStep": "power step",
+  "journey.powerSteps": "power steps",
+
   // Astro reading extras
   "astro.printReading": "Print Reading",
 
@@ -548,6 +553,25 @@ const en = {
   // Profile — additional
   "profile.supportInbox": "Support Inbox",
 
+  // Deleting part of one's data (Privacy page)
+  "data.heading": "Delete some of your data",
+  "data.intro": "You can remove part of what you have saved and keep your account. Choose what to delete — this cannot be undone.",
+  "data.analyses": "Saved analyses",
+  "data.analysesDetail": "Every message you submitted for analysis, and the result saved with it.",
+  "data.readings": "Readings and daily briefs",
+  "data.readingsDetail": "Your saved tarot readings and the daily guidance written for you.",
+  "data.birth": "Birth details",
+  "data.birthDetail": "The date, time and place of birth kept on your profile.",
+  "data.community": "Community posts and messages",
+  "data.communityDetail": "Threads you started, your replies, the private messages you sent, and your notifications.",
+  "data.error": "Nothing was deleted. Please try again, or email us instead.",
+  "data.doneOne": "Deleted. 1 item removed.",
+  "data.doneMany": "Deleted. {n} items removed.",
+  "data.doneCleared": "Deleted. Your saved data was cleared.",
+  "data.confirmYes": "Yes, delete these",
+  "data.deleteSelected": "Delete selected data",
+  "data.deleting": "Deleting…",
+
   // Soul tab
   "tab.soul": "Soul",
 
@@ -691,6 +715,9 @@ const en = {
   "auth.createAccount": "Create account",
   "auth.consent": "I have read and agree to the Terms of Use and the Privacy Policy, including how my information is collected and used.",
   "auth.consentAria": "I agree to the Terms of Use and Privacy Policy",
+  "consent.lead": "I have read and agree to the",
+  "consent.and": "and the",
+  "consent.tail": ", including how my information is collected and used.",
   "auth.resetTitle": "Reset password",
   "auth.resetSub": "We'll send you a link to reset it",
   "auth.backToLogin": "Back to log in",

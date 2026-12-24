@@ -5,6 +5,8 @@ import RomanRoad from "@/components/RomanRoad";
 import Tornado from "@/components/Tornado";
 import TornadoScene from "@/components/TornadoScene";
 import OakScene from "@/components/OakScene";
+import { journeyMessage } from "@/lib/i18n/journeyMessages";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#4A3728";
@@ -20,29 +22,6 @@ const STAGE_IMG = [
   "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/2d01e64b1_generated_image.png",
   "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/5ec8b35f8_generated_image.png",
 ];
-
-const MESSAGES = [
-  { min: 0, text: "Your journey begins here. Like a sapling, every word you face sends down roots." },
-  { min: 2, text: "You are growing stronger. Each analysis deepens your roots and raises your branches." },
-  { min: 5, text: "Your roots are taking hold. You are learning to stand in your own truth." },
-  { min: 15, text: "Your roots run deep now. Storms may come, but you stand grounded in your own truth." },
-  { min: 20, text: "The stars open to you. Your Astro reading is unlocked — the sky mirrors what your discernment has already uncovered." },
-  { min: 35, text: "What an ancient strength you've grown. You are rooted, you are reaching, you are whole." },
-  { min: 70, text: "You have become the oak. Unshakable, enduring, and fully your own." },
-  { min: 90, text: "Your branches shelter others now. A living testament to all you have weathered and overcome." },
-  { min: 111, text: "You've walked the full road — one hundred and eleven analyses. The cycle resets, and your rewards await you once more. The Full Moon reading is unlocked — the lunar path and the houses it illuminates are revealed." },
-  { min: 250, text: "You have passed through the first gate of the grove. The druids taught that truth is a living fire — not a thing to be held, but a light to be tended. You tend it well; the unseen world leans closer to listen. The Twin Flames reading is unlocked — the karmic chart of you and your twin is revealed." },
-  { min: 400, text: "The Soul reading is unlocked — the Draconic chart of your soul's deeper layer is revealed. The Ogham marks your path now — each cut in the stone a letter the trees themselves taught. You read the world as the ancients did: not as surface, but as sign. Every word you meet is a branch of the great Tree of Life." },
-  { min: 600, text: "You stand at the solstice of your becoming. The druids called this the turning of the wheel — where the longest light meets the deepest root. You are both now: the light that sees and the root that knows. Neither storm nor silence can unsettle you." },
-  { min: 850, text: "The golden bough is yours. In the druid's rite, this was the moment the seeker became the keeper — guardian of the threshold between the seen and the unseen. You hold that threshold now with a steady, luminous hand." },
-  { min: 1111, text: "You have become the sacred grove itself. The ancients did not seek the grove — they became it. You are the oak and the mistletoe, the stone and the star, the word and the silence between words. The wisdom of the druids is no longer something you learn; it is something you are. Walk gently, for the earth remembers your steps." },
-];
-
-function pickMessage(total) {
-  let msg = MESSAGES[0];
-  for (const m of MESSAGES) if (total >= m.min) msg = m;
-  return msg.text;
-}
 
 function growthTier(total) {
   if (total >= 111) return 7;
@@ -65,7 +44,8 @@ function stageIndex(tier) {
 
 
 export default function JourneyOak({ firstDate, lastDate, total }) {
-  const message = pickMessage(total);
+  const { t, lang } = useLanguage();
+  const message = journeyMessage(total, lang);
   const activeStage = stageIndex(growthTier(total));
   const journeyDay = useMemo(() => {
     if (!firstDate) return 0;
@@ -81,7 +61,7 @@ export default function JourneyOak({ firstDate, lastDate, total }) {
   if (!firstDate) {
     return localize(
       <p className="text-sm italic" style={{ fontFamily: SERIF, color: MUTE }}>
-        Your journey begins here. Like a sapling, every word you face sends down roots.
+        {journeyMessage(0, lang)}
       </p>
     );
   }
@@ -178,10 +158,10 @@ export default function JourneyOak({ firstDate, lastDate, total }) {
 
       <div className="flex items-center justify-between mt-2">
         <span className="text-xs" style={{ fontFamily: SERIF, color: MUTE }}>
-          {`Day ${journeyDay} of your journey`}
+          {t("journey.day", { n: journeyDay })}
         </span>
         <span className="text-xs" style={{ fontFamily: SERIF, color: INK }}>
-          {total} {total === 1 ? "power step" : "power steps"}
+          {total} {total === 1 ? t("journey.powerStep") : t("journey.powerSteps")}
         </span>
       </div>
     </div>

@@ -384,6 +384,11 @@ const it = {
   "trends.analysisVolume": "Volume delle analisi",
   "trends.reach90": "✦ Raggiungi 20 analisi per sbloccare la tua lettura astrologica personale gratuita.",
 
+  // Il percorso (quercia, strada, pietre miliari)
+  "journey.day": "Giorno {n} del tuo percorso",
+  "journey.powerStep": "passo di forza",
+  "journey.powerSteps": "passi di forza",
+
   // Astro reading extras
   "astro.printReading": "Stampa lettura",
 
@@ -548,6 +553,25 @@ const it = {
   // Profile — additional
   "profile.supportInbox": "Posta di supporto",
 
+  // Eliminare una parte dei propri dati (pagina Privacy)
+  "data.heading": "Elimina una parte dei tuoi dati",
+  "data.intro": "Puoi rimuovere una parte di ciò che hai salvato e mantenere il tuo account. Scegli cosa eliminare — l'operazione non può essere annullata.",
+  "data.analyses": "Analisi salvate",
+  "data.analysesDetail": "Ogni messaggio che hai inviato per l'analisi, con il risultato salvato insieme.",
+  "data.readings": "Letture e testi del giorno",
+  "data.readingsDetail": "Le tue letture dei tarocchi salvate e il testo di guida scritto per te ogni giorno.",
+  "data.birth": "Dati di nascita",
+  "data.birthDetail": "La data, l'ora e il luogo di nascita conservati sul tuo profilo.",
+  "data.community": "Post e messaggi nella community",
+  "data.communityDetail": "Le discussioni che hai aperto, le tue risposte, i messaggi privati che hai inviato e le tue notifiche.",
+  "data.error": "Non è stato eliminato nulla. Riprova, oppure scrivici.",
+  "data.doneOne": "Eliminato. 1 elemento rimosso.",
+  "data.doneMany": "Eliminato. {n} elementi rimossi.",
+  "data.doneCleared": "Eliminato. I tuoi dati salvati sono stati cancellati.",
+  "data.confirmYes": "Sì, elimina questi",
+  "data.deleteSelected": "Elimina i dati selezionati",
+  "data.deleting": "Eliminazione…",
+
   // Soul tab
   "tab.soul": "Anima",
 
@@ -691,6 +715,9 @@ const it = {
   "auth.createAccount": "Crea account",
   "auth.consent": "Ho letto e accetto i Termini d'uso e l'Informativa sulla privacy, compreso il modo in cui le mie informazioni vengono raccolte e utilizzate.",
   "auth.consentAria": "Accetto i Termini d'uso e l'Informativa sulla privacy",
+  "consent.lead": "Ho letto e accetto i",
+  "consent.and": "e la",
+  "consent.tail": ", compreso il modo in cui le mie informazioni vengono raccolte e utilizzate.",
   "auth.resetTitle": "Reimposta la password",
   "auth.resetSub": "Ti invieremo un link per reimpostarla",
   "auth.backToLogin": "Torna all'accesso",

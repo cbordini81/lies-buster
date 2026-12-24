@@ -1,5 +1,6 @@
 import React from "react";
 import { Checkbox } from "@/components/ui/checkbox";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 /**
  * The sign-up acceptance the stores and privacy law both expect: a member
@@ -12,31 +13,32 @@ import { Checkbox } from "@/components/ui/checkbox";
  * link also must not tick the box, so only the box itself records the choice.
  */
 export default function ConsentCheckbox({ checked, onCheckedChange, id = "consent" }) {
+  const { t } = useLanguage();
   return (
     <div className="flex items-start gap-2.5 text-left">
       <Checkbox
         id={id}
         checked={checked}
         onCheckedChange={onCheckedChange}
-        aria-label="I agree to the Terms of Use and Privacy Policy"
+        aria-label={t("auth.consentAria")}
         className="mt-0.5 shrink-0"
       />
       <div className="text-xs leading-relaxed text-muted-foreground">
-        I have read and agree to the{" "}
+        {t("consent.lead")}{" "}
         <a
           href="/terms"
           className="text-primary hover:underline underline-offset-2"
         >
-          Terms of Use
+          {t("auth.termsOfUse")}
         </a>{" "}
-        and the{" "}
+        {t("consent.and")}{" "}
         <a
           href="/privacy"
           className="text-primary hover:underline underline-offset-2"
         >
-          Privacy Policy
+          {t("auth.privacyPolicy")}
         </a>
-        , including how my information is collected and used.
+        {t("consent.tail")}
       </div>
     </div>
   );
