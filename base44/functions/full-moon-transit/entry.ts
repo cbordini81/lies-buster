@@ -176,9 +176,16 @@ export default async function(req) {
     // Compute the natal chart
     const natal = await computeChart(person);
 
-    // Find the next 12 full moons from now
+    // The two full moons that closed just before today, then the next twelve.
+    // Both are read exactly the same way — the Moon's sign, the natal house it
+    // lights up and the aspects it made — so a member can look back at what the
+    // last two moons were asking of them before reading what comes next. The
+    // search starts a little over two lunations back so those two are always
+    // found, whichever point of the cycle today falls on.
     const nowJD = julianDay(DateTime.utc());
-    const fmJDs = findFullMoons(nowJD, 12);
+    const allJDs = findFullMoons(nowJD - 65, 18);
+    const pastJDs = allJDs.filter((jd) => jd < nowJD).slice(-2);
+    const fmJDs = [...pastJDs, ...allJDs.filter((jd) => jd >= nowJD).slice(0, 12)];
 
     // For each full moon: position, house in the NATAL chart, aspects to natal planets.
     // The natal chart (including rising sign and houses) never changes —
@@ -208,6 +215,9 @@ export default async function(req) {
         moonDegree,
         house,
         aspects,
+        // Whether this moon has already closed, so the screen can say so and
+        // open on the first one still to come.
+        past: fmJD < nowJD,
         houses: natal.houses,
         ascendantLongitude: natal.ascendantLongitude,
         risingSign: natal.risingSign,
