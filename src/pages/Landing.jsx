@@ -6,7 +6,22 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { LOGO_URL } from "@/components/BrandMark";
 import { playClickSound } from "@/lib/clickSound";
 import { applyHead } from "@/lib/blogHead";
-import { isNativeMobileApp } from "@/lib/nativeApp";
+
+// The installed store build opens on the tool itself. This asks the shell
+// directly (its own bridge) rather than reusing the user-agent guess the
+// payment code uses: that one also answers "native" inside a phone's in-app
+// browser, and here it would mean the introduction flashed for a frame and
+// jumped straight to the analyser.
+function inStoreBuild() {
+  if (typeof window === "undefined") return false;
+  return !!(
+    window.base44App?.platform ||
+    window.LiesBusterStore ||
+    window.Capacitor ||
+    window.cordova ||
+    window.ReactNativeWebView
+  );
+}
 
 // The front door. Three things only: the mark, why this is different, and one
 // way in. The analyser lives behind that button, so nothing here competes with
@@ -52,7 +67,7 @@ export default function Landing() {
     const search = window.location.search;
     const params = new URLSearchParams(search);
     const returning = params.get("success") === "true" || params.get("tab");
-    if (returning || isNativeMobileApp()) {
+    if (returning || inStoreBuild()) {
       navigate(`/analyze${search}`, { replace: true });
     }
   }, [navigate]);
@@ -62,12 +77,26 @@ export default function Landing() {
     navigate("/analyze");
   };
 
+  // svh, not vh: on a phone 100vh is the height the page would have with the
+  // address bar hidden, so the box was taller than the screen and the whole
+  // page shifted every time the bar came and went.
   return (
-    <div className="min-h-screen bg-neutral-950 text-neutral-100 flex flex-col items-center px-5 pt-safe pb-[calc(2.5rem+env(safe-area-inset-bottom))]">
-      <div className="w-full max-w-2xl flex flex-1 flex-col items-center justify-center py-10 sm:py-16 text-center">
-        {/* The mark, given the room it never gets in the app bar. */}
+    <div className="min-h-[100svh] bg-neutral-950 text-neutral-100 flex flex-col items-center px-5 pt-safe pb-[calc(2.5rem_+_env(safe-area-inset-bottom))]">
+      {/* Centred only where there is room for it. On a phone the card is taller
+          than the screen, and centring pushed its top off the page where no
+          amount of scrolling could reach it — the page looked broken. */}
+      <div className="w-full max-w-2xl flex flex-1 flex-col items-center justify-start sm:justify-center py-8 sm:py-16 text-center">
+        {/* The mark, given the room it never gets in the app bar. The glow is a
+            painted gradient rather than a blurred box: a filter that size is a
+            second layer the phone has to composite on every frame. */}
         <div className="relative">
-          <div className="pointer-events-none absolute left-1/2 top-1/2 h-44 w-44 -translate-x-1/2 -translate-y-1/2 rounded-full bg-amber-400/20 blur-3xl" />
+          <div
+            className="pointer-events-none absolute left-1/2 top-1/2 h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full"
+            style={{
+              background:
+                "radial-gradient(circle, rgba(251,191,36,0.22) 0%, rgba(251,191,36,0.08) 45%, transparent 70%)",
+            }}
+          />
           <Image
             src={LOGO_URL}
             alt="Lies Buster"
