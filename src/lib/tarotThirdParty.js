@@ -9,10 +9,14 @@
 //
 // So a question that names someone else is answered from this module instead:
 // the neutral part of every card (its essence, which describes an archetype
-// rather than a person) framed explicitly around the person asked about. The
-// card's upright/reversed paragraphs are deliberately not reused here — they
-// speak to "you" throughout and cannot be turned around without rewriting the
-// whole library.
+// rather than a person) framed explicitly around the person asked about.
+//
+// Each answer carries the whole of what the card says, not just its essence.
+// The card's upright/reversed paragraphs are written in the second person, so
+// they are quoted in the card's own voice and the reading states once, up front,
+// that "you" in those words means the person asked about. Rewriting them into
+// the third person would mean rewriting the entire library, and paraphrasing
+// them would hand back a fragment again.
 
 // Words that can never be the person a question is about. Without this,
 // "what is going on" or "how is the situation looking" would read as names.
@@ -103,55 +107,68 @@ const FRAMES = {
     opener: (n) => `You asked about ${n}, so these cards are read for ${n} alone: what is moving in their world, not in yours.`,
     spread: (names) => `The spread gives ${names}.`,
     heart: (e, last, eLast) => (last ? `The heart of it is ${e}, and ${last} shows where it leans: ${eLast}.` : `The heart of it is ${e}.`),
-    bridge: (n) => `Read every line below as a portrait of ${n}: their weather, not yours.`,
-    card: (pos, card, state, essence, n) =>
+    bridge: (n) =>
+      `Read every line below as a portrait of ${n}: their weather, not yours. ` +
+      `Where a card speaks in its own voice, "you" means ${n}.`,
+    card: (pos, card, state, essence, passage, n) =>
       `${pos ? `In the position of "${pos}", ` : "Here, "}${card} stands ${state} — ${essence}. ` +
+      (passage ? `The card, in its own words: "${passage}" ` : "") +
       (state === "reversed"
-        ? `What it shows is held back, or turned inward, in ${n}'s life right now.`
-        : `What it shows is present and moving in ${n}'s life right now.`),
+        ? `For ${n}, that is what is held back, or turned inward, right now.`
+        : `For ${n}, that is what is present and moving right now.`),
     guidance: (n) =>
       `None of this decides anything about ${n}. A reading describes what is moving, it does not pass a verdict, ` +
       `and it says as much about the space between you as about ${n} alone. Take what is useful, leave the rest, ` +
       `and let ${n}'s own words carry the difference.`,
-    followUp: (n, card, state, essence, q) =>
-      `For ${n}, ${card} stands ${state} — ${essence}. Your question was "${q}": the card does not answer yes or no, ` +
+    followUp: (n, card, state, essence, passage, q) =>
+      `For ${n}, ${card} stands ${state} — ${essence}. ` +
+      (passage ? `The card, in its own words (where it says "you", it means ${n}): "${passage}" ` : "") +
+      `Your question was "${q}": the card does not answer yes or no, ` +
       `it shows what is moving in ${n} and where to look next.`,
   },
   it: {
     opener: (n) => `Hai chiesto di ${n}, quindi le carte parlano di ${n}: quello che si muove nel suo mondo, non nel tuo.`,
     spread: (names) => `Il giro dà ${names}.`,
     heart: (e, last, eLast) => (last ? `Il cuore è ${e}, e ${last} mostra dove pende: ${eLast}.` : `Il cuore è ${e}.`),
-    bridge: (n) => `Leggi ogni riga qui sotto come un ritratto di ${n}: il suo clima, non il tuo.`,
-    card: (pos, card, state, essence, n) =>
+    bridge: (n) =>
+      `Leggi ogni riga qui sotto come un ritratto di ${n}: il suo clima, non il tuo. ` +
+      `Dove una carta parla con le sue parole, «tu» significa ${n}.`,
+    card: (pos, card, state, essence, passage, n) =>
       `${pos ? `Nella posizione «${pos}», ` : "Qui, "}${card} è ${state === "reversed" ? "rovesciata" : "dritta"}: ${essence}. ` +
+      (passage ? `La carta, con le sue parole: «${passage}» ` : "") +
       (state === "reversed"
-        ? `Quello che mostra è trattenuto, o rivolto verso l'interno, nella vita di ${n}, adesso.`
-        : `Quello che mostra è presente e in movimento nella vita di ${n}, adesso.`),
+        ? `Per ${n}, questo è ciò che è trattenuto o rivolto verso l'interno, adesso.`
+        : `Per ${n}, questo è ciò che è presente e in movimento, adesso.`),
     guidance: (n) =>
       `Niente di tutto questo decide qualcosa su ${n}. Una lettura descrive ciò che si muove, non emette un verdetto, ` +
       `e dice tanto dello spazio tra voi quanto di ${n}. Prendi ciò che serve, lascia il resto, ` +
       `e lascia che siano le parole di ${n} a completare il quadro.`,
-    followUp: (n, card, state, essence, q) =>
-      `Per ${n}, ${card} è ${state === "reversed" ? "rovesciata" : "dritta"}: ${essence}. La tua domanda era «${q}»: ` +
-      `la carta non risponde sì o no, mostra cosa si muove in ${n} e dove guardare adesso.`,
+    followUp: (n, card, state, essence, passage, q) =>
+      `Per ${n}, ${card} è ${state === "reversed" ? "rovesciata" : "dritta"}: ${essence}. ` +
+      (passage ? `La carta, con le sue parole (dove dice «tu», intende ${n}): «${passage}» ` : "") +
+      `La tua domanda era «${q}»: la carta non risponde sì o no, mostra cosa si muove in ${n} e dove guardare adesso.`,
   },
   es: {
     opener: (n) => `Preguntaste por ${n}, así que las cartas hablan de ${n}: lo que se mueve en su mundo, no en el tuyo.`,
     spread: (names) => `La tirada da ${names}.`,
     heart: (e, last, eLast) => (last ? `El corazón es ${e}, y ${last} muestra hacia dónde se inclina: ${eLast}.` : `El corazón es ${e}.`),
-    bridge: (n) => `Lee cada línea de abajo como un retrato de ${n}: su clima, no el tuyo.`,
-    card: (pos, card, state, essence, n) =>
+    bridge: (n) =>
+      `Lee cada línea de abajo como un retrato de ${n}: su clima, no el tuyo. ` +
+      `Donde una carta habla con sus propias palabras, «tú» significa ${n}.`,
+    card: (pos, card, state, essence, passage, n) =>
       `${pos ? `En la posición «${pos}», ` : "Aquí, "}${card} está ${state === "reversed" ? "invertida" : "derecha"}: ${essence}. ` +
+      (passage ? `La carta, con sus propias palabras: «${passage}» ` : "") +
       (state === "reversed"
-        ? `Lo que muestra está contenido, o vuelto hacia dentro, en la vida de ${n}, ahora mismo.`
-        : `Lo que muestra está presente y en movimiento en la vida de ${n}, ahora mismo.`),
+        ? `Para ${n}, eso es lo que está contenido, o vuelto hacia dentro, ahora mismo.`
+        : `Para ${n}, eso es lo que está presente y en movimiento, ahora mismo.`),
     guidance: (n) =>
       `Nada de esto decide nada sobre ${n}. Una lectura describe lo que se mueve, no emite un veredicto, ` +
       `y dice tanto del espacio entre ustedes como de ${n}. Toma lo que sirva, deja lo demás, ` +
       `y que las propias palabras de ${n} completen el cuadro.`,
-    followUp: (n, card, state, essence, q) =>
-      `Para ${n}, ${card} está ${state === "reversed" ? "invertida" : "derecha"}: ${essence}. Tu pregunta era «${q}»: ` +
-      `la carta no responde sí o no, muestra lo que se mueve en ${n} y hacia dónde mirar ahora.`,
+    followUp: (n, card, state, essence, passage, q) =>
+      `Para ${n}, ${card} está ${state === "reversed" ? "invertida" : "derecha"}: ${essence}. ` +
+      (passage ? `La carta, con sus propias palabras (donde dice «tú», se refiere a ${n}): «${passage}» ` : "") +
+      `Tu pregunta era «${q}»: la carta no responde sí o no, muestra lo que se mueve en ${n} y hacia dónde mirar ahora.`,
   },
 };
 
@@ -206,6 +223,9 @@ export function composeThirdPartyReading({ name, cards, lang }) {
         c.name,
         c.orientation === "reversed" ? "reversed" : "upright",
         essences[i],
+        // The whole of the card's meaning as it fell — its essence is the
+        // opening line, not the answer.
+        (c.orientation === "reversed" && c.reversed ? c.reversed : c.upright) || "",
         name
       ),
     })),
@@ -214,7 +234,7 @@ export function composeThirdPartyReading({ name, cards, lang }) {
 }
 
 // One card, asked as a follow-up about the same person.
-export function composeThirdPartyFollowUp({ name, card, essence, followUpQuestion, lang }) {
+export function composeThirdPartyFollowUp({ name, card, essence, passage, followUpQuestion, lang }) {
   const f = frames(lang);
   return {
     interpretation: f.followUp(
@@ -222,6 +242,7 @@ export function composeThirdPartyFollowUp({ name, card, essence, followUpQuestio
       card.name,
       card.orientation === "reversed" ? "reversed" : "upright",
       embed(essence) || "the heart of the matter",
+      passage || "",
       String(followUpQuestion || "").slice(0, 200)
     ),
   };

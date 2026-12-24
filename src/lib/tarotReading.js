@@ -232,15 +232,21 @@ export function composeReading(question, deckKey, spreadType, cards, lang) {
     return composeThirdPartyReading({
       name: subject,
       lang: resolveLang(lang),
-      cards: cards.map((c) => ({
-        name: c.name,
-        position: c.position || "",
-        // The position is an English key in the deck; the sentence around it
-        // is not.
-        positionLabel: positionLabel(c.position || "", resolveLang(lang)),
-        orientation: c.orientation || "upright",
-        essence: lookupCard(c, lang).essence
-      }))
+      cards: cards.map((c) => {
+        const meaning = lookupCard(c, lang);
+        return {
+          name: c.name,
+          position: c.position || "",
+          // The position is an English key in the deck; the sentence around it
+          // is not.
+          positionLabel: positionLabel(c.position || "", resolveLang(lang)),
+          orientation: c.orientation || "upright",
+          essence: meaning.essence,
+          // The whole of what the card says, not one line pulled out of it.
+          upright: meaning.upright,
+          reversed: meaning.reversed
+        };
+      })
     });
   }
 
@@ -270,6 +276,8 @@ export function composeFollowUp(question, followUpQuestion, card, context, deckK
       name: subject,
       card,
       essence: meaning.essence,
+      // The full meaning of the card as it fell, not just its essence.
+      passage: card.orientation === "reversed" && meaning.reversed ? meaning.reversed : meaning.upright,
       followUpQuestion: followUpQuestion || question,
       lang: l
     });
