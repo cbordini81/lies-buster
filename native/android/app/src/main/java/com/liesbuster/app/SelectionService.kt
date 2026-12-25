@@ -1277,15 +1277,78 @@ class SelectionService : AccessibilityService() {
     // on the words offered. A block that reports no usable box falls back to the
     // node it was found in, so the light is never drawn on nothing.
     private fun caughtIn(node: AccessibilityNodeInfo, depth: Int, x: Int = -1, y: Int = -1): Pair<String, Rect?>? {
-        bestIn(node, depth, x, y)?.let { return it.text to (usable(it.bounds) ?: boundsOf(node)) }
-        var parent = parentOf(node)
+        // The fragment under the finger, and the node it was found in.
+        var seed: Block? = null
+        var seedNode: AccessibilityNodeInfo? = null
+        var pool: List<Block>? = null
+        var at: AccessibilityNodeInfo? = node
         var climbed = 0
-        while (parent != null && climbed < MAX_CLIMB) {
-            bestIn(parent, depth, x, y)?.let { return it.text to (usable(it.bounds) ?: boundsOf(parent)) }
-            parent = parentOf(parent)
+        while (at != null && climbed <= MAX_CLIMB) {
+            val found = bubbleIn(at, depth)
+            if (found != null) {
+                pool = found
+                seed = pickFrom(found, x, y)
+                seedNode = at
+                break
+            }
+            at = parentOf(at)
             climbed++
         }
-        return null
+        val anchorSeed = seed ?: return null
+        val scopeNode = seedNode ?: node
+        // A message is very often several blocks, and the first node that yields
+        // anything is usually only ONE of them: the word run before a link, the
+        // emoji, the run after it. Taking that node's single block as the whole
+        // pool made the join below dead code on the tap path — which is exactly
+        // why a message with a link in it still came back as half a sentence.
+        // So the pool is widened to the bubble the fragment sits in.
+        val wide = widen(anchorSeed, pool ?: return null, scopeNode, depth, x, y)
+        val block = pickFrom(wide, x, y)
+        return block.text to (usable(block.bounds) ?: boundsOf(scopeNode))
+    }
+
+    // The bubble the fragment belongs to: the widest ancestor that still holds
+    // one bubble's worth of blocks. It stops the moment an ancestor stops being a
+    // bubble — the conversation list is screen-tall and answers null — so the
+    // pool can never grow into a chat.
+    //
+    // Adopting a wider set is safe because the anchor is chosen from it by the
+    // finger, never by length alone: whatever the pool holds, the block the
+    // person touched is the one read. The one case a finger cannot settle is a
+    // pool of stacked messages with no point known at all, so a wider set is
+    // taken without a point only when every block in it shares the seed's own
+    // line — fragments of one line, never a message and the one above it.
+    private fun widen(
+        seed: Block,
+        pool: List<Block>,
+        node: AccessibilityNodeInfo,
+        depth: Int,
+        x: Int,
+        y: Int
+    ): List<Block> {
+        var best = pool
+        val seedBox = usable(seed.bounds) ?: return best
+        val gap = (JOIN_GAP_DP * resources.displayMetrics.density).toInt()
+        val pointed = x >= 0 && y >= 0
+        var up = parentOf(node)
+        var steps = 0
+        while (up != null && steps < MAX_SCOPE) {
+            val wider = bubbleIn(up, depth) ?: break
+            if (wider.size < best.size) break
+            // On the seed's own line means inside the seed's own band, not merely
+            // touching it: a message above that happens to overlap by a pixel is
+            // still the message above, and adopting it would hand over somebody
+            // else's words.
+            val sameLine = wider.all { block ->
+                val box = usable(block.bounds) ?: return@all false
+                box.top >= seedBox.top - gap && box.bottom <= seedBox.bottom + gap
+            }
+            if (!sameLine && !pointed) break
+            best = wider
+            up = parentOf(up)
+            steps++
+        }
+        return best
     }
 
     private fun usable(box: Rect?): Rect? =
@@ -1304,7 +1367,8 @@ class SelectionService : AccessibilityService() {
     // the one the finger was on — so a press on a screen-tall node is answered
     // only when it holds a single message, and a press holding more blocks than a
     // bubble can is refused outright.
-    private fun bestIn(node: AccessibilityNodeInfo, depth: Int, x: Int = -1, y: Int = -1): Block? {
+    // The blocks of one bubble, or null when the node is not a bubble.
+    private fun bubbleIn(node: AccessibilityNodeInfo, depth: Int): List<Block>? {
         val found = ArrayList<Block>(4)
         visited = 0
         collectMessages(node, depth, found)
@@ -1327,7 +1391,12 @@ class SelectionService : AccessibilityService() {
         // is never offered as one, and it is never joined onto the message beside
         // it: a press that lands on it climbs to the bubble instead.
         val pool = (if (visible.isNotEmpty()) visible else found).filter { !isMeta(it.text) }
-        if (pool.isEmpty()) return null
+        return pool.ifEmpty { null }
+    }
+
+    // The one message out of a bubble's blocks: the block the finger is on, then
+    // the message assembled around it.
+    private fun pickFrom(pool: List<Block>, x: Int, y: Int): Block {
         // The block the finger is actually on wins, even when a longer one sits
         // in the same bubble. A reply quotes the message it answers, a group chat
         // carries the sender's name, and a long message carries its own time —
@@ -1341,7 +1410,7 @@ class SelectionService : AccessibilityService() {
                 box != null && box.width() > 0 && box.height() > 0 && box.contains(x, y)
             }.maxByOrNull { it.text.length }
         } else null
-        val anchor = pressed ?: pool.maxByOrNull { it.text.length } ?: return null
+        val anchor = pressed ?: pool.maxByOrNull { it.text.length } ?: pool.first()
         // What the finger found is only where the message starts. The message
         // itself is assembled from it, because it is very often not one block.
         return assemble(anchor, pool)
@@ -1377,8 +1446,19 @@ class SelectionService : AccessibilityService() {
         // it sits in, in the order it is read. A fragment beside the anchor does
         // not overlap it — it begins exactly where the anchor ends — so the
         // column is the anchor's own width plus the same hair of slack.
-        val all = pool.mapNotNull { block -> usable(block.bounds)?.let { block to it } }
-            .filter { (_, o) -> o.left < box.right + gap && o.right > box.left - gap }
+        val boxes = pool.mapNotNull { block -> usable(block.bounds)?.let { block to it } }
+        // The anchor's own line, taken with no column filter at all. The column
+        // has to be the bubble's text column, and the anchor may be the RIGHT-hand
+        // fragment of it: a message cut at a link, pressed on the link, put the
+        // column at the link's left edge — and the words of the next line, which
+        // begin left of it, were then filtered out as a different message. The
+        // line the finger is on is what the whole message is written in.
+        val line = boxes.filter { (_, o) -> o.top < box.bottom && o.bottom > box.top }
+        if (line.isEmpty()) return anchor
+        val column = Rect(line.first().second)
+        line.forEach { column.union(it.second) }
+        val all = boxes
+            .filter { (_, o) -> o.left < column.right + gap && o.right > column.left - gap }
             .sortedWith(compareBy<Pair<Block, Rect>>({ it.second.top }, { it.second.left }))
         val kept = ArrayList<Pair<Block, Rect>>(4)
         // Its own line first: the fragments beside it are the same sentence.
@@ -1400,7 +1480,7 @@ class SelectionService : AccessibilityService() {
                     // carrying on: it is the quote a reply is answering, and
                     // reading it would put the other person's words into this
                     // message.
-                    o.left <= box.left + gap
+                    o.left <= column.left + gap
             } ?: break
             kept.add(above)
             head = above.second.top
@@ -2223,6 +2303,11 @@ class SelectionService : AccessibilityService() {
         // up — and in the toolkits that wrap a bubble three or four frames deep,
         // four was not enough to reach it. Held by the chip suite.
         private const val MAX_CLIMB = 6
+
+        // How far past the fragment the pool may widen to reach the bubble it
+        // sits in. One or two frames in every toolkit; the list above it stops
+        // the walk by answering null. Held by the chip suite.
+        private const val MAX_SCOPE = 4
 
         // The longest a single block may be and still be a message — the same
         // 20,000 the analyser on the website accepts, so a long email reads on

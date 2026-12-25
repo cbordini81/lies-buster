@@ -26,8 +26,17 @@ const markers = [
   [/var head = kept\.minOf \{ it\.second\.top \}/, 'the join walks upwards too'],
   [/private fun endsSentence\(text: String\): Boolean/, 'a finished sentence stops the join'],
   [/private const val MIN_CHARS = 12/, 'a short block is a name, not a message'],
-  [/o\.left <= box\.left \+ gap/, 'an indented block above is a quote, not the message carrying on'],
+  [/o\.left <= column\.left \+ gap/, 'an indented block above is a quote, not the message carrying on'],
+  [/val line = boxes\.filter/, 'the column is the line the finger is on, not the block it landed on'],
   [/endsSentence\(prev\.text\)\) "\\n" else " "/, 'a sentence still running joins with a space'],
+  // The scoping rule. Without it the join below never sees a bubble on the tap
+  // path: the first node that yields a message is one fragment of it, and the
+  // join was fed that fragment alone. This is the defect the two columns show.
+  [/val wide = widen\(anchorSeed, pool \?: return null, scopeNode, depth, x, y\)/,
+    'the pool is widened from the fragment to the bubble it sits in'],
+  [/private fun widen\(/, 'the widening rule exists'],
+  [/if \(!sameLine && !pointed\) break/,
+    'without a finger it widens only along one line, never across two messages'],
 ];
 
 let broken = 0;
@@ -68,6 +77,13 @@ const area = (b) => (usable(b.bounds) ? (b.bounds.right - b.bounds.left) * (b.bo
 // ── the rule on the phone ──────────────────────────────────────────────────
 // Take the block under the finger, or the longest in the bubble when the press
 // lands between two, and hand over that block's own text.
+//
+// This is what the shipped APK did, and the reason is worth stating plainly: a
+// tap lands on a word, a word is its own node, and the first node that yielded
+// a message was taken as the whole pool. So on the tap path there was nothing to
+// join — the pool was one fragment — and a message cut by a link came back as
+// the words before the link and nothing else. The join rule existed and was
+// never reached.
 function before(screen) {
   const found = screen.blocks.filter((b) => b.text && b.text.trim());
   if (!found.length) return null;
@@ -97,9 +113,17 @@ function after(screen) {
   if (!anchor || !usable(anchor.bounds)) return anchor ? anchor.text : null;
 
   const a = anchor.bounds;
-  const all = pool
-    .filter((b) => usable(b.bounds))
-    .filter((b) => b.bounds.left < a.right + gap && b.bounds.right > a.left - gap)
+  const boxes = pool.filter((b) => usable(b.bounds));
+  // The anchor's own line, with no column filter: the anchor may be the
+  // right-hand fragment, and the words of the line under it begin left of it.
+  const line = boxes.filter((b) => b.bounds.top < a.bottom && b.bounds.bottom > a.top);
+  if (!line.length) return anchor.text;
+  const column = {
+    left: Math.min(...line.map((b) => b.bounds.left)),
+    right: Math.max(...line.map((b) => b.bounds.right)),
+  };
+  const all = boxes
+    .filter((b) => b.bounds.left < column.right + gap && b.bounds.right > column.left - gap)
     .sort((x, y) => x.bounds.top - y.bounds.top || x.bounds.left - y.bounds.left);
 
   const kept = all.filter((b) => b.bounds.top < a.bottom && b.bounds.bottom > a.top);
@@ -109,7 +133,7 @@ function after(screen) {
       !kept.includes(b) &&
       b.bounds.bottom >= head - gap && b.bounds.bottom <= head + gap &&
       !endsSentence(b.text) && b.text.trim().length >= MIN_CHARS &&
-      b.bounds.left <= a.left + gap);
+      b.bounds.left <= column.left + gap);
     if (!above) break;
     kept.push(above);
     head = above.bounds.top;
@@ -202,6 +226,17 @@ const screens = [
       b('see you tomorrow morning', 60, 380, 744, 786),
     ],
     want: 'Thanks @Marco, that helped me a lot 🙏 see you tomorrow morning',
+  },
+  {
+    title: 'A message split by a link, pressed on the link itself',
+    detail: 'The link is its own node. The words either side of it are the message.',
+    point: { x: 600, y: 720 },
+    blocks: [
+      b('Have a look at this', 60, 400, 700, 742),
+      b('https://example.com/a/very/long/address', 402, 940, 700, 742),
+      b('and tell me what you think', 60, 380, 744, 786),
+    ],
+    want: 'Have a look at this https://example.com/a/very/long/address and tell me what you think',
   },
   {
     title: 'Two separate messages, one above the other',

@@ -62,6 +62,7 @@ const MAX_NODE_CHARS = constant('MAX_NODE_CHARS');
 const MAX_PARTS = constant('MAX_PARTS');
 const MAX_NODES = constant('MAX_NODES');
 const MAX_CLIMB = constant('MAX_CLIMB');
+const MAX_SCOPE = constant('MAX_SCOPE');
 const VISIBLE_FOR_MS = constant('VISIBLE_FOR_MS');
 const TALL_FRACTION = Number((service.match(/const val TALL_FRACTION = ([\d.]+)f/) || [])[1]);
 
@@ -72,6 +73,7 @@ ok(MAX_NODE_CHARS === 20000, 'a pressed block is a message, not a thread', `${MA
 ok(MAX_PARTS === 4, 'one bubble holds at most this many message-sized blocks', `${MAX_PARTS}`);
 ok(MAX_NODES === 400, 'one answer looks at no more nodes than this', `${MAX_NODES}`);
 ok(MAX_CLIMB === 6, 'the search climbs at most this far up from the pressed node', `${MAX_CLIMB}`);
+ok(MAX_SCOPE === 4, 'the pool widens at most this far to reach the bubble', `${MAX_SCOPE}`);
 ok(TALL_FRACTION === 0.75, 'a press above this share of the screen is a conversation', `${TALL_FRACTION}`);
 ok(VISIBLE_FOR_MS === 12000, 'the pill stays up long enough to read, reach and tap', `${VISIBLE_FOR_MS} ms`);
 
@@ -203,10 +205,20 @@ function assemble(anchor, pool) {
   const box = usableBox(anchor.bounds);
   if (!box) return anchor.text;
   const gap = Math.round(JOIN_GAP_DP * DENSITY);
-  const all = pool
+  const boxes = pool
     .filter((b) => usableBox(b.bounds))
-    .map((b) => ({ block: b, o: b.bounds }))
-    .filter(({ o }) => o.left < box.right + gap && o.right > box.left - gap)
+    .map((b) => ({ block: b, o: b.bounds }));
+  // The column is the line the finger is on, not the block it landed on: the
+  // anchor may be the right-hand fragment, and the words of the line under it
+  // begin left of it.
+  const line = boxes.filter(({ o }) => o.top < box.bottom && o.bottom > box.top);
+  if (!line.length) return anchor.text;
+  const column = {
+    left: Math.min(...line.map((k) => k.o.left)),
+    right: Math.max(...line.map((k) => k.o.right)),
+  };
+  const all = boxes
+    .filter(({ o }) => o.left < column.right + gap && o.right > column.left - gap)
     .sort((a, b) => a.o.top - b.o.top || a.o.left - b.o.left);
   const kept = all.filter(({ o }) => o.top < box.bottom && o.bottom > box.top);
   // Upwards first: a press can land below the start of a message that was cut
@@ -218,7 +230,7 @@ function assemble(anchor, pool) {
       !kept.some((k) => k.block === block) &&
       o.bottom >= head - gap && o.bottom <= head + gap &&
       !endsSentence(block.text) && block.text.trim().length >= MIN_CHARS &&
-      o.left <= box.left + gap);
+      o.left <= column.left + gap);
     if (!above) break;
     kept.push(above);
     head = above.o.top;
@@ -247,7 +259,8 @@ function assemble(anchor, pool) {
   return words.trim();
 }
 
-function bestIn(node) {
+// The blocks of one bubble, or null when the node is not one.
+function bubbleIn(node) {
   const found = collectMessages(node, 0, []);
   if (!found.length) return null;
   if (isTall(node) && found.length > 1) return null;
@@ -258,33 +271,73 @@ function bestIn(node) {
   // The bubble's own furniture is not a message: never offered, and never joined
   // onto the message beside it.
   const pool = (visible.length ? visible : found).filter((b) => !isMeta(b.text));
-  if (!pool.length) return null;
+  return pool.length ? pool : null;
+}
+
+// The one message out of a bubble's blocks.
+function pickFrom(pool, point) {
   const longest = (list) => list.reduce((a, b) => (b.text.length > a.text.length ? b : a));
   let anchor = null;
-  if (node.point) {
-    const under = pool.filter((b) => holdsBox(b.bounds, node.point));
+  if (point) {
+    const under = pool.filter((b) => holdsBox(b.bounds, point));
     if (under.length) anchor = longest(under);
   }
-  return assemble(anchor || longest(pool), pool);
+  const chosen = anchor || longest(pool);
+  return { text: assemble(chosen, pool), bounds: chosen.bounds };
+}
+
+// The pool widened from the fragment to the bubble it sits in. This is the rule
+// that was missing: the first node that yielded anything is usually only ONE
+// block of the message — the word run before a link, the emoji, the run after
+// it — and taking that node's single block as the whole pool left the join dead
+// on the tap path. A message with a link in it came back as half a sentence.
+function widen(seed, pool, node, point) {
+  let best = pool;
+  const seedBox = usableBox(seed.bounds);
+  if (!seedBox) return best;
+  let up = node.parent || null;
+  let steps = 0;
+  while (up && steps < MAX_SCOPE) {
+    const wider = bubbleIn(up);
+    if (!wider || wider.length < best.length) break;
+    // A wider set is adopted only when it cannot be a different message: every
+    // block must sit inside the seed's own line band, or the finger must be
+    // inside the set. Touching the band is not enough — a message above that
+    // overlaps by a pixel is still the message above.
+    const gap = Math.round(JOIN_GAP_DP * DENSITY);
+    const sameLine = wider.every((b) => {
+      const box = usableBox(b.bounds);
+      return !!box && box.top >= seedBox.top - gap && box.bottom <= seedBox.bottom + gap;
+    });
+    if (!sameLine && !point) break;
+    best = wider;
+    up = up.parent || null;
+    steps++;
+  }
+  return best;
 }
 
 // The whole message under the finger, whatever the event was. A tap carries no
 // range at all, and it almost never lands on the bubble: it lands on a word, an
 // emoji, a link or the time beside them. So the search starts where the finger
-// landed and climbs to the block those sit in.
+// landed, climbs to the block those sit in, then widens to the bubble.
 function messageUnderFinger(press) {
   if (!press) return null;
-  const here = bestIn(press);
-  if (here) return here;
-  let node = press.parent || null;
+  const point = press.point || null;
+  let at = press;
+  let pool = null;
+  let seedNode = null;
   let climbed = 0;
-  while (node && climbed < MAX_CLIMB) {
-    const found = bestIn(node);
-    if (found) return found;
-    node = node.parent || null;
+  while (at && climbed <= MAX_CLIMB) {
+    const found = bubbleIn(at);
+    if (found) { pool = found; seedNode = at; break; }
+    at = at.parent || null;
     climbed++;
   }
-  return null;
+  if (!pool) return null;
+  const seed = pickFrom(pool, point);
+  const wide = widen(seed, pool, seedNode, point);
+  return pickFrom(wide, point).text;
 }
 
 function decide({ whole = '', start = -1, end = -1, password = false, event = null, longPress = null, lastOffered = null }) {
@@ -678,6 +731,53 @@ const scenarios = [
     expect: { offer: true, text: 'Have a look at this https://example.com/the-offer' },
   },
   {
+    // The case the old shape could not see. A tap lands on ONE fragment, and the
+    // first node that yields a message is that fragment — not the bubble. Taking
+    // its single block as the whole pool handed back "Have a look at this" and
+    // dropped the link and the line under it. This is the reported fault, and it
+    // is why the pool is now widened to the bubble before the join runs.
+    name: 'a tap on the fragment before a link, the bubble above it',
+    input: {
+      whole: '', start: -1, end: -1,
+      longPress: {
+        eventType: 'clicked',
+        text: 'Have a look at this',
+        bounds: { left: 60, right: 400, top: 700, bottom: 740 },
+        point: { x: 200, y: 720 },
+        parent: {
+          bounds: { left: 40, right: 1000, top: 700, bottom: 790 },
+          children: [
+            { text: 'Have a look at this', bounds: { left: 60, right: 400, top: 700, bottom: 740 } },
+            { text: 'https://example.com/the-offer', bounds: { left: 405, right: 900, top: 700, bottom: 740 } },
+            { text: 'and tell me what you think', bounds: { left: 60, right: 900, top: 744, bottom: 786 } },
+          ],
+        },
+      },
+    },
+    expect: { offer: true, text: 'Have a look at this https://example.com/the-offer and tell me what you think' },
+  },
+  {
+    // No point known (an event, not a touch): the pool widens only along the
+    // seed's own line, so the message above is never merged into this one.
+    name: 'a fragment beside a message above it, no point known',
+    input: {
+      whole: '', start: -1, end: -1,
+      longPress: {
+        eventType: 'longClicked',
+        text: 'Have a look at this',
+        bounds: { left: 60, right: 400, top: 700, bottom: 740 },
+        parent: {
+          bounds: { left: 40, right: 1000, top: 690, bottom: 800 },
+          children: [
+            { text: 'Marco said he would send the invoice today', bounds: { left: 60, right: 900, top: 690, bottom: 732 } },
+            { text: 'Have a look at this', bounds: { left: 60, right: 400, top: 700, bottom: 740 } },
+          ],
+        },
+      },
+    },
+    expect: { offer: true, text: 'Have a look at this' },
+  },
+  {
     // A long message is sometimes cut into stacked blocks. The first stops
     // mid-sentence, so the one under it is the rest of it.
     name: 'a message cut into two stacked blocks, the first unfinished',
@@ -840,14 +940,32 @@ const pins = [
 
   // The tap route: the pressed bubble itself, with no range needed at all.
   [/return messageIn\(node, 0\)/, 'the node under the finger is read for the message inside it'],
-  [/var parent = parentOf\(node\)/, 'the search climbs from the node the finger landed on'],
-  [/climbed < MAX_CLIMB/, 'the climb is bounded'],
-  [/pressed \?: pool\.maxByOrNull \{ it\.text\.length \} \?: return null/,
+  [/at = parentOf\(at\)/, 'the search climbs from the node the finger landed on'],
+  [/climbed <= MAX_CLIMB/, 'the climb is bounded'],
+  [/val anchor = pressed \?: pool\.maxByOrNull \{ it\.text\.length \} \?: pool\.first\(\)/,
     'with no point known, the longest block in the pressed bubble is the message body, so a quote and a time are skipped'],
+
+  // The bubble scope: the fragment is not the message.
+  [/private fun bubbleIn\(node: AccessibilityNodeInfo, depth: Int\): List<Block>\?/,
+    'the blocks of one bubble are gathered as a set, so a fragment can be widened'],
+  [/private fun pickFrom\(pool: List<Block>, x: Int, y: Int\): Block/,
+    'one block is chosen from the set by the finger, never by length alone'],
+  [/private fun widen\(/, 'the pool widens from the fragment to the bubble it sits in'],
+  [/if \(wider\.size < best\.size\) break/, 'a wider set is only ever a wider one'],
+  [/box\.top >= seedBox\.top - gap && box\.bottom <= seedBox\.bottom \+ gap/,
+    'a block is on the seed\'s line only when it sits inside the seed\'s own band'],
+  [/if \(!sameLine && !pointed\) break/,
+    'without a finger, a wider set is taken only along one line — never across two messages'],
+  [/val wide = widen\(anchorSeed, pool \?: return null, scopeNode, depth, x, y\)/,
+    'the message is read from the bubble, not from the fragment the finger first hit'],
   [/return assemble\(anchor, pool\)/,
     'the message is assembled from the anchor, never taken as the one block that was touched'],
   [/o\.top >= edge - gap && o\.top <= edge \+ gap/,
     'a block is carried on only while it begins where the last one ended'],
+  [/val line = boxes\.filter \{ \(_, o\) -> o\.top < box\.bottom && o\.bottom > box\.top \}/,
+    'the column is the line the finger is on, not the block it landed on'],
+  [/o\.left <= column\.left \+ gap/,
+    'an indented block above is a quote, not the message carrying on'],
   [/if \(tail != null && endsSentence\(tail\.text\)\) break/,
     'a block that finishes its sentence ends the message, so a reply is never joined onto the quote above it'],
   [/private fun endsSentence\(text: String\): Boolean/,
@@ -967,10 +1085,12 @@ const aimPins = [
   [/box\.contains\(x, y\)/, 'and matched to the finger by its own box'],
   [/\.maxByOrNull \{ it\.text\.length \}\s*\} else null/,
     'the words under the finger win over a longer block elsewhere in the bubble'],
-  [/pressed \?: pool\.maxByOrNull \{ it\.text\.length \} \?: return null/,
+  [/val anchor = pressed \?: pool\.maxByOrNull \{ it\.text\.length \} \?: pool\.first\(\)/,
     'and the longest still answers when no point is known'],
   [/private fun usable\(box: Rect\?\): Rect\?/, 'a block with no usable box falls back to the node it was found in'],
-  [/it\.text to \(usable\(it\.bounds\) \?: boundsOf\(node\)\)/,
+  [/val seedBox = usable\(seed\.bounds\) \?: return best/,
+    'the widening is anchored on the block the finger found, and its own box'],
+  [/block\.text to \(usable\(block\.bounds\) \?: boundsOf\(scopeNode\)\)/,
     'the light is drawn over the words offered, not over their container'],
   [/COIN_SIZE = 46/, 'the coin is small enough not to sit on a line of the chat'],
   [/COIN_RESTING_ALPHA = 0\.72f/, 'and faint until a finger is on it'],
