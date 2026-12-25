@@ -1,7 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { selectUnderCaret } from "@/lib/textSelection";
 import { ShieldCheck, RotateCcw, Sparkles } from "lucide-react";
@@ -10,6 +9,7 @@ import { freeReadingTotal } from "@/lib/openDoors";
 import PasteMessageButton from "@/components/PasteMessageButton";
 import AppStorePrompt from "@/components/AppStorePrompt";
 import VerdictStage from "@/components/analyze/VerdictStage";
+import AnalyzeButton from "@/components/analyze/AnalyzeButton";
 
 // The analyser composed for a desktop screen.
 //
@@ -192,16 +192,13 @@ export default function AnalyzeDesktop({
             {/* The single filled action on the screen. Gold, because gold is the
                 brand's own metal and red is kept for the wordmark and for a high
                 deception score — one filled button means one obvious thing to do. */}
-            <Button
-              onClick={onAnalyze}
+            <AnalyzeButton
+              analyzing={analyzing}
               disabled={analyzing || (guest && guestLimited)}
-              className="mt-5 h-[56px] w-full rounded-xl bg-gradient-to-b from-gold-light via-gold to-gold-deep text-[17px] font-semibold text-neutral-950 shadow-lg shadow-black/40 hover:brightness-110 active:scale-[0.99] disabled:opacity-80"
-            >
-              <ShieldCheck className={`mr-2 h-5 w-5${analyzing ? " animate-pulse" : ""}`} />
-              {analyzing
-                ? lang === "it" ? "Analisi…" : lang === "es" ? "Analizando…" : "Analyzing…"
-                : t("analyze.analyzeBtn")}
-            </Button>
+              onClick={onAnalyze}
+              className="mt-5 h-[56px] text-[17px]"
+              label={t("analyze.analyzeBtn")}
+              busyLabel={lang === "it" ? "Analisi…" : lang === "es" ? "Analizando…" : "Analyzing…"} />
 
             {/* Said at the moment of hesitation, not at the top of the page where
                 it was read before anything had been asked. */}

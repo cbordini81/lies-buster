@@ -447,3 +447,76 @@
 .tab-shimmer-teal {
   --shimmer: rgba(45, 212, 191, 0.5);
 }
+
+/* The gold button, made for the Android web view.
+   ------------------------------------------------------------------
+   Gold is the brand's own metal, and on a phone it is the loudest thing on the
+   screen, so it has to behave like an object. Three things were wrong with it in
+   the Android build:
+
+   1. Hover. The phone's browser keeps :hover on whatever was tapped last, so
+      the hover glow left the button permanently lit after one press until
+      something else was touched. The glow now lives behind a real-pointer
+      query, which a phone never matches.
+   2. The press. Shrinking alone reads as a picture moving. The gradient
+      flattens into its own shadow and the light reverses, so the metal is
+      pushed in — the feedback a finger expects where no ripple exists.
+   3. The tap itself. touch-action: manipulation drops the double-tap zoom, so
+      two quick taps are two presses instead of a zoomed page.
+
+   The surface is built from the three gold tokens in this file: a lit top edge,
+   the body of the metal, and the shadow it falls into. */
+.gold-button {
+  position: relative;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  background-image: linear-gradient(
+    to bottom,
+    hsl(var(--gold-light)) 0%,
+    hsl(var(--gold)) 50%,
+    hsl(var(--gold-deep)) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.28),
+    0 10px 24px -12px rgba(196, 150, 70, 0.65),
+    0 2px 6px rgba(0, 0, 0, 0.4);
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease,
+    filter 120ms ease;
+}
+
+.gold-button:active {
+  transform: scale(0.985);
+  background-image: linear-gradient(
+    to bottom,
+    hsl(var(--gold)) 0%,
+    hsl(var(--gold)) 42%,
+    hsl(var(--gold-deep)) 100%
+  );
+  box-shadow:
+    inset 0 2px 7px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 2px 8px -4px rgba(0, 0, 0, 0.5);
+}
+
+/* A glow only where a pointer really hovers. */
+@media (hover: hover) and (pointer: fine) {
+  .gold-button:hover {
+    filter: brightness(1.07);
+  }
+}
+
+/* Working, or a visitor who has spent their free readings: still gold, because
+   it is still the brand, but settled — the metal at rest, not lit. */
+.gold-button:disabled {
+  filter: saturate(0.9) brightness(0.94);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 4px 14px -10px rgba(0, 0, 0, 0.6);
+}
+
+.gold-button:disabled:active {
+  transform: none;
+}

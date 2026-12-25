@@ -42,6 +42,10 @@ const AnalyzeDesktop = lazyWithRetry(() => import("@/components/analyze/AnalyzeD
 // the answer has a home and the person can see where it will land.
 import VerdictStage from "@/components/analyze/VerdictStage";
 
+// The one filled action, in the app's own metal — the same button on the phone
+// and on the desktop screen.
+import AnalyzeButton from "@/components/analyze/AnalyzeButton";
+
 // Lazy-load feature tab components so they only load when their tab is opened
 const AnalysisHistory = lazyWithRetry(() => import("@/components/AnalysisHistory"));
 const AnalysisCompare = lazyWithRetry(() => import("@/components/AnalysisCompare"));
@@ -1072,10 +1076,13 @@ export default function Home() {
                   thought instead of interrupting it. Gold, because gold is the
                   brand's own metal and red is kept for the wordmark and for a
                   high deception score. */}
-              <Button onClick={runAnalysis} disabled={analyzing || (guest && guestLimited)} className="mt-4 h-12 w-full bg-gradient-to-b from-gold-light via-gold to-gold-deep text-neutral-950 rounded-xl shadow-lg shadow-black/40 px-4 font-semibold active:scale-95 hover:brightness-110 disabled:opacity-80">
-                <ShieldCheck className={`w-4 h-4 mr-2${analyzing ? " animate-pulse" : ""}`} />
-                {analyzing ? (lang === "it" ? "Analisi…" : lang === "es" ? "Analizando…" : "Analyzing…") : t("analyze.analyzeBtn")}
-              </Button>
+              <AnalyzeButton
+                analyzing={analyzing}
+                disabled={analyzing || (guest && guestLimited)}
+                onClick={runAnalysis}
+                className="mt-4 h-12 text-[15px]"
+                label={t("analyze.analyzeBtn")}
+                busyLabel={lang === "it" ? "Analisi…" : lang === "es" ? "Analizando…" : "Analyzing…"} />
 
               {/* Said at the moment of hesitation rather than at the top of the
                   page, where it was read before anything had been asked. */}
