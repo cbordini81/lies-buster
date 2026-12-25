@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { ChevronDown, Loader2 } from "lucide-react";
+import { Check, ChevronDown, Copy, Loader2 } from "lucide-react";
 
 const KIND_LABEL = {
   page_view: "Opened",
@@ -20,20 +20,60 @@ function when(value) {
   });
 }
 
+// Everything known about one visitor, as plain text on the clipboard: the
+// owner copies it and asks the builder about that person, so the copy has to
+// carry the whole picture — the profile, the screens, and what they typed —
+// rather than one line of it.
+const dossier = (row, views, typed) => {
+  const who = row.user_email || `Visitor ${String(row.key || "").slice(0, 8)}`;
+  const lines = [
+    `Visitor — ${who}`,
+    `visitor id: ${row.key || "—"}`,
+    `email: ${row.user_email || "—"}`,
+    `member: ${row.user_email ? "yes" : "no"}`,
+    `first seen: ${when(row.first_seen)}`,
+    `last seen: ${when(row.last_seen)}`,
+    `pages opened: ${row.pageviews || 0} · visits: ${row.sessions || 0}`,
+    `location: ${[row.city, row.region, row.country].filter(Boolean).join(", ") || "—"}`,
+    `device: ${row.device || "—"} · browser: ${row.browser || "—"} · os: ${row.os || "—"}`,
+    `landing page: ${row.landing_path || "—"}`,
+    `last page: ${row.last_path || "—"}`,
+    `referrer: ${row.referrer || "—"}`,
+    `campaign: ${[row.source, row.medium, row.campaign].filter(Boolean).join(" / ") || "—"}`,
+    `ip hash: ${row.ip_hash || "—"}`,
+    `preview visit: ${row.preview ? "yes" : "no"}`,
+  ];
+  if (views && views.length) {
+    lines.push("", `Screens opened (latest ${views.length}):`);
+    views.forEach((v) => {
+      lines.push(`- ${when(v.created_date)} ${KIND_LABEL[v.kind] || v.kind} ${v.path || ""}`.trimEnd());
+    });
+  }
+  if (typed && typed.length) {
+    lines.push("", `Messages they asked to be read (latest ${typed.length}):`);
+    typed.forEach((m) => {
+      lines.push(
+        `- ${when(m.created_date)} · truth ${Math.round(m.truth_score || 0)} · deceit ${Math.round(
+          m.deceit_score || 0
+        )}: ${String(m.text || "").replace(/\s+/g, " ").trim()}`
+      );
+    });
+  }
+  return lines.join("\n");
+};
+
 // One browser the site has seen, and — opened — every screen it has looked at.
 export default function VisitorRow({ row }) {
   const [open, setOpen] = useState(false);
   const [views, setViews] = useState(null);
   const [typed, setTyped] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [copied, setCopied] = useState(false);
 
-  const toggle = async () => {
-    if (open) {
-      setOpen(false);
-      return;
-    }
-    setOpen(true);
-    if (views) return;
+  // Returns what it read as well as storing it, so a copy made from the same tap
+  // gets the screens and messages even though the state has not painted yet.
+  const load = async () => {
+    if (views) return { views, typed: typed || [] };
     setLoading(true);
     try {
       const [page, messages] = await Promise.all([
@@ -51,13 +91,53 @@ export default function VisitorRow({ row }) {
           { sort: "-created_date", limit: 10 }
         ),
       ]);
-      setViews(page?.items || []);
-      setTyped(messages?.items || []);
+      const found = page?.items || [];
+      const said = messages?.items || [];
+      setViews(found);
+      setTyped(said);
+      return { views: found, typed: said };
     } catch (e) {
       setViews([]);
       setTyped([]);
+      return { views: [], typed: [] };
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
+  };
+
+  const toggle = () => {
+    if (open) {
+      setOpen(false);
+      return;
+    }
+    setOpen(true);
+    if (!views) load();
+  };
+
+  const copy = async () => {
+    const data = await load();
+    const text = dossier(row, data.views, data.typed);
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+    } catch (e) {
+      // A page inside the builder preview can be refused the clipboard API; the
+      // old selection copy still works there, so the tap never does nothing.
+      try {
+        const field = document.createElement("textarea");
+        field.value = text;
+        field.style.position = "fixed";
+        field.style.opacity = "0";
+        document.body.appendChild(field);
+        field.select();
+        document.execCommand("copy");
+        field.remove();
+        setCopied(true);
+      } catch (inner) {
+        setCopied(false);
+      }
+    }
+    window.setTimeout(() => setCopied(false), 2500);
   };
 
   const who = row.user_email || `Visitor ${String(row.key || "").slice(0, 8)}`;
@@ -94,6 +174,22 @@ export default function VisitorRow({ row }) {
 
       {open && (
         <div className="px-4 pb-3 pl-10">
+          {/* The whole picture on the clipboard, ready to paste into the chat
+              with the builder — that is how the owner asks about a visitor. */}
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <button
+              onClick={copy}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+                copied
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                  : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+              }`}
+            >
+              {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied ? "Copied — paste it in the chat" : "Copy their details"}
+            </button>
+            <span className="text-[11px] text-slate-400">Everything about them, plus their screens and messages.</span>
+          </div>
           {typed && typed.length > 0 && (
             <div className="mb-3 space-y-2">
               <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
