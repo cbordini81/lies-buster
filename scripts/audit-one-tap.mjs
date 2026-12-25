@@ -131,7 +131,52 @@ check('pressing it gives the exact path to the switch',
 check('no page is offered in place of the button',
   !PANEL.includes('/check-a-message'));
 
-console.log('\n4. Mutation: is the suite known to bite?\n');
+// ---------------------------------------------------------------------------
+// The gold button, followed out of the page and into the phone.
+//
+// This is the half no browser can show: pressing the button calls a bridge, the
+// bridge calls the shell, and the shell opens the switch. A break anywhere along
+// it is a button that does nothing at all, which is exactly what was reported.
+// Each link is read from the file that ships.
+console.log('\n4. The gold button, followed into the phone\n');
+
+const read = (p) => {
+  try { return readFileSync(join(APP, p), 'utf8'); } catch (e) { return ''; }
+};
+const BRIDGE = read('native/bridge.js');
+const BRIDGE_SHIPPED = read('native/android/app/src/main/assets/bridge.js');
+const ACTIVITY = read('native/android/app/src/main/java/com/liesbuster/app/MainActivity.kt');
+const SWIFT = read('native/ios/App.swift');
+const GUIDE = read('src/components/oneTap/ChipGuide.jsx');
+const DISCLOSURE = read('src/components/OneTapDisclosure.jsx');
+
+check('the page has a bridge to ask about the switch',
+  BRIDGE.includes('window.LiesBusterOneTap') && BRIDGE.includes('chipEnabled'));
+check('and one to open it', BRIDGE.includes('openChipSettings'));
+check('the build ships the same bridge the page was tested against',
+  BRIDGE.length > 0 && BRIDGE === BRIDGE_SHIPPED);
+check('that call reaches the Android interface',
+  BRIDGE.includes('LiesBusterNative.chipSettings()'));
+check('the shell binds that interface under that name',
+  ACTIVITY.includes('addJavascriptInterface(Bridge(), "LiesBusterNative")'));
+check('the shell has the method the bridge calls',
+  /fun chipSettings\(\)/.test(ACTIVITY));
+check('it opens the switch itself, with the service named',
+  ACTIVITY.includes('ACCESSIBILITY_DETAILS_SETTINGS') && ACTIVITY.includes('EXTRA_COMPONENT_NAME'));
+check('and falls back to the list on an Android without that page',
+  ACTIVITY.includes('Settings.ACTION_ACCESSIBILITY_SETTINGS'));
+check('the iPhone button reaches its handler',
+  SWIFT.includes('messageHandlers.lbKeyboard.postMessage("open")') && SWIFT.includes('name: "lbKeyboard"'));
+check('and that handler opens the phone\'s settings',
+  SWIFT.includes('UIApplication.openSettingsURLString'));
+check('the guide\'s gold button is the one that opens it',
+  GUIDE.includes('onClick={onOpen}') && GUIDE.includes('{text.openAgain}'));
+check('the disclosure hands it the bridge call',
+  DISCLOSURE.includes('onOpen={openSettings}') && DISCLOSURE.includes('openChipSettings'));
+check('and watches the phone for the switch coming on',
+  DISCLOSURE.includes('chipEnabled') && DISCLOSURE.includes('visibilitychange'));
+
+console.log('\n5. Mutation: is the suite known to bite?\n');
 
 const doctored = RULE_SRC.replace('if (native && android) return !!chipOn;', 'if (native && android) return false;');
 const mutated = await import(`data:text/javascript,${encodeURIComponent(doctored)}`);
