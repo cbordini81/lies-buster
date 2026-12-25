@@ -160,7 +160,11 @@ export function computePlanets(JD) {
 }
 
 // Asteroids — karmic bodies (Ceres, Pallas, Juno, Vesta + minor asteroids Karma, Valentino, Destiny)
-const ASTEROIDS = ['Ceres', 'Pallas', 'Juno', 'Vesta', 'Karma', 'Valentino', 'Destiny', 'Amor', 'Psyche', 'Nessus', 'Apollo', 'Zeus', 'Machiavelli', 'Maria', 'Mary', 'Eros', 'Atlantis', 'Aura', 'Chiron', 'Lust', 'Isis', 'Destinn'];
+// Destinn is the same body as Destiny (6583 Destinn carries that name), so it is
+// not listed twice: two names for one orbit always land on the same degree, and
+// every chart then reports them conjoined at orb 0 — an aspect of a point to
+// itself, which says nothing about anyone.
+const ASTEROIDS = ['Ceres', 'Pallas', 'Juno', 'Vesta', 'Karma', 'Valentino', 'Destiny', 'Amor', 'Psyche', 'Nessus', 'Apollo', 'Zeus', 'Machiavelli', 'Maria', 'Mary', 'Eros', 'Atlantis', 'Aura', 'Chiron', 'Lust', 'Isis'];
 
 export function computeAsteroids(JD) {
   const positions = {};

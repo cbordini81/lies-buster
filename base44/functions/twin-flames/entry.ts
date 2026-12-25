@@ -57,12 +57,27 @@ function midpoint(lonA, lonB) {
   return rev(lonA + diff / 2);
 }
 
+// Two ends of one axis are not an aspect: North Node and South Node, Ascendant
+// and Descendant, Midheaven and Imum Coeli sit exactly 180° apart in every chart
+// ever cast, so "the opposition between them" would read identically for every
+// couple alive. They are one point seen from both sides, and are left out.
+const SAME_AXIS = [
+  ['NorthNode', 'SouthNode'],
+  ['Ascendant', 'Descendant'],
+  ['Midheaven', 'ImumCoeli']
+];
+
+function onSameAxis(a, b) {
+  return SAME_AXIS.some(([x, y]) => (a === x && b === y) || (a === y && b === x));
+}
+
 // Compute internal aspects within a single set of points (used for the composite chart)
 function computeInternalAspects(points) {
   const names = Object.keys(points);
   const aspects = [];
   for (let i = 0; i < names.length; i++) {
     for (let j = i + 1; j < names.length; j++) {
+      if (onSameAxis(names[i], names[j])) continue;
       const diff = angularDiff(points[names[i]].longitude, points[names[j]].longitude);
       for (const aspect of ASPECTS) {
         const orbLimit = (KARMIC_SENSITIVE.has(names[i]) || KARMIC_SENSITIVE.has(names[j]))
