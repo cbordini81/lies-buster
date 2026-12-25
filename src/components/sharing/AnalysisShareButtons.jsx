@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import TikTokGlyph from "@/components/sharing/TikTokGlyph";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import AnalysisShareCard from "@/components/AnalysisShareCard";
+import AnalysisSquareCard from "@/components/AnalysisSquareCard";
 import ShareCardDialog from "@/components/sharing/ShareCardDialog";
 import useShareCard from "@/components/sharing/useShareCard";
 import { fetchWhyVerdict } from "@/lib/expertOpinion";
@@ -38,7 +39,16 @@ export default function AnalysisShareButtons({ result, subjectName, expert }) {
   // used to run eagerly twice per result (on mount, then again when the live
   // opinion landed), saturating the main thread at the exact moment the results
   // and the rune-bunny companion appear — which made the overlay feel frozen.
-  const { image, error, building, retry } = useShareCard(cardRef, "lies-buster-result.png", shareRequested, buildKey);
+  // Instagram's feed is square and crops anything taller, so that one platform is
+  // handed the square card. The shape is part of the capture key, so choosing a
+  // different platform rebuilds the picture in the shape that platform wants.
+  const square = platform === "Instagram";
+  const { image, error, building, retry } = useShareCard(
+    cardRef,
+    square ? "lies-buster-instagram.png" : "lies-buster-result.png",
+    shareRequested,
+    buildKey + (square ? 1000 : 0)
+  );
   const pending = building && !image;
   const label = lang === "it" ? "Condividi" : lang === "es" ? "Compartir" : "Share";
   const shareOn = lang === "it" ? "Condividi su" : lang === "es" ? "Compartir en" : "Share on";
@@ -148,7 +158,11 @@ export default function AnalysisShareButtons({ result, subjectName, expert }) {
       </div>
       <ShareCardDialog platform={platform} onClose={() => setPlatform(null)} image={image} error={error} building={building} retry={retry} caption={caption} />
       <div style={{ position: "fixed", left: "-99999px", top: 0, pointerEvents: "none" }} aria-hidden="true">
-        <AnalysisShareCard ref={cardRef} result={result} subjectName={subjectName} expert={expert?.opinion || ""} why={why} />
+        {square ? (
+          <AnalysisSquareCard ref={cardRef} result={result} />
+        ) : (
+          <AnalysisShareCard ref={cardRef} result={result} subjectName={subjectName} expert={expert?.opinion || ""} why={why} />
+        )}
       </div>
     </>
   );
