@@ -12,6 +12,8 @@ import AmbientMusic from "@/components/AmbientMusic";
 import CompositeChartWheel from "@/components/CompositeChartWheel";
 import TwinFlameAspectChips from "@/components/TwinFlameAspectChips";
 import { isValidBirthDate, MIN_BIRTH_DATE, MAX_BIRTH_DATE } from "@/lib/birthDate";
+import { bodyLabel } from "@/lib/karmicAspects";
+import { signName } from "@/lib/astroLabels";
 import KarmicChartWheel from "@/components/KarmicChartWheel";
 import ReadingShare from "@/components/ReadingShare";
 import MysticWheel from "@/components/MysticWheel";
@@ -269,13 +271,17 @@ export default function TwinFlames() {
           <div className="flex items-center justify-center gap-3 mb-2">
             <FireFlame size={52} />
             <h2 className="text-2xl font-semibold tracking-tight text-center" style={{ fontFamily: SERIF, color: INK }}>
-              Twin Flames
+              {lang === "it" ? "Fiamme Gemelle" : lang === "es" ? "Llamas Gemelas" : "Twin Flames"}
             </h2>
             <FireFlame size={52} />
             <div className="ml-1"><AmbientMusic track="twinflames" tone="dark" /></div>
           </div>
           <p className="text-sm text-center italic mb-8 max-w-xl mx-auto leading-relaxed" style={{ fontFamily: SERIF, color: MUTE }}>
-            The ultimate karmic astrology reading of the soul contract between two flames — the vertices, the nodes, the asteroids of karma and destiny, the angles that bind and so much more...a TRUE map of your joint divine path
+            {lang === "it"
+              ? "La lettura astrologica karmica definitiva del contratto d'anima tra due fiamme — i vertici, i nodi, gli asteroidi del karma e del destino, gli angoli che uniscono e molto altro... una VERA mappa del vostro cammino divino condiviso"
+              : lang === "es"
+                ? "La lectura astrológica kármica definitiva del contrato de alma entre dos llamas — los vértices, los nodos, los asteroides del karma y del destino, los ángulos que unen y mucho más... un VERDADERO mapa de vuestro camino divino compartido"
+                : "The ultimate karmic astrology reading of the soul contract between two flames — the vertices, the nodes, the asteroids of karma and destiny, the angles that bind and so much more...a TRUE map of your joint divine path"}
           </p>
 
           <div className="relative grid sm:grid-cols-2 gap-0">
@@ -311,7 +317,7 @@ export default function TwinFlames() {
                 <div className="flex items-center gap-2">
                   <input type="time" value={birthTime} onChange={(e) => setBirthTime(e.target.value)} className={inputClass} style={inputStyle} />
                   <button type="button" onClick={() => setBirthTime("12:00")} className="shrink-0 text-[10px] italic px-2 py-0.5 rounded transition-opacity hover:opacity-70" style={{ fontFamily: SERIF, color: MUTE, border: "1px solid #c9b8d6", background: "rgba(255,255,255,0.4)" }}>
-                    {lang === "it" ? "Ora ignota" : "Time unknown"}
+                    {lang === "it" ? "Ora ignota" : lang === "es" ? "Hora desconocida" : "Time unknown"}
                   </button>
                 </div>
               </FieldRow>
@@ -320,7 +326,7 @@ export default function TwinFlames() {
                   value={birthPlace}
                   onChange={setBirthPlace}
                   onCoords={setYouCoords}
-                  placeholder="e.g. Brisbane, Australia"
+                  placeholder={lang === "it" ? "es. Roma, Italia" : lang === "es" ? "p. ej. Roma, Italia" : "e.g. Brisbane, Australia"}
                   inputClass={inputClass}
                   inputStyle={inputStyle}
                   parchment={PARCHMENT}
@@ -363,7 +369,7 @@ export default function TwinFlames() {
                 <div className="flex items-center gap-2">
                   <input type="time" value={theirBirthTime} onChange={(e) => setTheirBirthTime(e.target.value)} className={inputClass} style={inputStyle} />
                   <button type="button" onClick={() => setTheirBirthTime("12:00")} className="shrink-0 text-[10px] italic px-2 py-0.5 rounded transition-opacity hover:opacity-70" style={{ fontFamily: SERIF, color: MUTE, border: "1px solid #c9b8d6", background: "rgba(255,255,255,0.4)" }}>
-                    {lang === "it" ? "Ora ignota" : "Time unknown"}
+                    {lang === "it" ? "Ora ignota" : lang === "es" ? "Hora desconocida" : "Time unknown"}
                   </button>
                 </div>
               </FieldRow>
@@ -372,7 +378,7 @@ export default function TwinFlames() {
                   value={theirBirthPlace}
                   onChange={setTheirBirthPlace}
                   onCoords={setTheirCoords}
-                  placeholder="e.g. Sydney, Australia"
+                  placeholder={lang === "it" ? "es. Milano, Italia" : lang === "es" ? "p. ej. Milán, Italia" : "e.g. Sydney, Australia"}
                   inputClass={inputClass}
                   inputStyle={inputStyle}
                   parchment={PARCHMENT}
@@ -553,20 +559,20 @@ export default function TwinFlames() {
           }}
         >
           <h3 className="text-sm font-semibold mb-3 text-center" style={{ fontFamily: SERIF, color: INK }}>
-            Composite Chart — The Relationship Itself
+            {lang === "it" ? "Carta Composita — La Relazione Stessa" : lang === "es" ? "Carta Compuesta — La Relación Misma" : "Composite Chart — The Relationship Itself"}
           </h3>
           <CompositeChartWheel composite={chartData.composite} houses={chartData.composite.houses} />
           <div className="grid sm:grid-cols-2 gap-x-6 gap-y-1.5 mt-4 mb-4">
             {Object.entries({ ...chartData.composite.planets, ...chartData.composite.asteroids }).map(([n, p]) => (
               <div key={n} className="flex justify-between text-xs" style={{ fontFamily: SERIF, color: INK }}>
-                <span>{n}</span>
-                <span style={{ color: MUTE }}>{p.sign} {p.degree}° <span style={{ color: GOLD }}>· H{p.house}</span></span>
+                <span>{bodyLabel(n, lang)}</span>
+                <span style={{ color: MUTE }}>{signName(p.sign, lang)} {p.degree}° <span style={{ color: GOLD }}>· H{p.house}</span></span>
               </div>
             ))}
           </div>
           <div className="flex justify-between text-xs mb-4 px-1" style={{ fontFamily: SERIF, color: INK }}>
-            <span>{t("twinflames.ascendant")}: <span style={{ color: MUTE }}>{chartData.composite.angles.Ascendant.sign} {chartData.composite.angles.Ascendant.degree}°</span></span>
-            <span>{t("twinflames.midheaven")}: <span style={{ color: MUTE }}>{chartData.composite.angles.Midheaven.sign} {chartData.composite.angles.Midheaven.degree}°</span></span>
+            <span>{t("twinflames.ascendant")}: <span style={{ color: MUTE }}>{signName(chartData.composite.angles.Ascendant.sign, lang)} {chartData.composite.angles.Ascendant.degree}°</span></span>
+            <span>{t("twinflames.midheaven")}: <span style={{ color: MUTE }}>{signName(chartData.composite.angles.Midheaven.sign, lang)} {chartData.composite.angles.Midheaven.degree}°</span></span>
           </div>
           {(!chartData.you.timeProvided || !chartData.them.timeProvided) && (
             <p className="text-[11px] italic text-center mb-3 px-1" style={{ fontFamily: SERIF, color: MUTE }}>
@@ -585,7 +591,7 @@ export default function TwinFlames() {
                 return localize(
                   <div key={h} className="flex justify-between">
                     <span style={{ color: GOLD }}>H{h}</span>
-                    <span style={{ color: MUTE }}>{sign} {deg}°</span>
+                    <span style={{ color: MUTE }}>{signName(sign, lang)} {deg}°</span>
                   </div>
                 );
               })}

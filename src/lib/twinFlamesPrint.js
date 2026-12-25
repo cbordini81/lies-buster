@@ -29,6 +29,18 @@ function aspectsLine(aspects, lang) {
     .join(" &middot; ");
 }
 
+// Whose point is whose. English says "Marco's Sun", Italian and Spanish say
+// "il Sole di Marco" — the possessive apostrophe is not a word in either.
+function dirLine(it, youName, themName, lang) {
+  const a = escapeHtml(bodyLabel(it.planetA, lang));
+  const b = escapeHtml(bodyLabel(it.planetB, lang));
+  const y = escapeHtml(youName);
+  const t = escapeHtml(themName);
+  if (lang === "it") return `${a} di ${y} &rarr; ${b} di ${t}`;
+  if (lang === "es") return `${a} de ${y} &rarr; ${b} de ${t}`;
+  return `${y}'s ${a} &rarr; ${t}'s ${b}`;
+}
+
 function interpretationsHtml(interpreted, youName, themName, lang) {
   if (!interpreted || !interpreted.length) return "";
   const directional = !!youName && !!themName;
@@ -37,7 +49,7 @@ function interpretationsHtml(interpreted, youName, themName, lang) {
       (it) => `
     <div class="interp">
       <p class="interp-label">${escapeHtml(it.label)} <span class="orb">${lang === "it" || lang === "es" ? "orbe" : "orb"} ${it.orb}°</span></p>
-      ${directional ? `<p class="interp-dir">(${escapeHtml(youName)}'s ${escapeHtml(bodyLabel(it.planetA, lang))} &rarr; ${escapeHtml(themName)}'s ${escapeHtml(bodyLabel(it.planetB, lang))})</p>` : ""}
+      ${directional ? `<p class="interp-dir">(${dirLine(it, youName, themName, lang)})</p>` : ""}
       <p class="interp-text">${escapeHtml(it.text)}</p>
     </div>`
     )
@@ -111,7 +123,7 @@ export function printTwinFlamesReading({
       interpHtml = `
         <div class="chart-section">
           <h2>✦ ${T("The Druid's Reading of the Karmic Aspects", "La Lettura Druidica degli Aspetti Karmici", "La Lectura Druídica de los Aspectos Kármicos")} ✦</h2>
-          ${interpretationsHtml(interpretKarmicAspects(salientAspects(chartData.karmicAspects, PRINT_LIMIT), Infinity, lang), name || "You", theirName || "Them", lang)}
+          ${interpretationsHtml(interpretKarmicAspects(salientAspects(chartData.karmicAspects, PRINT_LIMIT), Infinity, lang), name || T("You", "Tu", "Tú"), theirName || T("Them", "L'altro", "El otro"), lang)}
         </div>`;
     }
   }
@@ -120,7 +132,7 @@ export function printTwinFlamesReading({
 <html>
 <head>
 <meta charset="utf-8">
-<title>Twin Flames — ${escapeHtml(name)} &amp; ${escapeHtml(theirName)}</title>
+<title>${T("Twin Flames", "Fiamme Gemelle", "Llamas Gemelas")} — ${escapeHtml(name)} &amp; ${escapeHtml(theirName)}</title>
 <style>
   @page { margin: 1.5cm; }
   body { font-family: ${SERIF}; color: #2b1a3a; max-width: 700px; margin: 0 auto; padding: 20px; background: #f4ecf6; }
@@ -151,7 +163,7 @@ export function printTwinFlamesReading({
 </head>
 <body>
   <div class="header">
-    <h1>✦ Twin Flames — ${escapeHtml(modeLabel)} ✦</h1>
+    <h1>✦ ${T("Twin Flames", "Fiamme Gemelle", "Llamas Gemelas")} — ${escapeHtml(modeLabel)} ✦</h1>
     <p class="subtitle">${T("A Karmic Reading", "Una Lettura Karmica", "Una Lectura Kármica")} &middot; ${dateStr}</p>
   </div>
   <div class="birth-details">
