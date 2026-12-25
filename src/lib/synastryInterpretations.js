@@ -6,36 +6,9 @@ const ordinal = (n) => {
   return s[(v - 20) % 10] || s[v] || s[0];
 };
 
-const PLANET_OVERLAY = {
-  Sun:     { verb: "illuminates",  gift: "They see thy light wherever this realm touches — thy essence becomes a lamp unto their house." },
-  Moon:    { verb: "settles into", gift: "Thy inner tide shapes the waters of this house — emotional currents flow beneath its floor." },
-  Mercury: { verb: "whispers through", gift: "Thy words and thoughts colour this part of their world — the messenger walks these halls freely." },
-  Venus:   { verb: "adorns",       gift: "Thy affection and beauty bring grace to this realm — love softens whatever dwells here." },
-  Mars:    { verb: "kindles",     gift: "Thy passion and drive awaken the fires of this house — desire stirs the embers of this realm." },
-  Jupiter: { verb: "blesses",     gift: "Thy generosity and growth expand this area of their life — fortune opens wide the gates." },
-  Saturn:  { verb: "anchors",      gift: "Thy patience and wisdom bring structure to this realm — the keeper plants his staff upon this ground." },
-  Uranus:  { verb: "electrifies",   gift: "Thy freedom and originality wake this realm — sudden change and fresh vision break the old shapes of this house." },
-  Neptune: { verb: "dreams through", gift: "Thy dreams and longing color this realm — the unseen currents flow beneath its floor, and imagination softens whatever dwells here." },
-  Pluto:   { verb: "transforms",    gift: "Thy deep power reshapes this realm — what was buried here rises, and the house is remade by the fire of transformation." },
-  NorthNode: { verb: "points toward", gift: "Thy dragon's head turns toward this realm — destiny calls through this house, the path of growth runs here." },
-  Vertex:    { verb: "electrifies",  gift: "Thy vertex lights this realm — fateful encounters arrive through this house, destiny's gate stands here." },
-  Lilith:    { verb: "shadows",      gift: "Thy Black Moon falls upon this realm — the exiled self surfaces here, the wild instinct that asks to be reclaimed rather than hidden." },
-};
-
-const HOUSES = {
-  1:  "self and first impressions, the threshold of identity",
-  2:  "values and what is treasured, the treasury of the soul",
-  3:  "communication and the near road, words between neighbors",
-  4:  "home, roots, and the hearth, the ancestral ground",
-  5:  "joy, creation, and the heart's play, the playground of love",
-  6:  "service, health, and daily rhythm, the devotion of the everyday",
-  7:  "partnership and the mirror of the other, the bond of two",
-  8:  "transformation and shared depths, the deep waters of fate",
-  9:  "meaning, travel, and the far road, the seeking of truth",
-  10: "calling, vocation, and the public summit, the crown of purpose",
-  11: "hopes, dreams, and kindred spirits, the circle of stars",
-  12: "the unseen and the hidden temple, the currents beneath all things",
-};
+// The house readings themselves live in two files of their own — one English,
+// one Italian — written as behaviours: what happens in that part of the other
+// person's life, not what the house "means".
 
 const ASPECTS = {
   conjunction: {
@@ -206,16 +179,9 @@ import { PAIR_ASPECTS } from "@/lib/synastryPairAspects";
 import { PAIR_ASPECTS_OUTER } from "@/lib/synastryPairAspectsOuter";
 import { getItalian } from "@/lib/italianInterpretations";
 import { LILITH_ASPECTS } from "@/lib/synastryLilithAspects";
-import { CHIRON_ASPECTS } from "@/lib/synastryChironAspects";
-import { VESTA_ASPECTS } from "@/lib/synastryVestaAspects";
-import { CERES_ASPECTS } from "@/lib/synastryCeresAspects";
-import { KARMA_ASPECTS } from "@/lib/synastryKarmaAspects";
-import { DESTINY_ASPECTS } from "@/lib/synastryDestinyAspects";
-import { INDUSTRIA_ASPECTS } from "@/lib/synastryIndustriaAspects";
-import { FORTUNA_ASPECTS } from "@/lib/synastryFortunaAspects";
-import { VALENTINE_ASPECTS } from "@/lib/synastryValentineAspects";
-import { ASTEROID_NODE_ASPECTS, ASTEROID_VERTEX_ASPECTS, ASTEROID_LILITH_ASPECTS } from "@/lib/synastryAsteroidPoints";
-import { VESTA_MINOR, CERES_MINOR, DESTINY_MINOR, FORTUNA_MINOR, VALENTINE_MINOR } from "@/lib/synastryAsteroidBodies";
+import { ASTEROID_LIVED_ASPECTS, ASTEROID_POINT_LINES } from "@/lib/synastryAsteroidLivedAspects";
+import { HOUSE_LINES_EN, HOUSE_REALM_EN, ASTEROID_ACTION_EN, HOUSE_EFFECT_EN } from "@/lib/synastryHouseOverlays";
+import { HOUSE_LINES_IT, HOUSE_REALM_IT, ASTEROID_ACTION_IT, HOUSE_EFFECT_IT } from "@/lib/synastryHouseOverlays.it";
 import { interpretBodyOverlay } from "@/lib/synastryAsteroidOverlays";
 import { normalizePairAspects } from "@/lib/pairAspectKeys";
 import { ASTEROID_PAIR_LINES } from "@/lib/synastryAsteroidPairReadings";
@@ -229,17 +195,11 @@ const ASPECT_ORDER = ["conjunction", "opposition", "trine", "square", "sextile"]
 // readings never load and a vague template stands in for them.
 const ALL_PAIR_ASPECTS = normalizePairAspects({ ...PAIR_ASPECTS, ...PAIR_ASPECTS_OUTER });
 
-// Merge the 5 core asteroids into the node, vertex, and lilith lookups.
-const NODE_ASPECTS_ALL = { ...NODE_ASPECTS, ...ASTEROID_NODE_ASPECTS };
-const VERTEX_ASPECTS_ALL = { ...VERTEX_ASPECTS, ...ASTEROID_VERTEX_ASPECTS };
-const LILITH_ASPECTS_ALL = { ...LILITH_ASPECTS, ...ASTEROID_LILITH_ASPECTS };
+const NODE_ASPECTS_ALL = NODE_ASPECTS;
+const VERTEX_ASPECTS_ALL = VERTEX_ASPECTS;
+const LILITH_ASPECTS_ALL = LILITH_ASPECTS;
 
-// Merge minor-body aspects into each asteroid's synastry library.
-const VESTA_ASPECTS_ALL = { ...VESTA_ASPECTS, ...VESTA_MINOR };
-const CERES_ASPECTS_ALL = { ...CERES_ASPECTS, ...CERES_MINOR };
-const DESTINY_ASPECTS_ALL = { ...DESTINY_ASPECTS, ...DESTINY_MINOR };
-const FORTUNA_ASPECTS_ALL = { ...FORTUNA_ASPECTS, ...FORTUNA_MINOR };
-const VALENTINE_ASPECTS_ALL = { ...VALENTINE_ASPECTS, ...VALENTINE_MINOR };
+
 
 const NODE_MEANINGS = {
   Sun:     "purpose illuminated, the path forward lit by essence",
@@ -306,6 +266,21 @@ export function interpretAspect(aspect, lang = "en") {
   const mB = BODY_MEANINGS[planetB];
   const pair = `The energy of ${energy(dA, mA)} and ${energy(dB, mB)} ${meet}`;
 
+  // The asteroids that carry their own book — Vesta, Ceres, Chiron, Karma,
+  // Destiny, Fortuna, Valentine, Industria — say what they actually do to the
+  // other person; the aspect says what that contact costs or gives. This comes
+  // before the points, so an asteroid meeting the North Node, the Vertex or
+  // Lilith gets a written reading rather than the old abstract refrain.
+  const asteroid = ASTEROID_LIVED_ASPECTS[planetA] ? planetA
+    : (ASTEROID_LIVED_ASPECTS[planetB] ? planetB : null);
+  if (asteroid) {
+    const other = asteroid === planetA ? planetB : planetA;
+    const line = ASTEROID_LIVED_ASPECTS[asteroid][other]
+      || ASTEROID_POINT_LINES[asteroid]?.[other];
+    if (line) return `${line} ${aspectClause(aspect.aspect, planetA, planetB)}`;
+    return composeLivedReading(planetA, planetB, aspect.aspect);
+  }
+
   // North Node aspects — points of destiny and karmic direction.
   // Each planet-to-node pair has its own detailed, aspect-specific reading
   // (written like a professional astrologer, with practical examples) rather
@@ -345,30 +320,6 @@ export function interpretAspect(aspect, lang = "en") {
     return `${pair}. ${geom}. ${meaning}.`;
   }
 
-  // Dedicated asteroid aspect libraries — each asteroid has its own file
-  // with detailed, aspect-specific readings for every planet contact.
-  const ASTEROID_LIBS = [
-    { names: ['Vesta'],      lib: VESTA_ASPECTS_ALL,      fallback: 'the sacred flame tended through this encounter' },
-    { names: ['Ceres'],      lib: CERES_ASPECTS_ALL,      fallback: 'the nurturing cycle stirred by this encounter' },
-    { names: ['Karma'],      lib: KARMA_ASPECTS,          fallback: 'the threads of cause and consequence woven through this encounter' },
-    { names: ['Destiny'],    lib: DESTINY_ASPECTS_ALL,    fallback: 'the sense of purpose activated through this encounter' },
-    { names: ['Industria'],  lib: INDUSTRIA_ASPECTS,      fallback: 'the devoted craft awakened through this encounter' },
-    { names: ['Fortuna'],    lib: FORTUNA_ASPECTS_ALL,    fallback: 'the wheel of fortune turning through this encounter' },
-    { names: ['Valentine'],  lib: VALENTINE_ASPECTS_ALL,  fallback: 'the sacrificial love awakened through this encounter' },
-    { names: ['Chiron'],     lib: CHIRON_ASPECTS,         fallback: 'the wound and its gift stirred through this encounter' },
-  ];
-  for (const { names, lib, fallback } of ASTEROID_LIBS) {
-    if (names.includes(planetA) || names.includes(planetB)) {
-      const other = names.includes(planetA) ? planetB : planetA;
-      const aspectIndex = ASPECT_ORDER.indexOf(aspect.aspect);
-      const readings = lib[other];
-      if (readings && aspectIndex >= 0 && readings[aspectIndex]) {
-        return readings[aspectIndex];
-      }
-      return `${pair}. ${geom}. ${fallback}.`;
-    }
-  }
-
   // Detailed, aspect-specific professional readings for each planet pair.
   // Each pair has five readings (one per aspect type) written with warmth,
   // real-life examples, and professional depth — drawing on the approaches
@@ -406,63 +357,109 @@ export function interpretAspect(aspect, lang = "en") {
   return composeLivedReading(planetA, planetB, aspect.aspect);
 }
 
+// Every house reading is written with "you" as the owner of the planet and
+// "they" as the person whose house it lands in. Read the other way round the
+// two swap. "you" is the only word that needs a decision — it is "they" as the
+// subject of a clause and "them" as its object — and the words that can start
+// a clause are a closed list, so the sentence itself decides.
+const FLIP = {
+  your: "their", yours: "theirs", "you're": "they're", yourself: "themselves",
+  them: "you", their: "your", theirs: "yours", they: "you", themselves: "yourself",
+  "they're": "you're", "they've": "you've", "they'll": "you'll", "they'd": "you'd",
+};
+
+const CLAUSE_START = new Set([
+  "and", "but", "or", "so", "because", "if", "when", "whenever", "while", "that",
+  "which", "who", "whom", "whose", "since", "although", "though", "whether",
+  "then", "now", "yet", "nor",
+]);
+
+const matchCase = (word, original) =>
+  original[0] === original[0].toUpperCase() ? word[0].toUpperCase() + word.slice(1) : word;
+
+const flip = (text) => text.split(/(\s+)/).map((token, index, all) => {
+  if (!token.trim()) return token;
+  // The closing punctuation belongs to the sentence, not to the pronoun.
+  const trail = (token.match(/[.,;:!?—–)"'’]+$/) || [""])[0];
+  const bare = token.slice(0, token.length - trail.length);
+  const lower = bare.toLowerCase();
+  let flipped;
+  if (lower === "you") {
+    const before = all.slice(0, index).reverse().find((t) => t.trim()) || "";
+    const startsClause = !before
+      || CLAUSE_START.has(before.replace(/[.,;:!?—–)"'’]+$/, "").toLowerCase())
+      || /[.!?—–:;(,"]$/.test(before);
+    flipped = startsClause ? "they" : "them";
+  } else {
+    flipped = FLIP[lower];
+  }
+  return (flipped ? matchCase(flipped, bare) : bare) + trail;
+}).join("");
+
+// The realm labels are written from the house person's side ("their money"),
+// so they turn with the direction too.
+const realmOf = (realms, house, youToThem, it) => {
+  const realm = realms[house] || (it ? `la ${house}ª casa` : `the ${house}th house`);
+  if (youToThem) return realm;
+  if (it) {
+    return realm
+      .replace(/\bil suo\b/g, "il tuo")
+      .replace(/\bi suoi\b/g, "i tuoi")
+      .replace(/\bla sua\b/g, "la tua")
+      .replace(/\ble sue\b/g, "le tue");
+  }
+  return realm.replace(/\btheir\b/g, "your");
+};
+
 export function interpretOverlay(overlay, direction = "youToThem", lang = "en") {
-  // The Sun, the Moon and the asteroids carry full house readings of their own.
+  const { planet, house } = overlay;
+  const it = lang === "it";
+  const youToThem = direction === "youToThem";
+  const realms = it ? HOUSE_REALM_IT : HOUSE_REALM_EN;
+  const realm = realmOf(realms, house, youToThem, it);
+
+  // Italian keeps the reading in the owner's voice; English turns with the
+  // direction, because the swap is exact in English and never in Italian.
+  const body = (text) => (youToThem || it ? text : flip(text));
+
+  const head = (name, possessive) => {
+    if (it) {
+      const subject = possessive
+        ? (youToThem ? "Il tuo" : "Il suo")
+        : "";
+      const owner = youToThem ? "sua" : "tua";
+      const lead = subject ? `${subject} ${name}` : name;
+      return `${lead} si posa nella ${owner} ${house}ª casa — ${realm}.`;
+    }
+    const subject = youToThem ? "Your" : "Their";
+    const owner = youToThem ? "their" : "your";
+    return `${subject} ${name} sits in ${owner} ${house}${ordinal(house)} house — ${realm}.`;
+  };
+
+  // Mercury through Neptune and the two fated points have a house reading of
+  // their own: what happens in that part of the other person's life.
+  const planetLines = it ? HOUSE_LINES_IT : HOUSE_LINES_EN;
+  const lines = planetLines[planet];
+  if (lines && lines[house]) {
+    return `${head(it ? bodyName(planet, "it") : display(planet), true)} ${body(lines[house])}`;
+  }
+
+  // The asteroids used to print one sentence for all twelve houses. Their
+  // names carry no article in Italian, because asteroid names are not all of
+  // one gender there ("la Vesta", "Amore", "Pallade").
+  const actions = it ? ASTEROID_ACTION_IT : ASTEROID_ACTION_EN;
+  const effects = it ? HOUSE_EFFECT_IT : HOUSE_EFFECT_EN;
+  if (actions[planet] && effects[house]) {
+    return `${head(it ? bodyName(planet, "it") : display(planet), false)} ${body(`${actions[planet]} ${effects[house]}`)}`;
+  }
+
+  // The Sun, the Moon, Venus, Mars, Pluto and Lilith carry full house readings
+  // of their own.
   const bodyReading = interpretBodyOverlay(overlay, direction, lang);
   if (bodyReading) return bodyReading;
-  if (lang === "it") {
-    const houseIt = HOUSES_IT[overlay.house] || `la ${overlay.house}ª casa`;
-    const pIt = PLANET_OVERLAY_IT[overlay.planet];
-    // The partner is one person, so Italian takes the singular "suo"/"sua",
-    // never the plural "loro". The planet is named in Italian too, and the
-    // house is carried by its own article so a verb like "si posa dentro"
-    // never collides with it.
-    const planetIt = bodyName(overlay.planet, "it");
-    if (!pIt) return `Il tuo ${planetIt} entra nella sua ${overlay.house}ª casa, ${houseIt}.`;
-    const subject = direction === "youToThem" ? "Il tuo" : "Il suo";
-    const possessor = direction === "youToThem" ? "la sua" : "la tua";
-    return `${subject} ${planetIt} ${pIt.verb} ${possessor} ${overlay.house}ª casa, ${houseIt}. ${pIt.gift}`;
-  }
-  const p = PLANET_OVERLAY[overlay.planet];
-  const house = HOUSES[overlay.house] || `the ${overlay.house}th realm`;
-  if (!p) return `Thy ${overlay.planet} enters their ${overlay.house}${ordinal(overlay.house)} house, the realm of ${house}.`;
 
-  const subject = direction === "youToThem" ? "Thy" : "Their";
-  const possessor = direction === "youToThem" ? "their" : "thy";
-  return `${subject} ${overlay.planet} ${p.verb} ${possessor} ${overlay.house}${ordinal(overlay.house)} house, the realm of ${house}. ${p.gift}`;
+  return head(it ? bodyName(planet, "it") : display(planet), false);
 }
-
-// Italian versions of the overlay descriptions and house meanings.
-const HOUSES_IT = {
-  1:  "il sé e la prima impressione, la soglia dell'identità",
-  2:  "i valori e ciò che è custodito, il tesoro dell'anima",
-  3:  "la comunicazione e la via vicina, le parole tra vicini",
-  4:  "la casa, le radici e il focolare, il suolo ancestrale",
-  5:  "la gioia, la creazione e il gioco del cuore, il campo dell'amore",
-  6:  "il servizio, la salute e il ritmo quotidiano, la devozione del quotidiano",
-  7:  "la coppia e lo specchio dell'altro, il legame a due",
-  8:  "la trasformazione e le profondità condivise, le acque profonde del destino",
-  9:  "il significato, il viaggio e la via lontana, la ricerca della verità",
-  10: "la vocazione, la carriera e la vetta pubblica, la corona dello scopo",
-  11: "le speranze, i sogni e gli spiriti affini, il cerchio delle stelle",
-  12: "l'invisibile e il tempio nascosto, le correnti sotto tutte le cose",
-};
-
-const PLANET_OVERLAY_IT = {
-  Sun:     { verb: "illumina",   gift: "La tua luce brilla ovunque questo regno tocchi — la tua essenza diventa una lampada per la sua casa." },
-  Moon:    { verb: "si posa dentro", gift: "La tua marea interiore plasma le acque di questa casa — le correnti emotive scorrono sotto il suo pavimento." },
-  Mercury: { verb: "sussurra attraverso", gift: "Le tue parole e i tuoi pensieri colorano questa parte del suo mondo — il messaggero cammina libero in queste sale." },
-  Venus:   { verb: "adorna",     gift: "Il tuo affetto e la tua bellezza portano grazia in questo regno — l'amore addolcisce tutto ciò che vi dimora." },
-  Mars:    { verb: "accende",    gift: "La tua passione e il tuo impulso risvegliano i fuochi di questa casa — il desiderio smuove le braci di questo regno." },
-  Jupiter: { verb: "benedice",   gift: "La tua generosità e la tua crescita espandono quest'area della sua vita — la fortuna spalanca le porte." },
-  Saturn:  { verb: "ancora",     gift: "La tua pazienza e la tua saggezza portano struttura in questo regno — il guardiano pianta il suo bastone su questo suolo." },
-  Uranus:  { verb: "elettrizza",  gift: "La tua libertà e la tua originalità risvegliano questo regno — cambi improvvisi e visioni fresche spezzano le vecchie forme di questa casa." },
-  Neptune: { verb: "sogna attraverso", gift: "I tuoi sogni e il tuo anelito colorano questo regno — le correnti invisibili scorrono sotto il suo pavimento, e l'immaginazione addolcisce tutto ciò che vi dimora." },
-  Pluto:   { verb: "trasforma",   gift: "Il tuo potere profondo ridefinisce questo regno — ciò che era sepolto qui risorge, e la casa è rifatta dal fuoco della trasformazione." },
-  NorthNode: { verb: "indica verso", gift: "Il tuo Nodo Nord si volge verso questo regno — il destino chiama attraverso questa casa, il cammino della crescita passa di qui." },
-  Vertex:    { verb: "elettrizza",  gift: "Il tuo vertice illumina questo regno — incontri fatidici arrivano attraverso questa casa, la porta del destino si trova qui." },
-  Lilith:    { verb: "adombra",     gift: "La tua Luna Nera cade su questo regno — il sé esiliato affiora qui, l'istinto selvaggio che chiede di essere riconquistato anziché nascosto." },
-};
 
 export function generateMysticalSummary(chartData, lang = "en") {
   if (!chartData) return null;

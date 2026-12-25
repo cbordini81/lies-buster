@@ -1,0 +1,160 @@
+// Planet-in-partner's-house readings, written the way the aspect readings are
+// now written: what actually happens between two people, in a week you could
+// recognise. The old register ("thy essence becomes a lamp unto their house")
+// is gone — it described an atmosphere and never a behaviour.
+//
+// Sun, Moon, Venus, Mars, Pluto and Lilith keep their house readings in
+// synastryAsteroidOverlays.js, which is already written this way. This file
+// covers the bodies that were still vague: Mercury through Neptune, the two
+// fated points, and the asteroids, which used to print one sentence for all
+// twelve houses.
+
+export const HOUSE_REALM_EN = {
+  1: "their body, their style, the impression they make",
+  2: "their money and what they own",
+  3: "their everyday talk and their messages",
+  4: "their home and their family",
+  5: "their fun, their romance, their hobbies",
+  6: "their workday, their health, their routines",
+  7: "their partnerships and how they negotiate",
+  8: "their intimacy, their secrets, their shared money",
+  9: "their beliefs, their travels, their studies",
+  10: "their career and their public standing",
+  11: "their friends, their causes, their plans",
+  12: "their solitude and what they keep hidden",
+};
+
+export const HOUSE_LINES_EN = {
+  Mercury: {
+    1: "They start explaining themselves to you — more detail than they give anyone, their plans said out loud, the reason behind the reason. Being listened to that closely makes them quicker and more talkative, and it's your phrasing they end up using.",
+    2: "You end up talking about money, prices and what things are worth, and they trust your reasoning on it. The risk is small and real: you can talk them into a purchase faster than anyone, and they notice afterwards.",
+    3: "Your words fall into their ordinary day — the message during work, the small report of what happened, the joke that only works between the two of you. At first the conversation is the whole relationship, and it stays the easiest part of it.",
+    4: "You're the one they call about their family: the argument with their mother, the thing their father said and didn't mean. They talk to you the way people talk in a kitchen at midnight, and it makes you family faster than anything else could.",
+    5: "You're who they talk to about the thing they love doing — the hobby they don't defend to anyone else, the person they're drawn to, the plan that isn't sensible. Your questions are what keep it alive; they take it more seriously because you asked.",
+    6: "Your words land on their workday: lists appear, they tell you what they got done, they ask your opinion on the small decisions. It's genuinely useful, and it slides into a manager-and-employee rhythm if neither of you notices.",
+    7: "You're the person they think out loud with about other people — the partner, the ex, the one who wronged them. They rehearse their side to you, and they listen when you point out the part they left out.",
+    8: "The talk goes to what they keep quiet about: money trouble, old shame, the thing never said in daylight. Saying it out loud is a relief, and it binds you to them quickly — they will remember exactly what you now know.",
+    9: "You talk about the big things — what they believe, where they'd live if they could, the book that changed their mind. They leave your conversations wanting to travel and read more, and they associate that appetite with you.",
+    10: "Your opinion of their work carries more weight than their boss's does. Useful, and a load: they come to you for the verdict, and they hear it as the truth rather than one view of it.",
+    11: "You fall into their friendships and their plans: they introduce you to the group, run ideas past you, and start saying \"we thought\" about something you said once. This is the overlay of the friend who becomes permanent.",
+    12: "What you say reaches the part of them that doesn't speak — the half-formed worry, the dream they'd be embarrassed to describe. They may not answer at the time, and they'll remember the sentence for years.",
+  },
+  Jupiter: {
+    1: "You make them feel larger than they usually dare: more confident, more willing to be seen. They take up room in a conversation when you're in it, and the risk is inflating past what they can carry.",
+    2: "Your presence loosens their grip on money — generosity, bigger plans, the sense that there will be enough. They spend more freely around you, which is a pleasure at the time and a problem over a year.",
+    3: "You're the person they talk about the future with: the idea, the trip, the scheme that starts small over dinner. Your enthusiasm is why half of it happens and why the other half is never written down.",
+    4: "You enlarge their home — more people at the table, more room, the sense that the house can hold more than they assumed. They want to build a bigger life with you, and they may promise more than the two of you can carry.",
+    5: "You make their fun bigger: the party, the holiday, the romance that gets out of hand in the best way. You're the one they overdo it with, and they'd tell you it was worth it.",
+    6: "You lift the weight of their working days: they take on more, believe they can do it, and often can. Watch the overcommitment — they say yes because you're watching, then they're tired for a month.",
+    7: "You bring them a larger idea of partnership: they start imagining a shared life with more in it — travel, a house, a plan. It's the most hopeful overlay a couple can have, and somebody still has to keep the calendar.",
+    8: "You expand their intimacy and their shared money: more trust, more given away, the sense that what's theirs is yours. Generous, and careless — nobody in this overlay keeps a receipt.",
+    9: "You are the horizon for them: the trip they take, the course they sign up for, the belief they finally admit. They see more of the world because of you, and they'll always associate you with the possibility.",
+    10: "You enlarge their ambition: they aim higher, apply for the thing, say the sentence out loud. Their career tends to move while you're in their life, and they give you credit for it — some of it deserved.",
+    11: "You widen their circle: new friends, new causes, a group they'd never have joined. They're more optimistic about people when you're around, and they bring you into all of it.",
+    12: "You enlarge their inner life — the faith, the dream, the conviction they don't discuss. Private and real: they pray differently, or start again, because of something you said once.",
+  },
+  Saturn: {
+    1: "You make them self-conscious: they straighten up around you and try to be taken seriously. Underneath it is respect — they want your good opinion and will work for it. The cost is that they can never quite relax in your company.",
+    2: "Your presence puts a brake on their money: they save more, spend less, and start taking their own finances seriously. It's useful and it can feel like being audited — they will hide a purchase rather than explain it.",
+    3: "Your words slow them down: they think before speaking with you, choose their sentences, check things twice. Conversation is careful and honest, which is worth more, but the ease of nonsense is missing.",
+    4: "You land in their home and their family and bring duty with you: obligations, old roles, the sense that they should be doing more for the people they came from. They show you the least attractive parts of their family life only once they trust you.",
+    5: "You make their pleasure serious: they take up the hobby properly, plan the trip, treat the romance as something to be built. That can be exactly what they needed, and it can also kill the point of it.",
+    6: "You make their routines visible: the sleep they're not getting, the food they skip, the work they bring home. They start fixing it because you noticed, and they feel watched while they do.",
+    7: "You bring commitment to their partnerships: they think in years with you, and they'd rather be honest and difficult than easy and vague. This is the overlay that builds marriages, and it can feel like an interview before it feels like love.",
+    8: "You bring weight to their intimacy and their shared money: they take the bond seriously and want things settled, agreed, written down. Deep trust arrives slowly here, and once it does it doesn't leave.",
+    9: "You make them examine what they believe — the faith, the opinions, the things they repeat without checking. They either defend it properly for the first time or quietly let it go, and either way they end up more honest.",
+    10: "You fall on their career and their reputation, and it's the strictest overlay of the twelve: they feel judged and they work harder for it. Over years this is the one that builds a profession, provided they hear your standards as belief in them rather than as a verdict.",
+    11: "You put their friendships under a light: they keep the ones that last and drop the ones that were only convenient. They plan further ahead with you than they do alone, and they take their own word more seriously.",
+    12: "You reach the part of them that avoids itself — the habit, the fear, the thing they don't look at. Being near you makes it harder to pretend, which is uncomfortable and is the beginning of them changing something.",
+  },
+  Uranus: {
+    1: "You unsettle them: they behave out of character around you, dress differently, say the thing they'd normally keep quiet. It's exciting and destabilising, and they can't decide whether they're more themselves with you or less.",
+    2: "Your presence scrambles their money: sudden expenses, a change of job, an experiment that costs something. They take risks with you they wouldn't take alone, and the results arrive fast in both directions.",
+    3: "Your conversations jump — three subjects at once, half-finished thoughts, a message at two in the morning. They think faster with you and finish less. The most stimulating overlay for talk, and the least restful.",
+    4: "You disturb their home: they rearrange it, move, invite you in faster than their family is ready for. It can break a pattern they were stuck in, and it can leave them feeling they have no base at all.",
+    5: "You make their fun unpredictable: the spontaneous plan, the thing they've never tried, the romance that starts without a schedule. Boredom is impossible and so is routine, which is both the gift and the limitation.",
+    6: "You disrupt their routines: they change how they work, sleep at odd hours, take something up and drop it. Their body notices before they do — keep an eye on the sleep.",
+    7: "You change what they expect from a partner: more freedom, fewer assumptions, a relationship that doesn't look like their parents'. It can free a bond that was stuck, and it can make a comfortable one feel like a cage.",
+    8: "You go into their secrets and their intimacy and unsettle them: an attraction that surprises them, a want they didn't know they had, a truth that comes out suddenly. Nothing about this overlay is gradual.",
+    9: "You change their beliefs — the faith they inherited, the politics they assumed, the plan they'd settled on. They start asking questions they'd stopped asking, and they rarely go back to the old answer.",
+    10: "You disrupt their career: a change of direction, a resignation, an opportunity that arrives without warning. They make a move while you're in their life that they'd been circling for years — sometimes wisely, sometimes not.",
+    11: "You rearrange their circle: new friends, a different group, a cause they'd never heard of. They drop people faster when you're around, and they're less afraid of starting again.",
+    12: "You reach their hidden life and loosen it: the private habit, the dream they'd filed away, the thing they do alone. It surfaces strangely — a sudden decision, a change nobody saw coming.",
+  },
+  Neptune: {
+    1: "You blur their edges: they can't quite describe you to their friends and don't try hard. They're softer and vaguer around you, slower to judge — charming, until it becomes a problem.",
+    2: "Your presence fogs their money: the value of things goes vague, lending happens without a note, a bill goes unopened. It's rarely deliberate — the two of you simply stop counting, and the accounting arrives later.",
+    3: "You talk in a way that leaves things unsaid, and both of you fill the gaps with what you hope the other meant. Their ordinary messages get dreamier, and are read three times for tone.",
+    4: "You idealise their home and they idealise it with you: the place feels warmer, more of a sanctuary, and it can also become the place where nobody says the difficult thing. Family reality gets a soft focus.",
+    5: "You make their pleasure dreamlike: the romance is enchanted, the hobby becomes an escape, the fun is more atmosphere than doing. Beautiful, and hard to build a life on.",
+    6: "You soften their working days: they drift, forget, let the routine slide, and feel oddly unbothered about it. Their body usually knows first — the tiredness that isn't explained.",
+    7: "You fall on their partnerships, and they see in you what they hoped for rather than what's there. This is the overlay of the bond that feels fated and needs one honest conversation a month to stay real.",
+    8: "You dissolve the boundary around their secrets and their shared money: things merge without being agreed, and intimacy feels like something they can't name. Beautiful and porous — write things down.",
+    9: "You expand their faith gently: they believe more, judge less, take an interest in something larger than themselves. One of the kindest overlays, and one where a person can end up believing a story instead of checking a fact.",
+    10: "You blur their public standing: they're less sure what they're for, more drawn to work that means something and pays badly. It can be the start of a vocation, and it can be a year of drift.",
+    11: "You dissolve their plans into hopes: the group feels like family, the cause feels like a calling, the timeline disappears. They're more generous with their time and less clear about what they promised.",
+    12: "This is Neptune's own house, and the overlay is at its purest: they feel you understand something in them nobody has seen, and they may be right. Private, unspoken, and it can become the place where one of you carries a weight alone.",
+  },
+  NorthNode: {
+    1: "You push them toward being visible: the version of themselves they were about to give up on comes back. They take the risk, say the thing, and grow in the direction they were avoiding.",
+    2: "You pull them toward building something of their own — money, security, a body of work. They start taking their own resources seriously and stop apologising for wanting comfort.",
+    3: "You pull them toward talking and asking: the sibling they don't call, the question they never put. Conversations with you lead to conversations elsewhere, and their daily life gets less silent.",
+    4: "You pull them toward home and family — the repair they've been avoiding, the roots they left. Being with you makes the past something to be faced rather than escaped.",
+    5: "You pull them toward joy: the creative thing they abandoned, the child they weren't sure about, the risk of being seen enjoying themselves. This is the overlay of someone learning to play again.",
+    6: "You pull them toward the ordinary: sleep, food, work that suits them, the routine that holds a life together. Their health improves in your company, or the neglect gets loud enough to notice.",
+    7: "You pull them toward partnership — the negotiation, the compromise, another person's needs taken as seriously as their own. They grow up in this house, and it's the growth they came for.",
+    8: "You pull them toward depth: intimacy they can't control, money shared, a truth told. They learn to be known, which is the hardest direction for most people.",
+    9: "You pull them toward meaning: study, travel, a belief they choose rather than inherit. They start asking what it's all for, and stop settling for the answer they were given.",
+    10: "You pull them toward their calling — the work they'd be good at, the name they'd like to have. Being near you makes the ambition impossible to ignore, and they usually make a move.",
+    11: "You pull them toward the future and the group: the plan, the cause, the friends who are going somewhere. They stop waiting and start building with other people.",
+    12: "You pull them toward the inner life — solitude, prayer, therapy, the honest look. Slow and private, and the direction they would never have taken alone.",
+  },
+  Vertex: {
+    1: "You arrive as an event: they meet you and something shifts in how they see themselves. It has the quality of a turning point, and they'll describe meeting you as the year things changed.",
+    2: "You touch their sense of worth and their money in a way that feels unplanned — a chance, a windfall, a loss that reorders what they value. They don't feel they chose it.",
+    3: "You land in their everyday words and encounters: a message at the right moment, an introduction that leads somewhere. Small and fated at once — the coincidence they keep telling people about.",
+    4: "You enter their home and their family story and it feels written: a meeting that explains something about their childhood, or a person their family takes to immediately.",
+    5: "You arrive in their joy — the romance that feels like it was going to happen, the chance to create something, the love affair. It comes with the sense of a door opening.",
+    6: "You change the shape of their days: a job, a health scare, a routine that reorganises around you. Unglamorous and pivotal — the encounter that alters how they live.",
+    7: "You land on partnership itself: they meet you and the whole question of who they'd spend a life with is either answered or reopened. The classic overlay of the encounter that changes the plot.",
+    8: "You arrive in what they keep hidden, and the meeting has the quality of exposure — something comes out: a debt, a secret, a want. It changes them and they can't quite say why.",
+    9: "You arrive as a horizon: the trip, the teacher, the belief that finds them. They associate you with a widening of the world and with a decision they made once.",
+    10: "You arrive in their public life — a meeting that changes their work, a person who opens a door. It looks like luck from outside, and they feel it as fate.",
+    11: "You arrive through their friends and their future: an introduction, a group, a plan that was waiting. The encounter arrives sideways, through other people, which is how it's supposed to.",
+    12: "You arrive quietly and privately: a meeting nobody knows about, a dream, a person they can't explain. It works on them in secret for a long time.",
+  },
+};
+
+// What each asteroid does to the other person, in one recognisable behaviour.
+export const ASTEROID_ACTION_EN = {
+  Amor: "You're the reason they fall: the pull arrives before any list of reasons, and they find themselves wanting your company without being able to justify it.",
+  Eros: "The charge arrives before any decision does — they want you in a way that has nothing to do with convenience, and it shows in how they look at you.",
+  Juno: "You're the one they start thinking in years about: the promise question arrives early, and they catch themselves planning a life rather than a weekend.",
+  Pallas: "You see the pattern in their situation before they do and say it plainly, and they take the advice.",
+  Atlas: "You become someone they carry — their worry about you sits in the background of the day, and they take on weight for you without being asked.",
+  Vesta: "You're the thing they tend: they show up for you the way they show up for the one practice they never drop.",
+  Ceres: "You feed them, literally or otherwise. They notice they're looked after, and they start looking after you back.",
+  Chiron: "You touch the old wound — the thing they were told about themselves early and still half believe. They hand you the story carefully.",
+  Karma: "Something in the bond feels owed: a debt, a return, a thing being settled that neither of you can name.",
+  Destiny: "The bond carries the sense that it was going to happen anyway, and they stop arguing with it.",
+  Industria: "You're part of the work they're building — they make room for you in the thing they care most about.",
+  Fortuna: "You're the luck they didn't plan for. A chance arrives through you, and they notice it more than they notice most things.",
+  Valentine: "They love you past the point of sense — generous, unguarded, occasionally at their own expense.",
+  SouthNode: "You're familiar in a way that predates the acquaintance: comfortable, easy, and tied to a habit they've half outgrown.",
+};
+
+// Where that behaviour actually shows up in their life — one per house.
+export const HOUSE_EFFECT_EN = {
+  1: "It shows in how they carry themselves: they stand differently, dress for you, and let themselves be seen.",
+  2: "It shows in what they spend on and what they keep; the two of you end up sharing things without ever discussing it.",
+  3: "It shows in the small traffic of the day — the messages, the calls, the running commentary of what happened.",
+  4: "It shows at home: the invitation, the key, the version of them that only exists behind a closed door.",
+  5: "It shows in their pleasure: the hobby they take up, the romance, the thing they do for no reason.",
+  6: "It shows in their routine: what they eat, when they sleep, the work they bring home.",
+  7: "It shows in what they expect from a partner, and in what they finally ask for.",
+  8: "It shows in what they hand over — money, secrets, the parts of themselves that aren't for public use.",
+  9: "It shows in what they believe and where they go: the trip, the course, the argument about God.",
+  10: "It shows in their work: the ambition, the title, the thing they want to be known for.",
+  11: "It shows among their friends and in their plans: the group, the cause, the future they describe out loud.",
+  12: "It shows in private: the dream, the habit, the thing they don't tell anyone.",
+};
