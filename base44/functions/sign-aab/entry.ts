@@ -36,6 +36,26 @@ function keystoreBytes(value: string): Uint8Array {
   return out;
 }
 
+// The password the key was made with is exactly 20 letters and digits: the
+// script that creates it strips every other character. So a paste that carried
+// the shell prompt along with it (password.txt has no trailing newline, so the
+// prompt lands on the same line) is still answerable — every 20-character run
+// inside what was pasted is tried, and only a run the keystore actually opens
+// is accepted. The MAC decides; nothing here is a guess that can be wrong.
+function passwordCandidates(value: string): string[] {
+  const out: string[] = [];
+  const add = (v: string) => {
+    const t = v.trim();
+    if (t && !out.includes(t)) out.push(t);
+  };
+  add(value);
+  for (const run of value.match(/[A-Za-z0-9]{20,}/g) || []) {
+    add(run.slice(0, 20));
+    add(run.slice(-20));
+  }
+  return out;
+}
+
 export default async function (req) {
   const base44 = createClientFromRequest(req);
 
@@ -122,14 +142,24 @@ export default async function (req) {
   }
 
   let result;
-  try {
-    result = await signAab(unsigned, keystore, password);
-  } catch (e) {
-    const reason = String(e.message || '');
-    console.error('signing failed:', reason);
+  let failure = '';
+  for (const candidate of passwordCandidates(password)) {
+    try {
+      result = await signAab(unsigned, keystore, candidate);
+      failure = '';
+      break;
+    } catch (e) {
+      failure = String(e.message || '');
+      // Only a key that will not open is worth another cut of the same paste;
+      // anything else would fail again in exactly the same way.
+      if (!/mac|password|integrity|invalid|unsupported/i.test(failure)) break;
+    }
+  }
+  if (!result) {
+    console.error('signing failed:', failure);
     // A key that will not open is the password's fault, and saying so is the
     // difference between one more paste and hunting for the problem.
-    if (/mac|integrity|password|invalid|unsupported/i.test(reason)) {
+    if (/mac|integrity|password|invalid|unsupported/i.test(failure)) {
       return Response.json(
         {
           error:
@@ -139,7 +169,7 @@ export default async function (req) {
         { status: 400 }
       );
     }
-    return Response.json({ error: `The bundle could not be signed: ${reason}` }, { status: 500 });
+    return Response.json({ error: `The bundle could not be signed: ${failure}` }, { status: 500 });
   }
 
   if (expected && result.fingerprint !== expected) {

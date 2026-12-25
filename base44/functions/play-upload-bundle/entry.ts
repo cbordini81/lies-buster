@@ -302,11 +302,19 @@ export default async function (req) {
     });
     const commit = await commitRes.json().catch(() => ({}));
     if (!commitRes.ok) {
-      console.error('commit failed:', commitRes.status, commit?.error?.message || '');
+      // Play's own reasons, not only its summary sentence: "The caller does not
+      // have permission" on its own says nothing about which permission or
+      // which step, and the answer is always in the errors list.
+      const detail = (commit?.error?.errors || [])
+        .map((x: any) => `${x.reason || ''}: ${x.message || ''}`.trim())
+        .join(' · ');
+      console.error('commit failed:', commitRes.status, detail || commit?.error?.message || '', JSON.stringify(done));
       await discard();
       return Response.json(
         {
           error: commit?.error?.message || 'Google Play refused to commit the release',
+          detail,
+          tracks: done,
           version_code: versionCode,
         },
         { status: 502 }

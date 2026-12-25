@@ -103,6 +103,30 @@ function fingerprintOf(cert: any): string {
   return (hex.match(/../g) || []).join(':');
 }
 
+// node-forge writes the SignedData's certificates as a plain SET. The standard
+// says that field is [0] IMPLICIT — the same contents, tagged as context 0 — and
+// Java's jar verifier reads a bare SET there as the signer list, finds no signer
+// in it, and answers "cannot verify signature block file META-INF/CERT". Play
+// passes that on as "invalid signature". Retagging the one byte fixes it: the
+// contents are already correct, only the tag was wrong.
+function retagCertificates(root: any): void {
+  const wrapper = root && root.value && root.value[1];        // [0] ContentInfo
+  const signedData = wrapper && wrapper.value && wrapper.value[0];
+  const fields = signedData && signedData.value;
+  if (!fields || fields.length < 5) return;
+  // version, digestAlgorithms, encapContentInfo, certificates, signerInfos.
+  // The last field is the signer list and must keep its SET tag, so it is
+  // skipped; the first three are never a SET of certificates.
+  for (let i = 3; i < fields.length - 1; i += 1) {
+    const field = fields[i];
+    if (field.tagClass === forge.asn1.Class.UNIVERSAL && field.type === forge.asn1.Type.SET) {
+      field.tagClass = forge.asn1.Class.CONTEXT_SPECIFIC;
+      field.type = 0;
+      return;
+    }
+  }
+}
+
 function signDetached(sfBytes: Uint8Array, key: any, leaf: any, chain: any[]): Uint8Array {
   const p7 = forge.pkcs7.createSignedData();
   p7.content = forge.util.createBuffer(toBinaryString(sfBytes));
@@ -116,11 +140,19 @@ function signDetached(sfBytes: Uint8Array, key: any, leaf: any, chain: any[]): U
       { type: forge.pki.oids.signingTime, value: new Date() },
     ],
   });
+  // Every link of the chain goes in, the leaf included: forge does not add the
+  // signing certificate by itself, and a block carrying a signature but no
+  // certificate is one Java cannot check the signature against — it answers
+  // "cannot verify signature block file META-INF/CERT" and Play refuses the
+  // bundle. The leaf is added first so it is the one a verifier meets.
+  p7.addCertificate(leaf);
   for (const cert of chain) {
     if (cert !== leaf) p7.addCertificate(cert);
   }
   p7.sign({ detached: true });
-  return fromBinaryString(forge.asn1.toDer(p7.toAsn1()).getBytes());
+  const asn1 = p7.toAsn1();
+  retagCertificates(asn1);
+  return fromBinaryString(forge.asn1.toDer(asn1).getBytes());
 }
 
 export type SignResult = {
@@ -182,11 +214,20 @@ export async function signAab(
   // Rebuilt with everything stored uncompressed: the digests are over the
   // entries' own bytes, so how they are packed does not matter, and storing
   // them keeps the rebuild simple enough to trust.
+  //
+  // The order is not cosmetic — Android's own verifier refuses the whole
+  // archive if it is wrong. MANIFEST.MF must be the very first entry, and the
+  // two signature files must come immediately after it, before anything they
+  // describe. Written last (which is what a builder naturally does) every digest
+  // in them can be perfect and Play still answers "invalid signature". Folder
+  // entries are suppressed for the same reason: an implicit "META-INF/" written
+  // ahead of the manifest pushes the manifest off the first slot.
   const out = new JSZip();
-  for (const name of signable) out.file(name, contents.get(name));
-  out.file(MANIFEST, manifestBytes);
-  out.file(SIGNATURE_FILE, sfBytes);
-  out.file(SIGNATURE_BLOCK, block);
+  const add = (name: string, data: Uint8Array) => out.file(name, data, { createFolders: false });
+  add(MANIFEST, manifestBytes);
+  add(SIGNATURE_FILE, sfBytes);
+  add(SIGNATURE_BLOCK, block);
+  for (const name of signable) add(name, contents.get(name));
   const signed = await out.generateAsync({ type: 'uint8array', compression: 'STORE' });
 
   return { bytes: signed, fingerprint: fingerprintOf(leaf), entries: signable.length };
