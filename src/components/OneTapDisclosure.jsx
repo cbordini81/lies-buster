@@ -41,8 +41,12 @@ export default function OneTapDisclosure({ onAgree, onCancel, onDone }) {
     (handler || handlers.current.onCancel)?.();
   }, []);
 
-  // The person has read it: record the consent, open the phone's switch, and
-  // stay open on the guide rather than vanishing.
+  // The person has read it: record the consent and move to the guide. Settings
+  // is NOT opened here any more — it used to fire on this same tap, so the
+  // settings page covered the app before a single line of the guide had been
+  // read, which is the whole complaint: dropped into Accessibility with nothing
+  // saying what to press. Now the three taps are on screen first, and the
+  // person opens the switch themselves when they have read them.
   const agree = () => {
     setStep("guide");
     onAgree?.();

@@ -329,7 +329,8 @@ export default function OneTapPanel() {
             // switch is and closes itself once the phone reports it on — closing
             // here is what used to leave the person in Settings with nothing.
             try { window.localStorage.setItem("lb-a11y-consent", new Date().toISOString()); } catch (e) {}
-            try { window.LiesBusterOneTap?.openChipSettings(); } catch (e) {}
+            // Settings opens from the guide's own button, after the steps have
+            // been read — never on this tap, which used to cover them.
           }}
         />
       )}

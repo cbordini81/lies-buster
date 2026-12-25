@@ -281,25 +281,47 @@ class MainActivity : AppCompatActivity() {
 
     // The phone's own accessibility switch, opened where it lives, so turning the
     // chip on is one tap instead of a hunt through the settings app.
+    //
+    // The Settings app's own key for "this one service, please". Carried on every
+    // intent below: on a phone that honours it, Accessibility opens already
+    // scrolled to Lies Buster and lit up, instead of a page of other services
+    // with nothing saying which one to tap — which is exactly what the person
+    // was left looking at.
+    private fun highlighted(intent: Intent, name: String): Intent {
+        if (name.isEmpty()) return intent
+        intent.putExtra(":settings:fragment_args_key", name)
+        intent.putExtra(":settings:show_fragment_args", Bundle().apply {
+            putString(":settings:fragment_args_key", name)
+        })
+        return intent
+    }
+
     private fun openChipSettings() {
         // Straight to the switch itself, not to a list of every service on the
         // phone: one tap, and "Lies Buster chip" is in front of the person with
         // its own toggle. A list is where a feature goes to be abandoned. Older
         // Android has no such page, and falls back to the list.
+        val name = try {
+            android.content.ComponentName(this, SelectionService::class.java).flattenToString()
+        } catch (e: Throwable) {
+            ""
+        }
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
             try {
                 // The page's own action, spelled out: it is the value the
                 // platform constant carries, and naming it here keeps the shell
                 // building against every SDK level the app supports.
-                val name = android.content.ComponentName(this, SelectionService::class.java).flattenToString()
                 // Both spellings of the extra travel together: the platform
                 // reads android.intent.extra.COMPONENT_NAME, and a few vendor
                 // settings apps read the provider's own key instead. Carrying
                 // both costs nothing and reaches either.
                 startActivity(
-                    Intent("android.settings.ACCESSIBILITY_DETAILS_SETTINGS")
-                        .putExtra(Intent.EXTRA_COMPONENT_NAME, name)
-                        .putExtra("android.provider.extra.COMPONENT_NAME", name)
+                    highlighted(
+                        Intent("android.settings.ACCESSIBILITY_DETAILS_SETTINGS")
+                            .putExtra(Intent.EXTRA_COMPONENT_NAME, name)
+                            .putExtra("android.provider.extra.COMPONENT_NAME", name),
+                        name
+                    )
                 )
                 return
             } catch (e: Throwable) {
@@ -307,9 +329,16 @@ class MainActivity : AppCompatActivity() {
             }
         }
         try {
-            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            // The list, with Lies Buster jumped to and highlighted, so the one
+            // row that matters is the one the eye lands on.
+            startActivity(highlighted(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS), name))
         } catch (e: Throwable) {
             Log.e(TAG, "The accessibility settings could not be opened", e)
+            try {
+                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            } catch (inner: Throwable) {
+                Log.e(TAG, "The accessibility settings could not be opened at all", inner)
+            }
         }
     }
 

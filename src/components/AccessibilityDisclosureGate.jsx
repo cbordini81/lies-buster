@@ -52,7 +52,8 @@ export default function AccessibilityDisclosureGate() {
         // before the phone's Accessibility screen was ever opened. The card
         // stays up on the guide, and closes itself once the switch is on.
         try { window.localStorage.setItem("lb-a11y-consent", new Date().toISOString()); } catch (e) { /* storage blocked */ }
-        try { window.LiesBusterOneTap?.openChipSettings(); } catch (e) { /* no bridge */ }
+        // The switch is not opened from this tap: the guide that follows says
+        // the three taps first, and its own button opens Settings.
       }}
     />
   );
