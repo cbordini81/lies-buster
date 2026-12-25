@@ -390,6 +390,9 @@ export default function Home() {
     }
     playClick();
     setAnalyzing(true);
+    // The message being read, on screen while it is read: the stage under the
+    // tool shows it instead of standing empty. It is replaced by the answer.
+    setAnalyzedText(asked);
     // Only once the session has answered. A message that arrives at a cold start
     // is read before that answer lands, and asking the access question about
     // someone who is not yet known was a wasted round trip that could stop the

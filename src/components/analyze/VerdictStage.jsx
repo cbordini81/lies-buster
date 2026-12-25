@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import lazyWithRetry from "@/lib/lazyWithRetry";
 import { Button } from "@/components/ui/button";
 import { Check, History } from "lucide-react";
+import ReadingStage from "@/components/analyze/ReadingStage";
 
 // The offer made to a visitor the moment their first reading lands.
 const KEEP = {
@@ -43,6 +44,7 @@ const AnalysisResults = lazyWithRetry(() => import("@/components/AnalysisResults
 // opposite of a tool that simply answers when asked.
 export default function VerdictStage({
   result,
+  analyzing,
   analyzedText,
   subjectName,
   lang,
@@ -54,7 +56,10 @@ export default function VerdictStage({
   onSave,
   resultsRef,
 }) {
-  if (!result) return null;
+  // A reading on its way is shown, not left as an empty column: this is the
+  // second after a message was handed over from another app, and the person is
+  // watching the screen that was promised to answer them.
+  if (!result) return analyzing ? <ReadingStage text={analyzedText} lang={lang} /> : null;
 
   const keep = KEEP[lang] || KEEP.en;
 
