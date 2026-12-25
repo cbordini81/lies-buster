@@ -162,6 +162,75 @@ function holdsBox(box, at) {
 // The finger wins over length. A reply bubble quotes the message it answers, and
 // the quote is often the longer of the two: taking the longest handed over the
 // quoted sentence instead of the one under the finger.
+const JOIN_GAP_DP = Number((service.match(/const val JOIN_GAP_DP = ([\d.]+)f/) || [])[1]);
+// The dp the mirror's own boxes are measured in.
+const DENSITY = 3;
+
+function usableBox(box) {
+  if (!box) return null;
+  const width = (box.right || 0) - (box.left || 0);
+  const height = (box.bottom || 0) - (box.top || 0);
+  return width > 0 && height > 0 ? box : null;
+}
+
+// Whether a block finishes what it was saying: a fragment that stops
+// mid-sentence is carried on by the block under it.
+function endsSentence(text) {
+  return /[.!?…"'’”»]\s*$/.test(text);
+}
+
+// The bubble's own furniture: the time, the tick marks, "Edited". A message that
+// does not end in a full stop used to have the time under it joined onto it.
+const META_TIME = /^\d{1,2}[:.]\d{2}(\s*[ap]\.?m\.?)?(\s*[·•]\s*(edited|read|delivered|sent|sending))?$/i;
+const META_STATUS = /^(edited|read|delivered|sent|sending)$/i;
+const META_SEP = /^[·•]+$/;
+
+function isMeta(text) {
+  const t = text.trim();
+  if (!t) return true;
+  return META_TIME.test(t) || META_STATUS.test(t) || META_SEP.test(t);
+}
+
+// The whole message from the block the finger found.
+//
+// A message is routinely not one block: WhatsApp splits one at a link, at a
+// mention and at a run of emoji, and each fragment is its own node on the same
+// line. So the block under the finger is the anchor, and the message is every
+// block beside it and every block directly below it that begins where the last
+// one ended — but only while the block so far does not finish a sentence, which
+// is what stops a reply being joined onto the quote above it.
+function assemble(anchor, pool) {
+  const box = usableBox(anchor.bounds);
+  if (!box) return anchor.text;
+  const gap = Math.round(JOIN_GAP_DP * DENSITY);
+  const all = pool
+    .filter((b) => usableBox(b.bounds))
+    .map((b) => ({ block: b, o: b.bounds }))
+    .filter(({ o }) => o.left < box.right + gap && o.right > box.left - gap)
+    .sort((a, b) => a.o.top - b.o.top || a.o.left - b.o.left);
+  const kept = all.filter(({ o }) => o.top < box.bottom && o.bottom > box.top);
+  let edge = Math.max(...kept.map((k) => k.o.bottom));
+  while (kept.length < MAX_PARTS) {
+    const tail = kept.reduce((a, b) => (b.o.top > a.o.top ? b : a), kept[0]).block;
+    if (endsSentence(tail.text)) break;
+    const next = all.find(({ block, o }) =>
+      !kept.some((k) => k.block === block) && o.top >= edge - gap && o.top <= edge + gap);
+    if (!next) break;
+    kept.push(next);
+    edge = next.o.bottom;
+  }
+  if (kept.length < 2) return anchor.text;
+  const ordered = [...kept].sort((a, b) => a.o.top - b.o.top || a.o.left - b.o.left);
+  let words = '';
+  let last = null;
+  for (const { block, o } of ordered) {
+    if (words) words += last && o.top < last.bottom ? ' ' : '\n';
+    words += block.text;
+    last = o;
+  }
+  return words.trim();
+}
+
 function bestIn(node) {
   const found = collectMessages(node, 0, []);
   if (!found.length) return null;
@@ -170,12 +239,17 @@ function bestIn(node) {
   // What the person can see wins: a chat may keep a longer, invisible copy of
   // the same message for search and for screen readers.
   const visible = found.filter((b) => b.visible);
-  const pool = visible.length ? visible : found;
+  // The bubble's own furniture is not a message: never offered, and never joined
+  // onto the message beside it.
+  const pool = (visible.length ? visible : found).filter((b) => !isMeta(b.text));
+  if (!pool.length) return null;
+  const longest = (list) => list.reduce((a, b) => (b.text.length > a.text.length ? b : a));
+  let anchor = null;
   if (node.point) {
     const under = pool.filter((b) => holdsBox(b.bounds, node.point));
-    if (under.length) return under.reduce((a, b) => (b.text.length > a.text.length ? b : a)).text;
+    if (under.length) anchor = longest(under);
   }
-  return pool.reduce((a, b) => (b.text.length > a.text.length ? b : a)).text;
+  return assemble(anchor || longest(pool), pool);
 }
 
 // The whole message under the finger, whatever the event was. A tap carries no
@@ -564,6 +638,97 @@ const scenarios = [
     input: { whole: '', start: -1, end: -1, longPress: replyBubble(null) },
     expect: { offer: true, text: QUOTE },
   },
+
+  // ── The message is assembled, not taken as one block ──────────────────────
+  //
+  // A message is very often several blocks: WhatsApp cuts one at a link, at a
+  // mention and at a run of emoji. Offering the single block under the finger
+  // handed over "Have a look at this" and dropped the address — the other half
+  // of the reported "it doesn't select the text properly".
+  {
+    name: 'a message split at a link, both halves on one line',
+    input: {
+      whole: '', start: -1, end: -1,
+      longPress: {
+        eventType: 'longClicked',
+        bounds: { left: 40, right: 1000, top: 700, bottom: 760 },
+        point: { x: 200, y: 720 },
+        children: [
+          { text: 'Have a look at this', bounds: { left: 60, right: 400, top: 700, bottom: 740 } },
+          { text: 'https://example.com/the-offer', bounds: { left: 405, right: 900, top: 700, bottom: 740 } },
+        ],
+      },
+    },
+    expect: { offer: true, text: 'Have a look at this https://example.com/the-offer' },
+  },
+  {
+    // A long message is sometimes cut into stacked blocks. The first stops
+    // mid-sentence, so the one under it is the rest of it.
+    name: 'a message cut into two stacked blocks, the first unfinished',
+    input: {
+      whole: '', start: -1, end: -1,
+      longPress: {
+        eventType: 'longClicked',
+        bounds: { left: 40, right: 1000, top: 700, bottom: 790 },
+        point: { x: 200, y: 720 },
+        children: [
+          { text: 'I will bring the papers and the', bounds: { left: 60, right: 900, top: 700, bottom: 742 } },
+          { text: 'keys, see you at the office.', bounds: { left: 60, right: 900, top: 744, bottom: 786 } },
+        ],
+      },
+    },
+    expect: { offer: true, text: 'I will bring the papers and the\nkeys, see you at the office.' },
+  },
+  {
+    // Three of them, so the join keeps going while the sentence has not ended.
+    name: 'a message cut into three stacked blocks',
+    input: {
+      whole: '', start: -1, end: -1,
+      longPress: {
+        eventType: 'longClicked',
+        bounds: { left: 40, right: 1000, top: 700, bottom: 820 },
+        point: { x: 200, y: 720 },
+        children: [
+          { text: 'I waited for you until', bounds: { left: 60, right: 900, top: 700, bottom: 740 } },
+          { text: 'the last bus had gone and', bounds: { left: 60, right: 900, top: 742, bottom: 782 } },
+          { text: 'then I walked home alone.', bounds: { left: 60, right: 900, top: 784, bottom: 820 } },
+        ],
+      },
+    },
+    expect: { offer: true, text: 'I waited for you until\nthe last bus had gone and\nthen I walked home alone.' },
+  },
+  {
+    // A message that does not end in a full stop used to have the time under it
+    // joined onto it: the person was handed their own message with a clock
+    // stuck to the end of it.
+    name: 'a message with no full stop, the time under it left out',
+    input: {
+      whole: '', start: -1, end: -1,
+      longPress: {
+        eventType: 'longClicked',
+        bounds: { left: 40, right: 1000, top: 700, bottom: 790 },
+        point: { x: 200, y: 720 },
+        children: [
+          { text: 'ok see you at 8, I am leaving now', bounds: { left: 60, right: 900, top: 700, bottom: 742 } },
+          { text: '12:04 PM · Edited', bounds: { left: 700, right: 900, top: 744, bottom: 786 } },
+        ],
+      },
+    },
+    expect: { offer: true, text: 'ok see you at 8, I am leaving now' },
+  },
+  {
+    // And a press that lands on the time itself is not a message: the search
+    // climbs to the bubble and offers what is in it.
+    name: 'a press that lands on the time alone climbs to the message',
+    input: {
+      whole: '', start: -1, end: -1,
+      longPress: {
+        eventType: 'longClicked', text: '12:04 PM · Edited',
+        parent: bubble([{ text: 'ok see you at 8, I am leaving now' }, { text: '12:04 PM · Edited' }]),
+      },
+    },
+    expect: { offer: true, text: 'ok see you at 8, I am leaving now' },
+  },
 ];
 
 const scenarioResults = scenarios.map((scenario) => {
@@ -623,8 +788,20 @@ const pins = [
   [/return messageIn\(node, 0\)/, 'the node under the finger is read for the message inside it'],
   [/var parent = parentOf\(node\)/, 'the search climbs from the node the finger landed on'],
   [/climbed < MAX_CLIMB/, 'the climb is bounded'],
-  [/return pool\.maxByOrNull \{ it\.text\.length \}/,
+  [/pressed \?: pool\.maxByOrNull \{ it\.text\.length \} \?: return null/,
     'with no point known, the longest block in the pressed bubble is the message body, so a quote and a time are skipped'],
+  [/return assemble\(anchor, pool\)/,
+    'the message is assembled from the anchor, never taken as the one block that was touched'],
+  [/o\.top >= edge - gap && o\.top <= edge \+ gap/,
+    'a block is carried on only while it begins where the last one ended'],
+  [/if \(tail != null && endsSentence\(tail\.text\)\) break/,
+    'a block that finishes its sentence ends the message, so a reply is never joined onto the quote above it'],
+  [/private fun endsSentence\(text: String\): Boolean/,
+    'whether a block finishes what it was saying is a rule of its own'],
+  [/\(if \(visible\.isNotEmpty\(\)\) visible else found\)\.filter \{ !isMeta\(it\.text\) \}/,
+    'the time and "Edited" are dropped before anything is chosen, so they are never offered or joined on'],
+  [/private fun isMeta\(text: String\): Boolean/,
+    "the bubble's furniture is recognised as its own rule"],
   [/if \(own\.length in MIN_CHARS\.\.MAX_NODE_CHARS\) out\.add\(Block\(own, isVisible\(node\), boundsOf\(node\)\)\)/,
     'a block is a message only within the length a message has, so a thread is refused'],
   [/if \(isTall\(node\) && found\.size > 1\) \{[\s\S]{0,120}?return null/,
@@ -732,11 +909,11 @@ for (const [pattern, label] of coinPins) ok(pattern.test(service), label);
 const aimPins = [
   [/private data class Block\(val text: String, val visible: Boolean, val bounds: Rect\?\)/,
     'every block carries the box it sits in'],
-  [/val under = pool\.filter \{ block ->/, 'the block under the finger is looked for first'],
+  [/val pressed = if \(x >= 0 && y >= 0\) \{/, 'the block under the finger is looked for first'],
   [/box\.contains\(x, y\)/, 'and matched to the finger by its own box'],
-  [/under\.maxByOrNull \{ it\.text\.length \}\?\.let \{ return it \}/,
+  [/\.maxByOrNull \{ it\.text\.length \}\s*\} else null/,
     'the words under the finger win over a longer block elsewhere in the bubble'],
-  [/return pool\.maxByOrNull \{ it\.text\.length \}/,
+  [/pressed \?: pool\.maxByOrNull \{ it\.text\.length \} \?: return null/,
     'and the longest still answers when no point is known'],
   [/private fun usable\(box: Rect\?\): Rect\?/, 'a block with no usable box falls back to the node it was found in'],
   [/it\.text to \(usable\(it\.bounds\) \?: boundsOf\(node\)\)/,

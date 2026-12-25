@@ -1403,7 +1403,10 @@ check(/window\.LiesBusterOneTap = \{/.test(bridgeJs) && /LiesBusterNative\.chip\
   'the page can ask the phone for the chip state through the bridge');
 const oneTap = readFileSync(join(APP, 'src/components/OneTapPanel.jsx'), 'utf8');
 check(/LiesBusterOneTap\?\.chipEnabled\(\)/.test(oneTap), 'the analyser shows the real state of that switch');
-check(/openChipSettings\(\)/.test(oneTap), 'and takes the person straight to it');
+// The switch is opened from the guide that follows the disclosure, not from the
+// card: opening it on the same tap covered the three steps before they were read.
+const oneTapDisclosure = readFileSync(join(APP, 'src/components/OneTapDisclosure.jsx'), 'utf8');
+check(/openChipSettings\?\.\(\)/.test(oneTapDisclosure), 'and takes the person straight to it');
 check(/<OneTapPanel/.test(readFileSync(join(APP, 'src/pages/Home.jsx'), 'utf8')),
   'the panel is mounted in the analyser');
 // The website's own door. A page cannot read the clipboard on its own and must

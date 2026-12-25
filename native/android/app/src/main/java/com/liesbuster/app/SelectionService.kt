@@ -1323,7 +1323,11 @@ class SelectionService : AccessibilityService() {
         // that are nowhere on the screen. A hidden copy is passed over whenever
         // a visible one exists, and used only when nothing reports itself.
         val visible = found.filter { it.visible }
-        val pool = if (visible.isNotEmpty()) visible else found
+        // The bubble's own furniture — the time, "Edited" — is not a message. It
+        // is never offered as one, and it is never joined onto the message beside
+        // it: a press that lands on it climbs to the bubble instead.
+        val pool = (if (visible.isNotEmpty()) visible else found).filter { !isMeta(it.text) }
+        if (pool.isEmpty()) return null
         // The block the finger is actually on wins, even when a longer one sits
         // in the same bubble. A reply quotes the message it answers, a group chat
         // carries the sender's name, and a long message carries its own time —
@@ -1331,14 +1335,106 @@ class SelectionService : AccessibilityService() {
         // the sentence under the finger, which is what "it doesn't select the text
         // properly" was. Only when nothing under the finger is long enough does
         // the longest block in the bubble answer, exactly as before.
-        if (x >= 0 && y >= 0) {
-            val under = pool.filter { block ->
+        val pressed = if (x >= 0 && y >= 0) {
+            pool.filter { block ->
                 val box = block.bounds
                 box != null && box.width() > 0 && box.height() > 0 && box.contains(x, y)
-            }
-            under.maxByOrNull { it.text.length }?.let { return it }
+            }.maxByOrNull { it.text.length }
+        } else null
+        val anchor = pressed ?: pool.maxByOrNull { it.text.length } ?: return null
+        // What the finger found is only where the message starts. The message
+        // itself is assembled from it, because it is very often not one block.
+        return assemble(anchor, pool)
+    }
+
+    // The whole message, from the block the finger found.
+    //
+    // A message is routinely not a single block. WhatsApp splits one at a link,
+    // at a mention and at a run of emoji, and each fragment is its own node
+    // sitting on the same line; a long message is sometimes cut into stacked
+    // nodes as well. Taking the one block under the finger handed over "I'll
+    // meet you at" and left the rest of the sentence behind — which is the
+    // complaint the pill kept coming back with.
+    //
+    // So the block under the finger is the anchor, and the message is every
+    // block that belongs with it:
+    //
+    //   - on its own line, left or right of it: a link, an emoji, a name run;
+    //   - directly below it, while each begins where the last one ended — but
+    //     only while the block so far does not finish a sentence. A quoted
+    //     message above a reply ends with a full stop, so the reply under it is
+    //     never joined onto it: those are two messages and the person pressed
+    //     one.
+    //
+    // Nothing above the anchor is ever taken. That is where the quoted message
+    // and the sender's name sit, and neither was what the finger chose. The
+    // joined blocks also give the glow its shape: it covers the message that was
+    // read, not the fragment that was touched.
+    private fun assemble(anchor: Block, pool: List<Block>): Block {
+        val box = usable(anchor.bounds) ?: return anchor
+        val gap = (JOIN_GAP_DP * resources.displayMetrics.density).toInt()
+        // Everything in the bubble that shares the anchor's column, with the box
+        // it sits in, in the order it is read. A fragment beside the anchor does
+        // not overlap it — it begins exactly where the anchor ends — so the
+        // column is the anchor's own width plus the same hair of slack.
+        val all = pool.mapNotNull { block -> usable(block.bounds)?.let { block to it } }
+            .filter { (_, o) -> o.left < box.right + gap && o.right > box.left - gap }
+            .sortedWith(compareBy<Pair<Block, Rect>>({ it.second.top }, { it.second.left }))
+        val kept = ArrayList<Pair<Block, Rect>>(4)
+        // Its own line first: the fragments beside it are the same sentence.
+        all.filter { (_, o) -> o.top < box.bottom && o.bottom > box.top }.forEach { kept.add(it) }
+        // Then downwards, while the message carries on.
+        var edge = kept.maxOf { it.second.bottom }
+        while (kept.size < MAX_PARTS) {
+            val tail = kept.maxByOrNull { it.second.top }?.first
+            if (tail != null && endsSentence(tail.text)) break
+            val next = all.firstOrNull { (block, o) ->
+                kept.none { k -> k.first === block } && o.top >= edge - gap && o.top <= edge + gap
+            } ?: break
+            kept.add(next)
+            edge = next.second.bottom
         }
-        return pool.maxByOrNull { it.text.length }
+        if (kept.size < 2) return anchor
+        val ordered = kept.sortedWith(compareBy<Pair<Block, Rect>>({ it.second.top }, { it.second.left }))
+        val words = StringBuilder()
+        var last: Rect? = null
+        for ((block, o) in ordered) {
+            if (words.isNotEmpty()) {
+                // Blocks on one line are one run of words; a new line keeps its break.
+                val above = last
+                words.append(if (above != null && o.top < above.bottom) " " else "\n")
+            }
+            words.append(block.text)
+            last = o
+        }
+        val union = Rect(ordered.first().second)
+        ordered.forEach { union.union(it.second) }
+        return Block(words.toString(), anchor.visible, union)
+    }
+
+    // Whether a block finishes what it was saying. A fragment that ends a
+    // sentence ends the message; one that stops mid-sentence is carried on by
+    // the block under it.
+    private fun endsSentence(text: String): Boolean {
+        val last = text.trimEnd().lastOrNull() ?: return false
+        return last in ".!?…\"'’”»"
+    }
+
+    // The bubble's own furniture: the time, the tick marks, "Edited". A message
+    // that does not end in a full stop — "ok see you at 8" — used to have the
+    // time under it joined onto it, and the person was handed their own message
+    // with a clock stuck to the end of it.
+    private val META_TIME = Regex(
+        "^\\d{1,2}[:.]\\d{2}(\\s*[ap]\\.?m\\.?)?(\\s*[·•]\\s*(edited|read|delivered|sent|sending))?$",
+        RegexOption.IGNORE_CASE
+    )
+    private val META_STATUS = Regex("^(edited|read|delivered|sent|sending)$", RegexOption.IGNORE_CASE)
+    private val META_SEP = Regex("^[·•]+$")
+
+    private fun isMeta(text: String): Boolean {
+        val t = text.trim()
+        if (t.isEmpty()) return true
+        return META_TIME.matches(t) || META_STATUS.matches(t) || META_SEP.matches(t)
     }
 
     // Every read of a node goes through one of these.
@@ -2082,6 +2178,12 @@ class SelectionService : AccessibilityService() {
         // is one. Twelve characters refuses a code and keeps a short message.
         // Held by the chip suite.
         private const val MIN_CHARS = 12
+
+        // How close the next block down has to begin to be the same message
+        // carried on, in dp. Lines of one message touch; the quoted message and
+        // the answer under it are separated by the bubble's own padding.
+        // Held by the chip suite.
+        private const val JOIN_GAP_DP = 2f
 
         // How much of the message the plate shows before it is cut. Long enough
         // that the flagged phrases are actually on the pill when they are struck.
