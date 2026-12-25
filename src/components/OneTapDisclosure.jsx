@@ -25,6 +25,9 @@ export default function OneTapDisclosure({ onAgree, onCancel, onDone }) {
   const text = ONE_TAP_DISCLOSURE[lang] || ONE_TAP_DISCLOSURE.en;
   const [step, setStep] = useState("consent");
   const [enabled, setEnabled] = useState(false);
+  // True once the person has been to the phone's settings and come back with
+  // the switch still off — the moment a nudge is earned rather than guessed.
+  const [returned, setReturned] = useState(false);
   const closed = useRef(false);
   // The parents pass these inline, so they change identity on every render. Held
   // here, the timers below can be set once instead of being restarted by a
@@ -51,13 +54,17 @@ export default function OneTapDisclosure({ onAgree, onCancel, onDone }) {
   useEffect(() => {
     if (step !== "guide") return undefined;
     const check = () => {
-      if (!switchOn()) return;
+      if (!switchOn()) return false;
       setEnabled(true);
       setStep("on");
+      return true;
     };
     check();
     const timer = window.setInterval(check, 1200);
-    const onVisible = () => { if (document.visibilityState === "visible") check(); };
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      if (!check()) setReturned(true);
+    };
     document.addEventListener("visibilitychange", onVisible);
     return () => {
       window.clearInterval(timer);
@@ -98,6 +105,7 @@ export default function OneTapDisclosure({ onAgree, onCancel, onDone }) {
           <ChipGuide
             text={text}
             enabled={enabled}
+            returned={returned}
             onOpen={openSettings}
             onDone={() => close(onDone)}
             onSkip={() => close(onCancel)}

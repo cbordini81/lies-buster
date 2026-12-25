@@ -31,10 +31,22 @@ export const ONE_TAP_DISCLOSURE = {
     guideTitle: "One switch left",
     guideLead: "Turn on Lies Buster chip in the screen that just opened, then come back here — this closes itself.",
     guideSteps: [
-      "If you land on a long list of services, tap Downloaded apps (or Installed apps) at the bottom.",
+      "Tap Lies Buster chip in the list of services.",
+      "Turn its switch on, then confirm Allow.",
+    ],
+    // Android moved the service list into a sub-page in 13, and the two versions
+    // show different screens. The phone's own version decides which is said, so
+    // nobody is told to look for a heading that is not there.
+    stepsNew: [
+      "Scroll to the bottom of the Accessibility page and tap Downloaded apps (or Installed apps).",
       "Tap Lies Buster chip.",
       "Turn the switch on, then confirm Allow.",
     ],
+    stepsOld: [
+      "Under Downloaded services (or Installed services), tap Lies Buster chip.",
+      "Turn the switch on, then confirm Allow.",
+    ],
+    stillOff: "You're back and it's still off. Tap Lies Buster chip, then the switch beside it.",
     waiting: "Waiting for the switch…",
     openAgain: "Open it again",
     doneTitle: "Tap to bust is on",
@@ -66,10 +78,19 @@ export const ONE_TAP_DISCLOSURE = {
     guideTitle: "Manca un interruttore",
     guideLead: "Attiva Lies Buster chip nella schermata appena aperta, poi torna qui: si chiude da solo.",
     guideSteps: [
-      "Se arrivi su un elenco lungo di servizi, tocca App scaricate (o App installate) in fondo.",
+      "Tocca Lies Buster chip nell'elenco dei servizi.",
+      "Attiva l'interruttore e conferma Consenti.",
+    ],
+    stepsNew: [
+      "Scorri in fondo alla pagina Accessibilità e tocca App scaricate (o App installate).",
       "Tocca Lies Buster chip.",
       "Attiva l'interruttore e conferma Consenti.",
     ],
+    stepsOld: [
+      "Sotto Servizi scaricati (o Servizi installati), tocca Lies Buster chip.",
+      "Attiva l'interruttore e conferma Consenti.",
+    ],
+    stillOff: "Sei tornato e l'interruttore è ancora spento. Tocca Lies Buster chip, poi l'interruttore accanto.",
     waiting: "Aspetto l'interruttore…",
     openAgain: "Aprilo di nuovo",
     doneTitle: "Il tocco diretto è attivo",
@@ -101,10 +122,19 @@ export const ONE_TAP_DISCLOSURE = {
     guideTitle: "Falta un interruptor",
     guideLead: "Activa Lies Buster chip en la pantalla que acaba de abrirse y vuelve aquí: esto se cierra solo.",
     guideSteps: [
-      "Si llegas a una lista larga de servicios, toca Apps descargadas (o Apps instaladas) al final.",
+      "Toca Lies Buster chip en la lista de servicios.",
+      "Activa el interruptor y confirma Permitir.",
+    ],
+    stepsNew: [
+      "Baja hasta el final de la página de Accesibilidad y toca Apps descargadas (o Apps instaladas).",
       "Toca Lies Buster chip.",
       "Activa el interruptor y confirma Permitir.",
     ],
+    stepsOld: [
+      "En Servicios descargados (o Servicios instalados), toca Lies Buster chip.",
+      "Activa el interruptor y confirma Permitir.",
+    ],
+    stillOff: "Has vuelto y sigue desactivado. Toca Lies Buster chip y luego el interruptor de al lado.",
     waiting: "Esperando el interruptor…",
     openAgain: "Abrirlo otra vez",
     doneTitle: "El toque directo está activo",
