@@ -182,6 +182,9 @@ import { LILITH_ASPECTS } from "@/lib/synastryLilithAspects";
 import { ASTEROID_LIVED_ASPECTS, ASTEROID_POINT_LINES } from "@/lib/synastryAsteroidLivedAspects";
 import { HOUSE_LINES_EN, HOUSE_REALM_EN, ASTEROID_ACTION_EN, HOUSE_EFFECT_EN } from "@/lib/synastryHouseOverlays";
 import { HOUSE_LINES_IT, HOUSE_REALM_IT, ASTEROID_ACTION_IT, HOUSE_EFFECT_IT } from "@/lib/synastryHouseOverlays.it";
+// The Italian second side is written from scratch, not turned by machine: the
+// verbs change person, so a pronoun swap alone would read as the wrong person.
+import { HOUSE_LINES_IT_THEM, ASTEROID_ACTION_IT_THEM, HOUSE_EFFECT_IT_THEM } from "@/lib/synastryHouseOverlays.it.them";
 import { interpretBodyOverlay } from "@/lib/synastryAsteroidOverlays";
 import { normalizePairAspects } from "@/lib/pairAspectKeys";
 import { ASTEROID_PAIR_LINES } from "@/lib/synastryAsteroidPairReadings";
@@ -397,18 +400,39 @@ const flip = (text) => text.split(/(\s+)/).map((token, index, all) => {
 }).join("");
 
 // The realm labels are written from the house person's side ("their money"),
-// so they turn with the direction too.
+// so they turn with the direction too — including the four that name something
+// that person does, where the possessive swap alone is not enough.
+const REALM_VERB_EN = [
+  ["the impression they make", "the impression you make"],
+  ["what they own", "what you own"],
+  ["how they negotiate", "how you negotiate"],
+  ["what they keep hidden", "what you keep hidden"],
+];
+
+const REALM_VERB_IT = [
+  ["l'impressione che fa", "l'impressione che fai"],
+  ["ciò che possiede", "ciò che possiedi"],
+  ["come negozia", "come negozi"],
+  ["ciò che tiene nascosto", "ciò che tieni nascosto"],
+];
+
 const realmOf = (realms, house, youToThem, it) => {
   const realm = realms[house] || (it ? `la ${house}ª casa` : `the ${house}th house`);
   if (youToThem) return realm;
   if (it) {
-    return realm
-      .replace(/\bil suo\b/g, "il tuo")
-      .replace(/\bi suoi\b/g, "i tuoi")
-      .replace(/\bla sua\b/g, "la tua")
-      .replace(/\ble sue\b/g, "le tue");
+    return REALM_VERB_IT.reduce(
+      (text, [from, to]) => text.replace(from, to),
+      realm
+        .replace(/\bil suo\b/g, "il tuo")
+        .replace(/\bi suoi\b/g, "i tuoi")
+        .replace(/\bla sua\b/g, "la tua")
+        .replace(/\ble sue\b/g, "le tue")
+    );
   }
-  return realm.replace(/\btheir\b/g, "your");
+  return REALM_VERB_EN.reduce(
+    (text, [from, to]) => text.replace(from, to),
+    realm.replace(/\btheir\b/g, "your")
+  );
 };
 
 export function interpretOverlay(overlay, direction = "youToThem", lang = "en") {
@@ -418,8 +442,9 @@ export function interpretOverlay(overlay, direction = "youToThem", lang = "en") 
   const realms = it ? HOUSE_REALM_IT : HOUSE_REALM_EN;
   const realm = realmOf(realms, house, youToThem, it);
 
-  // Italian keeps the reading in the owner's voice; English turns with the
-  // direction, because the swap is exact in English and never in Italian.
+  // English turns by swapping the pronouns, which is exact there. Italian has a
+  // second set of readings written from the receiving side instead, because the
+  // verbs change person too.
   const body = (text) => (youToThem || it ? text : flip(text));
 
   const head = (name, possessive) => {
@@ -438,7 +463,9 @@ export function interpretOverlay(overlay, direction = "youToThem", lang = "en") 
 
   // Mercury through Neptune and the two fated points have a house reading of
   // their own: what happens in that part of the other person's life.
-  const planetLines = it ? HOUSE_LINES_IT : HOUSE_LINES_EN;
+  const planetLines = it
+    ? (youToThem ? HOUSE_LINES_IT : HOUSE_LINES_IT_THEM)
+    : HOUSE_LINES_EN;
   const lines = planetLines[planet];
   if (lines && lines[house]) {
     return `${head(it ? bodyName(planet, "it") : display(planet), true)} ${body(lines[house])}`;
@@ -447,8 +474,12 @@ export function interpretOverlay(overlay, direction = "youToThem", lang = "en") 
   // The asteroids used to print one sentence for all twelve houses. Their
   // names carry no article in Italian, because asteroid names are not all of
   // one gender there ("la Vesta", "Amore", "Pallade").
-  const actions = it ? ASTEROID_ACTION_IT : ASTEROID_ACTION_EN;
-  const effects = it ? HOUSE_EFFECT_IT : HOUSE_EFFECT_EN;
+  const actions = it
+    ? (youToThem ? ASTEROID_ACTION_IT : ASTEROID_ACTION_IT_THEM)
+    : ASTEROID_ACTION_EN;
+  const effects = it
+    ? (youToThem ? HOUSE_EFFECT_IT : HOUSE_EFFECT_IT_THEM)
+    : HOUSE_EFFECT_EN;
   if (actions[planet] && effects[house]) {
     return `${head(it ? bodyName(planet, "it") : display(planet), false)} ${body(`${actions[planet]} ${effects[house]}`)}`;
   }
