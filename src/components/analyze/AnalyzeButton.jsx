@@ -1,5 +1,6 @@
 import React from "react";
-import { ShieldCheck } from "lucide-react";
+import { Image } from "@/components/ui/image";
+import { LOGO_URL } from "@/components/BrandMark";
 import { cn } from "@/lib/utils";
 
 // The one filled action in the analyser, in the app's own metal.
@@ -29,14 +30,21 @@ export default function AnalyzeButton({ analyzing, disabled, onClick, label, bus
     >
       {analyzing ? (
         // A reading in progress says so with a spinner in the button's own ink,
-        // rather than a pulsing shield: on the phone the gold is the loudest
-        // thing on the screen, and this is where the wait is answered.
+        // rather than a pulsing mark: on the phone the gold is the loudest thing
+        // on the screen, and this is where the wait is answered.
         <span
           aria-hidden="true"
           className="mr-2 h-5 w-5 animate-spin rounded-full border-2 border-neutral-900/25 border-t-neutral-900"
         />
       ) : (
-        <ShieldCheck className="mr-2 h-5 w-5" />
+        // The brand mark itself, on its own dark disc. The mask is gold, so laid
+        // straight onto gold it disappeared; the disc is the same black the
+        // header gives it, and it makes the button carry the brand rather than a
+        // generic tick. Decorative: the label beside it already says what the
+        // button does.
+        <span className="mr-2 grid h-6 w-6 shrink-0 place-items-center overflow-hidden rounded-full bg-neutral-950 ring-1 ring-black/40">
+          <Image src={LOGO_URL} alt="" className="h-[19px] w-[19px]" fittingType="fit" />
+        </span>
       )}
       {analyzing ? busyLabel : label}
     </button>
