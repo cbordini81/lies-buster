@@ -1383,6 +1383,28 @@ class SelectionService : AccessibilityService() {
         val kept = ArrayList<Pair<Block, Rect>>(4)
         // Its own line first: the fragments beside it are the same sentence.
         all.filter { (_, o) -> o.top < box.bottom && o.bottom > box.top }.forEach { kept.add(it) }
+        // Then upwards. The finger lands wherever the person put it, and a
+        // message cut into fragments by a link or a bold word has words above
+        // that press as well as below it — taking only what is under the finger
+        // and below it handed over the tail of the message and dropped its
+        // beginning. The walk stops at a block that finishes a sentence, which
+        // is the message before this one, and at a short one, which is the
+        // sender's name on its own line rather than the message's own text.
+        var head = kept.minOf { it.second.top }
+        while (kept.size < MAX_PARTS) {
+            val above = all.firstOrNull { (block, o) ->
+                kept.none { k -> k.first === block } &&
+                    o.bottom >= head - gap && o.bottom <= head + gap &&
+                    !endsSentence(block.text) && block.text.trim().length >= MIN_CHARS &&
+                    // A block indented past the anchor is not the message
+                    // carrying on: it is the quote a reply is answering, and
+                    // reading it would put the other person's words into this
+                    // message.
+                    o.left <= box.left + gap
+            } ?: break
+            kept.add(above)
+            head = above.second.top
+        }
         // Then downwards, while the message carries on.
         var edge = kept.maxOf { it.second.bottom }
         while (kept.size < MAX_PARTS) {
@@ -1397,15 +1419,18 @@ class SelectionService : AccessibilityService() {
         if (kept.size < 2) return anchor
         val ordered = kept.sortedWith(compareBy<Pair<Block, Rect>>({ it.second.top }, { it.second.left }))
         val words = StringBuilder()
-        var last: Rect? = null
+        var prev: Block? = null
         for ((block, o) in ordered) {
             if (words.isNotEmpty()) {
-                // Blocks on one line are one run of words; a new line keeps its break.
-                val above = last
-                words.append(if (above != null && o.top < above.bottom) " " else "\n")
+                // A sentence that is still running carries on with a space,
+                // whichever line the app put its next fragment on: a link that
+                // wrapped was being handed over as a line of its own, so the
+                // message read as a list instead of as a sentence. A block that
+                // finished its sentence keeps its break.
+                words.append(if (prev != null && endsSentence(prev.text)) "\n" else " ")
             }
             words.append(block.text)
-            last = o
+            prev = block
         }
         val union = Rect(ordered.first().second)
         ordered.forEach { union.union(it.second) }

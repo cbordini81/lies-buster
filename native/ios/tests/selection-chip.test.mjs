@@ -209,6 +209,20 @@ function assemble(anchor, pool) {
     .filter(({ o }) => o.left < box.right + gap && o.right > box.left - gap)
     .sort((a, b) => a.o.top - b.o.top || a.o.left - b.o.left);
   const kept = all.filter(({ o }) => o.top < box.bottom && o.bottom > box.top);
+  // Upwards first: a press can land below the start of a message that was cut
+  // into fragments. Stops at a block that finishes a sentence (the message
+  // before this one) and at a short one (a sender's name, not the message).
+  let head = Math.min(...kept.map((k) => k.o.top));
+  while (kept.length < MAX_PARTS) {
+    const above = all.find(({ block, o }) =>
+      !kept.some((k) => k.block === block) &&
+      o.bottom >= head - gap && o.bottom <= head + gap &&
+      !endsSentence(block.text) && block.text.trim().length >= MIN_CHARS &&
+      o.left <= box.left + gap);
+    if (!above) break;
+    kept.push(above);
+    head = above.o.top;
+  }
   let edge = Math.max(...kept.map((k) => k.o.bottom));
   while (kept.length < MAX_PARTS) {
     const tail = kept.reduce((a, b) => (b.o.top > a.o.top ? b : a), kept[0]).block;
@@ -222,11 +236,13 @@ function assemble(anchor, pool) {
   if (kept.length < 2) return anchor.text;
   const ordered = [...kept].sort((a, b) => a.o.top - b.o.top || a.o.left - b.o.left);
   let words = '';
-  let last = null;
-  for (const { block, o } of ordered) {
-    if (words) words += last && o.top < last.bottom ? ' ' : '\n';
+  let prev = null;
+  for (const { block } of ordered) {
+    // A sentence still running carries on with a space, whichever line the app
+    // put the next fragment on. A finished sentence keeps its break.
+    if (words) words += prev && endsSentence(prev.text) ? '\n' : ' ';
     words += block.text;
-    last = o;
+    prev = block;
   }
   return words.trim();
 }
@@ -677,7 +693,7 @@ const scenarios = [
         ],
       },
     },
-    expect: { offer: true, text: 'I will bring the papers and the\nkeys, see you at the office.' },
+    expect: { offer: true, text: 'I will bring the papers and the keys, see you at the office.' },
   },
   {
     // Three of them, so the join keeps going while the sentence has not ended.
@@ -695,7 +711,7 @@ const scenarios = [
         ],
       },
     },
-    expect: { offer: true, text: 'I waited for you until\nthe last bus had gone and\nthen I walked home alone.' },
+    expect: { offer: true, text: 'I waited for you until the last bus had gone and then I walked home alone.' },
   },
   {
     // A message that does not end in a full stop used to have the time under it
@@ -728,6 +744,44 @@ const scenarios = [
       },
     },
     expect: { offer: true, text: 'ok see you at 8, I am leaving now' },
+  },
+  {
+    // A finger lands in the middle of a message cut into pieces, not at its
+    // start. Taking only what is under it and below it handed over the tail of
+    // the message and dropped the beginning.
+    name: 'a press on the middle line still starts at the beginning',
+    input: {
+      whole: '', start: -1, end: -1,
+      longPress: {
+        eventType: 'longClicked',
+        bounds: { left: 40, right: 1000, top: 700, bottom: 830 },
+        point: { x: 200, y: 760 },
+        children: [
+          { text: 'Have a look at this', bounds: { left: 60, right: 400, top: 700, bottom: 742 } },
+          { text: 'and tell me what you think of it', bounds: { left: 60, right: 900, top: 744, bottom: 786 } },
+          { text: 'before I send it on Monday morning.', bounds: { left: 60, right: 900, top: 788, bottom: 830 } },
+        ],
+      },
+    },
+    expect: { offer: true, text: 'Have a look at this and tell me what you think of it before I send it on Monday morning.' },
+  },
+  {
+    // The name above a message is not part of it: a group chat carries the
+    // sender on its own line, and it must not be read as the start of the text.
+    name: "the sender's name above the message is left out",
+    input: {
+      whole: '', start: -1, end: -1,
+      longPress: {
+        eventType: 'longClicked',
+        bounds: { left: 40, right: 1000, top: 690, bottom: 800 },
+        point: { x: 200, y: 760 },
+        children: [
+          { text: 'Marco', bounds: { left: 60, right: 180, top: 690, bottom: 720 } },
+          { text: 'Are you coming tonight? I will wait outside.', bounds: { left: 60, right: 900, top: 722, bottom: 786 } },
+        ],
+      },
+    },
+    expect: { offer: true, text: 'Are you coming tonight? I will wait outside.' },
   },
 ];
 
