@@ -2,6 +2,7 @@ import React, { useState, useMemo } from "react";
 import localize from "@/lib/i18n/localize";
 import { drawRunes } from "@/lib/elderFuthark";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
+import { Image } from "@/components/ui/image";
 
 // A small, charming SVG bunny companion that appears every 27 analyses and
 // offers the user a draw from the Elder Futhark — pick a rune, read its meaning.
@@ -23,10 +24,11 @@ export default function BunnyCompanion({ onClose }) {
 
         {/* Bunny */}
         <div className="flex justify-center mb-1">
-          <img
+          <Image
             src="https://media.base44.com/images/public/6aafd5c24c489833c29eef62/4aab35af4_generated_image.png"
             alt="A cute aquamarine bunny companion"
-            className="w-36 h-36 object-contain drop-shadow-md"
+            fittingType="fit"
+            className="w-36 h-36 drop-shadow-md"
           />
         </div>
 
