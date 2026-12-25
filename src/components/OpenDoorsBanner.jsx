@@ -34,7 +34,12 @@ const COPY = {
 };
 
 const LOCALES = { en: "en-AU", it: "it-IT", es: "es-ES" };
-const DISMISS_KEY = "lb_open_doors_dismissed";
+// Closing the banner puts it away for a few hours, not for the life of the
+// browser tab: a dismissal used to be remembered in sessionStorage, so once it
+// was closed the countdown was gone until the tab was shut, which read as the
+// banner having been deleted from the app.
+const DISMISS_KEY = "lb_open_doors_hidden_until";
+const DISMISS_HOURS = 6;
 
 // The digits of the countdown, in the brand's own metal: lit at the top, the
 // body of the gold through the middle, its shadow at the foot.
@@ -52,7 +57,7 @@ export default function OpenDoorsBanner({ onStart }) {
   const [now, setNow] = useState(() => Date.now());
   const [hidden, setHidden] = useState(() => {
     try {
-      return sessionStorage.getItem(DISMISS_KEY) === "1";
+      return Date.now() < (Number(localStorage.getItem(DISMISS_KEY)) || 0);
     } catch {
       return false;
     }
@@ -76,7 +81,7 @@ export default function OpenDoorsBanner({ onStart }) {
 
   const dismiss = () => {
     try {
-      sessionStorage.setItem(DISMISS_KEY, "1");
+      localStorage.setItem(DISMISS_KEY, String(Date.now() + DISMISS_HOURS * 3600 * 1000));
     } catch {}
     setHidden(true);
   };
