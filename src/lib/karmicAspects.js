@@ -108,6 +108,7 @@ const KARMIC_PRIORITY = new Set([
 import { KARMIC_PAIR_ASPECTS } from "@/lib/karmicPairAspects";
 import { KARMIC_POINT_PAIRS } from "@/lib/karmicPointPairs";
 import { KARMIC_NODE_PAIRS } from "@/lib/karmicNodePairs";
+import { KARMIC_SAME_BODY_PAIRS } from "@/lib/karmicSameBodyPairs";
 import { getPack } from "@/lib/languagePacks";
 import { normalizePairAspects } from "@/lib/pairAspectKeys";
 
@@ -122,12 +123,18 @@ function pointBook(lang) {
   if (mergedBooks[key]) return mergedBooks[key];
   const pack = key === "en" ? null : getPack(key);
   if (key !== "en" && !pack) {
-    return normalizePairAspects({ ...KARMIC_PAIR_ASPECTS, ...KARMIC_POINT_PAIRS, ...KARMIC_NODE_PAIRS });
+    return normalizePairAspects({
+      ...KARMIC_PAIR_ASPECTS,
+      ...KARMIC_POINT_PAIRS,
+      ...KARMIC_NODE_PAIRS,
+      ...KARMIC_SAME_BODY_PAIRS,
+    });
   }
   mergedBooks[key] = normalizePairAspects({
     ...(pack?.karmic || KARMIC_PAIR_ASPECTS),
     ...(pack?.karmicPoints || KARMIC_POINT_PAIRS),
     ...(pack?.karmicNodes || KARMIC_NODE_PAIRS),
+    ...(pack?.karmicSameBody || KARMIC_SAME_BODY_PAIRS),
   });
   return mergedBooks[key];
 }

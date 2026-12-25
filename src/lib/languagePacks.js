@@ -20,6 +20,7 @@ const loaders = {
     import("@/lib/karmicPointPairs.it"),
     import("@/lib/compositePointPairs.it"),
     import("@/lib/karmicNodePairs.it"),
+    import("@/lib/karmicSameBodyPairs.it"),
   ]),
   // The positions are shared with the Italian loader, so Spanish keeps a gap
   // where Italian has its rising-sign book and the names below still line up.
@@ -32,6 +33,7 @@ const loaders = {
     import("@/lib/karmicPointPairs.es"),
     import("@/lib/compositePointPairs.es"),
     import("@/lib/karmicNodePairs.es"),
+    import("@/lib/karmicSameBodyPairs.es"),
   ]),
 };
 
@@ -39,7 +41,7 @@ export function loadPacks(lang) {
   if (!loaders[lang]) return Promise.resolve(null);
   if (cache[lang]) return Promise.resolve(cache[lang]);
   if (pending[lang]) return pending[lang];
-  pending[lang] = loaders[lang]().then(([karmic, composite, draconic, fullMoon, rising, karmicPoints, compositePoints, karmicNodes]) => {
+  pending[lang] = loaders[lang]().then(([karmic, composite, draconic, fullMoon, rising, karmicPoints, compositePoints, karmicNodes, sameBody]) => {
     // Each language exports its own name, so the first that exists is that
     // language's book.
     cache[lang] = {
@@ -48,6 +50,7 @@ export function loadPacks(lang) {
       karmicPoints: karmicPoints.KARMIC_POINT_PAIRS_IT || karmicPoints.KARMIC_POINT_PAIRS_ES,
       compositePoints: compositePoints.COMPOSITE_POINT_PAIRS_IT || compositePoints.COMPOSITE_POINT_PAIRS_ES,
       karmicNodes: karmicNodes.KARMIC_NODE_PAIRS_IT || karmicNodes.KARMIC_NODE_PAIRS_ES,
+      karmicSameBody: sameBody.KARMIC_SAME_BODY_PAIRS_IT || sameBody.KARMIC_SAME_BODY_PAIRS_ES,
       draconic: draconic.explainDraconicAspectIT || draconic.explainDraconicAspectES,
       fullMoon: fullMoon.describeFullMoonAspectIT || fullMoon.describeFullMoonAspectES,
       rising: rising ? rising.default || rising.RISING_SIGN_MEANINGS_IT : null,
