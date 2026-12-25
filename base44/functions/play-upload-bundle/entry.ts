@@ -310,9 +310,30 @@ export default async function (req) {
         .join(' · ');
       console.error('commit failed:', commitRes.status, detail || commit?.error?.message || '', JSON.stringify(done));
       await discard();
+      // The one refusal that is not about the build at all. Play took the
+      // bundle and gave it a version code, then would not let it out, because
+      // the Google account this app signs in with may edit the listing but not
+      // publish to a track. Said as the single setting that opens it, because
+      // "The caller does not have permission" sends the owner hunting for a
+      // fault in a build that is already correct.
+      const reason = String(commit?.error?.message || '');
+      if (/permission/i.test(reason)) {
+        return Response.json(
+          {
+            error:
+              'Google Play accepted this build and gave it version ' + versionCode + ', but will not release it: ' +
+              'the Google account the app uploads with can edit the listing and not publish to a track. ' +
+              'In Play Console → Users and permissions, open that account → App permissions → Release permissions ' +
+              'and tick “Release apps to testing tracks”. Then send it again — the build is already signed, ' +
+              'so nothing needs rebuilding.',
+            version_code: versionCode,
+          },
+          { status: 403 }
+        );
+      }
       return Response.json(
         {
-          error: commit?.error?.message || 'Google Play refused to commit the release',
+          error: reason || 'Google Play refused to commit the release',
           detail,
           tracks: done,
           version_code: versionCode,
