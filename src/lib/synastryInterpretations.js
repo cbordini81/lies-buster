@@ -217,11 +217,17 @@ import { VALENTINE_ASPECTS } from "@/lib/synastryValentineAspects";
 import { ASTEROID_NODE_ASPECTS, ASTEROID_VERTEX_ASPECTS, ASTEROID_LILITH_ASPECTS } from "@/lib/synastryAsteroidPoints";
 import { VESTA_MINOR, CERES_MINOR, DESTINY_MINOR, FORTUNA_MINOR, VALENTINE_MINOR } from "@/lib/synastryAsteroidBodies";
 import { interpretBodyOverlay } from "@/lib/synastryAsteroidOverlays";
+import { normalizePairAspects } from "@/lib/pairAspectKeys";
+import { ASTEROID_PAIR_LINES } from "@/lib/synastryAsteroidPairReadings";
+import { aspectClause, composeLivedReading } from "@/lib/synastryLivedFallback";
 
 const ASPECT_ORDER = ["conjunction", "opposition", "trine", "square", "sextile"];
 
-// Merge both pair-aspect libraries into a single lookup.
-const ALL_PAIR_ASPECTS = { ...PAIR_ASPECTS, ...PAIR_ASPECTS_OUTER };
+// Merge both pair-aspect libraries into a single lookup. Their keys are written
+// in the order an astrologer says the pair ("Sun|Moon", "Venus|Pluto") while the
+// lookup sorts the names, so the keys are normalised here or the written
+// readings never load and a vague template stands in for them.
+const ALL_PAIR_ASPECTS = normalizePairAspects({ ...PAIR_ASPECTS, ...PAIR_ASPECTS_OUTER });
 
 // Merge the 5 core asteroids into the node, vertex, and lilith lookups.
 const NODE_ASPECTS_ALL = { ...NODE_ASPECTS, ...ASTEROID_NODE_ASPECTS };
@@ -292,7 +298,6 @@ export function interpretAspect(aspect, lang = "en") {
   const { planetA, planetB } = aspect;
   const a = ASPECTS[aspect.aspect];
   const geom = a?.geom || `a ${aspect.aspect} between them`;
-  const rel = a?.rel || "";
   const meet = ASPECT_MEET[aspect.aspect] || "meet across the wheel";
 
   const dA = display(planetA);
@@ -375,7 +380,7 @@ export function interpretAspect(aspect, lang = "en") {
   if (lang === "it") {
     const it = getItalian();
     if (it?.synastryPairs) {
-      const itReadings = it.synastryPairs[pairKeyDetailed];
+      const itReadings = normalizePairAspects(it.synastryPairs)[pairKeyDetailed];
       if (itReadings && aspectIndex >= 0 && itReadings[aspectIndex]) {
         return itReadings[aspectIndex];
       }
@@ -387,12 +392,18 @@ export function interpretAspect(aspect, lang = "en") {
     return readings[aspectIndex];
   }
 
-  // Fallback: use the short PAIR_THEMES if no detailed reading is available
+  // The asteroids that carry no book of their own — Amor, Eros, Juno, Pallas,
+  // Atlas — have a written line for every planet they touch.
+  const written = ASTEROID_PAIR_LINES[pairKeyDetailed];
+  if (written) return `${written} ${aspectClause(aspect.aspect, planetA, planetB)}`;
+
+  // Anything else — two asteroids, an asteroid against a point — is composed
+  // from what each body actually does between two people. The old abstract
+  // refrains ("two energies in flowing accord") are gone: they said nothing a
+  // reader could recognise in their own week.
   const theme = PAIR_THEMES[pairKey(planetA, planetB)];
-  if (theme) {
-    return `${pair}. ${geom}. ${rel}. ${theme}.`;
-  }
-  return `${pair}. ${geom}. ${rel}.`;
+  if (theme) return `${theme[0].toUpperCase()}${theme.slice(1)}. ${aspectClause(aspect.aspect, planetA, planetB)}`;
+  return composeLivedReading(planetA, planetB, aspect.aspect);
 }
 
 export function interpretOverlay(overlay, direction = "youToThem", lang = "en") {
