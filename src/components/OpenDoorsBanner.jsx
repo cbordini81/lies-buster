@@ -10,19 +10,19 @@ const COPY = {
   en: {
     badge: "Doors open",
     title: "Every door is open for the next 24 hours",
-    body: "No card, no waiting. Astro, Twin Flames, Full Moon, Soul and Tarot are open to everyone, and visitors get twelve free readings while the doors are open.",
+    body: "No card, no waiting. Every feature — Astro, Twin Flames, Full Moon, Soul and Tarot — is open to everyone with a free account, and visitors get twelve free readings while the doors are open.",
     cta: "Walk in",
   },
   it: {
     badge: "Porte aperte",
     title: "Ogni porta è aperta per le prossime 24 ore",
-    body: "Nessuna carta, nessuna attesa. Astro, Fiamme Gemelle, Luna Piena, Anima e Tarocchi sono aperti a tutti, e chi visita senza account ha dodici letture gratuite finché le porte restano aperte.",
+    body: "Nessuna carta, nessuna attesa. Ogni funzione — Astro, Fiamme Gemelle, Luna Piena, Anima e Tarocchi — è aperta a tutti con un account gratuito, e chi visita senza account ha dodici letture gratuite finché le porte restano aperte.",
     cta: "Entra",
   },
   es: {
     badge: "Puertas abiertas",
     title: "Todas las puertas están abiertas durante las próximas 24 horas",
-    body: "Sin tarjeta, sin esperas. Astro, Llamas Gemelas, Luna Llena, Alma y Tarot están abiertos para todos, y quien visita sin cuenta tiene doce lecturas gratis mientras las puertas sigan abiertas.",
+    body: "Sin tarjeta, sin esperas. Todas las funciones — Astro, Llamas Gemelas, Luna Llena, Alma y Tarot — están abiertas para todos con una cuenta gratis, y quien visita sin cuenta tiene doce lecturas gratis mientras las puertas sigan abiertas.",
     cta: "Entrar",
   },
 };
