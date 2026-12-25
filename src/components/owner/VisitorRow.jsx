@@ -92,7 +92,30 @@ export default function VisitorRow({ row }) {
         ),
       ]);
       const found = page?.items || [];
-      const said = messages?.items || [];
+      let said = messages?.items || [];
+      // A member's readings are saved against their account, not against the
+      // browser, so they are read through the account this email belongs to.
+      // Without this the panel showed a member's visits and none of the messages
+      // they actually brought to the tool.
+      if (row.user_email) {
+        try {
+          const people = await base44.entities.User.list();
+          const match = (people || []).find(
+            (p) => String(p.email || "").toLowerCase() === row.user_email.toLowerCase()
+          );
+          if (match) {
+            const mine = await base44.entities.Analysis.filter(
+              { created_by_id: match.id },
+              { sort: "-created_date", limit: 10 }
+            );
+            said = [...said, ...(mine?.items || [])]
+              .sort((a, b) => new Date(b.created_date) - new Date(a.created_date))
+              .slice(0, 10);
+          }
+        } catch (e) {
+          // Their visits still show; only the saved readings are missing.
+        }
+      }
       setViews(found);
       setTyped(said);
       return { views: found, typed: said };
