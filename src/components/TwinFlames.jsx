@@ -10,6 +10,7 @@ import PlaceInput from "@/components/PlaceInput";
 import FireFlame from "@/components/FireFlame";
 import AmbientMusic from "@/components/AmbientMusic";
 import CompositeChartWheel from "@/components/CompositeChartWheel";
+import TwinFlameAspectChips from "@/components/TwinFlameAspectChips";
 import { isValidBirthDate, MIN_BIRTH_DATE, MAX_BIRTH_DATE } from "@/lib/birthDate";
 import KarmicChartWheel from "@/components/KarmicChartWheel";
 import ReadingShare from "@/components/ReadingShare";
@@ -521,32 +522,9 @@ export default function TwinFlames() {
           {chartData.karmicAspects && chartData.karmicAspects.length > 0 && (
             <>
               <h4 className="text-xs font-semibold mt-5 mb-2 text-center" style={{ fontFamily: SERIF, color: INK }}>
-                Karmic Aspects
+                {lang === "it" ? "Aspetti karmici" : lang === "es" ? "Aspectos kármicos" : "Karmic Aspects"}
               </h4>
-              <div className="flex flex-wrap gap-2 justify-center">
-                {chartData.karmicAspects
-                  .filter((a) => ["conjunction", "opposition", "trine", "square", "sextile"].includes(a.aspect))
-                  .slice(0, 30)
-                  .map((a, i) => {
-                    const colors = {
-                      trine: { bg: "rgba(90,180,120,0.15)", bd: "rgba(90,180,120,0.3)" },
-                      square: { bg: "rgba(200,80,80,0.15)", bd: "rgba(200,80,80,0.3)" },
-                      opposition: { bg: "rgba(200,140,80,0.15)", bd: "rgba(200,140,80,0.3)" },
-                      conjunction: { bg: "rgba(150,100,200,0.15)", bd: "rgba(150,100,200,0.3)" },
-                      sextile: { bg: "rgba(74,106,139,0.15)", bd: "rgba(74,106,139,0.3)" },
-                    };
-                    const c = colors[a.aspect];
-                    return localize(
-                      <span
-                        key={i}
-                        className="text-xs px-2.5 py-1 rounded-full"
-                        style={{ fontFamily: SERIF, background: c.bg, color: INK, border: `1px solid ${c.bd}` }}
-                      >
-                        {a.planetA} {a.aspect} {a.planetB}
-                      </span>
-                    );
-                  })}
-              </div>
+              <TwinFlameAspectChips aspects={chartData.karmicAspects} lang={lang} limit={30} />
             </>
           )}
 
@@ -595,29 +573,7 @@ export default function TwinFlames() {
               })}
             </div>
           )}
-          {chartData.composite.aspects && chartData.composite.aspects.length > 0 && (
-            <div className="flex flex-wrap gap-2 justify-center">
-              {chartData.composite.aspects
-                .filter((a) => ["conjunction", "opposition", "trine", "square", "sextile"].includes(a.aspect))
-                .slice(0, 20)
-                .map((a, i) => {
-                  const colors = {
-                    trine: { bg: "rgba(90,180,120,0.15)", bd: "rgba(90,180,120,0.3)" },
-                    square: { bg: "rgba(200,80,80,0.15)", bd: "rgba(200,80,80,0.3)" },
-                    opposition: { bg: "rgba(200,140,80,0.15)", bd: "rgba(200,140,80,0.3)" },
-                    conjunction: { bg: "rgba(150,100,200,0.15)", bd: "rgba(150,100,200,0.3)" },
-                    sextile: { bg: "rgba(74,106,139,0.15)", bd: "rgba(74,106,139,0.3)" },
-                  };
-                  const c = colors[a.aspect];
-                  return localize(
-                    <span key={i} className="text-xs px-2.5 py-1 rounded-full"
-                      style={{ fontFamily: SERIF, background: c.bg, color: INK, border: `1px solid ${c.bd}` }}>
-                      {a.planetA} {a.aspect} {a.planetB}
-                    </span>
-                  );
-                })}
-            </div>
-          )}
+          <TwinFlameAspectChips aspects={chartData.composite.aspects} lang={lang} />
 
           <Suspense fallback={null}>
             <CompositeAspects aspects={chartData.composite.aspects} lang={lang} />
