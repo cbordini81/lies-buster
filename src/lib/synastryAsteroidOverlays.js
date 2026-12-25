@@ -1,5 +1,9 @@
 // House-overlay interpretations for the bodies that fall into the other
 // person's houses — the "Thy Light in Their Houses" section.
+
+// The Italian readings below are written in the owner's voice; the receiving
+// side has its own set of them, in a file of its own.
+import { BODY_HOUSES_IT_THEM } from "@/lib/synastryBodyOverlays.it.them";
 //
 // Carries two kinds of entry:
 //  * the Sun, the Moon, Venus, Mars, Pluto and the Black Moon, whose meaning
@@ -692,6 +696,11 @@ export function interpretBodyOverlay(overlay, direction = "youToThem", lang = "e
   const realm = table.realms[overlay.house];
   if (!body || !realm) return null;
   const youToThem = direction === "youToThem";
+  // The Italian readings are written in the owner's voice, so the receiving
+  // side has its own set — written there, not turned by machine.
+  const italianThem = lang === "it" && !youToThem
+    ? BODY_HOUSES_IT_THEM[overlay.planet]
+    : null;
   const head = table.open(
     table.subject(youToThem, body),
     body.name,
@@ -700,7 +709,8 @@ export function interpretBodyOverlay(overlay, direction = "youToThem", lang = "e
     overlay.house,
     realm
   );
-  const reading = body.houses ? body.houses[overlay.house] : `${body.principle} ${body.gift}`;
+  const reading = italianThem?.[overlay.house]
+    || (body.houses ? body.houses[overlay.house] : `${body.principle} ${body.gift}`);
   if (!reading) return null;
   return `${head} ${reading}`;
 }
