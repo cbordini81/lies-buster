@@ -203,6 +203,10 @@ export default function Home() {
     return onPromoIntent(openPlans);
   }, []);
   const [text, setText] = useState("");
+  // A message that arrived from another app — the chip over a selection in
+  // WhatsApp, the share sheet, the text-selection menu — held here until the
+  // session has answered, then read on its own.
+  const [arrived, setArrived] = useState(null);
   const [subjectName, setSubjectName] = useState("");
   const [result, setResult] = useState(null);
   // The text the current result belongs to — kept separate from the editable
@@ -278,11 +282,11 @@ export default function Home() {
   // its mind about who is looking at it while it opens.
   const guest = authChecked && !isAuthenticated;
 
-  // A message shared into the app from the phone's own share sheet. It is put
-  // in the box and nothing else happens: the person reads it and taps Analyze
-  // themselves, so a share never spends one of the free analyses on its own.
-  // Before the first paint, not after it: a share used to land one frame late,
-  // so the analyser flashed empty and then filled — which read as the app
+  // A message that arrives from another app: the chip over a selection inside
+  // WhatsApp, the share sheet, the text-selection menu. It goes into the box
+  // before the first paint, and the reading starts on its own — the effect
+  // below. Before the first paint, not after it: a share used to land one frame
+  // late, so the analyser flashed empty and then filled — which read as the app
   // swallowing the message and spitting it back.
   useLayoutEffect(() => {
     const applyShared = () => {
@@ -299,23 +303,33 @@ export default function Home() {
       setSaved(false);
       setSavedFlash(false);
       navigate(TAB_PATHS.analyze, { replace: true });
-      toast({
-        title:
-          lang === "it" ? "Messaggio condiviso con Lies Buster"
-            : lang === "es" ? "Mensaje compartido con Lies Buster"
-              : "Message shared into Lies Buster",
-        description:
-          lang === "it" ? "È nel riquadro. Tocca Analizza quando vuoi."
-            : lang === "es" ? "Está en el cuadro. Toca Analizar cuando quieras."
-              : "It's in the box. Tap Analyze when you're ready.",
-      });
+      setArrived(shared.trim());
     };
     applyShared();
     return onSharedText(applyShared);
-    // The language is read by the toast above, so the effect is rebuilt when it
-    // changes. Re-running applyShared is harmless: the staged text is handed
-    // over once and the second call finds nothing.
+    // Rebuilt when the language changes, so the reading that follows is written
+    // in the language now in force. Re-running applyShared is harmless: the
+    // staged text is handed over once and the second call finds nothing.
   }, [lang]);
+
+  // The reading a shared message gets, without a second tap.
+  //
+  // Sending a message to a lie detector is the whole of the intent: the chip was
+  // tapped over that selection, or Share → Lies Buster was chosen in the app the
+  // message lives in. Asking for Analyze again on the next screen made the
+  // one-tap reading two taps and left the message sitting in a box with nothing
+  // happening, which is what made the selling point feel unfinished. The session
+  // answers first, so a member is read as a member and a visitor as a visitor.
+  //
+  // The clipboard path is not this one: what was copied earlier is offered, never
+  // read on its own, because an address or a password copied for another reason
+  // must never be treated as a message.
+  useEffect(() => {
+    if (!arrived || !authChecked) return;
+    const message = arrived;
+    setArrived(null);
+    runAnalysis(message);
+  }, [arrived, authChecked]);
 
   // Pulling the community feed down re-reads the communities it lists.
   // Pulling a screen down re-reads what it shows: every live query behind it.
@@ -376,7 +390,11 @@ export default function Home() {
     }
     playClick();
     setAnalyzing(true);
-    if (!guest) {
+    // Only once the session has answered. A message that arrives at a cold start
+    // is read before that answer lands, and asking the access question about
+    // someone who is not yet known was a wasted round trip that could stop the
+    // reading before it began. The server decides who may read regardless.
+    if (!guest && authChecked) {
       const access = await getAccessStatus({ force: true });
       setAccessStatus(access);
       // The access read still refreshes what the screen shows, but it no longer

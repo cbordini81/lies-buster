@@ -1,8 +1,11 @@
-// Text handed over from the phone's own share sheet.
+// Text handed over from another app: the chip over a selection, the phone's own
+// share sheet, the text-selection menu.
 //
-// A share never starts an analysis: the text is placed in the box, the person
-// reads it and taps Analyze, and the app's ordinary flow — the two free
-// analyses, a membership, saving to history — takes over from there.
+// The text is placed in the box and the analyser starts the reading itself. The
+// act of sending a message here is the tap: asking for a second one left the
+// message sitting in a box with nothing happening, which made the one-tap
+// reading two taps. The app's ordinary flow — the free analyses, a membership,
+// saving to history — takes over from there.
 //
 // The staged text lives only in memory. It is never put in a URL, in storage or
 // in a log, and it is dropped the moment the analyser takes it.
