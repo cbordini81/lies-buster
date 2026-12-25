@@ -354,6 +354,16 @@ cp "$AAB" "$OUT"
 # uninstalled first (Android refuses a second app with the same name).
 say "Building the installable test APK"
 APK_OUT=""
+# The debug build keeps one signing identity on this machine, so the APK it makes
+# installs over the last one instead of being refused as a different app. That key
+# is this machine's own, made in the home directory, never taken from the
+# repository: a keystore committed beside its password lets anyone who can read
+# the repository sign a build the phone accepts as an update.
+if TEST_ENV="$("$HERE/ensure-test-key.sh")"; then
+  . "$TEST_ENV"
+else
+  echo "WARNING: this machine's test key could not be prepared; the test APK will carry Gradle's own debug key." >&2
+fi
 if gradle --no-daemon assembleDebug -q; then
   APK_SRC="$HERE/app/build/outputs/apk/debug/app-debug.apk"
   if [ -f "$APK_SRC" ]; then

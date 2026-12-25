@@ -45,3 +45,15 @@ native/ios/.asc.env
 native/android/.gradle/
 native/android/build/
 native/android/app/build/
+
+# Signing material. A keystore in the repository, next to its password, lets
+# anyone who can read the repository sign a build a phone accepts as an update.
+# Each machine makes its own test key in its home directory instead
+# (native/android/ensure-test-key.sh); the upload key lives in the Cloud Shell
+# home and is passed to the build as an environment variable.
+*.jks
+*.p12
+*.keystore
+native/android/test-key.p12
+native/android/*.pass
+native/android/.test-key.pass

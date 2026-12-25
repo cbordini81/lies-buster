@@ -3,6 +3,20 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+// The test key belongs to the build machine, never to the repository. A keystore
+// committed beside its password lets anyone who can read the repository sign a
+// build the phone accepts as an update to this app, so both are gone: each
+// machine makes its own key in its home directory with
+// native/android/ensure-test-key.sh and passes it in here, exactly as the upload
+// key is passed in. That keeps one stable identity on a machine — an install
+// still updates the build before it — while nothing sensitive sits in source.
+val testStore = file(System.getenv("LB_TEST_KEYSTORE") ?: "test-key.p12")
+val testStorePassword = System.getenv("LB_TEST_STORE_PASSWORD")
+val testKeyAlias = System.getenv("LB_TEST_KEY_ALIAS") ?: "liesbuster"
+val testKeyPassword = System.getenv("LB_TEST_KEY_PASSWORD") ?: testStorePassword
+// Usable only where the machine holds the key and knows its password.
+val testKeyReady = testStore.exists() && !testStorePassword.isNullOrBlank()
+
 android {
     namespace = "com.liesbuster.app"
     // Play refuses a new release below API 36.
@@ -29,20 +43,18 @@ android {
     // The upload key is supplied by the build script through environment
     // variables, so no keystore or password is ever stored in the repository.
     signingConfigs {
-        // The test key, kept in the repository on purpose. A CI runner makes a
-        // fresh debug key on every build, and Android refuses to install a build
-        // signed by a different key over the one already on the phone: every
-        // "fixed" APK was rejected as an update and the phone kept running the
-        // first build it ever received. One stable key makes an install an update
-        // again. It is a test key only — it cannot publish anything, and release
-        // builds still use the upload key from the Cloud Shell.
+        // The test key, made by this machine and kept in its home directory. One
+        // stable key per machine is what makes an install an update rather than
+        // a rejection: Android refuses a build signed by a different key over the
+        // one already on the phone. It is a test key only — it cannot publish
+        // anything, and release builds still use the upload key from the Cloud
+        // Shell.
         create("testkey") {
-            val store = rootProject.file("test-key.p12")
-            if (store.exists()) {
-                storeFile = store
-                storePassword = "liesbuster"
-                keyAlias = "liesbuster"
-                keyPassword = "liesbuster"
+            if (testKeyReady) {
+                storeFile = testStore
+                storePassword = testStorePassword
+                keyAlias = testKeyAlias
+                keyPassword = testKeyPassword
                 storeType = "PKCS12"
             }
         }
@@ -61,7 +73,7 @@ android {
 
     buildTypes {
         debug {
-            if (rootProject.file("test-key.p12").exists()) {
+            if (testKeyReady) {
                 signingConfig = signingConfigs.getByName("testkey")
             }
         }
