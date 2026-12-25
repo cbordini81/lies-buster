@@ -17,12 +17,21 @@ const loaders = {
     import("@/lib/draconicAspectMeanings.it"),
     import("@/lib/fullMoonAspects.it"),
     import("@/lib/risingSignMeanings.it"),
+    import("@/lib/karmicPointPairs.it"),
+    import("@/lib/compositePointPairs.it"),
+    import("@/lib/karmicNodePairs.it"),
   ]),
+  // The positions are shared with the Italian loader, so Spanish keeps a gap
+  // where Italian has its rising-sign book and the names below still line up.
   es: () => Promise.all([
     import("@/lib/karmicPairAspects.es"),
     import("@/lib/compositePairAspects.es"),
     import("@/lib/draconicAspectMeanings.es"),
     import("@/lib/fullMoonAspects.es"),
+    Promise.resolve(null),
+    import("@/lib/karmicPointPairs.es"),
+    import("@/lib/compositePointPairs.es"),
+    import("@/lib/karmicNodePairs.es"),
   ]),
 };
 
@@ -30,12 +39,15 @@ export function loadPacks(lang) {
   if (!loaders[lang]) return Promise.resolve(null);
   if (cache[lang]) return Promise.resolve(cache[lang]);
   if (pending[lang]) return pending[lang];
-  pending[lang] = loaders[lang]().then(([karmic, composite, draconic, fullMoon, rising]) => {
+  pending[lang] = loaders[lang]().then(([karmic, composite, draconic, fullMoon, rising, karmicPoints, compositePoints, karmicNodes]) => {
     // Each language exports its own name, so the first that exists is that
     // language's book.
     cache[lang] = {
       karmic: karmic.KARMIC_PAIR_ASPECTS_IT || karmic.KARMIC_PAIR_ASPECTS_ES,
       composite: composite.COMPOSITE_PAIR_ASPECTS_IT || composite.COMPOSITE_PAIR_ASPECTS_ES,
+      karmicPoints: karmicPoints.KARMIC_POINT_PAIRS_IT || karmicPoints.KARMIC_POINT_PAIRS_ES,
+      compositePoints: compositePoints.COMPOSITE_POINT_PAIRS_IT || compositePoints.COMPOSITE_POINT_PAIRS_ES,
+      karmicNodes: karmicNodes.KARMIC_NODE_PAIRS_IT || karmicNodes.KARMIC_NODE_PAIRS_ES,
       draconic: draconic.explainDraconicAspectIT || draconic.explainDraconicAspectES,
       fullMoon: fullMoon.describeFullMoonAspectIT || fullMoon.describeFullMoonAspectES,
       rising: rising ? rising.default || rising.RISING_SIGN_MEANINGS_IT : null,

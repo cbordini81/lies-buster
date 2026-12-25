@@ -70,8 +70,27 @@ function cap(s) {
 }
 
 import { COMPOSITE_PAIR_ASPECTS } from "@/lib/compositePairAspects";
+import { COMPOSITE_POINT_PAIRS } from "@/lib/compositePointPairs";
 import { getPack } from "@/lib/languagePacks";
 import { normalizePairAspects } from "@/lib/pairAspectKeys";
+
+// The planet-to-planet book joined to the written readings for the relationship's
+// own angles. A translated book is only remembered once its chunk has landed;
+// until then the English detail stands in rather than being cached as translated.
+const mergedBooks = {};
+function pointBook(lang) {
+  const key = lang === "es" ? "es" : lang === "it" ? "it" : "en";
+  if (mergedBooks[key]) return mergedBooks[key];
+  const pack = key === "en" ? null : getPack(key);
+  if (key !== "en" && !pack) {
+    return normalizePairAspects({ ...COMPOSITE_PAIR_ASPECTS, ...COMPOSITE_POINT_PAIRS });
+  }
+  mergedBooks[key] = normalizePairAspects({
+    ...(pack?.composite || COMPOSITE_PAIR_ASPECTS),
+    ...(pack?.compositePoints || COMPOSITE_POINT_PAIRS),
+  });
+  return mergedBooks[key];
+}
 
 // Versioni italiane dell'essenza dei corpi e dei template di aspetto.
 const PLANET_ESSENCE_IT = {
@@ -203,7 +222,7 @@ export function interpretCompositeAspect(aspect, lang) {
   const frameMap = isES ? ASPECT_FRAME_ES : (isIT ? ASPECT_FRAME_IT : ASPECT_FRAME);
   // Spoken-order keys against a sorted lookup: normalise, or the written
   // readings never load and the generic template shows instead.
-  const pairMap = normalizePairAspects((isES || isIT) ? (getPack(lang)?.composite || COMPOSITE_PAIR_ASPECTS) : COMPOSITE_PAIR_ASPECTS);
+  const pairMap = pointBook(lang);
   const a = essenceMap[aspect.planetA];
   const b = essenceMap[aspect.planetB];
   const frame = frameMap[aspect.aspect];
