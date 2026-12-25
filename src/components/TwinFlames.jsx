@@ -250,7 +250,7 @@ export default function TwinFlames() {
     printTwinFlamesReading({
       name, birthDate, birthTime, birthPlace,
       theirName, theirBirthDate, theirBirthTime, theirBirthPlace,
-      reading, chartData, mode: readingMode,
+      reading, chartData, mode: readingMode, lang,
     });
   };
 
@@ -512,12 +512,21 @@ export default function TwinFlames() {
           }}
         >
           <h3 className="text-sm font-semibold mb-1 text-center" style={{ fontFamily: SERIF, color: INK }}>
-            Karmic Synastry — The Two Charts
+            {lang === "it" ? "Sinastria Karmica — I Due Temi" : lang === "es" ? "Sinastría Kármica — Las Dos Cartas" : "Karmic Synastry — The Two Charts"}
           </h3>
           <p className="text-xs italic mb-3 text-center" style={{ fontFamily: SERIF, color: MUTE }}>
-            Thy chart within, their chart without, and the threads of fate between
+            {lang === "it" ? "Il tuo tema dentro, il suo fuori, e i fili del fato tra loro" : lang === "es" ? "Tu carta dentro, su carta fuera, y los hilos del destino entre ambas" : "Thy chart within, their chart without, and the threads of fate between"}
           </p>
           <KarmicChartWheel you={chartData.you} them={chartData.them} aspects={chartData.karmicAspects} />
+          {(!chartData.you.timeProvided || !chartData.them.timeProvided) && (
+            <p className="text-[11px] italic text-center mt-2" style={{ fontFamily: SERIF, color: MUTE }}>
+              {lang === "it"
+                ? "Senza l'ora di nascita, ascendente e case sono stimati sul mezzogiorno."
+                : lang === "es"
+                  ? "Sin la hora de nacimiento, el ascendente y las casas se estiman al mediodía."
+                  : "Without a birth time, the rising sign and houses are estimated from noon."}
+            </p>
+          )}
 
           {chartData.karmicAspects && chartData.karmicAspects.length > 0 && (
             <>
@@ -559,6 +568,15 @@ export default function TwinFlames() {
             <span>{t("twinflames.ascendant")}: <span style={{ color: MUTE }}>{chartData.composite.angles.Ascendant.sign} {chartData.composite.angles.Ascendant.degree}°</span></span>
             <span>{t("twinflames.midheaven")}: <span style={{ color: MUTE }}>{chartData.composite.angles.Midheaven.sign} {chartData.composite.angles.Midheaven.degree}°</span></span>
           </div>
+          {(!chartData.you.timeProvided || !chartData.them.timeProvided) && (
+            <p className="text-[11px] italic text-center mb-3 px-1" style={{ fontFamily: SERIF, color: MUTE }}>
+              {lang === "it"
+                ? "Senza l'ora di nascita, l'ascendente e le case del tema composto sono stimati sul mezzogiorno."
+                : lang === "es"
+                  ? "Sin la hora de nacimiento, el ascendente y las casas de la carta compuesta se estiman al mediodía."
+                  : "Without a birth time, the composite Ascendant and houses are estimated from noon."}
+            </p>
+          )}
           {chartData.composite.houses && (
             <div className="grid grid-cols-3 sm:grid-cols-4 gap-x-4 gap-y-1 mb-4 text-[11px]" style={{ fontFamily: SERIF, color: INK }}>
               {Object.entries(chartData.composite.houses).map(([h, lon]) => {

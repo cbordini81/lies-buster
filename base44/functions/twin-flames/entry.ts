@@ -71,10 +71,19 @@ function onSameAxis(a, b) {
   return SAME_AXIS.some(([x, y]) => (a === x && b === y) || (a === y && b === x));
 }
 
+// The two ends of one axis are one point seen from both sides: a planet sextile
+// the North Node is trine the South Node, and my Ascendant on your Ascendant is
+// my Ascendant opposite your Descendant. Said twice, the reading repeats itself,
+// so each contact is filed once under the axis it belongs to.
+const AXIS_TWIN = { SouthNode: 'NorthNode', Descendant: 'Ascendant', ImumCoeli: 'Midheaven' };
+const axisCanon = (name) => AXIS_TWIN[name] || name;
+const contactKey = (a, b) => [axisCanon(a), axisCanon(b)].sort().join('|');
+
 // Compute internal aspects within a single set of points (used for the composite chart)
 function computeInternalAspects(points) {
   const names = Object.keys(points);
   const aspects = [];
+  const filed = new Set();
   for (let i = 0; i < names.length; i++) {
     for (let j = i + 1; j < names.length; j++) {
       if (onSameAxis(names[i], names[j])) continue;
@@ -84,15 +93,17 @@ function computeInternalAspects(points) {
           ? Math.min(aspect.orb, 3)
           : aspect.orb;
         const orb = Math.abs(diff - aspect.angle);
-        if (orb <= orbLimit) {
-          aspects.push({
-            planetA: names[i],
-            planetB: names[j],
-            aspect: aspect.name,
-            orb: Math.round(orb * 100) / 100
-          });
-          break;
-        }
+        if (orb > orbLimit) continue;
+        const key = contactKey(names[i], names[j]);
+        if (filed.has(key)) break;
+        filed.add(key);
+        aspects.push({
+          planetA: names[i],
+          planetB: names[j],
+          aspect: aspect.name,
+          orb: Math.round(orb * 100) / 100
+        });
+        break;
       }
     }
   }
@@ -162,6 +173,13 @@ async function computeKarmicChart(person) {
   let geo;
   if (person.lat != null && person.lon != null) {
     geo = { lat: person.lat, lon: person.lon, timezone: person.timezone || null };
+    // Coordinates without a zone would cast the whole chart in UTC, which moves
+    // the Ascendant and every house by hours — a chart that looks precise and is
+    // simply wrong. The place is asked for its own zone rather than assumed.
+    if (!geo.timezone && person.place) {
+      const looked = await geocode(person.place).catch(() => null);
+      if (looked?.timezone) geo.timezone = looked.timezone;
+    }
   } else {
     geo = await geocode(person.place);
   }
@@ -231,6 +249,7 @@ async function computeKarmicChart(person) {
 
 function computeKarmicAspects(pointsA, pointsB) {
   const aspects = [];
+  const filed = new Set();
   for (const [nameA, posA] of Object.entries(pointsA)) {
     for (const [nameB, posB] of Object.entries(pointsB)) {
       const diff = angularDiff(posA.longitude, posB.longitude);
@@ -239,15 +258,17 @@ function computeKarmicAspects(pointsA, pointsB) {
           ? Math.min(aspect.orb, 3)
           : aspect.orb;
         const orb = Math.abs(diff - aspect.angle);
-        if (orb <= orbLimit) {
-          aspects.push({
-            planetA: nameA,
-            planetB: nameB,
-            aspect: aspect.name,
-            orb: Math.round(orb * 100) / 100
-          });
-          break;
-        }
+        if (orb > orbLimit) continue;
+        const key = contactKey(nameA, nameB);
+        if (filed.has(key)) break;
+        filed.add(key);
+        aspects.push({
+          planetA: nameA,
+          planetB: nameB,
+          aspect: aspect.name,
+          orb: Math.round(orb * 100) / 100
+        });
+        break;
       }
     }
   }

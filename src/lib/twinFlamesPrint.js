@@ -1,34 +1,43 @@
-import { interpretKarmicAspects } from "@/lib/karmicAspects";
+import { interpretKarmicAspects, bodyLabel } from "@/lib/karmicAspects";
 import { interpretCompositeAspects } from "@/lib/compositeAspects";
+import { salientAspects } from "@/lib/salientAspects";
+import { signName } from "@/lib/astroLabels";
 import { printHtml } from "@/lib/nativePrint";
+
+// The printed pack carries the same strongest contacts the screen reads, not the
+// whole crowd of minor ones, and names every body as a reader would say it.
+const PRINT_LIMIT = 24;
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 
 const escapeHtml = (str) =>
   String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-const fmtPoints = (points) =>
-  Object.entries(points).map(([n, p]) => `${n} in ${p.sign} (${p.degree}°)`).join(" &middot; ");
+const fmtPoints = (points, lang) =>
+  Object.entries(points)
+    .map(([n, p]) => `${bodyLabel(n, lang)} in ${signName(p.sign, lang)} (${p.degree}°)`)
+    .join(" &middot; ");
 
 const ASPECT_GLYPH = { conjunction: "⚭", opposition: "☍", trine: "△", square: "◻", sextile: "✶" };
 
-function aspectsLine(aspects) {
+function aspectsLine(aspects, lang) {
   if (!aspects || !aspects.length) return "";
-  const major = aspects
-    .filter((a) => ["conjunction", "opposition", "trine", "square", "sextile"].includes(a.aspect))
-    .slice(0, 20);
-  return major.map((a) => `${a.planetA} ${ASPECT_GLYPH[a.aspect] || "·"} ${a.planetB}`).join(" &middot; ");
+  const major = salientAspects(aspects, PRINT_LIMIT)
+    .filter((a) => ["conjunction", "opposition", "trine", "square", "sextile"].includes(a.aspect));
+  return major
+    .map((a) => `${bodyLabel(a.planetA, lang)} ${ASPECT_GLYPH[a.aspect] || "·"} ${bodyLabel(a.planetB, lang)}`)
+    .join(" &middot; ");
 }
 
-function interpretationsHtml(interpreted, youName, themName) {
+function interpretationsHtml(interpreted, youName, themName, lang) {
   if (!interpreted || !interpreted.length) return "";
   const directional = !!youName && !!themName;
   return interpreted
     .map(
       (it) => `
     <div class="interp">
-      <p class="interp-label">${escapeHtml(it.label)} <span class="orb">orb ${it.orb}°</span></p>
-      ${directional ? `<p class="interp-dir">(${escapeHtml(youName)}'s ${escapeHtml(it.planetA)} &rarr; ${escapeHtml(themName)}'s ${escapeHtml(it.planetB)})</p>` : ""}
+      <p class="interp-label">${escapeHtml(it.label)} <span class="orb">${lang === "it" || lang === "es" ? "orbe" : "orb"} ${it.orb}°</span></p>
+      ${directional ? `<p class="interp-dir">(${escapeHtml(youName)}'s ${escapeHtml(bodyLabel(it.planetA, lang))} &rarr; ${escapeHtml(themName)}'s ${escapeHtml(bodyLabel(it.planetB, lang))})</p>` : ""}
       <p class="interp-text">${escapeHtml(it.text)}</p>
     </div>`
     )
@@ -38,10 +47,19 @@ function interpretationsHtml(interpreted, youName, themName) {
 export function printTwinFlamesReading({
   name, birthDate, birthTime, birthPlace,
   theirName, theirBirthDate, theirBirthTime, theirBirthPlace,
-  reading, chartData, mode,
+  reading, chartData, mode, lang,
 }) {
-  const dateStr = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
-  const modeLabel = mode === "composite" ? "Composite Chart" : "Karmic Synastry";
+  // One small map keeps the printed pack in the reader's language, instead of
+  // English headings sitting over Italian readings.
+  const T = (en, it, es) => (lang === "it" ? it : lang === "es" ? es : en);
+
+  const dateStr = new Date().toLocaleDateString(
+    lang === "it" ? "it-IT" : lang === "es" ? "es-ES" : "en-US",
+    { year: "numeric", month: "long", day: "numeric" }
+  );
+  const modeLabel = mode === "composite"
+    ? T("Composite Chart", "Carta Composta", "Carta Compuesta")
+    : T("Karmic Synastry", "Sinastria Karmica", "Sinastría Kármica");
 
   let chartHtml = "";
   let interpHtml = "";
@@ -53,47 +71,47 @@ export function printTwinFlamesReading({
         ? Object.entries(c.houses)
             .map(([h, lon]) => {
               const sign = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"][Math.floor(lon / 30) % 12];
-              return `${h} ${sign} ${Math.round((lon % 30) * 100) / 100}°`;
+              return `${h} ${signName(sign, lang)} ${Math.round((lon % 30) * 100) / 100}°`;
             })
             .join(" &middot; ")
         : "";
       chartHtml = `
         <div class="chart-section">
-          <h2>✦ The Composite Chart ✦</h2>
-          <p class="sub-label">Planets</p>
-          <p class="detail">${fmtPoints(c.planets)}</p>
-          <p class="sub-label">Asteroids &amp; Karmic Bodies</p>
-          <p class="detail">${fmtPoints(c.asteroids)}</p>
-          <p class="sub-label">Angles</p>
-          <p class="detail">${fmtPoints(c.angles)}</p>
-          ${housesLine ? `<p class="sub-label">House Cusps (Porphyrius)</p><p class="detail">${housesLine}</p>` : ""}
-          ${c.aspects && c.aspects.length ? `<p class="sub-label">Internal Aspects</p><p class="detail">${aspectsLine(c.aspects)}</p>` : ""}
+          <h2>✦ ${T("The Composite Chart", "La Carta Composta", "La Carta Compuesta")} ✦</h2>
+          <p class="sub-label">${T("Planets", "Pianeti", "Planetas")}</p>
+          <p class="detail">${fmtPoints(c.planets, lang)}</p>
+          <p class="sub-label">${T("Asteroids &amp; Karmic Bodies", "Asteroidi e Corpi Karmici", "Asteroides y Cuerpos Kármicos")}</p>
+          <p class="detail">${fmtPoints(c.asteroids, lang)}</p>
+          <p class="sub-label">${T("Angles", "Angoli", "Ángulos")}</p>
+          <p class="detail">${fmtPoints(c.angles, lang)}</p>
+          ${housesLine ? `<p class="sub-label">${T("House Cusps (Porphyrius)", "Cuspidi delle Case (Porfirio)", "Cúspides de las Casas (Porfirio)")}</p><p class="detail">${housesLine}</p>` : ""}
+          ${c.aspects && c.aspects.length ? `<p class="sub-label">${T("Internal Aspects", "Aspetti Interni", "Aspectos Internos")}</p><p class="detail">${aspectsLine(c.aspects, lang)}</p>` : ""}
         </div>`;
       interpHtml = `
         <div class="chart-section">
-          <h2>✦ The Druid's Reading of the Aspects ✦</h2>
-          ${interpretationsHtml(interpretCompositeAspects(c.aspects))}
+          <h2>✦ ${T("The Druid's Reading of the Aspects", "La Lettura Druidica degli Aspetti", "La Lectura Druídica de los Aspectos")} ✦</h2>
+          ${interpretationsHtml(interpretCompositeAspects(salientAspects(c.aspects, PRINT_LIMIT), Infinity, lang))}
         </div>`;
     } else if (chartData.you && chartData.them) {
       chartHtml = `
         <div class="chart-section">
-          <h2>✦ The Karmic Chart Foundations ✦</h2>
+          <h2>✦ ${T("The Karmic Chart Foundations", "Le Fondamenta del Tema Karmico", "Los Cimientos de la Carta Kármica")} ✦</h2>
           <div class="two-col">
             <div>
-              <p class="label">${escapeHtml(name || "The Seeker")}</p>
-              <p class="detail">${fmtPoints({ ...chartData.you.planets, ...chartData.you.asteroids, ...chartData.you.angles })}</p>
+              <p class="label">${escapeHtml(name || T("The Seeker", "Il Cercatore", "El Buscador"))}</p>
+              <p class="detail">${fmtPoints({ ...chartData.you.planets, ...chartData.you.asteroids, ...chartData.you.angles }, lang)}</p>
             </div>
             <div>
-              <p class="label">${escapeHtml(theirName || "The Other")}</p>
-              <p class="detail">${fmtPoints({ ...chartData.them.planets, ...chartData.them.asteroids, ...chartData.them.angles })}</p>
+              <p class="label">${escapeHtml(theirName || T("The Other", "L'Altro", "El Otro"))}</p>
+              <p class="detail">${fmtPoints({ ...chartData.them.planets, ...chartData.them.asteroids, ...chartData.them.angles }, lang)}</p>
             </div>
           </div>
-          ${chartData.karmicAspects && chartData.karmicAspects.length ? `<p class="sub-label">Cross-Chart Karmic Aspects</p><p class="detail">${aspectsLine(chartData.karmicAspects)}</p>` : ""}
+          ${chartData.karmicAspects && chartData.karmicAspects.length ? `<p class="sub-label">${T("Cross-Chart Karmic Aspects", "Aspetti Karmici tra i Due Temi", "Aspectos Kármicos entre las Dos Cartas")}</p><p class="detail">${aspectsLine(chartData.karmicAspects, lang)}</p>` : ""}
         </div>`;
       interpHtml = `
         <div class="chart-section">
-          <h2>✦ The Druid's Reading of the Karmic Aspects ✦</h2>
-          ${interpretationsHtml(interpretKarmicAspects(chartData.karmicAspects), name || "You", theirName || "Them")}
+          <h2>✦ ${T("The Druid's Reading of the Karmic Aspects", "La Lettura Druidica degli Aspetti Karmici", "La Lectura Druídica de los Aspectos Kármicos")} ✦</h2>
+          ${interpretationsHtml(interpretKarmicAspects(salientAspects(chartData.karmicAspects, PRINT_LIMIT), Infinity, lang), name || "You", theirName || "Them", lang)}
         </div>`;
     }
   }
@@ -134,28 +152,28 @@ export function printTwinFlamesReading({
 <body>
   <div class="header">
     <h1>✦ Twin Flames — ${escapeHtml(modeLabel)} ✦</h1>
-    <p class="subtitle">A Karmic Reading &middot; ${dateStr}</p>
+    <p class="subtitle">${T("A Karmic Reading", "Una Lettura Karmica", "Una Lectura Kármica")} &middot; ${dateStr}</p>
   </div>
   <div class="birth-details">
     <div class="person">
-      <p class="label">Thy Flame</p>
-      <p class="name">${escapeHtml(name || "The Seeker")}</p>
-      <p class="detail">Born: ${escapeHtml(birthDate || "—")}</p>
-      <p class="detail">Time: ${escapeHtml(birthTime || "—")}</p>
-      <p class="detail">Place: ${escapeHtml(birthPlace || "—")}</p>
+      <p class="label">${T("Thy Flame", "La Tua Fiamma", "Tu Llama")}</p>
+      <p class="name">${escapeHtml(name || T("The Seeker", "Il Cercatore", "El Buscador"))}</p>
+      <p class="detail">${T("Born", "Nato", "Nacido")}: ${escapeHtml(birthDate || "—")}</p>
+      <p class="detail">${T("Time", "Ora", "Hora")}: ${escapeHtml(birthTime || "—")}</p>
+      <p class="detail">${T("Place", "Luogo", "Lugar")}: ${escapeHtml(birthPlace || "—")}</p>
     </div>
     <div class="person">
-      <p class="label">Their Flame</p>
-      <p class="name">${escapeHtml(theirName || "The Other")}</p>
-      <p class="detail">Born: ${escapeHtml(theirBirthDate || "—")}</p>
-      <p class="detail">Time: ${escapeHtml(theirBirthTime || "—")}</p>
-      <p class="detail">Place: ${escapeHtml(theirBirthPlace || "—")}</p>
+      <p class="label">${T("Their Flame", "La Sua Fiamma", "Su Llama")}</p>
+      <p class="name">${escapeHtml(theirName || T("The Other", "L'Altro", "El Otro"))}</p>
+      <p class="detail">${T("Born", "Nato", "Nacido")}: ${escapeHtml(theirBirthDate || "—")}</p>
+      <p class="detail">${T("Time", "Ora", "Hora")}: ${escapeHtml(theirBirthTime || "—")}</p>
+      <p class="detail">${T("Place", "Luogo", "Lugar")}: ${escapeHtml(theirBirthPlace || "—")}</p>
     </div>
   </div>
   <div class="reading-box">${escapeHtml(reading).replace(/\n/g, "<br>")}</div>
   ${chartHtml}
   ${interpHtml}
-  <div class="footer">Lies Buster &middot; For entertainment purposes only</div>
+  <div class="footer">Lies Buster &middot; ${T("For entertainment purposes only", "Solo a scopo di intrattenimento", "Solo con fines de entretenimiento")}</div>
 </body>
 </html>`;
 

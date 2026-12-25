@@ -1,12 +1,17 @@
-import React from "react";
+import React, { useState } from "react";
 import localize from "@/lib/i18n/localize";
 import { interpretKarmicAspects, bodyLabel } from "@/lib/karmicAspects";
+import { salientAspects } from "@/lib/salientAspects";
 
 const SERIF = "Georgia, 'Goudy Old Style', 'Times New Roman', serif";
 const INK = "#2b1a3a";
 const MUTE = "#7a6b8b";
 const PARCHMENT_SHADOW = "#d3c8e0";
 const GOLD = "#c5a059";
+
+// A full synastry yields some three hundred contacts; the reading is made of the
+// strongest of them, and the rest open on request.
+const READING_LIMIT = 24;
 
 const ASPECT_TONE = {
   conjunction: "#7a3a8b",
@@ -25,7 +30,10 @@ const ASPECT_GLYPH = {
 };
 
 export default function KarmicAspects({ aspects, youName = "You", themName = "Them", lang }) {
-  const interpreted = interpretKarmicAspects(aspects, Infinity, lang);
+  const [showAll, setShowAll] = useState(false);
+  const total = Array.isArray(aspects) ? aspects.length : 0;
+  const chosen = showAll ? aspects : salientAspects(aspects, READING_LIMIT);
+  const interpreted = interpretKarmicAspects(chosen, Infinity, lang);
   if (interpreted.length === 0) return null;
 
   return localize(
@@ -78,6 +86,21 @@ export default function KarmicAspects({ aspects, youName = "You", themName = "Th
           );
         })}
       </div>
+
+      {total > READING_LIMIT && (
+        <div className="text-center mt-3">
+          <button
+            type="button"
+            onClick={() => setShowAll((v) => !v)}
+            className="text-xs px-4 py-1.5 rounded-full transition"
+            style={{ fontFamily: SERIF, color: INK, background: "rgba(197,160,89,0.1)", border: `1px solid ${GOLD}` }}
+          >
+            {showAll
+              ? (lang === "it" ? "Mostra solo i contatti più forti" : lang === "es" ? "Mostrar solo los contactos más fuertes" : "Show only the strongest contacts")
+              : (lang === "it" ? `Mostra tutti i ${total} contatti` : lang === "es" ? `Ver los ${total} contactos` : `Show all ${total} contacts`)}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
