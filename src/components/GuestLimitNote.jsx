@@ -2,6 +2,7 @@ import React from "react";
 import { Image } from "@/components/ui/image";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { freeReadingTotal } from "@/lib/openDoors";
 
 // Shown to a visitor who has spent their three free analyses, in total. It is
 // the moment the app first asks for anything, so it asks sweetly: the little
@@ -10,24 +11,29 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 const BUNNY_SRC =
   "https://media.base44.com/images/public/6aafd5c24c489833c29eef62/4aab35af4_generated_image.png";
 
+// The count is read rather than written into the copy: it is three, or twelve
+// while the owner's doors are open, and the card must never say the wrong one.
 const COPY = {
   en: {
-    heading: "That's my three free looks",
-    body: "I counted three free looks for you, and you've used all three. I'm not cross — I'm just small and I've run out.",
+    heading: (n) => `That's my ${n} free looks`,
+    body: (n) =>
+      `I counted ${n} free looks for you, and you've used all ${n}. I'm not cross — I'm just small and I've run out.`,
     again: "Create a free account, or open the gate for good:",
     signIn: "Create an account",
     plans: "See the plans",
   },
   it: {
-    heading: "Sono tre, e sono finite",
-    body: "Ti ho contato tre sguardi gratuiti, e li hai usati tutti. Non sono arrabbiato — sono solo piccolo e ho finito.",
+    heading: (n) => `Sono ${n}, e sono finite`,
+    body: (n) =>
+      `Ti ho contato ${n} sguardi gratuiti, e li hai usati tutti. Non sono arrabbiato — sono solo piccolo e ho finito.`,
     again: "Crea un account gratuito, oppure apri il cancello per sempre:",
     signIn: "Crea un account",
     plans: "Vedi i piani",
   },
   es: {
-    heading: "Son tres, y ya están",
-    body: "Te conté tres miradas gratis y las usaste todas. No estoy enfadado, solo soy pequeño y me quedé sin ninguna.",
+    heading: (n) => `Son ${n}, y ya están`,
+    body: (n) =>
+      `Te conté ${n} miradas gratis y las usaste todas. No estoy enfadado, solo soy pequeño y me quedé sin ninguna.`,
     again: "Crea una cuenta gratis, o abre la puerta del todo:",
     signIn: "Crear una cuenta",
     plans: "Ver los planes",
@@ -37,6 +43,7 @@ const COPY = {
 export default function GuestLimitNote({ onSignIn, onSeePlans }) {
   const { lang } = useLanguage();
   const copy = COPY[lang] || COPY.en;
+  const total = freeReadingTotal();
 
   return (
     <div className="mt-4 relative overflow-hidden rounded-3xl border border-amber-400/30 bg-gradient-to-b from-amber-500/10 via-neutral-900 to-neutral-900 p-5 text-center shadow-lg shadow-black/30">
@@ -52,9 +59,9 @@ export default function GuestLimitNote({ onSignIn, onSeePlans }) {
           fittingType="fit"
         />
 
-        <h2 className="mt-1 text-base font-semibold text-amber-200">{copy.heading}</h2>
+        <h2 className="mt-1 text-base font-semibold text-amber-200">{copy.heading(total)}</h2>
         <p className="mx-auto mt-1.5 max-w-[19rem] text-[13px] leading-relaxed text-neutral-300">
-          {copy.body}
+          {copy.body(total)}
         </p>
         <p className="mt-3 text-xs text-neutral-400">{copy.again}</p>
 

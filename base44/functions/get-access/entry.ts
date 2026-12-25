@@ -3,6 +3,7 @@ import { requireUser } from '../../shared/auth.ts';
 import { findLedger } from '../../shared/trialLedger.ts';
 import { paidAccessEnd } from '../../shared/entitlement.ts';
 import { DEVICE_CAP, hashDevice, listDevices } from '../../shared/deviceSessions.ts';
+import { OPEN_UNTIL, openWindowActive } from '../../shared/openWindow.ts';
 
 // Returns the caller's current access status.
 //
@@ -25,6 +26,11 @@ export default async function (req) {
     const user = await requireUser(base44);
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
+    // The owner's open doors, read once: while the window runs every signed-in
+    // member is reported as a member, so no gate and no plans prompt stands
+    // between them and the app.
+    const open = openWindowActive();
+
     if (user.role === 'admin') {
       // Admins keep full access without a personal trial. The override is still
       // read, so a screen that shows what the member can open agrees with them.
@@ -43,6 +49,8 @@ export default async function (req) {
         all_features: !!adminEntRes?.items?.[0]?.all_features,
         // The welcome gift, so the Astro gate agrees with the server.
         astro_gift: !!adminEntRes?.items?.[0]?.astro_gift,
+        open_window: open,
+        open_until: OPEN_UNTIL,
       });
     }
 
@@ -80,13 +88,15 @@ export default async function (req) {
     const subActive = !!ent?.premium_unlocked && (!paidEnd || paidEnd > Date.now());
     const trialUsed = !!ent?.trial_used || trialSpentBefore;
 
-    const access = subActive
+    const access = open
       ? 'subscription'
-      : trialActive
-        ? 'trial'
-        : trialUsed
-          ? 'expired'
-          : 'trial_required';
+      : subActive
+        ? 'subscription'
+        : trialActive
+          ? 'trial'
+          : trialUsed
+            ? 'expired'
+            : 'trial_required';
 
     // 17-2: a handset past the member's three may not use the paid features
     // until one is removed. Only the installed app sends a stable handset name;
@@ -110,7 +120,7 @@ export default async function (req) {
         access === 'trial_required'
           ? new Date(Date.now() + TRIAL_MS).toISOString()
           : null,
-      premium: subActive && !deviceLimited,
+      premium: open || (subActive && !deviceLimited),
       // True when this handset is the one over the three-phone ceiling, so the
       // screen can say why and offer the list to free a slot.
       device_limited: deviceLimited,
@@ -119,10 +129,13 @@ export default async function (req) {
       pass_expires_date: ent?.pass_expires_date || null,
       // Owner-granted all-features override — opens the analysis-count
       // features for this member without touching their role or billing.
-      all_features: !!ent?.all_features,
+      all_features: open || !!ent?.all_features,
       // Astro opens on day one of a membership, as the welcome gift, instead
       // of waiting for the 20 reckonings.
       astro_gift: !!ent?.astro_gift,
+      // The open doors, so the screen announces the window and knows when it ends.
+      open_window: open,
+      open_until: OPEN_UNTIL,
     });
   } catch (error) {
     console.error('get-access error:', error);

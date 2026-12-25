@@ -10,6 +10,7 @@ import { scoreAnalysis } from "../../shared/deception/score.js";
 import { detectScam } from "../../shared/deception/scam.js";
 import { getClientIP } from "../../shared/rateLimit.ts";
 import { hasFullAccess } from "../../shared/entitlement.ts";
+import { OPEN_FREE_LIMIT, openWindowActive } from "../../shared/openWindow.ts";
 
 const LANGS = new Set(["en", "it", "es"]);
 const MAX_CHARS = 20000;
@@ -39,9 +40,15 @@ async function hashKey(seed: string): Promise<string> {
     .join("");
 }
 
+// While the owner's doors are open the meter is lifted to the window's
+// allowance, so people can actually explore. Read per call rather than at
+// import, so the meter is back to three the moment the window closes.
+const guestFreeLimit = () => (openWindowActive() ? OPEN_FREE_LIMIT : GUEST_FREE_LIMIT);
+const memberFreeLimit = () => (openWindowActive() ? OPEN_FREE_LIMIT : MEMBER_FREE_LIMIT);
+
 const limitAnswer = () =>
   Response.json(
-    { error: "You have used your three free analyses.", code: "guest_limit" },
+    { error: `You have used your ${guestFreeLimit()} free analyses.`, code: "guest_limit" },
     { status: 429 }
   );
 
@@ -55,7 +62,7 @@ const MEMBER_FREE_LIMIT = 3;
 
 const memberLimitAnswer = () =>
   Response.json(
-    { error: "You have used your three free readings.", code: "free_limit" },
+    { error: `You have used your ${memberFreeLimit()} free readings.`, code: "free_limit" },
     { status: 429 }
   );
 
@@ -71,7 +78,7 @@ async function memberUsage(base44, user) {
     ipKey: "",
     used,
     ipUsed: 0,
-    remaining: Math.max(0, MEMBER_FREE_LIMIT - used),
+    remaining: Math.max(0, memberFreeLimit() - used),
     member: true,
   };
 }
@@ -106,7 +113,7 @@ async function guestUsage(base44, req: Request, visitorKey: string) {
     ipKey,
     used,
     ipUsed: fromAddress?.items?.length ?? 0,
-    remaining: Math.max(0, GUEST_FREE_LIMIT - used),
+    remaining: Math.max(0, guestFreeLimit() - used),
   };
 }
 
@@ -243,8 +250,8 @@ export default async function (req: Request): Promise<Response> {
         ? await memberUsage(base44, user)
         : await guestUsage(base44, req, visitorKey);
       const over = usage.member
-        ? after.used > MEMBER_FREE_LIMIT
-        : after.used > GUEST_FREE_LIMIT || after.ipUsed > GUEST_IP_DAILY_CEILING;
+        ? after.used > memberFreeLimit()
+        : after.used > guestFreeLimit() || after.ipUsed > GUEST_IP_DAILY_CEILING;
       if (over) {
         if (claim?.id) await base44.asServiceRole.entities.GuestUsage.delete(claim.id).catch(() => {});
         return usage.member ? memberLimitAnswer() : limitAnswer();
@@ -318,7 +325,7 @@ export default async function (req: Request): Promise<Response> {
       return Response.json({
         ...result,
         analysis_id: filed?.id || null,
-        guest_remaining: Math.max(0, GUEST_FREE_LIMIT - after.used),
+        guest_remaining: Math.max(0, guestFreeLimit() - after.used),
       });
     }
 

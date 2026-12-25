@@ -19,6 +19,8 @@ import AstroSubNav from "@/components/AstroSubNav";
 import LanguageSelector from "@/components/LanguageSelector";
 import GuestInvite from "@/components/GuestInvite";
 import GuestLimitNote from "@/components/GuestLimitNote";
+import OpenDoorsBanner from "@/components/OpenDoorsBanner";
+import { freeReadingTotal } from "@/lib/openDoors";
 import OneTapPanel from "@/components/OneTapPanel";
 import PasteMessageButton from "@/components/PasteMessageButton";
 import AppStoreBadge from "@/components/AppStoreBadge";
@@ -860,6 +862,11 @@ export default function Home() {
           </div>
         }
 
+        {/* The open doors, announced above whatever tab is open: while the
+            window runs, every feature is reachable and this says so. It renders
+            nothing once the window has closed. */}
+        <OpenDoorsBanner />
+
         <React.Suspense fallback={<div className="flex items-center justify-center py-20"><div className="w-7 h-7 border-4 border-neutral-700 border-t-amber-400 rounded-full animate-spin" /></div>}>
         {/* The analyser is the app's front door and is open to everyone, so it
             paints straight away while the access read is still in flight —
@@ -1029,7 +1036,7 @@ export default function Home() {
                   <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
                   {lang === "it" ? `${guestLeft} di 3 analisi gratuite rimaste`
                     : lang === "es" ? `${guestLeft} de 3 análisis gratuitos restantes`
-                      : `${guestLeft} of 3 free analyses left`}
+                      : `${guestLeft} of ${freeReadingTotal()} free analyses left`}
                 </p>
               }
 

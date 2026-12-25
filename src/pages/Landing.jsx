@@ -4,6 +4,7 @@ import { ArrowRight, Eye, Sparkles, LogIn } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { LOGO_URL } from "@/components/BrandMark";
+import OpenDoorsBanner from "@/components/OpenDoorsBanner";
 import { playClickSound } from "@/lib/clickSound";
 import { applyHead } from "@/lib/blogHead";
 
@@ -111,6 +112,12 @@ export default function Landing() {
         <p className="mt-3 max-w-md text-sm leading-relaxed text-neutral-400 sm:text-base">
           {t("app.tagline")}
         </p>
+
+        {/* The open doors, said before anything else on the page: while the
+            window runs, the reason to walk in right now is on the front door. */}
+        <div className="mt-6 w-full text-left">
+          <OpenDoorsBanner onStart={enter} />
+        </div>
 
         {/* The section that used to sit on top of the analyser, given a page of
             its own where it can be read without pushing the tool down. */}

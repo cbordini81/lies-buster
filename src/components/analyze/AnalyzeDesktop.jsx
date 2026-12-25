@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { selectUnderCaret } from "@/lib/textSelection";
 import { ShieldCheck, RotateCcw, Sparkles } from "lucide-react";
 import GuestLimitNote from "@/components/GuestLimitNote";
+import { freeReadingTotal } from "@/lib/openDoors";
 import PasteMessageButton from "@/components/PasteMessageButton";
 import AppStorePrompt from "@/components/AppStorePrompt";
 import VerdictStage from "@/components/analyze/VerdictStage";
@@ -175,9 +176,9 @@ export default function AnalyzeDesktop({
               <div className="mt-5 flex justify-end">
                 <span className="inline-flex items-center gap-2 rounded-full border border-neutral-800 px-3 py-1.5 text-[12px] text-neutral-300">
                   <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-                  {lang === "it" ? `${guestLeft} di 3 analisi gratuite rimaste`
-                    : lang === "es" ? `${guestLeft} de 3 análisis gratuitos restantes`
-                      : `${guestLeft} of 3 free analyses left`}
+                  {lang === "it" ? `${guestLeft} di ${freeReadingTotal()} analisi gratuite rimaste`
+                    : lang === "es" ? `${guestLeft} de ${freeReadingTotal()} análisis gratuitos restantes`
+                      : `${guestLeft} of ${freeReadingTotal()} free analyses left`}
                 </span>
               </div>
             )}

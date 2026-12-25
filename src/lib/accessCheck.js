@@ -38,7 +38,9 @@ export async function getAccessStatus({ force = false } = {}) {
 // The owner-granted override that opens the analysis-count features for this
 // member, independent of their role, their subscription and their count.
 export function allFeaturesUnlocked(accessStatus) {
-  return !!accessStatus?.all_features;
+  // The owner's open doors lift every threshold as well, for as long as the
+  // window runs — the server says so, so the screen and the gates agree.
+  return !!accessStatus?.all_features || !!accessStatus?.open_window;
 }
 
 // The welcome gift: Astro is open from the first day of a membership, so the
@@ -54,12 +56,16 @@ export function resetAccessCache() {
 
 export function hasAccess(accessStatus) {
   return (
-    accessStatus?.access === "trial" || accessStatus?.access === "subscription"
+    accessStatus?.open_window === true ||
+    accessStatus?.access === "trial" ||
+    accessStatus?.access === "subscription"
   );
 }
 
 export function isExpired(accessStatus) {
-  return accessStatus?.access === "expired";
+  // While the doors are open nobody is expired: the paywall returns with the
+  // window, not a moment before.
+  return accessStatus?.access === "expired" && !accessStatus?.open_window;
 }
 
 // A signed-in member whose free week has not started yet. The week begins at

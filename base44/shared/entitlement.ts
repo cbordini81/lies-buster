@@ -15,6 +15,8 @@
 //   3. The user is within their one-time 7-day first-use trial
 //      (trial_end_date is in the future).
 
+import { openWindowActive } from './openWindow.ts';
+
 // The last moment a paid membership is still good for: the furthest of the
 // store subscription the store last reported and any 7-day pass. 0 means "no
 // dated purchase", which is the case for a web membership that its own webhook
@@ -34,6 +36,9 @@ export function paidAccessEnd(ent) {
 export async function hasFullAccess(base44, user) {
   if (!user?.id) return false;
   if (user.role === 'admin') return true;
+  // The open doors: while the window runs, every signed-in member reads as a
+  // member, so no gate and no paywall stands between them and the app.
+  if (openWindowActive()) return true;
   // Service-role read of the caller's own record, the same way get-access and
   // the checkout functions read it. A request-scoped read of this admin-only
   // entity came back empty inside a backend function even for a member whose
@@ -318,6 +323,8 @@ export async function resolvePayingUser(base44, { userId, subscriptionId, email 
 // because Entitlement writes are admin-only.
 export async function hasAllFeatures(client, user) {
   if (!user?.id) return false;
+  // The open doors lift the reckoning thresholds with everything else.
+  if (openWindowActive()) return true;
   try {
     // Service-role read, as in hasFullAccess — the request-scoped read of this
     // admin-only entity returns nothing inside a backend function.
