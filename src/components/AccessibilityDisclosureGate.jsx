@@ -45,12 +45,13 @@ export default function AccessibilityDisclosureGate() {
   return (
     <OneTapDisclosure
       onCancel={close}
+      onDone={close}
       onAgree={() => {
         // The tap is the consent, written down with its moment so it can be
         // shown rather than assumed: the disclosure was read and accepted
-        // before the phone's Accessibility screen was ever opened.
+        // before the phone's Accessibility screen was ever opened. The card
+        // stays up on the guide, and closes itself once the switch is on.
         try { window.localStorage.setItem("lb-a11y-consent", new Date().toISOString()); } catch (e) { /* storage blocked */ }
-        close();
         try { window.LiesBusterOneTap?.openChipSettings(); } catch (e) { /* no bridge */ }
       }}
     />

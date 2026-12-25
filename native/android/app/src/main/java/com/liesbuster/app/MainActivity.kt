@@ -292,9 +292,14 @@ class MainActivity : AppCompatActivity() {
                 // platform constant carries, and naming it here keeps the shell
                 // building against every SDK level the app supports.
                 val name = android.content.ComponentName(this, SelectionService::class.java).flattenToString()
+                // Both spellings of the extra travel together: the platform
+                // reads android.intent.extra.COMPONENT_NAME, and a few vendor
+                // settings apps read the provider's own key instead. Carrying
+                // both costs nothing and reaches either.
                 startActivity(
                     Intent("android.settings.ACCESSIBILITY_DETAILS_SETTINGS")
                         .putExtra(Intent.EXTRA_COMPONENT_NAME, name)
+                        .putExtra("android.provider.extra.COMPONENT_NAME", name)
                 )
                 return
             } catch (e: Throwable) {

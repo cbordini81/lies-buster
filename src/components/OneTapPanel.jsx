@@ -318,12 +318,16 @@ export default function OneTapPanel() {
       {disclosing && (
         <OneTapDisclosure
           onCancel={() => setDisclosing(false)}
+          onDone={() => { setDisclosing(false); readChip(); }}
           onAgree={() => {
-            setDisclosing(false);
             // The tap is the consent Play asks for, and it is written down with
             // its moment, so the agreement can be shown rather than assumed:
             // the disclosure was read and accepted before the phone's
             // Accessibility screen was ever opened. Nothing else is kept.
+            //
+            // The card stays up on the guide that follows, which says where the
+            // switch is and closes itself once the phone reports it on — closing
+            // here is what used to leave the person in Settings with nothing.
             try { window.localStorage.setItem("lb-a11y-consent", new Date().toISOString()); } catch (e) {}
             try { window.LiesBusterOneTap?.openChipSettings(); } catch (e) {}
           }}
