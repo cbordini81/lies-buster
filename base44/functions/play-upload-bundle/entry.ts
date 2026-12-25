@@ -17,10 +17,10 @@ import { certificatePemFromBundle } from '../../shared/aabCertificate.ts';
 const API = 'https://androidpublisher.googleapis.com/androidpublisher/v3/applications';
 const UPLOAD = 'https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications';
 
-// The tracks a build may be put on. Production is deliberately absent: it is a
-// separate decision, with its own review and rollout, not a side effect of
-// fixing a crash.
-const ALLOWED_TRACKS = ['internal', 'alpha'];
+// The tracks a build may be put on. Production is included because the owner
+// asks for it by name: a build that reaches everyone is a decision made on
+// purpose, never a side effect of sending one to the testers.
+const ALLOWED_TRACKS = ['internal', 'alpha', 'production'];
 
 export default async function (req) {
   const base44 = createClientFromRequest(req);
