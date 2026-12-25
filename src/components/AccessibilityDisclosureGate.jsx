@@ -32,6 +32,12 @@ export default function AccessibilityDisclosureGate() {
       return;
     }
 
+    // A build older than the chip has no bridge to switch it on with, so the
+    // disclosure's gold button would open nothing at all. The card on the
+    // analyser says to update the app; this one stays out of the way instead of
+    // putting a dead button in front of the person on every launch.
+    if (!window.LiesBusterOneTap?.openChipSettings) return;
+
     setOpen(true);
   }, []);
 

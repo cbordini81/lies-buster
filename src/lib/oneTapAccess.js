@@ -17,12 +17,14 @@
 //     leaves it. There the card IS the feature: the only place that says a
 //     message can be shared straight in. Hiding it there takes the share route
 //     away from the person who needs it most.
-export function oneTapAccessOn({ native, android, chipOn, broughtIn }) {
+export function oneTapAccessOn({ native, android, chipOn, broughtIn, keyboardAsked }) {
   if (native && android) return !!chipOn;
-  // On the iPhone only a message that actually came through the keyboard or the
-  // share sheet proves Full Access. Being taken to the settings screen proves
-  // nothing: the switch there can be left off, so the card stays until the
-  // access has been used. Once it has, every word of it goes.
-  if (native) return !!broughtIn;
+  // On the iPhone a message that actually came through the keyboard or the
+  // share sheet is the proof that Full Access was granted. The tap on the gold
+  // keyboard button counts too: iOS does not let an app read whether a keyboard
+  // extension is on, so the person going to the one screen that turns it on,
+  // having been told what to press there, is the answer — and it is remembered,
+  // so the card never comes back to ask the same thing twice.
+  if (native) return !!broughtIn || !!keyboardAsked;
   return false;
 }

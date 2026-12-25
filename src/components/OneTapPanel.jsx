@@ -148,6 +148,9 @@ export default function OneTapPanel() {
   // the keyboard on. iOS does not let an app read whether a keyboard extension
   // is enabled, so the tap itself is the answer — and it is remembered, so the
   // card never comes back to ask the same thing again.
+  const [keyboardAsked, setKeyboardAsked] = useState(() => {
+    try { return window.localStorage.getItem("lb-keyboard-asked") === "1"; } catch (e) { return false; }
+  });
 
   // The disclosure is read before the phone's Accessibility screen is opened:
   // Play requires it in the app, before the switch, not after it.
@@ -210,7 +213,7 @@ export default function OneTapPanel() {
   // itself, and on the iPhone the hand-off is the proof. A computer is never part
   // of that question — the card stays there, because it is the only place that
   // says a message can be shared straight in.
-  const accessOn = oneTapAccessOn({ native, android, chipOn, broughtIn });
+  const accessOn = oneTapAccessOn({ native, android, chipOn, broughtIn, keyboardAsked });
   if (accessOn) return null;
 
   return (
@@ -236,9 +239,13 @@ export default function OneTapPanel() {
             <button
               type="button"
               onClick={() => {
-                // The phone goes to the screen that turns the keyboard on. The
-                // card does not leave on that alone: only Full Access, proven by
-                // a message that actually came in, takes its words away.
+                // The phone goes to the screen that turns the keyboard on, and
+                // the tap is recorded: iOS gives an app no way to read whether a
+                // keyboard extension is enabled, so this is the only honest
+                // answer available — and it is kept, so the card does not come
+                // back asking for the same switch again.
+                try { window.localStorage.setItem("lb-keyboard-asked", "1"); } catch (e) {}
+                setKeyboardAsked(true);
                 try { window.LiesBusterKeyboard.openSettings(); } catch (e) {}
               }}
               className="mt-3 inline-flex items-center gap-2 rounded-lg bg-gradient-to-b from-gold-light via-gold to-gold-deep px-3 py-2 text-[13px] font-semibold text-neutral-950 active:scale-95"
