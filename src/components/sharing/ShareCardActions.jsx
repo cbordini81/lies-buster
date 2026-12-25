@@ -6,6 +6,15 @@ import { canSendToShareSheet, shareImageCard } from "@/lib/buildShareImage";
 import { shareCardToFacebook } from "@/lib/facebookShare";
 import { detectInAppBrowser, openInRealBrowser } from "@/lib/inAppBrowser";
 
+// Where the reader finishes the post when the phone's share menu is out of
+// reach: on a computer TikTok's own upload page is the only address that can
+// take the picture, and Instagram's home page opens its composer once signed in.
+const APP_URLS = {
+  Facebook: "https://www.facebook.com/",
+  Instagram: "https://www.instagram.com/",
+  TikTok: "https://www.tiktok.com/upload",
+};
+
 // Two roads, chosen by what the device can actually do, never by a guess.
 //
 // The phone's own share menu hands the picture to Instagram or Facebook with it
@@ -23,7 +32,7 @@ export default function ShareCardActions({ image, platform, caption }) {
   const sheet = canSendToShareSheet(image.file);
   const framed = typeof window !== "undefined" && window.self !== window.top;
   const facebookCard = platform === "Facebook" && !sheet;
-  const appUrl = platform ? `https://www.${platform.toLowerCase()}.com/` : null;
+  const appUrl = platform ? APP_URLS[platform] || null : null;
   // Inside another app's own browser the phone's share menu is out of reach, and
   // so is a download: the road back is to reopen the page in the real browser.
   const inApp = detectInAppBrowser();

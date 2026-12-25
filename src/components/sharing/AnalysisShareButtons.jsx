@@ -1,6 +1,7 @@
 import React, { useRef, useState, useEffect } from "react";
-import { Facebook, Loader2, MessageCircle, Share2, Twitter } from "lucide-react";
+import { Facebook, Instagram, Loader2, MessageCircle, Share2, Twitter } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import TikTokGlyph from "@/components/sharing/TikTokGlyph";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import AnalysisShareCard from "@/components/AnalysisShareCard";
 import ShareCardDialog from "@/components/sharing/ShareCardDialog";
@@ -59,6 +60,25 @@ export default function AnalysisShareButtons({ result, subjectName, expert }) {
       ? `Lies Buster analizó este mensaje: ${truth}% veraz, ${deceit}% engañoso.`
       : `Lies Buster analyzed this message: ${truth}% truthful, ${deceit}% deceptive.`;
   const siteUrl = "https://liesbuster.com/";
+  // The words that travel with the picture. Instagram and TikTok take the
+  // caption from here, and the save step copies it to the clipboard so it can be
+  // pasted into the post without retyping a score.
+  const caption =
+    lang === "it"
+      ? `${scoreLine}\n\nLeggi qualsiasi messaggio in pochi secondi: ${siteUrl}\n#LiesBuster #Bugie #Gaslighting #Narcisista #AnalisiDelTesto`
+      : lang === "es"
+      ? `${scoreLine}\n\nLee cualquier mensaje en segundos: ${siteUrl}\n#LiesBuster #Mentiras #Gaslighting #Narcisista #AnalisisDeTexto`
+      : `${scoreLine}\n\nRead any message in seconds: ${siteUrl}\n#LiesBuster #Deception #Gaslighting #Narcissist #TextAnalysis`;
+  // Instagram and TikTok are the two places a verdict actually travels, and
+  // neither can be posted to from a web page: each button opens the panel that
+  // hands the card to the phone's own share menu, or — where that menu is out of
+  // reach — walks the reader through saving it and finishing the post in the app.
+  const postButtonClass =
+    "rounded-full border-gold/50 bg-gold/10 text-gold-light hover:bg-gold/20 hover:text-gold-light h-8 px-3 text-xs font-semibold gap-1.5";
+  const openPlatform = (name) => {
+    setShareRequested(true);
+    setPlatform(name);
+  };
   const openShare = (url) => window.open(url, "_blank", "noopener,noreferrer");
   // Inside the iPhone app a web view ignores window.open, so these buttons had
   // nowhere to go. The app supplies the phone's own share sheet; when it is
@@ -68,6 +88,28 @@ export default function AnalysisShareButtons({ result, subjectName, expert }) {
   return (
     <>
       <div className="flex flex-wrap justify-end items-center gap-2 -mt-1 mb-1">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => openPlatform("Instagram")}
+          aria-label={`${shareOn} Instagram`}
+          className={postButtonClass}
+        >
+          {pending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Instagram className="w-3.5 h-3.5" />}
+          Instagram
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => openPlatform("TikTok")}
+          aria-label={`${shareOn} TikTok`}
+          className={postButtonClass}
+        >
+          {pending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <TikTokGlyph className="w-3.5 h-3.5" />}
+          TikTok
+        </Button>
         {nativeShare && (
           <Button
             type="button"
@@ -104,7 +146,7 @@ export default function AnalysisShareButtons({ result, subjectName, expert }) {
           <MessageCircle className="w-3.5 h-3.5" />{label}
         </Button>
       </div>
-      <ShareCardDialog platform={platform} onClose={() => setPlatform(null)} image={image} error={error} building={building} retry={retry} />
+      <ShareCardDialog platform={platform} onClose={() => setPlatform(null)} image={image} error={error} building={building} retry={retry} caption={caption} />
       <div style={{ position: "fixed", left: "-99999px", top: 0, pointerEvents: "none" }} aria-hidden="true">
         <AnalysisShareCard ref={cardRef} result={result} subjectName={subjectName} expert={expert?.opinion || ""} why={why} />
       </div>
