@@ -140,15 +140,28 @@ function collectMessages(node, depth, out, budget = { visited: 0 }) {
   // A node that cannot say whether it is on screen is taken as visible: on some
   // versions the answer is wrong in the false direction.
   const visible = node.visible === false ? false : true;
-  if (own.length >= MIN_CHARS && own.length <= MAX_NODE_CHARS) out.push({ text: own, visible });
+  if (own.length >= MIN_CHARS && own.length <= MAX_NODE_CHARS) out.push({ text: own, visible, bounds: node.bounds || null });
   const children = node.children || [];
   if (children.length === 0) return out;
   for (const child of children) collectMessages(child, depth + 1, out, budget);
   return out;
 }
 
-// The longest message-sized block inside one node, and nothing at all when that
-// node holds a conversation.
+// Whether a block's own box holds the finger.
+function holdsBox(box, at) {
+  if (!box || !at) return false;
+  const width = (box.right || 0) - (box.left || 0);
+  const height = (box.bottom || 0) - (box.top || 0);
+  if (width <= 0 || height <= 0) return false;
+  return at.x >= box.left && at.x <= box.right && at.y >= box.top && at.y <= box.bottom;
+}
+
+// The block the finger is on, or the longest message-sized block inside one node
+// when no point is known — and nothing at all when that node holds a conversation.
+//
+// The finger wins over length. A reply bubble quotes the message it answers, and
+// the quote is often the longer of the two: taking the longest handed over the
+// quoted sentence instead of the one under the finger.
 function bestIn(node) {
   const found = collectMessages(node, 0, []);
   if (!found.length) return null;
@@ -156,9 +169,13 @@ function bestIn(node) {
   if (found.length > MAX_PARTS) return null;
   // What the person can see wins: a chat may keep a longer, invisible copy of
   // the same message for search and for screen readers.
-  const visible = found.filter((b) => b.visible).map((b) => b.text);
-  const pool = visible.length ? visible : found.map((b) => b.text);
-  return pool.reduce((a, b) => (b.length > a.length ? b : a));
+  const visible = found.filter((b) => b.visible);
+  const pool = visible.length ? visible : found;
+  if (node.point) {
+    const under = pool.filter((b) => holdsBox(b.bounds, node.point));
+    if (under.length) return under.reduce((a, b) => (b.text.length > a.text.length ? b : a)).text;
+  }
+  return pool.reduce((a, b) => (b.text.length > a.text.length ? b : a)).text;
 }
 
 // The whole message under the finger, whatever the event was. A tap carries no
@@ -200,6 +217,21 @@ const OUTLOOK = 'Hi, I cannot make the meeting tomorrow. Can we move it to Thurs
 const MULTILINE = 'I never said that.\n\nYou are remembering it wrong, and you know it.';
 const CODE = '483 921';
 const NOTHING = `nothing ${MIN_CHARS}+ characters was pressed`;
+
+// A reply: the quoted message on top, the answer under it, the time beside them.
+// The quote is deliberately the longer of the two.
+const QUOTE = 'Earlier you told me you would be home by nine and I waited for you.';
+const ANSWER = 'I know, and I am sorry. I will be home in twenty minutes.';
+const replyBubble = (point) => ({
+  eventType: 'longClicked',
+  bounds: { left: 40, right: 1000, top: 700, bottom: 860 },
+  point,
+  children: [
+    { text: QUOTE, bounds: { left: 60, right: 900, top: 700, bottom: 760 } },
+    { text: ANSWER, bounds: { left: 60, right: 900, top: 765, bottom: 820 } },
+    { text: '12:04', bounds: { left: 910, right: 980, top: 820, bottom: 850 } },
+  ],
+});
 
 // A bubble: a frame that fills part of the screen.
 const bubble = (children) => ({ eventType: 'longClicked', bounds: { top: 700, bottom: 820 }, children });
@@ -509,6 +541,29 @@ const scenarios = [
     input: { whole: MULTILINE, start: 0, end: MULTILINE.length },
     expect: { offer: true, text: MULTILINE },
   },
+
+  // ── The finger wins over length ────────────────────────────────────────────
+  //
+  // A reply bubble quotes the message it answers, and the quote is often longer
+  // than the answer. Choosing the longest block in the bubble handed over the
+  // quoted sentence — the reported "it doesn't select the text properly".
+  {
+    name: 'a reply bubble, the finger on the answer under the quote',
+    input: { whole: '', start: -1, end: -1, longPress: replyBubble({ x: 400, y: 790 }) },
+    expect: { offer: true, text: ANSWER },
+  },
+  {
+    name: 'a reply bubble, the finger on the quote itself',
+    input: { whole: '', start: -1, end: -1, longPress: replyBubble({ x: 400, y: 730 }) },
+    expect: { offer: true, text: QUOTE },
+  },
+  {
+    // No point reported at all (an event, not a touch): the old rule stands, so
+    // nothing that worked before is taken away by this.
+    name: 'a reply bubble with no point known, the longest block answers',
+    input: { whole: '', start: -1, end: -1, longPress: replyBubble(null) },
+    expect: { offer: true, text: QUOTE },
+  },
 ];
 
 const scenarioResults = scenarios.map((scenario) => {
@@ -568,9 +623,9 @@ const pins = [
   [/return messageIn\(node, 0\)/, 'the node under the finger is read for the message inside it'],
   [/var parent = parentOf\(node\)/, 'the search climbs from the node the finger landed on'],
   [/climbed < MAX_CLIMB/, 'the climb is bounded'],
-  [/return pool\.maxByOrNull \{ it\.length \}/,
-    'the longest block in the pressed bubble is the message body, so a quote and a time are skipped'],
-  [/if \(own\.length in MIN_CHARS\.\.MAX_NODE_CHARS\) out\.add\(own to isVisible\(node\)\)/,
+  [/return pool\.maxByOrNull \{ it\.text\.length \}/,
+    'with no point known, the longest block in the pressed bubble is the message body, so a quote and a time are skipped'],
+  [/if \(own\.length in MIN_CHARS\.\.MAX_NODE_CHARS\) out\.add\(Block\(own, isVisible\(node\), boundsOf\(node\)\)\)/,
     'a block is a message only within the length a message has, so a thread is refused'],
   [/if \(isTall\(node\) && found\.size > 1\) \{[\s\S]{0,120}?return null/,
     'a screen-tall press holding several messages is a conversation, and is refused'],
@@ -608,8 +663,9 @@ const pins = [
   [/try \{ node\.getChild\(index\) \} catch/, 'a recycled child answers null instead of throwing'],
   [/private fun isVisible\(node: AccessibilityNodeInfo\): Boolean/, 'visibility is read through a guard too'],
   [/visited\+\+ > MAX_NODES/, 'the walk is bounded by how many nodes it may look at'],
-  [/out\.add\(own to isVisible\(node\)\)/, 'each block records whether it is on the screen'],
-  [/val visible = found\.filter \{ it\.second \}/, 'the visible copy wins over a longer hidden one'],
+  [/out\.add\(Block\(own, isVisible\(node\), boundsOf\(node\)\)\)/,
+    'each block records whether it is on the screen, and the box it sits in'],
+  [/val visible = found\.filter \{ it\.visible \}/, 'the visible copy wins over a longer hidden one'],
 
   // What the pill does when the world moves under it.
   [/TYPE_VIEW_SCROLLED -> \{/, 'the pill goes when the chat scrolls beneath it'],
@@ -667,6 +723,30 @@ const coinPins = [
   [/R\.string\.selection_coin_hint/, 'a coin let go over nothing says so'],
 ];
 for (const [pattern, label] of coinPins) ok(pattern.test(service), label);
+
+// ------------------------------------------------------- the coin's aim ------
+// The block the finger is on wins over a longer one in the same bubble, and the
+// gold light is drawn over the words that were actually offered. Both were the
+// reported "it doesn't select the text properly". The coin is also quiet at rest:
+// a disc big enough to be comfortable is a disc sitting on a line of the chat.
+const aimPins = [
+  [/private data class Block\(val text: String, val visible: Boolean, val bounds: Rect\?\)/,
+    'every block carries the box it sits in'],
+  [/val under = pool\.filter \{ block ->/, 'the block under the finger is looked for first'],
+  [/box\.contains\(x, y\)/, 'and matched to the finger by its own box'],
+  [/under\.maxByOrNull \{ it\.text\.length \}\?\.let \{ return it \}/,
+    'the words under the finger win over a longer block elsewhere in the bubble'],
+  [/return pool\.maxByOrNull \{ it\.text\.length \}/,
+    'and the longest still answers when no point is known'],
+  [/private fun usable\(box: Rect\?\): Rect\?/, 'a block with no usable box falls back to the node it was found in'],
+  [/it\.text to \(usable\(it\.bounds\) \?: boundsOf\(node\)\)/,
+    'the light is drawn over the words offered, not over their container'],
+  [/COIN_SIZE = 46/, 'the coin is small enough not to sit on a line of the chat'],
+  [/COIN_RESTING_ALPHA = 0\.72f/, 'and faint until a finger is on it'],
+  [/\.alpha\(1f\)/, 'the coin comes up to full weight the moment it is touched'],
+  [/\.alpha\(COIN_RESTING_ALPHA\)/, 'and settles back when it is let go'],
+];
+for (const [pattern, label] of aimPins) ok(pattern.test(service), label);
 
 // ------------------------------------------------------------- the tap ------
 // The reason the chip could never work from inside the event handler, answered

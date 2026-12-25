@@ -99,6 +99,15 @@ class SelectionService : AccessibilityService() {
     // message the person did not touch.
     private data class Caught(val text: String, val bounds: Rect?, val pkg: String?)
 
+    // One block of words found inside a bubble, with the box it sits in.
+    //
+    // The box is kept for two reasons, and both were reported as the coin not
+    // selecting properly: a bubble that quotes the message it answers holds two
+    // sentences, and only the box says which one the finger is on; and the gold
+    // light is drawn over this box, so it can only ever cover the words that were
+    // actually offered.
+    private data class Block(val text: String, val visible: Boolean, val bounds: Rect?)
+
     // The message the pill currently carries, and the last words it was shown for,
     // so dragging a selection handle does not re-offer the same range twice.
     private var pending: Caught? = null
@@ -375,7 +384,7 @@ class SelectionService : AccessibilityService() {
         }
         if (pkg == packageName) return null
         val node = nodeAt(root, x, y, 0) ?: return null
-        val hit = caughtIn(node, 0) ?: return null
+        val hit = caughtIn(node, 0, x, y) ?: return null
         return Caught(hit.first, hit.second ?: boundsOf(node), pkg)
     }
 
@@ -828,7 +837,7 @@ class SelectionService : AccessibilityService() {
             setStroke(dp(2), Color.parseColor("#0a0a0a"))
         }
         disc.elevation = dp(10).toFloat()
-        disc.alpha = 0.94f
+        disc.alpha = COIN_RESTING_ALPHA
         disc.contentDescription = getString(R.string.selection_coin_label)
         disc.setOnTouchListener(coinTouch)
         return disc
@@ -851,7 +860,7 @@ class SelectionService : AccessibilityService() {
                 coinHeld = false
                 main.removeCallbacks(threadHold)
                 main.postDelayed(threadHold, HOLD_MS)
-                view.animate().scaleX(1.1f).scaleY(1.1f).setDuration(90).start()
+                view.animate().scaleX(1.1f).scaleY(1.1f).alpha(1f).setDuration(90).start()
                 true
             }
             MotionEvent.ACTION_MOVE -> {
@@ -877,7 +886,7 @@ class SelectionService : AccessibilityService() {
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 main.removeCallbacks(threadHold)
-                view.animate().scaleX(1f).scaleY(1f).setDuration(90).start()
+                view.animate().scaleX(1f).scaleY(1f).alpha(COIN_RESTING_ALPHA).setDuration(90).start()
                 settleCoin()
                 if (coinHeld) {
                     // The hold already asked for the whole thread: letting go must
@@ -1259,21 +1268,28 @@ class SelectionService : AccessibilityService() {
     // where the finger landed and then climbs the tree: the first node that holds
     // a block long enough to be a message is the bubble, and the longest block in
     // it is the whole message.
-    private fun messageIn(node: AccessibilityNodeInfo, depth: Int): String? =
-        caughtIn(node, depth)?.first
+    private fun messageIn(node: AccessibilityNodeInfo, depth: Int, x: Int = -1, y: Int = -1): String? =
+        caughtIn(node, depth, x, y)?.first
 
-    // The message, and the box it was read from, in one walk.
-    private fun caughtIn(node: AccessibilityNodeInfo, depth: Int): Pair<String, Rect?>? {
-        bestIn(node, depth)?.let { return it to boundsOf(node) }
+    // The message, and the box the words were actually read from, in one walk.
+    //
+    // The box is the block's own, not the container's: the light then sits exactly
+    // on the words offered. A block that reports no usable box falls back to the
+    // node it was found in, so the light is never drawn on nothing.
+    private fun caughtIn(node: AccessibilityNodeInfo, depth: Int, x: Int = -1, y: Int = -1): Pair<String, Rect?>? {
+        bestIn(node, depth, x, y)?.let { return it.text to (usable(it.bounds) ?: boundsOf(node)) }
         var parent = parentOf(node)
         var climbed = 0
         while (parent != null && climbed < MAX_CLIMB) {
-            bestIn(parent, depth)?.let { return it to boundsOf(parent) }
+            bestIn(parent, depth, x, y)?.let { return it.text to (usable(it.bounds) ?: boundsOf(parent)) }
             parent = parentOf(parent)
             climbed++
         }
         return null
     }
+
+    private fun usable(box: Rect?): Rect? =
+        if (box != null && box.width() > 0 && box.height() > 0) box else null
 
     // The longest message-sized block inside one node.
     //
@@ -1288,8 +1304,8 @@ class SelectionService : AccessibilityService() {
     // the one the finger was on — so a press on a screen-tall node is answered
     // only when it holds a single message, and a press holding more blocks than a
     // bubble can is refused outright.
-    private fun bestIn(node: AccessibilityNodeInfo, depth: Int): String? {
-        val found = ArrayList<Pair<String, Boolean>>(4)
+    private fun bestIn(node: AccessibilityNodeInfo, depth: Int, x: Int = -1, y: Int = -1): Block? {
+        val found = ArrayList<Block>(4)
         visited = 0
         collectMessages(node, depth, found)
         if (found.isEmpty()) return null
@@ -1306,9 +1322,23 @@ class SelectionService : AccessibilityService() {
         // is often the longer of the two — offering it would hand over words
         // that are nowhere on the screen. A hidden copy is passed over whenever
         // a visible one exists, and used only when nothing reports itself.
-        val visible = found.filter { it.second }.map { it.first }
-        val pool = if (visible.isNotEmpty()) visible else found.map { it.first }
-        return pool.maxByOrNull { it.length }
+        val visible = found.filter { it.visible }
+        val pool = if (visible.isNotEmpty()) visible else found
+        // The block the finger is actually on wins, even when a longer one sits
+        // in the same bubble. A reply quotes the message it answers, a group chat
+        // carries the sender's name, and a long message carries its own time —
+        // taking the longest block in the bubble handed over the quote instead of
+        // the sentence under the finger, which is what "it doesn't select the text
+        // properly" was. Only when nothing under the finger is long enough does
+        // the longest block in the bubble answer, exactly as before.
+        if (x >= 0 && y >= 0) {
+            val under = pool.filter { block ->
+                val box = block.bounds
+                box != null && box.width() > 0 && box.height() > 0 && box.contains(x, y)
+            }
+            under.maxByOrNull { it.text.length }?.let { return it }
+        }
+        return pool.maxByOrNull { it.text.length }
     }
 
     // Every read of a node goes through one of these.
@@ -1373,7 +1403,7 @@ class SelectionService : AccessibilityService() {
         return descriptionOf(node)
     }
 
-    private fun collectMessages(node: AccessibilityNodeInfo, depth: Int, out: MutableList<Pair<String, Boolean>>) {
+    private fun collectMessages(node: AccessibilityNodeInfo, depth: Int, out: MutableList<Block>) {
         // The bound is also the early way out: a tree holding more blocks than a
         // bubble can is a list, and there is nothing further down worth the walk.
         if (depth > MAX_DEPTH || out.size > MAX_PARTS || visited++ > MAX_NODES) return
@@ -1386,7 +1416,7 @@ class SelectionService : AccessibilityService() {
         // wrap the body in spans, and reading only childless nodes threw the
         // whole message away and offered nothing.
         val own = wordsOf(node)
-        if (own.length in MIN_CHARS..MAX_NODE_CHARS) out.add(own to isVisible(node))
+        if (own.length in MIN_CHARS..MAX_NODE_CHARS) out.add(Block(own, isVisible(node), boundsOf(node)))
         val children = childCountOf(node)
         if (children == 0) return
         for (index in 0 until children) {
@@ -1999,7 +2029,15 @@ class SelectionService : AccessibilityService() {
 
         // The coin: how big it is drawn, where it was left, and the file that
         // remembers it.
-        private const val COIN_SIZE = 54
+        //
+        // It is deliberately small and faint at rest. A disc big enough to be
+        // comfortable in the hand is a disc that covers a line of someone's chat
+        // while it sits there, and the complaint was exactly that: messy, sitting
+        // on the words. At rest it is a quiet mark; the moment a finger is on it
+        // it comes up to full weight, so the thing being aimed is never the thing
+        // that is dim.
+        private const val COIN_SIZE = 46
+        private const val COIN_RESTING_ALPHA = 0.72f
         private const val PREF_COIN = "liesbuster_coin"
         private const val KEY_COIN_X = "coin_x"
         private const val KEY_COIN_Y = "coin_y"
