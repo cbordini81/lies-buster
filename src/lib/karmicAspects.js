@@ -109,6 +109,7 @@ import { KARMIC_PAIR_ASPECTS } from "@/lib/karmicPairAspects";
 import { KARMIC_POINT_PAIRS } from "@/lib/karmicPointPairs";
 import { KARMIC_NODE_PAIRS } from "@/lib/karmicNodePairs";
 import { KARMIC_SAME_BODY_PAIRS } from "@/lib/karmicSameBodyPairs";
+import { VERTEX_PAIRS } from "@/lib/vertexPairs";
 import { getPack } from "@/lib/languagePacks";
 import { normalizePairAspects } from "@/lib/pairAspectKeys";
 
@@ -128,6 +129,7 @@ function pointBook(lang) {
       ...KARMIC_POINT_PAIRS,
       ...KARMIC_NODE_PAIRS,
       ...KARMIC_SAME_BODY_PAIRS,
+      ...VERTEX_PAIRS,
     });
   }
   mergedBooks[key] = normalizePairAspects({
@@ -135,6 +137,7 @@ function pointBook(lang) {
     ...(pack?.karmicPoints || KARMIC_POINT_PAIRS),
     ...(pack?.karmicNodes || KARMIC_NODE_PAIRS),
     ...(pack?.karmicSameBody || KARMIC_SAME_BODY_PAIRS),
+    ...(pack?.karmicVertex || VERTEX_PAIRS),
   });
   return mergedBooks[key];
 }

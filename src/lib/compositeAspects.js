@@ -71,23 +71,33 @@ function cap(s) {
 
 import { COMPOSITE_PAIR_ASPECTS } from "@/lib/compositePairAspects";
 import { COMPOSITE_POINT_PAIRS } from "@/lib/compositePointPairs";
+import { COMPOSITE_NODE_PAIRS } from "@/lib/compositeNodePairs";
+import { VERTEX_PAIRS } from "@/lib/vertexPairs";
 import { getPack } from "@/lib/languagePacks";
 import { normalizePairAspects } from "@/lib/pairAspectKeys";
 
 // The planet-to-planet book joined to the written readings for the relationship's
-// own angles. A translated book is only remembered once its chunk has landed;
-// until then the English detail stands in rather than being cached as translated.
+// own angles, its nodes and the Vertex. A translated book is only remembered once
+// its chunk has landed; until then the English detail stands in rather than being
+// cached as translated.
 const mergedBooks = {};
 function pointBook(lang) {
   const key = lang === "es" ? "es" : lang === "it" ? "it" : "en";
   if (mergedBooks[key]) return mergedBooks[key];
   const pack = key === "en" ? null : getPack(key);
   if (key !== "en" && !pack) {
-    return normalizePairAspects({ ...COMPOSITE_PAIR_ASPECTS, ...COMPOSITE_POINT_PAIRS });
+    return normalizePairAspects({
+      ...COMPOSITE_PAIR_ASPECTS,
+      ...COMPOSITE_POINT_PAIRS,
+      ...COMPOSITE_NODE_PAIRS,
+      ...VERTEX_PAIRS,
+    });
   }
   mergedBooks[key] = normalizePairAspects({
     ...(pack?.composite || COMPOSITE_PAIR_ASPECTS),
     ...(pack?.compositePoints || COMPOSITE_POINT_PAIRS),
+    ...(pack?.compositeNodes || COMPOSITE_NODE_PAIRS),
+    ...(pack?.karmicVertex || VERTEX_PAIRS),
   });
   return mergedBooks[key];
 }
