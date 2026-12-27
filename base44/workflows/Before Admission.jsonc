@@ -35,9 +35,22 @@
             },
             {
               "when": "${ true }",
-              "then": "continue_admission"
+              "then": "unlock_restored"
             }
           ]
+        }
+      },
+      {
+        "unlock_restored": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "unlock-restored-account",
+            "args": {}
+          },
+          "then": "continue_admission",
+          "x-base44": {
+            "title": "Restore the unlocked account"
+          }
         }
       },
       {
