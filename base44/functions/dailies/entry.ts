@@ -14,7 +14,9 @@ import { buildDailyPrompt, LANGUAGE_RETRY, BANNED_RETRY, TONE_RETRY, STOCK_RETRY
 //
 // Protections:
 //  - Rate limited: 20 requests/hour per IP (shared limiter).
-//  - Auth required: anonymous callers get nothing, never the paid LLM call.
+//  - Open to visitors: a caller with no account reads the day's brief on the
+//    same terms as a member — one brief for their own day, filed against their
+//    browser and read back for the rest of that day. No sign-up wall.
 //  - One brief a day without a subscription: an active subscription or the
 //    one-time trial opens the brief as it always has, while a member with neither
 //    still reads one a day — the one they asked for first that day — and a second
@@ -37,12 +39,12 @@ import { buildDailyPrompt, LANGUAGE_RETRY, BANNED_RETRY, TONE_RETRY, STOCK_RETRY
 // brief.
 const rateLimitOk = createRateLimiter(20);
 
-// A visitor with no account reads three briefs in total: the free look at what
-// the day's reading actually is. An account keeps their details and their
-// briefs, and a membership keeps the brief opening every morning. Each brief is
-// kept as its own record so the count survives a restart — and it never resets.
-// Three means three.
-const GUEST_FREE_LIMIT = 3;
+// A visitor with no account reads the day's brief exactly as a member does: one
+// brief for their own day, filed against their own browser, read back for the
+// rest of that day without another cast. There is no sign-up wall on this
+// screen — Dailies is part of what anyone may open the app for. What still
+// bounds it is the address's daily ceiling below, so a script cannot take
+// briefs without end.
 
 // The three belong to the person, not to the address they came from: a carrier,
 // an office or public wi-fi puts dozens of strangers behind one address. The
@@ -82,9 +84,9 @@ export default async function (req) {
     const body = await req.json().catch(() => ({}));
 
     // Who is asking. A member is identified by their session. A visitor with no
-    // account is metered instead — three briefs in total — and the count follows
-    // the browser that asked. A caller that says nothing at all about itself is
-    // refused, so this endpoint cannot be used as a free model.
+    // account is metered by the browser that asked, so their brief is filed and
+    // read back for the day like anyone else's. A caller that says nothing at all
+    // about itself is refused, so this endpoint cannot be used as a free model.
     const visitorKey =
       typeof body?.visitor_key === 'string' && /^[a-z0-9]{8,64}$/i.test(body.visitor_key.trim())
         ? body.visitor_key.trim()
@@ -238,28 +240,22 @@ export default async function (req) {
       return Response.json({ guidance: filed[0].guidance, date: readingDate, chart: readFor });
     }
 
-    // The visitor's three. Counted from the records themselves rather than from
-    // an aggregate, which can lag a write that has just landed. The address
-    // carries a daily ceiling on top, so a script cannot take the allowance
-    // without end.
+    // A visitor's brief is open like a member's: what bounds it is the address,
+    // not the person. Counted from the records themselves rather than from an
+    // aggregate, which can lag a write that has just landed. Only a script
+    // asking for brief after brief from one connection meets this ceiling;
+    // someone opening the app and reading their day never does.
     if (guest) {
       const dayAgo = new Date(Date.now() - 864e5).toISOString();
-      const [spentPage, fromAddress] = await Promise.all([
-        base44.asServiceRole.entities.GuestDaily.filter(
-          { key: guest.key },
-          { limit: GUEST_FREE_LIMIT + 2 },
-        ),
-        base44.asServiceRole.entities.GuestDaily.filter(
-          { ip_key: guest.ipKey, created_date: { $gte: dayAgo } },
-          { limit: GUEST_IP_DAILY_CEILING + 2 },
-        ),
-      ]);
-      const spent = spentPage?.items?.length ?? 0;
+      const fromAddress = await base44.asServiceRole.entities.GuestDaily.filter(
+        { ip_key: guest.ipKey, created_date: { $gte: dayAgo } },
+        { limit: GUEST_IP_DAILY_CEILING + 2 },
+      );
       const ipUsed = fromAddress?.items?.length ?? 0;
-      if (spent >= GUEST_FREE_LIMIT || ipUsed > GUEST_IP_DAILY_CEILING) {
+      if (ipUsed > GUEST_IP_DAILY_CEILING) {
         return Response.json(
-          { errorCode: 'guest_limit_reached', error: 'You have used your three free daily briefs.' },
-          { status: 403 },
+          { errorCode: 'rate_limited', error: 'Too many requests. Please try again later.' },
+          { status: 429 },
         );
       }
     }
