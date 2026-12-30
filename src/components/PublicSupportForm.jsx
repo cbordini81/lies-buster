@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { Loader2, Send, Check, AlertCircle } from "lucide-react";
 
@@ -12,6 +12,26 @@ export default function PublicSupportForm() {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
+  // The form's own token, signed by the server and tied to this connection and
+  // to the moment it was asked for. A message posted without one is refused, so
+  // a script cannot write into the support inbox. Asked for as the form opens,
+  // because it has to be a moment old before the server accepts it.
+  const [form, setForm] = useState(null);
+
+  const loadForm = useCallback(async () => {
+    try {
+      const res = await base44.functions.invoke("public-support-message", { action: "challenge" });
+      const data = res?.data || res || {};
+      if (data?.token) setForm({ token: data.token, at: data.issued_at });
+    } catch {
+      // A form that could not get its token is refused on send, and the send is
+      // where the person is told to try again.
+    }
+  }, []);
+
+  useEffect(() => {
+    loadForm();
+  }, [loadForm]);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -27,11 +47,16 @@ export default function PublicSupportForm() {
         email: email.trim(),
         message: message.trim(),
         website: honeypot,
+        form_token: form?.token || "",
+        form_at: form?.at || 0,
       });
       if (res?.data?.error) throw new Error(res.data.error);
       setSent(true);
     } catch (err) {
       setError(err?.response?.data?.error || err?.message || "Could not send. Please try again.");
+      // A token that has aged out, or one this send could not use, is replaced
+      // for the retry the error has just asked for.
+      loadForm();
     }
     setSending(false);
   };

@@ -246,7 +246,11 @@ export default async function(req) {
       // the device's own name, and a browser that keeps neither of its own names
       // (private mode, a web view that clears its storage) is filed under it
       // alone — so it is the last name a keyless caller can still be met by.
-      const ipKey = await hashKey(`guest-ip:${getClientIP(req)}`);
+      // An address the edge did not report is no address at all: every such
+      // request would share one bucket, which turns the address proof below into
+      // a pass for anyone who reaches the function without one.
+      const clientIp = getClientIP(req);
+      const ipKey = clientIp && clientIp !== 'unknown' ? await hashKey(`guest-ip:${clientIp}`) : '';
       const proof = async (): Promise<boolean> => {
         if (/^[a-z0-9-]{6,64}$/i.test(analysisId)) {
           const filed = await base44.asServiceRole.entities.GuestAnalysis.filter(
@@ -262,8 +266,15 @@ export default async function(req) {
           );
           if (claim?.items?.length) return true;
         }
-        const fromAddress = await base44.asServiceRole.entities.GuestUsage.filter(
-          { ip_key: ipKey, created_date: { $gte: since } },
+        // The browser that keeps no name of its own is filed under its address
+        // alone, so a reading filed under that address AND carrying this same
+        // message is its own. Both have to match: an address on its own is a
+        // whole office or a whole carrier, and a message on its own is anybody's.
+        if (!ipKey) return false;
+        const words = text.trim();
+        if (!words) return false;
+        const fromAddress = await base44.asServiceRole.entities.GuestAnalysis.filter(
+          { guest_key: ipKey, text: words, created_date: { $gte: since } },
           { limit: 1 }
         );
         return !!fromAddress?.items?.length;

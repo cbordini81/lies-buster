@@ -14,13 +14,74 @@ const rateLimitOk = createRateLimiter(3);
 // becomes a record in the Support Inbox. Real traffic is a handful an hour, so
 // this only ever bites during a flood.
 const siteRateLimitOk = createRateLimiter(20);
+// The page asks for its form token once as it opens, so the asking is capped
+// well above the sending.
+const challengeOk = createRateLimiter(20);
 
+// A message is only filed for a form this app actually handed out. The page asks
+// for a token as it opens, and the token is bound to the connection that asked
+// and to the moment it was issued, both signed here: a script posting straight
+// at this function has to fetch a token per message, let it age, and keep the
+// same connection. That is the human check the honeypot could not be, and it
+// needs no third-party service and no key the owner has to buy.
+const FORM_TOKEN_MIN_AGE_MS = 1500;
+const FORM_TOKEN_MAX_AGE_MS = 2 * 60 * 60 * 1000;
+
+async function formToken(ip: string, issuedAt: number): Promise<string> {
+  const secret = Deno.env.get('SUPPORT_INBOUND_KEY') || Deno.env.get('BASE44_APP_ID') || '';
+  if (!secret) return '';
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    'raw',
+    encoder.encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  );
+  const mac = await crypto.subtle.sign('HMAC', key, encoder.encode(`${ip}|${issuedAt}`));
+  return Array.from(new Uint8Array(mac))
+    .slice(0, 16)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+async function tokenIsValid(ip: string, token: unknown, issuedAt: unknown): Promise<boolean> {
+  const at = Number(issuedAt);
+  if (typeof token !== 'string' || !token || !Number.isFinite(at)) return false;
+  const age = Date.now() - at;
+  if (age < FORM_TOKEN_MIN_AGE_MS || age > FORM_TOKEN_MAX_AGE_MS) return false;
+  const expected = await formToken(ip, at);
+  if (!expected || expected.length !== token.length) return false;
+  let diff = 0;
+  for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ token.charCodeAt(i);
+  return diff === 0;
+}
 
 export default async function (req: Request): Promise<Response> {
   try {
     const base44 = createClientFromRequest(req);
 
     const clientIP = getClientIP(req);
+
+    // Anyone can post here, so an empty or malformed body must be a plain "no
+    // message sent" reply, never an error that reveals the parser.
+    const body = await req.json().catch(() => ({}));
+
+    // The token the form asks for as it opens. Signed above, so a caller cannot
+    // mint one for itself — and asked for before the sending limits, because
+    // opening the page is not a message.
+    if (body?.action === 'challenge') {
+      if (!challengeOk(clientIP)) {
+        return Response.json({ error: 'Too many requests. Please try again later.' }, { status: 429 });
+      }
+      const issuedAt = Date.now();
+      const token = await formToken(clientIP, issuedAt);
+      if (!token) {
+        return Response.json({ error: 'Support is unavailable right now.' }, { status: 503 });
+      }
+      return Response.json({ token, issued_at: issuedAt });
+    }
+
     if (!rateLimitOk(clientIP)) {
       return Response.json({ error: 'Too many messages. Please try again later.' }, { status: 429 });
     }
@@ -28,12 +89,17 @@ export default async function (req: Request): Promise<Response> {
       return Response.json({ error: 'Too many messages. Please try again later.' }, { status: 429 });
     }
 
-    // Anyone can post here, so an empty or malformed body must be a plain "no
-    // message sent" reply, never an error that reveals the parser.
-    const body = await req.json().catch(() => ({}));
-
     if (isHoneypotFilled(body)) {
       return Response.json({ ok: true });
+    }
+
+    // No form, no message: a body posted without the token this app issued for
+    // that connection is refused before it can become a record.
+    if (!(await tokenIsValid(clientIP, body?.form_token, body?.form_at))) {
+      return Response.json(
+        { error: 'Please reload the page and send your message again.' },
+        { status: 400 },
+      );
     }
 
     const parsed = readSupportSubmission(body);
