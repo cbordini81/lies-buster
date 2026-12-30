@@ -86,13 +86,17 @@ const HEAD = {
 export default function Landing() {
   const navigate = useNavigate();
   const { lang } = useLanguage();
-  const copy = COPY[lang] || COPY.en;
+  // The front door speaks Italian to an Italian visitor and English to everyone
+  // else, whatever their browser asks for. The app behind the button still
+  // opens in the visitor's own language: this decides only the introduction.
+  const copyLang = lang === "it" ? "it" : "en";
+  const copy = COPY[copyLang] || COPY.en;
 
   // Each language carries its own title and description.
   useEffect(() => {
-    const head = HEAD[lang] || HEAD.en;
+    const head = HEAD[copyLang] || HEAD.en;
     return applyHead({ title: head.title, description: head.description, type: "website" });
-  }, [lang]);
+  }, [copyLang]);
 
   // A checkout return, or a link that names a tab, belongs in the app. So does
   // the installed app itself: someone who already downloaded it opens on the
