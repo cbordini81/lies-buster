@@ -36,7 +36,7 @@ const COPY = {
     howTitle: "How it works",
     steps: [
       "Paste the message — theirs, not yours.",
-      "All 25 markers are checked against the words.",
+      "Scientific analysis made easy.",
       "You get a truth score, a deceit score, the exact wording behind each marker, and a plain-word opinion on how to answer.",
     ],
     free: "Three readings free. No account, no card.",
@@ -47,7 +47,7 @@ const COPY = {
     howTitle: "Come funziona",
     steps: [
       "Incolla il messaggio — le sue parole, non le tue.",
-      "Tutti i 25 indicatori vengono confrontati con il testo.",
+      "Analisi scientifica, resa semplice.",
       "Ottieni un punteggio di verità, uno di inganno, le parole esatte dietro ogni indicatore e un parere in parole semplici su come rispondere.",
     ],
     free: "Tre letture gratuite. Nessun account, nessuna carta.",
@@ -58,7 +58,7 @@ const COPY = {
     howTitle: "Cómo funciona",
     steps: [
       "Pega el mensaje: sus palabras, no las tuyas.",
-      "Se comparan los 25 indicadores con el texto.",
+      "Análisis científico, fácil.",
       "Recibes una puntuación de verdad, una de engaño, las palabras exactas detrás de cada indicador y una opinión en palabras sencillas sobre cómo responder.",
     ],
     free: "Tres lecturas gratis. Sin cuenta y sin tarjeta.",

@@ -13,15 +13,15 @@ import { ShieldCheck } from "lucide-react";
 const COPY = {
   en: {
     title: "Reading the message",
-    note: "Weighed against the 25 markers. Most readings land in a few seconds.",
+    note: "Every marker weighed. Most readings land in a few seconds.",
   },
   it: {
     title: "Lettura del messaggio",
-    note: "Confrontato con i 25 indicatori. La maggior parte delle letture arriva in pochi secondi.",
+    note: "Ogni indicatore soppesato. La maggior parte delle letture arriva in pochi secondi.",
   },
   es: {
     title: "Leyendo el mensaje",
-    note: "Comparado con los 25 indicadores. La mayoría de las lecturas llega en unos segundos.",
+    note: "Cada indicador sopesado. La mayoría de las lecturas llega en unos segundos.",
   },
 };
 
