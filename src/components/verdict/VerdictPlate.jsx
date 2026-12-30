@@ -73,7 +73,7 @@ export default function VerdictPlate({ quote, phase, result, error, onClose }) {
           <p className="mt-1 text-[13px] leading-snug text-foreground">“{preview(quote)}”</p>
           {phase === "verdict" && (
             <p className="mt-1.5 text-[11px] text-muted-foreground">
-              {result?.triggeredCount ?? 0}{total ? ` of ${total}` : ""} markers
+              {result?.triggeredCount ?? 0} {(result?.triggeredCount ?? 0) === 1 ? "marker" : "markers"} detected
               {result?.confidence ? ` · ${result.confidence}% contained` : ""}
             </p>
           )}
@@ -118,7 +118,7 @@ export default function VerdictPlate({ quote, phase, result, error, onClose }) {
         <div className="mt-2.5 space-y-1 border-t border-white/10 pt-2">
           {markers.map((m) => (
             <p key={m.number} className="truncate text-[11px] text-muted-foreground">
-              <span className="text-gold/80">#{m.number}</span> {m.name}
+              {m.name}
               {m.matches?.[0] ? <span className="text-foreground/70"> · “{m.matches[0]}”</span> : null}
             </p>
           ))}

@@ -314,7 +314,7 @@ const es = {
   "ig.assessment": "Evaluación",
   "ig.truthful": "Sincero",
   "ig.deceitful": "Engañoso",
-  "ig.indicatorsTriggered": "{triggered} de {total} indicadores activados",
+  "ig.indicatorsTriggered": "{triggered} indicadores activados",
   "ig.analystConfidence": "Confianza del analista: {n}%",
   "ig.runYourOwn": "Haz el tuyo en Lies Buster",
 

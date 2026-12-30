@@ -43,7 +43,7 @@ export default function ReadingStage({ text, lang }) {
         </p>
       )}
 
-      {/* The 25 markers, as themselves: a row of marks, breathing, not a bar
+      {/* The markers, as themselves: a row of marks, breathing, not a bar
           pretending to know how far along the engine is. */}
       <div className="mt-4 flex gap-1 animate-pulse" aria-hidden="true">
         {Array.from({ length: 25 }).map((_, i) => (

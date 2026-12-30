@@ -85,7 +85,7 @@ const ReceiptCard = forwardRef(function ReceiptCard({ text, result }, ref) {
             <div style={{ marginTop: 22, display: "flex", flexDirection: "column", gap: 16 }}>
               {markers.map((m) => (
                 <div key={m.number} style={{ fontSize: 24, lineHeight: 1.35, color: "#d8d8d8" }}>
-                  <span style={{ color: "#dcb264" }}>#{m.number}</span> {m.name}
+                  <span style={{ color: "#dcb264" }}>{m.name}</span>
                 </div>
               ))}
             </div>

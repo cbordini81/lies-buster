@@ -306,7 +306,7 @@ const en = {
   "ig.assessment": "Assessment",
   "ig.truthful": "Truthful",
   "ig.deceitful": "Deceitful",
-  "ig.indicatorsTriggered": "{triggered} of {total} indicators triggered",
+  "ig.indicatorsTriggered": "{triggered} indicators triggered",
   "ig.analystConfidence": "Analyst confidence: {n}%",
   "ig.runYourOwn": "Run your own at Lies Buster",
 

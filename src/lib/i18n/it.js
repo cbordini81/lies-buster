@@ -306,7 +306,7 @@ const it = {
   "ig.assessment": "Valutazione",
   "ig.truthful": "Sincero",
   "ig.deceitful": "Ingannevole",
-  "ig.indicatorsTriggered": "{triggered} di {total} indicatori attivati",
+  "ig.indicatorsTriggered": "{triggered} indicatori attivati",
   "ig.analystConfidence": "Confidenza dell'analista: {n}%",
   "ig.runYourOwn": "Fai la tua analisi su Lies Buster",
 
