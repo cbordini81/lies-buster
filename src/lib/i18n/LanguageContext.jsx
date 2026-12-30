@@ -24,6 +24,20 @@ function loadInitial() {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved && SUPPORTED.includes(saved)) return saved;
   } catch {}
+  // A first visit opens in the visitor's own language. Someone who clicks an
+  // Italian ad and lands on English copy leaves before the tool is ever seen,
+  // so the browser's own list of preferences is read in order, each region
+  // suffix (it-IT, es-419) trimmed to its language. A saved choice always wins
+  // above, and the visitor can still switch with the language control.
+  if (typeof navigator !== "undefined") {
+    const preferred = navigator.languages?.length
+      ? navigator.languages
+      : [navigator.language];
+    for (const tag of preferred) {
+      const base = String(tag || "").toLowerCase().split("-")[0];
+      if (SUPPORTED.includes(base)) return base;
+    }
+  }
   return "en";
 }
 
