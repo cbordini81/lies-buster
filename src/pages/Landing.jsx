@@ -50,7 +50,7 @@ const COPY = {
       "Analisi scientifica, resa semplice.",
       "Ottieni un punteggio di verità, uno di inganno, le parole esatte dietro ogni indicatore e un parere in parole semplici su come rispondere.",
     ],
-    free: "Le prime 3 analisi e l'accesso alle funzioni offerti dalla casa.",
+    free: "Le prime 3 analisi e l'accesso alle funzioni sono offerti dalla casa.",
   },
   es: {
     headline: "Pega un mensaje. Descubre qué están haciendo de verdad sus palabras.",
