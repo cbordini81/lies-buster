@@ -39,7 +39,7 @@ const COPY = {
       "Scientific analysis made easy.",
       "You get a truth score, a deceit score, the exact wording behind each marker, and a plain-word opinion on how to answer.",
     ],
-    free: "Three readings free. No account, no card.",
+    free: "First 3 analyses and access to features on the house.",
   },
   it: {
     headline: "Incolla un messaggio. Scopri cosa stanno davvero facendo le sue parole.",
@@ -50,7 +50,7 @@ const COPY = {
       "Analisi scientifica, resa semplice.",
       "Ottieni un punteggio di verità, uno di inganno, le parole esatte dietro ogni indicatore e un parere in parole semplici su come rispondere.",
     ],
-    free: "Tre letture gratuite. Nessun account, nessuna carta.",
+    free: "Le prime 3 analisi e l'accesso alle funzioni offerti dalla casa.",
   },
   es: {
     headline: "Pega un mensaje. Descubre qué están haciendo de verdad sus palabras.",
@@ -61,7 +61,7 @@ const COPY = {
       "Análisis científico, fácil.",
       "Recibes una puntuación de verdad, una de engaño, las palabras exactas detrás de cada indicador y una opinión en palabras sencillas sobre cómo responder.",
     ],
-    free: "Tres lecturas gratis. Sin cuenta y sin tarjeta.",
+    free: "Los primeros 3 análisis y el acceso a las funciones, invita la casa.",
   },
 };
 
