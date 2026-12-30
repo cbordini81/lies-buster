@@ -1,10 +1,11 @@
 import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, Eye, Sparkles, LogIn } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { LOGO_URL } from "@/components/BrandMark";
 import OpenDoorsBanner from "@/components/OpenDoorsBanner";
+import LegalLinks from "@/components/LegalLinks";
 import { playClickSound } from "@/lib/clickSound";
 import { applyHead } from "@/lib/blogHead";
 
@@ -24,13 +25,44 @@ function inStoreBuild() {
   );
 }
 
-// The front door. Three things only: the mark, why this is different, and one
-// way in. The analyser lives behind that button, so nothing here competes with
-// the tool or buries it under a page of sections.
-const ACCESS = {
-  en: "Access the app",
-  it: "Entra nell'app",
-  es: "Entrar en la app",
+// The front door, written for someone who has never heard of the app and for a
+// store reviewer opening it cold: one line saying what it does, one button, and
+// three short steps. Nothing on this page needs explaining before the button,
+// and nothing stands between the visitor and it.
+const COPY = {
+  en: {
+    headline: "Paste a message. See what its words are really doing.",
+    button: "Check a message",
+    howTitle: "How it works",
+    steps: [
+      "Paste the message — theirs, not yours.",
+      "All 25 markers are checked against the words.",
+      "You get a truth score, a deceit score, the exact wording behind each marker, and a plain-word opinion on how to answer.",
+    ],
+    free: "Three readings free. No account, no card.",
+  },
+  it: {
+    headline: "Incolla un messaggio. Scopri cosa stanno davvero facendo le sue parole.",
+    button: "Controlla un messaggio",
+    howTitle: "Come funziona",
+    steps: [
+      "Incolla il messaggio — le sue parole, non le tue.",
+      "Tutti i 25 indicatori vengono confrontati con il testo.",
+      "Ottieni un punteggio di verità, uno di inganno, le parole esatte dietro ogni indicatore e un parere in parole semplici su come rispondere.",
+    ],
+    free: "Tre letture gratuite. Nessun account, nessuna carta.",
+  },
+  es: {
+    headline: "Pega un mensaje. Descubre qué están haciendo de verdad sus palabras.",
+    button: "Revisar un mensaje",
+    howTitle: "Cómo funciona",
+    steps: [
+      "Pega el mensaje: sus palabras, no las tuyas.",
+      "Se comparan los 25 indicadores con el texto.",
+      "Recibes una puntuación de verdad, una de engaño, las palabras exactas detrás de cada indicador y una opinión en palabras sencillas sobre cómo responder.",
+    ],
+    free: "Tres lecturas gratis. Sin cuenta y sin tarjeta.",
+  },
 };
 
 const HEAD = {
@@ -53,7 +85,8 @@ const HEAD = {
 
 export default function Landing() {
   const navigate = useNavigate();
-  const { lang, t } = useLanguage();
+  const { lang } = useLanguage();
+  const copy = COPY[lang] || COPY.en;
 
   // Each language carries its own title and description.
   useEffect(() => {
@@ -109,56 +142,52 @@ export default function Landing() {
         <h1 className="mt-6 bg-gradient-to-b from-gold-light via-gold to-gold-deep bg-clip-text text-4xl font-semibold tracking-tight text-transparent sm:text-6xl">
           Lies Buster™
         </h1>
-        <p className="mt-3 max-w-md text-sm leading-relaxed text-neutral-400 sm:text-base">
-          {t("app.tagline")}
+        <p className="mt-4 max-w-md text-base leading-relaxed text-neutral-300 sm:text-lg">
+          {copy.headline}
         </p>
 
-        {/* The open doors, said before anything else on the page: while the
-            window runs, the reason to walk in right now is on the front door. */}
-        <div className="mt-6 w-full text-left">
-          <OpenDoorsBanner onStart={enter} />
-        </div>
-
-        {/* One way in, and it sits above the card, not under it. Measured on the
-            phones the ads actually arrive on: with the button below the three
-            paragraphs it began a full screen down, so a visitor who never
-            scrolled never saw a door at all — which is exactly what the visitor
-            records showed, one screen on the introduction and then gone. */}
+        {/* One way in, and it sits directly under the sentence that says what
+            the app does — never under a block of text, where it began a full
+            screen down and a visitor who never scrolled never saw a door. */}
         <button
           onClick={enter}
           className="mt-8 inline-flex w-full items-center justify-center gap-3 rounded-2xl bg-gradient-to-b from-gold-light via-gold to-gold-deep px-8 py-5 text-lg font-bold text-neutral-950 shadow-2xl shadow-black/50 transition hover:brightness-110 active:scale-[0.98] sm:mt-10 sm:w-auto sm:min-w-[22rem] sm:text-xl"
         >
-          {ACCESS[lang] || ACCESS.en}
+          {copy.button}
           <ArrowRight className="h-5 w-5 shrink-0" />
         </button>
 
-        {/* The section that used to sit on top of the analyser, given a page of
-            its own where it can be read without pushing the tool down. It now
-            reads as what the button opens, rather than as the thing standing in
-            front of it. */}
+        {/* Three steps, in the order the visitor takes them. This replaces the
+            essay that used to sit here: the same facts, without the paragraphs
+            a reviewer or a first-time visitor has to read through. */}
         <section className="mt-9 w-full rounded-3xl border border-amber-500/20 bg-neutral-900/80 p-6 text-left shadow-2xl shadow-black/40 sm:mt-11 sm:p-8">
-          <h2 className="text-xl font-semibold tracking-tight text-amber-300 sm:text-2xl">
-            {t("intro.title")}
+          <h2 className="text-lg font-semibold tracking-tight text-amber-300 sm:text-xl">
+            {copy.howTitle}
           </h2>
-          <p className="mt-3 text-[15px] leading-relaxed text-neutral-300 sm:text-base">
-            {t("intro.summary")}
+          <ol className="mt-4 space-y-4">
+            {copy.steps.map((step, i) => (
+              <li key={i} className="flex items-start gap-3">
+                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-amber-500/40 text-xs font-bold text-amber-300">
+                  {i + 1}
+                </span>
+                <span className="text-[15px] leading-relaxed text-neutral-300">{step}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-5 border-t border-neutral-800 pt-4 text-sm font-medium text-neutral-200">
+            {copy.free}
           </p>
-          <div className="mt-5 space-y-4 text-[14px] leading-relaxed text-neutral-300 sm:text-[15px]">
-            <p className="flex items-start gap-3">
-              <Eye className="mt-0.5 h-4 w-4 shrink-0 text-neutral-400" />
-              <span>{t("intro.whatItDoes")}</span>
-            </p>
-            <p className="flex items-start gap-3">
-              <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-              <span>{t("intro.expert")}</span>
-            </p>
-            <p className="flex items-start gap-3">
-              <LogIn className="mt-0.5 h-4 w-4 shrink-0 text-neutral-400" />
-              <span className="whitespace-pre-line">{t("intro.signIn")}</span>
-            </p>
-          </div>
         </section>
 
+        {/* The open doors keep their place on the page, below the door itself
+            rather than in front of it. */}
+        <div className="mt-6 w-full text-left">
+          <OpenDoorsBanner onStart={enter} />
+        </div>
+
+        {/* The stores require the privacy policy and terms to be reachable from
+            inside the app, so they sit on the front door itself. */}
+        <LegalLinks className="mt-9" />
       </div>
     </div>
   );
