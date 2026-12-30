@@ -10,7 +10,6 @@ import { scoreAnalysis } from "../../shared/deception/score.js";
 import { detectScam } from "../../shared/deception/scam.js";
 import { getClientIP } from "../../shared/rateLimit.ts";
 import { hasFullAccess } from "../../shared/entitlement.ts";
-import { OPEN_FREE_LIMIT, openWindowActive } from "../../shared/openWindow.ts";
 
 const LANGS = new Set(["en", "it", "es"]);
 const MAX_CHARS = 20000;
@@ -42,11 +41,13 @@ async function hashKey(seed: string): Promise<string> {
     .join("");
 }
 
-// While the owner's doors are open the meter is lifted to the window's
-// allowance, so people can actually explore. Read per call rather than at
-// import, so the meter is back to three the moment the window closes.
-const guestFreeLimit = () => (openWindowActive() ? OPEN_FREE_LIMIT : GUEST_FREE_LIMIT);
-const memberFreeLimit = () => (openWindowActive() ? OPEN_FREE_LIMIT : MEMBER_FREE_LIMIT);
+// Three, and nothing lifts it. A visitor gets three readings in total, and a
+// member who is signed in without a plan gets the same three — no campaign
+// window, no device reset, no second helping. Both limits are read through these
+// two, so the allowance the endpoint reports, the refusal it sends and the
+// ceiling it enforces can never disagree with one another.
+const guestFreeLimit = () => GUEST_FREE_LIMIT;
+const memberFreeLimit = () => MEMBER_FREE_LIMIT;
 
 const limitAnswer = () =>
   Response.json(

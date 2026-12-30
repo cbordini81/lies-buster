@@ -1059,8 +1059,8 @@ export default function Home() {
               {guest && guestLeft > 0 && !guestLimited &&
               <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-neutral-800 px-3 py-1.5 text-xs text-neutral-300">
                   <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-                  {lang === "it" ? `${guestLeft} di 3 analisi gratuite rimaste`
-                    : lang === "es" ? `${guestLeft} de 3 análisis gratuitos restantes`
+                  {lang === "it" ? `${guestLeft} di ${freeReadingTotal()} analisi gratuite rimaste`
+                    : lang === "es" ? `${guestLeft} de ${freeReadingTotal()} análisis gratuitos restantes`
                       : `${guestLeft} of ${freeReadingTotal()} free analyses left`}
                 </p>
               }

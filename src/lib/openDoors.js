@@ -9,12 +9,14 @@ export function openDoorsActive(now = Date.now()) {
   return now < new Date(OPEN_UNTIL).getTime();
 }
 
-// How many readings a visitor gets: twelve while the doors are open, three
-// after. The same two numbers the analyser's own meter uses on the server.
-export const OPEN_FREE_READING_TOTAL = 12;
+// How many readings a visitor gets: three, and nothing lifts it — the doors
+// opening used to raise this to twelve, and the meter now stays at three
+// whatever is running. The analyser's own meter on the server uses the same
+// number, so the count on screen and the count enforced can never disagree.
+export const FREE_READING_TOTAL = 3;
 
-export function freeReadingTotal(now = Date.now()) {
-  return openDoorsActive(now) ? OPEN_FREE_READING_TOTAL : 3;
+export function freeReadingTotal() {
+  return FREE_READING_TOTAL;
 }
 
 // Hours and minutes left, never negative.
