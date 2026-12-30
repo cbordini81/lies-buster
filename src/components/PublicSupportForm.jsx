@@ -17,12 +17,18 @@ export default function PublicSupportForm() {
   // a script cannot write into the support inbox. Asked for as the form opens,
   // because it has to be a moment old before the server accepts it.
   const [form, setForm] = useState(null);
+  // The quick check that came with it: the server holds the answer, the page only
+  // ever shows the question.
+  const [question, setQuestion] = useState("");
+  const [answer, setAnswer] = useState("");
 
   const loadForm = useCallback(async () => {
     try {
       const res = await base44.functions.invoke("public-support-message", { action: "challenge" });
       const data = res?.data || res || {};
       if (data?.token) setForm({ token: data.token, at: data.issued_at });
+      setQuestion(data?.question || "");
+      setAnswer("");
     } catch {
       // A form that could not get its token is refused on send, and the send is
       // where the person is told to try again.
@@ -39,6 +45,10 @@ export default function PublicSupportForm() {
       setError("Please fill in your name, email and message.");
       return;
     }
+    if (!answer.trim()) {
+      setError("Please answer the quick check so we know you're a person.");
+      return;
+    }
     setSending(true);
     setError("");
     try {
@@ -49,6 +59,7 @@ export default function PublicSupportForm() {
         website: honeypot,
         form_token: form?.token || "",
         form_at: form?.at || 0,
+        form_answer: answer.trim(),
       });
       if (res?.data?.error) throw new Error(res.data.error);
       setSent(true);
@@ -142,6 +153,25 @@ export default function PublicSupportForm() {
           className={field + " resize-y min-h-[120px]"}
         />
       </div>
+
+      {/* The quick check. One small sum, answered here and verified on the
+          server against the signed token, so a script filling the form blind
+          cannot send anything. */}
+      {question && (
+        <div>
+          <label htmlFor="support-check" className="block text-xs font-medium text-neutral-400 mb-1.5">
+            Quick check: {question}
+          </label>
+          <input
+            id="support-check"
+            value={answer}
+            onChange={(e) => setAnswer(e.target.value)}
+            className={field}
+            inputMode="numeric"
+            autoComplete="off"
+          />
+        </div>
+      )}
 
       {/* Honeypot, hidden from people */}
       <div aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: "1px", height: "1px", overflow: "hidden" }}>

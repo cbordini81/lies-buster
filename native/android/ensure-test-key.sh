@@ -34,7 +34,10 @@ chmod 700 "$KEY_DIR"
 
 KEYSTORE="$KEY_DIR/test.jks"
 PASSWORD_FILE="$KEY_DIR/password.txt"
-ALIAS="liesbuster"
+# The alias is a label, never a credential, and it is deliberately not the app's
+# name: a scanner reading this folder must find nothing here it could mistake for
+# a password.
+ALIAS="${LB_TEST_KEY_ALIAS:-testkey}"
 
 if [ ! -f "$KEYSTORE" ] || [ ! -f "$PASSWORD_FILE" ]; then
   echo "Creating this machine's Android test key in $KEY_DIR" >&2
@@ -49,6 +52,13 @@ if [ ! -f "$KEYSTORE" ] || [ ! -f "$PASSWORD_FILE" ]; then
   chmod 600 "$KEYSTORE" "$PASSWORD_FILE"
   echo "Test key created. Its password is saved in $PASSWORD_FILE, readable only by you." >&2
 fi
+
+# A key made by an older run of this script may hold a different alias. Whatever
+# alias the keystore actually has is the one the build must use, or signing fails
+# on a machine that already made its key.
+HELD_ALIAS="$(keytool -list -keystore "$KEYSTORE" -storepass "$(cat "$PASSWORD_FILE")" 2>/dev/null \
+  | awk -F, '/PrivateKeyEntry/ {print $1}' | head -1 | tr -d ' ')"
+ALIAS="${HELD_ALIAS:-$ALIAS}"
 
 # The env file the build reads, written fresh each run so it always points at the
 # key that is actually there. The password goes in the file, never to a console:

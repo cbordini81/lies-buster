@@ -220,17 +220,13 @@ export default async function(req) {
     try { user = await base44.auth.me(); } catch {}
     if (!user?.id) {
       // A visitor is allowed the opinion for a reading they actually ran, and the
-      // reading is the proof. Four ways of proving it, in order of precision:
+      // reading is the proof. Two ways of proving it, and both of them are a
+      // record this caller owns:
       //
       //  1. the id of the analysis itself, which cannot drift from it;
-      //  2. the record the free allowance is counted from, which is filed for
-      //     every finished guest analysis whether or not the analysis itself
-      //     could be kept — so a visitor whose reading could not be filed still
-      //     reads its opinion;
-      //  3. that record under the browser's own name, for a caller that sends no
-      //     device key;
-      //  4. that record under the address it was filed from, for a browser that
-      //     keeps no name of its own at all.
+      //  2. the record the free allowance is counted from, filed under this
+      //     browser's own name or this device's, and written for every finished
+      //     guest analysis whether or not the analysis itself could be kept.
       //
       // The words of the message are deliberately NOT a proof any more. Matching
       // them meant any message analysed in the last day satisfied the check —
@@ -242,15 +238,6 @@ export default async function(req) {
       const visitorKey = String(body?.visitor_key || "").trim();
       const deviceKey = String(body?.device_key || "").trim();
       const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-      // The address the reading was filed from. The analyser writes it beside
-      // the device's own name, and a browser that keeps neither of its own names
-      // (private mode, a web view that clears its storage) is filed under it
-      // alone — so it is the last name a keyless caller can still be met by.
-      // An address the edge did not report is no address at all: every such
-      // request would share one bucket, which turns the address proof below into
-      // a pass for anyone who reaches the function without one.
-      const clientIp = getClientIP(req);
-      const ipKey = clientIp && clientIp !== 'unknown' ? await hashKey(`guest-ip:${clientIp}`) : '';
       const proof = async (): Promise<boolean> => {
         if (/^[a-z0-9-]{6,64}$/i.test(analysisId)) {
           const filed = await base44.asServiceRole.entities.GuestAnalysis.filter(
@@ -266,18 +253,11 @@ export default async function(req) {
           );
           if (claim?.items?.length) return true;
         }
-        // The browser that keeps no name of its own is filed under its address
-        // alone, so a reading filed under that address AND carrying this same
-        // message is its own. Both have to match: an address on its own is a
-        // whole office or a whole carrier, and a message on its own is anybody's.
-        if (!ipKey) return false;
-        const words = text.trim();
-        if (!words) return false;
-        const fromAddress = await base44.asServiceRole.entities.GuestAnalysis.filter(
-          { guest_key: ipKey, text: words, created_date: { $gte: since } },
-          { limit: 1 }
-        );
-        return !!fromAddress?.items?.length;
+        // Nothing else proves it. The message's own words used to, and that was
+        // the hole: any message analysed in the last day satisfied it — another
+        // person's reading, or one of the app's own samples, which are handed out
+        // in public — so the free readings stopped bounding the paid model.
+        return false;
       };
       // The reading is filed by the analyser a heartbeat before this is asked
       // for, because the opinion is wanted the instant the verdict lands. A

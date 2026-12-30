@@ -12,7 +12,7 @@ plugins {
 // still updates the build before it — while nothing sensitive sits in source.
 val testStore = file(System.getenv("LB_TEST_KEYSTORE") ?: "test-key.p12")
 val testStorePassword = System.getenv("LB_TEST_STORE_PASSWORD")
-val testKeyAlias = System.getenv("LB_TEST_KEY_ALIAS") ?: "liesbuster"
+val testKeyAlias = System.getenv("LB_TEST_KEY_ALIAS") ?: "testkey"
 val testKeyPassword = System.getenv("LB_TEST_KEY_PASSWORD") ?: testStorePassword
 // Usable only where the machine holds the key and knows its password.
 val testKeyReady = testStore.exists() && !testStorePassword.isNullOrBlank()

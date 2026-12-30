@@ -18,19 +18,8 @@ const KINDS = new Set(['page_view', 'analysis', 'signup', 'signin', 'checkout'])
 
 // One screen, reported once. A retried request, a re-render or a script
 // replaying the same body used to file another row and bump the counter, so the
-// numbers could be inflated without a single real visit. Held in memory, so it
-// costs no read, and only ever as large as the traffic this instance answers.
+// numbers could be inflated without a single real visit.
 const DUPLICATE_WINDOW_MS = 60 * 1000;
-const recentScreens = new Map<string, number>();
-function isDuplicate(screen: string): boolean {
-  const now = Date.now();
-  if (recentScreens.size > 5000) {
-    for (const [k, t] of recentScreens) if (now - t > DUPLICATE_WINDOW_MS) recentScreens.delete(k);
-  }
-  const last = recentScreens.get(screen);
-  recentScreens.set(screen, now);
-  return typeof last === 'number' && now - last < DUPLICATE_WINDOW_MS;
-}
 
 function deviceOf(ua: string): string {
   if (/iPad|Tablet|PlayBook|Silk/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua))) return 'tablet';
@@ -95,8 +84,6 @@ export default async function (req: Request): Promise<Response> {
     const preview = body.preview === true;
     const email = user?.email || '';
     const now = new Date().toISOString();
-    // The same screen inside a minute is the same view, not a second one.
-    const duplicate = isDuplicate(`${key}|${sessionKey}|${kind}|${path}`);
 
     // The runtime strips the user-agent header, so the browser names itself.
     const ua = ((typeof body.ua === 'string' && body.ua) || req.headers.get('user-agent') || '').slice(0, 300);
@@ -112,6 +99,17 @@ export default async function (req: Request): Promise<Response> {
     const city = geo?.city || '';
 
     const service = base44.asServiceRole.entities;
+    // The same screen inside a minute is the same view, not a second one. Read
+    // from the records themselves rather than kept in memory: each request can be
+    // answered by a different instance, and a map held in one of them never sees
+    // what another has already written — which is why a replayed body filed a
+    // second row.
+    const since = new Date(Date.now() - DUPLICATE_WINDOW_MS).toISOString();
+    const earlier = await service.PageView.filter(
+      { visitor_key: key, session_key: sessionKey, kind, path, created_date: { $gte: since } },
+      { limit: 1 },
+    ).catch(() => null);
+    const duplicate = (earlier?.items?.length || 0) > 0;
     const page = await service.Visitor.filter({ key }, { limit: 1 });
     const seen = page?.items?.[0] || null;
 

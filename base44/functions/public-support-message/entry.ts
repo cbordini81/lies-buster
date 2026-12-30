@@ -18,16 +18,41 @@ const siteRateLimitOk = createRateLimiter(20);
 // well above the sending.
 const challengeOk = createRateLimiter(20);
 
-// A message is only filed for a form this app actually handed out. The page asks
-// for a token as it opens, and the token is bound to the connection that asked
-// and to the moment it was issued, both signed here: a script posting straight
-// at this function has to fetch a token per message, let it age, and keep the
-// same connection. That is the human check the honeypot could not be, and it
+// A message is only filed for a form this app actually handed out, and only once
+// the person who opened it has answered the question that came with it. The page
+// asks for both as it opens; the token is signed over the connection that asked,
+// the moment it was issued, and a fingerprint of the right answer — so a script
+// posting straight at this function has nothing to post: it must fetch a
+// question per message, read it, answer it, wait for the token to age, and keep
+// the same connection. That is a human check verified here on the server, and it
 // needs no third-party service and no key the owner has to buy.
 const FORM_TOKEN_MIN_AGE_MS = 1500;
 const FORM_TOKEN_MAX_AGE_MS = 2 * 60 * 60 * 1000;
 
-async function formToken(ip: string, issuedAt: number): Promise<string> {
+// The quick check itself: one small sum, drawn fresh for every page that opens.
+// It is not a puzzle to solve carefully — it is there so whatever fills the form
+// had to read a question and answer it, which a blind form-poster never does.
+function quickCheck(): { question: string; answer: string } {
+  const bytes = new Uint32Array(2);
+  crypto.getRandomValues(bytes);
+  const a = 2 + (bytes[0] % 8);
+  const b = 2 + (bytes[1] % 8);
+  return { question: `How much is ${a} + ${b}?`, answer: String(a + b) };
+}
+
+// Only a fingerprint of the answer is signed, never the answer itself, so the
+// right answer is never sent to the page and cannot be read back out of the
+// token it is given.
+async function answerPrint(answer: string): Promise<string> {
+  const bytes = new TextEncoder().encode(answer.trim().toLowerCase().replace(/\s+/g, ''));
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest))
+    .slice(0, 8)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+async function formToken(ip: string, issuedAt: number, answer: string): Promise<string> {
   const secret = Deno.env.get('SUPPORT_INBOUND_KEY') || Deno.env.get('BASE44_APP_ID') || '';
   if (!secret) return '';
   const encoder = new TextEncoder();
@@ -38,19 +63,20 @@ async function formToken(ip: string, issuedAt: number): Promise<string> {
     false,
     ['sign'],
   );
-  const mac = await crypto.subtle.sign('HMAC', key, encoder.encode(`${ip}|${issuedAt}`));
+  const print = await answerPrint(answer);
+  const mac = await crypto.subtle.sign('HMAC', key, encoder.encode(`${ip}|${issuedAt}|${print}`));
   return Array.from(new Uint8Array(mac))
     .slice(0, 16)
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('');
 }
 
-async function tokenIsValid(ip: string, token: unknown, issuedAt: unknown): Promise<boolean> {
+async function tokenIsValid(ip: string, token: unknown, issuedAt: unknown, answer: string): Promise<boolean> {
   const at = Number(issuedAt);
   if (typeof token !== 'string' || !token || !Number.isFinite(at)) return false;
   const age = Date.now() - at;
   if (age < FORM_TOKEN_MIN_AGE_MS || age > FORM_TOKEN_MAX_AGE_MS) return false;
-  const expected = await formToken(ip, at);
+  const expected = await formToken(ip, at, answer);
   if (!expected || expected.length !== token.length) return false;
   let diff = 0;
   for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ token.charCodeAt(i);
@@ -75,11 +101,12 @@ export default async function (req: Request): Promise<Response> {
         return Response.json({ error: 'Too many requests. Please try again later.' }, { status: 429 });
       }
       const issuedAt = Date.now();
-      const token = await formToken(clientIP, issuedAt);
+      const check = quickCheck();
+      const token = await formToken(clientIP, issuedAt, check.answer);
       if (!token) {
         return Response.json({ error: 'Support is unavailable right now.' }, { status: 503 });
       }
-      return Response.json({ token, issued_at: issuedAt });
+      return Response.json({ token, issued_at: issuedAt, question: check.question });
     }
 
     if (!rateLimitOk(clientIP)) {
@@ -94,10 +121,13 @@ export default async function (req: Request): Promise<Response> {
     }
 
     // No form, no message: a body posted without the token this app issued for
-    // that connection is refused before it can become a record.
-    if (!(await tokenIsValid(clientIP, body?.form_token, body?.form_at))) {
+    // that connection, or with the quick check answered wrongly, is refused
+    // before it can become a record. The token only verifies against the right
+    // answer, so a wrong one fails here exactly as a missing token does.
+    const answer = String(body?.form_answer ?? '');
+    if (!(await tokenIsValid(clientIP, body?.form_token, body?.form_at, answer))) {
       return Response.json(
-        { error: 'Please reload the page and send your message again.' },
+        { error: 'Please answer the quick check again and send your message.' },
         { status: 400 },
       );
     }
