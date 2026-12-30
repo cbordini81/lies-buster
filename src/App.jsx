@@ -134,10 +134,9 @@ if (typeof document !== 'undefined' && !window.__gads_loaded) {
 // thread a notification asked for would both be lost. Other routes are screens
 // of their own and animate in and out on their own.
 const HOME_PATHS = new Set([
-  // The front door is the tool itself, so "/" and "/analyze" are one screen:
-  // without this, the first tab a visitor taps would remount the app and throw
-  // away the message they had just pasted.
-  "/",
+  // "/" is the introduction, a screen of its own, so it is deliberately not in
+  // this set. Every tab of the tool below is, so tapping between them never
+  // remounts the app and never throws away the message just pasted.
   "/analyze",
   "/history",
   "/plans",
@@ -270,11 +269,12 @@ const AuthenticatedApp = () => {
       <Route path="/fullmoon" element={<Home />} />
       <Route path="/dailies" element={<Home />} />
       <Route path="/soul" element={<Home />} />
-      {/* The site opens on the tool itself. A visitor who lands here can paste
-          a message straight away — no introduction to read, no button to find
-          first. The introduction is still there for anyone who wants it, and for
-          the store review, at /welcome. */}
-      <Route path="/" element={<Home />} />
+      {/* The front door is the introduction: what the app does, and one gold
+          button into it. It stays the front door — it is what a new visitor and
+          a store reviewer meet — and the tool is one tap from it, with the three
+          free readings waiting and no account asked for. /welcome stays as an
+          alias, so older links and the store listing keep landing here. */}
+      <Route path="/" element={<Landing />} />
       <Route path="/welcome" element={<Landing />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
