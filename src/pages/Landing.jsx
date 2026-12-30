@@ -119,8 +119,23 @@ export default function Landing() {
           <OpenDoorsBanner onStart={enter} />
         </div>
 
+        {/* One way in, and it sits above the card, not under it. Measured on the
+            phones the ads actually arrive on: with the button below the three
+            paragraphs it began a full screen down, so a visitor who never
+            scrolled never saw a door at all — which is exactly what the visitor
+            records showed, one screen on the introduction and then gone. */}
+        <button
+          onClick={enter}
+          className="mt-8 inline-flex w-full items-center justify-center gap-3 rounded-2xl bg-gradient-to-b from-gold-light via-gold to-gold-deep px-8 py-5 text-lg font-bold text-neutral-950 shadow-2xl shadow-black/50 transition hover:brightness-110 active:scale-[0.98] sm:mt-10 sm:w-auto sm:min-w-[22rem] sm:text-xl"
+        >
+          {ACCESS[lang] || ACCESS.en}
+          <ArrowRight className="h-5 w-5 shrink-0" />
+        </button>
+
         {/* The section that used to sit on top of the analyser, given a page of
-            its own where it can be read without pushing the tool down. */}
+            its own where it can be read without pushing the tool down. It now
+            reads as what the button opens, rather than as the thing standing in
+            front of it. */}
         <section className="mt-9 w-full rounded-3xl border border-amber-500/20 bg-neutral-900/80 p-6 text-left shadow-2xl shadow-black/40 sm:mt-11 sm:p-8">
           <h2 className="text-xl font-semibold tracking-tight text-amber-300 sm:text-2xl">
             {t("intro.title")}
@@ -144,14 +159,6 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* One way in, and it is impossible to miss. */}
-        <button
-          onClick={enter}
-          className="mt-8 inline-flex w-full items-center justify-center gap-3 rounded-2xl bg-gradient-to-b from-gold-light via-gold to-gold-deep px-8 py-5 text-lg font-bold text-neutral-950 shadow-2xl shadow-black/50 transition hover:brightness-110 active:scale-[0.98] sm:mt-10 sm:w-auto sm:min-w-[22rem] sm:text-xl"
-        >
-          {ACCESS[lang] || ACCESS.en}
-          <ArrowRight className="h-5 w-5 shrink-0" />
-        </button>
       </div>
     </div>
   );
