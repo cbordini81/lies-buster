@@ -37,7 +37,7 @@ const COPY = {
     steps: [
       "Paste the message — theirs, not yours.",
       "Scientific analysis made easy.",
-      "You get a truth score, a deceit score, the exact wording behind each marker, and a plain-word opinion on how to answer.",
+      "You get a truth score, a deceit score, the exact wording behind each marker, and some actual HUMAN OPINION",
     ],
     free: "First 3 analyses and access to features on the house.",
   },
@@ -48,7 +48,7 @@ const COPY = {
     steps: [
       "Incolla il messaggio — le sue parole, non le tue.",
       "Analisi scientifica, resa semplice.",
-      "Ottieni un punteggio di verità, uno di inganno, le parole esatte dietro ogni indicatore e un parere in parole semplici su come rispondere.",
+      "Ottieni un punteggio di verità, uno di inganno, le parole esatte dietro ogni indicatore e un parere davvero UMANO.",
     ],
     free: "Le prime 3 analisi e l'accesso alle funzioni sono offerti dalla casa.",
   },
@@ -59,7 +59,7 @@ const COPY = {
     steps: [
       "Pega el mensaje: sus palabras, no las tuyas.",
       "Análisis científico, fácil.",
-      "Recibes una puntuación de verdad, una de engaño, las palabras exactas detrás de cada indicador y una opinión en palabras sencillas sobre cómo responder.",
+      "Recibes una puntuación de verdad, una de engaño, las palabras exactas detrás de cada indicador y una opinión REALMENTE HUMANA.",
     ],
     free: "Los primeros 3 análisis y el acceso a las funciones, invita la casa.",
   },
