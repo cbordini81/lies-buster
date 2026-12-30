@@ -86,10 +86,10 @@ const HEAD = {
 export default function Landing() {
   const navigate = useNavigate();
   const { lang } = useLanguage();
-  // The front door speaks Italian to an Italian visitor and English to everyone
-  // else, whatever their browser asks for. The app behind the button still
-  // opens in the visitor's own language: this decides only the introduction.
-  const copyLang = lang === "it" ? "it" : "en";
+  // The front door speaks the visitor's own language — English, Italian or
+  // Spanish — so someone arriving from an Italian or Spanish ad reads the
+  // introduction in the language they were addressed in.
+  const copyLang = COPY[lang] ? lang : "en";
   const copy = COPY[copyLang] || COPY.en;
 
   // Each language carries its own title and description.

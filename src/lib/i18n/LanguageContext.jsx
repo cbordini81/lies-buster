@@ -19,25 +19,73 @@ const LanguageContext = createContext({
   t: (k) => k,
 });
 
+// Where the visitor is reading from, as far as their own clock can tell. The
+// time zone is the one location signal a browser hands over without asking
+// permission and without calling anyone, and it follows the person rather than
+// the hop their connection took. Only the languages this app speaks are
+// answered here; everywhere else falls through to English.
+const ITALIAN_ZONES = ["Europe/Rome", "Europe/Vatican", "Europe/San_Marino"];
+const SPANISH_ZONES = ["Europe/Madrid", "Atlantic/Canary", "Africa/Ceuta", "Africa/Malabo"];
+const SPANISH_PREFIXES = [
+  "America/Argentina/",
+  "America/Mexico",
+  "America/Bogota",
+  "America/Lima",
+  "America/Santiago",
+  "America/Caracas",
+  "America/Montevideo",
+  "America/Guayaquil",
+  "America/La_Paz",
+  "America/Asuncion",
+  "America/Panama",
+  "America/Costa_Rica",
+  "America/Guatemala",
+  "America/El_Salvador",
+  "America/Tegucigalpa",
+  "America/Managua",
+  "America/Havana",
+  "America/Santo_Domingo",
+  "America/Puerto_Rico",
+];
+
+function byLocation() {
+  try {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    if (ITALIAN_ZONES.includes(zone)) return "it";
+    if (SPANISH_ZONES.includes(zone) || SPANISH_PREFIXES.some((p) => zone.startsWith(p))) {
+      return "es";
+    }
+  } catch {}
+  return null;
+}
+
 function loadInitial() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved && SUPPORTED.includes(saved)) return saved;
   } catch {}
-  // A first visit opens in the visitor's own language. Someone who clicks an
-  // Italian ad and lands on English copy leaves before the tool is ever seen,
-  // so the browser's own list of preferences is read in order, each region
-  // suffix (it-IT, es-419) trimmed to its language. A saved choice always wins
-  // above, and the visitor can still switch with the language control.
+
+  // A visitor who has told their browser they read Italian or Spanish is
+  // answered in it wherever they happen to be, each region suffix (it-IT,
+  // es-419) trimmed to its language.
   if (typeof navigator !== "undefined") {
     const preferred = navigator.languages?.length
       ? navigator.languages
       : [navigator.language];
     for (const tag of preferred) {
       const base = String(tag || "").toLowerCase().split("-")[0];
-      if (SUPPORTED.includes(base)) return base;
+      if (base === "it" || base === "es") return base;
     }
   }
+
+  // Otherwise the place they are reading from decides. Someone in Italy on an
+  // English phone lands on Italian — the language the ads and the store listing
+  // in their country are written in — instead of on English copy they never
+  // asked for. A saved choice above still always wins, and the language control
+  // is always there to switch.
+  const located = byLocation();
+  if (located) return located;
+
   return "en";
 }
 
