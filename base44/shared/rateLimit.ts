@@ -23,11 +23,13 @@ export function getClientIP(req: Request): string {
   return 'unknown';
 }
 
-export function createRateLimiter(maxPerWindow: number) {
+// The window is a parameter so a caller that needs a daily ceiling (the paid
+// model, for one) can ask for one. Everything that does not ask keeps the hour.
+export function createRateLimiter(maxPerWindow: number, windowMs: number = WINDOW_MS) {
   const hits = new Map<string, number[]>();
   return function allow(ip: string): boolean {
     const now = Date.now();
-    const recent = (hits.get(ip) || []).filter((t) => now - t < WINDOW_MS);
+    const recent = (hits.get(ip) || []).filter((t) => now - t < windowMs);
     if (recent.length >= maxPerWindow) {
       hits.set(ip, recent);
       return false;

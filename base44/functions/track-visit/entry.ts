@@ -10,8 +10,27 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
 import { locate } from '../../shared/geo.ts';
 
-const allow = createRateLimiter(900);
+// Analytics, so a ceiling that clips a very busy shared network costs a missing
+// row and nothing else — while the old 900 an hour let one script bury the real
+// numbers under a flood of invented visits.
+const allow = createRateLimiter(180);
 const KINDS = new Set(['page_view', 'analysis', 'signup', 'signin', 'checkout']);
+
+// One screen, reported once. A retried request, a re-render or a script
+// replaying the same body used to file another row and bump the counter, so the
+// numbers could be inflated without a single real visit. Held in memory, so it
+// costs no read, and only ever as large as the traffic this instance answers.
+const DUPLICATE_WINDOW_MS = 60 * 1000;
+const recentScreens = new Map<string, number>();
+function isDuplicate(screen: string): boolean {
+  const now = Date.now();
+  if (recentScreens.size > 5000) {
+    for (const [k, t] of recentScreens) if (now - t > DUPLICATE_WINDOW_MS) recentScreens.delete(k);
+  }
+  const last = recentScreens.get(screen);
+  recentScreens.set(screen, now);
+  return typeof last === 'number' && now - last < DUPLICATE_WINDOW_MS;
+}
 
 function deviceOf(ua: string): string {
   if (/iPad|Tablet|PlayBook|Silk/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua))) return 'tablet';
@@ -76,6 +95,8 @@ export default async function (req: Request): Promise<Response> {
     const preview = body.preview === true;
     const email = user?.email || '';
     const now = new Date().toISOString();
+    // The same screen inside a minute is the same view, not a second one.
+    const duplicate = isDuplicate(`${key}|${sessionKey}|${kind}|${path}`);
 
     // The runtime strips the user-agent header, so the browser names itself.
     const ua = ((typeof body.ua === 'string' && body.ua) || req.headers.get('user-agent') || '').slice(0, 300);
@@ -98,7 +119,7 @@ export default async function (req: Request): Promise<Response> {
       const patch: Record<string, unknown> = {
         last_seen: now,
         last_path: path,
-        pageviews: (seen.pageviews || 0) + (kind === 'page_view' ? 1 : 0),
+        pageviews: (seen.pageviews || 0) + (kind === 'page_view' && !duplicate ? 1 : 0),
         sessions: (seen.sessions || 0) + (body.newSession === true ? 1 : 0),
         preview,
       };
@@ -134,21 +155,23 @@ export default async function (req: Request): Promise<Response> {
       });
     }
 
-    await service.PageView.create({
-      visitor_key: key,
-      session_key: sessionKey,
-      kind,
-      path,
-      title,
-      referrer,
-      country,
-      city,
-      device,
-      browser,
-      os,
-      user_email: email,
-      preview,
-    });
+    if (!duplicate) {
+      await service.PageView.create({
+        visitor_key: key,
+        session_key: sessionKey,
+        kind,
+        path,
+        title,
+        referrer,
+        country,
+        city,
+        device,
+        browser,
+        os,
+        user_email: email,
+        preview,
+      });
+    }
 
     return Response.json({ ok: true });
   } catch (error) {

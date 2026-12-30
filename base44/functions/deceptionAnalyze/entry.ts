@@ -27,7 +27,9 @@ const GUEST_FREE_LIMIT = 3;
 // network spent everyone else's free look: the rest were refused before they
 // could try. So the count follows the browser that asked, and the address keeps
 // a daily ceiling of its own so a script cannot take unlimited free analyses.
-const GUEST_IP_DAILY_CEILING = 200;
+// A browser key is free to invent; the connection is not, so the address is what
+// bounds a script that mints a new key for every request.
+const GUEST_IP_DAILY_CEILING = 40;
 
 // A visitor's uses are counted together without keeping anything about them:
 // the seed is hashed and only the hash is stored.

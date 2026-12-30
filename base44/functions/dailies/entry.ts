@@ -49,8 +49,11 @@ const rateLimitOk = createRateLimiter(20);
 // The three belong to the person, not to the address they came from: a carrier,
 // an office or public wi-fi puts dozens of strangers behind one address. The
 // count follows the browser, and the address keeps a daily ceiling of its own so
-// a script cannot take unlimited briefs.
-const GUEST_IP_DAILY_CEILING = 60;
+// a script cannot take unlimited briefs. Every brief is a paid model call, and a
+// script invents a new browser key as easily as it breathes, so the address is
+// the only thing it cannot mint: twelve a day from one connection, and a repeat
+// read of the same day costs nothing against it.
+const GUEST_IP_DAILY_CEILING = 12;
 
 // A visitor's briefs are counted together without keeping anything about them:
 // the seed is hashed and only the hash is stored.

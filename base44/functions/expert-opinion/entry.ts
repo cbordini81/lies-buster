@@ -3,7 +3,6 @@ import { hasFullAccess } from '../../shared/entitlement.ts';
 import { getClientIP, createRateLimiter } from '../../shared/rateLimit.ts';
 import { hashKey, guestSeeds } from '../../shared/guestKeys.ts';
 import { THEMES, topThemes, type Lang } from '../../shared/deceptionThemes.ts';
-import { sampleCount, sampleAt } from '../../shared/deception/samples.js';
 import { openingFor } from '../../shared/expertOpenings.ts';
 import { compassionRule } from '../../shared/compassion.ts';
 
@@ -31,6 +30,11 @@ import { compassionRule } from '../../shared/compassion.ts';
 //    which carries EN/IT/ES signal wording for every theme, including the
 //    covert trio (markers 87, 89, 96) in its own covertManipulation theme.
 const rateLimitOk = createRateLimiter(10);
+// The hourly cap is per connection, and a browser key costs nothing to invent.
+// This is the ceiling on what one connection can spend on nobody's account: ten
+// opinions a day is more than a person reads, and it is what keeps this endpoint
+// from being a free model however many keys a script makes up.
+const guestDayOk = createRateLimiter(10, 24 * 60 * 60 * 1000);
 
 function deceitBand(score: number): "low" | "moderate" | "high" {
   if (score < 25) return "low";
@@ -216,7 +220,7 @@ export default async function(req) {
     try { user = await base44.auth.me(); } catch {}
     if (!user?.id) {
       // A visitor is allowed the opinion for a reading they actually ran, and the
-      // reading is the proof. Five ways of proving it, in order of precision:
+      // reading is the proof. Four ways of proving it, in order of precision:
       //
       //  1. the id of the analysis itself, which cannot drift from it;
       //  2. the record the free allowance is counted from, which is filed for
@@ -226,19 +230,14 @@ export default async function(req) {
       //  3. that record under the browser's own name, for a caller that sends no
       //     device key;
       //  4. that record under the address it was filed from, for a browser that
-      //     keeps no name of its own at all;
-      //  5. the reading itself, by the words in it, for a member whose session
-      //     dropped before this request;
-      //  6. one of the app's own sample messages, which is a reading the visitor
-      //     was shown before they had anything to paste.
+      //     keeps no name of its own at all.
       //
-      // A day, not ten minutes. The opinion used to be refused unless the
-      // analysis was under ten minutes old, which turned the card's own "try
-      // again" into a promise that could never come true: a reading is read,
-      // scrolled, shared and come back to, and the person asking for their own
-      // reading's opinion was refused for the crime of reading slowly. The id is
-      // an unguessable record key and a day is bounded, so this is still not a
-      // free model.
+      // The words of the message are deliberately NOT a proof any more. Matching
+      // them meant any message analysed in the last day satisfied the check —
+      // another person's reading, or one of the app's own sample messages, which
+      // are handed out in public — so the three free readings stopped bounding
+      // the paid model at all. A reading is proved by a record this caller owns,
+      // and by nothing else.
       const analysisId = String(body?.analysis_id || "").trim();
       const visitorKey = String(body?.visitor_key || "").trim();
       const deviceKey = String(body?.device_key || "").trim();
@@ -267,41 +266,7 @@ export default async function(req) {
           { ip_key: ipKey, created_date: { $gte: since } },
           { limit: 1 }
         );
-        if (fromAddress?.items?.length) return true;
-        //  5. the reading itself, by the words in it. A member whose session
-        //     dropped between the analysis and this request — the app resumed, a
-        //     web view that lost its token, a phone that cleared its storage —
-        //     ran a reading that is on record under the account that ran it, and
-        //     a browser that keeps neither of its own names leaves no other trace
-        //     at all. The words are what the opinion is written about, so a
-        //     reading that really was run and filed in the last day is proof
-        //     enough. Without this the person got their score and a card saying
-        //     the reading was gone, which is the one answer this app must never
-        //     give.
-        const words = text.trim();
-        if (words) {
-          const filedGuest = await base44.asServiceRole.entities.GuestAnalysis.filter(
-            { text: words, created_date: { $gte: since } },
-            { limit: 1 }
-          );
-          if (filedGuest?.items?.length) return true;
-          const filedMember = await base44.asServiceRole.entities.Analysis.filter(
-            { text: words, created_date: { $gte: since } },
-            { limit: 1 }
-          );
-          if (filedMember?.items?.length) return true;
-          //  6. one of the app's own sample messages. The sample is what a
-          //     visitor with nothing to paste is shown, and it is the app's own
-          //     text, not theirs: nothing is filed for it, so it had no proof at
-          //     all and its opinion was refused as a reading that no longer
-          //     existed — on the very first thing a new visitor taps. The set is
-          //     fixed and small, and the hourly limit still bounds it.
-          const count = sampleCount(lang);
-          for (let i = 0; i < count; i++) {
-            if (sampleAt(lang, i) === words) return true;
-          }
-        }
-        return false;
+        return !!fromAddress?.items?.length;
       };
       // The reading is filed by the analyser a heartbeat before this is asked
       // for, because the opinion is wanted the instant the verdict lands. A
@@ -333,6 +298,16 @@ export default async function(req) {
     // Clean result — no opinion needed.
     if (triggeredParams.length === 0 && deceitScore === 0) {
       return Response.json({ opinion: null });
+    }
+
+    // What one connection may spend on nobody's account in a day. Counted after
+    // the clean-result answer above, so a reading with nothing in it never eats
+    // into it.
+    if (!user?.id && !guestDayOk(getClientIP(req))) {
+      return Response.json(
+        { errorCode: 'rate_limited', error: 'Too many requests. Please try again later.' },
+        { status: 429 },
+      );
     }
 
     const userName = user?.id
